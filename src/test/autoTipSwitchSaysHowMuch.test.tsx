@@ -4,7 +4,7 @@
  * description now leads with the amount: "Tips 15%, rounded to the dollar ($23 on a $150 job)." / "Tips $5 per job.". Off says nothing.
  *
  * @mutate src/pages/profile/AutoTip.tsx | {on ? (savedLine ?? "") : offPreview} | {false ? (savedLine ?? "") : offPreview}
- * @mutate src/pages/profile/AutoTip.tsx | on a $150 job${savedCapped ? ", held to your max" : ""}). ` | on a $150 job). `
+ * @mutate src/pages/profile/AutoTip.tsx | held: savedCapped ? wordInLang("aut.held", ", held to your max") : "" | held: ""
  * @mutate src/pages/profile/AutoTip.tsx | const savedValue = saved.value ?? NaN; | const savedValue = numericValue;
  *
  * FTU-0419 (audit 12-03): the line is built from what is SAVED. A typed Other amount that waits for Save leaves it

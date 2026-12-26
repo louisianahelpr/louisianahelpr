@@ -60,27 +60,81 @@ export function TwoFactorCard() {
   return (
     <div className="rounded-2xl liquid-glass p-3.5">
       {/* ONE card shape, shared with Email / Password / Face ID: the icon, the
-          title block (title + its one line of prose), and the action, all on a
-          single row. The prose used to run full width UNDER that row, which
-          left a dead strip above it (the 44px button set the row height while
-          the lone title line floated centred in it) and another below it before
-          the card ended — the owner's "spacing under password and 2 step".
-          It now sits directly beneath the title, where the email address sits
-          on the first card.
+          title with its action on one line, and the prose under them at the
+          card's full width (UI-16, audit 12-25; the Email card's shape since
+          11-27 #70). Beside the action the prose was a strip two words wide:
+          10 short lines at 375.
 
           The "Off" pill is back (fix queue 1203 V-403): a first-time reader
           could not tell the state from a lone "Turn on" button. */}
-      <div className="flex items-center gap-2">
-        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+      <div className="flex items-start gap-2">
+        <div className="w-8 h-8 my-1.5 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
           <ShieldCheck className="w-4 h-4 text-primary" />
         </div>
         <div className="min-w-0 flex-1">
-          <h2
-            className="font-display font-bold leading-tight text-headline-card"
-            style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
-          >
-            {t("sec.2fa")}
-          </h2>
+          <div className="flex min-h-11 items-center gap-2" data-security-title-line="">
+            <h2
+              className="min-w-0 flex-1 font-display font-bold leading-tight text-headline-card"
+              style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
+            >
+              {t("sec.2fa")}
+            </h2>
+            {/* Fix queue 1203 V-403: a gray "Off" pill, so the state shows before the Turn on button is read. */}
+            {!isLoading && !isError && !verified && (
+              <span data-two-factor-off="" className="shrink-0 text-ds-11 font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
+                {t("sec.off")}
+              </span>
+            )}
+            {!isLoading && !isError && verified && (
+              <span
+                className="shrink-0 text-ds-11 font-semibold px-2 py-0.5 rounded-full"
+                style={{
+                  background: "hsl(var(--bark) / 0.12)",
+                  color: "hsl(var(--bark))",
+                }}
+              >
+                {t("sec.on")}
+              </span>
+            )}
+            {/* Retry takes the action slot when the state is unknown, so the error
+                branch keeps the same one-row silhouette as every other state
+                instead of growing a second row of its own. */}
+            {isError && (
+              <Button
+                size="sm"
+                variant="outline"
+                className="shrink-0"
+                aria-label={t("sec.retryAria")}
+                onClick={() => refetch()}
+              >
+                {t("sec.retry")}
+              </Button>
+            )}
+            {/* Gated on !isError: with the state unknown, offering "Turn on" to
+                someone who already HAS 2FA — or "Turn off" to someone who doesn't
+                — is worse than offering nothing. */}
+            {!isLoading && !isError && (verified ? (
+              <Button
+                size="sm"
+                variant="outline"
+                className="shrink-0"
+                aria-label={t("sec.turnOffAria")}
+                onClick={() => setDisableOpen(true)}
+              >
+                {t("sec.turnOff")}
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                variant="outline"
+                className="shrink-0"
+                aria-label={t("sec.turnOnAria")}
+                onClick={() => setEnrollOpen(true)}
+              >
+                {t("sec.turnOn")}
+              </Button>
+            ))}
+          </div>
           {isLoading ? (
             // Sized to the one line of prose it stands in for, so the card
             // doesn't change height when the query lands.
@@ -94,15 +148,6 @@ export function TwoFactorCard() {
                   : "hsl(var(--olivewood) / 0.8)",
               }}
             >
-              {/* Shorter than before, because the prose now lives in the
-                  title column (~163px at 393pt) instead of running the full
-                  card width. Measured: the old 74-character string wrapped to
-                  three lines there and made this card 28px taller than the
-                  Email and Password cards beside it; "Authenticator code at
-                  sign-in." is one line at 393pt and brings the card to within
-                  12px of them — the remainder is the two-line TITLE, which is
-                  content, not spacing. Nothing is lost: the enrol dialog is
-                  where the setup instructions actually live. */}
               {isError
                 ? t("sec.2faErr")
                 // Audit 11-30 High #8: Spanish reads its own sentence (no-break spaces keep its last words together).
@@ -117,61 +162,6 @@ export function TwoFactorCard() {
             </p>
           )}
         </div>
-        {/* Fix queue 1203 V-403: a gray "Off" pill, so the state shows before the Turn on button is read. */}
-        {!isLoading && !isError && !verified && (
-          <span data-two-factor-off="" className="shrink-0 text-ds-11 font-semibold px-2 py-0.5 rounded-full bg-muted text-muted-foreground">
-            {t("sec.off")}
-          </span>
-        )}
-        {!isLoading && !isError && verified && (
-          <span
-            className="shrink-0 text-ds-11 font-semibold px-2 py-0.5 rounded-full"
-            style={{
-              background: "hsl(var(--bark) / 0.12)",
-              color: "hsl(var(--bark))",
-            }}
-          >
-            {t("sec.on")}
-          </span>
-        )}
-        {/* Retry takes the action slot when the state is unknown, so the error
-            branch keeps the same one-row silhouette as every other state
-            instead of growing a second row of its own. */}
-        {isError && (
-          <Button
-            size="sm"
-            variant="outline"
-            className="shrink-0"
-            aria-label={t("sec.retryAria")}
-            onClick={() => refetch()}
-          >
-            {t("sec.retry")}
-          </Button>
-        )}
-        {/* Gated on !isError: with the state unknown, offering "Turn on" to
-            someone who already HAS 2FA — or "Turn off" to someone who doesn't
-            — is worse than offering nothing. */}
-        {!isLoading && !isError && (verified ? (
-          <Button
-            size="sm"
-            variant="outline"
-            className="shrink-0"
-            aria-label={t("sec.turnOffAria")}
-            onClick={() => setDisableOpen(true)}
-          >
-            {t("sec.turnOff")}
-          </Button>
-        ) : (
-          <Button
-            size="sm"
-            variant="outline"
-            className="shrink-0"
-            aria-label={t("sec.turnOnAria")}
-            onClick={() => setEnrollOpen(true)}
-          >
-            {t("sec.turnOn")}
-          </Button>
-        ))}
       </div>
 
       {enrollOpen && (

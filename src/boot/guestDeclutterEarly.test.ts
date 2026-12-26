@@ -11,7 +11,7 @@
  * response's Link header (src/lib/declutterFirstPhotos.mjs; never a storage path in the markup), with the card's own
  * URLs, so the script's and the card's <img> reuse the download.
  */
-// @mutate index.html |             if (name.slice(0, 3) === "sb-" && /-auth-token$/.test(name)) return;\n            if (name.indexOf("helpr_section_prefs:") === 0) prefs = true; |             if (name.indexOf("helpr_section_prefs:") === 0) prefs = true;
+// @mutate index.html |             if (name.slice(0, 3) === "sb-" && /-auth-token$/.test(name) && /"refresh_token"\s*:\s*"[^"]/.test(localStorage.getItem(name) \|\| "")) return;\n            if (name.indexOf("helpr_section_prefs:") === 0) prefs = true; |             if (name.indexOf("helpr_section_prefs:") === 0) prefs = true;
 // @mutate index.html |           return fetch(base + "/rest/v1/rpc/" + fn + "?apikey=" + encodeURIComponent(key)) |           return fetch(base + "/rest/v1/rpc/" + fn, { method: "POST", headers: { apikey: key } })
 // @mutate index.html |           if (!isOpen(a[0]) \|\| !p \|\| | if (!p \|\|
 // @mutate index.html |       [data-lh-app-shell="declutter"] #boot-loader .boot-h {\n        background-image: none; |       [data-lh-app-shell="declutter"] #boot-loader .boot-h {\n        background-image: url("/boot-h.webp");
@@ -105,7 +105,7 @@ function setup(o: Run = {}) {
   document.documentElement.removeAttribute("data-lh-app-shell");
   const keys = o.keys ?? [];
   const items: Record<string, string | null> = { helpr_lang: o.lang ?? null };
-  const store = { length: keys.length, key: (i: number) => keys[i] ?? null, getItem: (k: string) => items[k] ?? null };
+  const store = { length: keys.length, key: (i: number) => keys[i] ?? null, getItem: (k: string) => items[k] ?? (/-auth-token$/.test(k) ? '{"refresh_token":"r"}' : null) };
   const win: Record<string, unknown> = { innerWidth: o.width ?? 375, ...(o.capacitor ? { Capacitor: {} } : {}) };
   const calls: { url: string; init?: RequestInit }[] = [];
   let answerOpen: (v: unknown) => void = () => {};

@@ -11,7 +11,7 @@
  *
  * @mutate src/components/landing/HeroSection.tsx |   useEffect(() => removeLandingShellOncePainted(), []); |
  * @mutate src/components/landing/HeroSection.tsx | lg:mt-7 text-[16px] | lg:mt-6 text-[16px]
- * @mutate index.html | if (k && k.indexOf("sb-") === 0 && k.slice(-11) === "-auth-token") return; | if (k && k.indexOf("sb-") === 0) {}
+ * @mutate index.html | if (k && k.indexOf("sb-") === 0 && k.slice(-11) === "-auth-token" && /"refresh_token"\s*:\s*"[^"]/.test(localStorage.getItem(k) \|\| "")) return; | if (k && k.indexOf("sb-") === 0) {}
  * @mutate src/index.css | [data-lh-landing-shell] #lh-landing-shell {\n  display: block; | [data-lh-landing-shell] #lh-landing-shell {\n  display: none;
  * @mutate src/components/landing/landingShell.ts |   raf(() => raf(() => el.remove())); |   el.remove();
  */
@@ -107,7 +107,7 @@ describe("the guest landing's HTML-drawn first screen is the app's own hero (B10
     const run = (pathname: string, keys: string[], opts: { capacitor?: boolean; protocol?: string; lang?: string } = {}) => {
       const attrs: string[] = [];
       const timers: number[] = [];
-      const store = { length: keys.length, key: (i: number) => keys[i] ?? null, getItem: (k: string) => (k === "helpr_lang" ? opts.lang ?? null : null) };
+      const store = { length: keys.length, key: (i: number) => keys[i] ?? null, getItem: (k: string) => (k === "helpr_lang" ? opts.lang ?? null : (/-auth-token$/.test(k) ? '{"refresh_token":"r"}' : null)) };
       new Function("document", "location", "localStorage", "window", "setTimeout", src)(
         { documentElement: { setAttribute: (n: string) => attrs.push(n) }, getElementById: () => null },
         { pathname, protocol: opts.protocol ?? "https:" },

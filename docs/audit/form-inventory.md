@@ -507,7 +507,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/profile/TwoFactorCard.tsx` | input×2 | text | 6 | mfa-code-input · mfa-code-error · mfa-disable-input · mfa-disable-error |
 | `src/components/referral/EnterReferralCodeCard.tsx` | input×1 | text |  | referral-claim-answer · enter-referral-code-card · claimReferralCode |
 | `src/components/TimeRangeField.tsx` | input×1, date/calendar×1 | time |  | Choose start and end time |
-| `src/pages/profile/AutoTip.tsx` | input×2, checkbox/switch/radio×2 | number |  | auto-tip-heading · auto-tip-desc · auto-tip-amount-label · Tip as · auto-tip-custom · Type an amount · auto-tip-cap · No maximum |
+| `src/pages/profile/AutoTip.tsx` | input×2, checkbox/switch/radio×2 | number |  | auto-tip-heading · auto-tip-desc · auto-tip-amount-label · auto-tip-custom · auto-tip-cap · instant-release-heading · instant-release-desc |
 | `src/pages/profile/GiftCard.tsx` | input×2 | text, number |  | gift-form · gift-amount-label · gift-custom-amount · gift-amount-help |
 | `src/pages/profile/giftCards/GiftNoteField.tsx` | textarea×1 |  |  | gift-note |
 | `src/pages/profile/giftCards/RecipientPicker.tsx` | input×1 | text |  |  |

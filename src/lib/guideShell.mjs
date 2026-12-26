@@ -112,15 +112,25 @@ export function guideShellOverlay(markup, css) {
 }
 
 /**
+ * UI-09 (audit 12-25): the shell is drawn at build time, so a card with an end date (`data-lh-until`, the last-minute card)
+ * outlived it until the next deploy: the page opened with the card, the app took it out and everything jumped up. Its
+ * <aside> is left out here, when the page is served. An unreadable date keeps the card, as the build drew it.
+ */
+export function withoutEndedCards(markup, now) {
+  return markup.replace(/<aside\b[^>]*\bdata-lh-until="([^"]*)"[^>]*>[\s\S]*?<\/aside>/g, (card, until) => (Date.parse(until) <= now ? "" : card));
+}
+
+/**
  * `html` (the page api/share.ts serves) with the guide's overlay first inside #boot-loader and its first photos
  * preloaded from <head>. No shell, no CSS, or no boot loader: the page as it was.
  */
-export function withGuideShell(html, shell, sharedCss) {
+export function withGuideShell(html, shell, sharedCss, now = Date.now()) {
   // Audit 12-1 #27: a page with its own rules (the hub) carries them; the guides share one sheet.
   const css = shell && typeof shell.css === "string" && shell.css ? shell.css : sharedCss;
   if (!shell || typeof shell.html !== "string" || !shell.html || typeof css !== "string" || !css) return html;
   if (!/<div\s+id="boot-loader"[^>]*>/.test(html)) return html;
-  const page = html.replace(/<div\s+id="boot-loader"[^>]*>/, (open) => `${open}${guideShellOverlay(shell.html, css)}`);
+  const markup = withoutEndedCards(shell.html, now);
+  const page = html.replace(/<div\s+id="boot-loader"[^>]*>/, (open) => `${open}${guideShellOverlay(markup, css)}`);
   const links = (shell.preloads ?? [])
     .filter((p) => p && p.href)
     .map((p) => `<link rel="preload" as="image" href="${esc(p.href)}"${p.srcset ? ` imagesrcset="${esc(p.srcset)}"` : ""}${p.sizes ? ` imagesizes="${esc(p.sizes)}"` : ""} fetchpriority="high" data-lh-page-preload="">`)

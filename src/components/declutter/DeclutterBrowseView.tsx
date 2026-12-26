@@ -53,7 +53,7 @@ import { SectionSearchBar } from "@/components/sections/SectionSearchBar";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
 import { useDeclutterOrigin } from "./useDeclutterOrigin";
 import { useFillHeight } from "./useMapFillHeight";
-import { DECLUTTER_GRID, DECLUTTER_GRID_FULL, DeclutterBrowseBones, declutterAboveFoldCount, declutterFirstRowCount } from "./DeclutterSkeletons";
+import { DECLUTTER_GRID, DECLUTTER_GRID_FULL, DECLUTTER_GRID_MAP, DeclutterBrowseBones, declutterAboveFoldCount, declutterFirstRowCount } from "./DeclutterSkeletons";
 import { releaseDeclutterShellForCards } from "./declutterShell";
 import { fetchBundleSellers } from "@/lib/declutter/bundle";
 import { guestSaveHref } from "@/lib/declutter/guestSave";
@@ -360,11 +360,13 @@ export function DeclutterBrowse({ userId, chrome, top, fab, foot }: { userId: st
   };
   // ONE card for the grid and the "New this week" row (owner 11-21): `slot` is the card's place among the page's cards.
   const fullGrid = desktop && !mapVisible;
-  const firstRowN = declutterFirstRowCount(fullGrid, window.innerWidth);
+  // Only the desktop website puts the list beside the map; the app on a wide tablet keeps the plain grid.
+  const besideMap = desktop && mapVisible;
+  const firstRowN = declutterFirstRowCount(fullGrid, window.innerWidth, besideMap);
   // DEC-008: a "New this week" card (inRow) past the first row sits off screen to the right, so it is not above the fold.
   const cardOf = (item: DeclutterItem, miles: number | null, slot: number, inRow = false) => (
     <ItemCard item={item} photoPath={cover.get(item.id)} miles={miles} approximate={origin.status === "ready" && origin.approximate}
-      firstRow={slot < firstRowN} aboveFold={slot < (inRow ? firstRowN : declutterAboveFoldCount(fullGrid, window.innerWidth, window.innerHeight))}
+      firstRow={slot < firstRowN} aboveFold={slot < (inRow ? firstRowN : declutterAboveFoldCount(fullGrid, window.innerWidth, window.innerHeight, besideMap))}
       tag={isNewSince(item, newSince, droppedIn.data) ? "new" : outlook.get(item.id)?.tonight ? "drop" : saveCounts.data?.inDemand?.has(item.id) ? "demand" : item.delivery_size !== "small" && item.current_price_cents > 0 ? "delivery" : null /* DEC-015: free items are never delivered */}
       bundle={item.seller_id !== userId && (bundles.data?.has(item.seller_id) ?? false)} mine={!!userId && item.seller_id === userId} saves={savesOf(item.id)} ships={itemShips.data?.has(item.id) ?? false}
       save={member ? { on: !!watching.data?.has(item.id), toggle: () => toggleWatch.mutate({ id: item.id, on: !watching.data?.has(item.id) }), pending: toggleWatch.isPending && toggleWatch.variables?.id === item.id } : undefined}
@@ -553,11 +555,11 @@ export function DeclutterBrowse({ userId, chrome, top, fab, foot }: { userId: st
           </div>
         ) : (
           <>
-          {showFresh && <Suspense fallback={null}><DeclutterNewThisWeek items={freshRows} full={fullGrid} card={(it, n) => cardOf(it, rows.find((r) => r.item.id === it.id)?.miles ?? null, n, true)} /></Suspense>}
-          {lookedRow && <Suspense fallback={null}><DeclutterLookedRow category={lookedRow.category} items={lookedRow.items} full={fullGrid} firstN={showFresh ? firstRowN : 0} card={(it, k) => cardOf(it, rows.find((r) => r.item.id === it.id)?.miles ?? null, k, true)} /></Suspense>}
+          {showFresh && <Suspense fallback={null}><DeclutterNewThisWeek items={freshRows} full={fullGrid} map={besideMap} card={(it, n) => cardOf(it, rows.find((r) => r.item.id === it.id)?.miles ?? null, n, true)} /></Suspense>}
+          {lookedRow && <Suspense fallback={null}><DeclutterLookedRow category={lookedRow.category} items={lookedRow.items} full={fullGrid} map={besideMap} firstN={showFresh ? firstRowN : 0} card={(it, k) => cardOf(it, rows.find((r) => r.item.id === it.id)?.miles ?? null, k, true)} /></Suspense>}
           {showFresh && <AllItemsHeading />}
           {/* Owner 12-12 ("not a smooth scroll"): a page of cards at a time, never all ~400 at once (DeclutterGrowingGrid). */}
-          <DeclutterGrowingGrid className={fullGrid ? DECLUTTER_GRID_FULL : DECLUTTER_GRID} rows={gridRows} rowKey={(r) => r.item.id}
+          <DeclutterGrowingGrid className={fullGrid ? DECLUTTER_GRID_FULL : besideMap ? DECLUTTER_GRID_MAP : DECLUTTER_GRID} rows={gridRows} rowKey={(r) => r.item.id}
             renderRow={({ item, miles }, index) => cardOf(item, miles, index + (showFresh || lookedRow ? firstRowN : 0))} />
           </>
         )}

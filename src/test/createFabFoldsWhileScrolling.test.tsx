@@ -19,9 +19,9 @@
  * Walk 3 (12-1) DB3-7: at rest the round "+" still sat on a right-column card's save heart on Declutter Browse and Free
  * (a tap meant to save opened Sell). A button resting on a heart moves up clear of it once the list rests.
  * @mutate src/components/sections/SectionCreateFab.tsx |     lift = Math.max(lift, pill.bottom - h.top + HEART_GAP_PX); |     lift = Math.max(lift, 0);
- * @mutate src/components/sections/SectionCreateFab.tsx |       if (el) setAtEnd(endNear(el));\n      clearHearts(); |       if (el) setAtEnd(endNear(el));
+ * @mutate src/components/sections/SectionCreateFab.tsx |       if (el) setAtEnd(endNear(el));\n      if (settle === undefined) place(); |       if (el) setAtEnd(endNear(el));
  * @mutate src/components/sections/SectionCreateFab.tsx | marginBottom: scroll.lift > 0 ? scroll.lift : undefined }} | marginBottom: undefined }}
- * @mutate src/components/sections/SectionCreateFab.tsx |       settle = setTimeout(clearHearts, HEART_SETTLE_MS); |       settle = undefined;
+ * @mutate src/components/sections/SectionCreateFab.tsx |       settle = setTimeout(() => { settle = undefined; place(); }, REST_SETTLE_MS); |       settle = undefined;
  *
  * Phone audit 11-25 #1: the open pill sat on the END of a list ("That's every open job…") whenever the list's end was
  * on screen. Within END_FOLD_PX of the scroll's end the pill is the round "+" too, whichever way the member scrolls.

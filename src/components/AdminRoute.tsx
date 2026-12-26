@@ -8,6 +8,7 @@ import { report } from "@/lib/errorLogger";
 import { OfflineEmptyState } from "@/components/ui/OfflineEmptyState";
 import { useProfileWaitPhase } from "@/hooks/useFeedPhase";
 import { wordInLang as w } from "@/lib/i18n/inLang";
+import { rememberAdminDevice } from "@/lib/adminDevice";
 
 // FTU-1140 (fix queue 12-03): a confirmed non-admin gets the same 404 page the `*` route shows, in place, instead of a
 // silent bounce to /home. Lazy, so the admin chunk does not carry the 404 page for the admins who never see it.
@@ -71,6 +72,11 @@ const AdminRoute = ({ children }: AdminRouteProps) => {
       context: { path: location.pathname, search: location.search },
     });
   }, [adminStatus, isLoading, location.pathname, location.search]);
+
+  // FTU-1141: this device's next /admin starts the console beside the gate only when an admin was here.
+  useEffect(() => {
+    if (!isLoading && adminStatus !== "unknown") rememberAdminDevice(adminStatus === "admin");
+  }, [adminStatus, isLoading]);
 
   if (isLoading && phase === "offline-empty") {
     return (

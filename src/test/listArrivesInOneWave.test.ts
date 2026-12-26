@@ -350,7 +350,7 @@ describe("Senior mode from the ACCOUNT is on at first paint (Q169)", () => {
   });
 
   it("a signed-in device that last saw the flag paints large from the start", async () => {
-    localStorage.setItem("sb-test-auth-token", "{}");
+    localStorage.setItem("sb-test-auth-token", '{"refresh_token":"r"}');
     localStorage.setItem("helpr_profile_senior_mode", "1");
     vi.resetModules();
     const m = await import("@/lib/simpleMode");

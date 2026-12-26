@@ -138,7 +138,7 @@ describe("signedInSplit: signed-in code no first screen reaches (signed-in-deep,
   it("/post-job starts its page through src/boot/postJobRoute.ts, which starts PostJob (its list stays out of the entry, 11-04)", () => {
     const table = blankComments(readFileSync(join(ROOT, "src/boot/routePreload.ts"), "utf8"));
     expect(table).toMatch(/const postJobRoute = \(\) => import\("@\/boot\/postJobRoute"\)/);
-    expect(table).toMatch(/"\/post-job": \{\s*guest: \[protectedRoute\],\s*signedIn: \[postJobRoute, protectedRoute\]/);
+    expect(table).toMatch(/"\/post-job": \{\s*guest: \[postJobRoute, protectedRoute\],\s*signedIn: \[postJobRoute, protectedRoute\]/);
     expect(table).not.toMatch(/import\("@\/pages\/post-job\/PostJob"\)/);
     const boot = blankComments(readFileSync(join(ROOT, "src/boot/postJobRoute.ts"), "utf8"));
     expect(boot).toMatch(/import\("@\/pages\/post-job\/PostJob"\)/);

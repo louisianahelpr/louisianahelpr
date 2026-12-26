@@ -98,8 +98,8 @@ describe("a signed-in phone's /home paints Home's own skeleton from the HTML (Q2
       const attrs: [string, string][] = [];
       const timers: number[] = [];
       const store = o.throws
-        ? { get length(): number { throw new Error("blocked"); }, key: () => null }
-        : { length: keys.length, key: (i: number) => keys[i] ?? null };
+        ? { get length(): number { throw new Error("blocked"); }, key: () => null, getItem: () => null }
+        : { length: keys.length, key: (i: number) => keys[i] ?? null, getItem: () => '{"refresh_token":"r"}' };
       new Function("document", "location", "localStorage", "window", "setTimeout", src)(
         { documentElement: { setAttribute: (n: string, v: string) => attrs.push([n, v]) }, getElementById: () => null },
         { pathname, search: o.search ?? "", hash: o.hash ?? "", protocol: o.protocol ?? "https:" },

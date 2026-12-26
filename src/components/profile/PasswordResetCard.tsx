@@ -46,54 +46,52 @@ export function PasswordResetCard({ email }: { email: string | null | undefined 
   });
   return (
     <div data-social-only={socialOnly ? "" : undefined} className="rounded-2xl liquid-glass p-3.5">
-      <div className="flex items-center gap-2">
-        <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
+      {/* UI-16 (audit 12-25): the button shares the TITLE's line and the prose has the card's whole width under it, as the
+          Email card above (audit 11-27 #70). Beside the button the prose was a strip two words wide on a phone. */}
+      <div className="flex items-start gap-2">
+        <div className="w-8 h-8 my-1.5 rounded-full bg-primary/10 flex items-center justify-center shrink-0">
           <Lock className="w-4 h-4 text-primary" />
         </div>
         <div className="min-w-0 flex-1">
-          <h2 className="font-display font-bold leading-tight text-headline-card" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>
-            {t("sec.password")}
-          </h2>
-          {/* Sits INSIDE the title block, exactly where the email address
-              sits on the card above — not in a detached band under the whole
-              title+button row. The old layout put it there, so the 44px
-              button set the row height, the one-line title floated in the
-              middle of it, and the prose landed below with a dead strip
-              above AND below: three cards, three silhouettes. */}
+          <div className="flex min-h-11 items-center justify-between gap-2" data-security-title-line="">
+            <h2 className="min-w-0 font-display font-bold leading-tight text-headline-card" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>
+              {t("sec.password")}
+            </h2>
+            <Button
+              size="sm"
+              variant="outline"
+              className="shrink-0"
+              // Reset needs an address to mail the link to. It used to be
+              // enabled-but-inert without one (the handler early-returned in
+              // silence), which reads as a broken button.
+              disabled={!email || resettingPassword}
+              // The name starts with the words on the button, so voice control finds it (WCAG 2.5.3; nightly #4733), and
+              // steps aside while the button says "Sending…".
+              aria-label={resettingPassword ? undefined : socialOnly ? t("sec.emailLinkAria") : t("sec.pwAria")}
+              onClick={async () => {
+                if (!email || resettingPassword) return;
+                setResettingPassword(true);
+                const { error } = await captcha.run((captchaToken) =>
+                  supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: getPublicResetPasswordUrl(), captchaToken }),
+                );
+                setResettingPassword(false);
+                if (error) toast.error(captchaRefusal(error.message) ?? t("sec.pwFailed"));
+                // Say it worked — the only visible change was the button label
+                // flicking back from "Sending…", which reads as nothing happened.
+                else {
+                  // Same event as ForgotPassword (Q2852): the freshness check counts every app-asked recovery email.
+                  track(AhaEvent.PasswordResetSent);
+                  confirmConsequential(t("sec.pwSent", { email }));
+                }
+              }}
+            >
+              {resettingPassword ? t("acct.sending") : socialOnly ? t("sec.emailLink") : t("sec.changePassword")}
+            </Button>
+          </div>
           <p className="text-ds-13 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
             {socialOnly ? t("sec.pwBodySocial") : t("sec.pwBody")}
           </p>
         </div>
-        <Button
-          size="sm"
-          variant="outline"
-          className="shrink-0"
-          // Reset needs an address to mail the link to. It used to be
-          // enabled-but-inert without one (the handler early-returned in
-          // silence), which reads as a broken button.
-          disabled={!email || resettingPassword}
-          // The name starts with the words on the button, so voice control finds it (WCAG 2.5.3; nightly #4733), and
-          // steps aside while the button says "Sending…".
-          aria-label={resettingPassword ? undefined : socialOnly ? t("sec.emailLinkAria") : t("sec.pwAria")}
-          onClick={async () => {
-            if (!email || resettingPassword) return;
-            setResettingPassword(true);
-            const { error } = await captcha.run((captchaToken) =>
-              supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: getPublicResetPasswordUrl(), captchaToken }),
-            );
-            setResettingPassword(false);
-            if (error) toast.error(captchaRefusal(error.message) ?? t("sec.pwFailed"));
-            // Say it worked — the only visible change was the button label
-            // flicking back from "Sending…", which reads as nothing happened.
-            else {
-              // Same event as ForgotPassword (Q2852): the freshness check counts every app-asked recovery email.
-              track(AhaEvent.PasswordResetSent);
-              confirmConsequential(t("sec.pwSent", { email }));
-            }
-          }}
-        >
-          {resettingPassword ? t("acct.sending") : socialOnly ? t("sec.emailLink") : t("sec.changePassword")}
-        </Button>
       </div>
       <TurnstileField ref={captcha.ref} action="password_reset" className="mt-2" />
     </div>

@@ -27,6 +27,18 @@ function lazyShellImages(html) {
   return html.replace(EAGER_IMG, '<img loading="lazy"');
 }
 
+// The emblem names BOTH its files in a shell (ERR-03, audit 12-25). The app draws one plain `src` picked by the screen's
+// density (HelprMark.tsx: a `srcset` on an <img> React throws away keeps the whole old page alive), but a shell is one
+// piece of HTML for every screen, so here the density list does the picking. It is safe here: a shell's <img> is parsed
+// straight into the page and removed from it, which is what releases it.
+const EMBLEM_SRC = /<img\b([^>]*?)\ssrc="([^"]*helpr-logo-)(?:96|256)([^"]*)"([^>]*\bhelpr-emblem h-(\d+)[^>]*)>/g;
+function densityEmblem(html) {
+  return html.replace(EMBLEM_SRC, (_, before, stem, end, after, h) => {
+    const px = Number(h) >= 14 ? 56 : 40; // HelprMark's emblemPx: h-14 is "lg", the bar's h-8 to h-10 is "md"
+    return `<img${before} src="${stem}256${end}" srcSet="${stem}96${end} 1x, ${stem}96${end} ${96 / px}x, ${stem}256${end} ${256 / px}x"${after}>`;
+  });
+}
+
 // ONE H1 IN THE HTML (Q2786, landing audit L026): every shell sits in every route's HTML, so a crawler reading it before
 // JavaScript saw six H1s (the landing hero's, login, signup, jobs, messages, home). The landing's hero keeps its H1
 // (byte-locked to the hero, landingShellMatchesHero); every other shell's heading is drawn as a <div> with the same
@@ -42,7 +54,7 @@ function demoteShellH1(html, shell) {
 export function scopeShellIds(html, shell) {
   if (!/^[a-z]+$/.test(shell)) throw new Error(`scopeShellIds: shell name "${shell}"`);
   const p = `${SHELL_ID_PREFIX}${shell}-`;
-  return demoteShellH1(lazyShellImages(html), shell)
+  return demoteShellH1(densityEmblem(lazyShellImages(html)), shell)
     .replace(ONE, (_, sp, attr, v) => `${sp}${attr}="${p}${v}"`)
     .replace(LIST, (_, sp, attr, v) => `${sp}${attr}="${v.split(/\s+/).filter(Boolean).map((x) => p + x).join(" ")}"`);
 }

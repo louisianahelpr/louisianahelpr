@@ -36,11 +36,13 @@ export default function MySectionSheet({ menu, open, onOpenChange }: { menu: Sec
           <ul className="divide-y divide-border/60">
             {menu.items.map((i) => (
               <li key={i.key}>
-                <Link to={i.to} onClick={close} data-mine-item={i.key} className={ROW}
-                  aria-label={i.count && i.count > 0 ? `${i.label}, ${formatUnreadBadge(i.count)} to do` : i.label}>
+                {/* ERR-14 (audit 12-25): no aria-label. It named the row "Posted" while the row also shows its caption, so voice
+                    control could not find what is on screen (WCAG 2.5.3); the row's own words are its name now. */}
+                <Link to={i.to} onClick={close} data-mine-item={i.key} className={ROW}>
                   <span className="min-w-0 flex-1 text-ds-16 font-semibold text-foreground">{i.label}
                     {i.caption && <span className="block text-ds-13 font-normal text-muted-foreground" data-mine-caption={i.key}>{i.caption}</span>}</span>
                   {i.quiet !== undefined && i.quiet > 0 && <span aria-hidden className="tabular-nums text-ds-14 text-muted-foreground">{i.quiet}</span>}
+                  {i.count !== undefined && i.count > 0 && <span className="sr-only">{`, ${formatUnreadBadge(i.count)} ${tr("nav.toDo")}`}</span>}
                   {i.count !== undefined && i.count > 0 && (
                     <span aria-hidden data-mine-count={i.key} className="min-w-[20px] h-5 rounded-full px-1.5 text-ds-11 font-bold leading-5 text-center" style={{ background: "hsl(var(--alert))", color: "#fff" }}>
                       {formatUnreadBadge(i.count)}

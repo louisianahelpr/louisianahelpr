@@ -45,7 +45,9 @@ describe("the Your page card is never held behind the activity read (home and /p
     // The side column itself is not gated on the hold, and nothing between its start and the card is.
     const before = home.slice(Math.max(0, side - 40), side);
     expect(before).not.toContain(HOLD);
-    expect(home.slice(side, card)).not.toContain(HOLD);
+    // It is always mounted, so its read and its paint never wait. UI-07 (audit 12-25): on a phone's first visit it is out of
+    // sight while the column above it is held (it was the block that jumped); the desktop side column shows it at once.
+    expect(home.slice(side, card).replace('${holdBelowNextUp ? " max-xl:hidden" : ""}', "")).not.toContain(HOLD);
     // The side blocks that do wait come after the card.
     const held = home.indexOf(`{${HOLD} && <HeldBlocksSkeleton side />}`);
     expect(held).toBeGreaterThan(card);

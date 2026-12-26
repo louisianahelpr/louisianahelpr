@@ -7,7 +7,7 @@
  *
  * @mutate src/lib/guideShell.mjs |   for (const li of rows.slice(GUIDE_SHELL_ROWS)) li.remove(); |   void rows;
  * @mutate src/lib/guideShell.mjs |   for (const el of [...page.querySelectorAll(".gg-layout > :not(.gg-main)")]) el.remove(); |   void page;
- * @mutate src/lib/guideShell.mjs |   const page = html.replace(/<div\s+id="boot-loader"[^>]*>/, (open) => `${open}${guideShellOverlay(shell.html, css)}`); |   const page = html;
+ * @mutate src/lib/guideShell.mjs |   const page = html.replace(/<div\s+id="boot-loader"[^>]*>/, (open) => `${open}${guideShellOverlay(markup, css)}`); |   const page = html;
  * @mutate src/boot/guideShellHandoff.ts |   if (!/^\/gift-guides(\/[^/]+)?$/.test(path) \|\| signedIn \|\| !plain \|\| startsSpanish(doc)) { |   if (!/^\/gift-guides(\/[^/]+)?$/.test(path) \|\| !plain \|\| startsSpanish(doc)) {
  * @mutate src/boot/guideShellHandoff.ts |   doc.body.appendChild(el); |   void doc.body;
  * @mutate src/boot/guideShellHandoff.ts |   setTimeout(() => {\n    // Audit 12-1: a visitor who scrolled |   void (() => {\n    // Audit 12-1: a visitor who scrolled
@@ -20,7 +20,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 const parse = (html: string) => new DOMParser().parseFromString(html, "text/html");
 import { blankComments } from "./helpers/blankNonCode";
-import { GUIDE_SHELL_ID, GUIDE_SHELL_PRELOADS, GUIDE_SHELL_ROWS, trimGuideMarkup, withGuideShell } from "@/lib/guideShell.mjs";
+import { GUIDE_SHELL_ID, GUIDE_SHELL_PRELOADS, GUIDE_SHELL_ROWS, trimGuideMarkup, withGuideShell, withoutEndedCards } from "@/lib/guideShell.mjs";
 import { GUIDE_SHELL_ELEMENT_ID, SHELL_MAX_MS, adoptGuideShell } from "@/boot/guideShellHandoff";
 import { dropGuideShell } from "@/boot/guideShellDrop";
 import { GUEST_NO_WARM_PAGE } from "@/lib/routePrefetch";
@@ -85,6 +85,24 @@ describe("the guide's first screen in the HTML (audit 11-30 #9)", () => {
     expect(out).toContain("#boot-loader>.boot-stack");
     expect(withGuideShell(html, null, ".gg{}")).toBe(html);
     expect(withGuideShell(html, shell, "")).toBe(html);
+  });
+
+  // UI-09 (audit 12-25).
+  // @mutate src/lib/guideShell.mjs | (Date.parse(until) <= now ? "" : card) | (Date.parse(until) <= now ? card : card)
+  it("a card whose last day has passed since the build is left out of the page the server sends", async () => {
+    const { lastMinuteEnds, lastMinuteOn } = await import("@/content/giftGuideShipping");
+    const built = new Date("2026-12-25T18:00:00Z");
+    const until = lastMinuteEnds(built);
+    // The end is the first moment the app itself stops drawing the card.
+    expect(lastMinuteOn(new Date(Date.parse(until) - 1000))).toBe(true);
+    expect(lastMinuteOn(new Date(until))).toBe(false);
+    const card = `<aside class="gg-helpr" data-gift-last-minute-card="" data-lh-until="${until}"><b>Last-minute Christmas gifts</b></aside>`;
+    const page = `<h1>Gift guides</h1>${card}<aside class="gg-helpr">25 Days</aside><p>covers</p>`;
+    expect(withoutEndedCards(page, built.getTime())).toBe(page);
+    expect(withoutEndedCards(page, Date.parse(until))).toBe(`<h1>Gift guides</h1><aside class="gg-helpr">25 Days</aside><p>covers</p>`);
+    const html = `<html><head></head><body><div id="root"><div id="boot-loader" role="status"></div></div></body></html>`;
+    expect(withGuideShell(html, { html: page, preloads: [] }, ".gg{}", Date.parse(until))).not.toContain("Last-minute");
+    expect(src("src/pages/info/giftGuides/LastMinuteCard.tsx")).toContain("data-lh-until={lastMinuteEnds(now)}");
   });
 
   it("survives React's first commit only for a signed-out plain visit to a guide, never past SHELL_MAX_MS", () => {

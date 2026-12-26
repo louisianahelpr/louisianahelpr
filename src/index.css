@@ -4247,6 +4247,13 @@ html.senior-mode [data-card-title] {
 html.senior-mode [data-card-place] { flex-direction: column; }
 html.senior-mode [data-card-place] [data-card-sep] { display: none; }
 html.senior-mode [data-card-place] [data-card-condition] { white-space: normal; overflow: visible; text-overflow: clip; }
+/* UI-10 (audit 12-25): beside the map on a small laptop the condition and the distance do not fit one line either
+   ("Li... · About 1 mi"), so they take two there as well, and the condition is read whole. */
+@media (min-width: 900px) and (max-width: 1299.98px) {
+  [data-browse-split] [data-card-place] { flex-direction: column; }
+  [data-browse-split] [data-card-place] [data-card-sep] { display: none; }
+  [data-browse-split] [data-card-place] [data-card-condition] { white-space: normal; }
+}
 
 /* The horizontal twin of that defect — `truncate` eating words at 14px that
    were fully visible at 11px — is NOT fixed here, and the attempt is recorded
@@ -5015,6 +5022,44 @@ html.senior-mode *::after {
   object-fit: contain;
 }
 
+/* UI-01 (audit 12-25): the same launch mark while a route's code is on its way, once the wait has lasted 600 ms
+   (RouteSuspenseFallback.tsx sets the delay). Size, place, colours and motion are index.html's #boot-loader's, and its
+   two keyframes are used by name, so the boot loader and this read as one loader that stays until the page is there. */
+.route-wait {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  opacity: 0;
+  animation: boot-progress-in 240ms ease-out 600ms forwards;
+}
+.route-wait-stack { position: relative; }
+.route-wait .boot-h-mark { background: url("/boot-h.webp") center / contain no-repeat; }
+[data-theme="dark"] .route-wait .boot-h-mark { background-image: url("/boot-h-dark.webp"); }
+.route-wait-bar {
+  position: absolute;
+  top: calc(100% + 18px);
+  left: 50%;
+  width: 112px;
+  height: 3px;
+  margin-left: -56px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: hsl(var(--bark) / 0.16);
+}
+.route-wait-bar > div {
+  width: 40%;
+  height: 100%;
+  border-radius: inherit;
+  background: hsl(var(--bark));
+  animation: boot-progress-slide 1.3s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .route-wait-bar > div { width: 50%; animation: none; }
+}
+
 /* ── Small modern tweaks (owner 2026-10-18, approved on the mock-ups in
    wip/design-tweaks-mock). Same olive/rust tokens and Montserrat; Bodoni
    stays on the landing H1 only. ── */
@@ -5090,6 +5135,14 @@ label[for].bg-card,
   border-bottom-color: hsl(var(--border)) !important;
 }
 [data-feed-card][data-feed-row] > div { border-radius: 0; }
+/* UI-04 (audit 12-25): the row above has no box-shadow, and the card's focus ring IS a box-shadow, so a keyboard user
+   could not see which job was selected. An outline, drawn inside the row (its neighbours would cover one outside it).
+   Guard: src/test/jobsHairlineRows.test.tsx. */
+[data-feed-card][data-feed-row]:focus-visible {
+  outline: 2px solid hsl(var(--ring)) !important;
+  outline-offset: -2px;
+  border-radius: 8px !important;
+}
 :root[data-theme="dark"] [data-feed-card][data-feed-row] { background-color: transparent !important; }
 [data-feed-card][data-feed-row] .job-cat-label { padding: 0; }
 :root[data-theme="dark"] .liquid-glass,
@@ -5333,6 +5386,10 @@ html.web-desktop .chip-row > button {
 }
 
 /* T8 — press: cards and buttons dip to 97% under the finger (Reduce Motion: no movement). */
+/* Not a button whose tap area is stretched over its whole row (`after:absolute after:inset-0`: a notice's title, UI-19).
+   Any transform makes the button the box its own ::after is measured from, so the moment the finger went down the tap
+   area shrank to the title and the release missed it. `:where` keeps the rule's weight as it was.
+   Guard: src/test/stretchedTapKeepsItsReach1226.test.ts. */
 @media (prefers-reduced-motion: no-preference) {
   [data-feed-card], [data-activity-card], button {
     transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
@@ -5340,12 +5397,12 @@ html.web-desktop .chip-row > button {
   /* Compose the Tailwind translate back in: a bare scale() would replace a
      centred X's -translate-y-1/2 and drop it out from under the finger
      (src/test/pressKeepsTranslate.test.ts, owner 2026-10-01 dead search X). */
-  [data-feed-card]:active, [data-activity-card]:active, button:active {
+  [data-feed-card]:active, [data-activity-card]:active, button:where(:not([class~="after:inset-0"])):active {
     transform: translate(var(--tw-translate-x, 0), var(--tw-translate-y, 0)) scale(0.97);
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  button:active, [data-feed-card]:active, [data-activity-card]:active {
+  button:where(:not([class~="after:inset-0"])):active, [data-feed-card]:active, [data-activity-card]:active {
     transform: translate(var(--tw-translate-x, 0), var(--tw-translate-y, 0)) !important;
   }
 }
@@ -5379,6 +5436,14 @@ html body .app-top-bar h1.text-page-title {
    The title card above drops its corner for the same reason: on the desktop website it cut the first tab's underline. */
 .container:has(> div > .page-title-card .app-top-bar) .page-panel { border-width: 0 !important; border-radius: 0 !important; }
 .container:has(> div > .page-title-card .app-top-bar) { padding-top: 0 !important; }
+
+/* UI-10 (audit 12-25): from 900 to 1299px Declutter's five or six tabs share their row with "Filters" and "Declutter settings", so
+   Wanted and Free were cut off. The two controls keep their icon, name and tooltip there; their words come back at 1300. */
+@media (max-width: 1299.98px) {
+  [data-testid="section-tabs"]:has(.section-tabs-dense) :is([data-filters-word], [data-top-bar-word="settings"]) {
+    display: none;
+  }
+}
 
 /* THE EXPLORE HEADER IS STEADY (owner, 2026-10-22: "header doesn't collapse ... 3px header nudge = jumpy";
    2026-10-23: "this was about the top nav not scrolling well"). The iOS large-title rules above turn the title

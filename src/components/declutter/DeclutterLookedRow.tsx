@@ -11,13 +11,15 @@ import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enDeclBrowse";
 import "@/lib/i18n/enDeclBrowseHow";
-import { DECLUTTER_ROW, DECLUTTER_ROW_FULL } from "./DeclutterSkeletons";
+import { DECLUTTER_ROW, DECLUTTER_ROW_FULL, DECLUTTER_ROW_MAP } from "./DeclutterSkeletons";
 
-export default function DeclutterLookedRow({ category, items, card, full, firstN }: {
+export default function DeclutterLookedRow({ category, items, card, full, map, firstN }: {
   category: string;
   items: DeclutterItem[];
   card: (item: DeclutterItem, n: number) => ReactNode;
   full: boolean;
+  /** The list sits beside the map (desktop). */
+  map: boolean;
   /** The slot number of this row's first card (the rows above it come first). */
   firstN: number;
 }) {
@@ -28,7 +30,7 @@ export default function DeclutterLookedRow({ category, items, card, full, firstN
   return (
     <section data-looked-row="" className="space-y-2" aria-label={title}>
       <h2 className="text-base font-semibold">{title}</h2>
-      <ul className={full ? DECLUTTER_ROW_FULL : DECLUTTER_ROW}>
+      <ul className={full ? DECLUTTER_ROW_FULL : map ? DECLUTTER_ROW_MAP : DECLUTTER_ROW}>
         {items.map((it, n) => (
           <li key={it.id} className="min-w-0 snap-start">{card(it, firstN + n)}</li>
         ))}

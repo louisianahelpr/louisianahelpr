@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
+import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState, type ComponentType } from "react";
 import { removeShellOncePainted } from "@/components/landing/landingShell";
 import { HOME_SHELL_ID } from "@/components/landing/homeShell";
 import { greetingDate, greetingFor, readGreetingName, saveGreetingName } from "@/lib/homeGreetingShell.mjs";
@@ -142,6 +142,10 @@ function HomeDashboardScreen() {
   const posterFirst = usePosterFirstJob(user?.id, !!firstJob && !firstJob.isNew);
   const posterCardShows = !!firstJob && !firstJob.isNew && !!posterFirst.data?.posted && !posterFirst.data.finished;
   const holdBelowNextUp = useHoldWhileFirstVisitReads(firstVisit && (summary.todosLoading || !!money.pending));
+  // UI-07 (audit 12-25): on that first visit the Needs you card grows from its loading lines to up to three to-dos (305 to
+  // 660px at 375), and everything drawn under it by then jumped ~350px, so a tap could land on the wrong thing. Nothing a
+  // member can tap is drawn under it until the to-dos are in; it then arrives once, in place.
+  const holdUnderNextUp = useHoldWhileFirstVisitReads(firstVisit && summary.todosLoading);
   // Page settle (builder3g-1115 handoff, shift 2): the section chips are the last blocks on the page, so they wait for
   // their late "near you" counts (capped at ARRIVAL_CAP_MS from when they would first show) and then paint once; a count
   // arriving after the chips painted wrapped "Declutter · N items near you" onto a new row and moved Shops with it.
@@ -399,11 +403,16 @@ function HomeDashboardScreen() {
             {/* UX-5: the poster's first week (posted, hired, approved) until a posted job is finished. FTU-0075 (fix queue
                 12-03): directly under Needs you, where homeTopSettled.ts holds its room (its read is waited for before
                 anything below the greeting draws), and Get started is not drawn while it shows. */}
+            {!holdUnderNextUp && <>
             {firstJob && !firstJob.isNew && <PosterFirstJobCard userId={user?.id} />}
             {!welcome && !posterCardShows && guide(false)}
             {pageHiddenUpTop && profile?.handle && <YourPageLink knownHandle={profile.handle} name={first ?? null} className="xl:hidden" line />}
+            </>}
 
+            {/* Keyed by the to-dos: when they land, the bones are drawn anew under the list, never slid down the screen. */}
+            <Fragment key={holdUnderNextUp ? "under-loading" : "under-list"}>
             {holdBelowNextUp && <HeldBlocksSkeleton />}
+            </Fragment>
             {!holdBelowNextUp && <>
             {/* LIVE NOW (spec v2 §5.1): only while a job of mine, either side, is happening. Directly BELOW Next up
                 (owner decision 11-09, F204, reversing board 165's "above"): it comes with the activity reads, after Next up
@@ -517,14 +526,16 @@ function HomeDashboardScreen() {
               same liquid-glass card as Needs you and Get started (empty:hidden: nothing in it yet draws no empty box); the
               held bones and the money tiles follow it, cards of their own. */}
           <section data-home-side className="flex flex-col gap-section min-w-0" aria-label={t("home.yourSections")}>
-            <div data-home-side-card="" className="liquid-glass p-card flex flex-col gap-2 min-w-0 empty:hidden">
+            <div data-home-side-card="" className={`liquid-glass p-card flex flex-col gap-2 min-w-0 empty:hidden${holdBelowNextUp ? " max-xl:hidden" : ""}`}>
             {/* Owner request 11-05: "add their URL to the home page somewhere so they can easily find it to share". The
                 handle comes from the profile row Home already has, so this makes no request; outline buttons only, so
                 Home keeps its one primary action. Owner 11-10: the card sits at the TOP of the right column.
                 Home LCP (lead 11-15, cwv-lab Slow 4G + 4x 375, test poster): the card is /home's largest paint, and it
                 was held with the blocks below Next up until the activity read answered (8.1 s for an 831-job poster)
                 although its own read had answered at 5.5 s. It is drawn as soon as the handle is known; only the
-                blocks that wait on the activity read are held. Guard: src/test/homeYourPageNotHeld.test.ts. */}
+                blocks that wait on the activity read are held. Guard: src/test/homeYourPageNotHeld.test.ts.
+                UI-07 (audit 12-25): below 1280px this card sits UNDER the main column, so while that column's blocks are held
+                (a first visit only) the card keeps out of sight there; painted early, it was the block that jumped. */}
             {profile?.handle && <YourPageLink knownHandle={profile.handle} name={first ?? null} className={pageHiddenUpTop ? "mb-2 max-xl:hidden" : "mb-2"} line />}
             {!holdBelowNextUp && <>
             <div className="flex items-baseline justify-between px-1">

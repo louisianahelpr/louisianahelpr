@@ -34,7 +34,7 @@ import { COMPACT_TOP_ROW } from "@/components/sections/browseHeaderSpacing";
  */
 function JobsHeaderBones() {
   return (
-    <div className="explore-header flex flex-col gap-1" aria-hidden>
+    <div className="explore-header w-full flex flex-col gap-1" aria-hidden>
       {/* The section header's top row. On the DESKTOP WEBSITE it is the settled bar itself: the real "Jobs" title in
           the global top bar with its soft "+ Post a job", no back arrow (owner 2026-10-28: the loading frame draws exactly the settled
           header; src/test/sectionLoadingHeaderIsSettled.test.tsx), then the tabs row. On a phone (the Vinted header,

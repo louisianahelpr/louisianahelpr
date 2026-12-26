@@ -216,6 +216,11 @@ const CONVERTED = [
   "src/components/profile/earningsTab/WalletCard.tsx",
   "src/components/money/MoneyHelp.tsx",
   "src/components/profile/PasswordResetCard.tsx",
+  // UI-25 (audit 12-25): Tips and approvals, and the counts on a member's page (aut.* and up.* in enAccount.ts).
+  "src/pages/profile/AutoTip.tsx",
+  "src/pages/profile/AutoTipExample.tsx",
+  "src/pages/user/AtAGlanceCard.tsx",
+  "src/pages/user/UserProfileLoadingBody.tsx",
   "src/components/notificationPreferences/MessagePreviewRow.tsx",
   "src/components/notificationPreferences/SavedHelprNudgeCard.tsx",
   "src/components/notificationPreferences/QuoteRemindersRow.tsx",
@@ -424,6 +429,8 @@ const ALLOWED: Record<string, string[]> = {
   "src/components/declutter/SellOneScreen.tsx": ["Being written", "Answered"],
   // The heading value the category list is keyed by (HEADING_KEY maps it to its words).
   "src/components/declutter/CategoryDrillDown.tsx": ["Hobbies and fun"],
+  // UI-25: the error reports' source tags and an Error's own text, never shown (the member reads the toast beside them).
+  "src/pages/profile/AutoTip.tsx": ["AutoTip.save", "AutoTip update matched no rows", "AutoTip.save", "AutoTip.pill", "AutoTip switch update matched no rows", "AutoTip.toggle", "AutoTip.release"],
   "src/pages/home/HomeDashboard.tsx": ["SmsPhonePrompt"],
   // The English / Español line's optionalLazy source tag (a report tag, never shown; land #5177 moved it out of /login's first paint).
   "src/pages/auth/Login.tsx": ["LanguageToggle"],
@@ -483,12 +490,12 @@ const ALLOWED: Record<string, string[]> = {
  * FTU-1130 / FTU-1610 (fix queue Q3-34): a boot piece reads the dictionary as wordInLang("key", "English") (or its
  * alias wl), because enScreens has not loaded yet when it draws. Its English is the dictionary's own word, not written-in
  * words, ONLY when the key has its Spanish in es.ts and the English matches en.ts word for word (a `${...}` stands for
- * a {var}). A made-up key, a key with no Spanish, or English that drifted from the dictionary stays flagged.
+ * a {var}, and wordInLang fills a {var} the English carries itself, inLang.ts). A made-up key, a key with no Spanish, or English that drifted from the dictionary stays flagged.
  */
 const EN_WORDS = en as Record<string, string>;
 const ES_WORDS = es as Record<string, string>;
 const sameWords = (literal: string, word: string) =>
-  literal.replace(/\$\{[^}]*\}/g, "{}") === word.replace(/\{\w+\}/g, "{}");
+  literal.replace(/\$?\{[^}]*\}/g, "{}") === word.replace(/\{\w+\}/g, "{}");
 function blankDictionaryFallbacks(code: string): string {
   return code.replace(
     /\b(wl|wordInLang)\(\s*"([\w.]+)"\s*,\s*(?:"([^"\n]*)"|'([^'\n]*)'|`([^`\n]*)`)/g,

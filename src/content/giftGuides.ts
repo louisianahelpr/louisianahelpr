@@ -385,6 +385,8 @@ const giftGuidesEnglish = {
   ],
   /** The left menu's group headings (owner 11-21: "guides, deals, free, make it fun should all be their own section"). */
   sideHeads: { guides: "Guides", deals: "Deals", free: "Free printables", louisiana: "Louisiana" },
+  /** UI-19 (audit 12-25): what the + beside Kids opens, read by screen readers only. */
+  sideKidsThemes: "Kids guides by theme",
   sideHolidayHub: "Holiday lights & events",
   /** V-541 (fix queue 12-03 Q3-08): the gray words under that row. V-029/V-036: the row itself now says what the page is, the footer's words. */
   sideHolidayHubSub: "Around Louisiana",

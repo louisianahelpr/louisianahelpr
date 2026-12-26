@@ -10,7 +10,7 @@
  *
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | <details open={onKids}> | <details open>
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx |   const onKids = open === "kids" \|\| isKidsTheme(open ?? ""); |   const onKids = open === "kids";
- * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | <summary>{row(g)}</summary><ul data-gift-side-themes=""> | {row(g)}<ul data-gift-side-themes="">
+ * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | {row(g)}<details open={onKids}><summary> | <details open={onKids}><summary>{row(g)}
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg summary::-webkit-details-marker{display:none} | .gg-side summary::-webkit-details-marker{display:none}
  */
 import { readFileSync } from "node:fs";
@@ -36,10 +36,13 @@ const kids = (c: HTMLElement) => c.querySelector<HTMLDetailsElement>("[data-gift
 describe("the guides menu: themed guides fold under Kids (owner 11-24)", () => {
   it("the theme rows are nested in Kids' disclosure, one per live theme, never beside Her / Him / Kids", () => {
     const c = menuAt(null);
-    const top = [...c.querySelectorAll("[data-gift-side-guides] > li > a[data-gift-side], [data-gift-side-guides] > li > details > summary > a[data-gift-side]")].map((a) => a.getAttribute("data-gift-side"));
+    const top = [...c.querySelectorAll("[data-gift-side-guides] > li > a[data-gift-side]")].map((a) => a.getAttribute("data-gift-side"));
     expect(top).toEqual(["", "her", "him", "kids"]);
     const d = kids(c);
-    expect(d.querySelector(":scope > summary > a[data-gift-side='kids']")).not.toBeNull();
+    // UI-19 (audit 12-25): the Kids link and the + are neighbours in one row, never a link inside the summary.
+    expect(d.parentElement!.querySelector(":scope > a[data-gift-side='kids']")).not.toBeNull();
+    expect(d.querySelectorAll("summary a, summary button")).toHaveLength(0);
+    expect(d.querySelector("summary")!.textContent).toBe("Kids guides by theme");
     const nested = [...d.querySelectorAll(":scope > ul[data-gift-side-themes] > li > a")].map((a) => a.getAttribute("data-gift-side"));
     expect(nested).toEqual([...THEME_GUIDES_1124]);
     expect(nested.length).toBeGreaterThan(5);

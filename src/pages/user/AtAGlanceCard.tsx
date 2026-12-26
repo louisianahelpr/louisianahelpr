@@ -1,5 +1,6 @@
 // `Sprout` went with the new-member fallback (2026-09-19) — see the block
 // where it used to render, below the cells array.
+import { wordInLang } from "@/lib/i18n/inLang";
 import {
   Star,
   ClipboardList,
@@ -76,6 +77,8 @@ type Cell = {
   tone?: string;
   onClick?: () => void;
   selected?: boolean;
+  /** The rating tile with no rating yet ("New", in the reader's language): its star stays hollow. */
+  unrated?: boolean;
 };
 
 /** One metric cell — big value, quiet label. The only shape in this grid. */
@@ -91,7 +94,7 @@ const MetricCell = ({ cell, className }: { cell: Cell; className?: string }) => 
           className="w-4 h-4 shrink-0"
           style={{
             color: cell.selected ? "hsl(var(--parchment))" : "hsl(var(--bark))",
-            ...(cell.key === "rating" && cell.value !== "New" ? { fill: "currentColor" } : {}),
+            ...(cell.key === "rating" && !cell.unrated ? { fill: "currentColor" } : {}),
           }}
         />
         <span
@@ -275,11 +278,11 @@ export const AtAGlanceCard = ({
           key: "rating",
           icon: Star,
           value: stats.avgRating.toFixed(1),
-          label: `${stats.reviewCount} review${stats.reviewCount === 1 ? "" : "s"}`,
+          label: stats.reviewCount === 1 ? wordInLang("up.review1", "1 review") : wordInLang("up.reviewN", "{n} reviews", { n: stats.reviewCount }),
           onClick: onToggleReviews,
           selected: showReviews,
         }
-      : { key: "rating", icon: Star, value: "New", label: declutterReviewCount > 0 ? "No job reviews yet" : "No reviews yet" },
+      : { key: "rating", icon: Star, value: wordInLang("up.new", "New"), unrated: true, label: declutterReviewCount > 0 ? wordInLang("up.noJobReviews", "No job reviews yet") : wordInLang("up.noReviews", "No reviews yet") },
 
     // ── 2. Jobs completed ──
     // Completed before posted (most-to-least-important order): work someone
@@ -288,7 +291,7 @@ export const AtAGlanceCard = ({
       key: "worked",
       icon: Hammer,
       value: String(workedJobsCount),
-      label: "Jobs completed",
+      label: wordInLang("jt.record.jobsCompleted", "Jobs completed"),
       ...(workedJobsCount > 0 ? { onClick: onToggleWorked, selected: showWorkedJobs } : {}),
     },
 
@@ -297,7 +300,7 @@ export const AtAGlanceCard = ({
       key: "posted",
       icon: ClipboardList,
       value: String(postedJobsCount),
-      label: "Jobs posted",
+      label: wordInLang("up.jobsPosted", "Jobs posted"),
       ...(postedJobsCount > 0 ? { onClick: onTogglePosted, selected: showPostedJobs } : {}),
     },
 
@@ -324,7 +327,7 @@ export const AtAGlanceCard = ({
     //
     // Not a button — there is no panel behind it. It used to be a quiet line
     // under the bio in ProfileHeaderCard.
-    { key: "together", icon: Users, value: String(mutualJobsCount), label: "Worked together" },
+    { key: "together", icon: Users, value: String(mutualJobsCount), label: wordInLang("up.together", "Worked together") },
   ];
 
   /* ── WHY FOUR AND NOT FIVE ───────────────────────────────────────────
@@ -443,7 +446,7 @@ export const AtAGlanceCard = ({
   // Q2478 (owner 2a, 2026-10-29): ONE trust line under the four tiles, which stay exactly as they are.
   const trustStats = { completedJobs: workedJobsCount, onTimeRate: onTimeArrivalRate, repeatHirePercent, repeatClientSample };
   return (
-    <section aria-label="At a glance">
+    <section aria-label={wordInLang("up.glance", "At a glance")}>
       {/* EXACTLY FOUR TILES: two-up on a phone, one row of four from `sm`.
           The `md:grid-cols-5` track and its fifth-tile span went with
           Cancelled — a five-tile row is no longer reachable, and a branch

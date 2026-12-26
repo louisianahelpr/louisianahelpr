@@ -346,6 +346,25 @@ describe("fetchConversations — viewerIsAssignedHelper mirrors can_message_in_j
     expect(convo.viewerIsAssignedHelper).toBe(true);
   });
 
+  // UI-05 (audit 12-25).
+  // @mutate src/pages/messages/messagesData/loadConversations.ts | hiredLater ? hiredLater.known : await hiredRead | hiredLater ? await hiredRead : await hiredRead
+  it("with someone to tell later, the list does not wait for my applications, and they are told when it lands", async () => {
+    hiddenJob({ id: "job-1", title: "Mow a corner lot", status: "open", customer_id: POSTER, helper_id: ME, offered_to_helper_id: null });
+    const base = rpcMock.getMockImplementation()!;
+    let answer: (v: unknown) => void = () => {};
+    rpcMock.mockImplementation((fn: string, args: unknown) =>
+      fn === "get_jobs_for_my_applications" ? new Promise((ok) => { answer = ok; }) : base(fn, args));
+    const found = vi.fn();
+    const [convo] = await fetchConversations(ME, thumbRef(), { known: new Set(), found });
+    expect(convo.viewerIsAssignedHelper).toBe(false); // the read is still out
+    expect(found).not.toHaveBeenCalled();
+    answer({ data: [{ id: "job-1", helper_id: ME }], error: null });
+    await vi.waitFor(() => expect(found).toHaveBeenCalledWith(new Set(["job-1"])));
+    // A refetch starts from what is known, so an open chat is never locked again while it asks.
+    const [again] = await fetchConversations(ME, thumbRef(), { known: new Set(["job-1"]), found });
+    expect(again.viewerIsAssignedHelper).toBe(true);
+  });
+
   it("stays FALSE for an applicant on a hidden job who was not hired", async () => {
     hiddenJob({ id: "job-1", title: "Mow a corner lot", status: "open", customer_id: POSTER, helper_id: null, offered_to_helper_id: null });
     const base = rpcMock.getMockImplementation()!;

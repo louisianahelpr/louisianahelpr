@@ -102,10 +102,10 @@ describe("the wait frame is UserProfile's own loading frame (source parity)", ()
     expect(page).toContain('const OWN_PROFILE_TITLE = "Public profile";');
     // V-007 (fix queue 12-3 Q3-04): your own hidden page is titled "Your profile" once its page read says so;
     // useMyPageHidden is false while that read loads, so the loading frame's own title is OWN_PROFILE_TITLE, the wait's.
-    expect(page).toContain('const ownTitle = pageHidden ? t("yp.you.yourProfile") : OWN_PROFILE_TITLE;');
-    expect(page).toContain('isOwnProfile ? ownTitle : "Profile"');
+    expect(page).toContain('const ownTitle = pageHidden ? t("yp.you.yourProfile") : wordInLang("up.own", OWN_PROFILE_TITLE);');
+    expect(page).toContain('isOwnProfile ? ownTitle : wordInLang("up.title", "Profile")');
     expect(read("src/components/profile/useMyPageHidden.ts")).toContain("return !!handle && data === null;");
-    expect(wait).toContain('own ? "Public profile" : "Profile"');
+    expect(wait).toContain('own ? wordInLang("up.own", "Public profile") : wordInLang("up.title", "Profile")');
     expect(page).toMatch(/<UserProfileLoadingBody \/>/);
     expect(wait).toContain("<UserProfileLoadingBody />");
   });

@@ -10,7 +10,7 @@
  * @mutate src/components/GiftGuidesPromo.tsx |   if (where === "home" \|\| where === "landing") { |   if (false) {
  * @mutate src/pages/home/HomeDashboard.tsx |         {promoShows && <Suspense fallback={<div aria-hidden data-gift-promo-hold="" className="h-14 sm:h-12" />}><GiftGuidesPromo where="home" giveawayLink={!giveawayShows && giveawayLinkShows(isNativePlatform)} /></Suspense>}\n | \n
  * @mutate src/pages/home/HomeDashboard.tsx | <Suspense fallback={<div aria-hidden data-gift-promo-hold="" className="h-14 sm:h-12" />}> | <Suspense fallback={null}>
- * @mutate src/pages/home/HomeDashboard.tsx | <div data-home-side-card="" className="liquid-glass p-card flex flex-col gap-2 min-w-0 empty:hidden"> | <div data-home-side-card="" className="flex flex-col gap-2 min-w-0">
+ * @mutate src/pages/home/HomeDashboard.tsx | <div data-home-side-card="" className={`liquid-glass p-card flex | <div data-home-side-card="" className={`flex
  */
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";

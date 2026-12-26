@@ -4,7 +4,6 @@
  * comes in as the model; it holds no state of its own.
  */
 import { ListRow } from "@/components/ui/ListRow";
-import { type KeyboardEvent as ReactKeyboardEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { prefetchOnIntent } from "@/components/notificationPanel/notificationFeed";
 import { BellRing, CheckCheck, ChevronRight, MessageSquare, Settings } from "lucide-react";
@@ -95,8 +94,10 @@ export function NotificationPanelView({
       <Button type="button" variant="ghost" size="sm" onClick={markAllRead} data-testid="mark-all-read"
         className="shrink-0 px-2 tracking-normal focus-visible:ring-[hsl(var(--bark))]" style={{ color: "hsl(var(--bark))" }}>
         {/* F445 (audit 11-10): the action read as plain text; the check icon marks it as a button. */}
-        <CheckCheck className="w-4 h-4 mr-1" aria-hidden />
-        {t("notif.markAllRead")}
+        <CheckCheck className="w-4 h-4" aria-hidden />
+        {/* UI-03 (audit 12-25): on the Inbox tab of a phone it is the icon (its words stay its name), so it no longer
+            cuts the "Unread" chip beside it. */}
+        <span className={inline ? "max-[479px]:sr-only" : undefined}>{t("notif.markAllRead")}</span>
       </Button>
     ) : undefined;
   // FTU-0494 (audit 12-03): the switches that stop a kind of notice sit under You > Notifications; the list and the
@@ -148,10 +149,14 @@ export function NotificationPanelView({
   // V-291 (visual audit 12-3): on the Inbox page the way to phone alerts was a small link under the whole list (about
   // 3,300px down on a phone). It is a card at the top now, saying what the alerts are for; it goes once they are on.
   const inlinePushCard = inline && showPushRow ? (
-    <div data-notif-push-card="" className="mt-3 mb-1 flex items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3">
-      <BellRing className="w-5 h-5 shrink-0" style={{ color: "hsl(var(--bark))" }} aria-hidden />
-      <p className="min-w-0 flex-1 font-sans text-ds-14 leading-snug" style={{ color: "hsl(var(--ink-deep))" }}>{t("notif.pushWhy")}</p>
-      <Button type="button" variant="primary" size="sm" onClick={enablePush} className="shrink-0 rounded-full">
+    // UI-03 (audit 12-25): the button sat over the end of the sentence with Bigger text on, in Spanish and at 320. The
+    // sentence keeps at least 18rem; without room for both, the button takes its own full-width line under it.
+    <div data-notif-push-card="" className="mt-3 mb-1 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3">
+      <div className="flex min-w-0 grow-[999] basis-72 items-center gap-3">
+        <BellRing className="w-5 h-5 shrink-0" style={{ color: "hsl(var(--bark))" }} aria-hidden />
+        <p className="min-w-0 flex-1 font-sans text-ds-14 leading-snug" style={{ color: "hsl(var(--ink-deep))" }}>{t("notif.pushWhy")}</p>
+      </div>
+      <Button type="button" variant="primary" size="sm" onClick={enablePush} className="grow rounded-full">
         {t("notif.turnOnPush")}
       </Button>
     </div>
@@ -261,10 +266,16 @@ export function NotificationPanelView({
                     const renderRow = (n: Notification, more: Notification[] = [], jobsPosted = false, similar = false) => {
                       /* A row only DRESSES as a control when a tap on it does
                          something (see `isActionable`). When it doesn't, every
-                         part of the promise comes off together — the role, the
-                         tab stop, the pointer cursor, the press feedback and
-                         the handlers — because leaving any one of them behind
-                         still tells the user "press me". The row keeps its
+                         part of the promise comes off together — the button,
+                         the pointer cursor, the press feedback and the
+                         handler — because leaving any one of them behind
+                         still tells the user "press me".
+                         UI-19 (audit 12-25): the control is the TITLE, a real
+                         button whose tap area (::after) covers the row. The
+                         row used to be the button, with "Read more" and the
+                         quick actions as buttons inside it, which a screen
+                         reader cannot announce (axe nested-interactive). They
+                         are its neighbours now, drawn above the tap area. The row keeps its
                          padding and min-height so the list rhythm is
                          unchanged; only the affordance goes. */
                       const actionable = jobsPosted || isActionable(n);
@@ -274,41 +285,48 @@ export function NotificationPanelView({
                         ? () => { more.forEach((m) => { if (!m.read) void markAsRead(m.id); }); setOpen(false); navigate(JOBS_POSTED_HREF); }
                         : () => handleClick(n);
                       const rowProps = {
-                        "data-record-id": n.id, role: actionable ? "button" : undefined, // id: press-every-control's row identity
-                        tabIndex: actionable ? 0 : undefined,
-                        onClick: actionable ? onTap : undefined,
-                        onKeyDown: actionable
-                          ? (e: ReactKeyboardEvent) => {
-                              if (e.key === "Enter" || e.key === " ") {
-                                e.preventDefault();
-                                onTap();
-                              }
-                            }
-                          : undefined,
+                        "data-record-id": n.id, // press-every-control's row identity
                         // `min-h-[44px]`: the row is the primary tap target in
                         // this panel and must clear the HIG floor even when a
                         // notification is a single short line.
-                        className: `w-full text-left px-4 py-3 min-h-[44px] transition-colors${
+                        className: `relative w-full text-left px-4 py-3 min-h-[44px] transition-colors${
                           actionable ? " active:opacity-80 cursor-pointer" : ""
                         }`,
                         style: {
                           borderBottom: "0.5px solid hsl(var(--olivewood) / 0.08)",
                         },
                       };
+                      const title = (
+                        <>
+                          {!n.read && <span className="sr-only">{t("notif.unreadDot")}, </span>}
+                          {sayTitle(n)}
+                        </>
+                      );
                       const body = (
                         <div className="flex gap-3">
                           <NotificationLeading n={n} face={n.actor_id ? faces.get(n.actor_id) : undefined} photo={itemPhotos.get(declutterNoticeItemId(n) ?? "")} />
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2">
                               <p
-                                className="min-w-0 flex-1 font-sans font-bold leading-tight line-clamp-2 [overflow-wrap:anywhere] text-ds-15"
+                                className="min-w-0 flex-1 font-sans font-bold leading-tight"
                                 style={{
                                   color: !n.read ? "hsl(var(--ink-deep))" : "hsl(var(--olivewood) / 0.8)",
                                   letterSpacing: "-0.012em",
                                 }}
                               >
-                                {!n.read && <span className="sr-only">{t("notif.unreadDot")}, </span>}
-                                {sayTitle(n)}
+                                {actionable ? (
+                                  <button
+                                    type="button"
+                                    data-notif-open=""
+                                    title={sayTitle(n)}
+                                    onClick={onTap}
+                                    className="block w-full text-left [letter-spacing:inherit] outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-[hsl(var(--bark))]"
+                                  >
+                                    <span className="line-clamp-2 [overflow-wrap:anywhere] text-ds-15">{title}</span>
+                                  </button>
+                                ) : (
+                                  <span className="line-clamp-2 [overflow-wrap:anywhere] text-ds-15">{title}</span>
+                                )}
                               </p>
                               {/* Colour alone cannot carry "unread": the title says it (sr-only "Unread, " above). FTU-0508:
                                   the dot itself is no live region, so loading rows no longer announce "Unread" over and over. */}
@@ -343,7 +361,7 @@ export function NotificationPanelView({
                                         setOpen(false);
                                         navigate(a.href);
                                       }}
-                                      className="min-h-11 px-3 text-ds-12 font-sans font-semibold rounded-full border transition-all active:scale-[0.94]"
+                                      className="relative z-[1] min-h-11 px-3 text-ds-12 font-sans font-semibold rounded-full border transition-all active:scale-[0.94]"
                                       style={{
                                         borderColor: "hsl(var(--bark) / 0.35)",
                                         color: "hsl(var(--bark))",

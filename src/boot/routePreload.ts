@@ -107,8 +107,9 @@ export const ENTRY_ROUTE_CHUNKS: Record<string, { guest: Array<() => Promise<unk
     guest: [protectedRoute],
     signedIn: [() => import("@/pages/posts/PostsPage"), protectedRoute],
   },
+  // A guest too: since 11-20 a signed-out visitor starts a post on the same page (UI-06, audit 12-25: 7.3 s to its words).
   "/post-job": {
-    guest: [protectedRoute],
+    guest: [postJobRoute, protectedRoute],
     signedIn: [postJobRoute, protectedRoute],
   },
   // profileRoute keeps Profile's preload list out of the entry (see that file).
@@ -151,10 +152,11 @@ export const ENTRY_ROUTE_CHUNKS: Record<string, { guest: Array<() => Promise<unk
  * - /holidays, the Holiday Hub (guide speed 1124, speed-1122n S2: 5.7 s, its chunk waited for App.tsx).
  * - /fees, /safety, /support and /helprs (exec review 12-07 E2): their chunk waited for App.tsx, so a cold load drew the
  *   blank route fallback (a white screen) for 0.2-1.4 s on the live site before the page.
+ * - /shops (audit 12-25 UI-01): white from 2.9 s to 5.1 s on a slow phone while its chunk waited for App.tsx.
  * - the 404 page: api/share.ts marks an unknown address's #root with data-lh-404 (no path pattern can say "unknown").
  * One pattern and one loader: separate rows and loaders put the entry chunk +69 B gz, over its band (lander l108).
  */
-const PATH_PAGE_PATH = /^\/(?:declutter\/item\/[^/]+|help|hire\/[^/]+\/[^/]+|jobs\/[0-9a-f-]{36}|gift-guides(?:\/[^/]+)?|sponsor|25days|holidays|fees|safety|support|helprs)$/i;
+const PATH_PAGE_PATH = /^\/(?:declutter\/item\/[^/]+|help|hire\/[^/]+\/[^/]+|jobs\/[0-9a-f-]{36}|gift-guides(?:\/[^/]+)?|sponsor|25days|holidays|fees|safety|support|helprs|shops)$/i;
 
 /** Set on every <link rel="modulepreload"> the page preload adds; index.html's watchdog skips them. */
 const PAGE_PRELOAD_ATTR = "data-lh-page-preload";

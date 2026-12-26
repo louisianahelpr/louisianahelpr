@@ -61,18 +61,13 @@ export const HelprMark = ({ to = "/", size = "md", hideSuffix = false, emblemOnl
     <>
       {!hideEmblem && (
       <img
-        src={size === "lg" || emblemOnly ? helprLogoMd : helprLogoSm}
-        // Density (`x`) descriptors, never width (`w`) + `sizes`. Chromium
-        // registers an <img> with a `w` source on the document the moment
-        // `srcset` is set and lets go only when the node LEAVES the page, so
-        // an emblem React built and then threw away before placing it (a
-        // render that suspended) was held for the life of the tab, and the
-        // whole page built around it with it (PD-009: 309 nodes, measured
-        // 12-1). 96 / px and 256 / px are the densities `96w, 256w` had at
-        // `sizes` = px, so every screen picks the same file at the same size.
-        // The leading `1x` keeps a 1x screen on the small file: without a 1x
-        // entry the browser adds `src` as one, and `src` can be the large file.
-        srcSet={`${helprLogoSm} 1x, ${helprLogoSm} ${96 / emblemPx}x, ${helprLogoMd} ${256 / emblemPx}x`}
+        // ERR-03 (audit 12-25): one plain `src`, never a `srcset`. Chromium keeps an <img> with a `srcset` on the
+        // document's viewport listeners until the node LEAVES the page, so an emblem React built and then threw away before
+        // placing it (a render that suspended) was held for the life of the tab, and the whole old page around it with it.
+        // Density (`x`) descriptors, the 12-2 fix, only made it rarer: measured 12-26 in a blank page, 20 unplaced images
+        // each, `x` and `w` both left some behind after three forced GCs and a plain `src` never did. The screen's own
+        // density picks the file here instead, the same one index.html's preload (96w / 256w at these widths) picks.
+        src={emblemPx * (typeof window === "undefined" ? 3 : window.devicePixelRatio || 1) <= 96 ? helprLogoSm : helprLogoMd}
         alt="Helpr"
         // `.helpr-emblem` owns the filter (see index.css). It was an inline
         // `style` here, which is exactly why the mark vanished on dark

@@ -10,12 +10,15 @@ import { ensureOgShellSnapshot } from "@/test/helpers/ogShellSnapshot";
  * module at once (COLD_ROUTE_PAGES; src/lib/lazyWithPreload.test.tsx). The Not Found page has no path to match, so
  * api/share.ts marks an unknown address's #root with data-lh-404.
  *
- * @mutate src/boot/routePreload.ts | \|holidays\|fees\|safety\|support\|helprs)$/i; | \|holidays)$/i;
+ * @mutate src/boot/routePreload.ts | \|holidays\|fees\|safety\|support\|helprs\|shops)$/i; | \|holidays)$/i;
  * @mutate src/boot/routePreload.ts | PATH_PAGE_PATH.test(path) \|\| document.querySelector("#root[data-lh-404]") ? | PATH_PAGE_PATH.test(path) ?
  * @mutate src/boot/pathPageRoute.ts | } else if (path === "/fees") { | } else if (path === "/feesx") {
  * @mutate src/boot/pathPageRoute.ts | } else if (path === "/safety") { | } else if (path === "/safetyx") {
  * @mutate src/boot/pathPageRoute.ts | } else if (path === "/support") { | } else if (path === "/supportx") {
  * @mutate src/boot/pathPageRoute.ts | } else if (path === "/helprs") { | } else if (path === "/helprsx") {
+ * UI-01 (audit 12-25): /shops too, and a guest's /post-job (its page has been open to guests since 11-20).
+ * @mutate src/boot/pathPageRoute.ts | } else if (path === "/shops") { | } else if (path === "/shopsx") {
+ * @mutate src/boot/routePreload.ts |     guest: [postJobRoute, protectedRoute], |     guest: [protectedRoute],
  * @mutate src/boot/pathPageRoute.ts | } else if (document.querySelector("#root[data-lh-404]")) { | } else if (document.querySelector("#root[data-lh-404x]")) {
  * @mutate api/share.ts | return unknownAddress ? page.replace(/<div id="root"/, '<div id="root" data-lh-404=""') : page; | return page;
  * @mutate api/share.ts | return respond(notFoundPage(notFoundBody(), true), undefined, 404); | return respond(notFoundPage(notFoundBody()), undefined, 404);
@@ -28,6 +31,8 @@ const PAGES = [
   ["@/pages/info/Support", "Support"],
   ["@/pages/helprs/FindHelprs", "FindHelprs"],
   ["@/components/ProtectedRoute", "ProtectedRoute"],
+  ["@/components/shops/ShopsGuestRoute", "ShopsGuestRoute"],
+  ["@/pages/post-job/PostJob", "PostJob"],
   ["@/pages/info/NotFound", "NotFound"],
   ["@/pages/info/Legal", "Legal"],
 ] as const;
@@ -71,9 +76,15 @@ describe("E2: a cold public page starts its own chunk on the first network round
     ["/safety", ["Safety"]],
     ["/support", ["Support"]],
     ["/helprs", ["ProtectedRoute", "FindHelprs"]],
+    ["/shops", ["ShopsGuestRoute"]],
   ])("a guest on %s starts %j, and only it", async (path, pages) => {
     await open(path);
     expect(loaded).toEqual(pages);
+  });
+
+  it("a guest on /post-job starts the page they can already use, with its gate", async () => {
+    await open("/post-job");
+    expect([...loaded].sort()).toEqual(["PostJob", "ProtectedRoute"]);
   });
 
   it("a signed-in member on /support starts it too", async () => {
@@ -92,7 +103,7 @@ describe("E2: a cold public page starts its own chunk on the first network round
   });
 
   it("near-miss paths start none of these pages", async () => {
-    for (const p of ["/helpers", "/fees/x", "/safety-tips", "/supports", "/legal"]) await open(p);
+    for (const p of ["/helpers", "/fees/x", "/safety-tips", "/supports", "/shopsx", "/legal"]) await open(p);
     expect(loaded).toEqual([]);
   });
 });

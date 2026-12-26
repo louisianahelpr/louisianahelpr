@@ -108,7 +108,7 @@ describe("/login and /signup paint from the HTML, as the pages themselves (Q2705
       const attrs: [string, string][] = [];
       const timers: number[] = [];
       const items: Record<string, string | null> = { helpr_lang: o.lang ?? null };
-      const store = { length: keys.length, key: (i: number) => keys[i] ?? null, getItem: (k: string) => items[k] ?? null };
+      const store = { length: keys.length, key: (i: number) => keys[i] ?? null, getItem: (k: string) => items[k] ?? (/-auth-token$/.test(k) ? '{"refresh_token":"r"}' : null) };
       new Function("document", "location", "localStorage", "window", "navigator", "setTimeout", src)(
         { documentElement: { setAttribute: (n: string, v: string) => attrs.push([n, v]) }, getElementById: () => null },
         { pathname, search: o.search ?? "", hash: o.hash ?? "", protocol: o.protocol ?? "https:" },

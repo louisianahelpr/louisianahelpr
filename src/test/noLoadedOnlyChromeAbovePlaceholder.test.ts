@@ -120,11 +120,6 @@ const KNOWN: Record<string, string> = {
   // the owner's call (it is his 2026-09-19 "paid openly" design).
   'src/components/messages/ConversationListBody.tsx :: !loading && inboxTab === "active" && !searchQuery.trim() && hiddenUnreadCount > dismissedHiddenUnread':
     "DECIDED MQ28 (owner 2026-09-26, \"back on top, space held\"): an invisible copy sized from the device cache holds the space while loading; return visits CLS 0, a device's first visit is page-settle KNOWN",
-  // Same shape, same slot, on the All tab. A cold load lands on Active
-  // (defaultInboxTab), so page-settle never sees it; whether a tab switch can
-  // ever put it over a placeholder is NOT measured. Decided with MQ28.
-  'src/components/messages/ConversationListBody.tsx :: !loading && inboxTab === "all" && !searchQuery.trim() && agedOutCount > 0':
-    "DECIDED MQ28: All-tab aged-out note, same slot; cold loads land on Active so page-settle never sees it",
 };
 
 describe("nothing that exists only after a load renders in front of the placeholder's slot", () => {

@@ -1,5 +1,6 @@
 import { centsLabel, tipQuoteForDollars } from "@/components/TipCostBreakdown";
 import { formatPrice, formatPriceExact } from "@/lib/format";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** What the picked auto-tip comes to on a $150 job, and what the tipper pays in total. */
 export function AutoTipExample({ example, isPercent, cappedByMax, numericValue, uncapped, numericCap }: {
@@ -14,19 +15,19 @@ export function AutoTipExample({ example, isPercent, cappedByMax, numericValue, 
   return (
     <div className="liquid-glass rounded-ds-md p-card">
       <p className="text-ds-13 font-sans text-foreground">
-        On a <span className="font-semibold">$150</span> job you'd tip{" "}
+        {wordInLang("aut.ex.onA", "On a")} <span className="font-semibold">$150</span> {wordInLang("aut.ex.youTip", "job you'd tip")}{" "}
         <span className="font-semibold">${formatPrice(example)}</span>
         {/* JOB-402: resolve_auto_tip rounds a percent tip to whole dollars; say so (15% of $150 is $22.50). */}
-        {isPercent && !cappedByMax ? " (rounded to the nearest dollar)" : ""}
+        {isPercent && !cappedByMax ? ` ${wordInLang("aut.ex.rounded", "(rounded to the nearest dollar)")}` : ""}
         {cappedByMax ? (
-          <>, {numericValue}% would be ${formatPriceExact(uncapped!)}, held to your ${formatPrice(numericCap!)} maximum.</>
+          <>{wordInLang("aut.ex.held", ", {percent}% would be {full}, held to your {max} maximum.", { percent: numericValue, full: `$${formatPriceExact(uncapped!)}`, max: `$${formatPrice(numericCap!)}` })}</>
         ) : (
           "."
         )}
         {example > 0 && (
           <>
-            {" "}Your Helpr receives all ${formatPriceExact(example)}; you pay{" "}
-            <span className="font-semibold">{centsLabel(tipQuoteForDollars(example).chargeCents)}</span> in total.
+            {" "}{wordInLang("aut.ex.all", "Your Helpr receives all {amount}; you pay", { amount: `$${formatPriceExact(example)}` })}{" "}
+            <span className="font-semibold">{centsLabel(tipQuoteForDollars(example).chargeCents)}</span> {wordInLang("aut.ex.total", "in total.")}
           </>
         )}
       </p>

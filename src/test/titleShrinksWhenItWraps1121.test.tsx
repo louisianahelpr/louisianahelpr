@@ -45,6 +45,24 @@ describe("a page title that wraps at the large size is set at the long-title siz
     expect(screen.getByRole("heading", { level: 1 }).className.split(/\s+/)).not.toContain("page-title-wraps");
   });
 
+  // UI-23 (audit 12-25): "Edit profile" at 320 broke inside the word ("profil / e").
+  // @mutate src/components/header/useTitleShrinksWhenItWraps.ts |       if (room <= 0 \|\| needs <= room) return; |       return;
+  it("a word wider than the title's room is set small enough to stay whole; a title that only wraps is left alone", () => {
+    layout(3);
+    const styles = vi.mocked(window.getComputedStyle).getMockImplementation()!;
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(54);
+    const needs = vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(66);
+    vi.mocked(window.getComputedStyle).mockImplementation((el, p) => (el instanceof HTMLHeadingElement ? (Object.assign({ ...styles(el, p) }, { ["fontSize"]: "20px" }) as CSSStyleDeclaration) : styles(el, p)));
+    page("Edit profile");
+    const title = screen.getByRole("heading", { level: 1 });
+    expect(title.style.getPropertyValue("font-size")).toBe("16px"); // 20 x 54 / 66
+    expect(title.style.getPropertyPriority("font-size")).toBe("important"); // index.css sets page titles !important
+    expect(title.style.overflowWrap).toBe("");
+    needs.mockReturnValue(54);
+    page("My pets");
+    expect(screen.getAllByRole("heading", { level: 1 })[1].style.fontSize).toBe("");
+  });
+
   it("index.css sets page-title-wraps at the long-title size, phones only, in both selectors", () => {
     const css = blankCssComments(readFileSync("src/index.css", "utf8"));
     const block = /@media \(max-width: 639px\) \{([^@]*?page-title-wraps[^}]*\})/.exec(css)?.[1] ?? "";

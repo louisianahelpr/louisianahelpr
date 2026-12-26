@@ -215,7 +215,7 @@ const Legal = () => {
   // still drive the DOCUMENT title and canonical via usePageMeta, which is what
   // SEO and the browser tab read.
   const nativeHeaderRow = (
-    <PageHeader title={pageTitle} backTo={homeTo} width="none" topInsetHandled />
+    <PageHeader title={pageTitle} backTo={homeTo} width="none" topInsetHandled wrapTitle />
   );
 
   // WEB header: the same compact row every other public page opens with —

@@ -59,7 +59,7 @@ function rendered(path: string, el: ReactElement): string {
   const mm = window.matchMedia;
   // Q2784: the shell is shown only with a stored session (the show script), so render as that visitor: with no stored
   // session a guest on /declutter gets the public frame (useGuestPublicFrame), not this AppShell skeleton.
-  localStorage.setItem("sb-test-auth-token", "{}");
+  localStorage.setItem("sb-test-auth-token", '{"refresh_token":"r"}');
   window.matchMedia = ((q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, onchange: null, dispatchEvent: () => false })) as typeof window.matchMedia;
   window.history.replaceState(null, "", path);
   // The shell shows only before the app has asked anything, so its chips are drawn as they read while the feature
@@ -129,7 +129,7 @@ describe("a signed-in phone's /messages and /declutter paint their own route ske
       new Function("document", "location", "localStorage", "window", "setTimeout", "navigator", src)(
         { documentElement: { setAttribute: (n: string, v: string) => attrs.push([n, v]) }, getElementById: () => null },
         { pathname, search: o.search ?? "", hash: "", protocol: "https:" },
-        { length: keys.length, key: (i: number) => keys[i] ?? null, getItem: (k: string) => items[k] ?? null },
+        { length: keys.length, key: (i: number) => keys[i] ?? null, getItem: (k: string) => items[k] ?? (/-auth-token$/.test(k) ? '{"refresh_token":"r"}' : null) },
         { innerWidth: o.width ?? 375, ...(o.capacitor ? { Capacitor: {} } : {}) },
         (_: unknown, ms: number) => timers.push(ms),
         { language: o.browser ?? "en-US" },

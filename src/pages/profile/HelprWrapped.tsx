@@ -460,7 +460,7 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
 
   return (
     <ProfileTabBody>
-      <ProfileTabHeader title={TAB_TITLES.wrapped} onBack={onBack} />
+      <ProfileTabHeader title={wordInLang(SEASON.isYearEnd ? "jset.wrapped.label" : "jset.wrapped.labelSoFar", TAB_TITLES.wrapped, { year: YEAR })} onBack={onBack} />
       {/* Profile.tsx owns the shell (AppShell + the one centered content
           column), so this tab adds only the card's own centering. No
           `page-measure`/gutter wrapper here — that would be a second
@@ -526,7 +526,7 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
               </div>
             ) : (
               <div className="space-y-2.5">
-                <div className="grid grid-cols-2 gap-2.5">
+                <div className="grid grid-flow-dense grid-cols-2 gap-2.5">
                   {statCards.map((card, i) => (
                     <StatCard key={i} {...card} />
                   ))}
@@ -568,7 +568,8 @@ const HelprWrapped = ({ onBack }: { onBack?: () => void }) => {
               <Button
                 variant="primary"
                 size="lg"
-                className="w-full rounded-full"
+                // UI-14's class (audit 12-25): at 320 these words ran to the button's edges.
+                className="w-full rounded-full max-[359px]:px-3 max-[359px]:text-ds-14"
                 onClick={() => { void handleShare(); }}
                 disabled={isSharing}
                 aria-busy={isSharing}

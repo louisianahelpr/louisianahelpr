@@ -15,7 +15,7 @@
 // @mutate supabase/migrations/20261108001932_last_active_band_and_seller_badge_blocks.sql | IF cardinality(user_ids) > 200 THEN | IF cardinality(user_ids) > 100000 THEN
 // @mutate supabase/migrations/20261108001932_last_active_band_and_seller_badge_blocks.sql |                          OR (b.blocker_id = p.user_id AND b.blocked_id = v_uid)) |                          OR false)
 // @mutate src/lib/activeBand.ts |   for (let i = 0; i < ids.length; i += ACTIVE_BAND_MAX_IDS) pages.push(ids.slice(i, i + ACTIVE_BAND_MAX_IDS)); |   pages.push(ids);
-// @mutate src/pages/user/userProfileHelpers.ts |   return text ? { text, isLive: band === "today" } : null; |   return text ? { text, isLive: true } : null;
+// @mutate src/pages/user/userProfileHelpers.ts | text), isLive: band === "today" } : null; | text), isLive: true } : null;
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

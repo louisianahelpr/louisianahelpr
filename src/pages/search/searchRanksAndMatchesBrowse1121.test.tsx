@@ -9,7 +9,7 @@
  * @mutate src/pages/search/SearchPage.tsx | const byTitle = ((unwrap(titled) ?? []) as ItemHit[]).filter((it) => matchesSearch(q, { title: it.title })); | const byTitle = [] as ItemHit[];
  * @mutate src/pages/search/SearchPage.tsx |         {jobsFirst ? jobsGroup : declutterGroup}\n        {jobsFirst ? declutterGroup : jobsGroup} |         {declutterGroup}\n        {jobsGroup}
  * @mutate src/pages/search/SearchPage.tsx |   const jobsFirst = titleHits(jobs.data?.rows) > 0 \|\| |   const jobsFirst = false \|\|
- * @mutate src/pages/search/SearchPage.tsx | style={{ color: priceInk ? "hsl(var(--ink-deep))" : "hsl(var(--burnt-sienna))" }} | style={{ color: "hsl(var(--burnt-sienna))" }}
+ * @mutate src/pages/search/SearchPage.tsx | style={{ color: priceInk ? "hsl(var(--ink-deep))" : "hsl(var(--accent-ink))" }} | style={{ color: "hsl(var(--accent-ink))" }}
  * @mutate src/pages/search/SearchPage.tsx |   const town = getCity(j.location ?? ""); |   const town = "";
  * @mutate src/pages/search/SearchPage.tsx | [...byTitle.sort((a, b) => titleRank(a) - titleRank(b)), | [...byTitle,
  * @mutate src/lib/declutter/searchMatch.ts |   if (words.every((w) => itemWords.includes(w))) return 0; |

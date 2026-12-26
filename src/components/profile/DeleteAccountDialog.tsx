@@ -119,12 +119,14 @@ function DownloadFirst() {
   return (
     <li className="flex items-start gap-2 text-ds-13 leading-snug text-foreground" data-delete-download="">
       <Check aria-hidden="true" className="w-4 h-4 shrink-0 mt-[2px]" style={{ color: "hsl(var(--bark))" }} />
-      <span>
+      {/* ERR-14 (audit 12-25): a paragraph, as the break line's link below is: words in a sentence, whose 44px tap area is
+          InlineTextButton's own overlay. As a bare <span> the pop-up check counted an 18px button. */}
+      <p>
         {t(DOWNLOAD_LINE)}{" "}
         <InlineTextButton type="button" onClick={() => void startExport()} disabled={exporting || !user} aria-busy={exporting} className="font-semibold underline underline-offset-2">
           {exporting ? t("deleteAccount.downloading") : t("deleteAccount.downloadNow")}
         </InlineTextButton>
-      </span>
+      </p>
     </li>
   );
 }

@@ -78,7 +78,7 @@ function scrollerUnderPill(pill: Element | null): Element | null {
  * Walk 3 (12-1) DB3-7: at rest the round "+" on Declutter Browse and Free still sat on a right-column card's save heart
  * (measured 12-1, local build, 375: the heart's centre at y=667 on Browse and y=687 on Free answered with this button),
  * so a tap meant to save an item opened Sell. Hiding on the way down (11-27 #6) covers a moving list only. Once the list
- * rests (first paint, and HEART_SETTLE_MS after the last scroll), a button resting on a heart moves up until it is
+ * rests (first paint, and REST_SETTLE_MS after the last scroll), a button resting on a heart moves up until it is
  * HEART_GAP_PX above that heart; with no heart under it, it stays where it was. One fixed offset cannot do this: where
  * the hearts land depends on the phone's height and on what is above the grid.
  */
@@ -88,9 +88,12 @@ export const HEART_GAP_PX = 8;
  * link marked data-fab-clear is cleared the same way as a save heart.
  */
 export const FAB_CLEAR_SELECTOR = "[data-card-heart], [data-fab-clear]";
-const HEART_SETTLE_MS = 160;
-/** The button's own 200ms fade and slide is over by then, so its measured box is where it rests (D-051). */
-const TEXT_SETTLE_MS = 120;
+/** After the last scroll: the button's own 200ms fade and slide is over by then, so its measured box is where it rests. */
+const REST_SETTLE_MS = 280;
+/** A page's rows, chips and counts land over its first second, each a new answer: the button waits them out and moves once. */
+const FIRST_ROWS_MS = 1000;
+/** Rows and photos arrive in bursts: the button looks once they pause, not at each one. */
+const GREW_SETTLE_MS = 200;
 type Box = Pick<DOMRect, "left" | "right" | "top" | "bottom">;
 /** How far (px) the resting button moves up so no heart is under it or within HEART_GAP_PX of it; 0 when none is. */
 export function liftOverHearts(pill: Box, hearts: Box[]): number {
@@ -119,42 +122,44 @@ function useFoldsWhileScrollingDown(on: boolean, pill: () => Element | null): { 
     const last = new WeakMap<EventTarget, number>();
     let lifted = 0;
     let settle: ReturnType<typeof setTimeout> | undefined;
-    let textSettle: ReturnType<typeof setTimeout> | undefined;
+    let grew: ReturnType<typeof setTimeout> | undefined;
     let gone = false;
+    const opened = performance.now();
+    let scrolled = false;
     let unwatch: (() => void) | undefined;
     let watched: Element | null = null;
-    // Walk 3 DB3-7: where the button rests (its box without the lift it wears now) against the hearts on screen.
-    const clearHearts = () => {
+    // undefined: on its way. null: it could not load (offline), so the button only clears the hearts.
+    let words: typeof import("./fabClearsText") | null | undefined;
+    // UI-02 (audit 12-25): ONE step from where the button is to where it rests. It used to go back to its bottom spot to
+    // clear the hearts (Walk 3 DB3-7) and rise again 120 ms later to clear the words (D-051), so it jumped up and down by
+    // itself while a list loaded and after every scroll. Both are worked out here, and it moves only when the answer changed.
+    const place = () => {
       const el = pill();
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const rest = { left: r.left, right: r.right, top: r.top + lifted, bottom: r.bottom + lifted };
-      lifted = liftOverHearts(rest, Array.from(document.querySelectorAll(FAB_CLEAR_SELECTOR), (h) => h.getBoundingClientRect()));
-      setLift(lifted);
-      clearTimeout(textSettle);
-      textSettle = setTimeout(() => void clearText(), TEXT_SETTLE_MS);
-    };
-    // D-051: then the words. Rises to the nearest spot with no text, icon or heart behind it, or the best one close by (fabClearsText.ts).
-    const clearText = async () => {
-      const mod = await import("./fabClearsText").catch(() => {
-        // Offline: the button keeps its heart lift.
-        return null;
-      });
-      const el = pill();
+      if (!el || gone || el.hasAttribute("data-away")) return; // hidden on the way down: placed as it comes back
       const root = scrollerUnderPill(el);
-      if (gone || !mod || !el || !root) return;
-      // The loading list is swapped for the real one, so the watch follows whichever list is under the button now.
-      if (watched !== root) {
-        unwatch?.();
-        watched = root;
-        unwatch = mod.watchSize(root, look);
-      }
+      if (root && words === undefined) return; // asked again the moment it is here
+      if (root && !scrolled && performance.now() - opened < FIRST_ROWS_MS) return; // the later looks place it
       const r = el.getBoundingClientRect();
       const rest = { left: r.left, right: r.right, top: r.top + lifted, bottom: r.bottom + lifted };
-      const spot = mod.restingSpot(rest, mod.blocksIn(root, FAB_CLEAR_SELECTOR));
-      lifted = spot.lift;
-      if (spot.round) setTight(true);
-      setLift(lifted);
+      let next: number;
+      if (root && words) {
+        // The loading list is swapped for the real one, so the watch follows whichever list is under the button now.
+        if (watched !== root) {
+          unwatch?.();
+          watched = root;
+          unwatch = words.watchSize(root, () => { clearTimeout(grew); grew = setTimeout(look, GREW_SETTLE_MS); });
+        }
+        // At the list's end it is about to go round, so it is placed as the round button it will be.
+        if (endNear(root)) rest.left = Math.max(rest.left, rest.right - (rest.bottom - rest.top));
+        const spot = words.restingSpot(rest, words.blocksIn(root, FAB_CLEAR_SELECTOR), lifted);
+        next = spot.lift;
+        if (spot.round) setTight(true);
+      } else {
+        next = liftOverHearts(rest, Array.from(document.querySelectorAll(FAB_CLEAR_SELECTOR), (h) => h.getBoundingClientRect()));
+      }
+      if (next === lifted) return;
+      lifted = next;
+      setLift(next);
     };
     const onScroll = (e: Event) => {
       const el = e.target === document ? document.scrollingElement : (e.target as Element | null);
@@ -166,15 +171,20 @@ function useFoldsWhileScrollingDown(on: boolean, pill: () => Element | null): { 
       if (top <= 8) setFolded(false);
       else if (top - before > 4) setFolded(true);
       else if (before - top > 4) setFolded(false);
+      scrolled = true;
       clearTimeout(settle);
-      settle = setTimeout(clearHearts, HEART_SETTLE_MS);
+      settle = setTimeout(() => { settle = undefined; place(); }, REST_SETTLE_MS);
     };
     // At rest (nothing scrolled yet): look again as the list arrives and settles.
     const look = () => {
       const el = scrollerUnderPill(pill());
       if (el) setAtEnd(endNear(el));
-      clearHearts();
+      if (settle === undefined) place(); // a scroll still settling places it itself
     };
+    void import("./fabClearsText").catch(() => {
+      // Offline: the button still clears the hearts.
+      return null;
+    }).then((m) => { words = m; if (!gone) look(); });
     const timers = [0, 400, 1200, 2500].map((ms) => setTimeout(look, ms));
     document.addEventListener("scroll", onScroll, { capture: true, passive: true });
     window.addEventListener("resize", look);
@@ -183,9 +193,14 @@ function useFoldsWhileScrollingDown(on: boolean, pill: () => Element | null): { 
       window.removeEventListener("resize", look);
       timers.forEach(clearTimeout);
       clearTimeout(settle);
-      clearTimeout(textSettle);
+      clearTimeout(grew);
       unwatch?.();
       gone = true;
+      // Hidden and shown again (Declutter's map, an empty search, bulk actions) the button starts over, as this effect
+      // does: a lift kept from before was taken for its resting spot, and one hidden by a scroll stayed hidden over a
+      // new list too short to scroll back up.
+      setLift(0);
+      setFolded(false);
     };
   }, [on, pill]);
   return { folded: folded || atEnd || tight, away: folded, lift };

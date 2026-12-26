@@ -1,4 +1,5 @@
 import type { LastActiveLabel } from "./types";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { activeBandLabel, type ActiveBand } from "@/lib/activeBand";
 
 // Active-cohort label (#5): "Active today" / "Active this week", from the
@@ -9,5 +10,6 @@ import { activeBandLabel, type ActiveBand } from "@/lib/activeBand";
 // blocked, suspended or hidden test user.
 export function computeLastActiveLabel(band: ActiveBand | null): LastActiveLabel | null {
   const text = activeBandLabel(band);
-  return text ? { text, isLive: band === "today" } : null;
+  // UI-25 (audit 12-25): in the reader's language.
+  return text ? { text: wordInLang(band === "today" ? "up.activeToday" : "up.activeWeek", text), isLive: band === "today" } : null;
 }

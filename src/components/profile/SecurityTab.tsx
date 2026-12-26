@@ -507,11 +507,12 @@ export function SecurityTab({ email, onBack, onRequestDelete }: SecurityTabProps
             variant="outline"
             size="sm"
             onClick={() => setSignOutDialogOpen(true)}
-            className="w-full"
+            // UI-14 (audit 12-25): the words wrap inside the button; on one line they ran past it, off a phone's screen in Spanish.
+            className="h-auto w-full whitespace-normal py-2 text-center leading-snug"
             data-security-logout-all=""
             style={{ color: "hsl(var(--alert-ink))" }}
           >
-            <LogOut className="w-3.5 h-3.5 mr-1.5" /> {t("sec.logOutAllDevices")}
+            <LogOut className="w-3.5 h-3.5 mr-1.5 shrink-0" /> <span className="min-w-0">{t("sec.logOutAllDevices")}</span>
           </Button>
         )}
       </div>

@@ -7,7 +7,7 @@
  * @mutate src/components/NotificationPanel.tsx | .update({ read: true }).eq("user_id", uid).eq("read", false) | .update({ read: true }).in("id", unreadIds)
  * @mutate src/components/NotificationPanel.tsx |     setUnreadTotal((t) => (t === null ? t : 0)); |     setUnreadTotal((t) => (t === null ? t : Math.max(0, t - unreadIds.length)));
  * @mutate src/lib/i18n/enNotifications.ts | "Showing your {count} most recent updates. Mark all read also clears older ones." | "Showing {count} · {unread} unread in total"
- * @mutate src/components/NotificationPanelView.tsx | font-sans font-bold leading-tight line-clamp-2 [overflow-wrap:anywhere] text-ds-15 | font-sans font-bold leading-tight truncate text-ds-15
+ * @mutate src/components/NotificationPanelView.tsx | <span className="line-clamp-2 [overflow-wrap:anywhere] text-ds-15">{title}</span>\n                                  </button> | <span className="truncate text-ds-15">{title}</span>\n                                  </button>
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -41,6 +41,7 @@ describe("F434: Mark all read clears every unread notice, and the bell says so",
     expect(words).toContain('"notif.showingNewest": "Showing your {count} most recent updates. Mark all read also clears older ones."');
     expect(words).not.toContain("unread in total");
     expect(view).toContain('{t("notif.showingNewest", { count: notifications.length, unread: unreadTotal ?? 0 })}');
-    expect(view).toMatch(/className="min-w-0 flex-1 font-sans font-bold leading-tight line-clamp-2 \[overflow-wrap:anywhere\] text-ds-15"/);
+    // UI-19 (audit 12-25): the two-line clamp sits inside the title's own button.
+    expect(view).toMatch(/data-notif-open=""[\s\S]*?<span className="line-clamp-2 \[overflow-wrap:anywhere\] text-ds-15">\{title\}<\/span>\s*<\/button>/);
   });
 });

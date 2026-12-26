@@ -207,7 +207,7 @@ function Row({ to, title, sub, price, thumb, priceInk }: { to: string; title: st
       </span>
       {/* Audit 11-21 (P15): a job's price is ink, as on the Browse row (jobsHairlineRows); an item keeps Declutter's rust. */}
       {/* Owner 2026-11-27 (polish audit #1): the price stands alone, no "after fees". Guard: src/test/noAfterFeesAnywhere1127.test.ts. */}
-      {price && <span className="shrink-0 text-right font-sans font-bold text-ds-14 tabular-nums" style={{ color: priceInk ? "hsl(var(--ink-deep))" : "hsl(var(--burnt-sienna))" }}><span className="block">{price}</span></span>}
+      {price && <span className="shrink-0 text-right font-sans font-bold text-ds-14 tabular-nums" style={{ color: priceInk ? "hsl(var(--ink-deep))" : "hsl(var(--accent-ink))" }}><span className="block">{price}</span></span>}
     </Link>
   );
 }

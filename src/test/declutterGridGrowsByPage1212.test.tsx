@@ -17,7 +17,7 @@
  * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |   const growsAlone = more && shown < AUTO_GROW_TO; |   const growsAlone = more;
  * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |       setShown(rows.length); |       setShown(GRID_PAGE);
  * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |       { root: scrollParent(el), rootMargin: `0px 0px ${GROW_AHEAD_PX}px 0px` }, |       { root: null },
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |           <DeclutterGrowingGrid className={fullGrid ? DECLUTTER_GRID_FULL : DECLUTTER_GRID} rows={gridRows} rowKey={(r) => r.item.id} |           <DeclutterGrowingGrid className={fullGrid ? DECLUTTER_GRID_FULL : DECLUTTER_GRID} rows={gridRows.slice(0, 0)} rowKey={(r) => r.item.id}
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx |           <DeclutterGrowingGrid className={fullGrid ? DECLUTTER_GRID_FULL : DECLUTTER_GRID_MAP} rows={gridRows} rowKey={(r) => r.item.id} |           <DeclutterGrowingGrid className={fullGrid ? DECLUTTER_GRID_FULL : DECLUTTER_GRID_MAP} rows={gridRows.slice(0, 0)} rowKey={(r) => r.item.id}
  * @mutate src/components/declutter/DeclutterFreeView.tsx |       {near.length > 0 && <DeclutterGrowingGrid className={DECLUTTER_GRID} testId="declutter-free-list" memoryKey="free-near" rows={near} | {near.length > 0 && <DeclutterGrowingGrid className={DECLUTTER_GRID} testId="declutter-free-list" memoryKey="free-near" rows={near.slice(0, 0)}
  * @mutate src/components/declutter/DeclutterFreeView.tsx | memoryKey="free-far" | memoryKey="free-near"
  * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |   const address = `${pathname}${search}#${memoryKey}`; |   const address = `${pathname}${search}`;

@@ -30,9 +30,9 @@ color:var(--gg-ink)}
 .gg-list>li>.gg-item{min-width:0}
 .gg-shop-btn{grid-column:1/-1;justify-self:start;display:inline-flex;align-items:center;min-height:44px;margin:-4px 0 8px 100px;padding:0 6px 0 0;border:0;border-radius:0;background:none;font-size:14px;font-weight:700;color:var(--gg-olive);text-decoration:none}
 .gg-shop-btn:hover,.gg-shop-btn:focus-visible{text-decoration:underline}
-.gg summary{list-style:none;cursor:pointer;display:flex;align-items:center;border-radius:8px}.gg summary>a{flex:1}
+.gg summary{list-style:none;cursor:pointer;display:flex;align-items:center;border-radius:8px}
 .gg-side-n{margin-left:auto;padding-left:8px;min-width:32px;text-align:right;font-size:12px;font-weight:400;color:var(--gg-muted);font-variant-numeric:tabular-nums}
-.gg li>details>summary{position:relative}.gg li>details>summary::after{position:absolute;top:0;bottom:0;right:34px;display:flex;align-items:center;justify-content:center;width:28px;padding:0}
+.gg .gg-fold{position:relative}.gg-fold>details>summary{position:absolute;top:0;right:26px;width:44px;height:44px;justify-content:center}.gg-fold>details>summary::after{padding:0}
 .gg-side-sub{display:block;margin:-12px 10px 6px 10px;font-size:12px;line-height:1.4;color:var(--gg-muted)}
 .gg-side-h{margin:14px 10px 4px;padding-top:12px;border-top:1px solid var(--gg-line);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gg-muted)}
 .gg summary::-webkit-details-marker{display:none}
@@ -152,6 +152,8 @@ color:var(--gg-ink)}
 .gg-icon:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:-2px;border-radius:8px}
 @media (hover:hover){.gg-icon:hover,.gg-icon[aria-expanded="true"]{background:hsl(var(--muted) / .7)}}
 .gg-mylist-icon{color:#8c3b3b}
+/* UI-17 (audit 12-25): #8c3b3b on the dark page was 2.3 to 1; this is 8.6 to 1. */
+:root[data-theme="dark"] .gg-mylist-icon{color:#eba9a4}
 .gg-icon-dot{position:absolute;top:9px;right:9px;width:9px;height:9px;border-radius:50%;background:#8c3b3b;box-shadow:0 0 0 2px hsl(var(--background))}
 .gg-icon-count{position:absolute;top:4px;right:2px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#8c3b3b;color:#fff;font-size:10px;font-weight:700;line-height:16px;text-align:center}
 /* V-026 (fix queue 1203 Q3-13): the toolbar icons wear a short word under them ("Search", "Share"), inside the same 44px target. */
@@ -394,6 +396,8 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 .gg-code-offer{font-size:12px;color:var(--gg-muted)}
 .gg .gg-ends-today{color:hsl(var(--destructive-ink));font-weight:600}
 .gg-soon{text-align:center;padding:36px 16px;border-top:1px solid var(--gg-line);margin-top:16px}
+/* UI-09 (audit 12-25): the hub too. Until its own rows drew, the site footer sat at mid-screen and then dropped away. */
+.gg-hub{min-height:100vh;align-content:start}
 .gg-soon[data-gift-picks-loading]{min-height:100vh}
 [data-gift-deals-loading]{min-height:100vh}
 .gg-soon h2,.gg-soon h3{font-size:18px;font-weight:700;margin:0 0 6px}
@@ -685,6 +689,8 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 .gg .gg-landing{padding-top:0}
 .gg-main:has(>.gg-landing){padding-top:0}
 .gg-menuhint{display:flex;align-items:center;height:38px;margin:12px 0 10px;padding:0 0 0 10px;border:1px solid #e7dccb;border-radius:10px;background:#faf7ef}
+:root[data-theme="dark"] .gg-menuhint{background:hsl(var(--card));border-color:hsl(var(--border))}
+:root[data-theme="dark"] .gg .gg-menuhint-go{color:#a5d3b6}:root[data-theme="dark"] .gg .gg-menuhint-x{color:var(--gg-ink)}
 .gg-menuhint-go,.gg-menuhint-x{position:relative;height:36px;padding:0;border:0;background:none;cursor:pointer}
 .gg-menuhint-go::before,.gg-menuhint-x::before{content:"";position:absolute;top:-4px;bottom:-4px;left:0;right:0}
 .gg-menuhint-x::before{left:-4px;right:-4px}

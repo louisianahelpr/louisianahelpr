@@ -552,7 +552,7 @@ export default function GiftGuides() {
         {/* Holiday audit 1121 #22 / #27: the page comes first in the code (keyboard and screen readers met 16 menu links
             before the gifts), then the menu, then the disclosures, so a phone reads and shows them in that order, the
             disclosures at the very bottom. From 768px the CSS grid puts the menu on the left (GIFT_GUIDES_CSS). */}
-        <div className="gg-layout">
+        <div className={landing ? "gg-layout gg-hub" : "gg-layout"}>
           <div className="gg-main">
             {deals ? <LazyDeals key={deals.id} day={deals} /> : guide ? (search && sm?.searchNeedsTags(search) && !kidTags ? <p className="gg-soon" role="status">{WISH.loading}</p> : <>{guide.slug === SAMS_BF_SLUG && <SamsJoinCard />}<GiftGuideView guide={guide} order={sortOrder} hideCount={countRow} filter={headerFilter} ageTags={needsTags ? kidTags : null} />{sm && <sm.GuideSearchLinks slug={guide.slug} />}</>)
               : searchSlug ? (searchMod === "failed" ? <p className="gg-soon" role="alert">{G.picksFailed}</p> : <p className="gg-soon" role="status">{WISH.loading}</p>) : shared ? <LazySharedList code={code} /> : myList ? <LazyMyList /> : <GiftGuideLanding />}

@@ -131,7 +131,7 @@ export const CARD_SIZES = "(min-width: 640px) 250px, calc(50vw - 26px)";
  * draws). The test holds the copy equal to the original at every width and height it tries.
  */
 export function bootFirstRowCount(width: number): number {
-  return width < 640 ? 2 : width < 1536 ? 3 : 4;
+  return width < 640 || (width >= 900 && width < 1300) ? 2 : width < 1536 ? 3 : 4;
 }
 export function bootAboveFoldCount(width: number, height: number): number {
   const photo = width < 640 ? ((width - 40) / 2) * (4 / 3) : width >= 1024 ? 250 * (5 / 4) : 250; // DEC-024: 4:5 from lg

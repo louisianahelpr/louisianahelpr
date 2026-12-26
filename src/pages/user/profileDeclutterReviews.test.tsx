@@ -5,7 +5,7 @@
  * only, no longer says "No reviews yet" over a profile that has Declutter
  * reviews: it says "No job reviews yet".
  *
- * @mutate src/pages/user/AtAGlanceCard.tsx | label: declutterReviewCount > 0 ? "No job reviews yet" : "No reviews yet" | label: "No reviews yet"
+ * @mutate src/pages/user/AtAGlanceCard.tsx | label: declutterReviewCount > 0 ? wordInLang("up.noJobReviews", "No job reviews yet") : wordInLang("up.noReviews", "No reviews yet") | label: wordInLang("up.noReviews", "No reviews yet")
  * @mutate src/pages/user/ProfileDeclutterSections.tsx |       <DeclutterProfileSection userId={userId} />\n |
  * @mutate src/pages/user/UserProfile.tsx |                 declutterReviewCount={declutterReviewCount} |
  */

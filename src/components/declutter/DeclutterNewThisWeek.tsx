@@ -14,14 +14,16 @@ import type { DeclutterItem } from "@/lib/declutter/api";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enDeclBrowse";
-import { DECLUTTER_ROW, DECLUTTER_ROW_FULL } from "./DeclutterSkeletons";
+import { DECLUTTER_ROW, DECLUTTER_ROW_FULL, DECLUTTER_ROW_MAP } from "./DeclutterSkeletons";
 
-export default function DeclutterNewThisWeek({ items, card, full }: {
+export default function DeclutterNewThisWeek({ items, card, full, map }: {
   items: DeclutterItem[];
   /** Browse's grid card for this item at slot `n` (the row is the page's first row of cards). */
   card: (item: DeclutterItem, n: number) => ReactNode;
   /** The grid spans the whole panel (desktop, map hidden): DECLUTTER_GRID_FULL's columns. */
   full: boolean;
+  /** The list sits beside the map (desktop): DECLUTTER_GRID_MAP's columns. Neither: the plain grid's. */
+  map: boolean;
 }) {
   const { t } = useLanguage();
   if (items.length === 0) return null;
@@ -29,7 +31,7 @@ export default function DeclutterNewThisWeek({ items, card, full }: {
   return (
     <section data-new-this-week="" className="space-y-2" aria-label={title}>
       <h2 className="text-base font-semibold">{title}</h2>
-      <ul className={full ? DECLUTTER_ROW_FULL : DECLUTTER_ROW} data-new-this-week-scroller="">
+      <ul className={full ? DECLUTTER_ROW_FULL : map ? DECLUTTER_ROW_MAP : DECLUTTER_ROW} data-new-this-week-scroller="">
         {items.map((it, n) => (
           <li key={it.id} className="min-w-0 snap-start">
             {card(it, n)}

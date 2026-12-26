@@ -76,6 +76,8 @@ export default function InboxButton({ className, showLabel = false }: { classNam
         here ? "text-[hsl(var(--bark))]" : "text-muted-foreground",
         className,
         showLabel && "!w-auto gap-1.5 px-3",
+        // UI-21 (audit 12-25): "99+" is 12px wider than two digits and grows to the right, under the photo or off the page.
+        !showLabel && formatUnreadBadge(badge).length > 2 && "mr-3",
       )}
     >
       <Inbox aria-hidden />

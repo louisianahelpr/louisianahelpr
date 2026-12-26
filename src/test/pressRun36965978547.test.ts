@@ -40,11 +40,13 @@ describe("press-every-control rule from run 36965978547", () => {
     expect(check).toBeLessThan(click);
   });
 
-  it("the app shape the rule exists for is still there: a non-actionable row drops its role", () => {
+  it("the app shape the rule exists for is still there: a non-actionable row has no button of its own", () => {
     // Q806 (2026-11-05): the predicate stays in NotificationPanel.tsx, the row that reads it moved to the view.
     const panel = readFileSync(resolve(repoRoot, "src/components/NotificationPanel.tsx"), "utf8");
     const view = readFileSync(resolve(repoRoot, "src/components/NotificationPanelView.tsx"), "utf8");
     expect(panel).toMatch(/const isActionable = \(n: Notification\): boolean => hasDestination\(n\) \|\| !n\.read;/);
-    expect(view).toMatch(/role: actionable \? "button" : undefined/);
+    // UI-19 (audit 12-25): the title is the button (it was the row's role), and only while a tap does something.
+    expect(view).toMatch(/\{actionable \? \(\s*<button\s+type="button"\s+data-notif-open=""/);
+    expect(view).not.toMatch(/role: actionable/);
   });
 });

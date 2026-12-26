@@ -212,7 +212,7 @@ describe("AtAGlanceCard — four tiles, most to least important", () => {
 // "Worked together" on a non-zero count is precisely the "it looks empty"
 // three-tiles-and-a-dead-column state the unconditional cell was written to
 // end, and it leaves the order assertion for a populated card green.
-// @mutate src/pages/user/AtAGlanceCard.tsx | { key: "together", icon: Users, value: String(mutualJobsCount), label: "Worked together" }, | ...(mutualJobsCount > 0 ? [{ key: "together", icon: Users, value: String(mutualJobsCount), label: "Worked together" }] : []),
+// @mutate src/pages/user/AtAGlanceCard.tsx | { key: "together", icon: Users, value: String(mutualJobsCount), label: wordInLang("up.together", "Worked together") }, | ...(mutualJobsCount > 0 ? [{ key: "together", icon: Users, value: String(mutualJobsCount), label: wordInLang("up.together", "Worked together") }] : []),
 
 /**
  * Q2478 trust line under the four tiles (owner 2a/2b). LEAD DECISION (2026-10-29): under 3 jobs the profile shows NO

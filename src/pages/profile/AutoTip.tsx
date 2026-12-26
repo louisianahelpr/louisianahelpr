@@ -13,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { hapticLight } from "@/lib/haptics";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
 import { formatPriceExact } from "@/lib/format";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { centsLabel, tipQuoteForDollars } from "@/components/TipCostBreakdown";
@@ -71,6 +72,7 @@ const INVALID_FIELD = "border-[hsl(var(--burnt-sienna)/0.6)]";
  */
 const AutoTip = ({ onBack }: { onBack?: () => void }) => {
   const { user, profile, refresh } = useCurrentUser();
+  useLanguage(); // UI-25 (audit 12-25): draws again when the language, or the Spanish words, arrive
 
   const [mode, setMode] = useState<Mode>("off");
   const [autoRelease, setAutoRelease] = useState(false);
@@ -147,11 +149,11 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
     // indistinguishable from a dead button ("when I click save nothing
     // happens like it didn't work").
     if (!user?.id) {
-      toast.error("You’re signed out. Sign in again to change this.");
+      toast.error(wordInLang("aut.signedOut", "You’re signed out. Sign in again to change this."));
       return;
     }
     if (!valueValid || !capValid) {
-      toast.error("Check the highlighted amount before saving.");
+      toast.error(wordInLang("aut.checkAmount", "Check the highlighted amount before saving."));
       return;
     }
     setSaving(true);
@@ -176,7 +178,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
     setSaving(false);
     if (error) {
       report(error, { tags: { source: "AutoTip.save" } });
-      toast.error("Couldn’t save these settings. Try again.");
+      toast.error(wordInLang("aut.saveFailed", "Couldn’t save these settings. Try again."));
       return;
     }
     if (!updated || updated.length === 0) {
@@ -185,8 +187,8 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
         context: { user_id: user.id, mode },
       });
       // Save persists only the tip amount and cap (the switches save on flip).
-      toast.error("Couldn’t save your tip amount", {
-        description: "Couldn’t reach your profile. Try again in a moment.",
+      toast.error(wordInLang("aut.amountFailed", "Couldn’t save your tip amount"), {
+        description: wordInLang("aut.amountFailedWhy", "Couldn’t reach your profile. Try again in a moment."),
       });
       return;
     }
@@ -236,8 +238,8 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
   const crewTotalLabel = centsLabel(3 * tipQuoteForDollars(crewEach ?? 0).chargeCents);
   const offPreview = !Number.isFinite(numericValue) || numericValue <= 0 ? ""
     : lastOnMode.current === "percent"
-      ? `Turned on, it tips ${numericValue}% of the job price ($${formatPriceExact(Math.round((150 * numericValue) / 100))} on a $150 job). You can pick another amount. `
-      : `Turned on, it tips $${formatPriceExact(numericValue)} per job. You can pick another amount. `;
+      ? wordInLang("aut.offPercent", "Turned on, it tips {percent}% of the job price ({amount} on a $150 job). You can pick another amount.", { percent: numericValue, amount: `$${formatPriceExact(Math.round((150 * numericValue) / 100))}` })
+      : wordInLang("aut.offFixed", "Turned on, it tips {amount} per job. You can pick another amount.", { amount: `$${formatPriceExact(numericValue)}` });
   const chosenChip = other ? null : CHIPS.find((c) => c.mode === mode && String(c.value) === value) ?? null;
   const captionClass = "font-sans text-ds-12 text-muted-foreground";
   const typedDiffers =
@@ -251,8 +253,8 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
   const savedCapped = savedUncapped != null && savedExample != null && savedExample < Math.round(savedUncapped);
   const savedLine = saved.mode === "off" || savedExample == null ? null
     : saved.mode === "percent"
-      ? `Tips ${savedValue}%, rounded to the dollar ($${formatPriceExact(savedExample)} on a $150 job${savedCapped ? ", held to your max" : ""}). `
-      : `Tips $${formatPriceExact(savedValue)} per job. `;
+      ? wordInLang("aut.onPercent", "Tips {percent}%, rounded to the dollar ({amount} on a $150 job{held}).", { percent: savedValue, amount: `$${formatPriceExact(savedExample)}`, held: savedCapped ? wordInLang("aut.held", ", held to your max") : "" })
+      : wordInLang("aut.onFixed", "Tips {amount} per job.", { amount: `$${formatPriceExact(savedValue)}` });
 
   // JOB-384: a pill tap SAVES, the same way the switch does (it used to change only the screen, and the only Save
   // sat under the Instant release card). Optimistic, put back on failure; one write in flight.
@@ -310,7 +312,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
   type SwitchPatch = { auto_tip_mode?: Mode; auto_tip_value?: number | null; auto_tip_cap?: number | null; auto_release_on_complete?: boolean };
   const writeNow = async (patch: SwitchPatch, source: string): Promise<boolean> => {
     if (!user?.id) {
-      toast.error("You’re signed out. Sign in again to change this.");
+      toast.error(wordInLang("aut.signedOut", "You’re signed out. Sign in again to change this."));
       return false;
     }
     const { data: updated, error } = await supabase
@@ -320,7 +322,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
       .select("user_id");
     if (error || !updated || updated.length === 0) {
       report(error ?? new Error("AutoTip switch update matched no rows"), { tags: { source }, context: { user_id: user.id } });
-      toast.error("Couldn’t save that change. Try again.");
+      toast.error(wordInLang("aut.changeFailed", "Couldn’t save that change. Try again."));
       return false;
     }
     void refresh();
@@ -346,7 +348,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
       const capOk = nextMode !== "percent" || numericCap === null
         || (Number.isFinite(numericCap) && numericCap >= LIMITS.cap.min && numericCap <= LIMITS.cap.max);
       if (!amountOk || !capOk) {
-        toast.error(!amountOk ? "Pick a tip amount first." : "Fix the maximum per job first.");
+        toast.error(!amountOk ? wordInLang("aut.pickFirst", "Pick a tip amount first.") : wordInLang("aut.fixMax", "Fix the maximum per job first."));
         return;
       }
     }
@@ -376,7 +378,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
 
   return (
     <ProfileTabBody>
-      <ProfileTabHeader title="Tips and approvals" onBack={onBack} />
+      <ProfileTabHeader title={wordInLang("aut.title", "Tips and approvals")} onBack={onBack} />
       <WhoItsFor tab="auto_tip" />
       {/* Profile.tsx owns the shell — AppShell plus the single centered content
           column. This tab contributes nothing but its own vertical rhythm. */}
@@ -388,21 +390,19 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
           <section className="liquid-glass rounded-ds-md p-card flex items-center justify-between gap-3">
             <div className="min-w-0">
               <h2 id="auto-tip-heading" className="font-sans font-semibold text-ds-14 text-foreground">
-                Tip automatically after each job
+                {wordInLang("aut.heading", "Tip automatically after each job")}
               </h2>
               {/* F265a (audit 11-10): the switch said nothing about HOW MUCH it tips; the worked example sat below
                   the chips. While on, its first line names the amount on the same $150 job the example uses. */}
               <p id="auto-tip-desc" className="font-sans text-ds-12 leading-snug text-muted-foreground">
-                {on ? (savedLine ?? "") : offPreview}
-                Charged after the job is finished, never before.
+                {on ? (savedLine ?? "") : offPreview}{" "}
+                {wordInLang("aut.chargedAfter", "Charged after the job is finished, never before.")}
               </p>
               {/* V-334: which card. auto-tip-charge charges only the wallet's DEFAULT card, the card saved most recently
                   (Q2138/Q2139); with none it charges nothing and asks the poster to tip by hand.
                   V-335 (audit 12-16): inside this card, under its line, so it is not read as part of Instant release. */}
               <p className={`${captionClass} mt-1.5`} data-auto-tip-card="">
-                Your Helpr gets 100% of every tip. It goes on the card you saved most recently. If you
-                haven't saved a card, we'll ask you to confirm the tip instead of charging it. To save one,
-                tick the "next time" box when you pay for your next job.
+                {wordInLang("aut.card", `Your Helpr gets 100% of every tip. It goes on the card you saved most recently. If you haven't saved a card, we'll ask you to confirm the tip instead of charging it. To save one, tick the "next time" box when you pay for your next job.`)}
               </p>
               {crewEach !== null && (
                 <p className={`${captionClass} mt-1.5`} data-auto-tip-crew="">
@@ -428,7 +428,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <p id="auto-tip-amount-label" className="font-sans text-ds-14 font-semibold text-foreground">
-                    Default tip
+                    {wordInLang("aut.defaultTip", "Default tip")}
                   </p>
                   {pillSaved && (
                     <span role="status" className="inline-flex items-center gap-1 font-sans text-ds-12 text-muted-foreground" data-pill-saved="">
@@ -440,26 +440,26 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
                   {/* px-3, not the pill's px-4: all five fit one row at 375. */}
                   {CHIPS.map((c) => (
                     <ChoicePill key={c.label} selected={chosenChip === c} onClick={() => void pickChip(c)} disabled={tipBusy || pillBusy} className="px-3">
-                      {c.label}
+                      {c.mode === "fixed" ? wordInLang("aut.flat", "$5 flat") : c.label}
                     </ChoicePill>
                   ))}
                   <ChoicePill selected={other} onClick={pickOther} className="px-3">
-                    Other
+                    {wordInLang("aut.other", "Other")}
                   </ChoicePill>
                 </div>
               </div>
 
               {other && (
                 <div className="space-y-2">
-                  <div role="radiogroup" aria-label="Tip as" className="flex gap-2">
+                  <div role="radiogroup" aria-label={wordInLang("aut.tipAs", "Tip as")} className="flex gap-2">
                     {(["percent", "fixed"] as const).map((m) => (
                       <ChoicePill key={m} selected={mode === m} onClick={() => pickUnit(m)}>
-                        {m === "percent" ? "Percent of the job" : "Dollar amount"}
+                        {m === "percent" ? wordInLang("aut.unitPercent", "Percent of the job") : wordInLang("aut.unitDollars", "Dollar amount")}
                       </ChoicePill>
                     ))}
                   </div>
                   <label htmlFor="auto-tip-custom" className={`block ${captionClass}`}>
-                    {isPercent ? "Your percent" : "Your amount per job"}
+                    {isPercent ? wordInLang("aut.yourPercent", "Your percent") : wordInLang("aut.yourAmount", "Your amount per job")}
                   </label>
                   {/* The unit lives ON the field, not only in the caption above it.
                       `aria-hidden` on the marker so the accessible name stays the
@@ -475,7 +475,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
                       min={limits.min}
                       max={limits.max}
                       value={value}
-                      placeholder="Type an amount"
+                      placeholder={wordInLang("aut.typeAmount", "Type an amount")}
                       onChange={(e) => setValue(e.target.value)}
                       aria-invalid={!(valueValid || value.trim() === "")}
                       className={`${isPercent ? "pl-3 pr-9" : "pl-8 pr-3"} ${valueValid || value.trim() === "" ? "" : INVALID_FIELD}`}
@@ -486,7 +486,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
                   </div>
                   {!valueValid && value.trim() !== "" && (
                     <p className="font-sans text-ds-11" style={{ color: "hsl(var(--burnt-sienna))" }}>
-                      {isPercent ? "Pick between 1% and 50%." : `Pick between $${LIMITS.fixed.min} and $${LIMITS.fixed.max}.`}
+                      {isPercent ? wordInLang("aut.rangePercent", "Pick between 1% and 50%.") : wordInLang("aut.rangeDollars", "Pick between {min} and {max}.", { min: `$${LIMITS.fixed.min}`, max: `$${LIMITS.fixed.max}` })}
                     </p>
                   )}
                 </div>
@@ -495,7 +495,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
               {isPercent && (
                 <div className="space-y-2">
                   <label htmlFor="auto-tip-cap" className={`block ${captionClass}`}>
-                    Maximum per job (optional)
+                    {wordInLang("aut.max", "Maximum per job (optional)")}
                   </label>
                   {/* `$`, always. This field sits directly under a row of
                       percentages, so a bare "15" here and a "15%" there made the
@@ -509,7 +509,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
                       min={LIMITS.cap.min}
                       max={LIMITS.cap.max}
                       value={cap}
-                      placeholder="No maximum"
+                      placeholder={wordInLang("aut.noMax", "No maximum")}
                       onChange={(e) => setCap(e.target.value)}
                       aria-invalid={!capValid}
                       className={`pl-8 pr-3 ${capValid ? "" : INVALID_FIELD}`}
@@ -519,7 +519,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
                       15% of a $600 job is $90, which is not what most people
                       picture when they set "15%". */}
                   <p className="font-sans text-ds-11 text-muted-foreground">
-                    A percentage of a large job adds up. A maximum keeps it predictable.
+                    {wordInLang("aut.maxWhy", "A percentage of a large job adds up. A maximum keeps it predictable.")}
                   </p>
                 </div>
               )}
@@ -528,7 +528,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
                   release, and shows only while what is typed differs from what is saved. Pills save on their own. */}
               {!justSaved && (other || isPercent) && typedDiffers && (
                 <p data-tip-not-saved="" role="status" className="font-sans text-ds-12 font-semibold" style={{ color: "hsl(var(--amber-ink))" }}>
-                  Not saved yet. Tap Save tip amount to use it.
+                  {wordInLang("aut.notSaved", "Not saved yet. Tap Save tip amount to use it.")}
                 </p>
               )}
               {(justSaved || ((other || isPercent) && typedDiffers)) && (
@@ -538,7 +538,7 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
                   disabled={saving || justSaved || tipBusy || pillBusy || !valueValid || !capValid}
                   className="w-full rounded-full"
                 >
-                  {saving ? "Saving…" : justSaved ? (<><Check className="w-4 h-4 mr-1.5" aria-hidden /> Saved</>) : "Save tip amount"}
+                  {saving ? wordInLang("pef.saving", "Saving…") : justSaved ? (<><Check className="w-4 h-4 mr-1.5" aria-hidden /> {wordInLang("pef.saved", "Saved")}</>) : wordInLang("aut.save", "Save tip amount")}
                 </Button>
               )}
 
@@ -567,14 +567,13 @@ const AutoTip = ({ onBack }: { onBack?: () => void }) => {
                 read against "paid 3 days later". The switch now says what it does, the guarantee is a plain promise
                 with a link to its row in the Terms, and the Helpr's real wait stays (instantReleaseSaysThreeDays). */}
             <h2 id="instant-release-heading" className="font-sans font-semibold text-ds-14 text-foreground">
-              {AUTO_APPROVE_LABEL}
+              {wordInLang("aut.approve", AUTO_APPROVE_LABEL)}
             </h2>
             <p id="instant-release-desc" className="font-sans text-ds-12 leading-snug text-muted-foreground">
-              When your Helpr marks the job done with photo proof, we approve it for you right away.
-              {" "}You still have 48 hours to report a problem. They're paid 3 days later.
+              {wordInLang("aut.approveBody", "When your Helpr marks the job done with photo proof, we approve it for you right away. You still have 48 hours to report a problem. They're paid 3 days later.")}
             </p>
             <Link to={`/legal?tab=terms#${GUARANTEE_ROW_ANCHOR}`} className="link-standard tap-44 inline-block font-sans text-ds-12 font-semibold" data-auto-approve-guarantee="">
-              What's the Helpr Guarantee?
+              {wordInLang("aut.guarantee", "What's the Helpr Guarantee?")}
             </Link>
           </div>
           <Switch

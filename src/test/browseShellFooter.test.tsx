@@ -29,7 +29,6 @@ vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: null, read
 
 import Footer from "@/components/Footer";
 import helprLogoSm from "@/assets/helpr-logo-96.webp";
-import helprLogoMd from "@/assets/helpr-logo-256.webp";
 import { browseShellHtml, SHELL_FOOTER_HTML, SHELL_LAYOUT_CLASS, shellFooterHtml } from "@/lib/browseShellCards.mjs";
 
 const EMBLEM = { src: "/assets/helpr-logo-256-abc.webp", srcset: "/assets/helpr-logo-96-abc.webp 96w, /assets/helpr-logo-256-abc.webp 256w" };
@@ -41,9 +40,9 @@ describe("/browse's raw HTML draws the app's own Footer", () => {
     // Inside App.tsx's LucideProvider, as the app draws it (Q2027: one icon weight).
     const real = renderToStaticMarkup(<LucideProvider strokeWidth={ICON_STROKE_PX} nonScalingStroke><MemoryRouter><Footer /></MemoryRouter></LucideProvider>);
     const slotted = real
-      // The app's emblem names its files by density (emblemSourcesAreDensityDescribed.test.tsx); the drawn copy
+      // The app's emblem is one plain src picked by the screen (emblemIsOnePlainSrc.test.tsx; jsdom is 1x); the drawn copy
       // is parsed straight into the page and carries the preload's own `w` list with sizes="40px". Same two files.
-      .replace(`src="${helprLogoMd}" srcSet="${helprLogoSm} 1x, ${helprLogoSm} ${96 / 40}x, ${helprLogoMd} ${256 / 40}x"`, 'src="__EMBLEM_SRC__" srcset="__EMBLEM_SRCSET__" sizes="40px"')
+      .replace(`src="${helprLogoSm}"`, 'src="__EMBLEM_SRC__" srcset="__EMBLEM_SRCSET__" sizes="40px"')
       .replace(`© ${new Date().getFullYear()} `, "© __YEAR__ ");
     expect(slotted, "Footer.tsx changed: paste this string into SHELL_FOOTER_HTML").toBe(SHELL_FOOTER_HTML);
     expect(SHELL_FOOTER_HTML.length).toBeGreaterThan(3000);

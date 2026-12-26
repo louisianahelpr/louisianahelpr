@@ -18,7 +18,7 @@
  * @mutate src/components/job-card/embeddedActivity.tsx | label={tab === "posted" ? inLang("cl.search.posted", "Search posted jobs") | label={tab === "posted" ? inLang("cl.search.posted", "Search all sections")
  * @mutate src/pages/jobs/JobsSection.tsx | <SectionTabs label={tr("jobs.tabsLabel")} tabs={tabs} value={tab} onChange={onTab} browseCount={browse?.count} /> | {null}
  */
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach, beforeAll } from "vitest";
 // FTU-0167 (fix queue 12-03): the newcomer line under the bar reads Supabase; this suite is about other things.
 vi.mock("@/components/sections/sectionNewcomerLazy", () => ({ SectionNewcomerSubtitle: () => null }));
 // The account's Customize row (useSectionPrefs, Q2199) is data, not what this spec measures: answered locally
@@ -87,6 +87,12 @@ const open = (url: string) =>
     </QueryClientProvider>,
   );
 const segments = () => within(screen.getByTestId("section-tabs")).getAllByRole("tab");
+
+// The lists' lazy chunk (JobsSection), loaded before any test: on a busy machine its first import took longer than the second a
+// findBy waits, and the first test to open a list failed (GitHub, 12-26, twice).
+beforeAll(async () => {
+  await Promise.all([import("@/components/job-card/JobListPage"), import("@/components/refund/RefundsSwitch")]);
+}, 60_000);
 
 afterEach(() => { cleanup(); desktop.on = false; });
 

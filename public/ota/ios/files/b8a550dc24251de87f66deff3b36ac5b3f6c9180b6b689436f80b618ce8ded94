@@ -1,0 +1,1 @@
+import{t as e}from"./ProtectedRoute-CQNDjI74.js";import{Er as t}from"./app-shared-D9SM4It4.js";import{n}from"./react-vendor-DWF_4tOd.js";var r=n();function i({children:n,fallback:i}){let{user:a,isReady:o}=t();return!o||a?r.jsx(e,{fallback:i,children:n}):r.jsx(r.Fragment,{children:n})}export{i as default};

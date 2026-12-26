@@ -1,0 +1,1 @@
+var e=`When a job is taxed, Louisiana Helpr collects the sales tax at checkout and sends it to the state. Most jobs are not taxed: Louisiana taxes only the services listed in La. R.S. 47:301.3.`;export{e as t};

@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx";
-import { extendTailwindMerge } from "tailwind-merge";
+import { createTailwindMerge } from "tailwind-merge";
+import { twMergeConfig } from "./twMergeConfig";
 
 /**
  * The project's `ds-*` type scale, declared under `fontSize` in
@@ -41,14 +42,7 @@ const DS_FONT_SIZES = [
 // corners: `rounded-md` (6px) was winning over the intended 20px.
 const DS_RADII = ["ds-sm", "ds-md", "ds-lg", "ds-avatar", "ds-pill"] as const;
 
-const twMerge = extendTailwindMerge({
-  extend: {
-    classGroups: {
-      "font-size": [{ text: [...DS_FONT_SIZES] }],
-      rounded: [{ rounded: [...DS_RADII] }],
-    },
-  },
-});
+const twMerge = createTailwindMerge(() => twMergeConfig(DS_FONT_SIZES, DS_RADII));
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));

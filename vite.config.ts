@@ -1,5 +1,7 @@
 import { defineConfig, loadEnv, type Plugin } from "vite";
 import { entryBootPreloads, trimEntryRouteDeps, trimLoadedDeps, type EntryRouteBundle } from "./scripts/perf/entryRouteDeps.mjs";
+import { movedPagesOf, pageListsModule, rewritePageImports } from "./scripts/perf/pageLists.mjs";
+import { isReactRouterCore, trimReactRouter } from "./scripts/perf/trimReactRouter.mjs";
 import { stripHtmlComments } from "./scripts/perf/stripHtmlComments.mjs";
 import { isCssStringModule, stripCssStringComments } from "./scripts/perf/stripCssStringComments.mjs";
 import { PRICE_FEED_FILE, buildPriceFeed } from "./scripts/lib/giftGuidePriceFeed.mjs";
@@ -129,6 +131,32 @@ const authJsNoPasskeys = (): Plugin => ({
     if (source === "./GoTrueAdminApi") return path.resolve(__dirname, "src/vendorStubs/authJsAdminStub.ts");
     if (!AUTH_JS_STUBBED.includes(source)) return null;
     return path.resolve(__dirname, "src/vendorStubs/authJsPasskeyStub.ts");
+  },
+});
+
+/**
+ * DEC-606 (2026-12-25): preload lists of pages that cannot be asked for before main has run leave main's chunk for their
+ * own (scripts/perf/pageLists.mjs says why, which and how; src/boot/pageImport.ts is what runs). Build only: dev and
+ * tests read App.tsx as written. Guard: src/test/pageListsLeaveBoot1225.test.ts.
+ */
+const pageLists = (): Plugin => ({
+  name: "lh-page-lists",
+  apply: "build",
+  enforce: "pre",
+  async transform(code, id) {
+    const file = norm(id);
+    if (file.endsWith("/src/App.tsx")) return rewritePageImports(code, movedPagesOf(process.cwd()), (await import("magic-string")).default);
+    if (file.endsWith("/src/boot/pageLists.ts")) return { code: pageListsModule(movedPagesOf(process.cwd())), map: null };
+    return null;
+  },
+});
+
+/** DEC-606 (12-25): the framework and server-component code a <BrowserRouter> app never runs leaves react-router (scripts/perf/trimReactRouter.mjs). */
+const routerWithoutFramework = (): Plugin => ({
+  name: "react-router-without-framework",
+  apply: "build",
+  async transform(code, id) {
+    return isReactRouterCore(id.split("?")[0], code) ? trimReactRouter(code, (await import("magic-string")).default) : null;
   },
 });
 
@@ -274,6 +302,9 @@ const REALTIME_BUS = /[\\/]src[\\/]lib[\\/](userRealtimeBus|realtimeRecovery|rea
 // they fetched that chunk and its closure (browse-first-screen, declutter-first-screen, signed-in-pages, ...) ~180 KB gz
 // the moment the feature switches answered, before /home's money tile drew. src/test/homeLazyReadsStayLight.test.ts.
 const HOME_SHOP_READS = /[\\/]src[\\/]lib[\\/]shops[\\/](orders|rpcErrorCopy|errors|louisianaClock|shopWords)\.ts$/;
+// DEC-606 (12-25): shared code Home's first screen runs, boot never does, and SHARED_DIR_RE does not name: the edge
+// functions' rule modules (cancellation fee, arrival, tip and Stripe fees...) and three constant files beside screens.
+const HOME_ONLY_ELSEWHERE = /[\\/](supabase[\\/]functions[\\/]_shared[\\/]\w+|src[\\/](components[\\/](reviewPanel[\\/]types|job-card[\\/]trackerMounts)|pages[\\/]posts[\\/]postedJobs[\\/]applicantBadge))\.ts$/;
 const HOME_DERIVE_LEAVES = /[\\/]src[\\/](pages[\\/]home[\\/]homeDashboard[\\/]useNeedsYouTodos|components[\\/]tracker[\\/]jobProgressSteps|components[\\/]job-card[\\/]helperStepRequest)\.ts$/;
 // Builder 1, 11-11: and BrowseViewToggle (the filter sheet's List/Map control): Declutter's browse bar imports it, and in
 // browse-first-screen that one 0.4 KB module put the whole 20.6 KB gz guest-browse chunk on /declutter (481 -> 456 KB gz
@@ -355,6 +386,8 @@ export default defineConfig(({ mode, command }) => ({
     restartOnDependencyChange(),
     requireBuildEnv(mode),
     authJsNoPasskeys(),
+    pageLists(),
+    routerWithoutFramework(),
     react(),
     // Saved-gift price alerts (owner 2026-11-21): every checked guide price, by shop link, as
     // /gift-guides/price-feed.json, so the gift-price-alerts edge function compares the prices the deployed guides show.
@@ -2265,7 +2298,9 @@ export default defineConfig(({ mode, command }) => ({
             },
             {
               name: "home-shared",
-              test: (id: string) => SHARED_DIR_RE.test(id) && homeOnly(norm(id)),
+              // DEC-606 (12-25): and the Home-only shared code outside those directories (HOME_ONLY_ELSEWHERE): no group
+              // named it, so it was written into app-shared and every page's boot carried it.
+              test: (id: string) => (SHARED_DIR_RE.test(id) || HOME_ONLY_ELSEWHERE.test(id)) && homeOnly(norm(id)),
               minShareCount: 2,
               priority: 11,
               includeDependenciesRecursively: false /* the home-only modules, not their deps */,

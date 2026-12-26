@@ -1,0 +1,1 @@
+import{_i as e}from"./app-shared-D9SM4It4.js";var t=class extends e{async show(e){}async hide(e){}};export{t as SplashScreenWeb};

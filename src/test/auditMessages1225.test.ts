@@ -54,7 +54,7 @@ describe("one event, one message, and it is true (audit 12-25)", () => {
     const titles = [...body("decline_job_offer").matchAll(/THEN '(Offer declined[^']*)'|ELSE '(Offer declined[^']*)'/g)].map((m) => m[1] ?? m[2]);
     expect(titles).toHaveLength(3);
     // sms_kind_for never texts these exact titles (the back-out repeats).
-    const quiet = body("sms_kind_for").match(/p_title IN \(('Offer declined'(?:[^()']|'(?:[^']|'')*')*)\) THEN NULL/)?.[1] ?? "";
+    const quiet = body("sms_kind_for").match(/p_title IN \(('Offer declined'(?:[^()']|'[^']*')*)\) THEN NULL/)?.[1] ?? "";
     expect(quiet).toContain("'Offer expired'");
     for (const t of titles) {
       expect(quiet, t).not.toContain(`'${t}'`);

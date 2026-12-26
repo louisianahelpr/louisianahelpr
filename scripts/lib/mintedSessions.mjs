@@ -103,12 +103,21 @@ export async function endSession(rec, { endAllFor = null } = {}) {
     if (ended(second)) return ended(second);
   }
   if (endAllFor) {
-    const session = await endAllFor(rec);
-    const all = await logout(session.access_token, "global");
-    if (ended(all)) return "signed out";
-    return `global sign-out answered HTTP ${all.status} ${all.code}`;
+    return endEverySession(rec, endAllFor);
   }
   return `logout answered HTTP ${first.status} ${first.code}, refresh HTTP ${fresh.status} ${fresh.code}`;
+}
+
+/**
+ * Sign one test account out everywhere, whoever started the session: `mint`
+ * signs it in once more and that session ends them all, itself included.
+ * Returns "signed out" or a reason. Never while a suite is using the account.
+ */
+export async function endEverySession({ email, supabaseUrl, anonKey }, mint) {
+  const session = await mint({ email, supabaseUrl, anonKey });
+  const all = await post(`${supabaseUrl}/auth/v1/logout?scope=global`, anonKey, { bearer: session.access_token });
+  // "Already over" for a session this new: another global sign-out just ended them all.
+  return (all.status >= 200 && all.status < 300) || ALREADY_OVER.has(all.code) ? "signed out" : `global sign-out answered HTTP ${all.status} ${all.code}`;
 }
 
 /**

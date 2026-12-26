@@ -15,24 +15,31 @@
  *  3. Every job that holds the service-role key ends its sessions as its last
  *     act, also after a failure or a cancel, or is listed as minting none.
  *     Two-way. A local Playwright run does it in its globalTeardown.
+ *  4. The mint is the ONLY way in: no other file under e2e/, scripts/ or
+ *     .github/ makes a sign-in link or trades one for a session. One that did
+ *     would put the login in its own trace and never be recorded or ended.
+ *     The few local-only scripts that do are listed, two-way.
  */
 // @mutate scripts/lib/adminSession.mjs |           recordMintedSession(rec, sessionsDir); |           void rec;
 // @mutate scripts/lib/adminSession.mjs |     onVerify?.(`${base}/auth/v1/verify`);\n |
 // @mutate scripts/lib/mintedSessions.mjs |   if (endAllFor) { |   if (false) {
 // @mutate scripts/lib/mintedSessions.mjs |     const second = await logout(fresh.json.access_token, "local"); |     const second = { status: 204, code: "" };
 // @mutate scripts/lib/mintedSessions.mjs |       result.failed.push(`${email}: ${outcome}`); |       rmSync(path, { force: true });
+// @mutate scripts/lib/mintedSessions.mjs | /auth/v1/logout?scope=global` | /auth/v1/logout?scope=local`
+// @mutate e2e/journeys/throwaway.ts |   const session = (await mintAdminSession({ |   await fetch(`${SUPABASE_URL}/auth/v1/verify`, { method: "POST", body: "{}" });\n  const session = (await mintAdminSession({
 // @mutate e2e/globalTeardown.ts | const { failed } = await endMintedSessions(); | const { failed } = { failed: [] as string[] };
 // @mutate .github/workflows/core-loop-canary.yml |       - name: Sign out every test session this job minted\n        if: always()\n |       - name: Sign out every test session this job minted\n
 // @mutate .github/workflows/slow-network.yml |         uses: ./.github/actions/sign-out-test-sessions\n |         run: "true"\n
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parse } from "yaml";
 import { readdirSync } from "./helpers/trackedFiles";
-import { blankComments } from "./helpers/blankNonCode";
+import { blankComments, blankHashComments } from "./helpers/blankNonCode";
 import { countSignIn, mintAdminSession } from "../../scripts/lib/adminSession.mjs";
-import { endMintedSessions, recordMintedSession, type EndAllFor } from "../../scripts/lib/mintedSessions.mjs";
+import { endEverySession, endMintedSessions, recordMintedSession, type EndAllFor } from "../../scripts/lib/mintedSessions.mjs";
 import { RequestMeter } from "../../e2e/requestMeter.mjs";
 
 const ROOT = resolve(__dirname, "../..");
@@ -167,6 +174,18 @@ describe("SEC-02: a minted session is ended when the run ends", () => {
     expect(g.live.size).toBe(0);
   });
 
+  it("--everywhere ends every session of an account, recorded or not, or says it could not", async () => {
+    const g = fakeGoTrue();
+    for (let i = 0; i < 5; i++) g.signIn();
+    const account = { email: EMAIL, supabaseUrl: BASE, anonKey: "anon" };
+    const again = () => mint({ sessionsDir: null });
+    expect(await endEverySession(account, again)).toBe("signed out");
+    expect(g.live.size).toBe(0);
+    const s = g.signIn();
+    g.goDown();
+    expect(await endEverySession(account, async () => s)).toMatch(/^global sign-out answered HTTP 422/);
+  });
+
   it("a session signed out during the run counts as over; a refused sign-out is reported without its token", async () => {
     const g = fakeGoTrue();
     record(g.signIn());
@@ -189,6 +208,52 @@ describe("SEC-02: a minted session is ended when the run ends", () => {
     const src = blankComments(readFileSync(join(ROOT, "e2e/globalTeardown.ts"), "utf8"));
     expect(src).toMatch(/if \(!process\.env\.CI\) \{\s*const \{ failed \} = await endMintedSessions\(\);/);
     expect(readFileSync(join(ROOT, "playwright.config.ts"), "utf8")).toMatch(/globalTeardown: "\.\/e2e\/globalTeardown\.ts"/);
+  });
+});
+
+/** Making a sign-in link, or trading a link or code for a session, by REST or supabase-js. */
+const SIGNS_IN_ITSELF = /auth\/v1\/(?:admin\/generate_link|verify)\b|\/verify["'`?]|\bgenerate_link\b|\bgenerateLink\s*\(|\bverifyOtp\b|\bexchangeCodeForSession\b|\bsignInAnonymously\b|\bsignUp\s*\(|auth\/v1\/signup\b/;
+/**
+ * Files that do it themselves. Exact, two-way. None runs in a traced browser or
+ * from a workflow; a new one belongs in mintAdminSession instead.
+ */
+const LOCAL_ONLY: Record<string, string> = {
+  "scripts/audit-capture.mjs": "local screenshot tool, plain fetch, own headless browser without tracing",
+  "scripts/probe-state-matrix.mjs": "local read-only probe, plain fetch, no tracing",
+  "scripts/test-signin-link.mjs": "without --session it prints a link for a person to open; every --session login goes through the mint",
+  "scripts/e2e/mint-helper-login.sh": "run by the owner by hand: writes one link to a local file",
+};
+const MINT = "scripts/lib/adminSession.mjs";
+
+describe("SEC-02: nothing signs a test account in except the one mint", () => {
+  const code = (f: string) => {
+    const src = readFileSync(join(ROOT, f), "utf8");
+    if (/\.(?:[cm]?[jt]s|tsx)$/.test(f)) return blankComments(src);
+    return /\.(?:sh|bash|ya?ml|py)$/.test(f) ? blankHashComments(src) : null;
+  };
+  const files = execFileSync("git", ["ls-files", "-z", "--", "e2e", "scripts", ".github", "*.config.ts"], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 })
+    .split("\0")
+    .filter((f) => f && existsSync(join(ROOT, f)) && code(f) !== null);
+  const signsIn = files.filter((f) => SIGNS_IN_ITSELF.test(code(f)!));
+
+  it("reads the specs, scripts and workflows (floor) and knows the mint when it sees it", () => {
+    expect(files.length).toBeGreaterThan(400);
+    for (const f of ["e2e/journeys/throwaway.ts", "e2e/prod-lifecycle.spec.ts", ".github/workflows/e2e-journeys.yml", "scripts/e2e/mint-poster-token.sh"]) expect(files).toContain(f);
+    expect(signsIn).toContain(MINT);
+    for (const call of ["api.post(`${SUPABASE_URL}/auth/v1/verify`, {})", "client.auth.verifyOtp({ token_hash })", "admin.auth.admin.generateLink({ email })", 'request.post(AUTH + "/verify")']) {
+      expect(call).toMatch(SIGNS_IN_ITSELF);
+    }
+  });
+
+  it("only the mint and the listed local-only scripts do it", () => {
+    expect(signsIn.filter((f) => f !== MINT).sort(), `sign in through mintAdminSession (${MINT}): it stays out of the trace and is signed out at the end`).toEqual(Object.keys(LOCAL_ONLY).sort());
+  });
+
+  it("no workflow runs a listed script, except the link tool with --session (the mint)", () => {
+    const runs = files.filter((f) => f.startsWith(".github/")).flatMap((f) => code(f)!.split("\n").map((l) => `${f}: ${l.trim()}`));
+    expect(runs.length).toBeGreaterThan(1000);
+    const bad = runs.filter((l) => Object.keys(LOCAL_ONLY).some((s) => new RegExp(`(?:node|bash|sh|npx tsx)\\s+(?:\\./)?${s.replace(/[.]/g, "\\.")}`).test(l)) && !/test-signin-link\.mjs\b.*--session/.test(l));
+    expect(bad).toEqual([]);
   });
 });
 

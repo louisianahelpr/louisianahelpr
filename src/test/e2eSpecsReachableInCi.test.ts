@@ -20,6 +20,7 @@
 //     `@mutate` can express it.
 // @mutate scripts/e2e/prod-lifecycle-sweeper.mjs | export const E2E_TITLE_MARKER = "[E2E DO NOT ACCEPT]"; | export const E2E_TITLE_MARKER = "[E2E DO NOT ACCEPT] ";
 // @mutate .github/workflows/e2e-real-backend.yml | \n  anon-surface:\n    needs: prod-load-turn\n    name: Anon surface contract (real prod, read-only, no credentials)\n | \n  anon-surface:\n    needs: prod-load-turn\n    name: Anon surface contract (real prod, read-only, no credentials)\n    if: ${{ secrets.E2E_SUPABASE_URL != '' }}\n
+// @mutate .github/workflows/e2e-real-backend.yml |           REQUEST_BUDGET_LABEL: chromium-anon-surface  # |           E2E_KEY: ${{ secrets.E2E_KEY }}\n          REQUEST_BUDGET_LABEL: chromium-anon-surface  #
 import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -521,6 +522,10 @@ describe("every Playwright spec is either run by CI or explicitly exempted", () 
   });
 });
 
+/** The workflow text without the encrypting step's `passphrase:` input; any other use of a secret stays in it. */
+const withoutEvidenceKey = (job: string) =>
+  job.replace(/(uses: \.\/\.github\/actions\/safe-evidence\n {8}with:\n {10}name: [\w-]+\n) {10}passphrase: \$\{\{ secrets\.E2E_EVIDENCE_PASSPHRASE \}\}\n/g, "$1");
+
 /**
  * The mock boundary.
  *
@@ -703,7 +708,20 @@ describe("CI crosses the mock boundary", () => {
       "a condition on the anon leg that can SKIP it — this guard exists so the one unmocked check in CI " +
         "cannot be silenced by an unset secret, a fork, or a branch filter",
     ).toEqual([]);
-    expect(anonJob).not.toMatch(/secrets\./);
+    // One secret is allowed, in one place: the key that encrypts this leg's evidence (SEC-01, 2026-12-25). Without it
+    // scripts/ci/seal-evidence.mjs keeps a count instead of the files and exits 0, so it cannot silence the check.
+    expect(withoutEvidenceKey(anonJob)).not.toMatch(/secrets\./);
+  });
+
+  it("the evidence key is allowed only as the encrypting step's own input", () => {
+    const line = "          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}\n";
+    expect(withoutEvidenceKey(`        uses: ./.github/actions/safe-evidence\n        with:\n          name: x\n${line}`)).not.toContain("secrets.");
+    for (const other of [
+      line,
+      `        uses: ./.github/actions/local-preview\n        with:\n          name: x\n${line}`,
+      "        uses: ./.github/actions/safe-evidence\n        with:\n          name: x\n          passphrase: ${{ secrets.OTHER }}\n",
+      "        env:\n          K: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}\n",
+    ]) expect(withoutEvidenceKey(other)).toContain("secrets.");
   });
 
   it("that condition check can fail — a secret-gated or event-gated anon leg is caught", () => {

@@ -303,7 +303,8 @@ describe("the poster's quotes on a request", () => {
       const ask = await screen.findByRole("alertdialog", { name: `Accept ${price}?` });
       expect(ask.textContent).toContain(`Then you book and pay for ${day}, and the money is held until the job is done.`);
       fireEvent.click(within(ask).getByRole("button", { name: "Not yet" }));
-      await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+      // It closes at once (the ask was on screen two lines up), so no wait: a waitFor here would pass on its first poll.
+      expect(screen.queryByRole("alertdialog")).toBeNull();
     }
   });
 

@@ -10,7 +10,7 @@
  * Read from the effective definitions (the in-place rewrites replayed). Behaviour, on a real Postgres:
  * src/test/pglite/auditMessages1225.pglite.mjs (111 PASS; NEW_MIGRATION=skip: the reported bugs, red).
  *
- * @mutate supabase/migrations/20261226052718_backout_email_says_what_is_true.sql | WHEN j.payment_status = 'failed' THEN 'unpaid' | WHEN false THEN 'unpaid'
+ * @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql | WHEN j.payment_status = 'failed' THEN 'unpaid' | WHEN false THEN 'unpaid'
  * @mutate supabase/migrations/20261226052718_backout_email_says_what_is_true.sql |   IF v_kind = 'poster_cancelled' AND COALESCE(current_setting('app.cancel_notice_emailed', true), '') = OLD.id::text THEN |   IF false THEN
  * @mutate supabase/migrations/20261226052723_crew_payout_notice_once.sql | AND t.status IN ('pending', 'paid')\n              AND NOT EXISTS ( | AND t.status IN ('pending', 'paid')\n              AND EXISTS (
  * @mutate supabase/migrations/20261226052723_crew_payout_notice_once.sql | c.action IN ('release', 'split') | c.action IN ('release')

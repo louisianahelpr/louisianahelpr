@@ -124,12 +124,13 @@ function liveFunctionBody(name: string): string {
 const SQL_PRODUCERS = [
   "deliver_job_match",
   "deliver_parish_match_alert",
+  "deliver_quote_request_alert", // JOBS-17 (12-26): a quote request, through the same switch and hourly limit
   "deliver_saved_search_alert",
   "sweep_daily_job_digest",
 ];
 
 describe("job_match respects the user's Job Matches preference", () => {
-  it("finds no SQL producer of 'job_match' outside the four we gate", () => {
+  it("finds no SQL producer of 'job_match' outside the five we gate", () => {
     // The guard on the guard. If a later migration teaches a fourth function
     // to write this type, it shows up here before it ships unmuteable.
     const writers = new Set<string>();
@@ -141,10 +142,21 @@ describe("job_match respects the user's Job Matches preference", () => {
     expect(live).toEqual([...SQL_PRODUCERS].sort());
   });
 
+  /** A producer that asks another function who may be told: that one reads the switch, and is asked before anything is written. */
+  const ASKS: Record<string, string> = { deliver_quote_request_alert: "quote_request_announceable_to" };
+
+  // @mutate supabase/migrations/20261226064903_quote_requests_reach_helprs_and_keep_their_terms.sql |                    AND COALESCE(np.job_matches, true) IS TRUE), |                    ),
   for (const fn of SQL_PRODUCERS) {
     it(`${fn} reads job_matches before inserting`, () => {
-      const body = liveFunctionBody(fn);
-      expect(body).toContain("'job_match'");
+      const producer = liveFunctionBody(fn);
+      expect(producer).toContain("'job_match'");
+      const asked = ASKS[fn];
+      if (asked) {
+        const ask = producer.search(new RegExp(`IF NOT FOUND OR NOT public\\.${asked}\\(v_req, p_user_id\\) THEN\\s+RETURN false;`));
+        expect(ask).toBeGreaterThan(-1);
+        for (const write of ["INSERT INTO public.notifications", "net.http_post("]) expect(ask).toBeLessThan(producer.indexOf(write));
+      }
+      const body = asked ? liveFunctionBody(asked) : producer;
       // COALESCE(..., true): an account with no preferences row keeps matches.
       expect(body).toMatch(/COALESCE\(\s*np\.job_matches,\s*true\s*\)/);
       // And it must no longer be gated on a column that belongs to something

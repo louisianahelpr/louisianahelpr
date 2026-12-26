@@ -80,7 +80,7 @@ describe("post-a-job scope video selection refuses what the bucket would refuse 
     expect(result.current.scopeVideoFile).toBe(ok);
   });
 
-  it.each([["phone.mov", "video/quicktime"], ["phone.webm", "video/webm"], ["drone.mp4", "video/mp4"]])("SEC-03: %s has lost the place it was filmed before it is kept", async (name, type) => {
+  it.each([["phone.mov", "video/quicktime"], ["phone.webm", "video/webm"], ["drone.mp4", "video/mp4"], ["fragments.mov", "video/quicktime"]])("SEC-03: %s has lost the place it was filmed before it is kept", async (name, type) => {
     const { result } = renderHook(() => useJobMediaUpload());
     await act(async () => {
       await result.current.handleVideoSelect(pick(new File([bytesOf(name) as BlobPart], name, { type })));

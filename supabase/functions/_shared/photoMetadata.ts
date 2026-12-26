@@ -379,7 +379,7 @@ const WEBM_DROP = new Set([0x1254c367, 0x1941a469]);
 const SEEN_BYTES = 1024 * 1024;
 
 /** The boxes of an MP4, QuickTime or HEIC file that are read inside. */
-const INSIDE = new Set(["moov", "trak", "mdia", "minf", "stbl", "moof", "traf"]);
+const INSIDE = new Set(["moov", "trak", "mdia", "minf", "stbl", "mvex", "moof", "traf"]);
 /** What the file itself, its index and a track are made of. Any other box there is something nobody has looked at. */
 const FORMAT_BOXES = new Set([
   "ftyp", "styp", "mdat", "moov", "moof", "mfra", "sidx", "ssix", "prft", "pdin", "wide", "free", "skip", "meta", "udta", "uuid",
@@ -388,8 +388,23 @@ const FORMAT_BOXES = new Set([
 ]);
 /** Picture (a HEIC's and a depth picture's too) and sound. Any other track is captions, timed positions and the like. */
 const SHOWN = new Set(["vide", "soun", "pict", "auxv"]);
-/** Where a track's samples lie: how big they are, how many to a chunk, and where each chunk starts. */
-const TABLES = new Set(["stsz", "stz2", "stsc", "stco", "co64"]);
+/**
+ * The boxes that say what a track is and where its samples lie, by the box they are in: how big the samples are, how many
+ * to a chunk, where each chunk starts; and for a video saved in fragments, the same again in each fragment.
+ */
+const TABLES: Record<string, Set<string>> = {
+  trak: new Set(["tkhd"]),
+  mdia: new Set(["hdlr"]),
+  stbl: new Set(["stsd", "stsz", "stz2", "stsc", "stco", "co64"]),
+  mvex: new Set(["trex"]),
+  traf: new Set(["tfhd", "trun"]),
+};
+/** These may come more than once in the box they are in, so each is read as it goes past. */
+const REPEATED = new Set(["trex", "trun"]);
+/** More stretches of samples than any video a bucket takes has. */
+const MAX_RUNS = 100_000;
+/** Uncompressed sound: the bytes of one sample of one channel; 0 where the track says how many bits. */
+const PCM: Record<string, number> = { "raw ": 0, NONE: 0, twos: 0, sowt: 0, in24: 3, in32: 4, fl32: 4, fl64: 8, ulaw: 1, alaw: 1, lpcm: 0 };
 /** More table than any video a bucket takes has (a sample is 4 bytes of it). */
 const TABLE_BYTES = 8 * 1024 * 1024;
 
@@ -400,8 +415,31 @@ export interface Cut {
   put?: number[];
 }
 
+/** A stretch of the file that samples of one track lie in. */
+interface Run {
+  from: number;
+  to: number;
+}
+
+/**
+ * The bytes one sample of a sound track takes when its table gives one size for all, or null when that cannot be told.
+ * Old QuickTime counts single bytes, or one channel, where a sample has more, and only the sound's description has the
+ * real number: believed as it stands, part of the sound would look like something nobody uses.
+ */
+function soundSample(stsd: Uint8Array | undefined, same: number): number | null {
+  if (!stsd || stsd.length < 44) return same > 1 ? same : null;
+  const version = u16(stsd, 24);
+  const each = PCM[tag4(stsd, 12)];
+  let real: number | null = null;
+  if (version === 1 && stsd.length >= 56 && u32(stsd, 44) > 0 && (each !== undefined || same === 1)) real = u32(stsd, 52) / u32(stsd, 44);
+  else if (version === 2 && stsd.length >= 80 && u32(stsd, 76) > 0 && each !== undefined) real = u32(stsd, 72) / u32(stsd, 76);
+  else if (version === 0 && each !== undefined) real = u16(stsd, 32) * (each || Math.ceil(u16(stsd, 34) / 8));
+  if (!real) return same > 1 ? same : null;
+  return same === 1 || same === real ? real : null;
+}
+
 /** Every stretch of the file a track's samples lie in, or null when its tables do not say. */
-function sampleRuns(tables: Map<string, Uint8Array>): Cut[] | null {
+function sampleRuns(tables: Map<string, Uint8Array>, sound: boolean): Run[] | null {
   const chunks = tables.get("co64") ?? tables.get("stco");
   const runs = tables.get("stsc");
   const sizes = tables.get("stsz") ?? tables.get("stz2");
@@ -411,9 +449,11 @@ function sampleRuns(tables: Map<string, Uint8Array>): Cut[] | null {
   const runCount = u32(runs, 4);
   const count = u32(sizes, 8);
   // One size for all of them, or a list with this many bits for each.
-  const same = tables.has("stsz") ? u32(sizes, 4) : 0;
+  const listed = tables.has("stsz") ? u32(sizes, 4) : 0;
+  const same = sound && listed > 0 && count > 0 ? soundSample(tables.get("stsd"), listed) : listed;
+  if (same === null) return null;
   const bits = tables.has("stsz") ? 32 : sizes[7];
-  if (![4, 8, 16, 32].includes(bits)) return null;
+  if (![4, 8, 16, 32].includes(bits) || chunkCount > MAX_RUNS) return null;
   if (chunks.length < 8 + chunkCount * wide || runs.length < 8 + runCount * 12) return null;
   if (same === 0 && sizes.length < 12 + Math.ceil((count * bits) / 8)) return null;
   const sizeOf = (i: number) => {
@@ -422,7 +462,7 @@ function sampleRuns(tables: Map<string, Uint8Array>): Cut[] | null {
     const byte = sizes[12 + Math.floor((i * bits) / 8)];
     return bits === 8 ? byte : i % 2 === 0 ? byte >> 4 : byte & 15;
   };
-  const out: Cut[] = [];
+  const out: Run[] = [];
   let sample = 0;
   let run = -1;
   for (let c = 0; c < chunkCount && sample < count; c++) {
@@ -431,6 +471,7 @@ function sampleRuns(tables: Map<string, Uint8Array>): Cut[] | null {
     const n = Math.min(u32(runs, 12 + run * 12), count - sample);
     let length = same * n;
     if (same === 0) for (let i = 0; i < n; i++) length += sizeOf(sample + i);
+    if (!Number.isInteger(length)) return null;
     sample += n;
     const at = 8 + c * wide;
     const from = wide === 8 ? u32(chunks, at) * 2 ** 32 + u32(chunks, at + 4) : u32(chunks, at);
@@ -450,6 +491,11 @@ function sampleRuns(tables: Map<string, Uint8Array>): Cut[] | null {
  * not picture or sound goes, with its data. Where that data lies is often said only at the END of the file, after it has
  * gone past, so it takes two reads: the first leaves what is to go in `cuts`, and a second TagBlanker is given them.
  * With the whole file in memory, `cut(file)` after `end()` does the same.
+ *
+ * And a place can lie loose in the picture data (`mdat`): Apple's writer, saving in fragments, leaves its first index
+ * there, tags and all. So everything there that no picture or sound sample uses goes too, which needs to know where every
+ * sample is: a video whose samples cannot all be followed is not one this can read. Such a stretch is in `cuts` whether or
+ * not anything is in it, because it has gone past by then; `leftover` says so once it has been emptied.
  */
 export class TagBlanker {
   kind: MediaKind | null = null;
@@ -457,7 +503,9 @@ export class TagBlanker {
   bad = false;
   readonly dropped: Uint8Array[] = [];
   unseen = false;
-  /** The tracks that are not picture or sound, and their data; complete after end(). */
+  /** Something was in a stretch this was given to empty. */
+  leftover = false;
+  /** The tracks that are not picture or sound, and what no picture or sound sample uses; complete after end(). */
   readonly cuts: Cut[] = [];
   /** The start of a header whose rest is in the next piece. */
   private held = new Uint8Array(0);
@@ -477,8 +525,22 @@ export class TagBlanker {
   private readonly tables = new Map<string, Uint8Array>();
   private tableBytes = 0;
   private shownTracks = 0;
-  /** An MP4 whose samples are listed piece by piece along the file. */
-  private fragmented = false;
+  /** MP4: where the picture data lies, and where the samples of the tracks that stay do. */
+  private readonly data: Run[] = [];
+  private readonly used: Run[] = [];
+  /** Every track by its number: whether it stays. */
+  private readonly tracks = new Map<number, boolean>();
+  /** The boxes about one track in a video saved in fragments, to go when that track goes. */
+  private readonly parts: { track: number; box: Box }[] = [];
+  /** Where a fragment's samples lie, each with its track's number: the tracks may be described later in the file. */
+  private readonly fragments: (Run & { track: number })[] = [];
+  /** The size of a track's samples when its fragments do not say. */
+  private readonly usualSize = new Map<number, number>();
+  private moofAt = 0;
+  private base = 0;
+  private fragment: { track: number; next: number; size: number | undefined } | null = null;
+  /** Where the samples of the fragment before ended. */
+  private fragmentEnd = 0;
   /** WebM: where the last element we stepped into ends; the tracks; the track, or group of blocks, we are in. */
   private reach = 0;
   private tracksEnd = 0;
@@ -552,17 +614,46 @@ export class TagBlanker {
     this.close();
     while (this.inside.length > 0) this.leave();
     this.endEntry();
-    // A video nobody can play says nothing about what is in it, and a track whose data is listed along the file was not
-    // followed there.
-    if (this.kind === "video" && this.shownTracks === 0) return null;
-    if (this.bad || (this.fragmented && this.cuts.length > 0)) return null;
+    // A video nobody can play says nothing about what is in it.
+    if (this.bad || (this.kind === "video" && this.shownTracks === 0)) return null;
+    if (this.kind === "video" && !this.webm() && !this.unused()) return null;
     return this.held;
   }
 
-  /** Empties what was found, in the whole file at once. Only after end(). */
-  cut(file: Uint8Array): void {
+  /** Empties what was found, in the whole file at once. Only after end(). True: something was in it. */
+  cut(file: Uint8Array): boolean {
     const all = new TagBlanker(this.heif, this.cuts);
     all.apply(file, 0);
+    return all.leftover;
+  }
+
+  /** Finds the picture data that no picture or sound sample uses. False: not every sample could be followed. */
+  private unused(): boolean {
+    for (const f of this.fragments) {
+      const stays = this.tracks.get(f.track);
+      if (stays === undefined) return false;
+      if (stays) this.used.push(f);
+    }
+    for (const { track, box } of this.parts) if (this.tracks.get(track) === false) this.remove(box);
+    this.used.sort((a, b) => a.from - b.from);
+    let i = 0;
+    for (const { from, to } of this.data) {
+      const end = Math.min(to, this.pos);
+      let at = from;
+      for (; i < this.used.length && this.used[i].from < end; i++) {
+        const run = this.used[i];
+        if (run.from < from || run.to > end) return false;
+        if (run.from > at) this.cuts.push({ from: at, to: run.from });
+        at = Math.max(at, run.to);
+      }
+      if (at < end) this.cuts.push({ from: at, to: end });
+    }
+    return i === this.used.length;
+  }
+
+  /** Makes a box empty space of the same length, so no player looks for what is gone. */
+  private remove(box: Box): void {
+    this.cuts.push({ from: box.at + 4, to: box.at + 8, put: [0x66, 0x72, 0x65, 0x65] }, { from: box.data, to: box.end });
   }
 
   /** Empties what this was given of the bytes that start at `from` in the file. */
@@ -572,7 +663,9 @@ export class TagBlanker {
     for (let i = this.givenAt; i < this.given.length && this.given[i].from < end; i++) {
       const c = this.given[i];
       if (c.to <= from) continue;
-      b.fill(0, Math.max(0, c.from - from), Math.min(b.length, c.to - from));
+      const part = b.subarray(Math.max(0, c.from - from), Math.min(b.length, c.to - from));
+      this.leftover ||= part.some((v) => v !== 0);
+      part.fill(0);
       c.put?.forEach((v, k) => {
         const at = c.from + k - from;
         if (at >= 0 && at < b.length) b[at] = v;
@@ -597,10 +690,15 @@ export class TagBlanker {
     this.tag = null;
     this.spare = false;
     if (this.table) {
-      // Twice the same table: which one a player follows is anyone's guess.
-      if (this.tables.has(this.table.name)) this.bad = true;
-      this.tables.set(this.table.name, concat(this.table.parts));
+      const { name } = this.table;
+      const content = concat(this.table.parts);
       this.table = null;
+      // Twice the same table: which one a player follows is anyone's guess.
+      if (this.tables.has(name)) this.bad = true;
+      if (name === "trex") this.trex(content);
+      else if (name === "tfhd") this.tfhd(content);
+      else if (name === "trun") this.trun(content);
+      if (!REPEATED.has(name)) this.tables.set(name, content);
     }
   }
 
@@ -627,6 +725,55 @@ export class TagBlanker {
     return -1;
   }
 
+  /** One track's usual sample size, for a video saved in fragments. */
+  private trex(b: Uint8Array): void {
+    if (b.length < 24) this.bad = true;
+    else {
+      this.usualSize.set(u32(b, 4), u32(b, 16));
+      this.parts.push({ track: u32(b, 4), box: { type: "trex", at: this.pos - b.length - 8, data: this.pos - b.length, end: this.pos } });
+    }
+  }
+
+  /** The start of one track's part of a fragment: which track, and where its samples are counted from. */
+  private tfhd(b: Uint8Array): void {
+    const flags = u32(b, 0) & 0xffffff;
+    const optional = (flag: number, bytes: number) => (flags & flag ? bytes : 0);
+    const sizeAt = 8 + optional(1, 8) + optional(2, 4) + optional(8, 4);
+    if (b.length < sizeAt + optional(0x10, 4)) {
+      this.bad = true;
+      return;
+    }
+    const track = u32(b, 4);
+    let next = flags & 0x20000 || this.fragmentEnd === 0 ? this.moofAt : this.fragmentEnd;
+    if (flags & 1) next = u32(b, 8) * 2 ** 32 + u32(b, 12);
+    this.fragment = { track, next, size: flags & 0x10 ? u32(b, sizeAt) : this.usualSize.get(track) };
+    this.base = next;
+    this.parts.push({ track, box: this.inside[this.inside.length - 1] });
+  }
+
+  /** One run of samples in a fragment, end to end. */
+  private trun(b: Uint8Array): void {
+    const flags = u32(b, 0) & 0xffffff;
+    const count = u32(b, 4);
+    let at = 8;
+    if (flags & 1) at += 4;
+    if (flags & 4) at += 4;
+    const has = (flag: number) => (flags & flag ? 4 : 0);
+    const each = has(0x100) + has(0x200) + has(0x400) + has(0x800);
+    const f = this.fragment;
+    if (!f || b.length < at + each * count || (!has(0x200) && f.size === undefined) || this.fragments.length >= MAX_RUNS) {
+      this.bad = true;
+      return;
+    }
+    // Counted from the fragment's own start, and it may be negative.
+    const from = flags & 1 ? this.base + (u32(b, 8) | 0) : f.next;
+    let length = has(0x200) ? 0 : f.size! * count;
+    if (has(0x200)) for (let i = 0; i < count; i++) length += u32(b, at + i * each + has(0x100));
+    f.next = from + length;
+    this.fragmentEnd = f.next;
+    if (length > 0) this.fragments.push({ track: f.track, from, to: f.next });
+  }
+
   private newTrack(): void {
     this.tables.clear();
     this.tableBytes = 0;
@@ -637,22 +784,28 @@ export class TagBlanker {
     const box = this.inside.pop()!;
     if (box.type !== "trak") return;
     const handler = this.tables.get("hdlr");
-    if (!handler || handler.length < 12) {
+    const head = this.tables.get("tkhd");
+    const wide = head?.[0] === 1;
+    if (!handler || handler.length < 12 || !head || head.length < (wide ? 24 : 16)) {
       this.bad = true;
       return;
     }
-    if (SHOWN.has(tag4(handler, 8))) {
+    const kind = tag4(handler, 8);
+    const stays = SHOWN.has(kind);
+    const number = u32(head, wide ? 20 : 12);
+    const runs = sampleRuns(this.tables, kind === "soun");
+    if (!runs || this.tracks.has(number) || this.used.length + runs.length > MAX_RUNS) {
+      this.bad = true;
+      return;
+    }
+    this.tracks.set(number, stays);
+    if (stays) {
       this.shownTracks++;
+      for (const r of runs) if (r.to > r.from) this.used.push(r);
       return;
     }
-    const runs = sampleRuns(this.tables);
-    if (!runs) {
-      this.bad = true;
-      return;
-    }
-    // The track itself becomes empty space, so no player looks for the data that is gone.
-    for (const c of runs) if (c.to > c.from) this.cuts.push(c);
-    this.cuts.push({ from: box.at + 4, to: box.at + 8, put: [0x66, 0x72, 0x65, 0x65] }, { from: box.data, to: box.end });
+    // Its data is picture data nobody uses now (unused).
+    this.remove(box);
     this.unseen = true;
   }
 
@@ -681,8 +834,12 @@ export class TagBlanker {
     // A dashcam's list of where in the picture data its positions lie.
     if (type === "gps ") return this.fail();
     if (INSIDE.has(type)) {
-      if (type === "moof") this.fragmented = true;
-      if (type === "trak") this.newTrack();
+      if (type === "moof") {
+        this.moofAt = this.pos;
+        this.fragmentEnd = 0;
+      }
+      if (type === "traf") this.fragment = null;
+      if (type === "trak" || type === "traf") this.newTrack();
       this.inside.push({ type, at: this.pos, data: this.pos + data, end: this.pos + size });
       return data;
     }
@@ -693,7 +850,12 @@ export class TagBlanker {
     // Not words anyone could look for, so it counts as naming a place.
     if (unknown) this.unseen = true;
     this.open(b.subarray(at, at + data), size - data, isTag || spare, spare);
-    if ((type === "hdlr" && parent?.type === "mdia") || (TABLES.has(type) && parent?.type === "stbl")) this.keep(type, size - data);
+    if (type === "mdat") this.data.push({ from: this.pos + data, to: this.pos + size });
+    if (parent && TABLES[parent.type]?.has(type)) {
+      // Never so long that its length takes the long form.
+      if (data !== 8) return this.fail();
+      this.keep(type, size - data);
+    }
     if (isTag) b.set([0x66, 0x72, 0x65, 0x65], at + 4);
     return data;
   }
@@ -793,8 +955,8 @@ function blankTags(out: Uint8Array, heif: boolean): Split | null {
   const blanker = new TagBlanker(heif);
   blanker.push(out);
   if (!blanker.end()) return null;
-  blanker.cut(out);
-  return { bytes: out, dropped: blanker.dropped, unseen: blanker.unseen };
+  const leftover = blanker.cut(out);
+  return { bytes: out, dropped: blanker.dropped, unseen: blanker.unseen || leftover };
 }
 
 /** HEIC and AVIF keep EXIF and XMP as "items" the meta box points at; the turn is a property (irot), so it stays. */

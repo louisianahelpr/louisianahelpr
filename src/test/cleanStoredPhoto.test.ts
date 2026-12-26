@@ -9,7 +9,8 @@
  * @mutate supabase/functions/_shared/cleanStoredPhoto.ts |       if (!rest \|\| seen !== size \|\| !sameCuts(blanker.cuts, cuts)) throw |       if (!rest \|\| !sameCuts(blanker.cuts, cuts)) throw
  * @mutate supabase/functions/_shared/cleanStoredPhoto.ts |       if (!rest \|\| seen !== size \|\| !sameCuts(blanker.cuts, cuts)) throw |       if (!rest \|\| seen !== size) throw
  * @mutate supabase/functions/_shared/cleanStoredPhoto.ts |   const blanker = new TagBlanker(false, cuts); |   const blanker = new TagBlanker();
- * @mutate supabase/functions/_shared/cleanStoredPhoto.ts |       if (!scan.namesPlace) return |       if (false) return
+ * @mutate supabase/functions/_shared/cleanStoredPhoto.ts |       if (!scan.namesPlace) { |       if (false) {
+ * @mutate supabase/functions/_shared/cleanStoredPhoto.ts | if (!look \|\| !(await hasLeftover(look, scan.size, scan.cuts))) return | if (true) return
  * @mutate supabase/functions/_shared/cleanStoredPhoto.ts |   if (photo.size > PHOTO_MAX_BYTES) return |   if (false) return
  */
 import { readFileSync } from "node:fs";
@@ -96,6 +97,22 @@ describe("cleanStoredPhoto", () => {
     expect(seen.tail.subarray(0, mp4.length)).toEqual(cleanMedia(mp4).bytes);
   });
 
+  it("what a video writer left in the picture data goes, in a 49 MB video too, and then there is nothing left to do", async () => {
+    // Its tags are out already, so what is left in the picture data is all that names the place.
+    const mov = Buffer.from(fixture("fragments.mov"));
+    mov.fill(0, mov.lastIndexOf("meta") + 4);
+    mov.write("free", mov.lastIndexOf("meta"));
+    expect(mov.includes("30.4511")).toBe(true);
+    const { bucket, seen } = store(new Uint8Array(mov), 49 * 1024 * 1024);
+    expect(await cleanStoredPhoto(bucket, VIDEO)).toMatchObject({ outcome: "cleaned" });
+    expect(seen.mostOut).toBeLessThan(1024 * 1024);
+    const out = seen.tail.slice(0, mov.length);
+    expect(Buffer.from(out).includes("30.4511")).toBe(false);
+    const again = store(out);
+    expect(await cleanStoredPhoto(again.bucket, VIDEO)).toMatchObject({ outcome: "already_clean" });
+    expect(again.seen.saved).toEqual([]);
+  });
+
   it("a video with nothing to take out is read once and never written", async () => {
     const { bucket, seen } = store(cleanMedia(fixture("phone.webm")).bytes!);
     expect(await cleanStoredPhoto(bucket, { ...VIDEO, contentType: "video/webm" })).toMatchObject({ outcome: "already_clean" });
@@ -112,11 +129,11 @@ describe("cleanStoredPhoto", () => {
     expect(seen.saved).toEqual([]);
   });
 
-  it("nor is one of the same length whose tracks lie elsewhere", async () => {
+  it("nor is one of the same length whose sound lies elsewhere", async () => {
     const mp4 = fixture("drone.mp4");
     const moved = Buffer.from(mp4);
-    const captions = moved.lastIndexOf("stco") + 12;
-    moved.writeUInt32BE(moved.readUInt32BE(captions) + 1, captions);
+    const sound = moved.indexOf("stco", moved.indexOf("soun")) + 12;
+    moved.writeUInt32BE(moved.readUInt32BE(sound) + 1, sound);
     const { bucket, seen } = store(mp4);
     const first = bucket.download();
     let n = 0;

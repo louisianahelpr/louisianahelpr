@@ -227,25 +227,6 @@ export function ConversationListBody({
             }}
           >
           <div className="space-y-2">
-          {/* ── THE AGED-OUT NOTE ───────────────────────────────────────────
-              "Keep them, auto-hide after a while. Never delete" (owner,
-              2026-09-19). Hiding silently is how "hidden" becomes "I lost my
-              messages", so All says how many finished threads it is holding
-              back and how to reach them. The answer is the search box, which
-              deliberately ignores the age rule (see filteredConversations).
-              Not a button: there is no "show them all" tab to send anyone to,
-              and inventing one would undo the decision. */}
-          {!loading && inboxTab === "all" && !searchQuery.trim() && agedOutCount > 0 && (
-            <p
-              role="status"
-              className="font-sans text-ds-12 leading-snug px-3 py-2"
-              style={{ color: "hsl(var(--olivewood) / 0.7)" }}
-            >
-              {agedOutCount === 1
-                ? t("msg.agedOut1", { days: THREAD_AGE_OUT_DAYS })
-                : t("msg.agedOutN", { n: agedOutCount, days: THREAD_AGE_OUT_DAYS })}
-            </p>
-          )}
           {/* ── THE HIDDEN-UNREAD BANNER ────────────────────────────────────
               The price of landing on Active (owner, 2026-09-19), paid openly.
 
@@ -467,6 +448,28 @@ export function ConversationListBody({
               {/* FTU-0475: threads older than the newest 200 messages, once the whole list is showing. */}
               {!selectMode && (showAllConvos || items.length <= CONVO_LIMIT) && <LoadOlderConversations userId={userId} searching={query.trim() !== ""} />}
             </div>
+          )}
+          {/* ── THE AGED-OUT NOTE ───────────────────────────────────────────
+              "Keep them, auto-hide after a while. Never delete" (owner,
+              2026-09-19). Hiding silently is how "hidden" becomes "I lost my
+              messages", so All says how many finished threads it is holding
+              back and how to reach them. The answer is the search box, which
+              deliberately ignores the age rule (see filteredConversations).
+              Not a button: there is no "show them all" tab to send anyone to,
+              and inventing one would undo the decision.
+              UI-08 (audit 12-25): at the END of the list. Above it, the note
+              arrived after the rows and pushed every one of them down 69px. */}
+          {!loading && inboxTab === "all" && !searchQuery.trim() && agedOutCount > 0 && (
+            <p
+              role="status"
+              data-aged-out-note=""
+              className="font-sans text-ds-12 leading-snug px-3 py-2"
+              style={{ color: "hsl(var(--olivewood) / 0.7)" }}
+            >
+              {agedOutCount === 1
+                ? t("msg.agedOut1", { days: THREAD_AGE_OUT_DAYS })
+                : t("msg.agedOutN", { n: agedOutCount, days: THREAD_AGE_OUT_DAYS })}
+            </p>
           )}
           </div>
           </PullToRefreshWrapper>

@@ -19,6 +19,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { act, render, screen, fireEvent } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { MemoryRouter } from "react-router-dom";
 import { PAYOUT_SETUP_NEEDS_HIRE_COPY, PAYOUT_SETUP_PAUSED_COPY } from "@/lib/payoutSetupPaused";
 
 let paused = true;
@@ -66,7 +67,7 @@ import { PayoutStatusRow } from "@/components/profile/profileLanding/PayoutStatu
 
 function wrap(node: ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  return render(<QueryClientProvider client={qc}>{node}</QueryClientProvider>);
+  return render(<MemoryRouter><QueryClientProvider client={qc}>{node}</QueryClientProvider></MemoryRouter>);
 }
 async function drain() {
   await act(async () => {

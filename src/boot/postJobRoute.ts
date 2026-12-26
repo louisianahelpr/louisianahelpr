@@ -5,7 +5,7 @@
  * that holds the import: in the entry, PostJob's list (79 files, 23 of them
  * nobody else in the entry names) cost every visitor entry bytes on every page,
  * and put the entry over its 5.0 KB gz band (main 2026-11-04, 5.38 KB, PR #4115).
- * Here only a signed-in cold /post-job load fetches it, at the price of one
+ * Here only a cold /post-job load fetches it, at the price of one
  * network round before the page's chunks start (the same trade as
  * profileRoute.ts and declutterRoute.ts).
  *

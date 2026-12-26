@@ -123,8 +123,8 @@ describe("Q4-93", () => {
     const plain = show("/declutter");
     await waitFor(() => expect(document.querySelector("[data-new-this-week]")).not.toBeNull());
     // DEC-008 (scroller): only the row's first-row cards are above the fold; the ones off to the right are not.
-    const firstRowN = declutterFirstRowCount(false, window.innerWidth);
-    expect(declutterAboveFoldCount(false, window.innerWidth, window.innerHeight)).toBeGreaterThan(firstRowN);
+    const firstRowN = declutterFirstRowCount(false, window.innerWidth, false); // no map beside the list here
+    expect(declutterAboveFoldCount(false, window.innerWidth, window.innerHeight, false)).toBeGreaterThan(firstRowN);
     const row = document.querySelector("[data-new-this-week]") as HTMLElement;
     const rowCards = [...row.querySelectorAll<HTMLElement>("[data-card]")];
     expect(rowCards.length).toBe(10);

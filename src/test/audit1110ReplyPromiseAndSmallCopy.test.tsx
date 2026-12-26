@@ -9,7 +9,7 @@
  * @mutate src/pages/info/legal/LegalChrome.tsx | A real person reads every message. {SUPPORT_REPLY_PROMISE} | A real person reads every message.
  * @mutate src/components/support/SupportForm.tsx | const REPLY_LINE_MEMBER_EN = `We reply in Messages (Louisiana Helpr Team) and by email. ${SUPPORT_REPLY_PROMISE}`; | const REPLY_LINE_MEMBER_EN = `We reply in Messages (Louisiana Helpr Team) and by email.`;
  * @mutate src/pages/profile/giftCards/GiftCardPreview.tsx | : wordInLang("gc.pickAmount", "Pick an amount")} | : "$—"}
- * @mutate src/components/NotificationPanelView.tsx |                 <CheckCheck className="w-4 h-4 mr-1" aria-hidden />\n |
+ * @mutate src/components/NotificationPanelView.tsx |         <CheckCheck className="w-4 h-4" aria-hidden />\n |
  * @mutate src/pages/auth/ForgotPassword.tsx | className="font-bold inline-flex items-center min-h-11 px-2" | className="font-bold"
  * @mutate src/pages/auth/ResetPassword.tsx | className="font-bold inline-flex items-center min-h-11 px-2" | className="font-bold"
  */
@@ -66,7 +66,7 @@ describe("F445: Mark all read is a button with an icon", () => {
     const at = src.indexOf('data-testid="mark-all-read"');
     expect(at).toBeGreaterThan(-1);
     // F260q: the label is the dictionary's ("notif.markAllRead": "Mark all read").
-    expect(src.slice(at, at + 400)).toMatch(/<CheckCheck [^>]*\/>\s*\{t\("notif\.markAllRead"\)\}/);
+    expect(src.slice(at, at + 800)).toMatch(/<CheckCheck [^>]*\/>[\s\S]*?<span className=\{inline \? "max-\[479px\]:sr-only" : undefined\}>\{t\("notif\.markAllRead"\)\}/);
   });
 });
 

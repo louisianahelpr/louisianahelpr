@@ -1,5 +1,6 @@
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Dialog,
   DialogContent,
@@ -52,6 +53,7 @@ export function AwardGateDialog({
   pendingMissing?: readonly AcceptMissing[] | null;
 }) {
   const [loading, setLoading] = useState(false);
+  const navigate = useNavigate();
   // JOB-178 (fix queue 1203 Q4-58): the pop-up in the Helpr's language (jh.gate.* in enJobsHelpr.ts; awardGate.ts's copy too).
   useLanguage();
   // ID check off (switch `identity_check`, owner 2026-10-23): no ID row at all.
@@ -82,6 +84,13 @@ export function AwardGateDialog({
     openIdentityCheckOrSay("accept");
   };
   const handleFix = async () => {
+    // FTU-1465 (audit 12-25): "Open payout settings" opens them. It started Stripe's setup, for a Helpr whose account we
+    // could not even read.
+    if (!pendingMissing && reason === "helper_unknown") {
+      onOpenChange(false);
+      navigate("/profile?tab=payment");
+      return;
+    }
     if ((!payoutMissing || payoutPaused) && idMissing) {
       openIdCheck();
       return;

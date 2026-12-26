@@ -4,7 +4,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // for. Lab (HTTP/2, Slow 4G, 4x CPU, 375, median of 5): /admin ready 3.66 -> 3.11 s, Money 4.33 -> 3.87 s (with the
 // profile-first-screen chunk, profileFirstScreen.test.ts), Notifications 4.32 -> 4.12 s.
 // @mutate src/boot/routePreload.ts | signedIn: [profileRoute, protectedRoute],\n  },\n  // declutterRoute keeps | signedIn: [protectedRoute],\n  },\n  // declutterRoute keeps
-// @mutate src/boot/profileRoute.ts | return [() => import("@/components/AdminRoute"), () => import("@/pages/admin/Admin")]; | return [() => import("@/components/AdminRoute")];
+// @mutate src/boot/profileRoute.ts | return adminHere ? [() => import("@/components/AdminRoute"), () => import("@/pages/admin/Admin")] : | return adminHere ? [() => import("@/components/AdminRoute")] :
+// @mutate src/boot/profileRoute.ts | adminHere = localStorage.getItem("helpr_admin_here") === "1"; | adminHere = true;
 // @mutate src/boot/profileRoute.ts | return [() => import("@/components/profile/EarningsTab"), () => import("@/components/PaymentTab")]; | return [() => import("@/components/profile/EarningsTab")];
 // @mutate src/boot/profileRoute.ts | if (tab === "notifications") { | if (tab === "notifications-off") {
 
@@ -35,8 +36,9 @@ afterEach(() => {
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe("a signed-in page's own chunks start beside the app, not a round later", () => {
-  it("/admin starts the gate AND Admin's page together", async () => {
+  it("/admin starts the gate AND Admin's page together, on a device an admin has used", async () => {
     localStorage.setItem("sb-test-auth-token", "{}");
+    localStorage.setItem((await import("@/lib/adminDevice")).ADMIN_DEVICE_KEY, "1");
     window.history.pushState({}, "", "/admin");
     const { preloadEntryRoute } = await import("./routePreload");
     preloadEntryRoute("/admin");
@@ -75,6 +77,13 @@ describe("a signed-in page's own chunks start beside the app, not a round later"
   it("the route table still lists the pages it starts early (inventory floor)", async () => {
     const { ENTRY_ROUTE_CHUNKS } = await import("./routePreload");
     expect(Object.keys(ENTRY_ROUTE_CHUNKS).length).toBeGreaterThan(10);
+  });
+
+  it("FTU-1141 (audit 12-25): any other member who opens /admin gets the gate alone, never the console's code", async () => {
+    const { accountPageChunksFor } = await import("./profileRoute");
+    expect(accountPageChunksFor("/admin", "")).toHaveLength(1);
+    localStorage.setItem((await import("@/lib/adminDevice")).ADMIN_DEVICE_KEY, "1");
+    expect(accountPageChunksFor("/admin", "")).toHaveLength(2);
   });
 
   it("other tabs start nothing extra", async () => {

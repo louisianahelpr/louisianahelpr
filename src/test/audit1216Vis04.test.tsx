@@ -83,8 +83,9 @@ describe("V-335 V-336: Tips and approvals", () => {
   it("V-336: the page and its menu row are named Tips and approvals, in both languages", () => {
     expect(TAB_TITLES.auto_tip).toBe("Tips and approvals");
     expect(JOBS_SETTINGS_GROUPS.flatMap((g) => g.items).find((i) => i.key === "auto-tip")?.label).toBe("Tips and approvals");
-    expect(read("src/pages/profile/AutoTip.tsx")).toContain('<ProfileTabHeader title="Tips and approvals"');
+    expect(read("src/pages/profile/AutoTip.tsx")).toContain('<ProfileTabHeader title={wordInLang("aut.title", "Tips and approvals")}');
     expect(es["jset.auto-tip.label"]).toBe("Propinas y aprobaciones");
+    expect(es["aut.title"]).toBe(es["jset.auto-tip.label"]);
   });
 });
 

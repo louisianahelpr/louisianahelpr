@@ -126,7 +126,7 @@ describe("a guest's cold /declutter starts its reads from the entry (Q2705)", ()
     startDeclutterPrefetch("/declutter");
     await settle();
     expect(await readGuestPreview(Date.now() + 31_000)).toBeNull();
-    localStorage.setItem("sb-x-auth-token", "{}");
+    localStorage.setItem("sb-x-auth-token", '{"refresh_token":"r"}');
     expect(await readGuestPreview()).toBeNull();
   });
 
@@ -219,7 +219,7 @@ describe("a guest's cold /declutter starts its reads from the entry (Q2705)", ()
     expect(await takeGuestSectionsOpen()).toEqual(["declutter"]);
     expect(await takeGuestSectionsOpen()).toBeNull();
     expect(await takeGuestItems(Date.now() + 31_000)).toBeNull(); // old
-    localStorage.setItem("sb-x-auth-token", "{}");
+    localStorage.setItem("sb-x-auth-token", '{"refresh_token":"r"}');
     expect(await takeGuestItems()).toBeNull(); // someone signed in since
     localStorage.clear();
     expect(await takeGuestItems()).toEqual(ITEMS);

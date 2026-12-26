@@ -129,7 +129,8 @@ export function GiftGuidesMenu({ active, myList = false, mine = myList, page, id
   const n = useLiveCounts();
   // The themed guides are Kids' subsections (owner 11-24 ~7:50 PM: "They can show as subsections of kids in the left,
   // like when you click Kids they expand down"): a native disclosure (details/summary: the summary is announced as a
-  // button with its expanded state) holding the Kids row, open on Kids and on every theme page (the open page stays in
+  // button with its expanded state) right after the Kids row, its + / - drawn at that row's right (UI-19, audit 12-25: the
+  // row's link sat INSIDE the summary, a control in a control, which a screen reader cannot announce), open on Kids and on every theme page (the open page stays in
   // view), elsewhere folded behind its + / - at the right of Kids, which opens them in place. Native, so no new script
   // on the guide page's first paint (the /gift-guides/:slug critical-path budget, Q178).
   // Guard: src/test/giftGuideSideThemes1124.test.tsx.
@@ -149,9 +150,9 @@ export function GiftGuidesMenu({ active, myList = false, mine = myList, page, id
       <ul data-gift-side-guides="" aria-labelledby={`${idPrefix}-guides`}>
         <li><Link to="/gift-guides" {...current(null)} data-gift-side="">{G.allGuidesLabel}</Link></li>
         {guides.filter((g) => !isThemeGuide(g.slug)).map((g) => (
-          <li key={g.slug}>{g.slug === "kids" ? (
-            <details open={onKids}><summary>{row(g)}</summary><ul data-gift-side-themes="">{themes.map((t) => <li key={t.slug}>{row(t)}</li>)}</ul></details>
-          ) : row(g)}</li>
+          <li key={g.slug} className={g.slug === "kids" ? "gg-fold" : undefined}>{g.slug === "kids" ? (<>
+            {row(g)}<details open={onKids}><summary><span className="sr-only">{G.sideKidsThemes}</span></summary><ul data-gift-side-themes="">{themes.map((t) => <li key={t.slug}>{row(t)}</li>)}</ul></details>
+          </>) : row(g)}</li>
         ))}
         {/* Owner 2026-12-15 (via the lead): the last-minute page, right under the guides, Dec 15-25 in Louisiana. */}
         {lastMinuteOn(new Date()) && <li><Link to={`/gift-guides/${LAST_MINUTE_PAGE}`} {...current(LAST_MINUTE_PAGE)} data-gift-side-last-minute=""><i className="gg-dot gg-red" aria-hidden="true" />{G.lastMinute.menu}</Link></li>}

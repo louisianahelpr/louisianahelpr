@@ -17,7 +17,7 @@ import { queryClient } from "@/lib/queryClient";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { QuietBoundary } from "@/components/QuietBoundary"; // FTU-1605: one piece of chrome crashes alone, draws nothing
 import RouteErrorBoundary from "@/components/RouteErrorBoundary";
-import RouteSuspenseFallback, { RedirectWait } from "@/components/RouteSuspenseFallback";
+import RouteSuspenseFallback, { RedirectWait, RouteWaitMark } from "@/components/RouteSuspenseFallback";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { COLD_GUIDE_PAGE, COLD_HUB_PAGE, preloadColdPatternPage, preloadColdRoute } from "@/boot/coldPatternPages";
 // Per-route Suspense fallbacks, on demand (Q178): src/lib/skeletonOnDemand.tsx.
@@ -80,6 +80,7 @@ import { SidePanelProvider } from "./components/sidePanelOpen";
 import { LucideProvider } from "lucide-react";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
 import { SkipToContent } from "@/components/SkipToContent";
+import { startsAdminPage } from "@/lib/adminDevice";
 // /quotes is retired (owner 2026-10-19): old hub links redirect to Posts, Jobs or My Jobs (src/lib/quotes/homes.ts).
 // A thin host: the dialog's chunk loads on the first ask or once the page settles (B86).
 const PermissionRationaleMount = optionalLazy(() => import("@/components/PermissionRationaleMount").then((m) => ({ default: m.PermissionRationaleMount })), "PermissionRationaleMount");
@@ -129,7 +130,7 @@ const DeclutterItemPage = lazyWithPreload(() => import("./pages/declutter/Declut
 // BUY-16: guests read a shared listing; members go through ProtectedRoute as before.
 const DeclutterGuestOrMember = lazy(() => import("./components/declutter/DeclutterGuestRoute"));
 // SHO-001 (owner 12-03 #2 C): a signed-out visitor on /shops gets a friendly sign-up page, never the login wall.
-const ShopsGuestOrMember = lazy(() => import("./components/shops/ShopsGuestRoute"));
+const ShopsGuestOrMember = lazyWithPreload(() => import("./components/shops/ShopsGuestRoute"));
 const DeclutterSellPage = lazyWithPreload(() => import("./pages/declutter/DeclutterSellPage"));
 const DeclutterMovePage = lazyWithPreload(() => import("./pages/declutter/DeclutterMovePage"));
 const DeclutterSettingsPage = lazyWithPreload(() => import("./pages/declutter/DeclutterSettingsPage"));
@@ -197,22 +198,30 @@ const COLD_ROUTE_PAGES: Record<string, { preload: () => void }> = {
   "/safety": Safety,
   "/support": Support,
   "/helprs": { preload: () => (ProtectedRoute.preload(), FindHelprs.preload()) },
+  // UI-01 / UI-06 (audit 12-25): white for 1 to 4 s on a slow phone, each waiting for App.tsx to render its route.
+  "/help": HelpCenter,
+  "/25days": SponsorPage,
+  "/sponsor": SponsorPage,
+  "/shops": ShopsGuestOrMember,
+  "/post-job": { preload: () => (ProtectedRoute.preload(), PostJob.preload()) },
 };
 preloadColdRoute(COLD_ROUTE_PAGES, NotFound);
 preloadColdPatternPage([[COLD_GUIDE_PAGE, GiftGuides], [COLD_HUB_PAGE, HolidayHub]]);
 
 // Lazy load less-critical global components and the route wrappers.
 const StrikeBanner = optionalLazy(() => import("./components/StrikeBanner"), "StrikeBanner");
-// B90: Admin's page chunk starts WITH its gate, not a round later (AdminRoute still decides; see boot/profileRoute.ts).
-const AdminRoute = lazy(() => (Admin.preload(), import("./components/AdminRoute")));
+// B90: Admin's page chunk starts WITH its gate, not a round later, on a device an admin has used (AdminRoute still
+// decides). FTU-1141 (audit 12-25): any member who opened /admin, or a preview, downloaded the console before being turned
+// away; now only /admin itself starts it, and only there (src/lib/adminDevice.ts).
+const AdminRoute = lazy(() => (startsAdminPage(window.location.pathname) && Admin.preload(), import("./components/AdminRoute")));
 
 /**
  * The landing page's load fallback: the plain page background and nothing else (owner, 2026-09-23: no H loader and no
  * dashboard-shaped skeleton before the landing page; a guest saw the generic route skeleton, then the landing page,
  * which read as a jump). Same ground as the #boot-loader shell in index.html, so boot -> chunk load -> landing paints
- * as one surface.
+ * as one surface. On a slow phone, only the slim loading bar joins it after 600 ms (UI-01, audit 12-25), never the H.
  */
-const LandingPlainFallback = () => <div className="min-h-screen bg-premium-page" aria-busy="true" />;
+const LandingPlainFallback = () => <div className="min-h-screen bg-premium-page" aria-busy="true"><RouteWaitMark bare /></div>;
 
 // Each route's lazy content in its own <Suspense>, so a route change never blanks the shell; it sits inside
 // RouteErrorBoundary, so a failed chunk fetch shows the route-error UI instead of suspending forever.

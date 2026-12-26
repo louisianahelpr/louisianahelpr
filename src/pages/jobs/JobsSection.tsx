@@ -150,7 +150,7 @@ const JobsSection = () => {
   // FTU-0167: Browse says what Jobs is until the member has used it (lazy chunk, off first paint).
   const newcomer = tab === "browse" ? <SectionNewcomerSubtitle section="jobs" /> : undefined;
   const makeHeader = (browse?: { end?: ReactNode; count?: number; search?: ReactNode; chips?: ReactNode }) => (
-    <div data-explore-header="" className="explore-header flex flex-col gap-1">
+    <div data-explore-header="" className="explore-header w-full flex flex-col gap-1">
       {desktop ? (
         <>
           {/* FTU-0186 / FTU-1752 (fix queue 12-03): no "+ Post a job" on Working, the same rule as the phone's button below. */}

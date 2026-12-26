@@ -18,7 +18,7 @@ import { sessionKnown } from "@/lib/sessionKnown";
  * real, Supabase-backed check load in its own chunk.
  *
  * It is deliberately a HINT, never an authorization decision:
- *   - false is trustworthy (no token → no session).
+ *   - false is trustworthy (no usable token → no session).
  *   - true is a maybe (the token may be expired, revoked, or for a signed-out
  *     account). Every `true` is re-checked by `useCurrentUser()` before
  *     anything actually happens.
@@ -41,12 +41,20 @@ export const hasPersistedAuthToken = (): boolean => readPersistedAuthToken() ===
  * avoid). definitelyGuest() does not: an unreadable store is not proof of a
  * guest (Q1673).
  */
+/**
+ * FTU-0061 (audit 12-25): what is stored must be able to be a session. A cut-off or emptied entry, or one with no
+ * refresh token, can never sign anyone in, yet it counted as "maybe signed in", so its owner saw the outline of Home
+ * before the landing page. Never judged by expires_at: an old session can often still be renewed. index.html's four
+ * shell scripts test for the same refresh token (src/lib/persistedAuthToken.test.ts holds them to it).
+ */
+const COULD_BE_A_SESSION = /^\s*\{[\s\S]*"refresh_token"\s*:\s*"[^"]+[\s\S]*\}\s*$/;
+
 export const readPersistedAuthToken = (): boolean | null => {
   try {
     if (typeof localStorage === "undefined") return false;
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && key.startsWith("sb-") && key.endsWith("-auth-token")) return true;
+      if (key && key.startsWith("sb-") && key.endsWith("-auth-token") && COULD_BE_A_SESSION.test(localStorage.getItem(key) ?? "")) return true;
     }
     return false;
   } catch {

@@ -53,7 +53,7 @@ export function NotificationMessage({ text: raw, time }: { text: string; time?: 
                 setOpen((v) => !v);
               }}
               onKeyDown={(e) => e.stopPropagation()}
-              className="-my-3 px-0 justify-start font-sans text-ds-14 font-semibold tracking-normal underline decoration-current decoration-auto underline-offset-2"
+              className="relative z-[1] -my-3 px-0 justify-start font-sans text-ds-14 font-semibold tracking-normal underline decoration-current decoration-auto underline-offset-2"
               style={{ color: "hsl(var(--bark))" }}
             >
               {open ? t("notif.less") : t("notif.more")}

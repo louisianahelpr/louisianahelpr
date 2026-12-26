@@ -1,7 +1,8 @@
 /**
  * V-364 (first-time user audit 12-03): on a phone the two switch columns took the right half of each row, so the words
  * beside them were about 130 px wide and every description ran 4 to 7 lines. Every switch row on Notification settings
- * (CategoryRow, Job reminders, Quote reminders, Message preview) shares this grid: the title sits beside the switches,
+ * (CategoryRow, Job reminders, Quote reminders, Message preview; since UI-16, audit 12-25, Quiet hours, Send a test and the
+ * saved-Helpr nudge) shares this grid: the title sits beside the switches,
  * and below 768 px the description runs full width under both. From 768 px the description stays under the title and
  * the switches span both lines, as before.
  */

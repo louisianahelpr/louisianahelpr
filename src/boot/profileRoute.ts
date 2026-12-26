@@ -32,7 +32,17 @@ for (const link of document.querySelectorAll('link[rel="modulepreload"]')) {
  */
 export function accountPageChunksFor(pathname: string, search: string): Array<() => Promise<unknown>> {
   const path = pathname.replace(/\/+$/, "");
-  if (path === "/admin") return [() => import("@/components/AdminRoute"), () => import("@/pages/admin/Admin")];
+  if (path === "/admin") {
+    // FTU-1141 (audit 12-25): the console itself only on a device a confirmed admin has used (ADMIN_DEVICE_KEY in
+    // src/lib/adminDevice.ts; copied, since this chunk has no static imports). Any other member gets the gate alone.
+    let adminHere = false;
+    try {
+      adminHere = localStorage.getItem("helpr_admin_here") === "1";
+    } catch {
+      /* storage blocked: the page starts after its gate */
+    }
+    return adminHere ? [() => import("@/components/AdminRoute"), () => import("@/pages/admin/Admin")] : [() => import("@/components/AdminRoute")];
+  }
   // /messages (11-10): its 103-file preload list left the entry for this chunk (routePreload.ts), the same trade as /admin.
   if (path === "/messages") return [() => import("@/pages/messages/Messages")];
   // The You landing's hand-over from the entry's reads (src/boot/profilePrefetch.ts): it loads only on this route now

@@ -267,6 +267,9 @@ export function SegmentedControl<T extends string | number>({
               layout === "row" && "flex-1 min-w-fit",
               layout === "wrap" && "grow basis-[calc(50%-0.125rem)] sm:basis-auto min-w-fit",
               layout === "grid" && "w-full",
+              // UI-24 (audit 12-25): a grid cell cannot grow, so a longer name takes two lines under its icon. On one line
+              // "Igual que el dispositivo" ran past both edges ("al que el disposi").
+              layout === "grid" && iconPosition === "top" && "h-auto rounded-xl whitespace-normal px-1 py-1 leading-tight",
               "disabled:opacity-50 disabled:pointer-events-none",
               // The gradient stays `btn-grad-primary` — the app's one primary
               // surface — and the class is toggled here in JS rather than

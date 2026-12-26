@@ -90,7 +90,7 @@ describe("Q5-146", () => {
   });
 
   it("FTU-0060: a signed-in member on /#declutter goes to Declutter, not Home", async () => {
-    localStorage.setItem("sb-fncmgoasalhdgfwzhsqa-auth-token", "{}");
+    localStorage.setItem("sb-fncmgoasalhdgfwzhsqa-auth-token", '{"refresh_token":"r"}');
     useCurrentUserMock.mockReturnValue({ user: { id: "u1" }, isLoading: false });
     window.location.hash = "#declutter";
     render(
@@ -107,7 +107,7 @@ describe("Q5-146", () => {
   });
 
   it("FTU-0060: without the hash a signed-in member still goes to Home", async () => {
-    localStorage.setItem("sb-fncmgoasalhdgfwzhsqa-auth-token", "{}");
+    localStorage.setItem("sb-fncmgoasalhdgfwzhsqa-auth-token", '{"refresh_token":"r"}');
     useCurrentUserMock.mockReturnValue({ user: { id: "u1" }, isLoading: false });
     render(
       <MemoryRouter initialEntries={["/"]}>

@@ -7,9 +7,11 @@
 export type Box = Pick<DOMRect, "left" | "right" | "top" | "bottom">;
 /** Something the button must not sit on; `control` marks a button, icon or save heart. */
 export type Block = Box & { control?: boolean };
-/** Farthest it rises for a fully clear spot, and for a spot that is only better than where it rests. */
-export const MAX_TEXT_LIFT_PX = 220;
-export const MAX_PARTIAL_LIFT_PX = 96;
+/**
+ * Farthest it rises. It was 220 for a fully clear spot, which left the button in the middle of a phone's screen, across
+ * two cards (UI-02, audit 12-25); this keeps it by the bottom bar, two button heights up at most.
+ */
+export const MAX_TEXT_LIFT_PX = 96;
 /** The button is round-ended, so this much of its left and right edge covers nothing. */
 const CORNER_PX = 4;
 const CONTROL_WEIGHT = 20;
@@ -28,24 +30,24 @@ const overlap = (pill: Box, b: Box, lift: number): number =>
 
 /**
  * Smallest rise (px) that leaves every block clear of `pill`. A full list can have no clear spot (its gaps are shorter
- * than the button): then the nearest spot, within MAX_PARTIAL_LIFT_PX, that covers the least; a control counts far more
- * than words, so the button never rests on a save heart to spare a town name.
+ * than the button): then the nearest spot that covers the least; a control counts far more
+ * than words, so the button never rests on a save heart to spare a town name. `now` is the lift it wears: with its
+ * bottom spot taken, it stays where it is while that is clear, so it does not hop between two clear spots.
  */
-export function liftClearOf(pill: Box, blocks: Block[], max = MAX_TEXT_LIFT_PX): { lift: number; clear: boolean } {
+export function liftClearOf(pill: Box, blocks: Block[], now = 0, max = MAX_TEXT_LIFT_PX): { lift: number; clear: boolean } {
   const body = { ...toBox(pill), left: pill.left + CORNER_PX, right: pill.right - CORNER_PX };
   const near = blocks.filter((b) => b.right > b.left && b.bottom > b.top && b.right > body.left && b.left < body.right);
   const covered = (lift: number) => near.reduce((sum, b) => sum + overlap(body, b, lift) * (b.control ? CONTROL_WEIGHT : 1), 0);
   const spots = [0, ...near.map((b) => Math.ceil(pill.bottom - b.top))].filter((l) => l >= 0 && l <= max).sort((x, y) => x - y);
   const clear = spots.find((l) => covered(l) === 0);
-  if (clear !== undefined) return { lift: clear, clear: true };
-  const close = spots.filter((l) => l <= MAX_PARTIAL_LIFT_PX);
-  return { lift: close.reduce((best, l) => (covered(l) < covered(best) ? l : best), 0), clear: false };
+  if (clear !== undefined) return { lift: clear > 0 && now > 0 && now <= max && covered(now) === 0 ? now : clear, clear: true };
+  return { lift: spots.reduce((best, l) => (covered(l) < covered(best) ? l : best), 0), clear: false };
 }
 
 /** The wide button often has no clear spot in a list of short rows. Then it goes round, which fits more gaps. */
-export function restingSpot(pill: Box, blocks: Block[]): { lift: number; round: boolean } {
-  const wide = liftClearOf(pill, blocks);
-  const small = liftClearOf({ ...toBox(pill), left: Math.max(pill.left, pill.right - (pill.bottom - pill.top)) }, blocks);
+export function restingSpot(pill: Box, blocks: Block[], now = 0): { lift: number; round: boolean } {
+  const wide = liftClearOf(pill, blocks, now);
+  const small = liftClearOf({ ...toBox(pill), left: Math.max(pill.left, pill.right - (pill.bottom - pill.top)) }, blocks, now);
   return wide.clear ? { lift: wide.lift, round: false } : { lift: small.lift, round: true };
 }
 

@@ -167,6 +167,12 @@ if (path.startsWith("/declutter/item/")) {
   import("@/pages/helprs/FindHelprs").catch(() => {
     /* App.tsx's lazy import of the same module owns the failure */
   });
+} else if (path === "/shops") {
+  // UI-01 (audit 12-25): the guest page is the gate's own (ShopsGuestRoute), so a visitor needs nothing more; a member's
+  // ShopsPage starts from ProtectedRoute's preload of its lazy child.
+  import("@/components/shops/ShopsGuestRoute").catch(() => {
+    /* App.tsx's lazy import of the same module owns the failure */
+  });
 } else if (document.querySelector("#root[data-lh-404]")) {
   // An unknown address: api/share.ts marks its #root (notFoundPage), since no path pattern can name it.
   import("@/pages/info/NotFound").catch(() => {

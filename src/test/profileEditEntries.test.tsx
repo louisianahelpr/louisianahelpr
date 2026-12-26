@@ -56,8 +56,8 @@ describe("Edit profile is one tap from your own profile surfaces (A3-C6, A3-C7)"
     expect(src).toContain('const OWN_PROFILE_TITLE = "Public profile";');
     // V-007 (fix queue 12-3 Q3-04): while your /u page is hidden, your own page is "Your profile", not "Public profile".
     // In the member's language (yp.you.yourProfile: "Su perfil"), and the browser tab follows the same title.
-    expect(src).toContain('const ownTitle = pageHidden ? t("yp.you.yourProfile") : OWN_PROFILE_TITLE;');
-    expect(src).toContain('const headerTitle = isOwnProfile ? ownTitle : "Profile";');
+    expect(src).toContain('const ownTitle = pageHidden ? t("yp.you.yourProfile") : wordInLang("up.own", OWN_PROFILE_TITLE);');
+    expect(src).toContain('const headerTitle = isOwnProfile ? ownTitle : wordInLang("up.title", "Profile");');
     expect(src).toContain("? `${ownTitle} — Helpr`");
   });
 

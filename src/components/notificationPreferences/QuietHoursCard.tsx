@@ -6,6 +6,7 @@ import { QuietHoursClock } from "@/components/profile/QuietHoursClock";
 import type { Prefs } from "./types";
 import { SwitchSlot } from "./SwitchSlot";
 import { QuietTimeInput } from "./QuietTimeInput";
+import { NOTIF_ROW_DESC, NOTIF_ROW_GRID, NOTIF_ROW_SWITCHES } from "./rowLayout";
 
 /** The Notifications tab's Quiet hours card (moved out of NotificationPreferences.tsx, Q806). The tab owns the state and the saves. */
 export function QuietHoursCard({ prefs, quietEnabled, toggleQuiet, patchPrefs, locked, saving, savingKey, loaded }: {
@@ -30,7 +31,7 @@ export function QuietHoursCard({ prefs, quietEnabled, toggleQuiet, patchPrefs, l
         borderBottom: "0.5px solid hsl(var(--olivewood) / 0.08)",
       }}
     >
-      <div className="flex items-center justify-between gap-2">
+      <div className={NOTIF_ROW_GRID}>
         <div className="flex items-center gap-2.5 min-w-0 flex-1">
           <span
             className="shrink-0 w-7 h-7 rounded-full hidden min-[360px]:flex items-center justify-center"
@@ -48,28 +49,9 @@ export function QuietHoursCard({ prefs, quietEnabled, toggleQuiet, patchPrefs, l
             >
               {t("np.quiet.label")}
             </Label>
-            {/* Was "Mute non-critical pushes overnight. Security alerts still
-                fire." — the second sentence is the same false promise as the
-                old footer. `send-push-notification` returns on
-                `isInQuietHours(...)` before it loads a single token
-                (index.ts, the quiet-hours gate), with no exemption for
-                `warning`, `system_alert` or `admin_alert`: EVERY push is held
-                inside the window. The in-app bell row is still written by the
-                trigger that fired the function, so the notification is
-                waiting when the app opens — which is the true version of the
-                reassurance and what this now says.
-
-                Separately, and NOT fixed here: that gate evaluates the window
-                in UTC because no per-user timezone is stored, so a Louisiana
-                user's 22:00–07:00 actually mutes 17:00–02:00 local. Reported
-                to the orchestrator rather than papered over in copy — the
-                times below deliberately carry no "local" claim. */}
-            <p className="font-sans mt-0.5 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              {t("np.quiet.desc")}{!quietEnabled && <> {t("np.quiet.offHint")}</>}
-            </p>
           </div>
         </div>
-        <div className="flex items-center gap-3 min-[360px]:gap-6 shrink-0 ml-1.5 min-[360px]:ml-2">
+        <div className={`flex items-center gap-3 min-[360px]:gap-6 shrink-0 ml-1.5 min-[360px]:ml-2 ${NOTIF_ROW_SWITCHES}`}>
           <SwitchSlot
             loaded={loaded}
             savingKey={savingKey}
@@ -104,6 +86,27 @@ export function QuietHoursCard({ prefs, quietEnabled, toggleQuiet, patchPrefs, l
             <span className="sr-only">{t("np.pushOnly")}</span>
           </div>
         </div>
+        {/* UI-16 (audit 12-25): full width under the title and switch on a phone, as the rows below (rowLayout.ts); it was 9 short lines.
+
+            Was "Mute non-critical pushes overnight. Security alerts still
+            fire." — the second sentence is the same false promise as the
+            old footer. `send-push-notification` returns on
+            `isInQuietHours(...)` before it loads a single token
+            (index.ts, the quiet-hours gate), with no exemption for
+            `warning`, `system_alert` or `admin_alert`: EVERY push is held
+            inside the window. The in-app bell row is still written by the
+            trigger that fired the function, so the notification is
+            waiting when the app opens — which is the true version of the
+            reassurance and what this now says.
+
+            Separately, and NOT fixed here: that gate evaluates the window
+            in UTC because no per-user timezone is stored, so a Louisiana
+            user's 22:00–07:00 actually mutes 17:00–02:00 local. Reported
+            to the orchestrator rather than papered over in copy — the
+            times below deliberately carry no "local" claim. */}
+        <p data-quiet-desc="" className={`font-sans mt-0.5 text-ds-11 ${NOTIF_ROW_DESC}`} style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
+          {t("np.quiet.desc")}{!quietEnabled && <> {t("np.quiet.offHint")}</>}
+        </p>
       </div>
       {quietEnabled && (
         <div className="mt-2 flex items-start gap-3 pl-[2.375rem]">

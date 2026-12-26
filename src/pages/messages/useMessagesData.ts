@@ -40,6 +40,8 @@ import { buildTeamThreadPlaceholder } from "./messagesData/loadConversations";
 import { fetchDeepLinkPerson, newestThreadWith, type DeepLinkPerson } from "./messagesData/personOnlyLink";
 import { readJobGiftCards, readJobTips } from "./messagesData/threadMoneyReads";
 
+/** No jobs (one shared set, so nothing re-reads for it). */
+const NO_JOBS: ReadonlySet<string> = new Set();
 /** Stable empty list so a cold cache doesn't hand consumers a new array
     identity on every render (which would defeat the memoized rows). */
 const NO_CONVERSATIONS: Conversation[] = [];
@@ -201,6 +203,20 @@ export function useMessagesData({
     });
   }, [navigate]);
 
+  // UI-05 (audit 12-25): jobs I am hired on whose row I cannot read arrive after the list (fetchConversations). They are
+  // remembered, so a refetch never locks a chat again while it asks, and marked on the list and on the open thread.
+  const hiredUnseen = useRef<{ uid: string | null; jobIds: ReadonlySet<string> }>({ uid: null, jobIds: NO_JOBS });
+  const markHiredOn = useCallback((uid: string, ids: ReadonlySet<string>) => {
+    const before = hiredUnseen.current.uid === uid ? hiredUnseen.current.jobIds : NO_JOBS;
+    hiredUnseen.current = { uid, jobIds: new Set([...before, ...ids]) };
+    const mark = (c: Conversation) => (ids.has(c.jobId) && !c.viewerIsAssignedHelper ? { ...c, viewerIsAssignedHelper: true } : c);
+    // A tick later: the list itself has reached the cache by then.
+    setTimeout(() => {
+      queryClient.setQueryData<Conversation[]>(queryKeys.messages.conversations(uid), (list) => list?.map(mark));
+      setActiveConvo((open) => (open ? mark(open) : open));
+    }, 0);
+  }, [queryClient]);
+
   // The inbox. Cached per user, so re-entering /messages renders the last
   // known list immediately and revalidates behind it. `meta.persist: false`
   // keeps message previews and short-lived signed attachment URLs out of the
@@ -216,7 +232,10 @@ export function useMessagesData({
     isError: conversationsError,
   } = useQuery({
     queryKey: queryKeys.messages.conversations(resolvedUserId),
-    queryFn: () => fetchConversations(resolvedUserId!, thumbWarningShown),
+    queryFn: () => fetchConversations(resolvedUserId!, thumbWarningShown, {
+      known: hiredUnseen.current.uid === resolvedUserId ? hiredUnseen.current.jobIds : NO_JOBS,
+      found: (ids) => markHiredOn(resolvedUserId!, ids),
+    }),
     enabled: !!resolvedUserId,
     // Same SWR window as the Activity feed: a quick tab round-trip serves
     // pure cache with no request at all; anything longer repaints from cache

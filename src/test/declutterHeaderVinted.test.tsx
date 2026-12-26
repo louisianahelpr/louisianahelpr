@@ -16,6 +16,7 @@
  * THE COMPACT TOP (owner 11-14, Depop / Vinted): row 1 is the search again, the bell and the photo inline on its right,
  * the title a visually hidden h1 (src/test/compactTopRow.test.tsx).
  *
+ * @mutate src/components/sections/MySectionSheet.tsx | data-mine-item={i.key} className={ROW}> | data-mine-item={i.key} className={ROW} aria-label={i.label}>
  * @mutate src/components/sections/AppTopBar.tsx |             <div data-testid="app-top-bar-search" className="flex min-w-0 shrink-0 justify-end has-[[data-search-open]]:flex-1">{search}</div> | {null}
  * @mutate src/components/sections/AppTopBar.tsx | <h1 className="min-w-0 truncate text-page-title text-foreground" title={title}>{title}</h1> | <h1 className="sr-only">{title}</h1>
  * @mutate src/components/sections/AppTopBar.tsx |           onClick={() => { if (mine) { setMineAsked(true); setMineOpen(true); } else navigate("/profile"); }} |           onClick={() => navigate("/profile")}
@@ -119,7 +120,9 @@ describe("row 1: the search with the bell and the photo inline on its right (the
     expect(sheet.querySelector('[data-mine-count="buying"]')?.textContent).toBe("2");
     expect(sheet.querySelector('[data-mine-count="selling"]')?.textContent).toBe("1");
     expect(sheet.querySelector('[data-mine-count="deliver"]')).toBeNull();
-    fireEvent.click(within(sheet).getByRole("link", { name: "Selling, 1 to do" }));
+    // ERR-14 (audit 12-25): a row's name holds every word it shows (WCAG 2.5.3), so none carries an aria-label of its own.
+    for (const row of sheet.querySelectorAll("[data-mine-item]")) expect(row.hasAttribute("aria-label")).toBe(false);
+    fireEvent.click(within(sheet).getByRole("link", { name: /^Selling\b.*, 1 to do$/ }));
     expect(screen.getByTestId("where").textContent).toBe("/declutter?tab=selling");
   });
 

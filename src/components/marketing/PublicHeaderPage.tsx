@@ -89,7 +89,9 @@ export function PublicHeaderPage({
   bottomPaddingClassName,
   headerWrapperClassName,
   titleActions,
-  wrapTitle = false,
+  // UI-13 (audit 12-25): a public page's title is its name ("How Declutter works", "Terms, rules & privacy"), and on a
+  // phone it ended in dots. It wraps now, set smaller when it needs two lines (PageHeader), as Profile's titles do.
+  wrapTitle = true,
   footer = true,
   hideBack = false,
   phoneHidesTitle = false,

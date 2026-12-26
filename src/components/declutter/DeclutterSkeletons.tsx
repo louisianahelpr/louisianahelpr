@@ -158,19 +158,26 @@ export function DeclutterTabBones() {
 /** The Browse grid: 2 across on a phone, 3 on a small tablet, 4 on very wide screens (owner, 2026-10-19 14:55Z).
  * Owner 11-14 (Depop/Vinted audit item 8): 8px between the two phone columns (16px between rows, under the text). */
 export const DECLUTTER_GRID = "grid grid-cols-2 gap-x-2 gap-y-4 sm:grid-cols-3 sm:gap-x-3 sm:gap-y-5 2xl:grid-cols-4";
+/** The same grid beside the map (desktop). UI-10 (audit 12-25): beside the map (from lg, 900px) three cards were 89 to 137px wide until about 1300px, too narrow
+ *  to read a condition ("Li...", "For p..."). Two across there, three from 1300px. */
+export const DECLUTTER_GRID_MAP = `${DECLUTTER_GRID} lg:grid-cols-2 min-[1300px]:grid-cols-3`;
 /** The same grid across the whole panel (desktop, map hidden): 4 across, 5 on wide screens, so a card stays card-sized. */
 export const DECLUTTER_GRID_FULL = `${DECLUTTER_GRID} lg:grid-cols-4 xl:grid-cols-5`;
 /**
  * Owner 11-21 ("its listed twice": the row's card was smaller than the grid's): Browse's "New this week" row, a sideways
- * row whose cards are exactly the grid's column width at every width (columns and gaps as DECLUTTER_GRID[_FULL]).
+ * row whose cards are exactly the grid's column width at every width (columns and gaps as DECLUTTER_GRID[_FULL|_MAP]).
  */
 const ROW_BASE = "grid grid-flow-col snap-x overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden gap-x-2 sm:gap-x-3";
 export const DECLUTTER_ROW = `${ROW_BASE} auto-cols-[calc((100%_-_0.5rem)/2)] sm:auto-cols-[calc((100%_-_1.5rem)/3)] 2xl:auto-cols-[calc((100%_-_2.25rem)/4)]`;
+export const DECLUTTER_ROW_MAP = `${DECLUTTER_ROW} lg:auto-cols-[calc((100%_-_0.75rem)/2)] min-[1300px]:auto-cols-[calc((100%_-_1.5rem)/3)]`;
 export const DECLUTTER_ROW_FULL = `${DECLUTTER_ROW} lg:auto-cols-[calc((100%_-_2.25rem)/4)] xl:auto-cols-[calc((100%_-_3rem)/5)]`;
-/** How many cards the grids above put in their first row at this width (sm 640, lg 900, xl 1280, 2xl 1536). */
-export function declutterFirstRowCount(full: boolean, width: number): number {
+/**
+ * How many cards Browse's grids above put in their first row at this width (sm 640, lg 900, xl 1280, 2xl 1536): FULL, or MAP,
+ * or the plain grid when `besideMap` is false (the app on a tablet, where the list never sits beside the map).
+ */
+export function declutterFirstRowCount(full: boolean, width: number, besideMap = true): number {
   if (width < 640) return 2;
-  if (!full) return width < 1536 ? 3 : 4;
+  if (!full) return besideMap && width >= 900 && width < 1300 ? 2 : width < 1536 ? 3 : 4;
   if (width < 900) return 3;
   if (width < 1280) return 4;
   return width < 1536 ? 5 : 4;
@@ -194,12 +201,12 @@ const MAX_FOLD_ROWS = 4;
  * bootAboveFoldCount); only the first row's also ask for high priority. 375x812: 4 (live, the 3rd card on the second
  * row was the largest paint, at 10.9 s on Slow 4G); 375x667: 2.
  */
-export function declutterAboveFoldCount(full: boolean, width: number, height: number): number {
+export function declutterAboveFoldCount(full: boolean, width: number, height: number, besideMap = true): number {
   // A phone card's photo: half the width less the 16px gutters and the 8px gap, 3:4 (owner 11-14).
   const photo = width < 640 ? ((width - 40) / 2) * (4 / 3) : width >= 1024 ? 250 * (5 / 4) : 250; // DEC-024: 4:5 from lg
   let rows = 1;
   while (rows < MAX_FOLD_ROWS && GRID_TOP_PX + rows * (photo + CARD_BELOW_PHOTO_PX) + photo / 2 < height) rows++;
-  return declutterFirstRowCount(full, width) * rows;
+  return declutterFirstRowCount(full, width, besideMap) * rows;
 }
 
 /**
@@ -210,7 +217,7 @@ export function declutterAboveFoldCount(full: boolean, width: number, height: nu
  */
 export function DeclutterBrowseBones({ map = false, full = false }: { map?: boolean; full?: boolean }) {
   const cards = (
-    <ul className={full ? DECLUTTER_GRID_FULL : DECLUTTER_GRID} aria-hidden>
+    <ul className={full ? DECLUTTER_GRID_FULL : map ? DECLUTTER_GRID_MAP : DECLUTTER_GRID} aria-hidden>
       {[0, 1, 2, 3].map((i) => (
         <li key={i} className="min-w-0">
           <Skeleton className="aspect-[3/4] w-full rounded-2xl bg-photo-empty lg:aspect-[4/5]" />

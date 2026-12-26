@@ -10,7 +10,8 @@
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |   const gridRows = rows.filter((r) => !rowIds.has(r.item.id)); |   const gridRows = rows;
  * @mutate src/lib/declutter/newThisWeek.ts |   return fresh.length < NEW_THIS_WEEK_MIN \|\| others - fresh.length < NEW_THIS_WEEK_GRID_MIN ? [] : fresh; |   return others - fresh.length < NEW_THIS_WEEK_GRID_MIN ? [] : fresh;
  * @mutate src/components/declutter/DeclutterNewThisWeek.tsx |             {card(it, n)} |             <a data-item-card="" href={`/declutter/item/${it.id}`}>{it.title}</a>
- * @mutate src/components/declutter/DeclutterNewThisWeek.tsx |       <ul className={full ? DECLUTTER_ROW_FULL : DECLUTTER_ROW} data-new-this-week-scroller=""> |       <ul className="flex gap-3 overflow-x-auto" data-new-this-week-scroller="">
+ * @mutate src/components/declutter/DeclutterSkeletons.tsx | `${DECLUTTER_GRID} lg:grid-cols-2 min-[1300px]:grid-cols-3` | `${DECLUTTER_GRID}`
+ * @mutate src/components/declutter/DeclutterNewThisWeek.tsx |       <ul className={full ? DECLUTTER_ROW_FULL : map ? DECLUTTER_ROW_MAP : DECLUTTER_ROW} data-new-this-week-scroller=""> |       <ul className="flex gap-3 overflow-x-auto" data-new-this-week-scroller="">
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |         count: listLoading \|\| preview \|\| items.isError ? undefined : forSaleCount(rows), |         count: listLoading \|\| preview \|\| items.isError ? undefined : forSaleCount(gridRows),
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -47,7 +48,7 @@ vi.mock("@/components/sections/BrowseEndCard", () => ({ BrowseEndCard: () => <p>
 
 import { NEW_THIS_WEEK_MIN } from "@/lib/declutter/newThisWeek";
 import { DeclutterBrowse, type DeclutterBrowseHeader } from "@/components/declutter/DeclutterBrowseView";
-import { DECLUTTER_GRID, DECLUTTER_GRID_FULL, DECLUTTER_ROW, DECLUTTER_ROW_FULL } from "@/components/declutter/DeclutterSkeletons";
+import { DECLUTTER_GRID, DECLUTTER_GRID_FULL, DECLUTTER_GRID_MAP, DECLUTTER_ROW, DECLUTTER_ROW_FULL, DECLUTTER_ROW_MAP, declutterFirstRowCount } from "@/components/declutter/DeclutterSkeletons";
 
 const day = 24 * 60 * 60 * 1000;
 const card = (n: number, ageDays: number, extra: Record<string, unknown> = {}) => {
@@ -127,16 +128,38 @@ describe("New this week never lists an item twice (owner 11-21)", () => {
       // Same size: the row's columns are the grid's (2 / 3 / 4 / 5 across with the grid's gaps).
       const scroller = row.querySelector("[data-new-this-week-scroller]")!;
       const full = userId === null;
-      expect(grid.className).toBe(full ? DECLUTTER_GRID_FULL : DECLUTTER_GRID);
-      expect(scroller.className).toBe(full ? DECLUTTER_ROW_FULL : DECLUTTER_ROW);
+      expect(grid.className).toBe(full ? DECLUTTER_GRID_FULL : DECLUTTER_GRID_MAP);
+      expect(scroller.className).toBe(full ? DECLUTTER_ROW_FULL : DECLUTTER_ROW_MAP);
     });
   }
+
+  // Final review of UI-10: the app on an iPad held sideways (900 to 1299 wide) has no map beside the list, and got the map's two huge cards.
+  // @mutate src/components/declutter/DeclutterBrowseView.tsx |   const besideMap = desktop && mapVisible; |   const besideMap = true;
+  it("no map beside the list (a phone, the app on a tablet): the plain grid and row, three across", async () => {
+    state.live = LIST();
+    state.desktop = false;
+    browse("me");
+    const row = await screen.findByRole("region", { name: "New this week" }, { timeout: 3000 });
+    await waitFor(() => expect(row.querySelectorAll("a[data-item-card]").length).toBe(4));
+    expect(row.querySelector("[data-new-this-week-scroller]")!.className).toBe(DECLUTTER_ROW);
+    expect(document.querySelector("main ul:not([data-new-this-week-scroller])")!.className).toBe(DECLUTTER_GRID);
+    expect([375, 768, 1024, 1180, 1299, 1300, 1536].map((w) => declutterFirstRowCount(false, w, false))).toEqual([2, 3, 3, 3, 3, 3, 4]);
+  });
 
   it("the row's column widths are the grid's columns and gaps", () => {
     expect(DECLUTTER_GRID).toContain("grid-cols-2 gap-x-2");
     expect(DECLUTTER_ROW).toContain("auto-cols-[calc((100%_-_0.5rem)/2)]");
     expect(DECLUTTER_ROW).toContain("sm:auto-cols-[calc((100%_-_1.5rem)/3)]");
     expect(DECLUTTER_ROW_FULL).toContain("xl:auto-cols-[calc((100%_-_3rem)/5)]");
+  });
+
+  it("UI-10 (audit 12-25): beside the map, two cards across from 900px and three from 1300px, in the grid and the row", () => {
+    // Three there were 89 to 137px wide, so a used item and one sold for parts read "Li..." and "For p...".
+    expect(DECLUTTER_GRID_MAP.split(" ")).toEqual(expect.arrayContaining(["lg:grid-cols-2", "min-[1300px]:grid-cols-3", "2xl:grid-cols-4"]));
+    expect(DECLUTTER_ROW_MAP).toContain("lg:auto-cols-[calc((100%_-_0.75rem)/2)] min-[1300px]:auto-cols-[calc((100%_-_1.5rem)/3)]");
+    expect([899, 900, 1024, 1180, 1299, 1300, 1440, 1536].map((w) => declutterFirstRowCount(false, w))).toEqual([3, 2, 2, 2, 2, 3, 3, 4]);
+    // The Free tab has no map, so its grid keeps three across there.
+    expect(DECLUTTER_GRID).not.toContain("lg:grid-cols-2");
   });
 
   it("one new listing (the live lamp case): no one-card row, the grid shows it once", async () => {

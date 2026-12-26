@@ -36,7 +36,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 
 const line = async () => {
   await waitFor(() => expect(screen.getByText("Send a test")).toBeTruthy());
-  return screen.getByText("Send a test").parentElement!.textContent ?? "";
+  return screen.getByText("Send a test").closest(".grid")!.textContent ?? "";
 };
 
 describe("the device line beside Send test", () => {

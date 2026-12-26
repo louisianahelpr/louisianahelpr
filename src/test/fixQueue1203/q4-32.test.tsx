@@ -144,11 +144,21 @@ describe("FTU-0670 / DEC-291 / FTU-1346 / FTU-1447: back from Stripe", () => {
   });
 
   it("FTU-1447: the Helpr's accept-needs-setup dialog (AwardGateDialog) also sends Stripe's return to Money", async () => {
-    render(<AwardGateDialog open onOpenChange={() => {}} reason="helper_payout_setup_incomplete" pendingMissing={["payout_setup"]} />);
+    render(<MemoryRouter><AwardGateDialog open onOpenChange={() => {}} reason="helper_payout_setup_incomplete" pendingMissing={["payout_setup"]} /></MemoryRouter>);
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Add your bank/ })); });
     const bodies = onboardBodies();
     expect(bodies).toHaveLength(1);
     expect(bodies[0]).toEqual(expect.objectContaining({ action: "onboard", return_url: "https://www.louisianahelpr.com/profile?tab=earnings" }));
+  });
+
+  // FTU-1465 (audit 12-25).
+  // @mutate src/components/AwardGateDialog.tsx |     if (!pendingMissing && reason === "helper_unknown") { |     if (reason === null) {
+  it("FTU-1465: when the account could not be checked, 'Open payout settings' opens them and starts nothing at Stripe", async () => {
+    const Where = () => <output data-testid="at">{useLocation().pathname + useLocation().search}</output>;
+    render(<MemoryRouter initialEntries={["/jobs"]}><AwardGateDialog open onOpenChange={() => {}} reason="helper_unknown" /><Where /></MemoryRouter>);
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /Open payout settings/ })); });
+    expect(screen.getByTestId("at").textContent).toBe("/profile?tab=payment");
+    expect(onboardBodies()).toHaveLength(0);
   });
 
   it("FTU-1447: getMoneyReturnUrl is Money on this site's own origin (web), and the NB-001 tagged site URL in the app", async () => {

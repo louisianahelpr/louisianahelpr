@@ -11,7 +11,7 @@
  * @mutate src/pages/info/Index.tsx |       {giveawayShows && ( |       {false && (
  * @mutate src/components/profile/profileLanding/useProfileLandingDerived.tsx |         ...(profile?.user_id && !pageHidden |         ...(profile?.user_id
  * @mutate src/pages/profile/ProfileTabPanels.tsx |             pageHidden={pageHidden}\n |             \n
- * @mutate src/pages/user/UserProfile.tsx |   const ownTitle = pageHidden ? t("yp.you.yourProfile") : OWN_PROFILE_TITLE; |   const ownTitle = pageHidden ? "Your profile" : OWN_PROFILE_TITLE;
+ * @mutate src/pages/user/UserProfile.tsx |   const ownTitle = pageHidden ? t("yp.you.yourProfile") : wordInLang("up.own", OWN_PROFILE_TITLE); |   const ownTitle = pageHidden ? "Your profile" : wordInLang("up.own", OWN_PROFILE_TITLE);
  * @mutate src/pages/user/UserProfile.tsx |       ? `${ownTitle} — Helpr` |       ? `${OWN_PROFILE_TITLE} — Helpr`
  * @mutate src/pages/home/useHiddenPageUpTop.ts |   if (settled && upTop === null) setUpTop(hidden); |   if (settled && upTop === null) setUpTop(false);
  * @mutate src/pages/home/HomeDashboard.tsx | name={first ?? null} className="xl:hidden" line /> | name={first ?? null} className="hidden" line />
@@ -91,8 +91,8 @@ describe("Q3-04 hidden profile (V-007)", () => {
     const own = code("src/pages/user/UserProfile.tsx");
     expect(own).toContain("const pageHidden = useMyPageHidden(isOwnProfile ? myProfile?.handle : null);");
     // The title in the member's language ("Su perfil"), and the browser tab says the same thing, not "Public profile".
-    expect(own).toContain('const ownTitle = pageHidden ? t("yp.you.yourProfile") : OWN_PROFILE_TITLE;');
-    expect(own).toContain('const headerTitle = isOwnProfile ? ownTitle : "Profile";');
+    expect(own).toContain('const ownTitle = pageHidden ? t("yp.you.yourProfile") : wordInLang("up.own", OWN_PROFILE_TITLE);');
+    expect(own).toContain('const headerTitle = isOwnProfile ? ownTitle : wordInLang("up.title", "Profile");');
     expect(own).toContain("? `${ownTitle} — Helpr`");
     expect(own).not.toContain("${OWN_PROFILE_TITLE} — Helpr");
     expect(own).toContain("<OwnProfileActions userId={userId} displayName={displayName} pageHidden={pageHidden} />");

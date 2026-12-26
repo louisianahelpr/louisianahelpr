@@ -16,7 +16,8 @@
  *
  * @mutate src/components/dashboard/MainFeedSection.tsx |       className="px-0 lg:px-4 pt-1 lg:pt-3" |       className="px-1 lg:px-4 pt-1 lg:pt-3"
  * @mutate src/components/job-card/JobListPage.tsx | "flex-1 min-h-0 px-0.5 lg:px-4 pt-1 lg:pt-3 pb-0" | "flex-1 min-h-0 px-4 pt-1 lg:pt-3 pb-0"
- * @mutate src/pages/jobs/JobsSection.tsx | className="explore-header flex flex-col gap-1"> | className="explore-header flex flex-col gap-1 px-1">
+ * @mutate src/components/JobsSectionSkeleton.tsx | explore-header w-full flex | explore-header flex
+ * @mutate src/pages/jobs/JobsSection.tsx | className="explore-header w-full flex flex-col gap-1"> | className="explore-header w-full flex flex-col gap-1 px-1">
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -28,7 +29,11 @@ const INSET = "px-0 lg:px-4";
 
 describe("Jobs lists line up with the section header, on the shared section gutter (Q2222)", () => {
   it("the header has no phone inset of its own", () => {
-    expect(code("src/pages/jobs/JobsSection.tsx")).toMatch(/<div data-explore-header="" className="explore-header flex flex-col gap-1">/);
+    // w-full: UI-11 (audit 12-25). From 640 to 1023px `.explore-header` is centred with auto margins, and without a width of
+    // its own the header shrank to its words (253px) over a 672px list. Its loading frame and SectionScreen's carry it too.
+    expect(code("src/pages/jobs/JobsSection.tsx")).toMatch(/<div data-explore-header="" className="explore-header w-full flex flex-col gap-1">/);
+    expect(code("src/components/JobsSectionSkeleton.tsx")).toMatch(/className="explore-header w-full flex flex-col gap-1"/);
+    expect(code("src/components/sections/SectionScreen.tsx")).toMatch(/className="explore-header page-measure w-full /);
   });
 
   it("the feed, its bones, Posted / Working and their bones all use that (no) inset", () => {

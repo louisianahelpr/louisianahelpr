@@ -9,7 +9,7 @@ import "@/lib/i18n/enNotifications";
  * other notices about the same job folded beneath it (foldByJob). It names
  * how many of the hidden ones are unread, so folding never hides an unread
  * notice without saying so. A tap opens or closes the fold; it never opens
- * the row's job (the row's own tap does that).
+ * the row's job (the title's button does that; this is drawn above its tap area, UI-19).
  */
 export function JobFoldToggle({ more, open, onToggle, jobsPosted = false, similar = false }: { more: Notification[]; open: boolean; onToggle: () => void; jobsPosted?: boolean; similar?: boolean }) {
   // Audit 12-1 #47: the words follow the member's language ("1 más de este trabajo (1 sin leer)").
@@ -42,7 +42,7 @@ export function JobFoldToggle({ more, open, onToggle, jobsPosted = false, simila
         onToggle();
       }}
       onKeyDown={(e) => e.stopPropagation()}
-      className="mt-1 -ml-2 px-2 text-ds-12 font-semibold"
+      className="relative z-[1] mt-1 -ml-2 px-2 text-ds-12 font-semibold"
       style={{ color: "hsl(var(--bark))" }}
     >
       {label}

@@ -125,6 +125,7 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & typeof tablesEs & { hints: Tw
   endedFromDismiss: "Cerrar",
   sideDeals: [{ id: "cyber-monday", label: "Ofertas navideñas" }],
   sideHeads: { guides: "Guías", deals: "Ofertas", free: "Imprimibles gratis", louisiana: "Luisiana" },
+  sideKidsThemes: "Guías para niños por tema",
   sideHolidayHub: "Luces y eventos navideños",
   sideHolidayHubSub: "En Luisiana",
   sideHolidayHire: "Ayuda para las fiestas (contrate a un Helpr)",

@@ -13,8 +13,10 @@ export interface StatCardProps {
 
 // Spec v2 rebuild (audit 2026-10-21): a plain tile on the ground colour with a
 // sentence-case muted label, not a frosted box with an uppercase tracked one.
+// UI-15 (audit 12-25): four figures with cents ("$5,071.35") are wider than half a phone's row, and the last digits
+// were cut at the tile's edge. Such an amount takes the whole row.
 export const StatCard = ({ label, value, money = false }: StatCardProps) => (
-  <div className="rounded-[20px] bg-muted p-4 text-center space-y-1 flex flex-col items-center justify-center">
+  <div data-wide={money && value.length > 7 ? "" : undefined} className="data-[wide]:col-span-2 rounded-[20px] bg-muted p-4 text-center space-y-1 flex flex-col items-center justify-center">
     <p
       className={`${statValueSize(value)} font-sans font-bold leading-none max-w-full tabular-nums`}
       style={{ color: money ? "hsl(var(--accent-ink))" : "hsl(var(--ink-deep))" }}

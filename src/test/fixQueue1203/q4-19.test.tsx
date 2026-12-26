@@ -102,14 +102,14 @@ describe("JOB-543 FTU-0492: browser push counts as a device", () => {
   it("JOB-543: a member with only a browser subscription is not told push is off; the test line counts it", async () => {
     COUNTS = { push_tokens: 0, push_subscriptions: 1 };
     render(<NotificationPreferences />);
-    await waitFor(() => expect(screen.getByText("Send a test").parentElement!.textContent).toMatch(/Push to 1 phone or browser, plus email and in-app\./));
+    await waitFor(() => expect(screen.getByText("Send a test").closest(".grid")!.textContent).toMatch(/Push to 1 phone or browser, plus email and in-app\./));
     expect(screen.queryByTestId("push-device-hint")).toBeNull();
   });
 
   it("JOB-543: phones and browsers add up", async () => {
     COUNTS = { push_tokens: 1, push_subscriptions: 2 };
     render(<NotificationPreferences />);
-    await waitFor(() => expect(screen.getByText("Send a test").parentElement!.textContent).toMatch(/Push to 3 phones or browsers/));
+    await waitFor(() => expect(screen.getByText("Send a test").closest(".grid")!.textContent).toMatch(/Push to 3 phones or browsers/));
   });
 
   it("JOB-543: with no device at all, the website's button names the browser", async () => {

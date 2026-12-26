@@ -14,7 +14,7 @@
  * @mutate src/components/dashboard/FilterSheet.tsx |         floor\n        // The Filters button |         floor={false}\n        // The Filters button
  * @mutate src/components/dashboard/BrowseTasksToolbar.tsx |       {renderHeading && <h1 className="sr-only">{headingTitle}</h1>} |       {renderHeading && <h1 className="sr-only">{headingTitle}</h1>}<CategoryChipRow selectedCategory={null} setSelectedCategory={() => {}} />
  * @mutate src/components/declutter/DeclutterMyListingsView.tsx |   if (mine.isLoading) return <ListingsSkeleton />; |   if (mine.isLoading) return <p role="status">Loading your listings…</p>;
- * @mutate src/index.css |   [data-feed-card]:active, [data-activity-card]:active, button:active {\n    transform: translate(var(--tw-translate-x, 0), var(--tw-translate-y, 0)) scale(0.97); |   [data-feed-card]:active, [data-activity-card]:active, button:active {\n    transform: none;
+ * @mutate src/index.css |   [data-feed-card]:active, [data-activity-card]:active, button:where(:not([class~="after:inset-0"])):active {\n    transform: translate(var(--tw-translate-x, 0), var(--tw-translate-y, 0)) scale(0.97); |   [data-feed-card]:active, [data-activity-card]:active, button:where(:not([class~="after:inset-0"])):active {\n    transform: none;
  * @mutate src/lib/declutter/browseFilters.ts |     maxMiles: positive(p.get("mi")), |     maxMiles: positive(p.get("mi")) ?? 25,
  * @mutate src/components/MobileNav.tsx |             <div className="flex items-stretch h-14 px-1.5"> |             <div className="flex items-stretch h-14 px-1.5"><button aria-label="Post a new job"><Plus /></button>
  * @mutate src/components/sections/SectionCreateFab.tsx |       <Plus aria-hidden />\n      {/* FTU-1061 |       <Plus aria-hidden /><Plus aria-hidden />\n      {/* FTU-1061
@@ -105,8 +105,8 @@ describe("design tweaks (owner 2026-10-18)", () => {
   it("T8: cards and buttons dip under the finger, never under Reduce Motion", () => {
     // 2026-10-19: the dip composes the Tailwind translate back in (pressKeepsTranslate: a bare
     // scale() dropped a centred search X out from under the finger), and Reduce Motion keeps only it.
-    expect(css).toMatch(/\[data-feed-card\]:active, \[data-activity-card\]:active, button:active \{\s*transform: translate\(var\(--tw-translate-x, 0\), var\(--tw-translate-y, 0\)\) scale\(0\.97\);/);
-    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*button:active[^}]*transform: translate\(var\(--tw-translate-x, 0\), var\(--tw-translate-y, 0\)\) !important/);
+    expect(css).toMatch(/\[data-feed-card\]:active, \[data-activity-card\]:active, button:where\(:not\(\[class~="after:inset-0"\]\)\):active \{\s*transform: translate\(var\(--tw-translate-x, 0\), var\(--tw-translate-y, 0\)\) scale\(0\.97\);/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce\)\s*\{\s*button:where\(:not\(\[class~="after:inset-0"\]\)\):active[^}]*transform: translate\(var\(--tw-translate-x, 0\), var\(--tw-translate-y, 0\)\) !important/);
   });
 
   it("inventory: every tweak section is present", () => {

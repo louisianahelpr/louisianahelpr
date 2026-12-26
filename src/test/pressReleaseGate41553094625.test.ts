@@ -1,7 +1,7 @@
 // @mutate scripts/audit/press-every-control.mjs |     if (liveRecordKey === meta.recordKey) return { verdict: "same" }; |     if (liveRecordKey === "never") return { verdict: "same" };
 // @mutate scripts/audit/press-every-control.mjs |     const keyed = (now ?? []).filter((c) => c.recordKey === meta.recordKey); |     const keyed = now ?? [];
 // @mutate scripts/audit/press-every-control.mjs |       recordKey: el.closest(`[${recordKeyAttr}]`)?.getAttribute(recordKeyAttr) \|\| "", |       recordKey: "",
-// @mutate src/components/NotificationPanelView.tsx | "data-record-id": n.id, role: | "data-row-id": n.id, role:
+// @mutate src/components/NotificationPanelView.tsx | "data-record-id": n.id, | "data-row-id": n.id,
 // @mutate src/components/NotificationPanelView.tsx | <div data-record-id="notifications-panel" | <div
 // @mutate scripts/audit/pressProdSafety.mjs |   if (meta.accountSetting === true) return true; |   void meta.accountSetting;
 // @mutate scripts/audit/press-every-control.mjs |       accountSetting: el.hasAttribute("data-account-setting"), |       accountSetting: false,

@@ -5,7 +5,7 @@ import "@/lib/i18n/enScreens";
 import { mainInboxEmptyBody } from "./messageSections";
 import { ChevronDown, Search, X } from "lucide-react";
 import { AppTopBar } from "@/components/sections/AppTopBar";
-import { useInboxTabsSlot } from "@/components/inbox/InboxTabs";
+import { INBOX_COLUMN_CLASS, useInboxTabsSlot } from "@/components/inbox/InboxTabs";
 import { hapticLight } from "@/lib/haptics";
 import { PageScaffold } from "@/components/ui/PageScaffold";
 import { InboxOptionsMenu, MessagesMoreMenu } from "./InboxMenus";
@@ -315,8 +315,11 @@ export function ConversationList({
   /* Q2231 (owner, 2026-10-19): on the PHONE the top bar IS the shared AppTopBar (title · bell · profile, no "+");
      search, options and Active/All fold into ONE slim search row under the section tabs, its "more" menu at the
      row's right edge. Select mode still takes the row over; desktop keeps its in-panel row. Guard: messagesTopBarGlobalRule. */
-  const phoneTopBar = embedded || !isWebDesktop; // Board 38: the desktop list pane wears the phone header too.
   const inboxSwitch = useInboxTabsSlot();
+  // Board 38: the desktop list pane wears the phone header too. UI-12 (audit 12-25): so does the Inbox on a computer too
+  // narrow for two panes (900 to 1139px), where it had no title and its filters sat above the tabs.
+  const oneColumnInbox = isWebDesktop && !embedded && inboxSwitch != null;
+  const phoneTopBar = embedded || !isWebDesktop || oneColumnInbox;
   // Inside the Inbox (owner 11-15, "Polish, then launch"): the Notifications tab's header, the visible title "Inbox" then
   // the tabs; the search row moves under the tabs instead of being the top row above them.
   const inInbox = inboxSwitch != null;
@@ -559,6 +562,18 @@ export function ConversationList({
     );
   }
 
+  // UI-12: the same readable column, title, tabs and filters as the Notifications tab beside it (INBOX_COLUMN_CLASS).
+  if (oneColumnInbox) {
+    return (
+      <PageScaffold>
+        <div data-inbox-column="" className={`flex-1 min-h-0 flex flex-col ${INBOX_COLUMN_CLASS}`}>
+          {headerEl}
+          {listBody}
+        </div>
+      </PageScaffold>
+    );
+  }
+
   return (
     // No "N threads" chip above the list: the list directly below IS the count, and the empty state already says
     // there's nothing — the same redundant count line removed from Activity, /jobs, and the browse toolbar. The
@@ -591,7 +606,6 @@ export function ConversationList({
           {headerEl}
         </div>
       )}
-      {isWebDesktop && inboxSwitch}
       {listBody}
     </PageScaffold>
   );

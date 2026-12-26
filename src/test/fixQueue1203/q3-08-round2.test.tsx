@@ -8,7 +8,7 @@
  * @mutate src/lib/i18n/enRentalsGate.ts | "Houses and apartments from local owners in Louisiana. Free to browse." | ""
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | <span className="gg-side-sub" data-gift-side-holiday-hub-sub="">{G.sideHolidayHubSub}</span> |
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | <span className="gg-side-n" title={G.sideCount(n, noun === "gifts")}> | <span className="gg-side-n">
- * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg li>details>summary::after{position:absolute; | .gg li>details>summary::after{
+ * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg-fold>details>summary{position:absolute; | .gg-fold>details>summary{
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -108,7 +108,7 @@ describe("Q3-08 round 2", () => {
     expect(her?.getAttribute("title")).toMatch(/^\d+ gifts$/);
     expect(box.textContent).not.toContain("25 Days sponsors");
     expect(GIFT_GUIDES_CSS).toMatch(/\.gg-side-n\{[^}]*min-width:32px;text-align:right/);
-    expect(GIFT_GUIDES_CSS).toContain(".gg li>details>summary::after{position:absolute;");
+    expect(GIFT_GUIDES_CSS).toContain(".gg-fold>details>summary{position:absolute;");
   });
 
   it("FTU-0167: the Create sheet's buying button says what it does ('Post a Wanted' was jargon), in English and Spanish", () => {

@@ -15,6 +15,8 @@
  * @mutate src/pages/home/homeDashboard/homeTopSettled.ts |   return firstSettled && (!needPoster \|\| posterSettled); |   return firstSettled;
  * @mutate src/pages/home/homeDashboard/homeTopSettled.ts |   if (!userId \|\| timedOut) return true; |   if (!userId) return true;
  * @mutate src/pages/home/HomeDashboard.tsx |         {topSettled && <div data-home-columns | {<div data-home-columns
+ * @mutate src/pages/home/HomeDashboard.tsx |             {!holdUnderNextUp && <>\n |             {<>\n
+ * @mutate src/pages/home/HomeDashboard.tsx | empty:hidden${holdBelowNextUp ? " max-xl:hidden" : ""}`}> | empty:hidden`}>
  * @mutate src/pages/home/HomeDashboard.tsx |             {holdBelowNextUp && <HeldBlocksSkeleton />} |
  * @mutate src/pages/home/homeDashboard/homeTopSettled.ts | export const HOME_BELOW_NEXT_UP_MAX_WAIT_MS = 10_000; | export const HOME_BELOW_NEXT_UP_MAX_WAIT_MS = 4000;
  * @mutate src/pages/home/homeDashboard/homeTopSettled.ts |   if (!pending \|\| timedOut) released.current = true; |   if (timedOut) released.current = true;
@@ -127,6 +129,19 @@ describe("Home's columns wait for the first-week cards' reads (Q2706/Q2708)", ()
     expect(home).toContain("const holdBelowNextUp = useHoldWhileFirstVisitReads(firstVisit && (summary.todosLoading || !!money.pending));");
     // F204 (lead 11-09): the held place shows bones, never blank ground, in both columns.
     expect(home).toContain("{holdBelowNextUp && <HeldBlocksSkeleton />}");
+    // UI-07 (audit 12-25): on a first visit nothing a member can tap is drawn under Needs you until the to-dos are in; the
+    // Your page card, Get started and the poster's card were, and dropped ~350px when the list landed.
+    expect(home).toContain("const holdUnderNextUp = useHoldWhileFirstVisitReads(firstVisit && summary.todosLoading);");
+    const under = home.indexOf("{!holdUnderNextUp && <>");
+    const underEnd = home.indexOf("</>}", under);
+    expect(under).toBeGreaterThan(home.indexOf('data-testid="next-up"'));
+    for (const block of ["<PosterFirstJobCard userId", "guide(false)}", 'className="xl:hidden" line />']) {
+      const at = home.indexOf(block, under);
+      expect(at, block).toBeGreaterThan(under);
+      expect(at, block).toBeLessThan(underEnd);
+    }
+    // Below 1280px the side card sits under the main column, so it keeps out of sight there while that column is held.
+    expect(home).toContain('empty:hidden${holdBelowNextUp ? " max-xl:hidden" : ""}`}>');
     expect(home).toContain("{holdBelowNextUp && <HeldBlocksSkeleton side />}");
     const nextUp = home.indexOf('data-testid="next-up"');
     const held = home.indexOf("{!holdBelowNextUp && <>");

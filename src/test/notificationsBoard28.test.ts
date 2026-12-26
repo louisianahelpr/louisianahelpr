@@ -7,7 +7,7 @@
  *
  * @mutate src/components/NotificationPanelView.tsx |                                   style={{ background: "hsl(var(--bark))" }} |                                   style={{ background: "hsl(var(--burnt-sienna))" }}
  * @mutate src/components/NotificationPanelView.tsx |                       color: "hsl(var(--muted-foreground))",\n |                       color: "hsl(var(--burnt-sienna))",\n
- * @mutate src/components/NotificationPanelView.tsx |                 {t("notif.markAllRead")}\n |                 <CheckCheck />\n
+ * @mutate src/components/NotificationPanelView.tsx | sr-only" : undefined}>{t("notif.markAllRead")}</span> | sr-only" : undefined}><CheckCheck /></span>
  * @mutate src/components/notificationPanel/notificationPanelHelpers.tsx | new Set(["payment", "financial_alerts"]) | new Set(["payment", "financial_alerts", "application"])
  * @mutate src/components/NotificationPanelView.tsx | className="min-w-0 flex-1 font-sans font-bold | className="min-w-0 flex-1 font-display font-bold
  * @mutate src/components/notificationPanel/NotificationLeading.tsx |   const moneyKind = MONEY_TYPES.has(n.type); |   const moneyKind = true;
@@ -30,7 +30,7 @@ describe("the notifications sheet matches board 28", () => {
 
   it("'Mark all read' in words", () => {
     // F260q: the words come from the dictionary (enNotifications.ts "Mark all read").
-    expect(src).toMatch(/onClick=\{markAllRead\}[\s\S]{0,400}>\s*\{t\("notif\.markAllRead"\)\}\s*</);
+    expect(src).toMatch(/onClick=\{markAllRead\}[\s\S]{0,700}>\s*\{t\("notif\.markAllRead"\)\}\s*</);
   });
 
   it("rust only on money: muted day label, olive unread dot, no rust wash, money tint only for money kinds", () => {

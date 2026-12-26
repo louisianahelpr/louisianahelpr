@@ -92,7 +92,7 @@ describe("a signed-in phone's /jobs paints the Jobs section's own skeleton from 
       new Function("document", "location", "localStorage", "window", "setTimeout", src)(
         { documentElement: { setAttribute: (n: string, v: string) => attrs.push([n, v]) }, getElementById: () => null },
         { pathname, search: o.search ?? "", hash: "", protocol: "https:" },
-        { length: keys.length, key: (i: number) => keys[i] ?? null },
+        { length: keys.length, key: (i: number) => keys[i] ?? null, getItem: () => '{"refresh_token":"r"}' },
         { innerWidth: o.width ?? 375, ...(o.capacitor ? { Capacitor: {} } : {}) },
         (_: unknown, ms: number) => timers.push(ms),
       );

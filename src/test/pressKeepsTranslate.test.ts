@@ -31,7 +31,7 @@
  */
 // @mutate src/index.css | here to this. */\n  transform: translate(var(--tw-translate-x, 0), var(--tw-translate-y, 0)) scale(0.97); | here to this. */\n  transform: scale(0.97);
 // @mutate src/index.css | `.btn-press:active`. */\n  transform: translate(var(--tw-translate-x, 0), var(--tw-translate-y, 0)) scale(0.97); | `.btn-press:active`. */\n  transform: scale(0.97);
-// @mutate src/index.css | [data-feed-card]:active, [data-activity-card]:active, button:active {\n    transform: translate(var(--tw-translate-x, 0), var(--tw-translate-y, 0)) scale(0.97); | [data-feed-card]:active, [data-activity-card]:active, button:active {\n    transform: scale(0.97);
+// @mutate src/index.css | [data-feed-card]:active, [data-activity-card]:active, button:where(:not([class~="after:inset-0"])):active {\n    transform: translate(var(--tw-translate-x, 0), var(--tw-translate-y, 0)) scale(0.97); | [data-feed-card]:active, [data-activity-card]:active, button:where(:not([class~="after:inset-0"])):active {\n    transform: scale(0.97);
 // @mutate src/index.css | Chromium and WebKit, 2026-10-07). Keep the translate, drop the rest. */\n    transform: translate(var(--tw-translate-x, 0), var(--tw-translate-y, 0)); | Chromium and WebKit, 2026-10-07). Keep the translate, drop the rest. */\n    transform: none;
 import { describe, expect, it } from "vitest";
 import { readFileSync, statSync } from "node:fs";

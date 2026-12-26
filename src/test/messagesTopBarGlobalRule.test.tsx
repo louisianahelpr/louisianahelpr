@@ -23,7 +23,7 @@ const menus = blankComments(readFileSync(resolve(__dirname, "../components/messa
 describe("Messages top bar = the global top bar (Q2231)", () => {
   it("on the phone the header is the shared AppTopBar titled Messages, with no +", () => {
     // Board 38 (owner, 2026-10-20): the desktop two-pane list (embedded) wears the same header.
-    expect(list).toMatch(/const phoneTopBar = embedded \|\| !isWebDesktop;/);
+    expect(list).toMatch(/const phoneTopBar = embedded \|\| !isWebDesktop \|\| oneColumnInbox;/);
     expect(list).toMatch(/const headerEl = phoneTopBar && !selectMode \? \(/);
     const bars = list.match(/<AppTopBar[^>]*\/>/g) ?? [];
     // desktopGap={false}: the list pane pads itself (one header row, 2026-10-21).

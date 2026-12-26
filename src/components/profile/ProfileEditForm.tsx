@@ -255,7 +255,7 @@ export function ProfileEditForm({
     // clearance quietly lost the home-indicator allowance.
     <ProfileTabBody bottomClearance="calc(var(--safe-area-bottom, 0px) + 6.5rem)">
       <ProfileTabHeader
-        title={TAB_TITLES.profile}
+        title={wordInLang("settings.editProfile", TAB_TITLES.profile)}
         onBack={backOrAsk}
         // Board 41: "Preview" opens the profile as neighbors see it.
         rightSlot={profile?.user_id ? (

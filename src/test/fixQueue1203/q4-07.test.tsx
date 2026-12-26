@@ -199,7 +199,7 @@ describe("Fix queue 1203 Q4-07: other You pages", () => {
     expect(pw).toContain('variant="outline"');
     expect(pw).toContain('t("sec.changePassword")}');
     const twoStep = read("src/components/profile/TwoFactorCard.tsx");
-    expect(/variant="outline"[\s\S]{0,160}\{t\("sec\.turnOn"\)\}/.test(twoStep)).toBe(true);
+    expect(/variant="outline"[\s\S]{0,220}\{t\("sec\.turnOn"\)\}/.test(twoStep)).toBe(true);
     const sim = read("src/components/profile/SignInMethodsCard.tsx");
     const connect = /<Button[^>]*?data-sign-in-connect=\{p\}[\s\S]*?<\/Button>/.exec(sim)?.[0] ?? "";
     expect(connect).toContain('variant="outline"');

@@ -11,7 +11,7 @@
  *
  * @mutate src/components/profile/earningsTab/MoneyNewMemberCard.tsx | {chooseView && <>{" "}<InlineTextButton | {false && <>{" "}<InlineTextButton
  * @mutate src/components/profile/EarningsTab.tsx | <MoneyChooseView.Provider value={chooseView}> | <MoneyChooseView.Provider value={null}>
- * @mutate src/pages/profile/AutoTip.tsx |               {AUTO_APPROVE_LABEL} |               Instant release
+ * @mutate src/pages/profile/AutoTip.tsx |               {wordInLang("aut.approve", AUTO_APPROVE_LABEL)} |               Instant release
  * @mutate src/pages/profile/AutoTip.tsx | (savedLine ?? "") : offPreview} | (savedLine ?? "") : ""}
  * @mutate src/pages/profile/AutoTip.tsx | It goes on the card you saved most recently. If you | If you
  * @mutate src/components/sponsor/Sections.tsx | {countdown(Date.now()).phase === "live" && <p | {false && <p

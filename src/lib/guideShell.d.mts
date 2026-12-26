@@ -6,7 +6,8 @@ export interface GuideShellPreload { href: string; srcset: string; sizes: string
 export interface GuideShell { html: string; preloads: GuideShellPreload[]; css?: string }
 export function trimGuideMarkup(doc: Document, themeRow?: string | null): GuideShell | null;
 export function guideShellOverlay(markup: string, css: string): string;
-export function withGuideShell(html: string, shell: GuideShell | null | undefined, css: string | null | undefined): string;
+export function withGuideShell(html: string, shell: GuideShell | null | undefined, css: string | null | undefined, now?: number): string;
+export function withoutEndedCards(markup: string, now: number): string;
 export const HUB_SHELL_KEY: "_hub";
 export const HUB_SHELL_ROWS: number;
 export const HUB_SHELL_PRELOADS: number;

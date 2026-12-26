@@ -36,6 +36,7 @@ import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useMyPageHidden } from "@/components/profile/useMyPageHidden";
 import "@/lib/i18n/enYourPage";
 import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useUnblock } from "./useUnblock";
 import { avatarInitials } from "@/lib/avatarImage";
 
@@ -120,7 +121,7 @@ const UserProfile = () => {
   // V-007 (Q3-04): your own page while /u hides it is "Your profile", with no Share.
   const pageHidden = useMyPageHidden(isOwnProfile ? myProfile?.handle : null);
   const { t } = useLanguage();
-  const ownTitle = pageHidden ? t("yp.you.yourProfile") : OWN_PROFILE_TITLE;
+  const ownTitle = pageHidden ? t("yp.you.yourProfile") : wordInLang("up.own", OWN_PROFILE_TITLE);
 
   // Identity, computed BEFORE the loading/error/empty guards so the page title
   // and the header can both use it and so this stays above every early return
@@ -144,7 +145,7 @@ const UserProfile = () => {
   // The own-profile view is titled by what it is: there the subject is not a
   // stranger to identify, it is the preview itself, and the whole screen
   // exists to answer "what do others see?" (app audit A3-C7: "Profile Review" never said so at 375).
-  const headerTitle = isOwnProfile ? ownTitle : "Profile";
+  const headerTitle = isOwnProfile ? ownTitle : wordInLang("up.title", "Profile");
 
   // The BROWSER TAB still names the person — a tab strip with four identical
   // "Profile — Helpr" entries is useless, and a document title is not a
@@ -248,7 +249,7 @@ const UserProfile = () => {
           eyebrow={headerEyebrow}
           title={headerTitle}
           // Audit 11-21 (P20): at 375 the share and edit buttons cut "Public profile" to "Public …"; it wraps instead.
-          wrapTitle={isOwnProfile}
+          wrapTitle
           meta={headerMeta}
           titleActions={headerActionPlaceholder}
         />
@@ -264,7 +265,7 @@ const UserProfile = () => {
   const stateCard = (card: ReactNode) =>
     wrap(
       <>
-        <PageHeader eyebrow={headerEyebrow} title={headerTitle} wrapTitle={isOwnProfile} meta={headerMeta} />
+        <PageHeader eyebrow={headerEyebrow} title={headerTitle} wrapTitle meta={headerMeta} />
         <div className="page-measure mx-auto px-5 lg:px-6 xl:px-6 pb-8">
           <div className="flex">{card}</div>
         </div>
@@ -331,7 +332,7 @@ const UserProfile = () => {
           // header's `default` width resolves to, so the two share one edge.
           eyebrow={headerEyebrow}
           title={headerTitle}
-          wrapTitle={isOwnProfile}
+          wrapTitle
           meta={headerMeta}
           // ONE header, not two. These used to ride in `rightSlot`, which renders
           // its own sticky `.glass-header` bar ABOVE the title block — so this

@@ -201,9 +201,17 @@ const INBOX_WINDOW = 200;
  *    locally, which the pre-cache code did by matching against this same
  *    unfiltered list.
  */
+/**
+ * UI-05 (audit 12-25): the one read that waited for all the others, my whole list of applications (up to a round of its
+ * own, 335 rows on the test Helpr), no longer holds the list back. The conversations are answered at once with the jobs
+ * already `known` from the last load, and `found` hears of the rest when that read lands.
+ */
+export type HiredJobsLater = { known: ReadonlySet<string>; found: (jobIds: ReadonlySet<string>) => void };
+
 export async function fetchConversations(
   uid: string,
   thumbWarningShown: MutableRefObject<boolean>,
+  hiredLater?: HiredJobsLater,
 ): Promise<Conversation[]> {
   // The blocked-user set is only used to FILTER the fetched rows (below) —
   // it is never needed to issue the messages query, whose only argument is
@@ -361,7 +369,10 @@ export async function fetchConversations(
   const jobMap = new Map(jobsRes.data?.map((j) => [j.id, { title: j.title, photo: j.photos?.[0] ?? null, status: j.status, dateNeeded: j.date_needed ?? null, expired: jobIsExpiredListing(j), customer_id: j.customer_id, helper_id: j.helper_id, offered_to_helper_id: offerTargets.get(j.id) ?? null }]) || []);
 
   // #22: jobs whose row I cannot read and that are not offered to me: am I the hired Helpr there?
-  const hiredUnseen = await fetchJobsIAmHiredOn(uid, jobIds.filter((id) => !jobMap.has(id) && offerTargets.get(id) !== uid));
+  const hiredRead = fetchJobsIAmHiredOn(uid, jobIds.filter((id) => !jobMap.has(id) && offerTargets.get(id) !== uid));
+  // It never rejects: a failed read is reported there and answers an empty set.
+  if (hiredLater) void hiredRead.then((ids) => { if (ids.size > 0) hiredLater.found(ids); });
+  const hiredUnseen = hiredLater ? hiredLater.known : await hiredRead;
 
   const convos: Conversation[] = [...convoMap.entries()].map(([, v]) => {
     const last = v.messages[0];

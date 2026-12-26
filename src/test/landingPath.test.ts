@@ -177,9 +177,11 @@ describe("landing path (Q44)", () => {
       "public/sw.js",
       "vite.config.mts",
       "scripts/perf/critical-path-budget.json",
+      // neighbours of src/test/ that do ship
+      ...["src/types/job.ts", "src/templates/a.ts", "src/tester/a.ts", "src/test.ts", "src/main.tsx", "public/og-image.png", "public/other/a.js"],
     ];
     for (const f of samples) expect(trigger.test(f), `${f} skips the bundle budget`).toBe(true);
-    for (const f of ["docs/OPEN.md", "supabase/functions/stripe-webhook/index.ts","scripts/land.sh", "e2e/a.spec.ts"])
+    for (const f of ["docs/OPEN.md", "supabase/functions/stripe-webhook/index.ts","scripts/land.sh", "e2e/a.spec.ts", "src/test/landingPath.test.ts", "public/ota/ios/manifest.json"])
       expect(trigger.test(f), `${f} triggers a needless build`).toBe(false);
   });
 

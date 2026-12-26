@@ -399,8 +399,10 @@ Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>"
   # from 274 to 293 KB gz against a 271 KB budget (+5% = 284.55) and would have
   # merged with it. One build, after the vitest runs above have exited (8 GB
   # Mac). Skipped only when the push changes nothing the bundle or the budget
-  # is made from. Guard: src/test/landingPath.test.ts.
-  if grep -qE '^(src/|public/|index\.html$|vite\.config\.[^/]+$|package(-lock)?\.json$|scripts/perf/critical-path)' <<<"$PUSHED_FILES"; then
+  # is made from; src/test/ never ships and the website never
+  # loads public/ota/ (docs/OTA_UPDATES.md), so neither one builds anything.
+  # Guard: src/test/landingPath.test.ts.
+  if grep -qE '^(src/([^t]|t[^e]|te[^s]|tes[^t]|test[^/])|public/([^o]|o[^t]|ot[^a]|ota[^/])|index\.html$|vite\.config\.[^/]+$|package(-lock)?\.json$|scripts/perf/critical-path)' <<<"$PUSHED_FILES"; then
     # vite.config.ts refuses to build without the VITE_* boot env; a fresh
     # worktree has no .env, so borrow the main checkout's (gitignored).
     MAIN_TREE=$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")

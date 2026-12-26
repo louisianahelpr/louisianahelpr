@@ -8,7 +8,7 @@
  * @mutate supabase/functions/_shared/cleanStoredPhoto.ts |       await save(withoutTags(again, scan.size, scan.cuts)); |       await save(new Uint8Array(await new Response(withoutTags(again, scan.size, scan.cuts)).arrayBuffer()));
  * @mutate supabase/functions/_shared/cleanStoredPhoto.ts |       if (!rest \|\| seen !== size \|\| !sameCuts(blanker.cuts, cuts)) throw |       if (!rest \|\| !sameCuts(blanker.cuts, cuts)) throw
  * @mutate supabase/functions/_shared/cleanStoredPhoto.ts |       if (!rest \|\| seen !== size \|\| !sameCuts(blanker.cuts, cuts)) throw |       if (!rest \|\| seen !== size) throw
- * @mutate supabase/functions/_shared/cleanStoredPhoto.ts |   const blanker = new TagBlanker(false, cuts); |   const blanker = new TagBlanker();
+ * @mutate supabase/functions/_shared/cleanStoredPhoto.ts |   const blanker = new TagBlanker(false, cuts);\n  let seen = 0;\n  return video.pipeThrough( |   const blanker = new TagBlanker();\n  let seen = 0;\n  return video.pipeThrough(
  * @mutate supabase/functions/_shared/cleanStoredPhoto.ts |       if (!scan.namesPlace) { |       if (false) {
  * @mutate supabase/functions/_shared/cleanStoredPhoto.ts | if (!look \|\| !(await hasLeftover(look, scan.size, scan.cuts))) return | if (true) return
  * @mutate supabase/functions/_shared/cleanStoredPhoto.ts |   if (photo.size > PHOTO_MAX_BYTES) return |   if (false) return

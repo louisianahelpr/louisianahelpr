@@ -177,7 +177,9 @@ describe("Q3-04 landing giveaway (V-052)", () => {
     expect(giveawayLandingShows(new Date(2026, 11, 1))).toBe(true);
     expect(giveawayLandingShows(new Date(2026, 11, 8))).toBe(true);
     expect(giveawayLandingShows(new Date(2026, 11, 25))).toBe(true);
-    expect(giveawayLandingShows(new Date(2026, 11, 26))).toBe(false);
+    // It went at the close, 7 PM on December 25 in Louisiana, wherever the reader's (or GitHub's) clock is.
+    expect(giveawayLandingShows(new Date("2026-12-26T00:59:00Z"))).toBe(true);
+    expect(giveawayLandingShows(new Date("2026-12-26T01:00:00Z"))).toBe(false);
     localStorage.setItem(GIVEAWAY_PROMO_KEY, "1");
     expect(giveawayLandingShows(new Date(2026, 11, 8))).toBe(false);
     localStorage.clear();
@@ -205,7 +207,8 @@ describe("Q3-04 landing giveaway (V-052)", () => {
     expect(giveawayLinkShows(false, new Date(2026, 10, 30))).toBe(false);
     expect(giveawayLinkShows(false, new Date(2026, 11, 1))).toBe(true);
     expect(giveawayLinkShows(false, new Date(2026, 11, 25))).toBe(true);
-    expect(giveawayLinkShows(false, new Date(2026, 11, 26))).toBe(false);
+    expect(giveawayLinkShows(false, new Date("2026-12-26T00:59:00Z"))).toBe(true);
+    expect(giveawayLinkShows(false, new Date("2026-12-26T01:00:00Z"))).toBe(false);
     expect(giveawayLinkShows(true, new Date(2026, 11, 8))).toBe(false);
     // A closed strip does not take the bar's link away.
     localStorage.setItem(GIVEAWAY_PROMO_KEY, "1");

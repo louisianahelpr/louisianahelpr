@@ -55,6 +55,7 @@
  * @mutate src/components/declutter/DeclutterItemView.tsx |               onClickCapture={(e) => { e.preventDefault(); e.stopPropagation(); noteOwnListing(); }} |               onClickCapture={() => noteOwnListing()}
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
+import { readFileSync } from "node:fs";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -122,8 +123,8 @@ vi.mock("@/hooks/useUserLocation", () => ({
   deriveFallbackLocation: async () => null,
 }));
 vi.mock("@/components/AppPage", () => ({
-  default: ({ title, children, titleActions, phoneHidesTitle, hidesTitle, stickyHeader, desktopHidesHeader }: { title: string; children: React.ReactNode; titleActions?: React.ReactNode; phoneHidesTitle?: boolean; hidesTitle?: boolean; stickyHeader?: boolean; desktopHidesHeader?: boolean }) => (
-    <main data-sticky-header={stickyHeader ? "" : undefined} data-desktop-hides-header={desktopHidesHeader ? "" : undefined}>
+  default: ({ title, tabTitle, children, titleActions, phoneHidesTitle, hidesTitle, stickyHeader, desktopHidesHeader }: { title: string; tabTitle?: string; children: React.ReactNode; titleActions?: React.ReactNode; phoneHidesTitle?: boolean; hidesTitle?: boolean; stickyHeader?: boolean; desktopHidesHeader?: boolean }) => (
+    <main data-tab-title={tabTitle} data-sticky-header={stickyHeader ? "" : undefined} data-desktop-hides-header={desktopHidesHeader ? "" : undefined}>
       <h1 data-phone-hides-title={phoneHidesTitle ? "" : undefined} data-hides-title={hidesTitle ? "" : undefined}>{title}</h1>
       {titleActions}
       {children}
@@ -262,6 +263,18 @@ describe("the photo-first Declutter item page", () => {
 
   // Owner 11-11 F229: a protection line under a paid price, naming porch pickup only where the listing offers it.
   // Owner 11-20 #5: the words sit behind "Buyer protection" in the one meta row, opened by a tap.
+  // Final review 12-26: Google and a link preview read "<item> in <town>" (api/share.ts), then the tab dropped the town.
+  // @mutate src/components/declutter/DeclutterItemView.tsx | tabTitle={it.area_label?.trim() ? | tabTitle={false ?
+  it("the browser tab names the town, in the server's words, and the heading does not", async () => {
+    const { unmount } = open();
+    const heading = (await waitFor(() => { const h = document.querySelector("[data-item-title]"); expect(h).not.toBeNull(); return h!; })).textContent!;
+    // AppPage puts it in the tab with " — Helpr" after it (pageTitlesEndInHelpr.test.ts).
+    expect(document.querySelector("main")!.getAttribute("data-tab-title")).toBe(`${heading} in Mid-City, Baton Rouge`);
+    expect(heading).not.toContain("Baton Rouge");
+    expect(readFileSync("api/share.ts", "utf8")).toContain('title: `${title}${town ? ` in ${town}` : ""} — Helpr`');
+    unmount();
+  });
+
   // @mutate src/components/declutter/DeclutterItemView.tsx | {it.current_price_cents > 0 && !isSeller && !boughtByMe && (\n                <li data-item-protected=""> | {false && (\n                <li data-item-protected="">
   // @mutate src/components/declutter/DeclutterItemView.tsx | onClick={() => setProtectionOpen((o) => !o)} | onClick={() => undefined}
   // @mutate src/components/declutter/DeclutterItemView.tsx | <p>{t("ip.protected2")}</p> | <p />

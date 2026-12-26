@@ -7,7 +7,7 @@ import { setHelpIdOn as setIdentityCheckOn } from "./helpIdViewer";
 
 const answer = () => FAQ_SECTIONS.flatMap((s) => s.items).find((i) => i.q === "Do I need an account to browse jobs?")?.a ?? "";
 
-afterEach(() => setIdentityCheckOn(true));
+afterEach(() => setIdentityCheckOn(false));
 
 describe("Help's account answer follows the identity_check switch", () => {
   it("off: no ID check is promised", () => {

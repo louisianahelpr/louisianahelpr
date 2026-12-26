@@ -19,7 +19,8 @@ import { useAuthReady } from "@/hooks/useAuthReady";
 import { useSectionsOpen } from "@/components/landing/useSectionsOpen";
 import { getBlockedUserIds } from "@/lib/userBlocks";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { useNoIndex } from "@/hooks/useNoIndex";
+import { usePageMeta } from "@/hooks/usePageMeta";
+import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { jobDayLabel } from "@/lib/jobDateWindow";
 import { readJobsAheadOfDb } from "@/lib/jobColumns";
 import { SEARCH_PARAM } from "@/components/landing/heroSearch";
@@ -286,8 +287,10 @@ function SoonLine({ names }: { names: string[] }) {
 
 export default function SearchPage() {
   useLanguage();
+  // SEO-08 (audit 12-25): its own head, noindex, the same entry the server sends before JavaScript; then the tab's title
+  // in the reader's language.
+  usePageMeta(NOINDEX_PAGE_META["/search"]);
   usePageTitle(t("srch.pageTitle"));
-  useNoIndex();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const q = (params.get(SEARCH_PARAM) ?? "").trim();

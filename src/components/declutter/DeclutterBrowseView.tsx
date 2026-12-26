@@ -557,18 +557,17 @@ export function DeclutterBrowse({ userId, chrome, top, fab, foot }: { userId: st
           {showFresh && <AllItemsHeading />}
           {/* Owner 12-12 ("not a smooth scroll"): a page of cards at a time, never all ~400 at once (DeclutterGrowingGrid). */}
           <DeclutterGrowingGrid className={fullGrid ? DECLUTTER_GRID_FULL : besideMap ? DECLUTTER_GRID_MAP : DECLUTTER_GRID} rows={gridRows} rowKey={(r) => r.item.id}
-            renderRow={({ item, miles }, index) => cardOf(item, miles, index + (showFresh || lookedRow ? firstRowN : 0))} />
+            renderRow={({ item, miles }, index) => cardOf(item, miles, index + (showFresh || lookedRow ? firstRowN : 0))}
+            above={rows.length - gridRows.length} whenAll={preview ? undefined : (
+              <BrowseEndCard
+                // Widen one step (DISTANCE_CHOICES), up to "Any distance"; none when it is already any (lead, 2026-10-19).
+                onWiden={from && maxMiles !== null ? () => setMaxMiles(widerMiles(maxMiles)) : undefined}
+                widenLabel={from && maxMiles !== null ? (widerMiles(maxMiles) === null ? t("decl.anyDistance") : t("decl.widenTo", { miles: widerMiles(maxMiles) ?? "" })) : undefined}
+                // FTU-0738: after a search, the next step is an alert (the same Save button as above the cards).
+                footnote={<>{saveSearch(true)}{guestAlert}<WantedLink query={query} category={filters.category} guest={!member} /></>}
+              />
+            )} />
           </>
-        )}
-        {rows.length > 0 && !preview && (
-          <BrowseEndCard
-            // Widen one step (DISTANCE_CHOICES), up to "Any distance"; none when the distance is already any (lead,
-            // 2026-10-19).
-            onWiden={from && maxMiles !== null ? () => setMaxMiles(widerMiles(maxMiles)) : undefined}
-            widenLabel={from && maxMiles !== null ? (widerMiles(maxMiles) === null ? t("decl.anyDistance") : t("decl.widenTo", { miles: widerMiles(maxMiles) ?? "" })) : undefined}
-            // FTU-0738: after a search, the next step is an alert (the same Save button as above the cards).
-            footnote={<>{saveSearch(true)}{guestAlert}<WantedLink query={query} category={filters.category} guest={!member} /></>}
-          />
         )}
         {/* The gift guides banner (DeclutterBrowseEnd). "How it works" is in the foot row (owner 12-21, GuestFootRow). */}
         {!preview && <DeclutterBrowseEnd />}

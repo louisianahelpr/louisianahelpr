@@ -14,7 +14,7 @@
 // @mutate src/lib/seoBodies.mjs | dealShows({ ends: ends \|\| undefined }, today) | !(ends && ends < today)
 // @mutate src/lib/seoBodies.mjs | (codes ? `<h2>Discount codes</h2><ul>${codes}</ul>` : "") + | "" +
 // @mutate src/lib/seoBodies.mjs | (sales ? `<h2>Sales</h2><ul>${sales}</ul>` : "") + | "" +
-// @mutate src/lib/seoBodies.mjs | const extra = path === "/25days" ? lineupHtml(lineup) : ""; | const extra = "";
+// @mutate src/lib/seoBodies.mjs | const extra = path === "/25days" ? lineupHtml(lineup, over) : ""; | const extra = "";
 // @mutate src/prerender/seoData.ts |     for (const p of indexed ? g.picks : []) { |     for (const p of indexed ? g.picks.slice(0, 40) : []) {
 // @mutate src/lib/seoBodies.mjs | links: [["/gift-guides/planner", "Gift planner"], ["/gift-guides/swipe", "Swipe to find gifts"], ["/gift-guides", "Holiday gift guides"]], | links: [["/gift-guides/secret-santa", "Secret Santa and White Elephant gift ideas"], ["/gift-guides", "Holiday gift guides"]],
 // @mutate src/content/giftGuideCatalog.ts |   "store-kaiya-baby", "store-lofree", "store-magic-story", "store-xplora"]; |   "store-kaiya-baby", "store-lofree", "store-xplora"];
@@ -233,6 +233,7 @@ describe("Lows", () => {
   });
 
   it("TS10: the /25days Event's organizer is the homepage's Organization node", async () => {
+    at("2026-12-10");
     const ev = jsonLd(await page("25days")).find((b) => b["@type"] === "Event") as { organizer: Record<string, string>; description: string };
     expect(ev.organizer["@id"]).toBe(`${ORIGIN}/#organization`);
     expect(readFileSync(resolve(ROOT, "index.html"), "utf8")).toContain(`"@id": "${ORIGIN}/#organization"`);

@@ -1524,6 +1524,16 @@ export default defineConfig(({ mode, command }) => ({
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay with their readers */,
             },
+            // The after-season page heads (seasonPageMeta.mjs) and the giveaway's end time it reads, 2026-12-26: signed-in-deep
+            // and home-shared took one each, so /sponsor downloaded both chunks and their closure (577 KB gz against its
+            // 258 KB budget). Only the 25 Days pages and the Holiday Hub read them.
+            {
+              name: "season-words",
+              test: /[\\/]src[\\/]lib[\\/](seasonPageMeta|giveawayOver)\.mjs$/,
+              priority: 20,
+              minSize: 0,
+              includeDependenciesRecursively: false /* the two import nothing else */,
+            },
             // Two sign-in helpers only the sign-in screens read (the last sign-in method, the Google account-choice retry):
             // the same reason. authErrors, turnstile and useCaptcha stay: /profile reads them too.
             {

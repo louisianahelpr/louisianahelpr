@@ -93,7 +93,8 @@ export function giftGuidePageMeta(slug, fallbackTitle = "", topNames = [], count
  */
 const SPONSORS_SLUG = "25-days-sponsors";
 const SPONSORS_NAME = "Shop our 25 Days of Giveaways sponsors";
-const SPONSORS_DESCRIPTION = "The Louisiana and national brands giving away prizes in our 25 Days of Giveaways, with a gift from each one to shop.";
+// Audit 12-25: "behind", not "giving away prizes in", so the line stays true after December 25.
+const SPONSORS_DESCRIPTION = "The Louisiana and national brands behind our 25 Days of Giveaways, with a gift from each one to shop.";
 const SPONSORS_META = {
   title: `${SPONSORS_NAME}${GUIDE_TITLE_SUFFIX}`,
   description: SPONSORS_DESCRIPTION,

@@ -6,7 +6,7 @@
  *
  * @mutate src/pages/info/legal/CommunitySection.tsx | <strong className="font-semibold">24 hours</strong> before | 24 hours before
  * @mutate src/pages/info/legal/CommunitySection.tsx |   const b = (n: number) => <strong className="font-semibold">{n} hours</strong>; |   const b = (n: number) => <>{n} hours</>;
- * @mutate src/pages/info/legal/PrivacySection.tsx |         "Your photo ID is checked by Stripe and never shown to other members.",\n |
+ * @mutate src/pages/info/legal/PrivacySection.tsx | ? "Your photo ID is checked by Stripe and never shown to other members." | ? ""
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -37,6 +37,7 @@ describe("F239: the rules short version bolds its numbers", () => {
 describe("F238: the privacy short version says who sees your ID", () => {
   it("one line, for every reader", () => {
     const src = blankComments(readFileSync("src/pages/info/legal/PrivacySection.tsx", "utf8"));
-    expect(src).toContain('"Your photo ID is checked by Stripe and never shown to other members.",');
+    // Final review 12-26: while the ID check is off, the line does not say the reader's ID is checked.
+    expect(src).toMatch(/idCheckOn\s*\? "Your photo ID is checked by Stripe and never shown to other members\."\s*: "If you verify a photo ID, Stripe checks it and it is never shown to other members\.",/);
   });
 });

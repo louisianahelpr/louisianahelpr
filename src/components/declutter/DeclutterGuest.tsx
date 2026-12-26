@@ -6,6 +6,7 @@
  * While Declutter is not open to everyone, a guest still gets the login wall, as before. A read that FAILED (H2, audit
  * 11-08) shows the page: the wall is only for a definite "not open".
  */
+import { REPORT_BACK_PARAM } from "@/lib/declutter/reportBack";
 import { guestSaveHref, rememberPendingDeclutterSave } from "@/lib/declutter/guestSave";
 import { useRef, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -232,7 +233,10 @@ export function DeclutterGuestJoin({ free, offers = true, trades = false, footer
  */
 export function DeclutterGuestAskReport() {
   const location = useLocation();
-  const login = `/login?redirect=${here(location)}`;
+  // NEW-12 (audit 12-25): the log-in page says why, and the item opens its report sheet after.
+  const search = new URLSearchParams(location.search);
+  search.set(REPORT_BACK_PARAM, "1");
+  const login = `/login?redirect=${here({ pathname: location.pathname, search: `?${search}` })}&reason=report`;
   // FTUD-160: a guest usually has no account, so "Log in to ask" was a dead end. Join free comes first and lands back
   // on the Questions list; that questions are public is said before they start. Log in stays as the second link.
   const back = encodeURIComponent(`${location.pathname}${location.search}#declutter-questions`);

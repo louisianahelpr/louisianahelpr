@@ -31,15 +31,16 @@ import { RoundIconButton } from "@/components/ui/RoundIconButton";
 import { SearchTriggerSlot } from "@/components/ui/ScreenHeaderRow";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
+import { seasonPageMetaFor } from "@/lib/seasonPageMeta.mjs";
 import { HOLIDAY_LIGHTS } from "@/content/holidayHub/lights.mjs";
 import { HOLIDAY_EVENTS } from "@/content/holidayHub/events.mjs";
 import {
   HOLIDAY_CHECKED_DAY, HOLIDAY_REGIONS, HOLIDAY_WHAT,
-  endedEarlierToday, filterHolidayItems, holidayDayChoices, holidayWhereLabel, holidayItemsByDay, holidayItemsOn, isHolidayLight, louisianaMinutes, louisianaToday,
+  endedEarlierToday, filterHolidayItems, holidayDayChoices, holidayWhereLabel, holidayItemsByDay, holidayItemsOn, hubSeasonOver, isHolidayLight, louisianaMinutes, louisianaToday,
   resolveHolidayWhat, type HolidayCostFilter, type HolidayItem, type HolidayRegion, type HolidayWhen,
 } from "@/content/holidayHub/holidayHub.mjs";
 import { HUB_WORDS as W } from "@/content/holidayHub/holidayHubWords";
-import { HolidayCard, HolidayNothing, HolidaySection, HolidayUndatedRow, hubWhere, useHolidayPageView } from "./holidayParts";
+import { HolidayCard, HolidayNothing, HolidaySeasonOver, HolidaySection, HolidayUndatedRow, hubWhere, useHolidayPageView } from "./holidayParts";
 import { giftGuides as G } from "@/content/giftGuides";
 import { GIFT_GUIDES_CSS } from "../giftGuides/giftGuidesStyles";
 import { GuidesFrame } from "../giftGuides/fun/FunPage";
@@ -90,10 +91,29 @@ function ChipChoice({ label, options, value, onChange, attr }: {
   );
 }
 
+/** NEW-09 (audit 12-25): after the last listed day (January 6) the page is a short goodbye, not filters over nothing. */
 export default function HolidayHub() {
   useGuideWords();
-  usePageMeta(PUBLIC_PAGE_META["/holidays"]);
+  const over = hubSeasonOver(louisianaToday());
+  usePageMeta({ ...PUBLIC_PAGE_META["/holidays"], ...seasonPageMetaFor("/holidays", { hubOver: over }) });
   useHolidayPageView("holidays");
+  return (
+    // Owner 2026-11-22 #13: the Hub is a page of the guides' menu, so it opens on the guides' one top (GuidesFrame ->
+    // GuidesTop: "Holiday gift guides" by the back arrow, its green banner) with the guides' menu beside it. The row's
+    // right side is Share alone (tools="share"): no gift search (owner 11-22: one magnifier, the Hub's own), and no
+    // shipping pill or My list heart (owner 11-22 7:49 PM: "remove order by and the heart at the top ... i thought we
+    // didnt do that for this section?"). No affiliate link here, so the frame shows no disclosures (GuidesDisclosure).
+    <PublicHeaderPage title={W.hubTitle} backTo="/gift-guides" wrapTitle hideHeader bottomPaddingClassName="pb-12 md:pb-16">
+      <style>{GIFT_GUIDES_CSS}</style>
+      <GuidesFrame title={W.hubTitle} path="/holidays" banner={G.pageBanners["/holidays"]} tools="share">
+        {over ? <HolidaySeasonOver /> : <HolidayHubList />}
+      </GuidesFrame>
+    </PublicHeaderPage>
+  );
+}
+
+/** The list itself: the count, search and filters, the day chips and everything on the chosen day. */
+function HolidayHubList() {
   const [initialParams] = useSearchParams();
   const [params, setParamsState] = useState(() => new URLSearchParams(initialParams));
   // The filters are this page's own state, mirrored into the address bar with history.replaceState (as GiftGuideView
@@ -223,14 +243,6 @@ export default function HolidayHub() {
   ];
 
   return (
-    // Owner 2026-11-22 #13: the Hub is a page of the guides' menu, so it opens on the guides' one top (GuidesFrame ->
-    // GuidesTop: "Holiday gift guides" by the back arrow, its green banner) with the guides' menu beside it. The row's
-    // right side is Share alone (tools="share"): no gift search (owner 11-22: one magnifier, the Hub's own), and no
-    // shipping pill or My list heart (owner 11-22 7:49 PM: "remove order by and the heart at the top ... i thought we
-    // didnt do that for this section?"). No affiliate link here, so the frame shows no disclosures (GuidesDisclosure).
-    <PublicHeaderPage title={W.hubTitle} backTo="/gift-guides" wrapTitle hideHeader bottomPaddingClassName="pb-12 md:pb-16">
-      <style>{GIFT_GUIDES_CSS}</style>
-      <GuidesFrame title={W.hubTitle} path="/holidays" banner={G.pageBanners["/holidays"]} tools="share">
       <div className="space-y-section font-sans" data-holiday-page="hub">
         {/* Owner 2026-11-22 (iPhone: "Remove the words above 82 light displays then move that and the and filter and
             search up"): no intro line and no "Shopping too?" link above the count; the count, search and filter sit
@@ -362,7 +374,5 @@ export default function HolidayHub() {
         {/* Owner pop-up 11-22 9:40 PM: common questions answered from the lights and events, the Updated day, who made it. */}
         <LazyGuideQa kind="holidays" page="holidays" />
       </div>
-      </GuidesFrame>
-    </PublicHeaderPage>
   );
 }

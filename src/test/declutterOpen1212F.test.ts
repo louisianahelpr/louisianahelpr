@@ -14,7 +14,7 @@
  * @mutate src/lib/i18n/enDeclSell.ts | Giving one away free? Tell them, and they can ask for it on your listing. | Free listings can't answer a Wanted post, because there's no price to offer.
  * @mutate src/content/sponsorPage.ts | title: "Declutter", body | title: "Shop & Declutter Local", body
  * @mutate src/lib/publicPageMeta.mjs | "Answers for hiring local help, doing jobs, buying and selling on Declutter, payments, safety and your account." | "Answers, guides, and support for everyone here — posting jobs, doing jobs, payments, safety, and account settings."
- * @mutate src/lib/seoBodies.mjs | intro: "Every member who hires or does jobs is ID checked once, before they first send an offer or get hired. Stripe | intro: "Stripe
+ * @mutate src/lib/seoBodies.mjs | intro: "Stripe holds your money | intro: "Every member who hires or does jobs is ID checked once, before they first send an offer or get hired. Stripe holds your money
  * @mutate src/components/declutter/DeclutterSellChooser.tsx |   const title = k?.oneTitle \|\| t("dsc.kept.untitled"); |   const title = t("dsc.kept.untitled");
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | title={t("dsc.one")} line={oneLine} /> | title={t("dsc.one")} line={t("dsc.kept.oneLine")} />
  * @mutate src/components/shops/shopsUi.tsx |   return backTo === "/shops" ? "/home" : backTo; |   return backTo;
@@ -59,7 +59,9 @@ describe("Declutter open findings 12-12 packet F", () => {
     expect(help.description).toMatch(/Declutter/);
     expect(help.ogDescription).toMatch(/Declutter/);
     const safety = infoPageBody("/safety");
-    expect(safety).toMatch(/ID checked/);
+    // SEO-02 (audit 12-25): this text cannot read the identity_check switch, which has been off for everyone since Dec 9,
+    // so it makes no ID claim; the page adds its line only while the switch is on (Safety.tsx).
+    expect(safety).not.toMatch(/\bID\b|[Ii]dentity/);
     expect(safety).toMatch(/On Declutter/);
     expect(infoPageBody("/fees")).toMatch(/On Declutter/);
   });

@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { notesContactLeak } from "@/lib/contactLeakField";
 import { track } from "@/lib/analytics";
 import { guestPostSignupUrl, wantsDraftResume } from "@/lib/guestPostDraft";
+import { useSectionsOpen } from "@/components/landing/useSectionsOpen";
 import { taxKindFor } from "@/lib/salesTax";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useDeclutterIntent } from "./useDeclutterIntent";
@@ -112,7 +113,8 @@ export function usePostJobForm() {
   // "Set a price" or "Get quotes" (screen 5) and the quote window, kept here so Review (screen 7, another step)
   // reads them; `quoteReview` = Review was opened from Get quotes, so it asks for quotes, never pays (A2-C32).
   // V-124 (audit 12-03): Posts' "Ask for quotes" opens the form with Get quotes already picked (?price=quotes).
-  const [priceMode, setPriceMode] = useState<PriceMode>(() => (searchParams.get("price") === "quotes" ? "quotes" : "price"));
+  const linkPriceMode = (): PriceMode => (searchParams.get("price") === "quotes" ? "quotes" : "price");
+  const [priceMode, setPriceMode] = useState<PriceMode>(linkPriceMode);
   const [quoteWindowHours, setQuoteWindowHours] = useState<QuoteWindowHours>(DEFAULT_QUOTE_WINDOW);
   const [quoteReview, setQuoteReview] = useState(false);
 
@@ -449,6 +451,8 @@ export function usePostJobForm() {
     recurrenceWeeks,
     seriesSplitOk,
     offerResponseHours,
+    priceMode,
+    quoteWindowHours,
   });
 
   // Declutter haul-away: the seller's unsold listing(s) pre-fill a moving job.
@@ -520,6 +524,9 @@ export function usePostJobForm() {
       setSeriesSplitOk(false);
       setPhotoProofTouched(false);
       setCustomUrgentFee(false);
+      // A draft restores "Get quotes" and its window (NEW-10): a new job starts as the address asked, not as the draft.
+      setPriceMode(linkPriceMode());
+      setQuoteWindowHours(DEFAULT_QUOTE_WINDOW);
     },
     // JOB-047: a draft keeps these.
     setTaxKind,
@@ -529,6 +536,8 @@ export function usePostJobForm() {
     setRecurrenceWeeks,
     setSeriesSplitOk,
     setOfferResponseHours,
+    setPriceMode,
+    setQuoteWindowHours,
   });
 
   // Owner 11-20 (ease batch): a guest starts a post before signing up (src/lib/guestPostDraft.ts). The last step's
@@ -536,6 +545,9 @@ export function usePostJobForm() {
   // which loads that draft once and opens Budget, the last step (its button sends the poster back to anything an
   // earlier step still needs).
   const isGuest = !authLoading && !user;
+  // NEW-10 (audit 12-25): whether getting quotes is open to everyone, for a guest (FormStep's price choice).
+  const publicSwitches = useSectionsOpen(isGuest);
+  const guestQuotes = { on: !!publicSwitches.open?.has("quotes"), settled: publicSwitches.settled };
   const finishAsGuest = useCallback(() => {
     saveDraftNow();
     track("post_job_guest_signup", { step: "asked" });
@@ -832,6 +844,7 @@ export function usePostJobForm() {
     setFormPage,
     // Owner 11-20: a guest's post is kept on the device and finished after sign-up.
     isGuest,
+    guestQuotes,
     finishAsGuest,
     // A3-3: FormStep opens such a link at Details once its pre-filled category lands (usePrefillOpensDetails).
     isRepost: !!searchParams.get("rebook"),

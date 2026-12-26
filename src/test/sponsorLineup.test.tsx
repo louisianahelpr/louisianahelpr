@@ -4,7 +4,7 @@
 // @mutate src/pages/sponsor/sponsor.css |   .lh25-lineup-day.lh25-lineup-later { display: none; } |   .lh25-lineup-day.lh25-lineup-later { }
 // @mutate src/content/sponsorPage.ts |     websiteButton: "Explore the site", |     websiteButton: "Explore louisianahelpr.com",
 // @mutate src/content/sponsorPage.ts |     title: "How it works", |     title: "How It Works",
-// @mutate src/components/sponsor/ClaimSection.tsx |           <span>{F.agree}</span> |           <span>{F.agree} <span className="lh25-req" aria-hidden="true">*</span></span>
+// @mutate src/components/sponsor/ClaimSection.tsx |           <span>{over ? F.agreeNextYear : F.agree}</span> |           <span>{F.agree} <span className="lh25-req" aria-hidden="true">*</span></span>
 // @mutate src/content/sponsorPage.ts |           { brand: "Megan Benoit's Closet", prize: "$30 gift card" }, |           { brand: "Megan Benoit's Closet REMOVED", prize: "$30 gift card" },
 // @mutate src/components/sponsor/ClaimSection.tsx |   return Math.max(state.dayCounts[day] ?? 0, lineupCount(day)); |   return state.dayCounts[day] ?? 0;
 // @mutate src/content/sponsorPage.ts | Days may still change, so we'll confirm yours by email. | Pick a day.

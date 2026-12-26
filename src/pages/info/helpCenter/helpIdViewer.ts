@@ -7,11 +7,12 @@
  * same guest it is. HelpCenter now publishes useIdCheckOnForViewer() here on every render, so a guest reads the guest
  * answer and a member their own.
  *
- * Before anything is published (the generated support-AI knowledge, a first read) it is ON, the same as
- * ID_CHECK_BEFORE_ANSWER in src/lib/useIdCheckOnForViewer.ts: identity_check is set to everyone on prod (read 12-03).
- * Guard: src/pages/info/helpCenter/helpIdCheckAnswer.test.ts.
+ * Before anything is published (the generated support-AI knowledge, a first read) it is OFF, the same as
+ * ID_CHECK_BEFORE_ANSWER in src/lib/useIdCheckOnForViewer.ts: identity_check is off on prod (read 12-26). Turning the
+ * switch on for everyone also means turning both on and regenerating helpKnowledge.ts, which cannot read the switch.
+ * Guards: src/pages/info/helpCenter/helpIdCheckAnswer.test.ts, src/test/idClaimsWaitForTheSwitch1226.test.tsx.
  */
-let viewerOn = true;
+let viewerOn = false;
 
 /** The answer Help's getters read. */
 export function helpIdOn(): boolean {

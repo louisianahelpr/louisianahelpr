@@ -12,11 +12,11 @@ import { cleanup, render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import type { ReactNode } from "react";
 
-const auth = vi.hoisted(() => ({ user: null as { id: string } | null }));
+const auth = vi.hoisted(() => ({ user: null as { id: string } | null, guest: null as boolean | null }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: auth.user, isReady: true }) }));
 vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: () => {} }));
-vi.mock("@/lib/guestIdCheckAnswer", () => ({ useGuestIdCheckAnswer: () => null }));
+vi.mock("@/lib/guestIdCheckAnswer", () => ({ useGuestIdCheckAnswer: () => auth.guest }));
 vi.mock("@/hooks/useOnboardingFee", async (orig) => ({ ...(await orig<typeof import("@/hooks/useOnboardingFee")>()), useOnboardingFeeCents: () => 200 }));
 vi.mock("@/components/marketing/PublicHeaderPage", () => ({ PublicHeaderPage: ({ children }: { children: ReactNode }) => <main>{children}</main> }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { functions: { invoke: async () => ({ data: null, error: null }) } } }));
@@ -33,18 +33,31 @@ const VERIFIED_Q = "How are Helprs verified?";
 afterEach(() => {
   cleanup();
   auth.user = null;
+  auth.guest = null;
   setIdentityCheckOn(false);
   setIdentityCheckLastAnswer(null);
-  setHelpIdOn(true);
+  setHelpIdOn(false);
 });
 
 describe("FTU-0920: a guest on /help is told about the ID check, like /safety and /terms", () => {
-  it("guest (member switch store reads false): the answers name the ID check", () => {
+  it("guest, the switch on for everyone (member switch store reads false): the answers name the ID check", () => {
+    auth.guest = true;
     expect(identityCheckOn()).toBe(false);
     setHelpIdOn(false); // a stale value from an earlier page must not survive a guest's render
     render(<MemoryRouter><HelpCenter /></MemoryRouter>);
     expect(answer(BROWSE_Q)).toContain("We ask for your ID once");
     expect(answer(VERIFIED_Q).startsWith("Every Helpr verifies a photo ID with Stripe once")).toBe(true);
+  });
+
+  it("guest, the switch off or not read yet: no answer says an ID is checked (final review 12-26)", () => {
+    for (const read of [null, false]) {
+      auth.guest = read;
+      setHelpIdOn(true); // a stale value from an earlier page must not survive
+      render(<MemoryRouter><HelpCenter /></MemoryRouter>);
+      expect(answer(BROWSE_Q)).not.toMatch(/\bID\b/);
+      expect(answer(VERIFIED_Q)).not.toMatch(/photo ID/);
+      cleanup();
+    }
   });
 
   it("a member whose switch answer is off: no ID line", () => {

@@ -49,7 +49,7 @@ const guestIdCheckAnswerModule = () => loadModule(() => import("@/lib/guestIdChe
 
 /**
  * FTU-1449: the viewer's answer, so a signed-out visitor (no IdentityCheckMount) reads the guest answer, not "off".
- * The rule is useIdCheckOnForViewer's (on until an answer, a member's own switch, a guest's server read); the guest
+ * The rule is useIdCheckOnForViewer's (off until an answer, a member's own switch, a guest's server read); the guest
  * read is loaded on demand so it stays off /'s critical path (Q178 budget).
  */
 export function useProofLine(): string {
@@ -71,8 +71,8 @@ export function useProofLine(): string {
       live = false;
     };
   }, [guest]);
-  // true = useIdCheckOnForViewer's ID_CHECK_BEFORE_ANSWER (not imported: that module would ride onto /'s path).
-  const on = !isReady ? true : guest ? (guestAnswer ?? true) : (memberAnswer ?? true);
+  // false = useIdCheckOnForViewer's ID_CHECK_BEFORE_ANSWER (not imported: that module would ride onto /'s path).
+  const on = !isReady ? false : guest ? (guestAnswer ?? false) : (memberAnswer ?? false);
   return proofLine(on);
 }
 

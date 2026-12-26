@@ -33,7 +33,7 @@ import { LiveJobsSection, forgetRecentLiveJobs } from "@/components/landing/Live
 import { STORES, guideBySlug, loadAllGuidePicks } from "@/content/giftGuideCatalog";
 import kidTags from "@/content/giftGuideKidsTags.json";
 import type { KidTags } from "@/content/giftGuideKidsFilter";
-import { SEARCH_PAGES } from "@/content/guideSearchPages.mjs";
+import { SEARCH_PAGES, searchPageBySlug } from "@/content/guideSearchPages.mjs";
 import { searchPagePicks } from "@/content/guideSearchView";
 import { catalogGuideQa, newestPriceDay, seoRowsToQaPicks, toStoreQaPick } from "@/lib/guideQa.mjs";
 import { buildSeoData } from "@/prerender/seoData";
@@ -107,7 +107,8 @@ describe("V-514 / V-518: the search pages answer their search", () => {
     await loadAllGuidePicks();
     const seo = await buildSeoData();
     expect(SEARCH_PAGES.length).toBeGreaterThan(30);
-    for (const sp of SEARCH_PAGES) {
+    for (const { slug } of SEARCH_PAGES) {
+      const sp = searchPageBySlug(slug)!; // the words it shows today (SEO-10: the last-minute page changes on Dec 26)
       const picks = searchPagePicks(sp, (s) => guideBySlug(s)?.picks ?? [], (kidTags as unknown as { tags: KidTags }).tags);
       expect(picks.length, sp.slug).toBeGreaterThan(5);
       const today = newestPriceDay(picks) ?? "2026-12-21";

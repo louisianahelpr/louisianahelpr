@@ -29,6 +29,8 @@ export interface SearchPage {
   match: SearchMatch;
   /** The picks are laid out in LAST_MINUTE_GROUPS, not price sections (the last-minute page, owner 12-15). */
   groups?: true;
+  /** SEO-10: the words from December 26 until next November (searchPageBySlug puts them in place). */
+  over?: { lead: string; name: string; h1: string; title: string; description: string; intro: string };
 }
 export const SEARCH_PAGE_MIN_PICKS: number;
 export const SEARCH_PAGES: SearchPage[];

@@ -140,7 +140,7 @@ describe("fix queue 12-03 Q3-30", () => {
     expect(screen.getByRole("button", { name: "Ask for quotes" })).toBeTruthy();
     // The button opens Post a job with Get quotes already picked.
     expect(ASK_FOR_QUOTES_PATH).toBe("/post-job?price=quotes");
-    expect(src("src/pages/post-job/usePostJobForm.ts")).toContain('useState<PriceMode>(() => (searchParams.get("price") === "quotes" ? "quotes" : "price"))');
+    expect(src("src/pages/post-job/usePostJobForm.ts")).toMatch(/const linkPriceMode = \(\): PriceMode => \(searchParams\.get\("price"\) === "quotes" \? "quotes" : "price"\);\s*const \[priceMode, setPriceMode\] = useState<PriceMode>\(linkPriceMode\);/);
   });
 
   it("V-131: arriving from a quotes link, the quotes heading is at the page-title size and the section is highlighted", async () => {

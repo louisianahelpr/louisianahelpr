@@ -561,6 +561,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "decl.tax.byPosting": "Al publicar, usted confirma que es suyo y de su propio hogar, que no vende como negocio y que lo guardará hasta entregarlo.",
   "decl.allItems": "Todos los artículos",
   "decl.showMore": "Mostrar más",
+  "decl.showingOf": "Se muestran {shown} de {total}",
   "decl.empty.withinN": "No hay nada a la venta a menos de {miles} mi.",
   "decl.addHelpr.postLine": "Para su compra en Declutter. Revise los detalles y ponga el pago. Ponga su dirección en Cuándo y dónde; la dirección del vendedor nunca se comparte.",
   "decl.addHelpr.postLineMove": "Para su compra en Declutter. Revise los detalles y ponga el pago. Ponga a dónde va en Cuándo y dónde; la dirección del vendedor nunca se comparte.",

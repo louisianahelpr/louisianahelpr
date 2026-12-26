@@ -132,6 +132,7 @@ const DECLUTTER_ITEM_REASON_LINES: Readonly<Record<string, string>> = {
   buy: "Log in to buy this item or make an offer.",
   buy_only: "Log in to buy this item.",
   ask: "Log in to ask for this item.",
+  report: "Log in to report this listing.",
 };
 
 export function gatedPageNotice(redirect: string | null | undefined, reason?: string | null): string | null {
@@ -215,6 +216,7 @@ const NOTICE_KEYS: readonly [english: string, key: string][] = [
   ["Log in to buy this item or make an offer.", "ln.d.buy"],
   ["Log in to buy this item.", "ln.d.buyOnly"],
   ["Log in to ask for this item.", "ln.d.ask"],
+  ["Log in to report this listing.", "ln.d.report"],
   ["Log in to sell on Declutter.", "ln.d.sell"],
   ["Log in to see your Declutter settings.", "ln.d.settings"],
   ["Log in to plan a moving sale.", "ln.d.move"],

@@ -216,7 +216,7 @@ describe("the foot row and its How it works sheet", () => {
     expect(sides()).toEqual(["sell", "work", "hire"]);
     expect(facts()).toEqual([
       "Louisiana’s local marketplace.",
-      "Checkout is built in. The seller is paid once the buyer says they got it.",
+      "Checkout is built in. The seller is paid about a day after the buyer says they got it, or two days after the handover if they don’t answer.",
       "A Helpr is the neighbor who does the job.",
     ]);
   });

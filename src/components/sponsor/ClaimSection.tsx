@@ -254,7 +254,7 @@ export function ClaimSection({
         <div className="lh25-thanks" ref={doneRef} tabIndex={-1} data-testid="sponsor-thanks">
           <StarRule />
           <h2 id="lh25-thanks">{over ? C.thankYou.nextYearTitle : C.thankYou.title}</h2>
-          <p className="lh25-thanks-body" data-testid="sponsor-thanks-warm">{C.thankYou.warmThanks}</p>
+          <p className="lh25-thanks-body" data-testid="sponsor-thanks-warm">{over ? C.thankYou.nextYearWarmThanks : C.thankYou.warmThanks}</p>
           <p className="lh25-thanks-body">{over ? C.thankYou.nextYearBody : C.thankYou.body}</p>
           {done.email ? <p className="lh25-thanks-body" data-testid="sponsor-thanks-emailed">{C.thankYou.emailed.replace("{email}", done.email)}</p> : null}
           {over ? null : (
@@ -404,7 +404,7 @@ export function ClaimSection({
         <label className={`min-h-11 lh25-check${err("agree") ? " lh25-check-error" : ""}`}>
           <Checkbox id="lh25-agree" name="agree" checked={form.agree} onCheckedChange={(v) => set("agree", v === true)} aria-invalid={!!err("agree")} aria-describedby={err("agree") ? "lh25-agree-error" : undefined} />
           {/* Design audit area 01 #14: no lone "*" here; no other field marks itself required. */}
-          <span>{F.agree}</span>
+          <span>{over ? F.agreeNextYear : F.agree}</span>
         </label>
         {err("agree") ? <p className="lh25-error" id="lh25-agree-error" role="alert">{err("agree")}</p> : null}
         <label className="min-h-11 lh25-check">
@@ -417,7 +417,7 @@ export function ClaimSection({
           {busy ? F.submitting : F.submit}
         </Button>
         <p className="lh25-hint lh25-center" data-testid="sponsor-privacy-line">
-          {F.privacyLine}{" "}
+          {over ? F.privacyLineNextYear : F.privacyLine}{" "}
           <a href="/privacy" target="_blank" rel="noopener noreferrer">{F.privacyLink}</a>
         </p>
       </form>

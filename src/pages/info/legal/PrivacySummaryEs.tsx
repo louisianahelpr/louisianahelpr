@@ -20,7 +20,9 @@ function privacySummaryEsItems(idOn: boolean, signedIn: boolean): string[] {
         ? "una identificación con foto, verificada una sola vez por cuenta: la primera vez que envía una oferta a un Helpr, lo contratan o hace una entrega"
         : "su identificación, si decide verificarla"
     }.`,
-    "Stripe verifica su identificación con foto, y nunca se muestra a otros miembros.",
+    idOn
+      ? "Stripe verifica su identificación con foto, y nunca se muestra a otros miembros."
+      : "Si verifica una identificación con foto, Stripe la revisa y nunca se muestra a otros miembros.",
     "Stripe procesa los pagos. Nunca guardamos números completos de tarjetas.",
     `Podemos compartir fotos de antes y después de los trabajos, solo mientras las dos personas tengan activada esta opción. Viene activada. Para decir que no, apague “${SHARE_JOB_PHOTOS_LABEL}” en Settings (Ajustes).`,
     "Nuestro sistema revisa los mensajes en busca de números de teléfono y otros datos de contacto, para mantener los pagos seguros en la app.",

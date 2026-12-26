@@ -1,6 +1,6 @@
 /**
  * Q2788 (L003 follow-up): a signed-out visitor's ID wording (the legal short versions, /safety, the landing's trust
- * card) was a client constant, ID_CHECK_BEFORE_ANSWER = true, because a guest could not read identity_check
+ * card) was a client constant, ID_CHECK_BEFORE_ANSWER (true then, false since 12-26), because a guest could not read identity_check
  * (features_open_to_everyone answers only the section switches). Had the owner turned ID checks off for everyone,
  * guests would still have read the ID rule. A guest now asks identity_check_on_for_everyone() (migration
  * 20261115181414, one boolean granted to anon; PGlite proof src/test/pglite/identityCheckOnForEveryone.pglite.mjs,
@@ -10,7 +10,7 @@
  * @mutate src/lib/guestIdCheckAnswer.ts |     guestIdCheck = res.data; |     guestIdCheck = true;
  * @mutate src/lib/guestIdCheckAnswer.ts |     const res = await supabase.rpc("identity_check_on_for_everyone"); |     const res = await supabase.rpc("features_open_to_everyone");
  * @mutate src/lib/useIdCheckOnForViewer.ts |   if (!user) return guestAnswer ?? ID_CHECK_BEFORE_ANSWER; |   if (!user) return ID_CHECK_BEFORE_ANSWER;
- * @mutate src/lib/guestIdCheckAnswer.ts |     if (res.error) throw res.error; |     if (res.error) { guestIdCheck = false; guestIdCheckListeners.forEach((l) => l()); return; }
+ * @mutate src/lib/guestIdCheckAnswer.ts |     if (res.error) throw res.error; |     if (res.error) { guestIdCheck = true; guestIdCheckListeners.forEach((l) => l()); return; }
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, renderHook, waitFor } from "@testing-library/react";
@@ -52,7 +52,7 @@ describe("a guest's ID wording follows the identity_check switch (Q2788)", () =>
   it("guest, switch turned off for everyone: the answer, once in, says off", async () => {
     rpc.mockResolvedValue({ data: false, error: null });
     const { mod, view } = await freshHook();
-    expect(view.result.current).toBe(mod.ID_CHECK_BEFORE_ANSWER); // before the answer: the rule true today
+    expect(view.result.current).toBe(mod.ID_CHECK_BEFORE_ANSWER); // before the answer: no ID claim
     await waitFor(() => expect(view.result.current).toBe(false));
     expect(rpc).toHaveBeenCalledWith("identity_check_on_for_everyone");
     expect(rpc).toHaveBeenCalledTimes(1);

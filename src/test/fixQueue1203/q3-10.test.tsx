@@ -166,7 +166,8 @@ describe("Q3-10 Help center", () => {
     const g = answer("I came from a Facebook giveaway post. What is this site?");
     expect(questions("Getting Started")).toContain("I came from a Facebook giveaway post. What is this site?");
     expect(g).toContain("25 Days of Louisiana Giveaways");
-    expect(g).toContain("How to enter is on the Facebook post.");
+    // NEW-13 (audit 12-25): it ended December 25, so the answer says so and invites nobody to enter.
+    expect(g).toContain("The giveaways ended December 25, 2026");
     expect(g).toContain("louisianahelpr.com/25days");
     // Owner 12-01: no rules and no random draw on the website.
     expect(g).not.toMatch(/\brules\b|at random|drawing/i);

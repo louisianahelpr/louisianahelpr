@@ -101,10 +101,15 @@ export async function buildSeoData(): Promise<SeoData> {
     .filter((b) => b.name)
     .map((b) => [b.name as string, b.town ?? "", b.category ?? "", b.ships ?? "", b.href ?? "", b.gift ?? ""]);
   // Seo bodies 1123 (TS3): the /25days lineup as the page draws it (Sections.tsx publicPartners: A to Z, never a day).
+  // SEO-04 (audit 12-25): {n} is filled here, as the page fills it (the served heading read "{n} sponsors this year").
+  const partners = publicPartners();
+  const counted = (words: string) => words.replace("{n}", String(partners.length));
   const lineup: SeoData["lineup"] = {
-    title: sponsorPage.lineup.title,
+    title: counted(sponsorPage.lineup.title),
     intro: sponsorPage.lineup.intro,
-    partners: publicPartners().map((p) => [p.brand, p.prizes, p.page ?? ""]),
+    overTitle: counted(sponsorPage.lineup.overTitle),
+    overIntro: sponsorPage.lineup.overIntro,
+    partners: partners.map((p) => [p.brand, p.prizes, p.page ?? ""]),
   };
   // Search pages (owner 11-23): each page's picks by the page's own matcher (guideSearchView.ts), from the same chunks.
   const kidTags = (kidTagsFile as unknown as { tags: KidTags }).tags;

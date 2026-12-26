@@ -17,6 +17,7 @@ import { TOWN_PAGE_SERVICES, TOWN_PAGE_TOWNS, townPagePath } from "./townPages.m
 import { TOWN_FEES_LINK, TOWN_FREE_LINE, TOWN_TRUST_LINE } from "./townPageWords.mjs";
 import { pickPriceShown, shownDollars } from "./pickPriceShown.mjs";
 import { isOur25DaysPage } from "./our25DaysPage.mjs";
+import { giveawayOver } from "./giveawayOver.mjs";
 import { DEALS_WORDS, STEAL_CATEGORIES, STEAL_KIND, dealName, dealShows } from "../content/giftGuideDeals.mjs";
 import { SMALL_BIZ_WORDS, smallBizSections } from "../content/giftGuideSmallBiz.mjs";
 import { GUIDE_CROSS_LINKS, GUIDE_SEARCH } from "../content/guideSearch.mjs";
@@ -444,6 +445,66 @@ export function hireBreadcrumbLd(service, town) {
   return breadcrumbLd([HOME, { name: `${label} in ${town.name}`, path: townPagePath(service, town) }]);
 }
 
+/** Every town page as links, one list per town (SEO-05, audit 12-25: only the town pages linked to each other). */
+const townLinks = () =>
+  TOWN_PAGE_TOWNS.map((t) => `<h2>${escapeHtml(`Hire help in ${t.name}`)}</h2><ul>${TOWN_PAGE_SERVICES.map((s) => `<li><a href="${townPagePath(s, t)}">${escapeHtml(`${s.pageLabel ?? s.label} in ${t.name}`)}</a></li>`).join("")}</ul>`).join("");
+
+/**
+ * /helprs, the Helpr directory (SEO-06, audit 12-25: high in the sitemap, served empty). Fixed words only, the page's own
+ * two intro lines (enPublic pub.helprs.intro and .cost; the guard compares them), never a member's name.
+ */
+export const HELPRS_WORDS = {
+  h1: "Find a Helpr",
+  intro: "Pick a skill, add your town, then offer someone your job at your price. If they pass, it opens to everyone.",
+  trust: "Looking is free. You set the price, see the full total before you pay, and your payment is held safely until the work is done.",
+};
+export function helprsBody() {
+  return page(
+    [HOME, { name: HELPRS_WORDS.h1, path: "/helprs" }],
+    `<h1>${escapeHtml(HELPRS_WORDS.h1)}</h1><p>${escapeHtml(HELPRS_WORDS.intro)}</p><p>${escapeHtml(HELPRS_WORDS.trust)} <a href="/fees">See fees</a></p>${townLinks()}<p><a href="/post-job">Post a job</a> · <a href="/safety">Safety</a></p>`,
+  );
+}
+
+/* ------------------------------------------------------------------ *
+ * Declutter items (/declutter/item/<id>)
+ * ------------------------------------------------------------------ */
+
+/**
+ * SEO-01 (audit 12-25): a live item's page for a reader with no JavaScript; it was 8 words, none of them the item. Only
+ * what the public card already gives (declutter_public_item_card): title, the buyer's price, town, pickup.
+ * Never the seller's own description: that function leaves it out on purpose. No <img> either: every browser would
+ * download it behind the boot loader (the share card is 0.7 to 1.2 MB) and the app never uses it. og:image and the
+ * Product image carry the photo.
+ */
+export function itemBody({ title, price, where, path }) {
+  const crumbs = [HOME, { name: "Declutter", path: "/declutter" }, { name: title, path }];
+  return page(
+    crumbs,
+    `<h1>${escapeHtml(title)}</h1><p><strong>${escapeHtml(price)}</strong></p><p>${escapeHtml(where)}</p>` +
+      `<ul><li><a href="/declutter">More used things for sale near you</a></li><li><a href="/declutter/how-it-works">How Declutter works</a></li><li><a href="/safety">How we keep it safe</a></li></ul>`,
+  );
+}
+
+/**
+ * The item's breadcrumb and Product (one Offer at the price a buyer pays, "0.00" for a free one). No rating, no seller,
+ * and no condition or availability: the card says neither, some items are new, and a reserved item keeps its page.
+ */
+export function itemLd({ title, description, path, image, amount }) {
+  const url = `${SEO_SITE_ORIGIN}${path}`;
+  return [
+    breadcrumbLd([HOME, { name: "Declutter", path: "/declutter" }, { name: title, path }]),
+    {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: title,
+      description,
+      url,
+      ...(image ? { image: [image] } : {}),
+      offers: { "@type": "Offer", price: amount ?? "0.00", priceCurrency: "USD", url },
+    },
+  ];
+}
+
 /* ------------------------------------------------------------------ *
  * Info pages
  * ------------------------------------------------------------------ */
@@ -524,6 +585,22 @@ const INFO_PAGES = {
       "Furniture, home goods, baby gear and more from your Louisiana neighbors. Look around with no account, then pick it up, meet up, or have a Helpr deliver it. Selling? List your things for free.",
     links: [["/declutter", "Browse things for sale"], ["/declutter/sell", "Sell something"], ["/gift-guides", "Holiday gift guides"], ["/browse", "Local jobs"]],
   },
+  // SEO-07 (audit 12-25): served with no text. The page's own steps and lines (enDeclVd2 vd2.hiw.*; the guard compares).
+  "/declutter/how-it-works": {
+    name: "How Declutter works",
+    h1: "How Declutter works",
+    intro: "List it, hand it over, get paid. Here is how selling and buying used things works on Louisiana Helpr.",
+    lists: [
+      ["Selling", [
+        "List it: Add photos, a title and a price. Listing is free.",
+        "Hand it over: Meet the buyer, let them pick it up, or a local Helpr delivers it.",
+        "Get paid: You’re paid about a day after the buyer says they got it, or two days after the handover if they don’t answer.",
+        "No seller fees. The seller pays $0 and keeps the whole item price.",
+      ]],
+      ["Buyer protection", ["You pay in the app. The seller is not paid at once.", "After the handover you have 24 hours to check the item."]],
+    ],
+    links: [["/declutter", "Browse things for sale"], ["/declutter/sell", "Sell something"], ["/fees", "Fees"], ["/help", "Help center"]],
+  },
   "/browse": null,
   "/help": {
     name: "Help center",
@@ -546,7 +623,7 @@ const INFO_PAGES = {
   "/safety": {
     name: "Safety",
     h1: "Safety on Louisiana Helpr",
-    intro: "Every member who hires or does jobs is ID checked once, before they first send an offer or get hired. Stripe holds your money until you approve the work, and you can report a problem during a job or before you approve. On Declutter you pay in the app, and after pickup you have 24 hours to ask the seller for a refund. Here is how Louisiana Helpr keeps members safe.",
+    intro: "Stripe holds your money until you approve the work, and you can report a problem during a job or before you approve. On Declutter you pay in the app, and after pickup you have 24 hours to ask the seller for a refund. Here is how Louisiana Helpr keeps members safe.",
     links: [["/fees", "Fees"], ["/help", "Help center"], ["/support", "Contact support"]],
   },
   "/25days": {
@@ -554,6 +631,11 @@ const INFO_PAGES = {
     h1: "25 Days of Louisiana Giveaways: December 1–25, 2026",
     intro:
       "Every day from December 1 to December 25, 2026, Louisiana businesses give away gifts to Louisiana neighbors on Louisiana Helpr. It is free to enter. How to enter is on the Louisiana Helpr Facebook post. This giveaway isn't sponsored or run by Facebook.",
+    /** SEO-03 (audit 12-25): served from 7 PM on Dec 25, the moment the page itself turns to its thank-you. */
+    over: {
+      h1: "Thank you, Louisiana! 25 Days of Louisiana Giveaways 2026",
+      intro: "The 2026 giveaways are over. Thank you to every sponsor and everyone who entered. The winners are on the Louisiana Helpr Facebook page.",
+    },
     links: [["/gift-guides/25-days-sponsors", "Gifts from our 25 Days sponsors"], ["/sponsor", "Become a sponsor"], ["/gift-guides", "Holiday gift guides"], ["/declutter", "Declutter"]],
   },
 };
@@ -569,7 +651,7 @@ function infoCrumbs(path, name) {
  * prizes. Never a day (owner 11-17: no sponsor's day until the lineup is final) and never how to enter (owner 11-21: the
  * rules live only on Facebook).
  */
-function lineupHtml(lineup) {
+function lineupHtml(lineup, over) {
   const partners = Array.isArray(lineup?.partners) ? lineup.partners.filter((p) => Array.isArray(p) && p[0]) : [];
   if (partners.length === 0) return "";
   const items = partners
@@ -578,7 +660,7 @@ function lineupHtml(lineup) {
       return `<li>${outLink(href, brand, "noopener noreferrer")}${gifts.length ? ` <span>${escapeHtml(gifts.join("; "))}</span>` : ""}</li>`;
     })
     .join("");
-  return `<h2>${escapeHtml(lineup.title)}</h2><p>${escapeHtml(lineup.intro)}</p><ul>${items}</ul>`;
+  return `<h2>${escapeHtml(over ? lineup.overTitle : lineup.title)}</h2><p>${escapeHtml(over ? lineup.overIntro : lineup.intro)}</p><ul>${items}</ul>`;
 }
 
 /** Paths with an info body (the guard's inventory). */
@@ -587,13 +669,16 @@ export const INFO_BODY_PATHS = Object.keys(INFO_PAGES).filter((p) => INFO_PAGES[
 /** Every link an info page's body carries (the guard checks each one is a live page). */
 export const INFO_BODY_LINKS = Object.values(INFO_PAGES).flatMap((p) => (p ? p.links.map(([href]) => href) : []));
 
-/** `lineup`: seo-data's /25days lineup (only /25days draws it). */
-export function infoPageBody(path, lineup) {
+/** `lineup`: seo-data's /25days lineup (only /25days draws it). `nowMs`: when, for a page whose words end (`over`). */
+export function infoPageBody(path, lineup, nowMs = Date.now()) {
   const p = Object.prototype.hasOwnProperty.call(INFO_PAGES, path) ? INFO_PAGES[path] : null;
   if (!p) return null;
   const links = p.links.map(([href, label]) => `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`).join("");
-  const extra = path === "/25days" ? lineupHtml(lineup) : "";
-  return page(infoCrumbs(path, p.name), `<h1>${escapeHtml(p.h1)}</h1><p>${escapeHtml(p.intro)}</p>${extra}<ul>${links}</ul>`);
+  const over = Boolean(p.over) && giveawayOver(nowMs);
+  const words = over ? p.over : p;
+  const extra = path === "/25days" ? lineupHtml(lineup, over) : "";
+  const lists = (p.lists ?? []).map(([title, rows]) => `<h2>${escapeHtml(title)}</h2><ul>${rows.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul>`).join("");
+  return page(infoCrumbs(path, p.name), `<h1>${escapeHtml(words.h1)}</h1><p>${escapeHtml(words.intro)}</p>${lists}${extra}<ul>${links}</ul>`);
 }
 
 export function infoPageBreadcrumbLd(path) {

@@ -18,6 +18,7 @@ import { fileURLToPath } from "node:url";
 import { giftGuidePageMeta, publicOrGiftGuidePageMetaFor } from "../src/lib/giftGuidePageMeta.mjs";
 import { isThemeGuide } from "../src/content/giftGuideLive.mjs";
 import { LANDING_PAGE_META } from "../src/lib/publicPageMeta.mjs";
+import { seasonPageMetaFor } from "../src/lib/seasonPageMeta.mjs";
 import { searchPageBySlug, searchPageMeta } from "../src/content/guideSearchPages.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -75,7 +76,7 @@ function themeMetaFor(p) {
 function line(p) {
   // A search page (owner 11-23) carries its own head, as api/share.ts serves it.
   const search = searchPageBySlug(p.replace(/^\/gift-guides\//, ""));
-  const meta = p === "/" ? { title: LANDING_PAGE_META.title, description: LANDING_PAGE_META.description } : search ? searchPageMeta(search) : themeMetaFor(p) ?? publicOrGiftGuidePageMetaFor(p);
+  const meta = p === "/" ? { title: LANDING_PAGE_META.title, description: LANDING_PAGE_META.description } : search ? searchPageMeta(search) : themeMetaFor(p) ?? { ...publicOrGiftGuidePageMetaFor(p), ...seasonPageMetaFor(p) };
   if (!meta?.title || !meta?.description) throw new Error(`generate-llms-txt: no title or description for ${p}`);
   const title = meta.title.replace(/\s+—\s+(Louisiana )?Helpr$/, "").replace(/\s+—\s+Louisiana's local partner\.$/, "");
   return `- [${title}](${ORIGIN}${p === "/" ? "/" : p}): ${meta.description}`;

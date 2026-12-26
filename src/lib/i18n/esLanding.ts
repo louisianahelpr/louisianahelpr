@@ -14,7 +14,7 @@ export const esLanding: Record<keyof typeof enLanding, string> = {
   "landing.step1Title": "Se paga por Louisiana Helpr",
   "landing.step1Body": "El precio completo se muestra antes de que nadie pague, y Louisiana Helpr guarda el dinero.",
   "landing.step2Title": "Guardado hasta que esté hecho",
-  "landing.step2Body": "Al vendedor se le paga como un día después de que el comprador dice que recibió el artículo, o dos días después de la entrega si el comprador no contesta, así hay tiempo para reportar un problema. Al Helpr se le paga cuando se aprueba el trabajo.",
+  "landing.step2Body": "Al vendedor se le paga como un día después de que el comprador dice que recibió el artículo, o dos días después de la entrega si el comprador no contesta, así hay tiempo para reportar un problema. Al Helpr se le paga 3 días después de que se aprueba el trabajo.",
   "landing.step3Title": "Aprobado, y luego pagado",
   "landing.step3Body": "Quien contrata aprueba el trabajo o pide un cambio. Si no ha respondido en {hours} horas, una persona real de nuestro equipo interviene.",
   "landing.joinLead": "Únase a sus vecinos en",

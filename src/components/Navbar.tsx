@@ -42,12 +42,11 @@ interface NavbarProps {
 
 /**
  * Owner 11-21: "no need to show home in the top nav bar when jobs, declutter and holiday gift guides are selected
- * because they have a back button to the left of the title". The sections' own pages and sub-pages: the public job
- * board (/browse, and /jobs/...), Declutter (/declutter/...) and the gift guides (/gift-guides/..., with /holidays,
- * polish audit 1122 #28; /shop-small is a 301 to Small Business Saturday, so it has no page of its own). The H logo
- * still links home everywhere. Guard: src/test/declutterGuestHomeLinks1120.test.tsx.
+ * because they have a back button to the left of the title". V-098 (audit 12-25): Jobs and Declutter lost that back
+ * arrow on Dec 22 (86ea6e59b2), so they show Home again; the gift guides (/gift-guides/..., with /holidays, polish audit
+ * 1122 #28) keep their arrow and stay without it. The H logo still links home everywhere. Guard: src/test/declutterGuestHomeLinks1120.test.tsx.
  */
-const NAV_HOME_HIDDEN_ON = ["/browse", "/jobs", "/declutter", "/gift-guides", "/holidays"] as const;
+const NAV_HOME_HIDDEN_ON = ["/gift-guides", "/holidays"] as const;
 const navHomeHiddenOn = (path: string) => NAV_HOME_HIDDEN_ON.some((p) => path === p || path.startsWith(`${p}/`));
 
 /**
@@ -96,8 +95,9 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
   // 1280 (Dec 22); the bar stops growing there, so in Spanish the short gift-icon "Guías" link stays at every width. English keeps the full words from md up (owner 11-18), where it fits.
   // Guard: src/test/navSpanishMdBand1207.test.tsx.
   const fullGuidesFrom = lang === "es" ? "hidden" : "hidden md:inline-flex";
-  // Same reason: with "25 días" in it the Spanish bar at 1024 ran 35px into the gutter.
-  const giveawayFrom = lang === "es" ? "hidden xl:inline-flex" : "hidden lg:inline-flex";
+  // Same reason: with "25 días" in it the Spanish bar at 1024 ran 35px into the gutter. NEW-11 (audit 12-25): in English
+  // "25 Days" pushed Join free 47px off a 1024 screen on every page that shows Home, so it waits for 1180 (it needs 1119).
+  const giveawayFrom = lang === "es" ? "hidden xl:inline-flex" : "hidden min-[1180px]:inline-flex";
   const shortGuidesUntil = lang === "es" ? "" : "md:hidden";
   // On the wide desktop *website*, a signed-in visitor already has the
   // persistent RIGHT rail (DesktopSidebarNav) on app/marketing routes the rail
@@ -218,7 +218,7 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
         {!user && (
           <div className="flex items-center gap-1 sm:gap-3">
             {/* Owner 11-20 (site polish A1): a "Home" link off the landing, from md up (the phone bar is full at 320;
-                there the logo goes home). Owner 11-21: not on the Jobs, Declutter or Holiday gift guides pages either,
+                there the logo goes home). Owner 11-21: not on the Holiday gift guides pages either,
                 whose own back arrow, left of the title, already goes home (NAV_HOME_HIDDEN_ON; route-based). */}
             {location.pathname !== "/" && !navHomeHiddenOn(location.pathname) && (
               <Button
@@ -287,7 +287,7 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
               </Link>
             </Button>
             {/* V-052 (fix queue 12-3 Q3-04): visitors from the 25 Days posts on Facebook could not find the giveaway. Dec 1
-                to 25, website only, beside the gift guides from lg up (below lg the bar is full; the landing's 25 Days strip
+                to 25, website only, beside the gift guides from 1180 up (below it the bar is full, NEW-11; the landing's 25 Days strip
                 is there). Guard: src/test/fixQueue1203/q3-04-hidden-giveaway.test.tsx. */}
             {giveawayLinkShows(isNativePlatform) && (
               <Button

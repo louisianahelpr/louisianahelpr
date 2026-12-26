@@ -26,7 +26,7 @@
  * @mutate scripts/generate-llms-txt.mjs |     ...guides.map(line), |     ...guides.slice(1).map(line),
  * @mutate scripts/guide-updated.mjs |     "cyber-monday": day("cyber-monday"), |     "cyber-monday": day("black-friday"),
  */
-import { describe, it, expect, beforeAll, vi } from "vitest";
+import { beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import GiftGuides from "@/pages/info/GiftGuides";
@@ -94,6 +94,12 @@ describe("guide Q&A in the HTML a crawler reads", () => {
   // Owner 2026-11-29: an ended deals day (Black Friday, Small Business Saturday) is a redirect, no page (ENDED_PAGES_1129).
   for (const [slug, id] of Object.entries(PAGE_IDS).filter(([s]) => !isEndedPage(s))) {
     it(`${id}: 3-5 questions inside <main>, Updated day + byline, and the same Q&A as FAQPage JSON-LD`, async () => {
+      if (slug === "holidays") {
+        // In season: after January 6 the Hub says goodbye and has no questions (NEW-09, afterChristmas1226.test.tsx).
+        vi.useFakeTimers({ toFake: ["Date"] });
+        onTestFinished(() => void vi.useRealTimers());
+        vi.setSystemTime(new Date("2026-12-20T18:00:00Z"));
+      }
       const doc = await page(id);
       const sec = section(doc);
       expect(sec, `${id} has no Q&A section`).not.toBe("");

@@ -150,6 +150,8 @@ export interface UseJobFormEffectsParams {
   recurrenceWeeks?: number;
   seriesSplitOk?: boolean;
   offerResponseHours?: number;
+  priceMode?: string;
+  quoteWindowHours?: number;
 }
 
 export function useJobFormEffects(params: UseJobFormEffectsParams) {
@@ -228,6 +230,8 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
     recurrenceWeeks,
     seriesSplitOk,
     offerResponseHours,
+    priceMode,
+    quoteWindowHours,
     skipPrefill = false,
   } = params;
 
@@ -677,9 +681,9 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
     const location = composeLocationString({ streetAddress, city, addrState, zipCode });
     if (title || description || streetAddress || budget) {
       // JOB-047: + the tax answer, pets, photo proof, repeat days, split-OK and the offer window.
-      saveDraft({ title, description, category, location, dateNeeded, startTime, estimatedHours, budget, specialRequirements, isRecurring, recurrenceInterval, recurrenceEndDate, isFlexibleSchedule, dateWindowEnd, isUrgent, urgentFee, isGroupJob, helpersNeeded, credentialTier, includeMaterials, materialsNote, offerToHelperId, taxKind, selectedPetIds, requirePhotoProof, photoProofTouched, recurrenceDays, recurrenceWeeks, seriesSplitOk, offerResponseHours });
+      saveDraft({ title, description, category, location, dateNeeded, startTime, estimatedHours, budget, specialRequirements, isRecurring, recurrenceInterval, recurrenceEndDate, isFlexibleSchedule, dateWindowEnd, isUrgent, urgentFee, isGroupJob, helpersNeeded, credentialTier, includeMaterials, materialsNote, offerToHelperId, taxKind, selectedPetIds, requirePhotoProof, photoProofTouched, recurrenceDays, recurrenceWeeks, seriesSplitOk, offerResponseHours, priceMode, quoteWindowHours });
     }
-  }, [title, description, category, streetAddress, city, addrState, zipCode, dateNeeded, startTime, estimatedHours, budget, specialRequirements, isRecurring, recurrenceInterval, recurrenceEndDate, isFlexibleSchedule, dateWindowEnd, isUrgent, urgentFee, isGroupJob, helpersNeeded, credentialTier, includeMaterials, materialsNote, offerToHelperId, taxKind, selectedPetIds, requirePhotoProof, photoProofTouched, recurrenceDays, recurrenceWeeks, seriesSplitOk, offerResponseHours, saveDraft]);
+  }, [title, description, category, streetAddress, city, addrState, zipCode, dateNeeded, startTime, estimatedHours, budget, specialRequirements, isRecurring, recurrenceInterval, recurrenceEndDate, isFlexibleSchedule, dateWindowEnd, isUrgent, urgentFee, isGroupJob, helpersNeeded, credentialTier, includeMaterials, materialsNote, offerToHelperId, taxKind, selectedPetIds, requirePhotoProof, photoProofTouched, recurrenceDays, recurrenceWeeks, seriesSplitOk, offerResponseHours, priceMode, quoteWindowHours, saveDraft]);
 
   useEffect(() => {
     const timer = setTimeout(autoSave, 2000);

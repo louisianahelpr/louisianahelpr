@@ -61,6 +61,9 @@ export function whenRange(when: HolidayWhen | null | undefined, today: string | 
 /** An item as the date rules read it; `dates` (the date words) is read only for "Opens" / "season" with no end. */
 type HubDated = Pick<HolidayItemBase, "tba" | "start" | "end" | "days"> & { dates?: string | null };
 export declare const HOLIDAY_SEASON_END: string;
+export declare const HOLIDAY_HUB_LAST_DAY: string;
+/** True once the hub's last listed day has passed: the page says "See you next Christmas". */
+export function hubSeasonOver(today: string): boolean;
 export function isOpenEnded(item: HubDated): boolean;
 export function isOver(item: HubDated, today: string): boolean;
 export function runsBetween(item: HubDated, from: string, to: string): boolean;
@@ -84,6 +87,10 @@ export function holidayDayChoices(items: readonly HubDated[], today: string, whe
 export function holidayItemsOn<T extends HubDated & Pick<HolidayItemBase, "name">>(items: readonly T[], day: string): T[];
 export function holidayDayChipLabel(day: string, today: string): string;
 export const HOLIDAY_HELP: { title: string; body: string; category: string }[];
+export function holidayHelpSeason(today: string): "before" | "after" | "any";
+export function holidayHelpOn(today: string): { key: string; title: string; body: string; category: string }[];
+export const HOLIDAY_HIRE_INTRO_AFTER: string;
+export const HOLIDAY_HIRE_INTRO_ANY: string;
 export const HOLIDAY_WORDS: {
   hubTitle: string; hubIntro: string;
   stripTitle: string; stripLine: string; stripCta: string;
@@ -95,6 +102,7 @@ export const HOLIDAY_WORDS: {
   undatedLights: string;
   undatedLightsNote: string;
   dayMore: string;
+  overTitle: string; overBody: string; overJobs: string; overDeclutter: string;
   checkFirst: string;
   checkedTop: string;
 };

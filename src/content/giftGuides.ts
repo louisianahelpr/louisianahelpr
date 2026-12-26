@@ -317,6 +317,9 @@ const giftGuidesEnglish = {
   // The landing's greeting (owner 11-21, option B without gifts): a cream card in a candy-cane border.
   greetTitle: "Happy holidays, y'all",
   greetLine: "Gifts we love for everyone on your list",
+  /** NEW-09 (audit 12-25): the holiday greeting ends with the year; from January 1 the card says this instead. */
+  greetTitleAfter: "Good gifts, any day",
+  greetLineAfter: "Birthdays, thank-yous and just because",
   /**
    * The one-line menu tip (owner 2026-11-22, 11:40 PM, after the longer lists were "way too busy": visitors don't find the
    * printables, deals and Holiday Hub, "they don't even know what to do or look for"): a small box on a phone, "Tap [menu
@@ -780,6 +783,8 @@ const giftGuidesEnglish = {
   helprJobs: "See holiday jobs",
   /** V-543 / FTU-1504 / FTU-0908: the 25 Days card at the top of the sponsors page says who these businesses are. */
   sponsorsIntro: "These Louisiana businesses and brands make the 25 Days of Louisiana Giveaways happen. Thank them by shopping local this Christmas.",
+  /** The same thank-you once the giveaway is over (audit 12-25). */
+  sponsorsIntroOver: "These businesses and brands made our 25 Days of Louisiana Giveaways happen. Thank them by shopping with them.",
   /** FTU-0908 / V-545: the sponsors page counts sponsors, not gifts. */
   sponsorCount: (n: number) => `${n} ${n === 1 ? "sponsor" : "sponsors"}`,
   /** FTU-0908 / V-544: a sponsor row's prize type reads as a prize, not a price. */
@@ -866,6 +871,11 @@ const giftGuidesEnglish = {
       pickup: { title: "Free pickup at Walmart", line: "Many Walmart stores have free pickup, often the same day. The Walmart page shows whether your store has it and when it's ready." },
       "under-25": { title: "Under $25", line: "Pick these up free at many Walmart stores, or check Amazon's delivery date for your address before you order." },
       arrives: { title: "Fast shipping (check the date)", line: "Most standard shipping cutoffs have passed. Amazon shows the delivery date for your address on each item's page, so only order if it says it arrives in time." },
+    },
+    /** SEO-10 (audit 12-25): the two lines that talk about Christmas, on every day but December 15 to 25. */
+    linesAfter: {
+      "gift-cards": "Amazon and Walmart sell e-gift cards that arrive by email. A gift card from a local Louisiana shop works too.",
+      arrives: "Amazon shows the delivery date for your address on each item's page. Check it before you order.",
     },
   },
 };

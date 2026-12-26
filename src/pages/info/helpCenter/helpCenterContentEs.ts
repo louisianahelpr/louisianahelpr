@@ -218,7 +218,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "Vine de una publicación de un sorteo en Facebook. ¿Qué es este sitio?",
-        a: "Esa publicación es de nuestros 25 Days of Louisiana Giveaways, de la página de Facebook de Louisiana Helpr. Este sitio es Louisiana Helpr, donde los vecinos de Luisiana se contratan entre sí para trabajos locales y compran y venden cosas usadas en Declutter. Cómo participar está en la publicación de Facebook. Los sorteos y los negocios locales que dan premios están en nuestra página de 25 Days (louisianahelpr.com/25days).",
+        a: "Esa publicación es de nuestros 25 Days of Louisiana Giveaways, de la página de Facebook de Louisiana Helpr. Los sorteos terminaron el 25 de diciembre de 2026 y los ganadores están en nuestra página de Facebook. Este sitio es Louisiana Helpr, donde los vecinos de Luisiana se contratan entre sí para trabajos locales y compran y venden cosas usadas en Declutter. Los negocios que dieron premios están en nuestra página de 25 Days (louisianahelpr.com/25days).",
       },
       {
         q: "¿Necesito una cuenta para ver los trabajos?",

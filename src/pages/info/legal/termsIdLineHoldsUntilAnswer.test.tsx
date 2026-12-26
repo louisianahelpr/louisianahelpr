@@ -4,10 +4,11 @@
  * then grew it when the answer arrived, pushing every short-version line below down 64px.
  *
  * useIdCheckOnForViewer now keeps the pre-session wording (ID_CHECK_BEFORE_ANSWER) until the member's switch has a real
- * answer (useIdentityCheckLastAnswerStore), and keeps that answer through a failed refetch. A real "off" still drops
- * the sentence, so the Terms never claim a check the server does not run once the answer is in.
+ * answer (useIdentityCheckLastAnswerStore), and keeps that answer through a failed refetch. Since 12-26 (the switch is
+ * off on prod) that wording has no ID sentence, so the page moves only for a real "on" and the Terms never claim a
+ * check the server does not run.
  *
- * @mutate src/lib/useIdCheckOnForViewer.ts |   return memberAnswer ?? ID_CHECK_BEFORE_ANSWER; |   return memberAnswer ?? false;
+ * @mutate src/lib/useIdCheckOnForViewer.ts |   return memberAnswer ?? ID_CHECK_BEFORE_ANSWER; |   return memberAnswer ?? true;
  * @mutate src/lib/useIdCheckOnForViewer.ts |   return memberAnswer ?? ID_CHECK_BEFORE_ANSWER; |   return memberAnswer === null ? ID_CHECK_BEFORE_ANSWER : true;
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -45,28 +46,29 @@ afterEach(() => {
 });
 
 describe("Terms short version: a member's ID line does not change between first paint and the switch answer", () => {
-  it("before the member's answer: the same ID sentence a guest and the prerender read", () => {
+  it("before the member's answer: no ID sentence, as a guest and the prerender read", () => {
     render(<MemoryRouter><TermsContent /></MemoryRouter>);
-    expect(firstShortItem()).toContain(ID_SENTENCE);
+    expect(firstShortItem()).not.toContain(ID_SENTENCE);
   });
 
-  it("the answer arrives ON: the line is unchanged (no reflow)", () => {
+  it("the answer arrives ON: the sentence appears", () => {
     render(<MemoryRouter><TermsContent /></MemoryRouter>);
-    const before = firstShortItem();
     act(() => {
       setIdentityCheckOn(true);
       setIdentityCheckLastAnswer(true);
     });
-    expect(firstShortItem()).toBe(before);
+    expect(firstShortItem()).toContain(ID_SENTENCE);
   });
 
-  it("the answer arrives OFF: the sentence goes (the Terms never claim a check that is off)", () => {
+  it("the answer arrives OFF: the line is unchanged (no reflow, and no claim of a check that is off)", () => {
     render(<MemoryRouter><TermsContent /></MemoryRouter>);
+    const before = firstShortItem();
     act(() => {
       setIdentityCheckOn(false);
       setIdentityCheckLastAnswer(false);
     });
-    expect(firstShortItem()).not.toContain(ID_SENTENCE);
+    expect(firstShortItem()).toBe(before);
+    expect(before).not.toContain(ID_SENTENCE);
   });
 
   it("a failed refetch after an ON answer keeps the answer instead of reading as off", () => {

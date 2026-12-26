@@ -80,6 +80,9 @@ export interface JobDraft {
   recurrenceWeeks?: number;
   seriesSplitOk?: boolean;
   offerResponseHours?: number;
+  /** NEW-10 (audit 12-25): "Get quotes" and its window, so a guest's choice survives the sign-up. */
+  priceMode?: string;
+  quoteWindowHours?: number;
   savedAt: number;
 }
 

@@ -31,10 +31,14 @@ export function giftPromoShows(now = new Date()): boolean {
  * FTU-0083 (fix queue 1203): most members who joined in December came from the 25 Days giveaway, and Home's top slot
  * said nothing about it. From Dec 1 to Dec 25, a member who joined in that window sees a "25 Days of Louisiana
  * Giveaways" strip in the same slot (the gift guides strip right after it). Website only: the iOS app waits for the
- * owner's OK (Apple 5.3.2). Closed once, it stays closed on this device.
+ * owner's OK (Apple 5.3.2). Closed once, it stays closed on this device. NEW-01 (audit 12-25): every 25 Days strip and
+ * link ends with the giveaway itself, 7 PM on Dec 25 (giveawayOver), not at midnight.
  */
 export const GIVEAWAY_PROMO_KEY = "lh-25days-promo-closed";
 const GIVEAWAY_FIRST_DAY = "2026-12-01";
+/** 7 PM on Dec 25 in Louisiana: giveawayOver.mjs GIVEAWAY_OVER_UTC, written here because that module's chunk would join
+ *  Home's first load (afterChristmas1226.test.tsx checks the two agree). */
+const giveawayOver = (nowMs: number) => nowMs >= Date.UTC(2026, 11, 26, 1);
 
 export function giveawayPromoClosedBefore(): boolean {
   try {
@@ -49,7 +53,7 @@ export function giveawayStripShows(joinedAt: string | null | undefined, native: 
   const joined = new Date(joinedAt);
   if (Number.isNaN(joined.getTime())) return false;
   const today = todayIso(now);
-  if (today < GIVEAWAY_FIRST_DAY || giftPromoOver(now)) return false;
+  if (today < GIVEAWAY_FIRST_DAY || giveawayOver(now.getTime())) return false;
   return todayIso(joined) >= GIVEAWAY_FIRST_DAY && !giveawayPromoClosedBefore();
 }
 
@@ -61,7 +65,7 @@ export function giveawayStripShows(joinedAt: string | null | undefined, native: 
  */
 export function giveawayLandingShows(now = new Date()): boolean {
   const today = todayIso(now);
-  return today >= GIVEAWAY_FIRST_DAY && !giftPromoOver(now) && !giveawayPromoClosedBefore();
+  return today >= GIVEAWAY_FIRST_DAY && !giveawayOver(now.getTime()) && !giveawayPromoClosedBefore();
 }
 
 /**
@@ -71,5 +75,5 @@ export function giveawayLandingShows(now = new Date()): boolean {
  * link in a bar is not a banner to dismiss.
  */
 export function giveawayLinkShows(native: boolean, now = new Date()): boolean {
-  return !native && todayIso(now) >= GIVEAWAY_FIRST_DAY && !giftPromoOver(now);
+  return !native && todayIso(now) >= GIVEAWAY_FIRST_DAY && !giveawayOver(now.getTime());
 }

@@ -6,7 +6,7 @@
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |   const previewFits = !!capped && origin.status !== "pending" && previewIsTopOfList(capped.near, from, defaultView); |   const previewFits = !!capped;
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |     queryFn: () => fetchPhotos(others.map((i) => i.id)),\n    enabled: others.length > 0,\n    placeholderData: keepPreviousData, |     queryFn: () => fetchPhotos(others.map((i) => i.id)),\n    enabled: others.length > 0,
  * @mutate src/components/declutter/useBrowseUrlSync.ts |       if (next.toString() !== params.toString()) setParams(next, { replace: true, preventScrollReset: true }); |
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |         {rows.length > 0 && !preview && ( |         {rows.length > 0 && (
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx | whenAll={preview ? undefined : ( | whenAll={(
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";

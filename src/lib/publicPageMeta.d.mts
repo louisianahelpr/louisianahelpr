@@ -30,6 +30,7 @@ export type NoindexPath =
   | "/sponsor"
   | "/gift-guides/printables"
   | "/rentals"
+  | "/search"
   | "/shops";
 export interface NoindexPageMeta extends PublicPageMeta {
   robots: string;

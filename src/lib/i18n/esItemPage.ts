@@ -31,6 +31,7 @@ export const esItemPage: Record<keyof typeof enItemPage, string> = {
   "ip.buyerProtection": "Protección al comprador",
   "ip.protectedShort": "Pague en la app. Si no es como se describió, le devolvemos su dinero.",
   "ip.porchPickup": "Recoger en el porche",
+  "ip.tabInTown": "{item} en {town}",
   "ip.breadcrumb": "Dónde está este artículo en Declutter",
   "ip.protectionHow": "Cómo funciona la protección al comprador",
   "ip.photosFailed": "Las fotos no cargaron.",

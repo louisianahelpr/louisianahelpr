@@ -4,6 +4,7 @@
  * src/content/holidayHub/holidayHub.mjs. Guard: src/test/holidayHub.test.tsx.
  */
 import { useEffect, useState, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { CalendarPlus, Globe, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -266,6 +267,20 @@ export function HolidayNothing({ onClear, children, clearLabel }: { onClear: () 
     <div className="rounded-[20px] border border-border bg-card p-6 text-center font-sans" data-holiday-empty="">
       <p className="text-ds-15 text-foreground">{children}</p>
       <Button variant="outline" size="sm" className="mt-3 rounded-full" onClick={onClear}>{clearLabel ?? W.filtersClear}</Button>
+    </div>
+  );
+}
+
+/** NEW-09 (audit 12-25): the hub after its last listed day, with the two things open all year. */
+export function HolidaySeasonOver() {
+  return (
+    <div className="rounded-[20px] border border-border bg-card p-6 text-center font-sans" data-holiday-season-over="">
+      <h2 className="text-ds-20 font-semibold text-foreground">{W.overTitle}</h2>
+      <p className="mx-auto mt-2 max-w-[52ch] text-ds-15 text-muted-foreground">{W.overBody}</p>
+      <div className="mt-4 flex flex-wrap justify-center gap-3">
+        <Button asChild variant="outline" className="rounded-full"><Link to="/declutter">{W.overDeclutter}</Link></Button>
+        <Button asChild className="rounded-full"><Link to="/browse">{W.overJobs}</Link></Button>
+      </div>
     </div>
   );
 }

@@ -82,7 +82,7 @@ const ENGLISH = [
   "Phone", "Area", "ZIP", "About you", "I can help with", "Recent work", "Save changes", "Preview",
   "Position your photo", "Use photo", "Shown as an area, never your address.", "Only if you want to work jobs.",
   "Neighbors read this on your public profile.", "Anyone can see this photo", "Your full name stays private.",
-  "Photos save automatically.", "Looks good", "Tap what applies", "Drag to move", "Set up", "Remove this photo",
+  "Looks good", "Tap what applies", "Drag to move", "Set up", "Remove this photo",
 ];
 
 beforeEach(() => { __resetLangForTests(); window.localStorage.clear(); });

@@ -35,7 +35,7 @@
  * @mutate src/content/sponsorPage.ts | shipping address within 24 hours of picking the winner. Please ship | shipping address within 24 hours of the drawing. Please ship
  * @mutate supabase/functions/_shared/email-templates/sponsorDelivery.ts | We send you their name within 24 hours of picking the winner so | We send you their name within 24 hours of the drawing so
  */
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
 import { render } from "@testing-library/react";
@@ -77,6 +77,13 @@ function userFacingSources(): Array<{ f: string; code: string }> {
 }
 
 describe("25 Days: the rules live on Facebook, not on the website (owner 2026-11-21)", () => {
+  // The words while the giveaway runs; after 7 PM on Dec 25 they change (afterChristmas1226.test.tsx).
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-10T18:00:00Z"));
+  });
+  afterEach(() => void vi.useRealTimers());
+
   it("no user-facing source quotes the old rules or entry method", () => {
     const sources = userFacingSources();
     expect(sources.length).toBeGreaterThan(1000);

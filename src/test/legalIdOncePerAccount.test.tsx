@@ -10,7 +10,7 @@
  *
  * @mutate src/pages/info/legal/TermsSection.tsx |   const idOn = useIdCheckOnForViewer(); |   const idOn = useIdentityCheckOnStore();
  * @mutate src/pages/info/legal/TermsSection.tsx | ${idOn ? ` You also verify ${ID_ONCE_PER_ACCOUNT}.` : ""} |
- * @mutate src/lib/useIdCheckOnForViewer.ts | export const ID_CHECK_BEFORE_ANSWER = true; | export const ID_CHECK_BEFORE_ANSWER = false;
+ * @mutate src/lib/useIdCheckOnForViewer.ts | export const ID_CHECK_BEFORE_ANSWER = false; | export const ID_CHECK_BEFORE_ANSWER = true;
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
@@ -18,6 +18,9 @@ import { MemoryRouter } from "react-router-dom";
 
 const state = vi.hoisted(() => ({ open: new Set<string>() as Set<string> | null }));
 vi.mock("@/components/help/HelpEntry", () => ({ HelpEntry: () => null }));
+// The guest's answer from identity_check_on_for_everyone(): null until it is in.
+const guest = vi.hoisted(() => ({ answer: null as boolean | null }));
+vi.mock("@/lib/guestIdCheckAnswer", () => ({ useGuestIdCheckAnswer: () => guest.answer, readGuestIdCheckAnswer: async () => guest.answer }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: null, isReady: true }) }));
 vi.mock("@/components/landing/useSectionsOpen", () => ({ useSectionsOpen: () => ({ open: state.open, settled: state.open !== null, failed: false }) }));
 vi.mock("@/lib/haptics", () => ({ hapticError: vi.fn(), hapticLight: vi.fn(), hapticSuccess: vi.fn() }));
@@ -42,12 +45,13 @@ function firstShortItem(): string {
 
 afterEach(() => {
   cleanup();
+  guest.answer = null;
   state.open = new Set();
 });
 
 describe("L003: the Terms' short version says the real ID rule to a signed-out visitor", () => {
   it("a signed-out visitor: email AND one photo ID check per account, and when", () => {
-    state.open = new Set(["identity_check"]);
+    guest.answer = true;
     const first = firstShortItem();
     expect(first).toMatch(/^You must be 18\+\. Every account verifies its email address before it can post or take jobs\./);
     expect(first).toContain(`You also verify ${ID_ONCE_PER_ACCOUNT}.`);
@@ -57,12 +61,13 @@ describe("L003: the Terms' short version says the real ID rule to a signed-out v
     expect(ID_ONCE_PER_ACCOUNT).toMatch(/send a Helpr an offer.*hired.*delivery$/);
   });
 
-  // Lead 11-09: identity_check is on for everyone, so before any answer (the build-time prerender of /legal, a guest's
-  // read in flight) the pages say the ID rule; the real answer, once in, still wins.
-  it("before the answer is known (prerender, first paint): the ID rule, which is true today", () => {
-    state.open = null;
+  // Final review 12-26: identity_check is off on prod, and the text Google reads is drawn at build time with no answer,
+  // so nothing says an ID is checked until the switch is known to be on.
+  it.each([null, false])("answer %s (prerender, first paint, a failed read, the switch off): no ID sentence", (answer) => {
+    guest.answer = answer;
     const first = firstShortItem();
-    expect(first).toContain(`You also verify ${ID_ONCE_PER_ACCOUNT}.`);
-    expect(ID_CHECK_BEFORE_ANSWER).toBe(true);
+    expect(first).toMatch(/Every account verifies its email address before it can post or take jobs\.$/);
+    expect(first).not.toMatch(/\bID\b/);
+    expect(ID_CHECK_BEFORE_ANSWER).toBe(false);
   });
 });

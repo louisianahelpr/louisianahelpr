@@ -22,6 +22,7 @@ import { useQuery } from "@tanstack/react-query";
 import { sponsorPage as C } from "@/content/sponsorPage";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { NOINDEX_PAGE_META, PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
+import { seasonPageMetaFor } from "@/lib/seasonPageMeta.mjs";
 import { coarseDevice, coarseReferrer, sponsorBackend, type SponsorBackend } from "@/lib/sponsor/api";
 import { normalizeRef } from "../../../supabase/functions/_shared/sponsorSignup";
 import { ClaimSection } from "@/components/sponsor/ClaimSection";
@@ -72,13 +73,14 @@ export function SponsorChrome() {
 }
 
 /* The same head values api/share.ts serves before JavaScript runs, one per path: /sponsor not indexed (NOINDEX_PAGE_META),
-   /25days public and indexed (PUBLIC_PAGE_META; owner decision 11-19, the Dec 1–25 dates only). */
+   /25days public and indexed (PUBLIC_PAGE_META; owner decision 11-19, the Dec 1–25 dates only). Once the giveaway is
+   over both take their ended words (seasonPageMeta.mjs, SEO-03). */
 function HeadSponsor() {
-  usePageMeta(NOINDEX_PAGE_META["/sponsor"]);
+  usePageMeta({ ...NOINDEX_PAGE_META["/sponsor"], ...seasonPageMetaFor("/sponsor") });
   return null;
 }
 function Head25days() {
-  usePageMeta(PUBLIC_PAGE_META["/25days"]);
+  usePageMeta({ ...PUBLIC_PAGE_META["/25days"], ...seasonPageMetaFor("/25days") });
   return null;
 }
 
@@ -221,7 +223,7 @@ export default function SponsorPage() {
           <WhatWeAsk />
           <Reach stats={state.stats} />
           <PreviewCard />
-          <SponsorWall wall={state.wall} logoUrl={(id) => backend.logoUrl(id)} />
+          <SponsorWall wall={state.wall} title={countdown(Date.now()).phase === "over" ? C.sponsorWall.entrantTitle : undefined} logoUrl={(id) => backend.logoUrl(id)} />
           <Testimonials items={state.testimonials} />
           <ClaimSection state={state} greetingBrand={state.greetingBrand} refCode={refCode} onSubmit={(p, logo) => backend.submit(p, logo)} onDone={() => setSignedUp(true)} />
           <Faq />

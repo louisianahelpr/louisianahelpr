@@ -73,7 +73,7 @@ describe("passwordStrength", () => {
 
   it("climbs with length and is Strong exactly when the password is long enough", () => {
     expect(["a", "abcd", "abcdefgh", "abcdefghijk", "abcdefghijkl"].map((p) => passwordStrength(p).label))
-      .toEqual(["Weak", "Fair", "Almost", "Almost", "Strong"]);
+      .toEqual(["Weak", "Weak", "Almost", "Almost", "Strong"]);
     // Variety earns nothing on a short one: the server refuses it.
     expect(passwordStrength("Ab1!efghijk").label).not.toBe("Strong");
     expect(passwordStrength("Ab1!efghijk").score).toBeLessThan(4);

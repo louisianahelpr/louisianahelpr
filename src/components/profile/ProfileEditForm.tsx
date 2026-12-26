@@ -273,6 +273,13 @@ export function ProfileEditForm({
       />
 
       <form onSubmit={submit} className="space-y-section">
+        {/* V-373 (audit 12-25): how saving works, said once and first (it was fine print at the very bottom, and Recent work
+            said the photo half again). One typeface: emphasis is weight and colour only. */}
+        <p className="font-sans leading-snug text-ds-14 text-muted-foreground" data-save-note="">
+          {/* F099 (owner UI audit 11-09): the two save behaviours in one plain sentence. F261a: the Save changes bar shows only once something changed (VN-40), so it says so. */}
+          {wordInLang("pef.saveNoteStart", "Photos save as soon as you add them. Everything else saves when you press")}{" "}
+          <span className="font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("pef.saveChanges", "Save changes")}</span>{wordInLang("pef.saveNoteEnd", ", which shows at the bottom once you change something.")}
+        </p>
         {/* Photo + Name section */}
         <PhotoNameSection
           profile={profile}
@@ -540,21 +547,7 @@ export function ProfileEditForm({
             entry point, and the landing is where Back from this tab lands
             (owner: "should we remove since its on the profile page now" —
             the button is right there in the profile). One preview affordance,
-            one place. The autosave note stays: it explains the save model so
-            the sticky bar's "Save changes" doesn't read as "nothing saved
-            yet", which is a different job entirely. */}
-        {/* Same one-paragraph-one-typeface rule as RecentWorkSection: this
-            sentence used to switch from serif italic to upright sans halfway
-            through ("…save from the" / "bar that appears below"). Emphasis is weight +
-            colour now; the family runs unbroken. */}
-        <p
-          className="text-center font-sans px-6 leading-snug text-ds-12"
-          style={{ color: "hsl(var(--olivewood) / 0.8)" }}
-        >
-          {/* F099 (owner UI audit 11-09): the two save behaviours in one plain sentence. F261a: the Save changes bar shows only once something changed (VN-40), so it says so. */}
-          {wordInLang("pef.saveNoteStart", "Photos save as soon as you add them. Everything else saves when you press")}{" "}
-          <span className="font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("pef.saveChanges", "Save changes")}</span>{wordInLang("pef.saveNoteEnd", ", which shows at the bottom once you change something.")}
-        </p>
+            one place. */}
       </form>
 
       {/* Sticky save bar — keeps the primary action one-tap-away whether

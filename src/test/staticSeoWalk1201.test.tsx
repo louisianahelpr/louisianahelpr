@@ -7,7 +7,7 @@
  * @mutate src/pages/info/HireTownPage.tsx |               {wordInLang("pub.town.seeHelprs", `See Helprs in ${town.name}`, { town: town.name })} |               See Helprs in {town.name}
  * @mutate src/pages/info/HireTownPage.tsx | {wordInLang(`landing.how.${HIRE_STEP_KEYS[i]}Title`, s.title)} | {s.title}
  *   #58 /holidays/hire-a-helpr: in Español only the site header was Spanish.
- * @mutate src/pages/info/holidays/HolidayHire.tsx | const helpTitle = (h: { title: string }, i: number) => wl(`pub.hol.help${i}Title`, h.title); | const helpTitle = (h: { title: string }, _i: number) => h.title;
+ * @mutate src/pages/info/holidays/HolidayHire.tsx | const helpTitle = (h: { key: string; title: string }) => wl(`pub.hol.${h.key}Title`, h.title); | const helpTitle = (h: { title: string }, _i: number) => h.title;
  * @mutate src/pages/info/holidays/HolidayHire.tsx | {wl("pub.hol.postThis", "Post this job")} | Post this job
  *   #59 "Skip to content" skipped nothing on the public frame: #main-content holds the header, so the next Tab was
  *       "Helpr home" again. The skip link now moves focus to the page body under the header.
@@ -20,7 +20,7 @@
  * @mutate vercel.json |       "source": "/privacy-policy", |       "source": "/privacy-policy-old",
  * @mutate src/pages/info/HireTownPage.tsx |   // Walk 12-1 #44: re-render when the Spanish dictionary arrives or the footer switch flips the language.\n  useLanguage(); |
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { es } from "@/lib/i18n/es";
@@ -116,6 +116,10 @@ describe("walk 12-1 static pages in Spanish", () => {
   });
 
   it("#58 /holidays/hire-a-helpr in Español: title, intro, buttons, every job card and How it works are Spanish", async () => {
+    // The before-Christmas cards; the after-Christmas ones are in afterChristmas1226.test.tsx.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    onTestFinished(() => void vi.useRealTimers());
+    vi.setSystemTime(new Date("2026-12-10T18:00:00Z"));
     render(<MemoryRouter><HolidayHire /></MemoryRouter>);
     expect(screen.getByRole("heading", { level: 1, name: HOLIDAY_WORDS.hireTitle })).toBeTruthy();
     await act(async () => {

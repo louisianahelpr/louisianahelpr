@@ -22,6 +22,7 @@
  * @mutate src/pages/info/giftGuides/GiftGuideHelpr.tsx | new URLSearchParams({ mm: "1", | new URLSearchParams({ mx: "1",
  * @mutate src/pages/info/giftGuides/GiftGuideGiveawayCard.tsx | import { LOUISIANA_HELPR_FACEBOOK } from "@/content/giftGuideConstants"; | import { sponsorPage } from "@/content/sponsorPage"; const LOUISIANA_HELPR_FACEBOOK = sponsorPage.links.facebookPage;
  * @mutate vite.config.ts |               name: "sponsor-page-reads", |               name: "sponsor-page-reads-off",
+ * @mutate vite.config.ts |               name: "season-words", |               name: "season-words-off",
  * @mutate vite.config.ts |               name: "maps-link", |               name: "maps-link-off",
  * @mutate vite.config.ts |               priority: 18 /* rolldown | priority: 16 /* rolldown
  *
@@ -62,7 +63,10 @@ describe("the public pages carry no signed-in chunk (speed 11-20)", () => {
   // Guide speed 1124: the Hub's Directions helper has its own group, ranked above the Declutter groups that wanted it.
   const mapsGroup = groupOf("maps-link");
   const mapsTest = new RegExp(mapsGroup.match(/test:\s*\/(.*)\/,\s*\n/)?.[1] ?? "^$");
-  const won = (f: string) => test.test(`/x/${f}`) || sponsorTest.test(`/x/${f}`) || mapsTest.test(`/x/${f}`);
+  // Audit 2026-12-25: the after-season heads, read by /25days, /sponsor and the Hub; without their group /sponsor was 577 KB gz.
+  const seasonGroup = groupOf("season-words");
+  const seasonTest = new RegExp(seasonGroup.match(/test:\s*\/(.*)\/,\s*\n/)?.[1] ?? "^$");
+  const won = (f: string) => test.test(`/x/${f}`) || seasonTest.test(`/x/${f}`) || sponsorTest.test(`/x/${f}`) || mapsTest.test(`/x/${f}`);
 
   it("walks the real pages (floor: the pages, their reads and the deep link are reached)", () => {
     expect(reach.length).toBeGreaterThan(100);
@@ -75,6 +79,7 @@ describe("the public pages carry no signed-in chunk (speed 11-20)", () => {
   it("every signed-in-only module they reach is won by public-page-reads or sponsor-page-reads, or is a named one-page exception", () => {
     expect(group, "the public-page-reads group exists").not.toBe("");
     expect(sponsorGroup, "the sponsor-page-reads group exists").not.toBe("");
+    expect(priorityOf("season-words"), "the season-words group outranks the signed-in ones").toBeGreaterThan(priorityOf("sponsor-page-reads"));
     const loose = signedInReached.filter((f) => !won(f) && !ONE_PAGE_ONLY.includes(f));
     expect(loose).toEqual([]);
     // Two-way: each exception is still reached and still signed-in-only, and the group's test is not dead.

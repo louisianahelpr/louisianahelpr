@@ -26,7 +26,7 @@ import { SMALL_BIZ_CATEGORIES } from "@/content/giftGuideSmallBiz.mjs";
 import { HOLIDAY_LIGHTS } from "@/content/holidayHub/lights.mjs";
 import { HOLIDAY_EVENTS } from "@/content/holidayHub/events.mjs";
 
-const DAYS = ["2026-11-22", "2026-11-27", "2026-12-01", "2026-12-21"];
+const DAYS = ["2026-11-22", "2026-11-27", "2026-12-01", "2026-12-21", "2026-12-26", "2027-01-10"]; // the last two: after the giveaway ("ran from")
 const data = (await buildSeoData()) as SeoData;
 type Guide = { qa?: never[]; count: number };
 const guides = data.guides as unknown as Record<string, Guide>;

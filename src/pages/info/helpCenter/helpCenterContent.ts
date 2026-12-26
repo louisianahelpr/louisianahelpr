@@ -258,7 +258,8 @@ export const FAQ_SECTIONS: FaqSection[] = [
       },
       {
         q: "I came from a Facebook giveaway post. What is this site?",
-        a: "That post is our 25 Days of Louisiana Giveaways, run by the Louisiana Helpr Facebook page. This site is Louisiana Helpr, where Louisiana neighbors hire each other for local jobs and buy and sell used things on Declutter. How to enter is on the Facebook post. The giveaways and the local businesses giving prizes are on our 25 Days page (louisianahelpr.com/25days).",
+        // NEW-13 (audit 12-25): the giveaway ended December 25, so the answer no longer sends anyone to enter it.
+        a: "That post is from our 25 Days of Louisiana Giveaways, run by the Louisiana Helpr Facebook page. The giveaways ended December 25, 2026, and the winners are on our Facebook page. This site is Louisiana Helpr, where Louisiana neighbors hire each other for local jobs and buy and sell used things on Declutter. The businesses that gave prizes are on our 25 Days page (louisianahelpr.com/25days).",
       },
       {
         q: "Do I need an account to browse jobs?",

@@ -183,7 +183,7 @@ describe("item 5: the How Declutter works page", () => {
     // @mutate src/lib/i18n/esDeclVd2.ts | ¿Algo no está bien? | Reportar un problema
     expect(enDeclVd2["vd2.hiw.protect3"]).toContain(`"${enDeclBuy["dbuy.order.somethingWrong"]}"`);
     expect(esDeclVd2["vd2.hiw.protect3"]).toContain(`"${esDeclPanels["dbuy.order.somethingWrong"]}"`);
-    expect(enDeclVd2["vd2.hiw.step3"]).toBe("Your money goes to your bank 24 hours after the handover, or about 48 hours if the buyer never taps I got it.");
+    expect(enDeclVd2["vd2.hiw.step3"]).toBe("You’re paid about a day after the buyer says they got it, or two days after the handover if they don’t answer.");
     expect(enDeclVd2["vd2.hiw.sellerFee"]).toMatch(/^No seller fees\. The seller pays \$0/);
     const src = read("src/pages/declutter/DeclutterHowItWorks.tsx");
     expect(src).toContain('t("vd2.hiw.buyerFee", { pct: DECLUTTER_BUYER_FEE_PERCENT, cents: DECLUTTER_BUYER_FEE_FIXED_CENTS })');

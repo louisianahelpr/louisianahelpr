@@ -25,6 +25,7 @@ import { deviceProfile, type Rotation } from "./scenarios";
 import { payInChromium, payInPageAnsweringReturn } from "./stripeInChromium";
 import { countSignIn, mintAdminSession, resolveServiceKey } from "../../scripts/lib/adminSession.mjs";
 import { acceptCurrentTerms } from "../../scripts/lib/acceptCurrentTerms.mjs";
+import { publicText } from "../../scripts/lib/publicText.mjs";
 import { ensureTestAccountsEnrolled, isSharedTestAccount } from "../../scripts/lib/testAccountEnrolment.mjs";
 
 /**
@@ -430,7 +431,7 @@ export function announceUncovered(title: string, detail: string) {
   const summary = process.env.GITHUB_STEP_SUMMARY;
   if (summary) {
     try {
-      appendFileSync(summary, `- **${title}.** ${detail}\n`);
+      appendFileSync(summary, `- **${title}.** ${publicText(detail)}\n`);
     } catch {
       /* the ::warning:: above still lands */
     }

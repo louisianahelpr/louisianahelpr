@@ -86,8 +86,8 @@ const ALREADY_OVER = new Set(["session_not_found", "session_expired", "user_not_
  * An access token past its hour cannot call /logout (403 bad_jwt), so the
  * refresh token is traded for a new one first. When the page already used that
  * refresh token, GoTrue answers refresh_token_already_used and may or may not
- * have ended the session; `endAllFor` (CI only, where the job holds the shared
- * accounts' lock) then signs the account out everywhere, which certainly does.
+ * have ended the session; `endAllFor` (only from a job that holds the shared
+ * accounts' lock and says so) then signs the account out everywhere, which certainly does.
  */
 export async function endSession(rec, { endAllFor = null } = {}) {
   const logout = (token, scope) => post(`${rec.supabaseUrl}/auth/v1/logout?scope=${scope}`, rec.anonKey, { bearer: token });

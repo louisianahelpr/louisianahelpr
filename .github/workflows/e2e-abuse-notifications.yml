@@ -212,7 +212,7 @@ jobs:
       - name: Run the abuse & notification suites
         timeout-minutes: 52
         run: >
-          npx playwright test --project=${{ matrix.project }} --workers=1 --reporter=list,./e2e/reporters/skipReporter.ts
+          npx playwright test --project=${{ matrix.project }} --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts
           e2e/journeys/abuse e2e/journeys/notifications
           ${{ inputs.grep && format('-g "{0}"', inputs.grep) || '' }}
 
@@ -257,6 +257,8 @@ jobs:
       - name: Sign out every test session this job minted
         if: always()
         uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
 
   # A RED RUN HAS TO LAND SOMEWHERE. Added 2026-09-23 after e2e-abuse-notifications — along
   # with 13 other scheduled workflows — was found failing with nobody told.

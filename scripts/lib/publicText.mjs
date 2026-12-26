@@ -61,5 +61,7 @@ export function publicText(text) {
     .replace(/“[^”]*(?:”|$)/g, "“…”")
     .replace(/(^|[\s(=:[])'(?:\\.|[^'\\])*(?:'|$)/g, "$1'…'")
     .replace(/[^\s@"'<>()]+@[^\s@"'<>()]+\.[a-z]{2,}/gi, "…@…")
+    // Whole, or cut off at the end of the text. Before the phone rule, which would split one.
+    .replace(/[0-9a-f]{8}-(?:(?:[0-9a-f]{4}-){3}[0-9a-f]{12}|[0-9a-f-]{0,26}$)/gi, "…")
     .replace(/\+?\(?\d{3}\)?[-. ]?\d{3}[-. ]?\d{4}\b/g, "…");
 }

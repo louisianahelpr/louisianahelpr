@@ -90,6 +90,8 @@ jobs:
       - name: Sign out every test session this job minted
         if: always()
         uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
 
   # A red run lands in a `nightly-red` issue (closed by the next green run).
   # Same shape as every other scheduled workflow

@@ -10,6 +10,7 @@ import { join } from "node:path";
 import { fitJobTitle } from "../scripts/lib/jobTextBounds.mjs";
 import { countSignIn, mintAdminSession, resolveServiceKey } from "../scripts/lib/adminSession.mjs";
 import { pathsByJob, rowStillNames, withoutPaths, type ProofRow } from "./proofPhotoTeardown";
+import { publicText } from "../scripts/lib/publicText.mjs";
 import { srFetch } from "./serviceRoleFetch";
 import { photoAskName } from "./photoAskName";
 import { settleJobForward } from "../scripts/e2e/settleForward.mjs";
@@ -274,7 +275,7 @@ function announceUncovered(title: string, detail: string) {
   const summary = process.env.GITHUB_STEP_SUMMARY;
   if (summary) {
     try {
-      appendFileSync(summary, `- **${title}.** ${detail}\n`);
+      appendFileSync(summary, `- **${title}.** ${publicText(detail)}\n`);
     } catch {
       // A summary file we cannot write is not a reason to fail the run; the
       // ::warning:: above still lands.

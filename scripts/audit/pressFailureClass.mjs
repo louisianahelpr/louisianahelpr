@@ -291,9 +291,9 @@ export function landingSettled(samples, quietMs) {
 }
 export const LANDING_QUIET_MS = 1500;
 
-/** How a log line names a control: its label, or on an admin screen (labels there are members' names) its place on the page. */
+/** How a log line names a control: its label, or for a signed-in persona (whose screens show members' names) its place on the page. */
 export function logLabel(persona, label, path) {
-  return persona === "admin" ? `control at ${path || "unknown path"}` : `"${label}"`;
+  return persona !== "anon" ? `control at ${path || "unknown path"}` : `"${label}"`;
 }
 
 /**
@@ -311,9 +311,10 @@ export function logLabel(persona, label, path) {
  * full, under the row's summary line. Documented skips and passes stay in
  * coverage.md only: they are not what a red is made of.
  *
- * AN ADMIN ROW NAMES NO LABEL (SEC-01, 2026-12-25). The log of a public repo is
- * public, and on the admin screens a control's label is often a member's name.
- * Those rows print where the control is on the page and a reason with every
+ * A SIGNED-IN ROW NAMES NO LABEL (SEC-01, 2026-12-25). The log of a public repo
+ * is public, and a control's label is often a member's name: an admin's rows, a
+ * message thread, an applicant. Only the signed-out persona, which sees what any
+ * visitor sees, keeps its labels. The other rows print where the control is on the page and a reason with every
  * quoted screen text removed; the label is in the leg's encrypted evidence.
  *
  * @param {{ route: string, persona: string, controls: readonly { chain?: readonly string[], result?: string, why?: string }[], documented: ReadonlySet<string>, max?: number }} a
@@ -324,7 +325,7 @@ export function rowDetailLines({ route, persona, controls, documented, max = 700
   for (const c of controls ?? []) {
     const kind = c.result === "FAIL" ? "FAIL" : c.result === "SKIP" && !documented.has(c.why ?? "") ? "UNDOCUMENTED SKIP" : null;
     if (!kind) continue;
-    const said = persona === "admin" ? publicText(c.why) : String(c.why ?? "");
+    const said = persona !== "anon" ? publicText(c.why) : String(c.why ?? "");
     const why = said.replace(/\s+/g, " ").slice(0, max);
     out.push(`[${route} ${persona}]   ${kind} ${logLabel(persona, (c.chain ?? []).join(" › "), c.path)} — ${why}`);
   }

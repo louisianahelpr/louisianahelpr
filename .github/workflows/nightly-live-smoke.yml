@@ -135,7 +135,7 @@ jobs:
         # Under the 20-min cap minus headroom (src/test/lockedLongStepsKeepEvidence.test.ts),
         # so a hung run still keeps its log and the artifact step below.
         timeout-minutes: 12
-        run: npx playwright test --project=canary --workers=1 --reporter=list,./e2e/reporters/skipReporter.ts
+        run: npx playwright test --project=canary --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts
       - name: Backend request budget (Q104)
         # Same spec, same budget as the hourly canary (e2e/request-budgets.json).
         if: ${{ !cancelled() }}
@@ -154,6 +154,8 @@ jobs:
       - name: Sign out every test session this job minted
         if: always()
         uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
 
   notify:
     name: Report the smoke's result

@@ -26,16 +26,16 @@ describe("the press log names every failure and every undocumented skip (#1582)"
   it("prints all failures, not the first four, with the full reason", () => {
     const long = "NOT CLICKABLE (covered): " + "x".repeat(580);
     const controls = Array.from({ length: 6 }, (_, i) => ({ chain: ["Menu", `Item ${i}`], result: "FAIL", why: i === 5 ? long : `no observable change ${i}` }));
-    const lines = rowDetailLines({ route: "/posts", persona: "customer", controls, documented });
+    const lines = rowDetailLines({ route: "/posts", persona: "anon", controls, documented });
     expect(lines).toHaveLength(6);
     expect(lines[5]).toContain(long);
-    expect(lines[0]).toBe('[/posts customer]   FAIL "Menu › Item 0" — no observable change 0');
+    expect(lines[0]).toBe('[/posts anon]   FAIL "Menu › Item 0" — no observable change 0');
   });
 
   it("prints an undocumented skip with its reason, and never a documented skip or a pass", () => {
     const lines = rowDetailLines({
       route: "/profile?tab=notifications",
-      persona: "customer",
+      persona: "anon",
       documented,
       controls: [
         { chain: ["Push"], result: "SKIP", why: "a reason nobody documented" },
@@ -43,7 +43,7 @@ describe("the press log names every failure and every undocumented skip (#1582)"
         { chain: ["Back"], result: "PASS", why: "" },
       ],
     });
-    expect(lines).toEqual(['[/profile?tab=notifications customer]   UNDOCUMENTED SKIP "Push" — a reason nobody documented']);
+    expect(lines).toEqual(['[/profile?tab=notifications anon]   UNDOCUMENTED SKIP "Push" — a reason nobody documented']);
   });
 
   it("the harness prints those lines for every row, judged against its own DOCUMENTED_SKIPS", () => {

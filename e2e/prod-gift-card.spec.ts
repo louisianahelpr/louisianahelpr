@@ -18,6 +18,7 @@ import {
 } from "./giftCardLedger";
 import { fitJobTitle, runTag } from "../scripts/lib/jobTextBounds.mjs";
 import { countSignIn, mintAdminSession, resolveServiceKey } from "../scripts/lib/adminSession.mjs";
+import { publicText } from "../scripts/lib/publicText.mjs";
 import { srFetch } from "./serviceRoleFetch";
 
 // THE GIFT CARD JOURNEY, against PRODUCTION, on a Stripe TEST key (SC-005).
@@ -94,7 +95,7 @@ function announceUncovered(title: string, detail: string) {
   const summary = process.env.GITHUB_STEP_SUMMARY;
   if (summary) {
     try {
-      appendFileSync(summary, `- **${title}.** ${detail}\n`);
+      appendFileSync(summary, `- **${title}.** ${publicText(detail)}\n`);
     } catch {
       // The ::warning:: above still lands; an unwritable summary is not a test failure.
     }

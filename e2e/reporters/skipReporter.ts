@@ -5,11 +5,13 @@
  * green"). On 2026-09-23 the nightly prod-audit skipped 17 tests for missing
  * prod fixtures and reported green.
  *
- * It also prints each FAILURE's reason as it happens. `list` keeps them all for the end, so a leg killed by its step
+ * It also prints each FAILURE's reason as it happens. The other reporter keeps them all for the end, so a leg killed by its step
  * limit (prod-audit legs 1-3, #2245) left only a row of crosses and no reason in the log.
  *
  * Additive: it prints nothing for a passing test, so run it NEXT TO the normal reporter:
- *   npx playwright test … --reporter=list,./e2e/reporters/skipReporter.ts
+ *   npx playwright test … --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts
+ * The log and the run summary are public, so what a spec or an error says goes
+ * through publicError (SEC-01).
  * A `--reporter` flag REPLACES the config's reporters, so every CI invocation
  * must name this one too; src/test/e2eSkipsAreJustified.test.ts checks that.
  *
@@ -27,6 +29,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { sitesInSource, toRepoPath, type SkipSite } from "../skipSites";
 import { entriesFor } from "../skipAllowlist";
+import { publicError } from "./publicReporter";
 
 interface Judged {
   test: string;
@@ -54,7 +57,7 @@ export function judgeSkip(
         : "skipped with no skip call — the test never ran (maxFailures, interruption, or a harness bug)",
     };
   }
-  const reason = ann.description ?? "";
+  const reason = publicError(ann.description, ann.location?.file);
   if (!ann.location) {
     return { where: "(no location)", reason, verdict: "failure", why: "skip carries no source location, so it cannot be matched to a justified site" };
   }
@@ -71,13 +74,12 @@ export function judgeSkip(
 
 /** Why one attempt failed, short enough to read in a CI log; null for a pass, a skip or an expected failure. */
 export function failureNote(
-  test: { expectedStatus: string; titlePath: () => string[] },
-  result: { status: string; retry: number; errors: { message?: string; value?: string }[] },
+  test: { expectedStatus: string; titlePath: () => string[]; location?: { file: string } },
+  result: { status: string; retry: number; errors: { message?: string; value?: string; stack?: string }[] },
 ): string | null {
   if (result.status === "skipped" || result.status === test.expectedStatus) return null;
   const why = result.errors
-    // eslint-disable-next-line no-control-regex
-    .map((e) => (e.message ?? e.value ?? "").replace(/\u001b\[[0-9;]*m/g, "").trim())
+    .map((e) => publicError(e.message ?? e.value, test.location?.file, e.stack))
     .filter(Boolean)
     .map((m) => (m.length > 700 ? `${m.slice(0, 700)}...` : m))
     .join("\n");

@@ -44,6 +44,30 @@ export function scopeVideoDurationProblem(seconds: number | null): string | null
   return null;
 }
 
+export const SCOPE_VIDEO_UNREADABLE = "We couldn’t read that video. Try another clip.";
+
+/**
+ * The clip without the place it was filmed (SEC-03), or null when it is not a video this can read. job-photos is
+ * public, so the tags come off before the clip leaves the phone; the server checks every stored video too
+ * (supabase/functions/photo-clean), for an older app. The picture and sound are not touched.
+ */
+export async function withoutPlace(file: File): Promise<File | null> {
+  // Loaded only when someone picks a video.
+  const { TagBlanker } = await import("../../supabase/functions/_shared/photoMetadata");
+  try {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const blanker = new TagBlanker();
+    blanker.push(bytes); // empties the tags in `bytes` itself
+    if (!blanker.end()) return null;
+    blanker.cut(bytes); // and any track that is not picture or sound
+    return blanker.changed ? new File([bytes], file.name, { type: file.type, lastModified: file.lastModified }) : file;
+  } catch (err) {
+    // The phone could not hand the clip over (deleted, or still in the cloud): the person is asked for another.
+    console.warn("[scope video] could not be read", err);
+    return null;
+  }
+}
+
 /**
  * The clip's length in seconds, read from its metadata, or null when the
  * browser cannot read it within `timeoutMs` (an unreadable container is not

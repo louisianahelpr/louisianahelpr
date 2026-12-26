@@ -61,7 +61,7 @@ async function mintItem(api: APIRequestContext, seller: Session, marker: string,
   });
   for (let i = 0; i < 3; i++) {
     const path = `${seller.user.id}/declutter/${id}/fixture${i}.png`;
-    const up = await api.post(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
+    const up = await api.post(`${SUPABASE_URL}/functions/v1/photo-upload/${BUCKET}/${path}`, {
       headers: { ...rest(seller, { "Content-Type": "image/png", "x-upsert": "false", "cache-control": "max-age=31536000" }) },
       data: PIXEL,
     });

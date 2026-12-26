@@ -21,6 +21,7 @@ import {
   resolveAvatarContentType,
   sweepSupersededAvatars,
 } from "../_shared/storageKeys.ts";
+import { cleanMedia } from "../_shared/photoMetadata.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -652,9 +653,18 @@ async function completeSignup(req: Request, claim: NoSessionClaim): Promise<Resp
     // of the file (a 400, not the "try again" 502), and nothing is written.
     const licenseDoc = licenseBase64 ? credentialDocument(licenseContentType, licenseExt) : null;
     const insuranceDoc = insuranceBase64 ? credentialDocument(insuranceContentType, insuranceExt) : null;
+    // SEC-03: the file as it is stored, with no GPS position or other hidden tags. This function used to keep a photo's
+    // bytes as they came, and 8 members' public profile photos carried where they were taken. null = a photo that
+    // cannot be read, so nobody can say what is in it: refused with the unsupported types, never stored as it is.
+    const storedBytes = (base64: string, contentType: string): Uint8Array | null => {
+      const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
+      return contentType.startsWith("image/") ? cleanMedia(bytes).bytes : bytes;
+    };
+    const licenseBytes = licenseBase64 && licenseDoc ? storedBytes(licenseBase64, licenseDoc.contentType) : null;
+    const insuranceBytes = insuranceBase64 && insuranceDoc ? storedBytes(insuranceBase64, insuranceDoc.contentType) : null;
     const unsupportedDocs = [
-      licenseBase64 && !licenseDoc ? "license" : null,
-      insuranceBase64 && !insuranceDoc ? "insurance document" : null,
+      licenseBase64 && !licenseBytes ? "license" : null,
+      insuranceBase64 && !insuranceBytes ? "insurance document" : null,
     ].filter(Boolean);
     if (unsupportedDocs.length > 0) {
       return new Response(
@@ -687,7 +697,8 @@ async function completeSignup(req: Request, claim: NoSessionClaim): Promise<Resp
     // the three reproductions are in that file's header.
     if (avatarBase64) {
       const resolvedType = resolveAvatarContentType(avatarContentType, avatarExt);
-      if (!resolvedType) {
+      const avatarBytes = resolvedType ? storedBytes(avatarBase64, resolvedType) : null;
+      if (!resolvedType || !avatarBytes) {
         // A permanent property of the file, not a transient failure — so it
         // must NOT fall through to the "couldn't save it, try again" 502
         // below, which would send the user round a loop that cannot succeed.
@@ -701,7 +712,6 @@ async function completeSignup(req: Request, claim: NoSessionClaim): Promise<Resp
       }
 
       const avatarPath = avatarObjectKey(userId, resolvedType);
-      const avatarBytes = Uint8Array.from(atob(avatarBase64), (c) => c.charCodeAt(0));
       const { error: avatarErr } = await supabase.storage
         .from("avatars")
         .upload(avatarPath, avatarBytes, {
@@ -729,9 +739,8 @@ async function completeSignup(req: Request, claim: NoSessionClaim): Promise<Resp
     // user-documents bucket is private — store the PATH (not full URL) so
     // we can generate signed URLs at display time. Admin/owner read access
     // is enforced by the bucket's owner-or-admin RLS policy.
-    if (licenseBase64 && licenseDoc) {
+    if (licenseDoc && licenseBytes) {
       const licensePath = `${userId}/credentials/license-${Date.now()}.${licenseDoc.ext}`;
-      const licenseBytes = Uint8Array.from(atob(licenseBase64), (c) => c.charCodeAt(0));
       const { error: licErr } = await supabase.storage
         .from("user-documents")
         .upload(licensePath, licenseBytes, {
@@ -747,9 +756,8 @@ async function completeSignup(req: Request, claim: NoSessionClaim): Promise<Resp
     }
 
     // 2c. Upload insurance document (if provided)
-    if (insuranceBase64 && insuranceDoc) {
+    if (insuranceDoc && insuranceBytes) {
       const insurancePath = `${userId}/credentials/insurance-${Date.now()}.${insuranceDoc.ext}`;
-      const insuranceBytes = Uint8Array.from(atob(insuranceBase64), (c) => c.charCodeAt(0));
       const { error: insErr } = await supabase.storage
         .from("user-documents")
         .upload(insurancePath, insuranceBytes, {

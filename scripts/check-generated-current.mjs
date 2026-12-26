@@ -420,6 +420,7 @@ export const WRITES_NOT_COMMITTED = {
   "scripts/lib/landPostMergeReset.mjs": "land.sh only, after the rebase: puts the postMerge outputs (whole-tree totals) back to origin/main's bytes, and in docs/OPEN.md only their generated blocks, so a landing never carries them; staleness-watch.yml regenerates them on main",
   "scripts/lib/landRecount.mjs": "land.sh only, after the rebase: writes the value an exact-count guard measured into that guard's constant, which land.sh commits with the refresh; the guard itself checks the number",
   "scripts/storage-backup.mjs": "Q147: downloaded storage files + manifest.json into the db-backup runner's out/storage (encrypted into the CI artifact, never a repo file)",
+  "scripts/photo-location-clean.mjs": "SEC-03: with --apply, a private copy of each original photo and cleaned.jsonl in --backup-dir (refused inside a git checkout); never a repo file",
   "scripts/backup-coverage.mjs": "#2668: prod row counts (counts-before.json / counts-after.json) on the db-backup runner, read by its verify step; never a repo file",
   "scripts/rollback/rollback.mjs": "timing log to ~/.lh-rollback/timing.jsonl (outside the repo); in a LIVE migration rollback only, the new revert migration it stamps, which the operator commits (docs/RUNBOOK-rollback.md)",
   "scripts/audit-capture.mjs": "screenshots to ~/lh-audit-shots",

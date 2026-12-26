@@ -4,8 +4,13 @@
  *
  * @mutate src/pages/post-job/useJobMediaUpload.ts | let missing = imageFiles.length - photoUrls.length; | let missing = 0;
  */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
+
+/** A real clip: one that cannot be read is refused when it is picked (SEC-03). */
+const CLIP = new Uint8Array(readFileSync(resolve(__dirname, "../../test/fixtures/photoLocation/phone.mov")));
 
 const uploads = vi.hoisted(() => ({ list: [] as Array<{ bucket: string; path: string }>, failPaths: 0 }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }) }));
@@ -58,7 +63,7 @@ describe("JOB-075: one scope-video upload", () => {
   it("photos then video, as useJobSubmit calls them, send the video once", async () => {
     const { result } = renderHook(() => useJobMediaUpload());
     await act(async () => {
-      await result.current.handleVideoSelect(pick([new File(["v"], "clip.mp4", { type: "video/mp4" })]));
+      await result.current.handleVideoSelect(pick([new File([CLIP], "clip.mp4", { type: "video/mp4" })]));
     });
     expect(result.current.scopeVideoFile).not.toBeNull();
     await act(async () => {

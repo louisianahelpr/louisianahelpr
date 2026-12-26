@@ -28,7 +28,8 @@ import { resetSharedMocks } from "./mocks/shared";
 import { stubSignupCapRead } from "./mocks/signupCapFetch";
 
 const USER_ID = "33333333-3333-3333-3333-333333333333";
-const BYTES = "AAAAAAAA";
+/** A real 1x1 PNG: a photo the function cannot read is refused (SEC-03). */
+const BYTES = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPg5OQEAAA6ABztCJuOAAAAAElFTkSuQmCC";
 
 async function load(): Promise<EdgeHarness> {
   setEnv({

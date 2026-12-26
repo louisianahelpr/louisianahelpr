@@ -5,6 +5,8 @@
  *   POST { action: "upload_url", request_id }  the buyer's next slot: { path, token } for one signed upload.
  *   POST { action: "confirm", path }           reads the file's own first bytes (imageKindFromBytes); only a PNG, JPEG or
  *                                              WebP is marked checked, anything else is deleted (photo_not_an_image).
+ *                                              Its GPS position and other hidden tags come off first (SEC-03), so the
+ *                                              other side is never given a link to a photo that still has them.
  *   POST { action: "remove", path }            gives back the slot of an upload that failed (never a checked photo).
  *   POST { action: "view", request_ids }       10-minute links, only for paths shop_custom_request_photo_paths gives this
  *                                              caller (the request's buyer or the shop's owner).
@@ -19,6 +21,7 @@ import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
 import { requireFeature } from "../_shared/featureSwitch.ts";
 import { imageKindFromBytes, SNIFF_BYTES } from "../_shared/digitalFileCheck.ts";
+import { cleanStoredPhoto } from "../_shared/cleanStoredPhoto.ts";
 
 const BUCKET = "shop-request-photos";
 const VIEW_SECONDS = 600;
@@ -159,7 +162,11 @@ serve(async (req) => {
       }
       const head = await readHead(admin, path);
       if (!head) return json({ error: "photo_not_uploaded" }, 400);
-      if (!imageKindFromBytes(head)) {
+      const kind = imageKindFromBytes(head);
+      const contentType = `image/${kind === "jpg" ? "jpeg" : kind}`;
+      const cleaned = kind ? await cleanStoredPhoto(admin.storage.from(BUCKET), { path, contentType }) : null;
+      if (cleaned?.outcome === "gone") return json({ error: "photo_not_uploaded" }, 400);
+      if (!cleaned || cleaned.outcome === "unreadable" || cleaned.outcome === "too_big") {
         await dropPhoto(admin, path);
         return json({ error: "photo_not_an_image" }, 400);
       }

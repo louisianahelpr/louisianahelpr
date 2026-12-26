@@ -3907,6 +3907,54 @@ export type Database = {
           },
         ]
       }
+      photo_clean_queue: {
+        Row: {
+          attempts: number
+          bucket_id: string
+          by_server: boolean
+          claimed_at: string | null
+          name: string
+          queued_at: string
+          replaced_version: string | null
+          version: string | null
+        }
+        Insert: {
+          attempts?: number
+          bucket_id: string
+          by_server?: boolean
+          claimed_at?: string | null
+          name: string
+          queued_at?: string
+          replaced_version?: string | null
+          version?: string | null
+        }
+        Update: {
+          attempts?: number
+          bucket_id?: string
+          by_server?: boolean
+          claimed_at?: string | null
+          name?: string
+          queued_at?: string
+          replaced_version?: string | null
+          version?: string | null
+        }
+        Relationships: []
+      }
+      photo_upload_door: {
+        Row: {
+          closed_at: string | null
+          id: boolean
+        }
+        Insert: {
+          closed_at?: string | null
+          id?: boolean
+        }
+        Update: {
+          closed_at?: string | null
+          id?: boolean
+        }
+        Relationships: []
+      }
       declutter_photo_purge_queue: {
         Row: {
           attempts: number
@@ -24026,6 +24074,29 @@ export type Database = {
         Args: { p_new_user_id: string; p_referral_code: string }
         Returns: boolean
       }
+      photo_clean_done: {
+        Args: { p_bucket: string; p_name: string; p_rewritten: boolean; p_version: string }
+        Returns: string
+      }
+      photo_clean_due: {
+        Args: { p_limit?: number }
+        Returns: {
+          attempts: number
+          bucket_id: string
+          cache_control: string
+          mimetype: string
+          name: string
+          version: string
+        }[]
+      }
+      photo_clean_still_due: { Args: { p_bucket: string; p_name: string; p_version: string }; Returns: boolean }
+      photo_direct_upload_refused: { Args: { p_bucket: string; p_metadata: Json }; Returns: boolean }
+      photo_upload_allowed: {
+        Args: { p_bucket: string; p_mimetype: string; p_name: string; p_size: number; p_upsert: boolean }
+        Returns: string
+      }
+      photo_upload_stored: { Args: { p_bucket: string; p_name: string; p_owner: string }; Returns: undefined }
+      photo_waits_for_cleaning: { Args: { p_bucket: string; p_name: string }; Returns: boolean }
       profile_handle_base: { Args: { p_full_name: string }; Returns: string }
       profile_handle_pick: {
         Args: { p_full_name: string; p_lock?: boolean; p_user_id: string }

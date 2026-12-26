@@ -43,6 +43,13 @@ const UPSERT_BUT_VERSIONED = [
   "supabase/functions/complete-signup/index.ts#2", // insurance-${Date.now()}
 ];
 
+/** SEC-03: a door or a cleaner writes a file with the cache time its uploader chose, never one of its own. EXACT. */
+const PASSES_ON_THE_UPLOADERS = [
+  "supabase/functions/_shared/cleanStoredPhoto.ts#0", // the same path, after the location is taken out (an upsert)
+  "supabase/functions/photo-upload/index.ts#0", // the app's own upload, forwarded
+];
+
+const PASSED_ON = /cacheControl\s*:\s*cacheSeconds\(/;
 const YEAR = /cacheControl\s*:\s*(IMMUTABLE_OBJECT_CACHE_CONTROL|["']31536000["'])/;
 const HOUR = /cacheControl\s*:\s*(MUTABLE_OBJECT_CACHE_CONTROL|["']3600["'])/;
 
@@ -71,7 +78,12 @@ function sites() {
 }
 
 describe("storage uploads set cacheControl (Q655)", () => {
-  const all = sites();
+  const everySite = sites();
+  const all = everySite.filter((s) => !PASSES_ON_THE_UPLOADERS.includes(s.id));
+
+  it("a forwarded upload keeps the uploader's cache time (list exact)", () => {
+    expect(everySite.filter((s) => PASSED_ON.test(s.call)).map((s) => s.id).sort()).toEqual(PASSES_ON_THE_UPLOADERS);
+  });
 
   it("finds the upload sites", () => {
     // 20 measured on 2026-09-27; far fewer means the scan broke.

@@ -567,6 +567,13 @@ function rewriteExternalImports(src: string): string {
     `import $1{$2} from "../../../supabase/functions/_shared/digitalFileCheck.ts";`,
   );
 
+  // SEC-03: `_shared/photoMetadata.ts` has ZERO imports and `_shared/cleanStoredPhoto.ts` imports only it (its bucket is
+  // a parameter), so the REAL modules serve: what they take out of a photo is the behaviour under test.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/(photoMetadata|cleanStoredPhoto)\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/$2.ts";`,
+  );
+
   // Refund notice (Q1714): `_shared/refundNotice.ts` imports only zero-import
   // modules (caughtMessage, functionFetch; the email goes through the global
   // `fetch` at call time), so

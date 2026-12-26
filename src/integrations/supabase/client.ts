@@ -7,6 +7,7 @@ import { withDeviceClockExpiry } from '@/lib/sessionClockSkew';
 import { withEntryAuthHandoff } from '@/lib/entryAuthHandoff';
 import { signOutAwareFetch } from '@/lib/signOutAbort';
 import { noteReachableFetch } from '@/lib/connectivity';
+import { photoUploadFetch } from './photoUploadFetch';
 import { termsGateFetch } from '@/lib/termsGate';
 import { twoStepFetch } from '@/lib/twoStep';
 import { defaultAuthStorageKey, guardSignedInRequests, noteAuthState, sessionVanishedPending, storedSessionIsRefreshable, takeHeldSinceRefresh } from '@/lib/signedInRequestGuard';
@@ -133,7 +134,8 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
       storage: authStorage,
       storageKey: defaultAuthStorageKey(SUPABASE_URL),
       // noteReachableFetch: any answered request flips a wrong "offline" back at once (src/lib/connectivity.ts).
-      fetchImpl: noteReachableFetch(signOutAwareFetch),
+      // photoUploadFetch: a photo goes to storage through photo-upload, which takes its location out first (SEC-03).
+      fetchImpl: photoUploadFetch(noteReachableFetch(signOutAwareFetch)),
       onHeld: reportHeld,
       onVanished: () => finishVanishedSignOut(),
     })), () => recheckTwoStep()),

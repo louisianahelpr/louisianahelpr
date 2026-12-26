@@ -54,8 +54,9 @@ function callText(src: string, open: number): string {
 }
 
 // An object write URL: /storage/v1/object/<bucket>/<path>, not one of the
-// read/admin sub-routes (list, sign, public, authenticated, info, move, copy).
-const OBJECT_URL = /\/storage\/v1\/object\/(?!(?:list|sign|public|authenticated|info|move|copy|upload)\/)([a-z0-9-]+|\$\{[^}]+\})\/[^`"'\s]*/g;
+// read/admin sub-routes (list, sign, public, authenticated, info, move, copy);
+// or photo-upload, which stores the file with the same header (SEC-03).
+const OBJECT_URL = /\/(?:storage\/v1\/object|functions\/v1\/photo-upload)\/(?!(?:list|sign|public|authenticated|info|move|copy|upload)\/)([a-z0-9-]+|\$\{[^}]+\})\/[^`"'\s]*/g;
 // The call the URL is the first argument of, opened on the same line.
 const CALL_OPEN = /(?:\bfetch|\.post|\.put|\bcall)\(\s*(?:["'](?:POST|PUT)["']\s*,\s*)?[^()\n]*$/;
 

@@ -24,7 +24,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from "node:crypto";
-import { closeSync, createReadStream, createWriteStream, lstatSync, mkdirSync, mkdtempSync, openSync, readSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, createReadStream, createWriteStream, fstatSync, lstatSync, mkdirSync, mkdtempSync, openSync, readSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { extname, isAbsolute, join, relative, resolve } from "node:path";
 import { pipeline } from "node:stream/promises";
@@ -76,23 +76,27 @@ export async function encryptFile(from, to, passphrase) {
 }
 
 export async function decryptFile(from, to, passphrase) {
-  const size = statSync(from).size;
   const head = Buffer.alloc(MAGIC.length + 28);
   const tag = Buffer.alloc(TAG);
-  if (size < head.length + TAG) throw new Error(`${from} is not a sealed evidence file`);
+  // One open file for the size, the header, the tag and the body, so all four are read from the same file.
   const fd = openSync(from, "r");
   try {
+    const { size } = fstatSync(fd);
+    if (size < head.length + TAG) throw new Error(`${from} is not a sealed evidence file`);
     readSync(fd, head, 0, head.length, 0);
     readSync(fd, tag, 0, TAG, size - TAG);
+    await decryptBody({ from, fd, head, tag, end: size - TAG - 1, to, passphrase });
   } finally {
     closeSync(fd);
   }
+}
+
+async function decryptBody({ from, fd, head, tag, end, to, passphrase }) {
   if (!head.subarray(0, MAGIC.length).equals(MAGIC)) throw new Error(`${from} is not a sealed evidence file`);
   const salt = head.subarray(MAGIC.length, MAGIC.length + 16);
   const decipher = createDecipheriv("aes-256-gcm", keyFor(passphrase, salt), head.subarray(MAGIC.length + 16));
   decipher.setAuthTag(tag);
-  const end = size - TAG - 1;
-  const body = end >= head.length ? createReadStream(from, { start: head.length, end }) : (async function* () {})();
+  const body = end >= head.length ? createReadStream("", { fd, autoClose: false, start: head.length, end }) : (async function* () {})();
   await pipeline(body, decipher, createWriteStream(to, { mode: 0o600 }));
 }
 

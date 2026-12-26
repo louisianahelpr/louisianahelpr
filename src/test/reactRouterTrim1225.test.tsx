@@ -9,7 +9,7 @@
 // @mutate scripts/perf/trimReactRouter.mjs | find: "function PrefetchPageLinks({ page, ...linkProps }) {", | find: "function PrefetchPageLinks(props) {",
 // @mutate scripts/perf/trimReactRouter.mjs |     if (at === -1 \|\| code.indexOf(find, at + 1) !== -1) |     if (code.indexOf(find, at + 1) !== -1)
 // @mutate vite.config.ts |     routerWithoutFramework(),\n | \n
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import MagicString from "magic-string";
@@ -17,7 +17,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { isReactRouterCore, trimReactRouter } from "../../scripts/perf/trimReactRouter.mjs";
 import { blankComments } from "./helpers/blankNonCode";
-import { trackedFiles } from "./helpers/trackedFiles";
+import { readdirSync, trackedFiles } from "./helpers/trackedFiles";
 
 const ROOT = join(__dirname, "../..");
 const DIR = join(ROOT, "node_modules/react-router/dist/production");

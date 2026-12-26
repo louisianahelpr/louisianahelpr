@@ -16,6 +16,7 @@
 // @mutate scripts/perf/entryRouteDeps.mjs |     if (PAGE_LISTS_CHUNK_RE.test(filename)) return []; |     void 0;
 // @mutate scripts/perf/pageLists.mjs |       return opened > route.split(`</${g}>`).length - 1; |       return opened >= 0;
 // @mutate scripts/perf/pageLists.mjs |     if (keep.has(specifier) \|\| same.some((p) => gate(p.name))) continue; |     if (keep.has(specifier)) continue;
+// @mutate scripts/perf/pageLists.mjs | .test(specifier)) throw new Error( | .test(specifier)) void new Error(
 // @mutate src/boot/pageImport.ts |   const page = load(); |   const page = new Promise<T>(() => {});
 // @mutate src/boot/pageImport.ts |       for (const key of waiting) { |       for (const key of [] as string[]) {
 // @mutate src/boot/pageImport.ts | \n\nloadPageLists();\n | \n
@@ -73,6 +74,13 @@ describe("which pages' lists leave main's chunk", () => {
 
 describe("the build's rewrite of App.tsx", () => {
   const { code } = rewritePageImports(app, moved, MagicString);
+
+  it("writes only a plain page path into the code, never one that could end the string", () => {
+    expect(pageListsModule(new Set(["./pages/a-b/C_1"]))).toContain('"./pages/a-b/C_1": () => import("../pages/a-b/C_1"),');
+    for (const s of ["pages/A", "/pages/A", './A"); evil("', "./A\\", "./A\n", "./A\u2028", "./A</script>", "./"]) {
+      expect(() => pageListsModule(new Set([s])), JSON.stringify(s)).toThrow(/unusable page path/);
+    }
+  });
 
   it("routes each moved page through pageImport and nothing else, on the same lines", () => {
     expect(code.split("\n")).toHaveLength(app.split("\n").length);

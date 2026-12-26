@@ -450,6 +450,7 @@ describe("Q139: a restated notification producer keeps the links the database wr
       "20261222070201_saved_addresses.sql",
       // Audit 12-25, not links: words with no em dash; the back-out email's words and its one-email rule; the email list;
       // the poster's payment text kind; who the crew payout notice goes to.
+      "20261226052635_export_my_data_visits_returns_funnel.sql",
       "20261226052717_member_notices_without_dashes.sql",
       "20261226052718_backout_email_says_what_is_true.sql",
       "20261226052720_must_act_notices_are_emailed.sql",

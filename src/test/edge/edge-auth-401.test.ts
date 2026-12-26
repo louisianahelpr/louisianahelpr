@@ -153,7 +153,8 @@ describe("Q255 — every JWT-verifying edge function answers an auth failure wit
   });
 
   const cases: Array<{ label: string; setup: () => void; headers: Record<string, string> }> = [
-    { label: "an invalid bearer (getUser errors)", setup: () => { scenario.authUser = null; scenario.authError = { message: "invalid JWT" }; }, headers: { Authorization: "Bearer nope" } },
+    // 403 is what the auth server answers to a bad token. photo-upload reads it: no status means the server did not answer (503).
+    { label: "an invalid bearer (getUser errors)", setup: () => { scenario.authUser = null; scenario.authError = { message: "invalid JWT", status: 403 }; }, headers: { Authorization: "Bearer nope" } },
     { label: "a bearer that resolves to no user", setup: () => { scenario.authUser = null; scenario.authError = null; }, headers: { Authorization: "Bearer gone" } },
     { label: "no Authorization header", setup: () => { scenario.authUser = null; scenario.authError = null; }, headers: {} },
   ];

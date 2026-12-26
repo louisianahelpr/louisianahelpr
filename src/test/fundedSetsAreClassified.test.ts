@@ -110,6 +110,9 @@ const CAPTURED = [
   // FTU-0243 (20261209120006): the too-late offer notice's wording only. A held card has its own branch ("your card
   // isn't charged"); the funded triple is CAPTURED money, whose refund notice names the amounts. Nothing else reads it.
   "expire_unanswered_offers",
+  // MSG-05 (20261226052720): whether a "Dispute decided" notice is also emailed. It names the two states a settlement
+  // starts from (EXECUTABLE_PAYMENT_STATES); a held card has no captured money to settle, so its decision is emailed.
+  "email_jobs_notice",
 ] as const;
 
 /** Trigger WHENs (newest CREATE TRIGGER of each name) that read the funded set: all four are the Helpr fan-outs. */

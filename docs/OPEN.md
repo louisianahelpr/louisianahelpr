@@ -6,7 +6,7 @@ Items for areas that have not launched (Homes / Rentals, Quotes, Shops) live in 
 **Open work — start here** (Q58). docs/OPEN.md is the ONE open-work list.
 Numbers for everything we test: **[docs/SCOREBOARD.md](SCOREBOARD.md)**.
 
-- **Open: 124** (52 to do, 72 fixed with protection pending; 2256 done). Feeds mirrored in: 84 from the alert ledger, 3 from alert issues (ONE "Fix the test robots" item lists all 22 red overnight checks), 0 from the audit bus (`node scripts/open-sync-trackers.mjs`).
+- **Open: 127** (55 to do, 72 fixed with protection pending; 2256 done). Feeds mirrored in: 84 from the alert ledger, 3 from alert issues (ONE "Fix the test robots" item lists all 22 red overnight checks), 0 from the audit bus (`node scripts/open-sync-trackers.mjs`).
 - **Launch list: 0 left of 34** (0 to do, 0 fixed awaiting proof; owner-approved 2026-10-05). Only these hold TestFlight and launch; see LAUNCH LIST below.
 <!-- live: carried forward verbatim offline; refreshed by node scripts/scoreboard.mjs --write -->
 - **Workflows on main:** 20 red, 10 stale, 4 unknown, 47 green of 81 — [SCOREBOARD](SCOREBOARD.md). _(2026-12-25T23:27Z)_
@@ -125,7 +125,7 @@ is the source of truth for its state; this sentence only orders them.
 ## QUEUE — owner-approved 2026-09-23 ("add all 10"): gaps found tonight
 
 <!-- generated: queue-count (node scripts/queue-count.mjs --write) -->
-**Queue: 2380 items — 2256 done, 72 partly done (fixed, protection pending), 52 open.**
+**Queue: 2383 items — 2256 done, 72 partly done (fixed, protection pending), 55 open.**
 <!-- /generated: queue-count -->
 
 RULE (owner, 2026-09-23): an item is [x] DONE only when it names the GUARD that stops it recurring (a test, check script, workflow or migration that exists), or states NO-GUARD: <reason>. Fixed but unprotected = [~]. Enforced by src/test/queueItemsNameTheirGuard.test.ts.

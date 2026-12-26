@@ -1,12 +1,16 @@
 {
-  "generated": "2026-12-26T07:38:57.645Z",
-  "guards": 5804,
-  "registered": 5804,
+  "generated": "2026-12-26T09:50:00.752Z",
+  "guards": 5818,
+  "registered": 5818,
   "unregistered": [],
   "classA_noInventoryFloor": [
     "e2e/happy-path/state-matrix/state-sweep.spec.ts",
+    "src/pages/post-job/useJobMediaUpload.video.test.tsx",
+    "src/test/cleanStoredPhoto.test.ts",
+    "src/test/edge/shop-request-photos.test.ts",
     "src/test/hygieneHookRunsOneCopy.test.ts",
-    "src/test/notValidConstraintsGetValidated.test.ts"
+    "src/test/notValidConstraintsGetValidated.test.ts",
+    "src/test/photoLocationClean.test.ts"
   ],
   "classD_selfReferential": [
     {
@@ -17,5 +21,7 @@
     }
   ],
   "classB_mountWiring": [],
-  "edge_classA": []
+  "edge_classA": [
+    "src/test/edge/shop-request-photos.test.ts"
+  ]
 }

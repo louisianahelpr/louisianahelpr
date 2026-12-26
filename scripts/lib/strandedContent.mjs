@@ -46,6 +46,14 @@ export function sigLine(line) {
 
 const TEXT_FILE = /\.(ts|tsx|mts|cts|js|mjs|cjs|jsx|sql|ya?ml|md|json|jsonl|sh|css|html|swift|toml|txt|xml|plist|kt|java|gradle|rb)$/i;
 
+/**
+ * A copy of `s` that stands alone. trim(), slice() and split() return views that
+ * keep their whole parent string alive, so a Set of lines cut from git output
+ * kept all of that output: 328 MB for main's tree on 2026-12-25 (1.39M lines
+ * holding 111 MB of text), on a Mac with 8 GB.
+ */
+const ownCopy = (s) => Buffer.from(s, "utf8").toString("utf8");
+
 /** Every significant line in `mainRef`'s tree. Built once per run. */
 export function buildMainIndex(git, mainRef) {
   const files = git(["ls-tree", "-r", "--name-only", mainRef]).split("\n").filter((f) => f && TEXT_FILE.test(f));
@@ -55,7 +63,7 @@ export function buildMainIndex(git, mainRef) {
     const text = git(["cat-file", "--batch"], { input: chunk.map((f) => `${mainRef}:${f}`).join("\n") + "\n" });
     for (const l of text.split("\n")) {
       const s = sigLine(l);
-      if (s) lines.add(s);
+      if (s && !lines.has(s)) lines.add(ownCopy(s));
     }
   }
   return lines;

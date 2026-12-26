@@ -40,7 +40,7 @@ import { declutterRows } from "@/components/notificationPreferences/constants";
 import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 import { FAQ_SECTIONS } from "@/pages/info/helpCenter/helpCenterContent";
 import { FAQ_SECTIONS_ES } from "@/pages/info/helpCenter/helpCenterContentEs";
-import { helpQuestionAnchor } from "@/lib/helpSuggestions";
+import { questionAnchor } from "@/lib/helpSuggestions";
 import { DECLUTTER_STRIKES_HELP_HREF } from "@/lib/declutter/strikes";
 
 const wrap = (ui: React.ReactNode) =>
@@ -86,7 +86,7 @@ describe("FTUD moderation", () => {
   it("FTUD-326: Help answers strikes and Not approved, and the strike card links it", async () => {
     const i = FAQ_SECTIONS.find((s) => s.topic === "Declutter")!.items.findIndex((q) => /Declutter strike/.test(q.q));
     expect(i).toBeGreaterThan(-1);
-    expect(DECLUTTER_STRIKES_HELP_HREF).toBe(`/help#${helpQuestionAnchor("Declutter", i)}`);
+    expect(DECLUTTER_STRIKES_HELP_HREF).toBe(`/help#${questionAnchor("Declutter", FAQ_SECTIONS.find((s) => s.topic === "Declutter")!.items, i)}`);
     expect(FAQ_SECTIONS_ES.find((s) => s.topic === "Declutter")!.items[i].q).toMatch(/falta/);
     wrap(<StrikeCount userId="me" />);
     const link = await screen.findByRole("link", { name: "How strikes work" });

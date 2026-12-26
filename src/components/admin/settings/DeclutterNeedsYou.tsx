@@ -5,7 +5,7 @@
  * is read from the card's own query (same key), so it shows once that card has loaded and never a stale guess.
  * Guard: src/components/admin/AdminDeclutter.test.tsx.
  */
-import { skipToken, useQuery } from "@tanstack/react-query";
+import { usePeekQuery } from "@/hooks/usePeekQuery";
 import { useFeature } from "@/hooks/useFeature";
 import { AdminCard } from "../AdminViewShell";
 import { Button } from "@/components/ui/button";
@@ -18,9 +18,9 @@ const ROWS = [
 ] as const;
 
 function useCount(key: string, includeTest: boolean): number | null {
-  const q = useQuery<unknown>({ queryKey: ["declutter", key, includeTest ? "with-test" : "real-only"], queryFn: skipToken });
+  const q = usePeekQuery<unknown>(["declutter", key, includeTest ? "with-test" : "real-only"]);
   // A card whose read is not on the server yet holds null: nothing waits there.
-  if (q.status !== "success") return null;
+  if (q?.status !== "success") return null;
   return Array.isArray(q.data) ? q.data.length : 0;
 }
 

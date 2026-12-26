@@ -78,6 +78,13 @@ export function MeetupSpotPicker({ sellerId, spots, onChosen }: { sellerId: stri
 
 const timeWords = (iso: string) => new Intl.DateTimeFormat(getLang() === "es" ? "es-US" : "en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }).format(new Date(iso));
 
+/** SELL-09: the spot on the buyer's closed card, under the time (the panel's own read and key). Nothing until it is in. */
+export function MeetupPlace({ orderId }: { orderId: string }) {
+  const m = useQuery({ queryKey: ["declutter", "order-meetup", orderId], queryFn: () => fetchOrderMeetup(orderId) }).data;
+  if (!m) return null;
+  return <p className="text-ds-13 [overflow-wrap:anywhere]" data-meetup-place=""><span className="font-medium">{m.spot_name}</span>, {m.spot_address}</p>;
+}
+
 export function MeetupPanel({ orderId, side, slotStart }: { orderId: string; side: "buyer" | "seller"; slotStart: string | null }) {
   useLanguage();
   const qc = useQueryClient();

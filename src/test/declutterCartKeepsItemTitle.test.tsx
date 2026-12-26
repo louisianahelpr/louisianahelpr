@@ -6,11 +6,11 @@
  * ended-card renderers (buyer's EndedLine, seller's EndedSaleRows) show the date. The behaviour runs in
  * src/test/pglite/declutterCartKeepsItemTitle.pglite.mjs (migration applied 3x; red with NEW_MIGRATION=skip).
  *
- * @mutate supabase/migrations/20261221204001_ftu1150_my_cart_buyer_state.sql |          COALESCE(i.title, c.item_title, |          COALESCE(i.title, NULL::text,
- * @mutate supabase/migrations/20261221204001_ftu1150_my_cart_buyer_state.sql | CASE WHEN c.seller_id IS NULL THEN 'An item from a former member' | CASE WHEN true THEN 'An item from a former member'
+ * @mutate supabase/migrations/20261226085416_sell01_my_cart_seller_state.sql |          COALESCE(i.title, c.item_title, |          COALESCE(i.title, NULL::text,
+ * @mutate supabase/migrations/20261226085416_sell01_my_cart_seller_state.sql | CASE WHEN c.seller_id IS NULL THEN 'An item from a former member' | CASE WHEN true THEN 'An item from a former member'
  * @mutate supabase/migrations/20261030131715_declutter_cart_keeps_item_title.sql |   NEW.item_title := COALESCE(v_title, NEW.item_title); |   NEW.item_title := NEW.item_title;
  * @mutate supabase/migrations/20261030131715_declutter_cart_keeps_item_title.sql |   BEFORE INSERT OR UPDATE OF item_id, status ON public.declutter_cart_items |   BEFORE UPDATE OF item_id ON public.declutter_cart_items
- * @mutate supabase/migrations/20261221204001_ftu1150_my_cart_buyer_state.sql |          c.closed_at,  -- DC-18: when an ended line ended |          NULL::timestamptz,  -- DC-18: when an ended line ended
+ * @mutate supabase/migrations/20261226085416_sell01_my_cart_seller_state.sql |          c.closed_at,  -- DC-18: when an ended line ended |          NULL::timestamptz,  -- DC-18: when an ended line ended
  * @mutate src/components/declutter/BuyingOrders.tsx | {endedOnPrefix(line.closed_at)}{endedWords(line, back, struck)} | {endedWords(line, back, struck)}
  * @mutate src/components/declutter/BuyingOrders.tsx | text-muted-foreground">{buyerPriceLabel(line.price_cents, t("dbuy.co.free"))}</span>} | text-muted-foreground"></span>}
  * @mutate src/components/declutter/DeclutterEndedSales.tsx | {endedOnPrefix(l.closed_at)}{endedSaleWords(l)} | {endedSaleWords(l)}
@@ -86,7 +86,7 @@ describe("a Declutter sale keeps its item's title (DC-18 + DB-19)", () => {
     // Read, not rendered here: sellingDash.test.tsx (A2-20) renders these rows through the Selling dash.
     const src = blankComments(readFileSync("src/components/declutter/DeclutterEndedSales.tsx", "utf8"));
     expect(src).toContain("{endedOnPrefix(l.closed_at)}{endedSaleWords(l)}");
-    expect(src).toContain("{itemPriceLabel(l.price_cents)}");
+    expect(src).toContain(': itemPriceLabel(l.price_cents)}'); // SELL-07: "Trade" in its place on a trade line
   });
 
   it("before the closed_at column is deployed, the cards still read (no date, no 'Invalid Date')", () => {

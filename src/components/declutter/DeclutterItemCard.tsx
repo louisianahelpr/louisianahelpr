@@ -15,6 +15,7 @@ import { CARD_PHOTO_PX, photoCardUrl, photoPublicUrl, type DeclutterItem, type D
 import { cardPhotoSrcSet, CARD_PHOTO_SIZES } from "@/lib/declutter/photoSizes";
 import { useLoadPhotoAhead } from "./useLoadPhotoAhead";
 import { holdForFirstRowPhoto, useLaterPhotosOpen } from "./firstRowPhotoGate";
+import { isBumped } from "@/lib/declutter/isBumped";
 import { milesLabelShort } from "@/lib/declutter/distance";
 import { buyerPriceLabel } from "./BuyerPrice";
 import { PhotoTag, PhotoTagStack } from "@/components/ui/PhotoTag";
@@ -238,6 +239,8 @@ export function ItemCard({ item, photoPath, miles, approximate, save: saveProp, 
           Trades audit 11-08 #3 ("Trades OK", guests too) is a PhotoTag on the photo since owner pick 4 (11-08). */}
       {/* FTUD-3: a far-away buyer sees it can be mailed before opening it. */}
       {ships && item.current_price_cents > 0 && <span data-card-ships="" className="ml-0.5 mt-0.5 text-ds-11 font-semibold text-foreground/80">{wordInLang("decl.canShip", "Can ship")}</span>}
+      {/* MON-03: a paid bump sorts first in every order and in search, so the card says so (Browse alone fills bumped_until). */}
+      {isBumped(item) && item.status !== "reserved" && <span data-card-ad="" className="ml-0.5 mt-0.5 block text-ds-11 font-semibold text-foreground/80">{wordInLang("decl.card.ad", "Ad")}</span>}
       {bundle && <Badge variant="sienna" data-card-bundle="" className="ml-0.5 mt-1 w-fit text-ds-11 leading-none">{t("decl.card.bundle")}</Badge>}
     </Link>
   );

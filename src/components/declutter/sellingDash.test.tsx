@@ -1160,6 +1160,24 @@ describe("Selling tab: a sold listing says where its payout stands", () => {
     }
   });
 
+  // Final review of the 12-25 fixes: the one paid sale waits on somebody else, and the To hand over chip opened a blank screen.
+  // @mutate src/components/declutter/DeclutterTabParts.tsx |   if (handOverOnly && toHandOver === 0 && | if (false &&
+  it("To hand over with sales but none to hand over says so, never a blank screen", async () => {
+    state.mine = [ITEM];
+    state.payouts = [];
+    state.cart = [{ line_id: "l-d1", item_id: "i-d1", item_title: "Sale d1", my_side: "seller", seller_id: "u1", price_cents: 3000, status: "paid",
+      checkout_by: "2026-10-27T12:00:00Z", order_id: "d1", order_status: "paid", handover: "delivery", premium_cents: 0, total_cents: 3000, porch_ok: true }];
+    try {
+      const { container } = at("/declutter?tab=selling");
+      await waitFor(() => expect(container.querySelector('[data-paid-order="d1"]')).toBeTruthy());
+      fireEvent.click(container.querySelector('[data-status-box="sold"]') as HTMLElement);
+      await waitFor(() => expect(screen.getByText("Nothing to hand over right now")).toBeInTheDocument());
+      expect(container.querySelector('[data-paid-order="d1"]')).toBeNull();
+    } finally {
+      state.cart = [];
+    }
+  });
+
   // F359b (audit 11-10): a new ask on a free listing never reached "To answer" (the count stayed put, no card).
   // @mutate src/components/declutter/DeclutterMineViews.tsx | + bundleAsks + tradeAsks + freeAsks.length; | + bundleAsks + tradeAsks;
   // @mutate src/components/declutter/DeclutterMineViews.tsx |       {show("offers") && <FreeAsksToPick rows={freeAsks} />}\n |

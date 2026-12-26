@@ -249,7 +249,7 @@ describe("SHO-274: the shop's hours on the pickup card", () => {
     hours.rows = [{ opens: "09:00", closes: "17:00" }];
     wrap(<ShopOrderCard order={order({ shop_id: "shop1", ready_date: "2026-10-16" })} heading="Mae's" side="buyer" />);
     expect((await screen.findByTestId("shop-order-pickup-hours")).textContent).toBe("Open Fri, October 16: 9 AM to 5 PM.");
-    expect(hours.asked).toContainEqual(["shop1", 5]);
+    expect(hours.asked).toContainEqual(["shop1", 5, "o1"]); // SELL-05: with the order, for a shop the buyer can't see any more
     cleanup();
     hours.rows = [];
     wrap(<ShopOrderCard order={order({ shop_id: "shop1", ready_date: "2026-10-16" })} heading="Mae's" side="buyer" />);

@@ -106,10 +106,17 @@ export function setLang(next: Lang) {
     .then((m) => m.saveLanguage(next), (err: unknown) => console.warn("[i18n] language save skipped", err));
 }
 
-/** Fills each {name} in `s` from `vars`; one with no value stays as written. */
+/**
+ * Fills each {name} in `s` from `vars`; one with no value stays as written. SELL-17: a value that already ends with a
+ * period ("10:40 p.m." in Spanish) takes the sentence's own period with it, so no line ever reads "p.m..".
+ */
 export function fill(s: string, vars?: Record<string, string | number>): string {
   if (!vars) return s;
-  return s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
+  return s.replace(/\{(\w+)\}(\.(?!\.))?/g, (m, k: string, dot = "") => {
+    if (!(k in vars)) return m;
+    const v = String(vars[k]);
+    return dot && v.endsWith(".") ? v : v + dot;
+  });
 }
 
 /** The words for `key` in the current language (English until Spanish arrives). */

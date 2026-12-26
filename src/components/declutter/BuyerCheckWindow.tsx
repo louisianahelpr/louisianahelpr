@@ -8,7 +8,7 @@
  * The order card shows it on a handed-over buyer order when the refund panel is not there (that panel's "Ask for a
  * refund" line already names the deadline) and no problem is open. Once the 24 hours are over it renders nothing.
  */
-import { lazy, Suspense, useRef, useState } from "react";
+import { lazy, Suspense, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 import { useAskRefundListener } from "@/lib/declutter/askRefundEvent";
@@ -49,20 +49,24 @@ const ReportDialog = lazy(() => import("@/components/ReportDialog"));
  * problem", which opens the shared member report on the buyer (ReportDialog, type "user": "Unsafe or threatening
  * behavior" ... "Something else", with the 911 line for danger). It lands in the admin Reports queue only: no order
  * problem is opened, so the payout, any refund request and the buyer's own report are untouched, and the buyer is
- * not told. Nothing shows once the 24 hours are over, or without the buyer's id.
+ * not told. Nothing shows once the 24 hours are over, or without the other person's id.
+ *
+ * SELL-02: the same report is what someone who got an item free or by trade gets (side "buyer"). There is no money to
+ * give back, so there is no refund to ask for, and the server closes the order's own problem report at the handover
+ * (declutter_problem_window_open needs an unsent payout, and a $0 order has none: sale_final). Their card's "Something
+ * wrong?" opens it (`open`).
  */
-export function SellerReportWindow({ orderId, buyerId }: { orderId: string; buyerId: string | null }) {
+export function MemberReportWindow({ orderId, personId, side, open, onOpenChange: setOpen }: { orderId: string; personId: string | null; side: "buyer" | "seller"; open: boolean; onOpenChange: (open: boolean) => void }) {
   useLanguage();
-  const [open, setOpen] = useState(false);
-  const endsAt = useBuyerCheckWindow(orderId, !!buyerId);
-  if (!endsAt || !buyerId) return null;
+  const endsAt = useBuyerCheckWindow(orderId, !!personId);
+  if (!endsAt || !personId) return null;
   return (
-    <div className="space-y-2 border-t border-border pt-3" data-seller-report-window="">
-      <p className="text-ds-13 text-muted-foreground">{t("drf.sellerCheck.until", { when: orderWhen(endsAt) })}</p>
+    <div className="space-y-2 border-t border-border pt-3" data-seller-report-window={side === "seller" ? "" : undefined} data-free-report-window={side === "buyer" ? "" : undefined}>
+      <p className="text-ds-13 text-muted-foreground">{t(side === "seller" ? "drf.sellerCheck.until" : "drf.freeCheck.until", { when: orderWhen(endsAt) })}</p>
       <Button type="button" variant="link" className="h-auto p-0 text-ds-14" onClick={() => setOpen(true)}>{t("drf.sellerCheck.report")}</Button>
       {open && (
         <Suspense fallback={null}>
-          <ReportDialog open={open} onClose={() => setOpen(false)} reportedType="user" reportedId={buyerId} />
+          <ReportDialog open={open} onClose={() => setOpen(false)} reportedType="user" reportedId={personId} />
         </Suspense>
       )}
     </div>

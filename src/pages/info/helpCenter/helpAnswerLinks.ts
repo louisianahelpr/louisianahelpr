@@ -1,5 +1,5 @@
 import { useAuthReady } from "@/hooks/useAuthReady";
-import { helpQuestionAnchor } from "@/lib/helpSuggestions";
+import { questionAnchor } from "@/lib/helpSuggestions";
 import { FAQ_SECTIONS } from "./helpCenterContent";
 
 /**
@@ -32,8 +32,9 @@ export const HELP_ANSWER_LINK_QUESTIONS: ReadonlyArray<{ topic: string; q: strin
 /** anchor id -> links, resolved against the English questions once. */
 export const HELP_ANSWER_LINKS: ReadonlyMap<string, readonly HelpAnswerLink[]> = new Map(
   HELP_ANSWER_LINK_QUESTIONS.flatMap(({ topic, q, links }) => {
-    const n = FAQ_SECTIONS.find((s) => s.topic === topic)?.items.findIndex((i) => i.q === q) ?? -1;
-    return n >= 0 ? [[helpQuestionAnchor(topic, n), links] as const] : [];
+    const items = FAQ_SECTIONS.find((s) => s.topic === topic)?.items ?? [];
+    const n = items.findIndex((i) => i.q === q);
+    return n >= 0 ? [[questionAnchor(topic, items, n), links] as const] : [];
   }),
 );
 

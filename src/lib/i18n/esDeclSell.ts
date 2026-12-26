@@ -27,6 +27,7 @@ export const esDeclSell: Record<keyof typeof enDeclSell, string> = {
   "dsl.fold.showMany": "Ver ventas ({counts})",
   "dsl.trade": "Intercambio",
   "dsl.yourTrade": "Su intercambio: {title}",
+  "dsl.youGave": "Usted dio: {title}",
   "dsl.youGetAfter": "Recibe {amount}{parts} 24 horas después de la entrega, si el comprador no reporta ningún problema.",
   "dsl.deliveryParts": " ({items} + {delivery} de entrega)",
   "dsl.heldWhile": "Sus {amount} esperan hasta que decidamos.",

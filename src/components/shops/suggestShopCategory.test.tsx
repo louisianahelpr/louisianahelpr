@@ -38,6 +38,21 @@ describe("Suggest a category follows Shops (SHO-517)", () => {
     expect(shown("jobs")).toMatch(/Suggest a category/);
   });
 
+  // SELL-15 / V-472 (12-26): at 375 the link was one 16px line, 2px wider than Edit my shop's box and louder than the label.
+  // @mutate src/components/SuggestCategory.tsx |         size="wrapSm" |         size="sm"
+  // @mutate src/components/SuggestCategory.tsx | area === "shops" ? "text-ds-13" : "text-ds-15" | "text-ds-15"
+  it("SELL-15: the link wraps inside its box everywhere, and in the shop form it is the hint's size", () => {
+    open = ["shops", "suggest_category"];
+    for (const area of ["shops", "jobs", "declutter"] as const) {
+      const { container } = render(<SuggestCategory area={area} />);
+      const cls = container.querySelector("button")!.className.split(" ");
+      expect(cls, area).toEqual(expect.arrayContaining(["whitespace-normal", "max-w-full", "text-left", "min-h-11"]));
+      expect(cls, area).not.toContain("whitespace-nowrap");
+      expect(cls.filter((c) => /^text-ds-/.test(c)), area).toEqual([area === "shops" ? "text-ds-13" : "text-ds-15"]);
+      cleanup();
+    }
+  });
+
   it("the server reads the Shops switch for a shop suggestion, and no switch is flipped", () => {
     const sql = readFileSync(join(process.cwd(), "supabase/migrations/20261222200309_sho517_suggest_a_shop_category.sql"), "utf8").replace(/\s+/g, " ");
     expect(sql).toContain("IF p_area = 'shops' THEN PERFORM public.require_feature('shops');");

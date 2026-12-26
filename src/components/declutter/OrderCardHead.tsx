@@ -16,7 +16,7 @@ import { oneItemTotalDollars } from "./BuyerPrice";
 import { photoPublicUrl } from "@/lib/declutter/api";
 import { squarePhotoUrl, THUMB_PHOTO_PX } from "@/lib/declutter/photoSizes";
 import { isTradeOrder, type PaidOrder } from "./paidOrders";
-import { useTradedFor } from "./useMyTrades";
+import { useTradeOtherItems } from "./useMyTrades";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclBuy";
@@ -68,8 +68,12 @@ export function OrderCardHead({ order, userId, paidCents, sellerOut = false }: {
   const title = order.lines.map((l) => l.item_title).join(", ");
   const items = order.lines.reduce((sum, l) => sum + l.price_cents, 0);
   const trade = isTradeOrder(order);
-  const tradedFor = useTradedFor(trade ? userId : null);
-  const tradeGets = !trade ? null : order.side === "buyer" ? title : tradedFor.get(order.lines[0]?.item_id ?? "") ?? null;
+  const { gets: tradedFor, gave } = useTradeOtherItems(trade ? userId : null);
+  // SELL-08: the buyer's card already names what they get (its own title), so the trade line names what they gave: their
+  // listing whose trade brought this one. The seller's card names what they get for theirs.
+  const mine = order.lines[0]?.item_id ?? "";
+  const tradeGave = trade && order.side === "buyer" ? gave.get(mine) ?? null : null;
+  const tradeGets = trade && order.side === "seller" ? tradedFor.get(mine) ?? null : null;
   return (
     <div className="flex items-start justify-between gap-3 min-w-0" data-order-head="">
       <OrderThumb path={order.lines.find((l) => l.photo_path)?.photo_path ?? undefined} />
@@ -80,6 +84,7 @@ export function OrderCardHead({ order, userId, paidCents, sellerOut = false }: {
           {howItComes(order)}{trade ? "" : order.side === "seller" && items === 0 ? t("dsl.giving") : ""}
         </p>
         {order.side === "buyer" && order.status === "paid" && items > 0 && ["porch", "pickup_home", "meetup"].includes(order.handover ?? "") && sellerOut && <p role="status" className="text-ds-13 font-semibold text-foreground" data-seller-out="">{t("dns.sellerOut")}</p>}
+        {tradeGave && <p data-order-trade-gave="" className="break-words text-ds-13 font-semibold text-foreground" title={tradeGave}>{t("dsl.youGave", { title: tradeGave })}</p>}
         {tradeGets && <p data-order-trade="" className="break-words text-ds-13 font-semibold text-foreground" title={tradeGets}>{t("dsl.yourTrade", { title: tradeGets })}</p>}
       </div>
       {/* FTU-0833: a refunded order's price is struck through and muted, so it never reads as a live order. */}

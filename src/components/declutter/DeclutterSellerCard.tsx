@@ -104,11 +104,9 @@ export function DeclutterSellerCard({ sellerId, noun = "seller", extra = null, a
             {pickupCount > 0 && <span data-seller-pickups="" className="block text-ds-11 text-foreground">{pickupsLabel(pickupCount)}</span>}
             {/* V-214 (fix queue 1203 Q4-17): a seller with no reviews and no pickups yet says so plainly, not nothing. */}
             {noun === "seller" && reviews === 0 && !stats.isError && !pickups.isLoading && !pickups.isError && pickupCount === 0 && (
-              // FTUD-250: a new seller also shows "Email confirmed", which is always true here: the server refuses every
-              // write (listing included) from an account whose email is unconfirmed (20260927234313). No ID check.
-              <span data-seller-new="" className="block text-ds-11 text-foreground">
-                {wordInLang("ip.newSeller", "New seller")} <span aria-hidden>·</span> <span data-seller-email-ok="">{wordInLang("ip.emailConfirmed", "Email confirmed")}</span>
-              </span>
+              // SELL-12: only "New seller". The checks row below already says "Email checked"; "Email confirmed" here said
+              // the same thing twice, two lines apart, in other words.
+              <span data-seller-new="" className="block text-ds-11 text-foreground">{wordInLang("ip.newSeller", "New seller")}</span>
             )}
             {noun !== "seller" && <ReplySpeedLine userId={sellerId} className="text-foreground" />}
             {joined && <span className="block text-ds-11 text-muted-foreground">{joined}</span>}

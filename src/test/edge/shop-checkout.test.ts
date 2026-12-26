@@ -10,6 +10,9 @@
  * them as the right person, with the right numbers, and moves money once.
  *
  * Registered mutations - each turns this file RED on its own:
+ * SHO-206 (12-26): the order's reads start beside the Terms check; the SQL's own refusal is still said first.
+ * @mutate supabase/functions/shop-checkout/index.ts |     const orderReads = body.action === "order" ? startOrderReads(body, user, asMember, admin) : null;\n    if ( |     const orderReads = body.action === "order" ? (await Promise.resolve(), await refuseStaleTerms(admin, user, corsHeaders), startOrderReads(body, user, asMember, admin)) : null;\n    if (
+ * @mutate supabase/functions/shop-checkout/index.ts |   const [termsRead, shopRead, itemsRead, modeRead, addrRead] = await reads; |   const [termsRead, shopRead, itemsRead, modeRead, addrRead] = await reads; answerOf(addrRead);
  * @mutate supabase/functions/shop-checkout/index.ts |     await closeFrozen("its lines read failed"); | 
  * @mutate supabase/functions/shop-checkout/index.ts |        metadata: meta, capture_method: "manual", transfer_group: `shop_order_${o.id}`, |        metadata: meta, transfer_group: `shop_order_${o.id}`,
  * @mutate supabase/functions/shop-checkout/index.ts |       billing_address_collection: "required", |       automatic_tax: { enabled: true },\n      billing_address_collection: "required",
@@ -235,6 +238,36 @@ describe("shop-checkout: the buyer asks for an order (a card HOLD, Stripe Tax on
     const line = JSON.parse(steps ?? "{}");
     expect(Object.keys(line).sort()).toEqual(["event", "ms", "order", "total_ms"]);
     expect(Object.keys(line.ms)).toEqual(["gates", "before_freeze", "freeze", "delivery", "read_back", "wallet_and_tax", "payment_page", "attach"]);
+  });
+
+  // SHO-206 (12-26): sign-in and the rate limit ran one after another, then the Terms, then the order's own reads.
+  it("SHO-206: the order's reads start before the Terms check answers, and a member behind on the Terms still gets nothing", async () => {
+    const fn = await load();
+    frozen();
+    scenario.rpc.terms_accepted_is_current = false;
+    scenario.rpc.current_terms_version = "Dec 2026";
+    const res = await fn.fetch(ask(fn));
+    expect(res.status).toBe(403);
+    expect((await json(res)).code).toBe("terms_not_accepted");
+    const asked = (scenario.rpcCalls ?? []).map((c) => c.name);
+    expect(asked.indexOf("shops_order_terms")).toBeGreaterThan(-1);
+    expect(asked.indexOf("shops_order_terms")).toBeLessThan(asked.indexOf("terms_accepted_is_current"));
+    expect((scenario.readQueries ?? []).map((q) => q.table)).toEqual(expect.arrayContaining(["shops", "shop_items", "shop_pickup_addresses"]));
+    // Nothing froze, nothing was sent to Stripe.
+    expect(rpcs("shops_request_order")).toHaveLength(0);
+    expect(stripeMock.tax.calculations.create).not.toHaveBeenCalled();
+    expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
+  });
+
+  it("SHO-206: the shop's own refusal is said first, whatever the reads beside it answered", async () => {
+    const fn = await load();
+    frozen();
+    scenario.rpcErrors = { ...(scenario.rpcErrors ?? {}), shops_order_terms: { code: "PT404", message: "shop_not_found" } };
+    scenario.reads.shop_pickup_addresses = { rows: [], error: { message: "address read failed" } };
+    const res = await fn.fetch(ask(fn));
+    expect(res.status).toBe(404);
+    expect((await json(res)).error).toBe("shop_not_found");
+    expect(rpcs("shops_request_order")).toHaveLength(0);
   });
 
   // SHO-353 follow-up: a shop that only works at the buyer's place (lawn care) has no pickup address and still takes

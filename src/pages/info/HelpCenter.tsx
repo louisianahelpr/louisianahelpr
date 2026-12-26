@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SearchIconButton } from "@/components/ui/SearchIconButton";
 import FaqRow from "@/components/marketing/FaqRow";
-import { helpQuestionAnchor, targetedQuestionIndex } from "@/lib/helpSuggestions";
+import { questionAnchor, targetedQuestionIndex } from "@/lib/helpSuggestions";
 // The card that closes every legal policy tab. Shared, not copied, so the
 // Help Center and the policy pages cannot drift into two support cards.
 import { PolicyFooter } from "@/pages/info/legal/LegalChrome";
@@ -158,9 +158,9 @@ const TopicSection = ({
   allItems,
   defaultOpen = false,
 }: {
-  section: { topic: string; topicEs?: string; items: Array<{ q: string; a: string }> };
+  section: { topic: string; topicEs?: string; items: Array<{ q: string; a: string; anchor?: string }> };
   /** The section's questions before any search filter, so a row's faq-<topic>-q<n> id stays its own while searching. */
-  allItems?: ReadonlyArray<{ q: string }>;
+  allItems?: ReadonlyArray<{ q: string; anchor?: string }>;
   /** True when `location.hash` addresses THIS section. */
   targeted: boolean;
   /** FTU-0957: the question (0-based) the hash names inside this section; it opens and is scrolled to. */
@@ -196,6 +196,7 @@ const TopicSection = ({
   const open = searching || (manualOpen ?? defaultOpen) || (targeted && !dismissed);
   const ref = useRef<HTMLDivElement | null>(null);
   const answerLinks = useHelpAnswerLinks();
+  const full = allItems ?? section.items;
 
   useEffect(() => {
     if (!targeted) {
@@ -205,11 +206,11 @@ const TopicSection = ({
     }
     // rAF so the section's rows exist before we measure where to scroll to.
     const id = requestAnimationFrame(() => {
-      const row = targetedQuestion === null ? null : document.getElementById(helpQuestionAnchor(section.topic, targetedQuestion));
+      const row = targetedQuestion === null ? null : document.getElementById(questionAnchor(section.topic, full, targetedQuestion));
       (row ?? ref.current)?.scrollIntoView({ block: "start", behavior: "smooth" });
     });
     return () => cancelAnimationFrame(id);
-  }, [targeted, targetedQuestion, section.topic]);
+  }, [targeted, targetedQuestion, section.topic, full]);
 
   return (
     <div
@@ -258,9 +259,9 @@ const TopicSection = ({
         <div id={`faq-panel-${topicSlug(section.topic)}`} className="px-5 sm:px-6 pb-2">
           {section.items.map((item, i) => {
             // The row's place in the unfiltered section, not in the search results, so the id never points elsewhere.
-            const found = allItems ? allItems.findIndex((x) => x.q === item.q) : -1;
+            const found = full.findIndex((x) => x.q === item.q);
             const n = found >= 0 ? found : i;
-            const anchor = helpQuestionAnchor(section.topic, n);
+            const anchor = questionAnchor(section.topic, full, n);
             return <FaqRow key={`${item.q}${n === targetedQuestion ? "#target" : ""}${searching ? "#search" : ""}`} q={item.q} a={item.a} id={anchor} defaultOpen={n === targetedQuestion || searching} links={answerLinks(anchor, item.a)} />;
           })}
         </div>
@@ -336,7 +337,7 @@ const CommonProblems = ({ setupFeeLabel, es = null }: { setupFeeLabel: string | 
 
 // ─── Search ───────────────────────────────────────────────────────────────────
 
-type FaqSection = { topic: string; topicEs?: string; items: Array<{ q: string; a: string }> };
+type FaqSection = { topic: string; topicEs?: string; items: Array<{ q: string; a: string; anchor?: string }> };
 
 /**
  * F034 (owner UI audit 11-09; the owner decided 11-09 to ADD the search back, reversing the 2026-08-22 removal):
@@ -414,18 +415,20 @@ const HelpCenter = () => {
   // Getting started never flashes open on a cold load.
   const { user, isReady } = useAuthReady();
   const guest = !user && (isReady || !hadSessionOnThisBrowser());
-  const renderTopic = (section: FaqSection, defaultOpen = false) => (
-    <TopicSection
+  const renderTopic = (section: FaqSection, defaultOpen = false) => {
+    const allItems = allSections.find((full) => full.topic === section.topic)?.items;
+    const asked = targetedQuestionIndex(hash, `faq-${topicSlug(section.topic)}`, allItems);
+    return <TopicSection
       key={section.topic}
       section={section}
-      allItems={allSections.find((full) => full.topic === section.topic)?.items}
-      targeted={hash === `faq-${topicSlug(section.topic)}` || targetedQuestionIndex(hash, `faq-${topicSlug(section.topic)}`) !== null}
-      targetedQuestion={targetedQuestionIndex(hash, `faq-${topicSlug(section.topic)}`)}
+      allItems={allItems}
+      targeted={hash === `faq-${topicSlug(section.topic)}` || asked !== null}
+      targetedQuestion={asked}
       searching={searching}
       es={es}
       defaultOpen={defaultOpen}
-    />
-  );
+    />;
+  };
 
   return (
     // Shared shell (PublicHeaderPage) — same component Legal, Jobs and

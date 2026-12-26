@@ -198,3 +198,14 @@ export function tradedForMyItems(trades: readonly Pick<MyTrade, "status" | "my_s
   }
   return out;
 }
+
+/** SELL-08: the other way round, for the card of the item the viewer GOT: that item's id -> their own item's title. */
+export function gaveForTheirItems(trades: readonly Pick<MyTrade, "status" | "my_side" | "item" | "offered">[]): Map<string, string> {
+  const out = new Map<string, string>();
+  for (const t of trades) {
+    if (t.status !== "accepted" && t.status !== "completed") continue;
+    const [gave, got] = t.my_side === "seller" ? [t.item, t.offered] : [t.offered, t.item];
+    if (got?.id && gave?.title) out.set(got.id, gave.title);
+  }
+  return out;
+}

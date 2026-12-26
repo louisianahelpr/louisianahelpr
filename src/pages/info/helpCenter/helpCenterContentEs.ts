@@ -169,6 +169,8 @@ export const TOPICS_ES: readonly { label: string; desc: string }[] = [
 interface FaqItemEs {
   q: string;
   a: string;
+  /** The same name its English question has (SELL-10). */
+  anchor?: string;
 }
 
 interface FaqSectionEs {
@@ -279,6 +281,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
         a: 'Sí, cuando el vendedor marca una publicación como "Acepta cambios". Ofrezca una de sus propias publicaciones activas a cambio, artículo por artículo: no se paga dinero y no se cobra ningún cargo. El vendedor tiene 48 horas para aceptar o decir que no. Una vez aceptado, cada uno coordina la recogida del artículo del otro dentro de 48 horas, en el porche o en la puerta, según lo que ofrezca esa publicación. Si a cualquiera de los dos se le acaba el tiempo o se echa para atrás antes de reservar una recogida, el cambio termina y nadie recibe una falta. Los artículos gratis no se pueden cambiar.',
       },
       {
+        anchor: "strikes",
         q: '¿Qué es una falta en Declutter, y qué significa "No aprobado"?',
         a: 'Una falta es una marca por romper una regla de Declutter, como no pagar a tiempo un artículo que estaba comprando, no recoger un artículo que compró, faltar a una entrega que acordó (recogida, encuentro o entrega a domicilio), o vender un artículo que no era como se describía. Toque ¿Por qué? junto a su número de faltas para ver cada una y el día que se borra. Cada falta se borra 1 año después de recibirla. Con 3 faltas no puede comprar ni vender en Declutter hasta que una se borre, y sus trabajos no se ven afectados. "En revisión" quiere decir que alguien de Louisiana Helpr está revisando una publicación antes de que los compradores la vean. "No aprobado" quiere decir que no puede publicarse, y "Retirado por Louisiana Helpr" quiere decir que una publicación activa se quitó. En los dos casos el motivo está en la publicación. Si cree que nos equivocamos, escriba a Soporte.',
       },
@@ -454,14 +457,17 @@ const HELP_SHIPPING_GET_ITEM_ES = "Los artículos pequeños también se pueden e
 /** HELP_SHIPPING_ITEMS in Spanish, same order. */
 const HELP_SHIPPING_ITEMS_ES: FaqItemEs[] = [
   {
+    anchor: "shipping-buy",
     q: "¿Cómo funciona el envío cuando compro?",
     a: "Escoja Envíemelo al pagar y escriba su dirección (cualquiera de los 50 estados o DC). Verá hasta tres opciones de envío, de la más barata a la más cara, y el envío aparece como una línea aparte en su total. Su cargo por servicio se calcula sobre el precio del artículo más el envío. Al principio solo se retiene el monto en su tarjeta: si no se puede comprar la etiqueta, se libera la retención y nunca se le cobra. El vendedor tiene 3 días hábiles para entregarle el paquete a la compañía de envíos, y usted puede rastrearlo en su pedido. Le avisamos cuando se envía y cuando se entrega.",
   },
   {
+    anchor: "shipping-problem",
     q: "¿Y si mi paquete no llega, o llega roto?",
     a: "Después de que se entrega, tiene 2 días para revisarlo. Si llegó roto o no es como se describió, reporte un problema en su pedido dentro de esos 2 días: lo revisamos, y se le devuelve todo, envío incluido. Si el vendedor no lo envía a tiempo, la venta se cancela y se le devuelve todo. Si nunca se entrega 10 días después de que la compañía de envíos lo recibió, también se le devuelve todo. Si la compañía de envíos lo devuelve o no lo puede entregar, revisamos el pedido y el dinero sigue retenido hasta que decidamos. Si se pierde o se rompe en el correo, el costo es del vendedor, nunca suyo.",
   },
   {
+    anchor: "shipping-sell",
     q: "¿Cómo envío algo que vendí?",
     a: "En Administrar publicación, active Enviarlo: confirme que no lleva nada de la lista de artículos restringidos de USPS (nada de aerosoles, perfume, esmalte de uñas, baterías, fósforos ni encendedores) y escoja la caja en la que cabe. Solo se pueden enviar artículos pequeños, y los aparatos electrónicos y electrodomésticos son solo para recoger. Cuando se vende, la etiqueta se compra por usted: imprímala desde el pedido, empaque el artículo y entrégueselo a la compañía de envíos dentro de 3 días hábiles. Se le paga cuando el comprador ha tenido 2 días después de la entrega para reportar un problema. Si se pierde o llega roto, al comprador se le devuelve todo y la etiqueta se descuenta de su próximo pago. Si no lo envía antes de la fecha límite, la venta se cancela y es una falta en Declutter.",
   },

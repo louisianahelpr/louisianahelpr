@@ -239,6 +239,8 @@ export const esShopWords: Record<keyof typeof enShopWords, string> = {
   "shw.marking_it_ready_ends_the_refund_time": "Marcarlo listo termina el tiempo de devolución",
   "shw.buyers_can_cancel_for_a_refund_until_you_mark_the_order_ready_or_until": "Los compradores pueden cancelar con devolución hasta que usted marque el pedido listo, o hasta que empiece la fecha de entrega si eso pasa primero.",
   "shw.marking_it_ready_counts_from_the_day_before_default": "Marcarlo listo cuenta desde el día antes (lo normal)",
+  "shw.noShowBuyer": "La tienda dice que usted no llegó. Responda antes de {until}",
+  "shw.noShowShop": "Ausencia reportada. Esperando la respuesta del comprador",
   "shw.if_you_mark_an_order_ready_early_buyers_can_still_cancel_for_a_refund_": "Si marca un pedido listo antes de tiempo, los compradores todavía pueden cancelar con devolución hasta el día antes de que empiece la fecha de entrega.",
   "shw.marking_it_ready_never_ends_the_refund_time_early": "Marcarlo listo nunca termina antes el tiempo de devolución",
   "shw.buyers_can_cancel_for_a_refund_until_the_ready_date_begins_however_ear": "Los compradores pueden cancelar con devolución hasta que empiece la fecha de entrega, aunque usted marque el pedido listo antes.",

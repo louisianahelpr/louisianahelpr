@@ -1675,6 +1675,26 @@ export interface BuyerState {
   late_from: string | null;
 }
 
+/** SELL-01: the facts behind "does this paid sale wait on its seller" (declutter_my_cart seller_state; tabs.ts sellerMove). */
+export interface SellerState {
+  set_out_at: string | null;
+  picked_up_at: string | null;
+  confirmed_at: string | null;
+  seller_confirmed_at: string | null;
+  /** The buyer said the seller didn't show: the seller answers by no_show_answer_by. */
+  no_show_reported_at: string | null;
+  no_show_answer_by: string | null;
+  /** The seller said the buyer missed it again: the buyer has 24 hours to answer. */
+  buyer_no_show_reported_at: string | null;
+  /** The seller's own delivery: the buyer still has to pick a time; the buyer asked for a new one; dropped off. */
+  needs_time: boolean;
+  move_asked: boolean;
+  delivered_at: string | null;
+  /** A shipped order's first carrier scan. */
+  shipped_at: string | null;
+  problem_open: boolean;
+}
+
 export interface CartLine {
   line_id: string;
   /** Null on a settled sale whose seller deleted their account (the listing went with them; Q2307). */
@@ -1725,6 +1745,8 @@ export interface CartLine {
   pickup_at?: string | null;
   /** FTU-1150 (20261221204001): whose move the buyer's paid order is on; null on any other line, absent before that deploy. */
   buyer_state?: BuyerState | null;
+  /** SELL-01 (20261226085416): whose move the seller's paid sale is on; null on any other line, absent before that deploy. */
+  seller_state?: SellerState | null;
   /**
    * FTUD-13 (20261212030000): the seller as "Ann S." on the buyer's own lines, so each checkout card says who it pays.
    * Null on the seller's side, across a block or ban, and for a deleted seller; absent before that deploy.

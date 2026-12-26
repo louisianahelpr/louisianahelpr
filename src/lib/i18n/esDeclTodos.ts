@@ -43,6 +43,7 @@ export const esDeclTodos: Record<keyof typeof enDeclTodos, string> = {
   "dt.paid": "Comprando · pagado",
   "dt.gotIt": "Toque \"Lo recibí\" para {item}",
   "dt.gotItAction": "Lo recibí",
+  "dt.noShowSay": "El comprador dice que usted no llegó para {item}",
   "dt.missedSay": "El vendedor dice que usted no llegó a recoger {item}",
   "dt.pickUpPorch": "Recoja {item} del porche",
   "dt.pickDelivery": "Elija la hora de entrega para {item}",

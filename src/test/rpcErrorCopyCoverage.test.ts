@@ -213,6 +213,9 @@ const UNREACHABLE: Allowlist = {
     feature_disabled: { reason: "no code's words at this site: a failed strikes read hides the strikes card" },
     not_authenticated: { reason: ANON_REVOKED },
   },
+  shops_my_order_shops: {
+    not_authenticated: { reason: ANON_REVOKED },
+  },
   shops_my_order_buyer_names: {
     account_restricted: { reason: "no code's words at this site: a failed name read leaves the dashboard's plain headings" },
     feature_disabled: { reason: "no code's words at this site: a failed name read leaves the dashboard's plain headings" },

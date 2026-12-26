@@ -28,6 +28,7 @@ import { shopsErrorMessage } from "@/lib/shops/errors";
 import { handoverDay, handoverUntil, isServiceOrder } from "@/lib/shops/handoverWords";
 import { addDays } from "@/lib/shops/preorders";
 import { shopWords } from "@/lib/shops/shopWords";
+import { noShowStatusWords, openNoShowAt } from "@/lib/shops/noShowStatus";
 import { ShopOrderMessageButton } from "./ShopTalk";
 import { ShopOrderReview } from "./ShopReviews";
 import ShopDigitalOrder from "./ShopDigitalOrder";
@@ -37,12 +38,11 @@ import { t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopOrders";
 import { ShopsNotice } from "./shopsUi";
 
-/** SHO-261: the buyer's view of the Helpr's delivery, loaded only on a card that has one. */
 const ShopHelprDelivery = lazy(() => import("./ShopHelprDelivery"));
 
-/** The order statuses in which the buyer may read the shop's pickup address (shops_order_pickup_address). */
 /** S013: the statuses where the buyer can still cancel, so the card shows the cancel rule. */
 const CANCEL_RULE_VISIBLE = new Set(["held", "accepted"]);
+/** The order statuses in which the buyer may read the shop's pickup address (shops_order_pickup_address). */
 const PICKUP_VISIBLE = new Set(["accepted"]);
 
 function PickupAddress({ orderId, service = false }: { orderId: string; service?: boolean }) {
@@ -83,11 +83,11 @@ function PickupAddress({ orderId, service = false }: { orderId: string; service?
  * SHO-274 (Shops audit 12-03): when the shop is open on the ready day, under the pickup address, so the buyer knows
  * whether to come at 7 AM or 8 PM. No hours listed: say so and point at Message (already on the card).
  */
-function PickupHours({ shopId, readyDate }: { shopId: string; readyDate: string }) {
+function PickupHours({ shopId, readyDate, orderId }: { shopId: string; readyDate: string; orderId: string }) {
   const weekday = parseLocalDate(readyDate).getDay();
   const q = useQuery({
-    queryKey: ["shops", "hours-on", shopId, weekday],
-    queryFn: () => fetchShopHoursOn(shopId, weekday),
+    queryKey: ["shops", "hours-on", shopId, weekday, orderId],
+    queryFn: () => fetchShopHoursOn(shopId, weekday, orderId),
     staleTime: 30 * 60_000,
   });
   const { t } = useLanguage();
@@ -348,6 +348,7 @@ export function ShopOrderCard({
     enabled: (order.status === "handed_over" || (order.status === "accepted" && !!order.captured_at)) && !order.is_digital,
   });
   const readyAt = order.status === "accepted" ? handover.data?.ready_at ?? null : null;
+  const missedAt = openNoShowAt(order.status, handover.data);
   // Work done at the buyer's place never needs the shop's private pickup address (shops audit 11-08 #2; the server
   // read, shops_order_pickup_address, refuses it too).
   const atBuyer = order.shop_order_lines.some((l) => l.at_buyer);
@@ -365,7 +366,8 @@ export function ShopOrderCard({
         <p className="min-w-0 font-semibold [overflow-wrap:anywhere]">{heading}</p>
         <p className="shrink-0 text-ds-13 font-semibold">{formatCents(side === "buyer" ? buyerPaidCents(order) : shopGets)}</p>
       </div>
-      <OrderStatusPill text={orderStatusLabel(order, side, handover.data?.confirmed_how, order.status === "accepted" ? handover.data : null)} />
+      <OrderStatusPill text={noShowStatusWords(missedAt, side) ?? orderStatusLabel(order, side, handover.data?.confirmed_how, order.status === "accepted" ? handover.data : null)} />
+      {missedAt && children}
       {deadline}
       {/* SHO-244: the buyer's held order says by when the shop must answer (it drops after that, nothing charged). */}
       {side === "buyer" && order.status === "held" && shopAnswerByWhen(order.accept_by) && (
@@ -396,7 +398,7 @@ export function ShopOrderCard({
       {order.decline_reason && <p className="text-ds-13 [overflow-wrap:anywhere]">{t(side === "shop" ? "sho.yourReason" : "sho.shopReason", { reason: order.decline_reason })}</p>}
       {side === "buyer" && !delivered && !byHelpr && !atBuyer && PICKUP_VISIBLE.has(order.status) && <PickupAddress orderId={order.id} service={isServiceOrder(order)} />}
       {side === "buyer" && !delivered && !byHelpr && !atBuyer && PICKUP_VISIBLE.has(order.status) && order.shop_id && (
-        <PickupHours shopId={order.shop_id} readyDate={order.ready_date} />
+        <PickupHours shopId={order.shop_id} readyDate={order.ready_date} orderId={order.id} />
       )}
       {order.shop_order_lines.some((l) => l.at_buyer) && (side === "buyer" || SERVICE_VISIBLE_TO_SHOP.has(order.status)) && (
         <ServiceAddress orderId={order.id} />
@@ -422,8 +424,7 @@ export function ShopOrderCard({
           {order.tax_cents > 0 ? t("sho.plusTax", { amount: formatCents(order.tax_cents) }) : ""}
           {setupFeeChargedCents(order) > 0 ? t("sho.plusSetupFee", { amount: formatCents(setupFeeChargedCents(order)) }) : ""}.
           {` ${shopWords(SHOP_SERVICE_FEE_INCLUDED)}`}
-          {/* S013 / S2-044: the cancel rule shows only while the buyer can still cancel; SHO-304 moved it to its own
-              dated line under the date (cancelDateLine). */}
+          {/* SHO-304: the cancel rule is its own dated line under the date (cancelDateLine). */}
         </p>
       ) : (
         // S037 (Shops audit 11-12, copy only): "You get the item price in full" promised an amount that a card-cost debt
@@ -446,10 +447,9 @@ export function ShopOrderCard({
       {side === "shop" && byHelpr && order.status === "accepted" && !order.handed_over_at && <HelprPickup orderId={order.id} />}
       <DepositRest order={order} side={side} />
       {/* SHO-285 (Shops audit 12-03): the stage's own step (Mark ready, Handed over, I got it) and the shop's payout
-          line come right after the order's money, above Message and the review. */}
-      {children}
-      {/* Q1947: the chat with the other side, from the order (an order whose buyer deleted their account has none). */}
-      {/* Shops H9: after the handover, either side reviews the other once. SHO-436: Message and the review share one row. */}
+          line come right after the order's money, above Message and the review. SELL-06: a no-show report to answer leads. */}
+      {!missedAt && children}
+      {/* Q1947: the chat with the other side (none once the buyer deleted their account). Shops H9: one review each after the handover. SHO-436: one row. */}
       <div className="flex flex-wrap items-start gap-2 empty:hidden">
         {order.buyer_id && <ShopOrderMessageButton orderId={order.id} side={side} />}
         <ShopOrderReview orderId={order.id} handedOver={!!order.handed_over_at} />

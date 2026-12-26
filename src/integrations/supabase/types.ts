@@ -21111,6 +21111,7 @@ export type Database = {
           price_cents: number
           seller_id: string
           seller_name: string | null
+          seller_state: Json | null
           source: string
           status: string
           total_cents: number | null
@@ -26199,6 +26200,10 @@ export type Database = {
       shops_my_strikes: {
         Args: never
         Returns: { expires_at: string; given_at: string; id: string; member_note: string | null; offender_side: string; reason: string }[]
+      }
+      shops_my_order_shops: {
+        Args: { p_order_ids: string[] }
+        Returns: { hours: Json; order_id: string; shop_name: string }[]
       }
       shops_my_order_buyer_names: {
         Args: { p_order_ids: string[] }

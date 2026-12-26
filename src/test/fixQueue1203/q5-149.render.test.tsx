@@ -4,7 +4,7 @@
  * accents stay whole when matching. FTU-0312: the guarantee's "How it works" lands on the Helpr Guarantee row of the
  * Terms, opened, not the top of the legal page.
  *
- * @mutate src/lib/helpSuggestions.ts | href: `/help#${helpQuestionAnchor(sec.topic, i)}` | href: `/help#faq-${helpTopicSlug(sec.topic)}`
+ * @mutate src/lib/helpSuggestions.ts | href: `/help#${questionAnchor(sec.topic, sec.items, i)}` | href: `/help#faq-${helpTopicSlug(sec.topic)}`
  * @mutate src/pages/info/HelpCenter.tsx | defaultOpen={n === targetedQuestion \|\| searching} | defaultOpen={false}
  * @mutate src/pages/info/HelpCenter.tsx |             const n = found >= 0 ? found : i; |             const n = i;
  * @mutate src/pages/info/support/useSpanishHelpSections.ts | esSections ?? (shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS) | esSections ?? FAQ_SECTIONS
@@ -34,7 +34,8 @@ vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 import HelpCenter, { filterFaqSections } from "@/pages/info/HelpCenter";
 import Support from "@/pages/info/Support";
 import { FAQ_SECTIONS } from "@/pages/info/helpCenter/helpCenterContent";
-import { helpQuestionAnchor, suggestHelp, targetedQuestionIndex } from "@/lib/helpSuggestions";
+import { helpQuestionAnchor, questionAnchor, suggestHelp, targetedQuestionIndex } from "@/lib/helpSuggestions";
+import { DECLUTTER_STRIKES_HELP_HREF } from "@/lib/declutter/strikes";
 import { TermsContent } from "@/pages/info/legal/TermsSection";
 import { GUARANTEE_PROMISE_BODY, GUARANTEE_ROW_ANCHOR, GUARANTEE_TERMS_HREF } from "@/lib/guarantee/promiseCopy";
 
@@ -95,6 +96,38 @@ describe("Q5-149 Help links", () => {
     unmount();
   });
 
+  // SELL-10: "How strikes work" linked to the 10th Declutter question by its number. The three shipping questions a tester
+  // sees push it to 13th, so the link opened "Do I need an ID?". A named question keeps its name wherever it sits.
+  // @mutate src/lib/declutter/strikes.ts | "/help#faq-declutter-strikes" | "/help#faq-declutter-q10"
+  // @mutate src/lib/helpSuggestions.ts |   return helpQuestionAnchor(topic, items.slice(0, i).filter((x) => !x.anchor).length); |   return helpQuestionAnchor(topic, i);
+  // @mutate src/lib/helpSuggestions.ts |   if (named >= 0) return named; |
+  it("SELL-10: the strikes link opens the strikes answer with and without shipping, and no other question's number moves", () => {
+    const base = FAQ_SECTIONS.find((f) => f.topic === "Declutter")!.items;
+    const openAt = (href: string) => {
+      const anchor = href.slice(href.indexOf("#") + 1);
+      window.location.hash = `#${anchor}`;
+      const { container, unmount } = render(<MemoryRouter initialEntries={[href]}><HelpCenter /></MemoryRouter>);
+      const open = [...container.querySelectorAll("#faq-declutter [data-faq-answer]")].map((a) => a.closest("[id]")!);
+      const out = open.map((r) => `${r.id}: ${r.querySelector("button")!.textContent}`);
+      unmount();
+      return out;
+    };
+    for (const shipping of [false, true]) {
+      if (shipping) features.on.add("declutter_shipping");
+      const got = openAt(DECLUTTER_STRIKES_HELP_HREF);
+      expect(got, `shipping ${shipping}`).toHaveLength(1);
+      expect(got[0]).toMatch(/^faq-declutter-strikes: What is a Declutter strike/);
+      // Every other question opens itself by the same link whether or not the shipping answers show.
+      base.forEach((item, i) => {
+        if (item.anchor) return;
+        expect(openAt(`/help#${questionAnchor("Declutter", base, i)}`)[0], `${item.q} (shipping ${shipping})`).toContain(item.q);
+      });
+    }
+    // A link to it sent before it had a name still opens it for everyone without shipping.
+    features.on.clear();
+    expect(openAt("/help#faq-declutter-q10")[0]).toMatch(/^faq-declutter-strikes: /);
+  });
+
   it("FTU-0957 FTU-1558: with declutter_shipping on, a Declutter suggestion after 'How do I get the item?' opens its own question", () => {
     features.on.add("declutter_shipping");
     const decl = FAQ_SECTIONS.find((f) => f.topic === "Declutter")!;
@@ -102,6 +135,13 @@ describe("Q5-149 Help links", () => {
     const later = decl.items[getAt + 1];
     expect(getAt).toBeGreaterThanOrEqual(0);
     expect(later.q).toBe("What if something's wrong with my item?");
+
+    // The shipping answers themselves are suggested only where shipping is on, by their own names (SELL-10).
+    const ship = render(<MemoryRouter initialEntries={["/support"]}><Support /></MemoryRouter>);
+    fireEvent.change(ship.getByLabelText(/Subject/), { target: { value: "How do I ship something I sold?" } });
+    const hrefs = [...ship.container.querySelectorAll("[data-support-suggestions] a")].map((a) => a.getAttribute("href"));
+    expect(hrefs).toContain("/help#faq-declutter-shipping-sell");
+    ship.unmount();
 
     const s = render(<MemoryRouter initialEntries={["/support"]}><Support /></MemoryRouter>);
     fireEvent.change(s.getByLabelText(/Subject/), { target: { value: later.q } });

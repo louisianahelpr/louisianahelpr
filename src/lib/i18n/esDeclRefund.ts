@@ -112,6 +112,7 @@ export const esDeclRefund: Record<keyof typeof enDeclRefund | keyof typeof enRef
   "drf.check.until": "Revíselo: puede reportar un problema hasta el {when}.",
   "drf.check.final": "Después de eso la venta es final y se le paga al vendedor.",
   "drf.sellerCheck.until": "¿Algo salió mal después de la entrega, como sentirse inseguro? Puede reportarlo a Louisiana Helpr hasta {when}. No cambia la venta ni su pago.",
+  "drf.freeCheck.until": "¿Algo está mal con el artículo o con la entrega? Puede reportarlo a Louisiana Helpr hasta {when}. No hubo dinero de por medio, así que no hay nada que reembolsar.",
   "drf.sellerCheck.report": "Reportar un problema",
   "drf.cx.sellerNote": "Esta venta se canceló antes de la entrega y se le devolvió el dinero al comprador, así que no hay pago por ella.",
   "drf.cx.oneBack": "Su artículo está a la venta otra vez.",

@@ -1,3 +1,5 @@
+import { useContext, useEffect } from "react";
+import { QueryClientContext } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useFeature } from "@/hooks/useFeature";
@@ -5,6 +7,8 @@ import { useAuthReady } from "@/hooks/useAuthReady";
 import { sectionItems } from "@/components/mobileNav/mobileNavHelpers";
 import { useOpenToEveryoneAnswer } from "@/components/landing/useSectionsOpen";
 import { SECTIONS, type SectionKey } from "@/components/sections/sectionsConfig";
+import { featureSwitchSettled } from "@/lib/featureSwitchQuery";
+import { launchedSections, rememberLaunchedSections } from "./launchedSections";
 import { hideUnopenedInApp, sectionListedHere } from "@/lib/hideUnopenedInApp";
 
 /**
@@ -37,14 +41,24 @@ export function useSectionTabs() {
   const openToEveryone = useOpenToEveryoneAnswer(mayBePreview || guest);
   // Declutter only: it is the one section with guest pages (BUY-16's DeclutterGuestGate).
   const on = { declutter: declutter || (guest && !!openToEveryone?.has("declutter")), shops, rentals } as const;
+  // SHO-005: a section this device saw launched is listed while its two answers are out, as Declutter always is.
+  const qc = useContext(QueryClientContext);
+  const remembered = launchedSections();
+  const answered = (f: string) => !user || !qc || featureSwitchSettled(qc, f, user.id);
+  const gone = [...remembered].filter((f) => answered(f) && !!user && !live[f as keyof typeof live]).join(",");
+  useEffect(() => {
+    if (openToEveryone) rememberLaunchedSections([...openToEveryone].filter((f) => f in live));
+    else if (gone) rememberLaunchedSections([...launchedSections()].filter((f) => !gone.split(",").includes(f)));
+  }, [openToEveryone && [...openToEveryone].sort().join(","), gone]);
   return sectionItems.map((s) => {
     const preview = sectionIsPreview(on[s.feature], s.feature, openToEveryone);
     // `listed` (sectionListedHere): false for a section closed to the viewer (M8/M9, owner 11-16) and, owner
     // 2026-11-17, for one not LAUNCHED yet even when a tester has it: unlaunched until features_open_to_everyone says
     // it is open (unknown counts as unlaunched, so a tester's Shops never flashes in and out). Declutter, open to
     // everyone, stays listed while its switch read is out, so its tab never pops in late.
-    const unlaunched = !OPEN_FOR_THOSE_WHO_HAVE_IT.has(s.feature) && !openToEveryone?.has(s.feature);
-    return { ...s, on: on[s.feature], preview, listed: sectionListedHere({ on: on[s.feature] || OPEN_FOR_THOSE_WHO_HAVE_IT.has(s.feature), preview: unlaunched }) };
+    const unlaunched = !OPEN_FOR_THOSE_WHO_HAVE_IT.has(s.feature) && !(openToEveryone ?? remembered).has(s.feature);
+    const standing = OPEN_FOR_THOSE_WHO_HAVE_IT.has(s.feature) || (!answered(s.feature) && remembered.has(s.feature));
+    return { ...s, on: on[s.feature], preview, listed: sectionListedHere({ on: on[s.feature] || standing, preview: unlaunched }) };
   });
 }
 

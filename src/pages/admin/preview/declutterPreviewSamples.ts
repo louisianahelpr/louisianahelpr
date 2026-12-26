@@ -167,8 +167,31 @@ function baseTables(buyerId: string, sellerId: string, now: number, slot: { star
   };
 }
 
+/**
+ * SELL-01: declutter_my_cart's seller_state (and pickup_booked) on the seller's own paid lines, from the stage's own
+ * bookings, handover rows and problems, so the preview's To do says what the real Selling tab would.
+ */
+function withSellerFacts(s: DeclutterPreviewSample): DeclutterPreviewSample {
+  const sd = s.reads.declutter_seller_delivery_booking as { status?: string; delivered_at?: string | null } | null | undefined;
+  return { ...s, cart: s.cart.map((l) => {
+    if (l.my_side !== "seller" || !l.order_id || l.order_status !== "paid") return l;
+    const h = s.handovers[l.order_id];
+    const pickup = l.handover === "porch" || l.handover === "pickup_home" || l.handover === "meetup";
+    return { ...l, pickup_booked: pickup ? s.bookings.some((b) => b.order_id === l.order_id && !!b.slot_start) : null, seller_state: {
+      set_out_at: h?.set_out_at ?? null, picked_up_at: h?.picked_up_at ?? null, confirmed_at: h?.confirmed_at ?? null,
+      seller_confirmed_at: h?.seller_confirmed_at ?? null, no_show_reported_at: h?.no_show_reported_at ?? null, no_show_answer_by: h?.no_show_answer_by ?? null,
+      buyer_no_show_reported_at: h?.buyer_no_show_reported_at ?? null, needs_time: sd?.status === "needs_time", move_asked: false,
+      delivered_at: sd?.delivered_at ?? null, shipped_at: null, problem_open: s.problems.some((p) => p.order_id === l.order_id),
+    } };
+  }) };
+}
+
 /** The sample for one stage, seen from one side, with the admin standing in as that side's member. */
 export function declutterPreviewSample(stage: DeclutterPreviewStage, side: DeclutterPreviewSide, userId: string, now: number = Date.now()): DeclutterPreviewSample {
+  return withSellerFacts(stageSample(stage, side, userId, now));
+}
+
+function stageSample(stage: DeclutterPreviewStage, side: DeclutterPreviewSide, userId: string, now: number): DeclutterPreviewSample {
   const sellerId = side === "seller" ? userId : OTHER;
   const buyerId = side === "buyer" ? userId : OTHER;
   const line = (over: Partial<CartLine>): CartLine => ({

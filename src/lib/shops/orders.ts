@@ -13,6 +13,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
+import { report } from "@/lib/errorLogger";
 import { rpcErrorMessage } from "./rpcErrorCopy";
 import { noteContactRefusal } from "./errors";
 import { louisianaNow } from "./louisianaClock";
@@ -307,7 +308,25 @@ export async function fetchMyOrders(userId: string): Promise<ShopOrder[]> {
       .not("status", "in", "(awaiting_hold,superseded)").or(BUYER_SIDE_REACHED)
       .order("created_at", { ascending: false }).limit(100),
   );
-  return (rows ?? []) as unknown as ShopOrder[];
+  const orders = (rows ?? []) as unknown as ShopOrder[];
+  // SELL-05: the embed above is null for a shop the member can't see any more (hidden, closed, its owner not in good
+  // standing). They paid it, so its name comes from their own orders instead of "A shop".
+  const nameless = orders.filter((o) => !o.shops?.name).map((o) => o.id);
+  if (nameless.length === 0) return orders;
+  const shops = await fetchMyOrderShops(nameless);
+  return orders.map((o) => (o.shops?.name || !shops.has(o.id) ? o : { ...o, shops: { name: shops.get(o.id)!.name } }));
+}
+
+/** SELL-05: the shop behind each of the buyer's own orders. A failed read never hides the orders: they say "A shop". */
+export interface OrderShop { name: string; hours: { weekday: number; opens: string; closes: string }[] }
+export async function fetchMyOrderShops(orderIds: string[]): Promise<Map<string, OrderShop>> {
+  const res = await supabase.rpc("shops_my_order_shops", { p_order_ids: orderIds.slice(0, 100) });
+  // Not deployed yet (PGRST202), or the read failed: reported unless it is the first, and the screen keeps its stand-ins.
+  if (res.error) {
+    if (!isMissingRpcNamed(res.error, "shops_my_order_shops")) report(res.error, { severity: "warning", tags: { source: "shops.my_order_shops" } });
+    return new Map();
+  }
+  return new Map((res.data ?? []).map((r) => [r.order_id, { name: r.shop_name, hours: (r.hours ?? []) as unknown as OrderShop["hours"] }]));
 }
 
 /**

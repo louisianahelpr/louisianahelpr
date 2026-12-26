@@ -11,18 +11,13 @@ import { checkoutPageFrom, type CheckoutPage } from "@/lib/payments/checkoutPage
 import { runtimePlatform } from "@/lib/storePurchasePause";
 import { getLang } from "@/lib/i18n/language";
 
+export { isBumped } from "./isBumped";
+
 export type BumpDays = 1 | 7;
 export const BUMP_CHOICES: ReadonlyArray<{ days: BumpDays; cents: number }> = [
   { days: 1, cents: 100 },
   { days: 7, cents: 500 },
 ];
-
-/** True while the listing's bump is still running. A missing or bad time is "not bumped". */
-export function isBumped(item: { bumped_until?: string | null }, now: Date = new Date()): boolean {
-  if (!item.bumped_until) return false;
-  const at = new Date(item.bumped_until).getTime();
-  return Number.isFinite(at) && at > now.getTime();
-}
 
 /** "Fri, Dec 18, 3:05 PM" in Louisiana time, in the member's language. */
 export function bumpUntilText(untilIso: string): string {

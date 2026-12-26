@@ -12,6 +12,7 @@ import { unwrap } from "@/lib/supabaseResult";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { isLouisianaZip } from "@/lib/shipping/policy";
 import { rpcErrorMessage } from "./rpcErrorCopy";
+import { fetchMyOrderShops } from "./orders";
 
 export interface PickupAddress {
   line1: string;
@@ -85,9 +86,13 @@ export async function saveMyPickupAddress(a: { line1: string; line2?: string | n
 /**
  * SHO-274 (Shops audit 12-03): a shop's hours on one weekday (0 = Sunday), for the buyer's pickup card. shop_hours is
  * readable to any signed-in member whose shop row they can see (20261017061155). [] when the shop lists none.
+ * SELL-05: a shop the buyer can't see any more answers no rows too, so with `orderId` an empty answer is checked against
+ * their own order's shop before the card says "No hours listed".
  */
-export async function fetchShopHoursOn(shopId: string, weekday: number): Promise<Array<{ opens: string; closes: string }>> {
+export async function fetchShopHoursOn(shopId: string, weekday: number, orderId?: string): Promise<Array<{ opens: string; closes: string }>> {
   const rows = unwrap(await supabase.from("shop_hours").select("opens:opens_local, closes:closes_local").eq("shop_id", shopId).eq("weekday", weekday).order("opens_local"));
   // The columns are opens_local / closes_local (20261017061155); aliased to the names the pickup card reads.
-  return rows ?? [];
+  if (rows?.length || !orderId) return rows ?? [];
+  const shop = (await fetchMyOrderShops([orderId])).get(orderId);
+  return (shop?.hours ?? []).filter((h) => h.weekday === weekday).map(({ opens, closes }) => ({ opens, closes }));
 }

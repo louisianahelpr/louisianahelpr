@@ -2296,7 +2296,7 @@ describe("B134: a shipped order (B131 found it read as a pickup)", () => {
 // and offered "Pick a pickup time" / "Book" under a sale that no longer exists.
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx |       ) : cancelled ? ( |       ) : false ? (
 // Audit 11-10 F376 (High): inside the buyer's 24 hours after the handover the card had no deadline and no Report a problem.
-// @mutate src/components/declutter/DeclutterHandoverViews.tsx | {order.side === "buyer" && !refundRequests && !problem && <BuyerCheckWindow orderId={order.orderId} />} |
+// @mutate src/components/declutter/DeclutterHandoverViews.tsx | {order.side === "buyer" && !refundRequests && !problem && items > 0 && <BuyerCheckWindow orderId={order.orderId} />} |
 describe("audit 11-10: cancelled orders and the buyer's 24 hours to check", () => {
   beforeEach(() => {
     state.features = []; state.bookings = []; state.payouts = []; state.problems = []; state.refundRequest = null;

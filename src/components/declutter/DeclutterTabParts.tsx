@@ -129,6 +129,16 @@ export function PaidOrders({ side, views, show: showProp, scope, ended = false, 
   // Lead 11-08: sales that are all trades are "Traded", never "Given away" (a trade line is $0 too).
   const sellerTitle = title ?? (handOverOnly ? t("dsl.handOverTitle") : null) ?? (sold.length > 0 && sold.every((l) => l.source === "swap") ? t("dsl.tradedTitle")
     : sold.every((l) => l.price_cents === 0) ? t("dsl.givenTitle") : t("dsl.soldTitle"));
+  // The To hand over chip with sales, none of them the seller's to hand over (the one paid sale waits on the buyer): it
+  // says so, never a blank screen. A sale a notice opened is still shown below.
+  if (handOverOnly && toHandOver === 0 && !(linked && sold.some((l) => l.order_id === linked))) {
+    return (
+      <section className="space-y-2" aria-label={sellerTitle}>
+        <SectionHeading title={sellerTitle} />
+        <SellerEmpty icon={PackageCheck} title={t("dsl.nothingToHandOver")}>{null}</SellerEmpty>
+      </section>
+    );
+  }
   // A chip's own heading names the list, so it carries no second count ("To hand over · 3 to hand over").
   const headingTodo = title || handOverOnly ? 0 : toHandOver;
   // NIGHT-SELL-soldstates-2: Selling's finished sales (handed over, refunded) fold under one button, as Buying folds

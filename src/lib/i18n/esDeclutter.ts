@@ -33,6 +33,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
 
   "decl.card.porch": "En el porche",
   "decl.card.trades": "Acepta intercambios",
+  "decl.card.ad": "Anuncio",
   "decl.guestSub": "Comprar y vender cosas usadas",
   "decl.card.drop": "El precio puede bajar",
   "decl.card.delivery": "Se puede entregar",
@@ -399,6 +400,10 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "dsl.end.sellerRefund": "Se canceló de su lado después de que el comprador pagó. Se le reembolsó.",
   "dsl.end.missedFree": "La persona que eligió no escogió una recogida en 48 horas. Ya está publicado otra vez.",
   "dsl.end.missed": "El comprador no pagó a tiempo. No se cobró nada.",
+  "dsl.end.trade": "Intercambio",
+  "dsl.end.tradeNoPickup": "No se eligió una recogida, así que el intercambio se cerró. Su artículo está publicado otra vez.",
+  "dsl.end.tradeCancelled": "Se canceló el intercambio. Su artículo está publicado otra vez.",
+  "dsl.end.tradeYourSide": "Se canceló el intercambio de su lado.",
   "dsl.end.calledOff": "Usted canceló la venta. No se cobró nada.",
   "dsl.ho.thanks": "Gracias. El Helpr ya puede marcarlo como recogido.",
   "dsl.ho.said": "Usted dijo que lo entregó · {time}",

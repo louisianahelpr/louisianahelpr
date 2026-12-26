@@ -4,8 +4,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 /**
  * The ONE password strength meter (owner 2026-10-21), shared by Sign up step 1
  * and Reset password so the bar reads the same on both. Colour by rung:
- *   Weak        -> --alert-ink (the one warning colour);
- *   Fair        -> neutral (--muted-foreground);
+ *   Weak (rungs 1 and 2) -> --alert-ink (the one warning colour);
  *   Almost/Strong -> olive (--bark); the segment count and the label tell them apart.
  * Audit 11-30 #2: rung 3 reads "Almost", never "Good": it is reached only while a rule is still unmet (passwordStrength
  * caps there), so it sat beside the red "still needs" line saying the password was good.
@@ -13,7 +12,6 @@ import { wordInLang } from "@/lib/i18n/inLang";
  */
 export function strengthColor(score: number): string {
   if (score >= 3) return "hsl(var(--bark))";
-  if (score === 2) return "hsl(var(--muted-foreground))";
   return "hsl(var(--alert-ink))";
 }
 

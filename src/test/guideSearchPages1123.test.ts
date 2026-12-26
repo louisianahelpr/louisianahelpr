@@ -27,7 +27,7 @@ import { MemoryRouter } from "react-router-dom";
 import { ensureOgShellSnapshot } from "./helpers/ogShellSnapshot";
 import { buildSeoData } from "@/prerender/seoData";
 import type { SeoData } from "@/lib/seoBodies.mjs";
-import { SEARCH_PAGES, searchPageMeta, searchPagesOf } from "@/content/guideSearchPages.mjs";
+import { SEARCH_PAGES, searchPageBySlug, searchPageMeta, searchPagesOf } from "@/content/guideSearchPages.mjs";
 import { searchGuide, searchPagePicks } from "@/content/guideSearchView";
 import { GUIDES, OLD_SLUGS, RETIRED_SLUGS, guideBySlug, loadAllGuidePicks, newSlugFor, picksReady } from "@/content/giftGuideCatalog";
 import { dealDay } from "@/content/giftGuideDeals.mjs";
@@ -120,7 +120,8 @@ describe("gift guide search pages", () => {
   });
 
   it("api/share.ts serves every search page's own head, body, BreadcrumbList and ItemList before JavaScript", async () => {
-    for (const sp of SEARCH_PAGES) {
+    for (const { slug } of SEARCH_PAGES) {
+      const sp = searchPageBySlug(slug)!; // the words it shows today
       const { status, doc } = await served(sp.slug);
       expect(status, sp.slug).toBe(200);
       const head = doc.slice(0, doc.indexOf("</head>"));
@@ -141,10 +142,12 @@ describe("gift guide search pages", () => {
     }
   }, 60_000);
 
-  it("every search page is in the sitemap with a lastmod", () => {
+  it("every all-year search page is in the sitemap with a lastmod; a seasonal one (`over` words, SEO-10) never is", () => {
     const paths = allGiftGuidePaths();
     const xml = readFileSync(resolve(ROOT, "public/sitemap.xml"), "utf8");
-    for (const sp of SEARCH_PAGES) {
+    expect(SEARCH_PAGES.filter((p) => p.over).map((p) => p.slug)).toEqual(["last-minute-christmas-gifts"]);
+    for (const sp of SEARCH_PAGES.filter((p) => p.over)) expect(paths, sp.slug).not.toContain(`/gift-guides/${sp.slug}`);
+    for (const sp of SEARCH_PAGES.filter((p) => !p.over)) {
       expect(paths, sp.slug).toContain(`/gift-guides/${sp.slug}`);
       const at = xml.indexOf(`<loc>${ORIGIN}/gift-guides/${sp.slug}</loc>`);
       expect(at, sp.slug).toBeGreaterThanOrEqual(0);

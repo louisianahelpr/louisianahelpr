@@ -74,7 +74,9 @@ const PrivacyShortVersion = () => {
         ...(idCheckOn ? [`We also ask for ${ID_ONCE_PER_ACCOUNT}.`] : []),
         // F238 (audit 11-10): the question a first-timer opens this page with. The ID images stay with Stripe
         // (stripe-idv-webhook reads the report, never the files; no bucket or table holds them).
-        "Your photo ID is checked by Stripe and never shown to other members.",
+        idCheckOn
+          ? "Your photo ID is checked by Stripe and never shown to other members."
+          : "If you verify a photo ID, Stripe checks it and it is never shown to other members.",
         "Stripe handles payments. We never store full card numbers.",
         // V-630: the uses of your data a reader would want to hear about first.
         `We may share before and after photos from jobs, only while both people have sharing on. It starts on. To say no, turn off “${SHARE_JOB_PHOTOS_LABEL}” in Settings.`,

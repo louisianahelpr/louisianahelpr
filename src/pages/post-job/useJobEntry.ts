@@ -9,6 +9,7 @@ import { parseLocationIntoFields } from "./postJobFormHelpers";
 import { aiDayToDate, aiStartTime } from "./aiJobDay";
 import { todayYmd } from "@/lib/jobDate";
 import { readDraftExtras, type PostTaxKind } from "./draftExtras";
+import type { QuoteWindowHours } from "@/lib/quotes/api";
 import { fetchOfferHelperName } from "./offerHelperName";
 import { clearPrefillMarks } from "./prefillOnce";
 
@@ -63,6 +64,8 @@ export interface UseJobEntryParams {
   setRecurrenceWeeks?: (v: number) => void;
   setSeriesSplitOk?: (v: boolean) => void;
   setOfferResponseHours?: (v: number) => void;
+  setPriceMode?: (v: "price" | "quotes") => void;
+  setQuoteWindowHours?: (v: QuoteWindowHours) => void;
   /** JOB-092: the town the AI-built job's words name (When and where offers it over the last job's address). */
   setAiTown?: (v: string | null) => void;
 }
@@ -110,6 +113,8 @@ export function useJobEntry(params: UseJobEntryParams) {
     setRecurrenceWeeks,
     setSeriesSplitOk,
     setOfferResponseHours,
+    setPriceMode,
+    setQuoteWindowHours,
   } = params;
 
   // JOB-057: what filled the form from outside (a draft, a template, the AI builder). "Start fresh" clears those
@@ -191,6 +196,8 @@ export function useJobEntry(params: UseJobEntryParams) {
     if (extras.recurrenceWeeks !== undefined) setRecurrenceWeeks?.(extras.recurrenceWeeks);
     if (extras.seriesSplitOk !== undefined) setSeriesSplitOk?.(extras.seriesSplitOk);
     if (extras.offerResponseHours !== undefined) setOfferResponseHours?.(extras.offerResponseHours);
+    if (extras.priceMode) setPriceMode?.(extras.priceMode);
+    if (extras.quoteWindowHours) setQuoteWindowHours?.(extras.quoteWindowHours);
     // The offer's name, so the banner says who it goes to (not "this Helpr").
     const offerId = draft.offerToHelperId;
     if (offerId) {

@@ -4,6 +4,7 @@
  * italic) and "Gifts we love for everyone on your list". Not on a guide page and not on the finder view.
  *
  * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |       <div className="gg-greet" data-gift-greeting=""> |       <div className="gg-greet" hidden>
+ * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx | const holidays = today <= LAST_GREETING_DAY; | const holidays = true;
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg-greet{margin:4px 0 0;padding:9px;border-radius:14px;background:repeating-linear-gradient(-45deg,#a8242a 0 12px,#fff 0 18px,#265e3c 0 30px,#fff 0 36px)} | .gg-greet{margin:4px 0 0;padding:9px;border-radius:14px}
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -17,7 +18,14 @@ vi.mock("@/components/marketing/PublicHeaderPage", () => ({
 import GiftGuides from "@/pages/info/GiftGuides";
 import { GIFT_GUIDES_CSS } from "@/pages/info/giftGuides/giftGuidesStyles";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+const on = (iso: string) => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(`${iso}T18:00:00Z`));
+};
 
 const renderAt = (url: string) =>
   render(
@@ -30,7 +38,18 @@ const renderAt = (url: string) =>
   );
 
 describe("the gift guides landing greets shoppers (owner 11-21, option B without gifts)", () => {
+  // NEW-09 (audit 12-25): "Happy holidays" had no end date, so it would have stood there all January.
+  it("the holiday greeting ends with the year", () => {
+    const title = () => renderAt("/gift-guides").container.querySelector(".gg-greet-h")?.textContent;
+    on("2026-12-31");
+    expect(title()).toBe("Happy holidays, y'all");
+    cleanup();
+    on("2027-01-01");
+    expect(title()).toBe("Good gifts, any day");
+  });
+
   it("/gift-guides: the greeting card, above the three guides", () => {
+    on("2026-12-10");
     const { container } = renderAt("/gift-guides");
     const g = container.querySelector("[data-gift-greeting]:not([hidden])");
     expect(g).not.toBeNull();

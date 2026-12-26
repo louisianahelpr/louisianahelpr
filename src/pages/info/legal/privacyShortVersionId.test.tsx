@@ -12,6 +12,7 @@
  *
  * @mutate src/pages/info/legal/PrivacySection.tsx | ...(idCheckOn ? [`We also ask for ${ID_ONCE_PER_ACCOUNT}.`] : []), | ...[`We also ask for ID, if you choose to verify it.`],
  * @mutate src/lib/useIdCheckOnForViewer.ts |   if (!user) return guestAnswer ?? ID_CHECK_BEFORE_ANSWER; |   if (!user) return memberAnswer ?? false;
+ * @mutate src/lib/useIdCheckOnForViewer.ts | ID_CHECK_BEFORE_ANSWER = false; | ID_CHECK_BEFORE_ANSWER = true;
  */
 import { afterEach, describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -19,7 +20,8 @@ import { resolve } from "node:path";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-const state = vi.hoisted(() => ({ signedIn: false, open: new Set<string>() }));
+const state = vi.hoisted(() => ({ signedIn: false, open: new Set<string>(), guest: null as boolean | null }));
+vi.mock("@/lib/guestIdCheckAnswer", () => ({ useGuestIdCheckAnswer: () => state.guest, readGuestIdCheckAnswer: async () => state.guest }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: state.signedIn ? { id: "u1" } : null, isReady: true }) }));
 vi.mock("@/components/landing/useSectionsOpen", () => ({ useSectionsOpen: () => ({ open: state.open, settled: true, failed: false }) }));
@@ -57,6 +59,7 @@ describe("Privacy short version: the ID line says the real rule for whoever read
     setIdentityCheckOn(false);
     setIdentityCheckLastAnswer(null);
     state.signedIn = false;
+    state.guest = null;
     state.open = new Set();
   });
 
@@ -81,10 +84,21 @@ describe("Privacy short version: the ID line says the real rule for whoever read
     expect(collect).not.toMatch(/choose to verify/);
   });
 
-  it("L003: a signed-out visitor reads the same rule (identity_check is on for everyone; a guest cannot read the switch)", () => {
+  it("L003: a signed-out visitor reads the same rule once the switch is known to be on for everyone", () => {
+    state.guest = true;
     state.open = new Set(["identity_check", "declutter"]);
     const collect = collectLine();
     expect(collect).toMatch(RULE);
     expect(collect).not.toMatch(/choose to verify/);
+  });
+
+  it("a signed-out visitor before the switch is read, or while it is off: ID only if you choose to verify it", () => {
+    for (const answer of [null, false]) {
+      state.guest = answer;
+      const collect = collectLine();
+      expect(collect).toMatch(/\bID, if you choose to verify it\b/);
+      expect(collect).not.toMatch(RULE);
+      cleanup();
+    }
   });
 });

@@ -57,7 +57,7 @@ describe("tab titles read '<Page> — Helpr' (F137)", () => {
     // Design audit areas 11-18 #1: the title is Spanish for a Spanish reader, through wordInLang.
     expect(page).toContain('<AppPage title={w("pub.helprs.title", "Find a Helpr")}');
     expect(page).not.toMatch(/usePageTitle\(/);
-    expect(blankComments(readFileSync(join(ROOT, "src/components/AppPage.tsx"), "utf8"))).toContain("usePageTitle(`${title} — Helpr`);");
+    expect(blankComments(readFileSync(join(ROOT, "src/components/AppPage.tsx"), "utf8"))).toContain("usePageTitle(`${tabTitle ?? title} — Helpr`);");
   });
 
   it("every public head and every /hire town page reads '<Page> — Helpr' (F064)", () => {

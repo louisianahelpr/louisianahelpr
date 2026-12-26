@@ -219,11 +219,12 @@ export const PUBLIC_PAGE_META = {
     ogDescription: "Christmas lights, parades and holiday events across Louisiana, and local help for the holidays.",
   },
   "/holidays/hire-a-helpr": {
-    title: "Holiday help in Louisiana: lights, decorating and cleaning — Helpr",
-    description: "Hire a local Helpr for the holidays in Louisiana: hang Christmas lights, decorate, clean before guests, set up and clean up the party, wrap gifts and haul things away.",
+    // True all year; the Christmas words, before and after, are in seasonPageMeta.mjs (final review 12-26).
+    title: "Holiday and party help in Louisiana — Helpr",
+    description: "Hire a local Helpr in Louisiana before company comes or after the party: cleaning, party setup, yard work, gift wrapping and hauling. You name the price.",
     canonical: `${SITE_ORIGIN}/holidays/hire-a-helpr`,
     ogTitle: "Holiday help from a local Louisiana Helpr",
-    ogDescription: "Christmas lights hung, the house decorated and cleaned, the party set up and cleaned up. Post the job and name your price.",
+    ogDescription: "The house and yard ready for company, the party set up and cleaned up. Post the job and name your price.",
   },
   "/help": {
     title: "Help center — Helpr",
@@ -353,11 +354,21 @@ export const NOINDEX_PAGE_META = {
     ogDescription: "Homes on Louisiana Helpr is coming soon.",
     robots: NOINDEX_ROBOTS,
   },
+  // SEO-08 (audit 12-25): results for whatever was typed; it answered with the home page's head, canonical and "index".
+  "/search": {
+    title: "Search — Helpr",
+    description: "Search local jobs and used things for sale on Louisiana Helpr.",
+    canonical: `${SITE_ORIGIN}/search`,
+    ogTitle: "Search Louisiana Helpr",
+    ogDescription: "Search local jobs and used things for sale.",
+    robots: NOINDEX_ROBOTS,
+  },
   // SHO-001 (owner 12-03 #2 C): a signed-out visitor on /shops sees the members-only Shops sign-up page (ShopsGuestRoute)
   // until guest browsing is built, so it stays out of the sitemap and serves noindex with its own head.
   "/shops": {
     title: "Shops — Helpr",
-    description: "Order cakes, crafts, plants and local services from shops near you. Sign up free to see them.",
+    // NEW-05 (audit 12-25): no "Sign up free to see them": a new member cannot see a shop until Shops opens to everyone.
+    description: "Cakes, crafts, plants and local services from shops near you, on Louisiana Helpr.",
     canonical: `${SITE_ORIGIN}/shops`,
     ogTitle: "Shops on Louisiana Helpr",
     ogDescription: "Local shops near you on Louisiana Helpr.",

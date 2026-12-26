@@ -23,7 +23,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { blankComments } from "@/test/helpers/blankNonCode";
 import { sponsorPage as C } from "@/content/sponsorPage";
 import { BrandGets, EntrantHero, Hero, publicPartners } from "@/components/sponsor/Sections";
@@ -45,6 +45,10 @@ const prizes = () => C.lineup.days.flatMap((d) => d.partners.map((p) => p.prize)
 
 describe("Q3-02: gift guides, 25 Days and Holiday", () => {
   it("V-581 FTU-1475: the brand buttons say Donate a prize, the form says it's for businesses, and an entrant is pointed to Facebook", () => {
+    // While December days are left; after them the hero asks for next December (afterChristmas1226.test.tsx).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    onTestFinished(() => void vi.useRealTimers());
+    vi.setSystemTime(new Date("2026-12-10T18:00:00Z"));
     render(<MemoryRouter><Hero greetingBrand={null} /></MemoryRouter>);
     expect(screen.getByRole("button", { name: "Donate a prize 🎁" })).toBeTruthy();
     const enter = screen.getByTestId("sponsor-enter-here").querySelector("a");

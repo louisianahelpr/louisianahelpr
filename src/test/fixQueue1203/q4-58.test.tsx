@@ -22,6 +22,7 @@
  * @mutate src/components/job-card/CountdownRows.tsx | {formatCountdown(left)}</span> {say(c.text)} | {formatCountdown(left)}</span> {c.text}
  * @mutate src/pages/jobs/appliedJobCard/OfferedActions.tsx | : acceptPending ? wordInLang("jh.offer.finishAccepting", "Finish accepting") : wordInLang("jh.offer.acceptJob", "Accept job"); | : acceptPending ? "Finish accepting" : "Accept job";
  * @mutate src/lib/i18n/enDeclSell.ts | "up.q415.hire": "Offer {name} a job", | "up.q415.hire": "Hire {name}",
+ * @mutate src/lib/offerJobLabel.ts | NO_NAME.test(shown) ? "" : shown | shown
  * @mutate src/lib/offerJobLabel.ts |     ? wordInLang("pub.helprs.offerNamed", `Offer ${first} a job`, { name: first }) |     ? "Offer a job"
  * @mutate src/pages/post-job/DirectOfferBanner.tsx | {wordInLang("pub.offerBanner.title", `Offering this job to ${name}`, { name })} | Direct offer to {name}
  * @mutate src/components/ResponseDeadlineDialog.tsx |               {!job?.is_group_job && <>{" "}{t(capped ? "jp.hire.heldSafetyCapped" : "jp.hire.heldSafety", { name: them })}</>} |
@@ -260,6 +261,7 @@ describe("JOB-182 / FTU-0200: one name for offering a Helpr a job", () => {
     expect(screen.getByRole("button", { name: "Offer a job" })).toBeTruthy();
     expect(offerJobLabel("Lexi L.")).toBe("Offer Lexi a job");
     expect(offerJobLabel("  ")).toBe("Offer a job");
+    expect(offerJobLabel("A neighbor")).toBe("Offer a job"); // NEW-04: the no-name label read "Offer A a job"
     cleanup();
     render(<DirectOfferBanner offerToHelperName="Lexi Lombas" onCancel={() => {}} responseHours={24} onResponseHoursChange={() => {}} />);
     expect(screen.getByText("Offering this job to Lexi L.")).toBeTruthy();

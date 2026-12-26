@@ -41,8 +41,13 @@ describe("V-494: under-$2 prices nobody confirmed are not shown", () => {
     expect(hrefs.slice(-listed.length)).toEqual(listed);
   });
 
+  // Audit 12-25: the guide still opened on a $1 coloring book whose price was 24 days old.
+  it("Bluey's first row is not a $1 price", () => {
+    expect(chunk("bluey")[0].price ?? 0).toBeGreaterThanOrEqual(2);
+  });
+
   it("any other pick keeps its price day", () => {
-    const pick = { href: "https://walmrt.us/4eVOxOk", price: 1, priceAt: "2026-12-01" };
+    const pick = { href: "https://walmrt.us/not-listed", price: 1, priceAt: "2026-12-01" };
     expect(dropUnconfirmedPrice(pick)).toBe(pick);
   });
 

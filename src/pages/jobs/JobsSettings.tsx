@@ -47,9 +47,9 @@ export default function JobsSettings() {
   }));
   return (
     <AppPage title={t("jobs.settings")} backTo="/jobs?tab=posted">
-      {/* Audit 11-21 (L35): at 1920 each row ran about 1600px with its chevron at the far right. A 768px reading column
-          (max-w-3xl, as /search), left-aligned under the title. */}
-      <div className="space-y-4 pb-6 max-w-3xl" data-testid="jobs-settings">
+      {/* V-152 (audit 12-25): the page column, as Settings, Declutter settings and Legal ("it should all be wide", owner
+          2026-10-21, pageColumn.ts). The 768px cap from 11-21 (L35) left it pushed to the left beside them. */}
+      <div className="space-y-4 pb-6" data-testid="jobs-settings">
         {/* FTU-0628: the page said nothing about what it is for. */}
         <p className="text-ds-14 text-muted-foreground" data-jobs-settings-intro="">{t("jset.intro")}</p>
         {groups.map((group) => (

@@ -42,7 +42,7 @@ const rootOf = (html: string) => {
 describe("the three Twilio pages are readable with no JavaScript", () => {
   it("the build-time render of each page's own body carries the required text and images", () => {
     const pages = renderStaticPages();
-    expect(Object.keys(pages).sort()).toEqual(["/privacy/full", "/sms-opt-in", "/terms/full"]);
+    expect(Object.keys(pages).sort()).toEqual(["/legal?tab=community", "/privacy/full", "/sms-opt-in", "/terms/full"]);
     expect(staticPageGaps(pages)).toEqual([]);
     expect(pages["/terms/full"].length).toBeGreaterThan(20_000);
     expect(pages["/terms/full"]).not.toMatch(/aria-expanded|data-state="closed"/);
@@ -54,14 +54,16 @@ describe("the three Twilio pages are readable with no JavaScript", () => {
   });
 
   for (const path of STATIC_PAGE_PATHS) {
+    // "/legal?tab=community" is the /legal rewrite with its tab kept in the query.
+    const [source, query] = path.split("?");
     it(`${path}: vercel.json sends it to api/share and nothing in public/ shadows it`, () => {
       const vercel = JSON.parse(readFileSync(resolve(ROOT, "vercel.json"), "utf8")) as { rewrites: { source: string; destination: string }[] };
-      expect(vercel.rewrites.find((r) => r.source === path)?.destination).toBe(`/api/share?_og=page&_id=${path.slice(1)}`);
-      for (const f of [path, `${path}.html`, `${path}/index.html`]) expect(existsSync(resolve(ROOT, "public", f.slice(1))), f).toBe(false);
+      expect(vercel.rewrites.find((r) => r.source === source)?.destination).toBe(`/api/share?_og=page&_id=${source.slice(1)}`);
+      for (const f of [source, `${source}.html`, `${source}/index.html`]) expect(existsSync(resolve(ROOT, "public", f.slice(1))), f).toBe(false);
     });
 
     it(`${path}: api/share answers the rewrite with 200 HTML whose #root holds the page text`, async () => {
-      const res = await handler.fetch(new Request(`https://www.louisianahelpr.com/api/share?_og=page&_id=${path.slice(1)}`));
+      const res = await handler.fetch(new Request(`https://www.louisianahelpr.com/api/share?_og=page&_id=${source.slice(1)}${query ? `&${query}` : ""}`));
       expect(res.status).toBe(200);
       expect(res.headers.get("Content-Type")).toMatch(/^text\/html/);
       const html = await res.text();
@@ -70,6 +72,16 @@ describe("the three Twilio pages are readable with no JavaScript", () => {
       expect(html).toContain(`<link rel="canonical" href="https://www.louisianahelpr.com${path}">`);
     });
   }
+
+  // SEO-07 (audit 12-25): the three Legal addresses in the sitemap, and their short ones, were served with 8 words.
+  it("every Legal address serves its own tab's words", async () => {
+    const at = async (q: string) => rootOf(await (await handler.fetch(new Request(`https://www.louisianahelpr.com/api/share?_og=page&_id=${q}`))).text());
+    for (const [q, h1] of [["legal", "Terms of Service"], ["terms", "Terms of Service"], ["legal&tab=privacy", "Privacy Policy"], ["privacy", "Privacy Policy"], ["legal&tab=community", "Community rules"], ["rules", "Community rules"]] as const) {
+      const root = await at(q);
+      expect(root, q).toContain(`>${h1}</h1>`);
+      expect(root.length, q).toBeGreaterThan(10_000);
+    }
+  });
 
   it("any other page's shell is unchanged (no body injected)", async () => {
     const html = await (await handler.fetch(new Request("https://www.louisianahelpr.com/api/share?_og=page&_id=help"))).text();

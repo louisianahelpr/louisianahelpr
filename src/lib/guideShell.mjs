@@ -171,8 +171,9 @@ export const HUB_SHELL_PRELOADS = 3;
  * about 6 s. The same trim as a guide's, down to the header, the greeting, the three guide tiles and the first
  * HUB_SHELL_ROWS of the Top 10 (their first photos eager and preloaded); everything after the Top 10 goes.
  * GiftGuides drops it once its own Top 10 is drawn. Returns null when the page drew no Top 10 row.
+ * `greetAfter`: the greeting's words once its last day is past (hubShellOn), kept with the shell.
  */
-export function trimHubMarkup(doc) {
+export function trimHubMarkup(doc, greetAfter = null) {
   const root = doc.body;
   stripForShell(root);
   const page = root.querySelector("[data-gift-guides]");
@@ -196,5 +197,16 @@ export function trimHubMarkup(doc) {
     preloads.push({ href: img.getAttribute("src"), srcset: img.getAttribute("srcset") ?? "", sizes: img.getAttribute("sizes") ?? "" });
   }
   finishShell(root);
-  return { html: root.innerHTML, preloads };
+  return { html: root.innerHTML, preloads, ...(greetAfter ? { greetAfter } : {}) };
+}
+
+/**
+ * The hub's shell as it reads on `today` (Louisiana, YYYY-MM-DD). The build draws the greeting once, so without this a
+ * phone would see "Happy holidays" first from January 1 until the next deploy (NEW-09, audit 12-25).
+ */
+export function hubShellOn(shell, today) {
+  const after = shell?.greetAfter;
+  if (!after || today <= after.lastDay) return shell;
+  const put = (html, cls, words) => html.replace(new RegExp(`(<p class="${cls}">)[^<]*(</p>)`), (_, open, close) => `${open}${esc(words)}${close}`);
+  return { ...shell, html: put(put(shell.html, "gg-greet-h", after.title), "gg-greet-p", after.line) };
 }

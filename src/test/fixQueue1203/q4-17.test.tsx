@@ -19,7 +19,10 @@
  * @mutate src/components/declutter/DeclutterSellerCard.tsx | reviews === 0 && !stats.isError && !pickups.isLoading | reviews === 0 && !pickups.isLoading
  * @mutate src/components/declutter/DeclutterItemView.tsx | trades={!free && it.accepts_trades === true} footer={deliveredLine} /> | trades={!free && it.accepts_trades === true} />
  * @mutate src/components/declutter/DeclutterItemView.tsx |           {canAct && !user && !signedOutOwner && <DeclutterGuestAskReport />} |           {false && <DeclutterGuestAskReport />}
+ * @mutate src/components/declutter/DeclutterGuest.tsx | })}&reason=report`; | })}`;
  */
+import { REPORT_BACK_PARAM } from "@/lib/declutter/reportBack";
+import { gatedPageNotice } from "@/pages/auth/loginNotice";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -355,7 +358,6 @@ describe("fix queue 1203 Q4-17: Declutter item page", () => {
     expect(st.pickupProps).toMatchObject({ guest: true, readTimes: true });
     // The questions and answers, read-only: the guest read, no ask box, no offer line.
     expect(st.questionProps).toMatchObject({ guest: true, canAsk: false, isSeller: false, offers: false, itemId: ID });
-    const back = `/login?redirect=${encodeURIComponent(`/declutter/item/${ID}`)}`;
     // FTUD-160: Join free first (back to the Questions list), Log in second, and the public line up front.
     const toQuestions = encodeURIComponent(`/declutter/item/${ID}#declutter-questions`);
     const join = screen.getByRole("link", { name: "Join free to ask" });
@@ -365,8 +367,13 @@ describe("fix queue 1203 Q4-17: Declutter item page", () => {
     expect(screen.getByText("Join free to ask the seller. Questions and answers are public.")).toBeTruthy();
     // Report is its own visible link on its own line, not words inside the ask sentence.
     const report = screen.getByRole("link", { name: "Report this listing" });
-    expect(report.getAttribute("href")).toBe(back);
     expect(report.hasAttribute("data-guest-report-login")).toBe(true);
+    // NEW-12 (audit 12-25): it said "Log in to see this item", and came back to the plain item.
+    const to = new URL(report.getAttribute("href")!, "https://x.invalid");
+    const backToReport = to.searchParams.get("redirect")!;
+    expect(new URL(backToReport, "https://x.invalid").searchParams.has(REPORT_BACK_PARAM)).toBe(true);
+    expect(backToReport.startsWith(`/declutter/item/${ID}?`)).toBe(true);
+    expect(gatedPageNotice(backToReport, to.searchParams.get("reason"))).toBe("Log in to report this listing.");
     expect(report.closest("[data-guest-ask-report]")).toBeNull();
     // No second "Questions" heading: the read-only list's heading sits above the ask part.
     expect(screen.queryByRole("heading", { name: "Questions" })).toBeNull();

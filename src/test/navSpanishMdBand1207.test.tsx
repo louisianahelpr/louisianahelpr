@@ -7,7 +7,7 @@
  * full words from md up (owner 11-18), where it fits.
  *
  * @mutate src/components/Navbar.tsx |   const fullGuidesFrom = lang === "es" ? "hidden" : "hidden md:inline-flex"; |   const fullGuidesFrom = "hidden md:inline-flex";
- * @mutate src/components/Navbar.tsx | lang === "es" ? "hidden xl:inline-flex" : "hidden lg:inline-flex" | "hidden lg:inline-flex"
+ * @mutate src/components/Navbar.tsx | lang === "es" ? "hidden xl:inline-flex" : "hidden min-[1180px]:inline-flex" | "hidden lg:inline-flex"
  * @mutate src/components/Navbar.tsx |   const shortGuidesUntil = lang === "es" ? "" : "md:hidden"; |   const shortGuidesUntil = "md:hidden";
  */
 import { afterEach, describe, expect, it, vi } from "vitest";

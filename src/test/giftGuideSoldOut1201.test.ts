@@ -8,9 +8,10 @@
  *     chunk shows a listed link, and each one is still in its builder's rows (hidden, never deleted), so deleting its
  *     line brings it back.
  * @mutate scripts/giftGuideHer1121.mjs |   return rankByPrice(onSale1201(rows.map(walmartRow1129).map(swapRow1201)).map(withPrice1126).map(withPrice1201)).map(({ row: r, priceRank }) => { |   return rankByPrice(rows.map(walmartRow1129).map(withPrice1126)).map(({ row: r, priceRank }) => {
- * @mutate scripts/giftGuideThemePicks.mjs |   const ranked = rankByPrice(onSale1201(rows.map(walmartRow1129).map(swapRow1201)).map(withPrice1201).map((r) => ({ ...r, sortPrice: Number(r.price) }))); |   const ranked = rankByPrice(rows.map(walmartRow1129).map((r) => ({ ...r, sortPrice: Number(r.price) })));
+ * @mutate scripts/giftGuideThemePicks.mjs |   const ranked = rankByPrice(onSale1201(allRows.map(walmartRow1129).map(swapRow1201)).map(withPrice1201).map(dropUnconfirmedPrice).map((r) => ({ ...r, sortPrice: Number(r.price) }))); |   const ranked = rankByPrice(allRows.map(walmartRow1129).map((r) => ({ ...r, sortPrice: Number(r.price) })));
  * @mutate scripts/giftGuidePrices1201.mjs |   "https://go.shopmy.us/p-111497791": 22, |   "https://go.shopmy.us/p-111497791": 17.6,
  */
+import { PRICE_UNCONFIRMED_1222 } from "../../scripts/giftGuidePriceUnconfirmed1222.mjs";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PRICES_1201, PRICES_AT_1201, SWAPS_1201, pickAt1201, withPrice1201 } from "../../scripts/giftGuidePrices1201.mjs";
@@ -67,7 +68,9 @@ describe("12-01 sweep: changed prices", () => {
         const want = PRICES_1201[p.href];
         if (want === undefined) continue;
         seen.add(p.href);
-        expect([slug, p.name, p.price, p.priceAt]).toEqual([slug, p.name, want, PRICES_AT_1201]);
+        // V-494 (12-26): a price nobody could confirm since shows none (giftGuidePriceUnconfirmed1222.mjs).
+        const shown = PRICE_UNCONFIRMED_1222.has(p.href) ? [undefined, undefined] : [want, PRICES_AT_1201];
+        expect([slug, p.name, p.price, p.priceAt]).toEqual([slug, p.name, ...shown]);
       }
     }
     expect([...seen].sort()).toEqual(Object.keys(PRICES_1201).sort());

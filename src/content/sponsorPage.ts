@@ -90,6 +90,15 @@ export const sponsorPage = {
     free: "Free for businesses. You just donate the prize.",
     /** FTU-1099 (audit 12-3): a real number under the subhead; {n} is publicPartners().length. */
     partnerCount: "{n} businesses and brands are giving away prizes this December.",
+    /**
+     * NEW-03 (audit 12-25): the hero once every December day is taken (giveawaysOver): the thank-you to this year's
+     * sponsors stays, and the ask is for next December, as the form's own heading says (claim.nextYear).
+     */
+    nextYear: {
+      subhead: "Want in next December? Save a spot and get your brand in front of Louisiana families shopping for the holidays.",
+      primaryCta: "Save a spot 🎁",
+      partnerCount: "Thank you to the {n} businesses and brands that gave prizes in 2026.",
+    },
   },
 
   /**
@@ -222,6 +231,8 @@ export const sponsorPage = {
       { icon: "sparkle", title: "We do the work", body: "We design the graphics, write and publish the posts, tag and link your brand, run the entries and pick the winners." },
       { icon: "chart", title: "Your brand shines", body: "A Louisiana neighbor wins your prize, and local families see your brand." },
     ],
+    /** NEW-03: step 1 once there is no December day left to pick. */
+    nextYearStep: { icon: "calendar", title: "Save a spot", body: "Tell us you want in, and we'll reach out before next December's giveaways. Several brands share each day, and every brand is featured and tagged in that day's post." },
   },
 
   brandGets: {
@@ -288,6 +299,9 @@ export const sponsorPage = {
     title: "{n} sponsors this year",
     /** FTU-1482, V-584, V-585 (audit 12-3): thankful, not "Louisiana businesses" (some are out of state), and only linked names open a page. */
     intro: "Thank you to every business and brand giving gifts to Louisiana families this December. We're so grateful. Tap a name with ↗ to visit their page.",
+    /** NEW-03: the same heading and thank-you once the giveaway is over, so they still read right in January. */
+    overTitle: "{n} sponsors in 2026",
+    overIntro: "Thank you to every business and brand that gave gifts to Louisiana families in December. We're so grateful. Tap a name with ↗ to visit their page.",
     /** FTU-1091 (audit 12-3): the link-button under the intro, to links.sponsorsGuide. */
     shopGuide: "Shop gifts from our sponsors →",
     // Owner 2026-11-17: shown under the intro, in the sign-up section's line (claim.intro), and in the FAQ.
@@ -850,11 +864,14 @@ export const sponsorPage = {
       },
       notes: "Anything else? (optional)",
       agree: "I agree to provide the prize(s) I described for my giveaway day(s)",
+      /** NEW-03: the same promise and the same privacy line once the sign-up is for next December. */
+      agreeNextYear: "I agree to provide the prize(s) I described for next December's giveaways",
       showOnWall: "OK to show our logo on the sponsor wall",
       submit: "Count Me In 🎁",
       submitting: "Sending…",
       /** FTU-1119: what the contact details are for, right under the button. */
       privacyLine: "We only use this to plan your giveaway day.",
+      privacyLineNextYear: "We only use this to plan next December's giveaways.",
       privacyLink: "Privacy Policy",
     },
     errors: {
@@ -890,6 +907,7 @@ export const sponsorPage = {
     /** FTU-1484: after the sign-up, a warm thank-you and one useful next step instead of the "join" banner. */
     warmThanks: "Thank you so much for giving to Louisiana families this Christmas!",
     followFacebook: "Follow along on Facebook",
+    nextYearWarmThanks: "Thank you so much for wanting to give to Louisiana families!",
     nextYearTitle: "Thanks!",
     nextYearBody: "We'll reach out before next December's giveaways.",
     calendarEventTitle: "25 Days of Louisiana Giveaways — {brand}'s giveaway day",
@@ -902,7 +920,7 @@ export const sponsorPage = {
     items: [
       { q: "Is this really free?", a: "Yes. There's no fee to join; all we ask is a prize to give away." },
       // FTU-1496: the answer links the Facebook page it points to (FaqAnswer links "our Facebook post").
-      { q: "How do people enter the giveaways?", a: "How to enter is on our Facebook post." },
+      { q: "How do people enter the giveaways?", a: "How to enter is on our Facebook post.", over: "The 2026 giveaways are over. Next December, how to enter will be on our Facebook page." },
       // Owner 2026-12-01 ~4:20 PM: she chooses the winners herself (no random draw); they go on the Page's winners post.
       { q: "How are the winners picked?", a: "We pick each day's winners from that day's entries and announce them on our Facebook page." },
       { q: "How does the prize get to the winner?", a: "Your choice, four easy ways. 1) Easiest: ship it or drop it off to us (we'll email you our address), and we deliver it to the winner. 2) Ship it straight to the winner: we send you their name and shipping address within 24 hours of picking the winner, you ship within a week, and you send us a photo of the prize for the post. 3) Email a digital gift card, to us or to the winner. 4) Local pickup: the winner picks it up from you." },
@@ -916,6 +934,9 @@ export const sponsorPage = {
   finalCta: {
     title: "Let's make this Louisiana's merriest December yet. 🎄⚜️",
     button: "Donate a prize",
+    /** NEW-03: the closing banner once every December day is done. */
+    nextYearTitle: "Want in next December? We'd love to have you. ⚜️",
+    nextYearButton: "Save a spot",
   },
 
   footer: {

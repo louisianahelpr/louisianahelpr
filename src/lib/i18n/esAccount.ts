@@ -735,7 +735,6 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "pef.trustLater": "Más tarde",
   "pef.recentWork": "Trabajos recientes",
   "pef.recentWorkBody": "Fotos de trabajos que ha hecho, en su perfil público.",
-  "pef.photosAutoSave": "Las fotos se guardan solas.",
   "pef.workSample": "Muestra de trabajo {n}",
   "pef.removePhotoAria": "Quitar esta foto",
   "pef.cropTitle": "Acomode su foto",

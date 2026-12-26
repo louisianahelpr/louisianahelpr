@@ -35,7 +35,7 @@ function ShopsGuestLanding() {
       <section className="mx-auto w-full max-w-xl space-y-4 rounded-2xl border border-border bg-card p-6 text-center" data-shops-guest="">
         <Store className="mx-auto h-10 w-10 text-primary" aria-hidden />
         <h2 className="text-ds-20 font-semibold">{t("shb.guest.title")}</h2>
-        <p className="text-ds-15 text-muted-foreground">{t("shb.guest.body")}</p>
+        <p className="text-ds-15 text-muted-foreground">{t(open ? "shb.guest.body" : "shb.guest.bodySoon")}</p>
         {open ? (
           <div className="space-y-1">
             <Button asChild className="btn-grad-primary w-full rounded-full sm:w-auto sm:px-8">

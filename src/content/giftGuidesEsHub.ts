@@ -191,6 +191,10 @@ export const hubEs: Twin<HubWords> = {
   undatedLights: "Exhibiciones de luces sin horario fijo",
   undatedLightsNote: "La mayoría de las casas encienden sus luces casi todas las noches de diciembre. Consulte con el organizador antes de ir.",
   dayMore: "Se muestra un solo día. Elija otro día arriba para ver el resto.",
+  overTitle: "Nos vemos la próxima Navidad",
+  overBody: "Las luces y los eventos de las fiestas de 2026 ya terminaron. Gracias por acompañarnos. Tendremos una lista nueva la próxima temporada.",
+  overJobs: "Trabajos cerca de usted",
+  overDeclutter: "Ver Declutter",
   checkFirst: "Las fechas y los horarios pueden cambiar, así que consulte con el organizador antes de ir.",
   checkedTop: "Revisado por Louisiana Helpr el {date}. Los horarios pueden cambiar, así que consulte con el organizador antes de ir.",
   what: {

@@ -3,16 +3,16 @@ import { useIdentityCheckLastAnswerStore } from "@/lib/identityCheckSwitch";
 import { useGuestIdCheckAnswer } from "@/lib/guestIdCheckAnswer";
 
 /**
- * What a SIGNED-OUT visitor (and the build-time prerender of /legal, and any first paint before the session is known)
- * is told about the ID check: ON. identity_check is set to everyone on prod (read 11-09; owner turned ID checks on
- * 11-01), so the static HTML and a guest's page say what is true today (lead, 11-09).
+ * What a reader is told about the ID check BEFORE the switch is read (a guest's or a member's first paint, the legal text
+ * drawn at build time and served to Google) and when that read fails: OFF. identity_check is off on prod (read 12-26), and
+ * a promise of a check that is not made is worse than saying nothing, so an ID sentence shows only once the switch is
+ * known to be on (final review 12-26; it was ON from 11-09). Guard: src/test/idClaimsWaitForTheSwitch1226.test.tsx.
  *
- * Q2788: this is now only the answer BEFORE the server's. A guest asks identity_check_on_for_everyone() (migration
- * 20261115181414: one boolean, granted to anon; features_open_to_everyone still answers only the section switches), so
- * if the owner turns ID checks off for everyone, a guest reads that once the answer is in. Until then, and when the
- * read fails or the function is not deployed yet, a guest reads this.
+ * Q2788: a guest asks identity_check_on_for_everyone() (migration 20261115181414: one boolean, granted to anon;
+ * features_open_to_everyone still answers only the section switches), so a guest reads the ID rule once the server says
+ * it is on for everyone.
  */
-export const ID_CHECK_BEFORE_ANSWER = true;
+export const ID_CHECK_BEFORE_ANSWER = false;
 
 /**
  * Is the ID check on, for THIS viewer, signed in or not?
@@ -21,12 +21,10 @@ export const ID_CHECK_BEFORE_ANSWER = true;
  * signed-out visitor, so they told guests ID was optional while the owner's rule (OWNER-DECISIONS.md, 10-30) checks an
  * ID once per account. A member reads their own switch, as before; a guest, ID_CHECK_BEFORE_ANSWER.
  *
- * Page settle (prod-audit 11-15, /profile?tab=legal at 375, CLS 0.035): a member read FALSE between the session
- * arriving and IdentityCheckMount's answer (the store's "not published yet" value), so the Terms short version painted
- * without the ID sentence and then grew it, pushing every line below it down 64px. Until the member's switch has a
- * real answer (useIdentityCheckLastAnswerStore: null = not known, kept through a failed refetch) the member reads what
- * the page already said before the session was known, ID_CHECK_BEFORE_ANSWER; a real "off" still turns it off,
- * and a failed refetch after an answer keeps that answer instead of reading as off.
+ * Page settle (prod-audit 11-15, /profile?tab=legal at 375, CLS 0.035): until the member's switch has a real answer
+ * (useIdentityCheckLastAnswerStore: null = not known, kept through a failed refetch) the member reads what the page
+ * already said before the session was known, ID_CHECK_BEFORE_ANSWER, so the page does not move while the switch is off;
+ * a real "on" adds the ID sentence, and a failed refetch after an answer keeps that answer.
  * Guard: src/pages/info/legal/termsIdLineHoldsUntilAnswer.test.tsx.
  */
 export function useIdCheckOnForViewer(): boolean {

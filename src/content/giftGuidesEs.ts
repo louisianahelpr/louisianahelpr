@@ -104,6 +104,8 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & typeof tablesEs & { hints: Tw
   browseTitle: "Vea las guías",
   greetTitle: "¡Felices fiestas!",
   greetLine: "Regalos que nos encantan para todos en su lista",
+  greetTitleAfter: "Buenos regalos, cualquier día",
+  greetLineAfter: "Cumpleaños, agradecimientos y porque sí",
   menuHint: { before: "Toque", icon: "el menú", after: "para ofertas, imprimibles gratis y más", afterShort: "para ofertas, imprimibles y más", close: "Cerrar" },
   top10Title: "Los 10 mejores regalos para ella",
   tileCount: gifts,
@@ -283,6 +285,7 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & typeof tablesEs & { hints: Tw
   headBackHome: "Inicio de Louisiana Helpr",
   helprJobs: "Ver trabajos navideños",
   sponsorsIntro: "Estos negocios y marcas de Luisiana hacen posible los 25 Días de Sorteos de Luisiana. Deles las gracias comprando local esta Navidad.",
+  sponsorsIntroOver: "Estos negocios y marcas hicieron posible nuestros 25 Días de Sorteos de Luisiana. Deles las gracias comprando con ellos.",
   sponsorCount: (n: number) => `${n} ${n === 1 ? "patrocinador" : "patrocinadores"}`,
   sponsorPrizeLead: "Regala: ",
   sponsorNoSite: "Todavía no tiene sitio web",
@@ -331,6 +334,10 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & typeof tablesEs & { hints: Tw
       pickup: { title: "Recogida gratis en Walmart", line: "Muchas tiendas Walmart tienen recogida gratis, a menudo el mismo día. La página de Walmart muestra si su tienda lo tiene y cuándo está listo." },
       "under-25": { title: "Menos de $25", line: "Recójalos gratis en muchas tiendas Walmart, o revise en Amazon la fecha de entrega a su dirección antes de pedir." },
       arrives: { title: "Envío rápido (revise la fecha)", line: "Ya pasó la fecha límite de envío estándar en la mayoría de las tiendas. Amazon muestra la fecha de entrega a su dirección en la página de cada artículo; pida solo si dice que llega a tiempo." },
+    },
+    linesAfter: {
+      "gift-cards": "Amazon y Walmart venden tarjetas de regalo electrónicas que llegan por correo electrónico. Una tarjeta de regalo de una tienda local de Luisiana también sirve.",
+      arrives: "Amazon muestra la fecha de entrega a su dirección en la página de cada artículo. Revísela antes de pedir.",
     },
   },
 };

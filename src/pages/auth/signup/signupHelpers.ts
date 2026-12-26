@@ -221,14 +221,15 @@ export function passwordProblem(password: string): string | null {
 /**
  * Password strength score (0–4) + label for the strength meter. Length is the only rule, so the meter fills with length:
  * the top rung means "long enough" and is reached exactly when every rule passes, never before (the server would refuse
- * it) and never later (a passing password must not read "Weak" beside "Your password is long enough").
+ * it) and never later (a passing password must not read "Weak" beside "Your password is long enough"). NEW-14 (audit
+ * 12-25): rung 2 says "Weak" too; it said "Fair" on a 5-letter password the form refuses.
  */
 export function passwordStrength(password: string): { score: number; label: string } {
   if (!password) return { score: 0, label: "" };
   const third = PASSWORD_MIN_LENGTH / 3;
   let score = Math.min(3, 1 + Math.floor(password.length / third));
   if (unmetPasswordRules(password).length === 0) score = 4;
-  return { score, label: ["", "Weak", "Fair", "Almost", "Strong"][score] };
+  return { score, label: ["", "Weak", "Weak", "Almost", "Strong"][score] };
 }
 
 /** GoTrue's "this address already has an account" refusal from signUp. */

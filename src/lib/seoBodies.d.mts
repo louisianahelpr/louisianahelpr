@@ -30,11 +30,11 @@ export interface SeoData {
   /** Small Business Saturday's businesses (its Q&A and list): name, town, category, "ships" or "local", link, gift idea. */
   smallBiz?: [name: string, town: string, category: string, ships: string, href?: string, gift?: string][];
   /** The /25days lineup (Sections.tsx publicPartners): A to Z, each brand's prizes and page link ("" = none); never a day. */
-  lineup?: { title: string; intro: string; partners: [brand: string, prizes: string[], page: string][] };
+  lineup?: { title: string; intro: string; overTitle: string; overIntro: string; partners: [brand: string, prizes: string[], page: string][] };
   /** Search pages (owner 11-23, guideSearchPages.mjs): each page's matching picks, in the guide rows' shape. */
   searchPages?: Record<string, SeoGuide["picks"]>;
   /** Each guide's first screen for a phone (audit 11-30 #9, src/lib/guideShell.mjs): its trimmed markup, photo preloads, and the rules they use. */
-  guideShells?: { css: string; pages: Record<string, { html: string; preloads: { href: string; srcset: string; sizes: string }[]; css?: string }> };
+  guideShells?: { css: string; pages: Record<string, import("./guideShell.mjs").GuideShell> };
 }
 export interface SeoDealLists {
   codes: [store: string, code: string, offer: string, runs: string, href: string][];
@@ -71,7 +71,12 @@ export const TWENTY_FIVE_DAYS: { name: string; startDate: string; endDate: strin
 export function twentyFiveDaysEventLd(): Record<string, unknown>;
 export const INFO_BODY_PATHS: string[];
 export const INFO_BODY_LINKS: string[];
-export function infoPageBody(path: string, lineup?: SeoData["lineup"]): string | null;
+export const HELPRS_WORDS: { h1: string; intro: string; trust: string };
+export function helprsBody(): string;
+export interface ItemPageFacts { title: string; description: string; price: string; amount: string | null; where: string; path: string; image?: string }
+export function itemBody(item: ItemPageFacts): string;
+export function itemLd(item: ItemPageFacts): unknown[];
+export function infoPageBody(path: string, lineup?: SeoData["lineup"], nowMs?: number): string | null;
 export function infoPageBreadcrumbLd(path: string): Record<string, unknown> | null;
 export function notFoundBody(kind?: "gift-guide" | "hire" | string): string;
 export function searchPageBody(page: import("../content/guideSearchPages.mjs").SearchPage, picks: SeoGuide["picks"]): string;

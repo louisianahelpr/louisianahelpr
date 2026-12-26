@@ -280,7 +280,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
 
   return (
     <AppPage
-      title={shownTitle}
+      title={shownTitle} tabTitle={it.area_label?.trim() ? t("ip.tabInTown", { item: shownTitle, town: it.area_label.trim() }) : undefined}
       backTo="/declutter"
       // Owner 11-20 #1: from lg the back arrow no longer sits alone on its own row above an empty gap; the details column
       // carries a "← Declutter · <Category>" breadcrumb instead. A phone keeps its pinned back arrow.

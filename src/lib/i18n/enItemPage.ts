@@ -41,6 +41,8 @@ export const enItemPage = {
   "ip.buyerProtection": "Buyer protection",
   "ip.protectedShort": "Pay in the app. If it isn't as described, you get your money back.",
   "ip.porchPickup": "Porch pickup",
+  // The browser tab, the same words the server writes (metaForDeclutterItem in api/share.ts).
+  "ip.tabInTown": "{item} in {town}",
   "ip.breadcrumb": "Where this item is in Declutter",
   // Fix queue 1203 Q4-17 (FTU-0773, V-210, DEC-049, DEC-050, DEC-057, V-214).
   "ip.protectionHow": "How buyer protection works",

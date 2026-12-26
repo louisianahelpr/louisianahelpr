@@ -7,7 +7,7 @@
  *
  * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx |     .filter((r) => r.key !== "id" \|\| r.done \|\| idUnderWay) |     .filter(() => true)
  * @mutate src/components/identity/IdentityPromptCard.tsx |   if (!idOn \|\| view === "verified") return null; |   if (view === "verified") return null;
- * @mutate src/components/landing/LandingProof.tsx |   const on = !isReady ? true : guest ? (guestAnswer ?? true) : (memberAnswer ?? true); |   const on = true;
+ * @mutate src/components/landing/LandingProof.tsx |   const on = !isReady ? false : guest ? (guestAnswer ?? false) : (memberAnswer ?? false); |   const on = true;
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";

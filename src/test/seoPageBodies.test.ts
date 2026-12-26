@@ -13,7 +13,7 @@
  *   - unknown /gift-guides/<x> and /hire/<x>/<y> answer 404 with a helpful page; an old guide slug answers 301;
  *   - a guide's description is its own (count and first picks), and no title anywhere reads "Gifts for the: X".
  *
- * @mutate api/share.ts | const page = seo?.kind === "page" ? withJsonLd(withRootBody(withMeta, seo.body), seo.jsonLd) : withMeta; | const page = withMeta;
+ * @mutate api/share.ts | const page = own ? withJsonLd(withRootBody(withMeta, own.body), own.jsonLd) : withMeta; | const page = withMeta;
  * @mutate api/share.ts |   return html.replace(SHELL_BLOCK_RE, (block, id: string) => (id === keep ? block : "")); |   return html;
  * @mutate api/share.ts |     return { kind: "notfound", body: notFoundBody("gift-guide") }; |     return null;
  * @mutate api/share.ts |     if (!found) return { kind: "notfound", body: notFoundBody("hire") }; |     if (!found) return null;
@@ -22,7 +22,7 @@
  * @mutate src/lib/giftGuidePageMeta.mjs |     (search ? guideSearchDescription(slug, count, first ? shortName(first) : "") : null) ?? | null ??
  */
 import { SEARCH_PAGES } from "@/content/guideSearchPages.mjs";
-import { describe, it, expect, beforeAll, vi } from "vitest";
+import { describe, it, expect, beforeAll, onTestFinished, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { ensureOgShellSnapshot } from "./helpers/ogShellSnapshot";
@@ -293,6 +293,10 @@ describe("hire pages and the main info pages carry their own body", () => {
   });
 
   it("/25days is indexable with Event markup for December 1-25, 2026 and no sponsor's day", async () => {
+    // While it runs; once it is over the Event markup goes (afterChristmas1226.test.tsx).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    onTestFinished(() => void vi.useRealTimers());
+    vi.setSystemTime(new Date("2026-12-10T18:00:00Z"));
     const { status, body } = await html("25days");
     expect(status).toBe(200);
     expect(body).toContain('<meta name="robots" content="index, follow" />');

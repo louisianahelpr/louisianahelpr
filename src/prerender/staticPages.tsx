@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { LEGAL_FULL_TEXT_DOCS, LegalFullTextBody } from "@/pages/info/legal/LegalFullTextBody";
+import { PolicyFullTextContext } from "@/components/policy/CollapsedPolicy";
+import { CommunityContent } from "@/pages/info/legal/CommunitySection";
 import { SMS_OPT_IN_TITLE, SmsOptInBody } from "@/pages/info/SmsOptInBody";
 
 /**
@@ -21,10 +23,20 @@ const legal = (doc: "terms" | "privacy") => {
   return { title: LEGAL_FULL_TEXT_DOCS[doc].title, Body };
 };
 
-const STATIC_PAGES: Record<"/terms/full" | "/privacy/full" | "/sms-opt-in", { title: string; Body: ComponentType }> = {
+/** SEO-07 (audit 12-25): the Community rules tab, every section open; its two sister tabs reuse the full-text pages. */
+const CommunityBody = () => (
+  <div className="page-measure mx-auto">
+    <PolicyFullTextContext.Provider value={true}>
+      <CommunityContent />
+    </PolicyFullTextContext.Provider>
+  </div>
+);
+
+const STATIC_PAGES: Record<"/terms/full" | "/privacy/full" | "/sms-opt-in" | "/legal?tab=community", { title: string; Body: ComponentType }> = {
   "/terms/full": legal("terms"),
   "/privacy/full": legal("privacy"),
   "/sms-opt-in": { title: SMS_OPT_IN_TITLE, Body: SmsOptInBody },
+  "/legal?tab=community": { title: "Community rules", Body: CommunityBody },
 };
 export type StaticPagePath = keyof typeof STATIC_PAGES;
 export const STATIC_PAGE_PATHS = Object.keys(STATIC_PAGES) as StaticPagePath[];
@@ -59,6 +71,7 @@ export const STATIC_PAGE_MUST_SAY: Record<StaticPagePath, string[]> = {
     'href="/terms/full',
     'href="/privacy/full',
   ],
+  "/legal?tab=community": [">Community rules</h1>", "What we ask of everyone", "Use the report button for anything suspicious.", "If you hire someone:"],
 };
 
 /** One page's body as static markup: an <article> with the page's H1 and its own body component. */

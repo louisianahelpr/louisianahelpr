@@ -16,6 +16,8 @@ import { MemoryRouter } from "react-router-dom";
 
 const auth = vi.hoisted(() => ({ user: null as null | { id: string } }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: auth.user, isReady: true }) }));
+// The ID check is on for this file: its bullets are what these tests read (off by default since 12-26).
+vi.mock("@/lib/guestIdCheckAnswer", () => ({ useGuestIdCheckAnswer: () => true, readGuestIdCheckAnswer: async () => true }));
 vi.mock("@/components/landing/useSectionsOpen", () => ({ useSectionsOpen: () => ({ open: new Set(["identity_check"]), settled: true, failed: false }) }));
 vi.mock("@/lib/haptics", () => ({ hapticError: vi.fn(), hapticLight: vi.fn() }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));

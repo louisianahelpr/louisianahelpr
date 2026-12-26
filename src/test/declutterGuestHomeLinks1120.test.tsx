@@ -92,7 +92,7 @@ describe("site polish A1 + owner 11-21: a way home from Declutter Browse, left o
     expect(browse).toContain("homeBack={!member}>");
   });
 
-  it("the signed-out top bar has Home (from md up) off the landing and off the three sections, and none on the landing", () => {
+  it("the signed-out top bar has Home (from md up) off the landing and off the gift guides, and none on the landing", () => {
     render(<MemoryRouter initialEntries={["/help"]}><Navbar /></MemoryRouter>);
     const home = screen.getByTestId("nav-home");
     expect(home).toHaveAttribute("href", "/");
@@ -104,13 +104,14 @@ describe("site polish A1 + owner 11-21: a way home from Declutter Browse, left o
   });
 
   // Owner 11-21: "no need to show home in the top nav bar when jobs, declutter and holiday gift guides are selected
-  // because they have a back button to the left of the title". Their pages and sub-pages; other pages keep it.
+  // because they have a back button to the left of the title". V-098 (audit 12-25): Jobs and Declutter lost that arrow on
+  // a computer on Dec 22, which left a visitor no Home at all, so they have the link again; the guides keep their arrow.
   it.each([
-    ["/browse", false], ["/jobs/abc", false], ["/declutter", false], ["/declutter/item/1", false], ["/gift-guides", false], ["/gift-guides/her", false],
+    ["/browse", true], ["/jobs/abc", true], ["/declutter", true], ["/declutter/item/1", true], ["/gift-guides", false], ["/gift-guides/her", false],
     // Polish audit 1122 #28: the Holiday Hub (reached from the guides menu) hides Home like the guides. /shop-small is
     // a 301 to Small Business Saturday (guides audit 1122 #7), so it has no page and no entry here.
     ["/holidays", false], ["/holidays/hire-a-helpr", false],
-    ["/help", true], ["/terms", true], ["/browsers", true], ["/declutter-tips", true],
+    ["/help", true], ["/terms", true], ["/gift-guides-old", true],
   ])("Home in the top bar on %s: %s", (path, shown) => {
     render(<MemoryRouter initialEntries={[path]}><Navbar /></MemoryRouter>);
     // The links that stay are the same, in the same order, wherever Home is hidden.

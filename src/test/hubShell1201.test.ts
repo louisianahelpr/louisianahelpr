@@ -39,7 +39,7 @@ describe("the gift guides hub's first screen in the HTML (audit 12-1 #27)", () =
   afterEach(() => vi.useRealTimers());
 
   it("is not vacuous: the build renders the hub and api/share.ts serves it at /gift-guides", () => {
-    expect(src("scripts/prerender-static-pages.mjs")).toContain("const hub = trimHubMarkup(doc);");
+    expect(src("scripts/prerender-static-pages.mjs")).toContain("const hub = trimHubMarkup(doc, mod.HUB_GREET_AFTER);");
     expect(src("scripts/prerender-static-pages.mjs")).toContain("if (hub) own[HUB_SHELL_KEY] = hub;");
     expect(src("scripts/prerender-static-pages.mjs")).toContain("Object.assign(pages, own);");
     expect(src("src/prerender/guideShells.tsx")).toContain('<MemoryRouter initialEntries={["/gift-guides"]}>');

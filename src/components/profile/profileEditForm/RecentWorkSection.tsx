@@ -63,7 +63,6 @@ export function RecentWorkSection({
       <p className="font-sans leading-snug -mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
         {/* Design audit area 09 M10: neighbors, not "applicants" (posters see these when choosing a Helpr). */}
         {wordInLang("pef.recentWorkBody", "Photos of work you've done, shown on your public profile.")}
-        {" "}<span className="font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>{wordInLang("pef.photosAutoSave", "Photos save automatically.")}</span>
         {/* FTU-1408: the avatar's "Anyone can see this photo" has its twin here (they sit in a public bucket). */}
         {" "}{t("profile.recentWork.public")}
       </p>

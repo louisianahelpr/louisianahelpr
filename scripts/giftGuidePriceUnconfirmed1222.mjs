@@ -14,6 +14,7 @@ export const PRICE_UNCONFIRMED_1222 = new Set([
   "https://walmrt.us/49exio4", // bluey: Bluey Holiday Lip Balm, Sugar Cookie, $1 on 11-24
   "https://walmrt.us/3X6voTJ", // bluey: Bluey Christmas Jumbo Coloring Book, 64 Pages, $1 on 11-24
   "https://walmrt.us/4fQnILI", // bluey: Bluey Christmas Activity Play Pack with Mini Crayons, $1.48 on 11-24
+  "https://walmrt.us/4eVOxOk", // bluey: Bluey Jumbo Coloring Book, 64 Pages, $1 on 12-01; walmart.com refused the read on 12-26 (audit 12-25), and it led the guide
   "https://walmrt.us/4kAE4vj", // marvel: Spider-Man Scratch Art Activity Book, $0.97 on 11-24
   "https://walmrt.us/4j9Up7J", // marvel: Spidey and His Amazing Friends Christmas Activity Play Pack, $1.48 on 11-24
 ]);

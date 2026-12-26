@@ -84,8 +84,8 @@
  * @mutate src/pages/quotes/QuoteRequestPage.tsx | <UserAvatar userId={quote.quoter_id} src={quote.quoter_avatar_url} name={name} pixelSize={40} aria-hidden className="h-10 w-10 shrink-0" /> | <span aria-hidden className="h-10 w-10 shrink-0 rounded-full bg-muted" data-x={quote.quoter_id} />
  * @mutate src/components/quotes/QuotesSideBySide.tsx |             {live.some((q) => (q.photo_paths ?? []).length > 0) && ( |             {true && (
  *
- * L35 (poster): /jobs/settings rows ran ~1600px wide at 1920.
- * @mutate src/pages/jobs/JobsSettings.tsx | <div className="space-y-4 pb-6 max-w-3xl" data-testid="jobs-settings"> | <div className="space-y-4 pb-6" data-testid="jobs-settings">
+ * L35 (poster) capped /jobs/settings at 768px; V-152 (audit 12-25) took the cap off: every settings page is one width.
+ * @mutate src/pages/jobs/JobsSettings.tsx | <div className="space-y-4 pb-6" data-testid="jobs-settings"> | <div className="space-y-4 pb-6 max-w-3xl" data-testid="jobs-settings">
  *
  * S39: Post a job's first screen stretched 1152px at 1440.
  * @mutate src/pages/post-job/EntryChoice.tsx | const ENTRY_COLUMN = "flex flex-col gap-3 lg:mx-auto lg:w-full lg:max-w-3xl"; | const ENTRY_COLUMN = "flex flex-col gap-3";
@@ -363,9 +363,13 @@ describe("L34: quote cards and the side-by-side table", () => {
   });
 });
 
-describe("L35: Jobs settings keeps a reading column on very wide screens", () => {
-  it("the settings list is capped at max-w-3xl", () => {
-    expect(src("src/pages/jobs/JobsSettings.tsx")).toContain('<div className="space-y-4 pb-6 max-w-3xl" data-testid="jobs-settings">');
+describe("V-152: the settings pages share one width (owner 10-21: it should all be wide)", () => {
+  it("none of them caps its page", () => {
+    const pages = ["src/pages/jobs/JobsSettings.tsx", "src/pages/declutter/DeclutterSettingsPage.tsx", "src/components/profile/SettingsTab.tsx", "src/pages/info/Legal.tsx"];
+    for (const f of pages) {
+      expect(src(f).length, f).toBeGreaterThan(1000);
+      expect(src(f), f).not.toMatch(/data-testid="[a-z-]*settings[a-z-]*"[^>]*max-w-|max-w-(?:xl|2xl|3xl)[^"]*" data-testid="[a-z-]*settings/);
+    }
   });
 });
 

@@ -113,17 +113,20 @@ describe("D-002: the signed-out phone bar is the logo and Join / Log in, the sam
     const landing = shape("/", true);
     expect(landing.length).toBeGreaterThan(500);
     expect(landing).toBe(shape("/gift-guides/her", false));
-    expect(landing).toBe(shape("/browse", false));
+    // /browse adds Home from md up (V-098, audit 12-25); every other item is the same.
+    const browse = JSON.parse(shape("/browse", false)) as { items: unknown[][] };
+    expect(browse.items[0][1]).toBe("/");
+    expect(landing).toBe(JSON.stringify({ ...browse, items: browse.items.slice(1) }));
   });
 
   it("from md up nothing changed: the words, the full Holiday gift guides link, Log in and Join free", () => {
     const { nav } = bar("/gift-guides/her", false);
     const rows = [768, 1024, 1440].map((w) => [...nav.querySelectorAll("a")].filter((a) => shown(a, w)).map((a) =>
       [...a.querySelectorAll("span")].filter((s) => s.children.length === 0 && s.textContent && shown(s, w) && !srOnly(s, w)).map((s) => s.textContent!.trim()).join(" ") || a.textContent!.trim()));
-    // V-052 (fix queue 12-3 Q3-04): Dec 1 to 25 the website adds a "25 Days" link beside the gift guides, from lg up only.
+    // V-052 (fix queue 12-3 Q3-04): Dec 1 to 25 the website adds a "25 Days" link beside the gift guides, from 1180 up only (NEW-11).
     const giveaway = giveawayLinkShows(false);
     [768, 1024, 1440].forEach((w, i) =>
-      expect(rows[i], `${w}px`).toEqual(["Louisiana Helpr", "Jobs", "Declutter", "Holiday gift guides", ...(giveaway && w >= 1024 ? ["25 Days"] : []), "Log in", "Join free"]));
+      expect(rows[i], `${w}px`).toEqual(["Louisiana Helpr", "Jobs", "Declutter", "Holiday gift guides", ...(giveaway && w >= 1180 ? ["25 Days"] : []), "Log in", "Join free"]));
   });
 
   // @mutate src/pages/helprs/FindHelprs.tsx | topLevelForGuests | data-top

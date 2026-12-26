@@ -1,9 +1,9 @@
 /**
  * Owner 2026-10-21: ONE shared password strength meter for Sign up step 1 and
- * Reset password. Weak is --alert, Fair is neutral, Good/Strong olive; never
- * rust (money only). The auth pages' background wash is neutral too.
+ * Reset password. Weak (rungs 1 and 2, NEW-14 audit 12-25) is
+ * --alert, Almost/Strong olive; never rust (money only). The auth pages' background wash is neutral too.
  *
- * @mutate src/components/auth/PasswordStrengthMeter.tsx |   if (score === 2) return "hsl(var(--muted-foreground))"; |   if (score === 2) return "hsl(var(--burnt-sienna))";
+ * @mutate src/components/auth/PasswordStrengthMeter.tsx |   return "hsl(var(--alert-ink))"; |   return "hsl(var(--burnt-sienna))";
  * @mutate src/pages/auth/ResetPassword.tsx |               <PasswordStrengthMeter password={password} /> |               {null}
  * @mutate src/components/auth/AuthShell.tsx |       {/* Polish audit 11-27 #140 (owner 11-17 "white everywhere"): no ambient | <div style={{ background: "radial-gradient(50% 45% at 88% 78%, hsl(var(--burnt-sienna) / 0.08) 0%, transparent 60%)" }} />{/* x
  */
@@ -18,9 +18,9 @@ const ROOT = resolve(__dirname, "..", "..");
 const read = (f: string) => blankComments(readFileSync(join(ROOT, f), "utf8"));
 
 describe("one password strength meter", () => {
-  it("colours: weak alert, fair neutral, good/strong olive", () => {
+  it("colours: weak alert, almost/strong olive", () => {
     expect(strengthColor(1)).toBe("hsl(var(--alert-ink))");
-    expect(strengthColor(2)).toBe("hsl(var(--muted-foreground))");
+    expect(strengthColor(2)).toBe("hsl(var(--alert-ink))");
     expect(strengthColor(3)).toBe("hsl(var(--bark))");
     expect(strengthColor(4)).toBe("hsl(var(--bark))");
   });

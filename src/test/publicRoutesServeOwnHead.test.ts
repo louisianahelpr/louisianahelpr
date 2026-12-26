@@ -71,6 +71,7 @@ import {
   PUBLIC_PAGE_META,
   SITE_ORIGIN,
 } from "../lib/publicPageMeta.mjs";
+import { seasonPageMetaFor } from "@/lib/seasonPageMeta.mjs";
 // Typed by scripts/generate-sitemap.d.mts.
 import { NOINDEX as SITEMAP_NOINDEX, allGiftGuidePaths } from "../../scripts/generate-sitemap.mjs";
 import { allTownPagePaths } from "../lib/townPages.mjs";
@@ -199,7 +200,9 @@ describe("every sitemap URL serves its own head before JavaScript (SW-001/SW-002
       .filter((r) => r.destination.includes("_og=page"))
       // OPS-4: the one parameterised page rewrite stands for its real town pages (allTownPagePaths).
       // The gift guides' rewrite stands for every indexed guide (allGiftGuidePaths, follow-up 2026-11-18).
-      .flatMap((r) => (r.source === "/hire/:service/:town" ? allTownPagePaths() : r.source === "/gift-guides/:slug" ? allGiftGuidePaths().slice(1) : [r.source]));
+      .flatMap((r) => (r.source === "/hire/:service/:town" ? allTownPagePaths() : r.source === "/gift-guides/:slug" ? allGiftGuidePaths().slice(1) : [r.source]))
+      // SEO-08 (audit 12-25): two retired list pages answer a 301 (holidayHub.test.tsx), so they have no head.
+      .filter((p) => p !== "/holidays/lights" && p !== "/holidays/events");
     expect(pageRewrites.length).toBeGreaterThan(5);
     const failures: string[] = [];
     for (const path of new Set([...tablePaths, ...pageRewrites])) {
@@ -282,7 +285,8 @@ describe("Q401a: every public noindex page serves noindex, its own title and a s
       ["/signup", `${SITE_ORIGIN}/signup?ref=abc123`] as const,
       ["/reset-password", `${SITE_ORIGIN}/reset-password?code=one-time-code`] as const,
     ]) {
-      const want = NOINDEX_PAGE_META[path as keyof typeof NOINDEX_PAGE_META];
+      // /sponsor's words change once the giveaway is over (seasonPageMeta.mjs, audit 12-25); the page merges the same table.
+      const want = { ...NOINDEX_PAGE_META[path as keyof typeof NOINDEX_PAGE_META], ...seasonPageMetaFor(path) };
       const h = head(await servedHead(rawUrl));
       if (h.robots !== "noindex, follow") failures.push(`${rawUrl}: robots ${h.robots}`);
       if (decode(h.canonical) !== want.canonical) failures.push(`${rawUrl}: canonical ${h.canonical}`);
@@ -305,7 +309,7 @@ describe("Q401a: every public noindex page serves noindex, its own title and a s
     for (const p of noindexPaths) {
       const file = pageFileFor(p);
       const code = blankComments(readFileSync(file, "utf8"));
-      if (!code.includes(`usePageMeta(NOINDEX_PAGE_META["${p}"]);`)) missing.push(`${file.slice(ROOT.length + 1)} (${p})`);
+      if (!code.includes(`usePageMeta(NOINDEX_PAGE_META["${p}"]);`) && !code.includes(`usePageMeta({ ...NOINDEX_PAGE_META["${p}"], ...seasonPageMetaFor("${p}") });`)) missing.push(`${file.slice(ROOT.length + 1)} (${p})`);
     }
     expect(missing).toEqual([]);
   });

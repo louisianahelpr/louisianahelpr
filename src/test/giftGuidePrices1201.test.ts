@@ -11,7 +11,7 @@
  *  5. The FAQ "How current are the prices?" is read from the picks' own days (src/lib/guideQa.mjs), never a fixed date,
  *     so a re-dated page says Dec 1.
  * @mutate scripts/giftGuidePrices1201.mjs |   "https://go.shopmy.us/p-110724465": 8.24, |   "https://go.shopmy.us/p-110724465": 10.99,
- * @mutate scripts/giftGuidePrices1201.mjs |   "https://walmrt.us/4eVOxOk": 1, |   "https://walmrt.us/4eVOxOkX": 1,
+ * @mutate scripts/giftGuidePrices1201.mjs |   "https://walmrt.us/4tlOkKr": 3.47, |   "https://walmrt.us/4tlOkKrX": 3.47,
  * @mutate scripts/giftGuideSoldOut1201.mjs |   "https://walmrt.us/48HyqQU": "out", |   "https://walmrt.us/48HyqQUX": "out",
  * @mutate src/lib/guideQa.mjs |   return `Prices were checked ${checkedDays(days[0], days[days.length - 1], "en-US")}, rounded | return `Prices were checked ${checkedDays("2026-11-21", "2026-11-21", "en-US")}, rounded
  */
@@ -49,7 +49,8 @@ const MOVED: [string, string, number, string][] = [
 // [guide, link, the price it already showed (the read equals it), name start]
 const REDATED: [string, string, number, string][] = [
   ["her", "https://www.amazon.com/dp/B079FV8PLK?tag=louisianahelpr-20", 3.17, "Sally Hansen Insta-Dri"], // results-amazon
-  ["bluey", "https://walmrt.us/4eVOxOk", 1, "Bluey Jumbo Coloring Book"], // results-walmart, productLookup, sold by Walmart
+  // Bluey Jumbo Coloring Book left this list on 12-26: its $1 shows no more (giftGuidePriceUnconfirmed1222.mjs).
+  ["bluey", "https://walmrt.us/4tlOkKr", 3.47, "Bluey Lip Gloss Set"], // results-walmart, productLookup, sold by Walmart
   ["25-days-sponsors", "https://www.faulkcalls.com/product-page/duck-goose-set", 79.95, "Faulk's GS-12"], // results-other-r2
 ];
 

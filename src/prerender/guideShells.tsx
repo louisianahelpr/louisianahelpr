@@ -6,7 +6,10 @@ import { guideBySlug, loadGuidePicks } from "@/content/giftGuideCatalog";
 import { LIVE_GUIDES_1121 } from "@/content/giftGuideLive.mjs";
 import { dealDay } from "@/content/giftGuideDeals.mjs";
 import { TOP10_GUIDES } from "@/content/giftGuideTop10";
+import { giftGuides } from "@/content/giftGuides";
+import type { HubGreetAfter } from "@/lib/guideShell.mjs";
 import GiftGuides from "@/pages/info/GiftGuides";
+import { LAST_GREETING_DAY } from "@/pages/info/giftGuides/GiftGuideLanding";
 import { GiftGuideThemeRow, THEME_ROW_CSS } from "@/pages/info/giftGuides/GiftGuideThemeRow";
 import { GIFT_GUIDES_CSS } from "@/pages/info/giftGuides/giftGuidesStyles";
 import { GIFT_WISH_CSS } from "@/pages/info/giftGuides/giftWishStyles";
@@ -54,6 +57,9 @@ export const DEALS_SHELL_SLUGS: string[] = LIVE_GUIDES_1121.filter((s) => dealDa
 export function renderDealsPage(slug: string): string {
   return atGuide(slug, <GiftGuides />);
 }
+
+/** NEW-09 (audit 12-25): what the hub's greeting says after its last day; api/share.ts swaps it in by date (hubShellOn). */
+export const HUB_GREET_AFTER: HubGreetAfter = { lastDay: LAST_GREETING_DAY, title: giftGuides.greetTitleAfter, line: giftGuides.greetLineAfter };
 
 /**
  * Audit 12-1 #27: the hub (/gift-guides) as a first-time signed-out phone visitor sees it once its Top 10 picks are in

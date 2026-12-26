@@ -49,12 +49,12 @@ export function themeAge(age) {
 
 /** One theme's chunk picks, cheapest first (the ResearchedPick shape the other guides use). */
 export function themeChunkPicks(slug, allRows) {
-  // V-494 (12-22): a price nobody could confirm is dropped first, so the pick sits last, under "See price at store".
-  const rows = allRows.map(dropUnconfirmedPrice);
   // Owner 11-29: an exact-match Amazon pick moves to its Walmart link and price first (scripts/giftGuideWalmart1129.mjs).
   // 12-01 sweep: a price that changed replaces the row's (scripts/giftGuidePrices1201.mjs), and a sold-out pick is hidden
   // until it is back (owner 12-01 "Hide until back", scripts/giftGuideSoldOut1201.mjs; the row stays in the rows file).
-  const ranked = rankByPrice(onSale1201(rows.map(walmartRow1129).map(swapRow1201)).map(withPrice1201).map((r) => ({ ...r, sortPrice: Number(r.price) })));
+  // V-494 (12-22, 12-26): a price nobody could confirm is dropped last, after every newer read is in, so the pick sits at
+  // the end, under "See price at store".
+  const ranked = rankByPrice(onSale1201(allRows.map(walmartRow1129).map(swapRow1201)).map(withPrice1201).map(dropUnconfirmedPrice).map((r) => ({ ...r, sortPrice: Number(r.price) })));
   return ranked.map(({ row, priceRank }) => {
     const { id: _id, was: _was, age, section: _section, sectionId: _sectionId, ownerAdd, sortPrice: _sp, ...p } = row;
     // ownerAdd (guides audit 1126): the owner sent this one herself, so the page puts it first in its price section

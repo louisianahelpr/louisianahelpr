@@ -65,7 +65,7 @@
 import { SHELL_HTML } from "../scripts/generated/og-shell.js";
 import * as ogShellModule from "../scripts/generated/og-shell.js";
 import { STATIC_PAGE_BODIES } from "../scripts/generated/static-pages.js";
-import { noindexPageMetaFor } from "../src/lib/publicPageMeta.mjs";
+import { LEGAL_PATH_TAB, noindexPageMetaFor, resolveLegalTab } from "../src/lib/publicPageMeta.mjs";
 import { publicOrGiftGuidePageMetaFor as publicPageMetaFor } from "../src/lib/giftGuidePageMeta.mjs";
 import { giftGuidePageMeta } from "../src/lib/giftGuidePageMeta.mjs";
 import { SEO_DATA } from "../scripts/generated/seo-data.js";
@@ -84,8 +84,12 @@ import {
   hireBreadcrumbLd,
   infoPageBody,
   infoPageBreadcrumbLd,
+  helprsBody,
+  itemBody,
+  itemLd,
   jsonLdScript,
   notFoundBody,
+  type ItemPageFacts,
   searchPageBody,
   themeSearchPicks,
   twentyFiveDaysEventLd,
@@ -93,13 +97,15 @@ import {
 } from "../src/lib/seoBodies.mjs";
 import { SEARCH_GUIDE_NAMES, searchPageBySlug, searchPageMeta, searchPageParent } from "../src/content/guideSearchPages.mjs";
 import { holidayHubBody, holidayHubLd } from "../src/lib/holidayHubSeo.mjs";
-import { HUB_SHELL_KEY, withGuideShell } from "../src/lib/guideShell.mjs";
+import { giveawayOver } from "../src/lib/giveawayOver.mjs";
+import { seasonPageMetaFor } from "../src/lib/seasonPageMeta.mjs";
+import { HUB_SHELL_KEY, hubShellOn, withGuideShell } from "../src/lib/guideShell.mjs";
 import { QA_BYLINE, catalogGuideQa, dealPartsOn, dealsDayQa, faqPageLd, holidayHubQa, newestPriceDay, qaSectionHtml, seoRowsToQaPicks, smallBizQa, withQaSection, type QaItem } from "../src/lib/guideQa.mjs";
 import { GUIDE_UPDATED } from "../src/content/guideUpdated.mjs";
 import { SMALL_BIZ_CATEGORIES } from "../src/content/giftGuideSmallBiz.mjs";
 import { HOLIDAY_LIGHTS } from "../src/content/holidayHub/lights.mjs";
 import { HOLIDAY_EVENTS } from "../src/content/holidayHub/events.mjs";
-import { louisianaToday } from "../src/content/holidayHub/holidayHub.mjs";
+import { holidayHelpSeason, holidayLegacyHref, hubSeasonOver, louisianaToday } from "../src/content/holidayHub/holidayHub.mjs";
 import { HELPR_TEAM_CARD_NAME, OG_PROFILE_HEIGHT, OG_PROFILE_WIDTH, ogProfileImageUrl, profileCardName } from "../src/lib/ogProfileCard.mjs";
 import { browseShellRowsUrl, browseShellSeedsHiddenUrl, shellRowsWhenSeedsHidden, withBrowseShell } from "../src/lib/browseShellCards.mjs";
 import { declutterGuestPreviewUrl, declutterPhotoPreloadHeader, firstPhotoPaths } from "../src/lib/declutterFirstPhotos.mjs";
@@ -190,6 +196,8 @@ interface Meta {
    * product:price:currency "USD"), the buyer's fee-included price (owner 11-30, #42). Added right before </head> (the shell has no such anchors).
    */
   productPrice?: { amount: string; currency: "USD" };
+  /** SEO-01 (audit 12-25): a live Declutter item's own body and Product data, from the same card read. */
+  item?: ItemPageFacts;
 }
 
 /* ------------------------------------------------------------------ *
@@ -764,18 +772,25 @@ async function metaForDeclutterItem(id: string, url: string): Promise<Meta | nul
   const price = shareCardPriceLabel(item.price_cents);
   const amount = shareCardPriceAmount(item.price_cents);
   const town = clean(item.area_label, 80);
+  const where = clean(itemCardDescription(town, item.price_cents, item.pickup !== false), 200);
+  const image = itemImage(id, item, title);
+  // SEO-01 (audit 12-25): 260 of 269 items shared one description; the item's own name and price lead it now. The link
+  // card (og:description) keeps the short line: its bold title already carries both.
+  const description = clean(`${title}, ${price === "Free" ? "free" : price}. ${where}`, 200);
   return {
+    item: { title, description, price, amount, where, path: url.slice(SITE_ORIGIN.length), ...(image ? { image: image.url } : {}) },
     productPrice: amount ? { amount, currency: "USD" } : undefined,
-    title: `${title} — Helpr`,
+    title: `${title}${town ? ` in ${town}` : ""} — Helpr`,
     // Facebook shows og:title in bold on the card: the price leads it so it is seen at a glance (FTUD-201).
     ogTitle: itemOgTitle(title, price),
     // No "pay in the app" (F076): on the website a visitor can buy too. DEC-070 / FTU-1081: no "pick it up" on a
     // delivery-only item, and a free item is asked for, not paid for.
-    description: clean(itemCardDescription(town, item.price_cents, item.pickup !== false), 200),
+    description,
+    ogDescription: where,
     url,
     robots: DECLUTTER_ITEM_ROBOTS_OPEN,
     noindexHeader: false,
-    image: itemImage(id, item, title),
+    image,
     cdnCache: DECLUTTER_ITEM_CDN_CACHE,
   };
 }
@@ -1256,9 +1271,12 @@ function metaForPublicPage(id: string, tab: string | null, finder = false): Meta
   // Search pages (owner 11-23, src/content/guideSearchPages.mjs): their own indexed head, before the generic noindex
   // head publicPageMetaFor gives any other /gift-guides/<slug>.
   const search = searchPageBySlug(giftGuideSlug(id) ?? "");
-  const page = giftGuideHead(id) ?? (search ? searchPageMeta(search) : null) ?? publicPageMetaFor(`/${id}`, tab);
-  if (!page) return null;
-  const card = SECTION_CARDS[id];
+  const own = giftGuideHead(id) ?? (search ? searchPageMeta(search) : null) ?? publicPageMetaFor(`/${id}`, tab);
+  if (!own) return null;
+  // SEO-03 / NEW-09 (audit 12-25): a page whose season is over says so in its head too.
+  const today = louisianaToday(new Date());
+  const page = { ...own, ...seasonPageMetaFor(`/${id}`, { hubOver: hubSeasonOver(today), helpSeason: holidayHelpSeason(today) }) };
+  const card = id === "25days" && giveawayOver() ? THANKS_CARD : SECTION_CARDS[id];
   // A shared gift finder link (/gift-guides?who=her&budget=50, GiftGuideLanding finderAsked) previews as Find a gift.
   const cover = (finder && id === "gift-guides" ? wideCard("find-a-gift", "Find a gift from the Louisiana Helpr holiday gift guides") : undefined) ?? giftGuideCover(id, page.ogTitle);
   return {
@@ -1399,6 +1417,8 @@ const GUIDES_CRUMB = { name: "Holiday gift guides", path: "/gift-guides" };
  */
 function seoFor(url: URL): SeoOutcome {
   const route = resolveRoute(url);
+  // SEO-06 (audit 12-25): the Helpr directory's own words and links to the town pages.
+  if (route?.kind === "helprs") return { kind: "page", body: helprsBody(), jsonLd: [breadcrumbLd([HOME_CRUMB, { name: "Find a Helpr", path: "/helprs" }])] };
   if (!route || route.kind !== "page") return null;
   const id = route.id;
   if (id === "gift-guides") {
@@ -1462,6 +1482,15 @@ function seoFor(url: URL): SeoOutcome {
     if (!found) return { kind: "notfound", body: notFoundBody("hire") };
     return { kind: "page", body: hireBody(found.service, found.town), jsonLd: [hireBreadcrumbLd(found.service, found.town)] };
   }
+  // SEO-08 (audit 12-25): the two retired list pages answered 200 with the home page's HTML, title and canonical. The app
+  // still forwards them itself (HolidayLegacyRedirect; the native app has no server), so this is not a vercel redirect
+  // over an app route (publicSiteFilesValid).
+  if (id === "holidays/lights" || id === "holidays/events") {
+    const filters = new URLSearchParams(url.search);
+    filters.delete("_og");
+    filters.delete("_id");
+    return { kind: "moved", location: `${SITE_ORIGIN}${holidayLegacyHref(`/${id}`, filters.toString())}` };
+  }
   // Louisiana Holiday Hub (owner-approved 2026-11-20): each page's list as plain HTML, an ItemList of the lights and an
   // Event per event with a confirmed 2026 date (src/lib/holidayHubSeo.mjs). "Today" is Louisiana's, so an event that is
   // over drops out of the body and the markup.
@@ -1476,7 +1505,7 @@ function seoFor(url: URL): SeoOutcome {
   const body = infoPageBody(path, id === "25days" ? seoData()?.lineup : undefined);
   if (!body) return null;
   const crumbs = infoPageBreadcrumbLd(path);
-  return { kind: "page", body, jsonLd: [...(crumbs ? [crumbs] : []), ...(id === "25days" ? [twentyFiveDaysEventLd()] : [])] };
+  return { kind: "page", body, jsonLd: [...(crumbs ? [crumbs] : []), ...(id === "25days" && !giveawayOver() ? [twentyFiveDaysEventLd()] : [])] };
 }
 
 /**
@@ -1618,6 +1647,10 @@ function giftGuideCover(id: string, name: string): Meta["image"] | undefined {
   const v = (h: string | undefined) => (h ? `?v=${h}` : "");
   if (OG_JPG_SLUGS.has(slug)) return { url: `${SITE_ORIGIN}/gift-guides/og/${slug}.jpg${v(OG_VERSIONS[slug])}`, type: "image/jpeg", width: 600, height: 600, alt: name };
   if (COVER_WEBP_SLUGS.has(slug)) return { url: `${SITE_ORIGIN}/gift-guides/covers/${slug}.webp${v(COVER_VERSIONS[slug])}`, type: "image/webp", width: 480, height: 480, alt: name };
+  // SEO-09 (audit 12-25): a search page ("Gifts for her under $25") has no card of its own: its one guide's card, else
+  // the gift guides landing's, never the plain logo.
+  const search = searchPageBySlug(slug);
+  if (search) return wideCard(searchPageParent(search) ?? "", name) ?? giftGuideCover("gift-guides", name);
   return undefined;
 }
 
@@ -1630,12 +1663,16 @@ function giftGuideCover(id: string, name: string): Meta["image"] | undefined {
  */
 /** The 25 Days card for people entering (owner 2026-11-19); the brand card (SPONSOR_CARD) stays on /sponsor. */
 const ENTRANT_CARD = { path: "/og-25days-enter.png?v=2", alt: "Free to enter: 25 Days of Louisiana Giveaways on Louisiana Helpr, December 1–25" };
+/** SEO-03 (audit 12-25): the same card once the giveaway is over ("Thank you, Louisiana"), never "Free to enter". */
+const THANKS_CARD = { path: "/og-25days-thanks.png?v=1", alt: "Thank you, Louisiana! The 2026 25 Days of Louisiana Giveaways are over" };
 const SECTION_CARDS: Record<string, { path: string; alt: string }> = {
   declutter: { path: "/og-declutter.png?v=1", alt: "Declutter on Louisiana Helpr: used things for sale from your Louisiana neighbors" },
   browse: { path: "/og-browse.png?v=1", alt: "Local jobs on Louisiana Helpr: hire help or find work near you" },
   // 25 Days went public and indexed on 11-19 (owner decision). Owner 2026-11-19: /25days is for people entering, so
   // its card says "Free to enter" and louisianahelpr.com/25days (public/og-25days-enter.png, 1200x630).
   "25days": ENTRANT_CARD,
+  // SEO-07 (audit 12-25): it shared the plain logo card.
+  "declutter/how-it-works": { path: "/og-declutter.png?v=1", alt: "Declutter on Louisiana Helpr: used things for sale from your Louisiana neighbors" },
 };
 
 /**
@@ -1647,8 +1684,9 @@ const SECTION_CARDS: Record<string, { path: string; alt: string }> = {
  * serves the untouched shell. No database read.
  */
 function metaForNoindexPage(id: string): Meta | null {
-  const page = noindexPageMetaFor(`/${id}`);
-  if (!page) return null;
+  const own = noindexPageMetaFor(`/${id}`);
+  if (!own) return null;
+  const page = { ...own, ...seasonPageMetaFor(`/${id}`) };
   const card = NOINDEX_CARDS[id];
   return {
     title: page.title,
@@ -1808,11 +1846,17 @@ async function resolveMeta(url: URL): Promise<Meta | null> {
  * gets the same document, so this is not cloaking; with JavaScript, React's createRoot replaces #root's children on
  * its first render. Any other page, or a shell without the anchor (build-og-shell.mjs asserts it), is unchanged.
  */
+/** Which prerendered text each Legal tab serves (src/prerender/staticPages.tsx). */
+const LEGAL_STATIC_BODY = { terms: "/terms/full", privacy: "/privacy/full", community: "/legal?tab=community" } as const;
+
 function withStaticBody(html: string, url: URL): string {
   const route = resolveRoute(url);
   if (!route || route.kind !== "page") return html;
   const bodies = STATIC_PAGE_BODIES as Record<string, string>;
-  const key = `/${route.id}`;
+  // SEO-07 (audit 12-25): the Legal tabs (/legal, its ?tab= addresses and /terms, /privacy, /rules) were served with no
+  // text: each carries the same words the full-text pages do.
+  const legalTab = route.id === "legal" || hasOwn(LEGAL_PATH_TAB, `/${route.id}`) ? resolveLegalTab(`/${route.id}`, url.searchParams.get("tab")) : null;
+  const key = legalTab ? LEGAL_STATIC_BODY[legalTab] : `/${route.id}`;
   const body = Object.prototype.hasOwnProperty.call(bodies, key) ? bodies[key] : null;
   if (!body) return html;
   return html.replace(/<div id="root"[^>]*>/, (open) => `${open}${body}`);
@@ -1977,6 +2021,9 @@ function movedPermanently(location: string): Response {
   });
 }
 
+/** SEO-12: how long the CDN keeps an answer for a card nobody could read. No stale-while-revalidate. */
+const UNREAD_CARD_CDN_CACHE = "public, s-maxage=10";
+
 function respond(html: string, cdnCache: string = "public, s-maxage=300, stale-while-revalidate=86400", status = 200, noindex = false, extra: Record<string, string> = {}): Response {
   return new Response(html, {
     status,
@@ -2020,14 +2067,17 @@ export default {
       // FTUD-33: so does a Declutter item card (vercel.json no longer sends its header for an item id).
       if (!meta) {
         const kind = resolveRoute(url)?.kind;
-        return respond(shell, undefined, 200, kind === "profile" || kind === "shop" || kind === "declutter");
+        // SEO-12 (audit 12-25): a card that could not be read (a slow database) is asked again within seconds; the default
+        // kept a live item's noindex home-page card for 5 minutes, and stale for a day.
+        return respond(shell, kind && kind !== "page" && kind !== "noindex" ? UNREAD_CARD_CDN_CACHE : undefined, 200, kind === "profile" || kind === "shop" || kind === "declutter");
       }
       // A shop card goes stale within minutes, never a day: a shop hidden,
       // paused or closed must stop previewing (lh-authz-rls should-fix 2).
       // A Declutter item card likewise: sold or withdrawn stops previewing (Q2426).
       const withMeta = withStaticBody(applyMeta(shell, meta), url);
       // SEO P1: the page's own body (H1, intro, picks or links, breadcrumb) and JSON-LD.
-      const page = seo?.kind === "page" ? withJsonLd(withRootBody(withMeta, seo.body), seo.jsonLd) : withMeta;
+      const own = seo?.kind === "page" ? seo : meta.item ? { body: itemBody(meta.item), jsonLd: itemLd(meta.item) } : null;
+      const page = own ? withJsonLd(withRootBody(withMeta, own.body), own.jsonLd) : withMeta;
       if (isBrowsePage(url)) return respond(withBrowseShell(page, await fetchBrowseShellRows(), Date.now(), BROWSE_SHELL_CSS), BROWSE_SHELL_CDN_CACHE);
       if (isDeclutterPage(url)) {
         const preload = declutterPhotoPreloadHeader(SUPABASE_URL, await fetchDeclutterFirstPhotos());
@@ -2064,7 +2114,8 @@ function withGuideShellFor(page: string, url: URL): string {
   const slug = route.id === "gift-guides" ? HUB_SHELL_KEY : giftGuideSlug(route.id);
   const shells = seoData()?.guideShells;
   if (!slug || !shells || !hasOwn(shells.pages, slug)) return page;
-  return withGuideShell(page, shells.pages[slug], shells.css);
+  // NEW-09 (audit 12-25): the build draws the greeting once; its holiday words end by date here, as on the page.
+  return withGuideShell(page, hubShellOn(shells.pages[slug], louisianaToday(new Date())), shells.css);
 }
 
 /** L7: a /u/<handle> request (the profile rewrite), read without throwing; it fails closed to noindex. */

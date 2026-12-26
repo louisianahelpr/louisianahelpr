@@ -9,7 +9,7 @@
  * and a page's own, more specific title still wins.
  *
  * @mutate src/components/sections/SectionScreen.tsx |   usePageTitle(`${pageTitleNoun(title)} — Helpr`); // FTU-0178: the nav calls it Home |   void title;
- * @mutate src/components/AppPage.tsx |   usePageTitle(`${title} — Helpr`); |   void title;
+ * @mutate src/components/AppPage.tsx |   usePageTitle(`${tabTitle ?? title} — Helpr`); |   void title;
  */
 import { describe, it, expect, vi } from "vitest";
 import { render } from "@testing-library/react";

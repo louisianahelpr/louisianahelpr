@@ -228,7 +228,7 @@ describe("polish audit 1122 #17/#28/#29: the Holiday Hub", () => {
     expect(maps.querySelector(".truncate")).toBeNull();
   });
   it("#28/#29: Home hidden on /holidays; a no-match search says so and clears the search", () => {
-    expect(src("src/components/Navbar.tsx")).toContain('const NAV_HOME_HIDDEN_ON = ["/browse", "/jobs", "/declutter", "/gift-guides", "/holidays"] as const;');
+    expect(src("src/components/Navbar.tsx")).toContain('const NAV_HOME_HIDDEN_ON = ["/gift-guides", "/holidays"] as const;');
     const hub = src("src/pages/info/holidays/HolidayHub.tsx");
     expect(hub).toContain('<HolidayNothing onClear={() => setQuery("")} clearLabel={W.searchClear}>');
     expect(hub).toContain("{W.searchNothing(query.trim())}");

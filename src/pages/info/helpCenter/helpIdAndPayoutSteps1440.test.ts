@@ -1,7 +1,7 @@
 // @mutate src/pages/info/helpCenter/helpCenterContent.ts | , and verify a photo ID and a selfie before you head out." : "One short | ." : "One short
 // FTU-1440: Help says a delivery Helpr verifies a photo ID at the first delivery, and what a hired Helpr needs
 // (the bank step and what Stripe asks for, and the ID step while the check is on). Spanish twins too.
-import { afterEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { FAQ_SECTIONS } from "./helpCenterContent";
 import { FAQ_SECTIONS_ES } from "./helpCenterContentEs";
 import { setHelpIdOn } from "./helpIdViewer";
@@ -9,7 +9,7 @@ import { setHelpIdOn } from "./helpIdViewer";
 const find = (q: string) => FAQ_SECTIONS.flatMap((s) => s.items).find((i) => i.q === q)?.a ?? "";
 const findEs = (q: string) => FAQ_SECTIONS_ES.flatMap((s) => s.items).find((i) => i.q === q)?.a ?? "";
 
-afterEach(() => setHelpIdOn(true));
+beforeEach(() => setHelpIdOn(true)); // off until the switch is known (12-26)
 
 describe("FTU-1440", () => {
   it("delivery answer names the one-time ID check while it is on, and not while off", () => {

@@ -46,7 +46,7 @@ function scrollParent(el: HTMLElement): HTMLElement | null {
   return null;
 }
 
-export function DeclutterGrowingGrid<T>({ rows, rowKey, renderRow, className, memoryKey = "", testId }: {
+export function DeclutterGrowingGrid<T>({ rows, rowKey, renderRow, className, memoryKey = "", testId, above = 0, whenAll }: {
   rows: T[];
   rowKey: (row: T) => string;
   renderRow: (row: T, index: number) => ReactNode;
@@ -54,6 +54,13 @@ export function DeclutterGrowingGrid<T>({ rows, rowKey, renderRow, className, me
   /** Two grids on one address (Free's near + farther) each remember their own count. */
   memoryKey?: string;
   testId?: string;
+  /** Items already drawn above this grid (New this week, Because you looked), so "Showing 48 of 269" matches the count on top. */
+  above?: number;
+  /**
+   * NEW-07 (audit 12-25): drawn under the grid once every row is shown (Browse's end card), never while "Show more" has
+   * more: "That's everything for now" stood under 48 of 269 items.
+   */
+  whenAll?: ReactNode;
 }) {
   const { t } = useLanguage();
   const { pathname, search } = useLocation();
@@ -87,16 +94,20 @@ export function DeclutterGrowingGrid<T>({ rows, rowKey, renderRow, className, me
     // `shown` re-arms the observer after each page, so an end still in reach grows again.
   }, [growsAlone, shown, rows.length, grow]);
   return (
+    <>
     <ul className={className} data-testid={testId} data-growing-grid="" data-grid-shown={Math.min(shown, rows.length)}>
       {rows.slice(0, shown).map((row, index) => (
         <li key={rowKey(row)} className="min-w-0">{renderRow(row, index)}</li>
       ))}
       {growsAlone && <li ref={end} aria-hidden data-grid-end="" className="col-span-full h-px" />}
       {more && !growsAlone && (
-        <li className="col-span-full flex justify-center pt-2">
+        <li className="col-span-full flex flex-col items-center gap-1 pt-2">
           <Button type="button" variant="outline" data-grid-show-more="" onClick={grow}>{t("decl.showMore")}</Button>
+          <span className="text-ds-13 text-muted-foreground tabular-nums" data-grid-count="">{t("decl.showingOf", { shown: shown + above, total: rows.length + above })}</span>
         </li>
       )}
     </ul>
+    {!more && whenAll}
+    </>
   );
 }

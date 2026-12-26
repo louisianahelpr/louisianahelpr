@@ -1,9 +1,14 @@
 import { Fragment, type ReactNode } from "react";
 import { giftGuides as G } from "@/content/giftGuides";
+import { lastMinuteOver } from "@/content/lastMinuteSeason.mjs";
 import type { CatalogPick } from "@/content/giftGuideCatalog";
 
 /** A last-minute group's words (giftGuides.ts lastMinute.groups), by its id. */
-export const groupWords = (id: string) => (G.lastMinute.groups as Record<string, { title: string; line: string } | undefined>)[id];
+export const groupWords = (id: string) => {
+  const words = (G.lastMinute.groups as Record<string, { title: string; line: string } | undefined>)[id];
+  const after = lastMinuteOver() ? (G.lastMinute.linesAfter as Record<string, string | undefined>)[id] : undefined;
+  return words && after ? { ...words, line: after } : words;
+};
 /**
  * The last-minute page's groups in their order (owner 12-15): each group's picks drawn as their own section, and a group
  * holding none (gift cards, while no guide lists one) still drawn as its heading and line, so its tip is not lost.

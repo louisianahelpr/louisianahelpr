@@ -1,6 +1,7 @@
 import { taxKindFor } from "@/lib/salesTax";
 import { MAX_RECURRENCE_WEEKS } from "@/lib/recurringSchedule";
 import { OFFER_RESPONSE_WINDOWS } from "@/lib/offerResponseWindow";
+import { QUOTE_WINDOWS, type QuoteWindowHours } from "@/lib/quotes/api";
 
 /** The poster's answer that taxes the labor (usePostJobForm's taxKind). */
 export type PostTaxKind = "item_repair" | "fabric_cleaning" | "clothes_cleaning" | "clothing_alterations";
@@ -19,6 +20,8 @@ export interface DraftExtras {
   recurrenceWeeks?: number;
   seriesSplitOk?: boolean;
   offerResponseHours?: number;
+  priceMode?: string;
+  quoteWindowHours?: number;
 }
 
 /** What a draft or a repost puts back. A field that is undefined is left as the form has it. */
@@ -31,6 +34,8 @@ interface RestoredExtras {
   recurrenceWeeks?: number;
   seriesSplitOk?: boolean;
   offerResponseHours?: number;
+  priceMode?: "price" | "quotes";
+  quoteWindowHours?: QuoteWindowHours;
 }
 
 /** Weekdays 0 (Sun) to 6 (Sat), each once, in order. Anything else is dropped. */
@@ -63,6 +68,9 @@ export function readDraftExtras(draft: DraftExtras, category: string): RestoredE
   if (typeof draft.offerResponseHours === "number" && OFFER_HOURS.has(draft.offerResponseHours)) {
     out.offerResponseHours = draft.offerResponseHours;
   }
+  if (draft.priceMode === "price" || draft.priceMode === "quotes") out.priceMode = draft.priceMode;
+  const quoteWindow = QUOTE_WINDOWS.find((w) => w.value === draft.quoteWindowHours);
+  if (quoteWindow) out.quoteWindowHours = quoteWindow.value;
   return out;
 }
 

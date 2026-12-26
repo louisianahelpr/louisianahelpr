@@ -67,7 +67,9 @@ export function allGiftGuidePaths() {
   // Small Business Saturday and Cyber Monday, listed only while live (src/content/giftGuideLive.mjs).
   // Search pages (owner 11-23, "add a lot of different searches"; src/content/guideSearchPages.mjs): filtered views of
   // the live guides, listed while every guide they read is live.
-  const searches = SEARCH_PAGES.filter((p) => p.guides.every(isLiveGuide)).map((p) => `/gift-guides/${p.slug}`);
+  // SEO-10 (audit 12-25): a page with after-season words (`over`: last-minute Christmas gifts) stays out all year. It is
+  // read by date, and this file is committed, so listing it by date would turn the drift check red on a calendar day.
+  const searches = SEARCH_PAGES.filter((p) => !p.over && p.guides.every(isLiveGuide)).map((p) => `/gift-guides/${p.slug}`);
   return ["/gift-guides", ...slugs.sort().map((slug) => `/gift-guides/${slug}`), ...DEAL_DAY_SLUGS.filter(isLiveGuide).map((slug) => `/gift-guides/${slug}`), ...searches.sort()];
 }
 
@@ -88,7 +90,6 @@ const ORIGIN = "https://www.louisianahelpr.com";
 const GUEST_OPEN_NOT_CONTENT = {
   "/post-job": "a guest can start a post (guestPostDraft); a form",
   "/declutter/sell": "a guest can fill a listing (guestSellDraft); a form",
-  "/search": "results for whatever was typed",
 };
 
 const NOINDEX = {
@@ -109,6 +110,7 @@ const NOINDEX = {
   "/reset-password": "consumes a one-time token from an email; no canonical URL",
   "/payment-success": "post-checkout receipt screen, bound to one session",
   "/unsubscribe": "email opt-out step; needs the signed link from one email (Q1655)",
+  "/search": "results for whatever was typed",
   "/sponsor": "25 Days sponsor page: reached from pitch emails, dark behind the sponsor_25days switch",
   // FTU-0903: /rentals answers a signed-out visitor (an old or shared link) with Coming soon instead of a log-in wall.
   "/rentals": "Homes is closed behind the hidden 'rentals' switch: a signed-out visitor sees only Coming soon (FTU-0903)",

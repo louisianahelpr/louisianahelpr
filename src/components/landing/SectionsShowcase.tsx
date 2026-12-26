@@ -193,7 +193,7 @@ export function SectionsShowcase() {
  */
 const MONEY_STEPS: { title: string; body: string; key: string }[] = [
   { key: "step1", title: "Paid through Louisiana Helpr", body: "The full price is shown before anyone pays, and Louisiana Helpr holds the money." },
-  { key: "step2", title: "Held until it’s done", body: "Sellers are paid about a day after the buyer says they got the item, or two days after the handover if the buyer doesn’t answer, so there’s time to report a problem. Helprs are paid once the work is approved." },
+  { key: "step2", title: "Held until it’s done", body: "Sellers are paid about a day after the buyer says they got the item, or two days after the handover if the buyer doesn’t answer, so there’s time to report a problem. Helprs are paid 3 days after the work is approved." },
   {
     key: "step3",
     title: "Approved, then released",

@@ -16,7 +16,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
-const state = vi.hoisted(() => ({ open: new Set<string>(["identity_check"]) as Set<string> | null, fee: 200 as number | null }));
+const state = vi.hoisted(() => ({ open: new Set<string>(["identity_check"]) as Set<string> | null, fee: 200 as number | null, idOn: true as boolean | null }));
+vi.mock("@/lib/guestIdCheckAnswer", () => ({ useGuestIdCheckAnswer: () => state.idOn, readGuestIdCheckAnswer: async () => state.idOn }));
 vi.mock("@/components/help/HelpEntry", () => ({ HelpEntry: () => null }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: null, isReady: true }) }));
 vi.mock("@/components/landing/useSectionsOpen", () => ({ useSectionsOpen: () => ({ open: state.open, settled: state.open !== null, failed: false }) }));
@@ -45,6 +46,7 @@ afterEach(() => {
   __resetLangForTests();
   state.open = new Set(["identity_check"]);
   state.fee = 200;
+  state.idOn = true;
 });
 
 describe("F260r: the Terms carry a Spanish courtesy summary", () => {
@@ -86,6 +88,11 @@ describe("F260r: the Terms carry a Spanish courtesy summary", () => {
     const enSaysId = (english.querySelector("li")?.textContent ?? "").includes("You also verify");
     expect(enSaysId).toBe(true);
     expect(text.includes("identificación con foto")).toBe(enSaysId);
+    cleanup();
+    state.idOn = null; // not read yet, or the read failed
+    renderTerms();
+    expect(summary()!.textContent).not.toContain("identificación con foto");
+    expect(document.body.textContent).not.toContain("You also verify");
   });
 
   it("opens by itself when Spanish is chosen", async () => {

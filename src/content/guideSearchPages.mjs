@@ -20,6 +20,7 @@
  * matches; V-496). Several keys narrow (AND).
  */
 
+import { lastMinuteOver } from "./lastMinuteSeason.mjs";
 import { SEARCH_PAGE_GUIDES } from "./guideSearchIndex.mjs";
 import { SITE_ORIGIN } from "../lib/publicPageMeta.mjs";
 import { shownDollars } from "../lib/pickPriceShown.mjs";
@@ -234,19 +235,31 @@ const DEFS = [
   // arrival is promised (the intro and each group's line say to check the store's own cutoff).
   { slug: "last-minute-christmas-gifts", lead: "last-minute", name: "Christmas Gifts", h1: "Last-minute Christmas gifts", match: { stores: ["amazon", "store-amazon", "store-walmart"] },
     groups: true,
-    title: "Last-minute Christmas gifts in Louisiana 2026 | Louisiana Helpr",
+    title: "Last-minute Christmas gifts in Louisiana | Louisiana Helpr",
     description: "Last-minute Christmas gifts in Louisiana: e-gift cards, free Walmart pickup and gifts under $25, each with its price and store link.",
-    intro: "These gifts from our Her, Him and Kids guides can still make it: free store pickup at many Walmart stores, and Amazon picks to check for fast delivery. Most stores' standard shipping cutoffs for Christmas have passed, so check the pickup or delivery date on the store's own page before you order. Out of time? An e-gift card arrives by email." },
+    intro: "These gifts from our Her, Him and Kids guides can still make it: free store pickup at many Walmart stores, and Amazon picks to check for fast delivery. Most stores' standard shipping cutoffs for Christmas have passed, so check the pickup or delivery date on the store's own page before you order. Out of time? An e-gift card arrives by email.",
+    // SEO-10 (audit 12-25): outside December 15 to 25 the same picks under words that are true any day (lastMinuteOver).
+    over: { lead: "quick", name: "Gifts Any Day", h1: "Quick gifts for any day",
+      title: "Quick gifts: e-gift cards, pickup, under $25 | Louisiana Helpr",
+      description: "Quick gifts for any day: e-gift cards, free Walmart pickup and gifts under $25, each with its price and store link.",
+      intro: "Need a gift soon? These picks from our Her, Him and Kids guides are e-gift cards, free store pickup at many Walmart stores, gifts under $25 and Amazon picks. Check the pickup or delivery date on the store's own page before you order." } },
 ];
+
+/** A page with the words it shows today; a page with no `over` words is the same all year. */
+const wordsToday = (page) => (page.over && lastMinuteOver() ? { ...page, ...page.over } : page);
+const listedToday = (page) => !(page.over && lastMinuteOver());
 
 /** Every search page: its words and the guides it reads. */
 export const SEARCH_PAGES = DEFS.map((d) => ({ ...d, guides: SEARCH_PAGE_GUIDES[d.slug] ?? [] }));
 
 /** A search page by its slug, or null. */
-export const searchPageBySlug = (slug) => SEARCH_PAGES.find((p) => p.slug === slug) ?? null;
+export const searchPageBySlug = (slug) => {
+  const page = SEARCH_PAGES.find((p) => p.slug === slug);
+  return page ? wordsToday(page) : null;
+};
 
 /** The search pages that draw on `guide` ("her"), for that guide's "Popular searches" list. */
-export const searchPagesOf = (guide) => SEARCH_PAGES.filter((p) => p.guides.includes(guide));
+export const searchPagesOf = (guide) => SEARCH_PAGES.filter((p) => p.guides.includes(guide) && listedToday(p));
 
 /** The guide a search page's breadcrumb and "See the full guide" link name: its one guide, or null for a mixed page. */
 export const searchPageParent = (page) => (page.guides.length === 1 ? page.guides[0] : null);
@@ -256,7 +269,7 @@ export const SEARCH_GUIDE_NAMES = { her: "Gifts for Her", him: "Gifts for Him", 
 
 /** Up to `n` sibling search pages to cross-link from `page`: same guide first, then the mixed pages. */
 export function searchPageSiblings(page, n = 8) {
-  const same = SEARCH_PAGES.filter((p) => p.slug !== page.slug && p.guides.some((g) => page.guides.includes(g)));
+  const same = SEARCH_PAGES.filter((p) => p.slug !== page.slug && listedToday(p) && p.guides.some((g) => page.guides.includes(g)));
   const first = same.filter((p) => p.guides.length === page.guides.length);
   // V-045: a mixed page (Secret Santa, stocking stuffers, Louisiana) drew on Her first, so after its few mixed siblings
   // the list was all "for her". The rest now take turns, one from each of the page's guides (her, him, kids, ...).

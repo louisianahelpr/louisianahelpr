@@ -158,6 +158,16 @@ export const HOLIDAY_SEASON_END = "2026-12-31";
  */
 export const HOLIDAY_CHECKED_DAY = "2026-12-07";
 
+/**
+ * NEW-09 (audit 12-25): the hub's own last day (Epiphany; the last dated displays run through it). After it the page says
+ * "See you next Christmas" (hubSeasonOver) instead of an empty list with filters.
+ */
+export const HOLIDAY_HUB_LAST_DAY = "2027-01-06";
+export const hubSeasonOver = (today) => today > HOLIDAY_HUB_LAST_DAY;
+
+/** Christmas Day: a parade or event with no 2026 date is over after it. (The help page goes by holidayHelpSeason, every year.) */
+const HOLIDAY_CHRISTMAS_DAY = "2026-12-25";
+
 /** Whether an item's date words say it keeps running after its start ("Opens Nov 21", "(season run)"). */
 export const isOpenEnded = (item) => !item.tba && Boolean(item.start) && !item.end && /\bopens\b|\bseason\b/i.test(item.dates ?? "");
 
@@ -168,8 +178,13 @@ function lastDay(item) {
   return item.end ?? item.start ?? null;
 }
 
-/** Over: a confirmed item whose last day is before today. A TBA item is never over. */
+/**
+ * Over: a confirmed item whose last day is before today. NEW-09 (audit 12-25): an item with no 2026 date is over with the
+ * season it belongs to, a light display after December 31 ("lit most evenings in December") and an event after Christmas
+ * Day; before, neither ever ended, so January still listed 58 displays.
+ */
 export function isOver(item, today) {
+  if (item.tba) return today > ("category" in item ? HOLIDAY_CHRISTMAS_DAY : HOLIDAY_SEASON_END);
   const last = lastDay(item);
   return last !== null && last < today;
 }
@@ -399,7 +414,8 @@ export function holidayItemsOn(items, day) {
   const byName = (a, b) => a.name.localeCompare(b.name);
   const on = items.filter((i) => runsBetween(i, day, day));
   // A one-day stop of an event with gaps (`days`) is a fresh start that day, not a long run.
-  const startsOn = (i) => (i.start ?? i.end) === day || (Array.isArray(i.days) && i.days.includes(day));
+  // With `days` on the long light displays too (NEW-02), only the first night of a run is a start, not every open night.
+  const startsOn = (i) => (i.start ?? i.end) === day || (Array.isArray(i.days) && i.days.includes(day) && !i.days.includes(addDays(day, -1)));
   const starts = on.filter(startsOn).sort(byName);
   const running = on.filter((i) => !startsOn(i))
     .sort((a, b) => (lastDay(a) ?? "9999-12-31").localeCompare(lastDay(b) ?? "9999-12-31") || byName(a, b));
@@ -427,6 +443,41 @@ export const HOLIDAY_HELP = [
   { title: "Yard ready for guests", body: "Mow, rake, edge and pressure wash before company comes.", category: "yard_work" },
 ];
 
+/** NEW-09: the jobs people need once Christmas is over; the rest of the list is HOLIDAY_HELP's own (by its key). */
+const HOLIDAY_HELP_AFTER = [
+  { key: "after0", title: "Take down the lights", body: "Roofline, trees and porch lights down, wound up and boxed for next year.", category: "handyman" },
+  { key: "after1", title: "Put the decorations away", body: "The tree, the mantel and the wreaths packed up, and the boxes back up to the attic.", category: "events" },
+];
+
+/** Hauling for the rest of the year: HOLIDAY_HELP's own names the tree after Christmas. */
+const HOLIDAY_HELP_ANY = { key: "any0", title: "Haul it away", body: "Old furniture, boxes and whatever you don’t need anymore.", category: "moving" };
+
+/**
+ * Which version of the help page is true on `today` (YYYY-MM-DD, Louisiana), every year (final review 12-26: it went by
+ * the one date December 25, 2026, so next November still said "after the holidays"): "after" from December 26 through
+ * January 31, "before" (hang the lights) from November 1 to Christmas, "any" in between. The page, its served text and
+ * its head (seasonPageMeta.mjs) all ask here.
+ */
+export function holidayHelpSeason(today) {
+  const md = today.slice(5);
+  if (md >= "12-26" || md < "02-01") return "after";
+  return md >= "11-01" ? "before" : "any";
+}
+
+/** The help page's jobs on `today`, each with its words' key (pub.hol.<key>Title / Body). */
+export function holidayHelpOn(today) {
+  const all = HOLIDAY_HELP.map((h, i) => ({ ...h, key: `help${i}` }));
+  const season = holidayHelpSeason(today);
+  if (season === "after") return [...HOLIDAY_HELP_AFTER, all[5], all[2], all[3]];
+  return season === "any" ? [all[3], all[2], all[6], HOLIDAY_HELP_ANY, all[4]] : all;
+}
+
+/** The help page's intro from February through October (the page's own is pub.hol.introAny). */
+export const HOLIDAY_HIRE_INTRO_ANY = "Company coming, or a party to clean up after? A neighbor can get the house and yard ready, set things up and put everything back. Post the job for free and name your price, or find work near you.";
+
+/** The help page's served intro after Christmas (the page's own is pub.hol.introAfter). */
+export const HOLIDAY_HIRE_INTRO_AFTER = "Need a hand after the holidays? A neighbor can take the lights down, pack up the decorations, haul off the tree and get the house back in order. Post the job for free and name your price, or find work near you.";
+
 /** The hub's words (one place, read by the pages and the pre-JavaScript bodies alike). */
 export const HOLIDAY_WORDS = {
   hubTitle: "Louisiana holiday lights & events",
@@ -453,4 +504,9 @@ export const HOLIDAY_WORDS = {
   checkedTop: "Checked by Louisiana Helpr on {date}. Times can change, so check with the organizer before you go.",
   // V-567 (audit 12-3): the count up top is the whole season, so the day's list says where the rest are.
   dayMore: "Showing one day. Pick another day above to see the rest.",
+  // NEW-09 (audit 12-25): the whole page after HOLIDAY_HUB_LAST_DAY.
+  overTitle: "See you next Christmas",
+  overBody: "The 2026 lights and holiday events are over. Thanks for looking with us. We'll have a new list next season.",
+  overJobs: "Jobs near you",
+  overDeclutter: "Shop Declutter",
 };

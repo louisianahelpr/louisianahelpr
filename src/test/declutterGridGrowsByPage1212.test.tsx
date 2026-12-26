@@ -21,6 +21,7 @@
  * @mutate src/components/declutter/DeclutterFreeView.tsx |       {near.length > 0 && <DeclutterGrowingGrid className={DECLUTTER_GRID} testId="declutter-free-list" memoryKey="free-near" rows={near} | {near.length > 0 && <DeclutterGrowingGrid className={DECLUTTER_GRID} testId="declutter-free-list" memoryKey="free-near" rows={near.slice(0, 0)}
  * @mutate src/components/declutter/DeclutterFreeView.tsx | memoryKey="free-far" | memoryKey="free-near"
  * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |   const address = `${pathname}${search}#${memoryKey}`; |   const address = `${pathname}${search}`;
+ * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |     {!more && whenAll} |     {whenAll}
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, cleanup, act, fireEvent } from "@testing-library/react";
@@ -98,6 +99,29 @@ describe("Declutter Browse grid grows a page at a time (owner 12-12, not a smoot
     showMore(container);
     expect(cards(container)).toBe(GRID_PAGE * 3);
     expect(container.querySelector("[data-grid-show-more]")).not.toBeNull();
+  });
+
+  // NEW-07 (audit 2026-12-25): "That's everything for now. Check back soon." stood under 48 of 269 items.
+  it("(g) the end card waits for the last row, and until then the list says how many there are", () => {
+    const { container, queryByText } = render(
+      <MemoryRouter initialEntries={["/declutter?g=1"]}>
+        <DeclutterGrowingGrid className="grid" rows={ROWS} rowKey={(r) => r.id} renderRow={(r) => <a data-item-card="" href="/x">{r.id}</a>} above={8} whenAll={<p>That is everything</p>} />
+      </MemoryRouter>,
+    );
+    expect(queryByText("That is everything")).toBeNull();
+    nearEnd();
+    expect(container.querySelector("[data-grid-count]")?.textContent).toBe(`Showing ${AUTO_GROW_TO + 8} of ${ROWS.length + 8}`);
+    let taps = 0;
+    while (container.querySelector("[data-grid-show-more]")) {
+      expect(queryByText("That is everything")).toBeNull();
+      showMore(container);
+      if (++taps > ROWS.length) throw new Error("Show more never ends");
+    }
+    expect(cards(container)).toBe(ROWS.length);
+    expect(queryByText("That is everything")).not.toBeNull();
+    const src = blankComments(readFileSync(resolve(ROOT, "src/components/declutter/DeclutterBrowseView.tsx"), "utf8"));
+    expect(src).toMatch(/whenAll=\{preview \? undefined : \(\s*<BrowseEndCard/);
+    expect(src.match(/<BrowseEndCard/g)).toHaveLength(1);
   });
 
   it("(c) Back to the same address mounts as many cards as were shown", () => {

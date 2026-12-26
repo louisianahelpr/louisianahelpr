@@ -176,6 +176,7 @@ export const enDeclBrowse = {
   "decl.place.notFound": "Couldn’t find that place. Try a 5-digit ZIP code.",
   "decl.allItems": "All items",
   "decl.showMore": "Show more",
+  "decl.showingOf": "Showing {shown} of {total}",
   "decl.empty.withinN": "Nothing for sale within {miles} mi.",
 } as const;
 

@@ -226,7 +226,8 @@ describe("P14: tool pages are noindex, /helprs has its own head, an unavailable 
   });
   it("Post a job and Search call it; Find a Helpr names itself; the unavailable guest job says noindex", () => {
     expect(code("src/pages/post-job/PostJob.tsx")).toMatch(/\buseNoIndex\(\);/);
-    expect(code("src/pages/search/SearchPage.tsx")).toMatch(/\buseNoIndex\(\);/);
+    // SEO-08 (audit 12-25): Search passes its whole noindex head, the same one the server sends.
+    expect(code("src/pages/search/SearchPage.tsx")).toMatch(/usePageMeta\(NOINDEX_PAGE_META\["\/search"\]\);/);
     expect(code("src/pages/helprs/FindHelprs.tsx")).toMatch(/canonical: "https:\/\/www\.louisianahelpr\.com\/helprs"/);
     expect(code("src/pages/jobs/JobDetail.tsx")).toMatch(/robots: !authLoading && !user && !isLoading && !isError && !job \? "noindex, follow" : undefined/);
   });

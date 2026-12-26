@@ -24,6 +24,7 @@ import { readFileSync } from "node:fs";
 import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { giveawayOver } from "@/lib/giveawayOver.mjs";
 
 vi.mock("@/components/marketing/PublicHeaderPage", () => ({
   PublicHeaderPage: ({ children }: { children: React.ReactNode }) => <main>{children}</main>,
@@ -113,7 +114,7 @@ describe("Q3-11: gift guides, 25 Days and Holiday", () => {
     // The card sits above the first sponsor row and says who these businesses are.
     const card = c.querySelector<HTMLElement>("[data-gift-sponsors-intro]")!;
     expect(card).not.toBeNull();
-    expect(card.textContent).toContain(G.sponsorsIntro);
+    expect(card.textContent).toContain(giveawayOver() ? G.sponsorsIntroOver : G.sponsorsIntro);
     expect(card.textContent).toContain("25 Days of Louisiana Giveaways");
     expect(card.querySelector("[data-gift-giveaway-sponsors]")).toBeNull();
     const firstRow = c.querySelector("[data-gift-pick]")!;

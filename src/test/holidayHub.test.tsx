@@ -591,11 +591,11 @@ describe("Holiday Hub routing, on every layer", () => {
   it.each([
     ["/holidays/lights", "/holidays?what=lights"],
     ["/holidays/events", "/holidays?what=events"],
-  ])("%s: a redirect in the app (to %s), served the app shell, out of the sitemap and the meta table", (path, to) => {
+  ])("%s: a redirect in the app (to %s), a 301 from the server too (SEO-08), out of the sitemap and the meta table", (path, to) => {
     expect(app).toContain(`<Route path="${path}" element={<RouteErrorBoundary>{routeEl(<HolidayLegacyRedirect />)}</RouteErrorBoundary>} />`);
     expect(holidayLegacyHref(path)).toBe(to);
-    // Only the app shell: no pre-JS body of its own (publicSiteFilesValid forbids a vercel redirect over an app route).
-    expect(vercel.rewrites.filter((r) => r.source === path).map((r) => r.destination)).toEqual(["/index.html"]);
+    // api/share answers the 301 (publicSiteFilesValid forbids a vercel redirect over an app route).
+    expect(vercel.rewrites.filter((r) => r.source === path).map((r) => r.destination)).toEqual([`/api/share?_og=page&_id=${path.slice(1)}`, "/index.html"]);
     expect(sitemap).not.toContain(`<loc>https://www.louisianahelpr.com${path}</loc>`);
     expect(Object.keys(PUBLIC_PAGE_META)).not.toContain(path);
   });
@@ -977,8 +977,9 @@ describe("Holiday Hub: Pick a day (owner 2026-11-22 7:46 PM)", () => {
     expect(dec5.some((i) => i.start! < "2026-12-05" && !isHolidayLight(i))).toBe(true);
     expect(dec5.some((i) => isHolidayLight(i) && i.start! < "2026-12-05")).toBe(true);
     expect(dec5.every((i) => !i.tba)).toBe(true);
-    // A day an event with gaps stops on (its `days`, guide audit 1123) counts as a start that day, like a one-day item.
-    const startsDec5 = (i: (typeof dec5)[number]) => (i.start ?? i.end) === "2026-12-05" || Boolean(i.days?.includes("2026-12-05"));
+    // A day an event with gaps stops on (its `days`, guide audit 1123) counts as a start that day, like a one-day
+    // item; a later night of an unbroken run (a light display closed on some days, NEW-02) does not.
+    const startsDec5 = (i: (typeof dec5)[number]) => (i.start ?? i.end) === "2026-12-05" || Boolean(i.days?.includes("2026-12-05") && !i.days.includes("2026-12-04"));
     const firstRunning = dec5.findIndex((i) => !startsDec5(i));
     expect(dec5.slice(firstRunning).every((i) => !startsDec5(i))).toBe(true);
     expect(holidayDayChipLabel(today, today)).toBe("Today");

@@ -19,7 +19,7 @@
  * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |       <LastMinuteCard slug={LAST_MINUTE_HUB} /> |       {null}
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | {lastMinuteOn(new Date()) && <li><Link to={`/gift-guides/${LAST_MINUTE_PAGE}`} | {false && <li><Link to={`/gift-guides/${LAST_MINUTE_PAGE}`}
  */
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { guideBySlug, loadAllGuidePicks, newSlugFor } from "@/content/giftGuideCatalog";
@@ -55,6 +55,9 @@ const picks = () => searchPagePicks(page(), (s) => guideBySlug(s)?.picks ?? [], 
 const ORDER = ["gift-cards", "pickup", "under-25", "arrives"];
 
 describe("last-minute Christmas gifts page (owner 12-15)", () => {
+  // Its December words; from December 26 it shows others (SEO-10, afterChristmas1226.test.tsx).
+  beforeEach(() => at("2026-12-20T18:00:00Z"));
+
   it("is a search page over Her, Him and Kids with its SEO words", () => {
     const p = page();
     expect(p).not.toBeNull();

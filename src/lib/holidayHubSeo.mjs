@@ -11,8 +11,8 @@ import { SEO_SITE_ORIGIN, breadcrumbLd, escapeHtml, seoPageBody } from "./seoBod
 import { HOLIDAY_LIGHTS } from "../content/holidayHub/lights.mjs";
 import { HOLIDAY_EVENTS } from "../content/holidayHub/events.mjs";
 import {
-  HOLIDAY_EVENT_KIND, HOLIDAY_HELP, HOLIDAY_HIRE_PATH, HOLIDAY_HUB_PATH, HOLIDAY_LIGHT_FORMAT, HOLIDAY_WORDS as W, DATES_TBA,
-  filterEvents, filterHolidayItems, filterLights, holidayDateLabel, holidayDayHeading, holidayItemsByDay, holidayPriceLabel, isHolidayLight,
+  HOLIDAY_EVENT_KIND, HOLIDAY_HIRE_INTRO_AFTER, HOLIDAY_HIRE_INTRO_ANY, HOLIDAY_HIRE_PATH, HOLIDAY_HUB_PATH, HOLIDAY_LIGHT_FORMAT, HOLIDAY_WORDS as W, DATES_TBA,
+  filterEvents, filterHolidayItems, filterLights, holidayDateLabel, holidayDayHeading, holidayHelpOn, holidayHelpSeason, holidayItemsByDay, hubSeasonOver, holidayPriceLabel, isHolidayLight,
 } from "../content/holidayHub/holidayHub.mjs";
 
 const HOME = { name: "Louisiana Helpr", path: "/" };
@@ -36,6 +36,10 @@ const tagFor = (item) =>
 export function holidayHubBody(path, today) {
   if (!Object.prototype.hasOwnProperty.call(PAGES, path)) return null;
   const crumbs = PAGES[path];
+  if (path === HOLIDAY_HUB_PATH && hubSeasonOver(today)) {
+    return seoPageBody(crumbs, `<h1>${escapeHtml(W.overTitle)}</h1><p>${escapeHtml(W.overBody)}</p>` +
+      `<ul><li><a href="/browse">${escapeHtml(W.overJobs)}</a></li><li><a href="/declutter">${escapeHtml(W.overDeclutter)}</a></li></ul>`);
+  }
   if (path === HOLIDAY_HUB_PATH) {
     const groups = holidayItemsByDay(filterHolidayItems(HOLIDAY_LIGHTS, HOLIDAY_EVENTS, {}, today), today);
     const sections = groups
@@ -45,8 +49,9 @@ export function holidayHubBody(path, today) {
       `<p><a href="${HOLIDAY_HIRE_PATH}">${escapeHtml(W.stripTitle)}</a>: ${escapeHtml(W.stripLine)}</p>` +
       `${sections}<p>${escapeHtml(W.checkFirst)}</p><p><a href="/gift-guides">Holiday gift guides</a></p>`);
   }
-  const help = HOLIDAY_HELP.map((h) => `<li><strong>${escapeHtml(h.title)}</strong>: ${escapeHtml(h.body)}</li>`).join("");
-  return seoPageBody(crumbs, `<h1>${escapeHtml(W.hireTitle)}</h1><p>${escapeHtml(W.hireIntro)}</p><h2>What a Helpr can do</h2><ul>${help}</ul>` +
+  const intro = { before: W.hireIntro, after: HOLIDAY_HIRE_INTRO_AFTER, any: HOLIDAY_HIRE_INTRO_ANY }[holidayHelpSeason(today)];
+  const help = holidayHelpOn(today).map((h) => `<li><strong>${escapeHtml(h.title)}</strong>: ${escapeHtml(h.body)}</li>`).join("");
+  return seoPageBody(crumbs, `<h1>${escapeHtml(W.hireTitle)}</h1><p>${escapeHtml(intro)}</p><h2>What a Helpr can do</h2><ul>${help}</ul>` +
     `<p><a href="/post-job">Post a job</a> · <a href="/browse">Find work near you</a></p>` +
     `<ul><li><a href="${HOLIDAY_HUB_PATH}">Christmas lights and holiday events in Louisiana</a></li><li><a href="/gift-guides">Holiday gift guides</a></li></ul>`);
 }
@@ -106,6 +111,6 @@ export function holidayEventsLd(today) {
 export function holidayHubLd(path, today) {
   if (!Object.prototype.hasOwnProperty.call(PAGES, path)) return null;
   const crumbs = breadcrumbLd(PAGES[path]);
-  if (path === HOLIDAY_HUB_PATH) return [crumbs, holidayLightsItemListLd(today), ...holidayEventsLd(today)];
+  if (path === HOLIDAY_HUB_PATH && !hubSeasonOver(today)) return [crumbs, holidayLightsItemListLd(today), ...holidayEventsLd(today)];
   return [crumbs];
 }

@@ -784,7 +784,6 @@ export const enAccount = {
   "pef.trustLater": "Later",
   "pef.recentWork": "Recent work",
   "pef.recentWorkBody": "Photos of work you've done, shown on your public profile.",
-  "pef.photosAutoSave": "Photos save automatically.",
   "pef.workSample": "Work sample {n}",
   "pef.removePhotoAria": "Remove this photo",
   "pef.cropTitle": "Position your photo",

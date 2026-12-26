@@ -35,7 +35,7 @@ export function GiveawayCard({ day, sponsorsPage = false }: { day: string | null
     <aside className="gg-helpr" aria-label={G.giveaways.title} data-gift-giveaways="" {...(sponsorsPage ? { "data-gift-sponsors-intro": "" } : {})}>
       <div>
         <b>{G.giveaways.title}</b>
-        {sponsorsPage && <span className="gg-helpr-intro" data-gift-sponsors-intro-line="">{G.sponsorsIntro}</span>}
+        {sponsorsPage && <span className="gg-helpr-intro" data-gift-sponsors-intro-line="">{day ? G.sponsorsIntro : G.sponsorsIntroOver}</span>}
         {day && <span>{G.giveaways.body}</span>}
         {/* Audit 11-30 #107: when it starts (then which day it is), and the sponsors page. Rules stay on Facebook. */}
         {day && <span className="gg-helpr-when" data-gift-giveaway-day="">{day}</span>}

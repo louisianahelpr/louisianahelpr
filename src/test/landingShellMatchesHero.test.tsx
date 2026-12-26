@@ -78,7 +78,7 @@ describe("the guest landing's HTML-drawn first screen is the app's own hero (B10
       const december = scopeShellIds(rendered(), "landing");
       const link = /<a [^>]*data-testid="nav-25days"[^>]*>[^<]*<\/a>/.exec(december);
       expect(link?.[0], "the dated 25 Days link").toContain('href="/25days"');
-      expect(link?.[0]).toMatch(/class="[^"]* hidden lg:inline-flex /);
+      expect(link?.[0]).toMatch(/class="[^"]* hidden min-\[1180px\]:inline-flex /);
       expect(december.replace(link![0], "")).toBe(want);
     } finally {
       vi.useRealTimers();

@@ -7,7 +7,7 @@
  * @mutate src/pages/user/BookMeShareButton.tsx |       {userId && !pageHidden && <BookMeShareButton displayName={displayName} />} |       {userId && <BookMeShareButton displayName={displayName} />}
  * @mutate src/components/profile/useMyPageHidden.ts |   return !!handle && data === null; |   return false;
  * @mutate src/components/profile/YourPageLink.tsx |         icon={Info} |         icon={EyeOff}
- * @mutate src/components/giftGuidesPromoGate.ts |   return today >= GIVEAWAY_FIRST_DAY && !giftPromoOver(now) && !giveawayPromoClosedBefore(); |   return false;
+ * @mutate src/components/giftGuidesPromoGate.ts |   return today >= GIVEAWAY_FIRST_DAY && !giveawayOver(now.getTime()) && !giveawayPromoClosedBefore(); |   return false;
  * @mutate src/pages/info/Index.tsx |       {giveawayShows && ( |       {false && (
  * @mutate src/components/profile/profileLanding/useProfileLandingDerived.tsx |         ...(profile?.user_id && !pageHidden |         ...(profile?.user_id
  * @mutate src/pages/profile/ProfileTabPanels.tsx |             pageHidden={pageHidden}\n |             \n
@@ -15,7 +15,7 @@
  * @mutate src/pages/user/UserProfile.tsx |       ? `${ownTitle} — Helpr` |       ? `${OWN_PROFILE_TITLE} — Helpr`
  * @mutate src/pages/home/useHiddenPageUpTop.ts |   if (settled && upTop === null) setUpTop(hidden); |   if (settled && upTop === null) setUpTop(false);
  * @mutate src/pages/home/HomeDashboard.tsx | name={first ?? null} className="xl:hidden" line /> | name={first ?? null} className="hidden" line />
- * @mutate src/components/giftGuidesPromoGate.ts |   return !native && todayIso(now) >= GIVEAWAY_FIRST_DAY && !giftPromoOver(now); |   return false;
+ * @mutate src/components/giftGuidesPromoGate.ts |   return !native && todayIso(now) >= GIVEAWAY_FIRST_DAY && !giveawayOver(now.getTime()); |   return false;
  * @mutate src/components/Navbar.tsx |             {giveawayLinkShows(isNativePlatform) && ( |             {false && (
  * @mutate src/components/GiftGuidesPromo.tsx |         {giveawayLink && !giveaway && ( |         {false && (
  * @mutate src/pages/home/HomeDashboard.tsx | <GiftGuidesPromo where="home" giveawayLink={!giveawayShows && giveawayLinkShows(isNativePlatform)} /> | <GiftGuidesPromo where="home" />
@@ -219,7 +219,9 @@ describe("Q3-04 landing giveaway (V-052)", () => {
     expect(link).toBeGreaterThan(guides);
     expect(nav.slice(guides, link)).toContain("{giveawayLinkShows(isNativePlatform) && (");
     expect(nav.slice(guides, link)).toContain("className={`${giveawayFrom} ");
-    expect(nav).toContain('const giveawayFrom = lang === "es" ? "hidden xl:inline-flex" : "hidden lg:inline-flex";');
+    expect(nav).toContain('const giveawayFrom = lang === "es" ? "hidden xl:inline-flex" : "hidden min-[1180px]:inline-flex";');
+    // NEW-11 (audit 12-25): from lg (1024) it pushed Join free 47px off the screen; it needs 1119.
+    expect(Number(/hidden min-\[(\d+)px\]:inline-flex/.exec(nav)?.[1])).toBeGreaterThanOrEqual(1119);
 
     // Home's gift strip: the link opens /25days for a member who is not shown the 25 Days strip.
     const { container } = render(<MemoryRouter><GiftGuidesPromo where="home" giveawayLink now={new Date(2026, 11, 8)} /></MemoryRouter>);

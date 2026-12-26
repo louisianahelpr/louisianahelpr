@@ -101,14 +101,16 @@ interface AppPageProps {
    * frame its title stands alone, with no back arrow under the logo. Members keep the arrow.
    */
   topLevelForGuests?: boolean;
+  /** What the browser tab says, when it says more than the heading (an item's town, as api/share.ts serves it). */
+  tabTitle?: string;
   /** Page content. */
   children: ReactNode;
 }
 
-function AppPage({ title, backTo, onBack, titleActions, phoneHidesTitle, hidesTitle, stickyHeader: stickyAsked, wrapTitle, phoneBleed, desktopHidesHeader, focusedFlow, narrow, topLevelForGuests, children }: AppPageProps) {
+function AppPage({ title, tabTitle, backTo, onBack, titleActions, phoneHidesTitle, hidesTitle, stickyHeader: stickyAsked, wrapTitle, phoneBleed, desktopHidesHeader, focusedFlow, narrow, topLevelForGuests, children }: AppPageProps) {
   // D12 (Cowork audit 2026-10-20): the browser tab names the page (an item, Sell an
   // item, ...), not the landing page. A page's own usePageTitle / usePageMeta wins.
-  usePageTitle(`${title} — Helpr`);
+  usePageTitle(`${tabTitle ?? title} — Helpr`);
   // Q2784 + Q2785: a guest on the web (the item page, /helprs, /search) gets the public header and footer and scrolls
   // the document (useGuestPublicFrame); the title row is not pinned there (the fixed public header owns the top of the
   // window).

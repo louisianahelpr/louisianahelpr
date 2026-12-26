@@ -15,7 +15,7 @@
  * @mutate src/components/auth/PasswordRuleList.tsx |                 {DOT}\n | <svg data-check="" />\n
  * @mutate src/components/auth/PasswordRuleList.tsx |         {PASSWORD_RULES.map((r) => ( | {unmet.map((r) => (
  * @mutate src/components/auth/PasswordStrengthMeter.tsx |   if (!password) return <div className="h-4" aria-hidden data-password-strength-slot="" />; |   if (!password) return null;
- * @mutate src/pages/auth/signup/signupHelpers.ts | ["", "Weak", "Fair", "Almost", "Strong"][score] | ["", "Weak", "Fair", "Good", "Strong"][score]
+ * @mutate src/pages/auth/signup/signupHelpers.ts | ["", "Weak", "Weak", "Almost", "Strong"][score] | ["", "Weak", "Fair", "Good", "Strong"][score]
  * @mutate src/pages/auth/signup/SignupStep1.tsx | (password ? t("pw.finishRules") : | (password ? passwordProblem(password) ?? "" :
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -87,7 +87,7 @@ describe.each([
     for (const pw of SAMPLES.filter(Boolean)) {
       const { score, label } = passwordStrength(pw);
       if (unmetPasswordRules(pw).length > 0) {
-        expect(["Good", "Strong"]).not.toContain(label);
+        expect(["Fair", "Good", "Strong"]).not.toContain(label);
         expect(score).toBeLessThan(4);
       } else {
         expect(label).toBe("Strong");

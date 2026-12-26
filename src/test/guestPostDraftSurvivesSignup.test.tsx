@@ -12,6 +12,9 @@
  * @mutate src/lib/guestPostDraft.ts | export const GUEST_POST_RESUME_PATH = "/post-job?resume=draft"; | export const GUEST_POST_RESUME_PATH = "/post-job";
  * @mutate src/pages/post-job/usePostJobForm.ts |     setFormPage(resumed ? 4 : 1); |     setFormPage(1);
  * @mutate src/App.tsx | <ProtectedRoute fullProfile allowGuest><PostJob /></ProtectedRoute> | <ProtectedRoute fullProfile><PostJob /></ProtectedRoute>
+ *
+ * @mutate src/pages/post-job/FormStep.tsx | (form.isGuest && form.guestQuotes) \|\| memberQuotes | memberQuotes
+ * @mutate src/pages/post-job/draftExtras.ts | if (draft.priceMode === "price" \|\| draft.priceMode === "quotes") out.priceMode = draft.priceMode; | void 0;
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -29,6 +32,7 @@ vi.mock("@/hooks/useMapKitJs", async (importOriginal) => ({
   useMapKitJs: () => "missing-token" as const,
 }));
 
+import { readDraftExtras } from "@/pages/post-job/draftExtras";
 import { FormStep } from "@/pages/post-job/FormStep";
 import { useJobDerived } from "@/pages/post-job/useJobDerived";
 import type { usePostJobForm } from "@/pages/post-job/usePostJobForm";
@@ -54,7 +58,7 @@ const FILLED = {
   dateNeeded: tomorrowISO(), startTime: "09:00", isFlexibleSchedule: false, parish: "Lafayette",
 };
 
-function renderLastStep(isGuest: boolean, finishAsGuest = vi.fn(), handleReview = vi.fn((e: { preventDefault: () => void }) => e.preventDefault())) {
+function renderLastStep(isGuest: boolean, finishAsGuest = vi.fn(), handleReview = vi.fn((e: { preventDefault: () => void }) => e.preventDefault()), extra: Record<string, unknown> = {}) {
   const { result } = renderHook(() => useJobDerived(FILLED));
   const noop = () => {};
   const form = {
@@ -69,7 +73,7 @@ function renderLastStep(isGuest: boolean, finishAsGuest = vi.fn(), handleReview 
     includeMaterials: false, setIncludeMaterials: noop, materialsNote: "", setMaterialsNote: noop, setBudget: noop,
     setIsUrgent: noop, setUrgentFee: noop, customUrgentFee: "", setCustomUrgentFee: noop, offerToHelperId: null,
     offerToHelperName: null, clearOffer: noop, offerResponseHours: 24, setOfferResponseHours: noop, openJobCount: 0,
-    formPage: 4, setFormPage: noop, setQuoteReview: noop, handleReview, isGuest, finishAsGuest,
+    formPage: 4, setFormPage: noop, setQuoteReview: noop, handleReview, isGuest, finishAsGuest, ...extra,
   } as unknown as ReturnType<typeof usePostJobForm>;
   render(<FormStep form={form} />);
   return { finishAsGuest, handleReview };
@@ -86,6 +90,30 @@ describe("a guest's job post survives sign-up and email verification (owner 11-2
     fireEvent.click(cta);
     expect(finishAsGuest).toHaveBeenCalledTimes(1);
     expect(handleReview).not.toHaveBeenCalled();
+  });
+
+  // NEW-10 (audit 12-25): quotes had been open to everyone for 15 days, and a guest still read "coming soon".
+  it("signed out, Get quotes is offered once it is open to everyone, needs no price, and still ends at sign-up", () => {
+    const guestQuotes = { on: true, settled: true };
+    const quotes = { guestQuotes, priceMode: "quotes", setPriceMode: () => {}, quoteWindowHours: 48, setQuoteWindowHours: () => {}, budget: "", budgetNum: 0, budgetComplete: false };
+    const { finishAsGuest } = renderLastStep(true, vi.fn(), undefined, quotes);
+    expect(document.querySelector("[data-quotes-coming-soon]")).toBeNull();
+    expect(screen.getByText("Take quotes for")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Sign up to post/ }));
+    expect(finishAsGuest).toHaveBeenCalledTimes(1);
+    cleanup();
+    // Not open, or not answered: no promise either way.
+    renderLastStep(true, vi.fn(), undefined, { guestQuotes: { on: false, settled: true } });
+    expect(document.querySelector("[data-quotes-coming-soon]")).not.toBeNull();
+  });
+
+  it("the choice and its window come back after sign-up, and a stored value we don't know is dropped", () => {
+    expect(readDraftExtras({ priceMode: "quotes", quoteWindowHours: 24 }, "yard_work")).toMatchObject({ priceMode: "quotes", quoteWindowHours: 24 });
+    const odd = readDraftExtras({ priceMode: "free", quoteWindowHours: 9999 }, "yard_work");
+    expect([odd.priceMode, odd.quoteWindowHours]).toEqual([undefined, undefined]);
+    const effects = read("src/pages/post-job/useJobFormEffects.ts");
+    expect(effects).toMatch(/saveDraft\(\{[^}]*priceMode, quoteWindowHours \}\)/);
+    expect(read("src/pages/post-job/usePostJobForm.ts")).toContain('publicSwitches.open?.has("quotes")');
   });
 
   it("control: signed in, the same step reviews and pays as before", () => {

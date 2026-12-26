@@ -105,6 +105,9 @@ function HeadlineMain({ text }: { text: string }) {
 
 /** The brand-facing hero (/sponsor). /25days has its own, EntrantHero. */
 export function Hero({ greetingBrand }: { greetingBrand: string | null }) {
+  // NEW-03 (audit 12-25): once no December day is left to pick, the ask is for next December.
+  const over = giveawaysOver(Date.now());
+  const words = over ? C.hero.nextYear : C.hero;
   return (
     <header className="lh25-hero">
       <div className="lh25-hero-inner">
@@ -121,19 +124,16 @@ export function Hero({ greetingBrand }: { greetingBrand: string | null }) {
           <HeadlineMain text={C.hero.headline} />
         </h1>
         <p className="lh25-eyebrow">{C.hero.eyebrow}</p>
-        <p className="lh25-subhead">{C.hero.subhead}</p>
-        {/* FTU-1099 (audit 12-3): a real number from the lineup, not a claim with nothing behind it. */}
-        <p className="lh25-partner-count" data-testid="sponsor-partner-count">{C.hero.partnerCount.replace("{n}", String(publicPartners().length))}</p>
+        <p className="lh25-subhead">{words.subhead}</p>
+        <p className="lh25-partner-count" data-testid="sponsor-partner-count">{words.partnerCount.replace("{n}", String(publicPartners().length))}</p>
         <div className="lh25-hero-ctas">
-          <Button type="button" variant="ghost" className="lh25-btn lh25-btn-primary" onClick={() => scrollToId("claim")}>{C.hero.primaryCta}</Button>
+          <Button type="button" variant="ghost" className="lh25-btn lh25-btn-primary" onClick={() => scrollToId("claim")}>{words.primaryCta}</Button>
           <Button type="button" variant="ghost" className="lh25-btn lh25-btn-outline" onClick={() => scrollToId("how")}>{C.hero.secondaryCta}</Button>
         </div>
-        {/* V-583 (audit 12-3): the cost, right under the buttons. */}
         <p className="lh25-free" data-testid="sponsor-free">{C.hero.free}</p>
-        <p className="lh25-enter-here" data-testid="sponsor-enter-here"><a href={C.links.facebookPage} target="_blank" rel="noopener noreferrer">{C.hero.enterHere}</a></p>
+        {over ? null : <p className="lh25-enter-here" data-testid="sponsor-enter-here"><a href={C.links.facebookPage} target="_blank" rel="noopener noreferrer">{C.hero.enterHere}</a></p>}
         <Countdown />
-        {/* FTU-1093 (audit 12-3): no "late sponsors welcome" once every December day is done. */}
-        {giveawaysOver(Date.now()) ? null : <p className="lh25-deadline">{C.hero.deadline}</p>}
+        {over ? null : <p className="lh25-deadline">{C.hero.deadline}</p>}
       </div>
     </header>
   );
@@ -271,11 +271,12 @@ export function Founder({ photoUrl }: { photoUrl: string | null }) {
 /* ── E) HOW IT WORKS ─────────────────────────────────────────────────── */
 
 export function HowItWorks() {
+  const steps = giveawaysOver(Date.now()) ? [C.howItWorks.nextYearStep, ...C.howItWorks.steps.slice(1)] : C.howItWorks.steps;
   return (
     <section className="lh25-section" id="how" aria-labelledby="lh25-how">
       <SectionTitle><span id="lh25-how">{C.howItWorks.title}</span></SectionTitle>
       <ol className="lh25-steps">
-        {C.howItWorks.steps.map((s, i) => (
+        {steps.map((s, i) => (
           <li key={s.title} className="lh25-card lh25-step">
             {/* Design audit r2 #24: the numeral is the step's mark; the icon circle beside it was a third. */}
             <span className="lh25-step-num" aria-hidden="true">{i + 1}</span>
@@ -431,11 +432,12 @@ const PHONE_FIRST = 12;
  */
 export function Lineup({ shopLink = false }: { shopLink?: boolean } = {}) {
   const partners = publicPartners();
+  const over = countdown(Date.now()).phase === "over";
   const [all, setAll] = useState(false);
   return (
     <section className="lh25-section" id="lineup" aria-labelledby="lh25-lineup">
-      <SectionTitle><span id="lh25-lineup">{C.lineup.title.replace("{n}", String(partners.length))}</span></SectionTitle>
-      <p className="lh25-lede lh25-center">{C.lineup.intro}</p>
+      <SectionTitle><span id="lh25-lineup">{(over ? C.lineup.overTitle : C.lineup.title).replace("{n}", String(partners.length))}</span></SectionTitle>
+      <p className="lh25-lede lh25-center">{over ? C.lineup.overIntro : C.lineup.intro}</p>
       {/* FTU-1091 (audit 12-3): /25days links the sponsors' gift guide. */}
       {shopLink ? (
         <p className="lh25-center lh25-shop-guide">
@@ -547,7 +549,7 @@ export function Faq() {
               <Icon name="chevron" size={18} />
             </summary>
             <p>
-              <FaqAnswer text={i.a} />
+              <FaqAnswer text={"over" in i && countdown(Date.now()).phase === "over" ? i.over : i.a} />
             </p>
           </details>
         ))}
@@ -559,11 +561,12 @@ export function Faq() {
 /* ── N) FINAL CTA ────────────────────────────────────────────────────── */
 
 export function FinalCta() {
+  const over = giveawaysOver(Date.now());
   return (
     <section className="lh25-final" aria-labelledby="lh25-final">
       <StarRule className="lh25-final-rule" />
-      <h2 id="lh25-final">{C.finalCta.title}</h2>
-      <Button type="button" variant="ghost" className="lh25-btn lh25-btn-gold" onClick={() => scrollToId("claim")}>{C.finalCta.button}</Button>
+      <h2 id="lh25-final">{over ? C.finalCta.nextYearTitle : C.finalCta.title}</h2>
+      <Button type="button" variant="ghost" className="lh25-btn lh25-btn-gold" onClick={() => scrollToId("claim")}>{over ? C.finalCta.nextYearButton : C.finalCta.button}</Button>
     </section>
   );
 }

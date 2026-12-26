@@ -65,6 +65,18 @@ const Instagram = ({ className }: { className?: string }) => (
 // Explore's seven links stop standing ~420px tall (they were 44px rows plus an 8px gap). Touch keeps its 44px rows.
 const FOOTER_LINK = "link-standard inline-flex items-center min-h-11 lg:[@media(pointer:fine)]:min-h-8";
 
+/**
+ * SEO-05 (audit 12-25): only the town pages linked to each other, so nobody found them. One page per town (each links to
+ * every other service there and to the other towns), checked against townPages.mjs by servedPagesHaveWords1226.test.ts.
+ */
+const TOWN_LINKS = [
+  ["/hire/handyman/lafayette", "footer.town1", "Handyman in Lafayette"],
+  ["/hire/cleaning/new-iberia", "footer.town2", "Cleaning in New Iberia"],
+  ["/hire/yard-work/baton-rouge", "footer.town3", "Yard work in Baton Rouge"],
+  ["/hire/moving/abbeville", "footer.town4", "Moving help in Abbeville"],
+  ["/hire/errands/delcambre", "footer.town5", "Errands in Delcambre"],
+] as const;
+
 const FACEBOOK_URL = "https://www.facebook.com/louisianahelpr";
 // Live since 2026-10-20 (owner: "i created a instagram").
 const INSTAGRAM_URL = "https://www.instagram.com/louisianahelpr/";
@@ -397,6 +409,15 @@ const Footer = (_props: { landing?: boolean } = {}) => {
           </div>
         </div>
       </div>
+
+      <nav aria-label={w("footer.byTown", "Hire help by town")} data-footer-towns="" className="mt-5">
+        <h2 className="text-ds-11 font-semibold uppercase tracking-[0.18em]" style={{ color: "hsl(var(--muted-foreground))" }}>
+          {w("footer.byTown", "Hire help by town")}
+        </h2>
+        <ul className="flex flex-wrap gap-x-5 text-ds-13 text-[hsl(var(--olivewood))]/85">
+          {TOWN_LINKS.map(([to, key, label]) => <li key={to}><Link to={to} className={FOOTER_LINK}>{w(key, label)}</Link></li>)}
+        </ul>
+      </nav>
 
       {/* Bottom row: copyright */}
       <div className="mt-5 flex flex-col sm:flex-row items-center justify-between gap-2 pt-3 border-t border-[hsl(var(--olivewood))]/15">

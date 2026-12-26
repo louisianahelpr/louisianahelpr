@@ -159,7 +159,7 @@ async function renderGuideShells(viteServer) {
     // Audit 12-1 #27: the hub (/gift-guides): its header, tiles and first Top Ten rows (HUB_SHELL_ROWS).
     try {
       const doc = new JSDOM(`<!doctype html><html><body>${await mod.renderHubPage()}</body></html>`).window.document;
-      const hub = trimHubMarkup(doc);
+      const hub = trimHubMarkup(doc, mod.HUB_GREET_AFTER);
       if (hub) own[HUB_SHELL_KEY] = hub;
       else console.warn("prerender-static-pages: hub shell: the page drew no Top 10 row");
     } catch (e) {

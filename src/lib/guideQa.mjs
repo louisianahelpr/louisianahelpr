@@ -248,7 +248,7 @@ export function catalogGuideQa(slug, picks, today) {
     qa.push({
       q: `What is ${TWENTY_FIVE_DAYS.name}?`,
       // "include": a few lineup sponsors have no card here yet (guide audit 1123 #2), so the page is not the full list.
-      a: `A holiday giveaway from Louisiana Helpr that runs from ${longDate(TWENTY_FIVE_DAYS.startDate).replace(/, \d{4}$/, "")} to ${longDate(TWENTY_FIVE_DAYS.endDate)}. Its sponsors include the ${plural(brands.length, "business or brand", "businesses and brands")} on this page.`,
+      a: `A holiday giveaway from Louisiana Helpr that ${today > TWENTY_FIVE_DAYS.endDate ? "ran" : "runs"} from ${longDate(TWENTY_FIVE_DAYS.startDate).replace(/, \d{4}$/, "")} to ${longDate(TWENTY_FIVE_DAYS.endDate)}. Its sponsors include the ${plural(brands.length, "business or brand", "businesses and brands")} on this page.`,
     });
     const more = brands.length - NAMED;
     qa.push({

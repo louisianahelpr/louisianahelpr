@@ -727,6 +727,8 @@ export const enShopsBrowse = {
   // SHO-001 (owner 12-03 #2 C): a signed-out visitor on /shops gets a friendly page, not the login wall.
   "shb.guest.title": "Local shops near you",
   "shb.guest.body": "Order cakes, crafts, plants and local services from shops near you. Sign up free to see them.",
+  // NEW-05 (audit 12-25): while Shops is not open to everyone, signing up shows nobody a shop.
+  "shb.guest.bodySoon": "Cakes, crafts, plants and local services from shops near you.",
   "shb.guest.signUp": "Sign up to see shops",
   "shb.edit.services": "Book you for a service, like cleaning or yard work",
   "shb.edit.servicesHint": "They tell you what they need and you send a price. It goes with the custom box above, so both turn on or off together.",

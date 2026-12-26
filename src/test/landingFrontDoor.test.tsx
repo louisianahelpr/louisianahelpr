@@ -19,10 +19,11 @@
  *      guests read, straight to its Browse, owner 11-04), and
  *      a failed session check still navigates (code-review 2026-10-19);
  *   3. the server: features_open_to_everyone() (newest definition) reads only
- *      audience = 'everyone' for the three section keys, and anon may call it
+ *      audience = 'everyone' for the three section keys and quotes, and anon may call it
  *      (the landing is signed out). Executed 3x in PGlite on 2026-10-19:
- *      ['shops'] with shops = everyone and quotes = everyone (quotes is not
- *      a section key, so it stays private), [] with none open, same as anon.
+ *      ['shops'] with shops = everyone, [] with none open, same as anon.
+ *      20261226065529 (NEW-10, audit 12-25) names quotes too: a guest's Post a job read
+ *      "coming soon" 15 days after quotes opened (pglite/featuresOpenNamesQuotes.pglite.mjs).
  */
 // @mutate src/components/landing/useSectionsOpen.ts |   return open === null \|\| !open.has(feature); |   return open !== null && !open.has(feature);
 // @mutate src/lib/missingRpc.ts |   if (e.code !== "PGRST202") return false; |   return false;
@@ -36,8 +37,8 @@
 // @mutate src/pages/info/Index.tsx |       <SectionsShowcase />\n |
 // @mutate src/components/landing/SectionsShowcase.tsx |     void goSignedInOr(navigate, "/home", "/signup"); |     void goSignedInOr(navigate, "/home", "/browse");
 // @mutate src/components/landing/HeroSection.tsx |     void goSignedInOr(navigate, t.signedIn, t.signedOut); |     void goSignedInOr(navigate, t.signedIn, "/login");
-// @mutate supabase/migrations/20261019051933_features_open_to_everyone.sql |     AND key = ANY (ARRAY['declutter', 'shops', 'rentals']); | ;
-// @mutate supabase/migrations/20261019051933_features_open_to_everyone.sql | GRANT EXECUTE ON FUNCTION public.features_open_to_everyone() TO anon, authenticated, service_role; | GRANT EXECUTE ON FUNCTION public.features_open_to_everyone() TO authenticated, service_role;
+// @mutate supabase/migrations/20261226065529_features_open_to_everyone_names_quotes.sql |     AND key = ANY (ARRAY['declutter', 'shops', 'rentals', 'quotes']); | ;
+// @mutate supabase/migrations/20261226065529_features_open_to_everyone_names_quotes.sql | GRANT EXECUTE ON FUNCTION public.features_open_to_everyone() TO anon, authenticated, service_role; | GRANT EXECUTE ON FUNCTION public.features_open_to_everyone() TO authenticated, service_role;
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -134,14 +135,14 @@ describe("landing: the front door for all four sections", () => {
     expect(reportSectionsOpenFailureOnce(new Error("y"))).toBe(false);
   });
 
-  it("features_open_to_everyone (newest definition) reads only the three section keys at audience 'everyone', and anon may call it", () => {
+  it("features_open_to_everyone (newest definition) reads only the three section keys and quotes at audience 'everyone', and anon may call it", () => {
     const dir = join(ROOT, "supabase/migrations");
     const def = effectiveDefs(dir).get("features_open_to_everyone");
     expect(def, "features_open_to_everyone is defined by no migration").toBeDefined();
     const body = blankSqlComments(def!.stmt);
     expect(body).toMatch(/SECURITY DEFINER/i);
     expect(body).toMatch(/WHERE\s+audience\s*=\s*'everyone'/i);
-    expect(body).toMatch(/AND\s+key\s*=\s*ANY\s*\(ARRAY\['declutter',\s*'shops',\s*'rentals'\]\)/i);
+    expect(body).toMatch(/AND\s+key\s*=\s*ANY\s*\(ARRAY\['declutter',\s*'shops',\s*'rentals',\s*'quotes'\]\)/i);
     // ...which are exactly the switches the landing's sections name.
     expect(SECTIONS.map((s) => s.feature).filter(Boolean).sort()).toEqual(["declutter", "rentals", "shops"]);
     expect(body).not.toMatch(/auth\.uid|testers/i);

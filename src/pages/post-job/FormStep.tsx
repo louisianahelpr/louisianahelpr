@@ -68,8 +68,10 @@ export function FormStep({ form }: FormStepProps) {
   // switch (everyone but testers, owner 2026-10-19) the choice still shows,
   // with "Get quotes" greyed and marked Coming soon; it never opens the quote
   // form (priceMode stays "price", so QuoteRequestSection never mounts).
-  const quotes = useFeatureStatus("quotes");
-  const quotesOn = quotes.on;
+  // NEW-10 (audit 12-25): useFeature is always off signed out, so a guest was told quotes are "coming soon" after they
+  // opened to everyone; a guest reads the public answer instead (usePostJobForm guestQuotes), which fails closed.
+  const memberQuotes = useFeatureStatus("quotes");
+  const { on: quotesOn, settled: quotesSettled } = (form.isGuest && form.guestQuotes) || memberQuotes;
   const priceModeRaw = form.priceMode;
   const setPriceMode = form.setPriceMode;
   const quotesShape = !form.offerToHelperId && !form.isRecurring && !form.isGroupJob;
@@ -112,10 +114,10 @@ export function FormStep({ form }: FormStepProps) {
     submitLabel = detailsBlock ?? submitLabel;
   } else if (logisticsBlock) {
     submitLabel = logisticsBlock;
-  } else if (askingQuotes) {
+  } else if (askingQuotes && !form.isGuest) {
     // A2-C32 (lead option A): Get quotes has a Review too (7 of 7); "Ask for quotes" is on it.
     submitLabel = t("postJob.review");
-  } else if (!form.budgetComplete) {
+  } else if (!askingQuotes && !form.budgetComplete) {
     submitLabel = t("postJob.setBudget");
   } else if (form.isGuest) {
     // Owner 11-20 (ease batch): a guest's post is ready; the draft stays on the device through sign-up.
@@ -424,7 +426,7 @@ export function FormStep({ form }: FormStepProps) {
               onSkip={form.dismissResumePhotos}
             />
           )}
-          {quotesShape && quotes.settled && (
+          {quotesShape && quotesSettled && (
             <PriceModeChoice value={priceMode} onChange={setPriceMode} quotesComingSoon={!quotesOn} />
           )}
         {askingQuotes ? (

@@ -137,6 +137,9 @@ function FinderView() {
   return <div className="gg-landing" data-gift-landing="" data-gift-finder-view=""><LazyGiftFinder /></div>;
 }
 
+/** NEW-09: the last day (Louisiana) the holiday greeting shows, here and in the hub's drawn first screen (HUB_GREET_AFTER). */
+export const LAST_GREETING_DAY = "2026-12-31";
+
 export function GiftGuideLanding() {
   const { search, hash } = useLocation();
   // Owner 11-21: "if I click find a gift in 3 steps the guides shouldn't be opened up here. only the section I click in
@@ -146,6 +149,7 @@ export function GiftGuideLanding() {
   const cm = dealDay("cyber-monday");
   const cyberMonday = cm && today <= cm.day ? cm : null;
   const giveawayDay = giveawayDayLine(today, Date.now());
+  const holidays = today <= LAST_GREETING_DAY;
   return (
     <div className="gg-landing" data-gift-landing="">
       {/* Lead 2026-12-21: Dec 15-25 the hub leads with the last-minute page (Black Friday and Cyber Monday are long over). */}
@@ -155,8 +159,9 @@ export function GiftGuideLanding() {
           under it. Words only; CSS only (no image). Guard: src/test/giftGuideGreeting1122.test.tsx. */}
       <div className="gg-greet" data-gift-greeting="">
         <div className="gg-greet-in">
-          <p className="gg-greet-h">{G.greetTitle}</p>
-          <p className="gg-greet-p">{G.greetLine}</p>
+          {/* NEW-09 (audit 12-25): "Happy holidays" through December 31, then the everyday words. */}
+          <p className="gg-greet-h">{holidays ? G.greetTitle : G.greetTitleAfter}</p>
+          <p className="gg-greet-p">{holidays ? G.greetLine : G.greetLineAfter}</p>
           {/* FTU-0904 / FTU-1497 (fix queue 1203 Q3-11): a phone guest gets no site bar here, so the greeting says who
               "we" are, in the locked landing subhead's words, and links home. */}
           <Link to="/" className="gg-greet-about" data-gift-greet-about="">{G.greetAbout} <span aria-hidden="true">›</span></Link>

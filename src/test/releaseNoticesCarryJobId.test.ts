@@ -28,7 +28,8 @@ describe("JOB-310", () => {
 
   // 2026-12-22: the fix notice is written with the request now (20261221202009), not by create-payment.
   it("the notice that the poster asked for a fix carries the job id", () => {
-    expect((src.match(/insertNotifications\(supabaseAdmin, \{/g) ?? []).length).toBeGreaterThan(10);
+    // 10 since MSG-09 (12-26) took out a second "Job cancelled" notice to the Helpr.
+    expect((src.match(/insertNotifications\(supabaseAdmin, \{/g) ?? []).length).toBeGreaterThan(9);
     const { body } = newestFunction("rpc_request_fix");
     const at = body.indexOf("INSERT INTO public.notifications (user_id, title, message, type, link, job_id)");
     expect(at).toBeGreaterThan(-1);

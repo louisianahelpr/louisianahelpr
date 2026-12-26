@@ -31,6 +31,7 @@ import { appendFileSync, chmodSync, existsSync, mkdirSync, readFileSync, writeFi
 import { dirname, join, resolve } from "node:path";
 import { checkLinks, cleanFiles, scanFiles } from "./lib/photoLocationClean.mjs";
 import { httpError, withTransientRetry } from "./lib/storageBackup.mjs";
+import { supabaseBase } from "./lib/apiBase.mjs";
 import { assertFreshCheckout } from "./lib/freshCheckout.mjs";
 
 // Refuse to write prod from a stale checkout (Q?stale-shared-checkout-writes).
@@ -43,7 +44,7 @@ const CHECK_LINKS = args.includes("--check-links");
 const MAX_FILES = args.includes("--max-files") ? (/^\d+$/.test(opt("max-files") ?? "") ? Number(opt("max-files")) : null) : 100;
 
 const REF = process.env.SUPABASE_PROJECT_REF;
-const BASE = process.env.SUPABASE_URL ?? (REF ? `https://${REF}.supabase.co` : "");
+const BASE = supabaseBase(process.env.SUPABASE_URL ?? (REF ? `https://${REF}.supabase.co` : ""));
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY ?? "";
 
 async function api(method, path, { headers = {}, body } = {}) {
@@ -162,8 +163,12 @@ async function apply(found, dir) {
     backup: (rel, bytes) => {
       const to = join(dir, rel);
       mkdirSync(dirname(to), { recursive: true, mode: 0o700 });
-      // "wx": a second run never replaces an original it already kept.
-      if (!existsSync(to)) writeFileSync(to, bytes, { mode: 0o600, flag: "wx" });
+      // "wx" never writes over a backup that is there: an earlier run kept it, and the check below reads it back.
+      try {
+        writeFileSync(to, bytes, { mode: 0o600, flag: "wx" });
+      } catch (e) {
+        if (e.code !== "EEXIST") throw e;
+      }
     },
     readBackup: (rel) => new Uint8Array(readFileSync(join(dir, rel))),
     upload: async (f, bytes) => {

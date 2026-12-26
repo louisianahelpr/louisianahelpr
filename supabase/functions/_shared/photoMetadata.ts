@@ -381,7 +381,7 @@ const SEEN_BYTES = 1024 * 1024;
 /** The boxes of an MP4, QuickTime or HEIC file that are read inside. */
 const INSIDE = new Set(["moov", "trak", "mdia", "minf", "stbl", "moof", "traf"]);
 /** What the file itself, its index and a track are made of. Any other box there is something nobody has looked at. */
-const KNOWN = new Set([
+const FORMAT_BOXES = new Set([
   "ftyp", "styp", "mdat", "moov", "moof", "mfra", "sidx", "ssix", "prft", "pdin", "wide", "free", "skip", "meta", "udta", "uuid",
   "mvhd", "trak", "mvex", "iods", "pssh", "clip", "ctab",
   "tkhd", "edts", "tref", "mdia", "txas", "tapt", "load", "matt", "trgr", "ludt",
@@ -687,7 +687,7 @@ export class TagBlanker {
       return data;
     }
     const outer = !parent || parent.type === "moov" || parent.type === "trak";
-    const unknown = outer && !KNOWN.has(type);
+    const unknown = outer && !FORMAT_BOXES.has(type);
     const isTag = type === "udta" || type === "uuid" || unknown || (type === "meta" && !(this.heif && !parent));
     const spare = type === "free" || type === "skip";
     // Not words anyone could look for, so it counts as naming a place.

@@ -69,7 +69,7 @@ describe("SEC-05: the two-step code is asked for everywhere", () => {
     expect(files.filter((f) => /pgrst\.db_pre_request/i.test(f.code)).map((f) => f.name)).toEqual([]);
     // Each caller runs it as their own role: one without EXECUTE would be refused everything once it is on.
     const grants = files.flatMap((f) => [...f.code.matchAll(/GRANT EXECUTE ON FUNCTION public\.api_pre_request\(\) TO ([^;]+);/g)].map((m) => m[1]));
-    expect(grants.at(-1)).toBe("anon, authenticated, service_role");
+    expect(grants[grants.length - 1]).toBe("anon, authenticated, service_role");
     expect(body("api_pre_request")).toMatch(/IF NOT public\.two_step_satisfied\(\) THEN RAISE EXCEPTION 'two_step_required'/);
     expect(body("two_step_satisfied")).toMatch(/auth\.mfa_factors f WHERE f\.user_id = \(SELECT auth\.uid\(\)\) AND f\.status = 'verified'/);
   });

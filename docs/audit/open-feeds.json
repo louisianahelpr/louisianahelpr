@@ -1,6 +1,6 @@
 {
   "note": "written by scripts/open-sync-trackers.mjs; read by src/test/openFeedsMirrored.test.ts",
-  "measured_at": "2026-12-25T23:33Z",
+  "measured_at": "2026-12-26T19:45Z",
   "issues": {
     "readable": true,
     "open": [
@@ -64,14 +64,14 @@
         "number": 3784,
         "title": "nightly-red: staleness-watch",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51824689115",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51978410360",
         "runTruncated": false
       },
       {
         "number": 3813,
         "title": "nightly-red: e2e-real-backend",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51771818841",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51978170775",
         "runTruncated": false
       },
       {
@@ -118,7 +118,7 @@
         "number": 5191,
         "title": "nightly-red: schedule-heartbeat",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51824503107",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51978329876",
         "runTruncated": false
       },
       {
@@ -139,28 +139,14 @@
         "number": 5338,
         "title": "nightly-red: db-drift-detect",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51835258344",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51986827371",
         "runTruncated": false
       },
       {
         "number": 5344,
         "title": "nightly-red: write-contract-refresh",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50501974764",
-        "runTruncated": false
-      },
-      {
-        "number": 5370,
-        "title": "nightly-red: main: Supabase DB Deploy",
-        "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51704637654",
-        "runTruncated": false
-      },
-      {
-        "number": 5376,
-        "title": "nightly-red: main: Vitest",
-        "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51704637679",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51969828708",
         "runTruncated": false
       }
     ]
@@ -185,14 +171,6 @@
         "issue": 2353
       },
       {
-        "fingerprint": "f22e3275d50ddd1256e44f7f38d27ba8",
-        "source_kind": "nightly_red",
-        "source": "nightly-red",
-        "status": "open",
-        "title": "nightly-red: main: vitest",
-        "issue": 5376
-      },
-      {
         "fingerprint": "db0fb15c4ec3c26e3384fa0ff595f797",
         "source_kind": "nightly_red",
         "source": "nightly-red",
@@ -214,14 +192,6 @@
         "source": "slack-ops-alert:custom",
         "status": "open",
         "title": "# cron http failure(s) in the last hour",
-        "issue": null
-      },
-      {
-        "fingerprint": "54ef0bfdcec3bbc35e6f8e9764306afc",
-        "source_kind": "workflow",
-        "source": "db-deploy",
-        "status": "open",
-        "title": "db-deploy failed on main",
         "issue": null
       },
       {
@@ -457,19 +427,19 @@
         "issue": null
       },
       {
-        "fingerprint": "176d73779ff37d7e9495362391f9d711",
-        "source_kind": "sentry",
-        "source": "sentry:https://www.louisianahelpr.com/25days",
-        "status": "open",
-        "title": "syntaxerror: identifier 'cookiebot_version' has already been declared",
-        "issue": null
-      },
-      {
         "fingerprint": "4b66669407a4d803a6204c684160aac5",
         "source_kind": "sentry",
         "source": "sentry:https://www.louisianahelpr.com/25days",
         "status": "open",
         "title": "syntaxerror: identifier 'onetrust_version' has already been declared",
+        "issue": null
+      },
+      {
+        "fingerprint": "176d73779ff37d7e9495362391f9d711",
+        "source_kind": "sentry",
+        "source": "sentry:https://www.louisianahelpr.com/25days",
+        "status": "open",
+        "title": "syntaxerror: identifier 'cookiebot_version' has already been declared",
         "issue": null
       },
       {
@@ -559,6 +529,14 @@
         "status": "open",
         "title": "error: missing queryfn: '[\"declutter\",\"haul-away\",\"<id>\"]'",
         "issue": null
+      },
+      {
+        "fingerprint": "a01a44f1726bffad917d12737d1fb59d",
+        "source_kind": "sentry",
+        "source": "sentry:assets/arrivalAlert",
+        "status": "open",
+        "title": "typeerror: cannot read properties of undefined (reading 'noticeinspanish')",
+        "issue": null
       }
     ]
   },
@@ -586,8 +564,6 @@
     "issue #5337": "Q1816",
     "issue #5338": "Q1816",
     "issue #5344": "Q1816",
-    "issue #5370": "Q1816",
-    "issue #5376": "Q1816",
     "ledger 0411d219f410": "Q1810",
     "ledger 043150ec3a63": "Q2853",
     "ledger 07e2a58f38a2": "Q2502",
@@ -662,6 +638,7 @@
     "ledger 960727078c6b": "Q2902",
     "ledger 99390a68ded7": "Q1615",
     "ledger 9f56d7b943f4": "Q2858",
+    "ledger a01a44f1726b": "Q2916",
     "ledger a58a12c35341": "Q2828",
     "ledger a8ceee56bbd5": "Q1816",
     "ledger ab6fdbe8c882": "Q1816",
@@ -697,7 +674,6 @@
     "ledger f08156ae7bcb": "Q2894",
     "ledger f11ad0a2ad6e": "Q2888",
     "ledger f1bfed973a2a": "Q2734",
-    "ledger f22e3275d50d": "Q1816",
     "ledger f3955cc7a60d": "Q2851",
     "ledger fad6897fcfae": "Q2802",
     "ledger fe4d0899c6ef": "Q2851",

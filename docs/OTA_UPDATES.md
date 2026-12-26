@@ -34,6 +34,8 @@ stats URLs are blanked in `capacitor.config.ts`, so it never contacts Capgo.
    The one exception: a phone stopped at "Update Louisiana Helpr to continue" because its bundle is
    too old for the database (`client_compat_floor()`) gets the published update at once and restarts
    into it (`applyPublishedUpdateNow()`); the App Store button shows only when there is none.
+   If the update could not be fetched, that screen also has a Try again button, and it tries by itself
+   when the person comes back to the app or the connection returns.
 5. **Automatic rollback**: if the new bundle does not call `notifyAppReady()` within 10 s
    (`appReadyTimeout`), the plugin marks it failed, deletes it and goes back to the last good
    bundle. A failed version is never retried: the plugin forgets it once deleted, so the app

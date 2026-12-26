@@ -519,6 +519,7 @@ export const es: Record<MsgKey, string> = {
   "update.cta": "Actualizar en el App Store",
   "update.gettingTitle": "Descargando la actualización",
   "update.gettingBody": "Deje la aplicación abierta. Se reinicia sola cuando la actualización esté lista.",
+  "update.failedBody": "La actualización no se descargó. Revise su conexión e intente de nuevo, o búsquela en el App Store.",
   "update.cantUpdate": "¿No puede actualizar?",
   "update.diagnosis": "Versión {build} · se necesita una versión más nueva",
   "update.unknownBuild": "desconocida",

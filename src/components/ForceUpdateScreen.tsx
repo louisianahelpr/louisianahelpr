@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { APP_STORE_URL, APP_STORE_LISTING_LIVE } from "@/lib/appStore";
-import { useVersionCheck, type VersionCheck } from "@/hooks/useVersionCheck";
+import { capacitorApp, useVersionCheck, type VersionCheck } from "@/hooks/useVersionCheck";
 import { useLanguage } from "@/lib/i18n/language";
 import { loadModule } from "@/lib/loadModule";
 import { isNativeIos } from "@/lib/nativeInit";
@@ -48,7 +48,11 @@ import { isNativeIos } from "@/lib/nativeInit";
  * and a live update (docs/OTA_UPDATES.md) can fix that where the App Store
  * cannot: on 2026-12-25 the floor was 4 and the store's newest build carried 3.
  * So on iPhone a compat block first gets the published live update and restarts
- * into it; the App Store button shows only when there is none to install.
+ * into it; the App Store button alone shows only when there is none to install.
+ * An update that could not be fetched (no signal, a server error) is not "none":
+ * the store may still have nothing that helps, so the screen offers Try again
+ * and tries by itself when the person comes back to the app or the connection
+ * returns.
  *
  * Loaded by ForceUpdateGate in the app only: the website never downloads this.
  */
@@ -67,27 +71,55 @@ export function ForceUpdateWatch({ onBlocked }: { onBlocked: (blocked: boolean) 
 
 function ForceUpdateScreen({ check }: { check: Blocked }) {
   const { t } = useLanguage();
-  // True while a published live update may still replace this bundle.
-  const [fetching, setFetching] = useState(check.reason === "compat" && isNativeIos);
+  // "fetching": a published live update may still replace this bundle. "failed": it could not be fetched this time.
+  // "none": there is no update to install, or a live update cannot help.
+  const [update, setUpdate] = useState<"fetching" | "failed" | "none">(check.reason === "compat" && isNativeIos ? "fetching" : "none");
+  const fetching = update === "fetching";
   useEffect(() => {
     if (!fetching) return;
     let gone = false;
     void (async () => {
-      let started = false;
+      let outcome: "restarting" | "none" | "failed" = "failed";
       try {
         const m = await loadModule(() => import("@/lib/ota/otaUpdater"));
-        // True: the app is restarting into the new bundle, so this screen stays as it is.
-        started = m ? await m.applyPublishedUpdateNow() : false;
+        if (m) outcome = await m.applyPublishedUpdateNow();
       } catch (err) {
-        // otaUpdater reports its own failures; whatever went wrong, the App Store button below is the way out.
+        // otaUpdater reports its own failures; whatever went wrong, the buttons below are the way out.
         console.warn("[force-update] the live update could not be applied", err);
       }
-      if (!gone && !started) setFetching(false);
+      // Restarting into the new bundle: this screen stays as it is.
+      if (!gone && outcome !== "restarting") setUpdate(outcome);
     })();
     return () => {
       gone = true;
     };
   }, [fetching]);
+
+  // Not fetched: try again when the connection returns or the person comes back to the app.
+  useEffect(() => {
+    if (update !== "failed") return;
+    let gone = false;
+    let remove: (() => void) | null = null;
+    const retry = () => {
+      if (!gone) setUpdate("fetching");
+    };
+    window.addEventListener("online", retry);
+    void (async () => {
+      try {
+        const { App } = await capacitorApp();
+        const handle = await App.addListener("resume", retry);
+        if (gone) void handle.remove();
+        else remove = () => void handle.remove();
+      } catch {
+        /* plugin unavailable: Try again and the connection event still work */
+      }
+    })();
+    return () => {
+      gone = true;
+      window.removeEventListener("online", retry);
+      remove?.();
+    };
+  }, [update]);
 
   const { installedBuild, requiredBuild, reason, compat } = check;
 
@@ -159,11 +191,18 @@ function ForceUpdateScreen({ check }: { check: Blocked }) {
                 be told to use an app they never installed (audit NL-05,
                 2026-11-23). Nothing in the app can tell a TestFlight install
                 from a store install, so there is one message, for the store. */}
-            {t(fetching ? "update.gettingBody" : "update.body")}
+            {t(fetching ? "update.gettingBody" : update === "failed" ? "update.failedBody" : "update.body")}
           </p>
         </div>
 
         <div className="flex w-full max-w-sm shrink-0 flex-col items-center gap-4">
+          {/* First and glossy when it shows: the store may have nothing newer, so the App Store steps back to outline. */}
+          {update === "failed" && (
+            <Button type="button" variant="primary" className="w-full" onClick={() => setUpdate("fetching")}>
+              {t("core.tryAgain")}
+            </Button>
+          )}
+
           {/* Glossy primary via variant="primary" (btn-grad-primary). `asChild`
               because this is a real external navigation, not a click handler —
               a blocked app must not depend on its own JS to get the user out.
@@ -171,7 +210,7 @@ function ForceUpdateScreen({ check }: { check: Blocked }) {
           {/* Was hidden while the listing 404'd (owner, 2026-10-04, Q1124);
               live since 2026-11-19 (Q1289). */}
           {APP_STORE_LISTING_LIVE && !fetching && (
-            <Button variant="primary" className="w-full" asChild>
+            <Button variant={update === "failed" ? "outline" : "primary"} className="w-full" asChild>
               <a href={APP_STORE_URL} target="_blank" rel="noopener noreferrer">
                 {t("update.cta")}
               </a>

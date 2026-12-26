@@ -52,7 +52,8 @@ import { isNativeIos } from "@/lib/nativeInit";
  * An update that could not be fetched (no signal, a server error) is not "none":
  * the store may still have nothing that helps, so the screen offers Try again
  * and tries by itself when the person comes back to the app or the connection
- * returns.
+ * returns. "None" is only the answer of that moment: a live update can be published
+ * while the phone sits on this screen, so coming back to the app asks again there too.
  *
  * Loaded by ForceUpdateGate in the app only: the website never downloads this.
  */
@@ -95,15 +96,17 @@ function ForceUpdateScreen({ check }: { check: Blocked }) {
     };
   }, [fetching]);
 
-  // Not fetched: try again when the connection returns or the person comes back to the app.
+  // Coming back to the app asks again, whether the update was not fetched or there was none yet (one may be published
+  // since). The connection returning asks again only when it was not fetched.
+  const liveUpdateCanHelp = check.reason === "compat" && isNativeIos;
   useEffect(() => {
-    if (update !== "failed") return;
+    if (fetching || !liveUpdateCanHelp) return;
     let gone = false;
     let remove: (() => void) | null = null;
     const retry = () => {
       if (!gone) setUpdate("fetching");
     };
-    window.addEventListener("online", retry);
+    if (update === "failed") window.addEventListener("online", retry);
     void (async () => {
       try {
         const { App } = await capacitorApp();
@@ -119,7 +122,7 @@ function ForceUpdateScreen({ check }: { check: Blocked }) {
       window.removeEventListener("online", retry);
       remove?.();
     };
-  }, [update]);
+  }, [update, fetching, liveUpdateCanHelp]);
 
   const { installedBuild, requiredBuild, reason, compat } = check;
 

@@ -184,7 +184,7 @@ jobs:
       # Literal playwright line: src/test/e2eSpecsReachableInCi reads it as text.
       - name: Run the privacy journey
         timeout-minutes: 26
-        run: npx playwright test --project=privacy --workers=1 --reporter=list,./e2e/reporters/skipReporter.ts
+        run: npx playwright test --project=privacy --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts
       - name: Backend request budget (Q104)
         # Meters every Supabase request this run made (e2e/requestMeter.mjs) and
         # fails over e2e/request-budgets.json. Not on cancel: nothing to judge.
@@ -219,6 +219,8 @@ jobs:
       - name: Sign out every test session this job minted
         if: always()
         uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
 
       - name: Remove the service-role key from the runner
         if: always()

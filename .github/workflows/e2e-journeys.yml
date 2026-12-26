@@ -255,7 +255,7 @@ jobs:
         run: node scripts/stripe-test-detach-cards.mjs
       - name: Run the journeys
         timeout-minutes: 48
-        run: npx playwright test --project=journeys --workers=1 --reporter=list,./e2e/reporters/skipReporter.ts
+        run: npx playwright test --project=journeys --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts
 
       - name: Backend request budget (Q104)
         # Sums this job's metered backend requests (e2e/requestMeter.mjs) and
@@ -299,6 +299,8 @@ jobs:
       - name: Sign out every test session this job minted
         if: always()
         uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
 
   wait-accounts-webkit:
     name: Wait for the shared accounts (queue, webkit leg)
@@ -436,7 +438,7 @@ jobs:
         run: node scripts/stripe-test-detach-cards.mjs
       - name: Run the journeys
         timeout-minutes: 48
-        run: npx playwright test --project=journeys-webkit --workers=1 --reporter=list,./e2e/reporters/skipReporter.ts
+        run: npx playwright test --project=journeys-webkit --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts
 
       - name: Backend request budget (Q104)
         # Sums this job's metered backend requests (e2e/requestMeter.mjs) and
@@ -480,6 +482,8 @@ jobs:
       - name: Sign out every test session this job minted
         if: always()
         uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
 
   # A red nightly used to land nowhere; this opens/updates ONE nightly-red issue
   # and closes it on the next green run (.github/actions/nightly-issue-sync).

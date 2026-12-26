@@ -68,6 +68,7 @@ import { centralDatePlus } from "../prod-audit/fundedOpenJob";
 import { FUNDED_FIXTURE_TITLE } from "../prod-audit/fundedOpenJobPlan";
 import { waitForStripePaymentMethods } from "../stripeCheckoutCard";
 import { searchFeed } from "../feedSearch";
+import { publicText } from "../../scripts/lib/publicText.mjs";
 
 /** Every row this spec writes carries it; the pre-sweep finds a killed run's rows by it. Not any sweeper's marker. */
 export const MARKER = "[E2E-CANARY]";
@@ -210,7 +211,7 @@ function summary(line: string) {
   const f = process.env.GITHUB_STEP_SUMMARY;
   if (!f) return;
   try {
-    appendFileSync(f, `${line}\n`);
+    appendFileSync(f, `${publicText(line)}\n`);
   } catch {
     /* the annotation below still carries it */
   }

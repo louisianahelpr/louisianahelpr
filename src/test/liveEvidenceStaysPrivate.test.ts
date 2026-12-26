@@ -26,7 +26,9 @@
 // @mutate .github/actions/safe-evidence/action.yml | /${{ inputs.name }}.sealed\n | /\n
 // @mutate scripts/ci/seal-evidence.mjs | const usable = (passphrase ?? "").length >= MIN_PASSPHRASE; | const usable = true;
 // @mutate scripts/ci/seal-evidence.mjs | if (!n.startsWith(".")) walk(join(p, n)); | walk(join(p, n));
-// @mutate scripts/audit/pressFailureClass.mjs | return persona === "admin" ? `control at ${path \|\| "unknown path"}` : `"${label}"`; | return `"${label}"`;
+// @mutate scripts/audit/pressFailureClass.mjs | return persona !== "anon" ? `control at ${path \|\| "unknown path"}` : `"${label}"`; | return `"${label}"`;
+// @mutate scripts/audit/pressFailureClass.mjs | const said = persona !== "anon" ? | const said = persona === "admin" ?
+// @mutate scripts/lib/publicText.mjs |     .replace(/[0-9a-f]{8}-(?:(?:[0-9a-f]{4}-){3}[0-9a-f]{12}\|[0-9a-f-]{0,26}$)/gi, "…")\n |
 // @mutate scripts/audit/press-every-control.mjs | `${OUT}/coverage-counts.md` | `${OUT}/coverage.md`
 // @mutate scripts/audit/a11y-engine-diff.mjs | ${publicText(f.where ?? f.detail)} | ${f.detail}
 // @mutate scripts/lib/publicText.mjs |   return dropElements(String(text ?? "")) |   return String(text ?? "").replace(/<[^>]*(?:>\|$)/g, "<…>")
@@ -96,7 +98,6 @@ const PLAIN: Record<string, Plain> = {
     mocked: true,
   },
   "mobile-viewports.yml:mobile-spot-check:mobile-viewport-screenshots": { path: "test-results/mobile/", why: "signed-out public pages only; the job has no login", mocked: true },
-  "mobile-viewports.yml:mobile-spot-check:playwright-report": { path: "playwright-report/", why: "signed-out public pages only; the job has no login", mocked: true },
   "lighthouse.yml:lighthouse:lighthouse-results": { path: "(uploadArtifacts)", why: "signed-out public pages only; the job has no login", mocked: true },
   "db-backup.yml:backup:db-backup-${{ env.STAMP }}": { path: "backup-${{ env.STAMP }}.tar.gz.gpg", why: "encrypted; its own guard is dbBackupNotPublic.test.ts" },
   "supabase-usage.yml:usage:storage-orphan-sweep-log": { path: "storage-orphan-sweep.log", why: "written with --redact-log: no file names" },
@@ -248,6 +249,32 @@ describe("SEC-01: what is printed or uploaded in the clear carries no screen tex
     expect(line).not.toMatch(/Jane/);
     expect(line).toContain("control at main > button:nth-of-type(3)");
     expect(line).toContain("500 POST /rest/v1/rpc/ban");
+  });
+
+  it("a row walked by any signed-in persona is redacted the same way; only the signed-out one keeps its labels", () => {
+    const src = readFileSync(join(ROOT, "scripts/audit/press-every-control.mjs"), "utf8");
+    const personas = [.../^\s*const PERSONAS\b[^\n]*/m.exec(src)![0].matchAll(/\b(anon|customer|helper|incomplete|admin)\b/g)].map((m) => m[1]);
+    expect([...new Set(personas)].sort()).toEqual(["admin", "anon", "customer", "helper", "incomplete"]);
+    for (const persona of new Set(personas)) {
+      const [line] = rowDetailLines({
+        route: "/messages",
+        persona,
+        documented: new Set<string>(),
+        controls: [{ chain: ["Message Jane"], path: "main > a", result: "FAIL", why: 'error toast: "Jane is away"' }],
+      });
+      if (persona === "anon") expect(line).toContain('"Message Jane"');
+      else expect(line, persona).not.toMatch(/Jane/);
+    }
+  });
+
+  it("publicText removes account ids, whole or cut off, and keeps dates and hashes of other shapes", () => {
+    const id = "4a980ec0-1b2c-4d5e-8f90-1234567890ab";
+    for (const s of [`job ${id}: HTTP 403`, `GET /rest/v1/profiles?id=eq.${id}&select=x HTTP 403`, `a11y_${id.toUpperCase()} HTTP 403`, `${id}${id} HTTP 403`]) {
+      expect(publicText(s), s).not.toMatch(/4a980ec0|1234567890ab/i);
+      expect(publicText(s), s).toContain("HTTP 403");
+    }
+    for (let cut = 9; cut <= id.length; cut++) expect(publicText(`user ${id.slice(0, cut)}`), `cut at ${cut}`).toBe("user …");
+    expect(publicText("run 2026-12-25 at bf4b8cb5fa")).toBe("run 2026-12-25 at bf4b8cb5fa");
   });
 
   it("publicText removes quoted text, markup, addresses and phone numbers", () => {

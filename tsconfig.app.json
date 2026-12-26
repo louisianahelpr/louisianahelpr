@@ -63,6 +63,7 @@
     "e2e/skipSites.ts",
     "e2e/skipAllowlist.ts",
     "e2e/reporters/skipReporter.ts",
+    "e2e/reporters/publicReporter.ts",
     // src/test/fundedOpenJobPlan.test.ts (Q100). Pinned by src/test/e2eImportsInAppTsconfig.test.ts.
     "e2e/prod-audit/fundedOpenJobPlan.ts",
     // src/test/messyInputApplicantNames.test.ts (#2245) imports the applicant sweeps' names.

@@ -271,13 +271,22 @@ jobs:
         env:
           REQUEST_BUDGET_LABEL: chromium-anon-surface  # its own budget (Q1175): five jobs used to share "chromium"
           PLAYWRIGHT_BASE_URL: http://127.0.0.1:4173
-        run: npx playwright test --project=chromium e2e/memory/route-retention.spec.ts e2e/probes/shell-spacing-probe.spec.ts --reporter=list,./e2e/reporters/skipReporter.ts
+        run: npx playwright test --project=chromium e2e/memory/route-retention.spec.ts e2e/probes/shell-spacing-probe.spec.ts --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts
       - name: Backend request budget (Q104)
         # Sums this job's metered backend requests (e2e/requestMeter.mjs) and
         # fails over e2e/request-budgets.json. `always()`: this leg allows
         # only always-run conditions (e2eSpecsReachableInCi).
         if: always()
         run: node scripts/e2e/request-budget.mjs --label chromium-anon-surface
+      - name: Keep the full test output (encrypted)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: anon-surface-output
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/
+            playwright-report/
 
   # ---------------------------------------------------------------------
   # Leg 2 — a real account against the deployed site.
@@ -330,7 +339,7 @@ jobs:
         # and a `\` continuation would hide the spec names from it — the guard
         # would then report these two as unreachable, which is the exact wrong
         # answer in the exact place it matters.
-        run: npx playwright test --project=chromium e2e/auth.spec.ts e2e/payment-lifecycle.spec.ts --reporter=list,./e2e/reporters/skipReporter.ts
+        run: npx playwright test --project=chromium e2e/auth.spec.ts e2e/payment-lifecycle.spec.ts --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts
       - name: Three chromium specs that ran nowhere until 2026-09-21
         # post-and-apply, smoke, a11y and visual-audit/responsive (the fourth;
         # moved to journeys 2026-11-05, Q1035) were in
@@ -361,7 +370,7 @@ jobs:
         # ONE line, for the same reason as the step above: the reachability
         # guard reads workflow files line by line, and a `\` continuation would
         # hide these spec names from it.
-        run: npx playwright test --project=chromium e2e/post-and-apply.spec.ts e2e/smoke.spec.ts e2e/a11y.spec.ts --reporter=list,./e2e/reporters/skipReporter.ts
+        run: npx playwright test --project=chromium e2e/post-and-apply.spec.ts e2e/smoke.spec.ts e2e/a11y.spec.ts --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts
       - name: Backend request budget (Q104)
         # Sums this job's metered backend requests (e2e/requestMeter.mjs) and
         # fails over e2e/request-budgets.json. Not on cancel: nothing to judge.
@@ -457,12 +466,21 @@ jobs:
           PLAYWRIGHT_POSTER_SESSION: ${{ secrets.PLAYWRIGHT_POSTER_SESSION }}
           PLAYWRIGHT_HELPER_SESSION: ${{ secrets.PLAYWRIGHT_HELPER_SESSION }}
           PLAYWRIGHT_LIFECYCLE_JOB_ID: ${{ secrets.PLAYWRIGHT_LIFECYCLE_JOB_ID }}
-        run: npx playwright test --project=chromium e2e/two-role-lifecycle.spec.ts --reporter=list,./e2e/reporters/skipReporter.ts
+        run: npx playwright test --project=chromium e2e/two-role-lifecycle.spec.ts --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts
       - name: Backend request budget (Q104)
         # Sums this job's metered backend requests (e2e/requestMeter.mjs) and
         # fails over e2e/request-budgets.json. Not on cancel: nothing to judge.
         if: ${{ !cancelled() }}
         run: node scripts/e2e/request-budget.mjs --label chromium-two-role
+      - name: Keep the full test output (encrypted)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: two-role-output
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/
+            playwright-report/
 
   # ---------------------------------------------------------------------
   # Leg 4 — the full money loop against PRODUCTION, on a Stripe test key.
@@ -586,7 +604,7 @@ jobs:
           # sweep step above already refuses. See the spec's step 6b.
           PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
           PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
-        run: npx playwright test --project=chromium e2e/prod-lifecycle.spec.ts --reporter=list,./e2e/reporters/skipReporter.ts --trace=on
+        run: npx playwright test --project=chromium e2e/prod-lifecycle.spec.ts --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts --trace=on
       - name: Backend request budget (Q104)
         # Sums this job's metered backend requests (e2e/requestMeter.mjs) and
         # fails over e2e/request-budgets.json. Not on cancel: nothing to judge.
@@ -636,6 +654,8 @@ jobs:
       - name: Sign out every test session this job minted
         if: always()
         uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
 
   # ---------------------------------------------------------------------
   # The gift card journey (SC-005): buy (Stripe test mode, 4242) → deliver →
@@ -758,7 +778,7 @@ jobs:
           # Optional and used READ-ONLY (two Checkout Session GETs): what the
           # card was actually charged. The spec announces the gap without it.
           STRIPE_TEST_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
-        run: npx playwright test --project=chromium e2e/prod-gift-card.spec.ts --reporter=list,./e2e/reporters/skipReporter.ts --trace=on
+        run: npx playwright test --project=chromium e2e/prod-gift-card.spec.ts --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts --trace=on
       - name: Backend request budget (Q104)
         if: ${{ !cancelled() }}
         run: node scripts/e2e/request-budget.mjs --label chromium-gift-card
@@ -797,6 +817,8 @@ jobs:
       - name: Sign out every test session this job minted
         if: always()
         uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
 
   # ---------------------------------------------------------------------
   # The loud part. Always runs, never fails the build, and states plainly

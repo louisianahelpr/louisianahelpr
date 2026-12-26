@@ -114,7 +114,7 @@ describe("every e2e skip is justified or fails the run", () => {
     expect(
       dropped,
       "These pass --reporter without the skip reporter, so a skipped test exits 0. Use " +
-        "--reporter=list,./e2e/reporters/skipReporter.ts:\n  " + dropped.join("\n  "),
+        "--reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts:\n  " + dropped.join("\n  "),
     ).toEqual([]);
   });
 });

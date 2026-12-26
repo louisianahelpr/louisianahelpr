@@ -19,10 +19,11 @@ import { endEverySession, endMintedSessions } from "../lib/mintedSessions.mjs";
 assertFreshCheckout(import.meta.url);
 
 const serviceKey = resolveServiceKey();
-// Last resort for a session whose tokens no longer answer. CI only: there the
-// job holds the shared accounts, so signing one out everywhere stops nobody.
+// Last resort for a session whose tokens no longer answer. Only a job that holds
+// the shared accounts' lock asks for it (the action's holds-shared-accounts):
+// anywhere else, signing an account out everywhere would stop another run.
 const mint = (rec) => mintAdminSession({ email: rec.email, serviceKey, supabaseUrl: rec.supabaseUrl, anonKey: rec.anonKey, sessionsDir: null });
-const endAllFor = process.env.CI && serviceKey ? mint : null;
+const endAllFor = process.env.SIGN_OUT_EVERYWHERE === "true" && serviceKey ? mint : null;
 
 const args = process.argv.slice(2);
 if (args.length) {

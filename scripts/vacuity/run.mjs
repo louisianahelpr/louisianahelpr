@@ -382,13 +382,14 @@ function runPlaywright(guard, { rebuild = false, timeoutMs = PW_SPAWN_MS } = {})
     const b = runBuild(left());
     if (!b.ok) return { green: false, out: "npm run build FAILED before the spec ran:\n" + b.out.slice(-4000) };
   }
-  // The JSON report is read only to learn WHY tests skipped (Q1144).
+  // The JSON report is read only to learn WHY tests skipped (Q1144). In CI the
+  // output is a public log of a live-site run, so `line` is not used there (SEC-01).
   const jsonDir = fs.mkdtempSync(path.join(os.tmpdir(), "vacuity-pw-"));
   const jsonOut = path.join(jsonDir, "report.json");
   const r = spawnSync(
     process.execPath,
     [PLAYWRIGHT_CLI,
-     "test", guard, `--project=${PW_PROJECT(guard)}`, "--reporter=line,json", "--workers=1"],
+     "test", guard, `--project=${PW_PROJECT(guard)}`, process.env.CI ? "--reporter=./e2e/reporters/publicReporter.ts,json" : "--reporter=line,json", "--workers=1"],
     {
       cwd: REPO, encoding: "utf8", timeout: Math.min(PW_SPAWN_MS, left()),
       env: {

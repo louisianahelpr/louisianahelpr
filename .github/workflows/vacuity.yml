@@ -525,9 +525,21 @@ jobs:
             npm run vacuity -- --e2e --shard 1/9 --budget-minutes 39
           fi
 
+      - name: Keep the full test output (encrypted)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: vacuity-e2e-output-leg-1
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/
+            playwright-report/
+
       - name: Sign out every test session this job minted
         if: always()
         uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
 
       - name: Remove the service-role key from the runner
         if: always()
@@ -704,9 +716,21 @@ jobs:
             npm run vacuity -- --e2e --shard 2/9 --budget-minutes 39
           fi
 
+      - name: Keep the full test output (encrypted)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: vacuity-e2e-output-leg-2
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/
+            playwright-report/
+
       - name: Sign out every test session this job minted
         if: always()
         uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
 
       - name: Remove the service-role key from the runner
         if: always()
@@ -869,9 +893,21 @@ jobs:
             npm run vacuity -- --e2e --shard 3/9 --budget-minutes 39
           fi
 
+      - name: Keep the full test output (encrypted)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: vacuity-e2e-output-leg-3
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/
+            playwright-report/
+
       - name: Sign out every test session this job minted
         if: always()
         uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
 
       - name: Remove the service-role key from the runner
         if: always()
@@ -1034,9 +1070,21 @@ jobs:
             npm run vacuity -- --e2e --shard 4/9 --budget-minutes 39
           fi
 
+      - name: Keep the full test output (encrypted)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: vacuity-e2e-output-leg-4
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/
+            playwright-report/
+
       - name: Sign out every test session this job minted
         if: always()
         uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
 
       - name: Remove the service-role key from the runner
         if: always()
@@ -1199,9 +1247,21 @@ jobs:
             npm run vacuity -- --e2e --shard 5/9 --budget-minutes 39
           fi
 
+      - name: Keep the full test output (encrypted)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: vacuity-e2e-output-leg-5
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/
+            playwright-report/
+
       - name: Sign out every test session this job minted
         if: always()
         uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
 
       - name: Remove the service-role key from the runner
         if: always()
@@ -1364,9 +1424,21 @@ jobs:
             npm run vacuity -- --e2e --shard 6/9 --budget-minutes 39
           fi
 
+      - name: Keep the full test output (encrypted)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: vacuity-e2e-output-leg-6
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/
+            playwright-report/
+
       - name: Sign out every test session this job minted
         if: always()
         uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
 
       - name: Remove the service-role key from the runner
         if: always()
@@ -1529,9 +1601,21 @@ jobs:
             npm run vacuity -- --e2e --shard 7/9 --budget-minutes 39
           fi
 
+      - name: Keep the full test output (encrypted)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: vacuity-e2e-output-leg-7
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/
+            playwright-report/
+
       - name: Sign out every test session this job minted
         if: always()
         uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
 
       - name: Remove the service-role key from the runner
         if: always()
@@ -1694,9 +1778,21 @@ jobs:
             npm run vacuity -- --e2e --shard 8/9 --budget-minutes 39
           fi
 
+      - name: Keep the full test output (encrypted)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: vacuity-e2e-output-leg-8
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/
+            playwright-report/
+
       - name: Sign out every test session this job minted
         if: always()
         uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
 
       - name: Remove the service-role key from the runner
         if: always()
@@ -1873,9 +1969,21 @@ jobs:
             npm run vacuity -- --e2e --shard 9/9 --budget-minutes 39
           fi
 
+      - name: Keep the full test output (encrypted)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: vacuity-e2e-output-leg-9
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/
+            playwright-report/
+
       - name: Sign out every test session this job minted
         if: always()
         uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
 
       - name: Remove the service-role key from the runner
         if: always()

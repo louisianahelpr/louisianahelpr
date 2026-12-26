@@ -15,6 +15,9 @@
  *  3. Every job that holds the service-role key ends its sessions as its last
  *     act, also after a failure or a cancel, or is listed as minting none.
  *     Two-way. A local Playwright run does it in its globalTeardown.
+ *     Signing an account out EVERYWHERE, the last resort for a session that will
+ *     not end, would stop other runs, so only a job holding the shared
+ *     accounts' lock asks for it. Two-way.
  *  4. The mint is the ONLY way in: no other file under e2e/, scripts/ or
  *     .github/ makes a sign-in link or trades one for a session. One that did
  *     would put the login in its own trace and never be recorded or ended.
@@ -27,6 +30,9 @@
 // @mutate scripts/lib/mintedSessions.mjs |       result.failed.push(`${email}: ${outcome}`); |       rmSync(path, { force: true });
 // @mutate scripts/lib/mintedSessions.mjs | /auth/v1/logout?scope=global` | /auth/v1/logout?scope=local`
 // @mutate e2e/journeys/throwaway.ts |   const session = (await mintAdminSession({ |   await fetch(`${SUPABASE_URL}/auth/v1/verify`, { method: "POST", body: "{}" });\n  const session = (await mintAdminSession({
+// @mutate scripts/e2e/sign-out-test-sessions.mjs | process.env.SIGN_OUT_EVERYWHERE === "true" && serviceKey | process.env.CI && serviceKey
+// @mutate .github/actions/sign-out-test-sessions/action.yml |     default: "false" |     default: "true"
+// @mutate .github/workflows/load-test.yml |         uses: ./.github/actions/sign-out-test-sessions\n |         uses: ./.github/actions/sign-out-test-sessions\n        with:\n          holds-shared-accounts: "true"\n
 // @mutate e2e/globalTeardown.ts | const { failed } = await endMintedSessions(); | const { failed } = { failed: [] as string[] };
 // @mutate .github/workflows/core-loop-canary.yml |       - name: Sign out every test session this job minted\n        if: always()\n |       - name: Sign out every test session this job minted\n
 // @mutate .github/workflows/slow-network.yml |         uses: ./.github/actions/sign-out-test-sessions\n |         run: "true"\n
@@ -269,8 +275,8 @@ const MINTS_NOTHING: Record<string, string> = {
   "supabase-usage.yml:usage": "usage and storage reads with the service role",
 };
 const SIGN_OUT = "./.github/actions/sign-out-test-sessions";
-type Step = { name?: string; uses?: string; run?: string; if?: unknown };
-type Workflow = { env?: unknown; jobs?: Record<string, { steps?: Step[] }> };
+type Step = { name?: string; uses?: string; run?: string; if?: unknown; with?: Record<string, unknown> };
+type Workflow = { env?: unknown; jobs?: Record<string, { concurrency?: string | { group?: string }; steps?: Step[] }> };
 
 describe("SEC-02: every job that can sign a test account in signs it out", () => {
   const dirWf = join(ROOT, ".github/workflows");
@@ -281,7 +287,7 @@ describe("SEC-02: every job that can sign a test account in signs it out", () =>
       const wf = parse(readFileSync(join(dirWf, file), "utf8")) as Workflow;
       return Object.entries(wf.jobs ?? {})
         .filter(([, job]) => /SERVICE_ROLE|service_role|service-role-key/.test(JSON.stringify(wf.env ?? {}) + JSON.stringify(job)))
-        .map(([key, job]) => ({ id: `${file}:${key}`, steps: job.steps ?? [] }));
+        .map(([key, job]) => ({ id: `${file}:${key}`, group: typeof job.concurrency === "string" ? job.concurrency : job.concurrency?.group, steps: job.steps ?? [] }));
     });
   const minting = keyed.filter((j) => !MINTS_NOTHING[j.id]);
 
@@ -305,6 +311,20 @@ describe("SEC-02: every job that can sign a test account in signs it out", () =>
       if (later.length) wrong.push(`${id}: runs after the sign-out: ${later.map((s) => s.name ?? s.uses).join(", ")}`);
     }
     expect(wrong).toEqual([]);
+  });
+
+  it("only a job that holds the shared accounts' lock may sign an account out everywhere, and each one does", () => {
+    const users = keyed.flatMap((j) => j.steps.filter((s) => s.uses === SIGN_OUT).map((s) => ({ ...j, asks: s.with?.["holds-shared-accounts"] })));
+    const holds = (j: { group?: string }) => j.group === "prod-lifecycle-shared-accounts";
+    expect(users.filter(holds).length).toBeGreaterThan(25);
+    expect(users.filter((j) => !holds(j)).length).toBeGreaterThan(3);
+    expect(users.filter((j) => (j.asks === "true") !== holds(j) || (j.asks !== undefined && j.asks !== "true")).map((j) => j.id)).toEqual([]);
+    const action = parse(readFileSync(join(ROOT, ".github/actions/sign-out-test-sessions/action.yml"), "utf8")) as { inputs: Record<string, { default?: string }>; runs: { steps: { env?: Record<string, string> }[] } };
+    expect(action.inputs["holds-shared-accounts"].default).toBe("false");
+    expect(action.runs.steps[0].env).toEqual({ SIGN_OUT_EVERYWHERE: "${{ inputs.holds-shared-accounts }}" });
+    const script = blankComments(readFileSync(join(ROOT, "scripts/e2e/sign-out-test-sessions.mjs"), "utf8"));
+    expect(script).toContain('const endAllFor = process.env.SIGN_OUT_EVERYWHERE === "true" && serviceKey ? mint : null;');
+    expect(script.match(/process\.env\.\w+/g)).toEqual(["process.env.SIGN_OUT_EVERYWHERE"]);
   });
 
   it("MINTS_NOTHING is exact: each entry holds the key and has no sign-out step", () => {

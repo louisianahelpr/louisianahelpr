@@ -128,7 +128,8 @@ export default defineConfig({
   workers: process.env.CI ? 2 : 1,
   // skipReporter: a skip is reported, and an unjustified one fails the run
   // (e2e/skipAllowlist.ts, docs/OPEN.md Q52). A CLI `--reporter` REPLACES this
-  // list, so CI invocations name it explicitly too.
+  // list, so CI invocations name it explicitly too. A run on the live site also
+  // names publicReporter in place of `list` (liveRunLogsStayPublicSafe.test.ts).
   reporter: process.env.CI
     ? [["list"], ["./e2e/reporters/skipReporter.ts"]]
     : [["list"], ["html", { open: "never" }], ["./e2e/reporters/skipReporter.ts"]],

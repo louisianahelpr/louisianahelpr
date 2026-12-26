@@ -256,9 +256,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "$GREP" ]; then
-            npx playwright test --project=prod-audit --workers=1 --reporter=list,./e2e/reporters/skipReporter.ts --pass-with-no-tests -g "$GREP" e2e/prod-audit/messy-input.spec.ts
+            npx playwright test --project=prod-audit --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts --pass-with-no-tests -g "$GREP" e2e/prod-audit/messy-input.spec.ts
           else
-            npx playwright test --project=prod-audit --workers=1 --reporter=list,./e2e/reporters/skipReporter.ts e2e/prod-audit/messy-input.spec.ts
+            npx playwright test --project=prod-audit --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts e2e/prod-audit/messy-input.spec.ts
           fi
       - name: Hand leg 2 this leg's messy-input credit files (Q889)
         if: ${{ !cancelled() && inputs.vacuity_only == '' }}
@@ -357,6 +357,8 @@ jobs:
       - name: Sign out every test session this job minted
         if: always()
         uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
 
       - name: Remove the service-role key from the runner
         if: always()
@@ -495,9 +497,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "$GREP" ]; then
-            npx playwright test --project=prod-audit --workers=1 --reporter=list,./e2e/reporters/skipReporter.ts --pass-with-no-tests -g "$GREP" e2e/prod-audit/messy-input.spec.ts e2e/prod-audit/rail-inset.spec.ts
+            npx playwright test --project=prod-audit --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts --pass-with-no-tests -g "$GREP" e2e/prod-audit/messy-input.spec.ts e2e/prod-audit/rail-inset.spec.ts
           else
-            npx playwright test --project=prod-audit --workers=1 --reporter=list,./e2e/reporters/skipReporter.ts e2e/prod-audit/messy-input.spec.ts e2e/prod-audit/rail-inset.spec.ts
+            npx playwright test --project=prod-audit --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts e2e/prod-audit/messy-input.spec.ts e2e/prod-audit/rail-inset.spec.ts
           fi
 
       # Plain on purpose, for the budget job: request counts by endpoint (SEC-01).
@@ -574,6 +576,8 @@ jobs:
       - name: Sign out every test session this job minted
         if: always()
         uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
 
       - name: Remove the service-role key from the runner
         if: always()
@@ -699,9 +703,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "$GREP" ]; then
-            npx playwright test --project=prod-audit --workers=1 --reporter=list,./e2e/reporters/skipReporter.ts --pass-with-no-tests -g "$GREP" e2e/prod-audit/shell-spacing.spec.ts e2e/prod-audit/section-shell-alignment.spec.ts e2e/prod-audit/skeleton-shape.spec.ts e2e/prod-audit/senior-mode-no-silent-cut.spec.ts e2e/prod-audit/clipped-labels.spec.ts e2e/prod-audit/card-maps-hit-area.spec.ts e2e/prod-audit/admin-views.spec.ts e2e/prod-audit/admin-chrome.spec.ts e2e/prod-audit/activity-loading-reserve.spec.ts e2e/prod-audit/route-retention-signed-in.spec.ts e2e/prod-audit/activity-tabs-visible.spec.ts e2e/prod-audit/expanding-search-geometry.spec.ts e2e/prod-audit/public-page-fit.spec.ts e2e/prod-audit/notification-panel-jump.spec.ts e2e/prod-audit/profile-tab-scroll-fill.spec.ts e2e/prod-audit/reaction-chip-clearance.spec.ts
+            npx playwright test --project=prod-audit --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts --pass-with-no-tests -g "$GREP" e2e/prod-audit/shell-spacing.spec.ts e2e/prod-audit/section-shell-alignment.spec.ts e2e/prod-audit/skeleton-shape.spec.ts e2e/prod-audit/senior-mode-no-silent-cut.spec.ts e2e/prod-audit/clipped-labels.spec.ts e2e/prod-audit/card-maps-hit-area.spec.ts e2e/prod-audit/admin-views.spec.ts e2e/prod-audit/admin-chrome.spec.ts e2e/prod-audit/activity-loading-reserve.spec.ts e2e/prod-audit/route-retention-signed-in.spec.ts e2e/prod-audit/activity-tabs-visible.spec.ts e2e/prod-audit/expanding-search-geometry.spec.ts e2e/prod-audit/public-page-fit.spec.ts e2e/prod-audit/notification-panel-jump.spec.ts e2e/prod-audit/profile-tab-scroll-fill.spec.ts e2e/prod-audit/reaction-chip-clearance.spec.ts
           else
-            npx playwright test --project=prod-audit --workers=1 --reporter=list,./e2e/reporters/skipReporter.ts e2e/prod-audit/shell-spacing.spec.ts e2e/prod-audit/section-shell-alignment.spec.ts e2e/prod-audit/skeleton-shape.spec.ts e2e/prod-audit/senior-mode-no-silent-cut.spec.ts e2e/prod-audit/clipped-labels.spec.ts e2e/prod-audit/card-maps-hit-area.spec.ts e2e/prod-audit/admin-views.spec.ts e2e/prod-audit/admin-chrome.spec.ts e2e/prod-audit/activity-loading-reserve.spec.ts e2e/prod-audit/route-retention-signed-in.spec.ts e2e/prod-audit/activity-tabs-visible.spec.ts e2e/prod-audit/expanding-search-geometry.spec.ts e2e/prod-audit/public-page-fit.spec.ts e2e/prod-audit/notification-panel-jump.spec.ts e2e/prod-audit/profile-tab-scroll-fill.spec.ts e2e/prod-audit/reaction-chip-clearance.spec.ts
+            npx playwright test --project=prod-audit --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts e2e/prod-audit/shell-spacing.spec.ts e2e/prod-audit/section-shell-alignment.spec.ts e2e/prod-audit/skeleton-shape.spec.ts e2e/prod-audit/senior-mode-no-silent-cut.spec.ts e2e/prod-audit/clipped-labels.spec.ts e2e/prod-audit/card-maps-hit-area.spec.ts e2e/prod-audit/admin-views.spec.ts e2e/prod-audit/admin-chrome.spec.ts e2e/prod-audit/activity-loading-reserve.spec.ts e2e/prod-audit/route-retention-signed-in.spec.ts e2e/prod-audit/activity-tabs-visible.spec.ts e2e/prod-audit/expanding-search-geometry.spec.ts e2e/prod-audit/public-page-fit.spec.ts e2e/prod-audit/notification-panel-jump.spec.ts e2e/prod-audit/profile-tab-scroll-fill.spec.ts e2e/prod-audit/reaction-chip-clearance.spec.ts
           fi
 
       # Plain on purpose, for the budget job: request counts by endpoint (SEC-01).
@@ -778,6 +782,8 @@ jobs:
       - name: Sign out every test session this job minted
         if: always()
         uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
 
       - name: Remove the service-role key from the runner
         if: always()
@@ -903,9 +909,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "$GREP" ]; then
-            npx playwright test --project=prod-audit --workers=1 --reporter=list,./e2e/reporters/skipReporter.ts --pass-with-no-tests -g "$GREP" e2e/prod-audit/page-settle.spec.ts e2e/prod-audit/profile-title-alignment.spec.ts e2e/prod-audit/search-x-off-center-press.spec.ts e2e/prod-audit/deep-links.spec.ts e2e/prod-audit/search-keeps-title.spec.ts e2e/prod-audit/interruptions.spec.ts e2e/prod-audit/account-reads-per-document.spec.ts e2e/prod-audit/admin-tabs-and-rows.spec.ts e2e/prod-audit/notification-panel-corners.spec.ts e2e/prod-audit/saved-helper-row.spec.ts e2e/prod-audit/search-close-one-press.spec.ts e2e/prod-audit/team-thread.spec.ts e2e/prod-audit/titles-upright.spec.ts
+            npx playwright test --project=prod-audit --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts --pass-with-no-tests -g "$GREP" e2e/prod-audit/page-settle.spec.ts e2e/prod-audit/profile-title-alignment.spec.ts e2e/prod-audit/search-x-off-center-press.spec.ts e2e/prod-audit/deep-links.spec.ts e2e/prod-audit/search-keeps-title.spec.ts e2e/prod-audit/interruptions.spec.ts e2e/prod-audit/account-reads-per-document.spec.ts e2e/prod-audit/admin-tabs-and-rows.spec.ts e2e/prod-audit/notification-panel-corners.spec.ts e2e/prod-audit/saved-helper-row.spec.ts e2e/prod-audit/search-close-one-press.spec.ts e2e/prod-audit/team-thread.spec.ts e2e/prod-audit/titles-upright.spec.ts
           else
-            npx playwright test --project=prod-audit --workers=1 --reporter=list,./e2e/reporters/skipReporter.ts e2e/prod-audit/page-settle.spec.ts e2e/prod-audit/profile-title-alignment.spec.ts e2e/prod-audit/search-x-off-center-press.spec.ts e2e/prod-audit/deep-links.spec.ts e2e/prod-audit/search-keeps-title.spec.ts e2e/prod-audit/interruptions.spec.ts e2e/prod-audit/account-reads-per-document.spec.ts e2e/prod-audit/admin-tabs-and-rows.spec.ts e2e/prod-audit/notification-panel-corners.spec.ts e2e/prod-audit/saved-helper-row.spec.ts e2e/prod-audit/search-close-one-press.spec.ts e2e/prod-audit/team-thread.spec.ts e2e/prod-audit/titles-upright.spec.ts
+            npx playwright test --project=prod-audit --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts e2e/prod-audit/page-settle.spec.ts e2e/prod-audit/profile-title-alignment.spec.ts e2e/prod-audit/search-x-off-center-press.spec.ts e2e/prod-audit/deep-links.spec.ts e2e/prod-audit/search-keeps-title.spec.ts e2e/prod-audit/interruptions.spec.ts e2e/prod-audit/account-reads-per-document.spec.ts e2e/prod-audit/admin-tabs-and-rows.spec.ts e2e/prod-audit/notification-panel-corners.spec.ts e2e/prod-audit/saved-helper-row.spec.ts e2e/prod-audit/search-close-one-press.spec.ts e2e/prod-audit/team-thread.spec.ts e2e/prod-audit/titles-upright.spec.ts
           fi
 
       # Core Web Vitals of every first screen in the lab (docs/OPEN.md Q1157,
@@ -925,9 +931,9 @@ jobs:
         run: |
           set -euo pipefail
           if [ -n "$GREP" ]; then
-            npx playwright test --project=web-vitals --workers=1 --reporter=list,./e2e/reporters/skipReporter.ts --pass-with-no-tests -g "$GREP"
+            npx playwright test --project=web-vitals --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts --pass-with-no-tests -g "$GREP"
           else
-            npx playwright test --project=web-vitals --workers=1 --reporter=list,./e2e/reporters/skipReporter.ts
+            npx playwright test --project=web-vitals --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts
           fi
 
       # Plain on purpose, for the budget job: request counts by endpoint (SEC-01).
@@ -1004,6 +1010,8 @@ jobs:
       - name: Sign out every test session this job minted
         if: always()
         uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
 
       - name: Remove the service-role key from the runner
         if: always()

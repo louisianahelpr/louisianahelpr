@@ -23,7 +23,7 @@
  *
  * P20: one member was "ET" on /user and "EH" on Home: five screens built initials by hand from the first two words.
  * @mutate src/pages/user/UserProfile.tsx |   const initials = avatarInitials(profile.full_name); |   const initials = (profile.full_name \|\| "").split(/\s+/).filter(Boolean).map((w) => w[0]).join("").toUpperCase().slice(0, 2) \|\| "?";
- * @mutate src/pages/user/UserProfile.tsx | it wraps instead.\n          wrapTitle={isOwnProfile} | it wraps instead.
+ * @mutate src/pages/user/UserProfile.tsx | it wraps instead.\n          wrapTitle | it wraps instead.
  *
  * P23: mid-scroll the back arrow went away (/helprs: title-only compact bar; /user: the whole header scrolled off).
  * @mutate src/pages/helprs/FindHelprs.tsx | title={w("pub.helprs.title", "Find a Helpr")} stickyHeader topLevelForGuests onBack= | title={w("pub.helprs.title", "Find a Helpr")} topLevelForGuests onBack=
@@ -211,8 +211,10 @@ describe("P20: one rule for a member's initials", () => {
   });
   it("the own /user title wraps instead of ending in an ellipsis at 375", () => {
     const s = src("src/pages/user/UserProfile.tsx");
-    expect((s.match(/wrapTitle=\{isOwnProfile\}/g) ?? []).length).toBe(3);
-    expect(src("src/pages/user/UserProfileLoadingBody.tsx")).toContain("wrapTitle={own}");
+    // UI-13 (audit 12-25): on another member's page too ("Prof..." at 375).
+    expect((s.match(/\bwrapTitle\b/g) ?? []).length).toBe(3);
+    expect(s).not.toContain("wrapTitle={");
+    expect(src("src/pages/user/UserProfileLoadingBody.tsx")).toMatch(/\bwrapTitle\n/);
   });
 });
 
@@ -353,10 +355,10 @@ describe("L34: quote cards and the side-by-side table", () => {
   it("a quoter with no photo gets the shared initials avatar; a photos row with only zeros is left out", () => {
     expect(src("src/pages/quotes/QuoteRequestPage.tsx")).toMatch(/<UserAvatar userId=\{quote\.quoter_id\} src=\{quote\.quoter_avatar_url\}/);
     const q = (id: string, photos: string[]) => ({ id, quoter_id: `u-${id}`, quoter_name: "Dana Lee", quoter_avatar_url: null, price_cents: 25000, note: "n", available_note: "Sat", photo_paths: photos, status: "pending", respond_until: null }) as never;
-    const none = render(<QuotesSideBySide quotes={[q("a", []), q("b", [])]} request={{ date_needed: "2026-12-29", start_time: "09:00:00" }} />);
+    const none = render(<QuotesSideBySide quotes={[q("a", []), q("b", [])]} request={{ date_needed: "2037-12-29", start_time: "09:00:00" }} />);
     expect(none.container.querySelector("[data-quotes-photos-row]")).toBeNull();
     none.unmount();
-    const some = render(<QuotesSideBySide quotes={[q("a", ["u/quotes/x.jpg"]), q("b", [])]} request={{ date_needed: "2026-12-29", start_time: "09:00:00" }} />);
+    const some = render(<QuotesSideBySide quotes={[q("a", ["u/quotes/x.jpg"]), q("b", [])]} request={{ date_needed: "2037-12-29", start_time: "09:00:00" }} />);
     expect(some.container.querySelector("[data-quotes-photos-row]")).not.toBeNull();
   });
 });

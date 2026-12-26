@@ -80,6 +80,9 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
   "sql:report_helper_no_show": { uncovered: "Jobs audit 11-08 (20261108202000, #7): the solo no-show notice, written by the server when the poster reports the Helpr did not come; the journeys never stage a no-show (it releases or refunds a real hold). Proven in src/test/pglite/noShowNoticeServerSide.pglite.mjs." },
   "sql:answer_job_continue_day": { uncovered: "continue another day (B118): the other party answers the proposed day; the journeys never leave a job unfinished. Proven in src/test/pglite/jobContinueDay.pglite.mjs." },
   "sql:continue_day_check_in": { uncovered: "continue another day (20261108160000): the agreed new day's check-in notice; the journeys finish every job in one pass, so no job reaches a second day. Proven in src/test/pglite/continueDayResumes.pglite.mjs." },
+  "sql:reopen_filled_applications": {
+    uncovered: "JOBS-12 (20261226064431): tells each applicant put back when the hired Helpr leaves that the job is open again; no journey leg backs out of a hire with another applicant waiting. Proven in src/test/pglite/backoutReopensApplicants.pglite.mjs.",
+  },
   "sql:report_continue_day_missed": { uncovered: "owner #4 (20261108214605): the poster's Didn't come back / the Helpr's Can't come back on an agreed continue day 6 hours past its start; the journeys finish every job in one pass, so no job has a lapsed second day. Proven in src/test/pglite/continueDayMissedReturn.pglite.mjs." },
   "sql:confirm_job_still_on": { uncovered: "the day-before \"still on\" confirm (Q4-08 JOB-238, 20261206043000) opens only from midnight (Chicago) the day before a booked job and stamps the server clock, so a journey cannot reach the window without a job dated tomorrow it then has to keep alive past midnight. Proven in src/test/pglite/dayofConfirmThroughRpc.pglite.mjs (the other side's row once, the email only when the row landed)." },
   "sql:confirm_job_continue_day": { uncovered: "continue another day (B118): the poster confirms the new day; the journeys never leave a job unfinished. Proven in src/test/pglite/jobContinueDay.pglite.mjs." },
@@ -144,6 +147,9 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
   "sql:decline_job_offer": { uncovered: STRIKE },
   "sql:deliver_job_match": { uncovered: FANOUT },
   "sql:deliver_parish_match_alert": { uncovered: FANOUT },
+  "sql:deliver_quote_request_alert": {
+    uncovered: "JOBS-17 (20261226064903): tells nearby Helprs about a new quote request, through the job alert's switch and limits; a seeded poster's request reaches nobody by design, so no journey can see one. Proven in src/test/pglite/quoteRequestsReachHelprs.pglite.mjs.",
+  },
   "sql:deliver_saved_search_alert": {
     uncovered:
       "every journey job is is_seed and seed_jobs_hidden_publicly() is true on prod (since 2026-10-06 19:26Z, measured 2026-10-14), so notify_saved_searches_on_new_job never queues a saved-search alert for one; 04-money-outcomes asserts the alert is NOT sent while the switch is on and asserts it sent only when the switch is off. The sent alert is proven in src/test/pglite (savedSearchAlertsWaitForEarlyAccess.test.ts)",

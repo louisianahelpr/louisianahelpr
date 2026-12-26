@@ -134,10 +134,10 @@ describe("the agreed extra day (JOBS-14)", () => {
 describe("what the poster reads on the day", () => {
   it("JOBS-10: a booked crew waits on the crew, never 'Next: booked: they accepted'", () => {
     const roster = [{ helper_id: "a", status: "accepted", helper_confirmed_at: "x" }, { helper_id: "b", status: "accepted", helper_confirmed_at: "x" }];
-    const now = new Date("2026-12-28T13:00:00Z").getTime(); // 7:00 AM in Louisiana
-    expect(crewPosterStep(roster, {}, { date_needed: "2026-12-28", start_time: "09:00:00" }, now)).toMatchObject({ who: "them", text: "Waiting on your crew to head out" });
-    expect(crewPosterStep(roster, {}, { date_needed: "2026-12-30", start_time: "09:00:00" }, now)).toMatchObject({ who: "info", text: "Your crew is booked" });
-    expect(crewPosterStep([{ ...roster[0], helper_on_the_way_at: "x" }, roster[1]], {}, { date_needed: "2026-12-28", start_time: "09:00:00" }, now)).toBeNull();
+    const now = new Date("2037-12-28T13:00:00Z").getTime(); // 7:00 AM in Louisiana
+    expect(crewPosterStep(roster, {}, { date_needed: "2037-12-28", start_time: "09:00:00" }, now)).toMatchObject({ who: "them", text: "Waiting on your crew to head out" });
+    expect(crewPosterStep(roster, {}, { date_needed: "2037-12-30", start_time: "09:00:00" }, now)).toMatchObject({ who: "info", text: "Your crew is booked" });
+    expect(crewPosterStep([{ ...roster[0], helper_on_the_way_at: "x" }, roster[1]], {}, { date_needed: "2037-12-28", start_time: "09:00:00" }, now)).toBeNull();
     expect(src("src/pages/jobs/jobPage/posterPageActions.tsx")).toMatch(/key: "cancel"[^}]*inMenu: !!job\.is_group_job && status === "accepted"/);
   });
   it("JOBS-15: an unreported no-show is a question with its two ways forward; weeks on it is never 'running late'", () => {
@@ -171,7 +171,7 @@ describe("what the poster reads on the day", () => {
 
 describe("what the Helpr reads", () => {
   it("JOBS-01: the offer names the ID check only while it is on", () => {
-    const j = { id: "j", date_needed: "2026-12-28", start_time: "09:00:00", recurrence_days: null, recurrence_weeks: null } as never;
+    const j = { id: "j", date_needed: "2037-12-28", start_time: "09:00:00", recurrence_days: null, recurrence_weeks: null } as never;
     setIdentityCheckOn(false);
     const { container, unmount } = render(<OfferCommitNote job={j} />);
     expect(container.textContent).toContain("Next you add your bank, one time only.");

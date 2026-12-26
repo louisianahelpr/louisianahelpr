@@ -21,16 +21,16 @@ reports coverage against THIS file, not against the route list.
 | Overlay surfaces | **instance** | 299 |
 | — of which hand-rolled, no dialog primitive | instance | 12 (across 10 files) |
 | Toast messages | **call site** | 1458 (across 441 files; itemised with their copy in `docs/audit/toast-inventory.json`) |
-| Multi-step flows — confirmed | flow | 71 |
-| Multi-step flows — probable | flow | 45 |
+| Multi-step flows — confirmed | flow | 72 |
+| Multi-step flows — probable | flow | 46 |
 | Back/next navigation only | flow | 77 |
 | Forms (submittable) | form | 169 |
 | Admin components (components/admin + pages/admin/Admin*) | **file** | 243 |
 | Email templates | **exported template** | 31 |
 | Notification types (defined in notification_type_pref_map) | type | 33 |
-| **Navigable surfaces** (places a person can stand) | mixed | **1060** |
+| **Navigable surfaces** (places a person can stand) | mixed | **1062** |
 | **Copy surfaces** (strings a person may read) | mixed | **1522** |
-| **Total auditable surface** | mixed | **2582** |
+| **Total auditable surface** | mixed | **2584** |
 
 **Two totals, because they are two different jobs.** A route, a dialog, a form
 step is somewhere a person can *be*, and auditing it means opening it and forcing
@@ -72,7 +72,7 @@ they differ, the reason is understood:
 | Admin `?view=` | 30 | 24 | agree |
 | Overlay surfaces | 299 | 130 | agree within method (script counts every menu instance) |
 | Forms | 169 | ~38 | agree |
-| Confirmed multi-step flows | 71 | 9 | agree; the agent excluded section routers this script still counts |
+| Confirmed multi-step flows | 72 | 9 | agree; the agent excluded section routers this script still counts |
 | Toast messages | 517 | "21 files, not itemised" | **script wins** — the agent undercounted by ~6x |
 
 **The remaining known floor is notification types** — the count below is from
@@ -354,7 +354,7 @@ dismissible, and correct in every state.
 | `src/components/EarningsExport.tsx` | 3 | Dialog, Popover×2 |
 | `src/components/feedback/NpsPrompt.tsx` | 1 | Sheet |
 | `src/components/feedback/SuccessMoment.tsx` | 1 | hand-rolled **⚠ hand-rolled** |
-| `src/components/ForceUpdateGate.tsx` | 1 | hand-rolled **⚠ hand-rolled** |
+| `src/components/ForceUpdateScreen.tsx` | 1 | hand-rolled **⚠ hand-rolled** |
 | `src/components/help/HelpEntryPanel.tsx` | 1 | Popover |
 | `src/components/identity/IdentityCheckSheet.tsx` | 1 | Sheet |
 | `src/components/job-card/CrewConfirmDialogs.tsx` | 2 | BrandConfirmDialog×2 |
@@ -557,6 +557,7 @@ A strong signal fired (switch on a step variable, an explicit step comparison, a
 | `src/lib/crewLifecycle.ts` | compare |
 | `src/lib/declutter/orderTalkUnread.ts` | compare |
 | `src/lib/feedPhase.ts` | compare |
+| `src/lib/ota/otaUpdater.ts` | compare |
 | `src/pages/admin/Admin.tsx` | switch |
 | `src/pages/admin/preview/declutterPreviewSamples.ts` | switch, compare |
 | `src/pages/admin/preview/JobPreviewPage.tsx` | compare |
@@ -615,6 +616,7 @@ A useState string-union of 2+ states. Some are real flows, some are display-stat
 | `src/components/declutter/SellerDeliverySettings.tsx` | union-state |
 | `src/components/declutter/useSellFlowState.ts` | union-state |
 | `src/components/DisputeTimelineDialog.tsx` | union-state |
+| `src/components/ForceUpdateScreen.tsx` | union-state |
 | `src/components/jobs/InstantBookingCard.tsx` | union-state |
 | `src/components/MobileNav.tsx` | union-state |
 | `src/components/notificationPreferences/JobRemindersGroup.tsx` | union-state |

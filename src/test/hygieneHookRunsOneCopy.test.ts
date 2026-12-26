@@ -18,6 +18,10 @@
 // @mutate .claude/hooks/git-hygiene.sh |   [ -n "$(find "$1" -maxdepth 0 -mmin +120 2>/dev/null)" ] \|\| return 1 |   :
 // @mutate .claude/hooks/git-hygiene.sh | in *git-hygiene*) return 1 ;; esac | in *git-hygiene*) return 0 ;; esac
 // @mutate .claude/hooks/git-hygiene.sh | run_once housekeeping housekeeping | housekeeping >/dev/null 2>&1 &
+// @mutate .claude/hooks/git-hygiene.sh |     if [ -n "$secret" ]; then |     if false; then
+// @mutate .claude/hooks/git-hygiene.sh | .lh-b-ws .lh-ota " | .lh-b-ws "
+// @mutate .claude/hooks/git-hygiene.sh | -- docs scripts .claude | -- scripts .claude
+// @mutate .claude/hooks/git-hygiene.sh |   [ -n "$named" ] \|\| { | true \|\| {
 // @mutate scripts/prune-git-hygiene.mjs |     closeSync(openSync(LOCK, "wx")); |     closeSync(openSync(LOCK, "w"));
 // @mutate scripts/lib/strandedContent.mjs | lines.add(ownCopy(s)); | lines.add(s);
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
@@ -154,6 +158,57 @@ describe("git-hygiene.sh runs one copy of each background job", () => {
     prune();
     expect(existsSync(join(state, "last-run"))).toBe(true);
     expect(existsSync(join(state, "lock"))).toBe(false);
+  }, 60_000);
+});
+
+describe("the pile-up step deletes scratch, never a key", () => {
+  const old = (folder: string, file: string) => {
+    mkdirSync(join(home, folder, "sub"), { recursive: true });
+    writeFileSync(join(home, folder, "sub", file), "x");
+    const at = new Date(Date.now() - 30 * 24 * 3600_000);
+    for (const p of [join(home, folder, "sub", file), join(home, folder, "sub"), join(home, folder)]) utimesSync(p, at, at);
+  };
+  const left = () => readdirSync(home).filter((f) => f.startsWith(".lh-") && f !== ".lh-hygiene" && f !== ".lh-backups").sort();
+  const log = () => readFileSync(join(state, "hygiene.log"), "utf8");
+  const realGit = (...docs: string[]) => {
+    rmSync(join(bin, "git"));
+    execFileSync("git", ["init", "-q"], { cwd: project });
+    mkdirSync(join(project, "docs"));
+    for (const d of docs) writeFileSync(join(project, "docs", "TOOLS.md"), d);
+    execFileSync("git", ["add", "-A"], { cwd: project });
+    release();
+  };
+  const finish = async () => {
+    await runHook();
+    await until(() => log().includes("pile-up:") && locks().length === 0, "the pile-up step");
+    await sleep(1000); // a hook without locks may still be deleting
+  };
+
+  it("keeps old folders that hold a key, and any folder docs/ names; removes plain scratch", async () => {
+    const SECRETS = ["a.pem", "b.p8", "c.P12", "d.key", ".env.local", "client-secret.json", "credentials.json"];
+    SECRETS.forEach((f, i) => old(`.lh-holds-${i}`, f));
+    old(".lh-ota", "notes.txt"); // kept by name, whatever is in it
+    old(".lh-docs-only", "notes.txt");
+    old(".lh-scratch", "notes.txt");
+    realGit("The tool keeps its state in ~/.lh-docs-only\n");
+    await finish();
+    expect(left()).toEqual([".lh-docs-only", ...SECRETS.map((_, i) => `.lh-holds-${i}`), ".lh-ota"]);
+    expect(log().match(/holds keys or secrets; NOT deleted/g)).toHaveLength(SECRETS.length);
+  }, 60_000);
+
+  it("keeps an old .lh-ota with the signing key", async () => {
+    old(".lh-ota", "ota-signing-key.pem");
+    old(".lh-scratch", "notes.txt");
+    realGit("The tool keeps its state in ~/.lh-docs-only\n");
+    await finish();
+    expect(left()).toEqual([".lh-ota"]);
+  }, 60_000);
+
+  it("deletes nothing when the repo's folder names cannot be read", async () => {
+    old(".lh-scratch", "notes.txt");
+    release(); // the stub git answers nothing
+    await finish();
+    expect(left()).toEqual([".lh-scratch"]);
   }, 60_000);
 });
 

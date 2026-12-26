@@ -172,14 +172,18 @@ run_once housekeeping housekeeping
 # 28 days go (the weekly branch bundle keeps its own newest 4; morning/ stays).
 # Scratch folders ~/.lh-* and ~/lh-archive untouched for 14 days go, EXCEPT the
 # folders the tools use (KEEP below, plus any the repo's scripts name) and any
-# folder holding a git checkout (a code copy is reported, never deleted).
+# folder holding a git checkout (a code copy is reported, never deleted) or a key
+# or secret (reported too: on 2026-12-25 this step deleted ~/.lh-ota, the only
+# folder with the iOS live-update signing key, named in docs/ but not in scripts).
 pile_stamp="$HOME/.lh-hygiene/pileup-last-run"
 pile_up() {
   [ -z "$(find "$pile_stamp" -mtime -7 2>/dev/null)" ] || return 0
   touch "$pile_stamp"
   find "$HOME/.lh-backups" -maxdepth 1 -type f -mtime +28 -delete 2>/dev/null
-  KEEP=" .lh-backups .lh-shots .lh-tools .lh-wt .lh-hygiene .lh-pglite .lh-gate .lh-e2e-shared .lh-audit .lh-browse .lh-b-ws "
-  named=$(cd "$dir" && git grep -h -o -E '\.lh-[A-Za-z0-9_-]+' -- scripts .claude .github e2e package.json 2>/dev/null | sort -u | tr '\n' ' ')
+  KEEP=" .lh-backups .lh-shots .lh-tools .lh-wt .lh-hygiene .lh-pglite .lh-gate .lh-e2e-shared .lh-audit .lh-browse .lh-b-ws .lh-ota "
+  named=$(cd "$dir" && git grep -h -o -E '\.lh-[A-Za-z0-9_-]+' -- docs scripts .claude .github e2e package.json 2>/dev/null | sort -u | tr '\n' ' ')
+  # The repo always names some; an empty list means the look failed: delete nothing.
+  [ -n "$named" ] || { echo "$(date -u +%FT%TZ) pile-up: could not read the folder names the repo uses; nothing deleted"; return 0; }
   for p in "$HOME"/.lh-* "$HOME/lh-archive"; do
     [ -e "$p" ] || continue
     b=$(basename "$p")
@@ -187,6 +191,11 @@ pile_up() {
     case "$b" in .lh-browser.lock*) continue ;; esac
     recent=$(find "$p" -mtime -14 -print 2>/dev/null | head -1) || continue
     [ -n "$recent" ] && continue
+    # Keys and secrets are never deleted, and neither is a folder that cannot be read.
+    secret=$(find "$p" \( -iname '*.pem' -o -iname '*.p8' -o -iname '*.p12' -o -iname '*.key' -o -iname '.env*' -o -iname '*secret*' -o -iname '*credential*' \) -print 2>/dev/null) || secret="(could not read all of it)"
+    if [ -n "$secret" ]; then
+      echo "$(date -u +%FT%TZ) pile-up: $p holds keys or secrets; NOT deleted, look at it"; continue
+    fi
     if [ -n "$(find "$p" -maxdepth 3 -name .git -print 2>/dev/null | head -1)" ]; then
       echo "$(date -u +%FT%TZ) pile-up: $p holds a git checkout; NOT deleted, look at it"; continue
     fi

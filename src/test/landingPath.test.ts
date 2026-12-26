@@ -13,7 +13,8 @@
 // @mutate .claude/AGENT-BRIEF.md | requires Vitest, Test and | requires Vitest, Test, Vacuity and
 // @mutate scripts/land.sh |     if ! node scripts/perf/critical-path.mjs --check; then |     if false; then
 // @mutate scripts/land.sh |     export VITE_APPLE_MAPKIT_TOKEN=\n |     \n
-// @mutate scripts/land.sh | grep -qE '^(src/\|public/ | grep -qE '^(public/
+// @mutate scripts/land.sh | grep -qE '^(src/([^t]\|t[^e]\|te[^s]\|tes[^t]\|test[^/])\|public/ | grep -qE '^(public/
+// @mutate scripts/land.sh | grep -qE '^(src/([^t]\|t[^e]\|te[^s]\|tes[^t]\|test[^/])\| | grep -qE '^(src/\|
 // @mutate scripts/land.sh |       exit 1\n    fi\n  else\n    echo "land: nothing the bundle |       true\n    fi\n  else\n    echo "land: nothing the bundle
 // @mutate .github/workflows/test.yml |   pull_request:\n    branches: [main]\n |   pull_request:\n    branches: [main]\n    paths-ignore:\n      - "docs/**"\n
 /*

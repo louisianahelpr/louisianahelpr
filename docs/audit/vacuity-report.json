@@ -1,10 +1,11 @@
 {
-  "generated": "2026-12-26T09:50:00.752Z",
-  "guards": 5818,
-  "registered": 5818,
+  "generated": "2026-12-26T18:02:16.505Z",
+  "guards": 5834,
+  "registered": 5834,
   "unregistered": [],
   "classA_noInventoryFloor": [
     "e2e/happy-path/state-matrix/state-sweep.spec.ts",
+    "src/components/shops/suggestShopCategory.test.tsx",
     "src/pages/post-job/useJobMediaUpload.video.test.tsx",
     "src/test/cleanStoredPhoto.test.ts",
     "src/test/edge/shop-request-photos.test.ts",

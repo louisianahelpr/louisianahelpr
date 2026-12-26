@@ -8,6 +8,8 @@
  * read (no bundle, no main import in the entry) leaves the list whole.
  */
 const MAIN_CHUNK_RE = /(^|\/)main-[\w-]+\.js$/;
+/** src/boot/pageLists.ts's chunk: every App.tsx page's preload list (scripts/perf/pageLists.mjs). */
+const PAGE_LISTS_CHUNK_RE = /(^|\/)pageLists-[\w-]+\.js$/;
 
 export function trimEntryRouteDeps(bundle, hostId, filename, deps) {
   const host = bundle?.[hostId];
@@ -35,10 +37,20 @@ export function trimEntryRouteDeps(bundle, hostId, filename, deps) {
  * links the page gets, and their order, are the same. The entry's own lists stay trimEntryRouteDeps's (main's own
  * list whole). Anything it cannot read (no bundle, no single entry importing main) drops only the host's closure, or
  * nothing.
+ *
+ * And main's chunk keeps no list the pageLists chunk carries (DEC-606, 2026-12-25): App.tsx loads those pages through
+ * pageImport (src/boot/pageImport.ts), which takes the list from there. Only a stylesheet stays named, because the
+ * preload helper is what waits for it before the page draws. No pageLists chunk importing the page: the list stays.
+ * The pageLists chunk itself gets no <link>: index.html's watchdog reads a failed one before first paint as a stale page.
  */
 export function trimLoadedDeps(bundle, hostId, filename, deps) {
   const host = bundle?.[hostId];
   if (!bundle || !host || host.isEntry) return deps;
+  if (MAIN_CHUNK_RE.test(hostId)) {
+    if (PAGE_LISTS_CHUNK_RE.test(filename)) return [];
+    const lists = Object.keys(bundle).find((f) => PAGE_LISTS_CHUNK_RE.test(f));
+    if (lists && bundle[lists].dynamicImports?.includes(filename)) return deps.filter((d) => d.endsWith(".css"));
+  }
   const loaded = new Set();
   const walk = (f) => {
     if (loaded.has(f) || !bundle[f]) return;

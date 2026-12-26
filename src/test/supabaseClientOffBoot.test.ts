@@ -20,7 +20,7 @@
  * modules that import the client put it on every page's boot). bundle-size.yml env build: boot 193 -> 151 KB gz,
  * /posts 195 -> 152. The /posts and kpi critical-path budgets were lowered in the same commit.
  * @mutate vite.config.ts | /src[\\/]lib[\\/]loadModule\.ts$/.test(id), | /src[\\/]lib[\\/]loadModuleNever\.ts$/.test(id),
- * @mutate vite.config.ts | test: (id: string) => SHARED_DIR_RE.test(id) && homeOnly(norm(id)), | test: (id: string) => false && homeOnly(norm(id)),
+ * @mutate vite.config.ts | test: (id: string) => (SHARED_DIR_RE.test(id) \|\| HOME_ONLY_ELSEWHERE.test(id)) && homeOnly(norm(id)), | test: (id: string) => false && homeOnly(norm(id)),
  * @mutate vite.config.ts | false /* the home-only modules, not their deps | true /* the home-only modules, not their deps
  * @mutate vite.config.ts | const homeOnly = (f: string) => homeSet.has(f) && !bootSet.has(f); | const homeOnly = (f: string) => homeSet.has(f);
  * @mutate src/hooks/useLoginTracking.ts | import { loadModule } from "@/lib/loadModule"; | import { loadModule } from "@/lib/loadModule"; import { supabase } from "@/integrations/supabase/client"; void supabase;
@@ -58,7 +58,7 @@ describe("the Supabase client leaves the boot path one importer at a time (Q2705
     // Above the vendor buckets (100): otherwise "supabase"'s recursive capture takes it back.
     expect(prio(loadModule)).toBeGreaterThanOrEqual(110);
     const homeShared = groupOf("home-shared");
-    expect(homeShared).toMatch(/test:\s*\(id: string\) => SHARED_DIR_RE\.test\(id\) && homeOnly\(norm\(id\)\),/);
+    expect(homeShared).toMatch(/test:\s*\(id: string\) => \(SHARED_DIR_RE\.test\(id\) \|\| HOME_ONLY_ELSEWHERE\.test\(id\)\) && homeOnly\(norm\(id\)\),/);
     expect(homeShared).toMatch(/includeDependenciesRecursively:\s*false/);
     expect(prio(homeShared)).toBeGreaterThan(prio(groupOf("app-shared")));
     expect(config).toMatch(/const homeOnly = \(f: string\) => homeSet\.has\(f\) && !bootSet\.has\(f\);/);

@@ -8,7 +8,7 @@ import { skipLivePay } from "./prod-audit/fundedOpenJob";
 import { ageJobPastEarlyAccess } from "./ageJobPastEarlyAccess";
 import { join } from "node:path";
 import { fitJobTitle } from "../scripts/lib/jobTextBounds.mjs";
-import { mintAdminSession, playwrightTransport, resolveServiceKey } from "../scripts/lib/adminSession.mjs";
+import { countSignIn, mintAdminSession, resolveServiceKey } from "../scripts/lib/adminSession.mjs";
 import { pathsByJob, rowStillNames, withoutPaths, type ProofRow } from "./proofPhotoTeardown";
 import { srFetch } from "./serviceRoleFetch";
 import { photoAskName } from "./photoAskName";
@@ -291,7 +291,7 @@ async function signIn(api: APIRequestContext, email: string): Promise<Session> {
     serviceKey: SERVICE_KEY,
     supabaseUrl: SUPABASE_URL,
     anonKey: ANON,
-    transport: playwrightTransport(api),
+    onVerify: countSignIn(api),
   })) as Session;
 }
 

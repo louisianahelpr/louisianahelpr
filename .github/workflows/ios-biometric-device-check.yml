@@ -224,10 +224,15 @@ jobs:
 
       - name: Keep the screenshots
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: ./.github/actions/safe-evidence
         with:
           name: ios-biometric-device-check
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
           # ONLY the screenshots (lead 11-04): never the app container, the plist or simctl logs. The shots show the
           # app's own screens (the lock sheet, then the app as the test Helpr); no token is ever rendered on screen.
-          path: shots/*.png
+          path: shots/
           retention-days: 14
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions

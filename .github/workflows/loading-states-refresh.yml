@@ -220,17 +220,35 @@ jobs:
           gzip -9c docs/audit/loading-states/measurements.json | base64 -w 4000 | sed 's/^/LSM: /'
           echo "LSM-END"
 
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+
       - name: Shred the key
         if: always()
         run: rm -f .env
 
-      - name: Upload the fresh measurement + screenshots
+      # Plain on purpose: the land job commits these two files to this public
+      # repo anyway. Measured as the test poster, helper and a guest, never as an
+      # admin (SEC-01). The screenshots go in the encrypted artifact below.
+      - name: Upload the fresh measurement
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: loading-states-${{ github.run_id }}
-          path: docs/audit/loading-states/
+          path: |
+            docs/audit/loading-states/measurements.json
+            docs/audit/loading-states/baseline.json
           if-no-files-found: error
+          retention-days: 14
+
+      - name: Keep the screenshots
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: loading-states-shots-${{ github.run_id }}
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: docs/audit/loading-states/
           retention-days: 14
 
   land:

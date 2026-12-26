@@ -87,6 +87,10 @@ jobs:
           PLAYWRIGHT_POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
         run: node scripts/feature-switch-audience.mjs
 
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+
   # A red run lands in a `nightly-red` issue (closed by the next green run).
   # Same shape as every other scheduled workflow
   # (src/test/everyScheduledWorkflowReportsItsResult.test.ts).

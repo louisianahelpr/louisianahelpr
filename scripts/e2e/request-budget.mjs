@@ -122,6 +122,9 @@ const UUID = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
  * `t=<ms>` is dropped, and keys of one shape are summed, so the list names
  * endpoints rather than accounts. Duplicate DETECTION is unchanged: the meter
  * still counts only an exact URL repeated within its window.
+ *
+ * The samples are a PLAIN artifact of a public repo (SEC-01), so a shape also
+ * never carries a signed file link's token, an email address or a phone number.
  */
 export function shapeKey(key) {
   const [head, query = ""] = key.split("?");
@@ -129,7 +132,11 @@ export function shapeKey(key) {
     .split("&")
     .filter((kv) => kv && !/^t=\d+$/.test(kv))
     .join("&");
-  return `${head}${kept ? `?${kept}` : ""}`.replace(UUID, ":id");
+  return `${head}${kept ? `?${kept}` : ""}`
+    .replace(UUID, ":id")
+    .replace(/([?&](?:access_|refresh_)?token=)[^&]*/gi, "$1:token")
+    .replace(/[^=&,()/?\s]+(?:@|%40)[^=&,()/?\s]+/gi, ":email")
+    .replace(/(?:\+|%2B)?\d{10,}/gi, ":digits");
 }
 
 /** Top repeated-GET shapes, summed across ids and cache-busters. */

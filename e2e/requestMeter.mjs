@@ -486,7 +486,10 @@ export class RequestMeter {
   }
 
   toJSON() {
-    const topDup = Object.entries(this.dupKeys).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    // By shape, like byShape: this file is uploaded in the clear (SEC-01), and an exact URL can carry a signed link's token.
+    const dupShapes = {};
+    for (const [k, n] of Object.entries(this.dupKeys)) dupShapes[shapeKey(k)] = (dupShapes[shapeKey(k)] ?? 0) + n;
+    const topDup = Object.entries(dupShapes).sort((a, b) => b[1] - a[1]).slice(0, 10);
     return {
       label: this.label,
       total: this.total,

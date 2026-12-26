@@ -19,22 +19,18 @@ export function mintEligibility(opts: { email: string; serviceKey: string; base:
 export const DEFAULT_SUPABASE_URL: string;
 export function resolveServiceKey(opts?: { env?: Record<string, string | undefined>; cwd?: string }): string | null;
 export function fetchTransport(...args: Parameters<MintTransport>): ReturnType<MintTransport>;
-export function playwrightTransport(api: {
-  fetch(url: string, options: { method: string; headers: Record<string, string>; data?: unknown; timeout: number }): Promise<{
-    status(): number;
-    text(): Promise<string>;
-  }>;
-}): MintTransport;
+export function countSignIn(api: unknown): (url: string) => void;
 export function mintAdminSession(opts: {
   email: string;
   serviceKey: string | null | undefined;
   supabaseUrl?: string;
   anonKey?: string;
-  transport?: MintTransport;
+  onVerify?: ((url: string) => void) | null;
   timeoutMs?: number;
   retries?: number;
   retryDelayMs?: number;
   lockDir?: string;
+  sessionsDir?: string | null;
 }): Promise<MintedSession>;
 export function defaultMintLockDir(): string;
 export function withMintLock<T>(

@@ -23,7 +23,7 @@ import {
 import { detectStuckOrBlank, findErrorScreen, readScreenText } from "../errorScreens";
 import { deviceProfile, type Rotation } from "./scenarios";
 import { payInChromium, payInPageAnsweringReturn } from "./stripeInChromium";
-import { mintAdminSession, playwrightTransport, resolveServiceKey } from "../../scripts/lib/adminSession.mjs";
+import { countSignIn, mintAdminSession, resolveServiceKey } from "../../scripts/lib/adminSession.mjs";
 import { acceptCurrentTerms } from "../../scripts/lib/acceptCurrentTerms.mjs";
 import { ensureTestAccountsEnrolled, isSharedTestAccount } from "../../scripts/lib/testAccountEnrolment.mjs";
 
@@ -163,7 +163,7 @@ export async function getSession(api: APIRequestContext, role: Role, fresh = fal
         serviceKey: creds.serviceKey,
         supabaseUrl: SUPABASE_URL,
         anonKey: ANON,
-        transport: playwrightTransport(api),
+        onVerify: countSignIn(api),
         timeoutMs: SIGNIN_TIMEOUT_MS,
         retries: 0, // the retry is the one below, with its own message
       })) as Session;
@@ -660,7 +660,7 @@ async function errorLogReader(api: APIRequestContext): Promise<{ apikey: string;
       serviceKey: admin.serviceKey,
       supabaseUrl: SUPABASE_URL,
       anonKey: ANON,
-      transport: playwrightTransport(api),
+      onVerify: countSignIn(api),
     }).catch((e: unknown) => {
       console.warn(`[journeys] admin mint for the error_logs read failed: ${e instanceof Error ? e.message : String(e)}`);
       return null;

@@ -407,6 +407,8 @@ export const WRITES_NOT_COMMITTED = {
   "scripts/ci/previous-refresh-pr-red.mjs":"Q2395: red=/message= lines to $GITHUB_OUTPUT in scoreboard.yml's land job (a step output, never a repo file)",
   "scripts/e2e/declutterPayoutProof.mjs": "the proof run's state JSON (--state, $RUNNER_TEMP in declutter-payout-proof.yml, uploaded as the run's artifact) and its $GITHUB_STEP_SUMMARY table; never a repo file",
   "scripts/rotate-review-demo-password.mjs": "Q1790: a 0600 backup of the new App Review demo password to ~/.lh-backups/review-demo-password-<date>.txt (outside the repo); never a repo file",
+  "scripts/ci/seal-evidence.mjs": "SEC-01: the encrypted evidence file and its count, under RUNNER_TEMP for .github/actions/safe-evidence (or a folder named on the command line when opening one); never a repo file",
+  "scripts/lib/mintedSessions.mjs": "SEC-02: one 0600 record per minted test session under ~/.lh-locks/minted-sessions, deleted when the run signs it out; outside the repo",
   "scripts/lib/freshCheckout.mjs": "an LH_STALE_CHECKOUT_OK override appends one line to ~/.lh-hygiene/stale-checkout-runs.log (or LH_HYGIENE_DIR), outside the repo, an audit trail of overrides; never a repo file",
   "scripts/stripe-tax-probe.mjs": "the TEST-mode tax probe's findings to $GITHUB_STEP_SUMMARY in stripe-tax-probe.yml (a CI job summary, never a repo file)",
   "scripts/land-queue.mjs": "the land queue's decision lines to $GITHUB_STEP_SUMMARY in land-queue.yml (a CI job summary, never a repo file)",

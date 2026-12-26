@@ -30,7 +30,7 @@
  * @mutate .github/workflows/ios-biometric-device-check.yml | notifyutil -p com.apple.BiometricKit.enrollmentChanged | true
  * @mutate .github/workflows/ios-biometric-device-check.yml | logout?scope=local | logout?scope=global
  * @mutate .github/workflows/ios-biometric-device-check.yml |     needs: wait-accounts\n    # Lead 11-04 11:18 PM: main only, dispatch only, so no branch can reach the service-role key.\n    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' |     needs: wait-accounts\n    if: github.event_name == 'workflow_dispatch'
- * @mutate .github/workflows/ios-biometric-device-check.yml |           path: shots/*.png |           path: shots/
+ * @mutate .github/workflows/ios-biometric-device-check.yml |           path: shots/\n |           path: ./\n
  * @mutate .github/workflows/ios-biometric-device-check.yml |             xcrun simctl erase "$UDID" |             true
  * @mutate .github/workflows/ios-biometric-device-check.yml | for KEY in "CapacitorStorage.sb-fncmgoasalhdgfwzhsqa-auth-token" "CapacitorStorage.helpr_app_lock_enabled"; do | for KEY in "CapacitorStorage.helpr_app_lock_enabled"; do
  * @mutate .github/workflows/ios-biometric-device-check.yml |           echo "::add-mask::$REFRESH"\n |
@@ -74,10 +74,10 @@ describe("the iOS biometric device check is safe to dispatch (Q1008)", () => {
     expect(runs).toMatch(/CODE_SIGNING_ALLOWED=NO build/);
   });
 
-  it("names no secret but the two publishable Supabase values, the service-role key and the helper's email", () => {
+  it("names no secret but the two publishable Supabase values, the service-role key, the helper's email and the evidence passphrase", () => {
     const secrets = [...raw.matchAll(/secrets\.([A-Z0-9_]+)/g)].map((m) => m[1]);
     expect(secrets.length).toBeGreaterThan(3);
-    expect([...new Set(secrets)].sort()).toEqual(["PLAYWRIGHT_HELPER_EMAIL", "SUPABASE_SERVICE_ROLE_KEY", "VITE_SUPABASE_PUBLISHABLE_KEY", "VITE_SUPABASE_URL"]);
+    expect([...new Set(secrets)].sort()).toEqual(["E2E_EVIDENCE_PASSPHRASE", "PLAYWRIGHT_HELPER_EMAIL", "SUPABASE_SERVICE_ROLE_KEY", "VITE_SUPABASE_PUBLISHABLE_KEY", "VITE_SUPABASE_URL"]);
     for (const s of steps) for (const [k, v] of Object.entries(s.env ?? {})) if (/secrets\./.test(v)) expect(v).toBe(`\${{ secrets.${k} }}`);
   });
 
@@ -85,7 +85,7 @@ describe("the iOS biometric device check is safe to dispatch (Q1008)", () => {
     expect(runs).toContain("notifyutil -s com.apple.BiometricKit.enrollmentChanged 1");
     expect(runs).toContain("notifyutil -p com.apple.BiometricKit.enrollmentChanged");
     expect(runs).toMatch(/simctl io "\$UDID" screenshot shots\//);
-    expect(steps.some((s) => (s.uses ?? "").startsWith("actions/upload-artifact@"))).toBe(true);
+    expect(steps.some((s) => s.uses === "./.github/actions/safe-evidence")).toBe(true);
   });
   it("part 2: the service-role key is only in the seed step, which mints through the test-account-only helper", () => {
     const withKey = steps.filter((st) => JSON.stringify(st.env ?? {}).includes("SUPABASE_SERVICE_ROLE_KEY"));
@@ -118,10 +118,13 @@ describe("the iOS biometric device check is safe to dispatch (Q1008)", () => {
   it("lead condition 7: the simulator job runs only on a dispatch from main", () => {
     expect(wf.jobs["device-check"]?.if).toBe("github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'");
   });
-  it("lead condition 8: the only artifact is the PNG screenshots", () => {
-    const uploads = steps.filter((st) => (st.uses ?? "").startsWith("actions/upload-artifact@"));
+  it("lead condition 8: the only artifact is the PNG screenshots, encrypted (SEC-01)", () => {
+    expect(steps.filter((st) => (st.uses ?? "").startsWith("actions/upload-artifact@"))).toEqual([]);
+    const uploads = steps.filter((st) => st.uses === "./.github/actions/safe-evidence");
     expect(uploads).toHaveLength(1);
-    expect((uploads[0] as { with?: { path?: string } }).with?.path).toBe("shots/*.png");
+    expect((uploads[0] as { with?: { path?: string } }).with?.path).toBe("shots/");
+    // Nothing but the two screenshots is ever written there.
+    expect([...runs.matchAll(/\bshots\/([\w.-]+)/g)].map((m) => m[1]).every((f) => f.endsWith(".png"))).toBe(true);
     expect(runs).not.toMatch(/simctl (spawn "\$UDID" log|diagnose)/);
   });
   it("lead condition 9: after sign-out the seeded keys are deleted and the simulator erased, always", () => {

@@ -52,6 +52,8 @@ describe("sweep session mint accepts the current Terms", () => {
 const NO_ACCEPT: Record<string, string> = {
   // The mint itself.
   "scripts/lib/adminSession.mjs": "defines mintAdminSession",
+  // Signs the run's sessions out; mints one only to sign an account out everywhere (SEC-02).
+  "scripts/e2e/sign-out-test-sessions.mjs": "ends test sessions; renders no page",
   // REST/RPC calls as the test accounts to build state fixtures; it renders no
   // page, so no Terms dialog can stand in its way.
   "scripts/e2e/seedStateFixtures.mjs": "builds seed state fixtures over REST/RPC; renders no page",

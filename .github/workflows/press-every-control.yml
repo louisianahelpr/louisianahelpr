@@ -344,6 +344,10 @@ jobs:
           SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
             node scripts/proof-photo-reference-check.mjs --repair-seed-before 2026-09-25T05:42:00Z # leg 1
 
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+
       - name: Shred the key
         if: always()
         run: rm -f .env
@@ -364,17 +368,29 @@ jobs:
           if-no-files-found: ignore
           retention-days: 1
 
-      - name: Upload coverage reports, screenshots, snapshot, clean-up log and request meter (leg 1)
+      # Plain on purpose, for the lock-free summary job: numbers per route and
+      # request counts by endpoint, never a control's label (SEC-01).
+      - name: Upload the counts the summary job judges (leg 1)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: press-counts-leg-1
+          path: |
+            test-results/press-every-control/shard-*/coverage-counts.md
+            request-budget/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Keep coverage reports, screenshots, snapshot and clean-up log (leg 1)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
           name: press-every-control-leg-1
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
           path: |
             test-results/press-every-control/
             test-results/press-every-control-cleanup/
             test-results/press-snapshot-leg-1.json
-            request-budget/
-          if-no-files-found: ignore
           retention-days: 14
 
   wait-2:
@@ -622,6 +638,10 @@ jobs:
           SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
             node scripts/proof-photo-reference-check.mjs --repair-seed-before 2026-09-25T05:42:00Z # leg 2
 
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+
       - name: Shred the key
         if: always()
         run: rm -f .env
@@ -642,17 +662,29 @@ jobs:
           if-no-files-found: ignore
           retention-days: 1
 
-      - name: Upload coverage reports, screenshots, snapshot, clean-up log and request meter (leg 2)
+      # Plain on purpose, for the lock-free summary job: numbers per route and
+      # request counts by endpoint, never a control's label (SEC-01).
+      - name: Upload the counts the summary job judges (leg 2)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: press-counts-leg-2
+          path: |
+            test-results/press-every-control/shard-*/coverage-counts.md
+            request-budget/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Keep coverage reports, screenshots, snapshot and clean-up log (leg 2)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
           name: press-every-control-leg-2
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
           path: |
             test-results/press-every-control/
             test-results/press-every-control-cleanup/
             test-results/press-snapshot-leg-2.json
-            request-budget/
-          if-no-files-found: ignore
           retention-days: 14
 
   wait-3:
@@ -900,6 +932,10 @@ jobs:
           SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
             node scripts/proof-photo-reference-check.mjs --repair-seed-before 2026-09-25T05:42:00Z # leg 3
 
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+
       - name: Shred the key
         if: always()
         run: rm -f .env
@@ -920,17 +956,29 @@ jobs:
           if-no-files-found: ignore
           retention-days: 1
 
-      - name: Upload coverage reports, screenshots, snapshot, clean-up log and request meter (leg 3)
+      # Plain on purpose, for the lock-free summary job: numbers per route and
+      # request counts by endpoint, never a control's label (SEC-01).
+      - name: Upload the counts the summary job judges (leg 3)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: press-counts-leg-3
+          path: |
+            test-results/press-every-control/shard-*/coverage-counts.md
+            request-budget/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Keep coverage reports, screenshots, snapshot and clean-up log (leg 3)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
           name: press-every-control-leg-3
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
           path: |
             test-results/press-every-control/
             test-results/press-every-control-cleanup/
             test-results/press-snapshot-leg-3.json
-            request-budget/
-          if-no-files-found: ignore
           retention-days: 14
 
   wait-4:
@@ -1178,6 +1226,10 @@ jobs:
           SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
             node scripts/proof-photo-reference-check.mjs --repair-seed-before 2026-09-25T05:42:00Z # leg 4
 
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+
       - name: Shred the key
         if: always()
         run: rm -f .env
@@ -1198,17 +1250,29 @@ jobs:
           if-no-files-found: ignore
           retention-days: 1
 
-      - name: Upload coverage reports, screenshots, snapshot, clean-up log and request meter (leg 4)
+      # Plain on purpose, for the lock-free summary job: numbers per route and
+      # request counts by endpoint, never a control's label (SEC-01).
+      - name: Upload the counts the summary job judges (leg 4)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: press-counts-leg-4
+          path: |
+            test-results/press-every-control/shard-*/coverage-counts.md
+            request-budget/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Keep coverage reports, screenshots, snapshot and clean-up log (leg 4)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
           name: press-every-control-leg-4
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
           path: |
             test-results/press-every-control/
             test-results/press-every-control-cleanup/
             test-results/press-snapshot-leg-4.json
-            request-budget/
-          if-no-files-found: ignore
           retention-days: 14
 
   wait-5:
@@ -1456,6 +1520,10 @@ jobs:
           SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
             node scripts/proof-photo-reference-check.mjs --repair-seed-before 2026-09-25T05:42:00Z # leg 5
 
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+
       - name: Shred the key
         if: always()
         run: rm -f .env
@@ -1476,17 +1544,29 @@ jobs:
           if-no-files-found: ignore
           retention-days: 1
 
-      - name: Upload coverage reports, screenshots, snapshot, clean-up log and request meter (leg 5)
+      # Plain on purpose, for the lock-free summary job: numbers per route and
+      # request counts by endpoint, never a control's label (SEC-01).
+      - name: Upload the counts the summary job judges (leg 5)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: press-counts-leg-5
+          path: |
+            test-results/press-every-control/shard-*/coverage-counts.md
+            request-budget/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Keep coverage reports, screenshots, snapshot and clean-up log (leg 5)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
           name: press-every-control-leg-5
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
           path: |
             test-results/press-every-control/
             test-results/press-every-control-cleanup/
             test-results/press-snapshot-leg-5.json
-            request-budget/
-          if-no-files-found: ignore
           retention-days: 14
 
   wait-6:
@@ -1734,21 +1814,37 @@ jobs:
           SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
             node scripts/proof-photo-reference-check.mjs --repair-seed-before 2026-09-25T05:42:00Z # leg 6
 
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+
       - name: Shred the key
         if: always()
         run: rm -f .env
 
-      - name: Upload coverage reports, screenshots, snapshot, clean-up log and request meter (leg 6)
+      # Plain on purpose, for the lock-free summary job: numbers per route and
+      # request counts by endpoint, never a control's label (SEC-01).
+      - name: Upload the counts the summary job judges (leg 6)
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: press-counts-leg-6
+          path: |
+            test-results/press-every-control/shard-*/coverage-counts.md
+            request-budget/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Keep coverage reports, screenshots, snapshot and clean-up log (leg 6)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
           name: press-every-control-leg-6
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
           path: |
             test-results/press-every-control/
             test-results/press-every-control-cleanup/
             test-results/press-snapshot-leg-6.json
-            request-budget/
-          if-no-files-found: ignore
           retention-days: 14
 
   # Lock-free: judges the whole run once every leg is done.
@@ -1766,7 +1862,7 @@ jobs:
       - name: Fetch every leg's results
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          pattern: press-every-control-leg-*
+          pattern: press-counts-leg-*
           merge-multiple: true
 
       # Each shard meters into its own directory (press-wave.sh sets
@@ -1780,7 +1876,7 @@ jobs:
         if: always()
         run: |
           for n in 1 2 3 4 5 6 7 8 9 10 11 12; do
-            f="test-results/press-every-control/shard-$n/coverage.md"
+            f="test-results/press-every-control/shard-$n/coverage-counts.md"
             if [ -f "$f" ]; then
               { echo "## Shard $n"; head -80 "$f"; } >> "$GITHUB_STEP_SUMMARY"
             fi

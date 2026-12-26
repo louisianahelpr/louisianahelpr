@@ -225,14 +225,14 @@ jobs:
         run: node scripts/e2e/request-budget.mjs --label ${{ matrix.label }}
       - name: Keep milestones, failure screenshots and traces
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: ./.github/actions/safe-evidence
         with:
           name: abuse-notifications-${{ matrix.project }}
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
           path: |
             test-results/
             playwright-report/
           retention-days: 14
-          if-no-files-found: warn
 
       - name: Unwind this run's rows even on failure
         if: always()
@@ -253,6 +253,10 @@ jobs:
           TOKEN=$(bash scripts/e2e/mint-poster-token.sh) || { echo "::error::could not mint a token for teardown (Q52: an unwind that did not run is not green)"; exit 1; }
           SUPABASE_URL="$URL" SUPABASE_ANON_KEY="$KEY" POSTER_ACCESS_TOKEN="$TOKEN" \
             bash scripts/e2e/sweep-both-seats.sh
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
 
   # A RED RUN HAS TO LAND SOMEWHERE. Added 2026-09-23 after e2e-abuse-notifications — along
   # with 13 other scheduled workflows — was found failing with nobody told.

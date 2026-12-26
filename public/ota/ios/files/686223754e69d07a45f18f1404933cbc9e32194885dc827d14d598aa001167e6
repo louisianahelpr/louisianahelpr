@@ -1,1 +1,0 @@
-import{a as e,r as t}from"./adminRailBadges-Dh-Xe1ex.js";import{i as n}from"./ProfilePageSkeleton-DPfFxzyJ.js";import{n as r}from"./react-vendor-DWF_4tOd.js";var i=r();function a(){return i.jsx(n,{count:t(e(!0).data)})}export{a as default};

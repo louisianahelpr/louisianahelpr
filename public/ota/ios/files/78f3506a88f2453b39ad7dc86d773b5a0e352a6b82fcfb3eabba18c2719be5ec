@@ -1,0 +1,1 @@
+import{gi as e}from"./app-shared-83kqjp7o.js";function t(){let[t,n]=e();return e=>{let r=new URLSearchParams(t);r.set(`talk`,e),n(r)}}export{t};

@@ -9,6 +9,8 @@
  * @mutate supabase/migrations/20261226052632_two_step_code_required_by_server.sql | NOTIFY pgrst, 'reload schema'; | ALTER ROLE authenticator SET pgrst.db_pre_request = 'public.api_pre_request';
  * @mutate supabase/migrations/20261226052632_two_step_code_required_by_server.sql | TO anon, authenticated, service_role; | TO authenticated, service_role;
  * @mutate scripts/ci/replay-migrations.sh |     CREATE TABLE auth.mfa_factors ( |     CREATE TABLE auth.mfa_factor (
+ * @mutate scripts/ci/replay-migrations.sh |     CREATE TABLE auth.sessions ( |     CREATE TABLE auth.session (
+ * @mutate scripts/ci/replay-migrations.sh |   ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS deleted_at timestamptz; |   SELECT 1;
  * @mutate supabase/migrations/20261226052633_blocks_views_pets_fees_private.sql | SET lock_timeout = '3s'; | SELECT 1;
  * @mutate supabase/migrations/20261226052632_two_step_code_required_by_server.sql | CREATE POLICY "Two-step code owed: no live rows" ON public.messages\n  AS RESTRICTIVE | CREATE POLICY "Two-step code owed: no live rows" ON public.messages\n  AS PERMISSIVE
  * @mutate supabase/migrations/20261226052633_blocks_views_pets_fees_private.sql |   USING ((SELECT auth.uid()) = blocker_id); |   USING ((SELECT auth.uid()) = blocker_id OR (SELECT auth.uid()) = blocked_id);
@@ -96,16 +98,18 @@ describe("the four migrations can be deployed", () => {
     // (auth.admin is the auth server's client API, named in prose.)
     const gate = readFileSync(join(ROOT, "scripts/ci/replay-migrations.sh"), "utf8").split("for f in $(ls supabase/migrations")[0];
     const made = [...gate.matchAll(/^\s*CREATE TABLE auth\.(\w+) \(/gm)].map((m) => m[1]);
-    // The three the gate already replayed migrations over before 2026-12-26.
-    expect([...read].filter((t) => !made.includes(t)).sort(), "add a stand-in to scripts/ci/replay-migrations.sh").toEqual(["identities", "sessions", "users"]);
+    // users is the image's own. identities is read only from plpgsql (the next test holds it to that).
+    expect([...read].filter((t) => !made.includes(t)).sort(), "add a stand-in to scripts/ci/replay-migrations.sh").toEqual(["identities", "users"]);
+    // The image's auth.users stops before these; the auth server adds them on real Supabase.
+    for (const c of ["deleted_at", "banned_until", "is_anonymous"]) expect(gate).toContain(`ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS ${c} `);
   });
 
-  it("nothing the gate runs or checks at once reads the two auth tables it lacks", () => {
-    // auth.sessions and auth.identities pass above only because a plpgsql body is not looked up until it is called. A SQL
+  it("nothing the gate runs or checks at once reads the auth table it lacks", () => {
+    // auth.identities passes above only because a plpgsql body is not looked up until it is called. A SQL
     // function, a policy, a view, a DO block or a plain statement is looked up as the migration runs, and stops the gate.
     const lateBound = /CREATE (?:OR REPLACE )?FUNCTION(?:(?!\$\w*\$)[\s\S])*?\bLANGUAGE plpgsql\b(?:(?!\$\w*\$)[\s\S])*?AS (\$\w*\$)[\s\S]*?\1/gi;
-    const readsNow = (code: string) => /\bauth\.(?:sessions|identities)\b/.test(code.replace(lateBound, ""));
-    const fn = (lang: string) => `CREATE FUNCTION public.f() RETURNS int LANGUAGE ${lang} AS $x$ SELECT 1 FROM auth.sessions $x$;`;
+    const readsNow = (code: string) => /\bauth\.identities\b/.test(code.replace(lateBound, ""));
+    const fn = (lang: string) => `CREATE FUNCTION public.f() RETURNS int LANGUAGE ${lang} AS $x$ SELECT 1 FROM auth.identities $x$;`;
     expect([fn("plpgsql"), fn("sql"), fn("plpgsql") + fn("sql"), "CREATE POLICY p ON t USING (EXISTS (SELECT 1 FROM auth.identities));"].map(readsNow))
       .toEqual([false, true, true, true]);
     expect(files.filter((f) => readsNow(f.code)).map((f) => f.name)).toEqual([]);

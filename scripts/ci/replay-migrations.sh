@@ -139,6 +139,26 @@ EXCEPTION WHEN OTHERS THEN
   RAISE NOTICE 'auth.mfa_factors stand-in skipped: %', SQLERRM;
 END $$;
 
+-- 4d. auth.sessions stand-in, for the same reason.
+--
+-- public.win_back_recipients() (20261226052724) is a SQL function that
+-- reads when a member was last here. Older functions read the table
+-- from plpgsql, which is not looked up until it runs. The replay runs
+-- on an empty database, so only the columns matter.
+DO $$ BEGIN
+  IF to_regclass('auth.sessions') IS NULL THEN
+    CREATE TABLE auth.sessions (
+      id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+      user_id uuid NOT NULL,
+      created_at timestamptz,
+      updated_at timestamptz,
+      refreshed_at timestamp
+    );
+  END IF;
+EXCEPTION WHEN OTHERS THEN
+  RAISE NOTICE 'auth.sessions stand-in skipped: %', SQLERRM;
+END $$;
+
 -- 5. auth.users column shims (older image schemas).
 DO $$ BEGIN
   ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS email_confirmed_at timestamptz;
@@ -146,6 +166,10 @@ DO $$ BEGIN
   ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS phone_confirmed_at timestamptz;
   ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS raw_user_meta_data jsonb DEFAULT '{}'::jsonb;
   ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS raw_app_meta_data jsonb DEFAULT '{}'::jsonb;
+  -- The auth server adds these on real Supabase; the image's own table stops before them.
+  ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS deleted_at timestamptz;
+  ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS banned_until timestamptz;
+  ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS is_anonymous boolean NOT NULL DEFAULT false;
 EXCEPTION WHEN OTHERS THEN
   RAISE NOTICE 'auth.users column shim skipped: %', SQLERRM;
 END $$;

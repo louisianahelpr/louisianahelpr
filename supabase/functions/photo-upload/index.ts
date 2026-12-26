@@ -2,6 +2,7 @@ import { serve } from "../_shared/buildStamp.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { checkRateLimit } from "../_shared/rate-limit.ts";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
 import { rpcNotDeployed } from "../_shared/rpcNotDeployed.ts";
 import { cleanMedia } from "../_shared/photoMetadata.ts";
@@ -70,7 +71,7 @@ serve(async (req) => {
     const asMember = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", {
       global: { headers: { Authorization: authHeader } },
     });
-    const { data: auth, error: authError } = await asMember.auth.getUser(authHeader.replace(/^Bearer\s+/i, ""));
+    const { data: auth, error: authError } = await getUserTwoStep(asMember, authHeader);
     if (authError && !refusedSignIn(authError.status)) {
       console.error("[photo-upload] sign-in could not be checked:", authError.status, authError.message);
       return notHere();

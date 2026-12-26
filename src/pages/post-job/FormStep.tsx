@@ -98,6 +98,7 @@ export function FormStep({ form }: FormStepProps) {
     // Ticking "Flexible Schedule" IS the answer to this question, so keeping
     // the label here left the CTA demanding a field the form no longer wants.
     else if (!form.startTime && !form.isFlexibleSchedule) logisticsBlock = t("postJob.pickStart");
+    else if (form.isRecurring && form.recurrenceDays.length === 0) logisticsBlock = t("postJob.pickRepeatDay"); // JOBS-06
     // JOB-072: a phone number or email in the materials or access notes (the server refuses those at Pay).
     else if (form.notesLeak) logisticsBlock = t("postJob.removeContact");
     // The schedule is filled in but has already gone by. This branch is why
@@ -346,8 +347,6 @@ export function FormStep({ form }: FormStepProps) {
             detailsComplete={form.detailsComplete}
             credentialTier={form.credentialTier}
             setCredentialTier={form.setCredentialTier}
-            taxKind={form.taxKind}
-            setTaxKind={form.setTaxKind}
             requirePhotoProof={form.requirePhotoProof}
             setRequirePhotoProof={form.setRequirePhotoProof}
             scopeVideoUrl={form.scopeVideoPreviewUrl}
@@ -457,7 +456,7 @@ export function FormStep({ form }: FormStepProps) {
                 )}
                 {/* Owner 11-20: the fair price hint, near-you real jobs or a typical range (get_fair_price_hint). */}
                 {form.category && (
-                  <PriceGuidanceCard category={form.category} budget={form.budgetNum} onUse={(d) => form.setBudget(String(d))} />
+                  <PriceGuidanceCard category={form.category} budget={form.budgetNum} crewSize={form.isGroupJob ? parseInt(form.helpersNeeded) || 2 : 1} onUse={(d) => form.setBudget(String(d))} />
                 )}
               </>
             ) : undefined}

@@ -7,18 +7,18 @@ import { getLang } from "@/lib/i18n/language";
 
 /** How long until the job, for the confirm dialog. */
 export function confirmUrgencyText(hoursUntilJob: number): string {
-  if (hoursUntilJob <= 0) return "Job date has passed";
-  if (hoursUntilJob < 24) return "less than 24 hours";
+  if (hoursUntilJob <= 0) return wordInLang("jw.cf.datePassed", "Job date has passed");
+  if (hoursUntilJob < 24) return wordInLang("jw.cf.under24", "less than 24 hours");
   const h = Math.round(hoursUntilJob);
-  return `${h} hour${h !== 1 ? "s" : ""}`;
+  return h === 1 ? wordInLang("jw.cf.hour1", "1 hour") : wordInLang("jw.cf.hoursN", `${h} hours`, { n: h });
 }
 
 /** "Thursday, October 22, 2037 at 9:00 AM": the day being confirmed, and the time when the job has one. */
 export function confirmScheduledFor(jobDate: Date, timeLabel: string | null): string {
   // timeLabel is jobStartTimeLabel(start_time) (the one rule, jobStartTimeClass): a Louisiana wall-clock "9:00 AM";
   // nothing for a flexible or unset time (the old toLocaleTimeString path also printed nothing then).
-  const at = timeLabel && timeLabel !== FLEXIBLE_TIME_LABEL ? ` at ${timeLabel}` : "";
-  return `${jobDate.toLocaleDateString("en-US", { timeZone: JOB_TIMEZONE, weekday: "long", month: "long", day: "numeric", year: "numeric" })}${at}`;
+  const at = timeLabel && timeLabel !== FLEXIBLE_TIME_LABEL ? `${wordInLang("jh.ap.at", " at ")}${timeLabel}` : "";
+  return `${jobDate.toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { timeZone: JOB_TIMEZONE, weekday: "long", month: "long", day: "numeric", year: "numeric" })}${at}`;
 }
 
 /**

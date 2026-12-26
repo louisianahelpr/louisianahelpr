@@ -21,7 +21,7 @@
  * @mutate src/pages/quotes/QuoteRequestPage.tsx | (agreed && (!request.job_id \|\| paid.data === "not_paid")) | (agreed && !request.job_id)
  * @mutate src/pages/quotes/QuoteRequestPage.tsx | (agreed && (!request.job_id \|\| paid.data === "not_paid")) | (agreed)
  * @mutate src/components/quotes/QuoteAnswerControls.tsx |   return n >= MIN_QUOTE_DOLLARS && n <= MAX_QUOTE_DOLLARS ? n : null; |   return n;
- * @mutate src/pages/quotes/SendQuotePage.tsx |   const ready = dollarsTyped != null && note.trim().length > 0 && when.trim().length > 0 && !uploading; |   const ready = !uploading;
+ * @mutate src/pages/quotes/SendQuotePage.tsx |   const ready = dollarsTyped != null && note.trim().length > 0 && !uploading\n |   const ready = !uploading\n
  * @mutate src/pages/quotes/QuoteRequestPage.tsx |   const bookedJobId = request && (request.status === "agreed" \|\| request.status === "closed") ? request.job_id : null; |   const bookedJobId = request?.status === "agreed" ? request.job_id : null;
  * @mutate src/pages/quotes/QuoteRequestPage.tsx |     mutationFn: () => pay(bookedJobId as string, { feeQuote, returnPath: requestReturnPath(id) }), |     mutationFn: () => bookAcceptedQuote(id),
  * @mutate src/pages/quotes/QuoteRequestPage.tsx |             Book and pay\n |             Book and pay {dollars(accepted.price_cents)}\n
@@ -143,13 +143,13 @@ function at(path: string, el: React.ReactNode, route = path.split("?")[0]) {
 }
 
 const REQ = {
-  id: "r1", title: "Paint the back fence", category: "painting", date_needed: jobLocalDateISO(9), parish: "East Baton Rouge",
+  id: "r1", title: "Paint the back fence", category: "painting", date_needed: "2032-12-28", start_time: "09:00:00", parish: "East Baton Rouge",
   window_hours: 48, quotes_close_at: new Date(Date.now() + 30 * 3_600_000).toISOString(), status: "open", job_id: null,
   quote_count: 2, created_at: "2026-10-15T10:00:00Z",
 };
 const QUOTE = {
   id: "q1", quoter_id: "u2", quoter_name: "Dana", quoter_avatar_url: null, price_cents: 25000,
-  note: "Two coats, I bring the paint", available_note: "Saturday morning", photo_paths: ["u2/quotes/a.jpg"],
+  note: "Two coats, I bring the paint", available_note: "Tue, Dec 28 at 9:00 AM", available_date: null as string | null, available_start_time: null as string | null, photo_paths: ["u2/quotes/a.jpg"],
   last_offer_side: "quoter", respond_until: new Date(Date.now() + 40 * 3_600_000).toISOString(), status: "pending",
   offers: [{ by: "quoter", price_cents: 25000, note: "Two coats", at: "2026-10-15T10:00:00Z" }], created_at: "2026-10-15T10:00:00Z",
 };
@@ -264,7 +264,7 @@ describe("the poster's quotes on a request", () => {
     state.rpc.respond_to_job_quote = "accepted";
     at("/quotes/request/r1", <QuoteRequestPage />, "/quotes/request/:id");
     expect(await screen.findByText("Two coats, I bring the paint")).toBeInTheDocument();
-    expect(screen.getByText("Can do it: Saturday morning")).toBeInTheDocument();
+    expect(screen.getByText("Can do it: Tue, Dec 28 at 9:00 AM")).toBeInTheDocument();
     expect(screen.getByAltText("Past work")).toHaveAttribute("src", "https://cdn/u2/quotes/a.jpg");
     expect(screen.getByRole("button", { name: "Counter" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Decline" })).toBeInTheDocument();
@@ -280,6 +280,38 @@ describe("the poster's quotes on a request", () => {
     expect(state.calls.find((c) => c.fn === "respond_to_job_quote")?.args).toEqual({
       p_quote_id: "q1", p_action: "accept", p_price_cents: undefined, p_note: undefined,
     });
+  });
+
+  // JOBS-19: what gets booked is named before the yes and beside Book and pay.
+  // @mutate src/components/quotes/quotesUi.tsx | q.available_date ?? request.date_needed | request.date_needed
+  // @mutate src/components/quotes/quotesUi.tsx |   return { when, words: q.available_date \|\| !note \|\| note === when ? null : note }; |   return { when: note, words: null };
+  // @mutate src/pages/quotes/QuoteRequestPage.tsx | <p>Pay now to book it for {when}. The money | <p>Pay now to book it. The money
+  it("says the exact day and time a quote books, for a day the Helpr offered and for a words-only note", async () => {
+    state.rpc.get_my_quote_requests = [REQ];
+    state.rpc.get_quotes_for_request = [
+      { ...QUOTE, available_date: "2033-01-02", available_start_time: "13:00:00", available_note: "Sun, Jan 2 at 1:00 PM" },
+      { ...QUOTE, id: "q2", quoter_name: "Ray Theriot", price_cents: 26000, available_note: "Sunday afternoon" },
+    ];
+    at("/quotes/request/r1", <QuoteRequestPage />, "/quotes/request/:id");
+    expect(await screen.findByText("Can do it: Sun, Jan 2 at 1:00 PM")).toBeInTheDocument();
+    expect(screen.getByText(/Needed Tue, Dec 28 at 9:00 AM/)).toBeInTheDocument();
+    // An older app's words book nothing: labelled as a note, with the day the booking really uses.
+    expect(document.querySelector("[data-quote-words]")?.textContent).toBe("Their note about when: “Sunday afternoon”. This quote still books your day, Tue, Dec 28 at 9:00 AM.");
+    expect(screen.getByRole("region", { name: "Quotes side by side" }).textContent).toMatch(/WhenSun, Jan 2 at 1:00 PMTue, Dec 28 at 9:00 AM/);
+    for (const [price, day] of [["$250", "Sun, Jan 2 at 1:00 PM"], ["$260", "Tue, Dec 28 at 9:00 AM"]]) {
+      fireEvent.click(screen.getByRole("button", { name: `Accept ${price}` }));
+      const ask = await screen.findByRole("alertdialog", { name: `Accept ${price}?` });
+      expect(ask.textContent).toContain(`Then you book and pay for ${day}, and the money is held until the job is done.`);
+      fireEvent.click(within(ask).getByRole("button", { name: "Not yet" }));
+      await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    }
+  });
+
+  it("names the agreed day beside Book and pay", async () => {
+    state.rpc.get_my_quote_requests = [{ ...REQ, status: "agreed", date_needed: "2033-01-02", start_time: "13:00:00" }];
+    state.rpc.get_quotes_for_request = [{ ...QUOTE, status: "accepted", available_date: "2033-01-02", available_start_time: "13:00:00" }];
+    at("/quotes/request/r1", <QuoteRequestPage />, "/quotes/request/:id");
+    expect(await screen.findByText(/^Pay now to book it for Sun, Jan 2 at 1:00 PM\./)).toBeInTheDocument();
   });
 
   // AUD31-63: Decline ended the quote on one tap, with no ask first.
@@ -434,7 +466,7 @@ describe("a job made from a request but not paid yet can always be paid (lh-mone
 });
 
 describe("the quoter's send-a-quote form", () => {
-  it("sends price, note, when and photos only once all three are filled", async () => {
+  it("sends price, note and photos once filled; the poster's own day and time is the answer until another is picked (JOBS-19)", async () => {
     state.rpc.list_open_quote_requests = [OPEN];
     state.rpc.submit_job_quote = "q9";
     state.posterFee = false; // the flat model, as on prod today
@@ -451,12 +483,16 @@ describe("the quoter's send-a-quote form", () => {
     expect(document.querySelector("[data-quote-take-home]")?.textContent).toMatch(/You take home \$107\.30 if this quote is booked/);
     expect(document.querySelector("[data-quote-take-home]")?.textContent).not.toMatch(/fee|%/i);
     fireEvent.change(screen.getByLabelText("What's included"), { target: { value: "Mow, edge and blow" } });
+    // Another day has to be a real one before it can go.
+    fireEvent.click(screen.getByTestId("apply-time-suggest"));
     expect(screen.getByRole("button", { name: "Send quote · $120" })).toBeDisabled();
-    fireEvent.change(screen.getByLabelText("When you can do it"), { target: { value: "Friday after 3" } });
+    fireEvent.change(screen.getByTestId("apply-time-date"), { target: { value: jobLocalDateISO(9) } });
+    fireEvent.change(screen.getByTestId("apply-time-time"), { target: { value: "15:00" } });
     fireEvent.click(screen.getByRole("button", { name: "Send quote · $120" }));
     await waitFor(() => expect(state.calls.some((c) => c.fn === "submit_job_quote")).toBe(true));
     expect(state.calls.find((c) => c.fn === "submit_job_quote")?.args).toEqual({
-      p_request_id: "r9", p_price_cents: 12000, p_note: "Mow, edge and blow", p_available_note: "Friday after 3", p_photo_paths: [],
+      p_request_id: "r9", p_price_cents: 12000, p_note: "Mow, edge and blow", p_available_note: expect.stringMatching(/ at 3:00 PM$/), p_photo_paths: [],
+      p_available_date: jobLocalDateISO(9), p_available_time: "15:00",
     });
   });
 
@@ -512,7 +548,7 @@ describe("Your quotes on My Jobs (the quoter)", () => {
     expect(closed.textContent).toContain("This job has closed.");
     expect(closed.textContent).not.toContain("paid for");
     // The server reads the job's money, not the quote: the migration's CASE is pinned here.
-    const sql = readFileSync(resolve(__dirname, "../../../supabase/migrations/20261021113222_my_quotes_say_bank_payment_pending.sql"), "utf8");
+    const sql = effectiveDefs(resolve(__dirname, "../../../supabase/migrations")).get("get_my_job_quotes")?.stmt ?? "";
     expect(sql).toContain("WHEN public.job_payment_is_funded(j.payment_status) THEN 'paid'");
     expect(sql).toContain("WHEN j.payment_status = 'unpaid' AND j.stripe_payment_intent_id IS NOT NULL");
   });

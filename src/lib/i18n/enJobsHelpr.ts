@@ -55,6 +55,7 @@ export const enJobsHelpr = {
   "jh.f.when.any": "Any time",
   "jh.f.when.today": "Today",
   "jh.f.when.next7": "Next 7 days",
+  "jh.f.chipWithin": "Within {n} mi",
   "jh.f.clearAll": "Clear all",
   "jh.f.close": "Close",
   "jh.f.showJobs": "Show jobs",
@@ -214,6 +215,11 @@ export const enJobsHelpr = {
   "jh.howItWorksLink": "How it works",
   "jh.howItWorksHide": "Hide this tip",
   // OWN-6: the open deliveries on the Jobs list.
+  // JOBS-17: quote requests in the Jobs list.
+  "jh.qr.title": "Name your price",
+  "jh.qr.mark": "Wants quotes",
+  "jh.qr.needed": "Needed {when}",
+  "jh.qr.all": "See all {n}",
   "jh.dlv.title": "Deliveries you can take",
   "jh.dlv.kind": "Delivery",
   "jh.dlv.route": "{from} to {to}",
@@ -276,6 +282,7 @@ export const enJobsHelpr = {
   "jh.offer.ifAccept": "If you accept, you're booked for {when}.",
   "jh.offer.ifAcceptSeries": "If you accept, you're booked for all {n} visits, starting {when}.",
   "jh.offer.next": "Next you add your bank and check your ID with Stripe, one time only. The street address shows here once you're booked.",
+  "jh.offer.nextNoId": "Next you add your bank, one time only. The street address shows here once you're booked.",
   "jh.offer.rules": "You confirm the day before. Cancelling within 24 hours of the start counts as a strike.",
   "jh.offer.perVisitShort": "/visit",
   // Fix queue 12-03 Q3-23 (FTU-1131): the Jobs feed's empty state.
@@ -434,6 +441,7 @@ export const enJobsHelpr = {
   "jh.payout.pausedBody": "The job is yours. Your pay for this job is held safely until your payout account is ready.",
   "jh.payout.finish": "Finish with Stripe",
   // JOB-178 (Q4-58): the Helpr's You're hired sheet (PaymentHeldDialog.tsx).
+  "jh.hired.texts": "Get texts about this job (optional)",
   "jh.hired.title": "You're hired",
   "jh.hired.picked": "{name} picked you.",
   // JOB-178 (Q4-58): the double-booking line on a job card (scheduleClashes.ts).

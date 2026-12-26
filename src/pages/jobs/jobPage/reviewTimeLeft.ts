@@ -27,7 +27,7 @@ export function approveDeadlineMs(job: {
 }
 
 /**
- * "23h 52m left to tap Approve and release or Something's not right, then Helpr support steps in" (FTU-0390), or, once the window passed, that support
+ * "23h 52m left to check the work ... After that, Helpr support steps in" (FTU-0390), or, once the window passed, that support
  * reaches out. Area 11 M10 (11-18): the line names what the window is FOR, as escrowTiming.ts THE RULE says it (rule 2:
  * neither approved nor asked for a change within APPROVAL_WINDOW_HOURS, support steps in; the money stays held).
  */

@@ -5,7 +5,7 @@ import { userFacingError } from "@/lib/userFacingError";
 import { ContinueDaySheet } from "@/components/jobs/ContinueDaySheet";
 import { MissedReturnSheet } from "@/components/jobs/MissedReturnSheet";
 import { MISSED_LABEL_HELPR, MISSED_LABEL_POSTER, continueDayMissedOpen, fetchOpenMissedReturn } from "@/lib/continueDayMissed";
-import { CONTINUE_DAY_LABEL, answerContinueDay, continueDayAnswer, confirmContinueDay, continueDayAhead, continueDayDoneNote, continueDayLabel, continueDayNextStep, fetchContinueDay, type ContinueDay } from "@/lib/continueDay";
+import { CONTINUE_DAY_LABEL, answerContinueDay, continueDayAnswer, confirmContinueDay, continueDayAhead, continueDayDoneNote, continueDayLabel, continueDayNextStep, continueDayToConfirm, fetchContinueDay, type ContinueDay } from "@/lib/continueDay";
 import type { NextStepValue } from "@/components/ui/NextStep";
 import type { RowAction } from "./JobPageActionRow";
 import type { PagePrimary } from "./posterPageActions";
@@ -133,7 +133,7 @@ export function useContinueDayActions({
       helprLead = { key: "continue-accept", label: answer.accept, go: () => void run(() => answerContinueDay(row.id, true), answer.accepted)(), disabled: busy };
       helprExtras.push({ key: "continue-decline", label: answer.decline, go: () => void run(() => answerContinueDay(row.id, false), answer.declined)(), disabled: busy });
     }
-    if (row?.status === "set" && !row.helper_confirmed_at) {
+    if (row && continueDayToConfirm(row)) {
       helprLead = { key: "continue-confirm", label: "Confirm I'll be there", go: () => void run(() => confirmContinueDay(row.id), `Confirmed for ${when}.`)(), disabled: busy };
     }
     // Q2593: one name on both sides, the owner's "Not finished? Set a day" (it was "Need another day" here).

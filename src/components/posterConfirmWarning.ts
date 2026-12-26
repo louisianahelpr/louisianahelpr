@@ -7,12 +7,17 @@
  * cancel inside 24 hours pays part of the price to the Helpr (cancellationFee.ts ladder). `otherFirst` is the other
  * person's first name, or null when it is not loaded.
  */
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enJobWorking";
+
 export function posterConfirmWarning(isOwner: boolean, helperConfirmedAt: string | null, otherFirst?: string | null): string {
   const name = otherFirst?.trim().split(/\s+/)[0] || null;
   if (!isOwner) {
-    return `${name ?? "The person who posted it"} is counting on you. If something comes up, tap Cancel job as early as you can. Not showing up, or cancelling within 24 hours of the start, counts as a strike.`;
+    const who = name ?? wordInLang("jw.cf.posterCap", "The person who posted it");
+    return wordInLang("jw.cf.warnHelpr", `${who} is counting on you. If something comes up, tap Cancel job as early as you can. Not showing up, or cancelling within 24 hours of the start, counts as a strike.`, { who });
   }
+  const helpr = name ?? wordInLang("jw.sc.yourHelprLow", "your Helpr");
   return helperConfirmedAt
-    ? `If you cancel within 24 hours of the start, part of the price goes to ${name ?? "your Helpr"} for holding the time.`
-    : "There's no late-cancel fee until your Helpr confirms.";
+    ? wordInLang("jw.cf.warnPoster", `If you cancel within 24 hours of the start, part of the price goes to ${helpr} for holding the time.`, { name: helpr })
+    : wordInLang("jw.cf.noFee", "There's no late-cancel fee until your Helpr confirms.");
 }

@@ -8266,6 +8266,58 @@ export type Database = {
         }
         Relationships: []
       }
+      job_held_date_windows: {
+        Row: {
+          created_at: string
+          first_day: string
+          first_start: string | null
+          job_id: string
+          offered_day: string
+          offered_start: string | null
+          window_end: string
+        }
+        Insert: {
+          created_at?: string
+          first_day: string
+          first_start?: string | null
+          job_id: string
+          offered_day: string
+          offered_start?: string | null
+          window_end: string
+        }
+        Update: {
+          created_at?: string
+          first_day?: string
+          first_start?: string | null
+          job_id?: string
+          offered_day?: string
+          offered_start?: string | null
+          window_end?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "job_held_date_windows_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: true
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_held_date_windows_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: true
+            referencedRelation: "jobs_helper_safe"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "job_held_date_windows_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: true
+            referencedRelation: "open_jobs_browse"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       job_match_queue: {
         Row: {
           attempts: number
@@ -8496,6 +8548,7 @@ export type Database = {
           category: Database["public"]["Enums"]["job_category"]
           close_notice_sent_at: string | null
           created_at: string
+          credential_tier: number
           date_needed: string
           description: string
           estimated_hours: number | null
@@ -8507,8 +8560,10 @@ export type Database = {
           location: string | null
           longitude: number | null
           parish: string | null
+          photos: string[]
           poster_id: string | null
           quotes_close_at: string
+          require_photo_proof: boolean
           start_time: string | null
           status: string
           tax_kind: string | null
@@ -8521,6 +8576,7 @@ export type Database = {
           category?: Database["public"]["Enums"]["job_category"]
           close_notice_sent_at?: string | null
           created_at?: string
+          credential_tier?: number
           date_needed: string
           description: string
           estimated_hours?: number | null
@@ -8532,8 +8588,10 @@ export type Database = {
           location?: string | null
           longitude?: number | null
           parish?: string | null
+          photos?: string[]
           poster_id?: string | null
           quotes_close_at: string
+          require_photo_proof?: boolean
           start_time?: string | null
           status?: string
           tax_kind?: string | null
@@ -8546,6 +8604,7 @@ export type Database = {
           category?: Database["public"]["Enums"]["job_category"]
           close_notice_sent_at?: string | null
           created_at?: string
+          credential_tier?: number
           date_needed?: string
           description?: string
           estimated_hours?: number | null
@@ -8557,8 +8616,10 @@ export type Database = {
           location?: string | null
           longitude?: number | null
           parish?: string | null
+          photos?: string[]
           poster_id?: string | null
           quotes_close_at?: string
+          require_photo_proof?: boolean
           start_time?: string | null
           status?: string
           tax_kind?: string | null
@@ -8593,7 +8654,9 @@ export type Database = {
       }
       job_quotes: {
         Row: {
+          available_date: string | null
           available_note: string
+          available_start_time: string | null
           created_at: string
           id: string
           last_offer_side: string
@@ -8609,7 +8672,9 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          available_date?: string | null
           available_note: string
+          available_start_time?: string | null
           created_at?: string
           id?: string
           last_offer_side?: string
@@ -8625,7 +8690,9 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          available_date?: string | null
           available_note?: string
+          available_start_time?: string | null
           created_at?: string
           id?: string
           last_offer_side?: string
@@ -10927,8 +10994,9 @@ export type Database = {
           attempts: number
           created_at: string
           id: string
-          job_id: string
+          job_id: string | null
           notify_at: string
+          quote_request_id: string | null
           retry_after: string | null
           user_id: string
         }
@@ -10936,8 +11004,9 @@ export type Database = {
           attempts?: number
           created_at?: string
           id?: string
-          job_id: string
+          job_id?: string | null
           notify_at: string
+          quote_request_id?: string | null
           retry_after?: string | null
           user_id: string
         }
@@ -10945,12 +11014,20 @@ export type Database = {
           attempts?: number
           created_at?: string
           id?: string
-          job_id?: string
+          job_id?: string | null
           notify_at?: string
+          quote_request_id?: string | null
           retry_after?: string | null
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "parish_match_alert_queue_quote_request_id_fkey"
+            columns: ["quote_request_id"]
+            isOneToOne: false
+            referencedRelation: "job_quote_requests"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "parish_match_alert_queue_job_id_fkey"
             columns: ["job_id"]
@@ -19615,6 +19692,7 @@ export type Database = {
       create_quote_request: {
         Args: {
           p_category: string
+          p_credential_tier?: number
           p_date_needed: string
           p_description: string
           p_estimated_hours?: number
@@ -19622,6 +19700,8 @@ export type Database = {
           p_location?: string
           p_longitude?: number
           p_parish?: string
+          p_photos?: string[]
+          p_require_photo_proof?: boolean
           p_start_time?: string
           p_tax_kind?: string
           p_title: string
@@ -22188,6 +22268,7 @@ export type Database = {
       get_my_job_quotes: {
         Args: never
         Returns: {
+          available_date: string
           available_note: string
           created_at: string
           date_needed: string
@@ -22201,6 +22282,7 @@ export type Database = {
           price_cents: number
           request_id: string
           respond_until: string
+          start_time: string
           status: string
           title: string
         }[]
@@ -22216,6 +22298,7 @@ export type Database = {
           parish: string
           quote_count: number
           quotes_close_at: string
+          start_time: string
           status: string
           title: string
           window_hours: number
@@ -22271,7 +22354,9 @@ export type Database = {
       get_quotes_for_request: {
         Args: { p_request_id: string }
         Returns: {
+          available_date: string
           available_note: string
+          available_start_time: string
           created_at: string
           id: string
           last_offer_side: string
@@ -22292,6 +22377,10 @@ export type Database = {
       }
       job_match_email_should_wait: {
         Args: { p_user_id: string }
+        Returns: boolean
+      }
+      job_day_can_be_booked: {
+        Args: { p_day: string; p_start: string }
         Returns: boolean
       }
       job_offer_cutoff: {
@@ -22510,6 +22599,10 @@ export type Database = {
       deliver_job_match: { Args: { p_id: string }; Returns: boolean }
       deliver_parish_match_alert: {
         Args: { p_job_id: string; p_user_id: string }
+        Returns: boolean
+      }
+      deliver_quote_request_alert: {
+        Args: { p_request_id: string; p_user_id: string }
         Returns: boolean
       }
       deliver_saved_search_alert: {
@@ -23732,6 +23825,7 @@ export type Database = {
         Returns: {
           category: string
           created_at: string
+          credential_tier: number
           date_needed: string
           description: string
           estimated_hours: number
@@ -23742,6 +23836,7 @@ export type Database = {
           my_quote_id: string
           my_quote_status: string
           parish: string
+          photos: string[]
           quotes_close_at: string
           start_time: string
           title: string
@@ -24225,6 +24320,13 @@ export type Database = {
           p_user: string
         }
         Returns: undefined
+      }
+      quote_request_announceable_to: {
+        Args: {
+          p_request: Database["public"]["Tables"]["job_quote_requests"]["Row"]
+          p_user_id: string
+        }
+        Returns: boolean
       }
       quote_require_member: { Args: never; Returns: string }
       rate_limit_hit: {
@@ -26462,7 +26564,9 @@ export type Database = {
       start_underfilled_crews: { Args: never; Returns: number }
       submit_job_quote: {
         Args: {
+          p_available_date?: string
           p_available_note: string
+          p_available_time?: string
           p_note: string
           p_photo_paths?: string[]
           p_price_cents: number

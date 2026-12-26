@@ -9,6 +9,7 @@
  * @mutate src/lib/jobColumns.ts | "tax_kind", "date_window_end"] as const; | "tax_kind"] as const;
  * @mutate src/components/job/JobFaceMeta.tsx |     day: job.date_needed ? jobDayLabelShort(days) : null, |     day: job.date_needed ? formatJobDate(job.date_needed) : null,
  */
+import { migrationFiles } from "@/test/helpers/effectiveFunctionDefs";
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { readdirSync, trackedFiles } from "@/test/helpers/trackedFiles";
@@ -55,7 +56,8 @@ describe("Q2408 job date window", () => {
     const hits = files.filter((f) => /formatJobDate\(\s*job\??\.date_needed\s*\)/.test(blankComments(readFileSync(f, "utf8"))));
     // ApplyTimeQuestion asks "Does <first day> work?" on purpose, and only after hasDateWindow says it is a window.
     // @two-way src/lib/jobDateWindow.test.ts:stale allowlist entry (no longer prints the first day)
-    const ALLOWED = ["src/components/dashboard/applyConfirmDialog/ApplyTimeQuestion.tsx"];
+    // ResponseDeadlineDialog (JOBS-03): a hire books the first day only, so the sheet names it and says so under it.
+    const ALLOWED = ["src/components/dashboard/applyConfirmDialog/ApplyTimeQuestion.tsx", "src/components/ResponseDeadlineDialog.tsx"];
     for (const f of ALLOWED) expect(hits, `${f}: stale allowlist entry (no longer prints the first day), remove it`).toContain(f);
     for (const f of ALLOWED) expect(readFileSync(f, "utf8")).toMatch(/hasDateWindow\(job\) \? formatJobDate\(job\.date_needed\)/);
     expect(hits.filter((f) => !ALLOWED.includes(f))).toEqual([]);
@@ -79,7 +81,8 @@ describe("Q2408 job date window", () => {
     expect(JOB_READABLE_COLUMN_LIST as readonly string[]).not.toContain("date_window_end");
     expect(JOB_COLUMNS_AHEAD_OF_DB as readonly string[]).toContain("date_window_end");
     expect(BROWSE_VIEW_COLUMNS_AHEAD_OF_DB as readonly string[]).toContain("date_window_end");
-    const mig = readFileSync("supabase/migrations/20261104073000_jobs_date_window_end.sql", "utf8");
-    expect(mig).toMatch(/GRANT SELECT \(date_window_end\) ON public\.jobs TO authenticated;/);
+    const all = migrationFiles("supabase/migrations").map((f) => readFileSync(`supabase/migrations/${f}`, "utf8"));
+    expect(all.length).toBeGreaterThan(2000);
+    expect(all.join("\n")).toMatch(/GRANT SELECT \(date_window_end\) ON public\.jobs TO authenticated;/);
   });
 });

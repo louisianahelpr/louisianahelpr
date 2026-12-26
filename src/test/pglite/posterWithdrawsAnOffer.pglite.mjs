@@ -79,7 +79,7 @@ CREATE TABLE public.jobs (id uuid PRIMARY KEY, customer_id uuid, helper_id uuid,
   date_needed date, start_time time, estimated_hours numeric, is_flexible_schedule boolean, location text, parish text, zip_code text,
   description text, category text, special_requirements text, photos text[], scope_video_url text, require_photo_proof boolean,
   budget numeric, pricing_mode text, is_urgent boolean, urgent_fee numeric, is_recurring boolean, recurrence_interval text,
-  recurrence_days int[], recurrence_weeks int, recurrence_end_date date, series_split_ok boolean, materials_note text);
+  recurrence_days int[], recurrence_weeks int, recurrence_end_date date, series_split_ok boolean, materials_note text, no_show_reported_at timestamptz, date_window_end date);
 CREATE TABLE public.applications (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), job_id uuid, helper_id uuid, status text, closed_reason text,
   CONSTRAINT applications_closed_reason_check
     CHECK (closed_reason IS NULL OR closed_reason IN ('job_cancelled', 'party_blocked', 'offer_expired', 'not_confirmed', 'no_show', 'helper_cancelled')));
@@ -93,6 +93,9 @@ CREATE TABLE public.job_accept_pending (job_id uuid PRIMARY KEY, helper_id uuid 
 CREATE TABLE public.backout_notices (job_id uuid, user_id uuid, actor_name text, backout_kind text);
 CREATE FUNCTION public.member_display_name(text, text) RETURNS text LANGUAGE sql AS $f$ SELECT COALESCE($1, $2) $f$;
 CREATE FUNCTION public.backout_notice_text(p_kind text, p_actor text, p_title text, OUT title text, OUT message text)
+  LANGUAGE sql AS $f$ SELECT p_kind, coalesce(p_actor, '') || ' ' || coalesce(p_title, '') $f$;
+CREATE FUNCTION public.job_reopen_state(uuid) RETURNS text LANGUAGE sql AS $f$ SELECT 'late' $f$;
+CREATE FUNCTION public.backout_notice_text_now(p_kind text, p_actor text, p_title text, p_visit date, p_state text, OUT title text, OUT message text)
   LANGUAGE sql AS $f$ SELECT p_kind, coalesce(p_actor, '') || ' ' || coalesce(p_title, '') $f$;
 CREATE FUNCTION public.send_backout_email(uuid, uuid, text, text, text) RETURNS void LANGUAGE sql AS $f$ SELECT $f$;
 INSERT INTO public.profiles VALUES ('${POSTER}', 'Dana Poster'), ('${HELPR}', 'Eli Helpr'), ('${OTHER}', 'Rae Other');

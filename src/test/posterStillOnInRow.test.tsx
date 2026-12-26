@@ -17,7 +17,7 @@
  * @mutate src/pages/posts/postedJobCard/steps/ScheduledStep.tsx |         {job.status === "accepted" && job.helper_confirmed_at && ( |         {false && (
  * @mutate src/components/JobConfirmation.tsx |     if (variant === "inline" && isOwner) { |     if (false) {
  * @mutate src/components/JobConfirmation.tsx |       ) : null\n      /* Poster confirmed: NO greyed | ) : isOwner ? <JobStepPrimaryButton icon={CheckCircle2} label="Confirm they've arrived" disabled onClick={() => {}} /> : null\n      /* Poster confirmed: NO greyed
- * @mutate src/components/job-card/NudgeConfirmLink.tsx |               setResult(NUDGE_RESULT[String(data)] ?? NUDGE_RESULT.sent); |               toast.success(NUDGE_RESULT.sent);
+ * @mutate src/components/job-card/NudgeConfirmLink.tsx |               setResult((NUDGE_RESULT[String(data)] ?? NUDGE_RESULT.sent)()); |               toast.success(NUDGE_RESULT.sent());
  * @mutate src/components/JobConfirmation.tsx |   if (variant === "inline" && isOwner && (helperOnTheWayAt \|\| helperArrivedAt)) return null; |   if (variant === "inline" && isOwner && helperArrivedAt) return null;
  * @mutate src/components/job-card/jobStatusLine.ts |   confirmed: { detail: "You're scheduled" }, |   confirmed: { detail: "You're booked" },
  */
@@ -155,7 +155,7 @@ describe("on the way: no greyed arrival button, nothing above the profile", () =
     expect(screen.queryAllByRole("button", { name: /Confirm they('ve)? arrived/i })).toHaveLength(0);
     expect(row().contains(screen.getByRole("button", { name: /^Message / }))).toBe(true);
     expect(screen.queryByText(/Still on for this one\?/)).toBeNull();
-    expect(screen.getAllByText(/You'll confirm once they say they've arrived/)).toHaveLength(1);
+    expect(screen.getAllByText(/We'll ask you to confirm only if their phone can't show they're there/)).toHaveLength(1);
   });
 
   // The row a poster sees between the Helpr's On My Way tap and the status
@@ -201,7 +201,7 @@ describe("the Nudge line", () => {
     rpcResult.data = "too_soon";
     render(<NudgeConfirmLink jobId="job-1" otherLabel="Your Helpr" />);
     fireEvent.click(screen.getByRole("button", { name: "Nudge" }));
-    await waitFor(() => expect(screen.getByText(/Nudged recently/)).toBeTruthy());
+    await waitFor(() => expect(screen.getByText(/You nudged them recently/)).toBeTruthy());
   });
 });
 

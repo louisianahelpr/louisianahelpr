@@ -14,7 +14,7 @@
 // @mutate src/content/sponsorPage.ts | your sign-up wasn't saved. | your sign-up was NOT saved.
 // @mutate src/pages/profile/Receipts.tsx | "Card cost from one of your jobs, after our team's decision" | "Amount owed from a job you were ruled at fault on"
 // @mutate src/pages/auth/SignupPending.tsx | toast.error(wl("forgot.tooMany", AUTH_RATE_LIMIT_MESSAGE)); | toast.error("Too many requests — try again in a minute.");
-// @mutate src/lib/i18n/enJobLines.ts | "jl.approveLeftV2": "{left} left to tap Approve and release or Something's not right. Your money stays held until you approve.", | "jl.approveLeftV2": "{left} left, then Helpr support steps in",
+// @mutate src/lib/i18n/enJobLines.ts | "jl.approveLeftV2": "{left} left to check the work. Tap Approve, or open More options if something's not right. After that, Helpr support steps in. Your money stays held until you approve.", | "jl.approveLeftV2": "{left} left, then Helpr support steps in",
 // @mutate src/pages/jobs/jobPage/JobPageParts.tsx | `Paid. Your Helpr's pay goes out ${payoutWhen(at)}.` | `Paid and released to your Helpr. Their pay goes out ${payoutWhen(at)}.`
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
@@ -69,7 +69,7 @@ describe("area 11 gap-closer copy", () => {
   });
   it("M10: the approve window says it is for approving or asking for a change", () => {
     const now = Date.parse("2026-11-18T12:00:00Z");
-    expect(reviewTimeLeft(now + (23 * 60 + 39) * 60_000, now)).toBe("23h 39m left to tap Approve and release or Something's not right. Your money stays held until you approve.");
+    expect(reviewTimeLeft(now + (23 * 60 + 39) * 60_000, now)).toBe("23h 39m left to check the work. Tap Approve, or open More options if something's not right. After that, Helpr support steps in. Your money stays held until you approve.");
   });
   it("L3: the released line never says 'released' before the pay goes out", () => {
     expect(files.parts).not.toMatch(/Paid and released/);

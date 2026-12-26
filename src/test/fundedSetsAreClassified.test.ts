@@ -25,7 +25,7 @@
  * @mutate supabase/migrations/20261027185146_card_hold_at_post.sql | IF NOT public.job_payment_is_listed(v_payment_status) THEN | IF NOT public.job_payment_is_funded(v_payment_status) THEN
  * @mutate supabase/functions/_shared/accountPurge.ts |   "payment_status.in.(escrow,payout_pending,held)"; |   "payment_status.in.(escrow,payout_pending)";
  * @mutate supabase/functions/instant-job-match/index.ts |     const FUNDED_PAYMENT_STATUSES = [...LISTED_PAYMENT_STATUSES]; |     const FUNDED_PAYMENT_STATUSES = ["escrow", "payout_pending", "released"];
- * @mutate supabase/migrations/20261102103429_poster_withdraws_an_offer.sql |   v_listed := public.job_payment_is_listed(v_job.payment_status); |   v_listed := v_job.payment_status = 'escrow';
+ * @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql |   v_listed := public.job_payment_is_listed(v_job.payment_status); |   v_listed := v_job.payment_status = 'escrow';
  *
  * Q2448 (finding: lh-money-escrow@756b4e7602#8): the NEGATED form too. A "never paid" list (unpaid / abandoned /
  * failed: a status array or Set, a comparison chain, or a PostgREST .or() filter) decides 'held' by leaving it out
@@ -58,6 +58,8 @@ const LISTED = [
   // 20261221203040: reminds a Helpr of a direct offer waiting on a listed job, held included; every other step reads
   // only escrow, and it moves no money.
   "sweep_jobs_needs_you_reminders",
+  // JOBS-12 (20261226064431): tells the applicants it puts back that a listed job is open again, held included; moves no money.
+  "reopen_filled_applications",
   // JOB-582 (20261221201001): the admin tab's flagged count skips a job that is not listed (read only), held included.
   "admin_flagged_job_count",
   "open_jobs_browse", "get_ranked_open_jobs", "get_open_jobs_for_map", "get_public_open_jobs", "job_announceable_to",

@@ -5,8 +5,8 @@
  * and tells the poster every cent comes back. Behaviour (real Postgres, RED on the old body):
  * src/test/pglite/helprAbortAfterStartFullRefund.pglite.mjs.
  *
- * @mutate supabase/migrations/20261222200204_dropped_after_start_poster_has_24_hours.sql |          no_show_reported_at = CASE WHEN v_after_start THEN now() ELSE no_show_reported_at END, |          no_show_reported_at = no_show_reported_at,
- * @mutate supabase/migrations/20261222200204_dropped_after_start_poster_has_24_hours.sql |          closed_reason = 'helper_cancelled' |          closed_reason = NULL
+ * @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql |          no_show_reported_at = CASE WHEN v_after_start THEN now() ELSE no_show_reported_at END, |          no_show_reported_at = no_show_reported_at,
+ * @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql |          closed_reason = 'helper_cancelled' |          closed_reason = NULL
  */
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";

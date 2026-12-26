@@ -539,14 +539,14 @@ test.describe.serial("marketplace chain", () => {
       // The sheet is titled "Hire <first name>" (hireBoard29: DialogHero title={`Hire ${them}`}),
       // and the deadline is its "Response deadline" picker. e2e-journeys 41621990983 (both
       // legs) waited for the retired "Set a response deadline" heading while this sheet was open.
-      const sheet = pp.getByRole("dialog").filter({ has: pp.getByRole("heading", { name: /^Hire / }) });
+      const sheet = pp.getByRole("dialog").filter({ has: pp.getByRole("heading", { name: /^Offer the job to / }) });
       await expect(sheet, "the hire sheet did not open").toBeVisible({ timeout: 20_000 });
       await expect(sheet.getByRole("combobox", { name: "Response deadline" }), "the hire sheet asks for no response deadline").toBeVisible();
       // FTU-0260: the optional message opens from its link.
       await sheet.getByRole("button", { name: /Add a message/ }).click();
       await sheet.getByPlaceholder(/Say something to/).fill(`Offer for ${RUN}: see you Tuesday.`);
       await journey.milestone(pp, "offer-sheet");
-      await sheet.getByRole("button", { name: /^Hire / }).click();
+      await sheet.getByRole("button", { name: "Send offer" }).click();
       await expect(sheet, "the hire sheet is still open after Hire").toBeHidden({ timeout: 20_000 });
       await assertHealthy(pp, "offer sent");
       await journey.milestone(pp, "offer-sent");

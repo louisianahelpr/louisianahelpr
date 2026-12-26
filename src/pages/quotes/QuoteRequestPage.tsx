@@ -24,6 +24,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import AppPage from "@/components/AppPage";
 import UserAvatar from "@/components/UserAvatar";
+import { ApplicantNewTag, ApplicantTrustLine } from "@/components/TrustLine";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Input } from "@/components/ui/input";
@@ -43,8 +44,10 @@ import {
   type RequestQuote,
 } from "@/lib/quotes/api";
 import { quoteErrorMessage } from "@/lib/quotes/errors";
+import { jobStartTimeLabel } from "@/lib/jobDate";
 import { useEscrowPay, type EscrowPay } from "@/components/payments/useEscrowPay";
 import { useFeature } from "@/hooks/useFeature";
+import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import { buildFeeQuote, type JobFeeQuote } from "@/lib/jobCheckout";
 
 /**
@@ -58,28 +61,42 @@ function useQuoteFeeQuote(): JobFeeQuote {
   return buildFeeQuote({ switchOn: posterFeeOn });
 }
 import { QuotesSideBySide } from "@/components/quotes/QuotesSideBySide";
-import { QUOTE_STATUS_LABEL, QuotesGate, QuotesNotice, REQUEST_STATUS_LABEL, dayLabel, timeLeft } from "@/components/quotes/quotesUi";
+import { QUOTE_STATUS_LABEL, QuotesGate, QuotesNotice, REQUEST_STATUS_LABEL, dayTimeLabel, quoteBooks, timeLeft } from "@/components/quotes/quotesUi";
 import { QUOTE_HOMES } from "@/lib/quotes/homes";
 import { OfferThread, QuoteAnswerControls, parseWholeDollars } from "@/components/quotes/QuoteAnswerControls";
 
 const TITLE = "Quotes for your job";
 
-function QuoteCard({ quote, requestOpen, requestId }: { quote: RequestQuote; requestOpen: boolean; requestId: string }) {
+function QuoteCard({ quote, quoterIds, requestOpen, request }: { quote: RequestQuote; quoterIds: string[]; requestOpen: boolean; request: MyQuoteRequest }) {
+  const { when, words } = quoteBooks(quote, request);
+  const name = formatName(quote.quoter_name, "A member");
   const pending = quote.status === "pending";
   const myTurn = requestOpen && pending && quote.last_offer_side === "quoter";
   return (
     <li className="rounded-2xl border border-border bg-card p-4">
       <div className="flex items-start justify-between gap-3">
-        <div className="flex min-w-0 items-center gap-3">
+        {/* JOBS-21: who is behind the price: their record and their profile, as on an applicant's card. */}
+        <Link to={memberProfilePath(quote.quoter_id)} aria-label={`See ${name}'s profile`} data-quoter-profile="" className="flex min-h-11 min-w-0 items-center gap-3">
           {/* Audit 11-21 (L34): a quoter with no photo was a blank grey circle; applicants show initials. The shared
               avatar (photo, else initials on a colour) as everywhere else. */}
-          <UserAvatar userId={quote.quoter_id} src={quote.quoter_avatar_url} name={formatName(quote.quoter_name, "A member")} pixelSize={40} aria-hidden className="h-10 w-10 shrink-0" />
-          <p className="min-w-0 font-semibold text-foreground break-words">{formatName(quote.quoter_name, "A member")}</p>
-        </div>
+          <UserAvatar userId={quote.quoter_id} src={quote.quoter_avatar_url} name={name} pixelSize={40} aria-hidden className="h-10 w-10 shrink-0" />
+          <span className="flex min-w-0 flex-wrap items-center gap-x-1.5 font-semibold text-foreground break-words underline underline-offset-2">
+            {formatName(quote.quoter_name, "A member")}
+            <ApplicantNewTag helperId={quote.quoter_id} helperIds={quoterIds} />
+          </span>
+        </Link>
         <p className="shrink-0 text-lg font-semibold tabular-nums text-foreground">{dollars(quote.price_cents)}</p>
       </div>
+      <ApplicantTrustLine helperId={quote.quoter_id} helperIds={quoterIds} />
       <p className="mt-2 text-sm text-foreground break-words">{quote.note}</p>
-      <p className="mt-1 text-sm text-muted-foreground break-words">Can do it: {quote.available_note}</p>
+      {words ? (
+        // From an older app: words only, so the booking keeps the poster's own day, and the card says so.
+        <p data-quote-words="" className="mt-1 text-sm text-muted-foreground break-words">
+          Their note about when: “{words}”. This quote still books your day, {when}.
+        </p>
+      ) : (
+        <p className="mt-1 text-sm text-muted-foreground break-words">Can do it: {when}</p>
+      )}
       {quote.photo_paths.length > 0 && (
         <ul className="mt-3 grid grid-cols-4 gap-2" aria-label="Past work photos">
           {quote.photo_paths.map((p) => (
@@ -102,8 +119,8 @@ function QuoteCard({ quote, requestOpen, requestId }: { quote: RequestQuote; req
           quoteId={quote.id}
           priceCents={quote.price_cents}
           acceptLabel={`Accept ${dollars(quote.price_cents)}`}
-          acceptNote="Your other quotes close. Then you book and pay, and the money is held until the job is done."
-          invalidate={[["quotes", "request", requestId], ["quotes", "my-requests"]]}
+          acceptNote={`Your other quotes close. Then you book and pay for ${when}, and the money is held until the job is done.`}
+          invalidate={[["quotes", "request", request.id], ["quotes", "my-requests"]]}
         />
       )}
     </li>
@@ -243,19 +260,21 @@ function RequestView({ id, pay }: { id: string; pay: EscrowPay }) {
   const agreed = request.status === "agreed";
   const ownPrice = request.status === "closed";
   const accepted = quotes.data.find((q) => q.status === "accepted");
+  // Accepting a quote moves the request to the agreed day and time, so this is what gets booked.
+  const when = dayTimeLabel(request.date_needed, jobStartTimeLabel(request.start_time));
 
   return (
     <div className="space-y-4 pb-safe-nav">
       <div>
         <p className="font-semibold text-foreground break-words">{request.title}</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          {REQUEST_STATUS_LABEL[request.status] ?? "Closed"} · Needed {dayLabel(request.date_needed)}
+          {REQUEST_STATUS_LABEL[request.status] ?? "Closed"} · Needed {when}
           {open && timeLeft(request.quotes_close_at) ? ` · ${timeLeft(request.quotes_close_at)}` : ""}
         </p>
       </div>
       {agreed && accepted && !request.job_id && (
         <QuotesNotice title={`You agreed on ${dollars(accepted.price_cents)} with ${formatName(accepted.quoter_name, "this member")}`}>
-          <p>Pay now to book it. The money is held until the job is done. Checkout shows your total before you pay.</p>
+          <p>Pay now to book it for {when}. The money is held until the job is done. Checkout shows your total before you pay.</p>
           <Button type="button" className="mt-3 w-full" disabled={book.isPending} onClick={() => book.mutate()}>
             Book and pay
           </Button>
@@ -264,7 +283,7 @@ function RequestView({ id, pay }: { id: string; pay: EscrowPay }) {
       {bookedJobId && paid.data === "not_paid" && (
         <QuotesNotice title="Not paid yet">
           <p>
-            {ownPrice ? "Pay to post your job." : "Pay to book it."} The money is held until the job is
+            {ownPrice ? "Pay to post your job." : `Pay to book it for ${when}.`} The money is held until the job is
             done. Checkout shows your total before you pay.
           </p>
           <Button type="button" className="mt-3 w-full" disabled={payJob.isPending} onClick={() => payJob.mutate()}>
@@ -292,10 +311,10 @@ function RequestView({ id, pay }: { id: string; pay: EscrowPay }) {
       ) : (
         <>
         {/* Board 115: two or more live quotes, side by side, before the cards you act on. */}
-        <QuotesSideBySide quotes={quotes.data} />
+        <QuotesSideBySide quotes={quotes.data} request={request} />
         <ul className="space-y-3" aria-label="Quotes, lowest price first">
           {quotes.data.map((q) => (
-            <QuoteCard key={q.id} quote={q} requestOpen={open} requestId={id} />
+            <QuoteCard key={q.id} quote={q} quoterIds={quotes.data.map((x) => x.quoter_id)} requestOpen={open} request={request} />
           ))}
         </ul>
         </>

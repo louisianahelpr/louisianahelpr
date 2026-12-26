@@ -15,7 +15,7 @@ import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 export const CONTINUE_DAY_LABEL = "Not finished? Set a day";
 
 export type { ContinueDay } from "./continueDayWords";
-export { continueDayLabel, continueDayNextStep, continueDayAhead, continueDayDoneNote, jobOnContinueDay } from "./continueDayWords";
+export { continueDayLabel, continueDayNextStep, continueDayAhead, continueDayDoneNote, continueDayToConfirm, jobOnContinueDay } from "./continueDayWords";
 export { continueDayAnswer, continueDayHeader } from "./continueDayCardWords";
 export { fetchContinueDay } from "./continueDayReads";
 

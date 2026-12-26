@@ -17,9 +17,11 @@
  * Behaviour: src/test/pglite/quoteHireOnPay.pglite.mjs, the "remind" checks
  * (3/3 FAIL with --remind-before, all pass applied 3x).
  *
- * @mutate supabase/migrations/20261023120308_quote_reminders_by_email.sql |         r.quoter_id, true, r.request_id, NULL, false, 'quote_reminder'); |         r.quoter_id, false, r.request_id, NULL, false, 'quote_reminder');
- * @mutate supabase/migrations/20261023120308_quote_reminders_by_email.sql |                               AND q.quoter_id IS NOT NULL AND q.last_offer_side = 'quoter') |                               AND q.quoter_id IS NOT NULL)
- * @mutate supabase/migrations/20261023120308_quote_reminders_by_email.sql |       CASE WHEN r.too_late AND v_count = 0 |       CASE WHEN false AND v_count = 0
+ * @mutate supabase/migrations/20261226064903_quote_requests_reach_helprs_and_keep_their_terms.sql |         r.quoter_id, true, r.request_id, NULL, false, 'quote_reminder'); |         r.quoter_id, false, r.request_id, NULL, false, 'quote_reminder');
+ * @mutate supabase/migrations/20261226064903_quote_requests_reach_helprs_and_keep_their_terms.sql | AND q.quoter_id IS NOT NULL AND q.last_offer_side = 'quoter'\n | AND q.quoter_id IS NOT NULL\n
+ * @mutate supabase/migrations/20261226064903_quote_requests_reach_helprs_and_keep_their_terms.sql |       CASE WHEN r.too_late AND v_count = 0 |       CASE WHEN false AND v_count = 0
+ * @mutate supabase/migrations/20261226064903_quote_requests_reach_helprs_and_keep_their_terms.sql |                 - interval '2 hours' > now()),\n           count(*) FILTER |                 - interval '2 hours' IS NOT NULL),\n           count(*) FILTER
+ * @mutate supabase/migrations/20261226064903_quote_requests_reach_helprs_and_keep_their_terms.sql |       AND ((COALESCE(q.available_date, req.date_needed) + COALESCE(q.available_start_time, req.start_time, |       AND ((req.date_needed + COALESCE(req.start_time,
  * @mutate supabase/migrations/20261023120308_quote_reminders_by_email.sql | 'type', COALESCE(p_email_type, 'new_offers') | 'type', 'new_offers'
  * @mutate supabase/functions/_shared/notificationTypes.ts |   quote_reminder:    { prefCol: 'email_quote_reminders',  category: 'quote_reminders' }, |   quote_reminder:    { prefCol: 'email_new_offers',  category: 'quote_reminders' },
  * @mutate src/components/notificationPreferences/MainRowGroups.tsx |         onToggle={() => toggle("email_quote_reminders")} |         onToggle={() => undefined}
@@ -105,9 +107,19 @@ describe("Q2120 quote reminders by email, with their own switch", () => {
     for (const c of calls) expect(c).toMatch(/, true, r\.(request_id|id), NULL, false, 'quote_reminder'$/);
     // The close notice counts the quotes the poster can answer now, by
     // respond_to_job_quote's own rules, and past the 2-hour start rule offers nothing.
+    // JOBS-19: "too soon" is judged on the day the QUOTE is for, exactly as respond_to_job_quote judges it, in the
+    // reminder and in both counts of the close notice.
+    const ownDay = (req: string) => `((COALESCE(q.available_date, ${req}.date_needed) + COALESCE(q.available_start_time, ${req}.start_time, '23:59'::time)) AT TIME ZONE 'America/Chicago') - interval '2 hours' > now()`;
+    expect(body("respond_to_job_quote")).toContain("((COALESCE(v_q.available_date, v_req.date_needed) + COALESCE(v_q.available_start_time, v_req.start_time, '23:59'::time)) AT TIME ZONE 'America/Chicago') - interval '2 hours' <= now()");
+    expect(sweep).toContain(`AND ${ownDay("req")} AND public.feature_enabled_for_user`);
+    const answerable = "q.status = 'pending' AND q.respond_until > now() AND q.quoter_id IS NOT NULL";
     expect(sweep).toContain(
-      "SELECT count(*), count(*) FILTER (WHERE q.status = 'pending' AND q.respond_until > now() AND q.quoter_id IS NOT NULL AND q.last_offer_side = 'quoter') INTO v_count, v_live",
+      `SELECT count(*), count(*) FILTER (WHERE ${answerable} AND q.last_offer_side = 'quoter' AND ${ownDay("r")}), count(*) FILTER (WHERE ${answerable} AND ${ownDay("r")}) INTO v_count, v_live, v_open`,
     );
+    // "Too soon" only when nothing can be agreed: the two bookable branches come first.
+    const branch = (s: string) => { const i = sweep.indexOf(s); expect(i, s).toBeGreaterThan(0); return i; };
+    expect(branch("WHEN r.too_late AND v_live > 0")).toBeLessThan(branch("starts too soon to agree on one now."));
+    expect(branch("WHEN r.too_late AND v_open > 0")).toBeLessThan(branch("starts too soon to agree on one now."));
     expect(sweep).toContain("- interval '2 hours' <= now() AS too_late");
     expect(sweep).toContain("CASE WHEN r.too_late AND v_count = 0 THEN 'No quotes came in for \"' || r.title || '\".'");
     expect(sweep).toContain("and none is waiting on you. You can set your own price and post it.");

@@ -18,6 +18,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { formatName } from "@/lib/utils";
 import { unwrap } from "@/lib/supabaseResult";
 import { report } from "@/lib/errorLogger";
+import { PAID_OR_NO_CHECKOUT } from "@/lib/neverPaidStatuses";
 import {
   buildHelperBadgeStats,
   helperSideFromRatings,
@@ -349,7 +350,7 @@ export function useProfileSchedule(userId: string | undefined, enabled: boolean)
       // seat lives in group_job_helpers (a crew job has no lead, Q407), so the crew Helpr's work days read it there.
       // FTU-0652: finished jobs too, so a past day you worked shows that job instead of "Nothing scheduled".
       const [posted, assigned, seats] = await Promise.all([
-        supabase.from("jobs").select(JOB_READABLE_COLUMNS).eq("customer_id", id).in("status", SCHEDULE_POSTED_STATUSES).order("date_needed"),
+        supabase.from("jobs").select(JOB_READABLE_COLUMNS).eq("customer_id", id).in("status", SCHEDULE_POSTED_STATUSES).or(PAID_OR_NO_CHECKOUT).order("date_needed"), // JOBS-05: a post never paid for is no Helpr's job, so it is not on the calendar
         supabase.from("jobs").select(JOB_READABLE_COLUMNS).eq("helper_id", id).in("status", SCHEDULE_ASSIGNED_STATUSES).not("helper_confirmed_at", "is", null).order("date_needed"),
         supabase.from("group_job_helpers").select("job_id").eq("helper_id", id).eq("status", "accepted").is("helper_completed_at", null),
       ]);

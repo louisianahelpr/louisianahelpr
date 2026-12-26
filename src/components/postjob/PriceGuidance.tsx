@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enPostJob";
+import { MAX_JOB_BUDGET_DOLLARS } from "../../../supabase/functions/_shared/jobBudgetLimits";
 
 /**
  * Owner 2026-11-20 (ease batch, item 1): a fair price hint from recent similar jobs near the poster, computed on the
@@ -55,21 +56,31 @@ function useFairPriceHint(category: string | null | undefined): FairPriceHint | 
  * The card under the price: "Most yard jobs near you  $40–$80" (headline left, range right), a bar with a marker at the poster's price; below
  * the range, a gentle nudge with "Use $40" / "Keep $25". Nothing while there is no range.
  */
-export function PriceGuidanceCard({ category, budget, onUse }: { category: string; budget: number; onUse: (dollars: number) => void }) {
+export function PriceGuidanceCard({ category, budget, crewSize = 1, onUse }: {
+  category: string;
+  budget: number;
+  /** JOBS-07: a crew's budget is split between its Helprs, so the range is one Helpr's times the crew. */
+  crewSize?: number;
+  onUse: (dollars: number) => void;
+}) {
   const g = useFairPriceHint(category);
-  return g ? <PriceGuidanceView g={g} category={category} budget={budget} onUse={onUse} /> : null;
+  return g ? <PriceGuidanceView one={g} category={category} budget={budget} crewSize={Math.max(1, crewSize)} onUse={onUse} /> : null;
 }
 
 const MONEY = { color: "hsl(var(--burnt-sienna))" } as const;
 
-function PriceGuidanceView({ g, category, budget, onUse }: { g: FairPriceHint; category: string; budget: number; onUse: (dollars: number) => void }) {
+function PriceGuidanceView({ one, category, budget, crewSize, onUse }: { one: FairPriceHint; category: string; budget: number; crewSize: number; onUse: (dollars: number) => void }) {
+  const crew = crewSize > 1;
+  const g = crew ? { ...one, low: Math.min(MAX_JOB_BUDGET_DOLLARS, one.low * crewSize), high: Math.min(MAX_JOB_BUDGET_DOLLARS, one.high * crewSize) } : one;
   const { t } = useLanguage();
   const [kept, setKept] = useState<number | null>(null);
   // Audit 12-1 High #4: "Precio para empezar en limpieza", not "... en cleaning".
   const what = wordInLang(`jc.${category}`, jobCategoryLabel(category)).toLowerCase();
   const range = `$${g.low}–$${g.high}`;
   const headline = t(g.scope === "near" ? "postJob.hint.near" : g.scope === "state" ? "postJob.hint.state" : "postJob.hint.typical", { what });
-  const source = g.scope === "typical" ? t("postJob.hint.typicalSource") : t("postJob.hint.realSource", { n: g.band ?? "5+" });
+  const source = crew
+    ? t("postJob.hint.perHelpr", { range: `$${one.low}–$${one.high}`, n: crewSize })
+    : g.scope === "typical" ? t("postJob.hint.typicalSource") : t("postJob.hint.realSource", { n: g.band ?? "5+" });
   const below = budget > 0 && budget < g.low && kept !== budget;
   if (below) {
     return (

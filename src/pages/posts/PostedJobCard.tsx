@@ -192,7 +192,7 @@ function PostedJobCardInner({
             onToggle={() => toggleExpandedJobId(job.id)}
             className="group relative scroll-mt-3"
           >
-            <BackoutBanner job={job} />{/* someone backed out: until Got It (Q1575) */}
+            <BackoutBanner job={job} waiting={pendingApplicantCounts?.[job.id]} />{/* someone backed out: until Got It (Q1575) */}
             <MineJobFace
               jobId={job.id} title={job.title}
               category={job.category}

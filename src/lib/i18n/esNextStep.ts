@@ -23,6 +23,8 @@ export const esNextStep: Record<keyof typeof enNextStep, string> = {
   "ns.cancelled": "{name} canceló",
   "ns.cancelledAt": "{name} canceló el {when}",
   "ns.yourHelprCap": "Su Helpr",
+  "ns.pickDateHire": "Escoja una nueva fecha y luego elija un Helpr",
+  "ns.pickNewDate": "Escoja una nueva fecha, o cancele para un reembolso completo",
   "ns.openAgain": "Su trabajo está abierto de nuevo, así que otros Helprs pueden postularse.",
   "ns.noShowPickDate": "Se reportó que no se presentó. Escoja una nueva fecha para publicarlo de nuevo, o cancele para un reembolso completo.",
   "ns.noShowPickDateBody": "Toque Editar el trabajo para escoger la nueva fecha. Si no hace ninguna de las dos, se cancela y se reembolsa completo.",

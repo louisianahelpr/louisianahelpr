@@ -54,6 +54,12 @@ const ROOT = resolve(__dirname, "..", "..");
 
 /** Screens (and shared pieces of them) whose words all go through t(). */
 const CONVERTED = [
+  // JOB-252 (audit 12-25): the day-before confirm, the nudge and the date change.
+  "src/components/JobConfirmation.tsx",
+  "src/components/job-card/NudgeConfirmLink.tsx",
+  "src/components/schedule/ScheduleChangeControl.tsx",
+  "src/components/schedule/ChangeJobSheet.tsx",
+  "src/components/jobs/MarkFixDoneConfirm.tsx",
   // SHO-332/365/511: every Shops screen; the walk below keeps a new one from being left out.
   "src/components/shops/OlderShopTalks.tsx",
   "src/components/shops/PublicShopExtras.tsx",
@@ -362,6 +368,7 @@ const CONVERTED = [
 /** Exact literals that are not member-facing words, per file. */
 // @two-way src/test/spanishScreensUseDictionary.test.ts:stale ALLOWED
 const ALLOWED: Record<string, string[]> = {
+  "src/components/JobConfirmation.tsx": ["JobConfirmation.handleConfirm"],
   // SHO-332/365/511: the zone a Louisiana date is read in, the source and title an error report carries (never shown),
   // and the two card sentences shopWords() turns into Spanish (their keys are in enShopWords/esShopWords).
   "src/components/shops/PublicShopExtras.tsx": ["America/Chicago"],

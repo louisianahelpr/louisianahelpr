@@ -10,6 +10,8 @@ import { useAuthReady } from "@/hooks/useAuthReady";
 import { featureSwitchSettled } from "@/lib/featureSwitchQuery";
 import NotFound from "@/pages/info/NotFound";
 import AppPage from "@/components/AppPage";
+import { jobStartTimeLabel } from "@/lib/jobDate";
+import type { MyQuoteRequest, RequestQuote } from "@/lib/quotes/api";
 
 /** What a quote's status reads as, from the reader's side. */
 export const QUOTE_STATUS_LABEL: Record<string, string> = {
@@ -78,6 +80,25 @@ export function dayLabel(date: string | null | undefined): string {
   const [y, m, d] = date.split("-").map(Number);
   if (!y || !m || !d) return date;
   return new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+}
+
+/** JOBS-19: "Sun, Dec 27 at 9:00 AM", or the day alone when the poster left the time open. `startLabel` is jobStartTimeLabel's answer. */
+export function dayTimeLabel(date: string | null | undefined, startLabel: string | null): string {
+  return [dayLabel(date), startLabel].filter(Boolean).join(" at ");
+}
+
+/**
+ * The exact day and time accepting a quote books (respond_to_job_quote): the one it offers, else the request's own. A
+ * quote sent from an older app has only words ("Sunday afternoon"), which book nothing: `words` is that note, null when
+ * the note is just the day itself.
+ */
+export function quoteBooks(
+  q: Pick<RequestQuote, "available_note" | "available_date" | "available_start_time">,
+  request: Pick<MyQuoteRequest, "date_needed" | "start_time">,
+): { when: string; words: string | null } {
+  const when = dayTimeLabel(q.available_date ?? request.date_needed, jobStartTimeLabel(q.available_start_time ?? request.start_time));
+  const note = (q.available_note ?? "").trim();
+  return { when, words: q.available_date || !note || note === when ? null : note };
 }
 
 /** "in 2 days" / "in 5 hours" / "less than an hour" until `iso`; "" once passed. */

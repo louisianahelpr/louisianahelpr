@@ -9,7 +9,7 @@
  * @mutate src/components/job-card/activityFilters.ts |   if ((j as { backout_notice?: unknown }).backout_notice) return "needs_you"; |
  * @mutate src/components/job-card/activityFilters.ts |   if ((app.job as { backout_notice?: unknown } \| null)?.backout_notice) return "needs_you"; |
  * @mutate src/lib/backoutNotices.ts | (jobStatus !== "completed" && jobStatus !== "cancelled") | true
- * @mutate supabase/migrations/20261221203010_backout_notices_visits_and_crews.sql | VALUES (OLD.id, v_member, v_actor_name, 'poster_cancelled'); | VALUES (OLD.id, v_member, v_actor_name);
+ * @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql | VALUES (OLD.id, v_member, v_actor_name, 'poster_cancelled'); | VALUES (OLD.id, v_member, v_actor_name);
  * @mutate src/lib/backoutBannerText.ts | jw.bo.visitPosterCancelled" | jw.bo.posterCancelled"
  *
  * And a closed job shows no "it's open again" banner (owner-reported
@@ -53,7 +53,7 @@ describe("a back-out keeps the card in Needs You until Got it", () => {
     expect(sql).toMatch(/OLD\.is_group_job IS TRUE THEN[\s\S]+FROM public\.group_job_helpers g[\s\S]+helper_confirmed_at IS NOT NULL[\s\S]+INSERT INTO public\.backout_notices[\s\S]+\(OLD\.id, v_member, v_actor_name, 'poster_cancelled'\)/);
   });
   it("the banner names who and what", () => {
-    expect(backoutBannerText(notice("helper_cancelled") as never)).toBe("Lexi cancelled and won't be coming. Your job is open to everyone again. Pick someone new from your applicants.");
+    expect(backoutBannerText(notice("helper_cancelled") as never)).toBe("Lexi cancelled and won't be coming. Your job is open to everyone again.");
     expect(backoutBannerText(notice("poster_cancelled", "Sam") as never)).toBe("Sam cancelled this job. Don't go.");
     expect(backoutBannerText(notice("offer_declined") as never)).toMatch(/^Lexi declined your offer/);
     expect(backoutBannerText(notice("offer_expired", null) as never)).toMatch(/expired without an answer/);

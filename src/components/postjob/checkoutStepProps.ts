@@ -2,6 +2,7 @@
 import type { HelprActivity } from "@/hooks/useHelprActivity";
 import type { PostJobScreen } from "./postJobScreens";
 import type { ReactNode } from "react";
+import type { JobTaxKind } from "./detailsSection/TaxKindQuestion";
 
 export interface CheckoutStepProps {
   title: string;
@@ -13,6 +14,8 @@ export interface CheckoutStepProps {
   category: string;
   /** The poster's taxed-kind answer (jobs.tax_kind, Q2083, owner Option 1); null = neither. */
   taxKind?: string | null;
+  /** FTU-1723: the taxed-work answer is picked here, by the total it changes, not beside the title on step 1. */
+  setTaxKind?: (next: JobTaxKind | null) => void;
   imagePreviews: string[];
   /** The picked scope video's blob: preview (A2-B6), or null. */
   scopeVideoUrl?: string | null;

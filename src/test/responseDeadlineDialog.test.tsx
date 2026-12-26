@@ -46,7 +46,7 @@ describe("ResponseDeadlineDialog", () => {
       <ResponseDeadlineDialog open helperName="Jane Doe" onConfirm={onConfirm} onClose={onClose} />,
     );
 
-    const send = screen.getByRole("button", { name: /^hire jane$/i });
+    const send = screen.getByRole("button", { name: /^send offer$/i });
     fireEvent.click(send);
 
     // The refusal is rendered INSIDE the dialog, verbatim.
@@ -56,12 +56,12 @@ describe("ResponseDeadlineDialog", () => {
     // Dialog stayed open (never closed itself) and Hire is usable again (A3-46: the button says Hire).
     expect(onClose).not.toHaveBeenCalled();
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: /^hire jane$/i })).toBeEnabled(),
+      expect(screen.getByRole("button", { name: /^send offer$/i })).toBeEnabled(),
     );
 
     // A retry clears the previous error while in flight and re-shows on
     // a second refusal.
-    fireEvent.click(screen.getByRole("button", { name: /^hire jane$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^send offer$/i }));
     expect(onConfirm).toHaveBeenCalledTimes(2);
     expect(await screen.findByRole("alert")).toHaveTextContent(gateMessage);
   });
@@ -72,7 +72,7 @@ describe("ResponseDeadlineDialog", () => {
     render(
       <ResponseDeadlineDialog open helperName="Jane Doe" onConfirm={onConfirm} onClose={vi.fn()} />,
     );
-    fireEvent.click(screen.getByRole("button", { name: /^hire jane$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^send offer$/i }));
     await screen.findByRole("alert");
     expect(toast.error).not.toHaveBeenCalled();
   });
@@ -82,7 +82,7 @@ describe("ResponseDeadlineDialog", () => {
     render(
       <ResponseDeadlineDialog open helperName="Jane Doe" onConfirm={onConfirm} onClose={vi.fn()} />,
     );
-    fireEvent.click(screen.getByRole("button", { name: /^hire jane$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^send offer$/i }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Couldn’t send the offer. Try again.", // JOB-178: the jp.hire.sendFailed words
     );

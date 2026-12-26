@@ -329,6 +329,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   sms_claim_owner_support: "hides",
   send_new_member_daily_summary: "hides",
   notify_helpers_on_job_post: "hides",
+  quote_request_announceable_to: "hides", // JOBS-17 (20261226064903): a test request is announced to nobody, a test account hears of none
   notify_helpr_of_booking_clash: "alerts",
   notify_ops_dispute_filed: "alerts",
   notify_reporter_report_outcome: "alerts", // A3-113 (20261102015348): a test reporter (is_seed / test subject) is never sent the outcome notice

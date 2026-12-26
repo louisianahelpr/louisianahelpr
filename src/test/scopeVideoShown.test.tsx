@@ -19,7 +19,7 @@
  * @mutate src/lib/scopeVideo.ts | return protocol === "https:" \|\| protocol === "blob:" ? url : null; | return url;
  * @mutate src/components/jobs/ScopeVideo.tsx | preload="metadata" | preload="none"
  * @mutate src/components/postjob/CheckoutGlanceCard.tsx | <ReviewMediaRows imagePreviews={imagePreviews} scopeVideoUrl={scopeVideoUrl} /> | <ReviewMediaRows imagePreviews={imagePreviews} />
- * @mutate src/pages/post-job/CheckoutStepView.tsx |         scopeVideoUrl={form.scopeVideoPreviewUrl}\n |
+ * @mutate src/pages/post-job/CheckoutStepView.tsx |         scopeVideoUrl={quoteAsk ? null : form.scopeVideoPreviewUrl}\n | 
  * @mutate src/components/dashboard/JobDetailDialog.tsx |             <ScopeVideo url={job.scope_video_url} /> |
  */
 import { readFileSync } from "node:fs";

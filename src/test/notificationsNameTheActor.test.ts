@@ -16,7 +16,7 @@
  * producer is listed below with why. Comments never count. Both lists are exact and two-way.
  * Behaviour (the trigger, a block, the backfill, 3x replay): src/test/pglite/applicationNoticeNamesTheApplicant.pglite.mjs.
  *
- * @mutate supabase/migrations/20261207173930_application_notice_opens_applicants.sql | v_message := COALESCE(v_applicant, 'Someone') \|\| ' applied to "' | v_message := 'Someone applied to "'
+ * @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql | v_message := COALESCE(v_applicant, 'Someone') \|\| ' applied to "' | v_message := 'Someone applied to "'
  * @mutate supabase/migrations/20261222200101_tip_waits_for_the_bank.sql | v_title := COALESCE(v_tipper, 'Someone') \|\| ' tipped you ' \|\| v_amount; | v_title := 'Someone tipped you ' \|\| v_amount;
  * @mutate supabase/functions/_shared/heldTipNotice.ts | title: `${tipperName} tipped you${amt}`, | title: `Someone tipped you${amt}`,
  */

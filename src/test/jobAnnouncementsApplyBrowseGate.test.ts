@@ -49,6 +49,8 @@
  * @mutate supabase/migrations/20261027185146_card_hold_at_post.sql |          WHERE l.user_id = c.user_id AND l.job_id = NEW.id | WHERE false
  * @mutate supabase/functions/instant-job-match/index.ts | supabase.rpc("enqueue_instant_job_match", { | supabase.rpc("enqueue_instant_job_match_v0", {
  * @mutate supabase/migrations/20261018035944_retire_job_match_digest.sql | DROP FUNCTION IF EXISTS public.job_match_digest_rows(uuid[]); | SELECT 1;
+ * @mutate supabase/migrations/20261226064903_quote_requests_reach_helprs_and_keep_their_terms.sql |   IF NOT FOUND OR NOT public.quote_request_announceable_to(v_req, p_user_id) THEN |   IF NOT FOUND THEN
+ * @mutate supabase/migrations/20261226064903_quote_requests_reach_helprs_and_keep_their_terms.sql |   IF v_recent >= 10 THEN |   IF v_recent >= 1000 THEN
  */
 import { describe, it, expect } from "vitest";
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -109,6 +111,12 @@ const PIECES: Record<string, RegExp> = {
 const GATE_CALL = /public\.job_announceable_to\(/;
 /** The clock: early_access_visible_at() compared with now(), either way round. */
 const CLOCK = /early_access_visible_at\([^;]*?(?:>|<=)\s*now\(\)|v_visible_at\s*>\s*now\(\)/;
+
+/**
+ * JOBS-17 (20261226064903): a quote request is not a jobs row, so its 'job_match' notice asks its own gate, the rule
+ * list_open_quote_requests shows it by (no early-access clock there). Checked below, piece by piece.
+ */
+const QUOTE_REQUEST_PRODUCERS = ["deliver_quote_request_alert"];
 
 /**
  * Every live SQL producer of a 'job_match' notification, and why it is gated.
@@ -184,7 +192,21 @@ describe("Q392: every job announcement applies the browse gate and the early-acc
 
   it("the SQL producers of 'job_match' are exactly the classified set", () => {
     const live = [...bodies].filter(([, b]) => writesJobMatch(b.body)).map(([n]) => n).sort();
-    expect(live).toEqual(Object.keys(SQL_PRODUCERS).sort());
+    expect(live).toEqual([...Object.keys(SQL_PRODUCERS), ...QUOTE_REQUEST_PRODUCERS].sort());
+  });
+
+  it("a quote request's alert asks its own gate, holds the shared hourly cap, and is not client-callable", () => {
+    const send = body("deliver_quote_request_alert");
+    expect(send).toContain("NOT public.quote_request_announceable_to(v_req, p_user_id)");
+    expect(send).toMatch(/n\.type = 'job_match' AND n\.created_at > now\(\) - interval '1 hour'; IF v_recent >= 10 THEN INSERT INTO public\.parish_match_alert_queue/);
+    const gate = body("quote_request_announceable_to");
+    for (const piece of ["p_request.status = 'open'", "p_request.quotes_close_at > now()", "p_request.poster_id <> p_user_id", "NOT p_request.is_seed",
+      "public.feature_enabled_for_user('quotes', p_user_id)", "p_request.credential_tier", "public.ban_settlement_queue", "public.user_blocks", "p.email_verified", "COALESCE(np.job_matches, true) IS TRUE"]) {
+      expect(gate, piece).toContain(piece);
+    }
+    const all = migrations.map((m) => m.sql).join("\n");
+    expect(all).toContain("REVOKE ALL ON FUNCTION public.deliver_quote_request_alert(uuid, uuid) FROM PUBLIC, anon, authenticated;");
+    expect(body("create_quote_request")).toMatch(/INSERT INTO public\.parish_match_alert_queue \(user_id, quote_request_id, notify_at\)[^;]*public\.quote_request_announceable_to\(r, p\.user_id\)/);
   });
 
   for (const fn of Object.keys(SQL_PRODUCERS)) {

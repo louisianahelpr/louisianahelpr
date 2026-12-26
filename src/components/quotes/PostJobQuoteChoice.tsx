@@ -26,6 +26,9 @@ import { report } from "@/lib/errorLogger";
 import {
   QUOTE_WINDOWS,
   createQuoteRequest,
+  quotePhotoUrl,
+  removeQuotePhotos,
+  uploadQuotePhoto,
   type QuoteWindowHours,
 } from "@/lib/quotes/api";
 import { quoteErrorMessage } from "@/lib/quotes/errors";
@@ -33,6 +36,7 @@ import "@/lib/i18n/enPostJob";
 import { useLanguage } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import { taxKindFor } from "@/lib/salesTax";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 
 export type PriceMode = "price" | "quotes";
 
@@ -163,18 +167,37 @@ interface QuoteRequestFormFields {
   parish: string | null;
   /** The poster's taxed-kind answer from Details (TaxKindQuestion; jobs.tax_kind, Q2083). */
   taxKind: "item_repair" | "fabric_cleaning" | "clothes_cleaning" | "clothing_alterations" | null;
+  /** JOBS-18: what Review lists and the request now carries. */
+  imageFiles: File[];
+  credentialTier: number;
+  requirePhotoProof: boolean;
 }
 
 /** Sends the quote request from Review (A2-C32: Get quotes has a Review screen too, then "Ask for quotes"). */
 export function useAskForQuotes(windowHours: QuoteWindowHours) {
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const { user } = useCurrentUser();
+  const { t } = useLanguage();
   const [sending, setSending] = useState(false);
 
   async function ask(f: QuoteRequestFormFields) {
     if (sending) return;
     setSending(true);
+    // JOBS-18: the photos go up first, to the poster's own quotes folder; a request that is then refused takes them back.
+    const uploaded: string[] = [];
+    let photosFailed = 0;
     try {
+      if (user) {
+        for (const file of f.imageFiles) {
+          try {
+            uploaded.push(await uploadQuotePhoto(user.id, file));
+          } catch (photoErr) {
+            photosFailed += 1;
+            report(photoErr, { severity: "warning", tags: { source: "quotes.askForQuotes.photo" } });
+          }
+        }
+      }
       const location = composeLocationString(f);
       // Best effort and capped like Post a Job's: a request without a map
       // point still takes quotes.
@@ -207,11 +230,16 @@ export function useAskForQuotes(windowHours: QuoteWindowHours) {
         zipCode: f.zipCode.replace(/\D/g, "").slice(0, 5),
         // Audit 11-21 (S32): only an answer this category offers, as buildJobInsertPayload does.
         taxKind: taxKindFor(f.category, f.taxKind),
+        photos: uploaded.map(quotePhotoUrl),
+        credentialTier: f.credentialTier,
+        requirePhotoProof: f.requirePhotoProof,
       });
+      if (photosFailed > 0) toast.error(t(photosFailed === 1 ? "postJob.m.quotePhotoFailedOne" : "postJob.m.quotePhotosFailed", { n: photosFailed }));
       void qc.invalidateQueries({ queryKey: ["quotes"] });
       toast("Your request is up", { description: "We'll let you know when quotes come in." });
       navigate(`/quotes/request/${id}`);
     } catch (err) {
+      void removeQuotePhotos(uploaded);
       toast.error(quoteErrorMessage(err));
     } finally {
       setSending(false);

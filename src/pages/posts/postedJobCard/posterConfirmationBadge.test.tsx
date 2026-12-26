@@ -31,7 +31,7 @@ import type { Job } from "../../../components/job-card/activityConstants";
  * whole sentence inventory in `src/test/collapsedStatusSentence.test.tsx`.
  *
  * @mutate src/components/job-card/jobStatusLine.ts |     owesConfirmation: id === "confirm_arrival", |     owesConfirmation: true,
- * @mutate src/components/job-card/jobStatusLine.ts |       if (rung?.enabled && rung.action === "arrival") return "confirm_arrival"; |       if (rung && rung.action === "arrival") return "confirm_arrival";
+ * @mutate src/components/job-card/jobStatusLine.ts |       if (rung?.enabled && rung.action === "arrival" && !rung.optional) return "confirm_arrival"; |       if (rung && rung.action === "arrival") return "confirm_arrival";
  */
 
 const T = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();

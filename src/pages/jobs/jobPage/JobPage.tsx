@@ -16,7 +16,7 @@ import { CountdownRows } from "@/components/job-card/CountdownRows";
 import { collapsedClocks } from "@/components/job-card/collapsedClocks";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { youStep } from "@/lib/nextStepWords";
+import { noArrivalStep } from "./noArrivalStep";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { JobCardSkeleton } from "@/components/ui/skeletons/JobCardSkeleton";
 import { JobHeaderShare, MenuShareProvider, useJobMenuShare } from "./menuShare";
@@ -58,7 +58,7 @@ import { CREW_ROSTER_STATUSES, DONE_FACE_LABEL, NO_ARRIVAL_WAITS } from "./jobPa
 import { posterStatusLine } from "@/components/job-card/jobStatusLine";
 import type { Job } from "@/components/job-card/activityConstants";
 import { usePageConfirmArrival } from "./usePageConfirmArrival";
-import { usePageMarkFixDone } from "./usePageMarkFixDone"; import { JobVisitSlot } from "./JobVisitSlot";
+import { usePageMarkFixDone } from "./usePageMarkFixDone"; import { MarkFixDoneConfirm } from "@/components/jobs/MarkFixDoneConfirm"; import { JobVisitSlot } from "./JobVisitSlot";
 import { hiredHelprFace } from "./hiredHelprFace";
 import { ApplyNextLine, HelprIdNeededLine, HelprPayoutHeldNotice, useHelprPageMore } from "./hiredPageMore";
 import { HAS_HELPR, usePosterPageActions } from "./posterPageActions";
@@ -259,7 +259,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const openWorking = () => navigate(highlight);
   const dayJob = jobOnContinueDay(job, continueDay.row, trackingStatus); // Q2789: a SET continue day reads the new day (date; day 1's check-ins only once the row reaches them)
   const hiredFace = isHired && viewer.action.kind === "open_working"
-    ? hiredHelprFace(dayJob, { userId, posterFirst, trackingStatus, doneFloorMinutes, open: openWorking, message: messagePoster, owesReview, review: () => setReviewOpen(true), crewSlot: crewSlot.data, application: myApplication.data, markFixDone: () => void fixDone.mark(), markingFix: fixDone.marking })
+    ? hiredHelprFace(dayJob, { userId, posterFirst, trackingStatus, doneFloorMinutes, open: openWorking, message: messagePoster, owesReview, review: () => setReviewOpen(true), crewSlot: crewSlot.data, application: myApplication.data, markFixDone: () => fixDone.setAsking(true), markingFix: fixDone.marking })
     : null;
   // The poster's own step on this page, over posterPageActions' (undefined: theirs).
   // Area 03 H1 (design audit 11-18, money safety): a Helpr who never arrived (No-show? / hasn't checked in) puts
@@ -448,7 +448,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             pendingApplicants={isPoster && applicants.data ? pending : undefined}
             offerOut={offerOut} offerUntil={offerUntil} noShowRepostedOn={noShowRepostedOn} approveLeft={approveLeft} helprCancelled={helprCancelled}
             crewMember={!isPoster && onCrew ? { confirmed: crewConfirmed } : undefined}
-            continueStep={continueDay.step ?? (isPoster && noShowLead ? youStep(posterStatusLine(job as unknown as Job, pending, undefined, undefined, false, helperFirst).detail, helperFirst)
+            continueStep={continueDay.step ?? (isPoster && noShowLead ? noArrivalStep(job as unknown as Job, pending, helperFirst)
               : isPoster && job.is_group_job ? crewPosterStep(posterFlows.crewRoster, posterFlows.crewNames ?? {}, job)
               : !isPoster && onCrew ? crewMemberLine(crewSlot.data, job.status, posterFirst, jobIsOverdue(job)) : null)} />
           {/* JA-34 (audit 11-01): the card's own clock ("28m until the job starts"), so the page knows what its card knows. */}
@@ -542,7 +542,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             {primary && <ViewerPrimaryBar primary={primary} waitingOn={viewer.action.kind === "view_application" && userId && job.customer_id ? { jobId: job.id, posterId: job.customer_id, viewerId: userId, posterFirst } : null} />}
             {!isPoster && !hiredFace && !instantUntil && viewer.action.kind === "see_offer" && (
               <Suspense fallback={seeOffer}>
-                <PageOfferPanel jobId={job.id} onChanged={refetchPage} fallback={seeOffer} />
+                <PageOfferPanel jobId={job.id} posterFirst={posterFirst} onChanged={refetchPage} fallback={seeOffer} />
               </Suspense>
             )}
             {!isPoster && <MineFaceNote note={continueDay.doneAheadNote ?? comeBackNote ?? hiredFace?.note} />}
@@ -564,6 +564,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
       </div>
       <StickyActionSpacer className="sm:hidden" />{/* the room the phone's sticky bar covers, once, at the page's end */}
       {!isPoster && <PageApplySheet apply={apply} />}{sos.sheet}
+      {isHired && <MarkFixDoneConfirm open={fixDone.asking} onOpenChange={fixDone.setAsking} posterFirst={posterFirst} busy={fixDone.marking} onConfirm={() => void fixDone.mark()} />}
       {reviewOpen && job.customer_id && (
         <Suspense fallback={null}>
           {/* The Working card's own review of the poster (ActivityDialogs' helper mount). */}

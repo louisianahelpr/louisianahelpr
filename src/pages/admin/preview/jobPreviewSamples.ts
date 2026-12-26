@@ -8,6 +8,8 @@
  */
 import type { JobPageRow } from "@/pages/jobs/jobPage/useJobPage";
 import { hireStage, type HireStagePart } from "./jobPreviewHireStages";
+import { HELPR_FLAT_FEE_PERCENT } from "@/lib/helprFlatFee";
+import { STANDARD_PAYOUT_DAYS_AFTER_APPROVAL } from "../../../../supabase/functions/_shared/escrowTiming";
 import { JOB_PROGRESS_STEPS } from "@/components/tracker/jobProgressState";
 
 /** The sample-table key for a series' visits (the jobs the page reads by parent_job_id). A key, not a request path. */
@@ -191,7 +193,7 @@ export function previewSample(stage: PreviewStage, viewer: PreviewViewer, now: n
     photos: [],
     scope_video_url: null,
     helper_fee_flat_cents: 70,
-    helper_fee_percent: 5,
+    helper_fee_percent: HELPR_FLAT_FEE_PERCENT,
     poster_fee_flat_cents: null,
     require_photo_proof: false,
     proof_before_urls: [],
@@ -274,7 +276,7 @@ export function previewSample(stage: PreviewStage, viewer: PreviewViewer, now: n
       job = {
         ...base, ...hired, ...today, ...bothIn, status: "completed", payment_status: "payout_pending", helper_on_the_way_at: ago(240),
         helper_arrived_at: ago(210), poster_confirmed_arrival_at: ago(208), poster_confirmed_working_at: ago(205),
-        helper_completed_at: ago(60), poster_completed_at: ago(30), completed_at: ago(30), payout_scheduled_at: ago(-60 * 24),
+        helper_completed_at: ago(60), poster_completed_at: ago(30), completed_at: ago(30), payout_scheduled_at: ago(30 - STANDARD_PAYOUT_DAYS_AFTER_APPROVAL * 24 * 60),
       };
       applications = [accepted];
       trackingStatus = "completed";
@@ -385,7 +387,7 @@ export function previewSample(stage: PreviewStage, viewer: PreviewViewer, now: n
       job = {
         ...base, ...hired, ...today, ...bothIn, status: "completed", payment_status: "payout_pending", helper_on_the_way_at: ago(240),
         helper_arrived_at: ago(210), poster_confirmed_arrival_at: ago(208), poster_confirmed_working_at: ago(205),
-        helper_completed_at: ago(60), poster_completed_at: ago(30), completed_at: ago(30), payout_scheduled_at: ago(-60 * 24),
+        helper_completed_at: ago(60), poster_completed_at: ago(30), completed_at: ago(30), payout_scheduled_at: ago(30 - STANDARD_PAYOUT_DAYS_AFTER_APPROVAL * 24 * 60),
       };
       applications = [accepted];
       trackingStatus = "completed";
@@ -484,7 +486,7 @@ export function previewSample(stage: PreviewStage, viewer: PreviewViewer, now: n
       // No card is held on the sample job.
       get_my_job_card_hold: [],
       // The fee settings (made up: no one-time setup fee, so no take-home line names one).
-      get_public_platform_settings: [{ id: "preview", customer_fee_percent: 0, helper_fee_percent: 5, feature_flags: {}, hybrid_idv_enabled: false, idv_auto_approve_threshold: 0, min_supported_build: 0, onboarding_fee_cents: 0 }],
+      get_public_platform_settings: [{ id: "preview", customer_fee_percent: 0, helper_fee_percent: HELPR_FLAT_FEE_PERCENT, feature_flags: {}, hybrid_idv_enabled: false, idv_auto_approve_threshold: 0, min_supported_build: 0, onboarding_fee_cents: 0 }],
       // null is the RPC's own "not deployed" answer: the caller then makes its older reads, answered from `tables`.
       get_my_activity_cores: null,
       // The Helpr's Working card asks for the job's pets (JobPetCareSheet); the sample job has none.

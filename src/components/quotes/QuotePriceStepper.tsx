@@ -84,8 +84,8 @@ function TakeHomeNote({ dollars }: { dollars: number }) {
     <p className="rounded-xl px-3 py-2 text-ds-13 text-foreground" style={{ background: "hsl(var(--burnt-sienna) / 0.08)" }} data-quote-take-home="">
       You take home <strong className="tabular-nums text-[hsl(var(--sienna-ink))]">${formatPriceFloor(takeHome)}</strong>
       {/* Owner 2026-10-25: the take-home only; the one fee a member may see is the one-time setup fee. */}
-      {firstPayoutFee > 0 ? " after the one-time account setup fee" : ""} if this quote is booked. The money is held when it is booked and
-      paid out after the job is done: when they confirm, or on its own a day after you mark it done.
+      {firstPayoutFee > 0 ? " after the one-time account setup fee" : ""} if this quote is booked. The money is held when it is
+      booked, and you're paid 3 days after the job is approved.
     </p>
   );
 }

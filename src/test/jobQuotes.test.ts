@@ -17,8 +17,8 @@
  * INSERT (create-payment then charges jobs.budget: one payment path, Q8), and
  * that the switch stays registered and created OFF.
  *
- * @mutate supabase/migrations/20261103043002_job_offers_arrival_continue_day_not_found_is_404.sql | SELECT * INTO v_req FROM public.job_quote_requests WHERE id = v_req_id FOR UPDATE; | SELECT * INTO v_req FROM public.job_quote_requests WHERE id = v_req_id;
- * @mutate supabase/migrations/20261103043002_job_offers_arrival_continue_day_not_found_is_404.sql | SELECT * INTO v_req FROM public.job_quote_requests WHERE id = p_request_id FOR SHARE; | SELECT * INTO v_req FROM public.job_quote_requests WHERE id = p_request_id;
+ * @mutate supabase/migrations/20261226064903_quote_requests_reach_helprs_and_keep_their_terms.sql | SELECT * INTO v_req FROM public.job_quote_requests WHERE id = v_req_id FOR UPDATE; | SELECT * INTO v_req FROM public.job_quote_requests WHERE id = v_req_id;
+ * @mutate supabase/migrations/20261226064903_quote_requests_reach_helprs_and_keep_their_terms.sql | SELECT * INTO v_req FROM public.job_quote_requests WHERE id = p_request_id FOR SHARE; | SELECT * INTO v_req FROM public.job_quote_requests WHERE id = p_request_id;
  * @mutate supabase/migrations/20261015091114_job_quotes.sql | VALUES ('quotes', 'off', | VALUES ('quotes', 'everyone',
  * @mutate supabase/migrations/20261021015146_quote_booked_job_locks_crew_shape.sql |                   WHERE r.job_id = OLD.id AND r.status IN ('agreed', 'cancelled')) THEN |                   WHERE false) THEN
  * @mutate supabase/migrations/20261021015146_quote_booked_job_locks_crew_shape.sql |       NEW.helpers_needed, NEW.is_group_job, NEW.is_urgent) |       NEW.helpers_needed, OLD.is_group_job, NEW.is_urgent)
@@ -86,7 +86,7 @@ describe("quotes on jobs: race locks, one payment path, the switch (Q1-Q8)", () 
 
   it("the agreed price reaches money only as jobs.budget through a normal jobs INSERT (Q8)", () => {
     const ins = body("quote_insert_job");
-    expect(ins).toMatch(/INSERT INTO public\.jobs \(customer_id,[\s\S]*budget,\s+offered_to_helper_id, direct_offer_expires_at, zip_code, tax_kind\)/);
+    expect(ins).toMatch(/INSERT INTO public\.jobs \(customer_id,[\s\S]*budget,\s+offered_to_helper_id, direct_offer_expires_at, zip_code, tax_kind,\s+photos, credential_tier, require_photo_proof\)/);
     // Nothing here sets payment state: the jobs INSERT column lock forces 'unpaid'.
     expect(migration).not.toMatch(/(?:payment_status|stripe_\w+)\s*:=|SET\s+(?:payment_status|stripe_\w+)\s*=/i);
     expect(body("book_accepted_quote")).toMatch(/v_req\.poster_id IS DISTINCT FROM v_uid/);

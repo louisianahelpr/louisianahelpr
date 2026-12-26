@@ -30,7 +30,6 @@ import { effectiveDefs } from "@/test/helpers/effectiveFunctionDefs";
 
 const ROOT = resolve(__dirname, "../../..");
 const src = (p: string) => blankComments(readFileSync(resolve(ROOT, p), "utf8"));
-const raw = (p: string) => readFileSync(resolve(ROOT, p), "utf8");
 
 const desktop = vi.hoisted(() => ({ on: true }));
 // Its Photos row reads the query client; EditJobDialog.photos.test.tsx covers it.
@@ -213,8 +212,7 @@ describe("Q4-16 messages and notifications", () => {
   });
 
   it("FTU-0329: a pass on an open job names the poster; 'went with someone else' only once a Helpr holds it", () => {
-    // notify_on_application's newest definition (Q3-22 restated it verbatim, only its application link changed).
-    const sql = raw("supabase/migrations/20261207173930_application_notice_opens_applicants.sql");
+    const sql = effectiveDefs("supabase/migrations").get("notify_on_application")?.stmt ?? "";
     expect(sql).toMatch(/IF job_helper IS NULL THEN[\s\S]*?' passed on your application for "'[\s\S]*?ELSE\s+v_message := 'They went with someone else for "'/);
   });
 });

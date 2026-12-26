@@ -244,9 +244,18 @@ export function usePostJobForm() {
    */
   const setIsRecurring = (next: boolean) => {
     setIsRecurringRaw(next);
-    if (!next || recurrenceDays.length > 0 || !dateNeeded) return;
-    const dow = new Date(`${dateNeeded}T12:00:00Z`).getUTCDay();
+    if (next) seedRepeatDay(dateNeeded);
+  };
+  /** The start date's own weekday, while none is picked. */
+  function seedRepeatDay(date: string) {
+    if (recurrenceDays.length > 0 || !date) return;
+    const dow = new Date(`${date}T12:00:00Z`).getUTCDay();
     if (Number.isInteger(dow)) setRecurrenceDays([dow]);
+  }
+  // JOBS-06: Repeats turned on before there was a date had nothing to pick from; the date picks its weekday then.
+  const pickDate: typeof setDateNeeded = (next) => {
+    setDateNeeded(next);
+    if (isRecurring && typeof next === "string") seedRepeatDay(next);
   };
   const [isGroupJob, setIsGroupJob] = useState(false);
   const [helpersNeeded, setHelpersNeeded] = useState("2");
@@ -712,6 +721,7 @@ export function usePostJobForm() {
     helprActivity,
   } = useJobDerived({
     zipBlocked: zipBlocks(zipProblem(zipCode, zipNotFound)),
+    repeatNeedsDay: isRecurring && recurrenceDays.length === 0,
     notesBlocked: !!notesContactLeak({ includeMaterials, materialsNote, specialRequirements }),
     budget,
     isUrgent,
@@ -922,7 +932,7 @@ export function usePostJobForm() {
     // (it used to be passed as a hardcoded `null` and the rate was invented).
     parish,
     dateNeeded,
-    setDateNeeded,
+    setDateNeeded: pickDate,
     startTime,
     setStartTime,
     isFlexibleSchedule,

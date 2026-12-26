@@ -66,7 +66,7 @@ afterEach(() => {
 describe("the poster's ID check at the offer is a step, not a failure (JOB-170)", () => {
   it("shows the ID refusal as a plain line, never the red 'Couldn't send' block", async () => {
     sheet(vi.fn(async () => { throw new Error(ID_WORDS); }));
-    fireEvent.click(screen.getByRole("button", { name: "Hire Andre" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send offer" }));
     expect((await screen.findByRole("status")).textContent).toBe(ID_WORDS);
     expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.queryByText(/Couldn't send/)).toBeNull();
@@ -76,7 +76,7 @@ describe("the poster's ID check at the offer is a step, not a failure (JOB-170)"
     idSheet.opens = true;
     const onClose = vi.fn();
     sheet(vi.fn(async () => { throw new Error(ID_WORDS); }), onClose);
-    fireEvent.click(screen.getByRole("button", { name: "Hire Andre" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send offer" }));
     await settle();
     expect(onClose).toHaveBeenCalled();
     expect(screen.queryByRole("alert")).toBeNull();
@@ -85,13 +85,13 @@ describe("the poster's ID check at the offer is a step, not a failure (JOB-170)"
 
   it("any other refusal is still the red block", async () => {
     sheet(vi.fn(async () => { throw new Error("That Helpr took another job."); }));
-    fireEvent.click(screen.getByRole("button", { name: "Hire Andre" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send offer" }));
     expect((await screen.findByRole("alert")).textContent).toMatch(/Couldn't send:.*took another job/);
   });
 
   it("the line goes once the ID sheet closes with the poster verified, and stays while they are not", async () => {
     sheet(vi.fn(async () => { throw new Error(ID_WORDS); }));
-    fireEvent.click(screen.getByRole("button", { name: "Hire Andre" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send offer" }));
     await screen.findByRole("status");
     await settle();
     // Not verified yet: closing the ID sheet leaves the step.

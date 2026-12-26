@@ -28,6 +28,13 @@ export const QUOTE_ERROR_COPY: Record<string, string> = {
   quotes_closed: "This request isn't taking quotes anymore.",
   already_quoted: "You've already sent a quote for this job.",
   invalid_photo: "One of the photos didn't upload. Remove it and add it again.",
+  // JOBS-18 / JOBS-19 (20261226064903).
+  too_many_photos: "A request can carry up to 10 photos. Remove some and try again.",
+  invalid_credential_tier: "Something went wrong. Please try again.",
+  license_required: "The person who posted this asked for a license. Add yours in your profile first.",
+  suggestion_date_invalid: "Pick a day from today to 90 days out.",
+  suggestion_too_soon: "Pick a time at least 2 hours from now.",
+  suggestion_same_as_job: "That's the job's own day and time. Pick a different one, or choose \"Yes, that works\".",
   invalid_action: "Something went wrong. Please try again.",
   unknown_quote: "This quote isn't available anymore.",
   quote_unavailable: "This quote isn't available anymore.",

@@ -4,8 +4,8 @@
  *
  * @mutate src/pages/admin/preview/jobPreviewSamples.ts |   { key: "applied", label: "Applied" },\n  { key: "offered" |   { key: "offered"
  * @mutate src/components/admin/adminDisputes/unsettled.ts |   if (count <= 0) return null; |   if (count <= 1) return null;
- * @mutate src/components/posterConfirmWarning.ts |     ? `If you cancel within 24 hours of the start, part of the price goes to ${name ?? "your Helpr"} for holding the time.` |     ? "If you cancel late, your Helpr is paid for their trouble."
- * @mutate src/components/schedule/scheduleChangeCopy.ts |   if (viewer === "helper") return "You're already booked | if (viewer === "nobody") return "You're already booked
+ * @mutate src/components/posterConfirmWarning.ts |     ? wordInLang("jw.cf.warnPoster", `If you cancel within 24 hours of the start, part of the price goes to ${helpr} for holding the time.`, |     ? wordInLang("jw.cf.warnPoster", "If you cancel late, your Helpr is paid for their trouble.",
+ * @mutate src/components/schedule/scheduleChangeCopy.ts |   if (viewer === "helper") return wordInLang("jw.sc.clashMe", |   if ((viewer as string) === "nobody") return wordInLang("jw.sc.clashMe",
  * @mutate src/components/jobConfirmationWords.ts |   if (!reposts) { |   if (false) {
  * @mutate src/components/job-card/confirmationOpensClock.ts |       : !reposts |       : false
  */

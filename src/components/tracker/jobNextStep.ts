@@ -22,6 +22,8 @@ export function jobNextStep(
   o: { side: "poster" | "helpr"; otherFirst?: string | null; pendingApplicants?: number; offerOut?: boolean; offerUntil?: string | null; noShowRepostedOn?: string | null; approveLeft?: string | null; crew?: boolean;
     /** FTU-0382: the reposted job's own date and time have passed, so no Helpr can see or apply to it. */
     noShowStartPassed?: boolean;
+    /** JOBS-13: an open job whose last day and start have passed (nobody can apply or be hired for it). */
+    startPassed?: boolean;
     /** Q2693: the hired Helpr cancelled and the job went back up (their closed application): who, and when. */
     helprCancelled?: { name: string | null; at: string } | null;
     /** FTU-1738: the hired Helpr's job is marked done: when the poster's approval window ends (approveDeadlineMs). */
@@ -51,6 +53,9 @@ export function jobNextStep(
     const n = o.pendingApplicants ?? 0;
     // Q2693 (audit 1102e row 2): the page looked like a plain open listing after the hired Helpr cancelled.
     const gone = o.helprCancelled ? helprCancelledWords(o.helprCancelled) : null;
+    // JOBS-13: the start has passed, so nobody can apply or be hired until the date moves. Never "open again" then.
+    if (o.startPassed && n > 0) return { who: "you", text: t("ns.pickDateHire"), by: t("ns.applied", { n }), ...(gone ? { body: gone.text } : {}) };
+    if (o.startPassed && gone) return { who: "you", text: t("ns.pickNewDate"), body: gone.text };
     if (gone && n === 0) return { who: "info", text: gone.text, body: gone.next };
     if (n > 0) return { who: "you", text: t("ns.choose"), by: t("ns.applied", { n }), ...(gone ? { body: gone.body } : {}) };
     // JA-27: a no-show put the job back up; the line says so (the reposted day), never only "Waiting for Helprs".

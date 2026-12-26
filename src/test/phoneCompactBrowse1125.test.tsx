@@ -24,7 +24,7 @@
  * @mutate src/components/declutter/DeclutterGuest.tsx |   if (!want) return null; |   if (false) return null;
  * @mutate src/pages/home/DashboardGuest.tsx |         filter={<BrowseFiltersButton short filters={filters} filtersButtonRef={filtersButtonRef} />} />\n    } />} |         />\n    } />}
  * @mutate src/components/job/cardGeometry.ts | export const JOB_ROW_BODY = "w-full py-4"; | export const JOB_ROW_BODY = "w-full py-6";
- * @mutate src/pages/home/Dashboard.tsx |     <JobActiveFilters category={filters.selectedCategory} | <JobCategoryChips value={filters.selectedCategory}
+ * @mutate src/pages/home/Dashboard.tsx |     <JobActiveFilters filters={filters} category={filters.selectedCategory} | <JobCategoryChips value={filters.selectedCategory}
  */
 import { readFileSync, existsSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -129,7 +129,7 @@ describe("1. no category chip row on Browse; Category leads Filters", () => {
   });
 
   it("member Jobs Browse draws the filters-on chips where the chip row was", () => {
-    expect(code("src/pages/home/Dashboard.tsx")).toMatch(/<JobActiveFilters category=\{filters\.selectedCategory\}/);
+    expect(code("src/pages/home/Dashboard.tsx")).toMatch(/<JobActiveFilters filters=\{filters\} category=\{filters\.selectedCategory\}/);
   });
 });
 

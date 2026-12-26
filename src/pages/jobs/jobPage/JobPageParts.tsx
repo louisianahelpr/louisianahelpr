@@ -105,7 +105,7 @@ export function JobTracker({ job, side, trackingStatus = null, pendingApplicants
   // FTU-1738 (fix queue 1203 Q3-33): after Mark done the hired Helpr is told who approves and by when, on the poster's
   // own clock (approveDeadlineMs: a fix sent is timed by its own deadline); a fix asked for is revisionLine's.
   const approveBy = side === "helpr" && !job.is_group_job && job.status !== "revision_requested" && !job.poster_completed_at ? approveDeadlineMs(job) : null;
-  const step = hideNext ? null : continueStep ?? jobNextStep(progress, { side, otherFirst, pendingApplicants, offerOut, offerUntil, noShowRepostedOn, noShowStartPassed: noShowRepostedOn != null && hasJobStarted(job.date_needed, job.start_time ?? null), helprCancelled, approveBy, approveLeft, crew: job.is_group_job === true });
+  const step = hideNext ? null : continueStep ?? jobNextStep(progress, { side, otherFirst, pendingApplicants, offerOut, offerUntil, noShowRepostedOn, startPassed: job.status === "open" && hasJobStarted(job.date_window_end ?? job.date_needed, job.start_time ?? null), noShowStartPassed: noShowRepostedOn != null && hasJobStarted(job.date_needed, job.start_time ?? null), helprCancelled, approveBy, approveLeft, crew: job.is_group_job === true });
   return (
     <div data-job-tracker="" className="space-y-3">
       {step && <NextStep value={step} />}

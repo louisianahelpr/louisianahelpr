@@ -2,8 +2,8 @@
 // confirm once they say they've arrived." and "23h 52m left to approve ..." in English. Those lines now go through t().
 //
 // @mutate src/pages/jobs/jobPage/OnTheWayNow.tsx | {t(back ? "jl.nowOnWayBack" : "jl.nowOnWay", { name })} | {name} is on the way
-// @mutate src/pages/jobs/jobPage/OnTheWayNow.tsx | {t("jl.nowConfirmNote")} | You'll confirm once they say they've arrived.
-// @mutate src/pages/jobs/jobPage/reviewTimeLeft.ts | return t("jl.approveLeftV2", { left: h > 0 ? `${h}h ${m}m` : `${m}m` }); | return `${h > 0 ? `${h}h ${m}m` : `${m}m`} left to tap Approve and release or Something's not right. Your money stays held until you approve.`;
+// @mutate src/pages/jobs/jobPage/OnTheWayNow.tsx | {t("jl.nowConfirmNote")} | We'll ask you to confirm only if their phone can't show they're there.
+// @mutate src/pages/jobs/jobPage/reviewTimeLeft.ts | return t("jl.approveLeftV2", { left: h > 0 ? `${h}h ${m}m` : `${m}m` }); | return `${h > 0 ? `${h}h ${m}m` : `${m}m`} left to check the work. Tap Approve, or open More options if something's not right. After that, Helpr support steps in. Your money stays held until you approve.`;
 // @mutate src/pages/jobs/jobPage/reviewTimeLeft.ts | if (ms <= 0) return t("jl.approveLate"); | if (ms <= 0) return "You can still approve. Helpr support will check in, and your payment stays held.";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -37,7 +37,7 @@ describe("job stage lines speak Spanish (area 11 M12)", () => {
   afterEach(() => __resetLangForTests());
 
   it("the approve clock, before and after the window", () => {
-    expect(reviewTimeLeft(NOW + (2 * 60 + 5) * 60_000, NOW)).toBe("Le quedan 2h 5m para tocar Aprobar y pagar o Algo no está bien. Su dinero sigue retenido hasta que lo apruebe.");
+    expect(reviewTimeLeft(NOW + (2 * 60 + 5) * 60_000, NOW)).toBe("Le quedan 2h 5m para revisar el trabajo. Toque Aprobar, o abra Más opciones si algo no está bien. Después interviene el soporte de Helpr. Su dinero sigue retenido hasta que lo apruebe.");
     expect(reviewTimeLeft(NOW - 1, NOW)).toBe(esJobLines["jl.approveLate"]);
   });
 

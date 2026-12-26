@@ -4,7 +4,7 @@
  * src/lib/salesTax.ts): Cleaning and the repair-type categories where a movable item can be fixed. It is hidden for
  * every never-taxed category and for auto and appliance repair (taxed anyway). Hidden = jobs.tax_kind NULL, also after
  * a poster answered in Cleaning and then switched to Yard work.
- *   1. EVERY category in the app's own list (JOB_CATEGORY_VALUES) renders Details and is checked shown vs hidden;
+ *   1. EVERY category in the app's own list (JOB_CATEGORY_VALUES) renders Review (FTU-1723: it left Details, step 1) and is checked shown vs hidden;
  *   2. the real form hook (usePostJobForm): answer in Cleaning, switch to Yard work -> its taxKind reads null, and the
  *      row it builds (buildJobInsertPayload) carries no tax_kind (NULL) and no sales tax; back in Cleaning the
  *      question starts unanswered;
@@ -12,7 +12,7 @@
  *
  * @mutate src/lib/salesTax.ts |   "cleaning",\n  "handyman", |   "cleaning",\n  "yard_work",\n  "handyman",
  * @mutate src/lib/salesTax.ts |   "carpentry",\n |
- * @mutate src/components/postjob/DetailsSection.tsx |       {setTaxKind && asksTaxKind(category) && ( |       {setTaxKind && category && (
+ * @mutate src/components/postjob/CheckoutStep.tsx |       {setTaxKind && asksTaxKind(category) && ( |       {setTaxKind && category && (
  * @mutate src/pages/post-job/usePostJobForm.ts |     setTaxKind((kind) => taxKindFor(category, kind)); |     void 0;
  * @mutate src/pages/post-job/jobSubmitHelpers.ts |   const taxKind = taxKindFor(category, taxKindAnswer); |   const taxKind = taxKindAnswer ?? null;
  *   4. (audit 11-21, S32) each asking category offers only the kinds its work can be: Electrical fixes an item, never
@@ -36,6 +36,7 @@ vi.mock("@/hooks/useFeature", () => ({
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: { id: "u1" }, isLoading: false }) }));
 vi.mock("@/hooks/useRecentPostedJobs", () => ({ useRecentPostedJobs: () => ({ data: [], isLoading: false }), usePostedBefore: () => false }));
 vi.mock("@/lib/haptics", () => ({ hapticLight: () => {} }));
+vi.mock("@/hooks/useStripeSalesTax", () => ({ useStripeSalesTax: () => ({ salesTax: 0, loading: false, jurisdiction: null }) }));
 // No network: every Supabase read the form makes on mount answers empty (none bears on the tax answer).
 vi.mock("@/integrations/supabase/client", () => {
   const done = Promise.resolve({ data: null, error: null });
@@ -47,19 +48,21 @@ vi.mock("@/integrations/supabase/client", () => {
 });
 
 import { JOB_CATEGORY_VALUES } from "@/lib/jobCategories";
-import { DetailsSection } from "@/components/postjob/DetailsSection";
+import { CheckoutStepView } from "@/pages/post-job/CheckoutStepView";
 import { usePostJobForm } from "@/pages/post-job/usePostJobForm";
 import { buildJobInsertPayload } from "@/pages/post-job/jobSubmitHelpers";
 
 // Measured 2026-11-06 against the owner's rule; any change to the set is a tax decision and must change this list.
 const ASKED = ["cleaning", "handyman", "carpentry", "welding", "electrical", "painting", "pressure_washing", "hvac", "other"];
 
-const props = (category: string) => ({
-  stepNumber: 1, title: "", setTitle: () => {}, description: "", setDescription: () => {},
-  category, setCategory: () => {}, imagePreviews: [], imageFiles: [], onImageSelect: () => {},
-  onRemoveImage: () => {}, detailsComplete: false, credentialTier: 0, setCredentialTier: () => {},
-  requirePhotoProof: true, setRequirePhotoProof: () => {}, taxKind: null, setTaxKind: () => {},
-});
+const review = (category: string) => ({
+  setStep: vi.fn(), title: "Do the job", description: "Everything on the list, please.", categoryLabel: "Job", category, taxKind: null, setTaxKind: vi.fn(),
+  imagePreviews: [], imageFiles: [], streetAddress: "100 Example St", city: "Lafayette", addrState: "LA", zipCode: "70501", dateNeeded: "2026-11-03",
+  startTime: "09:00", estimatedHours: "", isFlexibleSchedule: false, specialRequirements: "", isRecurring: false, recurrenceInterval: "", recurrenceEndDate: "",
+  recurrenceDays: [], recurrenceWeeks: 0, isUrgent: false, urgentFeeNum: 0, budgetNum: 40, helprActivity: null, customerFeeAmount: 0, onboardingFeeAmount: 0,
+  totalCharge: 40, hasGift: false, giftAppliedAmount: 0, giftCreditAmount: 0, giftLoading: false, giftUnavailable: false, confirmed: false, setConfirmed: vi.fn(),
+  saveCardForFuture: false, setSaveCardForFuture: vi.fn(), saving: false, redirecting: false, uploading: false, uploadProgress: null, handleSubmit: vi.fn(), parish: "Lafayette",
+}) as unknown as ReturnType<typeof usePostJobForm>;
 
 const base = {
   userId: "u1", businessId: null, title: "Rake leaves", description: "Front yard", streetAddress: "1 Main St", city: "Baton Rouge",
@@ -72,7 +75,7 @@ describe("the sales-tax question shows only where its answer can change the tax 
   it("every category in the app's list: shown for the asking ones, hidden for every other", () => {
     const shown: string[] = [];
     for (const c of JOB_CATEGORY_VALUES) {
-      const { unmount, container } = render(<DetailsSection {...props(c)} />);
+      const { unmount, container } = render(<CheckoutStepView form={review(c)} />);
       if (container.querySelector("[data-tax-kind-question]")) shown.push(c);
       unmount();
     }

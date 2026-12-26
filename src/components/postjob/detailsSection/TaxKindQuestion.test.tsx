@@ -4,7 +4,8 @@
  * washes or cleans clothes, or alters clothes (jobs.tax_kind; La. R.S.
  * 47:301.3 items 5 and 7).
  *
- * @mutate src/components/postjob/DetailsSection.tsx |       {setTaxKind && asksTaxKind(category) && ( |       {false && (
+ * FTU-1723 (audit 12-25): asked on Review, above the total it changes (CheckoutStep), not beside the title on step 1.
+ * @mutate src/components/postjob/CheckoutStep.tsx |       {setTaxKind && asksTaxKind(category) && ( |       {setTaxKind && (
  * @mutate src/components/postjob/detailsSection/TaxKindQuestion.tsx |           setTaxKind(next === NONE ? null : (next as JobTaxKind)); |           setTaxKind(null);
  * @mutate src/components/postjob/detailsSection/TaxKindQuestion.tsx |   { value: "clothes_cleaning", label: "It washes or cleans clothes", sub: "Laundry, ironing, dry cleaning, or washing linens." },\n |
  * @mutate src/components/postjob/detailsSection/TaxKindQuestion.tsx |   const [open, setOpen] = useState(taxKind !== null); |   const [open, setOpen] = useState(true);
@@ -15,6 +16,9 @@ import { describe, it, expect, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { TaxKindQuestion } from "./TaxKindQuestion";
 import { DetailsSection } from "../DetailsSection";
+import { readFileSync } from "node:fs";
+import { asksTaxKind } from "@/lib/salesTax";
+import { blankComments } from "@/test/helpers/blankNonCode";
 
 vi.mock("@/lib/haptics", () => ({ hapticLight: () => {} }));
 
@@ -80,45 +84,30 @@ describe("one row until Change (Jobs audit 11-21, G12)", () => {
   });
 });
 
-describe("Post a Job asks it where the answer can change the tax", () => {
-  const props = (category: string) => ({
-    stepNumber: 1, title: "", setTitle: () => {}, description: "", setDescription: () => {},
-    category, setCategory: () => {}, imagePreviews: [], imageFiles: [], onImageSelect: () => {},
-    onRemoveImage: () => {}, detailsComplete: false, credentialTier: 0, setCredentialTier: () => {},
-    requirePhotoProof: true, setRequirePhotoProof: () => {}, taxKind: null, setTaxKind: () => {},
-  });
-
-  it("shown for cleaning (a sofa or a house: the poster says which)", () => {
-    render(<DetailsSection {...props("cleaning")} />);
-    expect(document.querySelector("[data-tax-kind-question]")).not.toBeNull();
-  });
-
-  it("shown for handyman (a wall is untaxed, a chair is taxed: the poster says which)", () => {
-    render(<DetailsSection {...props("handyman")} />);
-    expect(document.querySelector("[data-tax-kind-question]")).not.toBeNull();
-  });
-
-  it("hidden for a taxed category (auto repair is taxed anyway)", () => {
-    render(<DetailsSection {...props("auto_repair")} />);
-    expect(document.querySelector("[data-tax-kind-question]")).toBeNull();
+describe("Post a Job asks it on Review, where the answer can change the tax (FTU-1723)", () => {
+  it("CheckoutStep asks it for the asksTaxKind categories only, above the money", () => {
+    const review = blankComments(readFileSync("src/components/postjob/CheckoutStep.tsx", "utf8"));
+    expect(review).toContain("{setTaxKind && asksTaxKind(category) && (");
+    expect(review.indexOf("<TaxKindQuestion")).toBeLessThan(review.indexOf("<CheckoutGiftNotices"));
+    // Another answer is another total, so an earlier tick on the confirm box does not stand for it.
+    expect(review).toContain("setTaxKind(next); if (confirmed) setConfirmed(false);");
+    for (const c of ["cleaning", "handyman"]) expect(asksTaxKind(c), c).toBe(true);
+    expect(asksTaxKind("auto_repair")).toBe(false);
   });
 });
 
-describe("Details reads title, details, the optional fold, then the tax row (Jobs audit 11-21, G12)", () => {
+describe("Details reads title, details, then the optional fold (Jobs audit 11-21, G12)", () => {
   const props = (category: string) => ({
     stepNumber: 1, title: "", setTitle: () => {}, description: "", setDescription: () => {},
     category, setCategory: () => {}, imagePreviews: [], imageFiles: [], onImageSelect: () => {},
     onRemoveImage: () => {}, detailsComplete: false, credentialTier: 0, setCredentialTier: () => {},
-    requirePhotoProof: true, setRequirePhotoProof: () => {}, taxKind: null, setTaxKind: () => {},
+    requirePhotoProof: true, setRequirePhotoProof: () => {},
   });
 
-  it("the fold comes before the tax row", () => {
+  it("no tax question beside the title and description", () => {
     render(<DetailsSection {...props("cleaning")} />);
-    const fold = document.querySelector("[data-testid=post-job-extras]");
-    const tax = document.querySelector("[data-tax-kind-question]");
-    expect(fold).not.toBeNull();
-    expect(tax).not.toBeNull();
-    expect(fold!.compareDocumentPosition(tax!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(document.querySelector("[data-testid=post-job-extras]")).not.toBeNull();
+    expect(document.querySelector("[data-tax-kind-question]")).toBeNull();
   });
 
   it("on a trade the fold's title names who can apply; elsewhere it is the photos title", () => {

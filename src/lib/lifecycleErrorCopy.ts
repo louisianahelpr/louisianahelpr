@@ -426,6 +426,8 @@ export const RPC_ERROR_COPY = {
     not_authorized: "Only this job's Helpr can confirm the new day.",
     continue_day_not_found: "That day was changed. Refresh the page.",
     continue_day_not_set: "The new day isn't set yet. It needs a yes from the person who posted the job first.",
+    // JOBS-14 (20261226064431).
+    continue_day_passed: "That day has started, so there's nothing to confirm. Mark the job done, or ask for a different day.",
   },
   // useOfferHandlers — the Helpr's Accept (Q1180).
   accept_job_offer: {
@@ -2558,13 +2560,16 @@ export const RPC_ERROR_COPY = {
   create_quote_request: {
     account_restricted: QC.account_restricted,
     feature_disabled: QC.feature_disabled,
+    invalid_credential_tier: QC.invalid_credential_tier,
     invalid_date: QC.invalid_date,
+    invalid_photo: QC.invalid_photo,
     invalid_tax_kind: QC.invalid_tax_kind,
     invalid_window: QC.invalid_window,
     invalid_zip: QC.invalid_zip,
     job_start_too_soon: QC.job_start_too_soon,
     not_authenticated: QC.not_authenticated,
     too_many_open_requests: QC.too_many_open_requests,
+    too_many_photos: QC.too_many_photos,
     under_18: QC.under_18,
   },
   get_my_job_quotes: {
@@ -2613,9 +2618,13 @@ export const RPC_ERROR_COPY = {
     cannot_quote_own_request: QC.cannot_quote_own_request,
     feature_disabled: QC.feature_disabled,
     invalid_photo: QC.invalid_photo,
+    license_required: QC.license_required,
     not_authenticated: QC.not_authenticated,
     quotes_closed: QC.quotes_closed,
     rate_limited: QC.rate_limited,
+    suggestion_date_invalid: QC.suggestion_date_invalid,
+    suggestion_same_as_job: QC.suggestion_same_as_job,
+    suggestion_too_soon: QC.suggestion_too_soon,
     under_18: QC.under_18,
     unknown_request: QC.unknown_request,
   },

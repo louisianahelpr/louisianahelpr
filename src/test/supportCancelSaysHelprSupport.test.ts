@@ -12,9 +12,9 @@
  *
  * The body is read as the migrations leave it (effectiveDefs: the newest CREATE, any dollar-quote tag).
  *
- * @mutate supabase/migrations/20261221203010_backout_notices_visits_and_crews.sql |     v_support := NEW.cancelled_by IS NOT NULL AND NEW.cancelled_by IS DISTINCT FROM OLD.customer_id;\n |
- * @mutate supabase/migrations/20261221203010_backout_notices_visits_and_crews.sql |     v_actor_name := 'Helpr support';\n  ELSE |     v_actor_name := NULL;\n  ELSE
- * @mutate supabase/migrations/20261221203010_backout_notices_visits_and_crews.sql |   IF v_support THEN\n    v_actor_name |   IF NOT v_support THEN\n    v_actor_name
+ * @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql |     v_support := NEW.cancelled_by IS NOT NULL AND NEW.cancelled_by IS DISTINCT FROM OLD.customer_id;\n |
+ * @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql |     v_actor_name := 'Helpr support';\n  ELSE |     v_actor_name := NULL;\n  ELSE
+ * @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql |   IF v_support THEN\n    v_actor_name |   IF NOT v_support THEN\n    v_actor_name
  * @mutate src/lib/backoutBannerText.ts | "{name} cancelled this job. Don't go.", "The person | "The person who posted it cancelled this job. Don't go.", "The person
  */
 import { resolve } from "node:path";

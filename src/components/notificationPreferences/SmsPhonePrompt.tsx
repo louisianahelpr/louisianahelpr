@@ -8,6 +8,8 @@ import { unwrap } from "@/lib/supabaseResult";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { loadModule } from "@/lib/loadModule";
 import { optionalLazy } from "@/lib/optionalLazy";
+import { Button } from "@/components/ui/button";
+import { wordInLang } from "@/lib/i18n/inLang";
 // B87: the refusal words load only on a refusal, and the dialog (Radix, the opt-in card) only once it is due.
 const lifecycleErrors = () => loadModule(() => import("@/lib/lifecycleErrors"));
 const SmsPhonePromptDialog = optionalLazy(() => import("./SmsPhonePromptDialog"), "SmsPhonePromptDialog");
@@ -47,7 +49,11 @@ export const SMS_PROMPT_LINE = "We’ll text you when a job or a Declutter sale 
  * from the first read it closes at once. Every close dismisses on the account AND writes "not due" into every
  * cached due answer, so no remount in this session shows it again; the server answers false after that.
  */
-export function SmsPhonePrompt({ moment }: { moment: SmsPromptMoment }) {
+export function SmsPhonePrompt({ moment, onRowTap }: {
+  moment: SmsPromptMoment;
+  /** FTU-0346: given, the ask is one optional row inside another sheet, drawn only while it is due. */
+  onRowTap?: () => void;
+}) {
   const enabled = useFeature("sms_alerts");
   const { user } = useAuthReady();
   const due = useQuery({
@@ -75,5 +81,12 @@ export function SmsPhonePrompt({ moment }: { moment: SmsPromptMoment }) {
     },
   });
   if (!enabled || due.data !== true) return null;
+  if (onRowTap) {
+    return (
+      <Button type="button" variant="outline" className="mt-4 w-full" onClick={onRowTap} data-texts-row="">
+        {wordInLang("jh.hired.texts", "Get texts about this job (optional)")}
+      </Button>
+    );
+  }
   return <Suspense fallback={null}><SmsPhonePromptDialog moment={moment} /></Suspense>;
 }

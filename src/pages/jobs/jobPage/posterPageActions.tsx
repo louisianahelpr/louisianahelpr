@@ -125,7 +125,9 @@ export function usePosterPageActions({
   const canBoost = !draft && status === "open" && flows.canBoost && total === 0 && pending === 0;
   const startPassed = status === "open" && hasJobStarted(job.date_needed, job.start_time ?? null);
   // FTU-0382: Pick a new date IS Edit job, so the row does not list Edit job a second time.
-  const pickDateLeads = open && pending === 0 && startPassed && canEdit;
+  // JOBS-12 / JOBS-13: with applicants back on the list too: none of them can be hired until the date moves. Not on an
+  // "any day this week" job with days left (an applicant can still offer one of them).
+  const pickDateLeads = open && startPassed && canEdit && (pending === 0 || hasJobStarted(job.date_window_end ?? job.date_needed, job.start_time ?? null));
 
   // Q2594 (Jobs audit 1102b row 8): while a dispute is open the money stays held and Louisiana Helpr decides, so the
   // poster's lead is never Approve (its sheet does not know about the case); Message leads and "See the case" sits
@@ -158,11 +160,14 @@ export function usePosterPageActions({
   // ONE ROW (owner 2026-11-01, JobPageActionRow.tsx): the step due now leads on the right; with none, Message leads on
   // the left. Every other action is the one button beside it, or "More options" opening them all in one tap.
   const pageExtras = (): RowAction[] => [
+    pickDateLeads && pending > 0 && { key: "applicants", label: tr("jp.seeApplicants", { n: pending }), go: () => navigate(`/posts?highlight=${id}&applicants=1`) },
     canEdit && !pickDateLeads && { key: "edit", label: t("jobPage.editJob"), go: flows.edit, disabled: !flows.ready },
     canBoost && { key: "boost", label: boostLabel, go: flows.boost, disabled: !flows.ready },
     canChange && { key: "change", label: tr("jp.changeDate"), go: () => setChangeOpen(true) },
     withdrawOffer.action,
-    canCancel && { key: "cancel", label: t("jobPage.cancelJob"), go: flows.cancel, disabled: !flows.ready, danger: true },
+    canCancel && { key: "cancel", label: t("jobPage.cancelJob"), go: flows.cancel, disabled: !flows.ready, danger: true,
+      // JOBS-10: on a booked crew it was the bar's only button, big and red. With a Helpr booked, Cancel is in the "..." menu.
+      inMenu: !!job.is_group_job && status === "accepted" },
   ].filter(Boolean) as RowAction[];
   const row = (override: PagePrimary | null | undefined, moreExtras: RowAction[] = [], opts: { noCardSteps?: boolean; menuHost?: HTMLElement | null } = {}) => {
     // A continue day still ahead (Auditor 11, 11-01): nobody is at the job, so the card's on-site actions (SOS) are

@@ -222,7 +222,7 @@ describe("Posts card: the gate reason renders ABOVE the action row", () => {
   it("owner rule 2026-10-21 (supersedes Q1568): on the way, no greyed arrival box; the waiting line sits under the row", () => {
     wrap(<InProgressStep {...posterCtx(makeJob({ helper_on_the_way_at: ago(1), helper_arrived_at: null, date_needed: jobLocalDateISO(1) }))} />);
     expect(screen.queryByRole("button", { name: /Confirm they've arrived/ })).toBeNull();
-    expect(noteHost().textContent).toMatch(/on the way\. You'll confirm once they say they've arrived/);
+    expect(noteHost().textContent).toMatch(/on the way\. We'll ask you to confirm only if their phone can't show they're there/);
   });
 
   it("Q1400 can fail: once the Helpr has arrived the box is drawn", () => {

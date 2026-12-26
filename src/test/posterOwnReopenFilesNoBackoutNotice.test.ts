@@ -13,9 +13,9 @@
  *
  * The body is read as the migrations leave it (effectiveDefs: the newest CREATE, any dollar-quote tag).
  *
- * @mutate supabase/migrations/20261221203010_backout_notices_visits_and_crews.sql |       WHEN auth.uid() IS NOT NULL AND auth.uid() = OLD.customer_id THEN NULL\n |
- * @mutate supabase/migrations/20261221203010_backout_notices_visits_and_crews.sql |     IF v_kind IS NULL THEN\n      RETURN NULL;\n    END IF;\n |
- * @mutate supabase/migrations/20261221203010_backout_notices_visits_and_crews.sql | auth.uid() = OLD.customer_id THEN NULL | auth.uid() = OLD.helper_id THEN NULL
+ * @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql |       WHEN auth.uid() IS NOT NULL AND auth.uid() = OLD.customer_id THEN NULL\n |
+ * @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql |     IF v_kind IS NULL THEN\n      RETURN NULL;\n    END IF;\n |
+ * @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql | auth.uid() = OLD.customer_id THEN NULL | auth.uid() = OLD.helper_id THEN NULL
  */
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";

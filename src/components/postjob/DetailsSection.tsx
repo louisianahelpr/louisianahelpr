@@ -8,8 +8,6 @@ import { CREDENTIAL_TIER_CATEGORIES } from "./detailsSection/detailsSectionConst
 import { TitleField } from "./detailsSection/TitleField";
 import { DescriptionField } from "./detailsSection/DescriptionField";
 import { CredentialTierSelector } from "./detailsSection/CredentialTierSelector";
-import { TaxKindQuestion } from "./detailsSection/TaxKindQuestion";
-import { asksTaxKind } from "@/lib/salesTax";
 import { PhotoProofToggle } from "./detailsSection/PhotoProofToggle";
 import { PhotoUpload } from "./detailsSection/PhotoUpload";
 import { VideoScope } from "./detailsSection/VideoScope";
@@ -35,8 +33,6 @@ export function DetailsSection({
   detailsComplete,
   credentialTier,
   setCredentialTier,
-  taxKind,
-  setTaxKind,
   requirePhotoProof,
   setRequirePhotoProof,
   scopeVideoUrl,
@@ -136,15 +132,6 @@ export function DetailsSection({
         />
       )}
       </OptionalExtras>
-
-      {/* Q2083 (owner Option 1): the poster says whether the job fixes a movable
-          item, cleans carpet, rugs, furniture or clothes, or alters clothes, the
-          work Louisiana taxes (La. R.S. 47:301.3 items 5 and 7; jobs.tax_kind).
-          Owner 2026-11-06: asked ONLY where that can be true (asksTaxKind).
-          Stays out of the fold above: it changes what the poster is charged. One row until Change (G12). */}
-      {setTaxKind && asksTaxKind(category) && (
-        <TaxKindQuestion category={category} taxKind={taxKind ?? null} setTaxKind={setTaxKind} />
-      )}
     </SectionCard>
   );
 }

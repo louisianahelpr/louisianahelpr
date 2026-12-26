@@ -45,7 +45,8 @@ const code = (f: string) => blankComments(readFileSync(resolve(__dirname, "../..
 describe("Q2544: a failed phone-prompt chunk does not break the page", () => {
   it("Activity's offer dialogs stay up when SmsPhonePrompt's chunk fails", async () => {
     const { ActivityOfferDialogs } = await import("@/components/job-card/ActivityOfferDialogs");
-    const actions = { awardBlockReason: null, paymentHeldSide: null, hiredPayout: null } as never;
+    // FTU-0346: the ask loads as a row inside the "You're hired" sheet now.
+    const actions = { awardBlockReason: null, paymentHeldSide: "helpr", paymentHeldWho: null, hiredPayout: null, setPaymentHeldSide: () => {} } as never;
     render(
       <MemoryRouter>
         <Outer>

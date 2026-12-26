@@ -44,6 +44,7 @@ function WithQuoteAsk({ form, children }: CheckoutStepViewProps & { children: (a
     city: form.city, addrState: form.addrState, zipCode: form.zipCode, dateNeeded: form.dateNeeded,
     startTime: form.startTime, isFlexibleSchedule: form.isFlexibleSchedule, estimatedHours: form.estimatedHours,
     parish: form.parish, taxKind: form.taxKind,
+    imageFiles: form.imageFiles, credentialTier: form.credentialTier, requirePhotoProof: form.requirePhotoProof,
   });
   return <>{children({ sending: quotes.sending, onAsk })}</>;
 }
@@ -139,7 +140,12 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
   );
 
   function checkout(quoteAsk?: QuoteAsk) {
+    // JOBS-18: a quote request carries the photos, the license choice and one day. What it does not carry is left off
+    // its Review and said once, instead of being listed and then lost.
+    const leftOut = quoteAsk && (!!form.scopeVideoPreviewUrl || !!form.specialRequirements?.trim() || !!form.selectedPetIds?.length);
     return (
+      <>
+      {leftOut && <p data-quote-left-out="" className="text-ds-13 text-muted-foreground">{tr("postJob.m.quoteLeftOut")}</p>}
       <CheckoutStep
         quoteAsk={quoteAsk}
         beforeConfirm={
@@ -154,24 +160,25 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
         categoryLabel={form.categoryLabel}
         category={form.category}
         taxKind={form.taxKind}
+        setTaxKind={form.setTaxKind}
         imagePreviews={form.imagePreviews}
-        scopeVideoUrl={form.scopeVideoPreviewUrl}
+        scopeVideoUrl={quoteAsk ? null : form.scopeVideoPreviewUrl}
         streetAddress={form.streetAddress}
         city={form.city}
         addrState={form.addrState}
         zipCode={form.zipCode}
         dateNeeded={form.dateNeeded}
-        dateWindowEnd={form.dateWindowEnd}
+        dateWindowEnd={quoteAsk ? null : form.dateWindowEnd}
         startTime={form.startTime}
         estimatedHours={form.estimatedHours}
         isFlexibleSchedule={form.isFlexibleSchedule}
-        specialRequirements={form.specialRequirements}
+        specialRequirements={quoteAsk ? "" : form.specialRequirements}
         isRecurring={form.isRecurring}
         isGroupJob={form.isGroupJob}
         helpersNeeded={parseInt(form.helpersNeeded) || 2}
         credentialTier={form.credentialTier}
         requirePhotoProof={form.requirePhotoProof}
-        petCount={form.selectedPetIds?.length ?? 0}
+        petCount={quoteAsk ? 0 : form.selectedPetIds?.length ?? 0}
         petNames={petNames}
         onEditRow={(s) => { if (canPick(s)) pick(s); }}
         offerToHelperName={form.offerToHelperId ? form.offerToHelperName : null}
@@ -180,7 +187,7 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
         recurrenceEndDate={form.recurrenceEndDate}
         recurrenceDays={form.recurrenceDays}
         recurrenceWeeks={form.recurrenceWeeks}
-        isUrgent={form.isUrgent}
+        isUrgent={quoteAsk ? false : form.isUrgent}
         urgentFeeNum={form.urgentFeeNum}
         budgetNum={form.budgetNum}
         helprActivity={form.helprActivity}
@@ -205,6 +212,7 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
         // (owner, 2026-10-14, "no later prompt").
         onSubmit={form.handleSubmit}
       />
+      </>
     );
   }
 }

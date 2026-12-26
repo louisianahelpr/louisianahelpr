@@ -7,7 +7,7 @@
  * the name the caller holds (first name, "First L.", "First Last"), and with a possessive ("Hallie's").
  *
  * @mutate src/lib/nextStepWords.ts |   return !!otherWord && lineWord === otherWord; |   return !!otherWord && line === otherFirst;
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | isPoster && noShowLead ? youStep(posterStatusLine(job as unknown as Job, pending, undefined, undefined, false, helperFirst).detail, helperFirst) | isPoster && noShowLead ? { who: "you", text: posterStatusLine(job as unknown as Job, pending, undefined, undefined, false, helperFirst).detail }
+ * @mutate src/pages/jobs/jobPage/noArrivalStep.ts | return youStep(line.detail, helperFirst); | return { who: "you", text: line.detail };
  */
 import { describe, expect, it } from "vitest";
 import { jobNextStep } from "@/components/tracker/jobNextStep";
@@ -37,8 +37,9 @@ describe("a step line that starts with the other person's name keeps its capital
   it("covers every name form", () => expect(checked.length).toBeGreaterThan(11));
 
   it("the job page's no-show line goes through youStep, never a hand-built 'you' step", () => {
-    const code = readFileSync("src/pages/jobs/jobPage/JobPage.tsx", "utf8");
-    expect(code).toMatch(/noShowLead \? youStep\(posterStatusLine\(/);
+    // JOBS-15: the line is built in noArrivalStep; one that starts with the name still goes through youStep there.
+    expect(readFileSync("src/pages/jobs/jobPage/JobPage.tsx", "utf8")).toMatch(/noShowLead \? noArrivalStep\(/);
+    expect(readFileSync("src/pages/jobs/jobPage/noArrivalStep.ts", "utf8")).toContain("return youStep(line.detail, helperFirst);");
     for (const otherFirst of NAMES) expect(nextStepWords(youStep("Hallie didn't show up", otherFirst))).toBe("Next: Hallie didn't show up");
   });
 

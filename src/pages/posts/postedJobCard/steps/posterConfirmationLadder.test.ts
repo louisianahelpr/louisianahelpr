@@ -241,7 +241,7 @@ describe("Q1400 — no arrival box from accept until the Helpr marks themselves 
     // Q1568's greyed box is gone: "Message Hallie" holds the slot and the line says what happens next.
     const r = posterConfirmationRung(startedNotArrived, "in_progress");
     expect(r).toMatchObject({ action: "arrival", enabled: false, waiting: true });
-    expect(r?.reason).toMatch(/on the way\. You'll confirm once they say they've arrived/);
+    expect(r?.reason).toMatch(/on the way\. We'll ask you to confirm only if their phone can't show they're there/);
   });
 
   it("over the whole matrix: a DISABLED arrival box only ever means 'on the way, not arrived yet'", () => {
@@ -413,7 +413,7 @@ describe("item 7 — the job nobody marked done", () => {
 // And the in-progress rung's wording (run 39004497945's other survivor, which
 // controlReachability.test.ts cannot see because Q1568's greyed rung also says
 // "Confirm they've arrived"): the enabled box reads the same as the greyed one.
-// @mutate src/pages/posts/postedJobCard/steps/posterStepContract.ts | the same words everywhere).\n      label: "Confirm they've arrived", | the same words everywhere).\n      label: "Confirm arrival",
+// @mutate src/pages/posts/postedJobCard/steps/posterStepContract.ts | "Confirm they've arrived (optional)" : "Confirm they've arrived", | "Confirm they've arrived (optional)" : "Confirm arrival",
 // Shown able to fail: Q1400's hide. Dropping it draws the disabled arrival box
 // again from accept until arrival, which the Q1400 describe catches.
 // @mutate src/pages/posts/postedJobCard/steps/posterStepContract.ts | if (!job.poster_confirmed_arrival_at && !arrivalClaimed) { | if (false) {

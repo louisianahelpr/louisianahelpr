@@ -9,9 +9,9 @@ import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 
 // @mutate src/pages/posts/postedJobCard/steps/ScheduledStep.tsx | primary={<JobStepPrimaryButton icon={MessageSquare} | primary={false && <JobStepPrimaryButton icon={MessageSquare}
 // @mutate src/components/JobConfirmation.tsx |     if (variant === "inline" && isOwner) { |     if (false) {
-// @mutate src/components/JobConfirmation.tsx |           label={newSlot ? "Confirm" : isHelper ? HELPER_CONFIRM_LABEL : POSTER_CONFIRM_LABEL} |           label={newSlot ? "Confirm the old time" : isHelper ? HELPER_CONFIRM_LABEL : POSTER_CONFIRM_LABEL}
-// @mutate src/components/JobConfirmation.tsx |       {isOwner ? `Confirm the new time, ${newSlot}` : `Confirm you'll be there ${newSlot}`} |       {isOwner ? `Confirm the new time` : `Confirm you'll be there`}
-// @mutate src/components/JobConfirmation.tsx |     ? `Waiting for ${otherFirstName \|\| "your Helpr"} to confirm ${newSlot}` |     ? `Waiting for ${otherFirstName \|\| "your Helpr"} to confirm`
+// @mutate src/components/JobConfirmation.tsx |           label={newSlot ? confirmWord : isHelper ? helperConfirmLabel() : posterConfirmLabel()} |           label={newSlot ? "Confirm the old time" : isHelper ? helperConfirmLabel() : posterConfirmLabel()}
+// @mutate src/components/JobConfirmation.tsx | {isOwner ? wordInLang("jw.cf.newPoster", `Confirm the new time, ${newSlot}`, { slot: newSlot }) | {isOwner ? wordInLang("jw.cf.newPoster", `Confirm the new time`, { slot: newSlot })
+// @mutate src/components/JobConfirmation.tsx |     ? wordInLang("jw.cf.waitNew", `Waiting for ${theirName} to confirm ${newSlot}`, |     ? wordInLang("jw.cf.waitNew", `Waiting for ${theirName} to confirm`,
 // @mutate src/components/job-card/JobStepCard.tsx |           {moreChips.length > 1 ? ( |           {moreChips.length > 0 ? (
 // @mutate src/components/job-card/JobStepCard.tsx |               {moreChips.map((c, i) => | {moreChips.slice(1).map((c, i) =>
 /**
@@ -633,7 +633,7 @@ const CASES: Array<{
     minControls: 1,
     primary: ["Message Hallie"],
     primaryDisabled: false,
-    note: /on the way\. You'll confirm once they say they've arrived/,
+    note: /on the way\. We'll ask you to confirm only if their phone can't show they're there/,
   },
   {
     // ALREADY ACTIONED, STILL ON SCREEN (owner: "if it was clicked already it

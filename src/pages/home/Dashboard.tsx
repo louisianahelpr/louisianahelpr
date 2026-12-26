@@ -308,7 +308,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
   const desktopBrowseEnd = isWebDesktop ? (
     <div ref={desktopStripRef} data-feed-strip="" className="flex items-center gap-1 shrink-0 pb-0.5">
       {/* FTU-0357: what is ON shows here on desktop too ("Saved ×"), so a narrowed list says why. */}
-      <JobActiveFilters savedOn={savedOnly} onClearSaved={toggleSavedOnly}
+      <JobActiveFilters filters={filters} savedOn={savedOnly} onClearSaved={toggleSavedOnly}
         category={filters.selectedCategory} onClearCategory={() => filters.setSelectedCategory(null)} />
       {filters.searchOpen && (
         <BrowseSearchBar filters={filters} className="ml-auto" />
@@ -338,7 +338,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
      category chip row off Browse; Category is the Filters sheet's first section. What is ON shows here as small
      removable chips ("Home ×", "Saved ×"), nothing at all while nothing is on. Guard: src/test/phoneCompactBrowse1125.test.tsx. */
   const phoneBrowseChips = isWebDesktop ? undefined : (
-    <JobActiveFilters category={filters.selectedCategory} onClearCategory={() => filters.setSelectedCategory(null)}
+    <JobActiveFilters filters={filters} category={filters.selectedCategory} onClearCategory={() => filters.setSelectedCategory(null)}
       savedOn={savedOnly} onClearSaved={toggleSavedOnly} />
   );
 

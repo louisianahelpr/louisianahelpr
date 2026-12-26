@@ -105,6 +105,7 @@ const OBJECT_URL = "URL.createObjectURL() of a Blob the app built itself (blob: 
 const MAPS = "mapsSearchUrl(): a fixed https://maps.apple.com / maps:// / geo: prefix + encodeURIComponent(address)";
 
 const CLASSIFIED: Record<string, string> = {
+  "components/TermsReconsentDialog.tsx::newer ? WEBSITE_TERMS_URL : \"/terms\"": "two literals: WEBSITE_TERMS_URL is a const https://www.louisianahelpr.com/terms in the same file (an app that does not hold the newer words reads them on the website), else the in-app /terms",
   // Gift guides (owner 2026-11-18) and the admin stage-preview list (design audit area 10).
   "components/ReportDialog.tsx::addMoreHref(caseNumber)": "addMoreHref (same file) builds a literal in-app /support?topic=report_someone path; the case number goes through encodeURIComponent",
   "components/admin/AdminStagePreviews.tsx::p.href": "STAGE_PREVIEWS: a fixed list of in-app /admin/preview/... paths in the same file",

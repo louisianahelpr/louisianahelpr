@@ -20,6 +20,7 @@
  * 2026-10-09 profile timeout.)
  *
  * @mutate src/hooks/useCurrentUser.ts |   raceVisibleDeadline(promise, ms, PROFILE_TIMEOUT_MESSAGE); |   new Promise<T>((_, reject) => window.setTimeout(() => reject(new Error(PROFILE_TIMEOUT_MESSAGE)), ms));
+ * @mutate src/hooks/useCurrentUser.ts |   raceVisibleDeadline(promise, ms, PROFILE_TIMEOUT_MESSAGE); |   raceVisibleDeadline(promise, ms, timeoutSignal(ms) && PROFILE_TIMEOUT_MESSAGE);
  * @mutate src/hooks/useMapKitJs.ts |       SERVER_TOKEN_TIMEOUT_MS,\n      "mapkit-token timed out",\n    ) | SERVER_TOKEN_TIMEOUT_MS, "late", setTimeout(() => controller.abort(), 1))
  * @mutate src/components/notificationPanel/notificationFeed.ts |   raceVisibleDeadline(pending, LOAD_TIMEOUT_MS, `notifications load timed out after ${LOAD_TIMEOUT_MS}ms`); |   new Promise<T>((_, reject) => { setTimeout(() => reject(new Error("late")), LOAD_TIMEOUT_MS); void pending; });
  */
@@ -40,6 +41,8 @@ const REPO = resolve(__dirname, "../..");
 const ALLOWED: Record<string, string> = {
   // The pause between OpenStreetMap searches: its usage policy allows one request a second. Ends no read.
   "src/lib/addressLookup.ts": "a pause between two requests, not a deadline on a read",
+  // AbortSignal.timeout for iOS 15 (IOS-02). It starts no read itself: WAIT_ENDING_TIMERS finds every file that calls it.
+  "src/lib/timeoutSignal.ts": "the shared stand-in for AbortSignal.timeout; each caller is judged on its own",
   // Log in: the person just tapped the button and is looking at the spinner.
   "src/lib/loginTransport.ts": "foreground sign-in the person is watching",
   // Finish your profile / sign-up uploads: a tapped submit with a 60 s cap.
@@ -72,6 +75,7 @@ const WAIT_ENDING_TIMERS = [
   new RegExp(String.raw`setTimeout\(\s*(?:reject|rej)\w*\s*,`),
   new RegExp(String.raw`setTimeout\(\s*${CB}[\w$.]+\.abort\(`),
   /AbortSignal\.timeout\(/,
+  /\btimeoutSignal\(/, // src/lib/timeoutSignal.ts, the same timer for phones without AbortSignal.timeout
   new RegExp(String.raw`setTimeout\(\s*${CB}\bresolve\(`),
 ];
 const REJECT_TIMER = { test: (src: string) => WAIT_ENDING_TIMERS.some((re) => re.test(src)) };

@@ -108,6 +108,10 @@ export const EXEMPT: Record<string, string> = {
     "four read-only checks once a day (one read_only Management API SQL statement each for quotas, analytics freshness " +
     "and the connection budget, one Management API logs query, one Stripe TEST GET /v1/balance) plus ledger records. " +
     "No browser, no journey, no writes; its 23:17 slot carries the nightly live smoke on Sun/Mon/Wed.",
+  "prod-freshness.yml":
+    "A monitor, not a suite: its only database touch is check-live-update-current.mjs (IOS-01), one read-only " +
+    "Management API query an hour of current_terms_version() and client_compat_floor(). The rest reads files the " +
+    "website serves. It keeps its hourly slot, so an iPhone update that falls behind the database is known within the hour.",
   "feature-switch-audience.yml":
     "A monitor, not a suite (hidden feature switches, 20261012031120): one service-role read of " +
     "feature_switches (a handful of rows), one auth user lookup for its probe account, three " +

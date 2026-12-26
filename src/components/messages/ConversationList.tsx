@@ -5,7 +5,7 @@ import "@/lib/i18n/enScreens";
 import { mainInboxEmptyBody } from "./messageSections";
 import { ChevronDown, Search, X } from "lucide-react";
 import { AppTopBar } from "@/components/sections/AppTopBar";
-import { INBOX_COLUMN_CLASS, useInboxTabsSlot } from "@/components/inbox/InboxTabs";
+import { useInboxTabsSlot } from "@/components/inbox/InboxTabs";
 import { hapticLight } from "@/lib/haptics";
 import { PageScaffold } from "@/components/ui/PageScaffold";
 import { InboxOptionsMenu, MessagesMoreMenu } from "./InboxMenus";
@@ -15,6 +15,7 @@ import { ConversationListBody } from "./ConversationListBody";
 import { FieldClearButton } from "@/components/ui/FieldClearButton";
 import { CONVO_LIMIT, useConversationListState } from "./useConversationListState";
 import type { ConversationListProps } from "./conversationListProps";
+import { OneColumnInbox } from "./OneColumnInbox";
 import { HEADER_ICON_BUTTON_BASE_CLASS, HEADER_ICON_BUTTON_CLASS, HEADER_ICON_BUTTON_DESKTOP_CLASS, HEADER_ICON_BUTTON_INK_CLASS, INBOX_TABS_ID } from "./conversationListHeaderClasses";
 
 /**
@@ -80,17 +81,13 @@ export function ConversationList({
   // "N threads" chip: that restated the thread list directly beneath it, the
   // same count box My Posts / My Jobs dropped.
 
-  const inboxTabs = (
-    <InboxFilterTabs isWebDesktop={isWebDesktop} activeThreads={activeThreads} allTabConversations={allTabConversations} inboxTab={inboxTab} setInboxFilter={setInboxFilter} />
-  );
+  const inboxTabs = <InboxFilterTabs isWebDesktop={isWebDesktop} activeThreads={activeThreads} allTabConversations={allTabConversations} inboxTab={inboxTab} setInboxFilter={setInboxFilter} />;
 
   // Neither "Pinned" nor "Recently Deleted" is one of the three visible
   // tabs (both are reached via the hamburger instead), so with either
   // active none of the underline tabs highlight — this chip is the only
   // thing telling the user why the list shrank and how to get back.
-  const pinnedFilterChip = (
-    <PinnedFilterChip inboxTab={inboxTab} setInboxFilter={setInboxFilter} />
-  );
+  const pinnedFilterChip = <PinnedFilterChip inboxTab={inboxTab} setInboxFilter={setInboxFilter} />;
 
   /* SELECT mode takes the whole row over. ScreenHeaderRow's `children` branch
      is precisely that escape hatch: it keeps the row geometry and still renders
@@ -562,17 +559,7 @@ export function ConversationList({
     );
   }
 
-  // UI-12: the same readable column, title, tabs and filters as the Notifications tab beside it (INBOX_COLUMN_CLASS).
-  if (oneColumnInbox) {
-    return (
-      <PageScaffold>
-        <div data-inbox-column="" className={`flex-1 min-h-0 flex flex-col ${INBOX_COLUMN_CLASS}`}>
-          {headerEl}
-          {listBody}
-        </div>
-      </PageScaffold>
-    );
-  }
+  if (oneColumnInbox) return <OneColumnInbox header={headerEl} list={listBody} />;
 
   return (
     // No "N threads" chip above the list: the list directly below IS the count, and the empty state already says

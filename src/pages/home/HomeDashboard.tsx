@@ -24,6 +24,7 @@ import { useHomeSummary, usePageSettled } from "./homeDashboard/useHomeSummary";
 import { todoTarget } from "./homeDashboard/useNeedsYouTodos";
 import { requestHelperStep } from "@/components/job-card/helperStepRequest";
 import { type ComingUpItem } from "./homeDashboard/comingUp";
+import { sectionDef, sectionLabel, sectionOf } from "./homeDashboard/homeSectionNames";
 import { useHomeMoney } from "./homeDashboard/homeMoney";
 import { HomeMoneyTiles } from "./homeDashboard/HomeMoneyTiles";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
@@ -31,7 +32,6 @@ import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers
 import { readReservedHeight, saveHomeWelcome, useReservedHeight } from "./homeDashboard/reservedHeight";
 import { useOnTabReselect } from "@/components/mobileNav/tabReselect";
 import { feedLinkTarget } from "./homeDashboard/feedLinkForward";
-import { SECTIONS } from "@/components/sections/sectionsConfig";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { useArrivalGate } from "@/hooks/useArrivalGate";
 import { PageTitleBar } from "@/components/header/PageTitleBar";
@@ -47,8 +47,7 @@ import { HeldBlocksSkeleton } from "./homeDashboard/HeldBlocksSkeleton";
 import { HOME_NEEDS_YOU_MIN_PX } from "@/lib/homeSkeleton";
 import { optionalLazy } from "@/lib/optionalLazy";
 import { loadModule, untilReload } from "@/lib/loadModule";
-import { useLanguage, getLang, t as tNow } from "@/lib/i18n/language";
-import { navKey } from "@/lib/i18n/navLabels";
+import { useLanguage, getLang } from "@/lib/i18n/language";
 import "@/lib/i18n/enHome";
 import "@/lib/i18n/enSections";
 // Loaded the first time it opens, never with Home's first screen (AUD31-60, B61): it brings Sheet and Switch.
@@ -91,12 +90,6 @@ const greeting = () => greetingFor(new Date(), getLang());
 
 /** "Sat, Dec 5 · 9:00 AM": when, for a Coming up row (board 7; V-080 fix queue 12-03: one line, day then time). */
 const whenLine = (c: ComingUpItem) => [c.day, c.time].filter(Boolean).join(" · ");
-
-const sectionDef = (key: string) => SECTIONS.find((d) => d.key === key) ?? SECTIONS[0];
-/** A section's name as the member reads it (F260q: "Ventas" in Spanish); the config keeps its English label. */
-const sectionLabel = (d: { path: string; label: string }) => { const k = navKey(d.path, d.label); return k ? tNow(k) : d.label; };
-/** A to-do's section icon and name, for the Needs you list rows (homeFirstExtras). */
-const sectionOf = (key: string) => { const d = sectionDef(key); return { Icon: d.icon, label: sectionLabel(d) }; };
 
 /**
  * HOME (owner final decisions, 2026-10-19; 2026-10-20 the three stat boxes became the NEXT UP card, HELPR-DESIGN-SPEC

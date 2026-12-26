@@ -353,11 +353,8 @@ export function DeclutterBrowse({ userId, chrome, top, fab, foot }: { userId: st
     placeholderData: keepPreviousData,
     staleTime: 60_000,
   });
-  const savesOf = (id: string): number | null => {
-    const read = saveCounts.data;
-    if (!read?.counts) return null;
-    return shownSaves(read.counts.get(id) ?? 0, read.mine.has(id), watching.data?.has(id) ?? false);
-  };
+  const savesOf = (id: string, read = saveCounts.data): number | null =>
+    read?.counts ? shownSaves(read.counts.get(id) ?? 0, read.mine.has(id), watching.data?.has(id) ?? false) : null;
   // ONE card for the grid and the "New this week" row (owner 11-21): `slot` is the card's place among the page's cards.
   const fullGrid = desktop && !mapVisible;
   // Only the desktop website puts the list beside the map; the app on a wide tablet keeps the plain grid.

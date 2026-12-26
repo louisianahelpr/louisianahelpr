@@ -16,8 +16,10 @@
  */
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
-import { existsSync, readFileSync } from "node:fs";
+import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer, type Server } from "node:http";
+import { tmpdir } from "node:os";
+import { delimiter, join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { bundleDate, liveUpdateProblems, readAppVersions, termsRank, termsVersionInScript } from "../../scripts/lib/liveUpdateInfo.mjs";
 import { CLIENT_COMPAT_EPOCH } from "@/lib/clientCompat";
@@ -81,7 +83,14 @@ describe("the check, run against a stand-in website and database", () => {
   // Built "now", so no commit in this checkout can be waiting on it.
   const bundle = Number(new Date(Date.now() + DAY).toISOString().replace(/[^0-9]/g, "").slice(0, 14));
 
+  // CI's test jobs check out one commit, and the script refuses a shallow clone. A stub git
+  // answers its two questions: `shallow`, and no app change waiting.
+  let bin: string;
+  let shallow = "false";
   beforeAll(async () => {
+    bin = mkdtempSync(join(tmpdir(), "live-update-git-"));
+    writeFileSync(join(bin, "git"), '#!/bin/sh\ncase "$1" in rev-parse) echo "$STUB_SHALLOW";; log) ;; *) exit 9;; esac\n');
+    chmodSync(join(bin, "git"), 0o755);
     server = createServer((req, res) => {
       if (req.url?.includes("/database/query")) return void res.end(JSON.stringify([live]));
       if (req.url === "/ota/ios/manifest.json") {
@@ -95,12 +104,15 @@ describe("the check, run against a stand-in website and database", () => {
     const a = server.address();
     base = `http://127.0.0.1:${typeof a === "object" && a ? a.port : 0}`;
   });
-  afterAll(() => new Promise<void>((r) => server.close(() => r())));
+  afterAll(async () => {
+    rmSync(bin, { recursive: true, force: true });
+    await new Promise<void>((r) => server.close(() => r()));
+  });
 
   const run = () =>
     new Promise<{ code: number; out: string }>((done) => {
       execFile(process.execPath, ["scripts/check-live-update-current.mjs"], {
-        env: { PATH: process.env.PATH, HOME: process.env.HOME, SUPABASE_ACCESS_TOKEN: "stub", SUPABASE_PROJECT_REF: "stub", LH_SUPABASE_API_BASE: base, LH_SITE_BASE: base },
+        env: { PATH: `${bin}${delimiter}${process.env.PATH}`, STUB_SHALLOW: shallow, HOME: process.env.HOME, SUPABASE_ACCESS_TOKEN: "stub", SUPABASE_PROJECT_REF: "stub", LH_SUPABASE_API_BASE: base, LH_SITE_BASE: base },
       }, (err, stdout, stderr) => done({ code: err ? Number(err.code) : 0, out: `${stdout}\n${stderr}` }));
     });
   const info = (termsVersion: string, compatEpoch = 4) => ({ "build-info.json": JSON.stringify({ termsVersion, compatEpoch }) });
@@ -128,6 +140,12 @@ describe("the check, run against a stand-in website and database", () => {
     expect(changed.code).toBe(2);
     files = { "index.html": "<html>" };
     expect((await run()).code).toBe(2);
+    files = info("Dec 2026");
+    shallow = "true";
+    const noHistory = await run();
+    shallow = "false";
+    expect(noHistory.out).toMatch(/shallow clone: fetch full history/);
+    expect(noHistory.code).toBe(2);
   }, 30_000);
 });
 

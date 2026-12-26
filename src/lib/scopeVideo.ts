@@ -59,7 +59,7 @@ export async function withoutPlace(file: File): Promise<File | null> {
     const blanker = new TagBlanker();
     blanker.push(bytes); // empties the tags in `bytes` itself
     if (!blanker.end()) return null;
-    blanker.cut(bytes); // and any track that is not picture or sound
+    blanker.cut(bytes); // and whatever is not picture or sound
     return blanker.changed ? new File([bytes], file.name, { type: file.type, lastModified: file.lastModified }) : file;
   } catch (err) {
     // The phone could not hand the clip over (deleted, or still in the cloud): the person is asked for another.

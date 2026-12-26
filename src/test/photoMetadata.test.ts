@@ -3,7 +3,8 @@
  *
  * Real files made by real encoders (Pillow, macOS sips for the HEIC, ffmpeg for the videos; recorded.webm is written the
  * way a browser records, with no lengths; drone.mp4 and drone.webm have picture, sound, and the position in a caption
- * track, as a drone writes it), each with a GPS position in
+ * track, as a drone writes it; fragments.mov and unfinished.mov are Apple's AVAssetWriter with movieFragmentInterval, the
+ * first one finished, so its old index lies in the picture data, the second stopped half way), each with a GPS position in
  * the way its format carries one. For each: no position and no other tag is left, the decoded pixels are identical
  * (never re-encoded) and turned the same way, the colour profile stays, and a second pass changes nothing.
  *
@@ -21,11 +22,16 @@
  * @mutate supabase/functions/_shared/photoMetadata.ts |     this.held = b.slice(at); |     this.held = new Uint8Array(0);
  * @mutate supabase/functions/_shared/photoMetadata.ts |     if (part.length > room) this.unseen = true; |
  * @mutate supabase/functions/_shared/photoMetadata.ts |       if (s(at) === 0x8825) gps = true; |
- * @mutate supabase/functions/_shared/photoMetadata.ts |   blanker.cut(out); |
- * @mutate supabase/functions/_shared/photoMetadata.ts |     if (this.kind === "video" && this.shownTracks === 0) return null; |
- * @mutate supabase/functions/_shared/photoMetadata.ts |     if (this.bad \|\| (this.fragmented && this.cuts.length > 0)) return null; |     if (this.bad) return null;
- * @mutate supabase/functions/_shared/photoMetadata.ts |     if (!handler \|\| handler.length < 12) { |     if (!handler) return; if (false) {
- * @mutate supabase/functions/_shared/photoMetadata.ts |     if (!runs) { |     if (!runs) return; if (false) {
+ * @mutate supabase/functions/_shared/photoMetadata.ts |   const leftover = blanker.cut(out); |   const leftover = false;
+ * @mutate supabase/functions/_shared/photoMetadata.ts |     if (this.bad \|\| (this.kind === "video" && this.shownTracks === 0)) return null; |     if (this.bad) return null;
+ * @mutate supabase/functions/_shared/photoMetadata.ts |     if (this.kind === "video" && !this.webm() && !this.unused()) return null; |
+ * @mutate supabase/functions/_shared/photoMetadata.ts |       if (stays === undefined) return false; |
+ * @mutate supabase/functions/_shared/photoMetadata.ts |         if (run.from < from \|\| run.to > end) return false; |
+ * @mutate supabase/functions/_shared/photoMetadata.ts |   return same === 1 \|\| same === real ? real : null; |   return same;
+ * @mutate supabase/functions/_shared/photoMetadata.ts | unseen: blanker.unseen \|\| leftover | unseen: blanker.unseen
+ * @mutate supabase/functions/_shared/photoMetadata.ts | if (this.tracks.get(track) === false) this.remove(box); | void box;
+ * @mutate supabase/functions/_shared/photoMetadata.ts |     if (!handler \|\| handler.length < 12 \|\| |     if (!handler) return; if (
+ * @mutate supabase/functions/_shared/photoMetadata.ts |     if (!runs \|\| this.tracks.has(number) \|\| |     if (!runs) return; if (
  * @mutate supabase/functions/_shared/photoMetadata.ts |     if (type === "gps ") return this.fail(); |
  * @mutate supabase/functions/_shared/photoMetadata.ts |     const unknown = outer && !FORMAT_BOXES.has(type); |     const unknown = false;
  * @mutate supabase/functions/_shared/photoMetadata.ts |           if (!this.spare \|\| part.some((v) => v !== 0)) this.see(part); |           if (!this.spare) this.see(part);
@@ -100,10 +106,10 @@ describe("photo metadata", () => {
   });
 
   it("a HEIC or a video keeps its length, so nothing inside it moves", () => {
-    for (const name of ["phone.heic", "phone.mov", "phone.webm", "recorded.webm", "drone.mp4", "drone.webm"]) expect(cleanMedia(read(name)).bytes!.length, name).toBe(read(name).length);
+    for (const name of ["phone.heic", "phone.mov", "phone.webm", "recorded.webm", "drone.mp4", "drone.webm", "fragments.mov", "unfinished.mov", "dronefragments.mp4"]) expect(cleanMedia(read(name)).bytes!.length, name).toBe(read(name).length);
   });
 
-  it.each(["phone.mov", "phone.webm", "recorded.webm", "drone.mp4", "drone.webm"])("%s: read in pieces of any length, the same file comes out", (name) => {
+  it.each(["phone.mov", "phone.webm", "recorded.webm", "drone.mp4", "drone.webm", "fragments.mov", "unfinished.mov", "dronefragments.mp4"])("%s: read in pieces of any length, the same file comes out", (name) => {
     const whole = cleanMedia(read(name)).bytes!;
     for (const length of [1, 7, 11, 64, 1000]) {
       // Read once to find what goes, and again to take it out, as cleanStoredPhoto.ts does.
@@ -141,8 +147,8 @@ describe("photo metadata", () => {
   describe("a position in a track of its own", () => {
     const drone = () => Buffer.from(read("drone.mp4"));
     /** `file` with the four letters `from` changed to `to`: the last ones before its tags, so the caption track's. */
-    const renamed = (file: Buffer, from: string, to: string) => {
-      const at = file.lastIndexOf(from, file.lastIndexOf("udta"));
+    const renamed = (file: Buffer, from: string, to: string, before = file.lastIndexOf("udta")) => {
+      const at = file.lastIndexOf(from, before);
       expect(at).toBeGreaterThan(0);
       file.write(to, at, "latin1");
       return new Uint8Array(file);
@@ -176,9 +182,16 @@ describe("photo metadata", () => {
 
     it("what cannot be followed to its data is never passed as clean", () => {
       const clean = Buffer.from(cleanMedia(read("drone.mp4")).bytes!);
-      // In pieces (a live recording): fine with picture and sound alone, not when a third track's data is in them.
-      expect(cleanMedia(new Uint8Array(Buffer.concat([clean, box("moof")]))).bytes).not.toBeNull();
-      expect(cleanMedia(new Uint8Array(Buffer.concat([drone(), box("moof")]))).bytes).toBeNull();
+      // A fragment that belongs to no track, or whose first box does not say which.
+      const live = Buffer.from(read("unfinished.mov"));
+      const strange = Buffer.from(live);
+      strange[strange.indexOf("tfhd") + 11] = 9;
+      expect(cleanMedia(new Uint8Array(strange)).bytes).toBeNull();
+      expect(cleanMedia(renamed(live, "tfhd", "junk", live.length)).bytes).toBeNull();
+      // Picture said to lie outside the picture data.
+      const outside = Buffer.from(clean);
+      outside.writeUInt32BE(4, outside.indexOf("stco") + 12);
+      expect(cleanMedia(new Uint8Array(outside)).bytes).toBeNull();
       for (const table of ["hdlr", "stco", "stsc", "stsz"]) {
         expect(cleanMedia(renamed(drone(), table, "junk")).bytes, table).toBeNull();
       }
@@ -196,6 +209,95 @@ describe("photo metadata", () => {
         expect(text(out.bytes!)).not.toMatch(TELLS);
         expect(cleanMedia(out.bytes!)).toMatchObject({ namesPlace: false, changed: false });
       }
+    });
+  });
+
+  describe("what a video writer leaves in the picture data", () => {
+    /** Where the content of the box `type` starts and ends, the first one after `after`. */
+    const at = (file: Buffer, type: string, after = 0) => {
+      const name = file.indexOf(type, after);
+      return [name + 4, name - 4 + file.readUInt32BE(name - 4)];
+    };
+
+    it("the old index of a clip saved in fragments goes, and not one byte of the picture or the sound", () => {
+      const file = Buffer.from(read("fragments.mov"));
+      const [from, to] = at(file, "mdat");
+      const old = file.indexOf("30.4511");
+      expect(old).toBeGreaterThan(from);
+      expect(old).toBeLessThan(to);
+      const out = Buffer.from(cleanMedia(read("fragments.mov")).bytes!);
+      // Every sample, from the file's own tables: one chunk after another, each with its samples end to end.
+      const used = new Uint8Array(file.length);
+      let samples = 0;
+      for (let t = file.indexOf("trak", to); t > 0; t = file.indexOf("trak", t + 4)) {
+        const table = (type: string) => file.subarray(at(file, type, t)[0] + 4);
+        const [stsc, stsz, stco] = [table("stsc"), table("stsz"), table("stco")];
+        let n = 0;
+        for (let c = 0; c < stco.readUInt32BE(0); c++) {
+          let per = 0;
+          for (let r = 0; r < stsc.readUInt32BE(0); r++) if (stsc.readUInt32BE(4 + r * 12) <= c + 1) per = stsc.readUInt32BE(8 + r * 12);
+          let pos = stco.readUInt32BE(4 + c * 4);
+          for (let i = 0; i < per; i++, n++) {
+            const size = stsz.readUInt32BE(8 + n * 4);
+            used.fill(1, pos, pos + size);
+            pos += size;
+          }
+        }
+        expect(n).toBe(stsz.readUInt32BE(4));
+        samples += n;
+      }
+      expect(samples).toBeGreaterThan(20);
+      for (let i = from; i < to; i++) if (out[i] !== (used[i] ? file[i] : 0)) expect.fail(`byte ${i}`);
+    });
+
+    it("in a clip still in fragments, a caption track's part of each one goes with it", () => {
+      const count = (b: Uint8Array, name: string) => text(b).split(name).length - 1;
+      const before = read("dronefragments.mp4");
+      const after = cleanMedia(before).bytes!;
+      for (const [name, tracks] of [["trak", 3], ["trex", 3]] as const) expect([count(before, name), count(after, name)], name).toEqual([tracks, tracks - 1]);
+      expect(count(after, "traf")).toBeGreaterThan(1);
+      expect(count(after, "traf")).toBeLessThan(count(before, "traf"));
+    });
+
+    it("anything else there that no picture or sound uses goes too, and empty space there is not a place", () => {
+      const clean = Buffer.from(cleanMedia(read("phone.mov")).bytes!);
+      const extra = (content: Buffer) => {
+        const b = Buffer.alloc(8 + content.length);
+        b.writeUInt32BE(b.length);
+        b.write("mdat", 4);
+        content.copy(b, 8);
+        return new Uint8Array(Buffer.concat([clean, b]));
+      };
+      expect(cleanMedia(extra(Buffer.from("30.4511")))).toMatchObject({ namesPlace: true, changed: true, bytes: extra(Buffer.alloc(7)) });
+      expect(cleanMedia(extra(Buffer.alloc(7)))).toMatchObject({ namesPlace: false, changed: false });
+    });
+
+    it("sound whose table counts single bytes (an old camera's) keeps all of it, or the clip is not read", () => {
+      const box = (type: string, ...parts: (Buffer | number[])[]) => {
+        const content = Buffer.concat(parts.map((p) => (Buffer.isBuffer(p) ? p : Buffer.concat(p.map((n) => { const b = Buffer.alloc(4); b.writeUInt32BE(n); return b; })))));
+        const head = Buffer.alloc(8);
+        head.writeUInt32BE(8 + content.length);
+        head.write(type, 4, "latin1");
+        return Buffer.concat([head, content]);
+      };
+      /** 10 frames of two channels, 16 bits each: 40 bytes, then a position. */
+      const camera = (codec: string, size: number) => {
+        const data = Buffer.concat([Buffer.alloc(40, 0x55), Buffer.from("30.4511")]);
+        const entry = Buffer.alloc(28);
+        entry.writeUInt16BE(1, 6);
+        entry.writeUInt16BE(2, 16);
+        entry.writeUInt16BE(16, 18);
+        const stbl = box("stbl", box("stsd", [0, 1], box(codec, entry)), box("stsc", [0, 1, 1, 10, 1]), box("stsz", [0, size, 10]), box("stco", [0, 1, 8]));
+        const hdlr = box("hdlr", [0, 0], Buffer.from("soun"), Buffer.alloc(13));
+        return new Uint8Array(Buffer.concat([box("mdat", data), box("moov", box("trak", box("tkhd", [0, 0, 0, 1]), box("mdia", hdlr, box("minf", stbl))))]));
+      };
+      for (const size of [1, 4]) {
+        const out = Buffer.from(cleanMedia(camera("sowt", size)).bytes!);
+        expect(out.subarray(8, 48).equals(Buffer.alloc(40, 0x55)), `${size}`).toBe(true);
+        expect(out.subarray(48, 55).equals(Buffer.alloc(7)), `${size}`).toBe(true);
+      }
+      expect(cleanMedia(camera("sowt", 2)).bytes).toBeNull();
+      expect(cleanMedia(camera("ima4", 1)).bytes).toBeNull();
     });
   });
 

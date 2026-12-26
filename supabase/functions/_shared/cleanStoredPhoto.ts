@@ -5,8 +5,8 @@
 // until that step passes. The picture is copied, never re-encoded (photoMetadata.ts).
 //
 // An edge function has 256 MB for everything. A photo is read whole, up to PHOTO_MAX_BYTES. A video (job-photos takes
-// 50 MB) never is: it is read once, a piece at a time, to see whether it names a place, and only if it does it is read
-// again and written back as it is read. Measured on a 49 MB video, local Deno 2026-12-26: read whole, the process
+// 50 MB) never is: it is read a piece at a time, to see whether it names a place (twice, when part of it is used by no picture
+// or sound), and only if it does it is read again and written back as it is read. Measured on a 49 MB video, local Deno 2026-12-26: read whole, the process
 // peaked at 410 MB; this way at 128 MB, five videos in a row included. A 20 MB photo: 186 MB.
 import { cleanMedia, type Cut, TagBlanker } from "./photoMetadata.ts";
 
@@ -61,7 +61,27 @@ async function scanVideo(video: Bytes) {
   return { size, kind: blanker.kind, readable: blanker.end() !== null, namesPlace: blanker.namesPlace, cuts: blanker.cuts };
 }
 
+const CHANGED = "the video changed while it was being cleaned";
 const sameCuts = (a: Cut[], b: Cut[]) => a.length === b.length && a.every((c, i) => c.from === b[i].from && c.to === b[i].to);
+
+/**
+ * Whether anything is in the stretches no picture or sound uses. The first read cannot say: where they are is often known
+ * only at the end of the file. Read once more, and only as far as the first thing found.
+ */
+async function hasLeftover(video: Bytes, size: number, cuts: Cut[]): Promise<boolean> {
+  const blanker = new TagBlanker(false, cuts);
+  let seen = 0;
+  const reader = video.getReader();
+  while (!blanker.leftover) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    seen += value.length;
+    blanker.push(value);
+  }
+  if (blanker.leftover) await reader.cancel();
+  else if (!blanker.end() || seen !== size || !sameCuts(blanker.cuts, cuts)) throw new Error(CHANGED);
+  return blanker.leftover;
+}
 
 /** The video with its tags, and the tracks the first read found, emptied as it goes past. An error here stops the upload, so half a file is never kept. */
 function withoutTags(video: Bytes, size: number, cuts: Cut[]): Bytes {
@@ -74,7 +94,7 @@ function withoutTags(video: Bytes, size: number, cuts: Cut[]): Bytes {
     },
     flush(out) {
       const rest = blanker.end();
-      if (!rest || seen !== size || !sameCuts(blanker.cuts, cuts)) throw new Error("the video changed while it was being cleaned");
+      if (!rest || seen !== size || !sameCuts(blanker.cuts, cuts)) throw new Error(CHANGED);
       out.enqueue(rest);
     },
   }));
@@ -104,7 +124,11 @@ export async function cleanStoredPhoto(
     // A photo sent as a video is cleaned as the photo it is, below.
     if (scan.kind === "video" || scan.kind === "unknown" || scan.kind === null) {
       if (!scan.readable) return { outcome: "unreadable" };
-      if (!scan.namesPlace) return { outcome: "already_clean", size: scan.size };
+      if (!scan.namesPlace) {
+        const look = scan.cuts.length > 0 ? found(await bucket.download(file.path).asStream()) : null;
+        if (scan.cuts.length > 0 && !look) return { outcome: "gone" };
+        if (!look || !(await hasLeftover(look, scan.size, scan.cuts))) return { outcome: "already_clean", size: scan.size };
+      }
       if (!(await stillThere())) return { outcome: "gone" };
       const again = found(await bucket.download(file.path).asStream());
       if (!again) return { outcome: "gone" };

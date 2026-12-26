@@ -48,6 +48,7 @@ export const enDeclTodos = {
   "dt.paid": "Buying · paid",
   "dt.gotIt": "Tap \"I got it\" for {item}",
   "dt.gotItAction": "I got it",
+  "dt.noShowSay": "The buyer says you didn't show for {item}",
   "dt.missedSay": "The seller says you missed the pickup for {item}",
   "dt.pickUpPorch": "Pick up {item} from the porch",
   "dt.pickDelivery": "Pick a delivery time for {item}",

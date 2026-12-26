@@ -10,7 +10,7 @@ import { withDeclutterShipping } from "../declutterShippingCopy";
 type HelpEsModule = typeof import("../helpCenter/helpCenterContentEs");
 type HelpEsSections = HelpEsModule["FAQ_SECTIONS_ES"];
 /** With `shippingOn`, the same list the Help center renders with declutter_shipping on (withDeclutterShippingEs), so a
- *  suggestion's faq-<topic>-q<n> counts questions the way /help does (FTU-0957). */
+ *  suggestion only ever names a question /help shows this visitor (FTU-0957). */
 function useSpanishHelpSections(lang: string, shippingOn = false): HelpEsSections | null {
   const [mod, setMod] = useState<HelpEsModule | null>(null);
   useEffect(() => {
@@ -33,8 +33,7 @@ function useSpanishHelpSections(lang: string, shippingOn = false): HelpEsSection
 /**
  * F046 / walk 12-1 #160: up to three Help questions matching a guest's subject, in the reader's language (a Spanish
  * section keeps its ENGLISH topic, so each link opens the Help center's own anchor). FTU-0957: the same list /help
- * renders. With declutter_shipping on, three shipping answers follow "How do I get the item?", so a link's
- * faq-<topic>-q<n> must count them too or it lands 3 questions off.
+ * renders, so with declutter_shipping on the three shipping answers can be suggested too (each by its own name, SELL-10).
  */
 export function useGuestHelpSuggestions(subject: string, lang: string): HelpSuggestion[] {
   const shippingOn = useFeature("declutter_shipping");

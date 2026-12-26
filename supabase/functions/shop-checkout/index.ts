@@ -361,7 +361,53 @@ function deliveryAddressFrom(raw: unknown): DeliveryAddress | null | "invalid" {
   return { line1, line2, city, postal_code: zip };
 }
 
-async function order(body: Record<string, unknown>, user: { id: string; email?: string }, asBuyer: Db, admin: Db) {
+/** One read's answer, or what it threw: kept until the order looks at it, in the order it always did. */
+type Settled<T> = { value: T } | { thrown: unknown };
+async function settle<T>(p: T): Promise<Settled<Awaited<T>>> {
+  try {
+    return { value: await p };
+  } catch (thrown) {
+    // Not swallowed: answerOf throws it again when the order gets to this read (serve's catch logs it).
+    return { thrown };
+  }
+}
+function answerOf<T>(s: Settled<T>): T {
+  if ("thrown" in s) throw s.thrown;
+  return s.value;
+}
+
+/**
+ * SHO-206: the reads an order needs before it freezes, all from our own database, started together and beside the Terms
+ * check (they ran one after another, 0.7 to 1.8 s before the order's own steps). Nothing here writes, asks Stripe or a
+ * map, or is told to the caller: order() looks at the answers in the same order as before, the SQL's gates first, and
+ * only after serve has settled the Terms. Null for a shop id that is not one (order() refuses it).
+ */
+function startOrderReads(body: Record<string, unknown>, user: { id: string }, asBuyer: Db, admin: Db) {
+  const shopId = typeof body.shop_id === "string" ? body.shop_id : "";
+  if (!UUID_RE.test(shopId)) return null;
+  const itemIds = askedItemIds(body.lines);
+  const shop = settle(admin.from("shops").select("owner_id").eq("id", shopId).maybeSingle());
+  return Promise.all([
+    settle(asBuyer.rpc("shops_order_terms", { p_shop_id: shopId })),
+    shop,
+    settle(itemIds.length > 0 ? admin.from("shop_items").select("id, kind, subtype, at_buyer").in("id", itemIds) : Promise.resolve(null)),
+    settle(shop.then((s) => {
+      const ownerId = "value" in s ? (s.value.data as { owner_id?: string | null } | null)?.owner_id : null;
+      return ownerId ? stripeModeForParties(admin, [user.id, ownerId], { caller: user.id }) : null;
+    })),
+    settle(pickupTaxAddress(admin, shopId)),
+  ]);
+}
+
+/** The item ids an ordinary cart asks for. A custom order sends no lines (its one line is the shop's price). */
+function askedItemIds(lines: unknown): string[] {
+  return (Array.isArray(lines) ? lines : [])
+    .map((l: unknown) => (l && typeof l === "object" ? (l as { item_id?: unknown }).item_id : null))
+    .filter((id): id is string => typeof id === "string" && UUID_RE.test(id));
+}
+
+async function order(body: Record<string, unknown>, user: { id: string; email?: string }, asBuyer: Db, admin: Db,
+  reads: ReturnType<typeof startOrderReads>) {
   const clock = stepClock();
   const shopId = typeof body.shop_id === "string" ? body.shop_id : "";
   const readyDate = typeof body.ready_date === "string" ? body.ready_date : "";
@@ -429,12 +475,12 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
   // not blocked): nothing is sent to Stripe for a caller the order would refuse,
   // and the address answers below tell nothing to such a caller (authz review
   // 2026-10-18, note 1).
-  // SHO-206: the shop's owner is read alongside (our own database only), because the Stripe mode below needs it.
-  const [{ error: termsErr }, { data: shopRow, error: shopErr }] = await Promise.all([
-    asBuyer.rpc("shops_order_terms", { p_shop_id: shopId }),
-    admin.from("shops").select("owner_id").eq("id", shopId).maybeSingle(),
-  ]);
+  // SHO-206: the reads after them were started with them (startOrderReads) and are looked at only once they pass.
+  if (!reads) return json({ error: "shop_not_found" }, 404);
+  const [termsRead, shopRead, itemsRead, modeRead, addrRead] = await reads;
+  const { error: termsErr } = answerOf(termsRead);
   if (termsErr) return rpcRefusal(termsErr);
+  const { data: shopRow, error: shopErr } = answerOf(shopRead);
   if (shopErr) {
     console.error(`[shop-checkout] shop read failed: ${shopErr.message}`);
     return json({ error: TRY_AGAIN }, 503);
@@ -449,18 +495,14 @@ async function order(body: Record<string, unknown>, user: { id: string; email?: 
   // the early, plain answer.
   // A custom order sends no lines (its one line is the shop's price); only ordinary lines are read here.
   const askedLines: unknown[] = Array.isArray(body.lines) ? body.lines : [];
-  const itemIds = askedLines.map((l) => (l && typeof l === "object" ? (l as { item_id?: unknown }).item_id : null))
-    .filter((id): id is string => typeof id === "string" && UUID_RE.test(id));
-  // SHO-206: these four do not need each other, so they run together; their answers are still checked in the old order
-  // below, all before the order freezes. A refused Stripe mode (StripeModeRefused) still reaches serve's catch.
+  // SHO-206: read already (startOrderReads); their answers are still checked in the old order below, all before the
+  // order freezes. A refused Stripe mode (StripeModeRefused) still reaches serve's catch.
+  const itemRead = answerOf(itemsRead);
+  const partiesMode = answerOf(modeRead);
+  const addr = ownerId ? answerOf(addrRead) : null;
   // Delivery: the drop-off is geocoded BEFORE the order freezes (shops_request_order retires the buyer's previous
   // page, so nothing that can fail on the address may run after it), and on the server, never from the client.
-  const [itemRead, partiesMode, addr, point] = await Promise.all([
-    itemIds.length > 0 ? admin.from("shop_items").select("id, kind, subtype, at_buyer").in("id", itemIds) : null,
-    ownerId ? stripeModeForParties(admin, [user.id, ownerId], { caller: user.id }) : null,
-    ownerId ? pickupTaxAddress(admin, shopId) : null,
-    delivery ? geocodeDropoff(`${delivery.line1}, ${delivery.city}, LA ${delivery.postal_code}`, fetch, appleMapsAccess()) : null,
-  ]);
+  const point = delivery ? await geocodeDropoff(`${delivery.line1}, ${delivery.city}, LA ${delivery.postal_code}`, fetch, appleMapsAccess()) : null;
   clock.lap("before_freeze");
   if (itemRead) {
     const { data: atRows, error: atErr } = itemRead;
@@ -1727,16 +1769,20 @@ async function adminSettleHeldRefund(body: Record<string, unknown>, userId: stri
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
-  const rl = await checkRateLimit(req, { windowMs: 60_000, maxRequests: 10, keyPrefix: "shop-checkout" });
-  if (!rl.allowed) return rateLimitResponse(rl.retryAfter ?? 60, corsHeaders);
+  // SHO-206: the rate limit and the sign-in check need nothing from each other, so they run together.
+  const limited = checkRateLimit(req, { windowMs: 60_000, maxRequests: 10, keyPrefix: "shop-checkout" })
+    .then((rl) => (rl.allowed ? null : rateLimitResponse(rl.retryAfter ?? 60, corsHeaders)));
 
   const authHeader = req.headers.get("Authorization") ?? "";
-  if (!authHeader) return json({ error: "not_authenticated" }, 401);
+  if (!authHeader) return (await limited) ?? json({ error: "not_authenticated" }, 401);
   // The member's own client: the RPCs run as them, under every SQL rule.
   const asMember = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", {
     global: { headers: { Authorization: authHeader } },
   });
   const { data: authData, error: authError } = await getUserTwoStep(asMember, authHeader);
+  // A caller over the limit is told that first, whatever their sign-in answered.
+  const tooMany = await limited;
+  if (tooMany) return tooMany;
   const user = authData?.user;
   if (authError || !user) return json({ error: "not_authenticated" }, 401);
   const unconfirmed = refuseUnconfirmedEmail(user, corsHeaders);
@@ -1753,11 +1799,13 @@ serve(async (req) => {
     // pay_balance and charge_rest collect on an order already agreed (like
     // create-payment's settlement actions) and are not refused, so a deposit
     // order is never stranded.
+    // SHO-206: an order's own reads start beside the check; order() looks at them only if the Terms are current.
+    const orderReads = body.action === "order" ? startOrderReads(body, user, asMember, admin) : null;
     if (body.action === "order" || body.action === "accept") {
       const staleTerms = await refuseStaleTerms(admin, user, corsHeaders);
       if (staleTerms) return staleTerms;
     }
-    if (body.action === "order") return await order(body, user, asMember, admin);
+    if (body.action === "order") return await order(body, user, asMember, admin, orderReads);
     if (body.action === "buy_digital") return await buyDigital(body, user, asMember, admin);
     if (body.action === "helpr_quote") return await helprQuote(body, asMember, admin);
     if (body.action === "pickup_point") return await pickupPoint(user, asMember, admin);

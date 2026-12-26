@@ -5,9 +5,9 @@
  * 24 hours, the seller gets "Report a problem": the shared member report on the buyer, into the admin Reports queue.
  * It opens no order problem (declutter_report_problem is unchanged), so no money moves or waits because of it.
  *
- * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {order.side === "seller" && <SellerReportWindow orderId={order.orderId} buyerId={otherId} />}\n |
- * @mutate src/components/declutter/BuyerCheckWindow.tsx |  reportedType="user" reportedId={buyerId} /> |  reportedType="user" reportedId={orderId} />
- * @mutate src/components/declutter/BuyerCheckWindow.tsx |   if (!endsAt \|\| !buyerId) return null; |   if (!buyerId) return null;
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {(order.side === "seller" \|\| items === 0) && <MemberReportWindow orderId={order.orderId} personId={otherId} side={order.side} open={problemOpen} onOpenChange={setProblemOpen} />}\n |
+ * @mutate src/components/declutter/BuyerCheckWindow.tsx |  reportedType="user" reportedId={personId} /> |  reportedType="user" reportedId={orderId} />
+ * @mutate src/components/declutter/BuyerCheckWindow.tsx |   if (!endsAt \|\| !personId) return null; |   if (!personId) return null;
  */
 import { readFileSync } from "node:fs";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -35,9 +35,16 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 
-import { SellerReportWindow } from "@/components/declutter/BuyerCheckWindow";
+import { useState } from "react";
+import { MemberReportWindow } from "@/components/declutter/BuyerCheckWindow";
 
-const show = () => render(<MemoryRouter><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><SellerReportWindow orderId="o1" buyerId="buyer-1" /></QueryClientProvider></MemoryRouter>);
+/** The order card holds the open state (its "Something wrong?" opens the same report on a free or traded order). */
+function Window({ side = "seller" as "buyer" | "seller" }) {
+  const [open, setOpen] = useState(false);
+  return <MemberReportWindow orderId="o1" personId="buyer-1" side={side} open={open} onOpenChange={setOpen} />;
+}
+
+const show = () => render(<MemoryRouter><QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><Window /></QueryClientProvider></MemoryRouter>);
 
 describe("DEC-262: the seller can report a problem after the handover, until the sale is final", () => {
   it("in the 24 hours: Report a problem files a member report on the buyer (team only), never an order problem", async () => {
@@ -64,7 +71,7 @@ describe("DEC-262: the seller can report a problem after the handover, until the
 
   it("the seller's handed-over card mounts it, and an order problem stays the buyer's after the handover (no money change)", () => {
     const card = blankComments(readFileSync("src/components/declutter/DeclutterHandoverViews.tsx", "utf8"));
-    expect(card).toContain('{order.side === "seller" && <SellerReportWindow orderId={order.orderId} buyerId={otherId} />}');
+    expect(card).toContain('{(order.side === "seller" || items === 0) && <MemberReportWindow orderId={order.orderId} personId={otherId} side={order.side} open={problemOpen} onOpenChange={setProblemOpen} />}');
     expect(newestFunction("declutter_report_problem").body).toMatch(/IF v_side <> 'buyer' OR NOT public\.declutter_problem_window_open\(o\.id\) THEN/);
     expect(readFileSync("src/pages/info/legal/TermsSection.tsx", "utf8")).toMatch(/either of you can report a problem until the sale is final/);
   });

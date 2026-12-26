@@ -20,6 +20,7 @@
  * @mutate supabase/functions/_shared/declutterCheckoutName.ts |   if (itemsCents > 0 && premiumCents > 0) { |   if (false) {
  * @mutate src/lib/i18n/enDeclutter.ts |   "decl.tab.deliver": "Deliver for pay", |   "decl.tab.deliver": "Deliver",
  * @mutate src/components/DesktopSidebarNav.tsx |           const sub = path === "/declutter" && !soon ? tr("nav.declutterSub") : null; |           const sub = null as string \| null;
+ * @mutate src/components/DesktopSidebarNav.tsx |                   className="min-w-0 font-sans text-ds-15" |                   className="font-sans text-ds-15"
  * @mutate src/lib/i18n/enPublic.ts |   "footer.holidays": "Holiday lights & events", |   "footer.holidays": "Holiday Hub",
  * @mutate src/components/messages/DeclutterOrderTalkInbox.tsx |           {orderTalkRowSecondLine(row)}\n |           {row.side === "buyer" ? t("msg.ot.bought") : t("msg.ot.sold")} · {orderTalkRowLine(row)}\n
  * @mutate src/lib/i18n/enMessages.ts |   "msg.ot.stage.paid": "Pickup next", |   "msg.ot.stage.paid": "Paid",
@@ -141,6 +142,11 @@ describe("owner decisions 12-12: names", () => {
     const row = document.querySelector('[data-sidebar-item="/declutter"]') as HTMLElement;
     expect(row).toBeTruthy();
     expect(row.querySelector("[data-nav-sub]")?.textContent).toBe("Used things from neighbors");
+    // SELL-16 (12-26): the words ended 2.7px past the highlighted pill at 1280 and 1440. A row's text column may shrink
+    // (min-w-0) and its line wraps, so no wording can stick out of the pill.
+    const sub = row.querySelector("[data-nav-sub]")!;
+    expect(sub.parentElement!.className.split(" ")).toContain("min-w-0");
+    expect(sub.className).not.toMatch(/truncate|whitespace-nowrap/);
     expect(document.querySelectorAll("[data-nav-sub]")).toHaveLength(1);
   });
   it("7. in Spanish it reads Cosas usadas de vecinos", async () => {

@@ -560,6 +560,7 @@ export const enListingParts = {
   "lp.bump.more": "Add more time:",
   "lp.bump.day1": "1 day, $1",
   "lp.bump.day7": "7 days, $5",
+  "lp.bump.paidBack": "Paid. Your listing moves to the top in a minute or so.",
   "lp.bump.opening": "Opening payment…",
   "lp.bump.group": "How long to bump it",
   "lp.ed.saved.saved": "Saved.",

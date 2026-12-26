@@ -78,6 +78,32 @@ function openPickupOrders(cart: readonly CartLine[], side: "buyer" | "seller", h
 }
 
 /**
+ * SELL-01: what a paid sale waits on its SELLER for: "handOver" (put it out, meet, deliver, drop it at the carrier),
+ * "answer" (the buyer says they didn't show), or null while it waits on the buyer, the carrier or us. The seller's To do
+ * said "Hand over 1 item" over a sale nobody had booked, and over one already out or delivered. The order card's own
+ * lines (DeclutterPorchHandover standing / deliveryStanding), read from the cart's facts, so the to-do, the "To hand
+ * over" chip, the Selling badge and Home agree with the card. Before the facts are on the server (20261226085416), a
+ * sale with no time booked is still the buyer's move.
+ */
+export function sellerMove(l: Pick<CartLine, "handover" | "pickup_booked" | "seller_state">): "handOver" | "answer" | null {
+  if (l.pickup_booked === false) return null;
+  const s = l.seller_state;
+  if (!s) return "handOver";
+  if (s.problem_open || s.confirmed_at) return null;
+  if (s.no_show_reported_at) return s.no_show_answer_by ? "answer" : null;
+  switch (l.handover) {
+    case "porch":
+      return s.set_out_at || s.picked_up_at ? null : "handOver";
+    case "seller_delivery":
+      return s.delivered_at || (s.needs_time && !s.move_asked) ? null : "handOver";
+    case "ship":
+      return s.shipped_at ? null : "handOver";
+    default:
+      return s.picked_up_at || s.seller_confirmed_at || s.buyer_no_show_reported_at ? null : "handOver";
+  }
+}
+
+/**
  * Audit 11-10 F363/F396: the buyer's open checkouts, one per seller (one checkout per seller), keyed by the seller.
  * The ONE rule for "to check out" that the Buying badge, Home's to-dos and the dock's Declutter badge all count, so
  * two items from one seller are one thing to do everywhere (the badge said 8 where the dock said 7).

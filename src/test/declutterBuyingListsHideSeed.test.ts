@@ -6,7 +6,7 @@
 // under RLS with the item required (an inner join).
 //
 // @mutate supabase/migrations/20261211120000_q5_12_my_offers_carry_accepts_offers.sql |      AND (NOT i.is_seed OR i.seller_id = v_uid OR NOT public.seed_hidden_in_discovery()) |      AND true
-// @mutate supabase/migrations/20261221204001_ftu1150_my_cart_buyer_state.sql |      AND (i.id IS NULL OR NOT i.is_seed OR c.seller_id = v_uid OR NOT public.seed_hidden_in_discovery()) |      AND true
+// @mutate supabase/migrations/20261226085416_sell01_my_cart_seller_state.sql |      AND (i.id IS NULL OR NOT i.is_seed OR c.seller_id = v_uid OR NOT public.seed_hidden_in_discovery()) |      AND true
 // @mutate src/lib/declutter/api.ts | status, created_at, pickup_at, declutter_items!inner(title, category) | status, created_at, pickup_at, declutter_items(title, category)
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

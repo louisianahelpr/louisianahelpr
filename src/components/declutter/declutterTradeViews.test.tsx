@@ -1331,8 +1331,9 @@ describe("Declutter slice 3 screens", () => {
     // unless a problem is open.
     // Area 05 #7 (11-18): the plainer words, the same rule.
     // @mutate src/lib/i18n/enDeclBuy.ts | If you don't tap it, they're paid about 48 hours after the seller says you have it." | Then the seller is paid once you have your items."
-    // FTUD-233: porch (the first way) is paid 24 h after the later of the pickup time and the porch photo.
-    expect(note.textContent).toMatch(/The seller gets the full \$7\. After you tap I got it, you have 24 hours to report a problem\. Then the seller is paid\. If you don't tap it, they're paid about a day after your pickup time and the porch photo\./);
+    // FTUD-233 / SELL-03: porch (the first way) finishes 24 h after the later of the pickup time and the porch photo, and
+    // the sale is final (paid) 24 h after that: about 48 hours.
+    expect(note.textContent).toMatch(/The seller gets the full \$7\. After you tap I got it, you have 24 hours to report a problem\. Then the seller is paid\. If you don't tap it, they're paid about 48 hours after your pickup time and the porch photo\./); // SELL-03: 24 h to finish + 24 h final
     // Owner: no codes or QR for Declutter pickup.
     expect(document.body.textContent).not.toMatch(/\bcode\b|QR/i);
     // Never the false promise the money review found (the sweep can pay the seller with no buyer step).

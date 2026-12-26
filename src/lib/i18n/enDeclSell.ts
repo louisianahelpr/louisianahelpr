@@ -11,6 +11,7 @@ import { enDeclSellTabs } from "./enDeclSellTabs";
 export const enDeclSell = {
   ...enDeclSellTabs,
   "dsl.yourTrade": "Your trade: {title}",
+  "dsl.youGave": "You gave: {title}",
   "dsl.youGetAfter": "You get {amount}{parts} 24 hours after the handover, if the buyer reports no problem.",
   "dsl.deliveryParts": " ({items} + {delivery} delivery)",
   "dsl.heldWhile": "Your {amount} waits until we decide.",

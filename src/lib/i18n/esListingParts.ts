@@ -549,6 +549,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.bump.more": "Agregar más tiempo:",
   "lp.bump.day1": "1 día, $1",
   "lp.bump.day7": "7 días, $5",
+  "lp.bump.paidBack": "Pagado. Su artículo sube al primer lugar en un minuto, más o menos.",
   "lp.bump.opening": "Abriendo el pago…",
   "lp.bump.group": "Por cuánto tiempo destacarlo",
   "lp.ed.saved.saved": "Guardado.",

@@ -38,6 +38,7 @@ import { SellingTodo, SellingWeek, useSellingTopSettled } from "./SellingHome";
 import { SectionHeading } from "./DeclutterTabHeads";
 import { DeclutterTabBones } from "./DeclutterSkeletons";
 import { useSalesToHandOver } from "./useSalesToHandOver";
+import { useBumpReturn } from "./useBumpReturn";
 import { ShopToolBones } from "./ShopToolBones";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enDeclSellTabs";
@@ -119,6 +120,7 @@ export function toolsAboveList(listed: number): boolean {
 
 export function SellingDash({ todo, userId, listings, settings, promos, searching = false }: { todo: DeclutterTodo | null; userId: string; listings: ReactNode; settings?: ReactNode; promos?: ReactNode; searching?: boolean }) {
   const [only, toggle] = useStatusFilter(SELLING);
+  useBumpReturn(); // MON-04: back from paying for a bump
   // FTU-0867 / FTU-1204: the To do "drops" row acts, like the nudge it replaces: Manage at Change price for the first
   // listing due (MyListingsView's usePriceNudgeLink reads manage=first), not just the Listings chip.
   const [, setNudgeParams] = useSearchParams();
@@ -159,12 +161,12 @@ export function SellingDash({ todo, userId, listings, settings, promos, searchin
   // VERIFY 11-20: the first screen waits for the reads it is laid out from (useSellingTopSettled), so nothing above the
   // chips and the sales pops in or drops a row after they draw. A failed read lets it through (no listings, no to-do).
   // FTU-1205: the chips show only while one of their lists holds something (owner rule; History already followed it).
-  const chipsHoldSomething = hasListings || toAnswer > 0 || history > 0 || (handOver ?? todo?.salesOpen ?? 0) > 0 || (todo?.salesAwaitingPayment ?? 0) > 0;
+  const chipsHoldSomething = hasListings || toAnswer > 0 || history > 0 || (todo?.salesOpen ?? 0) > 0 || (todo?.salesAwaitingPayment ?? 0) > 0;
   const topSettled = useSellingTopSettled(userId, only === null && hasListings);
   // FTU-1774 / FTU-1185: one listing in, the tab stacked the week's zeros, Shop sale, Away mode, the trades card, the
   // friend ask and Deliver for pay. Until a seller has 3 listings or a first sale, those sit behind one "Seller tools"
   // row that opens in place. It opens by itself while away mode is on or a shop sale is set, so neither is hidden.
-  const anySale = (mine.data ?? []).some((i) => i.status === "sold" || i.status === "reserved") || (handOver ?? todo?.salesOpen ?? 0) > 0 || (todo?.salesAwaitingPayment ?? 0) > 0;
+  const anySale = (mine.data ?? []).some((i) => i.status === "sold" || i.status === "reserved") || (todo?.salesOpen ?? 0) > 0 || (todo?.salesAwaitingPayment ?? 0) > 0;
   const toolsFolded = hasListings && listed < TOOLS_OPEN_AT && !anySale;
   const [toolsOpen, setToolsOpen] = useState(false);
   // The away card's and the sale card's own reads and keys (AwayMode, ShopSaleCard), so they add no request once open.

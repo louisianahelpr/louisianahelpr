@@ -1,5 +1,5 @@
 import type { BuyerState, CartLine, FreeAskToPick, MyOffer } from "@/lib/declutter/api";
-import { openCheckouts } from "@/lib/declutter/tabs";
+import { openCheckouts, sellerMove } from "@/lib/declutter/tabs";
 import { checkoutLinkFor } from "@/lib/declutter/buyNowHold";
 import { isDeclutterBuyingTodo } from "@/lib/declutter/buyingTodo";
 import type { MyRefundTodo } from "@/lib/declutter/refundRequests";
@@ -286,6 +286,21 @@ export function declutterTodos(
           to: `/declutter?tab=buying&order=${id}`, action: move.action,
         } });
       }
+      continue;
+    }
+    // SELL-01: the seller's row is there only while the sale waits on them (the order card's rule), and a buyer's "they
+    // didn't show" asks for an answer, never "Hand over".
+    const move = seller ? sellerMove(l) : null;
+    if (seller && !move) continue;
+    if (move === "answer") {
+      const answerBy = l.seller_state?.no_show_answer_by ? Date.parse(l.seller_state.no_show_answer_by) : NaN;
+      const due = Number.isFinite(answerBy) && answerBy >= now ? answerBy : null;
+      out.push({ due, waiting: true, item: {
+        id: `dh-${id}`, section: "declutter",
+        title: w("dt.noShowSay", `The buyer says you didn't show for ${l.item_title}`, { item: l.item_title }),
+        meta: due !== null ? `${side(true)} · ${by(due)}` : side(true),
+        to: `/declutter?tab=selling&order=${id}`, action: w("dt.answer", "Answer"),
+      } });
       continue;
     }
     // DEC-475: a booked pickup names its time as the "by".

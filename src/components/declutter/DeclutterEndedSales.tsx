@@ -35,7 +35,12 @@ export function endedOnPrefix(closedAt: string | null | undefined): string {
 
 /** What happened to an ended sale, from the seller's side. No sale amounts (the notices carry them); a card fee still
  *  owed for it is said by EndedSaleRows (DEC-174). */
-function endedSaleWords(l: Pick<CartLine, "status" | "order_status" | "price_cents">): string {
+function endedSaleWords(l: Pick<CartLine, "status" | "order_status" | "price_cents" | "source">): string {
+  // SELL-07: a trade line is $0 too, so it read as a giveaway ("The person you picked didn't choose a pickup").
+  if (l.source === "swap") {
+    if (l.status === "missed") return l.order_status === "refunded" ? t("dsl.end.tradeCancelled") : t("dsl.end.tradeNoPickup");
+    return t("dsl.end.tradeYourSide");
+  }
   const free = l.price_cents === 0;
   // BUY-46 (audit 10-30): the line does not say WHY a paid order closed. declutter_close_paid_order sets 'missed' for
   // every close that is not the seller's fault (a buyer no-show, but also no Helpr in time) and 'cancelled_by_seller'
@@ -71,7 +76,7 @@ export function EndedSaleRows({ lines }: { lines: CartLine[] }) {
             <p className="line-clamp-2 break-words text-ds-15 font-semibold text-muted-foreground" title={l.item_title}>{l.item_title}</p>
             <p className="text-ds-13 text-muted-foreground">{endedOnPrefix(l.closed_at)}{endedSaleWords(l)}{owed(l) > 0 ? ` ${t("dsl.end.feeDebt", { amount: formatPrice(owed(l)) })}` : ""}</p>
           </div>
-          <span className="shrink-0 text-ds-15 font-bold tabular-nums text-muted-foreground">{itemPriceLabel(l.price_cents)}</span>
+          <span className="shrink-0 text-ds-15 font-bold tabular-nums text-muted-foreground">{l.source === "swap" ? t("dsl.end.trade") : itemPriceLabel(l.price_cents)}</span>
         </li>
       ))}
     </>

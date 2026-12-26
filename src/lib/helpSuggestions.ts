@@ -7,7 +7,9 @@
 
 import { helpTopicSlug } from "./helpTopicSlug";
 
-type FaqSection = { topic: string; items: ReadonlyArray<{ q: string; a: string }> };
+/** SELL-10: `anchor` names a question for good, so a link to it survives questions being added or shown above it. */
+type FaqItem = { q: string; anchor?: string };
+type FaqSection = { topic: string; items: ReadonlyArray<FaqItem & { a: string }> };
 
 export interface HelpSuggestion {
   q: string;
@@ -22,16 +24,34 @@ export function helpQuestionAnchor(topic: string, index: number): string {
 }
 
 /**
+ * SELL-10: the anchor of the i-th question AS SHOWN. A named question keeps its name (faq-<topic>-<name>) wherever it
+ * sits; the others are numbered among the unnamed ones, so the shipping questions (named, shown only where shipping is
+ * on) never move the numbers after them. "How strikes work" opened "Do I need an ID?" that way for every tester.
+ */
+export function questionAnchor(topic: string, items: readonly FaqItem[], i: number): string {
+  const name = items[i]?.anchor;
+  if (name) return `faq-${helpTopicSlug(topic)}-${name}`;
+  return helpQuestionAnchor(topic, items.slice(0, i).filter((x) => !x.anchor).length);
+}
+
+/**
  * FTU-0510 (fix queue 12-03 Q3-23 review): the confirmed card's "How the day works" opens the answer itself, not only
  * its topic. "Your first job: how the day works" is the 2nd Finding Work question in both languages (q3-23.test.tsx checks it).
  */
 export const FIRST_JOB_DAY_HELP_HREF = `/help#${helpQuestionAnchor("Finding Work", 1)}`;
 
-/** Which question (0-based) of the section with anchor `sectionId` the hash targets, or null for none. */
-export function targetedQuestionIndex(hash: string | null, sectionId: string): number | null {
-  if (!hash || !hash.startsWith(`${sectionId}-q`)) return null;
-  const n = Number(hash.slice(sectionId.length + 2));
-  return Number.isInteger(n) && n >= 1 ? n - 1 : null;
+/** Which question (0-based, as shown) of the section with anchor `sectionId` the hash targets, or null for none. */
+export function targetedQuestionIndex(hash: string | null, sectionId: string, items: readonly FaqItem[] = []): number | null {
+  if (!hash || !hash.startsWith(`${sectionId}-`)) return null;
+  const rest = hash.slice(sectionId.length + 1);
+  const named = items.findIndex((x) => x.anchor === rest);
+  if (named >= 0) return named;
+  const n = /^q\d+$/.test(rest) ? Number(rest.slice(1)) : 0;
+  if (n < 1) return null;
+  // The n-th unnamed question. Past the last one (or with no list given) the number is its plain place, so an old link
+  // to a question that has a name now (faq-declutter-q10, sent before SELL-10) still opens a question.
+  const numbered = items.map((x, i) => (x.anchor ? -1 : i)).filter((i) => i >= 0);
+  return numbered[n - 1] ?? n - 1;
 }
 
 /** Lower case with accents dropped, so "artículo" stays one word and matches "articulo" (FTU-1558). */
@@ -59,7 +79,7 @@ export function suggestHelp(text: string, sections: readonly FaqSection[], max =
       const a = fold(item.a);
       let score = 0;
       for (const w of ws) score += (q.includes(w) ? 2 : 0) + (a.includes(w) ? 1 : 0);
-      if (score > 0) scored.push({ s: { q: item.q, topic: sec.topic, href: `/help#${helpQuestionAnchor(sec.topic, i)}` }, score, order: order++ });
+      if (score > 0) scored.push({ s: { q: item.q, topic: sec.topic, href: `/help#${questionAnchor(sec.topic, sec.items, i)}` }, score, order: order++ });
     }
   }
   return scored.sort((x, y) => y.score - x.score || x.order - y.order).slice(0, max).map((x) => x.s);

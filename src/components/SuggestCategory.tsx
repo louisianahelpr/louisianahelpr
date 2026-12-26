@@ -73,13 +73,15 @@ export function SuggestCategory({ area }: { area: SuggestionArea }) {
 
   return (
     <>
-      {/* Q2709: the shared link Button (44px, h-11). Owner 2026-11-17: body size (16px, was 11px) and a 20px glyph. */}
+      {/* Q2709: the shared link Button (44px, h-11). Owner 2026-11-17: body size (16px, was 11px) and a 20px glyph.
+          SELL-15 / V-472: on one 16px line it ran 2px past Edit my shop's box at 375, louder than the label over it. It
+          wraps now, and in the shop form it is the size of the hint line right above it. */}
       <Button
         type="button"
         variant="link"
-        size="sm"
+        size="wrapSm"
         onClick={() => setOpen(true)}
-        className="gap-1.5 px-0 text-ds-15 font-sans font-semibold [&_svg]:size-5"
+        className={`max-w-full justify-start gap-1.5 px-0 text-left font-sans font-semibold [&_svg]:size-5 ${area === "shops" ? "text-ds-13" : "text-ds-15"}`}
         style={{ color: "hsl(var(--bark))" }}
       >
         <Lightbulb className="w-5 h-5" aria-hidden />

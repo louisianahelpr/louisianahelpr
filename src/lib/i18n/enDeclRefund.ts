@@ -117,6 +117,7 @@ export const enDeclRefund = {
   "drf.check.final": "After that the sale is final and the seller is paid.",
   // DEC-262: the seller may report a safety problem or something else in the same window (the Terms: either side).
   "drf.sellerCheck.until": "Something wrong after the handover, like feeling unsafe? You can report it to Louisiana Helpr until {when}. It doesn't change the sale or your payout.",
+  "drf.freeCheck.until": "Something wrong with it, or with the handover? You can report it to Louisiana Helpr until {when}. No money changed hands, so there is nothing to refund.",
   "drf.sellerCheck.report": "Report a problem",
   "drf.cx.sellerNote": "This sale was cancelled before the handover and the buyer was refunded, so there's no payout for it.",
   "drf.cx.oneBack": "Your listing is back up for sale.",

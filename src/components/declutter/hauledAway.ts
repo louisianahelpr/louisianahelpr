@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { skipToken, useQuery, type QueryKey } from "@tanstack/react-query";
+import type { QueryKey } from "@tanstack/react-query";
+import { usePeekQuery } from "@/hooks/usePeekQuery";
 import type { DeclutterItem } from "@/lib/declutter/api";
 
 /**
@@ -8,9 +9,8 @@ import type { DeclutterItem } from "@/lib/declutter/api";
  */
 const haulAwayKey = (userId: string): QueryKey => ["declutter", "haul-away", userId];
 export const isHauledAway = (i: Pick<DeclutterItem, "id" | "status">, hauled: ReadonlySet<string>) => i.status === "ended" && hauled.has(i.id);
-/** The ids the haul-away read says are hauled. Reads the cache My listings fills; it never fetches by itself. */
+/** The ids the haul-away read says are hauled. Reads the cache My listings fills (usePeekQuery); it never fetches by itself. */
 export function useHauledIds(userId: string): ReadonlySet<string> {
-  const read = useQuery({ queryKey: haulAwayKey(userId), queryFn: skipToken });
-  const rows = (read.data as { rows?: { item_id: string; state: string }[] } | undefined)?.rows;
+  const rows = usePeekQuery<{ rows?: { item_id: string; state: string }[] }>(haulAwayKey(userId))?.data?.rows;
   return useMemo(() => new Set((rows ?? []).filter((r) => r.state === "hauled").map((r) => r.item_id)), [rows]);
 }

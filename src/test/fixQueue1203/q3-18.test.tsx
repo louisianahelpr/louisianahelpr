@@ -30,7 +30,7 @@
  * @mutate src/components/declutter/ItemPickupBlock.tsx | {wayWords(r.way)}</p>} | {wayWords(r.way)}</p>}<p data-item-porch-how="">{wayWords(r.way)}</p>
  * @mutate src/components/declutter/BuyingOrders.tsx | && place && <div data-order-head-place=""> | && false && <div data-order-head-place="">
  * @mutate src/components/declutter/BuyingOrders.tsx | ? "dbuy.order.pickupDetails" : "dbuy.order.orderDetails" | ? "dbuy.order.details" : "dbuy.order.details"
- * @mutate src/components/declutter/DeclutterHandoverViews.tsx |  place={<PickupAddresses lines={order.lines} />} |
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx |  place={order.handover === "meetup" ? <MeetupPlace orderId={order.orderId} /> : <PickupAddresses lines={order.lines} />} |
  * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | {t("dhs.weLookTap")} | {"We'll look at it before anyone is paid."}
  * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | porch ? t("dhs.nothingOnPorch") :  |
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |  porch={porchBuyer} |
@@ -272,7 +272,8 @@ describe("Q3-18 the buyer's order card", () => {
     for (const handover of ["porch", "meetup"] as const) {
       render(<BuyerOrderHead view={view({ facts: { ...facts, handover, booked: true } })} open={false} onOpen={() => {}} onClose={() => {}} place={addr} />);
       expect(screen.getByRole("button", { name: "Pickup details" })).toBeTruthy();
-      expect(screen.queryByText("Pick it up at: 12 Oak St")).toBeNull(); // the address line is the door pickup's
+      // SELL-09 (12-26): a booked meetup's place shows here too; a porch pickup's stays with its photo and day.
+      expect(screen.queryByText("Pick it up at: 12 Oak St") !== null).toBe(handover === "meetup");
       cleanup();
     }
     for (const handover of ["delivery", "seller_delivery", "ship"] as const) {
@@ -285,7 +286,8 @@ describe("Q3-18 the buyer's order card", () => {
     expect(enDeclBuy["dbuy.order.orderDetails"]).toBe("Order details");
     expect(esDeclPanels["dbuy.order.pickupDetails"]).toBe("Detalles de la recogida");
     expect(esDeclPanels["dbuy.order.orderDetails"]).toBe("Detalles del pedido");
-    expect(code(CARD)).toContain(" place={<PickupAddresses lines={order.lines} />}");
+    // Q2425: a meetup's line is the public spot, never the seller's home address.
+    expect(code(CARD)).toContain(' place={order.handover === "meetup" ? <MeetupPlace orderId={order.orderId} /> : <PickupAddresses lines={order.lines} />}');
   });
 
   it("FTU-0803: in the 24-hour check window the card line and its button use the refund words, outside Details", () => {
@@ -294,7 +296,7 @@ describe("Q3-18 the buyer's order card", () => {
     render(<BuyerOrderHead view={done} open={false} onOpen={() => {}} onClose={() => {}} onProblem={() => {}} />);
     expect(screen.getByRole("button", { name: "Something wrong?" })).toHaveAttribute("data-order-something-wrong");
     expect(screen.getByRole("button", { name: "Pickup details" })).toHaveAttribute("aria-expanded", "false");
-    expect(code(CARD)).toContain("onProblem={refundRequests && items > 0 ? () => { setOpen(true); goToRefund(); } : undefined}");
+    expect(code(CARD)).toContain("onProblem={refundRequests && items > 0 ? () => { setOpen(true); goToRefund(); } : items === 0 && otherId ?");
   });
 
   it("FTU-1148: the I got it sheet's other button says what it is, and the line under the note names that button", () => {

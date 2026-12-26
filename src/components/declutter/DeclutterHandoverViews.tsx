@@ -60,13 +60,13 @@ import { useOpenProblemsRead } from "./useOpenProblems";
 import { useOrderProblemRow } from "./useOrderProblemRow";
 import { handoverRowWanted, usePaidHandoverRowsWait } from "./usePaidHandoverRows";
 import { DeclutterReviewForm } from "./DeclutterReviewForm";
-import { BuyerCheckWindow, SellerReportWindow } from "./BuyerCheckWindow";
+import { BuyerCheckWindow, MemberReportWindow } from "./BuyerCheckWindow";
 import { CancelledOrderNote } from "./CancelledOrderNote";
 import { markReviewPrompt } from "@/lib/declutter/reviewPrompt";
 import { REVIEW_ACTION, useReviewAction } from "./useReviewAction";
 import { GotItSheet, GotItWaitsForPorchPhoto, PickedUpSheet, PutItOutSheet } from "./DeclutterHandoverSheets";
 import { GotItPickupPhoto } from "./GotItPickupPhoto";
-import { MeetupPanel } from "./DeclutterMeetup";
+import { MeetupPanel, MeetupPlace } from "./DeclutterMeetup";
 import { noShowFrom, pickupTimeOver, porchBuyerWindowEnd, porchDayIsNow, PorchDayPanel, porchPhotoDay, porchPhotoDayOver } from "./DeclutterPorchDay";
 import { AfterSpotConfirmed, OrderPorchPlace } from "./DeclutterPorchPlaces";
 import { useOrderOtherPerson } from "./useOrderOtherPerson";
@@ -247,8 +247,8 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
       {/* Boards 71/72: one tracker, where it stands and the money note, from the real handover row
           (delivery has its own, in OrderDeliveryPanel). */}
       {view && <BuyerOrderHead view={reviewNext ? { ...view, action: REVIEW_ACTION } : view} standing={problem ? null : refundStanding(refundStatus, fullRefund, refund.data?.request)} refundOpen={refundIsOpen(refundStatus)} refundOffered={refundStatus === "offered"} open={open} onOpen={() => setOpen(true)} onClose={() => { setOpen(false); setAskFor(null); }}
-        onProblem={refundRequests && items > 0 ? () => { setOpen(true); goToRefund(); } : undefined} onWasThere={problem ? undefined : () => { setOpen(true); setProblemOpen(true); }}
-        talk={cancelled ? undefined : <OrderTalkButton orderId={order.orderId} side={order.side} trade={trade} free={isFreeClaim(order)} quiet />} place={<PickupAddresses lines={order.lines} />}
+        onProblem={refundRequests && items > 0 ? () => { setOpen(true); goToRefund(); } : items === 0 && otherId ? () => { setOpen(true); setProblemOpen(true); } : undefined} onWasThere={problem ? undefined : () => { setOpen(true); setProblemOpen(true); }}
+        talk={cancelled ? undefined : <OrderTalkButton orderId={order.orderId} side={order.side} trade={trade} free={isFreeClaim(order)} quiet />} place={order.handover === "meetup" ? <MeetupPlace orderId={order.orderId} /> : <PickupAddresses lines={order.lines} />}
         onAction={() => {
           if (reviewNext) markReviewPrompt(view.orderId);
           setOpen(true);
@@ -302,8 +302,8 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
               <DeclutterRefundPanel orderId={order.orderId} who={who} problemOpen={!!problem} tookBack={tookBack} />
             </Suspense>
           )}
-          {order.side === "buyer" && !refundRequests && !problem && <BuyerCheckWindow orderId={order.orderId} />}
-          {order.side === "seller" && <SellerReportWindow orderId={order.orderId} buyerId={otherId} />}
+          {order.side === "buyer" && !refundRequests && !problem && items > 0 && <BuyerCheckWindow orderId={order.orderId} />}
+          {(order.side === "seller" || items === 0) && <MemberReportWindow orderId={order.orderId} personId={otherId} side={order.side} open={problemOpen} onOpenChange={setProblemOpen} />}
           <DeclutterReviewForm orderId={order.orderId} side={order.side} userId={userId} refundPanel={!!refundRequests && items > 0} problemOpen={!!problem} free={items === 0} handover={order.handover} />
         </>
       ) : cancelled ? (

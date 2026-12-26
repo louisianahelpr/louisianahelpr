@@ -17,6 +17,7 @@ export const enDeclutter = {
 
   "decl.card.porch": "Porch pickup",
   "decl.card.trades": "Open to trades",
+  "decl.card.ad": "Ad",
   "decl.guestSub": "Buy and sell used things",
   "decl.card.drop": "Price may drop",
   "decl.card.delivery": "Can be delivered",
@@ -293,6 +294,10 @@ export const enDeclutter = {
   "dsl.end.sellerRefund": "Cancelled on your side after the buyer paid. They were refunded.",
   "dsl.end.missedFree": "The person you picked didn't choose a pickup in 48 hours. It's back up.",
   "dsl.end.missed": "The buyer didn't check out in time. Nothing was charged.",
+  "dsl.end.trade": "Trade",
+  "dsl.end.tradeNoPickup": "A pickup wasn't chosen, so the trade closed. Your item is back up.",
+  "dsl.end.tradeCancelled": "The trade was cancelled. Your item is back up.",
+  "dsl.end.tradeYourSide": "The trade was cancelled on your side.",
   "dsl.end.calledOff": "You called off the sale. Nothing was charged.",
   "dsl.ho.thanks": "Thanks. The Helpr can mark it picked up now.",
   "dsl.ho.said": "You said you handed it over · {time}",

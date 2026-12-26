@@ -31,7 +31,7 @@ vi.mock("@/lib/declutter/sellerTools", async (orig) => ({
   ...(await orig<object>()),
   goAway: async (backOn: string) => { calls.goAway.push(backOn); return 2; },
 }));
-vi.mock("@/components/declutter/useSalesToHandOver", () => ({ useSalesToHandOver: () => 0 }));
+vi.mock("@/components/declutter/useSalesToHandOver", () => ({ useSalesToHandOver: () => 0, useOpenSales: () => 0 }));
 vi.mock("@/lib/declutter/itemViews", async (orig) => ({
   ...(await orig<object>()),
   useMyItemViewCounts: () => ({ isLoading: false, data: new Map([["i1", 12]]) }),

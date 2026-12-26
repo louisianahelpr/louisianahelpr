@@ -28,6 +28,8 @@ import { esItemPage } from "@/lib/i18n/esItemPage";
 import { esDeclVd2 } from "@/lib/i18n/esDeclVd2";
 import { es } from "@/lib/i18n/es";
 import { en } from "@/lib/i18n/en";
+import { enDeclBuy } from "@/lib/i18n/enDeclBuy";
+import { esDeclPanels } from "@/lib/i18n/esDeclPanels";
 
 const api = vi.hoisted(() => ({
   fetchWatching: vi.fn(async () => ["i-live", "i-sold", "i-gone"]),
@@ -175,6 +177,13 @@ describe("item 5: the How Declutter works page", () => {
     const { DECLUTTER_BUYER_FEE_PERCENT, DECLUTTER_BUYER_FEE_FIXED_CENTS } = await import("@/lib/declutter/money");
     expect(DECLUTTER_BUYER_FEE_PERCENT).toBe(5);
     expect(DECLUTTER_BUYER_FEE_FIXED_CENTS).toBe(70);
+    // SELL-11 (12-26): the protection line named a "Report a problem" button the order card does not have after the
+    // handover. It quotes the card's own button ("Something wrong?"), in both languages, and the payout rule in full.
+    // @mutate src/lib/i18n/enDeclVd2.ts | Something wrong? | Report a problem
+    // @mutate src/lib/i18n/esDeclVd2.ts | ¿Algo no está bien? | Reportar un problema
+    expect(enDeclVd2["vd2.hiw.protect3"]).toContain(`"${enDeclBuy["dbuy.order.somethingWrong"]}"`);
+    expect(esDeclVd2["vd2.hiw.protect3"]).toContain(`"${esDeclPanels["dbuy.order.somethingWrong"]}"`);
+    expect(enDeclVd2["vd2.hiw.step3"]).toBe("Your money goes to your bank 24 hours after the handover, or about 48 hours if the buyer never taps I got it.");
     expect(enDeclVd2["vd2.hiw.sellerFee"]).toMatch(/^No seller fees\. The seller pays \$0/);
     const src = read("src/pages/declutter/DeclutterHowItWorks.tsx");
     expect(src).toContain('t("vd2.hiw.buyerFee", { pct: DECLUTTER_BUYER_FEE_PERCENT, cents: DECLUTTER_BUYER_FEE_FIXED_CENTS })');

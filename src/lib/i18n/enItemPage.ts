@@ -11,6 +11,7 @@ export const enItemPage = {
   "ip.protected": "Pay in the app, never in cash. We hold the money until the sale is final.",
   "ip.protected2": "You get 24 hours after pickup to report a problem. Not as described, or no seller? You get your money back.",
   // Declutter top 5 #3 (owner 11-19, 20261120012729): "in demand" lines, real counts past a threshold only.
+  "ip.ad": "Ad. The seller paid to show this item first.",
   "ip.demand.offers": "{n} offers this week",
   "ip.demand.saves": "{n} people saved this",
   "ip.demand.views": "{n} views today",
@@ -50,7 +51,6 @@ export const enItemPage = {
   "ip.soldFor": "Sold for {price}",
   "ip.paidPickupIn": "What you paid, your pickup and messages are in",
   "ip.newSeller": "New seller",
-  "ip.emailConfirmed": "Email confirmed",
   "ip.finishListing": "Finish listing",
   "ip.reviewIt": "Review it",
   "ip.seeSale": "See the sale",

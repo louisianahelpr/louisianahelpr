@@ -116,11 +116,11 @@ export async function fetchMyEndedLineStrikes(userId: string, lines: readonly En
 }
 
 /**
- * FTUD-326: the Help answer on Declutter strikes and "Not approved" (the 10th Declutter question,
- * helpQuestionAnchor("Declutter", 9), after FTU-0941's "Do I need an ID" question; src/test/ftudFreeModerationCopy.test.tsx
- * checks it still points there).
+ * FTUD-326: the Help answer on Declutter strikes and "Not approved", by the question's own name (helpCenterContent's
+ * `anchor`), never its place: at q10 it opened "Do I need an ID?" for everyone who sees the shipping questions (SELL-10).
+ * src/test/ftudFreeModerationCopy.test.tsx checks it still points there.
  */
-export const DECLUTTER_STRIKES_HELP_HREF = "/help#faq-declutter-q10";
+export const DECLUTTER_STRIKES_HELP_HREF = "/help#faq-declutter-strikes";
 
 /**
  * FTUD-172: whether any of this seller's live or reserved listings is hidden from buyers by the server

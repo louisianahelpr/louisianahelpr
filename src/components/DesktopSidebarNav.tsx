@@ -322,7 +322,8 @@ const DesktopSidebarRail = () => {
                   />
                 </span>
                 <span
-                  className="font-sans text-ds-15"
+                  // SELL-16: min-w-0, so a long second line wraps inside the pill instead of sticking out past it.
+                  className="min-w-0 font-sans text-ds-15"
                   style={{ fontWeight: active ? 700 : 500 }}
                 >
                   {shown}
@@ -334,7 +335,7 @@ const DesktopSidebarRail = () => {
                   {preview && <PreviewPill variant="rail" />}
                   {sub && " "}
                   {sub && (
-                    <span data-nav-sub="" className="block truncate text-ds-12" style={{ fontWeight: 400, color: "hsl(var(--muted-foreground))" }}>
+                    <span data-nav-sub="" className="block text-ds-12 leading-tight" style={{ fontWeight: 400, color: "hsl(var(--muted-foreground))" }}>
                       {sub}
                     </span>
                   )}

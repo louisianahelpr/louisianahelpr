@@ -65,6 +65,8 @@ export const enShopWords = {
   "shw.buyer_reported_a_problem_money_on_hold": "Buyer reported a problem. Money on hold",
   "shw.the_shop_says_its_done": "The shop says it's done",
   "shw.the_shop_says_you_have_it": "The shop says you have it",
+  "shw.noShowBuyer": "The shop says you missed it. Answer by {until}",
+  "shw.noShowShop": "No-show reported. Waiting for the buyer's answer",
   "shw.marked_done_paid_in_48_hours_unless_theres_a_problem": "Marked done. Paid in 48 hours unless there's a problem",
   "shw.handed_over_paid_in_48_hours_unless_theres_a_problem": "Handed over. Paid in 48 hours unless there's a problem",
   "shw.ready_for_delivery": "Ready for delivery",

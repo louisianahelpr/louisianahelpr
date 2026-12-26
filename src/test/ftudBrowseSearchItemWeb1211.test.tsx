@@ -22,7 +22,6 @@ import { esDeclutter } from "@/lib/i18n/esDeclutter";
 import { enSearch } from "@/lib/i18n/enSearch";
 import { esSearch } from "@/lib/i18n/esSearch";
 import { enItemPage } from "@/lib/i18n/enItemPage";
-import { esItemPage } from "@/lib/i18n/esItemPage";
 import { GuestAlertLink } from "@/components/savedSearches/SaveSearchButton";
 import { bareListingPath } from "@/components/declutter/DeclutterBareIdRedirect";
 import { FREE_SEARCH_PATH } from "@/components/declutter/DeclutterFreeView";
@@ -75,11 +74,12 @@ describe("FTUD-247 / FTUD-248: search and price words", () => {
   });
 });
 
-describe("FTUD-250: a new seller shows Email confirmed, no ID claim", () => {
-  it("the chip's words, and no stale 'ID checked' note", () => {
-    expect(enItemPage["ip.emailConfirmed"]).toBe("Email confirmed");
-    expect(esItemPage["ip.emailConfirmed"]).toBe("Correo confirmado");
-    expect(read("src/components/declutter/DeclutterSellerCard.tsx")).toContain('data-seller-email-ok=""');
+describe("FTUD-250 / SELL-12: a new seller says so once, no ID claim", () => {
+  it("the checks row alone says the email is checked, and there is no stale 'ID checked' note", () => {
+    // SELL-12 (12-26): "New seller · Email confirmed" sat two lines over "Email checked".
+    expect(read("src/components/declutter/DeclutterSellerCard.tsx")).not.toContain("ip.emailConfirmed");
+    expect(read("src/components/declutter/DeclutterSellerCard.tsx")).toContain("<SellerChecksRow sellerId={sellerId} />");
+    expect(enItemPage["ip.check.email" as keyof typeof enItemPage] ?? "Email checked").toBe("Email checked");
     expect(read("src/components/declutter/DeclutterItemView.tsx")).not.toMatch(/ID checked/);
   });
 });

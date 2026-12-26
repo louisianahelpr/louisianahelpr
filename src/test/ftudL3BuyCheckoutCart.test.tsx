@@ -31,10 +31,10 @@ const src = (f: string) => readFileSync(f, "utf8");
 afterEach(() => vi.useRealTimers());
 
 describe("FTUD L3: buy, checkout and cart polish", () => {
-  it("233: a porch checkout says the seller is paid about a day after the pickup time and the porch photo (EN + ES)", () => {
-    expect(enDeclBuy["dbuy.co.paidPorch"]).toMatch(/about a day after your pickup time and the porch photo\.$/);
-    expect(enDeclBuy["dbuy.co.paidPorch"]).not.toMatch(/48 hours/);
-    expect(esDeclPanels["dbuy.co.paidPorch"]).toMatch(/un día después de su hora de recogida y la foto del porche\.$/);
+  it("233: a porch checkout says the seller is paid about 48 hours after the pickup time and the porch photo (EN + ES; SELL-03)", () => {
+    expect(enDeclBuy["dbuy.co.paidPorch"]).toMatch(/about 48 hours after your pickup time and the porch photo\.$/);
+    expect(enDeclBuy["dbuy.co.paidPorch"]).not.toMatch(/a day/);
+    expect(esDeclPanels["dbuy.co.paidPorch"]).toMatch(/unas 48 horas después de su hora de recogida y la foto del porche\.$/);
     expect([src("src/components/declutter/DeclutterTradeViews.tsx"), src("src/components/declutter/DeclutterPayForSeller.tsx")].join("\n")).toContain(': chosen === "porch" ? t("dbuy.co.paidPorch")');
   });
 

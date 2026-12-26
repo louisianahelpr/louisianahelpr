@@ -25,7 +25,7 @@
  * go red.
  *
  * @mutate src/components/mobileNav/mobileNavHelpers.ts | { path: "/rentals", icon: KeyRound, label: "Homes", feature: "rentals" as const }, | { path: "/rentals", icon: KeyRound, label: "Rentals", feature: "rentals" as const },
- * @mutate src/components/mobileNav/useSectionTabs.ts |     return { ...s, on: on[s.feature], preview, listed: sectionListedHere({ on: on[s.feature] \|\| OPEN_FOR_THOSE_WHO_HAVE_IT.has(s.feature), preview: unlaunched }) }; |     return { ...s, on: true, preview, listed: sectionListedHere({ on: on[s.feature] \|\| OPEN_FOR_THOSE_WHO_HAVE_IT.has(s.feature), preview: unlaunched }) };
+ * @mutate src/components/mobileNav/useSectionTabs.ts |     return { ...s, on: on[s.feature], preview, listed: sectionListedHere({ on: on[s.feature] \|\| standing, preview: unlaunched }) }; |     return { ...s, on: true, preview, listed: sectionListedHere({ on: on[s.feature] \|\| OPEN_FOR_THOSE_WHO_HAVE_IT.has(s.feature), preview: unlaunched }) };
  * (Owner 2026-10-21: on Explore a closed section says "Soon" ON its tab and a
  * tap does nothing, no toast popping up elsewhere; the row is the LIGHTER
  * control, tone="quiet", under which the section's own solid switch sits.)
@@ -118,7 +118,7 @@ beforeEach(() => {
   everyone.open = null;
   toasts.length = 0;
 });
-afterEach(cleanup);
+afterEach(() => { cleanup(); localStorage.clear(); }); // SHO-005: the remembered launched sections
 
 describe("the section tabs (owner 2026-10-18)", () => {
   it("are Declutter, Shops, Homes in that order; Homes is the 'rentals' switch and never says Rentals", () => {

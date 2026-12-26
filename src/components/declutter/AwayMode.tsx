@@ -26,7 +26,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { ToggleChip } from "@/components/ui/ToggleChip";
 import { ConfirmSheet } from "./ConfirmSheetOnDemand";
 import { SHOP_TOOL_MIN, ShopToolBones } from "./ShopToolBones";
-import { useSalesToHandOver } from "./useSalesToHandOver";
+import { useOpenSales } from "./useSalesToHandOver";
 import "@/lib/i18n/enDeclTop5";
 import { getLang, t } from "@/lib/i18n/language";
 
@@ -88,7 +88,7 @@ function GoAwaySheet({ onClose, onDone }: { onClose: () => void; onDone: () => v
   // is said here before the seller confirms, with a way to the sales (the cart's own read and key: no new request).
   // DEC-157 (owner pick Q5 A): a sale still to hand over holds away mode until it is handed over (the server refuses
   // with finish_sales_first), so Pause is not offered then.
-  const handOver = useSalesToHandOver() ?? 0;
+  const handOver = useOpenSales() ?? 0; // SELL-01: every open sale, as the server counts, not only those waiting on the seller
   const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart });
   const paying = (cart.data ?? []).filter((l) => l.my_side === "seller" && l.status === "in_cart").length;
   const go = useMutation({

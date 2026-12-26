@@ -101,7 +101,7 @@ describe("Q2585: /admin/preview/declutter", () => {
   // over never came first. The counts come from the sample (declutterTodo), as the real tab's come from the cart.
   // @mutate src/pages/admin/preview/DeclutterPreviewPage.tsx |           : <SellingDash todo={todo} userId | : <SellingDash todo={null} userId
   it("Q2621: Selling's chips count the sample's sale to hand over, and the sale comes first", async () => {
-    open("?stage=paid&side=seller");
+    open("?stage=booked&side=seller");
     const chip = await waitFor(() => { const el = document.querySelector('[data-status-box="sold"]'); expect(el).not.toBeNull(); return el as HTMLElement; });
     expect(chip.textContent).toBe("To hand over · 1");
     // AUD31-4: the sale to hand over is drawn before the listings.

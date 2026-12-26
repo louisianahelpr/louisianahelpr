@@ -8,6 +8,11 @@
 export type DigitalExt = "pdf" | "zip" | "png" | "jpg";
 
 export const DIGITAL_MAX_BYTES = 100 * 1024 * 1024;
+/**
+ * A PNG or JPG: shop-digital reads it whole to take out where it was taken (SEC-03), and this is what it has room for
+ * (PHOTO_MAX_BYTES in cleanStoredPhoto.ts; src/test/shopsDigitalDownloads.test.ts keeps the two equal).
+ */
+export const DIGITAL_PICTURE_MAX_BYTES = 20 * 1024 * 1024;
 export const DIGITAL_MAX_FILES = 5;
 
 /** The extension a seller's file name maps to, or null when it is not one of the four. */
@@ -18,6 +23,12 @@ export function digitalExtFromName(name: string): DigitalExt | null {
   if (e === "pdf" || e === "zip" || e === "png" || e === "jpg") return e;
   if (e === "jpeg") return "jpg";
   return null;
+}
+
+/** Why a file of this size is refused, or null. */
+export function digitalSizeProblem(ext: DigitalExt, bytes: number): "file_too_big" | "picture_too_big" | null {
+  if (!Number.isInteger(bytes) || bytes < 1 || bytes > DIGITAL_MAX_BYTES) return "file_too_big";
+  return (ext === "png" || ext === "jpg") && bytes > DIGITAL_PICTURE_MAX_BYTES ? "picture_too_big" : null;
 }
 
 /** The download's saved name: no path parts, no control characters, at most 120 characters, ending in its ext. */

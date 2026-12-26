@@ -38,6 +38,7 @@ import { SponsorAdminEmail, SponsorConfirmationEmail, type SponsorEmailSignup } 
 import { caughtMessage } from '../_shared/caughtMessage.ts'
 import { SPONSOR_LIMITS, closedGiveawayDays, giveawaysOver, sniffLogoType, validateSponsorSignup, withNextYearNote } from '../_shared/sponsorSignup.ts'
 import { serve } from '../_shared/buildStamp.ts'
+import { cleanMedia } from '../_shared/photoMetadata.ts'
 import { writeAdminAudit } from '../_shared/adminAuditLog.ts'
 import { postSlackOpsAlert } from '../_shared/slack-alerts.ts'
 
@@ -137,7 +138,10 @@ async function readImage(file: FormDataEntryValue | null, allowSvg: boolean): Pr
   // The declared type is the browser's guess; the bytes decide.
   const sniffed = sniffLogoType(bytes.slice(0, 2048))
   if (!sniffed || (!allowSvg && sniffed === 'image/svg+xml')) return 'logoType'
-  return { bytes, type: sniffed }
+  if (sniffed === 'image/svg+xml') return { bytes, type: sniffed }
+  // SEC-03: a photo is kept without its GPS position and other hidden tags; one that can't be read is refused.
+  const cleaned = cleanMedia(bytes).bytes
+  return cleaned ? { bytes: cleaned, type: sniffed } : 'logoType'
 }
 
 async function handleFounderPhoto(req: Request): Promise<Response> {

@@ -475,6 +475,14 @@ const DYNAMIC_REMOVERS: Record<string, { why: string; check?: (src: Source) => s
     why: "DEC-176 + SHO-422: Declutter handover photos (declutter-handover) and permit copies no row names (user-documents), each path listed as due by its own RPC and re-asked before the delete; never the avatars bucket",
     check: (src) => (/["']avatars["']/.test(src.text) ? "declutterHandoverPhotoPurge now names the avatars bucket" : null),
   },
+  "supabase/functions/photo-upload/index.ts": {
+    why: "SEC-03: takes away only the NEW file it stored a moment before (never an upsert, so never over an earlier photo) when the member could not be recorded as its owner; the upload is answered as failed, so no row was ever given its address",
+    check: (src) => (/if \(!upsert\) \{\s*const gone = await admin\.storage\.from\(bucket\)\.remove\(\[path\]\)/.test(src.text) ? null : "photo-upload may now delete a file it did not just add"),
+  },
+  "supabase/functions/photo-clean/index.ts": {
+    why: "SEC-03: takes away only the file its own write just brought back, when photo_clean_done says the member had deleted it (deleted_meanwhile): the path was already empty, so no row pointed at a live object",
+    check: (src) => (/["']deleted_meanwhile["']/.test(src.text) ? null : "photo-clean no longer deletes only on deleted_meanwhile"),
+  },
   "scripts/lib/jobMediaRest.mjs": {
     why: "user folders only for accounts the caller is deleting in the same run (prod-seed teardown), plus job media — no live row is left to point at them",
   },

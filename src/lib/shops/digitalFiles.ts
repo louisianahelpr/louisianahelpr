@@ -14,7 +14,7 @@ import { t } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enShopOrders";
 import { report } from "@/lib/errorLogger";
-import { DIGITAL_MAX_BYTES, DIGITAL_MAX_FILES, digitalExtFromName } from "../../../supabase/functions/_shared/digitalFileCheck";
+import { DIGITAL_MAX_FILES, digitalExtFromName, digitalSizeProblem } from "../../../supabase/functions/_shared/digitalFileCheck";
 
 export { DIGITAL_MAX_FILES };
 const BUCKET = "shop-digital";
@@ -72,9 +72,11 @@ export function fileSizeLabel(bytes: number): string {
 
 /** Why a picked file is refused before any upload, or null. The server checks again from the bytes. */
 function digitalFileProblem(file: File): string | null {
-  if (!digitalExtFromName(file.name)) return "Upload a PDF, ZIP, PNG or JPG file.";
+  const ext = digitalExtFromName(file.name);
+  if (!ext) return "Upload a PDF, ZIP, PNG or JPG file.";
   if (file.size < 1) return "That file is empty.";
-  if (file.size > DIGITAL_MAX_BYTES) return "Each file can be up to 100 MB.";
+  const tooBig = digitalSizeProblem(ext, file.size);
+  if (tooBig) return tooBig === "picture_too_big" ? "A PNG or JPG can be up to 20 MB." : "Each file can be up to 100 MB.";
   return null;
 }
 

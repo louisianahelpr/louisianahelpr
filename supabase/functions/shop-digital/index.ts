@@ -10,7 +10,7 @@
  *   confirm    { file_id }  THE SELLER, after the upload. Reads the stored object's size and its first bytes; a PDF,
  *              ZIP, PNG or JPG whose bytes match its extension (a ZIP also: no program or script inside, and a
  *              readable directory) is marked checked; anything else is deleted and refused. The size the browser
- *              claimed is never trusted: the stored size is what is recorded (at most 100 MB).
+ *              claimed is never trusted: the stored size is what is recorded (at most 100 MB; a PNG or JPG 20 MB).
  *   remove     { file_id }  THE SELLER. The row (a live item keeps its last file) and then the object.
  *   download   { file_id }  THE SELLER or A BUYER whose order for the item is complete and not refunded
  *              (shop_digital_download_path decides). A fresh 10-minute signed link, minted per tap, saved under the
@@ -27,11 +27,12 @@ import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
 import { requireFeature } from "../_shared/featureSwitch.ts";
+import { cleanStoredPhoto } from "../_shared/cleanStoredPhoto.ts";
 import {
   bytesMatchExt,
   cleanDownloadName,
-  DIGITAL_MAX_BYTES,
   digitalExtFromName,
+  digitalSizeProblem,
   findZipDirectory,
   SNIFF_BYTES,
   ZIP_DIRECTORY_MAX_BYTES,
@@ -68,9 +69,8 @@ async function uploadUrl(body: Record<string, unknown>, userId: string, asMember
   if (!UUID_RE.test(itemId)) return json({ error: "item_not_found" }, 404);
   const ext = digitalExtFromName(fileName);
   if (!ext) return json({ error: "file_type_not_allowed", hint: "Upload a PDF, ZIP, PNG or JPG file." }, 400);
-  if (!Number.isInteger(size) || size < 1 || size > DIGITAL_MAX_BYTES) {
-    return json({ error: "file_too_big", hint: "Each file can be up to 100 MB." }, 400);
-  }
+  const tooBig = digitalSizeProblem(ext, size);
+  if (tooBig) return json({ error: tooBig, hint: REFUSAL_HINT[tooBig] }, 400);
   const { data, error } = await asMember.rpc("shops_digital_file_begin", {
     p_item_id: itemId, p_file_name: cleanDownloadName(fileName, ext), p_ext: ext, p_byte_size: size,
   });
@@ -156,6 +156,7 @@ const REFUSAL_HINT: Record<string, string> = {
   zip_empty: "That ZIP file is empty.",
   // zip_has_program: zipRefusedEntryHint names the file to take out.
   file_too_big: "Each file can be up to 100 MB.",
+  picture_too_big: "A PNG or JPG can be up to 20 MB.",
 };
 
 async function confirm(body: Record<string, unknown>, userId: string, admin: SupabaseClient): Promise<Response> {
@@ -172,10 +173,22 @@ async function confirm(body: Record<string, unknown>, userId: string, admin: Sup
   if (listed.error) throw new Error(`storage list failed: ${listed.error.message}`);
   const obj = (listed.data ?? []).find((o) => o.name === leaf);
   if (!obj) return json({ error: "upload_missing", hint: "The upload did not finish. Please try again." }, 409);
-  const size = Number((obj.metadata as { size?: number } | null)?.size);
+  let size = Number((obj.metadata as { size?: number } | null)?.size);
+  const tooBig = digitalSizeProblem(row.ext as DigitalExt, size);
   let refusal: Refusal | null = null;
-  if (!Number.isInteger(size) || size < 1 || size > DIGITAL_MAX_BYTES) refusal = { code: "file_too_big" };
+  if (tooBig) refusal = { code: tooBig };
   else refusal = await refusalFor(admin, row.storage_path, row.ext as DigitalExt, size);
+  // SEC-03: a picture for sale loses the GPS position it was taken at before any buyer can download it.
+  if (!refusal && (row.ext === "png" || row.ext === "jpg")) {
+    const cleaned = await cleanStoredPhoto(admin.storage.from(BUCKET), {
+      path: row.storage_path,
+      contentType: row.ext === "png" ? "image/png" : "image/jpeg",
+      cacheControl: (obj.metadata as { cacheControl?: string } | null)?.cacheControl,
+    });
+    if (cleaned.outcome === "too_big") refusal = { code: "picture_too_big" };
+    else if (cleaned.outcome === "gone" || cleaned.outcome === "unreadable") refusal = { code: "file_unreadable" };
+    else size = cleaned.size;
+  }
   if (refusal) {
     const removed = await admin.rpc("shop_digital_file_remove", { p_file_id: fileId, p_owner: userId });
     if (removed.error) console.error("[shop-digital] refused file row not removed:", removed.error.message);

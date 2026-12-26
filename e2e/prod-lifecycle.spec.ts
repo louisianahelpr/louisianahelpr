@@ -496,7 +496,8 @@ async function uploadProofThroughTheApp(
   const uploadResponse = page.waitForResponse(
     (r) =>
       r.request().method() === "POST" &&
-      r.url().includes("/storage/v1/object/proof-photos/"),
+      // photo-upload is the app's way in (SEC-03); storage itself when that function cannot be reached.
+      /\/(?:functions\/v1\/photo-upload|storage\/v1\/object)\/proof-photos\//.test(r.url()),
     { timeout: 60_000 },
   );
   await dialog.getByRole("button", { name: "Upload" }).click();

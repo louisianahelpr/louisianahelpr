@@ -1260,7 +1260,7 @@ export async function createLoadingDeclutterItem(seller, runId) {
   if (typeof id !== "string") throw new Error("declutter_create_item returned no id");
   const path = `${userId}/declutter/${id}/loading0.png`;
   try {
-    const up = await fetch(`${LOADING_BASE()}/storage/v1/object/job-photos/${path}`, {
+    const up = await fetch(`${LOADING_BASE()}/functions/v1/photo-upload/job-photos/${path}`, {
       method: "POST",
       headers: inboxHeaders(token, { "Content-Type": "image/png", "x-upsert": "false", "cache-control": "max-age=3600" }),
       body: LOADING_PIXEL,

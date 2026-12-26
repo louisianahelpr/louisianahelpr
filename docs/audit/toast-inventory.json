@@ -28120,17 +28120,17 @@
     },
     {
       "file": "src/pages/post-job/useJobMediaUpload.ts",
-      "line": 50,
+      "line": 52,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "problem"
+        "text": "problem ?? SCOPE_VIDEO_UNREADABLE"
       },
       "renders": true
     },
     {
       "file": "src/pages/post-job/useJobMediaUpload.ts",
-      "line": 82,
+      "line": 84,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -28140,7 +28140,7 @@
     },
     {
       "file": "src/pages/post-job/useJobMediaUpload.ts",
-      "line": 90,
+      "line": 92,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -28150,7 +28150,7 @@
     },
     {
       "file": "src/pages/post-job/useJobMediaUpload.ts",
-      "line": 97,
+      "line": 99,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -28170,7 +28170,7 @@
     },
     {
       "file": "src/pages/post-job/useJobMediaUpload.ts",
-      "line": 230,
+      "line": 232,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -28180,7 +28180,7 @@
     },
     {
       "file": "src/pages/post-job/useJobMediaUpload.ts",
-      "line": 265,
+      "line": 267,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -28190,7 +28190,7 @@
     },
     {
       "file": "src/pages/post-job/useJobMediaUpload.ts",
-      "line": 287,
+      "line": 289,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

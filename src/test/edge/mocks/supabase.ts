@@ -118,7 +118,8 @@ export interface TableResult {
 export interface SupabaseScenario {
   /** The verified caller. Confirmed unless `email_confirmed_at` is given (null = unconfirmed, Q837). */
   authUser?: { id: string; email?: string; email_confirmed_at?: string | null } | null;
-  authError?: { message: string } | null;
+  /** What auth.getUser answers; `status` 0 or 5xx is the sign-in service being down, 401/403 a refusal. */
+  authError?: { message: string; name?: string; status?: number } | null;
   /**
    * auth.admin.getUserById(id) lookups, keyed by user id. Absent id → returns
    * a confirmed user (the common prod case) so callers that only care about
@@ -271,6 +272,10 @@ export interface SupabaseScenario {
     removeError?: { message: string } | null;
     /** Every `remove()` call, in order — lets a test assert NOTHING was deleted. */
     removeCalls: string[][];
+    /** Every accepted `upload()`, in order, with the bytes sent (SEC-03: what reaches storage is what is under test). */
+    uploads: Array<{ bucket: string; path: string; body: unknown; opts?: { contentType?: string; upsert?: boolean; cacheControl?: string } }>;
+    /** Bytes `download()` answers for a path; without an entry a live object downloads as the small stand-in below. */
+    files?: Record<string, Uint8Array>;
   };
 }
 
@@ -341,6 +346,7 @@ function freshScenario(): SupabaseScenario {
       listError: null,
       uploadError: null,
       removeCalls: [],
+      uploads: [],
     },
   };
 }
@@ -677,13 +683,14 @@ function storageBucket(_bucket: string) {
   return {
     upload: async (
       path: string,
-      _body: unknown,
-      _opts?: { contentType?: string; upsert?: boolean },
+      body: unknown,
+      opts?: { contentType?: string; upsert?: boolean; cacheControl?: string },
     ) => {
       const s = store();
       if (s.uploadError) return { data: null, error: s.uploadError };
       s.objects.add(path);
-      return { data: { path }, error: null };
+      s.uploads.push({ bucket: _bucket, path, body, opts });
+      return { data: { path, id: `obj-${path}`, fullPath: `${_bucket}/${path}` }, error: null };
     },
     getPublicUrl: (path: string) => ({
       data: { publicUrl: `${STORAGE_PUBLIC_BASE}/${_bucket}/${path}` },
@@ -692,7 +699,7 @@ function storageBucket(_bucket: string) {
       const s = store();
       if (s.listError) return { data: null, error: s.listError };
       const seen = new Set<string>();
-      const entries: Array<{ name: string; id: string | null }> = [];
+      const entries: Array<{ name: string; id: string | null; metadata?: { size: number } }> = [];
       for (const key of s.objects) {
         if (!key.startsWith(`${prefix}/`)) continue;
         const rest = key.slice(prefix.length + 1);
@@ -700,16 +707,28 @@ function storageBucket(_bucket: string) {
         const name = slash === -1 ? rest : rest.slice(0, slash);
         if (seen.has(name)) continue;
         seen.add(name);
-        entries.push({ name, id: slash === -1 ? `obj-${name}` : null });
+        const file = slash === -1 ? s.files?.[key] : undefined;
+        entries.push({ name, id: slash === -1 ? `obj-${name}` : null, ...(file && { metadata: { size: file.length } }) });
       }
       return { data: entries, error: null };
     },
     // Additive (LEAD-CHECK-SWEEP, declutterCheckSweep.test.ts): a live object downloads as a small JPEG-sized blob;
     // a missing one answers the not-found error the Storage API gives.
-    download: async (path: string) => {
-      const s = store();
-      if (!s.objects.has(path)) return { data: null, error: { message: "Object not found" } };
-      return { data: new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4])]), error: null };
+    // `.asStream()` answers the same file a piece at a time, as storage-js does (SEC-03: a video is never read whole).
+    download: (path: string) => {
+      const answer = async () => {
+        const s = store();
+        if (!s.objects.has(path)) return { data: null, error: { message: "Object not found" } };
+        const file = s.files?.[path];
+        if (file) return { data: new Blob([file as BlobPart]), error: null };
+        return { data: new Blob([new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3, 4])]), error: null };
+      };
+      return Object.assign(answer(), {
+        asStream: async () => {
+          const { data, error } = await answer();
+          return data ? { data: new Response(await data.arrayBuffer()).body, error } : { data, error };
+        },
+      });
     },
     // Additive (SHO-327, shop-request-photos.test.ts): one-time upload links and short viewing links.
     createSignedUploadUrl: async (path: string) => ({

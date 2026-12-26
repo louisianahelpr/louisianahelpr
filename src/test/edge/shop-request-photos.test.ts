@@ -4,9 +4,11 @@
  * The database side is src/test/pglite/shopsRequestPhotos.pglite.mjs.
  *
  * @mutate supabase/functions/shop-request-photos/index.ts |       if (!ownPath(path, user.id)) return json({ error: "photo_not_uploaded" }, 400);\n |
- * @mutate supabase/functions/shop-request-photos/index.ts |       if (!imageKindFromBytes(head)) { |       if (!head) {
+ * @mutate supabase/functions/shop-request-photos/index.ts |       if (!cleaned \|\| cleaned.outcome === "unreadable" \|\| cleaned.outcome === "too_big") { |       if (!head) {
  * @mutate supabase/functions/shop-request-photos/index.ts | { p_user: user.id, p_request_ids: ids } | { p_user: body.user_id, p_request_ids: ids }
  */
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { loadEdgeFunction } from "./harness";
 import { resetEnv, setEnv } from "./mocks/deno-runtime";
@@ -17,7 +19,7 @@ const BUYER = "00000000-0000-4000-8000-0000000003a1";
 const OTHER = "00000000-0000-4000-8000-0000000003a2";
 const REQ = "00000000-0000-4000-8000-0000000003b1";
 const PATH = `${BUYER}/shop-requests/${REQ}/00000000-0000-4000-8000-0000000003c1`;
-const JPEG = new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 16, 0x4a, 0x46, 0x49, 0x46, 0, 1, 1, 0, 0, 1]);
+const JPEG = new Uint8Array(readFileSync(resolve(__dirname, "../fixtures/photoLocation/turned.jpg")));
 
 async function call(body: Record<string, unknown>) {
   setEnv({ SUPABASE_URL: "https://x.supabase.co", SUPABASE_ANON_KEY: "anon-key", SUPABASE_SERVICE_ROLE_KEY: "service-key" });
@@ -27,6 +29,7 @@ async function call(body: Record<string, unknown>) {
 }
 const uploaded = (bytes: Uint8Array) => {
   scenario.storage.objects.add(PATH);
+  scenario.storage.files = { [PATH]: bytes };
   scenario.reads.shop_custom_request_photos = { rows: [{ path: PATH, checked_at: null }] };
   vi.stubGlobal("fetch", vi.fn(async () => new Response(bytes as unknown as BodyInit, { status: 206 })));
 };

@@ -131,7 +131,8 @@ function signupBodyKeys(): string[] {
 }
 
 const USER_ID = "18831883-0002-4883-8883-188318831883";
-const BYTES = "AAAAAAAA";
+/** A real 1x1 PNG: a photo the function cannot read is refused (SEC-03). */
+const BYTES = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPg5OQEAAA6ABztCJuOAAAAAElFTkSuQmCC";
 
 /**
  * A value for EVERY field the function destructures, each one able to have an

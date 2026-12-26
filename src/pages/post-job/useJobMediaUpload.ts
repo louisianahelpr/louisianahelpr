@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { compressImage } from "@/lib/imageCompression";
 import { report } from "@/lib/errorLogger";
 import { unwrapMutation } from "@/lib/mutationResult";
-import { SCOPE_VIDEO_BUCKET, readVideoDuration, scopeVideoDurationProblem, scopeVideoFileProblem } from "@/lib/scopeVideo";
+import { SCOPE_VIDEO_BUCKET, SCOPE_VIDEO_UNREADABLE, readVideoDuration, scopeVideoDurationProblem, scopeVideoFileProblem, withoutPlace } from "@/lib/scopeVideo";
 import { storageExtFor } from "@/lib/storageExt";
 import { heicToJpeg, isHeicFile } from "@/lib/heicToJpeg";
 
@@ -46,13 +46,15 @@ export function useJobMediaUpload() {
     if (!file) return;
     const problem =
       scopeVideoFileProblem(file) ?? scopeVideoDurationProblem(await readVideoDuration(file));
-    if (problem) {
-      toast.error(problem);
+    // SEC-03: the clip loses the place it was filmed before it leaves the phone.
+    const clip = problem ? null : await withoutPlace(file);
+    if (!clip) {
+      toast.error(problem ?? SCOPE_VIDEO_UNREADABLE);
       input.value = "";
       return;
     }
-    const url = URL.createObjectURL(file);
-    setScopeVideoFile(file);
+    const url = URL.createObjectURL(clip);
+    setScopeVideoFile(clip);
     setScopeVideoPreviewUrl(url);
   };
 

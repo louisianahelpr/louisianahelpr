@@ -117,10 +117,11 @@ export async function createThrowaway(api: APIRequestContext, key: string, label
     anonKey: ANON,
     onVerify: countSignIn(api),
   })) as Session;
-  // Avatar through the user's own session (the bucket policy is the real one).
+  // Avatar through the user's own session (the bucket policy is the real one) and the app's own way in: a member's photo
+  // reaches a public bucket through photo-upload (SEC-03).
   const avatarPath = `${userId}/journey-throwaway.png`;
   await ok(
-    await api.post(`${SUPABASE_URL}/storage/v1/object/avatars/${avatarPath}`, {
+    await api.post(`${SUPABASE_URL}/functions/v1/photo-upload/avatars/${avatarPath}`, {
       headers: { apikey: ANON, Authorization: `Bearer ${session.access_token}`, "Content-Type": "image/png", "x-upsert": "true", "cache-control": "max-age=3600" },
       data: PNG_1PX,
     }),

@@ -41,8 +41,8 @@ import { stubSignupCapRead } from "./mocks/signupCapFetch";
 
 const USER_ID = "11111111-1111-1111-1111-111111111111";
 const AVATARS = `${USER_ID}`;
-/** Whatever bytes — the double stores the key, not the image. */
-const PNG_BASE64 = "AAAAAAAA";
+/** A real 1x1 PNG: a photo the function cannot read is refused (SEC-03). */
+const PNG_BASE64 = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGPg5OQEAAA6ABztCJuOAAAAAElFTkSuQmCC";
 
 async function load(): Promise<EdgeHarness> {
   setEnv({

@@ -330,7 +330,7 @@ function clients({ key, service, base }) {
       fn: (name, body) => call(`${base}/functions/v1/${name}`, body),
       // DEC-605: the porch photo goes to the private handover bucket (the only one declutter_porch_photo reads).
       upload: async (path, bytes, contentType, bucket = "job-photos") => {
-        const r = await fetch(`${base}/storage/v1/object/${bucket}/${path}`, {
+        const r = await fetch(`${base}/functions/v1/photo-upload/${bucket}/${path}`, {
           method: "POST",
           headers: { apikey: PUBLIC_ANON_KEY, Authorization: `Bearer ${session.access_token}`, "Content-Type": contentType, "x-upsert": "false", "cache-control": "max-age=31536000" },
           body: bytes,

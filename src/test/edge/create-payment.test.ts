@@ -4115,6 +4115,27 @@ describe("create-payment edge function", () => {
       );
     });
 
+    // Review of the 12-25 message fixes: a crew has no jobs.helper_id, so its members never heard a full refund.
+    // @mutate supabase/functions/create-payment/index.ts |       } else if (job.is_group_job === true) {\n        // A crew has no jobs.helper_id |       } else if (false) {\n        // A crew has no jobs.helper_id
+    it("admin_refund_dispute on a crew tells every member once", async () => {
+      seedAuth(scenario, ADMIN);
+      scenario.rpc.has_role = true;
+      scenario.reads.jobs = {
+        rows: [{ id: "job-1", customer_id: POSTER.id, helper_id: null, is_group_job: true, status: "disputed", title: "Move boxes", stripe_payment_intent_id: "pi_r", budget: 100, customer_fee_amount: 0 }],
+      };
+      scenario.reads.group_job_helpers = { rows: [{ helper_id: "crew-a" }, { helper_id: "crew-b" }, { helper_id: null }] };
+      stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_r", status: "succeeded", amount: 10000, amount_received: 10000 });
+      stripeMock.refunds.create.mockImplementation(async (p: { amount: number }) => ({ id: "re_r", amount: p.amount }));
+      const fn = await load();
+      const res = await fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_dispute", jobId: "job-1" } }));
+      expect(res.status, await res.clone().text()).toBe(200);
+      const told = scenario.writes.filter((w) => w.table === "notifications" && w.op === "insert")
+        .flatMap((w) => (Array.isArray(w.payload) ? w.payload : [w.payload]) as Array<Record<string, unknown>>)
+        .filter((n) => String(n.user_id).startsWith("crew-"));
+      expect(told.map((n) => n.user_id)).toEqual(["crew-a", "crew-b"]);
+      for (const n of told) expect(n).toMatchObject({ title: "Dispute resolved", type: "info", link: "/jobs/job-1?case=1" });
+    });
+
     // Owner, 2026-10-14 ("never absorb any fee") with the lead's ruling: a
     // dispute the poster WON keeps the card cost only. Prod job 7440a72d-style
     // ($100 budget, $12 LEGACY 12% service fee): the ~$3.55 card fee is kept,

@@ -53,6 +53,8 @@ function admitsHeld(code: string): boolean {
 
 /** Posted and payable: must admit a held card. */
 const LISTED = [
+  // Audit 12-25 MSG-02 (20261226052724): is a job open near a quiet member? Read only, held included; returns no job.
+  "win_back_recipients",
   // 20261221203040: reminds a Helpr of a direct offer waiting on a listed job, held included; every other step reads
   // only escrow, and it moves no money.
   "sweep_jobs_needs_you_reminders",

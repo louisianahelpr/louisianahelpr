@@ -478,6 +478,22 @@ describe("Q450: a full refund made outside the split closes a decided dispute", 
     .map((w) => w.payload as Record<string, unknown>);
   const dashboardRefund = { id: "re_dash", amount: 5000, status: "succeeded", metadata: {} };
 
+  // Review of the 12-25 message fixes: a Helpr whose decided share was $0 heard nothing when the refund closed it.
+  // @mutate supabase/functions/stripe-webhook/handlers/chargeRefunded.ts |     if (job.helper_id) {\n      // Its own insert |     if (job.helper_id && helperShare > 0) {\n      // Its own insert
+  it("a Helpr whose decided share was $0 is told once that it is settled with no pay", async () => {
+    const fn = await loadConfigured();
+    refundedEvent("evt_q450_zero");
+    scenario.reads.jobs = { rows: [job] };
+    scenario.reads.disputes = { rows: [{ id: "d-1" }] };
+    stripeMock.refunds.list.mockResolvedValue({ data: [dashboardRefund] });
+    scenario.rpc.settle_dispute_by_external_refund = { outcome: "closed", dispute_id: "d-1", payout_split: { poster: 1, helper: 0 } };
+    expect((await post(fn)).status).toBe(200);
+    const helperNote = notes().filter((n) => n.user_id === "h");
+    expect(helperNote).toHaveLength(1);
+    expect(helperNote[0]).toMatchObject({ title: "Dispute settled", type: "payment", link: "/jobs/job-r?case=1" });
+    expect(String(helperNote[0].message)).toMatch(/is settled with no pay to you for this job\. Tap to read our decision\.$/);
+  });
+
   it("closes it with the charge and both amounts, and says what the Helpr is owed", async () => {
     const fn = await loadConfigured();
     refundedEvent("evt_q450_close");

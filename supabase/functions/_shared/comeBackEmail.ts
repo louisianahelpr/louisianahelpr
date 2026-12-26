@@ -103,28 +103,28 @@ export const COME_BACK_PATH = "/declutter";
 
 const COME_BACK_COPY_ES: Record<ComeBackStep, ComeBackCopy> = {
   1: {
-    subject: "¿Te ayudo a empezar?",
+    subject: "¿Le ayudo a empezar?",
     preheader: "Una nota corta de la persona que creó Louisiana Helpr.",
     intro: [
-      "Yo creé Louisiana Helpr y vi que te registraste hace unos días. Gracias por eso.",
-      "Si algo te detuvo, me gustaría saberlo. ¿Hubo algo confuso, o no encontraste lo que buscabas? Solo responde a este correo y cuéntame.",
-      "Si quieres probarlo, así funciona:",
+      "Yo creé Louisiana Helpr y vi que se registró hace unos días. Gracias por eso.",
+      "Si algo lo detuvo, me gustaría saberlo. ¿Hubo algo confuso, o no encontró lo que buscaba? Solo responda a este correo y cuénteme.",
+      "Si quiere probarlo, así funciona:",
     ],
     bullets: [
-      ["¿Necesitas una mano?", "Describe el trabajo y pon tu precio. Ve quién se postuló y conversa antes de contratar."],
-      ["¿Buscas trabajo?", "Mira trabajos cerca de ti, ve cuánto te queda y luego postúlate."],
-      ["¿Tienes cosas para vender?", "Publícalas en Declutter en un minuto. Vender no tiene costo."],
+      ["¿Necesita una mano?", "Describa el trabajo y ponga su precio. Vea quién se postuló y converse antes de contratar."],
+      ["¿Busca trabajo?", "Mire trabajos cerca de usted, vea cuánto le queda y luego postúlese."],
+      ["¿Tiene cosas para vender?", "Publíquelas en Declutter en un minuto. Vender no tiene costo."],
     ],
     button: "Abrir Declutter",
     closing: "Gracias,",
   },
   2: {
     subject: "Una última nota de Louisiana Helpr",
-    preheader: "Es la última. Tu cuenta está aquí cuando la necesites.",
+    preheader: "Es la última. Su cuenta está aquí cuando la necesite.",
     intro: [
-      "Te escribí la semana pasada para preguntarte si algo te detuvo. Esta es mi última nota, te lo prometo.",
-      "Tu cuenta sigue aquí cuando la necesites. La próxima vez que tengas algo que vender, un trabajo en casa, o quieras trabajar cerca, está lista. Vender en Declutter no tiene costo.",
-      "Y si Louisiana Helpr no era para ti, me encantaría saber qué faltó. Solo responde.",
+      "Le escribí la semana pasada para preguntarle si algo lo detuvo. Esta es mi última nota, se lo prometo.",
+      "Su cuenta sigue aquí cuando la necesite. La próxima vez que tenga algo que vender, un trabajo en casa, o quiera trabajar cerca, está lista. Vender en Declutter no tiene costo.",
+      "Y si Louisiana Helpr no era para usted, me encantaría saber qué faltó. Solo responda.",
     ],
     bullets: [],
     button: "Abrir Declutter",
@@ -138,7 +138,7 @@ export function comeBackCopy(step: ComeBackStep, lang: ComeBackLang): ComeBackCo
 
 export const COME_BACK_REASON_BY_LANG: Record<ComeBackLang, string> = {
   en: COME_BACK_REASON,
-  es: "Recibes este correo porque tienes una cuenta en Louisiana Helpr y aceptaste recibir correos nuestros.",
+  es: "Recibe este correo porque tiene una cuenta en Louisiana Helpr y aceptó recibir correos nuestros.",
 };
 
 /** The line under the founder's name. */

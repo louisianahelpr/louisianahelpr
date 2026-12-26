@@ -236,6 +236,32 @@ describe("create-notification — server-built copy only (Q223)", () => {
     expect(notificationInserts()).toHaveLength(0);
   });
 
+  // Review of the 12-25 message fixes: "Dispute resolved" is on the database's email list, and this function emailed it too.
+  // @mutate supabase/functions/create-notification/index.ts |     if (databaseEmails) emailResult = |     if (false) emailResult =
+  it("a notice the database emails is not emailed here as well; one it does not email still is", async () => {
+    for (const [listed, sends] of [["payment", 0], [null, 1]] as const) {
+      resetSupabaseMock();
+      vi.mocked(fetch).mockClear();
+      scenario.rpc.has_role = false;
+      scenario.rpc.notification_crosses_seed_boundary = false;
+      scenario.rpc.jobs_notice_email_type = listed;
+      scenario.reads.push_tokens = { rows: [], count: 0 };
+      scenario.authUser = { id: POSTER };
+      scenario.reads.jobs = { rows: [job({ customer_id: POSTER, helper_id: TARGET, dispute_status: "resolved", payment_status: "payout_pending" })] };
+      scenario.reads.disputes = { rows: [{ status: "withdrawn", opener_id: POSTER }] };
+      const fn = await load();
+      const res = await fn.fetch(
+        fn.request({ headers: { Authorization: "Bearer good" }, body: { user_id: TARGET, template: "dispute_resolved", job_id: JOB } }),
+      );
+      expect(res.status).toBe(200);
+      expect(notificationInserts()).toHaveLength(1);
+      const emails = vi.mocked(fetch).mock.calls.filter((c) => String(c[0]).includes("send-notification-email"));
+      expect(emails, `listed as ${listed}`).toHaveLength(sends);
+      const asked = (scenario.rpcCalls ?? []).find((c) => c.name === "jobs_notice_email_type");
+      expect(asked?.args).toEqual({ p_type: "payment", p_title: "Dispute resolved" });
+    }
+  });
+
   it("the Helpr cannot send a poster-only template (dispute_resolved is type payment)", async () => {
     scenario.authUser = { id: TARGET };
     scenario.reads.jobs = { rows: [job({ customer_id: POSTER, helper_id: TARGET })] };

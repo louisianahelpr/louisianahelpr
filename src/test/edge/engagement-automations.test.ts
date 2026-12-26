@@ -36,10 +36,11 @@
 // @mutate supabase/functions/engagement-automations/index.ts |     const tipsRows = lastNoteDefect \|\| notBackDefect ? [] : dripScan.rows |     const tipsRows = notBackDefect ? [] : dripScan.rows
 // @mutate supabase/functions/engagement-automations/index.ts |       if (error \|\| !Array.isArray(data)) { |       if (error) {
 // @mutate supabase/functions/engagement-automations/index.ts |       if (comeBackRecently.has(user.user_id)) continue\n      if (gotLastNote.has(user.user_id)) continue |       if (gotLastNote.has(user.user_id)) continue
+// @mutate supabase/functions/engagement-automations/index.ts |         winBackRows = quiet as InactiveUser[] |         winBackRows = []
+// @mutate supabase/functions/engagement-automations/index.ts |       if (quietErr \|\| !Array.isArray(quiet)) { |       if (!quietErr && !Array.isArray(quiet)) {
 // @mutate supabase/functions/engagement-automations/index.ts |     if (comeBackScan.error \|\| !comeBackScan.complete) { |     if (false) {
 // @mutate supabase/functions/engagement-automations/index.ts |           .gte('claimed_at', comeBackSince) |           .gte('claimed_at', new Date(0).toISOString())
 // @mutate supabase/functions/engagement-automations/index.ts |       .eq('is_seed', false)\n      .is('anonymized_at', null)\n      .eq('ban_status', 'active'),\n    ) |     )
-// @mutate supabase/functions/engagement-automations/index.ts |         .eq('is_seed', false)\n        .is('anonymized_at', null)\n        .eq('ban_status', 'active'),\n    ) |     )
 // @mutate supabase/functions/engagement-automations/index.ts |       if (!(daysSinceSignup <= WELCOME_DRIP_MAX_DAYS)) continue | 
 // @mutate supabase/functions/engagement-automations/index.ts |       if ((user.drip_step ?? 0) < 3 && daysSinceSignup >= 7) targetStep = 3 |       if ((user.drip_step ?? 0) < 3 && daysSinceSignup >= 1) targetStep = 3
 // @mutate supabase/functions/engagement-automations/index.ts |       if ((user.drip_step ?? 0) < 3 && daysSinceSignup >= 7) targetStep = 3 |       if (user.drip_step === 2 && daysSinceSignup >= 7) targetStep = 3
@@ -61,6 +62,8 @@ function seedQuietDay() {
     open_reports: 0, failed_payouts: 0, member_errors: 0, members_with_errors: 0, top_sources: [],
     job_fee_revenue: 0,
   };
+  // Nobody due the quiet-member email unless a test names someone (20261226052724).
+  scenario.rpc.win_back_recipients = [];
 }
 
 async function loadConfigured(): Promise<EdgeHarness> {
@@ -171,22 +174,18 @@ describe("engagement-automations edge function", () => {
     seedOneDripRecipient();
     const drip = scenario.reads.profiles!.selectOverrides![0].result as { rows: Record<string, unknown>[] };
     drip.rows[0].language = "es";
-    scenario.reads.profiles!.selectOverrides!.push({
-      includes: "email, last_drip_at",
-      result: { rows: [{ user_id: "user-2", full_name: "Lee", email: "lee@example.com", last_drip_at: null, language: "es" }] },
-    });
+    scenario.rpc.win_back_recipients = [{ user_id: "user-2", full_name: "Lee", email: "lee@example.com", language: "es" }];
 
     const b = await body(await fn.fetch(cronRequest(fn)));
     expect(b.drip).toBe(1);
     expect(b.reEngagement).toBe(1);
     expect(emailRenders.map((e) => (e as { type: { name: string } }).type.name)).toEqual(["TipsEmailEs", "WinBackEmailEs"]);
     const sent = JSON.stringify(queued());
-    expect(sent).toContain("Cuatro consejos para tu primer trabajo o venta");
-    expect(sent).toContain("Mira lo que hay cerca de ti");
-    // Both cohorts really read the column (a missing one would send English to everyone and pass a mocked row).
-    for (const col of ["drip_step", "email, last_drip_at"]) {
-      expect((scenario.readQueries ?? []).some((q) => q.table === "profiles" && q.cols?.includes(col) && q.cols.includes("language"))).toBe(true);
-    }
+    expect(sent).toContain("Cuatro consejos para su primer trabajo o venta");
+    expect(sent).toContain("Mire lo que hay cerca de usted");
+    // The tips read really asks for the column (a missing one would send English to everyone and pass a mocked row);
+    // win_back_recipients returns it (src/test/quietMemberEmail.test.ts).
+    expect((scenario.readQueries ?? []).some((q) => q.table === "profiles" && q.cols?.includes("drip_step") && q.cols.includes("language"))).toBe(true);
   });
 
   it("ABORTS 503 when the suppression list cannot be READ — nothing is mailed", async () => {
@@ -315,14 +314,14 @@ describe("engagement-automations edge function", () => {
     expect(again.drip).toBe(1);
   });
 
-  it("the welcome drip and the win-back leave out seed, anonymised and banned accounts (the come-back claim's exclusions)", async () => {
+  it("the welcome drip leaves out seed, anonymised and banned accounts (the come-back claim's exclusions; the win-back's are in SQL)", async () => {
     const fn = await loadConfigured();
     seedOneDripRecipient();
     await fn.fetch(cronRequest(fn));
     const cohorts = (scenario.readQueries ?? []).filter(
       (q) => q.table === "profiles" && /marketing_consent|last_drip_at/.test(q.cols ?? "") && (q.filters ?? []).some((f) => f.column === "marketing_consent"),
     );
-    expect(cohorts.length).toBeGreaterThanOrEqual(2);
+    expect(cohorts.length).toBeGreaterThanOrEqual(1);
     for (const q of cohorts) {
       const has = (op: string, column: string, value: unknown) =>
         q.filters.some((f) => f.op === op && f.column === column && f.value === value);
@@ -384,10 +383,7 @@ describe("engagement-automations edge function", () => {
     seedOneDripRecipient();
     // Nobody due a drip step; one member due the win-back.
     scenario.reads.profiles!.selectOverrides![0].result = { rows: [] };
-    scenario.reads.profiles!.selectOverrides!.push({
-      includes: "email, last_drip_at",
-      result: { rows: [{ user_id: "user-2", full_name: "Lee", email: "lee@example.com", last_drip_at: null }] },
-    });
+    scenario.rpc.win_back_recipients = [{ user_id: "user-2", full_name: "Lee", email: "lee@example.com", language: "en" }];
     scenario.reads.come_back_email_sends = { rows: [{ user_id: "user-2" }], eqOverrides: [{ column: "email_step", value: 2, result: { rows: [] } }] };
 
     let res = await fn.fetch(cronRequest(fn));
@@ -401,6 +397,25 @@ describe("engagement-automations edge function", () => {
     res = await fn.fetch(cronRequest(fn));
     b = await body(res);
     expect(b.reEngagement).toBe(1);
+  });
+
+  it("MSG-02, MSG-03: the win-back goes only to who win_back_recipients names; nobody named or no answer mails nobody", async () => {
+    const fn = await loadConfigured();
+    seedOneDripRecipient();
+    scenario.reads.profiles!.selectOverrides![0].result = { rows: [] };
+    scenario.rpc.win_back_recipients = [];
+    let res = await fn.fetch(cronRequest(fn));
+    expect(res.status).toBe(200);
+    expect((await body(res)).reEngagement).toBe(0);
+    expect((scenario.rpcCalls ?? []).filter((c) => c.name === "win_back_recipients")).toHaveLength(1);
+    // The old read (quiet = profiles.updated_at, which the email's own stamp resets) is gone.
+    expect((scenario.readQueries ?? []).some((q) => q.table === "profiles" && q.filters.some((f) => f.column === "updated_at"))).toBe(false);
+
+    scenario.rpcErrors = { win_back_recipients: { message: "statement timeout" } };
+    res = await fn.fetch(cronRequest(fn));
+    expect(res.status).toBe(500);
+    expect(JSON.stringify(await body(res))).toContain("win-back recipient query failed");
+    expect(queued()).toHaveLength(0);
   });
 
   it("ABORTS 503 when the recent come-back list cannot be read — nothing is mailed", async () => {
@@ -452,10 +467,8 @@ describe("engagement-automations edge function", () => {
   });
 
   it("a cursor that does NOT move is a defect, not a send", async () => {
-    // The win-back window is measured on `updated_at`, which only a successful
-    // profile write advances — so a silently failed cursor re-sends the same
-    // commercial email daily for sixteen consecutive days, to someone whose
-    // defining characteristic is that they stopped engaging with us.
+    // The drip step and the 14-day gap are read from this row, so a silently
+    // failed cursor sends the same commercial email again the next day.
     const fn = await loadConfigured();
     seedOneDripRecipient();
     scenario.writeSelectRows["profiles"] = [];

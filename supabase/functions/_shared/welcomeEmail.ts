@@ -26,25 +26,45 @@ export function welcomeTemplateName(step: WelcomeStep): string {
   return `welcome_day_${step}`;
 }
 
-export interface WelcomeCopy {
+/** The words that change with how much we know about where the member is (MSG-08, audit 12-25). */
+export interface WelcomeWords {
   subject: string;
   /** Inbox preview line. */
   preheader: string;
   heading: string;
   /** Paragraphs after "Hi <name>,". */
   intro: string[];
+  button: string;
+}
+
+export interface WelcomeCopy extends WelcomeWords {
+  /**
+   * MSG-08: the same email when nothing in it is near the member: their place is unknown, or nothing listed is within
+   * 30 miles of it. It never says "near you".
+   */
+  far: WelcomeWords;
   jobsHeading: string;
   /** FTU-1740: the jobs heading when none is within 30 miles, or the member's place is unknown. */
   jobsHeadingFar: string;
   itemsHeading: string;
-  /** FTU-0120: the items heading when the member's place is unknown (the list is then the newest statewide). */
+  /** FTU-0120: the items heading when they are not near the member (the list is then the newest statewide). */
   itemsHeadingFar: string;
-  /** Shown instead of the two lists when nothing is open nearby. */
+  /** Shown instead of the two lists when there is nothing to list. */
   nothingNear: string;
-  button: string;
+  /** MSG-08: shown only to a member whose place we don't know, above the link that sets it. */
+  askTown: string;
+  askTownLink: string;
   /** The last line, before the footer. */
   closing: string;
 }
+
+/** Where a member sets their town (Edit profile, the page Get started's town step opens). */
+export const WELCOME_TOWN_PATH = "/profile?tab=profile";
+
+const ASK_TOWN = {
+  en: { askTown: "Tell us your town and we'll show you what's close by.", askTownLink: "Add your town" },
+  es: { askTown: "Díganos su ciudad y le mostramos lo que hay cerca.", askTownLink: "Agregar mi ciudad" },
+} as const;
 
 export const WELCOME_COPY: Record<WelcomeLang, Record<WelcomeStep, WelcomeCopy>> = {
   en: {
@@ -56,12 +76,23 @@ export const WELCOME_COPY: Record<WelcomeLang, Record<WelcomeStep, WelcomeCopy>>
         "Your account is set up. One account lets you hire help, find work, and buy or sell with neighbors. Selling on Declutter has no fee.",
         "Here's what's open near you right now:",
       ],
+      button: "Open Louisiana Helpr",
+      far: {
+        subject: "Welcome to Louisiana Helpr. Here's what's new.",
+        preheader: "Your account is ready. Here's what's new around Louisiana.",
+        heading: "Welcome to Louisiana Helpr",
+        intro: [
+          "Your account is set up. One account lets you hire help, find work, and buy or sell with neighbors. Selling on Declutter has no fee.",
+          "Here's what's new in Louisiana:",
+        ],
+        button: "Open Louisiana Helpr",
+      },
       jobsHeading: "Jobs near you",
       jobsHeadingFar: "Open jobs in Louisiana",
       itemsHeading: "For sale near you",
       itemsHeadingFar: "Just listed in Louisiana",
-      nothingNear: "Nothing is listed near you yet. Post a job or list something, and neighbors will see it first.",
-      button: "Open Louisiana Helpr",
+      nothingNear: "Nothing is listed right now. Post a job or list something, and neighbors will see it first.",
+      ...ASK_TOWN.en,
       closing: "Questions? Just reply to this email. - Louisiana Helpr",
     },
     3: {
@@ -72,50 +103,96 @@ export const WELCOME_COPY: Record<WelcomeLang, Record<WelcomeStep, WelcomeCopy>>
         "Neighbors keep posting. Here's what's open near you now.",
         "Got stuff you don't need? List it on Declutter in a minute: snap a photo and set a garage-sale price. No fee to sell.",
       ],
+      button: "See what's near you",
+      far: {
+        subject: "New this week on Louisiana Helpr",
+        preheader: "A few more things people listed around Louisiana this week.",
+        heading: "New in Louisiana this week",
+        intro: [
+          "People keep posting. Here's what's new in Louisiana.",
+          "Got stuff you don't need? List it on Declutter in a minute: snap a photo and set a garage-sale price. No fee to sell.",
+        ],
+        button: "See what's new",
+      },
       jobsHeading: "Jobs near you",
       jobsHeadingFar: "Open jobs in Louisiana",
       itemsHeading: "For sale near you",
       itemsHeadingFar: "Just listed in Louisiana",
-      nothingNear: "Nothing is listed near you yet. Post a job or list something, and neighbors will see it first.",
-      button: "See what's near you",
+      nothingNear: "Nothing is listed right now. Post a job or list something, and neighbors will see it first.",
+      ...ASK_TOWN.en,
       closing: "Questions? Just reply to this email. - Louisiana Helpr",
     },
   },
+  // MSG-14 (audit 12-25): "usted", like every notice and account email.
   es: {
     1: {
-      subject: "Bienvenido a Louisiana Helpr. Esto es lo que hay cerca de ti.",
-      preheader: "Trabajos abiertos y cosas a la venta cerca de ti, para tu primer día.",
-      heading: "Bienvenido a Louisiana Helpr",
+      subject: "Le damos la bienvenida a Louisiana Helpr. Esto es lo que hay cerca de usted.",
+      preheader: "Trabajos abiertos y cosas a la venta cerca de usted, para su primer día.",
+      heading: "Le damos la bienvenida a Louisiana Helpr",
       intro: [
-        "Tu cuenta está lista. Con una sola cuenta puedes contratar ayuda, encontrar trabajo y comprar o vender con tus vecinos. Vender en Declutter no tiene costo.",
-        "Esto es lo que hay abierto cerca de ti ahora:",
+        "Su cuenta está lista. Con una sola cuenta puede contratar ayuda, encontrar trabajo y comprar o vender con sus vecinos. Vender en Declutter no tiene costo.",
+        "Esto es lo que hay abierto cerca de usted ahora:",
       ],
-      jobsHeading: "Trabajos cerca de ti",
-      jobsHeadingFar: "Trabajos abiertos en Luisiana",
-      itemsHeading: "A la venta cerca de ti",
-      itemsHeadingFar: "Recién publicado en Luisiana",
-      nothingNear: "Todavía no hay nada publicado cerca de ti. Publica un trabajo o algo para vender, y tus vecinos lo verán primero.",
       button: "Abrir Louisiana Helpr",
-      closing: "¿Preguntas? Solo responde a este correo. - Louisiana Helpr",
+      far: {
+        subject: "Le damos la bienvenida a Louisiana Helpr. Esto es lo nuevo.",
+        preheader: "Su cuenta está lista. Esto es lo nuevo en Luisiana.",
+        heading: "Le damos la bienvenida a Louisiana Helpr",
+        intro: [
+          "Su cuenta está lista. Con una sola cuenta puede contratar ayuda, encontrar trabajo y comprar o vender con sus vecinos. Vender en Declutter no tiene costo.",
+          "Esto es lo nuevo en Luisiana:",
+        ],
+        button: "Abrir Louisiana Helpr",
+      },
+      jobsHeading: "Trabajos cerca de usted",
+      jobsHeadingFar: "Trabajos abiertos en Luisiana",
+      itemsHeading: "A la venta cerca de usted",
+      itemsHeadingFar: "Recién publicado en Luisiana",
+      nothingNear: "Ahora mismo no hay nada publicado. Publique un trabajo o algo para vender, y sus vecinos lo verán primero.",
+      ...ASK_TOWN.es,
+      closing: "¿Preguntas? Solo responda a este correo. - Louisiana Helpr",
     },
     3: {
-      subject: "Novedades cerca de ti en Louisiana Helpr",
-      preheader: "Algunos trabajos y hallazgos más cerca de ti esta semana.",
-      heading: "Novedades cerca de ti esta semana",
+      subject: "Novedades cerca de usted en Louisiana Helpr",
+      preheader: "Algunos trabajos y hallazgos más cerca de usted esta semana.",
+      heading: "Novedades cerca de usted esta semana",
       intro: [
-        "Tus vecinos siguen publicando. Esto es lo que hay abierto cerca de ti ahora.",
-        "¿Tienes cosas que no necesitas? Publícalas en Declutter en un minuto: toma una foto y pon un precio de venta de garaje. Vender no tiene costo.",
+        "Sus vecinos siguen publicando. Esto es lo que hay abierto cerca de usted ahora.",
+        "¿Tiene cosas que no necesita? Publíquelas en Declutter en un minuto: tome una foto y ponga un precio de venta de garaje. Vender no tiene costo.",
       ],
-      jobsHeading: "Trabajos cerca de ti",
-      jobsHeadingFar: "Trabajos abiertos en Luisiana",
-      itemsHeading: "A la venta cerca de ti",
-      itemsHeadingFar: "Recién publicado en Luisiana",
-      nothingNear: "Todavía no hay nada publicado cerca de ti. Publica un trabajo o algo para vender, y tus vecinos lo verán primero.",
       button: "Ver lo que hay cerca",
-      closing: "¿Preguntas? Solo responde a este correo. - Louisiana Helpr",
+      far: {
+        subject: "Lo nuevo esta semana en Louisiana Helpr",
+        preheader: "Algunas cosas más que se publicaron en Luisiana esta semana.",
+        heading: "Lo nuevo en Luisiana esta semana",
+        intro: [
+          "La gente sigue publicando. Esto es lo nuevo en Luisiana.",
+          "¿Tiene cosas que no necesita? Publíquelas en Declutter en un minuto: tome una foto y ponga un precio de venta de garaje. Vender no tiene costo.",
+        ],
+        button: "Ver lo nuevo",
+      },
+      jobsHeading: "Trabajos cerca de usted",
+      jobsHeadingFar: "Trabajos abiertos en Luisiana",
+      itemsHeading: "A la venta cerca de usted",
+      itemsHeadingFar: "Recién publicado en Luisiana",
+      nothingNear: "Ahora mismo no hay nada publicado. Publique un trabajo o algo para vender, y sus vecinos lo verán primero.",
+      ...ASK_TOWN.es,
+      closing: "¿Preguntas? Solo responda a este correo. - Louisiana Helpr",
     },
   },
 };
+
+/**
+ * MSG-08: the subject, preview, heading, intro and button for one member. "Near you" only when something listed really
+ * is near them; everyone else reads what is new in Louisiana.
+ */
+export function welcomeWords(step: WelcomeStep, lang: WelcomeLang, anythingNear: boolean): WelcomeWords {
+  const copy = WELCOME_COPY[lang][step];
+  return anythingNear ? copy : copy.far;
+}
+
+/** An item this close to the member's saved place is "near you": the same 30 miles as a job (NEAR_BANDS). */
+export const WELCOME_NEAR_MILES = 30;
 
 /** "Hi Pat," / "Hola Pat," from "Pat Smith"; "there" / no name when there is none. */
 export function welcomeGreeting(fullName: string | null | undefined, lang: WelcomeLang): string {
@@ -127,7 +204,7 @@ export function welcomeGreeting(fullName: string | null | undefined, lang: Welco
 /** Why the recipient got it, in the footer above the unsubscribe link. */
 export const WELCOME_REASON: Record<WelcomeLang, string> = {
   en: "You're receiving this because you have a Louisiana Helpr account and agreed to emails from us.",
-  es: "Recibes este correo porque tienes una cuenta en Louisiana Helpr y aceptaste recibir correos nuestros.",
+  es: "Recibe este correo porque tiene una cuenta en Louisiana Helpr y aceptó recibir correos nuestros.",
 };
 
 /** The unsubscribe link's words. */

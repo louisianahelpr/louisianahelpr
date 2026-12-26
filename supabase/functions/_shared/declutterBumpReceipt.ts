@@ -25,7 +25,7 @@ export function bumpReceiptWords(days: 1 | 7, cents: number, untilIso: string, t
   const until = bumpUntilLabel(untilIso, lang);
   if (lang === "es") {
     return {
-      subject: "Tu artículo está destacado",
+      subject: "Su artículo está destacado",
       body: `"${title}" aparece primero en Declutter hasta el ${until}.`,
       receipt: { lines: [[days === 1 ? "Destacar, 1 día" : "Destacar, 7 días", usd(cents)]], total: ["Total pagado", usd(cents)] },
       actionLabel: "Abrir Vendiendo",

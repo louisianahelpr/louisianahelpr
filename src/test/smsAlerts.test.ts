@@ -25,25 +25,21 @@ import { describe, it, expect } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
+import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 import { SMS_CONSENT_TEXT_BEFORE_LINKS, SMS_CONSENT_TEXT_VERSION, SMS_CONSENT_TEXT_VERSION_ES, normalizeUsPhone } from "@/lib/smsConsent";
 import { SMS_KIND_PHRASES } from "../../supabase/functions/_shared/smsPolicy";
 
 const ROOT = resolve(__dirname, "../..");
 const MIG_DIR = resolve(ROOT, "supabase/migrations");
 
-/** Newest migration body that (re)defines `fn`, any dollar-quote tag. */
+const defs = effectiveDefs(MIG_DIR);
+/** The body the database runs: the newest CREATE plus any in-place rewrite after it (20261226052721), comments blanked. */
 function newestFunctionBody(fn: string): string {
-  const files = readdirSync(MIG_DIR).filter((f) => f.endsWith(".sql")).sort();
-  let body = "";
-  const re = new RegExp(`CREATE\\s+OR\\s+REPLACE\\s+FUNCTION\\s+public\\.${fn}\\s*\\([\\s\\S]*?AS\\s+(\\$[A-Za-z_]*\\$)([\\s\\S]*?)\\1`, "gi");
-  for (const f of files) {
-    const raw = readFileSync(resolve(MIG_DIR, f), "utf8");
-    // Only files that name the function can (re)define it: skip the rest before the slow comment blanking.
-    if (!raw.toLowerCase().includes(`public.${fn.toLowerCase()}`)) continue;
-    const sql = blankSqlComments(raw);
-    for (const m of sql.matchAll(re)) body = m[2];
-  }
-  return body;
+  const stmt = blankSqlComments(defs.get(fn)?.stmt ?? "");
+  const tag = /AS\s+(\$[A-Za-z_]*\$)/i.exec(stmt);
+  if (!tag) return "";
+  const open = tag.index + tag[0].length;
+  return stmt.slice(open, stmt.indexOf(tag[1], open));
 }
 
 /** Newest CREATE TRIGGER statement for `name`. */

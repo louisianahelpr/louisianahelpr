@@ -626,7 +626,7 @@ async function settleCheckoutSession(
             user_id: bgcUserId,
             title: "Background check started",
             message:
-              "Thanks — your payment went through and your background check is in progress. We'll add your Background-Checked badge as soon as it clears.",
+              "Thanks! Your payment went through and your background check is in progress. We'll add your Background-Checked badge as soon as it clears.",
             // `verified` — this is a credential/verification event about the
             // reader's own account, and it is the type the notification centre
             // already draws a shield for. `success` mapped it to `work_status`

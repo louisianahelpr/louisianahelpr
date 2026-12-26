@@ -99,7 +99,7 @@ export const SponsorConfirmationEmail = ({ s, adminEmail }: { s: SponsorEmailSig
       You're working directly with Lexi, a real person: reply to this email or write
       to <Link href={`mailto:${adminEmail}`}>{adminEmail}</Link> any time.
     </Text>
-    <Text className="e-text" style={textStyle}>— Lexi, Founder, Louisiana Helpr</Text>
+    <Text className="e-text" style={textStyle}>- Lexi, Founder, Louisiana Helpr</Text>
   </BaseLayout>
 )
 
@@ -113,11 +113,11 @@ export const SponsorAdminEmail = ({ s, logoUrl }: { s: SponsorEmailSignup; logoU
       <Detail label="Day(s)">{s.daysLabel}</Detail>
       <Detail label="Contact">{s.contactName}</Detail>
       <Detail label="Email">{s.email}</Detail>
-      <Detail label="Phone">{s.phone ?? '—'}</Detail>
-      <Detail label="Website">{s.website ?? '—'}</Detail>
-      <Detail label="Instagram">{s.instagram ?? '—'}</Detail>
-      <Detail label="Facebook">{s.facebook ?? '—'}</Detail>
-      <Detail label="TikTok">{s.tiktok ?? '—'}</Detail>
+      <Detail label="Phone">{s.phone ?? 'Not given'}</Detail>
+      <Detail label="Website">{s.website ?? 'Not given'}</Detail>
+      <Detail label="Instagram">{s.instagram ?? 'Not given'}</Detail>
+      <Detail label="Facebook">{s.facebook ?? 'Not given'}</Detail>
+      <Detail label="TikTok">{s.tiktok ?? 'Not given'}</Detail>
       <Detail label="Prize">{s.prizeDescription}</Detail>
       {s.prizeValue != null ? <Detail label="Prize value">${s.prizeValue}</Detail> : null}
       <Detail label="Prize delivery">{sponsorDeliveryAdminLabel(s)}</Detail>

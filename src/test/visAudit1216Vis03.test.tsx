@@ -33,6 +33,8 @@ afterEach(cleanup);
 describe("Inbox: notifications", () => {
   it("V-278: the contact-scan warning says what happened and that it is the first warning, in everyday words", () => {
     const hidden = "Your message was hidden from the other person because it looked like contact info or taking the job off-platform. This is a warning; a second one is a final warning.";
+    expect(plainNoticeTitle("Warning: keep it on Helpr", hidden)).toBe("We hid a message (first warning)");
+    // Rows written before 12-26 (MSG-11).
     expect(plainNoticeTitle("Warning — keep it on Helpr", hidden)).toBe("We hid a message (first warning)");
     expect(plainNoticeTitle("Warning — keep it on Helpr", "That message was blocked for sharing contact info or taking the job off-platform. This is a warning; a second one is a final warning.")).toBe("We blocked a message (first warning)");
     const words = plainNoticeWords(hidden);

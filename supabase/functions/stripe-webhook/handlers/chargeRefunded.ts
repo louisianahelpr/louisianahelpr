@@ -13,6 +13,7 @@ import { anyIsTestSubject, isTestModeOrphan } from "./_testSubject.ts";
 import { loadAdminIds } from "../../_shared/adminIds.ts";
 import { formatExactDollars } from "../../_shared/money.ts";
 import { caughtMessage } from "../../_shared/caughtMessage.ts";
+import { disputeDecisionLink, READ_OUR_DECISION } from "../../_shared/disputeDecisionNotice.ts";
 import { alertPartialGiftRefund, revokeGiftCardForRefund } from "./_giftCardRefund.ts";
 import { giftAtStake, payoutOnJob, restoreGiftForRefundedJob } from "./_giftCardRestore.ts";
 import { reverseVisitTaxForRefund } from "./_visitTaxReversal.ts";
@@ -941,28 +942,31 @@ async function closeDecidedDisputeOnExternalRefund(
         "Full refund on a decided dispute — decided Helpr share unpaid",
         `The payment for "${job.title ?? "a job"}" was refunded in full, so its decided split (${split}) was closed with nothing paid to the Helpr. The decision gave the Helpr a share the platform no longer holds: decide whether to pay it. ${GIFT_GOES_BACK_WHOLE}`,
       );
-      if (job.helper_id) {
-        // Its own insert, not the clawback's notifyPayee: that one pages a
-        // failed notice as a card-dispute clawback, which this is not.
-        const { error: helperNoteErr } = await supabase.from("notifications").insert({
-          user_id: job.helper_id,
-          job_id: job.id,
-          title: "Dispute closed: the payment was refunded",
-          message: `The payment for "${job.title ?? "a job"}" was refunded in full to the card holder, so the decided split could not be paid and no payout was made for this job. Contact support about next steps.`,
-          type: "payment",
-          link: `/jobs?job=${job.id}`,
+    }
+    if (job.helper_id) {
+      // Its own insert, not the clawback's notifyPayee: that one pages a
+      // failed notice as a card-dispute clawback, which this is not.
+      const { error: helperNoteErr } = await supabase.from("notifications").insert({
+        user_id: job.helper_id,
+        job_id: job.id,
+        // A share of $0 hears the same words the split would have sent.
+        title: helperShare > 0 ? "Dispute closed: the payment was refunded" : "Dispute settled",
+        message: helperShare > 0
+          ? `The payment for "${job.title ?? "a job"}" was refunded in full to the card holder, so the decided split could not be paid and no payout was made for this job. Contact support about next steps.`
+          : `The dispute on "${job.title ?? "a job"}" is settled with no pay to you for this job.${READ_OUR_DECISION}`,
+        type: "payment",
+        link: helperShare > 0 ? `/jobs?job=${job.id}` : disputeDecisionLink(job.id),
+      });
+      if (helperNoteErr) {
+        await postSlackOpsAlert({
+          seed: job.is_seed,
+          kind: "money_at_risk",
+          severity: "warning",
+          title: "Full refund on a decided dispute — Helpr notice NOT sent",
+          message: `Charge ${charge.id} closed the decided dispute on job ${job.id}, but the in-app notice telling the Helpr how it ended failed to insert. Tell them by hand.`,
+          fields: { "Charge": charge.id, "Job ID": job.id, "User": job.helper_id, "DB error": helperNoteErr.message.slice(0, 200) },
+          oncePerDayKey: `refund-decided-helper-notice:${job.id}`,
         });
-        if (helperNoteErr) {
-          await postSlackOpsAlert({
-            seed: job.is_seed,
-            kind: "money_at_risk",
-            severity: "warning",
-            title: "Full refund on a decided dispute — Helpr notice NOT sent",
-            message: `Charge ${charge.id} closed the decided dispute on job ${job.id}, but the in-app notice telling the Helpr their decided share was not paid failed to insert. Tell them by hand.`,
-            fields: { "Charge": charge.id, "Job ID": job.id, "User": job.helper_id, "DB error": helperNoteErr.message.slice(0, 200) },
-            oncePerDayKey: `refund-decided-helper-notice:${job.id}`,
-          });
-        }
       }
     }
     await postSlackOpsAlert({

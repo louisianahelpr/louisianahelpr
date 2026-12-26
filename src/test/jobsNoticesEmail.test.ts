@@ -83,7 +83,7 @@ describe("Jobs notices email (Jobs audit 11-08 #2)", () => {
       const b = body(s);
       expect(b, s).not.toBe("");
       for (const m of b.matchAll(/INSERT INTO public\.notifications[\s\S]*?;/g)) {
-        for (const t of sqlLits(m[0])) if (/^[A-Z][A-Za-z' —!]{6,60}$/.test(t) && !/^(The |Your job$|A job$|FM)/.test(t)) titles.add(t);
+        for (const t of sqlLits(m[0])) if (/^[A-Z][A-Za-z' :!]{6,60}$/.test(t) && !/^(The |Your job$|A job$|FM)/.test(t)) titles.add(t);
       }
     }
     expect(titles.size).toBeGreaterThan(8);

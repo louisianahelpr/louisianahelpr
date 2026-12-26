@@ -125,7 +125,7 @@ describe("an agreed refund, from the cron's hand-out to the money and the notice
     expect(written("payout_transfers")).toEqual([
       expect.objectContaining({ job_id: JOB, helper_id: HELPR, stripe_transfer_id: "tr_1", amount_cents: 2180, initiated_by: "system" }),
     ]);
-    expect(noticesTo(HELPR)).toEqual([expect.objectContaining({ title: "Settled as you agreed — your share was sent", message: expect.stringContaining("$21.80") })]);
+    expect(noticesTo(HELPR)).toEqual([expect.objectContaining({ title: "Settled as agreed: your share was sent", message: expect.stringContaining("$21.80") })]);
     expect(JSON.stringify(noticesTo(POSTER))).toContain("$25");
   });
 

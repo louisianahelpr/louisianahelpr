@@ -284,7 +284,7 @@ describe("Q4-21: Home, the first-job Home and saving a job", () => {
     expect(src("supabase/functions/_shared/email-templates/welcome.tsx")).toContain("heading={jobsNear ? copy.jobsHeading : copy.jobsHeadingFar}");
     const sender = src("supabase/functions/welcome-emails/index.ts");
     expect(sender).toContain('"100+ mi": "A más de 100 mi"');
-    expect(sender).toContain("jobsNear: welcomeJobsNear(");
+    expect(sender).toContain("const jobsNear = welcomeJobsNear(");
     // The NEWEST get_ranked_open_jobs (JOB-154 restated it after FTU-1740, bands kept verbatim).
     const mig = effectiveDefs(resolve(process.cwd(), "supabase/migrations")).get("get_ranked_open_jobs")!.stmt;
     expect(mig).toContain("WHEN distance_miles < 50      THEN '30+ mi'");

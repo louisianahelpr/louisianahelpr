@@ -181,7 +181,7 @@ function addDays(ymd: string, n: number): string {
  *   email the poster about a problem that is ours) and never as a card.
  */
 type SeriesCard =
-  | { kind: "card"; customerId: string; paymentMethodId: string; chosen?: boolean }
+  | { kind: "card"; customerId: string; paymentMethodId: string; chosen?: boolean; last4?: string }
   | { kind: "none"; reason: string }
   | { kind: "test_object"; paymentIntentId: string }
   | { kind: "unknown"; message: string };
@@ -236,7 +236,7 @@ async function seriesCard(stripe: Stripe, paymentIntentId: string | null): Promi
     walletChosenAt(customer as Stripe.Customer) > (pi.created ?? 0) && chosen && typeof chosen === "object" &&
     chosen.type === "card" && cardOwner(chosen) === customerId && chosen.id !== paymentMethodId
   ) {
-    return { kind: "card", customerId, paymentMethodId: chosen.id, chosen: true };
+    return { kind: "card", customerId, paymentMethodId: chosen.id, chosen: true, last4: chosen.card?.last4 };
   }
   return { kind: "card", customerId, paymentMethodId };
 }
@@ -2097,6 +2097,7 @@ serve(async (req) => {
         let customerId: string | undefined;
         let paymentMethodId: string | undefined;
         let cardKey = "";
+        let newCardLast4: string | undefined;
         if (!paidRow) {
           const card = await seriesCard(stripe, parent.stripe_payment_intent_id as string | null);
           if (card.kind === "unknown") {
@@ -2120,6 +2121,7 @@ serve(async (req) => {
           // JOB-108: Stripe refuses one key with two different cards, so a changed card has its own key. An earlier
           // charge on the old card is still found first by the lookup below, whichever key it was made on.
           if (card.chosen) cardKey = `:card-${card.paymentMethodId}`;
+          newCardLast4 = card.last4;
         }
 
         // ── Re-read right before the charge (money audit LOW-10) ──────────
@@ -2295,7 +2297,7 @@ serve(async (req) => {
           // The operative fact is the same either way and it is TRUE either way:
           // this date is not booked, so the helper must not head out for it. It
           // is the ops side that differs.
-          (await notifyPosterCardProblem(supabase, parent, holderId, visitDate, outcome.message.slice(0, 120)))
+          (await notifyPosterCardProblem(supabase, parent, holderId, visitDate, outcome.message.slice(0, 120), "card", newCardLast4))
             .forEach(fail);
           results.declined++;
 
@@ -2346,7 +2348,7 @@ serve(async (req) => {
         }
 
         if (intent.status !== "succeeded") {
-          (await notifyPosterCardProblem(supabase, parent, holderId, visitDate, `intent_${intent.status}`)).forEach(fail);
+          (await notifyPosterCardProblem(supabase, parent, holderId, visitDate, `intent_${intent.status}`, "card", newCardLast4)).forEach(fail);
           results.declined++;
           continue;
         }
@@ -3038,6 +3040,30 @@ async function bannedAmong(
 }
 
 /**
+ * Has this person already been told exactly this about this job? A date that cannot be booked is tried again every night
+ * inside FUND_LEAD_DAYS, and each run wrote (and now emails) the same words. A read that fails answers no: hearing it
+ * twice costs less than not hearing it.
+ */
+async function alreadyToldSame(
+  supabase: AdminClient,
+  n: { userId: string; jobId: string; title: string; message: string },
+): Promise<boolean> {
+  const { data, error } = await supabase
+    .from("notifications")
+    .select("id")
+    .eq("user_id", n.userId)
+    .eq("job_id", n.jobId)
+    .eq("title", n.title)
+    .eq("message", n.message)
+    .limit(1);
+  if (error) {
+    console.error(`[charge-recurring-visits] could not read earlier notices for series ${n.jobId} (telling them anyway): ${error.message}`);
+    return false;
+  }
+  return (data ?? []).length > 0;
+}
+
+/**
  * A declined card means no visit. Say so while there is still time to fix it —
  * FUND_LEAD_DAYS is chosen so this notification lands before the helper would
  * have turned up.
@@ -3078,6 +3104,11 @@ async function notifyPosterCardProblem(
    * told the visit is being checked, not to update their card.
    */
   cause: "card" | "held" = "card",
+  /**
+   * The card the poster picked after the series was paid for. The notice names it, so a second decline, on the new card,
+   * is new words and alreadyToldSame does not silence it.
+   */
+  newCardLast4?: string,
 ): Promise<string[]> {
   console.warn(`[charge-recurring-visits] no visit for ${parent.id} on ${visitDate}: ${reason}`);
   const failures: string[] = [];
@@ -3091,29 +3122,35 @@ async function notifyPosterCardProblem(
   const posterLink = cause === "held" || reason === "no_saved_card" ? "/posts" : "/profile?tab=settings&cards=1";
   // JOB-532 (audit 1216): the notices printed the raw "2026-12-05"; they say "Sat Dec 5" like every series notice.
   const day = listVisitDates([visitDate]);
-  const { data: posterRows, error } = await supabase.from("notifications").insert({
-    user_id: parent.customer_id,
-    job_id: parent.id,
+  const posterNotice = {
     title: cause === "held" ? "Your next visit isn't booked yet" : "We couldn't charge for your next visit",
     message: cause === "held"
       ? `"${parent.title}" on ${day} isn't booked yet: we're checking the payment for it by hand. You won't be charged twice, and we'll let you know when it's sorted.`
-      : `"${parent.title}" on ${day} wasn't booked because the payment didn't go through. Update your card so your next visits can be booked.`,
-    type: "job_updates",
-    link: posterLink,
-  }).select("id");
-  if (
-    error || !posterRows ||
-    (posterRows.length === 0 &&
-      (await seedBoundaryDropsRow(supabase, {
-        user_id: parent.customer_id as string,
-        job_id: parent.id as string,
-        link: posterLink,
-      })) !== true)
-  ) {
-    console.error("[charge-recurring-visits] poster notification failed", error ?? "zero rows");
-    failures.push(
-      `series ${parent.id} ${visitDate}: poster was not told the charge failed (${error?.message ?? "insert returned zero rows"})`,
-    );
+      : `"${parent.title}" on ${day} wasn't booked because the payment${newCardLast4 ? ` on your card ending in ${newCardLast4}` : ""} didn't go through. Update your card so your next visits can be booked.`,
+  };
+  if (!(await alreadyToldSame(supabase, { userId: String(parent.customer_id), jobId: String(parent.id), ...posterNotice }))) {
+    const { data: posterRows, error } = await supabase.from("notifications").insert({
+      user_id: parent.customer_id,
+      job_id: parent.id,
+      title: posterNotice.title,
+      message: posterNotice.message,
+      type: "job_updates",
+      link: posterLink,
+    }).select("id");
+    if (
+      error || !posterRows ||
+      (posterRows.length === 0 &&
+        (await seedBoundaryDropsRow(supabase, {
+          user_id: parent.customer_id as string,
+          job_id: parent.id as string,
+          link: posterLink,
+        })) !== true)
+    ) {
+      console.error("[charge-recurring-visits] poster notification failed", error ?? "zero rows");
+      failures.push(
+        `series ${parent.id} ${visitDate}: poster was not told the charge failed (${error?.message ?? "insert returned zero rows"})`,
+      );
+    }
   }
 
   // The Helpr who HOLDS this date (series_visit_holds) is the one who would
@@ -3121,11 +3158,16 @@ async function notifyPosterCardProblem(
   // belt-and-braces.
   const helperId = holderId;
   if (!helperId) return failures;
+  const helperNotice = {
+    title: "Your next visit isn't booked",
+    message: `"${parent.title}" on ${day} couldn't be set up, so it's not on your schedule. Please don't head out for it. We'll let you know if it gets booked.`,
+  };
+  if (await alreadyToldSame(supabase, { userId: helperId, jobId: String(parent.id), ...helperNotice })) return failures;
   const { data: helperRows, error: helperErr } = await supabase.from("notifications").insert({
     user_id: helperId,
     job_id: parent.id,
-    title: "Your next visit isn't booked",
-    message: `"${parent.title}" on ${day} couldn't be set up, so it's not on your schedule. Please don't head out for it. We'll let you know if it gets booked.`,
+    title: helperNotice.title,
+    message: helperNotice.message,
     type: "job_updates",
     // The series parent — there is no child job for a visit that was never
     // created. If the helper has no card for it, Activity leaves the view on

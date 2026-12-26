@@ -908,7 +908,9 @@ serve(async (req) => {
         const suspendUntil = new Date()
         suspendUntil.setDate(suspendUntil.getDate() + 7)
         banStatusUpdate = { ban_status: 'temp_banned', auto_suspended_until: suspendUntil.toISOString() }
-        notifTitle = 'Account suspended for 7 days'
+        // Not 'Account suspended for 7 days': trg_email_jobs_notice emails that title (the automatic rules send no email of
+        // their own), and this action queues its own below, with the reason and the day it ends. One email.
+        notifTitle = 'Your account is paused for 7 days'
         // F183 (owner's message review 11-09): the restore moment in Louisiana time and the house style, never the
         // server's UTC toLocaleDateString(); "applications", the app's word, not "bids".
         const restoreLabel = centralDateTimeLabel(suspendUntil)

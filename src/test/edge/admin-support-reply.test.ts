@@ -29,7 +29,7 @@
  * @mutate supabase/functions/admin-support-reply/index.ts |       if (!threadMessageId) { |       if (true) {
  * @mutate supabase/functions/admin-support-reply/index.ts |         p_client_id: replyId, |         p_client_id: null,
  * @mutate supabase/functions/admin-support-reply/index.ts |           from: FROM_SUPPORT, |
- * @mutate supabase/functions/admin-support-reply/index.ts |             signOff: '— Louisiana Helpr Team', |
+ * @mutate supabase/functions/admin-support-reply/index.ts |             signOff: '- Louisiana Helpr Team', |
  */
 import { readFileSync } from "node:fs";
 import { describe, it, expect, beforeEach } from "vitest";
@@ -427,7 +427,7 @@ describe("admin-support-reply", () => {
     expect(queuedEmails[0].from).toBe(FROM_SUPPORT);
     const props = (emailRenders[0] as { props: Record<string, unknown> }).props;
     expect(props.title).toBe("Louisiana Helpr Team replied");
-    expect(props.signOff).toBe("— Louisiana Helpr Team");
+    expect(props.signOff).toBe("- Louisiana Helpr Team");
     expect(JSON.stringify(props)).not.toContain("owner@test.com");
   });
 

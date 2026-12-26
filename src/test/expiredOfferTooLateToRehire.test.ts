@@ -41,7 +41,7 @@ describe("an expired offer promises a re-pick only while one is possible (Q1889)
   it("the too-late words come before the re-pick promise in the poster's notice", () => {
     const sweep = body("expire_unanswered_offers");
     const single = sweep.slice(0, sweep.indexOf("THE CREW PASS") > 0 ? sweep.indexOf("THE CREW PASS") : sweep.indexOf("FOR v_slot IN"));
-    const title = single.match(/WHEN v_too_late\s+THEN 'Offer expired'\s+ELSE 'Offer expired — job reopened' END/);
+    const title = single.match(/WHEN v_too_late\s+THEN 'Offer expired'\s+ELSE 'Offer expired: job reopened' END/);
     expect(title, "the title still says job reopened when it is too late").toBeTruthy();
     const tooLate = single.search(/WHEN v_too_late\s+THEN 'Your Helpr didn''t answer in time[^;]*too late to hire someone else/);
     const promise = single.indexOf("so you can pick somebody else");
@@ -54,7 +54,7 @@ describe("an expired offer promises a re-pick only while one is possible (Q1889)
     const crew = sweep.slice(sweep.indexOf("FOR v_slot IN"));
     const interval = body("accept_application").match(/v_cutoff <= now\(\) \+ interval '([^']+)'/)?.[1];
     expect(crew).toContain(`v_crew_too_late := public.job_offer_cutoff(v_slot.date_needed, v_slot.start_time) <= now() + interval '${interval}';`);
-    expect(crew).toMatch(/WHEN v_crew_too_late\s+THEN 'Offer expired'\s+ELSE 'Offer expired — spot reopened' END/);
+    expect(crew).toMatch(/WHEN v_crew_too_late\s+THEN 'Offer expired'\s+ELSE 'Offer expired: spot reopened' END/);
     const tooLate = crew.search(/WHEN v_crew_too_late\s+THEN '"\. It''s now too late to fill that spot/);
     expect(tooLate).toBeGreaterThan(0);
     expect(crew.indexOf("hire someone from your applicants")).toBeGreaterThan(tooLate);

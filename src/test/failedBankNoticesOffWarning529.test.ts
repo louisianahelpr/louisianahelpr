@@ -33,9 +33,9 @@ describe("JOB-529: failed-bank job notices are job / payment notices, not System
     expect(src).not.toMatch(/type: "warning"[\s\S]{0,40}link: (null|`\/jobs|"\/post-job")/);
   });
 
-  it("sms_kind_for still texts them as money_problem", () => {
+  it("sms_kind_for still texts them: the poster's as payment_problem (MSG-10, 12-25), the Helpr's as money_problem", () => {
     const body = blankSqlComments(defs.get("sms_kind_for")!.stmt).replace(/\s+/g, " ");
-    expect(body).toContain("WHEN p_type = 'payment' AND p_title IN ('Payment failed', 'Your bank payment failed') THEN 'money_problem'");
+    expect(body).toContain("WHEN p_type IN ('payment', 'warning') AND p_title IN ('Payment failed', 'Your bank payment failed') THEN 'payment_problem'");
     expect(body).toContain("WHEN p_type = 'job_updates' AND p_title = 'Job payment failed' THEN 'money_problem'");
   });
 });

@@ -56,6 +56,10 @@ describe("buildSmsBody", () => {
     expect(smsLinkPath("job_offer", "123 Main St, Baton Rouge")).toBe("/jobs");
     expect(smsLinkPath("job_offer", `${JOB}&x=Lexi`)).toBe("/jobs");
     expect(smsLinkPath("message", JOB)).toBe("/messages");
+    // MSG-10 (audit 12-25): the poster's failed payment opens the job to pay for, never Earnings.
+    expect(smsLinkPath("payment_problem", JOB)).toBe(`/jobs/${JOB}`);
+    expect(smsLinkPath("payment_problem", null)).toBe("/posts");
+    expect(smsLinkPath("money_problem", JOB)).toBe("/profile?tab=earnings");
   });
 
   it("the signature takes no free text at all (title/body cannot be passed)", () => {

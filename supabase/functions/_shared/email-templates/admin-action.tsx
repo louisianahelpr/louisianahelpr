@@ -148,7 +148,7 @@ export const AdminActionEmail = ({
             renderer prints an anchor as "text href", so a mailto link whose
             text IS the address arrives as "admin@x admin@x". Clients auto-link
             bare addresses, so nothing is lost. */}
-        Questions? Just reply to this email — it reaches our support team at{' '}
+        Questions? Just reply to this email. It reaches our support team at{' '}
         {SUPPORT_EMAIL}.
       </TransactionalFooter>
     }

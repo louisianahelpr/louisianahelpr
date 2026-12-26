@@ -240,7 +240,7 @@ const FN_DIR = join(ROOT, "supabase", "functions");
 type Kind = "poster-emailed" | "helper" | "admin" | "ops";
 const CANCEL_NOTICES: Array<{ file: string; title: string; kind: Kind }> = [
   // JOB-449: auto-expire-jobs' notice is "Your job expired" now (no "cancel" in it); its email is pinned above.
-  { file: "create-payment/index.ts", title: "Job cancelled", kind: "helper" },
+  // create-payment's support refund wrote its own until the audit of 12-25 (MSG-09): notify_on_job_update tells the Helpr.
   // The pay for a cancelled job's time sent to the Helpr (told to the Helpr; owner
   // 2026-10-25: no fee name in its title); its failed transfer (told to an admin).
   { file: "_shared/crewBlockFees.ts", title: "Payment for a cancelled job", kind: "helper" },

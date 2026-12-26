@@ -41,7 +41,7 @@
  * @mutate supabase/migrations/20261209210000_q4_53_declutter_offers_bundles_recheck.sql | 'Our automatic check flagged "%s" (%s). Our team will look at it before you''re paid.' | 'Our automatic check flagged "%s" (%s). Someone from Louisiana Helpr will look at it before you''re paid.'
  * F177 (moved from Builder 4, lead 11-09): the dispute and warning notices say "our team", never "an admin"
  * (20261109215021; proof src/test/pglite/noticesOurTeamNoStrike.pglite.mjs).
- * @mutate supabase/migrations/20261110205345_push_titles_fit_lock_screen.sql | add your side so our team hears it.' | add your side so an admin hears it.'
+ * @mutate supabase/migrations/20261226052717_member_notices_without_dashes.sql | $q$ on hold while it is reviewed. Add your side so$q$ | $q$ on hold while it is reviewed. Add your side so an admin hears it, so$q$
  * F176: the trigger's "Job cancelled" notice says who cancelled; "You don't owe anything" only when the poster did, never
  * on a dispute decision (it can bill an at-fault Helpr) or an admin's cancel (20261109231855; behaviour proof, every
  * branch single + crew, src/test/pglite/jobCancelNoticeSaysWho.pglite.mjs, --before red).

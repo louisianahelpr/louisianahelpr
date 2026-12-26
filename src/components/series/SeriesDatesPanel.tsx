@@ -31,7 +31,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
  *
  * A Helpr on the series sees their dates (and can give some up), and the open
  * dates they may take: any open date once they have an offer (the first hired
- * Helpr always does), or a date another Helpr gave up ("A date opened up —
+ * Helpr always does), or a date another Helpr gave up ("A date opened up:
  * pick it up"). The person who posted it sees how many upcoming dates have a
  * Helpr and, once the first Helpr is hired, can offer the open ones to someone who
  * applied or who finished a job for them before.
@@ -155,7 +155,7 @@ export function SeriesDatesPanel({
     // shortened the same way, A3-43); the open count moved into the open list's header.
     ? `${allHeld} of ${allDates} ${allDates === 1 ? "has" : "have"} a Helpr`
     : pickUpCount > 0
-      ? "A date opened up — pick it up"
+      ? "A date opened up: pick it up"
       // A3-43: short enough for 375 ("6 op…" was cut off), and the viewer's own booked visit counts as theirs.
       : `${mine.length} yours${takeable.length ? ` · ${takeable.length} open` : ""}`;
 
@@ -250,7 +250,7 @@ export function SeriesDatesPanel({
           {!isPoster && takeable.length > 0 && (
             <section className="space-y-1">
               <h4 className="text-ds-12 font-semibold text-foreground">
-                {pickUpCount > 0 ? "A date opened up — pick it up" : "Open dates you can pick"}
+                {pickUpCount > 0 ? "A date opened up: pick it up" : "Open dates you can pick"}
               </h4>
               <ul>{takeable.map((d) => row(d, true))}</ul>
               <button

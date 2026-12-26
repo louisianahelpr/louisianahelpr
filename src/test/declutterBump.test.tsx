@@ -16,7 +16,7 @@
  * @mutate src/components/declutter/BumpRow.tsx |   if (item.status !== "live" \|\| boostPurchasePausedHere()) return null; |   if (boostPurchasePausedHere()) return null;
  * @mutate src/components/declutter/BumpRow.tsx |   if (item.status !== "live" \|\| boostPurchasePausedHere()) return null; |   if (item.status !== "live") return null;
  * @mutate src/lib/declutter/bump.ts |   const data = await invokeDeclutter("declutter-checkout", { action: "bump", item_id: itemId, days, bump_attempt_id: attemptId, platform: runtimePlatform(), |   const data = await invokeDeclutter("declutter-checkout", { action: "bump", item_id: itemId, days, cents: days * 100, bump_attempt_id: attemptId, platform: runtimePlatform(),
- * @mutate supabase/functions/_shared/declutterBumpReceipt.ts |       subject: "Tu artículo está destacado", |       subject: "Your listing is bumped",
+ * @mutate supabase/functions/_shared/declutterBumpReceipt.ts |       subject: "Su artículo está destacado", |       subject: "Your listing is bumped",
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
@@ -141,7 +141,7 @@ describe("Bump: receipt email words", () => {
     expect(en.body).toBe('"Mug" shows first on Declutter until Fri, Dec 18, 3:05 PM.');
     expect(en.receipt).toEqual({ lines: [["Bump, 7 days", "$5.00"]], total: ["Total paid", "$5.00"] });
     const es = bumpReceiptWords(1, 100, "2026-12-18T21:05:00Z", "Taza", "es");
-    expect(es.subject).toBe("Tu artículo está destacado");
+    expect(es.subject).toBe("Su artículo está destacado");
     expect(es.receipt).toEqual({ lines: [["Destacar, 1 día", "$1.00"]], total: ["Total pagado", "$1.00"] });
     expect(es.actionLabel).toBe("Abrir Vendiendo");
   });

@@ -212,7 +212,7 @@ serve(async (req) => {
           await notifyUser(
             job.customer_id!,
             "Is your Helpr at the door?",
-            `"${job.title}" — they checked in ${job.helper_arrival_near_miss_ft ?? "some"} ft from the map pin. If they're there, tap Confirm they've arrived, or report a problem.`,
+            `"${job.title}": they checked in ${job.helper_arrival_near_miss_ft ?? "some"} ft from the map pin. If they're there, tap Confirm they've arrived, or report a problem.`,
             posterLink,
             "job_updates",
             job.id,
@@ -257,7 +257,7 @@ serve(async (req) => {
           await notifyUser(
             job.helper_id!,
             "We've asked support to step in",
-            `"${job.title}" — the person who posted this job hasn't confirmed your arrival, so our team is reviewing it.`,
+            `"${job.title}": the person who posted this job hasn't confirmed your arrival, so our team is reviewing it.`,
             `/jobs?job=${job.id}`,
             "job_updates",
             job.id,

@@ -197,7 +197,7 @@ const DRIP_STEPS = {
 /** FTU-0119: the day 7 email in Spanish. Days 1 and 3 are welcome-emails' now, which has its own Spanish. */
 const TIPS_STEP_ES = {
   component: TipsEmailEs,
-  subject: 'Cuatro consejos para tu primer trabajo o venta',
+  subject: 'Cuatro consejos para su primer trabajo o venta',
   path: '/home',
 } as const
 
@@ -238,11 +238,9 @@ const RESEND_MAX_IDS = 40
  *
  * The consequence is not a lost log line. The drip cursor decides
  * `drip_step === 0 && daysSinceSignup >= 1`, so a failed write re-sends the
- * same commercial drip EVERY DAY, forever. The win-back cursor is worse: its
- * eligibility window is `14 < inactive < 30 days` measured on `updated_at`,
- * which only a successful profile write advances — so a failed write re-sends
- * the same marketing email daily for sixteen consecutive days, to someone whose
- * defining characteristic is that they stopped engaging with us.
+ * same commercial drip EVERY DAY, forever. The win-back is also held by its
+ * email_send_log rows (win_back_recipients), but a failed stamp would let the
+ * come-back and welcome senders mail the same member the same day.
  *
  * Returns true only when exactly the intended row was written. Callers must
  * treat false as a DEFECT (it dropped work), not as an outcome.
@@ -443,8 +441,7 @@ serve(async (_req) => {
     // email in the last 20 hours, so two commercial emails never land on the
     // same day (lh-silent-failure review of the come-back emails, finding 6).
     // Read from the claim row rather than by stamping last_drip_at from the
-    // claim: that stamp would bump profiles.updated_at, the win-back's own
-    // inactivity clock. Fails closed like the consent lists above: an unsent
+    // claim, so the claim table stays the one record of it. Fails closed like the consent lists above: an unsent
     // email is retried tomorrow, a second one the same day is not undone.
     // claimed_at, not queued_at, on purpose: a claim the come-back sender has
     // not queued yet (or released) still holds the drip back for 20 hours,
@@ -473,7 +470,6 @@ serve(async (_req) => {
     const comeBackRecently = new Set(comeBackScan.rows.map((r) => r.user_id))
 
     const now = new Date()
-    const fourteenDaysAgo = new Date(now.getTime() - 14 * 24 * 60 * 60 * 1000).toISOString()
 
     /**
      * Enqueue one COMMERCIAL email.
@@ -874,56 +870,34 @@ serve(async (_req) => {
     // went with the approval step in Q193, so it could not start for anyone.
     // It also read profiles.approval_status, which is being retired.
 
-    // ─── 2. Re-engagement Nudges (COMMERCIAL) ─────────────────────
-    // Users inactive for 14+ days (no job posted, no message, no login update)
-    // who finished the drip (step >= 3), so the two sequences never overlap.
-    // Since the 14-day welcome window (Q2303) a member who joined more than
-    // 14 days ago and never reached step 3 (never got the series, or was cut
-    // off partway) stays below step 3 and so never gets this win-back either:
-    // by the owner's ruling they get only the come-back emails.
-    const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString()
-
+    // ─── 2. The quiet-member email (COMMERCIAL) ───────────────────
+    // WHO gets it is decided in SQL (public.win_back_recipients, 20261226052724; audit 12-25 MSG-02, MSG-03): really
+    // quiet for 14 days (sign-ins, sessions, app use, never profiles.updated_at, which this email's own stamp resets), a
+    // job open near them right now, at most two of these ever and 30 days apart. No job near anyone: nobody is mailed.
+    // Members still below step 3 of the welcome series never get it (Q2303). The checks in the loop are this run's
+    // own lists again, so a row the read let through by mistake is still held back.
     type InactiveUser = {
       user_id: string
       full_name: string | null
       email: string
       language?: string | null
-      last_drip_at: string | null
     }
-    const inactiveScan = await scanAll<InactiveUser>('win-back recipients', (countOpt) =>
-      supabase
-        .from('profiles')
-        .select('user_id, full_name, email, last_drip_at, language', countOpt)
-        .order('user_id', { ascending: true })
-        .lt('updated_at', fourteenDaysAgo)
-        .gt('updated_at', thirtyDaysAgo) // Don't nudge very old inactive accounts
-        .gte('drip_step', 3)
-        .not('email', 'is', null)
-        // "New jobs are open in your area." is unambiguously promotional, so it
-        // requires the signup marketing opt-in and a verified address.
-        .eq('email_verified', true)
-        .eq('marketing_consent', true)
-        // Same exclusions as the drip above (Q2299 review).
-        .eq('is_seed', false)
-        .is('anonymized_at', null)
-        .eq('ban_status', 'active'),
-    )
-    const inactiveDefect = scanDefect('win-back recipient query', inactiveScan)
-    if (inactiveDefect) results.errors.push(inactiveDefect)
-
-    const winBackRows = lastNoteDefect ? [] : inactiveScan.rows
+    let winBackRows: InactiveUser[] = []
+    if (!lastNoteDefect) {
+      const { data: quiet, error: quietErr } = await supabase.rpc('win_back_recipients', { p_limit: 200 })
+      if (quietErr || !Array.isArray(quiet)) {
+        // Fails closed: no answer, no email this run. The next daily run asks again.
+        results.errors.push(`win-back recipient query failed, none sent this run: ${quietErr?.message ?? 'no list returned'}`)
+      } else {
+        winBackRows = quiet as InactiveUser[]
+      }
+    }
 
     for (const user of winBackRows) {
       if (suppressedSet.has((user.email || '').toLowerCase())) continue
       if (promoOptedOut.has(user.user_id)) continue
       if (comeBackRecently.has(user.user_id)) continue
       if (gotLastNote.has(user.user_id)) continue
-
-      // Only send re-engagement once every 14 days
-      if (user.last_drip_at) {
-        const daysSinceLastEmail = (now.getTime() - new Date(user.last_drip_at).getTime()) / (1000 * 60 * 60 * 24)
-        if (daysSinceLastEmail < 14) continue
-      }
 
       const failure = await queueCommercial(
         user,
@@ -935,7 +909,7 @@ serve(async (_req) => {
             unsubscribeUrl,
           }),
         // Area 08 M19: the subject makes no claim the sender cannot count.
-        user.language === 'es' ? 'Mira lo que hay cerca de ti' : "See what's open near you",
+        user.language === 'es' ? 'Mire lo que hay cerca de usted' : "See what's open near you",
         're_engagement',
       )
 

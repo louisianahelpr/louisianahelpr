@@ -16,7 +16,7 @@
  */
 export type SmsKind =
   | "message" | "job_offer" | "application" | "starting_soon" | "reschedule"
-  | "dispute" | "job_cancelled" | "money_problem" | "job_update" | "needs_you" | "confirm_day" | "confirm";
+  | "dispute" | "job_cancelled" | "money_problem" | "payment_problem" | "job_update" | "needs_you" | "confirm_day" | "confirm";
 
 export const SMS_KIND_PHRASES: Record<SmsKind, string> = {
   message: "You have a new message.",
@@ -30,6 +30,8 @@ export const SMS_KIND_PHRASES: Record<SmsKind, string> = {
   dispute: "A problem was reported on a job.",
   job_cancelled: "One of your jobs was cancelled.",
   money_problem: "A payout or payment needs you.",
+  // MSG-10 (audit 12-25): the poster's own payment for a job (sms_kind_for, 20261226052721), never the payout words.
+  payment_problem: "Your job payment didn't go through.",
   job_update: "There is an update on your job.",
   // A3-85 (owner 11-01): a step due before a deadline (answer an offer or a refund step, check out, hand over,
   // approve finished work). Migration 20261102002011.
@@ -87,6 +89,10 @@ const SMS_FIXED_LINKS = new Set(["/shops/dashboard", "/declutter?tab=buying", "/
 export function smsLinkPath(kind: SmsKind, jobId: unknown, link?: unknown): string {
   if (kind === "message") return "/messages";
   if (kind === "money_problem") return "/profile?tab=earnings";
+  // MSG-10: the job's own page has the pay button. My Posts leaves out a job whose payment failed.
+  if (kind === "payment_problem") {
+    return typeof jobId === "string" && UUID_RE.test(jobId) ? `/jobs/${jobId.toLowerCase()}` : "/posts";
+  }
   if (typeof jobId === "string" && UUID_RE.test(jobId)) return `/jobs?job=${jobId.toLowerCase()}`;
   // SHO-474: a shop's "answer the new order" reminder opens the shop's order list. DEC-457: a Declutter reminder opens
   // the member's own Buying or Selling tab, not Browse.

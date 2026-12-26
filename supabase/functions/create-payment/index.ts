@@ -4610,7 +4610,7 @@ serve(async (req) => {
         await insertNotifications(supabaseAdmin, {
           user_id: job.helper_id,
           job_id: job.id,
-          title: "Dispute resolved — payment released!",
+          title: "Dispute resolved: payment released",
           // Q2167: and say so when a Helpr-fault card fee came off it.
           message: `The dispute on "${job.title}" has been resolved in your favor. ${ledgerTransferredCents != null ? `$${formatExactDollars(ledgerTransferredCents / 100)} has been transferred` : "Your payment has been transferred"}${faultClause ? ` (${faultClause})` : ""}.${READ_OUR_DECISION}`,
           type: "payment", link: disputeDecisionLink(job.id),
@@ -5186,6 +5186,21 @@ serve(async (req) => {
           message: `The dispute on "${job.title}" has been resolved. The person who posted it has been refunded.${READ_OUR_DECISION}`,
           type: "info", link: disputeDecisionLink(job.id),
         });
+      } else if (job.is_group_job === true) {
+        // A crew has no jobs.helper_id, so a full refund on a crew dispute told none of its members.
+        const { data: crew, error: crewReadErr } = await supabaseAdmin
+          .from("group_job_helpers").select("helper_id").eq("job_id", job.id);
+        if (crewReadErr) console.error(`[create-payment] admin_refund_dispute: crew of job ${jobId} not read, so its members were not told:`, crewReadErr.message);
+        const members = [...new Set(((crew ?? []) as Array<{ helper_id: string | null }>).map((m) => m.helper_id).filter((id): id is string => !!id))];
+        if (members.length > 0) {
+          await insertNotifications(supabaseAdmin, members.map((userId) => ({
+            user_id: userId,
+            job_id: job.id,
+            title: "Dispute resolved",
+            message: `The dispute on "${job.title}" has been resolved. The person who posted it has been refunded.${READ_OUR_DECISION}`,
+            type: "info", link: disputeDecisionLink(job.id),
+          })));
+        }
       }
 
       // Settled — same tidy-up as the release path.
@@ -6098,36 +6113,10 @@ serve(async (req) => {
         });
       }
 
-      // Helper notification — only on full refund (job is cancelled). Partial
-      // refunds don't change the helper's stake; if a partial-refund scenario
-      // ever needs helper notification, send a separate manual message.
-      if (!isPartial && job.helper_id) {
-        await insertNotifications(supabaseAdmin, {
-          user_id: job.helper_id,
-          job_id: job.id,
-          title: "Job cancelled",
-          message: `"${job.title}" was cancelled by support and refunded to the person who posted it.${reason ? ` Reason: ${reason}` : ""}`,
-          // `?job=` — same shape as the poster half above, and as every
-          // producer converted in migration
-          // 20260831232514_notification_links_land_on_the_right_spot.sql.
-          //
-          // This was `/jobs?filter=not_selected`. Two things were wrong
-          // with it. `not_selected` is a LEGACY filter key: the Activity strip
-          // is five buckets now (needs_you / scheduled / waiting / done /
-          // cancelled, activityFilters.ts), and legacy enum keys still work as
-          // filter VALUES but have no chip — so the helper landed on a filter
-          // that no chip showed as selected, on a list filtered by it. And an
-          // explicit `?filter=` WINS over `?job=` resolution in Activity's
-          // deep-link effect (`deepLinkHadFilter`), so it could not even be
-          // rescued by also passing the job.
-          //
-          // A fixed `?filter=` can never be right from the producer side
-          // anyway: which bucket a job sits in is a question about its LIVE
-          // state, and the answer changes while the notification sits unread.
-          // `?job=` lets Activity resolve the bucket at open time.
-          type: "info", link: `/jobs?job=${job.id}`,
-        });
-      }
+      // The Helpr is NOT told here (audit 12-25, MSG-09): the status write above fires notify_on_job_update, which
+      // tells them "was cancelled by our team", and record_backout_notice emails "Don't go." A second "Job cancelled"
+      // row here landed seconds later and repeated the reason the admin typed, which the admin screen never says the
+      // Helpr will read. A partial refund doesn't change the Helpr's stake, so it tells them nothing either.
 
       return new Response(JSON.stringify({
         success: true, refunded: true, partial: isPartial,

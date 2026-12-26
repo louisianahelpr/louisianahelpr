@@ -56,13 +56,15 @@ import { FROM_DEFAULT, SUPPORT_EMAIL } from "../_shared/resend.ts";
 import { buildUnsubscribeUrl, unsubscribeHeaders } from "../_shared/unsubscribe.ts";
 import { isTestAddress } from "../_shared/testRecipient.ts";
 import {
-  WELCOME_COPY,
   type WelcomeLang,
   type WelcomeStep,
   welcomeLang,
   welcomePriceLabel,
   welcomeTemplateName,
   welcomeJobsNear,
+  welcomeWords,
+  WELCOME_NEAR_MILES,
+  WELCOME_TOWN_PATH,
 } from "../_shared/welcomeEmail.ts";
 import { type WelcomeListing, WelcomeEmail } from "../_shared/email-templates/welcome.tsx";
 import { renderEmail } from "../_shared/email-templates/render.ts";
@@ -120,21 +122,33 @@ type Item = { id: string; seller_id: string; title: string; current_price_cents:
 type Job = { id: string; title: string | null; location: string | null; parish: string | null; distance_band: string | null };
 type Member = { user_id: string; email: string; full_name: string | null; language: string | null; latitude: number | null; longitude: number | null };
 
-/** The nearest SHOWN items not the member's own; with no saved position, the newest. */
-function itemsNear(items: Item[], m: Member, lang: WelcomeLang, appUrl: string): WelcomeListing[] {
-  const at = m.latitude != null && m.longitude != null ? { lat: Number(m.latitude), lng: Number(m.longitude) } : null;
-  const mine = items.filter((i) => i.seller_id !== m.user_id);
-  const ordered = at
+/**
+ * MSG-08: the nearest SHOWN items within WELCOME_NEAR_MILES of the member's place (near: true), never the
+ * member's own. With none that close, or no place at all, the newest statewide (near: false), so an item two hours away
+ * is never headed "near you".
+ */
+function itemsNear(
+  items: Item[],
+  memberId: string,
+  at: { lat: number; lng: number } | null,
+  lang: WelcomeLang,
+  appUrl: string,
+): { near: boolean; rows: WelcomeListing[] } {
+  const mine = items.filter((i) => i.seller_id !== memberId);
+  const close = at
     ? mine
         .map((i) => ({ i, d: i.area_lat != null && i.area_lng != null ? milesBetween(at, { lat: Number(i.area_lat), lng: Number(i.area_lng) }) : Infinity }))
+        .filter((x) => x.d <= WELCOME_NEAR_MILES)
         .sort((a, b) => a.d - b.d)
         .map((x) => x.i)
-    : mine;
-  return ordered.slice(0, SHOWN).map((i) => ({
+    : [];
+  const near = close.length > 0;
+  const rows = (near ? close : mine).slice(0, SHOWN).map((i) => ({
     title: i.title,
     detail: [welcomePriceLabel(i.current_price_cents, lang), i.area_label].filter(Boolean).join(" · "),
     url: `${appUrl}/declutter/item/${encodeURIComponent(i.id)}`,
   }));
+  return { near, rows };
 }
 
 /**
@@ -148,9 +162,10 @@ function itemsNear(items: Item[], m: Member, lang: WelcomeLang, appUrl: string):
 const GUEST_MASK_PLACEHOLDERS = ["[email hidden]", "[phone hidden]", "[address hidden]"] as const;
 const maskedForGuest = (t: string) => GUEST_MASK_PLACEHOLDERS.some((p) => t.includes(p));
 
-function jobRows(jobs: Job[], lang: WelcomeLang, appUrl: string): WelcomeListing[] {
+/** `miles`: the member's own saved position is known, so a distance means something. */
+function jobRows(jobs: Job[], lang: WelcomeLang, appUrl: string, miles: boolean): WelcomeListing[] {
   return jobs.filter((j) => j.id && j.title && !maskedForGuest(j.title)).slice(0, SHOWN).map((j) => {
-    const band = j.distance_band ? (lang === "es" ? BAND_ES[j.distance_band] ?? j.distance_band : j.distance_band) : null;
+    const band = miles && j.distance_band ? (lang === "es" ? BAND_ES[j.distance_band] ?? j.distance_band : j.distance_band) : null;
     return {
       title: j.title as string,
       detail: [j.location ?? j.parish, band].filter(Boolean).join(" · "),
@@ -264,11 +279,27 @@ serve(async (req) => {
           if (b.blocker_id === m.user_id) blockedWith.add(b.blocked_id);
           else if (b.blocked_id === m.user_id) blockedWith.add(b.blocker_id);
         }
+        // MSG-08: most members gave a ZIP or a parish and no position (12-25: 222 of 287 have a ZIP, 20 a position), so
+        // the place comes from member_places, the app's own fallback. An answer that fails leaves the place unknown for
+        // this email (nothing in it then says "near you") and is reported.
+        const exactPlace = m.latitude != null && m.longitude != null;
+        let at: { lat: number; lng: number } | null = exactPlace ? { lat: Number(m.latitude), lng: Number(m.longitude) } : null;
+        let placeReadFailed = false;
+        if (!at) {
+          const { data: places, error: placeErr } = await supabase.rpc("member_places", { p_user_ids: [m.user_id] });
+          if (placeErr) {
+            placeReadFailed = true;
+            defects.push(`place read failed for member ${m.user_id} step ${step} (${placeErr.message}); mailed without "near you"`);
+          }
+          const place = ((places ?? []) as { latitude: number | null; longitude: number | null }[])[0];
+          if (place && place.latitude != null && place.longitude != null) at = { lat: Number(place.latitude), lng: Number(place.longitude) };
+        }
+        const placeKnown = at !== null;
         const { data: jobData, error: jobsErr } = await supabase.rpc("get_ranked_open_jobs", {
           p_limit: JOBS_READ,
           p_offset: 0,
           p_include_seed: false,
-          ...(m.latitude != null && m.longitude != null ? { p_lat: m.latitude, p_lng: m.longitude } : {}),
+          ...(at ? { p_lat: at.lat, p_lng: at.lng } : {}),
         });
         if (jobsErr) {
           defects.push(`jobs read failed for member ${m.user_id} step ${step}: ${jobsErr.message}`);
@@ -298,6 +329,13 @@ serve(async (req) => {
             return !!poster && poster !== m.user_id && !testSet.has(poster) && !blockedWith.has(poster);
           });
         }
+        const jobList = jobRows(jobs, lang, appUrl, exactPlace);
+        // FTU-1740: "Jobs near you" only when a listed job is within 30 miles of the member's place.
+        const jobsNear = welcomeJobsNear(
+          jobs.filter((j) => !!j.id && !!j.title && !maskedForGuest(j.title)).slice(0, SHOWN).map((j) => j.distance_band),
+          placeKnown,
+        );
+        const itemList = itemsNear(items.filter((i) => !blockedWith.has(i.seller_id)), m.user_id, at, lang, appUrl);
         let html: string;
         let text: string;
         let headers: Record<string, string>;
@@ -313,15 +351,13 @@ serve(async (req) => {
               step,
               lang,
               fullName: m.full_name,
-              jobs: jobRows(jobs, lang, appUrl),
-              // FTU-1740: "Jobs near you" only when a listed job is within 30 miles of the member's saved place.
-              jobsNear: welcomeJobsNear(
-                jobs.filter((j) => !!j.id && !!j.title && !maskedForGuest(j.title)).slice(0, SHOWN).map((j) => j.distance_band),
-                m.latitude != null && m.longitude != null,
-              ),
-              items: itemsNear(items.filter((i) => !blockedWith.has(i.seller_id)), m, lang, appUrl),
-              // FTU-0120: with no saved place the items are the newest statewide, so they are not headed "near you".
-              itemsNear: m.latitude != null && m.longitude != null,
+              jobs: jobList,
+              jobsNear,
+              items: itemList.rows,
+              // FTU-0120, MSG-08: with nothing close, or no saved place, the items are the newest statewide.
+              itemsNear: itemList.near,
+              // MSG-08: no position, ZIP or parish: the email asks for their town (never after a failed read).
+              ...(placeKnown || placeReadFailed ? {} : { townUrl: `${appUrl}${WELCOME_TOWN_PATH}` }),
               appUrl: `${appUrl}/home`,
               unsubscribeUrl,
             }),
@@ -352,7 +388,8 @@ serve(async (req) => {
             from: FROM_DEFAULT,
             // "Just reply" in the copy: a reply reaches the support inbox.
             reply_to: SUPPORT_EMAIL,
-            subject: WELCOME_COPY[lang][step].subject,
+            // MSG-08: the subject says "near you" only when something in the email is (the template's own rule).
+            subject: welcomeWords(step, lang, (jobsNear && jobList.length > 0) || itemList.near).subject,
             html,
             text,
             purpose: "commercial",

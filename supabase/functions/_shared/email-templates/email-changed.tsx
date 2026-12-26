@@ -118,7 +118,7 @@ const SELF_CHANGE_HEADING = 'Someone asked to change your login email'
 /** Someone with a session started a self-service email change. */
 export const SelfEmailChangeNoticeEmail = ({ oldEmail, newEmail }: EmailChangedProps) => (
   <BaseLayout
-    preheader="Your Helpr login email is being changed — confirm it was you."
+    preheader="Your Helpr login email is being changed. Please confirm it was you."
     footer={
       <TransactionalFooter>
         Questions? Write to us at <SupportAddress />.
@@ -134,7 +134,7 @@ export const SelfEmailChangeNoticeEmail = ({ oldEmail, newEmail }: EmailChangedP
       address will need to confirm the request.
     </Text>
     <Text className="e-text" style={textStyle}>
-      <strong>Was this you?</strong> No action needed — the confirmation link was sent to your new
+      <strong>Was this you?</strong> No action needed. The confirmation link was sent to your new
       address.
     </Text>
     <Text className="e-text" style={textStyle}>

@@ -27,6 +27,7 @@ import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "nod
 import { homedir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { supabaseBase } from "./apiBase.mjs";
 
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -36,13 +37,55 @@ export function mintedSessionsDir() {
   return join(homedir(), ".lh-locks", "minted-sessions", key);
 }
 
+/** The characters a bearer token or a key can hold (RFC 6750). Nothing here can end a header or a JSON string. */
+const TOKEN = /^[A-Za-z0-9._~+/=-]{1,8192}$/;
+const EMAIL = /^[^\s@"\\]{1,128}@[A-Za-z0-9.-]{1,128}$/;
+
+/**
+ * One session record, rebuilt field by field, or a throw. A record is a file: before its tokens are sent anywhere, the
+ * host must be our Supabase project (or a loopback stub) and every field must look like what the mint wrote. The error
+ * names the field and never its value: the end of a run prints it in a public log.
+ */
+function checkedRecord(raw) {
+  const field = (name, shape) => {
+    const v = raw?.[name];
+    if (typeof v !== "string" || !shape.test(v)) throw new Error(`session record: unusable ${name}`);
+    return v;
+  };
+  let origin;
+  try {
+    origin = new URL(supabaseBase(raw?.supabaseUrl)).origin;
+  } catch {
+    throw new Error("session record: supabaseUrl is not a Supabase project");
+  }
+  return {
+    email: field("email", EMAIL),
+    supabaseUrl: origin,
+    anonKey: field("anonKey", TOKEN),
+    access_token: field("access_token", TOKEN),
+    refresh_token: field("refresh_token", TOKEN),
+  };
+}
+
+function readRecord(path) {
+  let raw;
+  try {
+    raw = JSON.parse(readFileSync(path, "utf8"));
+  } catch {
+    // Said without the parser's own message, which quotes the file.
+    throw new Error("session record: not readable as JSON");
+  }
+  return checkedRecord(raw);
+}
+
 /** Write one minted session down. Throws when it cannot: an unrecorded session is one nobody will end. */
 export function recordMintedSession({ email, supabaseUrl, anonKey, session }, dir = mintedSessionsDir()) {
+  const rec = checkedRecord({ email, supabaseUrl, anonKey, access_token: session.access_token, refresh_token: session.refresh_token });
   mkdirSync(dir, { recursive: true, mode: 0o700 });
-  const file = join(dir, `${createHash("sha256").update(session.access_token).digest("hex").slice(0, 32)}.json`);
+  const file = join(dir, `${createHash("sha256").update(rec.access_token).digest("hex").slice(0, 32)}.json`);
   writeFileSync(
     file,
-    JSON.stringify({ email, supabaseUrl, anonKey, access_token: session.access_token, refresh_token: session.refresh_token, mintedAt: new Date().toISOString() }),
+    JSON.stringify({ ...rec, mintedAt: new Date().toISOString() }),
     { mode: 0o600 },
   );
   return file;
@@ -138,7 +181,7 @@ export async function endMintedSessions({ dir = mintedSessionsDir(), endAllFor =
     let email = "unreadable record";
     let outcome;
     try {
-      const rec = JSON.parse(readFileSync(path, "utf8"));
+      const rec = readRecord(path);
       email = rec.email;
       outcome = await endSession(rec, { endAllFor });
     } catch (e) {

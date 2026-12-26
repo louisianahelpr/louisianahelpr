@@ -25,6 +25,9 @@
  */
 // @mutate scripts/lib/adminSession.mjs |           recordMintedSession(rec, sessionsDir); |           void rec;
 // @mutate scripts/lib/adminSession.mjs |     onVerify?.(`${base}/auth/v1/verify`);\n |
+// @mutate scripts/lib/mintedSessions.mjs | origin = new URL(supabaseBase(raw?.supabaseUrl)).origin; | origin = new URL(raw?.supabaseUrl).origin;
+// @mutate scripts/lib/mintedSessions.mjs |   return checkedRecord(raw); |   return raw;
+// @mutate scripts/lib/mintedSessions.mjs |     throw new Error("session record: not readable as JSON"); |     throw new Error(readFileSync(path, "utf8"));
 // @mutate scripts/lib/mintedSessions.mjs |   if (endAllFor) { |   if (false) {
 // @mutate scripts/lib/mintedSessions.mjs |     const second = await logout(fresh.json.access_token, "local"); |     const second = { status: 204, code: "" };
 // @mutate scripts/lib/mintedSessions.mjs |       result.failed.push(`${email}: ${outcome}`); |       rmSync(path, { force: true });
@@ -38,7 +41,7 @@
 // @mutate .github/workflows/slow-network.yml |         uses: ./.github/actions/sign-out-test-sessions\n |         run: "true"\n
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, statSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { parse } from "yaml";
@@ -192,6 +195,31 @@ describe("SEC-02: a minted session is ended when the run ends", () => {
     expect(await endEverySession(account, async () => s)).toMatch(/^global sign-out answered HTTP 422/);
   });
 
+  it("a record that names another host, or is not what the mint wrote, is never sent and never quoted", async () => {
+    const g = fakeGoTrue();
+    const good = { email: EMAIL, supabaseUrl: BASE, anonKey: "anon", access_token: "SECRET-a", refresh_token: "SECRET-r" };
+    const bad: Array<[string, string]> = [
+      ["supabaseUrl", JSON.stringify({ ...good, supabaseUrl: "https://SECRET.example" })],
+      ["supabaseUrl", JSON.stringify({ ...good, supabaseUrl: "" })],
+      ["access_token", JSON.stringify({ ...good, access_token: "SECRET-a\r\nX-Extra: 1" })],
+      ["refresh_token", JSON.stringify({ ...good, refresh_token: { SECRET: 1 } })],
+      ["anonKey", JSON.stringify({ ...good, anonKey: undefined })],
+      ["email", JSON.stringify({ ...good, email: "SECRET" })],
+      ["JSON", JSON.stringify(good).slice(0, 150)],
+      ["supabaseUrl", "null"],
+    ];
+    mkdirSync(sessionsDir());
+    for (const [what, text] of bad) {
+      writeFileSync(join(sessionsDir(), "bad.json"), text);
+      const { ended, failed } = await end();
+      expect(ended, what).toBe(0);
+      expect(failed, what).toEqual([expect.stringMatching(new RegExp(`^unreadable record: session record: .*${what}`))]);
+      expect(failed.join(), what).not.toContain("SECRET");
+    }
+    expect(g.sent).toEqual([]);
+    expect(() => recordMintedSession({ ...good, supabaseUrl: "https://other.example", session: g.signIn() }, sessionsDir())).toThrow(/supabaseUrl/);
+  });
+
   it("a session signed out during the run counts as over; a refused sign-out is reported without its token", async () => {
     const g = fakeGoTrue();
     record(g.signIn());
@@ -258,7 +286,7 @@ describe("SEC-02: nothing signs a test account in except the one mint", () => {
   it("no workflow runs a listed script, except the link tool with --session (the mint)", () => {
     const runs = files.filter((f) => f.startsWith(".github/")).flatMap((f) => code(f)!.split("\n").map((l) => `${f}: ${l.trim()}`));
     expect(runs.length).toBeGreaterThan(1000);
-    const bad = runs.filter((l) => Object.keys(LOCAL_ONLY).some((s) => new RegExp(`(?:node|bash|sh|npx tsx)\\s+(?:\\./)?${s.replace(/[.]/g, "\\.")}`).test(l)) && !/test-signin-link\.mjs\b.*--session/.test(l));
+    const bad = runs.filter((l) => Object.keys(LOCAL_ONLY).some((s) => new RegExp(`(?:node|bash|sh|npx tsx)\\s+(?:\\./)?${s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`).test(l)) && !/test-signin-link\.mjs\b.*--session/.test(l));
     expect(bad).toEqual([]);
   });
 });

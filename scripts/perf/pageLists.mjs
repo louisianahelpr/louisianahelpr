@@ -87,12 +87,18 @@ export function movedPagesOf(root) {
   return movedPages(readFileSync(join(root, "src/App.tsx"), "utf8"), new Set(starts("routePreload.ts")), new Set(keep));
 }
 
+/** A page's import path as a string literal in the code the build writes. Only a plain relative path is ever written. */
+function pathLiteral(specifier) {
+  if (!/^\.{1,2}\/[A-Za-z0-9_./-]+$/.test(specifier)) throw new Error(`pageLists: unusable page path ${JSON.stringify(specifier)} in src/App.tsx`);
+  return `"${specifier}"`;
+}
+
 /** App.tsx with each moved page's import routed through pageImport. No line moves, so stacks keep their line numbers. */
 export function rewritePageImports(appSource, moved, MagicString) {
   const s = new MagicString(appSource);
   for (const { specifier, start, end } of pageImportsIn(appSource)) {
     if (!moved.has(specifier)) continue;
-    s.appendLeft(start, `pageImport(${JSON.stringify(specifier)}, () => `);
+    s.appendLeft(start, `pageImport(${pathLiteral(specifier)}, () => `);
     s.appendRight(end, ")");
   }
   s.prepend(`import { pageImport } from "./boot/pageImport"; `);
@@ -101,6 +107,6 @@ export function rewritePageImports(appSource, moved, MagicString) {
 
 /** What src/boot/pageLists.ts holds in a build: the moved pages, imported from src/boot/. */
 export function pageListsModule(moved) {
-  const rows = [...moved].map((s) => `  ${JSON.stringify(s)}: () => import(${JSON.stringify(s.replace(/^\.\//, "../"))}),`);
+  const rows = [...moved].map((s) => `  ${pathLiteral(s)}: () => import(${pathLiteral(s.replace(/^\.\//, "../"))}),`);
   return `export const PAGE_LISTS = {\n${rows.join("\n")}\n};\n`;
 }

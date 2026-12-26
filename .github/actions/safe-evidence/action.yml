@@ -1,0 +1,48 @@
+name: "Keep evidence from a live-site run, encrypted"
+description: >
+  The ONLY way a job that touches the live site keeps traces, videos,
+  screenshots, reports or logs (SEC-01, 2026-12-25). This repo is PUBLIC and so
+  are its artifacts: a raw trace once handed out the whole member list and a
+  working admin login. The files are encrypted with the E2E_EVIDENCE_PASSPHRASE
+  secret (scripts/ci/seal-evidence.mjs) and only the encrypted file and a count
+  of its contents are uploaded. Without the secret nothing raw is uploaded.
+  Read one back: gh run download <run> -n <name>, then
+  SEAL_PASSPHRASE=... node scripts/ci/seal-evidence.mjs open <name>.sealed <dir>.
+  Guard: src/test/liveEvidenceStaysPrivate.test.ts. Use with `if: always()`
+  or `if: failure()`.
+
+inputs:
+  name:
+    description: "Artifact name (letters, digits, dot, dash, underscore)"
+    required: true
+  path:
+    description: "Files and folders to keep, one per line; dot files are skipped, no globs"
+    required: true
+  passphrase:
+    description: "secrets.E2E_EVIDENCE_PASSPHRASE"
+    required: true
+  retention-days:
+    description: "Days GitHub keeps the encrypted file"
+    required: false
+    default: "14"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Encrypt the evidence
+      shell: bash
+      env:
+        SEAL_NAME: ${{ inputs.name }}
+        SEAL_PATHS: ${{ inputs.path }}
+        SEAL_PASSPHRASE: ${{ inputs.passphrase }}
+        SEAL_OUT: ${{ runner.temp }}/sealed-evidence/${{ inputs.name }}
+      run: node scripts/ci/seal-evidence.mjs seal --out "$SEAL_OUT" --name "$SEAL_NAME"
+    - name: Upload the encrypted evidence and its summary
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: ${{ inputs.name }}
+        path: |
+          ${{ runner.temp }}/sealed-evidence/${{ inputs.name }}/${{ inputs.name }}.sealed
+          ${{ runner.temp }}/sealed-evidence/${{ inputs.name }}/${{ inputs.name }}.summary.json
+        if-no-files-found: error
+        retention-days: ${{ inputs.retention-days }}

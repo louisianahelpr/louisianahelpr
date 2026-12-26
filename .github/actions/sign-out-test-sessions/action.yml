@@ -1,0 +1,15 @@
+name: "Sign out the test sessions this job minted"
+description: >
+  LAST step of every job that can sign a test account in (SEC-02, 2026-12-25),
+  always with `if: always()`, so it also runs after a failure or a cancel, and
+  after any clean-up step that signs in itself. Ends each session
+  scripts/lib/adminSession.mjs recorded (scripts/lib/mintedSessions.mjs) and
+  fails the job when one could not be ended.
+  Guard: src/test/testSessionsAreSignedOut.test.ts.
+
+runs:
+  using: "composite"
+  steps:
+    - name: Sign out every session this job minted
+      shell: bash
+      run: node scripts/e2e/sign-out-test-sessions.mjs

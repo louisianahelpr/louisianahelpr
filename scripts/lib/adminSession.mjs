@@ -38,9 +38,16 @@
  * separate processes; an in-memory mutex would not reach them).
  * Guard: src/test/adminSessionMintLock.test.ts.
  *
- * TRANSPORT. Playwright callers pass `playwrightTransport(api)` so the two
- * requests go through the spec's metered APIRequestContext (e2e/requestMeter
- * counts the /verify as the sign-in); node scripts use the default `fetch`.
+ * TRANSPORT. Both requests always leave through node's fetch, never through a
+ * Playwright APIRequestContext. Until 2026-12-25 the /verify went through the
+ * spec's context so the request meter could count it, and Playwright's trace
+ * kept its answer: an admin's access and refresh token, in an artifact of this
+ * PUBLIC repo (SEC-02). Playwright callers pass `onVerify: countSignIn(api)`
+ * instead, which tells the meter a sign-in was sent and nothing else.
+ * Guard: src/test/testSessionsAreSignedOut.test.ts.
+ *
+ * SIGNED OUT AFTER THE RUN. Every session minted here is recorded and ended
+ * when the run ends: scripts/lib/mintedSessions.mjs.
  *
  * Plain JS on purpose: node scripts, a bash script (via the CLI below) and the
  * Playwright TS pipeline all import it. Types: ./adminSession.d.mts.
@@ -51,6 +58,7 @@ import { homedir } from "node:os";
 import { fileURLToPath } from "node:url";
 import { join, resolve } from "node:path";
 import { supabaseBase } from "./apiBase.mjs";
+import { endSession, mintedSessionsDir, recordMintedSession } from "./mintedSessions.mjs";
 
 /** The project's public (publishable) key: what a real client presents to /verify. */
 export const PUBLIC_ANON_KEY = "sb_publishable_iYs06Xj5G6Q_ezqzrSncTw_J1EiENRP";
@@ -165,11 +173,14 @@ export async function fetchTransport(url, { method, headers, body, timeoutMs }) 
   return { status: r.status, text: await r.text() };
 }
 
-/** A Playwright APIRequestContext as a transport (its `fetch` is what the request meter wraps). */
-export function playwrightTransport(api) {
-  return async (url, { method, headers, body, timeoutMs }) => {
-    const r = await api.fetch(url, { method, headers, data: body, timeout: timeoutMs });
-    return { status: r.status(), text: await r.text() };
+/**
+ * `onVerify` for a Playwright caller: counts the sign-in on the request meter
+ * its APIRequestContext carries (e2e/requestMeter.mjs attachApi), without
+ * sending anything through that traced context.
+ */
+export function countSignIn(api) {
+  return (url) => {
+    api?.__requestMeter?.record(url, "POST");
   };
 }
 
@@ -263,11 +274,14 @@ export async function mintAdminSession({
   serviceKey,
   supabaseUrl = DEFAULT_SUPABASE_URL,
   anonKey = PUBLIC_ANON_KEY,
-  transport = fetchTransport,
+  onVerify = null,
   timeoutMs = 45_000,
   retries = 1,
   retryDelayMs = 2_000,
   lockDir = defaultMintLockDir(),
+  // Where the session is recorded for the end-of-run sign-out; null = the caller
+  // ends it itself. A unit test mints fake sessions, which are never recorded.
+  sessionsDir = process.env.VITEST ? null : mintedSessionsDir(),
 }) {
   if (!email) throw new Error("mintAdminSession: no email given");
   const refused = mintRefusal(email);
@@ -277,25 +291,23 @@ export async function mintAdminSession({
   const mustBeUserId = await mintEligibility({ email, serviceKey, base, timeoutMs });
 
   const once = async () => {
-    const send = async (path, headers, body, via = transport) => {
+    const send = async (path, headers, body) => {
       let res;
       try {
-        res = await via(`${base}${path}`, { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body, timeoutMs });
+        res = await fetchTransport(`${base}${path}`, { method: "POST", headers: { ...headers, "Content-Type": "application/json" }, body, timeoutMs });
       } catch (e) {
         res = { status: 0, text: e instanceof Error ? e.message : String(e) };
       }
       return res;
     };
-    // The service-role call ALWAYS goes through node fetch, never the caller's
-    // transport: a Playwright APIRequestContext is traced, and traces copy
-    // request headers verbatim into trace.zip artifacts that CI uploads on
-    // failure from a PUBLIC repo (lh-authz-rls review 2026-10-06). Only the
-    // anon /verify call below goes through the caller's (metered) transport.
-    const link = await send("/auth/v1/admin/generate_link", { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` }, { type: "recovery", email }, fetchTransport);
+    // Both calls go through node fetch, never a Playwright context: a trace
+    // copies headers and answers verbatim (see TRANSPORT above).
+    const link = await send("/auth/v1/admin/generate_link", { apikey: serviceKey, Authorization: `Bearer ${serviceKey}` }, { type: "recovery", email });
     if (link.status < 200 || link.status >= 300) return { status: link.status, error: `generate_link for ${email}: HTTP ${link.status} ${link.text.slice(0, 300)}` };
     const linkJson = parse(link.text, "generate_link");
     const tokenHash = linkJson.hashed_token ?? linkJson.properties?.hashed_token;
     if (!tokenHash) return { status: 500, error: `generate_link for ${email} answered without a hashed_token` };
+    onVerify?.(`${base}/auth/v1/verify`);
     const verify = await send("/auth/v1/verify", { apikey: anonKey }, { type: "recovery", token_hash: tokenHash });
     if (verify.status < 200 || verify.status >= 300) return { status: verify.status, error: `verify for ${email}: HTTP ${verify.status} ${verify.text.slice(0, 300)}` };
     const session = parse(verify.text, "verify");
@@ -316,7 +328,19 @@ export async function mintAdminSession({
     // generate_link and its /verify never interleave with another mint of this
     // account (see ONE MINT PER ACCOUNT AT A TIME above). The retry wait is outside the lock.
     const r = await withMintLock(email, once, { dir: lockDir, staleMs: 2 * timeoutMs + 10_000, waitMs: 4 * timeoutMs + 30_000 });
-    if (r.session) return r.session;
+    if (r.session) {
+      if (sessionsDir) {
+        const rec = { email, supabaseUrl: base, anonKey, session: r.session };
+        try {
+          recordMintedSession(rec, sessionsDir);
+        } catch (e) {
+          // A session nobody can end later is ended now, and the mint fails.
+          await endSession({ ...rec, ...r.session, email });
+          throw e;
+        }
+      }
+      return r.session;
+    }
     errors.push(r.error);
     if (attempt >= retries || !(RETRYABLE(r.status) || VOIDED_BY_ANOTHER_MINT(r))) throw new Error(errors.join(" | after: "));
     await new Promise((res) => setTimeout(res, retryDelayMs));

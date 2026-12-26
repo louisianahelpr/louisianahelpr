@@ -193,15 +193,15 @@ jobs:
 
       - name: Keep failure screenshots and traces
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: ./.github/actions/safe-evidence
         with:
           name: privacy-journey-results
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
           path: |
             test-results/
             playwright-report/
             request-budget/
           retention-days: 14
-          if-no-files-found: warn
 
       - name: Shared test accounts carry no strikes
         if: always()
@@ -215,6 +215,10 @@ jobs:
             1) echo "::error title=Strike on a shared test account::The privacy journey left a strike/violation on a shared test account."; exit 1 ;;
             *) echo "::error title=Test-account strike check did not run::exit $code — not checked is not clean."; exit 2 ;;
           esac
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
 
       - name: Remove the service-role key from the runner
         if: always()

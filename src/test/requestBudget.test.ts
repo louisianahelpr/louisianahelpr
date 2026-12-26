@@ -25,7 +25,7 @@
  * @mutate e2e/prodTest.ts | meter.attachBrowser(browser); | void browser;
  * @mutate scripts/e2e/request-budget.mjs | if (agg.tests > 0 && agg.total === 0) { | if (false) {
  * @mutate scripts/e2e/request-budget.mjs | (allowEmpty ? notes : failures).push( | notes.push(
- * @mutate scripts/e2e/request-budget.mjs | .replace(UUID, ":id"); | ;
+ * @mutate scripts/e2e/request-budget.mjs | .replace(UUID, ":id") | .replace(UUID, "$&")
  * @mutate scripts/e2e/request-budget.mjs | kv && !/^t= | kv && !/^NOPE=
  * @mutate e2e/request-budgets.json | "perTest": 111.1, | "perTest": null,
  * @mutate .github/workflows/loading-states-refresh.yml | if: ${{ !cancelled() && steps.measure.outcome == 'success' }} | env: {}

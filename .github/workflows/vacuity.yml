@@ -331,6 +331,10 @@ jobs:
           path: docs/audit/vacuity-report.json
           if-no-files-found: warn
 
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+
       - name: Remove the service-role key from the runner
         if: always()
         run: rm -f .env
@@ -521,6 +525,10 @@ jobs:
             npm run vacuity -- --e2e --shard 1/9 --budget-minutes 39
           fi
 
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+
       - name: Remove the service-role key from the runner
         if: always()
         run: rm -f .env
@@ -696,6 +704,10 @@ jobs:
             npm run vacuity -- --e2e --shard 2/9 --budget-minutes 39
           fi
 
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+
       - name: Remove the service-role key from the runner
         if: always()
         run: rm -f .env
@@ -856,6 +868,10 @@ jobs:
           else
             npm run vacuity -- --e2e --shard 3/9 --budget-minutes 39
           fi
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
 
       - name: Remove the service-role key from the runner
         if: always()
@@ -1018,6 +1034,10 @@ jobs:
             npm run vacuity -- --e2e --shard 4/9 --budget-minutes 39
           fi
 
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+
       - name: Remove the service-role key from the runner
         if: always()
         run: rm -f .env
@@ -1178,6 +1198,10 @@ jobs:
           else
             npm run vacuity -- --e2e --shard 5/9 --budget-minutes 39
           fi
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
 
       - name: Remove the service-role key from the runner
         if: always()
@@ -1340,6 +1364,10 @@ jobs:
             npm run vacuity -- --e2e --shard 6/9 --budget-minutes 39
           fi
 
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+
       - name: Remove the service-role key from the runner
         if: always()
         run: rm -f .env
@@ -1501,6 +1529,10 @@ jobs:
             npm run vacuity -- --e2e --shard 7/9 --budget-minutes 39
           fi
 
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+
       - name: Remove the service-role key from the runner
         if: always()
         run: rm -f .env
@@ -1661,6 +1693,10 @@ jobs:
           else
             npm run vacuity -- --e2e --shard 8/9 --budget-minutes 39
           fi
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
 
       - name: Remove the service-role key from the runner
         if: always()
@@ -1836,6 +1872,10 @@ jobs:
           else
             npm run vacuity -- --e2e --shard 9/9 --budget-minutes 39
           fi
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
 
       - name: Remove the service-role key from the runner
         if: always()

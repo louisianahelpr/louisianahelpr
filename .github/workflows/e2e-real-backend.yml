@@ -369,12 +369,16 @@ jobs:
         run: node scripts/e2e/request-budget.mjs --label chromium-authenticated
       - name: Upload report on failure
         if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: ./.github/actions/safe-evidence
         with:
           name: playwright-report-real-backend
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
           path: playwright-report/
-          if-no-files-found: ignore
           retention-days: 14
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
 
   # ---------------------------------------------------------------------
   # Leg 3 — two seeded sessions and a job in a specific lifecycle state.
@@ -597,14 +601,14 @@ jobs:
       # browser saw instead of from a guess.
       - name: Keep the trace and screenshots when the loop fails
         if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: ./.github/actions/safe-evidence
         with:
           name: prod-lifecycle-trace
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
           path: |
             test-results/
             playwright-report/
           retention-days: 14
-          if-no-files-found: warn
 
       # Runs even when the loop failed — that is the case it exists for. A run
       # that died holding a funded job is the one the seven is_seed-blind crons
@@ -629,14 +633,9 @@ jobs:
           SUPABASE_URL="$URL" SUPABASE_ANON_KEY="$KEY" POSTER_ACCESS_TOKEN="$TOKEN" \
             bash scripts/e2e/sweep-both-seats.sh
 
-      - name: Upload report on failure
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: playwright-report-prod-lifecycle
-          path: playwright-report/
-          if-no-files-found: ignore
-          retention-days: 14
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
 
   # ---------------------------------------------------------------------
   # The gift card journey (SC-005): buy (Stripe test mode, 4242) → deliver →
@@ -766,14 +765,14 @@ jobs:
 
       - name: Keep the trace and screenshots when the journey fails
         if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: ./.github/actions/safe-evidence
         with:
           name: gift-card-journey-trace
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
           path: |
             test-results/
             playwright-report/
           retention-days: 14
-          if-no-files-found: warn
 
       - name: Unwind this run's rows even on failure
         if: always()
@@ -794,6 +793,10 @@ jobs:
           TOKEN=$(bash scripts/e2e/mint-poster-token.sh) || { echo "::error::could not mint a token for teardown (Q52: an unwind that did not run is not green) — rows may be stranded for the next run's pre-sweep"; exit 1; }
           SUPABASE_URL="$URL" SUPABASE_ANON_KEY="$KEY" POSTER_ACCESS_TOKEN="$TOKEN" \
             bash scripts/e2e/sweep-both-seats.sh
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
 
   # ---------------------------------------------------------------------
   # The loud part. Always runs, never fails the build, and states plainly

@@ -67,16 +67,12 @@ describe("the service-role mint signs in test accounts only (Q1422)", () => {
   it("refuses before any network call (generate_link goes through the global fetch)", async () => {
     const fetchSpy = vi.fn(async () => new Response("{}", { status: 500 }));
     vi.stubGlobal("fetch", fetchSpy);
-    let transportCalls = 0;
-    const transport = async () => {
-      transportCalls++;
-      return { status: 500, text: "{}" };
-    };
+    const onVerify = vi.fn();
     await expect(
-      mintAdminSession({ email: "admin@louisianahelpr.com", serviceKey: "service", supabaseUrl: "https://x.supabase.co", transport, retries: 0 }),
+      mintAdminSession({ email: "admin@louisianahelpr.com", serviceKey: "service", supabaseUrl: "https://x.supabase.co", onVerify, retries: 0 }),
     ).rejects.toThrow(/refusing to mint/);
     expect(fetchSpy).not.toHaveBeenCalled();
-    expect(transportCalls).toBe(0);
+    expect(onVerify).not.toHaveBeenCalled();
   });
 });
 

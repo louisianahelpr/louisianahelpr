@@ -23,7 +23,7 @@ import { randomBytes } from "node:crypto";
 import type { APIRequestContext } from "@playwright/test";
 import { ANON, PNG_1PX, SUPABASE_URL, type Session } from "./fixtures";
 import { removeUserStorageRest } from "../../scripts/lib/jobMediaRest.mjs";
-import { mintAdminSession, playwrightTransport } from "../../scripts/lib/adminSession.mjs";
+import { countSignIn, mintAdminSession } from "../../scripts/lib/adminSession.mjs";
 import { LATEST_TERMS_VERSION } from "../../src/lib/consent";
 import { strongTestPassword } from "../../src/test/strongTestPassword";
 import { serviceHeaders, srFetch } from "../serviceRoleFetch";
@@ -115,7 +115,7 @@ export async function createThrowaway(api: APIRequestContext, key: string, label
     serviceKey: key,
     supabaseUrl: SUPABASE_URL,
     anonKey: ANON,
-    transport: playwrightTransport(api),
+    onVerify: countSignIn(api),
   })) as Session;
   // Avatar through the user's own session (the bucket policy is the real one).
   const avatarPath = `${userId}/journey-throwaway.png`;

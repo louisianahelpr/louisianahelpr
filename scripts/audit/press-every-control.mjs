@@ -69,7 +69,7 @@ import { isCaptchaGatedAuthRequest, isStripeWriteRequest, pressWriteKind, PRESS_
 import { LOADING_SEL, LOADING_TEXT_RX_SOURCE, SELF_HEAL_MS, SELF_HEAL_SEL, awaitLoadingQuiet, awaitSelfHeal, classifyBoot, countLoadingMarkers, summarizeTimings } from "./pressLoadHealth.mjs";
 import {
   CHROME_SKIP, FOREIGN_FIXTURE_SKIP, LANDING_QUIET_MS, PACE_HEADROOM, cycleBurstEstimate, landingSettled, NOT_REACHED_STATUS, ceilingWaitMs, chromeDisposition, chromeKey,
-  claimRow, drainedQueueShard, classifyConsoleError, classifyFailedResponse, clickFailureReason, queuedRowAction, releaseRow, isForeignSweepFixture, overTimeBudget, refusalIsDeath, rowDetailLines, tokenNeedsRefresh,
+  claimRow, drainedQueueShard, classifyConsoleError, classifyFailedResponse, clickFailureReason, queuedRowAction, releaseRow, isForeignSweepFixture, logLabel, overTimeBudget, refusalIsDeath, rowDetailLines, tokenNeedsRefresh,
   pressNeedsReload, pressTargetStillAt, rotatedRowOrder,
 } from "./pressFailureClass.mjs";
 import { budgetFor } from "../e2e/request-budget.mjs";
@@ -1892,8 +1892,8 @@ async function main() {
             await page.waitForTimeout(SETTLE_MS);
             const watched = netGate.disarm();
             if (watched.misses.length) {
-              gateMisses.push({ route: route.url, persona, label: `${step.label} (replayed opener)`, requests: watched.misses });
-              console.log(`::error title=press GATE MISS::${route.url} (${persona}) replayed opener "${step.label}" wrote ${watched.misses.join(", ")}; aborted`);
+              gateMisses.push({ route: route.url, persona, label: `${step.label} (replayed opener)`, path: step.path, requests: watched.misses });
+              console.log(`::error title=press GATE MISS::${route.url} (${persona}) replayed opener ${logLabel(persona, step.label, step.path)} wrote ${watched.misses.join(", ")}; aborted`);
             }
             if ((await page.locator(OPEN_OVERLAY).count()) <= before) return false;
             await settleOverlay();
@@ -2363,12 +2363,12 @@ async function main() {
           if (watched.sideEffects.length) rec.notes.push(`"${label}": side-effect write(s) aborted, not counted: ${watched.sideEffects.join(", ")}`);
           if (watched.misses.length) {
             const requests = watched.misses;
-            gateMisses.push({ route: route.url, persona, label, requests });
+            gateMisses.push({ route: route.url, persona, label, path: item.step.path, requests });
             entry.gateMiss = requests;
             entry.result = "FAIL";
             entry.why = `${GATE_MISS}: the gate did not class "${label}" as mutating, and it wrote: ${requests.join(", ")} (aborted before it left)`;
             rec.failed++; failedPresses++;
-            console.log(`::error title=press GATE MISS::${route.url} (${persona}) "${label}" wrote ${requests.join(", ")}; aborted`);
+            console.log(`::error title=press GATE MISS::${route.url} (${persona}) ${logLabel(persona, label, item.step.path)} wrote ${requests.join(", ")}; aborted`);
             pageDirty = true;
             continue;
           }
@@ -2571,6 +2571,10 @@ async function main() {
     const undoc = r.controls.filter((c) => c.result === "SKIP" && !DOCUMENTED_SKIPS.has(c.why)).length;
     lines.push(`| ${r.route} | ${r.persona} | ${r.found} | ${r.pressed} | ${r.passed} | ${r.failed} | ${doc} | ${undoc} |`);
   }
+  // Everything so far is numbers per route. That much is uploaded in the clear
+  // for the run's summary; the rest names controls, whose labels can be a
+  // member's name, and stays in the encrypted evidence (SEC-01).
+  writeFileSync(`${OUT}/coverage-counts.md`, lines.join("\n") + "\n");
   const fails = results.flatMap((r) => r.controls.filter((c) => c.result === "FAIL").map((c) => ({ ...c, route: r.route, persona: r.persona })));
   lines.push("", `## Failed presses (${fails.length})`, "");
   for (const f of fails) lines.push(`- **${f.route}** (${f.persona}) › ${f.chain.join(" › ")} — ${f.why}${f.shot ? ` — ${f.shot}` : ""}`);
@@ -2625,7 +2629,7 @@ async function main() {
   if (drained) console.log(`queue drained: earlier waves claimed all ${claimedElsewhere} row(s); this shard had nothing left to press (Q1689)`);
   if (gateMisses.length) {
     console.log(`GATE MISS: ${gateMisses.length} press(es) the gate let through tried to write (each aborted before it left):`);
-    for (const g of gateMisses) console.log(`  - ${g.route} (${g.persona}) "${g.label}": ${g.requests.join(", ")}`);
+    for (const g of gateMisses) console.log(`  - ${g.route} (${g.persona}) ${logLabel(g.persona, g.label, g.path)}: ${g.requests.join(", ")}`);
   }
   if (gateMisses.length > 0 || failedPresses > 0 || undocumented > 0 || sessionDeaths.length > 0 || (totalFound === 0 && !drained) || uncoveredPersonas.length > 0 || notReached.length > 0) {
     console.log(`FAIL: ${failedPresses} failed press(es), ${undocumented} control(s) unpressed without a documented reason, ${sessionDeaths.length} session death(s), ${totalFound} control(s) found, ${uncoveredPersonas.length} persona(s) uncovered${uncoveredPersonas.length ? ` (${uncoveredPersonas.join(", ")})` : ""}, ${notReached.length} row(s) not reached (time budget)`);

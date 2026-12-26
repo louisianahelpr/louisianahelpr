@@ -17,7 +17,7 @@ import {
   type GiftRow,
 } from "./giftCardLedger";
 import { fitJobTitle, runTag } from "../scripts/lib/jobTextBounds.mjs";
-import { mintAdminSession, playwrightTransport, resolveServiceKey } from "../scripts/lib/adminSession.mjs";
+import { countSignIn, mintAdminSession, resolveServiceKey } from "../scripts/lib/adminSession.mjs";
 import { srFetch } from "./serviceRoleFetch";
 
 // THE GIFT CARD JOURNEY, against PRODUCTION, on a Stripe TEST key (SC-005).
@@ -108,7 +108,7 @@ async function signIn(api: APIRequestContext, email: string): Promise<Session> {
     serviceKey: SERVICE_KEY,
     supabaseUrl: SUPABASE_URL,
     anonKey: ANON,
-    transport: playwrightTransport(api),
+    onVerify: countSignIn(api),
   })) as Session;
 }
 

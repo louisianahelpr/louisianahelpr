@@ -64,13 +64,13 @@ jobs:
 
       - name: Keep the reports
         if: always()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        uses: ./.github/actions/safe-evidence
         with:
           name: restore-reconcile
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
           path: |
             storage-refs.json
             stripe-drift.json
-          if-no-files-found: warn
 
       # Both checks run even when the first is red (each step above is
       # continue-on-error), and this step makes the RUN red if either was.

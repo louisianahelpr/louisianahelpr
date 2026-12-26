@@ -29,6 +29,7 @@
  * geometry mismatch. Each is keyed so the same defect on both engines cancels.
  */
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { publicText } from "../lib/publicText.mjs";
 
 const args = process.argv.slice(2);
 // Flags that TAKE A VALUE. Their value is not a positional — the whole
@@ -73,6 +74,13 @@ function load(path) {
   return r;
 }
 
+/**
+ * What a printed line says about a finding. The log and the step summary are
+ * public and the screens are real accounts' screens, so the text a finding was
+ * read from is left out (SEC-01); `--out` keeps it, for the encrypted artifact.
+ */
+export const publicDetail = (f) => `${f.kind.startsWith("contrast") ? "(text in the report) " : ""}${publicText(f.where ?? f.detail)}`;
+
 /** Every finding on one screen row, keyed so identical defects cancel across engines. */
 export function findingsOf(screen) {
   const s = `${screen.name}|${screen.variant ?? "?"}`;
@@ -83,10 +91,10 @@ export function findingsOf(screen) {
     out.push({ key: `${s}|axe:${v.id}|${v.targets?.[0] ?? ""}`, kind: "axe", detail: `${v.id} (${v.impact}, ${v.nodes} node(s)) ${v.targets?.[0] ?? ""} ${v.detail?.[0] ?? ""}`.trim(), screen: screen.name, screenshot: screen.screenshot });
   }
   for (const c of screen.contrastFailures ?? []) {
-    out.push({ key: `${s}|contrast|${(c.text ?? "").slice(0, 40)}`, kind: "contrast", detail: `${(c.text ?? "").slice(0, 40)} ${c.ratio ?? "?"}:1 ${c.selector ?? ""}`.trim(), screen: screen.name, screenshot: screen.screenshot });
+    out.push({ key: `${s}|contrast|${(c.text ?? "").slice(0, 40)}`, kind: "contrast", detail: `${(c.text ?? "").slice(0, 40)} ${c.ratio ?? "?"}:1 ${c.selector ?? ""}`.trim(), where: `${c.ratio ?? "?"}:1 ${c.selector ?? ""}`.trim(), screen: screen.name, screenshot: screen.screenshot });
   }
   for (const c of screen.contrastUnresolved ?? []) {
-    out.push({ key: `${s}|contrast-undecided|${(c.text ?? "").slice(0, 40)}`, kind: "contrast-undecided", detail: (c.text ?? "").slice(0, 40), screen: screen.name, screenshot: screen.screenshot });
+    out.push({ key: `${s}|contrast-undecided|${(c.text ?? "").slice(0, 40)}`, kind: "contrast-undecided", detail: (c.text ?? "").slice(0, 40), where: "", screen: screen.name, screenshot: screen.screenshot });
   }
   const l = screen.layout;
   if ((l?.overflowPx ?? 0) > 0) {
@@ -139,15 +147,15 @@ function main() {
       for (const k of d.coverage.webkitOnly) console.log(`  webkit swept, chromium did not: ${k}`);
     }
     console.log(`\nWebKit-only (${d.webkitOnly.length}; ${fresh.length} fresh, ${allowed.length} known):`);
-    for (const f of fresh) console.log(`  ✗ ${f.kind.padEnd(18)} ${f.screen.padEnd(32)} ${f.detail}${f.screenshot ? `\n      ${f.screenshot}` : ""}`);
-    for (const f of allowed) console.log(`  · ${f.kind.padEnd(18)} ${f.screen.padEnd(32)} ${f.detail} (known)`);
+    for (const f of fresh) console.log(`  ✗ ${f.kind.padEnd(18)} ${f.screen.padEnd(32)} ${publicDetail(f)}${f.screenshot ? `\n      ${f.screenshot}` : ""}`);
+    for (const f of allowed) console.log(`  · ${f.kind.padEnd(18)} ${f.screen.padEnd(32)} ${publicDetail(f)} (known)`);
     if (stale.length) {
       console.log(`\nSTALE known entries (fixed? delete them — the list only shrinks):`);
       for (const k of stale) console.log(`  ${k.key}`);
     }
     if (d.chromiumOnly.length) {
       console.log(`\nChromium-only (${d.chromiumOnly.length}) — for the record, not gated here:`);
-      for (const f of d.chromiumOnly.slice(0, 20)) console.log(`  · ${f.kind.padEnd(18)} ${f.screen.padEnd(32)} ${f.detail}`);
+      for (const f of d.chromiumOnly.slice(0, 20)) console.log(`  · ${f.kind.padEnd(18)} ${f.screen.padEnd(32)} ${publicDetail(f)}`);
     }
     console.log(ok ? "\nOK: nothing WebKit reports that Chromium does not." : "\nFAIL: WebKit-only findings above need filing in docs/OPEN.md or fixing.");
   }

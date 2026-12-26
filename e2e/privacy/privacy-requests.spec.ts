@@ -28,7 +28,7 @@ import {
   KNOWN_NOT_EXPORTED,
 } from "../../scripts/lib/privacyJourney.mjs";
 import { fitJobTitle, runTag } from "../../scripts/lib/jobTextBounds.mjs";
-import { mintAdminSession, playwrightTransport } from "../../scripts/lib/adminSession.mjs";
+import { countSignIn, mintAdminSession } from "../../scripts/lib/adminSession.mjs";
 import { srFetch } from "../serviceRoleFetch";
 
 /**
@@ -172,7 +172,7 @@ async function mintSession(api: APIRequestContext, email: string): Promise<Sessi
     serviceKey: svc?.key,
     supabaseUrl: SUPABASE_URL,
     anonKey: ANON,
-    transport: playwrightTransport(api),
+    onVerify: countSignIn(api),
   })) as Session;
 }
 

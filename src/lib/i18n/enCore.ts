@@ -84,6 +84,7 @@ export const enCore = {
   "update.cta": "Update on the App Store",
   "update.gettingTitle": "Getting the update",
   "update.gettingBody": "Keep the app open. It restarts by itself when the update is ready.",
+  "update.failedBody": "The update didn’t download. Check your connection and try again, or look for it on the App Store.",
   "update.cantUpdate": "Can’t update?",
   "update.diagnosis": "Build {build} · a newer version is needed",
   "update.unknownBuild": "unknown",

@@ -110,7 +110,8 @@ export type VersionCheck =
 /**
  * The ONE place `@capacitor/app` is imported.
  *
- * Both consumers below route through this instead of each writing their own
+ * Both consumers below, and the block screen's retry (ForceUpdateScreen.tsx),
+ * route through this instead of each writing their own
  * `await import(...)`: the plugin is named once, the lazy chunk is requested
  * from one site, and a stand-in supplied under test covers both paths rather
  * than one of them.
@@ -134,7 +135,7 @@ export type VersionCheck =
  * module (or out of a wrapper) and never let it BE a promise's resolved value.
  */
 let appPluginPromise: Promise<{ App: typeof import("@capacitor/app").App }> | null = null;
-function capacitorApp(): Promise<{ App: typeof import("@capacitor/app").App }> {
+export function capacitorApp(): Promise<{ App: typeof import("@capacitor/app").App }> {
   // Memoised, so the chunk is fetched once no matter how many foregrounds the
   // app sees, and so both callers below are guaranteed to be holding the same
   // object rather than racing two resolutions of the same specifier.
@@ -281,13 +282,17 @@ export function useVersionCheck(): VersionCheck {
     // session refuse reads too, and one of those used to lock the whole app.
     // So a refusal passes the same three filters errorLogger logs by, and waits
     // where its log row waits: a confirmed session loss drops it, anything else
-    // releases it within DENIAL_HOLD_MS.
-    const harmless = (err: unknown) => isSessionLossNoise(err) || isSignedOutNoise(err) || isSignedInNoise(err);
+    // releases it within DENIAL_HOLD_MS. Both looks measure from the refusal
+    // (`at`), not from when the hold ends: the sign-in and sign-out windows are
+    // 5 s and the hold is 10, so a change half a second after the refusal had
+    // expired by the second look. A change after `at` counts as harmless too.
+    const harmless = (err: unknown, at: number) => isSessionLossNoise(err) || isSignedOutNoise(err, at) || isSignedInNoise(err, at);
     const onDenied = (e: Event) => {
       const err = (e as CustomEvent<unknown>).detail;
-      if (harmless(err)) return;
+      const at = Date.now();
+      if (harmless(err, at)) return;
       holdDenial(() => {
-        if (cancelled || harmless(err)) return;
+        if (cancelled || harmless(err, at)) return;
         markDeniedSeen();
         run(true);
       });

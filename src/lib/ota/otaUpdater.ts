@@ -42,10 +42,13 @@ export const OTA_FAILED_KEY = "helpr_ota_failed";
 /** The version queued last, so the boot that runs it can say it was applied. */
 export const OTA_QUEUED_KEY = "helpr_ota_queued";
 
+/** What one check came to. "none": there is nothing this phone should install. "failed": it could not be fetched, so a later try may work. */
+type CheckResult = { outcome: "ready"; id: string } | { outcome: "none" | "failed" };
+
 type Step = "downloading" | "queued" | "applied" | "failed" | "skipped";
 
 let lastCheckAt = 0;
-let checking: Promise<string | null> | null = null;
+let checking: Promise<CheckResult> | null = null;
 
 const errorText = (err: unknown): string => {
   const message = (err as { message?: unknown } | null)?.message;
@@ -99,8 +102,8 @@ async function noteLastStart(): Promise<void> {
   }
 }
 
-/** Download the published bundle when it should replace this one, and queue it. Resolves its plugin id, or null. */
-async function getPublishedUpdate(): Promise<string | null> {
+/** Download the published bundle when it should replace this one, and queue it. */
+async function getPublishedUpdate(): Promise<CheckResult> {
   let version: string | undefined;
   try {
     // The deadline counts only visible time (src/lib/visibleDeadline.ts): this check runs on
@@ -111,23 +114,23 @@ async function getPublishedUpdate(): Promise<string | null> {
       FETCH_TIMEOUT_MS,
       "[ota] manifest fetch timed out",
     );
-    if (res.status === 404) return null; // nothing published yet
+    if (res.status === 404) return { outcome: "none" }; // nothing published yet
     if (!res.ok) {
       note("failed", { reason: `manifest fetch returned ${res.status}` });
-      return null;
+      return { outcome: "failed" };
     }
     const raw: unknown = await res.json();
 
     const manifest = parseOtaManifest(raw);
     if (!manifest) {
       note("failed", { reason: "manifest rejected: bad shape" });
-      return null;
+      return { outcome: "failed" };
     }
     version = manifest.version;
     const verified = await verifyOtaManifest(manifest, globalThis.crypto?.subtle);
     if (!verified) {
       note("failed", { version, reason: "manifest rejected: signature did not verify" });
-      return null;
+      return { outcome: "failed" };
     }
 
     const [{ App }, { CapacitorUpdater }] = await Promise.all([
@@ -144,11 +147,12 @@ async function getPublishedUpdate(): Promise<string | null> {
     if (!decision.install) {
       // "not-newer" is the everyday answer: this phone runs the published bundle.
       if (decision.reason !== "not-newer") note("skipped", { version, reason: decision.reason });
-      return null;
+      return { outcome: "none" };
     }
 
-    // Already downloaded on an earlier check: just queue it again.
-    let bundle = bundles.find((b) => b.version === manifest.version && b.status === "success");
+    // Already downloaded on an earlier check: just queue it again. The plugin calls a finished download, and a queued
+    // bundle, "pending" until its first start; "success" comes after. One that did not start was skipped above.
+    let bundle = bundles.find((b) => b.version === manifest.version && (b.status === "success" || b.status === "pending"));
     if (!bundle) {
       note("downloading", { version });
       bundle = await CapacitorUpdater.download({
@@ -162,16 +166,16 @@ async function getPublishedUpdate(): Promise<string | null> {
     }
     await CapacitorUpdater.next({ id: bundle.id });
     remember(OTA_QUEUED_KEY, manifest.version);
-    return bundle.id;
+    return { outcome: "ready", id: bundle.id };
   } catch (err) {
     // A failed check leaves the current bundle running; the next start retries.
     note("failed", { version, reason: errorText(err) });
-    return null;
+    return { outcome: "failed" };
   }
 }
 
 /** One check at a time: a second caller waits for the one under way. */
-function checkForUpdate(): Promise<string | null> {
+function checkForUpdate(): Promise<CheckResult> {
   if (!checking) {
     lastCheckAt = Date.now();
     checking = getPublishedUpdate().finally(() => {
@@ -183,14 +187,22 @@ function checkForUpdate(): Promise<string | null> {
 
 /**
  * Install the published bundle now and restart into it (ForceUpdateScreen, IOS-03: this bundle is too old for the
- * database and the App Store may have nothing newer). True: the app is restarting. False: there is no update to install.
+ * database and the App Store may have nothing newer). "restarting": the app is restarting into it. "none": there is no
+ * update to install. "failed": there may be one and this phone could not get it (no signal, a server error, a file that
+ * did not download), so it is worth another try.
  */
-export async function applyPublishedUpdateNow(): Promise<boolean> {
-  const id = await checkForUpdate();
-  if (!id) return false;
-  const { CapacitorUpdater } = await import("@capgo/capacitor-updater");
-  await CapacitorUpdater.set({ id });
-  return true;
+export async function applyPublishedUpdateNow(): Promise<"restarting" | "none" | "failed"> {
+  const check = await checkForUpdate();
+  if (check.outcome !== "ready") return check.outcome;
+  try {
+    const { CapacitorUpdater } = await import("@capgo/capacitor-updater");
+    await CapacitorUpdater.set({ id: check.id });
+  } catch (err) {
+    // Sent as an app_live_update event; the screen offers another try.
+    note("failed", { reason: `restart: ${errorText(err)}` });
+    return "failed";
+  }
+  return "restarting";
 }
 
 /** Call once per launch, after React has mounted. */

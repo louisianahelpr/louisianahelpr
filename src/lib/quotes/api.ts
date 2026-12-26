@@ -122,6 +122,11 @@ export interface NewQuoteRequest {
   zipCode: string;
   /** The poster's taxed-kind answer (jobs.tax_kind, Q2083 owner Option 1); null = none. */
   taxKind: "item_repair" | "fabric_cleaning" | "clothes_cleaning" | "clothing_alterations" | null;
+  /** JOBS-18: public URLs of the job's photos (uploadQuotePhoto + quotePhotoUrl), shown to quoters and kept on the job. */
+  photos?: string[];
+  /** JOBS-18: "Licensed Helprs only" (jobs.credential_tier: 0, 2 or 3). */
+  credentialTier?: number;
+  requirePhotoProof?: boolean;
 }
 
 /** Ask for quotes. Returns the new request's id (never null: unwrap throws first). */
@@ -141,6 +146,10 @@ export async function createQuoteRequest(r: NewQuoteRequest): Promise<string> {
       p_window_hours: r.windowHours,
       p_zip_code: r.zipCode,
       p_tax_kind: r.taxKind ?? undefined,
+      // Sent only when set, so a request without them works whichever side deploys first.
+      p_photos: r.photos?.length ? r.photos : undefined,
+      p_credential_tier: r.credentialTier || undefined,
+      p_require_photo_proof: r.requirePhotoProof === false ? false : undefined,
     }),
     (e) => rpcErrorMessage("create_quote_request", e),
   );
@@ -200,7 +209,10 @@ export async function submitJobQuote(input: {
   requestId: string;
   priceDollars: number;
   note: string;
+  /** The day and time as the poster reads it. */
   when: string;
+  /** JOBS-19: another day (and time) than the poster's; the booking uses it. Left out when the poster's works. */
+  other?: { date: string; time: string | null } | null;
   photoPaths: string[];
 }): Promise<string> {
   const id = quoteRpc(
@@ -210,6 +222,8 @@ export async function submitJobQuote(input: {
       p_note: input.note,
       p_available_note: input.when,
       p_photo_paths: input.photoPaths,
+      p_available_date: input.other?.date,
+      p_available_time: input.other?.time ?? undefined,
     }),
     (e) => rpcErrorMessage("submit_job_quote", e),
   );

@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1458,
+    "calls": 1459,
     "files": 441,
-    "rendering": 1388,
+    "rendering": 1389,
     "suppressedByPolicy": 70,
     "byKind": {
       "confirmConsequential": 65,
       "errorToast": 13,
       "successToast": 8,
       "toast": 331,
-      "toast.error": 931,
+      "toast.error": 932,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 79,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 284,
       "template": 68,
-      "dynamic": 1167,
+      "dynamic": 1168,
       "jsx": 1
     }
   },
@@ -1009,7 +1009,7 @@
     },
     {
       "file": "src/components/JobConfirmation.tsx",
-      "line": 304,
+      "line": 310,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6683,7 +6683,7 @@
     },
     {
       "file": "src/components/dashboard/BrowseTasksFeed.tsx",
-      "line": 323,
+      "line": 328,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14634,7 +14634,7 @@
     },
     {
       "file": "src/components/job-card/BackoutBanner.tsx",
-      "line": 75,
+      "line": 79,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14757,11 +14757,11 @@
     },
     {
       "file": "src/components/job-card/NudgeConfirmLink.tsx",
-      "line": 52,
+      "line": 56,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "rpcErrorMessage(\"nudge_confirm\", err) ?? userFacingError(err, \"Couldn’t send the nudge. Try again.\")"
+        "text": "rpcErrorMessage(\"nudge_confirm\", err) ?? userFacingError(err, wordInLang(\"jw.nudge.failed\", \"Couldn’t send the nudge. Try again.\"))"
       },
       "renders": true
     },
@@ -18223,7 +18223,7 @@
     },
     {
       "file": "src/components/quotes/MyQuoteCard.tsx",
-      "line": 25,
+      "line": 26,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -18233,7 +18233,7 @@
     },
     {
       "file": "src/components/quotes/MyQuoteCard.tsx",
-      "line": 28,
+      "line": 29,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18243,7 +18243,17 @@
     },
     {
       "file": "src/components/quotes/PostJobQuoteChoice.tsx",
-      "line": 212,
+      "line": 237,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "t(photosFailed === 1 ? \"postJob.m.quotePhotoFailedOne\" : \"postJob.m.quotePhotosFailed\", { n: photosFailed })"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/quotes/PostJobQuoteChoice.tsx",
+      "line": 239,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -18257,7 +18267,7 @@
     },
     {
       "file": "src/components/quotes/PostJobQuoteChoice.tsx",
-      "line": 215,
+      "line": 243,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19715,7 +19725,7 @@
     },
     {
       "file": "src/components/schedule/ScheduleChangeControl.tsx",
-      "line": 67,
+      "line": 71,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -19725,7 +19735,7 @@
     },
     {
       "file": "src/components/schedule/ScheduleChangeControl.tsx",
-      "line": 68,
+      "line": 72,
       "kind": "toast.warning",
       "title": {
         "form": "dynamic",
@@ -19735,11 +19745,11 @@
     },
     {
       "file": "src/components/schedule/ScheduleChangeControl.tsx",
-      "line": 72,
+      "line": 76,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn’t update the date change. Check your connection and try again.\")"
+        "text": "userFacingError(err, wordInLang(\"jw.sc.failed\", \"Couldn’t update the date change. Check your connection and try again.\"))"
       },
       "renders": true
     },
@@ -26074,7 +26084,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/ActiveJobSection.tsx",
-      "line": 178,
+      "line": 179,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -26084,7 +26094,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/ActiveJobSection.tsx",
-      "line": 183,
+      "line": 184,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -26094,7 +26104,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/ActiveJobSection.tsx",
-      "line": 186,
+      "line": 187,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -26104,7 +26114,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/ActiveJobSection.tsx",
-      "line": 202,
+      "line": 203,
       "kind": "toast.warning",
       "title": {
         "form": "dynamic",
@@ -26583,7 +26593,7 @@
     },
     {
       "file": "src/pages/jobs/jobPage/usePageMarkFixDone.ts",
-      "line": 31,
+      "line": 33,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26593,7 +26603,7 @@
     },
     {
       "file": "src/pages/jobs/jobPage/usePageMarkFixDone.ts",
-      "line": 37,
+      "line": 39,
       "kind": "confirmConsequential",
       "title": {
         "form": "template",
@@ -30278,7 +30288,7 @@
     },
     {
       "file": "src/pages/post-job/usePostJobForm.ts",
-      "line": 864,
+      "line": 874,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -32805,7 +32815,7 @@
     },
     {
       "file": "src/pages/quotes/QuoteRequestPage.tsx",
-      "line": 128,
+      "line": 145,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -32815,7 +32825,7 @@
     },
     {
       "file": "src/pages/quotes/QuoteRequestPage.tsx",
-      "line": 205,
+      "line": 222,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -32825,7 +32835,7 @@
     },
     {
       "file": "src/pages/quotes/QuoteRequestPage.tsx",
-      "line": 209,
+      "line": 226,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -32835,7 +32845,7 @@
     },
     {
       "file": "src/pages/quotes/QuoteRequestPage.tsx",
-      "line": 214,
+      "line": 231,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -32845,7 +32855,7 @@
     },
     {
       "file": "src/pages/quotes/QuoteRequestPage.tsx",
-      "line": 217,
+      "line": 234,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -32855,7 +32865,7 @@
     },
     {
       "file": "src/pages/quotes/SendQuotePage.tsx",
-      "line": 59,
+      "line": 64,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -32869,7 +32879,7 @@
     },
     {
       "file": "src/pages/quotes/SendQuotePage.tsx",
-      "line": 63,
+      "line": 68,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -32879,7 +32889,7 @@
     },
     {
       "file": "src/pages/quotes/SendQuotePage.tsx",
-      "line": 70,
+      "line": 75,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -32889,7 +32899,7 @@
     },
     {
       "file": "src/pages/quotes/SendQuotePage.tsx",
-      "line": 78,
+      "line": 83,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

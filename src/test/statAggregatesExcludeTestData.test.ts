@@ -180,6 +180,7 @@ const ALLOWED: Record<string, string> = {
   declutter_wanted_record_match: LIMIT,
   deliver_job_match: LIMIT,
   deliver_parish_match_alert: LIMIT,
+  deliver_quote_request_alert: LIMIT,
   detect_suspicious_user_patterns: REVIEW,
   end_recurring_series: "logic: visits still booked on the one series being ended",
   expire_pending_direct_offers: PURGE,

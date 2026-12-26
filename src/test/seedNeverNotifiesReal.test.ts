@@ -217,6 +217,7 @@ function tsSites(): Site[] {
 // account (their payout, subscription, verification, warning), or an operator
 // broadcast. Anything about a JOB or a counterpart belongs in KNOWN_GAP.
 const NO_SEED_SUBJECT: Record<string, string> = {
+  "sql:deliver_quote_request_alert#1": "a new quote request, told like a new job: quote_request_announceable_to refuses a test request (NOT p_request.is_seed) and a test recipient (NOT p.is_seed) before the insert (20261226064903)",
   "sql:declutter_record_ai_check#1": "an admin alert that a sold listing failed its check: the insert is skipped when the seller is a test account (IF NOT public.is_test_subject(v_item.seller_id), 20261031152545)",
   "sql:declutter_alert_overdue_checks#1": "an admin alert that listings on sale 45+ minutes have no check: only listings with NOT i.is_seed AND NOT public.is_test_subject(i.seller_id) are counted, and none means no insert (20261101042045)",
   "sql:declutter_alert_held_listing#1": "an admin alert that listings are held for review (Q1-05, 20261203191654): returns before any insert unless the listing is NOT is_seed AND NOT public.is_test_subject(seller_id), and the listings it names pass the same test",
@@ -420,6 +421,7 @@ describe("Q137: a seed subject never notifies a real person", () => {
       "declutter_wanted_email",
       "deliver_job_match",
       "deliver_parish_match_alert",
+      "deliver_quote_request_alert", // JOBS-17 (20261226064903): beside its own row; never for a test request
       "deliver_saved_search_alert",
       "deliver_saved_search_item_alerts",
       "notify_message_recipient",

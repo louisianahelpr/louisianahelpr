@@ -64,7 +64,7 @@ describe("Q5-137", () => {
 
   it("FTU-0401: the open card keeps 'Something's not right' one tap away (More), opening the fix form", () => {
     const step = code("src/pages/posts/postedJobCard/steps/InProgressStep.tsx");
-    expect(step).toMatch(/showApprove && !job\.poster_completed_at && openRevisionSheet \?/);
+    expect(step).toMatch(/showApprove && !job\.poster_completed_at && openRevisionSheet && !onJobPage \?/);
     expect(step).toMatch(/label=\{wordInLang\("jp\.notRight", "Something's not right"\)\}/);
     const actions = code("src/pages/posts/postedJobCard/PostedJobActions.tsx");
     // JOB-496: a crew goes to the problem report first; everyone else opens the fix form.

@@ -5,7 +5,7 @@
  * string, that does not pass through formatName. Admin screens (staff see full names) and a member's own
  * name are the exceptions, each listed below with its reason.
  * Server-built notification text is a separate item (Q2292).
- * @mutate src/pages/quotes/QuoteRequestPage.tsx | {formatName(quote.quoter_name, "A member")}</p> | {quote.quoter_name \|\| "A member"}</p>
+ * @mutate src/pages/quotes/QuoteRequestPage.tsx |             {formatName(quote.quoter_name, "A member")}\n |             {quote.quoter_name \|\| "A member"}\n
  * @mutate src/components/job-card/ActivityDialogs.tsx | helperName={formatName(props.deadlineDialogApp.profiles?.full_name, "Helpr")} | helperName={props.deadlineDialogApp.profiles?.full_name ?? "Helpr"}
  * @mutate src/pages/user/ReviewsSection.tsx | Response from {formatName(profileFullName, "the Helpr")} | Response from {profileFullName}
  */

@@ -17,12 +17,13 @@ import { CheckoutSummaryRow } from "./CheckoutSummaryRow";
 import { CheckoutBudgetLine } from "./CheckoutBudgetLine";
 import { CheckoutGiftNotices } from "./CheckoutGiftNotices";
 import { recurringVisitDates } from "@/lib/recurringSchedule";
-import { hasTaxableLine } from "@/lib/salesTax";
+import { asksTaxKind, hasTaxableLine } from "@/lib/salesTax";
 import { taxedWork, taxNoteWords } from "./taxedWorkLabel";
 import { useStripeSalesTax } from "@/hooks/useStripeSalesTax";
 import { CheckoutGlanceCard } from "./CheckoutGlanceCard";
 import type { CheckoutStepProps } from "./checkoutStepProps";
 import { HelprActivityNote } from "./HelprActivityNote";
+import { TaxKindQuestion, type JobTaxKind } from "@/components/postjob/detailsSection/TaxKindQuestion";
 import { QuoteAskButton } from "@/components/quotes/QuoteAskButton";
 import "@/lib/i18n/enPostJob";
 import { useRef, useState } from "react";
@@ -35,6 +36,7 @@ export function CheckoutStep({
   categoryLabel,
   category,
   taxKind = null,
+  setTaxKind,
   imagePreviews,
   scopeVideoUrl,
   streetAddress,
@@ -168,6 +170,14 @@ export function CheckoutStep({
         crewSize={isGroupJob ? helpersNeeded : 1} onEdit={onEditRow} offerToHelperName={offerToHelperName} offerResponseHours={offerResponseHours} />
 
       <HelprActivityNote activity={helprActivity} />
+
+      {/* Q2083 (owner Option 1): the poster says whether the job fixes a movable item, cleans carpet, rugs, furniture or
+          clothes, or alters clothes, the work Louisiana taxes (La. R.S. 47:301.3 items 5 and 7; jobs.tax_kind). Asked only
+          where that can be true (owner 2026-11-06, asksTaxKind). FTU-1723: here, above the total it changes. */}
+      {setTaxKind && asksTaxKind(category) && (
+        <TaxKindQuestion category={category} taxKind={(taxKind ?? null) as JobTaxKind | null}
+          setTaxKind={(next) => { setTaxKind(next); if (confirmed) setConfirmed(false); }} />
+      )}
 
       {quoteAsk ? <QuoteAskButton {...quoteAsk} underAge={underAge} /> : <>
       <div className="rounded-2xl liquid-glass overflow-hidden">

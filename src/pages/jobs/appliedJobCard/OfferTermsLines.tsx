@@ -10,6 +10,7 @@
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobsHelpr";
 import "@/lib/i18n/enCardLines";
+import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { jobDayLabel } from "@/lib/jobDateWindow";
 import { recurringVisitDates } from "@/lib/recurringSchedule";
 import { SeriesTermsLine } from "@/components/series/SeriesTermsLine";
@@ -71,6 +72,8 @@ export function OfferHeadline({ job, posterFirst, direct, seriesLine, payoutLabe
 
 /** FTU-0320: what accepting commits the Helpr to, said before the tap. */
 export function OfferCommitNote({ job }: { job: OfferJob }) {
+  // JOBS-01: the ID check is named only while it is switched on (PaymentHeldDialog, AwardGateDialog read the same).
+  const idCheckOn = useIdentityCheckOnStore();
   const when = whenLabel(job);
   const visits = visitCount(job);
   const booked = visits > 1
@@ -78,7 +81,7 @@ export function OfferCommitNote({ job }: { job: OfferJob }) {
     : when ? t("jh.offer.ifAccept", { when }) : "";
   return (
     <p data-offer-commit="" className="font-sans text-ds-13 leading-snug text-muted-foreground">
-      {[booked, t("jh.offer.next"), t("jh.offer.rules")].filter(Boolean).join(" ")}
+      {[booked, t(idCheckOn ? "jh.offer.next" : "jh.offer.nextNoId"), t("jh.offer.rules")].filter(Boolean).join(" ")}
     </p>
   );
 }

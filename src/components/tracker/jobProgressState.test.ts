@@ -124,7 +124,7 @@ describe("jobProgress (the one tracker)", () => {
     expect(poster({ status: "in_progress", helper_id: JO, helper_on_the_way_at: "t" })).toMatchObject({ stage: 4, waitingOnYou: false, next: "Jolie is on the way" });
     expect(helpr({ status: "in_progress", helper_id: ME, helper_on_the_way_at: "t" })).toMatchObject({ stage: 4, waitingOnYou: true });
     // Confirming arrival is the poster's move.
-    expect(poster({ status: "in_progress", helper_id: JO, helper_on_the_way_at: "t", helper_arrived_at: "t" })).toMatchObject({ stage: 5, waitingOnYou: true, next: "Jolie arrived. Confirm they've arrived" });
+    expect(poster({ status: "in_progress", helper_id: JO, helper_on_the_way_at: "t", helper_arrived_at: "t" })).toMatchObject({ stage: 5, waitingOnYou: true, next: "Jolie arrived. Confirm it so they can start" });
     // The Helpr's card asks for the before photo here (beforePhotoIsThePrimary): their move, so the bar says so too.
     expect(helpr({ status: "in_progress", helper_id: ME, helper_on_the_way_at: "t", helper_arrived_at: "t" })).toMatchObject({ stage: 5, waitingOnYou: true });
   });

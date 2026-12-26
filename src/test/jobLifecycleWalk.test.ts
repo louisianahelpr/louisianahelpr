@@ -75,7 +75,7 @@ describe("one job, start to finish, both sides", () => {
     expect(poster(j, now)).toEqual({ tab: "waiting", line: "Lexi is on the way" });
     const r = posterConfirmationRung(j, "in_progress", now)!;
     expect([r.action, r.enabled, r.waiting]).toEqual(["arrival", false, true]);
-    expect(r.reason).toMatch(/You'll confirm once they say they've arrived/);
+    expect(r.reason).toMatch(/We'll ask you to confirm only if their phone can't show they're there/);
   });
 
   it("8 Arrived: the poster's Confirm they've arrived turns on", () => {

@@ -81,7 +81,7 @@
  * @mutate src/components/TimePickerWheel.tsx |       {!hasValue && !awaitingPeriod && ( |       {false && (
  *
  * L34 (poster): quote cards drew a blank grey circle for a quoter with no photo; "Past work photos 0 0 0" took a row.
- * @mutate src/pages/quotes/QuoteRequestPage.tsx | <UserAvatar userId={quote.quoter_id} src={quote.quoter_avatar_url} name={formatName(quote.quoter_name, "A member")} pixelSize={40} aria-hidden className="h-10 w-10 shrink-0" /> | <span aria-hidden className="h-10 w-10 shrink-0 rounded-full bg-muted" data-x={quote.quoter_id} />
+ * @mutate src/pages/quotes/QuoteRequestPage.tsx | <UserAvatar userId={quote.quoter_id} src={quote.quoter_avatar_url} name={name} pixelSize={40} aria-hidden className="h-10 w-10 shrink-0" /> | <span aria-hidden className="h-10 w-10 shrink-0 rounded-full bg-muted" data-x={quote.quoter_id} />
  * @mutate src/components/quotes/QuotesSideBySide.tsx |             {live.some((q) => (q.photo_paths ?? []).length > 0) && ( |             {true && (
  *
  * L35 (poster): /jobs/settings rows ran ~1600px wide at 1920.
@@ -353,10 +353,10 @@ describe("L34: quote cards and the side-by-side table", () => {
   it("a quoter with no photo gets the shared initials avatar; a photos row with only zeros is left out", () => {
     expect(src("src/pages/quotes/QuoteRequestPage.tsx")).toMatch(/<UserAvatar userId=\{quote\.quoter_id\} src=\{quote\.quoter_avatar_url\}/);
     const q = (id: string, photos: string[]) => ({ id, quoter_id: `u-${id}`, quoter_name: "Dana Lee", quoter_avatar_url: null, price_cents: 25000, note: "n", available_note: "Sat", photo_paths: photos, status: "pending", respond_until: null }) as never;
-    const none = render(<QuotesSideBySide quotes={[q("a", []), q("b", [])]} />);
+    const none = render(<QuotesSideBySide quotes={[q("a", []), q("b", [])]} request={{ date_needed: "2026-12-29", start_time: "09:00:00" }} />);
     expect(none.container.querySelector("[data-quotes-photos-row]")).toBeNull();
     none.unmount();
-    const some = render(<QuotesSideBySide quotes={[q("a", ["u/quotes/x.jpg"]), q("b", [])]} />);
+    const some = render(<QuotesSideBySide quotes={[q("a", ["u/quotes/x.jpg"]), q("b", [])]} request={{ date_needed: "2026-12-29", start_time: "09:00:00" }} />);
     expect(some.container.querySelector("[data-quotes-photos-row]")).not.toBeNull();
   });
 });

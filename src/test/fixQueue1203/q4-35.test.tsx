@@ -244,7 +244,7 @@ describe("Q4-35 Jobs Browse", () => {
   it("FTU-0357: desktop shows what is on (Saved ×) in the Browse strip", () => {
     const dash = readFileSync("src/pages/home/Dashboard.tsx", "utf8");
     const strip = dash.slice(dash.indexOf("const desktopBrowseEnd"), dash.indexOf("const phoneBrowseSearch"));
-    expect(strip).toMatch(/<JobActiveFilters savedOn=\{savedOnly\} onClearSaved=\{toggleSavedOnly\}\s+category=\{filters\.selectedCategory\}/);
+    expect(strip).toMatch(/<JobActiveFilters filters=\{filters\} savedOn=\{savedOnly\} onClearSaved=\{toggleSavedOnly\}\s+category=\{filters\.selectedCategory\}/);
     expect(dash).toMatch(/onClearSavedOnly: clearSavedOnly/);
   });
 

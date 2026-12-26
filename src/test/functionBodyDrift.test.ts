@@ -235,7 +235,9 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // place, right before its shop_item_variants section.
     // (2026-12-26: 37.) Audit 12-25 rewrites 23 more functions in place (20261226052717 to 20261226052723): notice words
     // with no em dash, the back-out words (respond_to_direct_offer's too), the email list, the payment text kind and the crew payout notice.
-    expect(rewritten.length).toBe(37);
+    // (2026-12-26: 36.) JOBS-02 (20261226064431) adds one condition to expire_unanswered_offers in place: an "any day this
+    // week" job whose other days come back is not "too late to hire someone else".
+    expect(rewritten.length).toBe(36);
     const copy = rewritten.filter(([, d]) => d.rewrites.some((r) => r.startsWith("20260925143327"))).map(([n]) => n);
     expect(copy.sort()).toEqual([]);
   });
@@ -258,8 +260,8 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     const e = expected.get("helper_abort_job(uuid,text)")!;
     expect(e.state).toBe("defined");
     // 20261030220537 rewrote it again (no "escrow"), keeping 20260925143327's copy; JOB-408 (20261215233411) re-creates
-    // it from that live body; JOB-417 (20261222200204) restates it with the poster's 24 hours.
-    expect(e.version).toBe("20261222200204");
+    // it from that live body; JOB-417 (20261222200204) restates it with the poster's 24 hours; JOBS-04 (20261226064431) restates its last line.
+    expect(e.version).toBe("20261226064431");
     expect(e.body).not.toContain("in escrow");
     expect(e.body).toContain("Tell the person who posted it why you can''t finish.");
     expect(e.body).not.toContain("Tell the poster why you can''t finish.");

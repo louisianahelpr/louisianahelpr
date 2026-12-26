@@ -67,7 +67,7 @@ describe("confirm-booking popup cancel link", () => {
   const confirmation = src("JobConfirmation.tsx");
 
   it("reads Cancel job", () => {
-    const link = confirmation.match(/onCantMakeIt\(\); \}\}[\s\S]*?>\s*([^<{]+?)\s*<\/InlineTextButton>/);
+    const link = confirmation.match(/onCantMakeIt\(\); \}\}[\s\S]*?>\s*\{wordInLang\("jw\.cf\.cancelJob", "([^"]+)"\)\}\s*<\/InlineTextButton>/);
     expect(link, "could not find the onCantMakeIt link in JobConfirmation.tsx; re-read it").toBeTruthy();
     expect(link![1]).toBe("Cancel job");
     expect(confirmation).not.toMatch(/See what happens/);
@@ -79,4 +79,4 @@ describe("confirm-booking popup cancel link", () => {
 // @mutate src/components/JobTrackingView.tsx | title="Mark it done?" | title="Request Your Payout?"
 // The confirm-booking hand-off link reverting to euphemism: it opens the real
 // cancel flow, so it has to say Cancel job (VN-18).
-// @mutate src/components/JobConfirmation.tsx | Cancel job | See what happens
+// @mutate src/components/JobConfirmation.tsx | wordInLang("jw.cf.cancelJob", "Cancel job") | wordInLang("jw.cf.cancelJob", "See what happens")

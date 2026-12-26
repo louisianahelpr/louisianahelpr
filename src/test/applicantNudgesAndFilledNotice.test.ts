@@ -15,8 +15,8 @@
  * Behaviour, every edge on a fixed clock, red with LH_PROOF_REVERT=1 (9 FAILED):
  *   node src/test/pglite/applicantNudgesAndFilledNotice.pglite.mjs   (26 PASS)
  *
- * @mutate supabase/migrations/20261207173930_application_notice_opens_applicants.sql |     ELSIF NEW.closed_reason IS NULL AND job_helper IS NOT NULL AND NEW.helper_id IS DISTINCT FROM job_helper |     ELSIF false AND NEW.closed_reason IS NULL AND job_helper IS NOT NULL AND NEW.helper_id IS DISTINCT FROM job_helper
- * @mutate supabase/migrations/20261207173930_application_notice_opens_applicants.sql | this time. Tap to see similar open jobs.';\n      v_link := '/jobs?tab=browse' \|\| CASE | this time. Tap to see similar open jobs.';\n      v_link := '/jobs?job=' \|\| NEW.job_id::text \|\| CASE
+ * @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql |     ELSIF (NEW.closed_reason IS NULL OR NEW.closed_reason = 'filled') AND job_helper IS NOT NULL AND NEW.helper_id IS DISTINCT FROM job_helper |     ELSIF false AND NEW.closed_reason IS NULL AND job_helper IS NOT NULL AND NEW.helper_id IS DISTINCT FROM job_helper
+ * @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql | this time. Tap to see similar open jobs.';\n      v_link := '/jobs?tab=browse' \|\| CASE | this time. Tap to see similar open jobs.';\n      v_link := '/jobs?job=' \|\| NEW.job_id::text \|\| CASE
  * @mutate supabase/migrations/20261030150630_applicant_nudges_and_filled_notice.sql |       HAVING min(a.created_at) <= v_now - interval '24 hours' |       HAVING min(a.created_at) <= v_now - interval '1 hours'
  * @mutate supabase/migrations/20261030150630_applicant_nudges_and_filled_notice.sql |          AND min(a.created_at) > v_now - interval '72 hours' |          AND true
  * @mutate supabase/migrations/20261030150630_applicant_nudges_and_filled_notice.sql |   IF v_hour < 8 OR v_hour >= 20 THEN |   IF false THEN
@@ -47,20 +47,20 @@ describe("UX-3: the filled notice", () => {
     expect(defs.size).toBeGreaterThan(500);
   });
 
-  it("complete_job_accept still closes the other pending applications with no closed_reason", () => {
+  it("complete_job_accept closes the other pending applications as 'filled' (JOBS-12), which reads the same notice", () => {
     const b = body("complete_job_accept");
     const close = b.match(/UPDATE public\.applications SET ([^;]*?) WHERE job_id = p_job_id AND helper_id IS DISTINCT FROM v_job\.helper_id AND status = 'pending'/);
     expect(close, "complete_job_accept's close of the other applicants").not.toBeNull();
     expect(close![1]).toContain("status = 'rejected'");
-    expect(close![1]).not.toContain("closed_reason");
+    expect(close![1]).toContain("closed_reason = 'filled'");
   });
 
   it("notify_on_application tells the other applicants kindly, with similar open jobs", () => {
     const b = body("notify_on_application");
-    expect(b).toMatch(/ELSIF NEW\.closed_reason IS NULL AND job_helper IS NOT NULL AND NEW\.helper_id IS DISTINCT FROM job_helper AND \(NEW\.decline_reason IS NULL OR btrim\(NEW\.decline_reason\) = ''\) THEN/);
+    expect(b).toMatch(/ELSIF \(NEW\.closed_reason IS NULL OR NEW\.closed_reason = 'filled'\) AND job_helper IS NOT NULL AND NEW\.helper_id IS DISTINCT FROM job_helper AND \(NEW\.decline_reason IS NULL OR btrim\(NEW\.decline_reason\) = ''\) THEN/);
     // Up to the not-picked branch: since 20261030220537 that branch sets the same browse link, and a slice to the end
     // of the body stayed green with the filled branch's link gone (found by its @mutate line, 2026-11-01).
-    const start = b.indexOf("ELSIF NEW.closed_reason IS NULL AND job_helper IS NOT NULL");
+    const start = b.indexOf("ELSIF (NEW.closed_reason IS NULL OR NEW.closed_reason = 'filled') AND job_helper IS NOT NULL");
     const end = b.indexOf("v_title := 'Not picked this time'", start);
     const branch = b.slice(start, end > start ? end : undefined);
     expect(branch).toMatch(/^[\s\S]*?v_title := 'This job was filled';/);

@@ -8,7 +8,7 @@
  * @mutate src/lib/takesApplications.ts |   if (job.status === "open") return true; |   if (job.status === "open") return job.status === "open";\n  return false;
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantNote.tsx |   const long = message.length > APPLICANT_NOTE_CLAMP_AT; |   const long = false;
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx | detail="Date, time, category or details" | detail="Budget, date, category or detail"
- * @mutate supabase/migrations/20261208035802_open_job_edit_tells_applicants_every_term.sql |     OR NEW.estimated_hours IS DISTINCT FROM OLD.estimated_hours\n |
+ * @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql |     OR NEW.estimated_hours IS DISTINCT FROM OLD.estimated_hours\n |
  * @mutate supabase/migrations/20261221211101_guests_read_no_job_photos.sql |     CASE WHEN customer_id = auth.uid() THEN description ELSE public.mask_guest_contact(description) END AS description, |     CASE WHEN CURRENT_USER = 'anon'::name THEN public.mask_guest_contact(description) ELSE description END AS description,
  * @mutate supabase/migrations/20261221211101_guests_read_no_job_photos.sql |     CASE WHEN customer_id = auth.uid() THEN description ELSE public.mask_guest_contact(description) END AS description, |     CASE WHEN CURRENT_USER = 'anon'::name THEN public.mask_guest_contact(description) ELSE description END AS description,
  */
@@ -151,7 +151,7 @@ describe("Q4-38: the database", () => {
 
   it("JOB-137: an edit to hours, materials, photo proof, crew size, the window or any term tells the applicants", () => {
     const d = defs.get("jobs_open_edit_tells_applicants");
-    expect(d?.file).toBe("20261208035802_open_job_edit_tells_applicants_every_term.sql");
+    expect(d?.file).toBe("20261226064431_backout_reopens_the_applicants.sql");
     const body = blankSqlComments(d!.stmt).replace(/\s+/g, " ");
     for (const col of ["date_window_end", "is_flexible_schedule", "estimated_hours", "materials_note", "special_requirements",
       "require_photo_proof", "helpers_needed", "requires_w9", "credential_tier", "photos", "scope_video_url"]) {

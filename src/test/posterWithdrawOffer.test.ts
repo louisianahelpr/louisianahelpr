@@ -2,8 +2,8 @@
 // @mutate supabase/functions/_shared/cardHold.ts | (fresh.status !== "accepted" \|\| fresh.helper_id !== opts.hireOf)) { | (fresh.status !== "accepted")) {
 // @mutate supabase/functions/create-payment/index.ts | directOpen ? { offerTo: user.id } : offerOpen ? { hireOf: user.id } : {}); | directOpen ? { offerTo: user.id } : {});
 // @mutate supabase/functions/card-hold-sweep/index.ts | captureCardHold(deps, job.id, direct ? {} : { hireOf: helperId }) | captureCardHold(deps, job.id)
-// @mutate supabase/migrations/20261102103429_poster_withdraws_an_offer.sql | IF FOUND AND (v_hold.state = 'capturing' | IF FOUND AND (false
-// @mutate supabase/migrations/20261102103429_poster_withdraws_an_offer.sql | REVOKE ALL ON FUNCTION public.rpc_poster_withdraw_offer(uuid) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.rpc_poster_withdraw_offer(uuid) FROM PUBLIC;
+// @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql | IF FOUND AND (v_hold.state = 'capturing' | IF FOUND AND (false
+// @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql | REVOKE ALL ON FUNCTION public.rpc_poster_withdraw_offer(uuid) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.rpc_poster_withdraw_offer(uuid) FROM PUBLIC;
 // @mutate src/pages/jobs/jobPage/useWithdrawOffer.tsx | return job.status === "open" && job.direct_offer_status === "pending"; | return false;
 // @mutate src/pages/jobs/jobPage/useWithdrawOffer.tsx | if (job.status === "accepted") return !!job.helper_id && !job.helper_confirmed_at; | if (job.status === "accepted") return !!job.helper_id;
 // @mutate src/pages/jobs/jobPage/posterPageActions.tsx | withdrawOffer.action, | null,

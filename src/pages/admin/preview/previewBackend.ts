@@ -111,7 +111,8 @@ function rpcAnswer(name: string, body: Record<string, unknown>, s: PreviewSample
       return rows.filter((r) => ids.includes(r.user_id));
     }
     case "get_my_pending_direct_offers":
-      return s.pendingOffer ? [s.pendingOffer] : [];
+      // JOBS-23: whole job rows, as the real read returns, so the hired sheet has the day ("Confirm the day before Mon, Dec 28").
+      return s.pendingOffer ? [{ ...s.job, ...s.pendingOffer }] : [];
     case "get_job_offer_targets":
       return s.offeredTo ? [{ job_id: s.jobId, offered_to_helper_id: s.offeredTo }] : [];
     case "instant_book_candidates":

@@ -7,6 +7,7 @@
 import { nextStepWords, type NextStepValue } from "@/lib/nextStepWords";
 import { getLang } from "@/lib/i18n/language";
 import { wordInLang as w } from "@/lib/i18n/inLang";
+import { jobLocalStartMs } from "../../supabase/functions/_shared/cancellationFee";
 
 export type ContinueDay = {
   id: string;
@@ -112,7 +113,8 @@ export function continueDayNextStep(
   if (row.new_date && louisianaToday(o.now ?? new Date()) > row.new_date) {
     return { who: "you", text: w("cd.passed", "The new day passed"), by: w("cd.passedHelpr", "mark it done or ask for another day") };
   }
-  return row.helper_confirmed_at
+  // JOBS-14: once the day's check-in opens there is nothing left to confirm; the tracker's own button leads.
+  return !continueDayToConfirm(row, o.now)
     ? { who: "info", text: w("cd.setFor", `You're set for ${when}`, { when }), by: w("cd.markWhenFinish", "mark it done when you finish") }
     : // Area 08 L7 (design audit 11-18): "continuing Wed, Nov 11" read as half a sentence. The day it is for, plainly.
       // Not "Day 2": a job can continue more than once and the row carries no day number.
@@ -139,6 +141,20 @@ function louisianaToday(now: Date): string {
  */
 export function continueDayAhead(row: ContinueDay | null | undefined, now: Date = new Date()): boolean {
   return !!row && row.status === "set" && !!row.new_date && louisianaToday(now) < row.new_date;
+}
+
+/** The new day's check-in ("I'm on my way") opens this long before its start: the server's continue_day_not_yet. */
+const CHECK_IN_OPENS_MS = 2 * 60 * 60 * 1000;
+
+/**
+ * JOBS-14: "Confirm I'll be there" is asked only until the day's own check-in opens (2 hours before the start). From
+ * then on the tracker's real step leads (I'm on my way, I've arrived, Mark it done). It used to stay the only button
+ * for weeks after the day had gone; the server now refuses it once the start has passed (continue_day_passed).
+ */
+export function continueDayToConfirm(row: ContinueDay | null | undefined, now: Date = new Date()): boolean {
+  if (!row || row.status !== "set" || row.helper_confirmed_at) return false;
+  const start = jobLocalStartMs(row.new_date, row.new_start_time);
+  return !Number.isFinite(start) || now.getTime() < start - CHECK_IN_OPENS_MS;
 }
 
 /**

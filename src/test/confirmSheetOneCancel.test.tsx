@@ -6,9 +6,9 @@
  * Red first (2026-10-28) against origin/main 6b3206e2bd: "Cancel" + "Cancel job" both rendered,
  * "Yes, I Confirm", and "Scheduled for Thursday, October 22, 2037".
  *
- * @mutate src/components/JobConfirmation.tsx | onClick={() => setShowConfirmDialog(false)}>Not now</DialogSecondaryAction> | onClick={() => setShowConfirmDialog(false)}>Cancel</DialogSecondaryAction>
- * @mutate src/components/JobConfirmation.tsx | : isOwner ? "Yes, it's still on" : "Yes, I'll be there"} | : isOwner ? "Yes, I confirm" : "Yes, I confirm"}
- * @mutate src/components/JobConfirmation.tsx | <DialogHero title={isOwner ? "Confirm the job is still on" : "Confirm you'll be there"} /> | <DialogHero title="Commit to this job?" />
+ * @mutate src/components/JobConfirmation.tsx | onClick={() => setShowConfirmDialog(false)}>{wordInLang("jw.cf.notNow", "Not now")}</DialogSecondaryAction> | onClick={() => setShowConfirmDialog(false)}>Cancel</DialogSecondaryAction>
+ * @mutate src/components/JobConfirmation.tsx | : wordInLang("jw.cf.yesHelpr", "Yes, I'll be there")} | : "Yes, I confirm"}
+ * @mutate src/components/JobConfirmation.tsx | <DialogHero title={isOwner ? wordInLang("jw.cf.titlePoster", "Confirm the job is still on") : wordInLang("jw.cf.titleHelpr", "Confirm you'll be there")} /> | <DialogHero title="Commit to this job?" />
  * @mutate src/components/jobConfirmationWords.ts | const at = timeLabel && timeLabel !== FLEXIBLE_TIME_LABEL ? | const at = false && timeLabel !== FLEXIBLE_TIME_LABEL ?
  * @mutate src/components/JobConfirmation.tsx | {jobTitle?.trim() && ( | {false && (
  * @mutate src/pages/jobs/appliedJobCard/HelperTrackerPanel.tsx |       jobTitle={job.title}\n      jobId={app.job_id} |       jobId={app.job_id}

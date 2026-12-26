@@ -16,14 +16,14 @@
 // @mutate supabase/migrations/20261007051854_series_claim_is_an_accept.sql |           AND TG_OP = 'UPDATE' AND OLD.helper_id IS DISTINCT FROM NEW.helper_id); |           AND false);
 // @mutate supabase/migrations/20261027185146_card_hold_at_post.sql |   INSERT INTO public.job_accept_pending (job_id, helper_id)\n  VALUES (p_job_id, v_uid) |   PERFORM 1; -- (job_id, helper_id)\n  -- VALUES (p_job_id, v_uid)
 // @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |                ELSE public.complete_job_accept(r.job_id) END) THEN |                ELSE false END) THEN
-// @mutate supabase/migrations/20261215234942_series_date_holders_keep_the_series.sql |     v_name \|\| ' accepted your offer', |     'Offer update',
+// @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql |     v_name \|\| ' accepted your offer', |     'Offer update',
 // @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |       v_setup_unfinished := public.helper_accept_block_reason(v_locked.helper_id) IS NOT NULL | v_setup_unfinished := false
 // @mutate supabase/migrations/20261222200203_no_show_poster_has_24_hours.sql |     RAISE EXCEPTION 'helper_never_accepted'\n      USING HINT = 'This Helpr never accepted the offer |     RAISE NOTICE 'helper_never_accepted'\n      USING HINT = 'This Helpr never accepted the offer
 // @mutate supabase/migrations/20261012184444_offer_free_to_refuse.sql |      OR v_job_status IS DISTINCT FROM 'accepted'\n     OR v_job_confirmed IS NOT NULL THEN |      OR false THEN
 // @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |     EXCEPTION WHEN OTHERS THEN\n      -- A seed/E2E job logs under the '-seed' source, which |     EXCEPTION WHEN division_by_zero THEN\n      -- A seed/E2E job logs under the '-seed' source, which
 // @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |   IF NEW.ban_status IN ('banned', 'temp_banned', 'permanently_banned') |   IF false AND NEW.ban_status IN ('banned', 'temp_banned', 'permanently_banned')
 // @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |               (j.status = 'accepted' AND j.helper_id = p.helper_id) |               (j.status = 'accepted')
-// @mutate supabase/migrations/20261215234942_series_date_holders_keep_the_series.sql |      AND public.job_payment_is_funded(payment_status::text) |      AND true
+// @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql |      AND public.job_payment_is_funded(payment_status::text) |      AND true
 // @mutate supabase/migrations/20261027185146_card_hold_at_post.sql |     RAISE EXCEPTION 'job_not_funded'; |     RAISE NOTICE 'job_not_funded';
 // @mutate supabase/migrations/20261027185146_card_hold_at_post.sql |   PERFORM 1 FROM public.profiles WHERE user_id = v_uid FOR SHARE; |   PERFORM 1;
 // @mutate src/components/job-card/activityActions/useOfferHandlers.ts | supabase.rpc("accept_job_offer", { p_job_id: app.job_id }) | supabase.rpc("accept_job_offer_retired", { p_job_id: app.job_id })
@@ -36,7 +36,7 @@
 // @mutate supabase/migrations/20261027185146_card_hold_at_post.sql | AND public.job_offer_cutoff(v_job.date_needed, v_job.start_time) <= now() THEN\n    RETURN 'job_date_has_passed'; | AND public.job_offer_cutoff(v_job.date_needed, v_job.start_time) <= now() - interval '1 day' THEN\n    RETURN 'job_date_has_passed';
 // @mutate supabase/migrations/20261003214350_direct_offer_accept_works_like_an_offer.sql | DROP POLICY IF EXISTS "Targeted helper can respond to direct offer" ON public.jobs; | SELECT 1;
 // @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |       JOIN public.job_accept_pending p ON p.job_id = e.id |       JOIN public.job_accept_pending p ON false
-// @mutate supabase/migrations/20261207173930_application_notice_opens_applicants.sql |   IF TG_OP = 'INSERT' AND NEW.status = 'pending' THEN |   IF TG_OP = 'INSERT' THEN
+// @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql |   IF TG_OP = 'INSERT' AND NEW.status = 'pending' THEN |   IF TG_OP = 'INSERT' THEN
 // @mutate supabase/migrations/20261209203135_unhireable_paid_booking_refunds_and_tells_poster.sql |   PERFORM 1 FROM public.profiles WHERE user_id = auth.uid() FOR SHARE; |   PERFORM 1;
 // @mutate supabase/migrations/20261103075222_offer_closed_on_cancel.sql |     NEW.direct_offer_status := 'expired';\n  -- Q2011 |     NULL;\n  -- Q2011
 // @mutate supabase/migrations/20261102110120_hire_offer_pending_accept_cleared_on_reopen.sql |             AND NEW.offered_to_helper_id IS NOT DISTINCT FROM p.helper_id AND NEW.direct_offer_status IS NOT DISTINCT FROM 'pending')); |             AND false));
@@ -146,7 +146,7 @@ describe("the database: Hire is an offer, Accept completes after setup (Q1180)",
     // JOB-501 (20261215234942): a Helpr holding a future date or a date offer of the series is kept (two NOT EXISTS).
     // Linear match (CodeQL js/redos flagged the nested repeat): the WHERE up to 'pending', then the rest of the
     // statement may hold only those NOT EXISTS clauses (and comment lines), nothing that widens the reject.
-    const rejectOthers = body("complete_job_accept").match(/UPDATE public\.applications\s+SET status = 'rejected', updated_at = now\(\)\s+WHERE job_id = p_job_id\s+AND helper_id IS DISTINCT FROM v_job\.helper_id\s+AND status = 'pending'([^;]*);/);
+    const rejectOthers = body("complete_job_accept").match(/UPDATE public\.applications\s+(?:--[^\n]*\s+)?SET status = 'rejected', closed_reason = 'filled', updated_at = now\(\)\s+WHERE job_id = p_job_id\s+AND helper_id IS DISTINCT FROM v_job\.helper_id\s+AND status = 'pending'([^;]*);/);
     expect(rejectOthers).not.toBeNull();
     const extraClauses = (rejectOthers?.[1] ?? "").replace(/--[^\n]*/g, "").split(/\bAND NOT EXISTS\b/);
     expect(extraClauses[0].trim()).toBe("");

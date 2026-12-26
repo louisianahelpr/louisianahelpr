@@ -214,7 +214,7 @@ describe("Q1-12 review round: FTU-1436 / FTU-1701", () => {
     // FTU-0260: the message box opens from its link.
     fireEvent.click(screen.getByRole("button", { name: /Add a message/ }));
     fireEvent.change(screen.getByLabelText("Message to Helpr (optional)"), { target: { value: "Gate code is 4412, see you Tuesday." } });
-    fireEvent.click(screen.getByRole("button", { name: "Hire Andre" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send offer" }));
     await waitFor(() => expect(refused).toHaveBeenCalled());
     // FTU-0741: the ID refusal closes this sheet (the ID sheet is the one thing on screen); the typed words are kept.
     await waitFor(() => expect(readOfferDraft("app-1")).toEqual({ message: "Gate code is 4412, see you Tuesday.", hours: "24" }));
@@ -240,7 +240,7 @@ describe("Q1-12 review round: FTU-1436 / FTU-1701", () => {
     sheet(sent);
     await screen.findByDisplayValue("Gate code is 4412, see you Tuesday.");
     expect(readOfferDraft("app-1")?.message).toBe("Gate code is 4412, see you Tuesday.");
-    fireEvent.click(screen.getByRole("button", { name: "Hire Andre" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send offer" }));
     // The send went out, and then the draft is gone (it was there before the tap).
     await waitFor(() => {
       expect(sent).toHaveBeenCalledWith(12, "Gate code is 4412, see you Tuesday.");
@@ -265,7 +265,7 @@ describe("Q1-12 review round: FTU-1436 / FTU-1701", () => {
     const onClose = vi.fn();
     const refused = vi.fn(async () => { throw new Error("Verify your ID with Stripe before you send an offer. It takes about 2 minutes, once. Then send it again."); });
     render(<MemoryRouter><IdentityCheckHost /><ResponseDeadlineDialog open helperName="Andre" onConfirm={refused} onClose={onClose} draftKey="app-1" job={{ id: "job-1" }} /></MemoryRouter>);
-    const hire = await screen.findByRole("button", { name: "Verify ID and hire Andre" });
+    const hire = await screen.findByRole("button", { name: "Verify ID and send offer" });
     fireEvent.click(hire);
     await waitFor(() => expect(onClose).toHaveBeenCalled());
     expect(screen.queryByText(/Couldn't send/)).toBeNull();
@@ -277,14 +277,14 @@ describe("Q1-12 review round: FTU-1436 / FTU-1701", () => {
     h.idRow = { idv_status: "verified", is_seed: false };
     render(<MemoryRouter><ResponseDeadlineDialog open helperName="Andre" onConfirm={vi.fn(async () => {})} onClose={vi.fn()} draftKey="app-2" /></MemoryRouter>);
     await settle();
-    expect(screen.getByRole("button", { name: "Hire Andre" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Send offer" })).toBeTruthy();
     cleanup();
 
     // The ID sheet cannot open (switched off on this page): the words stay in the sheet, which stays open.
     setIdentityCheckOn(false);
     const onClose2 = vi.fn();
     render(<MemoryRouter><ResponseDeadlineDialog open helperName="Andre" onConfirm={refused} onClose={onClose2} draftKey="app-3" /></MemoryRouter>);
-    fireEvent.click(screen.getByRole("button", { name: "Hire Andre" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send offer" }));
     await screen.findByText(/Verify your ID with Stripe/);
     expect(onClose2).not.toHaveBeenCalled();
   });
@@ -334,12 +334,12 @@ describe("Q1-12 review round: FTU-1436 / FTU-1701", () => {
     const sheet = (onConfirm: () => Promise<void>) =>
       render(<MemoryRouter><ResponseDeadlineDialog open helperName="Andre" onConfirm={onConfirm} onClose={vi.fn()} draftKey="app-1" job={{ id: "job-1" }} /></MemoryRouter>);
     sheet(vi.fn(async () => { throw new Error("That Helpr took another job."); }));
-    fireEvent.click(screen.getByRole("button", { name: "Hire Andre" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send offer" }));
     await screen.findByText(/took another job/);
     expect(readOfferResume()).toBeNull();
     cleanup();
     sheet(vi.fn(async () => { throw new Error("Verify your ID with Stripe before you send an offer. It takes about 2 minutes, once. Then send it again."); }));
-    fireEvent.click(screen.getByRole("button", { name: "Hire Andre" }));
+    fireEvent.click(screen.getByRole("button", { name: "Send offer" }));
     await waitFor(() => expect(readOfferResume()).toEqual({ jobId: "job-1", applicationId: "app-1" }));
     act(() => closeIdentityCheck());
     cleanup();

@@ -69,10 +69,10 @@ describe("a Helpr can suggest another day/time; hiring them agrees to it (owner 
     const en = read("src/lib/i18n/enJobPoster.ts");
     expect(en).toContain(`"jp.hire.agreeTitle": "Since you're hiring {name}, you're also agreeing to their suggested time:",`);
     expect(en).toMatch(/"jp\.hire\.movesTo": "[^"]*It keeps the new time even if they don't accept\."/);
-    // FTU-0741: an unverified poster's first offer reads "Verify ID and hire" between the two.
-    expect(dlg).toMatch(/suggestedTime \? t\("jp\.hire\.agreeHire", \{ name: them \}\) : posterIdFirst \? t\("jp\.hire\.verifyHire", \{ name: them \}\) : t\("jp\.hire\.title", \{ name: them \}\)/);
-    expect(en).toContain(`"jp.hire.agreeHire": "Agree and hire {name}",`);
-    expect(en).toContain(`"jp.hire.verifyHire": "Verify ID and hire {name}",`);
+    // FTU-0741: an unverified poster's first offer reads "Verify ID and send offer" (FTU-1717: it is an offer) between the two.
+    expect(dlg).toMatch(/suggestedTime \? t\("jp\.hire\.agreeHire", \{ name: them \}\) : posterIdFirst \? t\("jp\.hire\.verifyHire", \{ name: them \}\) : t\("jp\.hire\.send"\)/);
+    expect(en).toContain(`"jp.hire.agreeHire": "Agree and send offer",`);
+    expect(en).toContain(`"jp.hire.verifyHire": "Verify ID and send offer",`);
     const mount = read("src/components/job-card/ActivityDialogs.tsx");
     expect(mount).toMatch(/suggestedTime=\{\s*props\.deadlineDialogApp\.suggested_date/);
   });

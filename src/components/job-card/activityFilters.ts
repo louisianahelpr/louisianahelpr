@@ -309,6 +309,7 @@ function posterMoveDueWhileInProgress(
     helper_completed_at?: string | null;
     helper_on_the_way_at?: string | null;
     helper_arrived_at?: string | null;
+    helper_arrival_verified_at?: string | null;
     helper_arrival_near_miss_at?: string | null;
     poster_confirmed_arrival_at?: string | null;
     poster_confirmed_working_at?: string | null;
@@ -320,7 +321,8 @@ function posterMoveDueWhileInProgress(
   if (j.is_group_job) return !!j.crew_poster_move_due;
   if (j.helper_completed_at) return false;
   // Confirm arrival: the Helpr says they are there (or their tap just missed the geofence) and the poster has not confirmed.
-  if (!j.poster_confirmed_arrival_at && (j.helper_arrived_at || arrivalNearMissWithin12h(j, now.getTime()))) return true;
+  // JOB-269: not one their phone already proved (helper_arrival_verified_at): nothing waits on the poster then.
+  if (!j.poster_confirmed_arrival_at && !j.helper_arrival_verified_at && (j.helper_arrived_at || arrivalNearMissWithin12h(j, now.getTime()))) return true;
   // On the way, at the job, or working: the Helpr's move.
   if (j.helper_on_the_way_at || j.helper_arrived_at || j.poster_confirmed_arrival_at || j.poster_confirmed_working_at) return false;
   // Started by the clock with no check-in: the poster's Report no-show, once it opens. F284 (owner 11-11): a timed
@@ -359,6 +361,7 @@ export function postedActivityBucket(
     crew_poster_move_due?: boolean | null;
     helper_on_the_way_at?: string | null;
     helper_arrived_at?: string | null;
+    helper_arrival_verified_at?: string | null;
     helper_arrival_near_miss_at?: string | null;
     poster_confirmed_arrival_at?: string | null;
     poster_confirmed_working_at?: string | null;

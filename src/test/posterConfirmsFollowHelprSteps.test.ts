@@ -29,7 +29,7 @@ describe("the poster's confirms follow the Helpr's steps", () => {
     const r = posterConfirmationRung(job({ helper_on_the_way_at: T }), "in_progress")!;
     expect(r.enabled).toBe(false);
     expect(r.waiting).toBe(true);
-    expect(r.reason).toMatch(/You'll confirm once they say they've arrived/);
+    expect(r.reason).toMatch(/We'll ask you to confirm only if their phone can't show they're there/);
   });
   it("arrived: it turns on", () => {
     expect(posterConfirmationRung(job({ helper_on_the_way_at: T, helper_arrived_at: T }), "in_progress")!.enabled).toBe(true);

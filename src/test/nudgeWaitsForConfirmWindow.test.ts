@@ -2,7 +2,7 @@
  * JOB-247 (Jobs deep audit 12-03): nudge_confirm sent "Please confirm" before the confirm window opened.
  * Behaviour (real Postgres): src/test/pglite/nudgeWaitsForConfirmWindow.pglite.mjs (2 PASS; skip FAILs W1).
  *
- * @mutate src/components/job-card/NudgeConfirmLink.tsx |   not_open: "You can nudge once confirming opens", |
+ * @mutate src/components/job-card/NudgeConfirmLink.tsx |   not_open: () => wordInLang("jw.nudge.not_open", "You can nudge once confirming opens"), |
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -19,6 +19,6 @@ describe("JOB-247: no nudge before the confirm window", () => {
   });
 
   it("the link says it in words", () => {
-    expect(readFileSync(resolve(ROOT, "src/components/job-card/NudgeConfirmLink.tsx"), "utf8")).toContain('not_open: "You can nudge once confirming opens"');
+    expect(readFileSync(resolve(ROOT, "src/components/job-card/NudgeConfirmLink.tsx"), "utf8")).toContain('not_open: () => wordInLang("jw.nudge.not_open", "You can nudge once confirming opens")');
   });
 });

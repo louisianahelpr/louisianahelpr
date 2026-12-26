@@ -21,7 +21,7 @@
  * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts | tone: "secondary", note: t("jp.noShowNote") } | tone: "secondary" }
  * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts | , note: t("jp.shareMyJobNote") } | }
  * @mutate src/pages/posts/postedJobCard/posterFaceAction.ts | shareLabel: opensSheet ? t("jp.shareJob") : t("jp.shareMyJob"), | shareLabel: opensSheet ? t("jp.shareJob") : t("jp.copyJobLink"),
- * @mutate src/components/job-card/jobStatusLine.ts | const runningLate = id === "overdue_no_show" && !!job.helper_on_the_way_at && !job.helper_arrived_at; | const runningLate = false;
+ * @mutate src/components/job-card/jobStatusLine.ts |   const runningLate = posterHelprRunningLate(id, job, now); |   const runningLate = false;
  * @mutate src/components/job-card/jobStatusLine.ts | : lateNamed ? lateNamed : helperName ? | : helperName ?
  */
 import { readFileSync } from "node:fs";
@@ -267,13 +267,13 @@ describe("fix queue 12-03 Q3-30", () => {
   // The fixed clock and the job's day sit ten years out, so the day can never age from future to past
   // (jobDayFixtureTimezone); late October is daylight time in 2036 as in 2026.
   it("V-122: a Helpr on the way who hasn't arrived past the start is running late on the card line, never a no-show", async () => {
-    const NOW = new Date("2036-10-29T15:50:00Z");
+    const NOW = new Date("2036-10-29T12:50:00Z"); // 7:50 AM the morning after an 11 PM job
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(NOW);
     try {
       const job = {
         id: "job-late", customer_id: "poster-1", helper_id: "eli-1", title: "Mow", status: "in_progress",
-        payment_status: "held", date_needed: "2036-10-26", start_time: "10:15:00", is_flexible_schedule: false,
+        payment_status: "held", date_needed: "2036-10-28", start_time: "23:00:00", is_flexible_schedule: false,
         helper_confirmed_at: "2036-10-24T12:00:00Z", helper_dayof_confirmed_at: "2036-10-26T13:00:00Z", poster_confirmed_at: "2036-10-26T13:00:00Z",
         helper_on_the_way_at: "2036-10-26T15:00:00Z", helper_arrived_at: null, poster_confirmed_arrival_at: null,
         poster_confirmed_working_at: null, helper_completed_at: null, is_group_job: false,
@@ -287,8 +287,11 @@ describe("fix queue 12-03 Q3-30", () => {
       for (const l of [named, plain]) expect(l.detail).not.toMatch(/didn't show up/);
       // A Helpr who never set out is still a no-show.
       const never = { ...job, helper_on_the_way_at: null } as unknown as Job;
-      expect(posterStatusLine(never, 0, NOW, undefined, false, "Eli Broussard").detail).toBe("Eli didn't show up");
-      expect(posterStatusLine(never, 0, NOW, undefined, false, null).detail).toBe("Your Helpr didn't show up");
+      expect(posterStatusLine(never, 0, NOW, undefined, false, "Eli Broussard").detail).toBe("Did Eli show up?");
+      expect(posterStatusLine(never, 0, NOW, undefined, false, null).detail).toBe("Did your Helpr show up?");
+      // JOBS-15 (audit 12-25): and so is one still "on the way" days later.
+      const days = { ...job, date_needed: "2036-10-26" } as unknown as Job;
+      expect(posterStatusLine(days, 0, NOW, undefined, false, "Eli Broussard").detail).toBe("Did Eli show up?");
       // Spanish.
       setLang("es");
       await ensureLangLoaded();

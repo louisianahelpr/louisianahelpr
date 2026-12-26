@@ -23,6 +23,8 @@ import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { report } from "@/lib/errorLogger";
 import { rpcErrorCode } from "@/lib/lifecycleErrors";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { getLang, useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobWorking";
 import { recordConfirmInActivityCache } from "@/lib/confirmActivityCache";
 import { JobStepRowSlot } from "@/components/job-card/jobStepRow";
 import { confirmOpensWords } from "@/components/job-card/confirmationOpensClock";
@@ -34,9 +36,9 @@ import { takeFaceAction } from "@/components/job-card/faceActionRequest";
 import { posterConfirmWarning } from "./posterConfirmWarning";
 
 /** The Helpr's day-before step, on its button (owner, 2026-10-08). */
-const HELPER_CONFIRM_LABEL = "Confirm you'll be at the job";
+const helperConfirmLabel = () => wordInLang("jw.cf.helprBtn", "Confirm you'll be at the job");
 /** The poster's day-before confirm, in full: the button shows "Confirm" (owner 11-01, pairLabel.ts buttonLabel). */
-const POSTER_CONFIRM_LABEL = "Confirm it's still on";
+const posterConfirmLabel = () => wordInLang("jw.cf.posterBtn", "Confirm it's still on");
 export { helperDayOfConfirmation };
 
 export function JobConfirmation({
@@ -129,6 +131,10 @@ export function JobConfirmation({
   /** JOB-633: false for a series visit or a crew job (repostsOnMissedConfirm): the sweep never reposts those. */
   reposts?: boolean;
 }) {
+  useLanguage(); // JOB-252: re-drawn in the reader's language
+  const theirName = otherFirstName || wordInLang("jw.sc.yourHelprLow", "your Helpr");
+  const theirNameCap = otherFirstName || wordInLang("jw.sc.yourHelprCap", "Your Helpr");
+  const confirmWord = wordInLang("jw.cf.confirm", "Confirm");
   const [confirming, setConfirming] = useState(false);
   const [showConfirmDialog, setShowConfirmDialog] = useState(false);
   const [localConfirmedAt, setLocalConfirmedAt] = useState<string | null>(null);
@@ -224,7 +230,7 @@ export function JobConfirmation({
         <JobStepRowSlot slot="note">
           <p className="font-sans text-ds-10" data-poster-confirm-wait-note="" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
             {/* JOB-249: confirmOpensWords names the date too when it is more than 6 days away. */}
-            You and {otherFirstName || "your Helpr"} confirm the day before. {confirmOpensWords(opensAtForNote.getTime())}
+            {wordInLang("jw.cf.bothBefore", `You and ${theirName} confirm the day before.`, { name: theirName })} {confirmOpensWords(opensAtForNote.getTime())}
           </p>
         </JobStepRowSlot>
       );
@@ -255,7 +261,7 @@ export function JobConfirmation({
               {opensWords}
             </p>
             <p className="text-ds-10 mt-0.5">
-              The day before, we ask you both to confirm you're still on.
+              {wordInLang("jw.cf.weAsk", "The day before, we ask you both to confirm you're still on.")}
             </p>
             {!isOwner && (
               <p className="text-ds-10 mt-0.5 font-semibold tabular-nums" data-confirm-by-line="">
@@ -341,7 +347,7 @@ export function JobConfirmation({
     <Dialog open={showConfirmDialog} onOpenChange={setShowConfirmDialog}>
       <DialogContent>
         {/* Plain words by role, no "commit" (owner 2026-10-31, LEAD-CONFIRM-WORDS). */}
-        <DialogHero title={isOwner ? "Confirm the job is still on" : "Confirm you'll be there"} />
+        <DialogHero title={isOwner ? wordInLang("jw.cf.titlePoster", "Confirm the job is still on") : wordInLang("jw.cf.titleHelpr", "Confirm you'll be there")} />
         <div className="space-y-3">
           {jobTitle?.trim() && (
             <p data-confirm-job-title="" className="text-ds-16 font-semibold text-foreground [overflow-wrap:anywhere]">{jobTitle.trim()}</p>
@@ -354,7 +360,7 @@ export function JobConfirmation({
             }}
           >
             <p className="text-ds-11 font-sans font-semibold uppercase tracking-[0.06em] text-muted-foreground mb-0.5">
-              Scheduled for
+              {wordInLang("jw.cf.scheduled", "Scheduled for")}
             </p>
             <p
               className="font-display font-bold leading-tight text-ds-16"
@@ -380,12 +386,12 @@ export function JobConfirmation({
         <DialogFooter>
           {/* "Not now", not "Cancel" (F11): it sat beside the job-cancel link below, two cancels
               that do very different things. */}
-          <DialogSecondaryAction onClick={() => setShowConfirmDialog(false)}>Not now</DialogSecondaryAction>
+          <DialogSecondaryAction onClick={() => setShowConfirmDialog(false)}>{wordInLang("jw.cf.notNow", "Not now")}</DialogSecondaryAction>
           <DialogPrimaryAction
             onClick={handleConfirm}
             disabled={confirming}
           >
-            {confirming ? "Confirming…" : isOwner ? "Yes, it's still on" : "Yes, I'll be there"}
+            {confirming ? wordInLang("jw.cf.confirming", "Confirming…") : isOwner ? wordInLang("jw.cf.yesPoster", "Yes, it's still on") : wordInLang("jw.cf.yesHelpr", "Yes, I'll be there")}
           </DialogPrimaryAction>
         </DialogFooter>
         {/* Distinct from Cancel: Cancel just dismisses this popup, nothing
@@ -397,7 +403,7 @@ export function JobConfirmation({
             onClick={() => { setShowConfirmDialog(false); onCantMakeIt(); }}
             className="w-full text-center text-ds-11 font-sans underline underline-offset-2 text-muted-foreground hover:text-foreground transition-colors"
           >
-            Cancel job
+            {wordInLang("jw.cf.cancelJob", "Cancel job")}
           </InlineTextButton>
         )}
       </DialogContent>
@@ -423,9 +429,9 @@ export function JobConfirmation({
       {deadlineMs > now.getTime()
         ? confirmDeadlineSentence(dateNeeded, startTime, now.getTime(), acceptedAt, reposts)
         : reposts && confirmReposts(deadlineMs, dateNeeded, startTime)
-          ? "Confirmation is past due — this job is being reposted to other Helprs."
+          ? wordInLang("jw.cf.pastRepost", "You didn't confirm in time, so this job is being reposted to other Helprs.")
           // JOB-236 (owner Q1 A): a Helpr hired inside the last 2.5 hours is never reposted.
-          : "Confirmation is past due. Tap Confirm so the person who posted it knows you're coming."}
+          : wordInLang("jw.cf.pastDue", "Confirming is past due. Tap Confirm so the person who posted it knows you're coming.")}
     </p>
   );
 
@@ -450,12 +456,12 @@ export function JobConfirmation({
         variant="primary"
         size="sm"
         onClick={() => setShowConfirmDialog(true)}
-        aria-label={newSlot ? undefined : POSTER_CONFIRM_LABEL}
+        aria-label={newSlot ? undefined : posterConfirmLabel()}
         className={confirmCtaClass}
       >
         <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
         {/* Owner 11-01: every confirm reads just "Confirm"; the full words are its name. */}
-        Confirm
+        {confirmWord}
       </Button>
     ) : null
     /* Poster confirmed: no greyed "Confirm they've arrived" here either (owner, 2026-10-21); the
@@ -464,22 +470,22 @@ export function JobConfirmation({
   // NUDGE (answer 1): while the other side still owes its confirm.
   const otherUnconfirmed = isOwner ? !helperDayOf : isHelper ? !posterConfirmedAt : false;
   const waitingWords = newSlot
-    ? `Waiting for ${otherFirstName || "your Helpr"} to confirm ${newSlot}`
-    : `Waiting on ${otherFirstName || "your Helpr"} to confirm by ${confirmByWhen(deadlineMs)}`;
+    ? wordInLang("jw.cf.waitNew", `Waiting for ${theirName} to confirm ${newSlot}`, { name: theirName, slot: newSlot })
+    : wordInLang("jw.cf.waitBy", `Waiting on ${theirName} to confirm by ${confirmByWhen(deadlineMs)}`, { name: theirName, when: confirmByWhen(deadlineMs) });
   const rescheduleNote = newSlot && !myConfirmed && (isOwner || isHelper) ? (
     <p className="font-sans text-ds-10 font-semibold" data-new-time-confirm-note="" style={{ color: "hsl(var(--ink-deep))" }}>
-      {isOwner ? `Confirm the new time, ${newSlot}` : `Confirm you'll be there ${newSlot}`}
+      {isOwner ? wordInLang("jw.cf.newPoster", `Confirm the new time, ${newSlot}`, { slot: newSlot }) : wordInLang("jw.cf.newHelpr", `Confirm you'll be there ${newSlot}`, { slot: newSlot })}
     </p>
   ) : null;
   const nudgeLine = showConfirmation && otherUnconfirmed && jobStatus === "accepted" ? (
     // The poster's one status line carries the Nudge (owner, 2026-10-21): "Waiting on Yusef to confirm, by Sat 7 AM · Nudge".
-    <NudgeConfirmLink jobId={jobId} otherLabel={isOwner ? otherFirstName || "Your Helpr" : otherFirstName || "The person who posted it"} lead={isOwner && myConfirmed ? waitingWords : isHelper && myConfirmed ? helprWaitingLead(otherFirstName) : undefined} />
+    <NudgeConfirmLink jobId={jobId} otherLabel={otherFirstName || (isOwner ? wordInLang("jw.sc.yourHelprCap", "Your Helpr") : wordInLang("jw.cf.posterCap", "The person who posted it"))} lead={isOwner && myConfirmed ? waitingWords : isHelper && myConfirmed ? helprWaitingLead(otherFirstName) : undefined} />
   ) : null;
   // The poster has answered: say what happens next, never a greyed future button (owner, 2026-10-21).
   // While the Helpr still owes theirs, the Nudge line above IS the status line ("Waiting on Yusef … · Nudge").
   const posterNextNote = isOwner && myConfirmed && !nudgeLine ? (
     <p className="font-sans text-center text-ds-10" data-poster-next-step-note="" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-      {helperDayOf ? `You're both confirmed. ${otherFirstName || "Your Helpr"} taps On my way when they leave.` : `${waitingWords}.`}
+      {helperDayOf ? wordInLang("jw.cf.both", `You're both confirmed. ${theirNameCap} taps On my way when they leave.`, { name: theirNameCap }) : `${waitingWords}.`}
     </p>
   ) : null;
 
@@ -511,7 +517,7 @@ export function JobConfirmation({
       !myConfirmed ? (
         <JobStepPrimaryButton
           icon={CheckCircle2}
-          label={newSlot ? "Confirm" : isHelper ? HELPER_CONFIRM_LABEL : POSTER_CONFIRM_LABEL}
+          label={newSlot ? confirmWord : isHelper ? helperConfirmLabel() : posterConfirmLabel()}
           onClick={() => setShowConfirmDialog(true)}
         />
       ) : null
@@ -546,22 +552,21 @@ export function JobConfirmation({
             className="font-display font-bold leading-tight text-ds-14"
             style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}
           >
-            Still on for this one?
+            {wordInLang("jw.cf.stillOn", "Still on for this one?")}
           </h3>
         </div>
         <p
           className="font-sans leading-snug text-ds-12"
           style={{ color: "hsl(var(--olivewood) / 0.85)" }}
         >
-          Tap to let the other party know it's a go.
-          {hoursUntilJob > 0 && ` Scheduled in ${urgencyText}.`}
+          {wordInLang("jw.cf.letKnow", "Tap to let the other person know it's a go.")}
         </p>
         <p
           className="font-sans text-ds-11"
           style={{ color: "hsl(var(--olivewood) / 0.8)" }}
         >
-          {jobDate.toLocaleDateString("en-US", { timeZone: JOB_TIMEZONE, weekday: "long", month: "short", day: "numeric" })}
-          {hoursUntilJob > 0 && ` · ${urgencyText} away`}
+          {jobDate.toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { timeZone: JOB_TIMEZONE, weekday: "long", month: "short", day: "numeric" })}
+          {hoursUntilJob > 0 && ` · ${wordInLang("jw.cf.away", `${urgencyText} away`, { when: urgencyText })}`}
         </p>
 
         {/* No You/Helpr Confirmed chips or receipt (owner, 2026-10-08). */}

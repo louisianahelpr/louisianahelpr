@@ -52,7 +52,7 @@ describe("a continue-day card names one step", () => {
 
   it("reproduces the finding on the list's own job: Start working over day 1's stamps", () => {
     const old = card(listed(), tr("job_confirmed"));
-    expect(old.line).toBe("Running late? Tap Start working.");
+    expect(old.line).toBe("You're at the job. Tap Start working.");
     expect(old.button).toBe("Start working");
   });
 

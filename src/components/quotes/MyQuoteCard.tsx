@@ -8,8 +8,9 @@ import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { dollars, offersOf, withdrawJobQuote, type MyJobQuote } from "@/lib/quotes/api";
+import { jobStartTimeLabel } from "@/lib/jobDate";
 import { quoteErrorMessage } from "@/lib/quotes/errors";
-import { QUOTE_STATUS_LABEL, dayLabel, timeLeft } from "./quotesUi";
+import { QUOTE_STATUS_LABEL, dayTimeLabel, timeLeft } from "./quotesUi";
 import { OfferThread, QuoteAnswerControls } from "./QuoteAnswerControls";
 
 const MINE_KEY = ["quotes", "mine"] as const;
@@ -43,7 +44,7 @@ export function MyQuoteCard({ quote }: { quote: MyJobQuote }) {
         {pending && timeLeft(quote.respond_until) ? ` · ${timeLeft(quote.respond_until)}` : ""}
       </p>
       <p className="mt-0.5 text-xs text-muted-foreground">
-        Needed {dayLabel(quote.date_needed)}
+        {quote.available_date && quote.status !== "accepted" ? `You offered ${quote.available_note}` : `Needed ${dayTimeLabel(quote.date_needed, jobStartTimeLabel(quote.start_time))}`}
         {quote.parish ? ` · ${quote.parish}` : ""}
       </p>
       <OfferThread offers={offersOf(quote.offers)} mySide="quoter" />

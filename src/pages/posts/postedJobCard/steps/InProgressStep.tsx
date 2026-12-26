@@ -1,4 +1,5 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useContext, useState } from "react";
+import { JobStepMenuContext } from "@/components/job-card/jobStepMenu";
 import { CheckCircle2, XCircle, AlertTriangle, MessageCircle, MessageSquare, Image, HelpCircle } from "lucide-react";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { JobActionChip, JobStepPrimaryButton } from "../../../../components/job-card/JobActionRow";
@@ -86,6 +87,7 @@ export function InProgressStep(ctx: PosterStepCtx) {
    * action row, which is exactly what `jobStepOneRow.test.tsx` fails on.
    */
   const [whyOpen, setWhyOpen] = useState(false);
+  const onJobPage = useContext(JobStepMenuContext) !== null;
   // Board 141 (Q2272): "Ask for a refund", behind the refund_requests switch.
   const [refundOpen, setRefundOpen] = useState(false);
   const refundsOn = useRefundsOn();
@@ -300,7 +302,8 @@ export function InProgressStep(ctx: PosterStepCtx) {
         ) : null,
         /* FTU-0401: the closed card shows "Something's not right" under Approve; once opened the card stops drawing
            that line, so the fix form stays one tap away here (More). */
-        showApprove && !job.poster_completed_at && openRevisionSheet ? (
+        /* JOBS-08: not on the job page, whose own menu lists it already (JobPage "not-right"): it was there twice. */
+        showApprove && !job.poster_completed_at && openRevisionSheet && !onJobPage ? (
           <JobActionChip
             key="notright"
             icon={AlertTriangle}

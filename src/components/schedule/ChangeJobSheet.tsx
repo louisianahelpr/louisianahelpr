@@ -6,6 +6,7 @@ import { formatJobDate } from "@/lib/dateUtils";
 import { jobStartTimeLabel, todayYmd, JOB_TIMEZONE } from "@/lib/jobDate";
 import "@/lib/i18n/enJobWorking";
 import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { useScheduleChangeAct } from "./ScheduleChangeControl";
 import { requestScheduleChange } from "@/lib/scheduleChange";
@@ -77,6 +78,7 @@ export function ChangeJobSheet({
   const tooSoon = date === startYmd && (!time || time < hourOut);
   // JOB-624: a name not loaded yet read "your gets the new time" (the callers passed "your Helpr" as a name).
   const first = helperName?.trim().split(/\s+/)[0] || null;
+  const low = first ?? wordInLang("jw.sc.yourHelprLow", "your Helpr");
   const now = [formatJobDate(dateNeeded), jobStartTimeLabel(startTime)].filter(Boolean).join(" · ");
   const unchanged = date === dateNeeded && time === (startTime ?? "").slice(0, 5);
   const card = (on: boolean) =>
@@ -94,27 +96,27 @@ export function ChangeJobSheet({
         {/* FTU-0394: the title says what the chip that opened it says. */}
         <SheetHero title={t("jw.askNewDateTimeTitle")} />
         <p className="text-ds-13 text-muted-foreground">{[jobTitle, helperName, now].filter(Boolean).join(" · ")}</p>
-        <div role="radiogroup" aria-label="What to change" className="mt-3 space-y-2">
+        <div role="radiogroup" aria-label={wordInLang("jw.cj.what", "What to change")} className="mt-3 space-y-2">
           <button type="button" role="radio" aria-checked={choice === "time"} className={card(choice === "time")} onClick={() => setChoice("time")}>
             <span aria-hidden className={`mt-1 h-4 w-4 shrink-0 rounded-full border-2 ${choice === "time" ? "border-primary bg-primary" : "border-border"}`} />
             <span className="min-w-0">
-              <span className="block text-ds-15 font-semibold">Pick a new time</span>
-              <span className="block text-ds-13 text-muted-foreground">{first ?? "Your Helpr"} gets the new time and says yes or no. Nothing is charged, and the pay stays the same.</span>
+              <span className="block text-ds-15 font-semibold">{wordInLang("jw.cj.pick", "Pick a new time")}</span>
+              <span className="block text-ds-13 text-muted-foreground">{wordInLang("jw.cj.pickBody", `${first ?? "Your Helpr"} gets the new time and says yes or no. Nothing is charged, and the pay stays the same.`, { name: first ?? wordInLang("jw.sc.yourHelprCap", "Your Helpr") })}</span>
             </span>
           </button>
           <button type="button" role="radio" aria-checked={choice === "cancel"} className={card(choice === "cancel")} onClick={() => setChoice("cancel")}>
             <span aria-hidden className={`mt-1 h-4 w-4 shrink-0 rounded-full border-2 ${choice === "cancel" ? "border-primary bg-primary" : "border-border"}`} />
             <span className="min-w-0">
-              <span className="block text-ds-15 font-semibold">Cancel the job</span>
-              <span className="block text-ds-13 text-muted-foreground">Anything that goes to your Helpr for their time is shown before you confirm.</span>
+              <span className="block text-ds-15 font-semibold">{wordInLang("jw.cj.cancel", "Cancel the job")}</span>
+              <span className="block text-ds-13 text-muted-foreground">{wordInLang("jw.cj.cancelBody", "Anything that goes to your Helpr for their time is shown before you confirm.")}</span>
             </span>
           </button>
         </div>
 
         {choice === "time" ? (
           <div className="mt-4 space-y-3">
-            <p className="text-ds-14 font-semibold">New time</p>
-            <div role="group" aria-label="New day" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide">
+            <p className="text-ds-14 font-semibold">{wordInLang("jw.cj.newTime", "New time")}</p>
+            <div role="group" aria-label={wordInLang("jw.cj.newDay", "New day")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide">
               {/* The shared chip is 40 px (board 24); this strip is thumbed sideways on a phone: size="tall" meets the 44 px floor. */}
               {days.map((d) => (
                 <FilterChip key={d} size="tall" pressed={date === d} className="shrink-0" onClick={() => setDate(d)}>
@@ -124,7 +126,7 @@ export function ChangeJobSheet({
                 </FilterChip>
               ))}
             </div>
-            <TimePickerWheel value={time} onChange={setTime} ariaLabel="New start time" />
+            <TimePickerWheel value={time} onChange={setTime} ariaLabel={wordInLang("jw.cj.newStart", "New start time")} />
             {tooSoon && (
               <p className="text-ds-13 text-muted-foreground" data-new-time-hour-out="">{t("jw.newTimeHourOut")}</p>
             )}
@@ -135,11 +137,11 @@ export function ChangeJobSheet({
                 void act(async () => {
                   await requestScheduleChange(jobId, date, time ? `${time}:00` : null);
                   onOpenChange(false);
-                  return `Sent. Nothing changes unless ${first ?? "your Helpr"} says yes.`;
+                  return wordInLang("jw.cj.sent", `Sent. Nothing changes unless ${low} says yes.`, { name: low });
                 })
               }
             >
-              {busy ? "Sending…" : `Send new time to ${first ?? "your Helpr"}`}
+              {busy ? wordInLang("jw.sending", "Sending…") : wordInLang("jw.cj.sendTo", `Send new time to ${low}`, { name: low })}
             </SheetPrimaryAction>
             </SheetFooter>
           </div>
@@ -151,7 +153,7 @@ export function ChangeJobSheet({
                 onCancelJob();
               }}
             >
-              Review cancellation
+              {wordInLang("jw.cj.review", "Review cancellation")}
             </SheetDestructiveAction>
           </SheetFooter>
         )}

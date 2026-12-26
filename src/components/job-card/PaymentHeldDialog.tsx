@@ -1,4 +1,5 @@
 import { WhatNextSheet, type WhatNextStep } from "@/components/whatNext/WhatNextSheet";
+import type { ReactNode } from "react";
 import { formatJobDate } from "@/lib/dateUtils";
 import { confirmOpensMs } from "@/lib/jobDate";
 import { APPROVAL_WINDOW_HOURS, STANDARD_PAYOUT_DAYS_AFTER_APPROVAL } from "../../../supabase/functions/_shared/escrowTiming";
@@ -32,9 +33,15 @@ export const PAYMENT_HELD_SENTENCE = "The payment is held by Louisiana Helpr unt
 /** JOB-178 (fix queue 1203 Q4-58): the sentence in the reader's language (jp.wn.heldSentence). */
 const heldSentence = () => wordInLang("jp.wn.heldSentence", PAYMENT_HELD_SENTENCE);
 
-export function PaymentHeldDialog({ side, who, onClose }: { side: PaymentHeldSide | null; who?: PaymentHeldWho | null; onClose: () => void }) {
+export function PaymentHeldDialog({ side, who, onClose, texts }: {
+  side: PaymentHeldSide | null;
+  who?: PaymentHeldWho | null;
+  onClose: () => void;
+  /** FTU-0346: the optional "Get texts" row at a Helpr's first hire (draws nothing when it isn't due). */
+  texts?: ReactNode;
+}) {
   if (side === "poster") return <PosterWhatNext who={who ?? null} onClose={onClose} />;
-  if (side === "helpr") return <HelprWhatNext who={who ?? null} onClose={onClose} />;
+  if (side === "helpr") return <HelprWhatNext who={who ?? null} onClose={onClose} texts={texts} />;
   return null;
 }
 
@@ -106,7 +113,7 @@ export function confirmIsOpen(dateNeeded: string | null | undefined, now: Date =
   return now.getTime() >= confirmOpensMs(dateNeeded);
 }
 
-function HelprWhatNext({ who, onClose }: { who: PaymentHeldWho | null; onClose: () => void }) {
+function HelprWhatNext({ who, onClose, texts }: { who: PaymentHeldWho | null; onClose: () => void; texts?: ReactNode }) {
   useLanguage(); // JOB-178 (Q4-58): the sheet's own lines in the Helpr's language (jh.hired.*; the steps are jw.hired.*)
   const name = who?.name?.trim().split(/\s+/)[0] || null;
   const idCheckOn = useIdentityCheckOnStore();
@@ -119,7 +126,9 @@ function HelprWhatNext({ who, onClose }: { who: PaymentHeldWho | null; onClose: 
       lead={<>{name ? <>{wordInLang("jh.hired.picked", `${name} picked you.`, { name })}{" "}</> : null}<span data-payment-held="">{heldSentence()}</span></>}
       steps={helprDaySteps(who, name, idCheckOn, needsId)}
       primary={{ label: wordInLang("jp.wn.gotIt", "Got it"), acknowledge: true }}
-    />
+    >
+      {texts}
+    </WhatNextSheet>
   );
 }
 

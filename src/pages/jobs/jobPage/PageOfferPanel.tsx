@@ -26,8 +26,10 @@ import type { AppliedApp } from "@/components/job-card/activityConstants";
 
 const NO_APPS: AppliedApp[] = [];
 
-export function PageOfferPanel({ jobId, onChanged, fallback }: {
+export function PageOfferPanel({ jobId, posterFirst = null, onChanged, fallback }: {
   jobId: string;
+  /** JOBS-23: "Lexi picked you" on the hired sheet; the list's row has no name until its detail read lands. */
+  posterFirst?: string | null;
   /** Re-read the page after an answer. */
   onChanged: () => void;
   /** Drawn while the Working row is read, or when it has no row for this job (never a blank card). */
@@ -40,7 +42,8 @@ export function PageOfferPanel({ jobId, onChanged, fallback }: {
     queryFn: () => fetchAppliedActivity(userId),
     enabled: !!userId,
   });
-  const app = q.data?.appliedApps.find((a) => a.job_id === jobId && !!a.job) ?? null;
+  const row = q.data?.appliedApps.find((a) => a.job_id === jobId && !!a.job) ?? null;
+  const app: AppliedApp | null = row && !row.posterName && posterFirst ? { ...row, posterName: posterFirst } : row;
   const actions = useActivityActions({
     user,
     postedJobs: [],

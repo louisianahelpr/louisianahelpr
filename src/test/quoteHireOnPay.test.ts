@@ -25,8 +25,8 @@
  * @mutate supabase/migrations/20261018155222_quote_hire_on_pay_alerts.sql |   AFTER UPDATE OF payment_status ON public.jobs | AFTER UPDATE OF status ON public.jobs
  * @mutate supabase/migrations/20261103043845_cancel_quote_request_not_found_is_404.sql |         DELETE FROM public.jobs j\n         WHERE j.id = v_req.job_id | DELETE FROM public.jobs j\n         WHERE false AND j.id = v_req.job_id
  * @mutate supabase/migrations/20261103043845_cancel_quote_request_not_found_is_404.sql |            AND j.stripe_session_id IS NULL AND j.stripe_payment_intent_id IS NULL; |            AND j.stripe_session_id IS NULL;
- * @mutate supabase/migrations/20261023120308_quote_reminders_by_email.sql |       AND q.reminder_sent_for IS DISTINCT FROM q.respond_until\n | \n
- * @mutate supabase/migrations/20261103043002_job_offers_arrival_continue_day_not_found_is_404.sql | ' for "' \|\| v_req.title \|\| '".', v_uid, true, | ' for "' \|\| v_req.title \|\| '".', v_uid, false,
+ * @mutate supabase/migrations/20261226064903_quote_requests_reach_helprs_and_keep_their_terms.sql |       AND q.reminder_sent_for IS DISTINCT FROM q.respond_until\n | \n
+ * @mutate supabase/migrations/20261226064903_quote_requests_reach_helprs_and_keep_their_terms.sql | ' for "' \|\| v_req.title \|\| '".', v_uid, true, | ' for "' \|\| v_req.title \|\| '".', v_uid, false,
  * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |     v_reason := public.direct_accept_block_reason(NEW.id, v_quoter); |     v_reason := NULL;
  * @mutate supabase/migrations/20261103043845_cancel_quote_request_not_found_is_404.sql | WHERE j.id = v_req.job_id AND j.customer_id = v_uid\n | WHERE j.id = v_req.job_id\n
  * @mutate supabase/migrations/20261021112534_block_closes_agreed_unbooked_quote.sql |   AFTER INSERT ON public.user_blocks | AFTER INSERT ON public.job_quotes
@@ -37,7 +37,7 @@
  * @mutate supabase/migrations/20261018155222_quote_hire_on_pay_alerts.sql |        AND q.quoter_id = p_helper\n |        AND true\n
  * @mutate supabase/migrations/20261021112534_block_closes_agreed_unbooked_quote.sql |        WHERE r.status = 'agreed'\n |        WHERE r.status = 'open'\n
  * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql | few single-row writes.\n  EXCEPTION WHEN OTHERS OR query_canceled THEN | few single-row writes.\n  EXCEPTION WHEN OTHERS THEN
- * @mutate supabase/migrations/20261103205121_quote_request_zip_tax_kind.sql |   v_close := LEAST(now() + make_interval(hours => v_window), v_start - interval '2 hours'); |   v_close := now() + make_interval(hours => v_window);
+ * @mutate supabase/migrations/20261226064903_quote_requests_reach_helprs_and_keep_their_terms.sql |   v_close := LEAST(now() + make_interval(hours => v_window), v_start - interval '2 hours'); |   v_close := now() + make_interval(hours => v_window);
  */
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
@@ -74,7 +74,7 @@ describe("quotes: owner answers 8-11", () => {
       "v_close := LEAST(now() + make_interval(hours => v_window), v_start - interval '2 hours');",
     );
     expect(body("respond_to_job_quote")).toMatch(
-      /IF p_action <> 'decline' AND \(\(v_req\.date_needed \+ COALESCE\(v_req\.start_time, '23:59'::time\)\) AT TIME ZONE 'America\/Chicago'\) - interval '2 hours' <= now\(\) THEN RAISE EXCEPTION 'job_start_too_soon'/,
+      /IF p_action <> 'decline' AND \(\(COALESCE\(v_q\.available_date, v_req\.date_needed\) \+ COALESCE\(v_q\.available_start_time, v_req\.start_time, '23:59'::time\)\) AT TIME ZONE 'America\/Chicago'\) - interval '2 hours' <= now\(\) THEN RAISE EXCEPTION 'job_start_too_soon'/,
     );
   });
 

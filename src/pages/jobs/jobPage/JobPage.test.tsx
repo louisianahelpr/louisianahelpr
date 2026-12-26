@@ -14,7 +14,7 @@
  * - Tracker: four steps from jobs.status; none for a Helpr just browsing.
  * The data hook is stubbed (no Supabase mock): these check what each state renders.
  *
- * @mutate src/pages/jobs/jobPage/posterPageActions.tsx | go: () => navigate(`/posts?highlight=${id}&applicants=1`) | go: () => navigate(`/posts?highlight=${id}`)
+ * @mutate src/pages/jobs/jobPage/posterPageActions.tsx |       ? { label: tr("jp.seeApplicants", { n: pending }), go: () => navigate(`/posts?highlight=${id}&applicants=1`) } |       ? { label: tr("jp.seeApplicants", { n: pending }), go: () => navigate(`/posts?highlight=${id}`) }
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |         {hasPhoto && ( |         {true && (
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |             {isHired && isSellForMeJob(job.category) && !job.helper_completed_at && hiredFace && ( |             {false && (
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |             {hasVideo && <ScopeVideo url={job.scope_video_url} />} |
@@ -862,7 +862,7 @@ describe("job page, the poster's Helpr is on the way (owner 2026-11-01)", () => 
     renderPage();
     const block = document.querySelector("[data-on-the-way]") as HTMLElement;
     await waitFor(() => expect(block.textContent).toContain("Rhonda is on the way · since Wed, Oct 28 at 8:51 AM"));
-    expect(block.textContent).toContain("You'll confirm once they say they've arrived.");
+    expect(block.textContent).toContain("We'll ask you to confirm only if their phone can't show they're there.");
     const tracker = document.querySelector("[data-job-tracker]") as HTMLElement;
     expect(block.compareDocumentPosition(tracker) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(tracker.querySelector("[data-job-progress-next]")).toBeNull();
@@ -1876,7 +1876,7 @@ describe("one row of buttons at every stage (B93)", () => {
     // The review window is IN the next-step line (owner 11-01, live Done-stage screenshot), never a second panel.
     const line = document.querySelector("[data-next-step]") as HTMLElement;
     await waitFor(() => expect(line.textContent).toMatch(/Rhonda/));
-    expect(line.textContent).toMatch(/^Next: approve Rhonda's work · 23h 5\dm left to tap Approve and release or Something's not right\. Your money stays held until you approve\.$/);
+    expect(line.textContent).toMatch(/^Next: approve Rhonda's work · 23h 5\dm left to check the work\. Tap Approve, or open More options if something's not right\. After that, Helpr support steps in\. Your money stays held until you approve\.$/);
     expect(document.querySelector("[data-approve-by]")).toBeNull();
     expect(document.body.textContent).not.toMatch(/to review — then Helpr support steps in/);
   });
@@ -2316,10 +2316,22 @@ describe("job page: couldn't finish, continue another day (owner 2026-11-01, Yus
     await pressWhenOffered("Not finished? Set a day");
     expect(await screen.findByRole("dialog", { name: "Set a day to finish" })).toBeTruthy();
     unmount();
-    continueState.row = setRow({ proposed_by: POSTER });
+    continueState.row = setRow({ new_date: jobLocalDateISO(3), proposed_by: POSTER });
     renderPage();
     fireEvent.click(await screen.findByRole("button", { name: "Confirm I'll be there" }));
     await waitFor(() => expect(continueCalls).toEqual(["confirm:c1"]));
+  });
+
+  // JOBS-14 (audit 12-25): a set day already gone kept "Confirm I'll be there" as the only button, with no way to finish.
+  // @mutate src/pages/jobs/jobPage/useContinueDayActions.tsx |     if (row && continueDayToConfirm(row)) { |     if (row?.status === "set" && !row.helper_confirmed_at) {
+  it("a set day already gone: the Helpr's row leads with the work, never 'Confirm I'll be there'", async () => {
+    continueState.row = setRow({ new_date: jobLocalDateISO(-4), proposed_by: POSTER });
+    state.job = underWay({ customer_id: POSTER, helper_id: ME, date_needed: jobLocalDateISO(-9) });
+    state.party = true;
+    renderPage();
+    await screen.findByText(/The new day passed/i);
+    await waitFor(() => expect(document.querySelector('[data-job-row="helpr"]')).toBeTruthy());
+    expect(screen.queryByRole("button", { name: "Confirm I'll be there" })).toBeNull();
   });
 
   // B118 follow-up (lead 11-01): with a SET day the bar read day 1 ("Late" on Arrived on a day that had passed).
@@ -2439,7 +2451,7 @@ describe("job page: couldn't finish, continue another day (owner 2026-11-01, Yus
 // handlers (PageOfferPanel), never by being sent off to the Working card with "See the offer".
 // @mutate src/pages/jobs/jobPage/PageOfferPanel.tsx | onHelperResponse={actions.handleHelperResponse} | onHelperResponse={() => {}}
 // @mutate src/pages/jobs/jobPage/JobPage.tsx |             {!isPoster && !hiredFace && !instantUntil && viewer.action.kind === "see_offer" && ( |             {false && (
-// @mutate src/pages/jobs/jobPage/PageOfferPanel.tsx |   const app = q.data?.appliedApps.find((a) => a.job_id === jobId && !!a.job) ?? null; |   const app = q.data?.appliedApps.find((a) => !!a.job) ?? null;
+// @mutate src/pages/jobs/jobPage/PageOfferPanel.tsx |   const row = q.data?.appliedApps.find((a) => a.job_id === jobId && !!a.job) ?? null; |   const row = q.data?.appliedApps.find((a) => !!a.job) ?? null;
 describe("JA-17: Accept and Decline on the job page", () => {
   // The panel is a lazy chunk (the job lists' JobListPage since B52). Its first import took over findBy's 1 s, so whichever test ran first
   // saw only the "See the offer" fallback. Load it once up front; each test then checks the page, not import speed.

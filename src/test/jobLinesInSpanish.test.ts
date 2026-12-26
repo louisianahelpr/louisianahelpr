@@ -8,7 +8,7 @@
  * @mutate src/components/tracker/jobProgressState.ts |   return getLang() === "es" ? "es-US" : "en-US"; |   return "en-US";
  * @mutate src/components/tracker/jobProgressState.ts | return poster ? at(1, false, "Offered", t("jl.waitAccept", { name: otherLow }), held) | return poster ? at(1, false, "Offered", `Waiting on ${otherLow} to accept the offer`, held)
  * @mutate src/components/tracker/jobProgressState.ts | if (!helprIn) return helprLate ? at(3, mine, "Confirmed", confirmWindowPassedLine(null, job), held) : atBy(3, mine, "Confirmed", t("jl.confirmYou"), | if (!helprIn) return helprLate ? at(3, mine, "Confirmed", confirmWindowPassedLine(null, job), held) : atBy(3, mine, "Confirmed", "Confirm you'll be at the job",
- * @mutate src/components/tracker/jobProgressState.ts | poster ? t("jl.arrivedPoster", { name: other }) | poster ? `${other} arrived. Confirm they've arrived`
+ * @mutate src/components/tracker/jobProgressState.ts | poster ? t("jl.arrivedPoster", { name: other }) | poster ? `${other} arrived. Confirm it so they can start`
  * @mutate src/components/tracker/jobProgressState.ts | next: t("jl.crewConfirm") }; | next: "Confirm your spot on the crew" };
  * @mutate src/components/tracker/jobProgressState.ts | (lateBy ? t("jl.onWayLate", { name: other, late: lateBy }) | (lateBy ? `${other} is on the way, ${lateBy} late`
  * @mutate src/lib/i18n/es.ts |   ...esJobLines, |
@@ -62,7 +62,7 @@ describe("F260q: the tracker's line follows the member's language", () => {
     const s = sample();
     expect(s.offered).toBe("Waiting on Yusef to accept the offer");
     expect(s.confirm).toMatchObject({ text: "Confirm you'll be at the job", by: "by Sun 8:00 AM" });
-    expect(s.arrived).toBe("Yusef arrived. Confirm they've arrived");
+    expect(s.arrived).toBe("Yusef arrived. Confirm it so they can start");
     expect(s.crew).toBe("Confirm your spot on the crew");
     expect(s.late).toBe("Yusef is on the way, 25 min late");
     expect(s.open).toBe("Open for Helprs");
@@ -76,7 +76,7 @@ describe("F260q: the tracker's line follows the member's language", () => {
     expect(s.offered).toBe("Esperando a que Yusef acepte la oferta");
     expect(s.confirm?.text).toBe("Confirme que estará en el trabajo");
     expect(s.confirm?.by).toMatch(/^antes del dom/);
-    expect(s.arrived).toBe("Yusef llegó. Confirme que llegó");
+    expect(s.arrived).toBe("Yusef llegó. Confírmelo para que pueda empezar");
     expect(s.crew).toBe("Confirme su lugar en el equipo");
     expect(s.late).toBe("Yusef va en camino, con 25 min de retraso");
     expect(s.open).toBe("Abierto para Helprs");

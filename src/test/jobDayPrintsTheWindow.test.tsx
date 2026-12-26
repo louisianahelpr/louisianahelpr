@@ -48,6 +48,8 @@ describe("Q2408: a window job's day prints as its window everywhere", () => {
       "src/lib/jobDateWindow.ts x1",
       // "Does <first day> work for you? The poster takes any day this week": the first day on purpose (Q2408).
       "src/components/dashboard/applyConfirmDialog/ApplyTimeQuestion.tsx x2",
+      // JOBS-03: a hire books the first day only; the sheet names that day and says so under it.
+      "src/components/ResponseDeadlineDialog.tsx x1",
     ].sort());
   });
 

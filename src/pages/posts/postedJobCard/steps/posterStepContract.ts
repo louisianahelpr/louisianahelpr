@@ -181,6 +181,8 @@ export interface PosterConfirmRung {
    * is not on screen (or hide the explanation of one that is).
    */
   stalled?: true;
+  /** JOB-269: an arrival the Helpr's phone already proved. The tap is offered and nothing waits on it. */
+  optional?: true;
 }
 
 /** VN-33(b): the Helpr was refused as a little too far from a pin that may be
@@ -253,7 +255,7 @@ export function posterConfirmationRung(
       label: "Confirm they've arrived",
       enabled: false,
       done: false,
-      reason: "Your Helpr is on the way. You'll confirm once they say they've arrived.",
+      reason: "Your Helpr is on the way. We'll ask you to confirm only if their phone can't show they're there.",
       gate: false,
       waiting: true,
     };
@@ -265,17 +267,21 @@ export function posterConfirmationRung(
     // booking's own `helper_confirmed_at`. With the Q1400 return above, the
     // only way this is false is a Helpr who already marked the job done, and
     // that rung stands down below.
+    // JOB-269: the server measured their phone at the job (mark_helper_arrival: poster_confirmation_required is false),
+    // so nothing waits on this tap. It stays as a button, never as the poster's next step.
+    const phoneProved = !!job.helper_arrival_verified_at;
     const enabled = arrivalClaimed && (step === "in_progress" || !!job.helper_confirmed_at) && !job.helper_completed_at;
     rung = {
       action: "arrival",
       // The two labels differ by step and always have. Reported, not silently
       // unified: "Confirm they've arrived" is the scheduled card's wording.
       // One label on both steps (owner, 2026-10-21: sentence case, the same words everywhere).
-      label: "Confirm they've arrived",
+      label: phoneProved ? "Confirm they've arrived (optional)" : "Confirm they've arrived",
       enabled,
       done: false,
       reason: null,
       gate: false,
+      ...(phoneProved ? { optional: true as const } : {}),
     };
   } else if (step === "in_progress" && !job.poster_confirmed_working_at) {
     // ONLY AFTER THE HELPR'S OWN STEP (owner, 2026-10-08, Q1571): greyed, and

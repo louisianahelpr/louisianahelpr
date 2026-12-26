@@ -12,7 +12,7 @@
  *  - in the Jobs list a job under way leads its group (Waiting), above open listings.
  *
  * @mutate src/components/job-card/activityFilters.ts |     return posterMoveDueWhileInProgress(j, now) ? "needs_you" : "waiting"; |     return "needs_you";
- * @mutate src/components/job-card/activityFilters.ts |   if (!j.poster_confirmed_arrival_at && (j.helper_arrived_at \|\| arrivalNearMissWithin12h(j, now.getTime()))) return true; |   if (!j.poster_confirmed_arrival_at && j.helper_arrived_at && false) return true;
+ * @mutate src/components/job-card/activityFilters.ts |   if (!j.poster_confirmed_arrival_at && !j.helper_arrival_verified_at && (j.helper_arrived_at \|\| arrivalNearMissWithin12h(j, now.getTime()))) return true; |   if (!j.poster_confirmed_arrival_at && j.helper_arrived_at && false) return true;
  * @mutate src/components/job-card/activityFilters.ts |   return !(opens && opens.getTime() > now.getTime()); |   return false;
  * @mutate src/components/job-card/activityFilters.ts |   if (j.is_group_job) return !!j.crew_poster_move_due; |   if (j.is_group_job) return true;
  * @mutate src/components/job-card/activityFilters.ts |  \|\| Number(b.status === "in_progress") - Number(a.status === "in_progress")), | ),

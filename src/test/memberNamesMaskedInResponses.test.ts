@@ -21,7 +21,7 @@
  *
  * @mutate supabase/migrations/20261103154905_tip_waits_on_id_in_safe_profiles.sql | p.user_id, public.display_name_for_viewer(p.full_name, p.user_id) AS full_name, p.avatar_url | p.user_id, p.full_name, p.avatar_url
  * @mutate supabase/migrations/20261226052633_blocks_views_pets_fees_private.sql | CROSS JOIN LATERAL (SELECT public.display_name_for_viewer(p.full_name, p.user_id) AS name) d | CROSS JOIN LATERAL (SELECT p.full_name AS name) d
- * @mutate supabase/migrations/20261103041633_quote_not_found_is_404.sql | SELECT q.id, q.quoter_id, public.display_name_for_viewer(p.full_name, q.quoter_id)::text, p.avatar_url::text, | SELECT q.id, q.quoter_id, p.full_name::text, p.avatar_url::text,
+ * @mutate supabase/migrations/20261226064903_quote_requests_reach_helprs_and_keep_their_terms.sql | SELECT q.id, q.quoter_id, public.display_name_for_viewer(p.full_name, q.quoter_id)::text, p.avatar_url::text, | SELECT q.id, q.quoter_id, p.full_name::text, p.avatar_url::text,
  * @mutate supabase/migrations/20261109174206_member_screens_short_names_for_admins_too.sql |            ELSE public.member_display_name(p_full_name, NULL) |            ELSE p_full_name
  * @mutate supabase/migrations/20261109174206_member_screens_short_names_for_admins_too.sql | GRANT EXECUTE ON FUNCTION public.display_name_for_viewer(text, uuid) TO service_role; | GRANT EXECUTE ON FUNCTION public.display_name_for_viewer(text, uuid) TO service_role, authenticated;
  * F136 (owner UI audit 2026-11-09): admins get "First L." on member screens too.
@@ -91,7 +91,7 @@ const FIRST_NAME_READERS = ["helpr_task_view", "nudge_confirm", "record_backout_
 /** Member-facing readers restated after THIS with the name read verbatim. name -> the migration that runs. */
 const MASKED_RESTATED_LATER: Record<string, string> = {
   // Q2390 packet 2: only the not-found ERRCODE changed (P0002 -> PT404); the name read is verbatim.
-  get_quotes_for_request: "20261103041633_quote_not_found_is_404.sql",
+  get_quotes_for_request: "20261226064903_quote_requests_reach_helprs_and_keep_their_terms.sql",
   // Blockers 10 (lead 2026-11-03): one column added (tip_waits_on_id); the name read is verbatim.
   get_safe_profiles: "20261103154905_tip_waits_on_id_in_safe_profiles.sql",
   // Q1088 (train 7): the review tags column is read (review_text(feedback, tags)); the reviewer name read is verbatim.
@@ -117,7 +117,8 @@ const RESTATED_LATER: Record<string, string> = {
   // A2-B15 (2026-10-29): the poster's own reopen files no backout notice; the name read is verbatim.
   // Train 7 (20261103210601): a banned offeree files no declined notice; the name read is verbatim.
   // Walk 3 (20261202015407): a support cancel stores the fixed words 'Helpr support'; the member name read is verbatim.
-  record_backout_notice: "20261221203010_backout_notices_visits_and_crews.sql",
+  // JOBS-12 / JOBS-13 (20261226064431): the email's words after the name; the name read is verbatim.
+  record_backout_notice: "20261226064431_backout_reopens_the_applicants.sql",
   // Messages audit H1/M4/M6 (owner 2026-10-30): mute, 15-minute throttle, preview switch, email; the name read is verbatim.
   // F443 (20261111194802): a system row's bell message names the job; the name read is verbatim.
   // Q3-22 (20261207173929): a job thread's bell title and email name the job; the name read is verbatim.

@@ -24,7 +24,7 @@ import { formatPriceExact, seriesSummary } from "@/lib/format";
 import { STAR_ON_CLS } from "@/lib/starColor";
 import { Star } from "lucide-react";
 import { readCardHoldLine } from "@/lib/cardHoldRead";
-import { jobDayLabel } from "@/lib/jobDateWindow";
+import { hasDateWindow, jobDayLabel } from "@/lib/jobDateWindow";
 import "@/lib/i18n/enJobPoster";
 import { useLanguage, type t as tFn } from "@/lib/i18n/language";
 import { clearOfferDraft, clearOfferResume, isPosterIdRefusalOrItsWords, noteOfferResume, openPosterIdCheckForRefusalOrWords, posterIdFirstLine, readOfferDraft, saveOfferDraft, usePosterIdComesFirst, whenPosterVerifiedAfterIdSheet } from "@/lib/posterIdAtOffer";
@@ -141,7 +141,9 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
   // Only a funded job can be hired into (trg_job_funded_before_award); the note claims payment only then.
   const funded = !job?.payment_status || ["escrow", "payout_pending", "released"].includes(job.payment_status);
   const them = first === "Helpr" ? t("jp.hire.yourHelpr") : first;
-  const when = job?.date_needed ? [jobDayLabel(job), jobStartTimeLabel(job.start_time, job.is_flexible_schedule)].filter(Boolean).join(" · ") : null;
+  // JOBS-03: a hire books ONE day. On an "any day this week" job that is its first day, never the whole window.
+  const booksFirstDay = !suggestedTime && hasDateWindow(job);
+  const when = job?.date_needed ? [hasDateWindow(job) ? formatJobDate(job.date_needed) : jobDayLabel(job), jobStartTimeLabel(job.start_time, job.is_flexible_schedule)].filter(Boolean).join(" · ") : null;
   // The job's start (or the end of its day), and the windows that end before it.
   const cutoff = job ? jobOfferCutoff(job.date_needed, job.start_time) : null;
   const startLabel = cutoff
@@ -282,6 +284,7 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
             <div className="rounded-ds-md border border-border bg-card p-3">
               {job?.title && <p className="font-sans text-ds-15 font-bold text-foreground">{job.title}</p>}
               {when && <p className="font-sans text-ds-13 text-muted-foreground">{when}</p>}
+              {booksFirstDay && <p data-hire-first-day="" className="font-sans text-ds-13 text-muted-foreground">{t("jp.hire.firstDay")}</p>}
               {seriesLine && <p className="font-sans text-ds-13 text-muted-foreground" data-hire-series="">{seriesLine}</p>}
               <div className="mt-3 flex items-center gap-3 border-t border-border pt-3">
                 <UserAvatar userId={helper?.userId} src={helper?.avatarUrl} name={helperName} pixelSize={40} aria-hidden className="h-10 w-10 shrink-0" />
@@ -312,7 +315,7 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
               <p className="font-semibold">{t("jp.hire.agreeTitle", { name: them })}</p>
               <p className="mt-1 text-ds-16 font-bold">{when ? when.replace(" · ", " at ") : suggestedLabel}</p>
               <p className="mt-1 text-ds-13 text-muted-foreground">
-                {postedWhen ? t("jp.hire.movesFrom", { from: postedWhen }) : t("jp.hire.movesTo")}
+                {postedWhen ? t(hasDateWindow(postedJob) ? "jp.hire.windowComesBack" : "jp.hire.movesFrom", { from: postedWhen }) : t("jp.hire.movesTo")}
               </p>
             </div>
           )}
@@ -454,7 +457,7 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
             {/* A3-46 (audit 2026-11-01): the poster tapped Hire, so the sheet's button says Hire too, one word for one step;
                 the note above says the Helpr can still say no and the job reopens. */}
             {/* FTU-0741: an unverified poster's first offer says the ID comes first, on the button they tap. */}
-            {submitting ? t("jp.hire.hiring") : suggestedTime ? t("jp.hire.agreeHire", { name: them }) : posterIdFirst ? t("jp.hire.verifyHire", { name: them }) : t("jp.hire.title", { name: them })}
+            {submitting ? t("jp.hire.hiring") : suggestedTime ? t("jp.hire.agreeHire", { name: them }) : posterIdFirst ? t("jp.hire.verifyHire", { name: them }) : t("jp.hire.send")}
           </DialogPrimaryAction>
         </DialogFooter>
       </DialogContent>

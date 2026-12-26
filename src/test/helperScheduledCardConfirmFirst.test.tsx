@@ -11,7 +11,7 @@
  * three moves the owner named.
  *
  * @mutate src/components/job-card/JobStepCard.tsx | const isMoreOnly = (_c: ReactNode) => true; | const isMoreOnly = (_c: ReactNode) => false;
- * @mutate src/components/JobConfirmation.tsx | const HELPER_CONFIRM_LABEL = "Confirm you'll be at the job"; | const HELPER_CONFIRM_LABEL = "I'm still on";
+ * @mutate src/components/JobConfirmation.tsx | wordInLang("jw.cf.helprBtn", "Confirm you'll be at the job"); | wordInLang("jw.cf.helprBtn", "I'm still on");
  * @mutate src/pages/jobs/appliedJobCard/ConfirmedSection.tsx |       primaryChipKey="message" |
  * @mutate src/components/JobConfirmation.tsx |     if (hideNotYetOpen) return null; |     if (hideNotYetOpen) return <JobStepRowSlot slot="primary"><button type="button" disabled>Confirm you'll be at the job</button></JobStepRowSlot>;
  * @mutate src/pages/jobs/appliedJobCard/ConfirmedSection.tsx | <DirectionsButton key="directions" location={job.location} />, | null,

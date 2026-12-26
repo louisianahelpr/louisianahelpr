@@ -49,6 +49,7 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.f.when.any": "Cualquier día",
   "jh.f.when.today": "Hoy",
   "jh.f.when.next7": "Próximos 7 días",
+  "jh.f.chipWithin": "A menos de {n} mi",
   "jh.f.clearAll": "Borrar todo",
   "jh.f.close": "Cerrar",
   "jh.f.showJobs": "Ver trabajos",
@@ -200,6 +201,10 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.howItWorksLink": "Cómo funciona",
   "jh.howItWorksHide": "Ocultar este consejo",
   // OWN-6: the open deliveries on the Jobs list.
+  "jh.qr.title": "Ponga su precio",
+  "jh.qr.mark": "Pide cotizaciones",
+  "jh.qr.needed": "Para el {when}",
+  "jh.qr.all": "Ver las {n}",
   "jh.dlv.title": "Entregas que puede tomar",
   "jh.dlv.kind": "Entrega",
   "jh.dlv.route": "{from} a {to}",
@@ -258,6 +263,7 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.offer.ifAccept": "Si acepta, queda reservado para {when}.",
   "jh.offer.ifAcceptSeries": "Si acepta, queda reservado para las {n} visitas, desde {when}.",
   "jh.offer.next": "Luego agrega su banco y verifica su identidad con Stripe, una sola vez. La dirección aparece aquí cuando quede reservado.",
+  "jh.offer.nextNoId": "Luego agrega su banco, una sola vez. La dirección aparece aquí cuando quede reservado.",
   "jh.offer.rules": "Usted confirma el día antes. Cancelar dentro de las 24 horas antes del inicio cuenta como una falta.",
   "jh.offer.perVisitShort": "/visita",
   "jh.empty.noOpenJobs": "No hay trabajos abiertos ahora.",
@@ -409,6 +415,7 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.payout.pausedBody": "El trabajo es suyo. Su pago por este trabajo se guarda seguro hasta que su cuenta de pagos esté lista.",
   "jh.payout.finish": "Terminar con Stripe",
   // JOB-178 (Q4-58): the Helpr's You're hired sheet (PaymentHeldDialog.tsx).
+  "jh.hired.texts": "Recibir mensajes de texto sobre este trabajo (opcional)",
   "jh.hired.title": "Ya tiene el trabajo",
   "jh.hired.picked": "{name} le dio el trabajo.",
   // JOB-178 (Q4-58): the double-booking line on a job card (scheduleClashes.ts).

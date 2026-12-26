@@ -10,6 +10,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { toast } from "sonner";
 import { hapticError, hapticLight } from "@/lib/haptics";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
+import { MarkFixDoneConfirm } from "@/components/jobs/MarkFixDoneConfirm";
 import { Textarea } from "@/components/ui/textarea";
 import { RELIABILITY_LADDER_SENTENCE } from "@/lib/reliabilityLadder";
 import { hasRequiredProof } from "@/lib/photoProofPolicy";
@@ -231,7 +232,9 @@ export function ActiveJobSection({
     },
   });
 
-  const handleMarkFixed = async () => {
+  // JOBS-24: the card's button opens the confirm; this runs from its yes.
+  const [fixAsk, setFixAsk] = useState(false);
+  const sendFixDone = async () => {
     setResolving(true);
     try {
       await onResolveRevision(app.job_id);
@@ -348,7 +351,7 @@ export function ActiveJobSection({
             revisionAccepted={revisionAccepted}
             onRevisionAcceptedChange={setRevisionAccepted}
             resolving={resolving}
-            onMarkFixed={handleMarkFixed}
+            onMarkFixed={() => setFixAsk(true)}
           />
         );
       case "submitted":
@@ -366,6 +369,7 @@ export function ActiveJobSection({
     <>
       {body}
       <SosShareSheet jobId={job.id} open={sosOpen} onOpenChange={setSosOpen} />
+      <MarkFixDoneConfirm open={fixAsk} onOpenChange={setFixAsk} posterFirst={app.posterName?.trim().split(/\s+/)[0] || null} busy={resolving} onConfirm={() => void sendFixDone()} />
       <BrandConfirmDialog
         open={abortOpen}
         onOpenChange={(next) => { if (!aborting) setAbortOpen(next); }}

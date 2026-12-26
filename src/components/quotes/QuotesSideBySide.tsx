@@ -1,5 +1,6 @@
 import { formatName } from "@/lib/utils";
-import type { RequestQuote } from "@/lib/quotes/api";
+import type { MyQuoteRequest, RequestQuote } from "@/lib/quotes/api";
+import { quoteBooks } from "./quotesUi";
 
 const dollars = (cents: number) => `$${(cents / 100).toLocaleString("en-US", { maximumFractionDigits: 2 })}`;
 const until = (iso: string) => new Date(iso).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
@@ -8,12 +9,12 @@ const until = (iso: string) => new Date(iso).toLocaleDateString("en-US", { weekd
  * Board 115 (poster compares quotes): the live quotes side by side, one column
  * each (phone: up to three show, more scroll sideways), then the rows that
  * differ. Every value is the quote row's own (get_quotes_for_request): name,
- * the quoted job price in rust, when they can do it, how many past-work photos,
+ * the quoted job price in rust, the day it books (never words that book nothing), how many past-work photos,
  * how long the quote stands. Never the Helpr's take-home (poster screen). The
  * Accept / Counter actions stay on each quote's own card below: one place to
  * act, so nothing here can accept a quote by a second path.
  */
-export function QuotesSideBySide({ quotes }: { quotes: RequestQuote[] }) {
+export function QuotesSideBySide({ quotes, request }: { quotes: RequestQuote[]; request: Pick<MyQuoteRequest, "date_needed" | "start_time"> }) {
   const live = quotes.filter((q) => q.status === "pending");
   if (live.length < 2) return null;
   const first = (q: RequestQuote) => formatName(q.quoter_name, "Member").split(" ")[0];
@@ -44,7 +45,7 @@ export function QuotesSideBySide({ quotes }: { quotes: RequestQuote[] }) {
             </tr>
             <tr className="border-t border-border align-top">
               <th scope="row" className="py-2 pr-3 font-semibold text-muted-foreground">When</th>
-              {live.map((q) => <td key={q.id} className="py-2 pr-3">{q.available_note || "—"}</td>)}
+              {live.map((q) => <td key={q.id} className="py-2 pr-3">{quoteBooks(q, request).when}</td>)}
             </tr>
             {/* Audit 11-21 (L34): "Past work photos 0 0 0" took a whole row; the row shows only when a quote has one. */}
             {live.some((q) => (q.photo_paths ?? []).length > 0) && (

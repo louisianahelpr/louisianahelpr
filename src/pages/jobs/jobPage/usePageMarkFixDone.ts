@@ -18,6 +18,8 @@ import { queryKeys } from "@/lib/queryKeys";
 export function usePageMarkFixDone(jobId: string | null | undefined, posterFirst: string | null, onDone: () => void) {
   const queryClient = useQueryClient();
   const [marking, setMarking] = useState(false);
+  /** JOBS-24: the tap opens MarkFixDoneConfirm; `mark` runs only from its yes. */
+  const [asking, setAsking] = useState(false);
   const mark = useCallback(async () => {
     if (!jobId || marking) return;
     setMarking(true);
@@ -39,5 +41,5 @@ export function usePageMarkFixDone(jobId: string | null | undefined, posterFirst
     void queryClient.invalidateQueries({ queryKey: queryKeys.jobs.all });
     void queryClient.invalidateQueries({ queryKey: queryKeys.activity.all });
   }, [jobId, marking, posterFirst, onDone, queryClient]);
-  return { marking, mark };
+  return { marking, mark, asking, setAsking };
 }

@@ -1,10 +1,10 @@
 /**
- * Board 29 (poster hires): "Hire Andre", the job and the Helpr, and what was paid. The card is charged
+ * Board 29 (poster hires): "Offer the job to Andre", the job and the Helpr, and what was paid. The card is charged
  * when the job is posted (owner 2026-10-21, friction 2), so hiring charges nothing new and the sheet
  * says so; the amount is the job price in rust, shown only when it is the whole charge for this Helpr.
  * @mutate src/lib/i18n/enJobPoster.ts | "jp.hire.paidPrice": "The job price, {price}, was paid when you posted it, so nothing new is charged now.", | "jp.hire.paidPrice": "The job price, {price}, is charged now.",
  * @mutate src/components/ResponseDeadlineDialog.tsx |   const series = !!job?.recurrence_days?.length; |   const series = false;
- * @mutate src/components/ResponseDeadlineDialog.tsx | : suggestedTime ? t("jp.hire.agreeHire", { name: them }) : posterIdFirst ? t("jp.hire.verifyHire", { name: them }) : t("jp.hire.title", { name: them })} | : suggestedTime ? "Agree and send offer" : posterIdFirst ? "Verify ID and send offer" : "Send offer"}
+ * @mutate src/components/ResponseDeadlineDialog.tsx | : suggestedTime ? t("jp.hire.agreeHire", { name: them }) : posterIdFirst ? t("jp.hire.verifyHire", { name: them }) : t("jp.hire.send")} | : suggestedTime ? "Agree and send offer" : posterIdFirst ? "Verify ID and send offer" : "Hire them"}
  * @mutate src/components/ResponseDeadlineDialog.tsx |             {job?.is_group_job\n |             {false\n
  * @mutate src/components/ResponseDeadlineDialog.tsx |   const price = job && !job.is_group_job && | const price = job &&
  * @mutate src/components/ResponseDeadlineDialog.tsx | <DialogHero title={t("jp.hire.title", { name: them })} /> | <DialogHero title="Set a response deadline" />
@@ -26,16 +26,16 @@ const helper = { userId: "h1", idVerified: true, avgRating: 4.9, reviewCount: 18
 describe("board 29: hire sheet", () => {
   it("names the hire, the job, the Helpr, and says nothing new is charged, with the paid price in rust", () => {
     render(<ResponseDeadlineDialog open helperName="Andre Landry" job={job} helper={helper} onConfirm={() => {}} onClose={() => {}} />);
-    expect(screen.getByRole("heading", { name: "Hire Andre" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Offer the job to Andre" })).toBeInTheDocument();
     expect(screen.getByText("Pressure wash driveway")).toBeInTheDocument();
     expect(screen.getByText("ID verified")).toBeInTheDocument();
     expect(screen.getByText(/4\.9 · 18 reviews/)).toBeInTheDocument();
     const note = document.querySelector("[data-hire-no-new-charge]")!;
     expect(note.textContent).toMatch(/The job price, \$90, was paid when you posted it, so nothing new is charged now\. Louisiana Helpr holds the money and releases it to Andre after the job is done\. If Andre says no or doesn't answer, the job reopens and your payment stays on it\./);
     expect(note.querySelector("strong")!.className).toContain("sienna-ink");
-    expect(screen.getByRole("button", { name: "Hire Andre" })).toBeInTheDocument();
-    // A3-46 (audit 2026-11-01): one word for the step the poster took, never "Send offer".
-    expect(screen.queryByRole("button", { name: /send offer/i })).toBeNull();
+    expect(screen.getByRole("button", { name: "Send offer" })).toBeInTheDocument();
+    // FTU-1717 (audit 12-25, over A3-46's "Hire"): the Helpr can say no, so this step is an offer and says so.
+    expect(screen.queryByRole("button", { name: /^hire/i })).toBeNull();
   });
 
   it("a crew job or an urgent bonus shows no amount (the budget isn't this Helpr's whole charge)", () => {

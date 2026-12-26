@@ -22,7 +22,7 @@ import { derivePosterStep, posterConfirmationRung } from "../../pages/posts/post
 import { PAYMENT_PROBLEM_COPY, cardPaymentProblem, type JobPaymentProblem } from "@/lib/jobPaymentCardState";
 import { APPROVAL_WINDOW_HOURS, hoursToMs } from "../../../supabase/functions/_shared/escrowTiming";
 import { confirmDeadlineMs, confirmOpensMs, confirmReposts, posterConfirmClosesMs } from "@/lib/jobDate";
-import { EXPIRED_WORD, parseLocalDate } from "@/lib/dateUtils";
+import { EXPIRED_WORD, jobStartDateTime, parseLocalDate } from "@/lib/dateUtils";
 import { noShowOpensAt } from "@/lib/noShowOpens";
 import { CREW_TODAY_LINE, TODAY_ANY_TIME_LINE, hasStartTime } from "@/lib/anyTimeThatDay";
 import { workHasBegun } from "@/components/tracker/workHasBegun";
@@ -365,7 +365,7 @@ export const POSTER_WAIT: Record<PosterWait, WaitCopy> = {
      a confirmation is owed, and when it says yes the eyebrow may not disagree.
      These two are also the owner's own example: "confirmed but now you need to
      confirm". */
-  confirm_arrival: { detail: "Confirm they arrived", eyebrow: BUCKET_LABEL.needs_you, tone: "you" },
+  confirm_arrival: { detail: "Confirm they arrived so they can start", eyebrow: BUCKET_LABEL.needs_you, tone: "you" },
   /* FINDING #2 again, same rule, later step. */
   working: { detail: "Your Helpr is working", eyebrow: BUCKET_LABEL.waiting, tone: "them" },
   approve: { detail: "Approve & release pay" },
@@ -392,7 +392,8 @@ export const POSTER_WAIT: Record<PosterWait, WaitCopy> = {
   overdue_unconfirmed: { detail: "Your Helpr never accepted — cancel?" },
   overdue_not_started: { detail: "Your Helpr never started — cancel?" },
   overdue_not_arrived: { detail: "Your Helpr never arrived — cancel?" },
-  overdue_no_show: { detail: "Your Helpr didn't show up" }, // design audit 11-17 #29
+  // JOBS-15: nobody has reported anything yet, so it asks; "didn't show up" is said only of a reported no-show.
+  overdue_no_show: { detail: "Did your Helpr show up?" },
   overdue_unfinished: { detail: "Waiting on your Helpr to finish", eyebrow: BUCKET_LABEL.waiting, tone: "them" },
   /* THE START TIME PASSED AND NOBODY CHECKED IN (audit 2026-10-29 A2-B12). auto-start-due-jobs turns every booked
      job in_progress at its start, whether or not the Helpr set out or arrived; the card read "Eli is at the job",
@@ -647,7 +648,7 @@ export function derivePosterWait(
       // The WORKING vouch is not a collapsed state any more (Q1571): it waits
       // for the Helpr's Start working, which is on their tracker, not on this
       // row, and it is optional (owner answer 3). The card says "Lexi is working".
-      if (rung?.enabled && rung.action === "arrival") return "confirm_arrival";
+      if (rung?.enabled && rung.action === "arrival" && !rung.optional) return "confirm_arrival"; // JOB-269
       if (jobIsOverdue(job)) {
         if (job.status === "in_progress") {
           return job.helper_arrived_at ? "overdue_unfinished" : "overdue_no_show";
@@ -681,6 +682,16 @@ export function derivePosterWait(
 
 /** JOB-523: the eyebrow over a running series' first visit once that visit is done. */
 const FIRST_VISIT_DONE_EYEBROW = "First visit done";
+
+/** How long after the start a Helpr who set out still reads "running late"; past it, nobody is on the road (JOBS-15). */
+const RUNNING_LATE_HOURS = 12;
+
+/** On the road and not there yet (V-122), within RUNNING_LATE_HOURS of the start: "Hallie is running late". */
+export function posterHelprRunningLate(id: string, job: Pick<Job, "helper_on_the_way_at" | "helper_arrived_at" | "date_needed" | "start_time">, now: Date): boolean {
+  if (id !== "overdue_no_show" || !job.helper_on_the_way_at || job.helper_arrived_at) return false;
+  const start = job.date_needed && job.start_time ? jobStartDateTime(job.date_needed, job.start_time) : null;
+  return !!start && now.getTime() < start.getTime() + RUNNING_LATE_HOURS * 3_600_000;
+}
 
 export function posterStatusLine(
   job: Job,
@@ -718,7 +729,10 @@ export function posterStatusLine(
   const offerBy = id === "offer_out" && !helperName ? offerAnswerByMs(job) : null;
   // V-122 (fix queue 12-03 Q3-30): a Helpr who tapped On my way and has not arrived is running late, not a no-show.
   // The wait id stays overdue_no_show (the poster's Report no-show still opens); only the words change.
-  const runningLate = id === "overdue_no_show" && !!job.helper_on_the_way_at && !job.helper_arrived_at;
+  // JOBS-15: only for hours; "running late" 46 days on is a no-show nobody reported.
+  const runningLate = posterHelprRunningLate(id, job, now);
+  // JOBS-10: on the day of a booked crew job the crew moves next, not the poster.
+  const crewBooked = id === "confirmed" && job.is_group_job === true;
   const lateNamed = runningLate && helperName ? inLang("cl.pn.overdue_running_late", `${firstName(helperName)} is running late`, { name: firstName(helperName) }) : undefined;
   const named = offerBy ? inLang("cl.offerOutDue", `Your offer is out · answer due ${dayTime(offerBy)}`, { when: dayTime(offerBy) }) : lateNamed ? lateNamed : helperName ? (atTheJob ? inLang("cl.pn.atJob", `${firstName(helperName)} is at the job`, { name: firstName(helperName) }) : POSTER_NAMED[id]?.(helperName, job)) : undefined;
   // Expired is not cancelled (owner 10-31, src/lib/expiredListing.ts): the poster's
@@ -728,7 +742,7 @@ export function posterStatusLine(
   // done line ("Done · payout pending") has no eyebrow of its own, so the card read "Scheduled" over "Done". The
   // eyebrow says which visit is done; the line keeps that visit's payout, tip and review wording.
   const firstVisitDone = job.status === "completed" && bucket === "scheduled" && !copy.eyebrow;
-  const detail = expired ? inLang("cl.expiredDetail", EXPIRED_LISTING_DETAIL) : named ?? (atTheJob ? inLang("cl.atJobHelpr", "Your Helpr is at the job") : runningLate ? inLang("cl.p.overdue_running_late", "Your Helpr is running late") : inLang(`cl.p.${id}`, copy.detail));
+  const detail = expired ? inLang("cl.expiredDetail", EXPIRED_LISTING_DETAIL) : named ?? (atTheJob ? inLang("cl.atJobHelpr", "Your Helpr is at the job") : runningLate ? inLang("cl.p.overdue_running_late", "Your Helpr is running late") : crewBooked ? inLang("cl.p.crewBooked", "Your crew is booked") : inLang(`cl.p.${id}`, copy.detail));
   const detailBy = id === "confirmed" && helperName ? confirmWaitBy(helperName, job, detail) : null;
   const guarantee = id === "guarantee_check" ? guaranteeLine("p", job, helperName) : null;
   const saysWhen = (!!guarantee || !!offerBy || !!detailBy || (!atTheJob && id === "offer_out" && !!helperName && !!offerAnswerByMs(job)));
@@ -736,11 +750,11 @@ export function posterStatusLine(
     id,
     eyebrow: expired ? inLang("cl.expiredWord", EXPIRED_WORD)
       : firstVisitDone ? inLang("cl.firstVisitDone", FIRST_VISIT_DONE_EYEBROW)
-      : eyebrowInLang("p", id, copy.eyebrow ?? BUCKET_LABEL[bucket]),
+      : eyebrowInLang("p", id, copy.eyebrow ?? (crewBooked && bucket === "needs_you" ? BUCKET_LABEL.waiting : BUCKET_LABEL[bucket])),
     detail: guarantee ?? detail,
     ...(detailBy ? { detailBy } : {}),
     ...(saysWhen ? { detailSaysWhen: true as const } : {}),
-    tone: copy.tone ?? BUCKET_TONE[bucket],
+    tone: copy.tone ?? (crewBooked && bucket === "needs_you" ? "them" : BUCKET_TONE[bucket]),
     owesConfirmation: id === "confirm_arrival",
     suffix: id === "cancelled" ? cancelledSuffix(job, progress?.refund) : overdueAge(id, job, now),
     deadline: posterDeadline(id, job, instantRelease),
@@ -972,7 +986,7 @@ export const HELPER_WAIT: Record<HelperWait, WaitCopy> = {
   /* Past the day, at the job, and the before photo is still the primary. */
   overdue_before_photo: { detail: "Day passed — take the before photo" },
   /* Past the day, at the job, work not started (tracking row): the next step is Start working. */
-  overdue_start_working: { detail: "Running late? Tap Start working." }, // A3-11: the pair's word, as start_working says it
+  overdue_start_working: { detail: "You're at the job. Tap Start working." }, // JOBS-16: they have arrived, so never "Running late?"
   /* Shorter than its on-the-day twin: the 320 line has room for no name here. */
   overdue_arrival_unconfirmed: { detail: "Day passed — arrival not confirmed" },
   overdue_after_photo: { detail: "Day passed — take the after photo" },
@@ -1328,7 +1342,7 @@ const POSTER_NAMED: Partial<Record<PosterWait, (name: string, job: Job) => strin
     ? inLang("cl.pn.confirmedStillOn", `${firstName(n)} confirmed · confirm the job is still on`, { name: firstName(n) })
     : inLang("cl.pn.acceptedStillOn", `${firstName(n)} accepted · confirm the job is still on`, { name: firstName(n) }),
   on_the_way: (n) => inLang("cl.pn.on_the_way", `${firstName(n)} is on the way`, { name: firstName(n) }),
-  confirm_arrival: (n) => inLang("cl.pn.confirm_arrival", `${firstName(n)} arrived — confirm it`, { name: firstName(n) }),
+  confirm_arrival: (n) => inLang("cl.pn.confirm_arrival", `Confirm ${firstName(n)} arrived so they can start`, { name: firstName(n) }),
   // Work has begun (posterStatusLine sends the not-begun case to "is at the job"): the tracker's own rule, workHasBegun.
   working: (n) => inLang("cl.pn.working", `${firstName(n)} is working`, { name: firstName(n) }),
   revision_out: (n) => inLang("cl.pn.revision_out", `${firstName(n)} is making the fix`, { name: firstName(n) }),
@@ -1338,7 +1352,7 @@ const POSTER_NAMED: Partial<Record<PosterWait, (name: string, job: Job) => strin
   overdue_unconfirmed: (n) => inLang("cl.pn.overdue_unconfirmed", `${firstName(n)} never accepted — cancel?`, { name: firstName(n) }),
   overdue_not_started: (n) => inLang("cl.pn.overdue_not_started", `${firstName(n)} never started — cancel?`, { name: firstName(n) }),
   overdue_not_arrived: (n) => inLang("cl.pn.overdue_not_arrived", `${firstName(n)} never arrived — cancel?`, { name: firstName(n) }),
-  overdue_no_show: (n) => inLang("cl.pn.overdue_no_show", `${firstName(n)} didn't show up`, { name: firstName(n) }),
+  overdue_no_show: (n) => inLang("cl.pn.overdue_no_show", `Did ${firstName(n)} show up?`, { name: firstName(n) }),
   overdue_unfinished: (n) => inLang("cl.pn.overdue_unfinished", `Waiting on ${firstName(n)} to finish`, { name: firstName(n) }),
   // F272 (audit 11-10): "checked in" was jargon. This wait is no on-the-way and no arrival past the start.
   started_no_checkin: (n) => inLang("cl.pn.started_no_checkin", `${firstName(n)} hasn't said they're on the way`, { name: firstName(n) }),

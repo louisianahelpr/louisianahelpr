@@ -1,6 +1,6 @@
 /**
  * /quotes/send/:id: send a quote on an open request (owner Q7): a total price
- * in whole dollars, a note, when you can do it, and up to 4 past-work photos.
+ * in whole dollars, a note, whether the day and time work, and up to 4 past-work photos.
  * The poster sees only their own quotes; other quoters never see this one.
  * Contact details in the note are refused by the server (the same filter as
  * messages), and that sentence is shown as it is.
@@ -14,7 +14,6 @@ import { ImagePlus, X } from "lucide-react";
 import AppPage from "@/components/AppPage";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -28,15 +27,19 @@ import {
   submitJobQuote,
   uploadQuotePhoto,
 } from "@/lib/quotes/api";
+import { jobStartTimeLabel } from "@/lib/jobDate";
 import { quoteErrorMessage } from "@/lib/quotes/errors";
-import { QuotesGate, QuotesNotice, dayLabel, timeLeft } from "@/components/quotes/quotesUi";
+import { QuotesGate, QuotesNotice, dayTimeLabel, timeLeft } from "@/components/quotes/quotesUi";
+import { QuoteRequestPhotos } from "@/components/quotes/QuoteRequestPhotos";
+import { ApplyTimeQuestion, type ApplyTimeSuggestion } from "@/components/dashboard/applyConfirmDialog/ApplyTimeQuestion";
+import { suggestionProblem } from "@/components/dashboard/applyConfirmDialog/suggestionProblem";
+import type { EnrichedJob } from "@/components/dashboard/types";
 import { QUOTE_HOMES } from "@/lib/quotes/homes";
 import { parseWholeDollars } from "@/components/quotes/QuoteAnswerControls";
 import { QuotePriceStepper } from "@/components/quotes/QuotePriceStepper";
 
 const TITLE = "Send a quote";
 const NOTE_MAX = 500;
-const WHEN_MAX = 120;
 
 function SendQuoteForm({ requestId, userId }: { requestId: string; userId: string }) {
   const navigate = useNavigate();
@@ -44,17 +47,19 @@ function SendQuoteForm({ requestId, userId }: { requestId: string; userId: strin
   const fileRef = useRef<HTMLInputElement>(null);
   const [price, setPrice] = useState("");
   const [note, setNote] = useState("");
-  const [when, setWhen] = useState("");
+  // JOBS-19: null = the poster's own day and time works; else the day and time this Helpr offers.
+  const [other, setOther] = useState<ApplyTimeSuggestion | null>(null);
   const [photos, setPhotos] = useState<string[]>([]);
   const [uploading, setUploading] = useState(false);
   const open = useQuery({ queryKey: ["quotes", "open"], queryFn: fetchOpenQuoteRequests });
   const request = open.data?.find((r) => r.id === requestId);
   const dollarsTyped = parseWholeDollars(price);
-  const ready = dollarsTyped != null && note.trim().length > 0 && when.trim().length > 0 && !uploading;
+  const ready = dollarsTyped != null && note.trim().length > 0 && !uploading
+    && (!other || (!!other.date && !!request && suggestionProblem(request, other) === null));
 
   const send = useMutation({
     mutationFn: () =>
-      submitJobQuote({ requestId, priceDollars: dollarsTyped ?? 0, note: note.trim(), when: when.trim(), photoPaths: photos }),
+      submitJobQuote({ requestId, priceDollars: dollarsTyped ?? 0, note: note.trim(), when: dayTimeLabel(other?.date || request?.date_needed, jobStartTimeLabel(other?.time ?? request?.start_time)), other, photoPaths: photos }),
     onSuccess: () => {
       toast("Quote sent", { description: "We'll let you know when they answer." });
       void qc.invalidateQueries({ queryKey: ["quotes"] });
@@ -118,11 +123,12 @@ function SendQuoteForm({ requestId, userId }: { requestId: string; userId: strin
         <p className="font-semibold text-foreground break-words">{request.title}</p>
         <p className="mt-1 whitespace-pre-line text-sm text-muted-foreground break-words">{request.description}</p>
         <p className="mt-2 text-xs text-muted-foreground">
-          Needed {dayLabel(request.date_needed)}
+          Needed {dayTimeLabel(request.date_needed, jobStartTimeLabel(request.start_time))}
           {request.estimated_hours ? ` · about ${request.estimated_hours} h` : ""}
           {request.location ? ` · ${request.location}` : request.parish ? ` · ${request.parish}` : ""}
           {timeLeft(request.quotes_close_at) ? ` · ${timeLeft(request.quotes_close_at)}` : ""}
         </p>
+        <QuoteRequestPhotos photos={request.photos} />
       </section>
 
       <form
@@ -155,16 +161,13 @@ function SendQuoteForm({ requestId, userId }: { requestId: string; userId: strin
             No phone numbers, emails or links. You can message once you're booked.
           </p>
         </div>
-        <div className="space-y-1.5">
-          <Label htmlFor="quote-when">When you can do it</Label>
-          <Input
-            id="quote-when"
-            maxLength={WHEN_MAX}
-            placeholder="Saturday morning"
-            value={when}
-            onChange={(e) => setWhen(e.target.value)}
-          />
-        </div>
+        {/* JOBS-19: the question an applicant answers. It was free text ("Saturday morning") the booking ignored. */}
+        <ApplyTimeQuestion
+          job={{ id: request.id, date_needed: request.date_needed, start_time: request.start_time, is_flexible_schedule: !request.start_time } as EnrichedJob}
+          value={other}
+          onChange={setOther}
+          disabled={send.isPending}
+        />
         <div className="space-y-2">
           <p className="text-sm font-medium text-foreground">Photos of past work (optional, up to {MAX_QUOTE_PHOTOS})</p>
           {photos.length > 0 && (

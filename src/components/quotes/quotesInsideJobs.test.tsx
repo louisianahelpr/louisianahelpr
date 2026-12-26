@@ -5,14 +5,14 @@
  *   - old /quotes links redirect (poster view -> Posts, open requests -> the
  *     Jobs feed's Wants Quotes lens, sent quotes -> My Jobs);
  *   - the Jobs feed can be opened on the lens by link, and each open request
- *     there is marked "Quote request" with Send a quote as its action;
+ *     there is marked "Wants quotes" with Send a quote as its action;
  *   - My Jobs shows the quotes a member sent, Posts the requests they made;
  *     both stay empty with the switch off.
  *
  * @mutate src/lib/quotes/homes.ts |   if (view === "mine") return QUOTE_HOMES.myQuotes; |   if (view === "mine") return QUOTE_HOMES.myRequests;
  * @mutate src/lib/quotes/homes.ts |   if (view === "open") return QUOTE_HOMES.openRequests; |   if (view === "open") return QUOTE_HOMES.myRequests;
  * @mutate src/pages/home/useWantsQuotes.ts | useState(() => params.get("wantsQuotes") === "1"); | useState(false);
- * @mutate src/components/quotes/OpenQuoteRequestRow.tsx |         Quote request\n |         \n
+ * @mutate src/components/quotes/OpenQuoteRequestRow.tsx | {wordInLang("jh.qr.mark", "Wants quotes")} | {null}
  * @mutate src/components/quotes/JobListQuotesSlot.tsx |   if (!quotesOn) return null; |   if (false) return null;
  * @mutate src/components/job-card/JobListPage.tsx |           <JobListQuotesSlot tab={tab} /> |           {null}
  */
@@ -151,9 +151,9 @@ describe("Jobs: open quote requests in the browse feed", () => {
     expect(renderHook(() => useWantsQuotes(), { wrapper: wrap(QUOTE_HOMES.openRequests) }).result.current.wantsQuotes).toBe(false);
   });
 
-  it('each request is marked "Quote request" with Send a quote as its action', () => {
+  it('each request is marked "Wants quotes" with Send a quote as its action', () => {
     render(<MemoryRouter><ul><OpenQuoteRequestRow r={OPEN as never} /></ul></MemoryRouter>);
-    expect(screen.getByText("Quote request")).toBeInTheDocument();
+    expect(screen.getByText("Wants quotes")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Send a quote" })).toHaveAttribute("href", "/quotes/send/r9");
   });
 

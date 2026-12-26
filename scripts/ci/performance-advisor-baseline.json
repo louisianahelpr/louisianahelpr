@@ -287,6 +287,7 @@
     "public.ops_alert_admin_subjects.idx_ops_alert_admin_subjects_user_id",
     "public.parish_match_alert_queue.idx_parish_match_alert_queue_job_id",
     "public.parish_match_alert_queue.idx_parish_match_alert_queue_notify_at",
+    "public.parish_match_alert_queue.idx_parish_match_alert_queue_quote_request_id",
     "public.payee_accounts.payee_accounts_email_idx",
     "public.payment_fingerprints.payment_fingerprints_kind_hash_idx",
     "public.payment_refunds.idx_payment_refunds_initiated_by_user_id",

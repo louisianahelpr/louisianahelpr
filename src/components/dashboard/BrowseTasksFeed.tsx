@@ -24,6 +24,7 @@ import { partitionBrowseFeed } from "@/pages/home/browseFeedSections";
 import { BrowseMap } from "@/components/dashboard/lazyBrowseMap";
 import { CompactFeedCard, type CompactCardCommonProps, type JobCardCommonProps } from "@/components/dashboard/feedCards";
 import { MainFeedSection } from "@/components/dashboard/MainFeedSection";
+import { JobsQuoteRequestsSlot } from "@/components/dashboard/JobsQuoteRequestsSlot";
 import { JobsDeliveriesSlot } from "@/components/dashboard/JobsDeliveriesSlot";
 import { NewSinceContext } from "@/components/dashboard/newSinceContext";
 import { JobsEndCard } from "@/components/dashboard/JobsEndCard";
@@ -274,9 +275,13 @@ export function BrowseTasksFeed({
   const newMarks = useMemo(() => ({ since: filters.newSince ?? null, viewerId: user?.id }), [filters.newSince, user?.id]);
 
   // OWN-6: the Deliver tab's open deliveries, a small group on the list (never a job: no count, pin or apply here).
+  // JOBS-17: and the people asking for quotes, the same way.
   const deliveries = (
+    <>
+    <JobsQuoteRequestsSlot userId={user?.id} narrowed={savedOnly || filters.hasFilters} />
     <JobsDeliveriesSlot userId={user?.id} savedOnly={savedOnly} filters={filters} refreshKey={mapRefreshKey}
       where={userLat !== null && userLng !== null ? { lat: userLat, lng: userLng } : null} />
+    </>
   );
 
   return (

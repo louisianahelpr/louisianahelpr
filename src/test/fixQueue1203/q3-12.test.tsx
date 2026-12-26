@@ -237,8 +237,8 @@ describe("Q3-12", () => {
     // The job page's approve clock names the two buttons, in English and Spanish.
     const now = Date.parse("2026-12-07T12:00:00Z");
     expect(reviewTimeLeft(now + (3 * 60 + 4) * 60_000, now))
-      .toBe("3h 4m left to tap Approve and release or Something's not right. Your money stays held until you approve.");
-    expect(es["jl.approveLeftV2"]).toMatch(/Aprobar y pagar.*Algo no está bien/);
+      .toBe("3h 4m left to check the work. Tap Approve, or open More options if something's not right. After that, Helpr support steps in. Your money stays held until you approve.");
+    expect(es["jl.approveLeftV2"]).toMatch(/Toque Aprobar, o abra Más opciones si algo no está bien/); // JOBS-09
     expect(es["cp.chip.revision_requested.poster"]).toBe("Arreglo pedido");
     for (const k of ["jl.approveLeftV2", "cp.chip.revision_requested.poster"] as const) expect(en[k]).not.toMatch(NO_AI);
 

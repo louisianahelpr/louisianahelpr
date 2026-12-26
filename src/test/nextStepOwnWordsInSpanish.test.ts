@@ -5,7 +5,7 @@
  * The lines passed through from jobProgressState stay English until that refactor (HANDOFF-B2 Left).
  *
  * @mutate src/components/tracker/jobNextStep.ts | text: t("ns.waitAccept", { name: other \|\| t("ns.theHelpr") }) | text: `Waiting on ${other \|\| "the Helpr"} to accept your offer`
- * @mutate src/components/tracker/jobNextStep.ts | by: t("ns.applied", { n }), | by: `${n} applied`,
+ * @mutate src/components/tracker/jobNextStep.ts | text: t("ns.choose"), by: t("ns.applied", { n }), | text: t("ns.choose"), by: `${n} applied`,
  * @mutate src/components/tracker/jobNextStep.ts | : t("ns.approveHelpr"), by: | : "Approve your Helpr's work", by:
  * @mutate src/components/tracker/jobNextStep.ts | text: t("ns.waitDone", { name: other \|\| t("ns.yourHelpr") }) | text: `Waiting on ${other \|\| "your Helpr"} to mark it done`
  * @mutate src/components/tracker/jobNextStep.ts | other ? t("ns.answerName", { name: other }) : t("ns.answer") | other ? `Accept or decline ${other}'s offer` : t("ns.answer")

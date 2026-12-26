@@ -231,8 +231,8 @@ describe("JOB-178: the Hire sheet and the offer card in Spanish", () => {
   it("JOB-178: the Hire sheet renders in Spanish", async () => {
     await spanish();
     sheet(hireJob(72));
-    expect(screen.getByRole("heading", { name: "Contratar a Andre" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Contratar a Andre" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Ofrecerle el trabajo a Andre" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Enviar oferta" })).toBeTruthy();
     expect(screen.getByText(/¿Cuánto tiempo tiene/)).toBeTruthy();
     expect(screen.getByText("Andre puede rechazarlo o no contestar, y nunca cuenta en su contra.")).toBeTruthy();
     expect(line()).toMatch(/^Tiene hasta .+ para contestar\. Si no contesta, su trabajo se vuelve a abrir solo\.$/);

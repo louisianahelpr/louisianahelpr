@@ -11,7 +11,7 @@
  * src/test/applicantBadgeCoversClosedReasons.test.ts compares the two, both ways.
  */
 
-export type ClosedReason = "job_cancelled" | "party_blocked" | "offer_expired" | "not_confirmed" | "no_show" | "helper_cancelled" | "offer_withdrawn";
+export type ClosedReason = "job_cancelled" | "party_blocked" | "offer_expired" | "not_confirmed" | "no_show" | "helper_cancelled" | "offer_withdrawn" | "filled";
 
 /** The badge for each closed_reason; null = no badge (nobody was declined). */
 export const CLOSED_REASON_BADGE: Record<ClosedReason, string | null> = {
@@ -29,6 +29,8 @@ export const CLOSED_REASON_BADGE: Record<ClosedReason, string | null> = {
   helper_cancelled: "Cancelled",
   // The poster withdrew their own offer (rpc_poster_withdraw_offer, Q2604): not a decline.
   offer_withdrawn: "Offer withdrawn",
+  // Someone else was hired (complete_job_accept, 20261226064431): not a decline, and back on the list if the job reopens.
+  filled: "Not hired",
 };
 
 export type ApplicantBadge = { label: string; kind: "selected" | "closed" };

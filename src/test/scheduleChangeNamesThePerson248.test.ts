@@ -6,8 +6,8 @@
  *   - the request and withdraw notices name the person (first name, the role words only when there is none);
  *   - "New date or time accepted" says the next step: both confirm the new time (the move cleared the confirms).
  *
- * @mutate src/components/JobConfirmation.tsx | : otherFirstName \|\| "The person who posted it"} | : "The person who posted it"}
- * @mutate src/components/schedule/ScheduleChangeControl.tsx | {otherFirst ? `${otherFirst} asked` : "They asked"} | They asked
+ * @mutate src/components/JobConfirmation.tsx | otherLabel={otherFirstName \|\| (isOwner | otherLabel={(isOwner
+ * @mutate src/components/schedule/ScheduleChangeControl.tsx | {otherFirst ? wordInLang("jw.sc.askedNamed", `${otherFirst} asked to move this to`, { name: otherFirst }) : | {false ? wordInLang("jw.sc.askedNamed", `${otherFirst} asked to move this to`, { name: otherFirst ?? "" }) :
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -22,9 +22,9 @@ const body = (n: string) => blankSqlComments(defs.get(n)!.stmt);
 
 describe("JOB-248: the person, not the role", () => {
   it("cards", () => {
-    expect(code("src/components/JobConfirmation.tsx")).toContain('otherLabel={isOwner ? otherFirstName || "Your Helpr" : otherFirstName || "The person who posted it"}');
+    expect(code("src/components/JobConfirmation.tsx")).toContain('otherLabel={otherFirstName || (isOwner ? wordInLang("jw.sc.yourHelprCap", "Your Helpr") : wordInLang("jw.cf.posterCap", "The person who posted it"))}');
     expect(code("src/pages/jobs/appliedJobCard/HelperTrackerPanel.tsx")).toMatch(/otherFirstName=\{posterFirstName\(/);
-    expect(code("src/components/schedule/ScheduleChangeControl.tsx")).toContain('{otherFirst ? `${otherFirst} asked` : "They asked"}');
+    expect(code("src/components/schedule/ScheduleChangeControl.tsx")).toContain('{otherFirst ? wordInLang("jw.sc.askedNamed", `${otherFirst} asked to move this to`, { name: otherFirst }) : wordInLang("jw.sc.askedAnon", "They asked to move this to")}');
     expect(code("src/pages/posts/PostedJobCard.tsx")).toMatch(/<ScheduleChangeForJob [^>]*otherFirst=\{arriveFirst \|\| null\}/);
   });
 

@@ -9,17 +9,20 @@
  *   2. a member marked their part done, not checked -> "Confirm Yusef's work"            (the roster's Confirm work)
  *   3. before the start, a member has not confirmed -> "Waiting on Marcus to confirm their spot · by <their answer-by>"
  *      (JOB-504: the member's own group_job_helpers.response_deadline; the job's start only when the row has none)
+ *   4. everyone confirmed, nobody set out -> "Waiting on your crew to head out · starts 9:00 AM" on the day (JOBS-10)
  * Otherwise null, and the tracker keeps its own words. Drawn by <NextStep> through JobTracker's step override.
  * Guard: src/test/crewPosterStep.test.ts.
  */
 import type { NextStepValue } from "@/components/ui/NextStep";
 import { instantLabel, slotLabel } from "./jobProgressState";
 import { jobStartDateTime } from "@/lib/dateUtils";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export interface CrewRosterRow {
   helper_id: string | null;
   status: string;
   helper_confirmed_at?: string | null;
+  helper_on_the_way_at?: string | null;
   helper_arrived_at?: string | null;
   /** JOB-494: GPS verified the arrival (the 10-08 rule), so the poster owes no tap. */
   helper_arrival_verified_at?: string | null;
@@ -55,6 +58,15 @@ export function crewPosterStep(
     const answerBy = unconfirmed.response_deadline ? new Date(unconfirmed.response_deadline) : null;
     const by = answerBy && Number.isFinite(answerBy.getTime()) && answerBy.getTime() > now ? instantLabel(answerBy.getTime()) : slotLabel(job.date_needed, job.start_time);
     return { who: "them", text: `Waiting on ${first(unconfirmed)} to confirm their spot`, by: `by ${by}` };
+  }
+  // JOBS-10: everyone is in and nobody has set out. On the day it is the crew's move; before it, there is nothing to do.
+  const setOut = hired.some((r) => r.helper_on_the_way_at || r.helper_arrived_at || r.helper_arrival_verified_at || r.helper_completed_at);
+  if (!unconfirmed && !setOut && start && now < start.getTime()) {
+    const today = job.date_needed === new Date(now).toLocaleDateString("en-CA", { timeZone: "America/Chicago" });
+    const when = slotLabel(job.date_needed, job.start_time);
+    return today
+      ? { who: "them", text: wordInLang("jl.crewWaitSetOut", "Waiting on your crew to head out"), by: wordInLang("jl.crewStarts", `starts ${when}`, { when }) }
+      : { who: "info", text: wordInLang("jl.crewAllIn", "Your crew is booked"), by: wordInLang("jl.crewStarts", `starts ${when}`, { when }) };
   }
   return null;
 }

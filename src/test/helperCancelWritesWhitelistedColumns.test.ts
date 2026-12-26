@@ -3,7 +3,7 @@
 // @mutate supabase/migrations/20261222200205_helpr_leaving_after_start_can_stamp_the_clock.sql |          AND to_jsonb(NEW) -> changed_col = 'null'::jsonb THEN | THEN
 // @mutate supabase/migrations/20261222200202_backout_closes_and_late_backout_after_start.sql |   PERFORM set_config('app.helper_cancel_rpc', '0', true);\n | \n
 // @mutate supabase/migrations/20261222200205_helpr_leaving_after_start_can_stamp_the_clock.sql |          AND current_setting('app.no_show_report_rpc', true) = '1' THEN |          AND FALSE THEN
-// @mutate supabase/migrations/20261222200204_dropped_after_start_poster_has_24_hours.sql |   PERFORM set_config('app.helper_cancel_rpc', '1', true);\n | \n
+// @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql |   PERFORM set_config('app.helper_cancel_rpc', '1', true);\n | \n
 /*
  * Q402: helper_cancel_booking runs as the Helpr (SECURITY DEFINER keeps
  * auth.uid(), so is_server_context() is false), so every jobs column it

@@ -81,10 +81,11 @@ const STATES: Record<string, State> = {
   both_confirmed_soon: { job: { ...both, date_needed: "2037-10-21", start_time: "12:00:00" }, poster: [4, "them"], helpr: [4, "you"] },
   on_the_way: { job: { ...both, status: "in_progress", helper_on_the_way_at: T }, poster: [4, "them"], helpr: [4, "you"] },
   arrived_claimed: { job: { ...both, status: "in_progress", helper_on_the_way_at: T, helper_arrived_at: T }, tracking: tr("arrived"), poster: [5, "you"], helpr: [5, "them"] },
-  // (a) the reported card: the geofence stamp alone is NOT working; the poster still owes the arrival confirm.
+  // JOB-269 (audit 12-25): the phone proved the arrival (mark_helper_arrival asks no confirm), so the poster owes nothing,
+  // as once they had confirmed it. The claim alone is test (a) below.
   arrived_verified_only: {
     job: { ...both, status: "in_progress", helper_on_the_way_at: T, helper_arrived_at: T, helper_arrival_verified_at: T },
-    tracking: tr("arrived"), poster: [5, "you"], helpr: [6, "you"],
+    tracking: tr("arrived"), poster: [6, "them"], helpr: [6, "you"],
   },
   arrived_before_photo_owed: {
     job: { ...both, status: "in_progress", require_photo_proof: true, helper_on_the_way_at: T, helper_arrived_at: T, poster_confirmed_arrival_at: T },
@@ -241,12 +242,14 @@ describe("the 8-step bar reads the card's own line and button (lead review 2026-
     expect(seen.size).toBeGreaterThan(12);
   });
 
-  it("(a) arrived with only the geofence stamp: Arrived, the poster's move, and the job page's line asks for the confirm", () => {
-    const c = posterCard(STATES.arrived_verified_only);
+  it("(a) arrived on the Helpr's word alone: Arrived, the poster's move, and the job page's line asks for the confirm", () => {
+    const c = posterCard({ ...STATES.arrived_verified_only, job: { ...STATES.arrived_verified_only.job, helper_arrival_verified_at: null } });
     expect(c.line.id).toBe("confirm_arrival");
     expect(c.face.label).toBe("Confirm they've arrived");
     expect(c.bar).toMatchObject({ stage: 5, waitingOnYou: true, tone: "progress" });
-    expect(c.page.next).toBe("Hallie arrived — confirm it");
+    expect(c.page.next).toBe("Hallie arrived. Confirm it so they can start");
+    // JOB-269: the same arrival measured by their phone leaves the poster nothing to do.
+    expect(posterCard(STATES.arrived_verified_only).line.id).toBe("working");
   });
 
   it("(b) past the day and never confirmed: a No-show? problem on Confirmed, never a yellow progress step", () => {
@@ -254,7 +257,7 @@ describe("the 8-step bar reads the card's own line and button (lead review 2026-
       const c = posterCard(STATES[name]);
       expect({ name, bar: c.bar }).toMatchObject({ name, bar: { stage: 3, tone: "problem", label: "No-show?", waitingOnYou: false } });
       // The job page's line is the card's own sentence, not the tracker's "Tap I'm still on to confirm".
-      expect(c.page.next).toMatch(/^Hallie (didn't show up|never started — cancel\?)$/); // design audit 11-17 #29
+      expect(c.page.next).toMatch(/^(Did Hallie show up\?|Hallie never started — cancel\?)$/); // JOBS-15: a question until it is reported
     }
   });
 

@@ -7,6 +7,7 @@
  * @mutate src/components/postjob/PriceGuidance.tsx |           <Button type="button" size="sm" variant="outline" onClick={() => onUse(g.low)}> |           <Button type="button" size="sm" className="btn-grad-primary" onClick={() => onUse(g.low)}>
  * @mutate src/components/postjob/PriceGuidance.tsx |   const headline = t(g.scope === "near" ? "postJob.hint.near" : g.scope === "state" ? "postJob.hint.state" : "postJob.hint.typical", { what }); |   const headline = t("postJob.hint.near", { what });
  * @mutate src/components/postjob/PriceGuidance.tsx |   const below = budget > 0 && budget < g.low && kept !== budget; |   const below = false;
+ * @mutate src/components/postjob/PriceGuidance.tsx | one.low * crewSize | one.low
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
@@ -90,6 +91,17 @@ describe("fair price hint (owner 11-20)", () => {
     wrap(<PriceGuidanceCard category="yard_work" budget={25} onUse={onUse} />);
     const use = await screen.findByRole("button", { name: "Use $40" });
     expect(use.className).not.toContain("btn-grad-primary");
+  });
+
+  // JOBS-07 (audit 12-25): a crew of 2 read "Fair start $40-$80" and "Start at $40", which is $20 each.
+  it("a crew: the range and Start at are for the whole crew, and each Helpr's part is said", async () => {
+    state.rows = [{ scope: "typical", sample_band: null, low_dollars: 40, high_dollars: 80 }];
+    const used: number[] = [];
+    wrap(<PriceGuidanceCard category="yard" budget={0} crewSize={2} onUse={(d) => used.push(d)} />);
+    expect(await screen.findByText("$80–$160")).toBeTruthy();
+    expect(screen.getByText(/That's \$40–\$80 for each of your 2 Helprs\./)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Start at $80" }));
+    expect(used).toEqual([80]);
   });
 
   it("a failed read or no row shows nothing (never a guess)", async () => {

@@ -502,13 +502,20 @@ describe("gift guides: the landing opens to the guides", () => {
     for (const g of thin) expect(landing.querySelector(`a[data-gift-tile="${g.slug}"]`), g.slug).toBeNull();
   });
 
-  it("the landing carries the 25 Days card, linking to the Facebook page in a new tab", () => {
+  it("the landing carries the 25 Days card, linking to the Facebook page in a new tab until the last day closes", () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    // 7 PM Central on Dec 25: entries are closed, so the card has nothing left to enter.
+    vi.setSystemTime(new Date("2026-12-26T01:00:00Z"));
+    expect(renderAt("/gift-guides").container.querySelector("a[data-gift-social]")).toBeNull();
+    cleanup();
+    vi.setSystemTime(new Date("2026-12-24T18:00:00Z"));
     const card = renderAt("/gift-guides").container.querySelector("[data-gift-giveaways]")!;
     expect(card.textContent).toContain("25 Days of Louisiana Giveaways");
     const a = card.querySelector("a[data-gift-social]")!;
     expect(a.getAttribute("href")).toBe("https://www.facebook.com/louisianahelpr");
     expect(a.getAttribute("target")).toBe("_blank");
     expect(a.getAttribute("rel")).toContain("noopener");
+    vi.useRealTimers();
   });
 
   it("an old /gift-guides#<slug> pin opens that guide's page; an unknown slug falls back to the landing", () => {

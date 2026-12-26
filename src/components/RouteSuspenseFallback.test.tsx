@@ -14,7 +14,7 @@
 // @mutate src/components/RouteSuspenseFallback.tsx | wait.showing > 0 \|\| now - wait.leftAt < SAME_WAIT_MS | wait.showing > 0
 // @mutate src/App.tsx | aria-busy="true"><RouteWaitMark bare /></div>; | aria-busy="true"></div>;
 import { readFileSync } from "node:fs";
-import { afterEach, describe, it, expect, vi } from "vitest";
+import { afterEach, beforeAll, describe, it, expect, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 
 import { ROUTE_WAIT_PLAIN_MS, RouteSuspenseFallback, RouteWaitMark } from "./RouteSuspenseFallback";
@@ -82,6 +82,13 @@ describe("a slow phone never sits on a blank white page (UI-01)", () => {
   /** Milliseconds until the mark starts to show, from the moment it is drawn (negative: it is there at once). */
   const delay = () => parseFloat((document.querySelector("[data-route-wait]") as HTMLElement).style.animationDelay);
   const at = (ms: number) => vi.spyOn(performance, "now").mockReturnValue(ms);
+  beforeAll(() => {
+    // The tests above ran on the real clock, which on a slow machine is already past 50 seconds: end their last wait at 0.
+    at(0);
+    render(<RouteSuspenseFallback />);
+    cleanup();
+    vi.restoreAllMocks();
+  });
   afterEach(() => {
     cleanup();
     vi.restoreAllMocks();

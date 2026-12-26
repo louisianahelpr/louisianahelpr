@@ -1,0 +1,1 @@
+import{lt as e,ni as t,zn as n}from"./app-shared-Dz52yG5I.js";import{n as r}from"./react-vendor-DWF_4tOd.js";var i=r(),a=()=>{let{user:r,isLoading:a}=n();return a?i.jsx(`div`,{className:`min-h-screen bg-premium-page`}):i.jsx(t,{to:r?`/home`:e(),replace:!0})};export{a as default};

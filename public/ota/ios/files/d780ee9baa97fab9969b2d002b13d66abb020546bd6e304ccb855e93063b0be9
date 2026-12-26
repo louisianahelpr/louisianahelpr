@@ -1,1 +1,0 @@
-import{v as e}from"./tanstack-Bu4HcXrV.js";import{Bs as t}from"./signed-in-deep-VxQuKVTU.js";function n(n){let r=e();return e=>{if(t(e))for(let e of n)r.invalidateQueries({queryKey:e})}}export{n as t};

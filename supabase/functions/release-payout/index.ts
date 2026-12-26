@@ -34,6 +34,7 @@
 //     rejects dup writes
 
 import { isTestObjectUnderLiveKey, isUnusableConnectAccountError, logTestObjectUnderLiveKey } from "../_shared/stripeAccountUsable.ts";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { serve } from "../_shared/buildStamp.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -108,7 +109,7 @@ serve(async (req) => {
         (Deno.env.get("PUBLISHABLE_KEY") ?? Deno.env.get("SUPABASE_ANON_KEY")) ?? "",
       );
       const token = authHeader.replace("Bearer ", "");
-      const { data: u } = await supabaseUser.auth.getUser(token);
+      const { data: u } = await getUserTwoStep(supabaseUser, token);
       if (!u?.user) throw new Error("not authenticated");
 
       const { data: hasAdmin } = await supabaseAdmin.rpc("has_role", {

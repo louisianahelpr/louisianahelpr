@@ -8,6 +8,7 @@ import { withEntryAuthHandoff } from '@/lib/entryAuthHandoff';
 import { signOutAwareFetch } from '@/lib/signOutAbort';
 import { noteReachableFetch } from '@/lib/connectivity';
 import { termsGateFetch } from '@/lib/termsGate';
+import { twoStepFetch } from '@/lib/twoStep';
 import { defaultAuthStorageKey, guardSignedInRequests, noteAuthState, sessionVanishedPending, storedSessionIsRefreshable, takeHeldSinceRefresh } from '@/lib/signedInRequestGuard';
 import { loadModule, untilReload } from '@/lib/loadModule';
 import { clearSessionLost, markSignedIn, markSignedOut } from '@/lib/permissionDenied';
@@ -125,7 +126,8 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
   // termsGateFetch: a commitment the server refused for stale Terms opens the
   // re-agree dialog and is sent once more after I agree (src/lib/termsGate.ts).
   global: {
-    fetch: termsGateFetch(guardSignedInRequests({
+    // twoStepFetch: the server says this session owes its two-step code, so the session is read again (src/lib/twoStep.ts).
+    fetch: twoStepFetch(termsGateFetch(guardSignedInRequests({
       supabaseUrl: SUPABASE_URL,
       publishableKey: SUPABASE_PUBLISHABLE_KEY,
       storage: authStorage,
@@ -134,7 +136,7 @@ export const supabase = createClient<Database>(SUPABASE_URL, SUPABASE_PUBLISHABL
       fetchImpl: noteReachableFetch(signOutAwareFetch),
       onHeld: reportHeld,
       onVanished: () => finishVanishedSignOut(),
-    })),
+    })), () => recheckTwoStep()),
   },
 });
 
@@ -184,6 +186,17 @@ function finishVanishedSignOut(): void {
       // Not silent: the hold ends by itself after VANISHED_HOLD_MS; this logs why the sign-out did not finish.
       reportVanished('threw');
       console.error('[supabase] local sign-out after a vanished session failed', err);
+    });
+  }, 0);
+}
+
+// Outside the fetch that was refused: a refresh takes the auth lock. A refused refresh signs this device out, which is
+// the right end for a sign-in from before two-step was turned on.
+function recheckTwoStep() {
+  setTimeout(() => {
+    void supabase.auth.refreshSession().catch((err: unknown) => {
+      // Not silent: the member keeps seeing refused reads until the next try, a minute later.
+      console.error('[supabase] reading the session again for two-step failed', err);
     });
   }, 0);
 }

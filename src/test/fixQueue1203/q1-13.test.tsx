@@ -25,8 +25,9 @@
  * @mutate src/lib/activityBuckets.ts |   if (filter === "accepted" \|\| filter === "in_progress") return "active"; |
  * @mutate src/pages/jobs/jobPage/OnTheWayNow.tsx | {t("jl.nowNotSharing", { name })} | {null}
  * @mutate src/lib/arrivalGate.ts |       return `${t("trk.verdict.noPin")} ${t("trk.verdict.thenPoster")}`; |       return `You're checked in. This job's address has no map pin, so your location can't be matched to it. ${thenPoster}`;
- * @mutate src/pages/jobs/jobPage/JobPageParts.tsx |   if (job.helper_id !== userId \|\| job.category !== "pet_care" \|\| (job.status !== "accepted" && job.status !== "in_progress")) return null; |   if (job.helper_id !== userId) return null;
- * @mutate src/pages/jobs/jobPage/JobPage.tsx |           {isHired && <HiredPetCare job={job} userId={userId} />} |
+ * @mutate src/pages/jobs/jobPage/JobPageParts.tsx | const saidYes = crewConfirmed \|\| (job.helper_id === userId && !!job.helper_confirmed_at); | const saidYes = job.helper_id === userId && !!job.helper_confirmed_at;
+ * @mutate src/pages/jobs/jobPage/JobPageParts.tsx |   if (!saidYes \|\| !live \|\| job.category !== "pet_care") return null; |   if (!live \|\| job.category !== "pet_care") return null;
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx |           {isHired && <HiredPetCare job={job} userId={userId} crewConfirmed={crewConfirmed} />} |
  * @mutate src/lib/enRouteLocation.ts |     if (!stopped && document.visibilityState === "visible") onReturn(); |     if (!stopped) onReturn();
  */
 import { readFileSync } from "node:fs";
@@ -142,15 +143,27 @@ describe("Q1-13 Day of the job", () => {
       expect(es, k).not.toBe((enJobLines as Record<string, string>)[k]);
     }
     // The job page mounts it for the hired Helpr while the job is live (HiredPetCare), and only then.
-    expect(src("src/pages/jobs/jobPage/JobPage.tsx")).toContain("{isHired && <HiredPetCare job={job} userId={userId} />}");
+    expect(src("src/pages/jobs/jobPage/JobPage.tsx")).toContain("{isHired && <HiredPetCare job={job} userId={userId} crewConfirmed={crewConfirmed} />}");
+    // SEC-10 (12-25): from the Helpr's yes, until the job is done.
+    cleanup();
     mocks.pets = [PET];
-    const row = { id: "job-1", helper_id: "helper-1", category: "pet_care", status: "in_progress" } as unknown as JobPageRow;
-    withClient(<HiredPetCare job={row} userId="helper-1" />);
+    const row = { id: "job-1", helper_id: "helper-1", helper_confirmed_at: "2026-12-20T12:00:00Z", category: "pet_care", status: "in_progress" } as unknown as JobPageRow;
+    withClient(<HiredPetCare job={row} userId="helper-1" crewConfirmed={false} />);
     expect(await screen.findByText("Biscuit")).toBeTruthy();
     cleanup();
-    for (const [over, uid] of [[{}, "someone-else"], [{ status: "completed" }, "helper-1"], [{ category: "cleaning" }, "helper-1"]] as const) {
+    // A crew member's yes is on their roster row, never on the job, and their job is still open while spots are left.
+    const crewRow = { helper_id: null, helper_confirmed_at: null, is_group_job: true };
+    for (const status of ["open", "accepted", "in_progress"]) {
+      withClient(<HiredPetCare job={{ ...row, ...crewRow, status } as JobPageRow} userId="crew-1" crewConfirmed />);
+      expect(await screen.findByText("Biscuit"), status).toBeTruthy();
+      cleanup();
+    }
+    for (const [over, uid, crewConfirmed] of [
+      [{}, "someone-else", false], [{ helper_confirmed_at: null }, "helper-1", false], [{ status: "completed" }, "helper-1", false], [{ category: "cleaning" }, "helper-1", false],
+      [crewRow, "crew-1", false], [{ ...crewRow, status: "open" }, "crew-1", false], [{ ...crewRow, status: "completed" }, "crew-1", true], [{ ...crewRow, status: "cancelled" }, "crew-1", true],
+    ] as const) {
       vi.mocked(supabase.rpc).mockClear();
-      withClient(<HiredPetCare job={{ ...row, ...over } as JobPageRow} userId={uid} />);
+      withClient(<HiredPetCare job={{ ...row, ...over } as JobPageRow} userId={uid} crewConfirmed={crewConfirmed} />);
       await new Promise((r) => setTimeout(r, 30));
       expect(screen.queryByText("Biscuit"), JSON.stringify(over) + uid).toBeNull();
       expect(vi.mocked(supabase.rpc), JSON.stringify(over) + uid).not.toHaveBeenCalled();

@@ -62,6 +62,7 @@ export const READ_RPCS_BY_NAME = new Set([
   "admin_support_queue",
   "declutter_haul_away_state",
   "declutter_my_cart",
+  "my_closed_chat_partners", // SEC-07 (20261226052633, STABLE): the inbox and the nav badge ask it on every signed-in load
   "declutter_my_offers",
   "declutter_seller_moving_sale",
   "has_pre_verification_wipe",

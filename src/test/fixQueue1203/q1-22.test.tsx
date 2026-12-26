@@ -46,6 +46,7 @@ vi.mock("@/lib/userBlocks", () => ({
   getBlockedUserIds: async (uid: string) =>
     new Set(h.blocks.flatMap((b) => (b.blocker_id === uid ? [b.blocked_id] : b.blocked_id === uid ? [b.blocker_id] : []))),
   readUserBlockRows: async () => ({ data: h.blocks, error: null, status: 200 }),
+  areUsersBlocked: async (a: string, b: string) => h.blocks.some((x) => (x.blocker_id === a && x.blocked_id === b) || (x.blocker_id === b && x.blocked_id === a)),
 }));
 vi.mock("@/pages/messages/messagesData/loadConversations", async (orig) => ({
   ...(await orig<typeof import("@/pages/messages/messagesData/loadConversations")>()),

@@ -40,6 +40,7 @@
 // success.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { getUserTwoStep } from "../_shared/twoStepUser.ts"
 import { serve } from "../_shared/buildStamp.ts";
 import { fetchFunction } from '../_shared/functionFetch.ts';
 import { caughtMessage } from "../_shared/caughtMessage.ts";
@@ -73,9 +74,7 @@ serve(async (req) => {
 
   // Identify the caller from their own JWT.
   const userClient = createClient(supabaseUrl, anonKey)
-  const { data: userData, error: userError } = await userClient.auth.getUser(
-    authHeader.replace('Bearer ', ''),
-  )
+  const { data: userData, error: userError } = await getUserTwoStep(userClient, authHeader)
   if (userError || !userData?.user) {
     return json({ error: 'Unauthorized' }, 401)
   }

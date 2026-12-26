@@ -54,6 +54,7 @@
 //     answer.)
 
 import { disputeDecisionLink, READ_OUR_DECISION } from "../_shared/disputeDecisionNotice.ts";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { isTestObjectUnderLiveKey, logTestObjectUnderLiveKey } from "../_shared/stripeAccountUsable.ts";
 import { serve } from "../_shared/buildStamp.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
@@ -179,7 +180,7 @@ serve(async (req) => {
   if (!agreementCaller) try {
     const supabaseUser = createClient(supabaseUrl, anonKey);
     const token = authHeader.replace("Bearer ", "");
-    const { data: u, error: authErr } = await supabaseUser.auth.getUser(token);
+    const { data: u, error: authErr } = await getUserTwoStep(supabaseUser, token);
     if (authErr) console.error("[execute-dispute-split] auth.getUser error:", authErr.message);
     if (!u?.user) throw new Error("not authenticated");
 

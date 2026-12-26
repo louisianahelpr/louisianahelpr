@@ -1,4 +1,5 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { serve } from "../_shared/buildStamp.ts";
 import { boundedFetch } from "../_shared/boundedFetch.ts";
 import { verifyCronSecret } from "../_shared/cron-auth.ts";
@@ -44,7 +45,7 @@ serve(async (req) => {
     if (verifyCronSecret(req) !== null) {
       const jwt = (req.headers.get("Authorization") ?? "").replace(/^Bearer\s+/i, "");
       if (!jwt) return new Response("Unauthorized", { status: 401, headers: corsHeaders });
-      const { data: auth, error: authError } = await admin.auth.getUser(jwt);
+      const { data: auth, error: authError } = await getUserTwoStep(admin, jwt);
       if (authError || !auth?.user) return new Response("Unauthorized", { status: 401, headers: corsHeaders });
       const unconfirmed = refuseUnconfirmedEmail(auth.user, corsHeaders);
       if (unconfirmed) return unconfirmed;

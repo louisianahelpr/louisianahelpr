@@ -12,6 +12,7 @@
  * src/test/pglite/wishLinkPageDetails.pglite.mjs.
  */
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { serve } from "../_shared/buildStamp.ts";
 import { corsHeadersFull as corsHeaders } from "../_shared/cors.ts";
 import { fetchPageDetails } from "./pageDetails.ts";
@@ -33,7 +34,7 @@ serve(async (req) => {
   const serviceKey = (Deno.env.get("SECRET_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"))!;
 
   const userClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: authHeader } } });
-  const { data: userRes, error: userErr } = await userClient.auth.getUser();
+  const { data: userRes, error: userErr } = await getUserTwoStep(userClient, authHeader);
   if (userErr || !userRes.user) return json({ error: "Unauthorized" }, 401);
 
   const service = createClient(supabaseUrl, serviceKey);

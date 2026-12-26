@@ -119,6 +119,26 @@ EXCEPTION WHEN OTHERS THEN
   RAISE NOTICE 'auth.jwt() shim skipped: %', SQLERRM;
 END $$;
 
+-- 4c. auth.mfa_factors stand-in.
+--
+-- The CI image has no auth.mfa_factors: on real Supabase the auth
+-- server makes it. public.two_step_satisfied() (20261226052632) is a
+-- SQL function, so Postgres looks the table up when the function is
+-- made, and the replay stopped there. Only the columns the migrations
+-- read, and only when absent, for the same reason as auth.jwt().
+DO $$ BEGIN
+  IF to_regclass('auth.mfa_factors') IS NULL THEN
+    CREATE TABLE auth.mfa_factors (
+      id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+      user_id uuid NOT NULL,
+      factor_type text,
+      status text
+    );
+  END IF;
+EXCEPTION WHEN OTHERS THEN
+  RAISE NOTICE 'auth.mfa_factors stand-in skipped: %', SQLERRM;
+END $$;
+
 -- 5. auth.users column shims (older image schemas).
 DO $$ BEGIN
   ALTER TABLE auth.users ADD COLUMN IF NOT EXISTS email_confirmed_at timestamptz;

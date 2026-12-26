@@ -1,4 +1,5 @@
 import * as React from 'npm:react@18.3.1'
+import { getUserTwoStep } from '../_shared/twoStepUser.ts'
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeadersFull as corsHeaders } from '../_shared/cors.ts'
 import { queueEmail, SUPPORT_EMAIL } from '../_shared/resend.ts'
@@ -28,21 +29,21 @@ serve(async (req) => {
       auth: { autoRefreshToken: false, persistSession: false },
     })
 
-    // Verify caller is admin via JWT claims
+    // Verify the caller is a signed-in admin (and gave their two-step code, if they use one)
     const supabaseUser = createClient(supabaseUrl, anonKey, {
       global: { headers: { Authorization: authHeader } },
     })
 
     const token = authHeader.replace('Bearer ', '')
-    const { data: claims, error: claimsErr } = await supabaseUser.auth.getClaims(token)
-    if (claimsErr || !claims?.claims) {
+    const { data: caller, error: callerErr } = await getUserTwoStep(supabaseUser, token)
+    if (callerErr || !caller?.user) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       })
     }
 
-    const adminId = claims.claims.sub as string
+    const adminId = caller.user.id
     // Distinguish "not an admin" from "couldn't check". This still fails
     // CLOSED, but a transient RPC failure now returns a truthful 503 instead of
     // telling a legitimate admin they are Forbidden.

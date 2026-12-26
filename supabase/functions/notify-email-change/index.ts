@@ -1,4 +1,5 @@
 import * as React from "npm:react@18.3.1";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
 import { serve } from "../_shared/buildStamp.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
@@ -51,7 +52,7 @@ serve(async (req) => {
       global: { headers: { Authorization: authHeader } },
     });
 
-    const { data: userRes, error: userErr } = await supabase.auth.getUser();
+    const { data: userRes, error: userErr } = await getUserTwoStep(supabase, authHeader);
     if (userErr || !userRes.user?.email) {
       return new Response(JSON.stringify({ error: "Not authenticated" }), {
         status: 401,

@@ -471,9 +471,10 @@ async function blockedChatProblem(uid: string, otherId: string): Promise<string 
   try {
     const m = await userBlocks();
     if (!m) return null;
-    const blocked = await m.getBlockedUserIds(uid);
-    if (!blocked.has(otherId)) return null;
-    const rows = (await m.readUserBlockRows(uid)).data ?? [];
+    // The pair is asked about by name: someone who blocked this member before they ever talked is in no list of theirs.
+    const [blocked, own] = await Promise.all([m.areUsersBlocked(uid, otherId), m.readUserBlockRows(uid)]);
+    const rows = own.data ?? [];
+    if (!blocked && !rows.some((r) => r.blocker_id === uid && r.blocked_id === otherId)) return null;
     return rows.some((r) => r.blocker_id === uid && r.blocked_id === otherId)
       ? wordInLang("msg.blocked.you", "You've blocked this person, so this chat is closed.")
       : wordInLang("msg.blocked.other", "This chat is closed.");

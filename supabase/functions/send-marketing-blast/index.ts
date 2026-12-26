@@ -2,6 +2,7 @@
 // Sends a one-off campaign to a segmented user list via the Resend API.
 // Segments: all | helpers | posters | by_parish.
 import * as React from "npm:react@18.3.1";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 // Sending, the From header, the List-Unsubscribe headers and the
 // postal-address secret all come from the one Resend module now — this
@@ -74,9 +75,7 @@ serve(async (req) => {
       });
     }
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-    const { data: { user }, error: authErr } = await supabase.auth.getUser(
-      authHeader.replace("Bearer ", "")
-    );
+    const { data: { user }, error: authErr } = await getUserTwoStep(supabase, authHeader);
     if (authErr || !user) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },

@@ -10,6 +10,7 @@
 // The money path, and why a fee is never taken twice or kept on a failed send, is
 // in _shared/bankTransferSend.ts.
 import { serve } from "../_shared/buildStamp.ts";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
 import { refuseStaleTerms } from "../_shared/requireCurrentTerms.ts";
@@ -60,7 +61,7 @@ serve(async (req) => {
 
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) return json({ error: "Missing Authorization header" }, 401);
-    const { data: userData, error: userErr } = await supabaseClient.auth.getUser(authHeader.replace("Bearer ", ""));
+    const { data: userData, error: userErr } = await getUserTwoStep(supabaseClient, authHeader);
     if (userErr || !userData?.user) return json({ error: "Not authenticated" }, 401);
     const user = userData.user;
     const unconfirmedEmail = refuseUnconfirmedEmail(user, corsHeaders);

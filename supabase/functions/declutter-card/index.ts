@@ -20,6 +20,7 @@
  * rate limit.
  */
 import { serve } from "../_shared/buildStamp.ts";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
@@ -47,7 +48,7 @@ serve(async (req) => {
   const anon = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", {
     global: { headers: { Authorization: authHeader } },
   });
-  const { data: authData, error: authError } = await anon.auth.getUser(authHeader.replace("Bearer ", ""));
+  const { data: authData, error: authError } = await getUserTwoStep(anon, authHeader);
   const user = authData?.user;
   if (authError || !user) return json({ error: "not_authenticated" }, 401);
   const unconfirmed = refuseUnconfirmedEmail(user, corsHeaders);

@@ -24,6 +24,7 @@
 //   mode and the warning codes.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { serve } from "../_shared/buildStamp.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
@@ -75,7 +76,7 @@ serve(async (req) => {
 
   const jwt = authHeader.replace("Bearer ", "");
   const userClient = createClient(supabaseUrl, anonKey, { global: { headers: { Authorization: `Bearer ${jwt}` } } });
-  const { data: userData, error: userError } = await userClient.auth.getUser(jwt);
+  const { data: userData, error: userError } = await getUserTwoStep(userClient, jwt);
   if (userError || !userData?.user) return json({ error: "Unauthorized" }, 401);
   const callerId = userData.user.id;
 

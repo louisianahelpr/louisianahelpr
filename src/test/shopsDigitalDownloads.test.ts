@@ -47,7 +47,7 @@ const SQL = readdirSync(MIG_DIR).filter((f) => f.endsWith(".sql")).sort()
 
 describe("Shops digital downloads: private files, short links, checked bytes", () => {
   it("every action runs behind the Shops switch, after the token is read", () => {
-    const auth = EDGE.indexOf("auth.getUser(");
+    const auth = EDGE.indexOf("getUserTwoStep(asMember");
     const feature = EDGE.indexOf('requireFeature(admin, "shops", user, corsHeaders)');
     const dispatch = EDGE.indexOf('body.action === "upload_url"');
     expect(auth).toBeGreaterThan(0);

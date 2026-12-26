@@ -16,7 +16,10 @@ import { AuthCardHead } from "@/components/auth/AuthCardHead";
 import { signOutOtherDevices } from "@/lib/authSignOutOthers";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
-import { isWeakPasswordError, resetPasswordError, weakPasswordWords } from "@/lib/authErrors";
+import { authConnectionTrouble, isAuthNetworkFailure, isWeakPasswordError, resetPasswordError, weakPasswordWords } from "@/lib/authErrors";
+import { owesTwoStep } from "@/lib/twoStep";
+import { giveTwoStepCode } from "@/lib/twoStepCode";
+import "@/lib/i18n/enScreens"; // registers the two-step words
 import {
   passwordProblem,
   unmetPasswordRules,
@@ -86,6 +89,9 @@ const ResetPassword = () => {
   // FTU-0026 / FTU-0029 (audit 12-3): the signed-in account's email, for the "logged in as" line under a dead link and
   // the hidden username field password managers read.
   const [sessionEmail, setSessionEmail] = useState("");
+  // SEC-05: a member with two-step on proves it here too; the auth server refuses the new password without the code.
+  const [codeOwed, setCodeOwed] = useState(false);
+  const [code, setCode] = useState("");
   // Holds the id of the post-success redirect timer so we can cancel it if
   // the user navigates away within the 1.5 s window — prevents a "navigate
   // on unmounted component" warning and a phantom navigation to /home.
@@ -138,6 +144,7 @@ const ResetPassword = () => {
       if (claimPendingRef.current) return;
       if (event === "PASSWORD_RECOVERY" || (event === "SIGNED_IN" && session)) {
         setSessionEmail(session?.user?.email ?? "");
+        setCodeOwed(owesTwoStep(session));
         setReady(true);
         settled();
       }
@@ -146,6 +153,7 @@ const ResetPassword = () => {
     supabase.auth.getSession().then(({ data: { session } }) => {
       if (session && !claimPendingRef.current) {
         setSessionEmail(session.user?.email ?? "");
+        setCodeOwed(owesTwoStep(session));
         setReady(true);
         settled();
       }
@@ -208,6 +216,7 @@ const ResetPassword = () => {
     }
     claimPendingRef.current = false;
     setSessionEmail(data.session.user?.email ?? "");
+    setCodeOwed(owesTwoStep(data.session));
     setReady(true);
   };
 
@@ -220,7 +229,17 @@ const ResetPassword = () => {
     // five rules and used the wrong length for one of those.
     const problem = passwordProblem(password);
     if (problem) { fail(problem); return; }
+    if (codeOwed && code.length !== 6) { fail(t("twoStep.codeHelp")); return; }
     setLoading(true);
+    if (codeOwed) {
+      const codeError = await giveTwoStepCode(code);
+      if (codeError) {
+        setLoading(false);
+        fail(isAuthNetworkFailure(codeError) ? authConnectionTrouble() : t("login.mfaWrongCode"));
+        return;
+      }
+      setCodeOwed(false);
+    }
     const { error } = await supabase.auth.updateUser({ password });
     setLoading(false);
     if (error) {
@@ -447,6 +466,22 @@ const ResetPassword = () => {
                 )
               )}
             </div>
+            {codeOwed && (
+              <div className="space-y-2" data-reset-two-step="">
+                <Label htmlFor="reset-mfa-code" className="text-ds-13 font-sans font-medium">{t("login.mfaCode")}</Label>
+                <Input
+                  id="reset-mfa-code"
+                  inputMode="numeric"
+                  autoComplete="one-time-code"
+                  maxLength={6}
+                  value={code}
+                  onChange={(e) => { setCode(e.target.value.replace(/\D/g, "").slice(0, 6)); setSubmitError(null); }}
+                  aria-describedby="reset-mfa-help"
+                  className="tracking-[0.3em] text-center font-mono rounded-ds-md bg-white/60 dark:bg-white/5 border-[hsl(var(--bark)/0.28)] dark:border-white/15"
+                />
+                <p id="reset-mfa-help" className="text-ds-13 text-muted-foreground">{t("twoStep.codeHelp")}</p>
+              </div>
+            )}
             {/* The rejection, in the form, where the field it is about still
                 is. The only channel this failure had was a toast, and a toast
                 is gone in four seconds — so a user who looked away saw a

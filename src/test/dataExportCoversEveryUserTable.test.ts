@@ -276,7 +276,7 @@ describe("export_my_data covers every user-keyed table (Q290)", () => {
     // public.messages is dropped (20261004192943).
     // 12 -> 13 (2026-10-06, Q1461): job_access_notes, the poster's Access &
     // Parking notes (exported to the poster in their own section).
-    expect(viaJob.size).toBe(17); // 17: +1 job_visits (20261209235000, POSTER_SIDE_EXEMPT: OWED to export_my_data). 16: +1 job_missed_returns (20261108214605, POSTER_SIDE_EXEMPT: OWED to export_my_data). 15: +2 continue another day (20261101231015): job_continue_days, job_continue_events (both exported to the poster by 20261102030000, LEAD-EXPORT-CONTINUE-DAY)
+    expect(viaJob.size).toBe(17); // 17: +1 job_visits (20261209235000). 16: +1 job_missed_returns (20261108214605). 15: +2 continue another day (20261101231015): job_continue_days, job_continue_events (both exported to the poster by 20261102030000, LEAD-EXPORT-CONTINUE-DAY)
     expect(viaJob.has("job_views"), "Q1230: the poster reads view counts through get_job_view_counts, never the rows").toBe(false);
     expect(viaJob.get("applications")).toBe("job_id"); // the auth.uid() IN (SELECT customer_id ...) spelling
     expect(viaJob.get("disputes")).toBe("job_id");
@@ -321,8 +321,8 @@ describe("export_my_data covers every user-keyed table (Q290)", () => {
       /\(\s*SELECT\s+j\.id\s+FROM\s+public\.jobs\s+j\s+WHERE\s+[^()]*\bj\.helper_id\s*=\s*v_uid\b[^()]*\)/i.test(s.text),
     );
     // EXACT (2026-10-05): the sections that use the Helpr's job sub-select today. +2 (20261102030000,
-    // LEAD-EXPORT-CONTINUE-DAY): job_continue_days and job_continue_events, both read by the job's Helpr in the app.
-    expect(helperSide.map((s) => s.table).sort()).toEqual(["disputes", "job_continue_days", "job_continue_events", "job_revisions"]);
+    // LEAD-EXPORT-CONTINUE-DAY): job_continue_days and job_continue_events, both read by the job's Helpr in the app. +1 (20261226052635, SEC-13): job_missed_returns, the same.
+    expect(helperSide.map((s) => s.table).sort()).toEqual(["disputes", "job_continue_days", "job_continue_events", "job_missed_returns", "job_revisions"]);
     const wider = helperSide.filter((s) => !viaJob.has(s.table)).map((s) => s.table);
     expect(wider, "these sections give the Helpr rows the app's own SELECT rules never show them").toEqual([]);
   });
@@ -385,10 +385,11 @@ describe("export_my_data covers every user-keyed table (Q290)", () => {
     // switch hides test accounts from a non-test CALLER. It only narrows (NOT is_seed OR NOT ...); the seller's own column is spelled out beside it.
     // declutter_open_to_guests (BUY-16, 20261031060656): no argument; true while the declutter switch's audience is
     // everyone. It only narrows the anon guest reads (live/reserved, not hidden, NOT is_seed); no person column.
-    // declutter_my_block_partners (Q1888, 20261102022901): no argument; the CALLER's block partners (either direction).
+    // two_step_satisfied (SEC-05, 20261226052632): no argument; restrictive only, so it only narrows.
+    // private.my_block_partners (Q1888, 20261102022901; private since 20261226052633, SEC-07): no argument; the CALLER's block partners (either direction).
     // The items policy uses it only inside NOT (seller_id = ANY (...)), so it only narrows; seller_id is spelled out beside it.
     // @two-way src/test/dataExportCoversEveryUserTable.test.ts:stale KNOWN entry: no read policy calls it any more
-    const KNOWN = new Set(["are_users_blocked", "can_read_job_access_notes", "can_read_job_detail_change", "declutter_my_block_partners", "declutter_open_to_guests", "feature_enabled_for", "has_role", "helpr_task_position_viewer", "is_series_party", "rentals_caller_is_active_tenant_of", "rentals_tenancy_party", "seed_hidden_in_discovery", "seed_review_hidden", "shop_publicly_visible", "user_may_see_job_address"]);
+    const KNOWN = new Set(["are_users_blocked", "can_read_job_access_notes", "can_read_job_detail_change", "declutter_open_to_guests", "feature_enabled_for", "has_role", "helpr_task_position_viewer", "is_series_party", "private.my_block_partners", "rentals_caller_is_active_tenant_of", "rentals_tenancy_party", "seed_hidden_in_discovery", "seed_review_hidden", "shop_publicly_visible", "two_step_satisfied", "user_may_see_job_address"]);
     const BUILTIN = new Set(["auth.uid", "auth.email", "auth.role", "lower", "now", "coalesce"]);
     const KEYWORD = /^(?:and|or|in|not|exists|using|check|where|any|all|select|from|on|as|case|when|then|else|end|is|null)$/i;
     const used = new Set<string>();

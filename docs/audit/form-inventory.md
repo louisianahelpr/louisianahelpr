@@ -227,7 +227,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
 | `src/components/profile/DeleteAccountDialog.tsx` | input×1 | text |  |  |
-| `src/components/profile/DeleteAccountReauth.tsx` | input×2 | password, text | 10 | delete-reauth-password · delete-reauth-code |
+| `src/components/profile/DeleteAccountReauth.tsx` | input×3 | text, password | 6, 10 | delete-reauth-two-step · delete-reauth-password · delete-reauth-code |
 
 ## /declutter
 
@@ -578,7 +578,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/pages/auth/ResetPassword.tsx` | input×3 | email, text |  | username · password · confirm · reset-password-error |
+| `src/pages/auth/ResetPassword.tsx` | input×4 | email, text | 6 | username · password · confirm · reset-mfa-code · reset-mfa-help · reset-password-error |
 
 ## /search
 

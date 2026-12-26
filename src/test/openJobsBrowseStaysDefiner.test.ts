@@ -212,6 +212,8 @@ describe("open_jobs_browse stays a pinned SECURITY DEFINER view (Q182)", () => {
     const policies = liveJobsSelectPolicies();
     expect(policies.size).toBeGreaterThan(2);
     const broad = [...policies].filter(([, body]) => {
+      // A RESTRICTIVE policy admits nobody; it only takes rows away (SEC-05's two-step rule, 20261226052632).
+      if (/^\s*as\s+restrictive\b/i.test(body)) return false;
       const using = /using\s*\(([\s\S]*)\)/i.exec(body)?.[1] ?? "";
       if (/has_role\s*\([\s\S]{0,80}?'admin'/i.test(using)) return false;
       // Each OR-branch must mention the caller; a branch without auth.uid()

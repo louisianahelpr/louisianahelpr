@@ -126,6 +126,9 @@ export const EXPORT_SECTIONS = [
   // Continue another day (20261101231015; exported by 20261102030000).
   "job_continue_days",
   "job_continue_events",
+  "job_visits",
+  "job_missed_returns",
+  "declutter_funnel_events",
   // Q2271, Q2454, Q2245, Q2199 (exported by 20261102074248).
   "declutter_handovers",
   "declutter_haul_aways",

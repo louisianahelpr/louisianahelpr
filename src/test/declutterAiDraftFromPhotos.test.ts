@@ -42,7 +42,7 @@ describe("Claude drafts a NEW listing from photos in the body", () => {
   it("is reached only after the shared gates: signed in, confirmed email, the 'declutter' switch, the per-minute limit", () => {
     const route = EDGE.indexOf("return await photosDraft(req, anon, body)");
     expect(route).toBeGreaterThan(0);
-    for (const gate of ["checkRateLimit(req, {", "anon.auth.getUser()", "refuseUnconfirmedEmail(", 'requireFeature(admin, shopItem ? "shops" : "declutter"']) {
+    for (const gate of ["checkRateLimit(req, {", "getUserTwoStep(anon, authHeader)", "refuseUnconfirmedEmail(", 'requireFeature(admin, shopItem ? "shops" : "declutter"']) {
       const i = EDGE.indexOf(gate);
       expect(i, gate).toBeGreaterThan(0);
       expect(i, gate).toBeLessThan(route);

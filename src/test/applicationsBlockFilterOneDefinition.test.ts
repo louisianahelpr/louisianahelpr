@@ -77,10 +77,14 @@ describe("Q341: applicant list and counters share ONE blocked filter", () => {
   });
 
   it("the SELECT policies on applications are exactly the known three, each admin/own-row/block-filtered", () => {
-    expect(selects.map((p) => p.name).sort()).toEqual(
+    // SEC-05 (20261226052632): this one is RESTRICTIVE, so it opens nothing: it only refuses a session that owes its code.
+    const TWO_STEP = "Two-step code owed: no live rows";
+    expect(policies.get(TWO_STEP)?.body).toMatch(/^\s*as\s+restrictive\s+for\s+select\b/i);
+    const opening = selects.filter((p) => p.name !== TWO_STEP);
+    expect(opening.map((p) => p.name).sort()).toEqual(
       ["Admins can view all applications", "Helpers can view their own applications", POSTER_POLICY].sort(),
     );
-    for (const p of selects) {
+    for (const p of opening) {
       const admin = /has_role\s*\(/i.test(p.body);
       const ownRow = /using\s*\(\s*\(?\s*(\(\s*select\s+)?auth\.uid\(\)\s*\)?\s*=\s*helper_id\s*\)\s*$/i.test(p.body.trim());
       const blockFiltered = /are_users_blocked/i.test(p.body);

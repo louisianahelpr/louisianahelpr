@@ -44,6 +44,7 @@ import { ForceUpdateGate } from "@/components/ForceUpdateGate";
 import { SessionManager } from "@/components/SessionManager";
 import { SignedInChrome, SignedInOnly } from "@/components/SignedInChrome";
 import { WebDesktopOnly } from "@/components/WebDesktopOnly";
+import { TwoStepGate } from "@/components/TwoStepGate";
 import { DesktopTopBarPending } from "@/components/header/DesktopTopBarFrame";
 
 // The route wrapper (the iPhone edge swipe-back, never suspending its page) lives in
@@ -555,7 +556,7 @@ const App = () => (
             id="main-content"
             className="w-full max-w-full no-scrollbar"
           >
-            <RoutedBoundary><AnimatedRoutes /></RoutedBoundary>
+            <RoutedBoundary><TwoStepGate><AnimatedRoutes /></TwoStepGate></RoutedBoundary>
           </main>
           {/* A lazy chunk is fetched as soon as it renders, so these wait for a
               maybe-signed-in visitor: a guest draws none of them. The rationale

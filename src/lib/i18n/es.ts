@@ -265,6 +265,7 @@ export const es: Record<MsgKey, string> = {
   "login.confirmEmailFirst": "Confirme su correo primero. El enlace está en su bandeja de entrada.",
   "login.mfaCheckFailed": "No pudimos verificar su configuración de seguridad. Inténtelo de nuevo.",
   "login.tooManyAttempts": "Demasiados intentos. Inténtelo de nuevo en {minutes} min.",
+  "twoStep.codeHelp": "Escriba el código de 6 dígitos de su app de autenticación.",
   "login.mfaWrongCode": "Ese código no coincide. Revise su app e inténtelo de nuevo.",
   "login.noMatch": "Ese correo y esa contraseña no coinciden con ninguna cuenta.",
   "login.newToHelpr": "¿Es nuevo en Louisiana Helpr?",

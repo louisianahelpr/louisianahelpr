@@ -461,7 +461,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
 
         <div data-job-main="" className="flex min-w-0 flex-col gap-4 empty:hidden lg:col-start-1">
           {(isPoster || isHired) && <RevisionAsk job={job} side={isPoster ? "poster" : "helpr"} posterFirst={posterFirst} />}
-          {isHired && <HiredPetCare job={job} userId={userId} />}{/* Owner 12-09: visits Helprs asked for, answered here (lazy). */}<JobVisitSlot show={isPoster && open} jobId={job.id} userId={userId} side="poster" />
+          {isHired && <HiredPetCare job={job} userId={userId} crewConfirmed={crewConfirmed} />}{/* Owner 12-09: visits Helprs asked for, answered here (lazy). */}<JobVisitSlot show={isPoster && open} jobId={job.id} userId={userId} side="poster" />
           {/* The Helpr's photos, as soon as they're submitted: the job's two parties only, off the party read. Big, in the main column (mockup 4). */}
           {party && (isPoster || isHired) && ((job.proof_before_urls ?? []).some(Boolean) || (job.proof_after_urls ?? []).some(Boolean)) && (
             <section aria-label={t("jobPage.photos")} className={`${CARD} p-4 lg:p-5`}>

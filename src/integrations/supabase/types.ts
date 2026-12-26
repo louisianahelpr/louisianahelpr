@@ -19047,6 +19047,7 @@ export type Database = {
       }
       approve_early_crew_members: { Args: never; Returns: number }
       are_safe_media_urls: { Args: { vs: string[] }; Returns: boolean }
+      api_pre_request: { Args: never; Returns: undefined }
       are_users_blocked: {
         Args: { _user_a: string; _user_b: string }
         Returns: boolean
@@ -20239,6 +20240,7 @@ export type Database = {
         Args: { p_lists: Json; p_test?: boolean }
         Returns: string
       }
+      two_step_satisfied: { Args: never; Returns: boolean }
       tracking_position_allowed: {
         Args: { p_helper_id: string; p_job_id: string }
         Returns: boolean
@@ -23775,6 +23777,7 @@ export type Database = {
         }
         Returns: number
       }
+      my_closed_chat_partners: { Args: never; Returns: string[] }
       my_credential_tier: { Args: never; Returns: number }
       my_applications_paused_until: { Args: never; Returns: string }
       my_ban_review_is_open: { Args: never; Returns: boolean }

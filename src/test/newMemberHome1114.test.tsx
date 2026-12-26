@@ -210,8 +210,8 @@ describe("1. a new member's Home leads with real things near them (owner 11-14)"
       ],
       // Every listing has a photo (posting requires one); the strip shows only listings whose photo is known.
       declutter_item_photos: [{ item_id: "i1", storage_path: "s1/i1/a.jpg", position: 0 }, { item_id: "i3", storage_path: "sb/i3/a.jpg", position: 0 }],
-      // Review finding 4: a block either side hides the seller's listings.
-      user_blocks: [{ blocker_id: "s-blocked", blocked_id: "me" }],
+      // Review finding 4: a block hides the seller's listings (the server's list since SEC-07, 20261226052633).
+      "rpc:my_closed_chat_partners": ["s-blocked"],
     };
     render(wrap(<ForSaleNearYou userId="me" />));
     // FTU-0069 (fix queue Q3-05): no place known here, so the row is "New on Declutter", never "near you".

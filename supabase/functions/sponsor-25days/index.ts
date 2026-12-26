@@ -27,6 +27,7 @@
 // shows them through <img>, where SVG scripts never run anyway.
 
 import * as React from 'npm:react@18.3.1'
+import { getUserTwoStep } from '../_shared/twoStepUser.ts'
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeadersFull as corsHeaders } from '../_shared/cors.ts'
 import { checkRateLimit, rateLimitResponse } from '../_shared/rate-limit.ts'
@@ -59,7 +60,7 @@ async function verifiedUserId(req: Request): Promise<string | null> {
   if (!auth?.startsWith('Bearer ')) return null
   try {
     const anon = createClient(Deno.env.get('SUPABASE_URL')!, (Deno.env.get('PUBLISHABLE_KEY') ?? Deno.env.get('SUPABASE_ANON_KEY'))!)
-    const { data } = await anon.auth.getUser(auth.slice('Bearer '.length))
+    const { data } = await getUserTwoStep(anon, auth.slice('Bearer '.length))
     return data?.user?.id ?? null
   } catch (e) {
     console.warn('[sponsor-25days] token not verified; treated as signed out:', caughtMessage(e))

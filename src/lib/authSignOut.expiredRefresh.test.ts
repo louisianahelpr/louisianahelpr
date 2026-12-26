@@ -98,7 +98,7 @@ describe("sign-out behind a hung token refresh", () => {
     expect(sent.some((u) => u.includes("/logout"))).toBe(false);
     expect(mem.has(STORAGE_KEY)).toBe(false);
     // ...and the app is told: signed out, not "still OLD with no session".
-    expect(result.current).toEqual({ user: null, isReady: true });
+    expect(result.current).toMatchObject({ user: null, isReady: true });
 
     // The stale refresh answers late; then the next person signs in.
     await act(async () => { answerRefresh(); await new Promise((r) => setTimeout(r, 20)); });
@@ -113,4 +113,4 @@ describe("sign-out behind a hung token refresh", () => {
 });
 
 // @mutate src/lib/authSignOut.ts |     forceSignedOutSnapshot();\n |
-// @mutate src/hooks/useAuthReady.ts |   emitAuthSnapshot({ user: null, isReady: true });\n}; |   return;\n};
+// @mutate src/hooks/useAuthReady.ts |   emitAuthSnapshot({ user: null, isReady: true, owesTwoStep: false });\n}; |   return;\n};

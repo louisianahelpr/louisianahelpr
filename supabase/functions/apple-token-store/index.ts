@@ -18,6 +18,7 @@
 // Tokens, codes and the client secret are never logged or echoed.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts"
 import { serve } from "../_shared/buildStamp.ts";
 import { corsHeadersFull as corsHeaders, jsonResponse, errorResponse } from "../_shared/cors.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
@@ -37,7 +38,7 @@ serve(async (req: Request) => {
   const anon = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
     global: { headers: { Authorization: authHeader } },
   });
-  const { data: userRes, error: userErr } = await anon.auth.getUser();
+  const { data: userRes, error: userErr } = await getUserTwoStep(anon, authHeader);
   const user = userRes?.user;
   if (userErr || !user) return errorResponse("Not authenticated", 401, corsHeaders);
   // The caller's own Apple user ids. The code exchanged below must belong to

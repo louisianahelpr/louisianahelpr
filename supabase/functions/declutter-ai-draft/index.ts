@@ -51,6 +51,7 @@
  * rate limit (every model call costs money).
  */
 import { serve } from "../_shared/buildStamp.ts";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
 import { requireFeature } from "../_shared/featureSwitch.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
@@ -248,7 +249,7 @@ serve(withCheckSweep(async (req) => {
   const anon = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
     global: { headers: { Authorization: authHeader } },
   });
-  const { data: authData, error: authError } = await anon.auth.getUser();
+  const { data: authData, error: authError } = await getUserTwoStep(anon, authHeader);
   if (authError || !authData?.user) return json({ error: "not_authenticated" }, 401);
   const unconfirmed = refuseUnconfirmedEmail(authData.user, corsHeaders);
   if (unconfirmed) return unconfirmed;

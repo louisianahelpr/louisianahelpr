@@ -14,11 +14,6 @@ import { isCancelledEntry, type SettledJob } from "@/lib/blockQuote";
 export type { SettledJob };
 
 /**
- * Returns the set of user IDs that the current user has blocked,
- * plus user IDs that have blocked the current user.
- * Either side of the block hides the other.
- */
-/**
  * The raw result, `status` included: unwrap() copies it onto the error it
  * throws, and without it the read-retry policy cannot tell a refused read from
  * a failing server (Q1182, src/lib/queryRetry.ts).
@@ -39,12 +34,17 @@ export const BLOCK_READ_REUSE_MS = 2_000;
  * (found by the second lh-silent-failure review of Q330).
  */
 export const BLOCK_READ_JOIN_MAX_MS = 10_000;
-type BlockRead = { read: Promise<BlockRows>; startedAt: number; settledAt: number | null };
-const blockReads = new Map<string, BlockRead>();
+type HeldRead<T> = { read: Promise<T>; startedAt: number; settledAt: number | null };
+type HeldReads<T> = Map<string, HeldRead<T>>;
+const rowReads: HeldReads<BlockRows> = new Map();
+/** The members the caller's lists hide (my_closed_chat_partners), held by the same rule. */
+type HiddenIds = { data: string[] | null; error: PostgrestError | null; status: number };
+const hiddenReads: HeldReads<HiddenIds> = new Map();
 
 /**
- * The `user_blocks` rows either side of `currentUserId`, as the raw
- * `{ data, error }` result, read ONCE for everyone who asks within the same
+ * The `user_blocks` rows `currentUserId` made (SEC-07, 12-25: the database shows a member only their own blocks, never
+ * who blocked them; the filter still names both sides because the boot prefetch and older apps send the same request).
+ * The raw `{ data, error }` result, read ONCE for everyone who asks within the same
  * moment (Q330): callers share an in-flight read, and a successful read is
  * reused for BLOCK_READ_REUSE_MS after it lands. It never outlives that:
  *   - a successful blockUser / unblockUser drops it at once, so the person
@@ -58,10 +58,11 @@ const blockReads = new Map<string, BlockRead>();
  * that hangs is joined for at most BLOCK_READ_JOIN_MAX_MS.
  */
 function forgetBlockRead(userId: string): void {
-  blockReads.delete(userId);
+  rowReads.delete(userId);
+  hiddenReads.delete(userId);
 }
 
-export function readUserBlockRows(currentUserId: string, now: number = Date.now()): Promise<BlockRows> {
+function sharedRead<T extends { error: unknown }>(blockReads: HeldReads<T>, currentUserId: string, now: number, ask: () => PromiseLike<T>): Promise<T> {
   const held = blockReads.get(currentUserId);
   if (
     held &&
@@ -69,15 +70,8 @@ export function readUserBlockRows(currentUserId: string, now: number = Date.now(
   ) {
     return held.read;
   }
-  const entry: BlockRead = { read: Promise.resolve(null as unknown as BlockRows), startedAt: now, settledAt: null };
-  entry.read = Promise.resolve(
-    supabase
-      .from("user_blocks")
-      .select("blocker_id, blocked_id")
-      .or(`blocker_id.eq.${currentUserId},blocked_id.eq.${currentUserId}`),
-  )
-    .then(({ data, error, status }) => ({ data, error, status }))
-    .then(
+  const entry: HeldRead<T> = { read: Promise.resolve(null as unknown as T), startedAt: now, settledAt: null };
+  entry.read = Promise.resolve(ask()).then(
       (res) => {
         // Only its OWN entry: after a block dropped it, a newer read may hold the slot.
         if (blockReads.get(currentUserId) === entry) {
@@ -95,22 +89,46 @@ export function readUserBlockRows(currentUserId: string, now: number = Date.now(
   return entry.read;
 }
 
+export function readUserBlockRows(currentUserId: string, now: number = Date.now()): Promise<BlockRows> {
+  return sharedRead(rowReads, currentUserId, now, () =>
+    supabase
+      .from("user_blocks")
+      .select("blocker_id, blocked_id")
+      .or(`blocker_id.eq.${currentUserId},blocked_id.eq.${currentUserId}`)
+      .then(({ data, error, status }) => ({ data, error, status })),
+  );
+}
+
 /**
  * Every held block read, for every member, dropped. The admin previews call it when they open and when they close
  * (previewParts.ts forgetSharedReads): a read the preview answered from its sample must never be reused by the real
  * app, and a real read must never be drawn inside the preview.
  */
 export function forgetAllBlockReads(): void {
-  blockReads.clear();
+  rowReads.clear();
+  hiddenReads.clear();
 }
 
 /** Test-only. */
 export function __resetBlockReadsForTests(): void {
-  blockReads.clear();
+  forgetAllBlockReads();
 }
 
+/**
+ * The members this person's lists hide: everyone they blocked, and anyone they have messages with who blocked them, so
+ * that chat closes on both sides. The server never says which of the two it is, when, or why (SEC-07, migration
+ * 20261226052633), and names nobody they have not talked to: jobs and Declutter items across a block are hidden in the
+ * database, so no list needs those names.
+ */
 export async function getBlockedUserIds(currentUserId: string): Promise<Set<string>> {
-  const result = await readUserBlockRows(currentUserId);
+  let result: HiddenIds = await sharedRead(hiddenReads, currentUserId, Date.now(), () =>
+    supabase.rpc("my_closed_chat_partners").then(({ data, error, status }) => ({ data, error, status })),
+  );
+  // Between this app's release and the database's: the rows, as before. A block then hides both sides there too.
+  if (isMissingRpcNamed(result.error, "my_closed_chat_partners")) {
+    const rows = await readUserBlockRows(currentUserId);
+    result = { ...rows, data: rows.data?.map((r) => (r.blocker_id === currentUserId ? r.blocked_id : r.blocker_id)) ?? null };
+  }
 
   // FAIL CLOSED. Returning an empty set on error reads as "nobody is blocked",
   // so a failed read silently un-blocks every harassment block the user has
@@ -118,15 +136,7 @@ export async function getBlockedUserIds(currentUserId: string): Promise<Set<stri
   // list and the desktop rail. Throwing (unwrap) keeps the caller's error
   // path — and its existing loading/error UI — in charge of what to show.
   if (result.error) report(result.error, { severity: "warning", tags: { source: "userBlocks.getBlockedUserIds" } });
-  const data = unwrap(result);
-  if (!data) return new Set();
-
-  const ids = new Set<string>();
-  for (const row of data) {
-    if (row.blocker_id === currentUserId) ids.add(row.blocked_id);
-    if (row.blocked_id === currentUserId) ids.add(row.blocker_id);
-  }
-  return ids;
+  return new Set(unwrap(result) ?? []);
 }
 
 /**

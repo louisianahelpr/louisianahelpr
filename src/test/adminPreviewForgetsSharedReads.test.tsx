@@ -14,7 +14,7 @@
  * @mutate src/pages/admin/preview/previewParts.tsx |   forgetAllBlockReads();\n  forgetActivityCoresRead(); |   forgetActivityCoresRead();
  * @mutate src/pages/admin/preview/MessagesPreviewPage.tsx |   useLayoutEffect(() => {\n    forgetSharedReads();\n  }, [sample]); |   useLayoutEffect(() => {\n  }, [sample]);
  * @mutate src/pages/admin/preview/MessagesPreviewPage.tsx | onLeave={() => navigate("/admin?view=previews")} | onLeave={() => navigate("/admin?tab=settings")}
- * @mutate src/lib/userBlocks.ts | export function forgetAllBlockReads(): void {\n  blockReads.clear(); | export function forgetAllBlockReads(): void {\n  void blockReads;
+ * @mutate src/lib/userBlocks.ts | export function forgetAllBlockReads(): void {\n  rowReads.clear();\n  hiddenReads.clear(); | export function forgetAllBlockReads(): void {\n  void rowReads;
  * @mutate src/lib/activityCores.ts | export function forgetActivityCoresRead(): void {\n  inFlight = null; | export function forgetActivityCoresRead(): void {\n  void inFlight;
  */
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";

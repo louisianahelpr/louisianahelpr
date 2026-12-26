@@ -6,6 +6,7 @@
 // nowhere else. Logs carry the outcome and an HTTP status only, so the misses can be counted.
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.99.0";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts"
 import { corsHeadersFull as corsHeaders, jsonResponse, errorResponse } from "../_shared/cors.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
 import { serve } from "../_shared/buildStamp.ts";
@@ -25,7 +26,7 @@ serve(async (req: Request) => {
   const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
     global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
   });
-  const { data: authData, error: authError } = await supabase.auth.getUser();
+  const { data: authData, error: authError } = await getUserTwoStep(supabase, req.headers.get("Authorization"));
   if (authError || !authData?.user) return errorResponse("not_authenticated", 401, corsHeaders);
   const unconfirmedEmail = refuseUnconfirmedEmail(authData.user, corsHeaders);
   if (unconfirmedEmail) return unconfirmedEmail;

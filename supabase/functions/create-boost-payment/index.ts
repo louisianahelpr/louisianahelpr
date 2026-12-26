@@ -1,4 +1,5 @@
 import { serve } from "../_shared/buildStamp.ts";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -129,7 +130,7 @@ serve(async (req) => {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) return fail(401, "Please sign in to boost this job.");
     const token = authHeader.replace("Bearer ", "");
-    const { data } = await supabaseClient.auth.getUser(token);
+    const { data } = await getUserTwoStep(supabaseClient, token);
     const user = data.user;
     if (!user?.email) return fail(401, "Your session expired — sign in again to boost.");
     // Q837: an unconfirmed-email caller is refused here, as Q807 refuses at

@@ -21,6 +21,7 @@
 // the Helpr's admin page from the admin who asked for it. The 10-minute sweep
 // retries and pages again if it stays stuck.
 import { serve } from "../_shared/buildStamp.ts";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeadersFull as corsHeaders } from "../_shared/cors.ts";
@@ -66,7 +67,7 @@ serve(async (req) => {
         Deno.env.get("SUPABASE_URL") ?? "",
         Deno.env.get("PUBLISHABLE_KEY") ?? Deno.env.get("SUPABASE_ANON_KEY") ?? "",
       );
-      const { data: u } = await supabaseUser.auth.getUser(authHeader.replace("Bearer ", ""));
+      const { data: u } = await getUserTwoStep(supabaseUser, authHeader);
       if (!u?.user) return json({ error: "not authenticated" }, 401);
       const { data: isAdmin, error: roleErr } = await supabaseAdmin.rpc("has_role", {
         _user_id: u.user.id,

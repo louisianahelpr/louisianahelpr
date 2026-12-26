@@ -1,4 +1,5 @@
 import { serve } from "../_shared/buildStamp.ts";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -78,7 +79,7 @@ serve(async (req) => {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) return fail(401, "Please sign in to start a background check.");
     const token = authHeader.replace("Bearer ", "");
-    const { data, error: authErr } = await supabaseClient.auth.getUser(token);
+    const { data, error: authErr } = await getUserTwoStep(supabaseClient, token);
     if (authErr) console.error("[create-bgc-payment] auth.getUser error:", authErr.message);
     const user = data.user;
     // Native callers ask for a return URL the app can intercept; absent/false

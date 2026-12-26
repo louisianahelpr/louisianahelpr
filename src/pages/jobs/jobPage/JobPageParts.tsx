@@ -395,9 +395,14 @@ export function RevisionAsk({ job, side, posterFirst }: { job: JobPageRow; side:
   );
 }
 
-/** JOB-258: the hired sitter keeps the pet's care sheet on the job page while the job is live (the sheet hides itself with no pets). */
-export function HiredPetCare({ job, userId }: { job: JobPageRow; userId: string }) {
-  if (job.helper_id !== userId || job.category !== "pet_care" || (job.status !== "accepted" && job.status !== "in_progress")) return null;
+const PET_CARE_LIVE = new Set<string>(["accepted", "in_progress", "revision_requested"]);
+/** JOB-258: the hired sitter keeps the pet's care sheet on the job page while the job is live (the sheet hides itself with
+ *  no pets). SEC-10: from their yes, as the server (get_job_pets) answers; asking earlier would hold its empty answer.
+ *  A crew member's yes is on their own roster row (crewConfirmed); their job stays "open" until the crew is booked. */
+export function HiredPetCare({ job, userId, crewConfirmed }: { job: JobPageRow; userId: string; crewConfirmed: boolean }) {
+  const saidYes = crewConfirmed || (job.helper_id === userId && !!job.helper_confirmed_at);
+  const live = PET_CARE_LIVE.has(job.status ?? "") || (crewConfirmed && job.status === "open");
+  if (!saidYes || !live || job.category !== "pet_care") return null;
   return <JobPetCareSheet jobId={job.id} />;
 }
 

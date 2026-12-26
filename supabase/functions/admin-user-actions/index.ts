@@ -1,4 +1,5 @@
 import * as React from 'npm:react@18.3.1'
+import { getUserTwoStep } from "../_shared/twoStepUser.ts"
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { postSlackOpsAlert } from '../_shared/slack-alerts.ts'
 import { writeAdminAudit } from '../_shared/adminAuditLog.ts'
@@ -120,7 +121,7 @@ serve(async (req) => {
 
     const token = authHeader.replace('Bearer ', '')
     const supabaseUser = createClient(supabaseUrl, (Deno.env.get('PUBLISHABLE_KEY') ?? Deno.env.get('SUPABASE_ANON_KEY'))!)
-    const { data: userData, error: userError } = await supabaseUser.auth.getUser(token)
+    const { data: userData, error: userError } = await getUserTwoStep(supabaseUser, token)
     if (userError || !userData?.user) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },

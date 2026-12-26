@@ -14,6 +14,7 @@
  * Who the caller is comes from the token (auth.getUser); a path outside the caller's own folder is refused.
  */
 import { serve } from "../_shared/buildStamp.ts";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
@@ -67,7 +68,7 @@ serve(async (req) => {
   const asMember = createClient(Deno.env.get("SUPABASE_URL") ?? "", Deno.env.get("SUPABASE_ANON_KEY") ?? "", {
     global: { headers: { Authorization: authHeader } },
   });
-  const { data: authData, error: authError } = await asMember.auth.getUser(authHeader.replace("Bearer ", ""));
+  const { data: authData, error: authError } = await getUserTwoStep(asMember, authHeader);
   const user = authData?.user;
   if (authError || !user) return json({ error: "not_authenticated" }, 401);
   const unconfirmed = refuseUnconfirmedEmail(user, corsHeaders);

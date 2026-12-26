@@ -3242,6 +3242,15 @@
     "nargs": 3
    }
   ],
+  "api_pre_request": [
+   {
+    "anon": true,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "application_cap": [
    {
     "anon": false,
@@ -8287,7 +8296,7 @@
    {
     "anon": false,
     "args": [],
-    "authenticated": true,
+    "authenticated": false,
     "nargdefaults": 0,
     "nargs": 0
    }
@@ -16761,6 +16770,15 @@
    }
   ],
   "my_ban_review_is_open": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "my_closed_chat_partners": [
    {
     "anon": false,
     "args": [],
@@ -26084,6 +26102,15 @@
     "nargs": 0
    }
   ],
+  "two_step_satisfied": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "unread_reminder_quiet": [
    {
     "anon": false,
@@ -27286,6 +27313,14 @@
      "cmd": "SELECT",
      "name": "Job owners can view applications for their jobs",
      "permissive": "PERMISSIVE",
+     "roles": [
+      "authenticated"
+     ]
+    },
+    {
+     "cmd": "SELECT",
+     "name": "Two-step code owed: no live rows",
+     "permissive": "RESTRICTIVE",
      "roles": [
       "authenticated"
      ]
@@ -38640,7 +38675,7 @@
   },
   "error_log_throttle_drops": {
    "checks": [
-    "CHECK ((drop_kind = ANY (ARRAY['guest'::text, 'guest_fp'::text, 'account'::text, 'csp'::text])))"
+    "CHECK ((drop_kind = ANY (ARRAY['guest'::text, 'guest_fp'::text, 'account'::text, 'csp'::text, 'analytics_guest'::text, 'analytics_member'::text, 'analytics_size'::text])))"
    ],
    "columnGrants": {},
    "columns": {
@@ -40028,6 +40063,14 @@
      "cmd": "INSERT",
      "name": "System can insert group helpers",
      "permissive": "PERMISSIVE",
+     "roles": [
+      "authenticated"
+     ]
+    },
+    {
+     "cmd": "SELECT",
+     "name": "Two-step code owed: no live rows",
+     "permissive": "RESTRICTIVE",
      "roles": [
       "authenticated"
      ]
@@ -44432,10 +44475,10 @@
     },
     {
      "cmd": "SELECT",
-     "name": "Poster or assigned helper reads the pets on a job",
+     "name": "Poster or accepted Helpr reads the pets on a live job",
      "permissive": "PERMISSIVE",
      "roles": [
-      "public"
+      "authenticated"
      ]
     },
     {
@@ -45400,6 +45443,14 @@
      "cmd": "SELECT",
      "name": "Job participants can view tracking",
      "permissive": "PERMISSIVE",
+     "roles": [
+      "authenticated"
+     ]
+    },
+    {
+     "cmd": "SELECT",
+     "name": "Two-step code owed: no live rows",
+     "permissive": "RESTRICTIVE",
      "roles": [
       "authenticated"
      ]
@@ -46761,6 +46812,14 @@
      "cmd": "SELECT",
      "name": "Selected helpers can view their job",
      "permissive": "PERMISSIVE",
+     "roles": [
+      "authenticated"
+     ]
+    },
+    {
+     "cmd": "SELECT",
+     "name": "Two-step code owed: no live rows",
+     "permissive": "RESTRICTIVE",
      "roles": [
       "authenticated"
      ]
@@ -48518,6 +48577,14 @@
    "kind": "table",
    "policies": [
     {
+     "cmd": "SELECT",
+     "name": "Two-step code owed: no live rows",
+     "permissive": "RESTRICTIVE",
+     "roles": [
+      "authenticated"
+     ]
+    },
+    {
      "cmd": "DELETE",
      "name": "message_reactions own delete",
      "permissive": "PERMISSIVE",
@@ -48737,6 +48804,14 @@
      "cmd": "SELECT",
      "name": "Admins can view reported or hidden messages",
      "permissive": "PERMISSIVE",
+     "roles": [
+      "authenticated"
+     ]
+    },
+    {
+     "cmd": "SELECT",
+     "name": "Two-step code owed: no live rows",
+     "permissive": "RESTRICTIVE",
      "roles": [
       "authenticated"
      ]
@@ -49896,6 +49971,14 @@
      "permissive": "PERMISSIVE",
      "roles": [
       "service_role"
+     ]
+    },
+    {
+     "cmd": "SELECT",
+     "name": "Two-step code owed: no live rows",
+     "permissive": "RESTRICTIVE",
+     "roles": [
+      "authenticated"
      ]
     },
     {
@@ -52586,14 +52669,6 @@
     {
      "cmd": "INSERT",
      "name": "Authenticated users can record views",
-     "permissive": "PERMISSIVE",
-     "roles": [
-      "authenticated"
-     ]
-    },
-    {
-     "cmd": "SELECT",
-     "name": "Users can read their own view counts",
      "permissive": "PERMISSIVE",
      "roles": [
       "authenticated"
@@ -56566,6 +56641,14 @@
      ]
     },
     {
+     "cmd": "SELECT",
+     "name": "Two-step code owed: no live rows",
+     "permissive": "RESTRICTIVE",
+     "roles": [
+      "authenticated"
+     ]
+    },
+    {
      "cmd": "INSERT",
      "name": "Users can create reports",
      "permissive": "PERMISSIVE",
@@ -56894,6 +56977,14 @@
      "cmd": "SELECT",
      "name": "Published reviews visible after reveal",
      "permissive": "PERMISSIVE",
+     "roles": [
+      "authenticated"
+     ]
+    },
+    {
+     "cmd": "SELECT",
+     "name": "Two-step code owed: no live rows",
+     "permissive": "RESTRICTIVE",
      "roles": [
       "authenticated"
      ]
@@ -65381,7 +65472,7 @@
     },
     {
      "cmd": "SELECT",
-     "name": "Users can view blocks involving them",
+     "name": "Users can view the blocks they made",
      "permissive": "PERMISSIVE",
      "roles": [
       "authenticated"

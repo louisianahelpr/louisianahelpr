@@ -263,6 +263,7 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('declutter_seller_on_time_handovers', 'classify', 'labels a seller for the card badge (20261107235110): TRUE only with 5+ handovers in a year and no seller strike; a NULL seller returns FALSE by an explicit IF; display only, no access decision'),
   ('is_caller_banned',              'noarg',    'reads auth.uid() only'),
   ('is_server_context',             'noarg',    'reads the session only'),
+  ('two_step_satisfied',            'noarg',    'reads the session and the caller''s own two-step factors only (SEC-05, 20261226052632)'),
   ('session_email_unconfirmed',     'noarg',    'reads the JWT only (Q807): TRUE refuses the write, so it fails safe'),
   ('seed_jobs_hidden_publicly',     'noarg',    'reads the launch switch only'),
   ('seed_hidden_in_discovery',      'noarg',    'reads the launch switch and the caller only (Q552)'),

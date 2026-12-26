@@ -1,5 +1,6 @@
 {
   "anon": {
+    "api_pre_request()": "reviewed 2026-12-25 (Q14): SEC-05 (20261226052632): made for the API to run before every request as the request's own role, guests included (not switched on by that migration: docs/runbooks/two-step-switch.md); it returns nothing, or refuses the caller's own session while it owes the two-step code.",
     "choose_new_social_account(uuid)": "client",
     "early_access_cutoff()": "reviewed 2026-10-05 (Q14): read inside the open_jobs_browse view, whose callers need EXECUTE; returns a timestamp only.",
     "get_open_jobs_for_map()": "client",
@@ -61,6 +62,9 @@
     "gift_wish_list_unshare(text, text)": "reviewed 2026-11-21 (Q14): gift guides delete a list / stop a shared link (20261122024017, holiday audit 1121 Medium; lh-authz-rls review on the commit). Signed out by design: deletes a SNAPSHOT (user_id NULL) only when the presented token's hash matches its claim; never an account's row. Returns only true/false."
   },
   "authenticated": {
+    "api_pre_request()": "reviewed 2026-12-25 (Q14): SEC-05 (20261226052632): made for the API to run before every request as the request's own role, guests included (not switched on by that migration: docs/runbooks/two-step-switch.md); it returns nothing, or refuses the caller's own session while it owes the two-step code.",
+    "my_closed_chat_partners()": "client",
+    "two_step_satisfied()": "policy",
     "declutter_item_seller_delivery_terms(uuid)": "client",
     "declutter_set_photo_order(uuid, uuid[])": "client",
     "accept_application(uuid, timestamp with time zone, text)": "client",
@@ -72,7 +76,6 @@
     "declutter_admin_mark_ship_claim_sent(uuid, text)": "reviewed 2026-11-03 (Q14): owner 11-03 (claim rest sent by an admin by hand) (20261103214253): require_feature('declutter_shipping'), raises admin_only unless has_role(auth.uid(), 'admin'); marks one seller_due carrier claim seller_paid once with the admin's reference, audit row and one seller notice; moves no money (the admin sent it by hand); no app caller yet (Admin UI later).",
     "declutter_admin_request_return_label(uuid, text)": "reviewed 2026-11-03 (Q14): Q2259 spec 5.3 return label (20261103212046): require_feature('declutter_shipping'), raises admin_only unless has_role(auth.uid(), 'admin'); records ONE test-mode return label request on a delivered ship order refunded as not_as_described (live outbound labels refused), audit row, idempotent per order; no app caller yet (Admin UI later).",
     "declutter_admin_waive_fee_debt(uuid, text)": "reviewed 2026-11-02 (Q14): Q1928 gap 1 (20261102065446, lead PASS 067e16c1a5): raises admin_only unless has_role(auth.uid(), 'admin'); clears one debt's remaining amount with an audit row and one notice, idempotent.",
-    "declutter_my_block_partners()": "reviewed 2026-11-02 (Q14): Q1888 (20261102022901): no argument; returns only the ids in a block with auth.uid() (either direction), empty for none; read inside the declutter items / map pins read policies.",
     "accept_application_at_suggested_time(uuid, timestamp with time zone, text)": "client",
     "accept_group_application(uuid, timestamp with time zone, text)": "client",
     "accept_job_offer(uuid)": "client",
@@ -934,6 +937,7 @@
     "declutter_wanted_point_free(uuid, uuid)": "reviewed 2026-12-15 (Q14): Declutter DEC-430 RPC (20261215211502); both switches, banned refusal, declutter_assert_member(true); only the caller's own free listing (seller_id = caller), only a public open post the caller may see (not own, not blocked, poster not out or under 18); one notice to the poster, no offer and no price"
   },
   "unscoped": {
+    "api_pre_request()": "reviewed 2026-12-25 (Q1284): SEC-05 (20261226052632); reads the caller through two_step_satisfied(), which answers for auth.uid() only. Returns nothing.",
     "poster_remove_crew_member_quote(uuid, uuid)": "reviewed 2026-12-22 (Q1284): lead read, 20261222200207; reads the caller through rpc_poster_remove_crew_member, which refuses a null auth.uid() and anyone but the job's own poster. Everything it does is rolled back by the LHQ01 exception; only the amount for that poster is returned.",
     "block_quote(uuid)": "reviewed 2026-12-22 (Q1284): lead read, 20261221203030; reads the caller through block_user_and_settle, which refuses a null auth.uid() and touches only the caller's own block and jobs shared with p_blocked. Everything it does is rolled back by the LHQ01 exception; only the quote for the caller is returned.",
     "shops_relist_item(uuid)": "reviewed 2026-12-22 (Q1284): lead read, 20261221210902; refuses a banned caller, reads the caller through shops_assert_owner_eligible() (auth.uid(), v_uid) after require_feature('shops'), and edits only an item shops_lock_own_item found WHERE owner_id = v_uid.",
@@ -981,7 +985,6 @@
     "get_helper_on_time_percents(uuid[])": "reviewed 2026-10-05 (Q1284): public profile stat (on-time percent per Helpr) shown on Helpr cards and profiles.",
     "get_helper_repeat_hire_percents(uuid[])": "reviewed 2026-10-05 (Q1284): public profile stat (repeat-hire percent per Helpr) shown on Helpr cards and profiles.",
     "get_job_customer_id(uuid)": "reviewed 2026-10-05 (Q1284): policy helper; returns the poster of a job, which open_jobs_browse and the job page already show every signed-in caller.",
-    "get_parish_activity(integer)": "reviewed 2026-10-05 (Q1284): parish-level job activity aggregates (no person); public by design.",
     "get_parish_for_zip(text)": "reviewed 2026-10-05 (Q1284): static ZIP-to-parish lookup table; no user data.",
     "get_public_platform_settings()": "reviewed 2026-10-05 (Q1284): the public subset of platform_settings (fees, flags, min build) every client needs at boot.",
     "get_user_credential_tier(uuid)": "reviewed 2026-10-05 (Q1284): public trust badge tier shown on every profile and card.",

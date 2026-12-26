@@ -72,7 +72,16 @@ beforeEach(() => {
 });
 
 describe("getBlockedUserIds", () => {
-  it("returns Set of users blocked-by-or-blocking the current user (bidirectional)", async () => {
+  it("asks the server for the members to hide, and never reads who blocked whom (SEC-07)", async () => {
+    rpcMock.mockResolvedValue({ data: ["alice", "bob"], error: null, status: 200 });
+
+    expect([...(await getBlockedUserIds("me"))].sort()).toEqual(["alice", "bob"]);
+    expect(rpcMock).toHaveBeenCalledWith("my_closed_chat_partners");
+    expect(fromMock).not.toHaveBeenCalled();
+  });
+
+  it("a database without the function yet: the block rows, both sides, as before", async () => {
+    rpcMock.mockResolvedValue({ data: null, error: { code: "PGRST202", message: "Could not find the function public.my_closed_chat_partners without parameters in the schema cache" }, status: 404 });
     fromMock.mockReturnValue({
       select: () => ({ or: blocksOrMock }),
     });
@@ -84,10 +93,7 @@ describe("getBlockedUserIds", () => {
       error: null,
     });
 
-    const result = await getBlockedUserIds("me");
-    expect(result.has("alice")).toBe(true);
-    expect(result.has("bob")).toBe(true);
-    expect(result.size).toBe(2);
+    expect([...(await getBlockedUserIds("me"))].sort()).toEqual(["alice", "bob"]);
   });
 
   it("THROWS on error — must fail closed, not open", async () => {
@@ -96,22 +102,15 @@ describe("getBlockedUserIds", () => {
     // read — an RLS denial, a network blip — silently un-blocked every
     // harassment block the user had set, and blocked people reappeared in the
     // inbox, the nav badge, the applicant list and the desktop rail.
-    fromMock.mockReturnValue({
-      select: () => ({ or: blocksOrMock }),
-    });
-    blocksOrMock.mockResolvedValue({ data: null, error: new Error("RLS denied") });
+    rpcMock.mockResolvedValue({ data: null, error: new Error("RLS denied"), status: 403 });
 
     await expect(getBlockedUserIds("me")).rejects.toThrow("RLS denied");
   });
 
   it("returns empty Set when no blocks exist", async () => {
-    fromMock.mockReturnValue({
-      select: () => ({ or: blocksOrMock }),
-    });
-    blocksOrMock.mockResolvedValue({ data: [], error: null });
+    rpcMock.mockResolvedValue({ data: [], error: null, status: 200 });
 
-    const result = await getBlockedUserIds("me");
-    expect(result.size).toBe(0);
+    expect((await getBlockedUserIds("me")).size).toBe(0);
   });
 });
 
@@ -260,4 +259,4 @@ describe("unblockUser", () => {
 // back into an empty set is the original bug — a failed read reads as "nobody
 // is blocked", so every harassment block silently lifts and the blocked person
 // reappears in the inbox, the nav badge, the applicant list and the rail.
-// @mutate src/lib/userBlocks.ts |   const data = unwrap(result); |   if (result.error) return new Set();\n  const data = result.data;
+// @mutate src/lib/userBlocks.ts |   return new Set(unwrap(result) ?? []); |   return new Set(result.data ?? []);

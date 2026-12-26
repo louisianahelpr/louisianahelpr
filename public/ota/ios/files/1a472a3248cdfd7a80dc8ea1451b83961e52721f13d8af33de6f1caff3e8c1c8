@@ -1,1 +1,0 @@
-import{Li as e,Mi as t}from"./app-shared-D9SM4It4.js";import{x as n}from"./holidayHub-CYxhADN2.js";import{n as r}from"./react-vendor-DWF_4tOd.js";var i=r();function a(){let{pathname:r,search:a}=e();return i.jsx(t,{to:n(r.replace(/\/+$/,``),a),replace:!0})}export{a as default};

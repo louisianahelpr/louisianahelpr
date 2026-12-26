@@ -1,0 +1,1 @@
+import{fn as e,gn as t}from"./app-shared-Dz52yG5I.js";import{$ as n}from"./signed-in-shared-BiVpEHJK.js";function r(n,r,i){if(e()!==`es`)return r;let a=t(n,i);return a===n?r:a}function i(t,i,a){if(e()!==`es`)return a;let o=Object.keys(n).find(e=>n[e]===a);return r(o?`cl.b.${o}`:`cl.${t}e.${i}`,a)}function a(){return e()===`es`?`es-US`:`en-US`}export{i as n,r,a as t};

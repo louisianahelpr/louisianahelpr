@@ -1,0 +1,34 @@
+User-agent: *
+Allow: /
+
+Disallow: /admin
+Disallow: /home
+Disallow: /profile
+Disallow: /messages
+Disallow: /post-job
+Disallow: /jobs
+Allow: /jobs/
+Disallow: /posts
+Disallow: /payment-success
+Disallow: /gift-card
+Disallow: /settings
+Disallow: /availability
+Disallow: /earnings
+Disallow: /schedule
+Disallow: /saved-helprs
+Disallow: /saved-helpers
+Disallow: /complete-profile
+Disallow: /warnings
+Disallow: /activity
+Disallow: /data-rights
+Disallow: /account-banned
+Disallow: /signup-pending
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /user/
+Disallow: /shops
+Allow: /shops/
+Disallow: /tools/
+
+Sitemap: https://www.louisianahelpr.com/sitemap.xml
+Sitemap: https://www.louisianahelpr.com/sitemap-items.xml

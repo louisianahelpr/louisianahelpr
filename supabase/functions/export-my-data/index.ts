@@ -20,6 +20,7 @@
 // Fail closed: if any table read, any listing or any signature fails, the
 // caller gets an error, never a file that silently leaves something out.
 import { serve } from "../_shared/buildStamp.ts";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeadersFull as corsHeaders } from "../_shared/cors.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
@@ -72,7 +73,7 @@ serve(async (req) => {
     // The caller's own client: every read below runs as them.
     const asUser = createClient(url, publishable, { global: { headers: { Authorization: authHeader } } });
 
-    const { data: { user } } = await asUser.auth.getUser(authHeader.replace("Bearer ", ""));
+    const { data: { user } } = await getUserTwoStep(asUser, authHeader);
     if (!user) return json({ error: "Unauthorized" }, 401);
 
     const { data: exported, error: rpcError } = await admin.rpc("export_my_data", { p_user_id: user.id });

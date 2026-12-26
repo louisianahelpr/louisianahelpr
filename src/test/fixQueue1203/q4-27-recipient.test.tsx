@@ -6,7 +6,7 @@
  *
  * @mutate src/pages/profile/giftCards/recipientDetail.ts |   if (town) parts.push(town); |
  * @mutate src/pages/profile/giftCards/RecipientPicker.tsx |           {wordInLang("gc.rp.checkPerson", "Check it's the right person before you pay.")} |
- * @mutate supabase/migrations/20261208023012_gift_recipient_search_town_and_since.sql |   SELECT p.user_id, d.name, p.avatar_url, nullif(trim(p.location), ''), p.created_at |   SELECT p.user_id, d.name, p.avatar_url, NULL::text, NULL::timestamptz
+ * @mutate supabase/migrations/20261226052633_blocks_views_pets_fees_private.sql |   SELECT p.user_id, d.name, p.avatar_url, nullif(trim(p.location), ''), p.created_at |   SELECT p.user_id, d.name, p.avatar_url, NULL::text, NULL::timestamptz
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";

@@ -40,6 +40,7 @@
 //     We never report "sent" for a message that went nowhere.
 
 import * as React from 'npm:react@18.3.1'
+import { getUserTwoStep } from "../_shared/twoStepUser.ts"
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeadersFull as corsHeaders } from '../_shared/cors.ts'
 import { checkRateLimit, rateLimitResponse } from '../_shared/rate-limit.ts'
@@ -242,7 +243,7 @@ serve(async (req) => {
           supabaseUrl,
           (Deno.env.get('PUBLISHABLE_KEY') ?? Deno.env.get('SUPABASE_ANON_KEY'))!,
         )
-        const { data } = await anonClient.auth.getUser(authHeader.slice('Bearer '.length))
+        const { data } = await getUserTwoStep(anonClient, authHeader.slice('Bearer '.length))
         if (data?.user) userId = data.user.id
       } catch {
         // Anon key / expired token / gateway hiccup — stays a guest submission.

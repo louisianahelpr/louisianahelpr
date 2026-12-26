@@ -19,6 +19,7 @@
  */
 
 import { serve } from "../_shared/buildStamp.ts";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { boundedFetch } from "../_shared/boundedFetch.ts";
@@ -111,7 +112,7 @@ serve(async (req) => {
       anonKey,
       { global: { headers: { Authorization: authHeader } } },
     )
-    const { data: { user }, error: authError } = await userClient.auth.getUser()
+    const { data: { user }, error: authError } = await getUserTwoStep(userClient, authHeader)
     if (authError || !user) return errorResponse('Unauthorized', 401, corsHeaders);
     // Q837: an unconfirmed-email caller is refused here, as Q807 refuses at
     // the table (that gate cannot see the caller behind a service-role write).

@@ -13,15 +13,15 @@
 // @mutate supabase/migrations/20260923100454_error_log_throttle_fingerprint_cap_and_drop_ledger.sql | ALTER TABLE public.error_log_throttle_drops ENABLE ROW LEVEL SECURITY; | 
 // @mutate supabase/migrations/20261115073221_user_error_screen_close_matches_open_gate.sql | ELSIF p_source = 'error-log-throttled' THEN | ELSIF p_source = 'error-log-throttled-x' THEN
 // @mutate supabase/migrations/20261115073221_user_error_screen_close_matches_open_gate.sql | IF v_min < p_since THEN RETURN NULL; END IF; | 
-// @mutate supabase/migrations/20261004004835_client_rows_cannot_mute_server_alerts.sql | jsonb_build_object('source', 'error-log-throttled', 'area', 'observability') | jsonb_build_object('source', 'error-log-throttle', 'area', 'observability')
+// @mutate supabase/migrations/20261226052634_analytics_events_write_limit.sql | jsonb_build_object('source', 'error-log-throttled', 'area', 'observability') | jsonb_build_object('source', 'error-log-throttle', 'area', 'observability')
 // @mutate supabase/migrations/20260923100454_error_log_throttle_fingerprint_cap_and_drop_ledger.sql | PERFORM cron.schedule('error-log-throttle-check', '*/5 * * * *', | PERFORM cron.schedule('error-log-throttle-check', '0 3 * * *',
 // @mutate supabase/migrations/20260923105333_throttle_drops_kind_rename.sql | ON CONFLICT (minute, backend_pid, drop_kind) | ON CONFLICT (minute, backend_pid, kind)
-// @mutate supabase/migrations/20261004004835_client_rows_cannot_mute_server_alerts.sql | GROUP BY d.drop_kind) k; | GROUP BY d.kind) k;
+// @mutate supabase/migrations/20261226052634_analytics_events_write_limit.sql | GROUP BY d.drop_kind) k; | GROUP BY d.kind) k;
 // @mutate supabase/migrations/20260923105333_throttle_drops_kind_rename.sql | CHECK (drop_kind IN ('guest', 'guest_fp', 'account')) | CHECK (drop_kind IN ('guest', 'guest_fp'))
 // @mutate src/integrations/supabase/types.ts | backend_pid: number\n          drop_kind: string\n          dropped: number | backend_pid: number\n          kind: string\n          dropped: number
 // @mutate supabase/migrations/20261012145240_csp_reports_own_error_log_budget.sql | AND coalesce(e.tags ->> 'source', '') <> 'csp' | AND true
 // @mutate supabase/migrations/20261012145240_csp_reports_own_error_log_budget.sql | AND e.tags ->> 'source' = 'csp' | AND true
-// @mutate supabase/migrations/20261012145240_csp_reports_own_error_log_budget.sql | CHECK (drop_kind IN ('guest', 'guest_fp', 'account', 'csp')) | CHECK (drop_kind IN ('guest', 'guest_fp', 'account'))
+// @mutate supabase/migrations/20261226052634_analytics_events_write_limit.sql | CHECK (drop_kind IN ('guest', 'guest_fp', 'account', 'csp', 'analytics_guest', 'analytics_member', 'analytics_size')) | CHECK (drop_kind IN ('guest', 'guest_fp', 'account', 'csp', 'analytics_guest', 'analytics_member'))
 // @mutate supabase/migrations/20261012145240_csp_reports_own_error_log_budget.sql | v_csp_cap      CONSTANT int := 100; | v_csp_cap      CONSTANT int := 1000;
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -213,14 +213,17 @@ describe("error_logs client insert path (Q106, Q98)", () => {
       expect(b.indexOf("LIMIT v_guest_cap"), "the guest bucket is the non-CSP branch").toBeGreaterThan(b.indexOf("ELSE", branch));
     });
 
-    it("Q1351: the newest drop_kind CHECK admits every kind the throttle records", () => {
+    it("Q1351: the newest drop_kind CHECK admits every kind the two throttles record", () => {
       let check = "";
       for (const file of files) {
         for (const m of stripSqlComments(sqlOf.get(file)!).matchAll(/ADD CONSTRAINT error_log_throttle_drops_drop_kind_check CHECK \(drop_kind IN \(([^)]*)\)\)/g)) check = m[1];
       }
       const allowed = [...check.matchAll(/'(\w+)'/g)].map((m) => m[1]).sort();
-      const recorded = [...new Set([...b.matchAll(/record_error_log_throttle_drop\('(\w+)'\)/g)].map((m) => m[1]))].sort();
-      expect(recorded.length).toBeGreaterThan(3);
+      // SEC-12 (12-26): analytics_events records its drops here too, by the name it sets in v_drop.
+      const analytics = [...(newestFunction("throttle_client_analytics_event")?.body ?? "").matchAll(/v_drop := '(\w+)'/g)].map((m) => m[1]);
+      expect(new Set(analytics).size).toBe(3);
+      const recorded = [...new Set([...[...b.matchAll(/record_error_log_throttle_drop\('(\w+)'\)/g)].map((m) => m[1]), ...analytics])].sort();
+      expect(recorded.length).toBeGreaterThan(6);
       expect(allowed, "a kind outside the CHECK is swallowed by the recorder: that drop is invisible").toEqual(recorded);
     });
 

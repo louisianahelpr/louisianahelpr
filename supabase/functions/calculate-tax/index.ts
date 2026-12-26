@@ -1,4 +1,5 @@
 import { serve } from "../_shared/buildStamp.ts";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -73,7 +74,7 @@ serve(async (req: Request) => {
     (Deno.env.get("PUBLISHABLE_KEY") ?? Deno.env.get("SUPABASE_ANON_KEY")) ?? "",
     { global: { headers: { Authorization: authHeader } } },
   );
-  const { data: authData, error: authError } = await supabaseAuth.auth.getUser();
+  const { data: authData, error: authError } = await getUserTwoStep(supabaseAuth, authHeader);
   if (authError || !authData?.user) {
     return errorResponse("Not authenticated", 401, corsHeaders);
   }

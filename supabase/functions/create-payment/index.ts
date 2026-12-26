@@ -5,6 +5,7 @@
 // are real signal (2026-09-22: "transfer failed" on seed jobs = the empty test
 // balance, Q3). Seed-only noise is routed in the detectors, not here (docs/OPEN.md Q2).
 import { serve } from "../_shared/buildStamp.ts";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
 import { refuseStaleTerms } from "../_shared/requireCurrentTerms.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
@@ -416,7 +417,7 @@ serve(async (req) => {
       });
     }
     const token = authHeader.replace("Bearer ", "");
-    const { data, error: userErr } = await supabaseClient.auth.getUser(token);
+    const { data, error: userErr } = await getUserTwoStep(supabaseClient, token);
     if (userErr) console.error("[create-payment] auth.getUser error:", userErr.message);
     const user = data.user;
     // 401, not a thrown PublicError: the catch answers every PublicError 500,

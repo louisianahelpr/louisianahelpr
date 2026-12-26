@@ -89,8 +89,9 @@ describe("quote_insert_job mirrors the jobs INSERT policy (Q1868)", () => {
   // Exactly the surviving set, by name (was a count: 9, measured live 2026-10-17). 20261120205350 (poster ID at the
   // offer, owner 11-20, lh-authz-rls approved) dropped the SELECT policy "Targeted helper can view direct offer" (the
   // offeree reads get_my_pending_direct_offers and the town-only browse row) and restated "Users can view their own
-  // jobs"; neither governs INSERT, so the pinned INSERT policy below is unchanged.
-  it("reads the surviving jobs policies (exactly these 8 after 20261120205350; 9 measured live 2026-10-17)", () => {
+  // jobs"; neither governs INSERT, so the pinned INSERT policy below is unchanged. 20261226052632 (SEC-05) added the
+  // RESTRICTIVE two-step SELECT policy, which does not govern INSERT either.
+  it("reads the surviving jobs policies (exactly these 9 after 20261226052632; 9 measured live 2026-10-17)", () => {
     expect([...policies.keys()].sort()).toEqual([
       "Admins can update all jobs",
       "Admins can view all jobs",
@@ -99,6 +100,7 @@ describe("quote_insert_job mirrors the jobs INSERT policy (Q1868)", () => {
       "Customers can update their own jobs",
       "Helpers can update their assigned jobs",
       "Selected helpers can view their job",
+      "Two-step code owed: no live rows",
       "Users can view their own jobs",
     ]);
   });

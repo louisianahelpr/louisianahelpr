@@ -18,6 +18,7 @@
 // a recipient_email, the caller's email must match it.
 
 import { serve } from "../_shared/buildStamp.ts";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
@@ -59,7 +60,7 @@ serve(async (req) => {
       (Deno.env.get("PUBLISHABLE_KEY") ?? Deno.env.get("SUPABASE_ANON_KEY")) ?? "",
     );
     const token = authHeader.replace("Bearer ", "");
-    const { data: userData } = await supabaseAnon.auth.getUser(token);
+    const { data: userData } = await getUserTwoStep(supabaseAnon, token);
     const user = userData.user;
     if (!user?.id || !user.email) {
       return json(401, { error: "Your session expired — sign in again to claim this gift." });

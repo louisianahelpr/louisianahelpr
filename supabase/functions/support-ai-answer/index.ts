@@ -28,6 +28,7 @@
  * no alert of any kind, so a test or seed account can never page the owner.
  */
 import { serve } from "../_shared/buildStamp.ts";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
 import { requireFeature } from "../_shared/featureSwitch.ts";
@@ -65,7 +66,7 @@ serve(async (req) => {
   const authHeader = req.headers.get("Authorization") ?? "";
   if (!authHeader.startsWith("Bearer ")) return json({ error: "not_authenticated" }, 401);
   const userClient = createClient(url, anonKey);
-  const { data: authData, error: authError } = await userClient.auth.getUser(authHeader.slice(7));
+  const { data: authData, error: authError } = await getUserTwoStep(userClient, authHeader.slice(7));
   if (authError || !authData?.user) return json({ error: "not_authenticated" }, 401);
   const user = authData.user;
   // An unconfirmed account still reaches the team through contact-support (exempt there);

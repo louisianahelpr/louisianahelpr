@@ -26,10 +26,20 @@ import { resolve } from "node:path";
 type Result = { data: { blocker_id: string; blocked_id: string }[] | null; error: { message: string } | null };
 let requests = 0;
 let respond: (r: Result) => void = () => {};
+// getBlockedUserIds asks the server for its own list since 20261226052633 (SEC-07), shared by the same rule.
+type Hidden = { data: string[] | null; error: { message: string } | null };
+let hiddenRequests = 0;
+let answerHidden: (r: Hidden) => void = () => {};
 
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
-    rpc: async () => ({ data: { settled: [] }, error: null }),
+    rpc: (name: string) => {
+      if (name !== "my_closed_chat_partners") return Promise.resolve({ data: { settled: [] }, error: null });
+      hiddenRequests++;
+      return new Promise<Hidden>((res) => {
+        answerHidden = res;
+      });
+    },
     from: () => ({
       select: () => ({
         or: () => {
@@ -51,17 +61,30 @@ const ROW = { blocker_id: "me", blocked_id: "them" };
 
 beforeEach(() => {
   requests = 0;
+  hiddenRequests = 0;
   __resetBlockReadsForTests();
 });
 
 describe("user_blocks: one read per moment, never a cache (Q330)", () => {
   it("two concurrent readers share one request and both get the rows", async () => {
     const a = readUserBlockRows("me");
-    const b = getBlockedUserIds("me");
+    const b = readUserBlockRows("me");
     expect(requests).toBe(1);
     respond({ data: [ROW], error: null });
     expect((await a).data).toEqual([ROW]);
+    expect((await b).data).toEqual([ROW]);
+  });
+
+  it("the lists' own read (the inbox and its badge) is shared too, and a block drops it", async () => {
+    const a = getBlockedUserIds("me");
+    const b = getBlockedUserIds("me");
+    expect(hiddenRequests).toBe(1);
+    answerHidden({ data: ["them"], error: null });
+    expect([...(await a)]).toEqual(["them"]);
     expect([...(await b)]).toEqual(["them"]);
+    await blockUser("me", "third");
+    void getBlockedUserIds("me");
+    expect(hiddenRequests, "the reader after a block joined the read from before it").toBe(2);
   });
 
   it("a settled read is reused for BLOCK_READ_REUSE_MS, then the server is asked again", async () => {
@@ -110,8 +133,8 @@ describe("user_blocks: one read per moment, never a cache (Q330)", () => {
   it("a failed shared read fails closed for every caller", async () => {
     const a = getBlockedUserIds("me");
     const b = getBlockedUserIds("me");
-    expect(requests).toBe(1);
-    respond({ data: null, error: { message: "boom" } });
+    expect(hiddenRequests).toBe(1);
+    answerHidden({ data: null, error: { message: "boom" } });
     await expect(a).rejects.toBeTruthy();
     await expect(b).rejects.toBeTruthy();
   });

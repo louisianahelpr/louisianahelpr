@@ -2165,6 +2165,7 @@ export const SEED_RPCS: Record<string, RpcAnswer> = {
   },
   get_muted_threads: () => [],
   are_users_blocked: () => false,
+  my_closed_chat_partners: (_a, ctx) => rows(ctx, "user_blocks").filter((b) => b.blocker_id === ctx.userId).map((b) => b.blocked_id),
   rpc_check_application_rate: () => [{ allowed: true, reason: null, retry_after_seconds: 0 }],
 };
 

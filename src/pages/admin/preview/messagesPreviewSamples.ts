@@ -163,6 +163,7 @@ export function messagesPreviewSample(stage: MessagesPreviewStage, side: Message
       // The send gate: the admin may message the other person on the job (the Blocked stage's block still closes it).
       can_send_message_to_in_job: stage !== "blocked",
       get_off_job_thread_state: null,
+      my_closed_chat_partners: stage === "blocked" ? [MP_ELI] : [],
       // The Block sheet's Declutter sales that a block would cancel (Q4-34): none between these two.
       declutter_block_preview: [],
       get_muted_threads: [],

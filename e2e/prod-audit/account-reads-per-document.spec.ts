@@ -22,6 +22,7 @@ import { gateClientNav } from "../requestMeter.mjs";
 
 const CLASSES: Record<string, (r: Request) => boolean> = {
   "user_blocks": (r) => /\/rest\/v1\/user_blocks\b/.test(r.url()),
+  "rpc my_closed_chat_partners": (r) => /\/rest\/v1\/rpc\/my_closed_chat_partners\b/.test(r.url()),
   "profiles select=*": (r) => /\/rest\/v1\/profiles\?/.test(r.url()) && /[?&]select=\*(&|$)/.test(r.url()),
   "user_roles": (r) => /\/rest\/v1\/user_roles\b/.test(r.url()),
   "profiles terms_version_accepted": (r) => /\/rest\/v1\/profiles\?/.test(r.url()) && /select=terms_version_accepted/.test(r.url()),
@@ -43,7 +44,10 @@ const DWELL_MS = 4_000;
 // staleTime) re-read profile + roles. user_blocks: 3 → 2 once the feed and the
 // nav badge shared one read (Q330, run 36213595709: boot 2 → 1).
 export const PER_DOCUMENT: Record<string, number | null> = {
-  "user_blocks": 2, // 3 before the shared read (run 36212848613), 2 after (run 36213595709)
+  // null = write the number the next run prints. Was 2 (run 36213595709). Since SEC-07 (20261226052633) only the feed
+  // reads the rows; the nav badge and the inbox share one read of the server's own list instead.
+  "user_blocks": null,
+  "rpc my_closed_chat_partners": null,
   "profiles select=*": 2,
   "user_roles": 2,
   // 1 -> 0: the Terms mount reads the version from useCurrentUser's profile row (b517098ecf, 11-01) and boot reads

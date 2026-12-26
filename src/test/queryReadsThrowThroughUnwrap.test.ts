@@ -24,7 +24,7 @@
  * @mutate src/hooks/useCurrentUser.ts |     (result) => unwrap(result) ?? null, |     ({ data, error }) => { if (error) throw error; return data ?? null; },
  * @mutate src/components/admin/adminHealth/useHealthData.ts |       unwrap(fraudRes); |       const { error: fcErr } = fraudRes; if (fcErr) throw fcErr;
  * @mutate src/pages/profile/HelprWrapped.tsx |     unwrap(postedRes); |     throw new Error(coreErrors[0].message \|\| "Couldn't load your Helpr year.");
- * @mutate src/lib/userBlocks.ts |     .then(({ data, error, status }) => ({ data, error, status })) |     .then(({ data, error }) => ({ data, error }))
+ * @mutate src/lib/userBlocks.ts |       .or(`blocker_id.eq.${currentUserId},blocked_id.eq.${currentUserId}`)\n      .then(({ data, error, status }) => ({ data, error, status })), |       .or(`blocker_id.eq.${currentUserId},blocked_id.eq.${currentUserId}`)\n      .then(({ data, error }) => ({ data, error }) as never),
  * @mutate src/hooks/useActivityData.ts |   unwrap(appsRes);\n  unwrap(directOffersRes); |   const primaryError = appsRes.error \|\| directOffersRes.error;\n  if (primaryError) throw primaryError;
  * @mutate src/hooks/useDashboardData.ts |     unwrap(blocksRes); |     if (blocksRes.error) { throw blocksRes.error; }
  * @mutate src/components/profile/TwoFactorCard.tsx |       const list = unwrap(await supabase.auth.mfa.listFactors()); |       const listRes = await supabase.auth.mfa.listFactors(); if (listRes.error) throw listRes.error; const list = listRes.data;

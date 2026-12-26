@@ -17,6 +17,7 @@ import { backgroundImport, getBackgroundImportFailures, getChunkRecoveryDecline,
 import { onModuleUnavailable } from "@/lib/loadModule";
 import { isAutomatedBrowser, isKnownCrawler, isServerRuntime } from "@/lib/automatedBrowser";
 import { announcePermissionDenied, holdDenial, isPermissionDenied, isSessionLossNoise, isSignedInNoise, isSignedOutNoise, releaseHeldDenials } from "@/lib/permissionDenied";
+import { isTwoStepRequired } from "@/lib/twoStep";
 import { redactInviteToken } from "@/lib/redactInviteToken";
 import { isEnvironmentNoiseMessage } from "@/lib/clientNoise";
 import { isNetworkFailure } from "@/lib/networkFailure";
@@ -388,6 +389,8 @@ export function report(err: unknown, opts: ReportOptions = {}) {
   if (isSignedOutNoise(err)) return;
   // Q2515: the anon (401) denials of reads in flight at a sign-in, for a few seconds.
   if (isSignedInNoise(err)) return;
+  // SEC-05: reads refused while the 6-digit code is still owed; the code step is on screen.
+  if (isTwoStepRequired(err)) return;
   // Q2295: a grant denial waits for the session-loss check (or DENIAL_HOLD_MS,
   // or pagehide) before it is logged; a confirmed loss drops it.
   if (isPermissionDenied(err)) {

@@ -8,6 +8,7 @@
 // Returns only status words and the service name, never a secret.
 
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { getUserTwoStep } from '../_shared/twoStepUser.ts'
 import { corsHeadersFull as corsHeaders } from '../_shared/cors.ts'
 import { serve } from '../_shared/buildStamp.ts'
 import { caughtMessage } from '../_shared/caughtMessage.ts'
@@ -30,7 +31,7 @@ serve(async (req) => {
   if (!authHeader.startsWith('Bearer ')) return json(401, { error: 'Unauthorized' })
 
   const anonClient = createClient(url, anonKey)
-  const { data: userData, error: userErr } = await anonClient.auth.getUser(authHeader.slice(7))
+  const { data: userData, error: userErr } = await getUserTwoStep(anonClient, authHeader.slice(7))
   if (userErr || !userData?.user) return json(401, { error: 'Unauthorized' })
   const unconfirmedEmail = refuseUnconfirmedEmail(userData.user, corsHeaders);
   if (unconfirmedEmail) return unconfirmedEmail;

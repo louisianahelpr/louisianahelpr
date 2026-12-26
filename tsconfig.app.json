@@ -178,6 +178,7 @@
     "supabase/functions/_shared/seedBoundary.ts",
     "supabase/functions/stripe-payouts/payoutDetail.ts",
     "supabase/functions/_shared/requireConfirmedEmail.ts",
+    "supabase/functions/_shared/twoStepUser.ts",
     "supabase/functions/_shared/caughtMessage.ts",
     "supabase/functions/_shared/featureSwitch.ts",
     "supabase/functions/_shared/standardWebhookHeaders.ts",

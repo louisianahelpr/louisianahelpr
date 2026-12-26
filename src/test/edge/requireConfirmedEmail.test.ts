@@ -12,7 +12,8 @@
  *
  * INVENTORY, from the functions themselves: every supabase/functions/<fn>/
  * folder (all its .ts/.tsx files, comments blanked) that resolves its caller
- * with auth.getUser( or auth.getClaims(. The set must EQUAL GATED + EXEMPT
+ * with getUserTwoStep( (_shared/twoStepUser.ts, SEC-05: auth.getUser() plus the two-step rule), or with a bare
+ * auth.getUser( / auth.getClaims( (which accountSecurity1225.test.ts refuses). The set must EQUAL GATED + EXEMPT
  * (two-way, exact). A GATED function must, in index.ts after its getUser
  * call, hold the canonical pair
  *   const <x> = refuseUnconfirmedEmail(<user>, corsHeaders); if (<x>) return <x>;
@@ -112,16 +113,16 @@ const EXEMPT: Record<string, string> = {
   "admin-user-actions": "admin only: requires the admin role",
   "admin-test-push": "admin only: requires the admin role",
   "wish-link-pages": "admin only: requires the admin role (has_role admin; Admin -> Wish list links, Get shop details, 20261122034304)",
-  "admin-update-email": "admin only: requires the admin role (getClaims)",
+  "admin-update-email": "admin only: requires the admin role",
   "execute-dispute-split": "admin only: requires the admin role",
   "release-payout": "admin only on the user path: requires the admin role",
   "payout-hold-stripe-sync": "admin only on the user path: requires the admin role (Q1221)",
   "send-account-status-email": "admin only on the user path: requires the admin role",
   "send-marketing-blast": "admin only: requires the admin role",
-  "health-check": "admin only on the user path (getClaims + has_role admin, else 403); read-only probe",
+  "health-check": "admin only on the user path (has_role admin, else 403); read-only probe",
 };
 
-const RESOLVES_CALLER = /\.auth\.(?:getUser|getClaims)\s*\(/;
+const RESOLVES_CALLER = /\bgetUserTwoStep\s*\(|\.auth\.(?:getUser|getClaims)\s*\(/;
 const GATE_PAIR = /const\s+(\w+)\s*=\s*refuseUnconfirmedEmail\(([\w.?]+),\s*corsHeaders\);\s*if\s*\(\1\)\s*return\s+\1;/;
 const SIDE_EFFECT = /\.(?:insert|update|upsert|delete)\(|\.rpc\(|\bstripe\.|new Stripe\(|\bfetch\(|fetchFunction\(|functions\.invoke\(/;
 
@@ -164,11 +165,11 @@ function getUserBindings(code: string, at: number): Set<string> {
 
 /** Why a gated function's index.ts fails the rule, or null. */
 export function ungated(code: string): string | null {
-  const at = code.search(/\.auth\.getUser\s*\(/);
+  const at = code.search(/\bgetUserTwoStep\s*\(/);
   if (at < 0) {
     return /\.auth\.getClaims\s*\(/.test(code)
-      ? "resolves its caller with getClaims: claims carry no email_confirmed_at, use auth.getUser()"
-      : "does not resolve its caller with auth.getUser()";
+      ? "resolves its caller with getClaims: claims carry no email_confirmed_at, use getUserTwoStep()"
+      : "does not resolve its caller with getUserTwoStep()";
   }
   const rest = code.slice(at);
   const pair = GATE_PAIR.exec(rest);
@@ -182,7 +183,7 @@ export function ungated(code: string): string | null {
   const bound = getUserBindings(code, at);
   for (const m of between.matchAll(/const\s+(\w+)\s*=\s*(\w+)\??\.user\s*;/g)) if (bound.has(m[2])) bound.add(m[1]);
   const root = /^(\w+)/.exec(pair[2])?.[1] ?? "";
-  if (!bound.has(root)) return `gates \`${pair[2]}\`, which is not the user auth.getUser() returned`;
+  if (!bound.has(root)) return `gates \`${pair[2]}\`, which is not the user getUserTwoStep() returned`;
   if (!/import\s*\{[^}]*\brefuseUnconfirmedEmail\b[^}]*\}\s*from\s*["']\.\.\/_shared\/requireConfirmedEmail\.ts["']/.test(code)) {
     return "calls refuseUnconfirmedEmail without importing the shared helper";
   }
@@ -216,7 +217,7 @@ describe("Q837: an edge function refuses an unconfirmed-email caller", () => {
 
   it("no _shared module resolves a caller (a gate behind it would be invisible here)", () => {
     const shared = sourceFiles(join(FUNCTIONS, "_shared"))
-      .filter((f) => !f.endsWith("requireConfirmedEmail.ts"))
+      .filter((f) => !f.endsWith("requireConfirmedEmail.ts") && !f.endsWith("twoStepUser.ts"))
       .filter((f) => RESOLVES_CALLER.test(blankComments(readFileSync(f, "utf8"))));
     expect(shared).toEqual([]);
   });
@@ -238,19 +239,19 @@ describe("Q837: an edge function refuses an unconfirmed-email caller", () => {
 
   it("can fail: a missing gate, a discarded refusal, a gate after a write, claims instead of the user", () => {
     const head = `import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";\n`;
-    expect(ungated(`${head}const { data } = await supabase.auth.getUser(token); await admin.from("x").insert({});`)).toMatch(/has no/);
-    expect(ungated(`${head}const { data } = await supabase.auth.getUser(token); const u = refuseUnconfirmedEmail(data.user, corsHeaders);`)).toMatch(/has no/);
+    expect(ungated(`${head}const { data } = await getUserTwoStep(supabase, token); await admin.from("x").insert({});`)).toMatch(/has no/);
+    expect(ungated(`${head}const { data } = await getUserTwoStep(supabase, token); const u = refuseUnconfirmedEmail(data.user, corsHeaders);`)).toMatch(/has no/);
     expect(
-      ungated(`${head}const { data } = await supabase.auth.getUser(token); await admin.from("x").insert({}); const u = refuseUnconfirmedEmail(data.user, corsHeaders); if (u) return u;`),
+      ungated(`${head}const { data } = await getUserTwoStep(supabase, token); await admin.from("x").insert({}); const u = refuseUnconfirmedEmail(data.user, corsHeaders); if (u) return u;`),
     ).toMatch(/before the gate/);
     expect(ungated(`${head}const { data } = await c.auth.getClaims(token); const u = refuseUnconfirmedEmail(data, corsHeaders); if (u) return u;`)).toMatch(/getClaims/);
     // A user object from the request body is not the verified caller.
     expect(
-      ungated(`${head}const { data } = await supabase.auth.getUser(token); const reqBody = await req.json(); const u = refuseUnconfirmedEmail(reqBody.user, corsHeaders); if (u) return u;`),
-    ).toMatch(/not the user auth\.getUser\(\) returned/);
-    expect(ungated(`${head}const { data } = await supabase.auth.getUser(token); const u = refuseUnconfirmedEmail(data.user, corsHeaders); if (u) return u;`)).toBeNull();
-    expect(ungated(`${head}const { data: { user }, error } = await c.auth.getUser(); const u = refuseUnconfirmedEmail(user, corsHeaders); if (u) return u;`)).toBeNull();
-    expect(ungated(`${head}const { data } = await c.auth.getUser(t); const user = data.user; const u = refuseUnconfirmedEmail(user, corsHeaders); if (u) return u;`)).toBeNull();
+      ungated(`${head}const { data } = await getUserTwoStep(supabase, token); const reqBody = await req.json(); const u = refuseUnconfirmedEmail(reqBody.user, corsHeaders); if (u) return u;`),
+    ).toMatch(/not the user getUserTwoStep\(\) returned/);
+    expect(ungated(`${head}const { data } = await getUserTwoStep(supabase, token); const u = refuseUnconfirmedEmail(data.user, corsHeaders); if (u) return u;`)).toBeNull();
+    expect(ungated(`${head}const { data: { user }, error } = await getUserTwoStep(c, h); const u = refuseUnconfirmedEmail(user, corsHeaders); if (u) return u;`)).toBeNull();
+    expect(ungated(`${head}const { data } = await getUserTwoStep(c, t); const user = data.user; const u = refuseUnconfirmedEmail(user, corsHeaders); if (u) return u;`)).toBeNull();
   });
 
   describe("runtime, through the edge harness", () => {

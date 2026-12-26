@@ -202,6 +202,11 @@ export const EXPORTED: Record<string, { section?: string; by: string[] }> = {
   // jobs' rows (poster or Helpr) plus any row the member wrote.
   job_continue_days: { by: ["proposed_by", "decided_by"] },
   job_continue_events: { by: ["actor_id"] },
+  // SEC-13 (20261226052635): asks to see a job first (the Helpr who asked, and the job's poster), missed continue day
+  // reports (whoever filed it, and the job's two sides) and the member's own Declutter buying steps.
+  job_visits: { by: ["helper_id", "cancelled_by"] },
+  job_missed_returns: { by: ["reported_by"] },
+  declutter_funnel_events: { by: ["member_id"] },
   // Q2245 (20261102072106; exported by 20261102074248): the Helpr's own card-fee debts, refund_ref (a Stripe id) left out.
   helpr_card_fee_debts: { by: ["helper_id"] },
   // Q2199 (20261102074244; exported by 20261102074248): the member's own Customize choice.
@@ -468,8 +473,6 @@ export const EXTRA_SECTIONS: Record<string, { table: string; scope: string; stri
 export const POSTER_SIDE_EXEMPT: Record<string, string> = {
   job_checkins: "a check-in is the Helpr's own location event, exported to them by user_id; never the poster's data",
   job_tracking: "the Helpr's live location trail, exported to them by helper_id; never the poster's data",
-  job_missed_returns: "OWED (owner #4, 20261108214605): the missed continue day report (reporter_side, note, photos) the poster or Helpr filed on the job; added to export_my_data for both parties at its next restatement (lander 11-08, flagged to the lead), as shop_item_files and declutter_funnel_events are",
-  job_visits: "OWED (job visits, owner 12-09, 20261209235000): a Helpr's ask to see the job (times, short note, status) that the poster and that Helpr read; added to export_my_data for both parties at its next restatement (flagged to the lead), as job_missed_returns is",
 };
 
 /**
@@ -691,12 +694,8 @@ export const EXEMPT: Record<string, { reason: string; stripped?: true }> = {
   // sections wait for it to land; the 'quotes' switch stays off until they do.
   "shop_items.preorder_ready_by": { reason: "Shops preorders (20261108184654): a date (the item's ready-by day), not a person; the item is the shop owner's and is exported with it" },
   "shop_items.preorder_goal_by": { reason: "Shops preorders (20261108184654): a date (the goal's deadline), not a person; the item is the shop owner's and is exported with it" },
-  "declutter_funnel_events.member_id": { reason: "Declutter buy funnel (20261108203450): the member's own analytics steps (item view, buy tap, checkout opened, back from Stripe; no content). OWED: added to export_my_data at its next restatement, as analytics_events and declutter_item_views are (lander 11-08, flagged to the lead)" },
-  "job_missed_returns.reported_by": { reason: "Owner #4 (20261108214605): the member who reported a missed continue day (side, note, photos). OWED: added to export_my_data at its next restatement (lander 11-08, flagged to the lead), as shop_item_files and declutter_funnel_events are" },
   "declutter_seller_set_points.seller_id": { reason: "FTU-0850 (20261211171158): a marker that one of the seller's own pickup points was set with \"I'm at this address\". The address and the point themselves are in the export already (declutter_porch_places, declutter_item_private); this adds no fact about the person beyond that" },
   "declutter_rough_pickup_points.seller_id": { reason: "FTU-0850 (20261211171158): a marker that one of the seller's own pickup points is only the street or town, plus when they were reminded. The address and the point themselves are in the export already (declutter_porch_places, declutter_item_private); this adds no fact about the person beyond that" },
-  "job_visits.helper_id": { reason: "Job visits (20261209235000, owner 12-09): the Helpr who asked to see the job (times, short note, status). OWED: added to export_my_data at its next restatement (flagged to the lead), as job_missed_returns is" },
-  "job_visits.cancelled_by": { reason: "Job visits (20261209235000): which of the two called the visit off, on the same row as job_visits.helper_id. OWED with it to export_my_data at its next restatement" },
   "job_missed_returns.resolved_by": { reason: "the staff member who closed a missed continue day report (20261108214605), like job_approval_escalations.resolved_by; the job is the parties', exported with their jobs" },
   "shops.sos_verified_by": { reason: "the staff member who checked a shop's Secretary of State number; the shop is the member's (exported by shops.owner_id, 20261017061157, with this staff id dropped)", stripped: true },
   "job_helpr_fault_rulings.admin_id": { reason: "the staff member who ruled the Helpr at fault (Q2082 (b)); the ruling is the Helpr's (exported by job_helpr_fault_rulings.helper_id, 20261019015302, with this staff id dropped)", stripped: true },

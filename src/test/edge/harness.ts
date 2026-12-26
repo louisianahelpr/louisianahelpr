@@ -150,6 +150,13 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/confirmLink.ts";`,
   );
 
+  // SEC-05: `_shared/twoStepUser.ts` (who is calling, and did they give their two-step code) imports only the pure
+  // recentSignIn.ts by relative path and reads through the client it is handed, so it points at the REAL module.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/twoStepUser\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/twoStepUser.ts";`,
+  );
+
   // Q2079: `_shared/rpcNotDeployed.ts` has ZERO imports (one predicate), so
   // point at the REAL module.
   out = out.replace(

@@ -1,4 +1,5 @@
 import * as React from "npm:react@18.3.1";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { getAppUrl } from "../_shared/appUrl.ts";
 import { queueEmail, SUPPORT_EMAIL } from "../_shared/resend.ts";
@@ -42,7 +43,7 @@ serve(async (req) => {
       (Deno.env.get("PUBLISHABLE_KEY") ?? Deno.env.get("SUPABASE_ANON_KEY"))!
     );
     const token = authHeader.replace("Bearer ", "");
-    const { data: userData, error: userErr } = await supabaseAuth.auth.getUser(token);
+    const { data: userData, error: userErr } = await getUserTwoStep(supabaseAuth, token);
     if (userErr || !userData?.user) {
       return new Response(JSON.stringify({ error: "Unauthorized" }), {
         status: 401,

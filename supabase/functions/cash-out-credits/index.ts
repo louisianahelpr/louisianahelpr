@@ -1,4 +1,5 @@
 import { serve } from "../_shared/buildStamp.ts";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
 import { refuseStaleTerms } from "../_shared/requireCurrentTerms.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
@@ -58,7 +59,7 @@ serve(async (req) => {
       );
     }
     const token = authHeader.replace("Bearer ", "");
-    const { data: userData, error: userError } = await supabase.auth.getUser(token);
+    const { data: userData, error: userError } = await getUserTwoStep(supabase, token);
     if (userError || !userData.user) {
       return new Response(
         JSON.stringify({ error: "Not authenticated" }),

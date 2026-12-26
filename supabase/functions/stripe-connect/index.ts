@@ -1,4 +1,5 @@
 import { serve } from "../_shared/buildStamp.ts";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
 import { safeReturnUrl } from "../_shared/appUrl.ts";
 import Stripe from "https://esm.sh/stripe@18.5.0";
@@ -297,7 +298,7 @@ serve(async (req) => {
 
   try {
     const token = authHeader.replace("Bearer ", "");
-    const { data, error: authError } = await supabaseClient.auth.getUser(token);
+    const { data, error: authError } = await getUserTwoStep(supabaseClient, token);
     const user = data.user;
     // An invalid or expired session is the CALLER's problem: 401 tells the
     // client to sign in again. Throwing here fell to the generic catch below

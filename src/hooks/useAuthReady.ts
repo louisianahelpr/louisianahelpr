@@ -5,6 +5,7 @@ import { report } from "@/lib/errorLogger";
 import { recordColdLaunchPhase } from "@/lib/coldLaunchPhases";
 import { noteAuthUser } from "@/lib/authUserChanged";
 import { rememberHadSession } from "@/lib/hadSession";
+import { noteTwoStepOwed, owesTwoStep } from "@/lib/twoStep";
 
 const AUTH_BOOTSTRAP_TIMEOUT_MS = 2500;
 // How long we will wait for a session RESTORE that we know is in flight (a
@@ -19,9 +20,10 @@ const DEBUG_AUTH =
   typeof window !== "undefined" &&
   new URLSearchParams(window.location.search).has("debug_auth");
 
-type AuthSnapshot = { user: User | null; isReady: boolean };
+/** `owesTwoStep`: signed in with the password, 6-digit code still owed (src/lib/twoStep.ts). */
+type AuthSnapshot = { user: User | null; isReady: boolean; owesTwoStep: boolean };
 
-let authSnapshot: AuthSnapshot = { user: null, isReady: false };
+let authSnapshot: AuthSnapshot = { user: null, isReady: false, owesTwoStep: false };
 let authBootstrapStarted = false;
 const authListeners = new Set<(snapshot: AuthSnapshot) => void>();
 
@@ -79,6 +81,7 @@ const emitAuthSnapshot = (rawSnapshot: AuthSnapshot) => {
   // marker in the dashboard. One-shot via the prior snapshot check.
   const justBecameReady = !authSnapshot.isReady && snapshot.isReady;
   authSnapshot = snapshot;
+  noteTwoStepOwed(snapshot.owesTwoStep);
   noteAuthUser(snapshot.isReady, snapshot.user?.id ?? null);
   // F281a: this browser has held a session; /login tells a lapsed member from a guest by it.
   if (snapshot.user) rememberHadSession();
@@ -112,7 +115,7 @@ const emitAuthSnapshot = (rawSnapshot: AuthSnapshot) => {
  */
 export const forceSignedOutSnapshot = () => {
   if (authSnapshot.isReady && !authSnapshot.user) return;
-  emitAuthSnapshot({ user: null, isReady: true });
+  emitAuthSnapshot({ user: null, isReady: true, owesTwoStep: false });
 };
 
 /**
@@ -212,7 +215,7 @@ export const useAuthReady = () => {
 
       const markReady = (session: Session | null) => {
         initialized = true;
-        emitAuthSnapshot({ user: session?.user ?? null, isReady: true });
+        emitAuthSnapshot({ user: session?.user ?? null, isReady: true, owesTwoStep: owesTwoStep(session) });
       };
 
       void loadClient().then((client) => client?.auth.onAuthStateChange((event, session) => {
@@ -225,7 +228,7 @@ export const useAuthReady = () => {
         }
         if (session || event === "SIGNED_OUT" || event !== "INITIAL_SESSION") {
           initialized = true;
-          emitAuthSnapshot({ user: session?.user ?? null, isReady: true });
+          emitAuthSnapshot({ user: session?.user ?? null, isReady: true, owesTwoStep: owesTwoStep(session) });
         }
       })).catch((err: unknown) => {
         // The client chunk failed to load: getSession below fails the same way and is reported there.
@@ -266,12 +269,12 @@ export const useAuthReady = () => {
       // out; the fast path is unchanged for everyone else.
       window.setTimeout(() => {
         if (!initialized && !restoreInFlight) {
-          emitAuthSnapshot({ user: authSnapshot.user, isReady: true });
+          emitAuthSnapshot({ ...authSnapshot, isReady: true });
         }
       }, AUTH_BOOTSTRAP_TIMEOUT_MS + 250);
 
       window.setTimeout(() => {
-        if (!initialized) emitAuthSnapshot({ user: authSnapshot.user, isReady: true });
+        if (!initialized) emitAuthSnapshot({ ...authSnapshot, isReady: true });
       }, AUTH_RESTORE_GRACE_MS);
     }
 

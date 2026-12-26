@@ -32,7 +32,8 @@ export const REAUTH_REQUIRED_MESSAGE =
 /** Machine-readable reason, so the client can tell this refusal apart. */
 export const REAUTH_REQUIRED_CODE = "reauth_required";
 
-function decodePayload(jwt: string): Record<string, unknown> | null {
+/** The token's claims. Trust them only once auth.getUser(token) accepted the token. */
+export function decodeJwtPayload(jwt: string): Record<string, unknown> | null {
   const part = jwt.split(".")[1];
   if (!part) return null;
   try {
@@ -49,7 +50,7 @@ function decodePayload(jwt: string): Record<string, unknown> | null {
 
 /** Newest amr timestamp in the token (Unix seconds), or null when there is none. */
 export function lastSignInAt(jwt: string): number | null {
-  const amr = decodePayload(jwt)?.amr;
+  const amr = decodeJwtPayload(jwt)?.amr;
   if (!Array.isArray(amr)) return null;
   let newest: number | null = null;
   for (const entry of amr) {

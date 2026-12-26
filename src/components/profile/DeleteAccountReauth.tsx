@@ -4,13 +4,14 @@ import { TurnstileField } from "@/components/auth/TurnstileField";
 import { useCaptcha } from "@/hooks/useCaptcha";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useLanguage } from "@/lib/i18n/language";
-import { hasPasswordSignIn, reauthWithPassword, sendDeleteCode, verifyDeleteCode } from "@/lib/deleteAccountReauth";
+import { hasPasswordSignIn, hasTwoStep, reauthWithPassword, reauthWithTwoStep, sendDeleteCode, verifyDeleteCode } from "@/lib/deleteAccountReauth";
 import "@/lib/i18n/enScreens"; // registers the screen words t() reads here
 
 /**
  * Step 2 of account deletion asks "is it really you?" before the delete runs
  * (A3-I5, owner 2026-10-29). Password for members who have one; a 6-digit
- * emailed code for members who signed up with Google or Apple, or forgot it.
+ * emailed code for members who signed up with Google or Apple, or forgot it;
+ * the authenticator app's code for a member with two-step on (SEC-05).
  * The server refuses the delete without a sign-in from the last ten minutes
  * (supabase/functions/_shared/recentSignIn.ts), so this is not only a screen.
  */
@@ -28,6 +29,7 @@ export function useDeleteReauth(disabled: boolean): DeleteReauth {
   const { user } = useCurrentUser();
   const email = user?.email ?? "";
   const [mode, setMode] = useState<"password" | "code">(() => (hasPasswordSignIn(user) ? "password" : "code"));
+  const twoStep = hasTwoStep(user);
   const [password, setPassword] = useState("");
   const [code, setCode] = useState("");
   const [codeSent, setCodeSent] = useState(false);
@@ -48,12 +50,12 @@ export function useDeleteReauth(disabled: boolean): DeleteReauth {
 
   const switchTo = (next: "password" | "code") => { setMode(next); setMessage(null); };
 
-  const ready = mode === "password" ? password.length > 0 : codeSent && /^\d{6,10}$/.test(code.trim());
+  const ready = twoStep ? /^\d{6}$/.test(code) : mode === "password" ? password.length > 0 : codeSent && /^\d{6,10}$/.test(code.trim());
 
   const confirm = async (): Promise<boolean> => {
     if (!email) { setMessage(t("deleteAccount.noEmail")); return false; }
     setMessage(null);
-    const res = mode === "password"
+    const res = twoStep ? await reauthWithTwoStep(code) : mode === "password"
       ? await captcha.run((captchaToken) => reauthWithPassword(email, password, captchaToken))
       : await verifyDeleteCode(email, code);
     if (!res.ok) setMessage(res.message);
@@ -63,7 +65,21 @@ export function useDeleteReauth(disabled: boolean): DeleteReauth {
   const busy = disabled || sending;
   const fields = (
     <div className="flex flex-col gap-2 my-1">
-      {mode === "password" ? (
+      {twoStep ? (
+        <>
+          <label htmlFor="delete-reauth-two-step" className="text-ds-13 font-medium text-foreground">{t("twoStep.codeHelp")}</label>
+          <Input
+            id="delete-reauth-two-step"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            maxLength={6}
+            value={code}
+            onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+            className="h-11 text-center font-mono tracking-widest rounded-ds-md"
+            disabled={busy}
+          />
+        </>
+      ) : mode === "password" ? (
         <>
           <label htmlFor="delete-reauth-password" className="text-ds-13 font-medium text-foreground">{t("deleteAccount.yourPassword")}</label>
           <Input

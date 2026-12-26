@@ -95,7 +95,7 @@ describe("mode 'group' gates", () => {
   it("is reached only after the shared gates, and never for a shop item", () => {
     const route = EDGE.indexOf('if (!shopItem && body?.mode === "group") return await groupScan(req, anon, body);');
     expect(route).toBeGreaterThan(0);
-    for (const gate of ["checkRateLimit(req, {", "anon.auth.getUser()", "refuseUnconfirmedEmail(", 'requireFeature(admin, shopItem ? "shops" : "declutter"']) {
+    for (const gate of ["checkRateLimit(req, {", "getUserTwoStep(anon, authHeader)", "refuseUnconfirmedEmail(", 'requireFeature(admin, shopItem ? "shops" : "declutter"']) {
       const i = EDGE.indexOf(gate);
       expect(i, gate).toBeGreaterThan(0);
       expect(i, gate).toBeLessThan(route);

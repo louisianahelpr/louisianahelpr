@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.99.0";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts"
 import { scanAll, scanDefect } from "../_shared/paginate.ts";
 import { LISTED_PAYMENT_STATUSES } from "../_shared/listedPaymentStatus.ts";
 import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
@@ -61,7 +62,7 @@ serve(async (req) => {
     if (!isInternal) {
       const supabaseAuth = createClient(supabaseUrl, (Deno.env.get("PUBLISHABLE_KEY") ?? Deno.env.get("SUPABASE_ANON_KEY"))!);
       const token = authHeader.replace("Bearer ", "");
-      const { data: userData } = await supabaseAuth.auth.getUser(token);
+      const { data: userData } = await getUserTwoStep(supabaseAuth, token);
       callerId = userData?.user?.id || null;
       if (!callerId) {
         return new Response(JSON.stringify({ error: "Invalid or expired session" }), {

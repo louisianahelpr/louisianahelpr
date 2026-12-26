@@ -1,4 +1,5 @@
 import { serve } from "../_shared/buildStamp.ts";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { louisianaToday } from "../_shared/louisianaDate.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
@@ -231,7 +232,7 @@ async function completeSignup(req: Request, claim: NoSessionClaim): Promise<Resp
         (Deno.env.get("PUBLISHABLE_KEY") ?? Deno.env.get("SUPABASE_ANON_KEY"))!
       );
       const token = authHeader.replace("Bearer ", "");
-      const { data: authData, error: authError } = await anonClient.auth.getUser(token);
+      const { data: authData, error: authError } = await getUserTwoStep(anonClient, token);
       if (!authError && authData.user) {
         userId = authData.user.id;
       }

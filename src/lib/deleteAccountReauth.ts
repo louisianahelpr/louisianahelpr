@@ -1,6 +1,10 @@
 import type { User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { captchaRefusal } from "@/lib/turnstile";
+import { authConnectionTrouble, isAuthNetworkFailure } from "@/lib/authErrors";
+import { t } from "@/lib/i18n/language";
+import { giveTwoStepCode } from "@/lib/twoStepCode";
+import "@/lib/i18n/enScreens"; // registers the words t() reads here
 
 /**
  * Prove it is really you, just before an account is deleted (A3-I5, owner
@@ -42,6 +46,20 @@ export async function reauthWithPassword(email: string, password: string, captch
     return { ok: false, message: "That password isn't right. Try again, or get a code by email." };
   }
   return { ok: false, message: "We couldn't check your password. Try again, or get a code by email." };
+}
+
+/**
+ * SEC-05: does this member have two-step on? Then the code from their authenticator app is the proof. A password or an
+ * emailed code would start a new sign-in that owes the 6-digit code, which the server refuses, so the delete could
+ * never go through.
+ */
+export const hasTwoStep = (user: Pick<User, "factors"> | null | undefined): boolean =>
+  !!user?.factors?.some((f) => f.status === "verified");
+
+export async function reauthWithTwoStep(code: string): Promise<ReauthResult> {
+  const error = await giveTwoStepCode(code);
+  if (!error) return { ok: true };
+  return { ok: false, message: isAuthNetworkFailure(error) ? authConnectionTrouble() : t("login.mfaWrongCode") };
 }
 
 export async function sendDeleteCode(email: string, captchaToken: string | undefined): Promise<ReauthResult> {

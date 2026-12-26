@@ -68,6 +68,8 @@ describe("a new app-callable SECURITY DEFINER function is allowlisted before it 
     );
   });
   it("each has an entry in definer-exec-allowlist.json", () => {
-    expect(clientCallableNewDefiners().filter((n) => !listed.has(n))).toEqual([]);
+    // The `private` schema is not served by the API (measured 2026-12-25: PGRST106, only public and graphql_public are
+    // exposed), so a member cannot call a function there; it exists for row policies (private.my_block_partners, SEC-07).
+    expect(clientCallableNewDefiners().filter((n) => !n.startsWith("private.") && !listed.has(n))).toEqual([]);
   });
 });

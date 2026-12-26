@@ -84,6 +84,7 @@ export const enScreens = {
   "login.confirmEmailFirst": "Confirm your email first. The link is in your inbox.",
   "login.mfaCheckFailed": "Couldn’t verify your security settings. Try again.",
   "login.tooManyAttempts": "Too many attempts \u2014 try again in {minutes} min.",
+  "twoStep.codeHelp": "Enter the 6-digit code from your authenticator app.",
   "login.mfaWrongCode": "That code didn’t match. Check your app and try again.",
   // Signup-confusion 11-19: the failed-login words (same for an unknown email and a wrong password, so they never say
   // which one), the way across to sign-up, and the switch at the top of both cards (AuthModeTabs).

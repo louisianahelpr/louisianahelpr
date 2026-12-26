@@ -28,7 +28,7 @@
  * @mutate supabase/migrations/20261223111226_terms_version_dec_2026.sql | RETURNS text\nLANGUAGE sql\nSTABLE | RETURNS text\nLANGUAGE sql\nIMMUTABLE
  * @mutate supabase/functions/shop-checkout/index.ts |     if (body.action === "order" \|\| body.action === "accept") { |     if (body.action === "order" \|\| body.action === "accept" \|\| body.action === "pay_balance") {
  * @mutate supabase/functions/create-payment/index.ts | new Set(["escrow", "capture_hold", "reconfirm_card_hold", "tip", "recurring_visit"]) | new Set(["capture_hold", "reconfirm_card_hold", "tip", "recurring_visit"])
- * @mutate src/integrations/supabase/client.ts |     fetch: termsGateFetch(guardSignedInRequests({ |     fetch: ((f: typeof fetch) => f)(guardSignedInRequests({
+ * @mutate src/integrations/supabase/client.ts |     fetch: twoStepFetch(termsGateFetch(guardSignedInRequests({ |     fetch: twoStepFetch(((f: typeof fetch) => f)(guardSignedInRequests({
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -157,6 +157,6 @@ describe("edge functions that write as the service role check the verified calle
 describe("the app retries a refused commitment after the member agrees", () => {
   it("the Supabase client's fetch goes through termsGateFetch", () => {
     const src = blankComments(read("src/integrations/supabase/client.ts"));
-    expect(src).toMatch(/fetch: termsGateFetch\(guardSignedInRequests\(\{/);
+    expect(src).toMatch(/fetch: twoStepFetch\(termsGateFetch\(guardSignedInRequests\(\{/);
   });
 });

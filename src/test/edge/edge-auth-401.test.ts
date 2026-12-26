@@ -70,7 +70,7 @@ describe("EF-03 — auth rejection returns 401, not 500", () => {
 // stripe-connect and create-payment answered 500, not 401, to an invalid
 // bearer (a thrown error fell to the generic catch), and pro-customer-portal
 // did the same (bus EF-010). EF-03 above fixed two functions by name; this
-// walks every function whose source calls `auth.getUser`, runs the REAL
+// walks every function whose source calls `getUserTwoStep`, runs the REAL
 // source, and sends it the three auth failures a client can present.
 //
 // Registered mutations - each turns this guard RED on its own:
@@ -106,7 +106,7 @@ function jwtVerifyingFunctions(): string[] {
     .filter((d) => !d.startsWith("_"))
     .filter((d) => {
       const entry = join(FUNCTIONS_DIR, d, "index.ts");
-      return existsSync(entry) && /\.auth\.getUser\s*\(/.test(blankComments(readFileSync(entry, "utf8")));
+      return existsSync(entry) && /\bgetUserTwoStep\s*\(/.test(blankComments(readFileSync(entry, "utf8")));
     })
     .sort();
 }

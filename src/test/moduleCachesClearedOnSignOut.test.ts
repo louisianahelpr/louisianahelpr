@@ -22,7 +22,7 @@ const SRC = join(ROOT, "src");
 
 type Kind =
   | { kind: "cleared-on-sign-out"; reset: string; /** The reset sign-out calls, when it in turn calls this one. */ through?: { file: string; reset: string } }
-  | { kind: "keyed-by-user-id" }
+  | { kind: "keyed-by-user-id"; /** Read and written only through a shared helper: how the cache and its user id are handed to it, and the helper's own name for the cache. */ via?: { call: string; as: string } }
   | { kind: "not-user-data"; why: string };
 
 const CLASSIFIED: Record<string, Kind> = {
@@ -117,7 +117,8 @@ const CLASSIFIED: Record<string, Kind> = {
   "src/components/mobileNav/useSectionTabs.ts:shownComingSoon": { kind: "not-user-data", why: "toast ids of the 'X is coming soon' notices shown (one per switched-off section label), dismissed and cleared on the next route change; section names, nothing about the account" },
   "src/lib/archivedConversations.ts:cache": { kind: "keyed-by-user-id" },
   "src/lib/clearedConversations.ts:clearCache": { kind: "keyed-by-user-id" },
-  "src/lib/userBlocks.ts:blockReads": { kind: "keyed-by-user-id" },
+  "src/lib/userBlocks.ts:rowReads": { kind: "keyed-by-user-id", via: { call: "sharedRead(rowReads, currentUserId,", as: "blockReads" } },
+  "src/lib/userBlocks.ts:hiddenReads": { kind: "keyed-by-user-id", via: { call: "sharedRead(hiddenReads, currentUserId,", as: "blockReads" } },
   "src/lib/userRealtimeBus.ts:buses": { kind: "keyed-by-user-id" },
   "src/hooks/useCurrentUser.ts:orphanedProfileReads": { kind: "keyed-by-user-id" },
   "src/lib/needsYouStore.ts:listeners": { kind: "not-user-data", why: "subscriber callbacks (the counts carry their account id; a reader for another id gets zero)" },
@@ -211,7 +212,12 @@ describe("module-level caches vs sign-out (Q724)", () => {
   it.each(keyed)("%s is read and written by user id", (key) => {
     const [file, name] = key.split(":");
     const src = readFileSync(join(ROOT, file), "utf8");
-    const uses = [...src.matchAll(new RegExp(`\\b${name}\\.(?:get|set)\\(([^,)]+)`, "g"))].map((m) => m[1].trim());
+    const via = (CLASSIFIED[key] as Extract<Kind, { kind: "keyed-by-user-id" }>).via;
+    if (via) {
+      expect(src, `${name} is handed to its helper with the user id`).toContain(via.call);
+      expect(src, `${name} is also read or written on its own`).not.toMatch(new RegExp(`\\b${name}\\.(?:get|set)\\(`));
+    }
+    const uses = [...src.matchAll(new RegExp(`\\b${via?.as ?? name}\\.(?:get|set)\\(([^,)]+)`, "g"))].map((m) => m[1].trim());
     expect(uses.length).toBeGreaterThan(0);
     expect(uses.filter((a) => !/^(?:user\.id|userId|currentUserId|uid)$/.test(a))).toEqual([]);
   });

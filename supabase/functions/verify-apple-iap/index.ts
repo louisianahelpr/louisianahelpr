@@ -37,6 +37,7 @@
 // safe move is to GRANT and FLAG. That asymmetry is deliberate.
 
 import { serve } from "../_shared/buildStamp.ts";
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
 import { corsHeadersFull as corsHeaders, errorResponse, jsonResponse } from "../_shared/cors.ts";
@@ -100,9 +101,7 @@ serve(async (req) => {
   try {
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) return errorResponse("Missing authorization header", 401, corsHeaders);
-    const { data: userData } = await authClient.auth.getUser(
-      authHeader.replace("Bearer ", ""),
-    );
+    const { data: userData } = await getUserTwoStep(authClient, authHeader);
     const user = userData.user;
     if (!user) return errorResponse("User not authenticated", 401, corsHeaders);
 

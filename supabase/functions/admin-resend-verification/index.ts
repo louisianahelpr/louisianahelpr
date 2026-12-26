@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { getUserTwoStep } from "../_shared/twoStepUser.ts"
 import { serve } from "../_shared/buildStamp.ts";
 import { getAppUrl } from "../_shared/appUrl.ts";
 import { CONFIRM_LINK_PATH } from "../_shared/confirmLink.ts";
@@ -35,7 +36,7 @@ serve(async (req) => {
     const userClient = createClient(supabaseUrl, anonKey, {
       global: { headers: { Authorization: authHeader } },
     })
-    const { data: userRes, error: userErr } = await userClient.auth.getUser()
+    const { data: userRes, error: userErr } = await getUserTwoStep(userClient, authHeader)
     if (userErr || !userRes.user) {
       return new Response(JSON.stringify({ error: 'Unauthorized' }), {
         status: 401,

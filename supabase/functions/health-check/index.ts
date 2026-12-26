@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { serve } from "../_shared/buildStamp.ts";
 
 const corsHeaders = {
@@ -33,8 +34,8 @@ serve(async (req) => {
         { global: { headers: { Authorization: authHeader } } },
       );
       const token = authHeader.replace('Bearer ', '');
-      const { data: claims, error: claimsErr } = await userClient.auth.getClaims(token);
-      if (claimsErr || !claims?.claims?.sub) {
+      const { data: caller, error: callerErr } = await getUserTwoStep(userClient, token);
+      if (callerErr || !caller?.user) {
         return new Response('Unauthorized', { status: 401, headers: corsHeaders });
       }
       const adminClient = createClient(
@@ -42,7 +43,7 @@ serve(async (req) => {
         (Deno.env.get('SECRET_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'))!,
       );
       const { data: isAdmin } = await adminClient.rpc('has_role', {
-        _user_id: claims.claims.sub,
+        _user_id: caller.user.id,
         _role: 'admin',
       });
       if (!isAdmin) {

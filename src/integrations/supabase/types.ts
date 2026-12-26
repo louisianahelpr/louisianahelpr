@@ -19125,6 +19125,13 @@ export type Database = {
           title: string
         }[]
       }
+      backout_notice_text_now: {
+        Args: { p_actor: string; p_kind: string; p_state: string; p_title: string; p_visit_date: string }
+        Returns: {
+          message: string
+          title: string
+        }[]
+      }
       ban_fingerprint: {
         Args: { p_domain: string; p_value: string }
         Returns: string
@@ -23674,6 +23681,7 @@ export type Database = {
         Args: { p_customer_id: string }
         Returns: boolean
       }
+      job_reopen_state: { Args: { p_job: string }; Returns: string }
       job_take_home_whole_dollars: {
         Args: {
           p_budget: number
@@ -23796,6 +23804,16 @@ export type Database = {
       member_display_name: {
         Args: { p_fallback?: string; p_full_name: string }
         Returns: string
+      }
+      member_places: {
+        Args: { p_user_ids: string[] }
+        Returns: {
+          exact: boolean
+          latitude: number
+          longitude: number
+          parish: string
+          user_id: string
+        }[]
       }
       member_under_18: { Args: { p_user_id: string }; Returns: boolean }
       message_attachment_locked: { Args: { p_name: string }; Returns: boolean }
@@ -26544,6 +26562,15 @@ export type Database = {
       user_report_title: {
         Args: { p_reason: string; p_reported_type: string }
         Returns: string
+      }
+      win_back_recipients: {
+        Args: { p_limit?: number }
+        Returns: {
+          email: string
+          full_name: string
+          language: string
+          user_id: string
+        }[]
       }
       wipe_pre_verification_account: {
         Args: { p_user_id: string }

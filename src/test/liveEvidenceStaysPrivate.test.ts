@@ -29,6 +29,9 @@
 // @mutate scripts/audit/pressFailureClass.mjs | return persona === "admin" ? `control at ${path \|\| "unknown path"}` : `"${label}"`; | return `"${label}"`;
 // @mutate scripts/audit/press-every-control.mjs | `${OUT}/coverage-counts.md` | `${OUT}/coverage.md`
 // @mutate scripts/audit/a11y-engine-diff.mjs | ${publicText(f.where ?? f.detail)} | ${f.detail}
+// @mutate scripts/lib/publicText.mjs |   return dropElements(String(text ?? "")) |   return String(text ?? "").replace(/<[^>]*(?:>\|$)/g, "<…>")
+// @mutate scripts/lib/publicText.mjs |   AFTER_ELEMENT.lastIndex = at;\n  return AFTER_ELEMENT.exec(t)?.index ?? t.length; |   return t.indexOf(">", at) + 1 \|\| t.length;
+// @mutate scripts/audit/pressFailureClass.mjs | m[1].split(/ - (?=<[a-z])/i).pop() | m[1].split(" - ").pop()
 // @mutate scripts/e2e/request-budget.mjs |     .replace(/([?&](?:access_\|refresh_)?token=)[^&]*/gi, "$1:token")\n |
 import { describe, expect, it } from "vitest";
 import { spawnSync } from "node:child_process";
@@ -40,7 +43,7 @@ import { readdirSync } from "./helpers/trackedFiles";
 import { blankComments } from "./helpers/blankNonCode";
 import { MIN_PASSPHRASE, open, seal } from "../../scripts/ci/seal-evidence.mjs";
 import { publicText } from "../../scripts/lib/publicText.mjs";
-import { rowDetailLines } from "../../scripts/audit/pressFailureClass.mjs";
+import { clickFailureReason, rowDetailLines } from "../../scripts/audit/pressFailureClass.mjs";
 import { shapeKey } from "../../scripts/e2e/request-budget.mjs";
 import { RequestMeter } from "../../e2e/requestMeter.mjs";
 
@@ -249,8 +252,55 @@ describe("SEC-01: what is printed or uploaded in the clear carries no screen tex
 
   it("publicText removes quoted text, markup, addresses and phone numbers", () => {
     const out = publicText(`waiting for <button aria-label="Ban Jane Doe">Jane</button> "Jane D." 'Jane' jane@example.org 225-555-0100 HTTP 403`);
-    expect(out).not.toMatch(/ane D|aria-label|example\.org|555/);
+    expect(out).not.toMatch(/Jane|aria-label|example\.org|555/);
     expect(out).toContain("HTTP 403");
+  });
+
+  it("a NOT CLICKABLE line names neither the element pressed nor the one covering it, wherever the message was cut", () => {
+    const covering = '<p class="truncate">Jane Doe</p> from <div role="dialog">…</div> subtree intercepts pointer events';
+    const admin = (why: string) =>
+      rowDetailLines({ route: "/admin?view=people", persona: "admin", documented: new Set<string>(), controls: [{ chain: ["Ban"], path: "main > button", result: "FAIL", why }] })[0];
+    expect(admin(covering)).not.toMatch(/Jane|Doe/);
+    expect(admin(covering)).toContain("subtree intercepts pointer events");
+
+    // Built the way press-every-control.mjs builds it, from Playwright's call log.
+    const rows = ["Jane Doe", "Jane - Doe", "Jane <3 Doe", 'Jane "JD" Doe', "Jane > Doe"];
+    let lines = 0;
+    for (const who of rows) {
+      const log = `locator.click: Timeout 16000ms exceeded.\nCall log:\n  - waiting for locator('main > button')\n    - locator resolved to <button title="Ban ${who}" type="button">${who}</button>\n  - attempting click action\n    - <p title="${who}" class="truncate">${who}</p> from <div role="dialog">${who}</div> subtree intercepts pointer events\n  - retrying click action\n    - waiting 500ms`;
+      const reason = clickFailureReason(log);
+      expect(reason).toMatch(/^covered: <p /);
+      for (let cut = 0; cut <= log.length; cut++) {
+        const line = admin(`NOT CLICKABLE (${reason}): ${log.replace(/\s+/g, " ").slice(0, cut)}`);
+        expect(line, `cut at ${cut}`).not.toMatch(/Jane|Doe|JD/);
+        lines++;
+      }
+      for (let cut = 0; cut <= covering.length; cut++) {
+        const covered = `covered: ${covering.replace("Jane Doe", who).slice(0, cut)} intercepts pointer events`;
+        expect(admin(`NOT CLICKABLE (${covered}): Timeout`), covered).not.toMatch(/Jane|Doe|JD/);
+      }
+      expect(admin(`NOT CLICKABLE (${reason}): `)).toContain("intercepts pointer events): ");
+    }
+    expect(lines).toBeGreaterThan(1500);
+  });
+
+  it("nested elements, a lost opening tag and quotes inside quotes leave no text either", () => {
+    for (const s of [
+      '<div class="row"><div>Jane</div>Doe<br>Jane</div> HTTP 403',
+      "covered: Doe</p> from <div>…</div> HTTP 403",
+      '<input placeholder="a > Jane" value="Doe"/> HTTP 403',
+      'error toast: "Could not remove "Jane" now, Doe"; network: HTTP 403',
+      'the gate did not class "Remove "Jane Doe"" as mutating, and it wrote: HTTP 403',
+      "waiting for getByText('Jane O\\'Doe') HTTP 403",
+      '“Jane Doe” HTTP 403',
+    ]) {
+      expect(publicText(s), s).not.toMatch(/Jane|Doe/);
+      expect(publicText(s), s).toContain("HTTP 403");
+    }
+    expect(publicText('error toast: "Jane Doe is cut o')).toBe('error toast: "…"');
+    // The harness's own words are untouched.
+    const plain = "its record is no longer on the screen (main > button:nth-of-type(3)); 500 POST /rest/v1/rpc/ban";
+    expect(publicText(plain)).toBe(plain);
   });
 
   it("the counts file is written before any control label is added to the report", () => {

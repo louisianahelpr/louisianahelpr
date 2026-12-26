@@ -110,8 +110,10 @@ export function isForeignSweepFixture(chain) {
 /** Playwright call-log phrases that say why a click never landed. */
 const CLICK_REASONS = [
   // "- <div class=…></div> intercepts pointer events": the covering element is
-  // the text between the call log's last "- " and the phrase.
-  [/- ([^-][^]*?) intercepts pointer events/gi, (m) => `covered: ${m[1].split(" - ").pop().slice(0, 160)} intercepts pointer events`],
+  // the text between the call log's last "- <" and the phrase. Not the last
+  // "- ": an element's own text may hold one, and what stood before it (the
+  // opening tag) is what tells publicText that the rest is screen text.
+  [/- ([^-][^]*?) intercepts pointer events/gi, (m) => `covered: ${m[1].split(/ - (?=<[a-z])/i).pop().slice(0, 160)} intercepts pointer events`],
   [/element is not visible/gi, () => "not visible"],
   [/element is not enabled|element is disabled/gi, () => "not enabled"],
   [/element is not stable/gi, () => "still moving (not stable)"],

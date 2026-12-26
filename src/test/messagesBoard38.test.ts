@@ -14,7 +14,7 @@
  * @mutate src/pages/messages/MessagesTwoPane.tsx |           ) : null} |           ) : <p>When you message someone, the conversation opens here.</p>}
  * @mutate src/pages/messages/useTwoPane.ts | export const TWO_PANE_MIN_WIDTH = 1140; | export const TWO_PANE_MIN_WIDTH = 900;
  * @mutate src/pages/messages/useTwoPane.ts |   return isWebDesktop && isWide; |   return isWide;
- * @mutate src/components/messages/ConversationList.tsx |   if (oneColumnInbox) { |   if (false) {
+ * @mutate src/components/messages/ConversationList.tsx |   if (oneColumnInbox) return |   if (false) return
  * @mutate src/components/messages/ConversationList.tsx |   const phoneTopBar = embedded \|\| !isWebDesktop \|\| oneColumnInbox; |   const phoneTopBar = !isWebDesktop && !embedded;
  */
 import { describe, it, expect } from "vitest";
@@ -83,6 +83,7 @@ describe("Messages matches board 38 without ever cutting the chat off", () => {
     // UI-12 (audit 12-25): from 900px to the split the Inbox is ONE column in the same order as everywhere else (title,
     // tabs, then filters), in the Notifications tab's own column.
     expect(list).toMatch(/const oneColumnInbox = isWebDesktop && !embedded && inboxSwitch != null;/);
-    expect(list).toMatch(/if \(oneColumnInbox\) \{[\s\S]{0,200}\$\{INBOX_COLUMN_CLASS\}[\s\S]{0,80}\{headerEl\}\s*\{listBody\}/);
+    expect(list).toContain("if (oneColumnInbox) return <OneColumnInbox header={headerEl} list={listBody} />;");
+    expect(read("components/messages/OneColumnInbox.tsx")).toMatch(/\$\{INBOX_COLUMN_CLASS\}[\s\S]{0,80}\{header\}\s*\{list\}/);
   });
 });

@@ -123,6 +123,7 @@ export const NOT_STORAGE_COLUMNS = {
   "messages.attachment_mime": "the attachment's content type",
   "messages.attachment_size": "the attachment's size in bytes",
   "jobs.require_photo_proof": "a boolean setting",
+  "job_quote_requests.require_photo_proof": "the same boolean setting, on a quote request (20261226064903)",
   "landlord_id_reviews.images_deleted_at": "a timestamp: when the ID photos were deleted after review (the paths are nulled then)",
   "platform_settings.social_webhook_url": "an outbound webhook endpoint",
   "profiles.hourly_rate": "a number ('hourly' contains 'url')",

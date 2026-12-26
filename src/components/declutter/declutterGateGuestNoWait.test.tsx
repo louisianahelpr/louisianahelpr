@@ -43,7 +43,7 @@ describe("a provable guest's Declutter gate does not wait for auth (Q2705)", () 
   });
 
   it("a stored session (maybe a member): the skeleton until auth settles, never the guest page", () => {
-    localStorage.setItem("sb-x-auth-token", JSON.stringify({ access_token: "t", expires_at: 9999999999, user: { id: "me" } }));
+    localStorage.setItem("sb-x-auth-token", JSON.stringify({ access_token: "t", refresh_token: "r", expires_at: 9999999999, user: { id: "me" } }));
     show();
     expect(screen.getByText("skeleton")).toBeTruthy();
     expect(screen.queryByTestId("guest-gate")).toBeNull();

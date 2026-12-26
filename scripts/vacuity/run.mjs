@@ -118,6 +118,35 @@ export function timedOut(r) {
 }
 
 /**
+ * How much output one child may print. OUTPUT CAPACITY, NOT A TIME BUDGET.
+ *
+ * Node's default is 1 MiB, and a child that passes it is killed with SIGTERM.
+ * One `npm run build` prints about 1.9 MB (measured 2026-12-25), and it reaches
+ * this runner from the rebuild and again through Playwright's webServer. So
+ * most e2e baselines died 25-100s in, reported as "KILLED at the 900s spawn
+ * budget" with no test run (issue #2894).
+ */
+const SPAWN_MAX_BUFFER = 64 * 1024 * 1024;
+
+/** The only way this file starts a child: src/test/vacuitySpawnOutputFits.test.ts. */
+export function spawnCaptured(cmd, args, opts) {
+  return spawnSync(cmd, args, { cwd: REPO, encoding: "utf8", ...opts, maxBuffer: SPAWN_MAX_BUFFER });
+}
+
+/** Killed for printing too much. `timedOut` is true for it as well: nothing was observed. */
+export function overflowed(r) {
+  return r.error?.code === "ENOBUFS";
+}
+
+/** Which limit killed the child. `budgetWhy` is the wording for a real time limit. */
+export function killedWhy(r, budgetWhy) {
+  return overflowed(r)
+    ? `KILLED for printing more than ${SPAWN_MAX_BUFFER / 1024 / 1024} MiB of output (ENOBUFS), not for time: ` +
+        `it did not finish, so nothing was observed either way. Find what prints that much.\n`
+    : budgetWhy;
+}
+
+/**
  * The last `n` lines that can say WHY a run was red.
  *
  * `runPlaywright` returns stdout + stderr, and with PLAYWRIGHT_WEB_SERVER=1 the
@@ -156,12 +185,10 @@ export function failureTail(out, n = 25) {
 
 function runVitest(guards, extraEnv = {}) {
   const list = Array.isArray(guards) ? guards : [guards];
-  const r = spawnSync(
+  const r = spawnCaptured(
     process.execPath,
     [VITEST_BIN, "run", "--silent=true", "--maxWorkers=1", ...list],
     {
-      cwd: REPO,
-      encoding: "utf8",
       env: { ...process.env, ...extraEnv, LH_VACUITY_TRACE: "", CI: "1" },
       timeout: 180_000,
     },
@@ -171,8 +198,9 @@ function runVitest(guards, extraEnv = {}) {
     return {
       green: false,
       timedOut: true,
-      out: `vitest run of ${list.join(", ")} was KILLED at the 180s spawn budget — it did not finish, ` +
-        `so nothing was observed either way.\n` + out.slice(-2000),
+      out: `vitest run of ${list.join(", ")}: ` +
+        killedWhy(r, `KILLED at the 180s spawn budget — it did not finish, so nothing was observed either way.\n`) +
+        out.slice(-2000),
     };
   }
   return { green: r.status === 0, out };
@@ -280,11 +308,29 @@ const BUILD_ENV = {
 };
 
 function runBuild(timeoutMs = 600_000) {
-  const r = spawnSync("npm", ["run", "build"], {
-    cwd: REPO, encoding: "utf8", timeout: Math.min(600_000, timeoutMs),
+  const r = spawnCaptured("npm", ["run", "build"], {
+    timeout: Math.min(600_000, timeoutMs),
     env: { ...process.env, ...BUILD_ENV, CI: "" },
   });
-  return { ok: r.status === 0, out: (r.stdout || "") + (r.stderr || "") };
+  return buildResult(r);
+}
+
+export function buildResult(r) {
+  const why = timedOut(r) ? killedWhy(r, "KILLED at its time budget: the build did not finish.\n") : "";
+  return { ok: r.status === 0, timedOut: timedOut(r), why, out: (r.stdout || "") + (r.stderr || "") };
+}
+
+/**
+ * The run result when the rebuild did not succeed. A build that was KILLED must
+ * carry `timedOut`: without it the mutation phase read "not green" as "the guard
+ * noticed" and scored `killed` for a spec that never started.
+ */
+export function rebuildFailed(b) {
+  return {
+    green: false,
+    timedOut: b.timedOut,
+    out: "npm run build FAILED before the spec ran:\n" + b.why + b.out.slice(-4000),
+  };
 }
 
 /**
@@ -380,18 +426,18 @@ function runPlaywright(guard, { rebuild = false, timeoutMs = PW_SPAWN_MS } = {})
   const left = () => Math.max(1_000, timeoutMs - (Date.now() - startedAt));
   if (rebuild) {
     const b = runBuild(left());
-    if (!b.ok) return { green: false, out: "npm run build FAILED before the spec ran:\n" + b.out.slice(-4000) };
+    if (!b.ok) return rebuildFailed(b);
   }
   // The JSON report is read only to learn WHY tests skipped (Q1144). In CI the
   // output is a public log of a live-site run, so `line` is not used there (SEC-01).
   const jsonDir = fs.mkdtempSync(path.join(os.tmpdir(), "vacuity-pw-"));
   const jsonOut = path.join(jsonDir, "report.json");
-  const r = spawnSync(
+  const r = spawnCaptured(
     process.execPath,
     [PLAYWRIGHT_CLI,
      "test", guard, `--project=${PW_PROJECT(guard)}`, process.env.CI ? "--reporter=./e2e/reporters/publicReporter.ts,json" : "--reporter=line,json", "--workers=1"],
     {
-      cwd: REPO, encoding: "utf8", timeout: Math.min(PW_SPAWN_MS, left()),
+      timeout: Math.min(PW_SPAWN_MS, left()),
       env: {
         ...process.env,
         PLAYWRIGHT_JSON_OUTPUT_NAME: jsonOut,
@@ -412,7 +458,7 @@ function runPlaywright(guard, { rebuild = false, timeoutMs = PW_SPAWN_MS } = {})
 
   if (timedOut(r)) {
     // Q1426: a leg's --budget-minutes can cut the spawn below 900s; say which limit hit.
-    const why =
+    const budgetWhy =
       timeoutMs < PW_SPAWN_MS
         ? `${guard} was KILLED when this e2e leg's --budget-minutes ran out (Q1426): it did not finish, so ` +
           `nothing was observed either way. The leg stopped before its job timeout so the shared accounts ` +
@@ -421,7 +467,7 @@ function runPlaywright(guard, { rebuild = false, timeoutMs = PW_SPAWN_MS } = {})
           `observed either way. Scope it down in specGateEnv (the sweeps take ` +
           `OVERLAY_SWEEP_ROUTES / EMPTY_SWEEP_ROLES / ERROR_SWEEP_ROLES) so the mutated code path ` +
           `runs inside the budget. The assertion being proven is identical at 2 routes and at 66.\n`;
-    return { green: false, timedOut: true, out: why + out.slice(-3000) };
+    return { green: false, timedOut: true, out: killedWhy(r, budgetWhy) + out.slice(-3000) };
   }
 
   /*

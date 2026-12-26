@@ -46,7 +46,7 @@ describe("press-every-control rule from run 36965978547", () => {
     const view = readFileSync(resolve(repoRoot, "src/components/NotificationPanelView.tsx"), "utf8");
     expect(panel).toMatch(/const isActionable = \(n: Notification\): boolean => hasDestination\(n\) \|\| !n\.read;/);
     // UI-19 (audit 12-25): the title is the button (it was the row's role), and only while a tap does something.
-    expect(view).toMatch(/\{actionable \? \(\s*<button\s+type="button"\s+data-notif-open=""/);
+    expect(view).toMatch(/\{actionable \? \(\s*<RowTitleButton data-notif-open=""/);
     expect(view).not.toMatch(/role: actionable/);
   });
 });

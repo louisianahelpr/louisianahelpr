@@ -4,6 +4,7 @@
  * comes in as the model; it holds no state of its own.
  */
 import { ListRow } from "@/components/ui/ListRow";
+import { RowTitleButton } from "@/components/ui/RowTitleButton";
 import { Button } from "@/components/ui/button";
 import { prefetchOnIntent } from "@/components/notificationPanel/notificationFeed";
 import { BellRing, CheckCheck, ChevronRight, MessageSquare, Settings } from "lucide-react";
@@ -315,15 +316,9 @@ export function NotificationPanelView({
                                 }}
                               >
                                 {actionable ? (
-                                  <button
-                                    type="button"
-                                    data-notif-open=""
-                                    title={sayTitle(n)}
-                                    onClick={onTap}
-                                    className="block w-full text-left [letter-spacing:inherit] outline-none after:absolute after:inset-0 after:content-[''] focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-[hsl(var(--bark))]"
-                                  >
+                                  <RowTitleButton data-notif-open="" title={sayTitle(n)} onClick={onTap}>
                                     <span className="line-clamp-2 [overflow-wrap:anywhere] text-ds-15">{title}</span>
-                                  </button>
+                                  </RowTitleButton>
                                 ) : (
                                   <span className="line-clamp-2 [overflow-wrap:anywhere] text-ds-15">{title}</span>
                                 )}

@@ -12,8 +12,8 @@
  *
  * @mutate src/index.css | [data-activity-card]:active, button:where(:not([class~="after:inset-0"])):active { | [data-activity-card]:active, button:active {
  * @mutate src/index.css |   button:where(:not([class~="after:inset-0"])):active, [data-feed-card]:active |   button:active, [data-feed-card]:active
- * @mutate src/components/NotificationPanelView.tsx | className="block w-full text-left [letter-spacing:inherit] outline-none | className="block w-full text-left btn-press [letter-spacing:inherit] outline-none
- * @mutate src/components/NotificationPanelView.tsx | className="block w-full text-left [letter-spacing:inherit] outline-none | className="block w-full text-left active:scale-95 [letter-spacing:inherit] outline-none
+ * @mutate src/components/ui/RowTitleButton.tsx | className={`block w-full text-left [letter-spacing:inherit] outline-none | className={`block w-full text-left btn-press [letter-spacing:inherit] outline-none
+ * @mutate src/components/ui/RowTitleButton.tsx | className={`block w-full text-left [letter-spacing:inherit] outline-none | className={`block w-full text-left active:scale-95 [letter-spacing:inherit] outline-none
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync, statSync } from "node:fs";
@@ -35,6 +35,7 @@ function walk(dir: string, ext: string, out: string[] = []): string[] {
 /** What each control draws. A shared Button is a <button> that wears the shared press class. */
 const DRAWN: Record<string, [tag: string, wears: string]> = {
   button: ["button", ""], Button: ["button", "btn-press"], a: ["a", ""], Link: ["a", ""], NavLink: ["a", ""],
+  RowTitleButton: ["button", "after:absolute after:inset-0"], // src/components/ui: what a caller adds is read with its own
 };
 const STRETCHED = /(?:^|\s)(?:after|before):inset-0(?=\s|$)/;
 /** Already its own box at rest, so its ::after never reached past it (a shine or a ring, not a tap area). */
@@ -103,7 +104,8 @@ describe("a tap area stretched over its row stays that size while pressed (UI-19
   const rules = pressedRules();
 
   it("finds the notice's title and the stretched links, and the press rules (the scan is not blind)", () => {
-    expect(controls.some((c) => c.at.startsWith("src/components/NotificationPanelView.tsx") && c.tag === "button")).toBe(true);
+    expect(controls.some((c) => c.at.startsWith("src/components/ui/RowTitleButton.tsx") && c.tag === "button")).toBe(true);
+    expect(readFileSync("src/components/NotificationPanelView.tsx", "utf8")).toContain("<RowTitleButton data-notif-open=\"\"");
     expect(controls.length).toBeGreaterThan(3);
     expect(rules.length).toBeGreaterThan(7);
     // An ordinary button still dips, in both motion modes: only the stretched one is left alone.

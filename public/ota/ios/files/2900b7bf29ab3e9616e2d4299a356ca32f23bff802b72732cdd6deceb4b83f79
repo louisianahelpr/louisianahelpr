@@ -1,0 +1,1 @@
+import{Dn as e}from"./app-shared-83kqjp7o.js";import{M as t}from"./browse-home-shared-CIp8Ihgr.js";import{n}from"./react-vendor-DWF_4tOd.js";var r=n();function i({kind:n,className:i}){return r.jsx(`p`,{role:`note`,"data-age-gate-note":n,className:e(`font-sans text-ds-12 leading-snug text-muted-foreground`,i),children:t(n)})}export{i as t};

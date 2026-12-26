@@ -1,1 +1,0 @@
-import{m as e}from"./icons-boot-BSPYBgKu.js";function t(t){t?.giftRestoreFailed&&e.warning(`Refunded, but the poster’s gift card was not returned. Ops has been paged to return it by hand.`)}export{t};

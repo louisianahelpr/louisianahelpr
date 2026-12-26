@@ -1,1 +1,0 @@
-import{mi as e}from"./app-shared-D-QEXu3V.js";function t(){let[t,n]=e();return e=>{let r=new URLSearchParams(t);r.set(`talk`,e),n(r)}}export{t};

@@ -467,7 +467,22 @@ describe("Q137: a seed subject never notifies a real person", () => {
     for (const [fn, rx] of Object.entries(DIRECT_CALLERS)) expect(liveDef(fn)!.body, fn).toMatch(rx);
     const restatesDirectCallerOnly = (sql: string) =>
       Object.keys(DIRECT_CALLERS).some((fn) => new RegExp(`FUNCTION public\\.${fn}\\(`).test(sql)) && !/AFTER INSERT ON public\.notifications/.test(sql);
-    const noticeEmailSql = [...sqlOf.entries()].filter(([, sql]) => /\bsend_notice_email\s*\(/.test(sql) && !restatesDirectCallerOnly(sql)).map(([name]) => name);
+    // A migration that only restates a trigger function wired by an earlier one (20261226052720, email_jobs_notice) wires no
+    // new trigger either: every function in it that mails is already an AFTER INSERT trigger on notifications.
+    const WIRED = /AFTER INSERT ON public\.notifications\s+FOR EACH ROW[\s\S]*?EXECUTE FUNCTION public\.(email_[a-z_]+)\(\)/g;
+    const wiredBefore = (name: string) => new Set([...sqlOf.entries()].filter(([n]) => n < name).flatMap(([, sql]) => [...sql.matchAll(WIRED)].map((m) => m[1])));
+    const mailers = (sql: string) =>
+      [...sql.matchAll(/FUNCTION public\.(\w+)\s*\([\s\S]*?\bAS (\$\w*\$)([\s\S]*?)\2/g)].filter((m) => /\bsend_notice_email\s*\(/.test(m[3])).map((m) => m[1]);
+    const restatesWiredOnly = (name: string, sql: string) => {
+      const [fns, wired] = [mailers(sql), wiredBefore(name)];
+      return fns.length > 0 && fns.every((fn) => wired.has(fn)) && !/DROP TRIGGER|CREATE TRIGGER/.test(sql);
+    };
+    const MUST_ACT = "20261226052720_must_act_notices_are_emailed.sql";
+    expect(restatesWiredOnly(MUST_ACT, sqlOf.get(MUST_ACT)!)).toBe(true);
+    // Not a way round: a new function that mails, or one that is not wired, still has to show its trigger.
+    expect(restatesWiredOnly(MUST_ACT, sqlOf.get(MUST_ACT)!.replace("FUNCTION public.email_jobs_notice()", "FUNCTION public.email_other_notice()"))).toBe(false);
+    const noticeEmailSql = [...sqlOf.entries()]
+      .filter(([name, sql]) => /\bsend_notice_email\s*\(/.test(sql) && !restatesDirectCallerOnly(sql) && !restatesWiredOnly(name, sql)).map(([name]) => name);
     expect(noticeEmailSql.length).toBeGreaterThan(1);
     const emailTriggers = new Set<string>();
     for (const name of noticeEmailSql) {

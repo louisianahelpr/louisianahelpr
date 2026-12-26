@@ -32,10 +32,10 @@ describe("the report opens after log-in", () => {
     const button = await screen.findByText("report i1");
     expect(window.history.state).toMatchObject({ lhSheet: true });
     fireEvent.click(button);
-    await waitFor(() => expect(screen.queryByText("report i1")).toBeNull());
-    // Closing steps back off the sheet's copy, onto the page's own entry: that is the address a reload reads.
-    await waitFor(() => expect(window.history.state).toBeNull());
+    // Closing steps back off the sheet's copy (lhSheet, seen above), onto the page's own entry: that is the address a reload reads.
+    await waitFor(() => expect(window.history.state === null).toBe(true));
     expect(window.location.search).toBe("?from=share");
+    expect(screen.queryByText("report i1")).toBeNull();
   });
 
   it("control: a plain item address opens nothing", () => {

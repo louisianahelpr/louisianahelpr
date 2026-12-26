@@ -35,7 +35,7 @@ export function MinSupportedBuildCard({
               get_public_platform_settings() (migration 20260901035235 — the
               table itself is admin-only under RLS, so the column had to
               travel through the RPC to reach a normal user's app).
-              src/components/ForceUpdateGate.tsx renders the block.
+              src/components/ForceUpdateScreen.tsx renders the block.
 
               The three qualifications below are not hedging, they are the
               actual behaviour, and an operator who does not know them will

@@ -108,9 +108,12 @@ async function routeIncomingUrl(
       try {
         await Browser.close();
       } catch (err) {
-        // Already dismissed, or no sheet open. Routing is what matters; never
-        // let this stop the hand-back.
-        report(err, { tags: { source: "nativeReturn.browserClose" } });
+        // Routing is what matters; never let this stop the hand-back. "No
+        // active window" is the plugin saying no sheet was open (the link came
+        // from Mail or Safari): expected, so not an error to log (IOS-14).
+        if ((err as { message?: unknown } | null)?.message !== "No active window to close!") {
+          report(err, { tags: { source: "nativeReturn.browserClose" } });
+        }
       }
     }
 

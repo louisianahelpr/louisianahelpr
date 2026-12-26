@@ -10,11 +10,14 @@
  *      no Stripe call, when the member is behind;
  *   E2 a failed check answers 503 terms_check_failed (never terms_not_accepted,
  *      which would ask a member who already agreed);
+ *   E1b the refusal names the version to accept (IOS-01: an older app learns it only here), and a failed read of it
+ *      still refuses with the same code;
  *   E3 instant-payout is not checked: it commits to nothing (bank only, owner
  *      2026-12-11), so no one is asked to accept Terms just to be refused.
  *
  * @mutate supabase/functions/_shared/requireCurrentTerms.ts |   if (data === true) return null; |   return null;
  * @mutate supabase/functions/_shared/requireCurrentTerms.ts |       return json({ error: TERMS_CHECK_FAILED_MESSAGE, code: "terms_check_failed" }, 503, headers);\n    }\n    data = res.data; |       return null;\n    }\n    data = res.data;
+ * @mutate supabase/functions/_shared/requireCurrentTerms.ts | code: TERMS_NOT_ACCEPTED, terms_version: version } | code: TERMS_NOT_ACCEPTED }
  * @mutate supabase/functions/cash-out-credits/index.ts |     const staleTerms = await refuseStaleTerms(supabase, userData.user, corsHeaders); |     const staleTerms = null;
  */
 import { beforeEach, describe, expect, it } from "vitest";
@@ -40,7 +43,7 @@ async function call(name: string, body: Record<string, unknown>) {
   const res = await fn.fetch(
     fn.request({ method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer caller.jwt.sig" }, body }),
   );
-  return { status: res.status, body: (await res.json().catch(() => ({}))) as { code?: string; error?: string } };
+  return { status: res.status, body: (await res.json().catch(() => ({}))) as { code?: string; error?: string; terms_version?: string } };
 }
 
 function stripeCalls(): number {
@@ -91,6 +94,18 @@ describe("a member behind on the Terms is refused before any money moves", () =>
       expect(stripeCalls()).toBe(0);
     });
   }
+
+  it("E1b the refusal names the version, and is the same refusal when the version cannot be read", async () => {
+    scenario.rpc.terms_accepted_is_current = false;
+    scenario.rpc.current_terms_version = "Dec 2026";
+    const named = await call("cash-out-credits", GATED[4][1]);
+    expect(named).toMatchObject({ status: 403, body: { code: "terms_not_accepted", terms_version: "Dec 2026" } });
+    scenario.rpcErrors = { current_terms_version: { message: "connection reset" } };
+    const unnamed = await call("cash-out-credits", GATED[4][1]);
+    expect(unnamed.status).toBe(403);
+    expect(unnamed.body.code).toBe("terms_not_accepted");
+    expect(unnamed.body.terms_version).toBeUndefined();
+  });
 
   it("E3 instant-payout is not checked, and answers that payouts go to the bank", async () => {
     scenario.rpc.terms_accepted_is_current = false;

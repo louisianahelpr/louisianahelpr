@@ -7,7 +7,13 @@ import {
   readMinSupportedBuild,
 } from "@/lib/minSupportedBuild";
 import { CLIENT_COMPAT_EPOCH, FLOOR_UNKNOWN, isBelowFloor, normalizeFloor, readClientCompatFloor } from "@/lib/clientCompat";
-import { PERMISSION_DENIED_EVENT } from "@/lib/permissionDenied";
+import {
+  PERMISSION_DENIED_EVENT,
+  holdDenial,
+  isSessionLossNoise,
+  isSignedInNoise,
+  isSignedOutNoise,
+} from "@/lib/permissionDenied";
 
 /**
  * useVersionCheck — is this binary still allowed to run?
@@ -268,11 +274,23 @@ export function useVersionCheck(): VersionCheck {
     if (!isNativePlatform) return () => { cancelled = true; };
 
     // A 42501 is what an out-of-date bundle gets for a withheld column: ask
-    // again at once (skipping the 60 s cache) instead of leaving the user on
-    // "We couldn't load this" until the next resume.
-    const onDenied = () => {
-      markDeniedSeen();
-      run(true);
+    // again (skipping the 60 s cache) instead of leaving the user on "We
+    // couldn't load this" until the next resume.
+    //
+    // IOS-03 (audit 2026-12-25): but signing in, signing out and losing a
+    // session refuse reads too, and one of those used to lock the whole app.
+    // So a refusal passes the same three filters errorLogger logs by, and waits
+    // where its log row waits: a confirmed session loss drops it, anything else
+    // releases it within DENIAL_HOLD_MS.
+    const harmless = (err: unknown) => isSessionLossNoise(err) || isSignedOutNoise(err) || isSignedInNoise(err);
+    const onDenied = (e: Event) => {
+      const err = (e as CustomEvent<unknown>).detail;
+      if (harmless(err)) return;
+      holdDenial(() => {
+        if (cancelled || harmless(err)) return;
+        markDeniedSeen();
+        run(true);
+      });
     };
     window.addEventListener(PERMISSION_DENIED_EVENT, onDenied);
 

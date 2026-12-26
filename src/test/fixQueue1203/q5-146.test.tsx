@@ -130,7 +130,7 @@ describe("Q5-146", () => {
   });
 
   it("FTU-1582: lock and update covers use the light H in dark mode and read every word from i18n (en + es)", () => {
-    for (const f of ["src/components/AppLockGate.tsx", "src/components/ForceUpdateGate.tsx"]) {
+    for (const f of ["src/components/AppLockGate.tsx", "src/components/ForceUpdateScreen.tsx"]) {
       const code = blankComments(read(f));
       expect(code.length, f).toBeGreaterThan(5000);
       expect(code, f).toMatch(/darkTheme \? "\/boot-h-dark\.webp" : "\/helpr-splash-icon\.png"/);
@@ -146,7 +146,7 @@ describe("Q5-146", () => {
     expect(lock).not.toMatch(/src="\/helpr-splash-icon\.png"/);
     expect(lock).not.toMatch(/>\s*Louisiana Helpr is locked\s*</);
     expect(lock).not.toMatch(/Signed in as\{/);
-    const update = blankComments(read("src/components/ForceUpdateGate.tsx"));
+    const update = blankComments(read("src/components/ForceUpdateScreen.tsx"));
     expect(update).not.toMatch(/>\s*Update Helpr to continue\s*</);
     expect(update).not.toMatch(/Can’t update\?\{/);
     const keys = [
@@ -164,7 +164,7 @@ describe("Q5-146", () => {
   it("FTU-1583: the update gate uses one brand name and no 'data version' jargon on screen", () => {
     expect(enCore["update.title"]).toBe("Update Louisiana Helpr to continue");
     expect(enCore["update.diagnosis"]).toBe("Build {build} · a newer version is needed");
-    const update = blankComments(read("src/components/ForceUpdateGate.tsx"));
+    const update = blankComments(read("src/components/ForceUpdateScreen.tsx"));
     expect(update).not.toMatch(/data version \$\{/);
     expect(update).toMatch(/t\("update\.diagnosis"/);
     // The admin card describes the members' block screen by its title.

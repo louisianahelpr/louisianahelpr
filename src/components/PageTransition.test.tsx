@@ -8,6 +8,8 @@
  * The bundle half (no framer-motion in this chunk) is scripts/check-deferred-vendors.mjs.
  *
  * @mutate src/components/PageTransition.tsx | if (e.clientX > EDGE_ZONE_PX) return; | if (e.clientX > 10000) return;
+ * @mutate src/components/PageTransition.tsx |     if (!e.isPrimary \|\| e.button !== 0) return; |     if (reducedMotion \|\| !e.isPrimary \|\| e.button !== 0) return;
+ * @mutate src/components/PageTransition.tsx |       if (offset <= 0 \|\| reducedMotion) { |       if (offset <= 0) {
  * @mutate src/components/PageTransition.tsx | if (committed && hasInAppHistory()) navigate(-1); | if (committed) navigate(-1);
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -16,6 +18,9 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 
 const hasInAppHistory = vi.fn(() => true);
 vi.mock("@/lib/inAppHistory", () => ({ hasInAppHistory: () => hasInAppHistory() }));
+
+let reduced = false;
+vi.mock("@/lib/accessibility", async (orig) => ({ ...(await orig<typeof import("@/lib/accessibility")>()), useReducedMotion: () => reduced }));
 
 import PageTransition from "./PageTransition";
 
@@ -66,7 +71,10 @@ function swipe(page: HTMLElement, from: [number, number], to: [number, number], 
 }
 
 describe("PageTransition: edge swipe-back without framer-motion (Q1356)", () => {
-  beforeEach(() => hasInAppHistory.mockReturnValue(true));
+  beforeEach(() => {
+    hasInAppHistory.mockReturnValue(true);
+    reduced = false;
+  });
 
   it("carries no transform or will-change at rest", () => {
     const page = setup();
@@ -89,6 +97,18 @@ describe("PageTransition: edge swipe-back without framer-motion (Q1356)", () => 
     pointer(window, "pointerup", 60, 302, 1600);
     expect(page.style.transform).toBe("");
     expect(screen.getByTestId("where").textContent).toBe("/jobs/1");
+  });
+
+  it("under Reduce Motion the swipe still goes back, and the page does not move with the finger (IOS-12)", () => {
+    reduced = true;
+    const page = setup();
+    pointer(page, "pointerdown", 10, 300, 1000);
+    pointer(window, "pointermove", 60, 302, 1200);
+    expect(page.style.transform).toBe("");
+    pointer(window, "pointermove", 200, 305, 1800);
+    expect(page.style.transform).toBe("");
+    pointer(window, "pointerup", 200, 305, 1900);
+    expect(screen.getByTestId("where").textContent).toBe("/home");
   });
 
   it("a short fast flick from the edge goes back (velocity, not distance)", () => {

@@ -82,6 +82,8 @@ export const enCore = {
   "update.title": "Update Louisiana Helpr to continue",
   "update.body": "This version of Louisiana Helpr is no longer supported. Install the latest update from the App Store and you’ll pick up right where you left off.",
   "update.cta": "Update on the App Store",
+  "update.gettingTitle": "Getting the update",
+  "update.gettingBody": "Keep the app open. It restarts by itself when the update is ready.",
   "update.cantUpdate": "Can’t update?",
   "update.diagnosis": "Build {build} · a newer version is needed",
   "update.unknownBuild": "unknown",

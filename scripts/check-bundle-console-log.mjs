@@ -13,6 +13,7 @@
  * Usage: node scripts/check-bundle-console-log.mjs [dist/assets]
  * Exit: 0 clean; 1 an app console.log, an unattributable one, or no bundle at all.
  */
+import { PDF_WORKER_ID, pdfWorkerForIos15 } from "./lib/pdfWorkerIos15.mjs";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -74,7 +75,10 @@ export function urlImportedPackageFiles(srcDir = "src", nodeModules = "node_modu
       else if (/\.(tsx?|mjs|jsx?)$/.test(e.name)) {
         for (const m of readFileSync(p, "utf8").matchAll(/from\s+["']([^"'.][^"']*)\?url["']/g)) {
           const file = join(nodeModules, m[1]);
-          if (existsSync(file)) out.set(m[1], readFileSync(file, "utf8"));
+          if (!existsSync(file)) continue;
+          const code = readFileSync(file, "utf8");
+          // The one copied file the build rewrites (one static block, for iOS 15).
+          out.set(m[1], m[1] === PDF_WORKER_ID ? pdfWorkerForIos15(code) : code);
         }
       }
     }

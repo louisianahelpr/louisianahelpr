@@ -13,6 +13,7 @@
  * @mutate src/lib/ota/otaManifest.ts | if (!(m.bundle > ctx.runningBundle)) return { install: false, reason: "not-newer" }; | if (!(m.bundle >= ctx.runningBundle)) return { install: false, reason: "not-newer" };
  * @mutate src/lib/ota/otaManifest.ts | u.origin === OTA_ORIGIN && | true &&
  * @mutate src/lib/ota/otaManifest.ts | !name.split("/").some((seg) => seg === "" \|\| seg === "." \|\| seg === "..") | true
+ * @mutate scripts/ota/build-ota.mjs | SERVED_FROM_SITE.test(name) ? sha256Hex(readFileSync(pub)) : null; | sha256Hex(readFileSync(pub));
  * @mutate scripts/ota/build-ota.mjs | if (rel === "ota") continue; | if (rel === "nope") continue;
  * @mutate src/main.tsx |   if (isNativeIos) {\n    void backgroundImport(() => import("./lib/ota/otaUpdater") |   if (true) {\n    void backgroundImport(() => import("./lib/ota/otaUpdater")
  * @mutate src/main.tsx | import { initNative, hideSplash, isNativePlatform, isNativeIos } from "./lib/nativeInit"; | import { initNative, hideSplash, isNativePlatform, isNativeIos } from "./lib/nativeInit";\nimport "./lib/ota/otaUpdater";
@@ -105,6 +106,20 @@ describe("OTA release script -> app verifier", () => {
       expect(hosted.has(byName[n].sha256)).toBe(true);
     }
     expect(hosted.size).toBe(3);
+  });
+
+  // Measured 2026-12-25: the live sw.js and manifest.webmanifest are the web build's own, not public/'s, so a phone sent
+  // to them would get bytes the manifest does not name and refuse the whole update.
+  it("never points at a website path the website build rewrites, even when public/ holds the same bytes", () => {
+    const k = keyPair();
+    const f = fixture();
+    for (const name of ["sw.js", "manifest.webmanifest", "sitemap.xml", "offline.html"]) {
+      writeFileSync(join(f.dist, name), `same ${name}`);
+      writeFileSync(join(f.pub, name), `same ${name}`);
+    }
+    const { manifest } = buildManifest({ distDir: f.dist, publicDir: f.pub, bundle: 20261125220000, minNativeBuild: 7602, privateKey: k.privateKey, publicKey: k.publicKey });
+    const onSite = (manifest as OtaManifest).files.filter((x) => !x.url.includes("/ota/ios/files/")).map((x) => x.name);
+    expect(onSite).toEqual(["gift-guides/a b.webp"]);
   });
 
   it("writeRelease copies hosted files, prunes stale ones and writes manifest.json", () => {

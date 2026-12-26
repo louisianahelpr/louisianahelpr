@@ -467,6 +467,7 @@ export const DECLUTTER_CLIENT_ERROR_COPY: Record<string, string> = {
   tip_already_paid: "This tip already went through. Thank you!",
   tip_page_closed: "That tip page closed. Close this and open it again to tip.",
   // VD-10: declutter-checkout's bump refusals and declutter_bump_start's.
+  bump_website_only: "Bumps are available on the website for now.",
   bump_unavailable: "Bumps aren't ready yet. Try again later. Nothing was charged.",
   bump_already_paid: "That bump already went through.",
   bump_page_closed: "That payment page closed. Tap the bump again to open a new one.",

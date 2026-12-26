@@ -73,7 +73,7 @@ describe("Q1124/Q1289: App Store links and badges follow the listing", () => {
       .filter((f) => !f.endsWith(join("lib", "appStore.ts")))
       .map((f) => ({ f: relative(REPO, f), code: blankComments(readFileSync(f, "utf8")) }))
       .filter((x) => x.code.includes("APP_STORE_URL"));
-    expect(readers.map((r) => r.f).sort()).toEqual(["src/components/Footer.tsx", "src/components/ForceUpdateGate.tsx", "src/hooks/useWebPush.ts"]);
+    expect(readers.map((r) => r.f).sort()).toEqual(["src/components/Footer.tsx", "src/components/ForceUpdateScreen.tsx", "src/hooks/useWebPush.ts"]);
     for (const r of readers) expect(r.code, r.f).toMatch(/APP_STORE_LISTING_LIVE\s*&&/);
   });
 
@@ -97,4 +97,4 @@ describe("Q1124/Q1289: App Store links and badges follow the listing", () => {
 // @mutate src/lib/appStore.ts | export const APP_STORE_LISTING_LIVE: boolean = true; | export const APP_STORE_LISTING_LIVE: boolean = false;
 // @mutate index.html |     <meta name="apple-itunes-app" content="app-id=6754470134, app-argument=helpr://" /> |     <meta name="apple-itunes-app" content="app-id=6754470135, app-argument=helpr://" />
 // @mutate src/components/Footer.tsx |             {APP_STORE_LISTING_LIVE && ( |             {true && (
-// @mutate src/components/ForceUpdateGate.tsx |           {APP_STORE_LISTING_LIVE && ( |           {true && (
+// @mutate src/components/ForceUpdateScreen.tsx |           {APP_STORE_LISTING_LIVE && !fetching && ( |           {!fetching && (

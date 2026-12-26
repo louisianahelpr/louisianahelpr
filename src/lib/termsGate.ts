@@ -17,8 +17,8 @@
  * unconfirmed email, or tests) the refusal is returned as it came. If the
  * dialog does not show within DIALOG_SHOW_MS (its chunk failed to load, or
  * this build thinks the member is current) the refusal is returned too. It
- * retries once only, so an old build whose own version is behind the server's
- * cannot loop.
+ * retries once only, so nothing can loop. An old build whose own version is
+ * behind the server's asks for the version the refusal names (IOS-01).
  *
  * No imports: this module is in the boot bundle with the Supabase client.
  * Guard: src/test/termsGate.test.ts.
@@ -26,21 +26,27 @@
 const TERMS_NOT_ACCEPTED = "terms_not_accepted";
 const DIALOG_SHOW_MS = 10_000;
 
-type Listener = () => void;
+/** `version`: the Terms version the server asked for, "" when the refusal named none. */
+type Listener = (version: string) => void;
 let listener: Listener | null = null;
 let pending: Promise<boolean> | null = null;
 let settle: ((agreed: boolean) => void) | null = null;
 let showTimer: ReturnType<typeof setTimeout> | null = null;
 
-/** True when a response body says the server refused for stale Terms. */
-function isTermsRefusalBody(text: string): boolean {
-  if (!text.includes(TERMS_NOT_ACCEPTED)) return false;
+/**
+ * Null unless the body says the server refused for stale Terms; then the version it asks for ("" when it names none).
+ * The table check sends it as DETAIL, the edge functions as `terms_version`. An app older than the last Terms change
+ * learns the new version here and nowhere else (IOS-01).
+ */
+function refusedTermsVersion(text: string): string | null {
+  if (!text.includes(TERMS_NOT_ACCEPTED)) return null;
   try {
-    const body = JSON.parse(text) as { message?: unknown; code?: unknown };
-    return body?.message === TERMS_NOT_ACCEPTED || body?.code === TERMS_NOT_ACCEPTED;
+    const body = JSON.parse(text) as { message?: unknown; code?: unknown; details?: unknown; terms_version?: unknown };
+    if (body?.message !== TERMS_NOT_ACCEPTED && body?.code !== TERMS_NOT_ACCEPTED) return null;
+    return String(body.terms_version ?? body.details ?? "");
   } catch {
     // Not JSON: not one of our refusals (PostgREST and the edge functions both answer JSON).
-    return false;
+    return null;
   }
 }
 
@@ -82,7 +88,7 @@ export function settleTermsRequest(agreed: boolean): void {
 }
 
 /** Ask the member to agree. Resolves true once they have, false if they cannot be asked. */
-function requestTermsAcceptance(): Promise<boolean> {
+function requestTermsAcceptance(version: string): Promise<boolean> {
   if (pending) return pending;
   if (!listener) return Promise.resolve(false);
   pending = new Promise<boolean>((resolve) => {
@@ -90,7 +96,7 @@ function requestTermsAcceptance(): Promise<boolean> {
   });
   const p = pending;
   showTimer = setTimeout(() => finish(false), DIALOG_SHOW_MS);
-  listener();
+  listener(version);
   return p;
 }
 
@@ -112,8 +118,9 @@ export function termsGateFetch(fetchImpl: typeof fetch): typeof fetch {
       // An unreadable body is not a refusal we can recognise: hand back the original response.
       return res;
     }
-    if (!isTermsRefusalBody(text)) return res;
-    const agreed = await requestTermsAcceptance();
+    const version = refusedTermsVersion(text);
+    if (version === null) return res;
+    const agreed = await requestTermsAcceptance(version);
     if (!agreed) return res;
     return fetchImpl(input, init);
   };

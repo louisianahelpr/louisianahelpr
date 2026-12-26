@@ -26,7 +26,7 @@ permissions:
 # verified its own intent to deploy; none verified the outcome. A commit
 # status is a claim about a build, not evidence about production.
 #
-# This workflow closes that. It has two jobs, and they are deliberately
+# This workflow closes that. It has three jobs, and they are deliberately
 # independent — one checks the config that gates whether a deploy can even
 # start, the other checks whether a deploy actually arrived:
 #
@@ -315,13 +315,36 @@ jobs:
             echo "- served stamp: **none found**" >> "$GITHUB_STEP_SUMMARY"
           fi
 
+  # ───────────────────────────────────────────────────────────────────────────
+  # The live update iPhones run must still work with the live database.
+  # ───────────────────────────────────────────────────────────────────────────
+  # On 2026-12-24 a migration made the Terms "Dec 2026" while the published live
+  # update knew only "Oct 2026", so the app's members were refused every post,
+  # application and purchase (IOS-01). Red: publish one (docs/OTA_UPDATES.md).
+  live-app-update:
+    name: The iPhone live update is current with the database
+    if: github.event_name != 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history: how long app changes on main have waited for an update.
+          fetch-depth: 0
+      - name: Compare the published bundle with the database
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: node scripts/check-live-update-current.mjs
+
   # A stale prod used to fail this workflow and tell nobody (2026-09-13: prod
   # stopped taking deploys for over an hour while main moved). Open or update
   # ONE nightly-red issue; the next green run closes it. The morning report
   # lists these issues.
   notify:
     name: Report freshness
-    needs: [vercel-config, served-commit]
+    needs: [vercel-config, served-commit, live-app-update]
     # Report only when the leg being reported on actually ran. On a push
     # `served-commit` is skipped, and the status below used to count that
     # skip as success, so every push to main closed the issue a red
@@ -343,6 +366,6 @@ jobs:
       - uses: ./.github/actions/nightly-issue-sync
         with:
           workflow-name: prod-freshness
-          status: ${{ (needs.vercel-config.result == 'success' && needs.served-commit.result == 'success') && 'success' || 'failure' }}
+          status: ${{ (needs.vercel-config.result == 'success' && needs.served-commit.result == 'success' && needs.live-app-update.result == 'success') && 'success' || 'failure' }}
           run-url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}

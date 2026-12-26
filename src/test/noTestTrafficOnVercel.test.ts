@@ -99,6 +99,8 @@ export const SOURCE_EXEMPT: Record<string, string> = {
   "scripts/rollback/drill-web.mjs":
     "Q69 live rollback drill (rollback-drill.yml, workflow_dispatch only): it polls the live page's " +
     "build-commit meta tag to time a rollback and its restore. A local build cannot show which deployment prod serves.",
+  "scripts/check-live-update-current.mjs":
+    "asks whether the live update iPhones download from the website still works with the live database (IOS-01): two or three small files, hourly, no page load",
   "scripts/ota/build-ota.mjs":
     "OTA_ORIGIN is written into the signed iOS live-update manifest as the base of each file URL (docs/OTA_UPDATES.md); " +
     "the script only reads dist/ and public/ on disk and never requests the site.",

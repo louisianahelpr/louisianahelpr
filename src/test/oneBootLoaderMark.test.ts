@@ -50,7 +50,7 @@ const SCREENS: Record<string, { imgs: number; why: string }> = {
     imgs: 1,
     why: "the lock DIALOG: title, the signed-in email and an Unlock button — a screen, not a loader (its shield, the loader, is the boot mark)",
   },
-  "src/components/ForceUpdateGate.tsx": {
+  "src/components/ForceUpdateScreen.tsx": {
     imgs: 1,
     why: "the Update-required SCREEN: title, explanation and a store button; it is a terminal state, never part of a normal launch",
   },

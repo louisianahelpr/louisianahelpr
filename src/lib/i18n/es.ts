@@ -517,6 +517,8 @@ export const es: Record<MsgKey, string> = {
   "update.title": "Actualice Louisiana Helpr para seguir",
   "update.body": "Esta versión de Louisiana Helpr ya no funciona. Instale la última versión desde el App Store y seguirá donde lo dejó.",
   "update.cta": "Actualizar en el App Store",
+  "update.gettingTitle": "Descargando la actualización",
+  "update.gettingBody": "Deje la aplicación abierta. Se reinicia sola cuando la actualización esté lista.",
   "update.cantUpdate": "¿No puede actualizar?",
   "update.diagnosis": "Versión {build} · se necesita una versión más nueva",
   "update.unknownBuild": "desconocida",

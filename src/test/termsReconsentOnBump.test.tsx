@@ -29,8 +29,8 @@
  * @mutate src/components/TermsReconsentDialog.tsx | privacy_version: LATEST_PRIVACY_VERSION, | privacy_version: LATEST_TERMS_VERSION,
  * @mutate src/components/TermsReconsentDialog.tsx | "Terms of Service")}\n            </a>\n            {wl( | "Terms of Service")}\n            </a> and Privacy Policy\n            {wl(
  * @mutate src/components/TermsReconsentDialog.tsx | await supabase.from("legal_acceptances").insert({ | await Promise.resolve({ error: null }) && ({
- * @mutate src/components/TermsReconsentDialog.tsx | const isStale = loaded && !termsAcceptanceIsCurrent(acceptedVersion, LATEST_TERMS_VERSION); | const isStale = false;
- * @mutate src/components/TermsReconsentDialog.tsx | const isStale = loaded && !termsAcceptanceIsCurrent(acceptedVersion, LATEST_TERMS_VERSION); | const isStale = loaded && acceptedVersion !== LATEST_TERMS_VERSION;
+ * @mutate src/components/TermsReconsentDialog.tsx | const isStale = loaded && !termsAcceptanceIsCurrent(acceptedVersion, required); | const isStale = false;
+ * @mutate src/components/TermsReconsentDialog.tsx | const isStale = loaded && !termsAcceptanceIsCurrent(acceptedVersion, required); | const isStale = loaded && acceptedVersion !== required;
  */
 import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -188,7 +188,8 @@ describe("Terms re-acceptance after the 2026-09-23 Terms change (Q210(d))", () =
     // may name it again.
     const src = read("src/components/TermsReconsentDialog.tsx");
     const stale = /const isStale = [^;]+;/.exec(src)?.[0] ?? "";
-    expect(stale).toContain("LATEST_TERMS_VERSION");
+    expect(stale).toContain("termsAcceptanceIsCurrent(acceptedVersion, required)");
+    expect(src).toMatch(/required = LATEST_TERMS_VERSION \}/);
     const body = /<DialogBody>([\s\S]*?)<\/DialogBody>/.exec(src)?.[1] ?? "";
     expect(body).toContain("Terms of Service");
     if (!stale.includes("PRIVACY")) expect(body).not.toMatch(/Privacy/);

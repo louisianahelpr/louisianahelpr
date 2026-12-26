@@ -1,7 +1,7 @@
 import { Suspense, useEffect, useState } from "react";
 import type { User } from "@supabase/supabase-js";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { LATEST_TERMS_VERSION, termsAcceptanceIsCurrent } from "@/lib/consent";
+import { LATEST_TERMS_VERSION, requiredTermsVersion, termsAcceptanceIsCurrent } from "@/lib/consent";
 
 import { optionalLazy } from "@/lib/optionalLazy";
 import { listenForTermsRequests, settleTermsRequest } from "@/lib/termsGate";
@@ -65,10 +65,13 @@ export function TermsReconsentMount() {
   const [behind, setBehind] = useState(false);
   // Bumped by each server refusal, so the dialog reads the column again.
   const [requestSeq, setRequestSeq] = useState(0);
+  // This build's version, or the newer one a refusal named (an iPhone not yet updated, IOS-01).
+  const [required, setRequired] = useState(LATEST_TERMS_VERSION);
 
   useEffect(() => {
     if (!eligible) return;
-    return listenForTermsRequests(() => {
+    return listenForTermsRequests((version) => {
+      setRequired(requiredTermsVersion(version));
       setBehind(true);
       setRequestSeq((n) => n + 1);
     });
@@ -82,7 +85,7 @@ export function TermsReconsentMount() {
   if (!behind) return null;
   return (
     <Suspense fallback={null}>
-      <TermsReconsentDialog requestSeq={requestSeq} />
+      <TermsReconsentDialog requestSeq={requestSeq} required={required} />
     </Suspense>
   );
 }

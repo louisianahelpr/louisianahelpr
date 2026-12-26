@@ -11,6 +11,7 @@
  * Loaded on demand (useExactAddressPoint): the callers import() it when a lookup is really made.
  * Never logs or reports the address; the count of misses carries only the outcome and the source.
  */
+import { timeoutSignal } from "@/lib/timeoutSignal";
 import { track } from "@/lib/analytics";
 import { supabase } from "@/integrations/supabase/client";
 import { matchPrecision, parseUsAddress, type AddressParts, type MatchPrecision } from "../../supabase/functions/_shared/addressMatch";
@@ -56,7 +57,7 @@ async function askNominatim(params: Record<string, string>, typed: AddressParts)
   url.searchParams.set("addressdetails", "1");
   let rows: unknown;
   try {
-    const res = await fetch(url.toString(), { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(NOMINATIM_TIMEOUT_MS) });
+    const res = await fetch(url.toString(), { headers: { Accept: "application/json" }, signal: timeoutSignal(NOMINATIM_TIMEOUT_MS) });
     if (!res.ok) return "failed";
     rows = await res.json();
   } catch (e) {

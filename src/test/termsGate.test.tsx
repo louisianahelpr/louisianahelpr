@@ -14,11 +14,20 @@
  *      the refusal comes back after the show timeout;
  *   D1 the real dialog: a refusal mounts it for a member behind on the Terms,
  *      I agree pins the version and the waiting request is sent again;
+ *   D3 IOS-01 (2026-12-24: Terms "Dec 2026" on the server, every iPhone on a build that knew only "Oct 2026", all 20
+ *      app members refused with no box to agree in): a refusal naming a version this build has never heard of opens
+ *      the box, I agree saves THAT version, and the link is the website's Terms, not this build's old copy;
  *   D2 a member this build sees as current: the refusal is handed back at
  *      once (no dialog, no hang).
  *
- * @mutate src/lib/termsGate.ts |     const agreed = await requestTermsAcceptance();\n    if (!agreed) return res;\n    return fetchImpl(input, init); |     return res;
- * @mutate src/lib/termsGate.ts |     return body?.message === TERMS_NOT_ACCEPTED \|\| body?.code === TERMS_NOT_ACCEPTED; |     return body?.message === TERMS_NOT_ACCEPTED;
+ * @mutate src/lib/termsGate.ts |     const agreed = await requestTermsAcceptance(version);\n    if (!agreed) return res;\n    return fetchImpl(input, init); |     return res;
+ * @mutate src/lib/termsGate.ts |     if (body?.message !== TERMS_NOT_ACCEPTED && body?.code !== TERMS_NOT_ACCEPTED) return null; |     if (body?.message !== TERMS_NOT_ACCEPTED) return null;
+ * @mutate src/lib/termsGate.ts |     return String(body.terms_version ?? body.details ?? ""); |     return String(body.terms_version ?? "");
+ * @mutate src/lib/termsGate.ts |     return String(body.terms_version ?? body.details ?? ""); |     return String(body.details ?? "");
+ * @mutate src/components/TermsReconsentMount.tsx |       setRequired(requiredTermsVersion(version)); |
+ * @mutate src/components/TermsReconsentDialog.tsx |             terms_version_accepted: required, |             terms_version_accepted: LATEST_TERMS_VERSION,
+ * @mutate src/components/TermsReconsentDialog.tsx | href={newer ? WEBSITE_TERMS_URL : "/terms"} | href="/terms"
+ * @mutate src/lib/consent.ts |   return asked !== null && asked > | return asked !== null \|\| 1 >
  * @mutate src/lib/termsGate.ts |   showTimer = setTimeout(() => finish(false), DIALOG_SHOW_MS); |   showTimer = null;
  * @mutate src/components/TermsReconsentDialog.tsx |       settleTermsRequest(true); |       void 0;
  * @mutate src/components/TermsReconsentDialog.tsx |     else settleTermsRequest(false); |     else void 0;
@@ -30,6 +39,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 
 let acceptedVersion: string | null = "Sep 2026";
 const updates: Record<string, unknown>[] = [];
+const agreements: Record<string, unknown>[] = [];
 
 vi.mock("@/integrations/supabase/client", () => {
   const build = () => {
@@ -41,7 +51,10 @@ vi.mock("@/integrations/supabase/client", () => {
       return b;
     };
     b.maybeSingle = async () => ({ data: { terms_version_accepted: acceptedVersion }, error: null });
-    b.insert = async () => ({ error: null });
+    b.insert = async (row: Record<string, unknown>) => {
+      agreements.push(row);
+      return { error: null };
+    };
     b.then = (res: (v: unknown) => void) => {
       if (pending) {
         updates.push(pending);
@@ -57,7 +70,7 @@ vi.mock("@/hooks/useCurrentUser", () => ({
   useCurrentUser: () => ({
     user: { id: "u-1", email_confirmed_at: "2026-09-01T00:00:00Z" },
     // The profile row the mount reads looks CURRENT: only the server refusal opens the dialog.
-    profile: { ban_status: "active", terms_version_accepted: "Oct 2026" },
+    profile: { ban_status: "active", terms_version_accepted: LATEST_TERMS_VERSION },
     refresh: async () => {},
   }),
 }));
@@ -68,9 +81,9 @@ vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ invalidateQue
 
 import { listenForTermsRequests, settleTermsRequest, termsGateFetch, termsRequestPending } from "@/lib/termsGate";
 import { TermsReconsentMount } from "@/components/TermsReconsentMount";
-import { LATEST_TERMS_VERSION } from "@/lib/consent";
+import { LATEST_TERMS_VERSION, requiredTermsVersion } from "@/lib/consent";
 
-const PGRST_REFUSAL = JSON.stringify({ code: "42501", message: "terms_not_accepted", details: "Oct 2026", hint: "Agree…" });
+const PGRST_REFUSAL = JSON.stringify({ code: "42501", message: "terms_not_accepted", details: LATEST_TERMS_VERSION, hint: "Agree…" });
 const EDGE_REFUSAL = JSON.stringify({ error: "Please agree to the updated Terms of Service to continue.", code: "terms_not_accepted" });
 const resp = (status: number, body: string) => new Response(body, { status, headers: { "Content-Type": "application/json" } });
 
@@ -190,6 +203,39 @@ describe("the re-agree dialog answers a server refusal", () => {
     expect(updates[0]?.terms_version_accepted).toBe(LATEST_TERMS_VERSION);
     expect(res!.status).toBe(201);
     expect(calls.length).toBe(2);
+  });
+
+  // The month after this build's own, whatever that is now.
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const [month, year] = LATEST_TERMS_VERSION.split(" ");
+  const unknown = month === "Dec" ? `Jan ${Number(year) + 1}` : `${MONTHS[MONTHS.indexOf(month) + 1]} ${year}`;
+  for (const [label, body] of [
+    ["the table check", { code: "42501", message: "terms_not_accepted", details: unknown, hint: "Agree…" }],
+    ["an edge function", { error: "Please agree…", code: "terms_not_accepted", terms_version: unknown }],
+  ] as const) {
+    it(`D3 ${label} asks for a version this build has never heard of: the box opens, saves that version, and the request goes through`, async () => {
+      acceptedVersion = LATEST_TERMS_VERSION;
+      agreements.length = 0;
+      render(<MemoryRouter><TermsReconsentMount /></MemoryRouter>);
+      const { impl, calls } = queueFetch([() => resp(403, JSON.stringify(body)), () => resp(201, '[{"id":"j-1"}]')]);
+      let res: Response | null = null;
+      await act(async () => {
+        void termsGateFetch(impl)("https://x/rest/v1/jobs", POST).then((r) => (res = r));
+      });
+      expect(await screen.findByText(/Our Terms have changed/)).toBeTruthy();
+      expect(screen.getByRole("link", { name: "Terms of Service" }).getAttribute("href")).toBe("https://www.louisianahelpr.com/terms");
+      fireEvent.click(screen.getByRole("button", { name: "I agree" }));
+      await waitFor(() => expect(res).not.toBeNull());
+      expect(updates[0]?.terms_version_accepted).toBe(unknown);
+      expect(agreements[0]?.terms_version).toBe(unknown);
+      expect(res!.status).toBe(201);
+      expect(calls.length).toBe(2);
+    });
+  }
+
+  it("an older or unreadable version from the server never replaces this build's own", () => {
+    for (const v of ["", "Jun 2026", "2099-01", "undefined", "<b>"]) expect(requiredTermsVersion(v), v).toBe(LATEST_TERMS_VERSION);
+    expect(requiredTermsVersion(unknown)).toBe(unknown);
   });
 
   it("D2 a member this build sees as current: the refusal comes back at once, no dialog", async () => {

@@ -33,10 +33,28 @@ export interface TermsCheckClient {
     fn: "terms_accepted_is_current",
     args: { p_user_id: string },
   ): PromiseLike<{ data: unknown; error: { message: string } | null }>;
+  rpc(fn: "current_terms_version"): PromiseLike<{ data: unknown; error: { message: string } | null }>;
 }
 
 function json(body: Record<string, unknown>, status: number, headers: Record<string, string>): Response {
   return new Response(JSON.stringify(body), { status, headers: { ...headers, "Content-Type": "application/json" } });
+}
+
+/**
+ * The refusal, naming the version to accept (`terms_version`): an iPhone still on an older app does not know a new
+ * version exists, so it can ask for it only when told (IOS-01). If the version cannot be read the refusal goes out
+ * without it: the caller is behind either way, and an up-to-date app does not need it.
+ */
+async function refusal(client: TermsCheckClient, headers: Record<string, string>): Promise<Response> {
+  let version: string | undefined;
+  try {
+    const { data, error } = await client.rpc("current_terms_version");
+    if (typeof data === "string") version = data;
+    else console.error(`[requireCurrentTerms] current_terms_version gave no version: ${error?.message ?? typeof data}`);
+  } catch (err) {
+    console.error(`[requireCurrentTerms] current_terms_version threw: ${caughtMessage(err)}`);
+  }
+  return json({ error: TERMS_NOT_ACCEPTED_MESSAGE, code: TERMS_NOT_ACCEPTED, terms_version: version }, 403, headers);
 }
 
 /**
@@ -63,5 +81,5 @@ export async function refuseStaleTerms(
     return json({ error: TERMS_CHECK_FAILED_MESSAGE, code: "terms_check_failed" }, 503, headers);
   }
   if (data === true) return null;
-  return json({ error: TERMS_NOT_ACCEPTED_MESSAGE, code: TERMS_NOT_ACCEPTED }, 403, headers);
+  return await refusal(client, headers);
 }

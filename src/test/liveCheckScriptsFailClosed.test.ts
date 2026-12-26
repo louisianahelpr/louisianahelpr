@@ -328,6 +328,14 @@ const HERMETIC: Record<string, Case[]> = {
   ],
   // OPEN.md item "captcha switch matches what the deployed clients send" (prod-errors.yml hourly, prod-deploy.yml):
   // GET /config/auth, then the web build's chunks (LH_WEB_BASE, same stub).
+  // IOS-01 (prod-freshness.yml hourly): the database's Terms version and floor, then the published live update.
+  "scripts/check-live-update-current.mjs": [
+    { label: "no credentials", says: /could not check the iPhone live update: SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF are required/ },
+    { label: "Management API 500", env: { ...MGMT("fail"), LH_SITE_BASE: "@HTTP@/empty" }, says: /could not check the iPhone live update: database: Management API 500/ },
+    { label: "Management API []", env: { ...MGMT("empty"), LH_SITE_BASE: "@HTTP@/empty" }, says: /the database answered no Terms version or no floor/ },
+    { label: "website 500", env: { ...MGMT("liveupdate"), LH_SITE_BASE: "@HTTP@/fail" }, says: /could not check the iPhone live update: GET \S+manifest\.json: 500/ },
+    { label: "website []", env: { ...MGMT("liveupdate"), LH_SITE_BASE: "@HTTP@/empty" }, says: /the live update manifest lists no files or no bundle number/ },
+  ],
   "scripts/check-auth-captcha-matches-client.mjs": [
     { label: "no credentials", says: /could not check auth captcha against the web build: SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF are required/ },
     { label: "Management API 500", env: { ...MGMT("fail"), LH_WEB_BASE: "@HTTP@/fail" }, says: /could not check auth captcha against the web build: .*\/config\/auth: HTTP 500/ },
@@ -423,6 +431,7 @@ beforeAll(async () => {
     }
     // An empty but well-formed Stripe list (check-stripe-restore-drift: zero
     // Stripe objects since T is a true answer; the empty DATABASE is not).
+    if (mode === "liveupdate") return void res.end(JSON.stringify([{ terms: "Dec 2026", floor: 4 }]));
     if (mode === "stripelist") return void res.end(JSON.stringify({ object: "list", data: [], has_more: false }));
     // check-unvalidated-constraints' KNOWN_UNVALIDATED is two-way: a listed
     // constraint that is validated, or has 0 violators, must fail.

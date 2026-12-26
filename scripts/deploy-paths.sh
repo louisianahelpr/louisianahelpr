@@ -12,6 +12,6 @@ printf '%s\n' \
   vite.config.ts tailwind.config.ts postcss.config.js postcss.config.cjs \
   tsconfig.json tsconfig.app.json components.json \
   package.json package-lock.json vercel.json \
-  scripts/check-csp-inline-scripts.mjs scripts/csp scripts/inline-shell-css.mjs \
+  scripts/check-bundle-ios15.mjs scripts/check-csp-inline-scripts.mjs scripts/csp scripts/inline-shell-css.mjs \
   scripts/build-og-shell.mjs scripts/prerender-static-pages.mjs scripts/strip-web-sourcemaps.mjs \
   ':(exclude)src/test' ':(exclude,glob)**/*.test.ts' ':(exclude,glob)**/*.test.tsx'

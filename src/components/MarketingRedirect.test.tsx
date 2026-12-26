@@ -31,6 +31,9 @@ const loadWith = async (native: boolean) => {
   return mod.default;
 };
 
+/** What a signed-in browser keeps: only an entry with a refresh token can be a session (persistedAuthToken.ts, FTU-0061). */
+const STORED_SESSION = JSON.stringify({ access_token: "a", refresh_token: "r" });
+
 const renderGate = (Gate: React.ComponentType<{ children: React.ReactNode; to?: string }>) =>
   render(
     <MemoryRouter initialEntries={["/"]}>
@@ -65,7 +68,7 @@ describe("MarketingRedirect", () => {
   it("is a complete no-op on native, even with a token present", async () => {
     // Native already redirects signed-in users via NativeRedirect in Index.tsx.
     // This gate must not double up on it or change anything a native user sees.
-    localStorage.setItem(AUTH_KEY, "{}");
+    localStorage.setItem(AUTH_KEY, STORED_SESSION);
     const Gate = await loadWith(true);
     renderGate(Gate);
     expect(screen.getByText(LANDING)).toBeInTheDocument();
@@ -73,7 +76,7 @@ describe("MarketingRedirect", () => {
   });
 
   it("redirects a signed-in web visitor once the lazy auth check resolves", async () => {
-    localStorage.setItem(AUTH_KEY, "{}");
+    localStorage.setItem(AUTH_KEY, STORED_SESSION);
     useCurrentUserMock.mockReturnValue({ user: { id: "u1" }, isLoading: false });
     const Gate = await loadWith(false);
     renderGate(Gate);
@@ -82,7 +85,7 @@ describe("MarketingRedirect", () => {
   });
 
   it("never flashes the marketing page on the way to the redirect", async () => {
-    localStorage.setItem(AUTH_KEY, "{}");
+    localStorage.setItem(AUTH_KEY, STORED_SESSION);
     useCurrentUserMock.mockReturnValue({ user: { id: "u1" }, isLoading: false });
     const Gate = await loadWith(false);
     renderGate(Gate);
@@ -95,7 +98,7 @@ describe("MarketingRedirect", () => {
   it("falls back to the landing page when the persisted token turns out to be stale", async () => {
     // The probe is a hint, never an authorization decision: a revoked or
     // expired token resolves to `user: null` and the guest sees the page.
-    localStorage.setItem(AUTH_KEY, "{}");
+    localStorage.setItem(AUTH_KEY, STORED_SESSION);
     useCurrentUserMock.mockReturnValue({ user: null, isLoading: false });
     const Gate = await loadWith(false);
     renderGate(Gate);
@@ -104,7 +107,7 @@ describe("MarketingRedirect", () => {
   });
 
   it("holds the calm placeholder while the token-bearing visitor's auth resolves", async () => {
-    localStorage.setItem(AUTH_KEY, "{}");
+    localStorage.setItem(AUTH_KEY, STORED_SESSION);
     useCurrentUserMock.mockReturnValue({ user: null, isLoading: true });
     const Gate = await loadWith(false);
     const { container } = renderGate(Gate);

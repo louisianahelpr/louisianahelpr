@@ -25,7 +25,7 @@
  * @mutate src/pages/admin/preview/JobPreviewPage.tsx |     return () => setIdentityCheckOn(was); |     return;
  * @mutate src/pages/admin/preview/jobPreviewHireStages.ts |         tables: { job_accept_pending: [{ job_id: c.jobId }] }, |         tables: {},
  */
-import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
+import { afterAll, describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -72,8 +72,13 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
-  globalThis.fetch = realFetch;
+  // A read the page had already begun can still ask for its answer after it is gone (a slow machine): it gets an empty one
+  // here. Nothing it asks is part of the next test, so it is not recorded.
+  globalThis.fetch = (async () => new Response("[]", { status: 200, headers: { "content-type": "application/json" } })) as typeof fetch;
   jobPreviewChecks.onUnlisted = undefined;
+});
+afterAll(() => {
+  globalThis.fetch = realFetch;
 });
 
 let where = "";

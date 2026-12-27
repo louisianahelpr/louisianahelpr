@@ -1,6 +1,6 @@
 {
   "note": "written by scripts/open-sync-trackers.mjs; read by src/test/openFeedsMirrored.test.ts",
-  "measured_at": "2026-12-26T22:54Z",
+  "measured_at": "2026-12-27T22:58Z",
   "issues": {
     "readable": true,
     "open": [
@@ -15,7 +15,7 @@
         "number": 2245,
         "title": "nightly-red: prod-audit",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51535458144",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52074226040",
         "runTruncated": false
       },
       {
@@ -64,7 +64,7 @@
         "number": 3784,
         "title": "nightly-red: staleness-watch",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51978410360",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52144864845",
         "runTruncated": false
       },
       {
@@ -78,7 +78,7 @@
         "number": 4253,
         "title": "nightly-red: loading-states-refresh",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52007378863",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52174023730",
         "runTruncated": false
       },
       {
@@ -118,7 +118,7 @@
         "number": 5191,
         "title": "nightly-red: schedule-heartbeat",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51978329876",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52144704484",
         "runTruncated": false
       },
       {
@@ -139,7 +139,7 @@
         "number": 5338,
         "title": "nightly-red: db-drift-detect",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51986827371",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52152435592",
         "runTruncated": false
       },
       {
@@ -537,6 +537,14 @@
         "status": "open",
         "title": "typeerror: cannot read properties of undefined (reading 'noticeinspanish')",
         "issue": null
+      },
+      {
+        "fingerprint": "34e4425ddbb1f56b891b3b1b6e2aa615",
+        "source_kind": "sentry",
+        "source": "sentry:assets/shared-late",
+        "status": "open",
+        "title": "authweakpassworderror: password should contain at least one character of each: abcdefghijklmnopqrstuvwxyz, abcdefghijklmnopqrstuvwxyz, #, !@#$%^&*()_+-=[]{};'\\:\"|<>?,./`~.",
+        "issue": null
       }
     ]
   },
@@ -588,6 +596,7 @@
     "ledger 2e5eb32b6fe7": "Q2863",
     "ledger 308b390594da": "Q2804",
     "ledger 34e050b1bba0": "Q2900",
+    "ledger 34e4425ddbb1": "Q2917",
     "ledger 34eda148feac": "Q2852",
     "ledger 36bcfb8c2391": "Q1696",
     "ledger 3712b62a9839": "Q2510",

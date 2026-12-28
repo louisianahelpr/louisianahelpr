@@ -32,6 +32,8 @@ interface RecurringSchedulePickerProps {
    */
   splitOk: boolean;
   setSplitOk: (next: boolean) => void;
+  /** The work carries sales tax (isLaborTaxable). */
+  taxed?: boolean;
 }
 
 const SPLIT_OPTIONS: SegmentedOption<"one" | "split">[] = [
@@ -55,7 +57,7 @@ const SPLIT_OPTIONS: SegmentedOption<"one" | "split">[] = [
  * charge.
  */
 export function RecurringSchedulePicker({
-  days, setDays, weeks, setWeeks, startDate, budget, splitOk, setSplitOk,
+  days, setDays, weeks, setWeeks, startDate, budget, splitOk, setSplitOk, taxed = false,
 }: RecurringSchedulePickerProps) {
   const { t: tr } = useLanguage();
   const toggle = (d: number) =>
@@ -251,19 +253,10 @@ export function RecurringSchedulePicker({
             // Spelled out because the budget field says "$50" and the commitment
             // is the other number. Never let the smaller figure be the only one
             // on screen at the moment they decide.
-            //
-            // "before fees" is not hedging. `seriesTotalDollars` is
-            // `budget x visits` and nothing else, but `charge-recurring-visits`
-            // bills each later visit `budget + poster service fee + sales tax`
-            // — the same line items the checkout screen itemises for visit one.
-            // On a free-tier poster that is 12% the picker was not naming, so a
-            // "$450 total" series actually settles above $500. Quoting a total
-            // that is structurally lower than what gets charged is the exact
-            // failure this preview was built to end; label it rather than
-            // restate a fee rate here, which would be a second source of truth
-            // for a number that lives in subscriptionTiers.
+            // MOQ-13: a poster pays the price and nothing on top (charge-recurring-visits sets the poster's fee to 0),
+            // except sales tax on the few kinds of work that carry it.
             <p className="text-ds-11 text-muted-foreground leading-snug">
-              ${formatPriceExact(budget)} per visit before fees, charged a few days
+              ${formatPriceExact(budget)} per visit{taxed ? ", plus sales tax" : ""}, charged a few days
               before each one — not all at once.
             </p>
           )}

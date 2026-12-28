@@ -15,6 +15,14 @@ export const CARD_COST_NOT_REFUNDED = "Card processing cost isn't refunded.";
 export const NO_HIRE_REFUND =
   "If no one is hired, you get your money back, less the small card processing cost if your card was already charged.";
 
+/**
+ * MOQ-04 (audit 12-27): with a Helpr hired the card has been charged, so a cancel in good time gives back the same: the
+ * money less the card processing cost. Help said "there is no charge to cancel", beside a cancel sheet that said "A
+ * small part of a card payment can't be returned to your card." The cancel sheet still shows the exact amount.
+ */
+export const HIRED_CANCEL_REFUND =
+  "If you hired a Helpr and cancel 24 hours or more before the start, you don't owe the Helpr anything, and you get your money back less the small card processing cost.";
+
 /** What came back on a poster's cancelled job, from the Receipts numbers (usePosterJobRefund). */
 export interface JobRefund {
   refundedCents: number;

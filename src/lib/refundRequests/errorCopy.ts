@@ -52,6 +52,8 @@ export const REFUND_RPC_ERROR_COPY = {
     refund_request_limit: "You've asked for a refund on this job 3 times. Use Dispute on the job card if it still isn't sorted.",
     refund_request_no_price: "This job has no price to give back from.",
     refund_request_amount_invalid: "Ask for at least $1 and less than the whole price, or pick All of it.",
+    refund_request_part_too_much: "That's more than can go back in part. Ask for a little less, or pick All of it.",
+    refund_request_part_on_gift_job: "A gift card helped pay for this job, so a part refund has to go through our team. Pick All of it, or use Dispute on the job card.",
     refund_request_needs_reason: "Tell them what happened in a sentence or two.",
     refund_request_reason_too_long: "Keep what happened to 1,000 characters.",
   },

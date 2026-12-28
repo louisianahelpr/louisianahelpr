@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { isExpiredListing } from "@/lib/expiredListing";
 import { jobStatusColorClasses } from "@/lib/statusColors";
-import { formatShortDate, formatCategory, formatPrice } from "@/lib/format";
+import { formatShortDate, formatCategory, formatPriceExact } from "@/lib/format";
 import { jobStatusLabel } from "@/lib/statusLabels";
 import { posterJobStatusLabel } from "@/lib/posterJobStatusLabel";
 import type { ProfileJob } from "./types";
@@ -87,7 +87,7 @@ export const JobsList = ({ jobs: allRows, variant, knownCount = 0, viewerId, isO
             <p className="text-muted-foreground text-ds-11">{formatShortDate(job.created_at)} · {formatCategory(job.category)}</p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            <span className="text-ds-13 font-bold" style={{ color: "hsl(var(--accent-ink))" }}>${formatPrice(job.budget)}</span>
+            <span className="text-ds-13 font-bold" style={{ color: "hsl(var(--accent-ink))" }}>${formatPriceExact(job.budget)}</span>
             {isExpiredListing(job) ? (
               // Expired is not cancelled (owner 10-31): never "Cancelled"; only
               // its poster sees it, with Repost.

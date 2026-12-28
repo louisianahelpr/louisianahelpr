@@ -8,7 +8,7 @@ import "@/lib/i18n/enMoneyPages";
  *
  * It does two jobs, and until 2026-08-31 it only did the second one:
  *  1. It scopes the headline take-home, the job count and the tips figure in
- *     <EarningsSummaryCard /> (see `completedWithin` / `rangeStartMs` in
+ *     <EarningsSummaryCard /> (see `paidWithin` / `rangeStartMs` in
  *     earningsTabHelpers). Before that it scoped NOTHING — every figure on the
  *     screen was lifetime whichever option was selected, so "This year" was a
  *     pure no-op and "This week" printed a lifetime total beneath a control

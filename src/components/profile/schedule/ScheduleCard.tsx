@@ -8,7 +8,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { JobCardShell } from "@/components/job-card/JobCardShell";
 import { completedAndRefunded } from "@/lib/completedAndRefunded";
 import { getCity } from "@/lib/locationUtils";
-import { formatPrice, formatPriceFloor } from "@/lib/format";
+import { formatPrice, formatPriceFloor, formatPriceExact } from "@/lib/format";
 import { helperTakeHomeDollars, isSettledForDisplay } from "@/lib/helperEarnings";
 import { useFirstPayoutFeeDollars } from "@/hooks/useFirstPayoutFee";
 import { jobStartTimeLabel } from "@/lib/jobDate";
@@ -108,14 +108,14 @@ export const ScheduleCard = ({
   // passed so `payment_status` comes with it: these are LIVE jobs, so the
   // escrow-time stamp must not be trusted over the viewer's tier.
   // The two branches use DIFFERENT formatters, and that asymmetry is the point.
-  // A gross budget is a number the poster typed, so it rounds (`formatPrice`).
+  // A gross budget is a number the poster typed, shown as typed, cents and all (MOQ-08).
   // A take-home is money OWED TO THE VIEWER, and a payout figure may never read
   // above the payout — so it floors, as JobPrice, CompactJobCard, AppliedJobCard
   // and WorkRecord do (owner, 2026-08-19). Both branches shared `formatPrice`,
   // so an $83.60 take-home read "$84" here while My Jobs read "$83".
   // A past work day whose job was refunded paid nothing.
   const amount = !isPosted && completedAndRefunded(job) ? "0" : isPosted
-    ? formatPrice(job.budget)
+    ? formatPriceExact(job.budget)
     : formatPriceFloor(helperTakeHomeDollars(job, viewerFeePercent, isSettledForDisplay(job) ? 0 : firstPayoutFee));
   // FTU-0390 review: the poster's own word for the status ("Fix asked"); the Helpr keeps the canonical one.
   const statusWord = (isPosted ? posterJobStatusLabel(job.status) : jobStatusLabel(job.status)).toLowerCase();

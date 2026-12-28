@@ -257,6 +257,14 @@ export const enMoneyPages = {
   "mny.rc.noJobUnpaid": "This job hasn't been paid yet.",
   "mny.rc.paidWithGift": "Paid with gift card",
   "mny.rc.onYourCard": "On your card",
+  // Audit 12-27 (MOQ-10, MOQ-11): the tip's line, the gift part of an order, and the smaller Declutter charges.
+  "mny.rc.tipWithCost": "Tip, with its card cost",
+  "mny.rc.giftBack": "Back on your gift card balance",
+  "mny.rc.seeItems": "See your items",
+  "mny.x2.bump": "Bump for {title}",
+  "mny.x2.raise": "Extra delivery pay for {title}",
+  "mny.x2.tip": "Delivery tip for {title}",
+  "mny.x2.item": "a Declutter item",
   "mny.ph.cancelledHelp": "This payout was cancelled. We'll help you get it sent.",
   // FTU-0672: the Wallet's not-enabled line, in the payout card's own words, with its button.
   "mny.w.notEnabledStep": "One more step before payouts can run.",
@@ -512,7 +520,7 @@ export const enMoneyPages = {
   "mny.hp.checkingHeld": "Your {amount} is held safely until it's done.",
   "mny.hp.pay": "pay",
   // Q4-71 review (JOB-345): the tax export's files in the member's language, and the reset limit's words.
-  "mny.x.csvDate": "Date",
+  "mny.x.csvDate": "Date paid", // MOQ-09: every line, jobs too, is dated by the day it was paid
   "mny.x.csvJobTitle": "Job Title",
   "mny.x.csvCategory": "Category",
   "mny.x.csvParish": "Parish",

@@ -37,8 +37,8 @@ const PAYOUT_PAGE = 20;
  * FTU-1339: the tax CSV and the 1099-K year-to-date total were built from the last 20 payouts (about a month on a
  * daily schedule), so "Total Net Payouts" for a tax year left out everything older. `{ payouts_year: 2026 }` reads
  * every payout of the caller's own account that arrives in that year, Stripe's largest page at a time. The range
- * reaches a day past each end (Stripe stamps arrival_date at midnight UTC; the client files each payout under its
- * local year, as before) and the client keeps only that year. YEAR_PAGE_CAP pages of 100 is far past a year of daily
+ * reaches a day past each end (Stripe stamps arrival_date at midnight UTC; the client files each payout under that
+ * UTC day's year, src/lib/bankDays.ts) and the client keeps only that year. YEAR_PAGE_CAP pages of 100 is far past a year of daily
  * payouts; a year that does not end inside it answers complete: false, and the client refuses to call it a total.
  */
 const YEAR_PAGE = 100;

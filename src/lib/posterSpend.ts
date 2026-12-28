@@ -339,10 +339,18 @@ export function refundedReceiptNote(r: Pick<SpentRow<unknown>, "job" | "refunded
  * charge, to the cent. Undefined when there is nothing to break down, when a refund has its own lines
  * (jobRefundLines), or when the parts do not fit the charge (a gift card covered part of it): the total alone then.
  */
+/**
+ * MOQ-10 (audit 12-27): a tip's own charge carries its card cost, so the line (what the card paid, $3.40) is not the
+ * tip that was given ($3.00, which the row above says). The words say why; no fee figure is named (AUD31-55).
+ */
+const tipLine = (r: { tipCents: number; tipGivenCents?: number }) =>
+  ({ label: r.tipGivenCents !== undefined && r.tipGivenCents < r.tipCents ? "Tip, with its card cost" : "Tip", cents: Math.max(0, r.tipCents) });
+
 export function jobReceiptLines(r: {
   job: { sales_tax_amount?: number | null; onboarding_fee_amount?: number | null } | null;
   cents: number;
   tipCents: number;
+  tipGivenCents?: number;
   refundedCents: number;
 }): { label: string; cents: number }[] | undefined {
   if (!r.job || r.refundedCents > 0 || r.cents <= 0) return undefined;
@@ -355,7 +363,7 @@ export function jobReceiptLines(r: {
   if (jobPart <= 0) return undefined;
   const lines = [{ label: "Job", cents: jobPart }];
   if (tax > 0) lines.push({ label: "Tax", cents: tax });
-  if (tip > 0) lines.push({ label: "Tip", cents: tip });
+  if (tip > 0) lines.push(tipLine(r));
   if (fee > 0) lines.push({ label: "One-time account setup fee", cents: fee });
   return lines;
 }
@@ -368,13 +376,13 @@ export function jobReceiptLines(r: {
  * You paid, with the owner-approved line (2026-11-09) "Card processing cost isn't refunded." when nothing was ruled
  * the poster's fault (no cancellation fee). Guard: src/test/helpDisputeRuleOneVoice.test.ts + the Receipts test.
  */
-export function jobRefundLines(r: { cents: number; refundedCents: number; tipCents: number }): { label: string; cents: number }[] | undefined {
+export function jobRefundLines(r: { cents: number; refundedCents: number; tipCents: number; tipGivenCents?: number }): { label: string; cents: number }[] | undefined {
   if (r.refundedCents <= 0 || r.cents <= 0) return undefined;
   const jobKept = r.cents - r.tipCents;
   const lines = [
     { label: "Charged", cents: jobKept + r.refundedCents },
     { label: "Refunded", cents: -r.refundedCents },
   ];
-  if (r.tipCents > 0) lines.push({ label: "Tip", cents: r.tipCents });
+  if (r.tipCents > 0) lines.push(tipLine(r));
   return lines;
 }

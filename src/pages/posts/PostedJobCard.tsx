@@ -26,7 +26,7 @@ import { useDoneMeta } from "./postedJobCard/useDoneMeta";
 import { PostedJobMetaRow } from "./postedJobCard/PostedJobMetaRow";
 import { JobCardPersonContext, personSlotValue, useJobCardPersonSlot } from "../../components/job-card/jobCardPerson";
 import { PostedJobDetails } from "./postedJobCard/PostedJobDetails";
-import { formatPrice } from "@/lib/format";
+import { formatPriceExact } from "@/lib/format";
 import { type PostedJobCardProps } from "./postedJobCard/types";
 import { PostedJobApplicants } from "./postedJobCard/PostedJobApplicants";
 import { PostedJobActions } from "./postedJobCard/PostedJobActions";
@@ -199,7 +199,7 @@ function PostedJobCardInner({
               photo={job.photos?.[0] ?? null}
               when={isExpanded ? "" : face.words} meta={isExpanded ? null : face.meta} // audit 11-30 High #5: JobFaceMeta's one line; open, the meta row says it
               // The poster sees their own budget, never the Helpr's take-home (board 14; 09-24 rule).
-              money={`$${formatPrice(job.budget)}`}
+              money={`$${formatPriceExact(job.budget)}`}
               // Open, the strip stands down: the body below says all of it (collapsedStatusSentence).
               status={isExpanded ? null : (
                 <PosterStatusStrip

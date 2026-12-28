@@ -189,7 +189,7 @@ export function salesEarnedIn(rows: SalePayout[], sinceMs: number | null): { cen
 export function salePayoutWords(r: SalePayout): string {
   if (payoutWentOut(r.status)) {
     return r.executed_at
-      ? tr("mny.salePaidOn", { date: new Date(r.executed_at).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "short", day: "numeric" }) })
+      ? tr("mny.salePaidOn", { date: new Date(r.executed_at).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { timeZone: "America/Chicago", month: "short", day: "numeric" }) })
       : tr("mny.salePaid");
   }
   if (r.status === "failed") return tr("mny.saleFailed");

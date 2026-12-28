@@ -35,6 +35,7 @@ import { MaterialsToggle } from "@/components/postjob/MaterialsToggle";
 import { weekWindowEnd } from "@/lib/jobDateWindow";
 import "@/lib/i18n/enPostJob";
 import { useLanguage } from "@/lib/i18n/language";
+import { isLaborTaxable } from "@/lib/salesTax";
 
 interface LogisticsSectionProps {
   /** 1-based chapter number for the section header. */
@@ -89,6 +90,8 @@ interface LogisticsSectionProps {
   /** Active category — drives whether the "I'll provide materials" toggle shows,
       and whether the pet picker appears at all. */
   category?: string;
+  /** The poster's taxed-kind answer (jobs.tax_kind): with the category, whether a visit adds sales tax (MOQ-13). */
+  taxKind?: string | null;
   /** Pet profile ids attached to this job (pet-care category only). */
   selectedPetIds?: string[];
   onTogglePet?: (petId: string) => void;
@@ -149,6 +152,7 @@ export function LogisticsSection({
   logisticsComplete,
   zipWarning,
   category,
+  taxKind = null,
   selectedPetIds,
   onTogglePet,
   includeMaterials,
@@ -540,6 +544,7 @@ export function LogisticsSection({
             budget={budgetNum}
             splitOk={seriesSplitOk}
             setSplitOk={setSeriesSplitOk}
+            taxed={isLaborTaxable(category, taxKind)}
           />
         )}
 

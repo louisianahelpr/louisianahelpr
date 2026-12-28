@@ -17,7 +17,7 @@ import { STANDARD_PAYOUT_WINDOW } from "@/lib/payoutTiming";
 import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow";
 import { REVIEW_WINDOW_DAYS } from "@/lib/reviewWindow";
 // F089/F105 (owner 2026-11-09): what a cancelled or expired job gives back, shared with Receipts.
-import { NO_HIRE_REFUND } from "@/lib/refundWords";
+import { HIRED_CANCEL_REFUND, NO_HIRE_REFUND } from "@/lib/refundWords";
 // Which categories actually render the "Who can apply?" credential control.
 // Derived from the form's own set, in the picker's canonical order, so adding a
 // category there updates this answer instead of leaving it quietly wrong — this
@@ -114,7 +114,7 @@ export const COMMON_PROBLEMS: readonly CommonProblem[] = [
     title: "Cancel a job",
     steps: [
       "Open the job under Jobs › Posted and tap Cancel job.",
-      "Read what you get back before you confirm. With a Helpr hired, there is no charge to cancel up to 24 hours before the start; closer than that, the Helpr gets part of the price for holding the time, and it counts as a strike.",
+      `Read what you get back before you confirm. ${HIRED_CANCEL_REFUND} Closer than that, the Helpr gets part of the price for holding the time, and it counts as a strike.`,
       `Confirm. ${NO_HIRE_REFUND} Every refund shows under You › Money › Receipts.`,
     ],
   },
@@ -387,7 +387,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // F411 (audit 11-10): no answer was called "How do I cancel a job?". Same rule as the answer below
         // (cancellationFee.ts: free 24+ hours out; inside 24 hours part goes to the Helpr and it is a strike).
         q: "How do I cancel a job?",
-        a: `Open the job and tap Cancel job. ${NO_HIRE_REFUND} With a Helpr hired, there is no charge to cancel up to 24 hours before the start. Closer than that, the Helpr gets part of the price for holding the time, and it counts as a strike. You see the exact amount before you confirm.`,
+        a: `Open the job and tap Cancel job. ${NO_HIRE_REFUND} ${HIRED_CANCEL_REFUND} Closer than that, the Helpr gets part of the price for holding the time, and it counts as a strike. You see the exact amount before you confirm.`,
       },
       {
         // F411 (audit 11-10): the no-show steps, in the words of the Report no-show dialog (ActivityDialogs.tsx).

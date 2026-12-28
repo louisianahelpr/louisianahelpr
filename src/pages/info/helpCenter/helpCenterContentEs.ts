@@ -35,6 +35,10 @@ import { GUARANTEE_RULES } from "@/lib/guarantee/rules";
 // ─── Spanish forms of the English sentences the English answers interpolate ───
 
 /** NO_HIRE_REFUND (src/lib/refundWords.ts) in Spanish. */
+/** HIRED_CANCEL_REFUND (src/lib/refundWords.ts) in Spanish. */
+const HIRED_CANCEL_REFUND_ES =
+  "Si ya contrató a un Helpr y cancela 24 horas o más antes de la hora de inicio, no le debe nada al Helpr y se le devuelve su dinero, menos el pequeño costo de procesamiento de la tarjeta.";
+
 const NO_HIRE_REFUND_ES =
   "Si no se contrata a nadie, se le devuelve su dinero, menos el pequeño costo de procesamiento de la tarjeta si ya se hizo el cargo a su tarjeta.";
 
@@ -103,7 +107,7 @@ export const COMMON_PROBLEMS_ES: readonly CommonProblem[] = [
     title: "Cancelar un trabajo",
     steps: [
       "Abra el trabajo en Trabajos › Publicados y toque Cancelar el trabajo.",
-      "Lea lo que se le devuelve antes de confirmar. Si ya contrató a un Helpr, cancelar no cuesta nada hasta 24 horas antes de la hora de inicio; con menos tiempo, el Helpr recibe parte del precio por haber apartado ese tiempo, y cuenta como una falta.",
+      `Lea lo que se le devuelve antes de confirmar. ${HIRED_CANCEL_REFUND_ES} Con menos tiempo, el Helpr recibe parte del precio por haber apartado ese tiempo, y cuenta como una falta.`,
       `Confirme. ${NO_HIRE_REFUND_ES} Cada reembolso aparece en Perfil › Dinero › Recibos.`,
     ],
   },
@@ -313,7 +317,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Cómo cancelo un trabajo?",
-        a: `Abra el trabajo y toque Cancelar el trabajo. ${NO_HIRE_REFUND_ES} Si ya contrató a un Helpr, cancelar no cuesta nada hasta 24 horas antes de la hora de inicio. Con menos tiempo, el Helpr recibe parte del precio por haber apartado ese tiempo, y cuenta como una falta. Ve la cantidad exacta antes de confirmar.`,
+        a: `Abra el trabajo y toque Cancelar el trabajo. ${NO_HIRE_REFUND_ES} ${HIRED_CANCEL_REFUND_ES} Con menos tiempo, el Helpr recibe parte del precio por haber apartado ese tiempo, y cuenta como una falta. Ve la cantidad exacta antes de confirmar.`,
       },
       {
         q: "¿Y si mi Helpr no llega?",

@@ -6,6 +6,7 @@
  * @mutate src/components/postjob/RecurringSchedulePicker.tsx |             {dates[0] !== startDate && startDate ? ` (${formatJobDate(startDate)} isn't one of the days)` : ""} |
  * @mutate src/components/postjob/RecurringSchedulePicker.tsx | `First visit ${formatJobDate(dates[0])} · last ${formatJobDate(dates[dates.length - 1])}` | `First visit ${formatJobDate(dates[0])}`
  */
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { render } from "@testing-library/react";
 import { RecurringSchedulePicker } from "./RecurringSchedulePicker";
@@ -22,5 +23,18 @@ describe("A3-107: Repeats says the first and last visit", () => {
   });
   it("a start date on a chosen day says nothing more", () => {
     expect(line("2026-11-02", [1], 2)).toBe("First visit Mon, Nov 2 · last Mon, Nov 9");
+  });
+
+  // MOQ-13: this step and the price step say the same about sales tax, from the category AND the poster's answer.
+  // @mutate src/components/postjob/LogisticsSection.tsx | taxed={isLaborTaxable(category, taxKind)} | taxed={isLaborTaxable(category)}
+  // @mutate src/pages/post-job/FormStep.tsx |             taxKind={form.taxKind}\n            selectedPetIds | selectedPetIds
+  it("taxed work says plus sales tax beside the price of a visit; other work says nothing", () => {
+    const text = (taxed: boolean) => render(<RecurringSchedulePicker days={[1]} setDays={noop} weeks={2} setWeeks={noop} startDate="2026-11-02" budget={50} splitOk={false} setSplitOk={noop} taxed={taxed} />).container.textContent?.replace(/\s+/g, " ");
+    expect(text(true)).toContain("$50 per visit, plus sales tax, charged a few days before each one");
+    expect(text(false)).toContain("$50 per visit, charged a few days before each one");
+    expect(readFileSync("src/components/postjob/LogisticsSection.tsx", "utf8")).toContain("taxed={isLaborTaxable(category, taxKind)}");
+    const form = readFileSync("src/pages/post-job/FormStep.tsx", "utf8");
+    const call = form.slice(form.indexOf("<LogisticsSection"), form.indexOf("/>", form.indexOf("<LogisticsSection")));
+    expect(call).toContain("taxKind={form.taxKind}");
   });
 });

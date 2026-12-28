@@ -59,6 +59,14 @@ describe("a job receipt says what its total is made of (FTU-0666)", () => {
     expect(sum(lines)).toBe(5700);
   });
 
+  // @mutate src/lib/posterSpend.ts | r.tipGivenCents < r.tipCents ? "Tip, with its card cost" : "Tip" | false ? "Tip, with its card cost" : "Tip"
+  it("MOQ-10: a $3 tip that cost the card $3.40 says why, beside the row's 'includes $3.00 tip'", () => {
+    const tip = { cents: 2840, tipCents: 340, tipGivenCents: 300 };
+    expect(jobReceiptLines({ job: job(), ...tip, refundedCents: 0 })).toEqual([{ label: "Job", cents: 2500 }, { label: "Tip, with its card cost", cents: 340 }]);
+    expect(jobRefundLines({ ...tip, refundedCents: 500 })?.[2]).toEqual({ label: "Tip, with its card cost", cents: 340 });
+    expect(jobReceiptLines({ job: job(), ...tip, tipGivenCents: 340, refundedCents: 0 })?.[1].label).toBe("Tip");
+  });
+
   it("sales tax is its own line, and the lines still add up; no line names a Jobs fee", () => {
     const lines = jobReceiptLines({ job: job({ sales_tax_amount: 4.73 }), cents: 5873, tipCents: 0, refundedCents: 0 })!;
     expect(lines.map((l) => l.label)).toEqual(["Job", "Tax"]);

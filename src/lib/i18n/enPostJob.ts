@@ -388,13 +388,14 @@ export const enPostJob = {
   // Q3-27 JOB-060 / FTU-0272: what the Budget step's number buys.
   "postJob.priceQVisit": "What will you pay for each visit?",
   "postJob.priceQCrew": "What will you pay for the whole crew?",
-  "postJob.f.unitVisits": "{n} visits × ${price} = ${total} in labor, before fees. Each visit is charged a few days before it, not all at once.",
+  "postJob.f.unitVisits": "{n} visits × ${price} = ${total} in labor. Each visit is charged a few days before it, not all at once.",
   "postJob.f.unitVisitsEmpty": "This is the price for each visit, not the whole series.",
   "postJob.f.unitCrew": "Split {n} ways: at least ${share} each.",
   "postJob.f.unitCrewEmpty": "This is the price for the whole crew. It's split between them.",
   "postJob.f.unitOnce": "For the whole job, not per hour.",
   "postJob.ctaPerVisit": "a visit",
-  "postJob.f.unitVisitsPaidEach": "{n} visits × ${price} = ${total} in labor, before fees. You pay one visit at a time, not all at once.",
+  "postJob.f.unitVisitsPaidEach": "{n} visits × ${price} = ${total} in labor. You pay one visit at a time, not all at once.",
+  "postJob.f.unitVisitsPaidEachTax": "{n} visits × ${price} = ${total} in labor, plus sales tax. You pay one visit at a time, not all at once.",
   // Fix queue 12-03 Q4-37 review (JOB-516): the More options line for jobs with no crew choice (rentals, repairs).
   "postJob.more.subNoCrew": "Optional: repeat it weekly, pets, access and parking notes.",
   // FTU-0271 / V-117: what Post a job is, who does the work, how the money works. FTU-0153: guests hear about the account up front.

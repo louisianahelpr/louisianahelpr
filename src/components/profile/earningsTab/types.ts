@@ -10,7 +10,7 @@ export interface PayoutLedgerRow {
   job_id: string;
   amount_cents: number;
   platform_fee_cents: number;
-  status: "pending" | "paid" | "failed" | "reversed";
+  status: "pending" | "paid" | "failed" | "canceled" | "reversed" | "reversal_cleared";
   created_at: string;
   paid_at: string | null;
   failed_at: string | null;

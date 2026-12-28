@@ -20,7 +20,7 @@
  * @mutate supabase/migrations/20261228061304_saved_searches_match_every_word.sql | j.category::text, public.mask_job_location(j.location), j.parish) | j.category::text, NULL, NULL)
  * @mutate src/hooks/useDashboardJobsCount.ts | query = query.or(searchOr); | query = query.or(`title.ilike.${searchQuery}`);
  * @mutate src/components/postjob/BudgetSection.tsx | <BudgetUnitLine budget={budgetNum} isRecurring={isRecurring} | <BudgetUnitLine budget={budgetNum} isRecurring={false}
- * @mutate src/components/postjob/BudgetUnitLine.tsx | t("postJob.f.unitVisitsPaidEach", { | t("postJob.f.unitVisits", {
+ * @mutate src/components/postjob/BudgetUnitLine.tsx | t(taxed ? "postJob.f.unitVisitsPaidEachTax" : "postJob.f.unitVisitsPaidEach", { | t("postJob.f.unitVisits", {
  * @mutate src/pages/post-job/FormStep.tsx | question={t(budgetQuestionKey(form.isRecurring, form.isGroupJob))} | question={t("postJob.priceQ")}
  * @mutate src/pages/posts/SeriesStrip.tsx | <span className="min-w-0 break-words" data-series-next> | <span className="truncate" data-series-next>
  * @mutate src/components/quotes/PostJobQuoteChoice.tsx | unavailable: true, | unavailable: false,
@@ -164,10 +164,14 @@ describe("Q3-27 JOB-060 / FTU-0272: the Budget step says what the number buys", 
   it("JOB-060 / FTU-0272: Repeats is per visit with the series total; Group is the whole crew with each share; one-time is the whole job", () => {
     const repeats = render(<BudgetSection {...budgetProps} budget="40" isRecurring visitCount={8} />);
     expect(repeats.container.querySelector("[data-budget-unit]")?.textContent)
-      .toBe("8 visits × $40 = $320 in labor, before fees. You pay one visit at a time, not all at once.");
+      .toBe("8 visits × $40 = $320 in labor. You pay one visit at a time, not all at once.");
+    // MOQ-13: the poster pays no fee on top; sales tax is the one thing added, and only on work that carries it.
+    repeats.rerender(<BudgetSection {...budgetProps} budget="40" isRecurring visitCount={8} taxed />);
+    expect(repeats.container.querySelector("[data-budget-unit]")?.textContent)
+      .toBe("8 visits × $40 = $320 in labor, plus sales tax. You pay one visit at a time, not all at once.");
     // Not "charged a few days before it": the first visit is paid at posting or hire, and a visit of $300 or more is
     // paid by tapping Pay (SERIES_LATER_VISITS_PAID_BY_HAND). One at a time is true of every visit.
-    expect(es["postJob.f.unitVisitsPaidEach"]).toBe("{n} visitas × ${price} = ${total} de mano de obra, antes de cargos. Paga una visita a la vez, no todo junto.");
+    expect(es["postJob.f.unitVisitsPaidEach"]).toBe("{n} visitas × ${price} = ${total} de mano de obra. Paga una visita a la vez, no todo junto.");
     repeats.unmount();
     const repeatsEmpty = render(<BudgetSection {...budgetProps} budget="" isRecurring visitCount={8} />);
     expect(repeatsEmpty.container.querySelector("[data-budget-unit]")?.textContent).toBe("This is the price for each visit, not the whole series.");

@@ -11,7 +11,7 @@
  * failure with import(), as paidCents.ts does).
  *
  * @mutate src/lib/declutter/refundedCents.ts |     const copy = await import("@/lib/lifecycleErrors").catch( | import { rpcErrorMessage as _r } from "@/lib/lifecycleErrors"; void _r;\n    const copy = await import("@/lib/lifecycleErrors").catch(
- * @mutate vite.config.ts | (purchaseSpend\|paidCents\|refundedCents) | (purchaseSpend\|paidCents)
+ * @mutate vite.config.ts | (purchaseSpend\|paidCents\|refundedCents\|cardExtras) | (purchaseSpend\|paidCents\|cardExtras)
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

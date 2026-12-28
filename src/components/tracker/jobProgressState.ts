@@ -15,7 +15,7 @@ import { EXPIRED_WORD, jobStartDateTime } from "@/lib/dateUtils";
 import { hasStartTime } from "@/lib/anyTimeThatDay";
 import { jobIsUnfundedDraft, workIsBackWithHelper } from "@/components/job-card/activityFilters";
 import { JOB_STATUS_LABELS } from "@/lib/statusLabels";
-import { formatPrice, formatPriceExact } from "@/lib/format";
+import { formatPriceExact } from "@/lib/format";
 import { autoCompleteAt, confirmWindowPassedLine, helperStatusLine, sanitizeCancellationReason, posterStatusLine, type HelperWait, type PosterWait } from "@/components/job-card/jobStatusLine";
 import type { AppliedApp, Job } from "@/components/job-card/activityConstants";
 import { cardBar, type CardFace, type Stage, type StepTone } from "@/components/tracker/jobStepFromWait";
@@ -445,7 +445,7 @@ function cancelledLine(job: ProgressJob, poster: boolean, other: string, refunde
   // Q2701 (audit 1102e row 3): a late cancel kept part of the payment for the Helpr's time (the cancel sheet's amount),
   // so the line never reads like a full refund. Guard: src/test/lateCancelByPosterSaysTheMoney.test.tsx.
   const fee = Number(job.cancellation_fee ?? 0);
-  const kept = poster && posterDid && fee > 0 ? t("jl.cx.kept", { amount: formatPrice(fee), name: other }) : null;
+  const kept = poster && posterDid && fee > 0 ? t("jl.cx.kept", { amount: formatPriceExact(fee), name: other }) : null;
   const refunded = poster && job.payment_status === "refunded";
   // Q2701 (owner 11-03): the dollars that came back, from the refund ledger, when the surface read them.
   const back = typeof refundedCents === "number" && refundedCents > 0 ? t("jl.cx.back", { amount: formatPriceExact(refundedCents / 100) }) : null;

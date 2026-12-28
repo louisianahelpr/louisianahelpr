@@ -1,5 +1,5 @@
 import { wordInLang } from "@/lib/i18n/inLang";
-import { formatPrice, formatPriceFloor } from "@/lib/format";
+import { formatPrice, formatPriceExact } from "@/lib/format";
 import { netUrgentFeeDollars } from "@/lib/stripeFees";
 import { netAfterFirstPayoutFee } from "@/lib/firstPayoutFee";
 import { type FlatFeeStamp, helprFlatFeeCents, isFlatFeeJob, isGiveawayFixedPayJob } from "@/lib/helprFlatFee";
@@ -130,9 +130,9 @@ export function JobPrice({
   // poster's set budget: gross on guest/poster surfaces, net take-home otherwise.
   const amount = showBudget ? budget : netEarnings;
   // TAKE-HOME SHOWS THE EXACT CENTS PAID (owner, 2026-12-22, FTU-0805), on
-  // every headline take-home surface alike; a gross budget is a number the
-  // poster typed, so it keeps ordinary rounding.
-  const earnings = showBudget ? formatPrice(amount) : formatPriceFloor(amount);
+  // every headline take-home surface alike; so does a budget, a number the
+  // poster typed, cents and all (MOQ-08).
+  const earnings = formatPriceExact(amount);
 
   // ──────────────────────────────────────────────────────────────────────
   // chip — the small feed/Browse card price tile.

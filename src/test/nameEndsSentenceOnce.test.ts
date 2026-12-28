@@ -26,6 +26,8 @@ const NEVER_ENDS_IN_A_PERIOD: Record<string, string> = {
   "src/components/profile/profileEditForm/usePortfolio.ts::${file.name}.": "a file name, not a person",
   "src/components/admin/adminJobs/RemoveJobDialog.tsx::{detailJob?.helper_id ? \" and assigned Helpr\" : \"\"}.": "two string literals, neither ends in a period",
   "src/components/refund/RefundRequestDialog.tsx::${first}.": "firstNameOf(): the first name only",
+  "src/lib/i18n/enJobWorking.ts::{first}.": "jw.refund.sent: {first} is the same firstNameOf(), the first name only",
+  "src/lib/i18n/esJobWorking.ts::{first}.": "the same toast in Spanish: a first name only",
   "src/content/giftGuidesEsFun.ts::${name}.": "the same swipeSavedOne in Spanish: a gift's product name, never a member's First L. name",
   "src/content/giftGuideFun1120.ts::${name}.": "swipeSavedOne (2026-11-20): a gift's product name from the swipe deck, never a member's First L. name",
   // FTU-0849 (Q4-56): the manager cards' toasts moved into the dictionary (dsl.mgr.asked / managingFor / ended / sentTo).

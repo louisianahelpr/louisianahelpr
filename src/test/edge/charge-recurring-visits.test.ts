@@ -197,6 +197,9 @@ function seriesParent(overrides: Record<string, unknown> = {}) {
     estimated_hours: 2,
     special_requirements: null,
     photos: null,
+    require_photo_proof: false,
+    scope_video_url: "https://example.com/v.mp4",
+    credential_tier: 2,
     is_flexible_schedule: false,
     // Relative to the pinned run date (2026-09-01), never the real clock: the
     // runs below freeze time there, so a real-clock offset aged into the
@@ -401,6 +404,8 @@ describe("charge-recurring-visits edge function", () => {
     expect(visit.payment_status).toBe("escrow");
     expect(visit.stripe_payment_intent_id).toBe("pi_day1");
     expect(visit.is_recurring).toBe(false);
+    // MOQ-03: the poster's photo choice, scope video and credential tier hold on every visit.
+    expect(visit).toMatchObject({ require_photo_proof: false, scope_video_url: "https://example.com/v.mp4", credential_tier: 2 });
 
     // Nothing was refunded on a clean run.
     expect(stripeMock.refunds.create).not.toHaveBeenCalled();

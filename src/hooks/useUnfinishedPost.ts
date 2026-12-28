@@ -5,7 +5,7 @@ import { readDraftFromAccount } from "@/lib/jobPostDraftAccount";
 import { NEVER_PAID_STATUSES } from "@/lib/neverPaidStatuses";
 import { jobAwaitsBankPayment } from "@/lib/pendingBankPayment";
 import { report } from "@/lib/errorLogger";
-import { formatPrice } from "@/lib/format";
+import { formatPriceExact } from "@/lib/format";
 import { safeStorage } from "@/lib/safeStorage";
 
 export interface UnfinishedPost {
@@ -19,7 +19,7 @@ export function unfinishedPostOf(d: { title?: string; budget?: string } | null):
   const title = d?.title?.trim();
   if (!title) return null;
   const budget = Number(d?.budget?.trim() || NaN);
-  return { title, price: Number.isFinite(budget) && budget > 0 ? `$${formatPrice(budget)}` : null };
+  return { title, price: Number.isFinite(budget) && budget > 0 ? `$${formatPriceExact(budget)}` : null };
 }
 
 /** Was the job this draft went to Checkout for paid, or is its bank payment on the way? Then the draft is spent. */

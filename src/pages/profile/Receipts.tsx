@@ -37,6 +37,7 @@ import { useFeesOwed } from "@/components/money/payoutProblems";
 import { fetchMyCart } from "@/lib/declutter/api";
 import { fetchMyPaidCents } from "@/lib/declutter/paidCents";
 import { fetchMyRefundedCents, netOfRefund } from "@/lib/declutter/refundedCents";
+import { cardExtrasKey, cardPartOf, extraPurchases, fetchCardExtras, type ExtraPurchase, type OrderGift } from "@/lib/declutter/cardExtras";
 import { giftPurchases, type GiftPurchase } from "@/lib/giftPurchases";
 import { fetchSentGiftCards } from "@/pages/profile/giftCards/giftCardQueries";
 import { SaveReceiptButton } from "@/pages/profile/receipts/SaveReceiptButton";
@@ -81,6 +82,8 @@ interface Receipt {
   chargedCents?: number;
   /** F380: what came back to the card for that order (declutter_my_refunded_cents), 0 when nothing did. */
   refundedCents?: number;
+  /** MOQ-11: the part of that a gift card paid, and what of it went back to the gift balance. */
+  gift?: OrderGift;
   /** F089: the amount's caption ("You paid") when the row is net of a refund, so the figure is never a bare number. */
   amountCaption?: string;
   /** Where the opened receipt links (a Declutter order: the Buying list). */
@@ -96,8 +99,10 @@ function receiptDocInput(r: Receipt, t: (k: "mny.rc.paidOn" | "mny.rc.totalPaid"
   const rows: ReceiptDocumentInput["rows"] = (r.lines ?? []).map((l) => ({ label: moneyWord(l.label), value: formatCents(l.cents) }));
   if (r.chargedCents != null) {
     rows.push({ label: t("mny.rc.totalPaid"), value: formatCents(r.chargedCents), strong: true });
+    if (r.gift) rows.push({ label: moneyWord("Paid with gift card"), value: `-${formatCents(r.gift.giftCents)}` });
     if (r.refundedCents) rows.push({ label: t("mny.rc.refunded"), value: `-${formatCents(r.refundedCents)}` });
-    if (r.refundedCents && r.cents != null) rows.push({ label: t("mny.rc.youPaid"), value: formatCents(r.cents), strong: true });
+    if ((r.refundedCents || r.gift) && r.cents != null) rows.push({ label: r.gift ? moneyWord("On your card") : t("mny.rc.youPaid"), value: formatCents(r.cents), strong: true });
+    if (r.gift?.giftBackCents) rows.push({ label: moneyWord("Back on your gift card balance"), value: formatCents(r.gift.giftBackCents) });
   } else if (r.cents != null) {
     rows.push({ label: r.amountCaption ? moneyWord(r.amountCaption) : t("mny.rc.total"), value: formatCents(r.cents), strong: true });
   }
@@ -157,12 +162,16 @@ export function orderReceipts(
   paid: ReadonlyMap<string, number> | null = null,
   /** What came back per order (declutter_my_refunded_cents): a part refund is netted and said. Null: not deployed. */
   refundedBack: ReadonlyMap<string, number> | null = null,
+  /** MOQ-11: the gift card's part per order, taken off what the card paid. */
+  gifts: ReadonlyMap<string, OrderGift> = new Map(),
 ): Receipt[] {
   return orders
     .filter((o) => o.paid_at && (o.status === "paid" || o.status === "handed_over" || o.status === "refunded"))
     .map((o) => {
       const charged = paid?.get(o.id) ?? o.total_cents;
-      const back = Math.max(0, refundedBack?.get(o.id) ?? 0);
+      const gift = gifts.get(o.id);
+      const cardPart = cardPartOf(charged, refundedBack?.get(o.id), gift);
+      const back = Math.max(0, cardPart.refunded ?? 0);
       // F380 (owner 11-11): the receipt's lines add up to what the card was charged, to the cent. Each figure is the
       // order row's own frozen column (declutter_orders, the buyer's granted read), never a recomputed rule:
       //   items_cents (after any bundle discount) + premium_cents (the service fee checkout charged) + delivery_cents
@@ -188,8 +197,10 @@ export function orderReceipts(
         ms: Date.parse(o.paid_at!),
         // A refund returns the order less the card fee Stripe keeps, so a refunded
         // order shows "Refunded", not a total that no longer left the card.
-        cents: o.status === "refunded" ? null : netOfRefund(charged, refundedBack?.get(o.id)).cents,
-        note: o.status === "refunded" ? " · Refunded" : netOfRefund(charged, refundedBack?.get(o.id)).note,
+        cents: o.status === "refunded" ? null : netOfRefund(cardPart.charged, cardPart.refunded).cents,
+        note: o.status === "refunded" ? " · Refunded" : netOfRefund(cardPart.charged, cardPart.refunded).note,
+        gift,
+        amountCaption: gift && o.status !== "refunded" ? "On your card" : undefined,
         lines,
         chargedCents: charged,
         refundedCents: Math.min(back, charged),
@@ -255,6 +266,22 @@ function giftPurchaseReceipts(gifts: readonly GiftPurchase[]): Receipt[] {
     chargedCents: g.chargedCents,
     detailLink: { to: "/profile?tab=gift_card", label: "See your gift cards" },
     kind: "gift" as const,
+  }));
+}
+
+/** MOQ-11: listing bumps, raises on a delivery and delivery tips, each what the card paid, less what came back. */
+export function extraReceipts(extras: readonly ExtraPurchase[]): Receipt[] {
+  return extras.map((x) => ({
+    key: x.key,
+    title: x.title,
+    ms: x.ms,
+    cents: x.cents === 0 ? null : x.cents,
+    note: x.note,
+    lines: [],
+    chargedCents: x.chargedCents,
+    refundedCents: x.refundedCents,
+    detailLink: { to: x.to, label: x.kind === "bump" ? "See your items" : "See the order" },
+    kind: x.kind === "delivery_tip" ? "tip" as const : "order" as const,
   }));
 }
 
@@ -328,8 +355,11 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
   // failed load, never a list missing a real card charge.
   const sentGifts = useQuery({ queryKey: ["gift-cards-sent", uid], queryFn: () => fetchSentGiftCards(uid!), enabled: !!uid });
 
-  const loading = spend.isLoading || orders.isLoading || sentGifts.isLoading || (paidIds.length > 0 && (paid.isLoading || back.isLoading));
-  const failed = spend.isError || orders.isError || paid.isError || back.isError || sentGifts.isError;
+  // MOQ-11: bumps, raises, delivery tips and the gift part of an order. A failed read is a failed load too.
+  const extras = useQuery({ queryKey: cardExtrasKey(uid), queryFn: fetchCardExtras, enabled: !!uid, staleTime: 60_000 });
+
+  const loading = spend.isLoading || extras.isLoading || orders.isLoading || sentGifts.isLoading || (paidIds.length > 0 && (paid.isLoading || back.isLoading));
+  const failed = spend.isError || orders.isError || paid.isError || back.isError || sentGifts.isError || extras.isError;
 
   const receipts: Receipt[] = [];
   if (spend.data) {
@@ -361,7 +391,8 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
     }
   }
   if (spend.data) receipts.push(...giftPaidJobReceipts(spend.data.jobs, spend.data.gifts, new Set(receipts.map((r) => r.key))));
-  receipts.push(...orderReceipts(orders.data ?? [], titlesByOrder(cart.data ?? []), paid.data ?? null, back.data ?? null));
+  receipts.push(...orderReceipts(orders.data ?? [], titlesByOrder(cart.data ?? []), paid.data ?? null, back.data ?? null, extras.data?.gifts));
+  receipts.push(...extraReceipts(extraPurchases(extras.data?.rows ?? [])));
   receipts.push(...giftPurchaseReceipts(giftPurchases(sentGifts.data ?? [])));
   receipts.sort((a, b) => b.ms - a.ms);
 
@@ -381,7 +412,7 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
             variant="inline"
             title={t("mny.rc.failed")}
             body={t("mny.rc.failedBody")}
-            onRetry={() => { void spend.refetch(); void orders.refetch(); void paid.refetch(); void sentGifts.refetch(); }}
+            onRetry={() => { void spend.refetch(); void orders.refetch(); void paid.refetch(); void sentGifts.refetch(); void extras.refetch(); }}
           />
         ) : phase === "offline-empty" && receipts.length === 0 ? (
           <OfflineEmptyState title={t("mny.rc.offlineTitle")} retryLabel={t("core.tryAgain")} body={t("mny.rc.offlineBody")}
@@ -400,7 +431,7 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
             {receipts.map((r) => {
               const row = (
                 <>
-                  <span className="min-w-0">
+                  <span className="min-w-0 flex-1">
                     {/* V-382: a long item name wraps to two lines before it is cut (it was cut on one line at 375). */}
                     <span className="block text-ds-14 font-semibold line-clamp-2 break-words" style={ink} title={r.title} data-receipt-title="">{r.title}</span>
                     <span className="block text-ds-12 mt-0.5" style={quiet}>
@@ -438,11 +469,18 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
                           <>
                             {/* F380: the lines above add up to this, what the card was charged. */}
                             <div className="flex justify-between gap-3 font-semibold" data-receipt-total-paid=""><dt style={ink}>{t("mny.rc.totalPaid")}</dt><dd className="tabular-nums" style={ink}>{formatCents(r.chargedCents)}</dd></div>
+                            {r.gift && (
+                              <div className="flex justify-between gap-3" data-receipt-gift=""><dt style={quiet}>{moneyWord("Paid with gift card")}</dt><dd className="tabular-nums" style={ink}>−{formatCents(r.gift.giftCents)}</dd></div>
+                            )}
                             {!!r.refundedCents && (
                               <div className="flex justify-between gap-3"><dt style={quiet}>{t("mny.rc.refunded")}</dt><dd className="tabular-nums" style={ink}>−{formatCents(r.refundedCents)}</dd></div>
                             )}
-                            {!!r.refundedCents && r.cents != null && (
-                              <div className="flex justify-between gap-3 font-semibold"><dt style={ink}>{t("mny.rc.youPaid")}</dt><dd className="tabular-nums" style={ink}>{formatCents(r.cents)}</dd></div>
+                            {(!!r.refundedCents || !!r.gift) && r.cents != null && (
+                              <div className="flex justify-between gap-3 font-semibold"><dt style={ink}>{r.gift ? moneyWord("On your card") : t("mny.rc.youPaid")}</dt><dd className="tabular-nums" style={ink}>{formatCents(r.cents)}</dd></div>
+                            )}
+                            {/* After the card's figure: it is not part of the sum above it. */}
+                            {!!r.gift?.giftBackCents && (
+                              <div className="flex justify-between gap-3" data-receipt-gift-back=""><dt style={quiet}>{moneyWord("Back on your gift card balance")}</dt><dd className="tabular-nums" style={ink}>{formatCents(r.gift.giftBackCents)}</dd></div>
                             )}
                           </>
                         ) : r.cents != null && (

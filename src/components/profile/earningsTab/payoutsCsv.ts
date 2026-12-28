@@ -1,4 +1,5 @@
 import type { StripePayout } from "./types";
+import { bankDayIso, bankDayYear } from "@/lib/bankDays";
 import { SALES_TAX_NOTE } from "@/lib/taxWords";
 
 // Its own module (12-17 jobs train, Q178): earningsTabHelpers.ts rides Home's first screen (Home's money tiles read
@@ -11,7 +12,7 @@ export const buildPayoutsCsv = (
   year: number,
 ): { rows: StripePayout[]; csv: string } => {
   const rows = payouts.filter(
-    (p) => new Date(p.arrival_date * 1000).getFullYear() === year
+    (p) => bankDayYear(p.arrival_date) === year
   );
 
   const escape = (val: string | number | null | undefined) => {
@@ -28,7 +29,7 @@ export const buildPayoutsCsv = (
     total += dollars;
     csvLines.push(
       [
-        new Date(p.arrival_date * 1000).toISOString().slice(0, 10),
+        bankDayIso(p.arrival_date),
         escape(p.description ?? `Stripe Payout ${p.id}`),
         escape(p.status),
         escape(p.method),

@@ -149,7 +149,7 @@ describe("payout.failed: recorded and the member is told (board 143a)", () => {
     const told = notices();
     expect(told).toHaveLength(1);
     expect(told[0]).toMatchObject({ user_id: "member-1", title: "Your payout didn't go through", link: "/profile?tab=earnings&focus=bank" });
-    expect(told[0].message).toBe("Your payout of $84.80 didn't go through. Update your bank or card in You → Money.");
+    expect(told[0].message).toBe("Your payout of $84.80 didn't go through. Update your bank account in You → Money.");
     // Q2276 (b): the row is stamped told.
     const stamps = writes("payout_failures", "update").map((w) => w.payload as Record<string, unknown>);
     expect(stamps).toHaveLength(1);

@@ -18,7 +18,7 @@ import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { useStartPayoutSetup } from "@/hooks/useStartPayoutSetup";
 import { PayoutSetupPausedNotice } from "@/components/payouts/PayoutSetupPausedNotice";
 import { payoutAccountReady } from "@/lib/payoutAccountReady";
-import { formatPrice, formatPriceExact, formatPriceFloor } from "@/lib/format";
+import { formatPriceExact, formatPriceFloor } from "@/lib/format";
 import { useHelprPaidOut } from "@/hooks/useHelprPaidOut";
 import { setupFeeWords } from "@/lib/takeHomeFeeWords";
 import { computeNet } from "@/components/dashboard/JobPrice";
@@ -161,7 +161,7 @@ function releasedLine(job: JobPageRow): string {
  * from payment_status alone (JA-47: "Paid · held" beside "card held, not charged" said two things about one payment).
  */
 export function PosterPrice({ job }: { job: JobPageRow }) {
-  const amount = <p className={`text-ds-24 font-bold tabular-nums leading-none ${MONEY}`}>${formatPrice(job.budget)}</p>;
+  const amount = <p className={`text-ds-24 font-bold tabular-nums leading-none ${MONEY}`}>${formatPriceExact(job.budget)}</p>;
   return <div data-poster-money="" className="shrink-0 text-right">{amount}</div>;
 }
 

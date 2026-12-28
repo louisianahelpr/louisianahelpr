@@ -143,13 +143,12 @@ describe("the three fixed sites do not drift back", () => {
     expect(src).not.toMatch(/formatPrice\(amount\)/);
   });
 
-  it("shows the Schedule row take-home exactly, and only the take-home", () => {
+  it("shows the Schedule row take-home and the poster's own price exactly", () => {
     const src = site("../components/profile/schedule/ScheduleCard.tsx");
     // The take-home branch is exact...
     expect(src).toMatch(/formatPriceFloor\(helperTakeHomeDollars\(/);
-    // ...and the gross budget branch is still allowed to round, because a
-    // budget is a number the poster typed and nobody is owed it.
-    expect(src).toMatch(/formatPrice\(job\.budget\)/);
+    // ...and so is the poster's own price: the budget box takes cents, so $45.50 never reads "$46" (MOQ-08, audit 12-27).
+    expect(src).toMatch(/formatPriceExact\(job\.budget\)/);
     expect(src).not.toMatch(/formatPrice\(isPosted \?/);
   });
 });

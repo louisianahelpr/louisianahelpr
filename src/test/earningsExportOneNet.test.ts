@@ -21,9 +21,9 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
  * the 20261005171601 body with --before; all green after, applied 3x).
  */
 
-// @mutate supabase/migrations/20261217110710_earnings_export_louisiana_day.sql |            THEN ROUND((COALESCE(pt.paid_cents, 0) + COALESCE(pt.fee_cents, 0)) / 100.0, 2)\n           WHEN j.helper_fee_flat_cents IS NOT NULL\n           THEN ROUND(fl.gross_cents / 100.0, 2) |            THEN j.budget\n           WHEN j.helper_fee_flat_cents IS NOT NULL\n           THEN ROUND(fl.gross_cents / 100.0, 2)
-// @mutate supabase/migrations/20261217110710_earnings_export_louisiana_day.sql |       ROUND((pt.paid_cents + pt.fee_cents) / 100.0, 2),\n      ROUND(pt.fee_cents / 100.0, 2), |       ROUND(COALESCE(g.share_cents, 0) / 100.0, 2),\n      ROUND(pt.fee_cents / 100.0, 2),
-// @mutate supabase/migrations/20261217110710_earnings_export_louisiana_day.sql |       AND j.is_group_job IS NOT TRUE\n |\n
+// @mutate supabase/migrations/20261228054724_earnings_export_by_pay_day.sql |            THEN ROUND((COALESCE(pt.paid_cents, 0) + COALESCE(pt.fee_cents, 0)) / 100.0, 2)\n           WHEN j.helper_fee_flat_cents IS NOT NULL\n           THEN ROUND(fl.gross_cents / 100.0, 2) |            THEN j.budget\n           WHEN j.helper_fee_flat_cents IS NOT NULL\n           THEN ROUND(fl.gross_cents / 100.0, 2)
+// @mutate supabase/migrations/20261228054724_earnings_export_by_pay_day.sql |       ROUND((pt.paid_cents + pt.fee_cents) / 100.0, 2),\n      ROUND(pt.fee_cents / 100.0, 2), |       ROUND(COALESCE(g.share_cents, 0) / 100.0, 2),\n      ROUND(pt.fee_cents / 100.0, 2),
+// @mutate supabase/migrations/20261228054724_earnings_export_by_pay_day.sql |       AND j.is_group_job IS NOT TRUE\n |\n
 
 const ROOT = resolve(__dirname, "../..");
 const MIGRATIONS = resolve(ROOT, "supabase/migrations");
@@ -34,7 +34,8 @@ const MIGRATIONS = resolve(ROOT, "supabase/migrations");
 // holds on it. Q2083 part 2 (20261102152453) restates it again, with only the
 // Taxable/Exempt column reading is_job_labor_taxable(category, tax_kind).
 // JOB-356 (20261217110710) restates it again with each completion date taken in America/Chicago; amounts unchanged.
-const THIS = "20261217110710_earnings_export_louisiana_day.sql";
+// MOQ-09 (20261228054724) restates it again: one row per job and Louisiana day its pay was sent; amounts unchanged.
+const THIS = "20261228054724_earnings_export_by_pay_day.sql";
 const def = effectiveDefs(MIGRATIONS).get("get_helper_earnings_export");
 const body = blankSqlComments(def?.stmt ?? "").replace(/\s+/g, " ");
 
@@ -45,8 +46,8 @@ describe("Q1379: the earnings export has one definition of net, read from the pa
   });
 
   it("both halves read the paid ledger rows for this Helpr", () => {
-    const ledger = body.match(/FROM public\.payout_transfers p WHERE p\.job_id = j\.id AND p\.helper_id = (?:_helper_id|g\.helper_id) \)/g) ?? [];
-    expect(ledger.length, "one ledger read per half (single, crew), every status").toBe(2);
+    const ledger = body.match(/FROM public\.payout_transfers p WHERE p\.job_id = j\.id AND p\.helper_id = (?:_helper_id|g\.helper_id) AND p\.status IN \('paid', 'reversed'\) GROUP BY /g) ?? [];
+    expect(ledger.length, "one ledger read per half (single, crew), what was really sent").toBe(2);
     // What was KEPT: paid rows in full, a reversed row less its recorded reversal (review finding 1).
     const kept = body.match(/WHEN p\.status = 'reversed' THEN GREATEST\(0, p\.amount_cents - COALESCE\(\(p\.metadata->>'amount_reversed_cents'\)::bigint, p\.amount_cents\)\) END\) AS paid_cents/g) ?? [];
     expect(kept.length, "both halves count the unreversed part of a reversed row").toBe(2);
@@ -66,7 +67,7 @@ describe("Q1379: the earnings export has one definition of net, read from the pa
     expect(single).toContain("AND j.is_group_job IS NOT TRUE");
     // Crew: always ledger-backed (the join requires a paid row).
     expect(crew).toContain("ROUND((pt.paid_cents + pt.fee_cents) / 100.0, 2), ROUND(pt.fee_cents / 100.0, 2),");
-    expect(crew).toContain(") pt ON pt.paid_cents > 0");
+    expect(crew).toContain(") pt ON pt.total_paid_cents > 0 AND pt.paid_cents + pt.fee_cents > 0");
     expect(crew).toMatch(/ROUND\(pt\.paid_cents \/ 100\.0, 2\) FROM public\.group_job_helpers g/);
     expect(crew, "a crew row's gross is the budget share again (no urgent income)").not.toMatch(/ROUND\(COALESCE\(g\.share_cents, 0\) \/ 100\.0, 2\),/);
   });

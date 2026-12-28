@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogHero, DialogFooter, DialogPrimaryAction, DialogSecondaryAction } from "@/components/ui/dialog";
 import { RadioCardList } from "@/components/ui/RadioCardList";
@@ -10,7 +10,10 @@ import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { queryKeys } from "@/lib/queryKeys";
 import { report } from "@/lib/errorLogger";
 import { userFacingError } from "@/lib/userFacingError";
-import { openRefundRequest, refundDollars, refundRushBackCents, type RefundScope } from "@/lib/refundRequests";
+import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enJobWorking";
+import { fetchRefundPartLimit, openRefundRequest, refundDollars, refundRushBackCents, type RefundScope } from "@/lib/refundRequests";
 import { Money, RefundJobSummary, firstNameOf } from "./refundParts";
 
 /** The shortest "what happened" the server takes (refund_request_needs_reason). */
@@ -18,7 +21,7 @@ const REASON_MIN = 15;
 
 /**
  * Board 141, poster side: "Ask for a refund". Part of it (an amount, at least
- * $1 and less than the price) or all of it, and what happened. The server
+ * $1 and no more than the payment can give back, MOQ-05) or all of it, and what happened. The server
  * checks the amount against the job's own price and uses the whole price for
  * All of it; nothing moves until the Helpr agrees.
  */
@@ -38,6 +41,7 @@ export function RefundRequestDialog({
   userId: string;
 }) {
   const queryClient = useQueryClient();
+  useLanguage(); // redraws when the member's language arrives or changes
   const [scope, setScope] = useState<"" | RefundScope>("");
   const [amount, setAmount] = useState<number | undefined>(undefined);
   const [reason, setReason] = useState("");
@@ -47,7 +51,15 @@ export function RefundRequestDialog({
 
   const priceCents = Math.round((job.budget ?? 0) * 100);
   const amountCents = scope === "all" ? priceCents : Math.round((amount ?? 0) * 100);
-  const amountOk = scope === "all" || (scope === "part" && amountCents >= 100 && amountCents < priceCents);
+  // MOQ-05: what the payment could never give back (the card cost, or any part on a gift card job) is refused here,
+  // before the Helpr is asked and agrees to it. A read still out, failed or missing leaves it to the server's same check.
+  const limitQ = useQuery({ queryKey: ["refund-part-limit", job.id], queryFn: () => fetchRefundPartLimit(job.id), enabled: open });
+  const limit = limitQ.data ?? null;
+  const mostCents = limit ? Math.min(limit.mostCents, priceCents - 1) : priceCents - 1;
+  // Nothing can go back in part: a gift card job, or one with a refund on it already (the split settles neither).
+  const nonePart = !!limit && (limit.giftCard || limit.mostCents < 100);
+  const partOk = !nonePart && amountCents >= 100 && amountCents <= mostCents;
+  const amountOk = scope === "all" || (scope === "part" && partOk);
   const reasonOk = reason.trim().length >= REASON_MIN;
   // Owner 2026-10-21: a part refund also returns the same share of the rush fee.
   const rushBackCents = scope === "part" && amountOk ? refundRushBackCents(job, { amount_cents: amountCents, budget_cents: priceCents }) : 0;
@@ -65,7 +77,7 @@ export function RefundRequestDialog({
       // For All of it the library sends no amount at all (the server uses the price).
       await openRefundRequest(job.id, scope, amountCents, reason.trim());
       hapticSuccess();
-      toast(`Sent to ${first}. Nothing moves unless they agree.`);
+      toast(wordInLang("jw.refund.sent", `Sent to ${first}. Nothing moves unless they agree.`, { first }));
       // The card's state is the request itself; the job lists may show it too.
       try {
         await Promise.all([
@@ -79,7 +91,7 @@ export function RefundRequestDialog({
       onOpenChange(false);
     } catch (err) {
       hapticError();
-      toast.error(userFacingError(err, "Couldn’t send that. Check your connection and try again."));
+      toast.error(userFacingError(err, wordInLang("jw.refund.sendFailed", "Couldn’t send that. Check your connection and try again.")));
     } finally {
       sendingRef.current = false;
       setSending(false);
@@ -89,25 +101,35 @@ export function RefundRequestDialog({
   return (
     <Dialog open={open} onOpenChange={(o) => { if (!o) close(); }}>
       <DialogContent onOpenAutoFocus={(e) => e.preventDefault()}>
-        <DialogHero title="Ask for a refund" />
+        <DialogHero title={wordInLang("jw.refund.title", "Ask for a refund")} />
         <div className="space-y-3.5">
           <RefundJobSummary title={job.title} who={helperName} dateNeeded={job.date_needed} priceCents={priceCents} />
 
           <RadioCardList
             required
-            label="How much do you want back?"
+            label={wordInLang("jw.refund.howMuch", "How much do you want back?")}
             options={[
-              { value: "part", label: "Part of it", sub: "The job is partly done" },
-              { value: "all", label: "All of it", sub: "They didn't do the job" },
+              { value: "part", label: wordInLang("jw.refund.part", "Part of it"), sub: wordInLang("jw.refund.partSub", "The job is partly done") },
+              { value: "all", label: wordInLang("jw.refund.all", "All of it"), sub: wordInLang("jw.refund.allSub", "They didn't do the job") },
             ]}
             value={scope}
             onChange={(v) => setScope(v as RefundScope)}
           />
 
-          {scope === "part" && (
+          {scope === "part" && limit?.giftCard && (
+            <p className="font-sans text-ds-13" style={{ color: "hsl(var(--ink-deep))" }} data-refund-gift-card="">
+              {wordInLang("jw.refund.partGift", "A gift card helped pay for this job, so a part refund has to go through our team. Pick All of it, or use Dispute on the job card.")}
+            </p>
+          )}
+          {scope === "part" && nonePart && !limit?.giftCard && (
+            <p className="font-sans text-ds-13" style={{ color: "hsl(var(--ink-deep))" }} data-refund-none-left="">
+              {wordInLang("jw.refund.partNone", "Some of this payment already went back to you, so a part refund has to go through our team. Use Dispute on the job card.")}
+            </p>
+          )}
+          {scope === "part" && !nonePart && (
             <div className="space-y-1.5">
               <Label htmlFor="refund-amount" className="font-sans font-semibold text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>
-                How much back?
+                {wordInLang("jw.refund.howMuchBack", "How much back?")}
               </Label>
               <div className="flex items-center gap-2">
                 <CurrencyInput
@@ -115,18 +137,21 @@ export function RefundRequestDialog({
                   value={amount}
                   onChange={setAmount}
                   min={1}
-                  max={Math.max(1, priceCents / 100 - 0.01)}
-                  placeholder="e.g. 20.00"
+                  placeholder={wordInLang("jw.refund.amountEg", "e.g. 20.00")}
                   aria-describedby="refund-amount-of"
                   className="max-w-[10rem] rounded-[14px] font-semibold text-[hsl(var(--burnt-sienna))]"
                 />
                 <span id="refund-amount-of" className="font-sans text-ds-14 text-muted-foreground">
-                  of <Money cents={priceCents} />
+                  {wordInLang("jw.refund.of", "of")} <Money cents={priceCents} />
                 </span>
               </div>
-              {amount !== undefined && !amountOk && (
+              {limit ? (
+                <p data-refund-most="" className="font-sans text-ds-12" style={{ color: amountCents > mostCents ? "hsl(var(--alert-ink))" : "hsl(var(--muted-foreground))" }}>
+                  {wordInLang("jw.refund.partMost", "The most you can ask for in part is {amount}. For more than that, pick All of it.", { amount: refundDollars(mostCents) })}
+                </p>
+              ) : amount !== undefined && !amountOk && (
                 <p className="font-sans text-ds-12" style={{ color: "hsl(var(--alert-ink))" }}>
-                  Ask for at least $1 and less than {refundDollars(priceCents)}, or pick All of it.
+                  {wordInLang("jw.refund.partRange", "Ask for at least $1 and less than {amount}, or pick All of it.", { amount: refundDollars(priceCents) })}
                 </p>
               )}
             </div>
@@ -134,14 +159,14 @@ export function RefundRequestDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="refund-reason" className="font-sans font-semibold text-ds-13" style={{ color: "hsl(var(--ink-deep))" }}>
-              What happened
+              {wordInLang("jw.refund.what", "What happened")}
             </Label>
             <Textarea
               id="refund-reason"
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               onBlur={() => { if (reason.trim().length > 0) setReasonFlagged(true); }}
-              placeholder="e.g. Two shelves are still missing their back panel."
+              placeholder={wordInLang("jw.refund.whatEg", "e.g. Two shelves are still missing their back panel.")}
               rows={3}
               maxLength={1000}
               aria-required="true"
@@ -150,25 +175,27 @@ export function RefundRequestDialog({
             />
             {!reasonOk && reasonFlagged && (
               <p id="refund-reason-hint" className="font-sans text-ds-12" style={{ color: "hsl(var(--alert-ink))" }}>
-                Tell them what happened in a sentence or two.
+                {wordInLang("jw.refund.whatShort", "Tell them what happened in a sentence or two.")}
               </p>
             )}
           </div>
 
           <p className="font-sans text-ds-12 leading-relaxed text-muted-foreground">
-            {first} can agree, offer to come back and finish, or say no and let our team decide.
+            {wordInLang("jw.refund.can", `${first} can agree, offer to come back and finish, or say no and let our team decide.`, { name: first })}{" "}
             {scope === "all"
               ? // JOB-482: say what "most" keeps (refundAmount.ts: the card cost; the one-time setup fee is retired, Q2895).
-                ` If ${first} agrees, most of what you paid goes back to how you paid: everything except the card cost. Your receipt shows the exact amount.`
-              : rushBackCents > 0
-                ? ` If ${first} agrees, the amount you ask for goes back to how you paid, with the same share of the rush fee (${refundDollars(rushBackCents)}): ${refundDollars(amountCents + rushBackCents)} in all.`
-                : ` If ${first} agrees, exactly the amount you ask for goes back to how you paid.`}
+                wordInLang("jw.refund.ifAll", `If ${first} agrees, most of what you paid goes back to how you paid: everything except the card cost. Your receipt shows the exact amount.`, { name: first })
+              : scope === "part" && nonePart
+                ? null // Nothing in part can be sent from here, so no amount is promised back.
+                : rushBackCents > 0
+                  ? wordInLang("jw.refund.ifRush", `If ${first} agrees, the amount you ask for goes back to how you paid, with the same share of the rush fee ({rush}): {total} in all.`, { name: first, rush: refundDollars(rushBackCents), total: refundDollars(amountCents + rushBackCents) })
+                  : wordInLang("jw.refund.ifPart", `If ${first} agrees, exactly the amount you ask for goes back to how you paid.`, { name: first })}
           </p>
         </div>
         <DialogFooter>
-          <DialogSecondaryAction onClick={close} disabled={sending}>Cancel</DialogSecondaryAction>
+          <DialogSecondaryAction onClick={close} disabled={sending}>{wordInLang("jw.refund.cancel", "Cancel")}</DialogSecondaryAction>
           <DialogPrimaryAction onClick={send} disabled={sending || !scope || !amountOk || !reasonOk}>
-            {sending ? "Sending…" : `Send to ${first}`}
+            {sending ? wordInLang("jw.refund.sending", "Sending…") : wordInLang("jw.refund.send", `Send to ${first}`, { name: first })}
           </DialogPrimaryAction>
         </DialogFooter>
       </DialogContent>

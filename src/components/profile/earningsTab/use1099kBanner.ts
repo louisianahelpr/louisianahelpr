@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { shouldRetryQuery } from "@/lib/queryRetry";
+import { bankDayYear } from "@/lib/bankDays";
 import { safeStorage } from "@/lib/safeStorage";
 import { fetchPayoutsForYear, pageCoversYear } from "@/components/profile/earningsTab/payoutsForYear";
 import { FORM_1099K_GROSS_THRESHOLD_DOLLARS } from "@/lib/moneyLimits";
@@ -34,7 +35,7 @@ export function use1099kBanner(helperId: string, payouts: { arrival_date: number
   });
   const yearPayouts = needYear && yearRead.data?.complete ? yearRead.data.payouts : payouts;
   const ytdPayoutsCents = (yearPayouts ?? [])
-    .filter((p) => new Date(p.arrival_date * 1000).getFullYear() === ytdYear)
+    .filter((p) => bankDayYear(p.arrival_date) === ytdYear)
     .reduce((sum, p) => sum + p.amount, 0);
   const ytdPayoutsDollars = ytdPayoutsCents / 100;
   const banner1099Threshold = FORM_1099K_GROSS_THRESHOLD_DOLLARS;

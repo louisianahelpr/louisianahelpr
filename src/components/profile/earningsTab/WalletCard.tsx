@@ -8,6 +8,7 @@ import { getLang } from "@/lib/i18n/currentLang";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enMoneyPages";
 import { STANDARD_PAYOUT_DAYS_AFTER_APPROVAL } from "../../../../supabase/functions/_shared/escrowTiming";
+import { bankDayLabel, twoBusinessDaysFrom } from "@/lib/bankDays";
 import { STANDARD_PAYOUT_WINDOW_DAYS } from "@/lib/payoutTiming";
 import { lazy, Suspense, useState } from "react";
 
@@ -18,20 +19,12 @@ const SendToBankDialog = lazy(() => import("./SendToBankDialog"));
  * Connected accounts are on Stripe's DAILY automatic schedule (stripe-connect/index.ts sets
  * payouts.schedule.interval "daily"), so an available balance goes to the bank on its own. The line says when:
  *   - a payout already on its way (Stripe's own pending / in_transit payout): its arrival date, exactly;
- *   - otherwise: "usually by" two business days from today (Stripe's standard US arrival for a daily payout).
+ *   - otherwise: "usually by" two bank days from today (Stripe's standard US arrival for a daily payout), never a
+ *     weekend or a bank holiday (bankDays.ts, MOQ-01).
  * Bank only (owner 2026-12-11): there is no instant cash-out, for anyone; every payout goes to the bank on the
  * standard schedule. src/test/noInstantCashOut.test.ts.
  */
 const dayWords = (d: Date) => d.toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric" });
-export function twoBusinessDaysFrom(now: Date): Date {
-  const d = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-  let left = 2;
-  while (left > 0) {
-    d.setDate(d.getDate() + 1);
-    if (d.getDay() !== 0 && d.getDay() !== 6) left--;
-  }
-  return d;
-}
 export function availableLine(stripeData: StripePayoutData, now: Date = new Date(), openFailure = false, bankTransfers = false): string {
   if (!stripeData.payouts_enabled) return tr("mny.w.afterSetup");
   // FTU-1344: a payout the bank refused is open, so nothing goes "on its own" until the bank is fixed.
@@ -39,7 +32,7 @@ export function availableLine(stripeData: StripePayoutData, now: Date = new Date
   const onWay = stripeData.payouts
     .filter((p) => p.status === "pending" || p.status === "in_transit")
     .sort((a, b) => a.arrival_date - b.arrival_date)[0];
-  if (onWay) return tr("mny.w.onWay", { day: dayWords(new Date(onWay.arrival_date * 1000)) });
+  if (onWay) return tr("mny.w.onWay", { day: bankDayLabel(onWay.arrival_date, getLang() === "es" ? "es" : "en") });
   // OWN-8 (bank_transfer_fee on): Stripe no longer pays out daily; the balance waits for $100 or a paid send.
   if (bankTransfers) return tr("mny.bt.waits");
   return tr("mny.w.usually", { day: dayWords(twoBusinessDaysFrom(now)) });

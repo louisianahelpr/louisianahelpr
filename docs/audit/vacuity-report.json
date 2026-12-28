@@ -1,17 +1,18 @@
 {
-  "generated": "2026-12-28T09:49:00.252Z",
-  "guards": 5843,
-  "registered": 5843,
+  "generated": "2026-12-28T19:02:18.500Z",
+  "guards": 5944,
+  "registered": 5944,
   "unregistered": [],
   "classA_noInventoryFloor": [
     "e2e/happy-path/state-matrix/state-sweep.spec.ts",
-    "src/components/shops/suggestShopCategory.test.tsx",
-    "src/pages/post-job/useJobMediaUpload.video.test.tsx",
-    "src/test/cleanStoredPhoto.test.ts",
-    "src/test/edge/shop-request-photos.test.ts",
-    "src/test/hygieneHookRunsOneCopy.test.ts",
-    "src/test/notValidConstraintsGetValidated.test.ts",
-    "src/test/photoLocationClean.test.ts"
+    "src/components/profile/earningsTab/paidWithin.test.ts",
+    "src/lib/chatSpecialMessages.test.ts",
+    "src/lib/ota/otaRestart.test.ts",
+    "src/test/homeNewMemberDrawsOnce1227.test.tsx",
+    "src/test/outagesAreToldAndForgiven.test.ts",
+    "src/test/popupsAboveTheKeyboard.test.tsx",
+    "src/test/savedSearchMatchesMaskedPlace.test.ts",
+    "src/test/signupAndLoginRound1227.test.tsx"
   ],
   "classD_selfReferential": [
     {
@@ -22,7 +23,5 @@
     }
   ],
   "classB_mountWiring": [],
-  "edge_classA": [
-    "src/test/edge/shop-request-photos.test.ts"
-  ]
+  "edge_classA": []
 }

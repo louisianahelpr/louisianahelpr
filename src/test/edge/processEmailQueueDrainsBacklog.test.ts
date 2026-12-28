@@ -94,6 +94,27 @@ describe("process-email-queue drains a backlog in one run", () => {
     expect(queue).toEqual([]);
   });
 
+  // GRO-19 (review 12-28): a notice (send-notification-email) carries its name as template_name and no label, so job
+  // alerts, the most-sent email, went out with no mark.
+  // @mutate supabase/functions/process-email-queue/index.ts | markEmailLinks(payload.html, payload.label ?? payload.template_name, | markEmailLinks(payload.html, payload.label,
+  it("names the email in its links, whichever way the sender names it; an account email is untouched", async () => {
+    const at = new Date().toISOString();
+    const page = "https://www.louisianahelpr.com/jobs/1";
+    const mail = (id: number, name: Record<string, string>) => ({
+      msg_id: id, read_ct: 1,
+      message: { message_id: `m-${id}`, to: `member${id}@gmail.com`, subject: "s", html: `<a href="${page}">See the job</a>`, text: `See the job: ${page}`, queued_at: at, ...name },
+    });
+    queue = [mail(1, { template_name: "notification_job_matches" }), mail(2, { label: "come_back_2" }), mail(3, { label: "signup" })];
+    expect(await (await tick()).json()).toMatchObject({ processed: 3 });
+    const sent = sendWithResend.mock.calls.map((c) => c[1] as { html: string; text: string });
+    expect(sent.map((s) => s.html)).toEqual([
+      `<a href="${page}?utm_source=email&amp;utm_campaign=notification_job_matches">See the job</a>`,
+      `<a href="${page}?utm_source=email&amp;utm_campaign=come_back_2">See the job</a>`,
+      `<a href="${page}">See the job</a>`,
+    ]);
+    expect(sent[0].text).toBe(`See the job: ${page}?utm_source=email&utm_campaign=notification_job_matches`);
+  });
+
   it("stops when a short batch says the queue is empty (no extra reads)", async () => {
     queue = backlog(7, new Date().toISOString());
     const res = await tick();

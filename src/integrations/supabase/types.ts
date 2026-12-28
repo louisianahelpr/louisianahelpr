@@ -18846,6 +18846,15 @@ export type Database = {
         Returns: Json
       }
       admin_ban_settlement_reviews: { Args: never; Returns: Json }
+      admin_email_visit_report: {
+        Args: { p_days?: number }
+        Returns: {
+          email_name: string
+          members: number
+          sent: number
+          visits: number
+        }[]
+      }
       admin_flagged_job_count: { Args: never; Returns: number }
       admin_set_job_flag_review: {
         Args: { p_job_id: string; p_reviewed: boolean }
@@ -20389,6 +20398,10 @@ export type Database = {
       shops_set_item_variants: {
         Args: { p_item_id: string; p_option_names: string[]; p_variants: Json }
         Returns: Json
+      }
+      signup_source_is_the_mailbox: {
+        Args: { p_source: string }
+        Returns: boolean
       }
       signup_email_bounced: {
         Args: { p_user_id: string }
@@ -22879,6 +22892,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_job_match_reach_near: { Args: { p_job_id: string }; Returns: number }
       get_job_customer_id: { Args: { _job_id: string }; Returns: string }
       get_job_match_reach: { Args: { p_job_id: string }; Returns: number }
       get_job_offer_targets: {
@@ -24306,6 +24320,10 @@ export type Database = {
         Returns: boolean
       }
       profile_page_hidden: { Args: { p_user_id: string }; Returns: boolean }
+      helprs_applied_count: {
+        Args: { p_category?: string; p_town?: string }
+        Returns: number
+      }
       job_photos_withheld: { Args: { p_job_id: string }; Returns: boolean }
       helpr_job_after_photos: {
         Args: { p_user_id: string }

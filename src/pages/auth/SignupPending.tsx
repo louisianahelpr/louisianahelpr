@@ -29,6 +29,7 @@ import { holdLinkSecrets, spendLinkSecret } from "@/lib/linkSecrets";
 import { useHeldLink } from "@/pages/auth/useHeldLink";
 import { ConfirmLinkPanel } from "./signupPending/ConfirmLinkPanel";
 import { OpenMailButton } from "./signupPending/OpenMailButton";
+import { PendingCodeBox } from "./signupPending/PendingCodeBox";
 import { AskForAddress, BouncedNote, PendingNote, type PendingNoteKind } from "./signupPending/PendingNote";
 import { useSignupBounced } from "./signupPending/useSignupBounced";
 import { CONFIRM_LINK_RESUME_PATHS, confirmLinkFromApp, confirmLinkItem, confirmLinkJob, confirmLinkResume, readConfirmLink } from "../../../supabase/functions/_shared/confirmLink";
@@ -127,6 +128,9 @@ const SignupPending = () => {
   // AUD31-57 sibling: the ID-check promise below shows only while the identity_check switch is on.
   const turnstileRef = useRef<TurnstileHandle>(null);
   const [resent, setResent] = useState(false);
+  const [sends, setSends] = useState(0);
+  // GRO-04: the code was right, so the check below runs at once and takes them in, as it does for the link.
+  const [codeDone, setCodeDone] = useState(false);
   // Counts down 60s after each successful resend so the button doesn't
   // re-enable until Supabase's server-side rate limit has also rolled
   // over. Displayed inline as "Resend in 47s…".
@@ -202,7 +206,7 @@ const SignupPending = () => {
       cancelled = true;
       window.clearInterval(interval);
     };
-  }, [navigate]);
+  }, [navigate, codeDone]);
 
   useEffect(() => {
     if (resendCooldown <= 0) return;
@@ -266,6 +270,7 @@ const SignupPending = () => {
     // above takes that session into the app.)
     setPrefillEmail(address);
     setResent(true);
+    setSends((n) => n + 1);
     setResendCooldown(RESEND_COOLDOWN_S);
   };
 
@@ -410,7 +415,7 @@ const SignupPending = () => {
 
           <div className="flex items-start gap-3">
             {stepIcon(2)}
-            <div>
+            <div className="min-w-0 flex-1">
               <p className="text-ds-13 font-sans font-semibold" style={{ color: "hsl(var(--ink-deep))" }} data-pending-step="2">{wl("fd.pend.step2", "Tap the link. It signs you in wherever it opens.")}</p>
               <p className="text-ds-13 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
                 {/* V-074 (audit 12-3): the way in sits right here, not in a small link at the bottom. */}
@@ -424,6 +429,8 @@ const SignupPending = () => {
                   {tv(keptHere === "sell" ? "verify.keptListingHere" : "verify.keptPostHere")}
                 </p>
               )}
+              {/* GRO-04: or finish right here. A new email brings a new code, so a resend starts the box over. */}
+              {prefillEmail && <PendingCodeBox key={`${prefillEmail}:${sends}`} email={prefillEmail} onConfirmed={() => setCodeDone(true)} />}
             </div>
           </div>
 

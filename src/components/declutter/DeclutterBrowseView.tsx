@@ -58,7 +58,7 @@ import { DECLUTTER_GRID, DECLUTTER_GRID_FULL, DECLUTTER_GRID_MAP, DeclutterBrows
 import { releaseDeclutterShellForCards } from "./declutterShell";
 import { fetchBundleSellers } from "@/lib/declutter/bundle";
 import { guestSaveHref } from "@/lib/declutter/guestSave";
-import { MapEmptyActions, WantedLink } from "./DeclutterBrowseWanted";
+import { closestMiles, DeclutterNoneNear, MapEmptyActions, WantedLink } from "./DeclutterBrowseWanted";
 import { previewIsTopOfList, readFirstScreenPreview, type FirstScreenAnswer } from "@/lib/declutter/bootPrefetch";
 import { readGuestPreview } from "@/lib/declutter/guestBootPrefetch";
 import { useFirstRowPhotosSettled } from "./firstRowPhotoGate";
@@ -504,7 +504,7 @@ export function DeclutterBrowse({ userId, chrome, top, fab, foot }: { userId: st
         ) : <>{chips}{saveSearch(false)}</>}
         {/* Owner 11-21: "Use my location" is in Filters at every width; here, what it did ("Near you") or, on a computer,
             why it could not (the device's note: denied, timed out). */}
-        {itemsPhase !== "offline-empty" && <>{!phoneResults && <DeclutterNearYou ask={ask} maxMiles={maxMiles} closest={sortNow === "closest"} onChange={() => openFilters("distance")} />}<DeclutterSavedNear ask={ask} maxMiles={maxMiles} /><DeclutterMilesOrigin ask={ask} onChange={() => openFilters("distance")} /><DeclutterAddZip ask={ask} maxMiles={maxMiles} onOpen={() => openFilters("distance")} /></>}
+        {itemsPhase !== "offline-empty" && <>{!phoneResults && <DeclutterNearYou ask={ask} maxMiles={maxMiles} closest={sortNow === "closest"} onChange={() => openFilters("distance")} />}<DeclutterSavedNear ask={ask} maxMiles={maxMiles} /><DeclutterMilesOrigin ask={ask} onChange={() => openFilters("distance")} /><DeclutterAddZip ask={ask} maxMiles={maxMiles} onOpen={() => openFilters("distance")} /><DeclutterNoneNear closest={closestMiles(rows)} filtered={searched} guest={!member} /></>}
         {itemsPhase !== "offline-empty" && <DeclutterDeviceNote ask={ask} onZip={() => openFilters("distance")} />}
         {/* Audit 1110 F311: an emoji alone is no search, so every item shows; say why instead of looking like a match. */}
         {wordlessSearch && rows.length > 0 && (

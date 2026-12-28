@@ -194,6 +194,8 @@ export const enDeclBrowse = {
   "decl.showMore": "Show more",
   "decl.showingOf": "Showing {shown} of {total}",
   "decl.empty.withinN": "Nothing for sale within {miles} mi.",
+  "decl.noneNear.title": "Nothing for sale within {miles} miles of you yet",
+  "decl.noneNear.closest": "The closest item is about {miles} miles away.",
 } as const;
 
 addEnglish(enDeclBrowse);

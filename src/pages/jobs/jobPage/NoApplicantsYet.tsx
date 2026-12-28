@@ -6,6 +6,7 @@ import { ChevronRight, Loader2 } from "lucide-react";
 import { ShareJobButton } from "@/components/jobs/ShareJobButton";
 import { getCity } from "@/lib/locationUtils";
 import type { JobPageRow } from "./useJobPage";
+import { useJobReachNear } from "@/hooks/useJobReachNear";
 import { useJobReach } from "./useJobReach";
 import { useAddJobPhotos } from "./useAddJobPhotos";
 import { useLanguage } from "@/lib/i18n/language";
@@ -33,6 +34,7 @@ export function NoApplicantsYet({ job, onBoost = null }: { job: JobPageRow; onBo
   const city = job.location ? getCity(job.location) : null;
   // Board 184: the alerts already sent, a floor (sent rows only); 0 or unknown says nothing new.
   const reach = useJobReach(job.id);
+  const near = useJobReachNear(job.id, reach); // GRO-03: the alert goes out across the state
   const boostLabel = useBoostLabel();
   const photoInput = useRef<HTMLInputElement>(null);
   const photos = useAddJobPhotos(job.id, job.photos);
@@ -47,7 +49,7 @@ export function NoApplicantsYet({ job, onBoost = null }: { job: JobPageRow; onBo
       <h2 id="no-applicants-title" className="text-ds-17 font-semibold text-foreground">{t("jobPage.noApplicants")}</h2>
       <p className="text-ds-14 text-muted-foreground">
         {reach && reach > 0
-          ? (reach === 1 ? t("jobPage.sentToOne") : t("jobPage.sentToN", { n: reach }))
+          ? (reach === 1 ? t("jobPage.sentToOne") : near !== null ? t("jobPage.sentToNear", { n: reach, near }) : t("jobPage.sentToN", { n: reach }))
           : city ? t("jobPage.outNear", { city }) : t("jobPage.outNearby")}{" "}
         {t("jobPage.tellYou")}
       </p>

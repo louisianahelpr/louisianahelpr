@@ -18,7 +18,7 @@ import { unwrap } from "@/lib/supabaseResult";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import { wordInLang as w } from "@/lib/i18n/inLang";
-import { directoryCardFacts, type DirectoryHelpr, type DirectoryStats } from "@/pages/helprs/findHelprsModel";
+import { directoryCardFacts, namedHelprs, type DirectoryHelpr, type DirectoryStats } from "@/pages/helprs/findHelprsModel";
 
 /** The cards shown; the count line covers the rest. */
 const TOWN_HELPRS_SHOWN = 3;
@@ -26,7 +26,7 @@ const TOWN_HELPRS_SHOWN = 3;
 const TOWN_HELPRS_MAX = 30;
 
 async function fetchTownHelprs(skill: string, town: string): Promise<{ helprs: DirectoryHelpr[]; stats: Map<string, DirectoryStats> }> {
-  const helprs = (unwrap(await supabase.rpc("find_helprs", { p_skill: skill, p_town: town, p_limit: TOWN_HELPRS_MAX })) ?? []) as DirectoryHelpr[];
+  const helprs = namedHelprs((unwrap(await supabase.rpc("find_helprs", { p_skill: skill, p_town: town, p_limit: TOWN_HELPRS_MAX })) ?? []) as DirectoryHelpr[]);
   const stats = new Map<string, DirectoryStats>();
   const shown = helprs.slice(0, TOWN_HELPRS_SHOWN);
   if (shown.length > 0) {

@@ -15,7 +15,6 @@
 //
 // Apple HIG requires Apple to appear above (or at least equally prominent
 // to) any other third-party sign-in option, so Apple renders first.
-import { withHeldGift } from "@/pages/auth/useHeldLink";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -75,6 +74,7 @@ export function useAccountChoiceDialog(needed: boolean, onLoadFailed: () => void
 }
 import { userFacingError } from "@/lib/userFacingError";
 import { useLanguage } from "@/lib/i18n/language";
+import { InAppBrowserHelp } from "@/components/auth/InAppBrowserHelp";
 import { isSocialInAppBrowser } from "@/lib/inAppBrowser";
 import { loadModule, ModuleUnavailableError, untilReload } from "@/lib/loadModule";
 import "@/lib/i18n/enScreens"; // registers the screen words t() reads here
@@ -144,7 +144,7 @@ export function SocialAuthButtons({
         <SocialAuthButton provider="apple" redirectTo={redirectTo} intent={intent} onChoose={setChoice} />
         {/* 11-07: Google refuses sign-in inside Facebook's and Instagram's built-in browser (a shared post opens
             there), so the button would only fail; say how to use Google instead. */}
-        {isSocialInAppBrowser() ? <GoogleInAppNote /> : <SocialAuthButton provider="google" redirectTo={redirectTo} intent={intent} onChoose={setChoice} />}
+        {isSocialInAppBrowser() ? <InAppBrowserHelp /> : <SocialAuthButton provider="google" redirectTo={redirectTo} intent={intent} onChoose={setChoice} />}
         {choice && AccountChoiceDialog && (
           <AccountChoiceDialog choice={choice} onDone={() => setChoice(null)} onChoice={setChoice} redirectTo={redirectTo} />
         )}
@@ -262,42 +262,6 @@ function SocialAuthButton({ provider, redirectTo, intent, onChoose }: SocialAuth
         </p>
       )}
     </>
-  );
-}
-
-/**
- * This page's address for another browser. A gift card's claim token was taken out of the address (SEQ-01), so it goes
- * back into the copy, or the gift would not follow the person to Safari or Chrome.
- */
-function addressToCopy(): string {
-  const url = new URL(window.location.href);
-  const redirect = withHeldGift(url.searchParams.get("redirect"));
-  if (redirect) url.searchParams.set("redirect", redirect);
-  return url.href;
-}
-
-function GoogleInAppNote() {
-  const { t } = useLanguage();
-  // FTU-0019: saying Google won't work here was not enough; the person also needs the way out of Facebook's browser
-  // (an email sign-up started here finishes in another browser, where the waiting page and drafts are not).
-  const copyLink = async () => {
-    try {
-      await navigator.clipboard.writeText(addressToCopy());
-      toast(t("auth.inAppCopied"), { id: "in-app-copy" });
-    } catch (err) {
-      // No clipboard in this web view (or it was refused): say how to copy by hand.
-      report(err, { severity: "info", tags: { area: "auth", op: "inAppCopyLink" } });
-      toast.error(t("auth.inAppCopyFailed"), { id: "in-app-copy" });
-    }
-  };
-  return (
-    <div data-in-app-help="" className="space-y-2 text-center text-ds-13 font-sans text-muted-foreground">
-      <p data-in-app-way-out="">{t("auth.inAppWayOut")}</p>
-      <Button type="button" variant="outline" size="sm" className="min-h-11 rounded-full" data-in-app-copy="" onClick={() => void copyLink()}>
-        {t("auth.inAppCopy")}
-      </Button>
-      <p data-google-in-app="">{t("auth.googleInApp")}</p>
-    </div>
   );
 }
 

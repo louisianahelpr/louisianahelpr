@@ -4,18 +4,22 @@
  * policy). "Continue with Google" there could only fail, so in those browsers it is replaced by one line saying to open
  * the page in Safari or Chrome. Apple and email sign-up are unchanged. Every other browser keeps the Google button.
  *
- * @mutate src/components/auth/SocialAuthButtons.tsx | {isSocialInAppBrowser() ? <GoogleInAppNote /> : <SocialAuthButton provider="google" | {false ? <GoogleInAppNote /> : <SocialAuthButton provider="google"
+ * @mutate src/components/auth/SocialAuthButtons.tsx | {isSocialInAppBrowser() ? <InAppBrowserHelp /> : <SocialAuthButton provider="google" | {false ? <InAppBrowserHelp /> : <SocialAuthButton provider="google"
+ * @mutate src/components/auth/InAppBrowserHelp.tsx |       {out && ( |       {false && (
+ * @mutate src/lib/inAppBrowser.ts | url.searchParams.set("utm_source", source); | void source;
+ * @mutate src/components/auth/InAppBrowserHelp.tsx |   if (redirect) url.searchParams.set("redirect", redirect); |
  * @mutate src/lib/inAppBrowser.ts | FBAN\|FBAV\|FB_IAB\|FBIOS\|FB4A\|Instagram\| | FB_IAB\|
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn() }) }));
 vi.mock("@/lib/haptics", () => ({ hapticError: vi.fn() }));
 
 import { SocialAuthButtons } from "@/components/auth/SocialAuthButtons";
-import { isSocialInAppBrowser } from "@/lib/inAppBrowser";
+import { isSocialInAppBrowser, openInRealBrowser } from "@/lib/inAppBrowser";
+import { holdLinkSecrets, spendLinkSecret } from "@/lib/linkSecrets";
 
 const UA = {
   facebookIos: "Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/470.0.0.40.97;FBBV/601234567;FBDV/iPhone15,2;FBMD/iPhone;FBSN/iOS;FBSV/17.5;FBSS/3;FBCR/;FBID/phone;FBLC/en_US;FBOP/80]",
@@ -60,6 +64,53 @@ describe("Continue with Google inside Facebook's and Instagram's browser (11-07)
       expect(screen.getByRole("button", { name: /Continue with Apple/i })).toBeTruthy();
     });
   }
+
+  it("GRO-01: one tap opens the same page in the phone's own browser, and says where the person came from", () => {
+    const page = "https://louisianahelpr.com/signup?redirect=%2Fjobs%2Fabc";
+    expect(openInRealBrowser(page, "l.facebook.com", UA.facebookIos)).toEqual({
+      name: "Safari", href: "x-safari-https://louisianahelpr.com/signup?redirect=%2Fjobs%2Fabc&utm_source=l.facebook.com" });
+    expect(openInRealBrowser(page, null, UA.facebookAndroid)).toEqual({
+      name: "Chrome", href: "intent://louisianahelpr.com/signup?redirect=%2Fjobs%2Fabc#Intent;scheme=https;package=com.android.chrome;end" });
+    // A tagged link keeps its own tag; "direct" says nothing; a computer has no button.
+    expect(openInRealBrowser(`${page}&utm_source=group`, "facebook.com", UA.facebookIos)?.href).toMatch(/utm_source=group$/);
+    expect(openInRealBrowser(page, "direct", UA.facebookIos)?.href).not.toContain("utm_source");
+    expect(openInRealBrowser(page, null, UA.chrome)).toBeNull();
+    expect(openInRealBrowser("http://localhost/signup", null, UA.facebookIos)).toBeNull();
+  });
+
+  it("GRO-01: the button is on the page, with what to do when the tap opens nothing", () => {
+    withUa(UA.facebookIos);
+    vi.stubGlobal("location", new URL("https://louisianahelpr.com/signup"));
+    try {
+      render(<MemoryRouter><SocialAuthButtons /></MemoryRouter>);
+      const open = screen.getByRole("link", { name: "Open in Safari to use Google" });
+      expect(open.getAttribute("href")).toMatch(/^x-safari-https:\/\/louisianahelpr\.com\/signup/);
+      expect(document.querySelector("[data-in-app-way-out]")?.textContent).toMatch(/^Nothing opened\?/);
+      expect(screen.getByRole("button", { name: "Copy link" })).toBeTruthy();
+      expect(screen.queryByRole("button", { name: /Continue with Google/i })).toBeNull();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("SEQ-01: a gift card's claim goes along at the tap, and is never in the page before it", () => {
+    withUa(UA.facebookIos);
+    holdLinkSecrets("/profile?tab=gift_card&claim=fake0claim");
+    vi.stubGlobal("location", new URL(`https://louisianahelpr.com/signup?redirect=${encodeURIComponent("/profile?tab=gift_card")}`));
+    try {
+      render(<MemoryRouter><SocialAuthButtons /></MemoryRouter>);
+      const open = screen.getByRole("link", { name: "Open in Safari to use Google" });
+      expect(document.body.innerHTML).not.toContain("fake0claim");
+      open.addEventListener("click", (e) => e.preventDefault());
+      fireEvent.click(open);
+      expect(decodeURIComponent(open.getAttribute("href")!)).toContain("claim=fake0claim");
+      fireEvent.blur(open);
+      expect(document.body.innerHTML).not.toContain("fake0claim");
+    } finally {
+      vi.unstubAllGlobals();
+      spendLinkSecret("gift");
+    }
+  });
 
   it("Safari: the Google button shows as before", () => {
     withUa(UA.safari);

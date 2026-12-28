@@ -399,6 +399,9 @@ export const enScreens = {
   // FTU-0019: inside Facebook's or Instagram's browser, how to leave it (SocialAuthButtons InAppWayOut). The menu item is
   // Facebook's, not ours, so it is named unquoted (controlReachability's quoted names must be labels this app renders).
   "auth.inAppWayOut": "You’re in the Facebook or Instagram browser. For the smoothest sign-up, tap ••• and choose Open in external browser.",
+  // GRO-01: one tap out of Facebook's browser, then what to do if the tap does nothing (InAppBrowserHelp.tsx).
+  "auth.inAppOpen": "Open in {browser} to use Google",
+  "auth.inAppNothing": "Nothing opened? Tap ••• and choose Open in external browser, or copy the link.",
   "auth.inAppCopy": "Copy link",
   "auth.inAppCopied": "Link copied",
   "auth.inAppCopyFailed": "Couldn’t copy the link. Press and hold the address to copy it.",

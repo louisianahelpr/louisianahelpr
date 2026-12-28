@@ -13,6 +13,7 @@
  */
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { useJobReachNear } from "@/hooks/useJobReachNear";
 import type { CardHoldLine } from "@/lib/cardHoldRead";
 import { NO_HIRE_REFUND } from "@/lib/refundWords";
 import "@/lib/i18n/enPostJob";
@@ -54,13 +55,14 @@ export function noHireLine(cardHold: CardHoldLine | null): string {
 
 export function PaymentWhatsNext({ jobId, cardHold }: { jobId: string | null; cardHold: CardHoldLine | null }) {
   const reach = useReach(jobId);
+  const near = useJobReachNear(jobId, reach);
   const lines = [t("postJob.ret.nextApply"), t("postJob.ret.nextChoose"), noHireLine(cardHold)];
   return (
     <div className="text-left space-y-1.5" data-payment-whats-next="">
       <p className="text-ds-13 font-sans font-semibold text-foreground">{t("postJob.ret.nextTitle")}</p>
       {reach !== null && reach > 0 && (
         <p className="text-ds-12 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-payment-reach="">
-          {reach === 1 ? t("postJob.ret.nextReachOne") : t("postJob.ret.nextReach", { n: reach })}
+          {reach === 1 ? t("postJob.ret.nextReachOne") : near !== null ? t("postJob.ret.nextReachNear", { n: reach, near }) : t("postJob.ret.nextReach", { n: reach })}
         </p>
       )}
       <ol className="list-decimal pl-5 space-y-1 text-ds-12 font-sans leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>

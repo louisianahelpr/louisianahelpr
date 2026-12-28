@@ -331,6 +331,9 @@ const UNREACHABLE: Allowlist = {
   get_job_match_reach: {
     feature_disabled: { reason: "no message exists at this site: useJobReach runs only while job_reach is on, and any error leaves the reach line out (a mid-session switch-off is expected and silent)." },
   },
+  get_job_match_reach_near: {
+    feature_disabled: { reason: "no message exists at this site: useJobReachNear asks only once get_job_match_reach answered above 0, and any error leaves the within-30-miles words out." },
+  },
   get_applicant_category_counts: {
     feature_disabled: { reason: "no message exists at this site: useApplicantCategoryCounts runs only while applicant_proof is on, and any error leaves the proof line out." },
   },

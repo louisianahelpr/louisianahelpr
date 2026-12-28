@@ -4,7 +4,7 @@ import { unwrap } from "@/lib/supabaseResult";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { categoriesMatchingSearch, skillChipLabel, type JobCategory } from "@/lib/jobCategories";
-import type { DirectoryHelpr, DirectoryStats } from "@/pages/helprs/findHelprsModel";
+import { namedHelprs, type DirectoryHelpr, type DirectoryStats } from "@/pages/helprs/findHelprsModel";
 
 /** FTU-0193: how many Helprs /search lists; "See all" opens Find a Helpr on the same skill. */
 const HELPR_HITS_MAX = 3;
@@ -49,7 +49,7 @@ export function useHelprHits(q: string) {
       const res = await supabase.rpc("find_helprs", { p_skill: skill ?? undefined, p_limit: HELPR_HITS_MAX });
       // A build ahead of its migration lists no Helprs rather than failing the whole search.
       if (isMissingRpcNamed(res.error, "find_helprs")) return [];
-      const helprs = (unwrap(res) ?? []) as DirectoryHelpr[];
+      const helprs = namedHelprs((unwrap(res) ?? []) as DirectoryHelpr[]);
       if (helprs.length === 0) return [];
       const rows = (unwrap(await supabase.rpc("get_public_profile_stats", { p_user_ids: helprs.map((h) => h.user_id) })) ?? []) as DirectoryStats[];
       const stats = new Map(rows.map((r) => [r.user_id, r] as const));

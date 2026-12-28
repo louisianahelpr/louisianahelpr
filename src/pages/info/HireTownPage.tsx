@@ -26,6 +26,7 @@ import { optionalLazy } from "@/lib/optionalLazy";
 import { TownPhoto } from "@/pages/info/hireTown/TownPhoto";
 
 /** V-154: the town's Helprs for this service (count, three cards, See all), loaded after the page's own words. */
+const TellUsNeed = optionalLazy(() => import("@/components/jobs/TellUsNeed"), "TellUsNeed");
 const TownHelprs = optionalLazy(() => import("@/pages/info/hireTown/TownHelprs"), "TownHelprs");
 
 /** F063: the town page's column, and its header's (the column plus the shell's side padding at each breakpoint). */
@@ -163,6 +164,8 @@ function TownPage({ service, town }: { service: TownPageService; town: TownPageT
         <Suspense fallback={null}>
           <TownHelprs skill={skillChipLabel(service.category as JobCategory)} town={town.name} onListed={setListed} />
         </Suspense>
+        {/* GRO-12: three boxes for someone who does not know how to post it; its line's height is held while it loads. */}
+        <div className="min-h-11"><Suspense fallback={null}><TellUsNeed key={town.slug} town={town.name} left /></Suspense></div>
         <section aria-labelledby="town-how" className="space-y-3">
           <h2 id="town-how" className="text-ds-17 font-semibold" style={ink}>{wordInLang("pub.town.how", "How it works")}</h2>
           <ol className="space-y-3">

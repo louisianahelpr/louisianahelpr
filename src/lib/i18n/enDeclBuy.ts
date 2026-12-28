@@ -152,7 +152,7 @@ export const enDeclBuy = {
   "dbuy.co.noHelprRefund": "If no Helpr takes it in 2 days, what you paid for delivery comes back.",
   // FTUD-4: Helpr delivery is in Louisiana only, and a long trip is said before paying.
   "dbuy.co.laOnly": "Helpr delivery is in Louisiana only.",
-  "dbuy.co.longTrip": "Helprs rarely take trips this long. Shipping or pickup is faster.",
+  "dbuy.co.longTrip": "This is a long trip, so a Helpr may not take it. Picking it up yourself is the surer way.",
   "dbuy.co.noPorch": "The seller asked buyers to meet at their home for this order, so porch pickup isn't available.",
   "dbuy.co.sellerGets": "The seller gets the full {amount}.",
   "dbuy.co.sellerGetsSd": "The seller gets the full {amount} and the {rate} delivery.",

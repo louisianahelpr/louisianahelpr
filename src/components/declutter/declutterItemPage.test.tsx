@@ -367,7 +367,7 @@ describe("the photo-first Declutter item page", () => {
       return el as HTMLElement;
     });
     // Owner mockup 11-01: the line sits under the two buttons, inside their card.
-    expect(line.querySelector("p")?.textContent).toBe("Want it delivered? A local driver can bring it to you for $50.");
+    expect(line.querySelector("p")?.textContent).toBe("Want it delivered? Ask for a local Helpr at checkout, $50.");
     const rows = [...line.querySelectorAll("[data-delivery-size]")].map((r) => r.textContent);
     expect(rows).toEqual([
       "Small or medium (fits in a car)$5",
@@ -1428,7 +1428,7 @@ describe("fix queue Q1-16: the item page for guests and buyers", () => {
       expect(el).not.toBeNull();
       return el as HTMLElement;
     });
-    expect(line.querySelector("p")?.textContent).toBe("Want it delivered? A local driver can bring it to you for $50.");
+    expect(line.querySelector("p")?.textContent).toBe("Want it delivered? Ask for a local Helpr at checkout, $50.");
     expect(line.querySelector("[aria-current='true']")?.getAttribute("data-delivery-size")).toBe("large");
     first.unmount();
     state.item = { ...ITEM, price_cents: 0, current_price_cents: 0, live_at: new Date(Date.now() - 60_000).toISOString() };

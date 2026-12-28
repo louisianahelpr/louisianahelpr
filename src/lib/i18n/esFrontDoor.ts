@@ -377,6 +377,11 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.ban.replyByEmail": "Nuestra respuesta le llega por correo a la dirección de su cuenta.",
   // FTU-0002 (12-8).
   "fd.pend.confirmedInApp": "Correo confirmado. Ya inició sesión.",
+  "fd.pend.codeLabel": "O escriba el código del correo",
+  "fd.pend.codeButton": "Confirmar",
+  "fd.pend.codeUsedLead": "¿Ya tocó el enlace?",
+  "fd.pend.codeWrong": "Ese código no funcionó. Revise los números. Si recibió más de un correo, use el más reciente.",
+  "fd.pend.codeClosed": "Son demasiados intentos. Toque Reenviar abajo para recibir otro correo y escriba ese código.",
   "fd.sup.subjectPh": "Unas palabras, como: No me ha llegado mi pago",
   "fd.sup.ai.region": "Respuesta sugerida",
   "fd.sup.ai.notSent": "Su mensaje todavía no se ha enviado.",

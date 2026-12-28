@@ -29,7 +29,7 @@
  * @mutate src/components/job-card/postedHiddenCounts.ts |     if (!postedCardCanHide(j, pending)) continue; |
  * @mutate src/components/job-card/postedHiddenCounts.ts |     out.all = Math.max(0, (out.all ?? 0) - 1); |
  * @mutate src/components/job-card/postedLeanFirst.tsx | leanFirstCounts(shown, posted.partial) | leanFirstCounts(posted.counts, posted.partial)
- * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (noTown) out.push("town"); |
+ * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (noTown) out.unshift("town"); |
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx | ${onBoost ? "Share the link or boost it" : "Share the link"} | Share the link or boost it
  * @mutate src/pages/jobs/appliedJobCard/steps/EnRouteStep.tsx |         canSayLate ? <JobActionChip | false ? <JobActionChip
  * @mutate src/components/job-card/RunningLateSheet.tsx | an alert right away saying you're about {minutes} minutes late. | an alert right away with your new arrival time.
@@ -318,17 +318,17 @@ describe("Q4-22", () => {
     cleanup();
     const e = en as Record<string, string>;
     const s = es as Record<string, string>;
-    expect(e["home.gs.town"]).toBe("Add your town so we show what's near you.");
+    expect(e["home.gs.town"]).toBe("Add your ZIP so we show what's near you.");
     expect(s["home.gs.town"]).toBeTruthy();
 
     // Get started: the town step only for a member with none (never a step that is already done).
-    expect(guideSteps([], true, false, true)).toEqual(["apply", "skills", "list", "post", "photo", "town"]);
+    expect(guideSteps([], true, false, true)).toEqual(["town", "apply", "skills", "list", "post", "photo"]); // GRO-06: asked first
     expect(guideSteps([], true, false, false)).not.toContain("town");
     render(wrap(<GetStartedGuide userId="t1" fresh declutterOpen hasPhoto={false} alertsOff={false} noTown />));
     const card = await screen.findByTestId("get-started");
     expect(card.textContent).toContain("0 of 6");
     const step = card.querySelector('[data-checklist-step="town"]')!;
-    expect(step.textContent).toContain("Add your town so we show what's near you.");
+    expect(step.textContent).toContain("Add your ZIP so we show what's near you.");
     expect(step.hasAttribute("data-done")).toBe(false);
     cleanup();
     render(wrap(<GetStartedGuide userId="t2" fresh declutterOpen hasPhoto={false} alertsOff={false} />));

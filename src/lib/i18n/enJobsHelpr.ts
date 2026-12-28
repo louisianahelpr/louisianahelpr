@@ -259,6 +259,16 @@ export const enJobsHelpr = {
   "jh.sent.thenPaid": "Then you're paid {when}",
   "jh.sent.gotIt": "Got it",
   "jh.sent.seeWorking": "See it in Working",
+  // GRO-14 (12-28): asked once after applying, of a member with no skill picked (ShowMeForThis.tsx).
+  "jh.show.ask": "Show you on Find a Helpr under {skill}? People would see your first name and last initial, photo, town and reviews.",
+  "jh.show.doneNoName": "Saved. You’ll show on Find a Helpr once your name is in your profile.",
+  "jh.show.addName": "Add your name",
+  "jh.show.yes": "Yes, show me",
+  "jh.show.saving": "Saving…",
+  "jh.show.done": "You’re on Find a Helpr under {skill}. You can change it in your profile.",
+  "jh.show.failed": "That didn’t save. Try again, or add it in your profile.",
+  "jh.show.pickLead": "Want people to find you too?",
+  "jh.show.pickLink": "Pick what you can do",
   "jh.sent.noteWithheld": "Your note wasn't included: it looked like contact or payment details, which can't be shared before a job is confirmed. They see your application without it.",
   // V-101 (fix queue 12-03 Q4-35): the map key says what a numbered circle is.
   "jh.mapKeyClusters": "A number means a few jobs close together.",

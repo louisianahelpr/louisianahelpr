@@ -480,6 +480,20 @@ export const enPublic = {
   "pub.job.insuredBody": "It's open, but only Helprs with a checked license and insurance can see it and apply. Have both? Add them to your profile.",
   "pub.job.addLicense": "Add a license",
   "pub.helprs.neighbor": "A neighbor",
+  // GRO-12 / GRO-14 (audit 12-27): on Find a Helpr and on the town pages.
+  "pub.tell.lead": "Not sure how to post it?",
+  "pub.tell.open": "Tell us what you need",
+  "pub.tell.body": "A real person reads it and helps you post the job. You set the price.",
+  "pub.tell.what": "What do you need done?",
+  "pub.tell.town": "Your town",
+  "pub.tell.contact": "Your phone or email",
+  "pub.tell.next": "Next",
+  "pub.tell.notSent": "Nothing is sent yet. You check it on the next page.",
+  "pub.helprs.applied": "{n} {who}{where} have applied for this kind of work. Post the job and they can apply.",
+  "pub.helprs.appliedAny": "{n} {who}{where} have applied for jobs. Post yours and they can apply.",
+  "pub.helprs.appliedMore": "more neighbors",
+  "pub.helprs.appliedWho": "neighbors",
+  "pub.helprs.appliedIn": " in {town}",
 } as const;
 
 addEnglish(enPublic);

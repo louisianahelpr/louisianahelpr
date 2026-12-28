@@ -62,6 +62,7 @@ import path from "node:path";
 const state = {
   job: null as JobPageRow | null,
   reach: null as number | null,
+  near: null as number | null,
   party: false,
   applicants: { total: 0, pending: 0 } as { total: number; pending: number; noShowAt?: string | null },
   /** Audit 11-21 (G5): the applicants read failed. */
@@ -192,6 +193,8 @@ vi.mock("@/hooks/usePendingSaveConsumer", () => ({ usePendingSaveConsumer: () =>
 vi.mock("@/hooks/useJobRef", () => ({ useJobRef: () => undefined }));
 // Board 184: the reach read is a hidden-switch RPC; the tests set it through state.reach.
 vi.mock("./useJobReach", () => ({ useJobReach: () => state.reach }));
+// GRO-03: how many of them are within 30 miles (src/test/reachNearIsHonest.test.tsx holds the read itself).
+vi.mock("@/hooks/useJobReachNear", () => ({ useJobReachNear: () => state.near }));
 // FTU-0359: the page's Save bookmark reads the viewer's saved list (savedJobIds.ts); none saved here.
 vi.mock("@/hooks/usePosterWroteFirst", async (orig) => ({ ...(await orig<typeof import("@/hooks/usePosterWroteFirst")>()), usePosterWroteFirst: () => false })); // JOB-161
 vi.mock("./savedJobIds", () => ({ fetchSavedJobIds: async () => [] }));
@@ -1330,7 +1333,16 @@ describe("/jobs/:id for a signed-in member", () => {
 });
 
 describe("board 57: the poster's open job with no applicants", () => {
-  beforeEach(() => { state.party = false; state.applicants = { total: 0, pending: 0 }; state.reach = null; });
+  beforeEach(() => { state.party = false; state.applicants = { total: 0, pending: 0 }; state.reach = null; state.near = null; });
+
+  // @mutate src/pages/jobs/jobPage/NoApplicantsYet.tsx | near !== null ? t("jobPage.sentToNear", { n: reach, near }) | false ? ""
+  it("GRO-03: says how many of them are within 30 miles, when that is known", async () => {
+    state.job = row({ customer_id: ME });
+    state.reach = 217;
+    state.near = 1;
+    renderPage();
+    expect(await screen.findByText(/^Sent to 217 Helprs so far\. Within 30 miles: 1\. We'll tell you when someone applies\.$/)).toBeTruthy();
+  });
 
   // Board 184: with the reach known and above 0, the page says how many were already told (a floor).
   it("board 184: 'Sent to N Helprs so far.' when the alerts went out; nothing new at 0 or unknown", async () => {

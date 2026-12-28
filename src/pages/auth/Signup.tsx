@@ -21,6 +21,7 @@ import { isCaptchaError } from "@/lib/turnstile";
 import { peekJobIntent, peekSignupRedirectItem, peekSignupRedirectJob, signupSubtitle } from "@/lib/jobIntent";
 import { peekSignupResume } from "@/lib/signupResume";
 import { useSignupEntry } from "./signup/useSignupEntry";
+import { noteSignupStopped, type SignupStop } from "./signup/signupStopped";
 import { hapticMedium, hapticSuccess, hapticError } from "@/lib/haptics";
 import {
   SIGNUP_COOLDOWN_MS,
@@ -98,10 +99,9 @@ const Signup = () => {
   // Every other refusal of "Create account" (audit 11-23: they were toasts gone in under 3 s), shown in a box right
   // above the button until the next try. The password's own reasons stay under its field (serverPasswordError).
   const [formError, setFormError] = useState<string | null>(null);
-  const refuse = (words: string, field?: string) => {
+  const refuse = (words: string, field: SignupStop) => {
     setFormError(words);
-    // The one form's refusals stay on the funnel (this was step 2's validation event).
-    if (field) track(AhaEvent.SignupStepValidationFailed, { step: 1, error_fields: [field], ...ppoTrackingProps() });
+    noteSignupStopped([field]);
     return false;
   };
 
@@ -206,6 +206,7 @@ const Signup = () => {
       const secsLeft = Math.ceil((SIGNUP_COOLDOWN_MS - elapsed) / 1000);
       hapticError();
       setFormError(t("signup.pleaseWait", { seconds: secsLeft }));
+      noteSignupStopped(["wait"]);
       setLoading(false);
       return;
     }
@@ -215,6 +216,7 @@ const Signup = () => {
       const pwnedCount = await checkPasswordPwned(password);
       if (pwnedCount !== null && pwnedCount > 0) {
         setServerPasswordError(t("signup.passwordPwned", { count: pwnedCount.toLocaleString() }));
+        noteSignupStopped(["passwordLeaked"]);
         captureLead(email); // ONE "finish signing up" reminder (owner 2026-10-09); never blocks
         setLoading(false);
         return;
@@ -378,6 +380,7 @@ const Signup = () => {
       // the breadcrumb a bug report depends on.
       // AUD31-53: a server refusal of the password (weak_password: a leaked one, or a rule the client's list does
       // not know) shows its reason under the password field, never as a raw toast.
+      noteSignupStopped([isWeakPasswordError(err) ? "passwordRefused" : "server"]);
       if (isWeakPasswordError(err)) {
         // HSU-01: the rules the server names join the page's own, and the line says only what this password lacks.
         learnPasswordRules(err);

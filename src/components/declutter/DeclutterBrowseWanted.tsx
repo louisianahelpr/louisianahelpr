@@ -76,6 +76,38 @@ export function NothingForSaleActions({ guest }: { guest: boolean }) {
   );
 }
 
+/** GRO-17: an item this far or closer is "near" for the line below (the widest distance choice in Filters). */
+const NEAR_MILES = 50;
+
+/** The closest item's miles, whatever is listed first (a paid bump leads the list from any distance). Null: none known. */
+export function closestMiles(rows: readonly { miles?: number | null }[]): number | null {
+  const known = rows.flatMap((r) => (typeof r.miles === "number" ? [r.miles] : []));
+  return known.length > 0 ? Math.min(...known) : null;
+}
+
+/**
+ * GRO-17: a shopper in Shreveport typed their ZIP and got 269 items, all about 200 miles away, with nothing saying that
+ * none are near. With a place known, no search or filter on, and the closest item past NEAR_MILES, the page says so
+ * first, with the one thing that helps: ask for what they want. The list below is unchanged (closest first).
+ */
+export function DeclutterNoneNear({ closest, filtered, guest }: { closest: number | null | undefined; filtered: boolean; guest: boolean }) {
+  const wanted = useFeature("declutter_wanted");
+  const { t } = useLanguage();
+  const ask = guest ? viaSignup(WANTED_POST_PATH) : WANTED_POST_PATH;
+  if (filtered || closest === null || closest === undefined || closest <= NEAR_MILES) return null;
+  return (
+    <div data-none-near="" role="status" className="space-y-1 rounded-2xl border border-border p-3">
+      <p className="text-ds-15 font-semibold">{t("decl.noneNear.title", { miles: NEAR_MILES })}</p>
+      <p className="text-ds-13 text-muted-foreground">{t("decl.noneNear.closest", { miles: Math.round(closest) })}</p>
+      {(guest || wanted) && (
+        <Link to={ask} data-none-near-ask="" className="link-standard inline-flex min-h-11 items-center text-ds-13 font-semibold text-foreground">
+          {t("decl.postWanted")}
+        </Link>
+      )}
+    </div>
+  );
+}
+
 /**
  * DEC-032: on a phone the map replaces the list, so a search or filter that matches nothing needs the list's own ways
  * out beside "No items on the map here." (Show all, the near-spelling search, Wanted).

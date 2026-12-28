@@ -92,7 +92,8 @@ describe("owner 11-09: the finished job is a card in the Jobs section, not a blo
     await screen.findByTestId("landing-fresh-declutter-spot");
     expect(screen.getByText(NO_JOBS_DECLUTTER_SHELL.title)).toBeTruthy();
     expect(screen.queryByTestId("landing-live-jobs")).toBeNull();
-    expect(screen.queryByText(/No open jobs right now/)).toBeNull();
+    // GRO-18: the words are the grid's own line now, said once, never a card of their own.
+    expect(screen.getAllByText(/No open jobs right now/).map((el) => el.hasAttribute("data-landing-browse-line"))).toEqual([true]);
     // With jobs, the Jobs section draws as before (inventory floor: the swap is only for the empty answer).
     cleanup();
     forgetRecentLiveJobs();

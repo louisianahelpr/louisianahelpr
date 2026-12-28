@@ -2,6 +2,7 @@ import { WhatNextSheet } from "@/components/whatNext/WhatNextSheet";
 import { jobDayLabel } from "@/lib/jobDateWindow";
 import { seriesSummary } from "@/lib/format";
 import type { EnrichedJob } from "@/components/dashboard/types";
+import { ShowMeForThis } from "@/components/dashboard/ShowMeForThis";
 import { JobPriceTakeHome } from "@/components/dashboard/helprTakeHome";
 import { STANDARD_PAYOUT_DAYS_AFTER_APPROVAL, STANDARD_PAYOUT_PHRASE } from "../../../supabase/functions/_shared/escrowTiming";
 import { getLang } from "@/lib/i18n/language";
@@ -108,6 +109,7 @@ export function ApplicationSentDialog({
           {w("jh.sent.noteWithheld", "Your note wasn't included: it looked like contact or payment details, which can't be shared before a job is confirmed. They see your application without it.")}
         </p>
       ) : null}
+      {sent && <ShowMeForThis key={sent.jobId} category={sent.job?.category} />}
     </WhatNextSheet>
   );
 }

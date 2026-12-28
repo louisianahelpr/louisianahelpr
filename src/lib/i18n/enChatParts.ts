@@ -129,6 +129,22 @@ export const enChatParts = {
   "cp.ot.leak.directPay": "Asking to pay outside Helpr",
   "cp.ot.leak.call": "Asking to call",
   "cp.ot.updating": "Updating\u2026",
+  // MNO-16 (messages audit 12-27): report and block in the order, pickup and delivery chats (TalkSafety.tsx).
+  "cp.ts.options": "Chat options",
+  "cp.ts.report": "Report",
+  "cp.ts.reportAria": "Report this message",
+  "cp.ts.thisPerson": "this person",
+  "cp.ts.block": "Block this person",
+  "cp.ts.blockTitle": "Block this person?",
+  "cp.ts.blockBody": "You won't be able to message each other. An order that's already paid still goes ahead.",
+  "cp.ts.blockBodyDelivery": "Neither of you will be able to write in this chat, not even to the third person in it. They still can. The delivery still goes ahead, and our team can help if you need something for it.",
+  "cp.ts.blockUnpaid": "A sale between you that isn't paid yet ends now. If you're the seller, that counts as a Declutter strike for you.",
+  "cp.ts.blockedDelivery": "Blocked. You can't write in this chat now.",
+  "cp.ts.shut": "This chat is closed. Need help with this order?",
+  "cp.ts.blockYes": "Block",
+  "cp.ts.blocking": "Blocking\u2026",
+  "cp.ts.cancel": "Cancel",
+  "cp.ts.blocked": "Blocked. This chat is closed now.",
 } as const;
 
 addEnglish(enChatParts);

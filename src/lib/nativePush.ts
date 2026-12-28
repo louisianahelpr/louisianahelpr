@@ -19,6 +19,8 @@ import { isNativePlatform } from "@/lib/nativeInit";
 import { supabase } from "@/integrations/supabase/client";
 import { track, AhaEvent } from "@/lib/analytics";
 import { report } from "@/lib/errorLogger";
+import { loadModule } from "@/lib/loadModule";
+import { sendersOwnWords } from "../../supabase/functions/_shared/messageAlert";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { usePermissionRationale } from "@/hooks/usePermissionRationale";
 import {
@@ -337,6 +339,12 @@ export function useNativePushSetup() {
           });
           const link = notification.data?.link;
           const hasInternalLink = typeof link === "string" && link.startsWith("/");
+          // MNO-27 (messages audit 12-27): the message is already on screen in the chat being read, so a pop-up over that
+          // chat only covers it. The website's toast asks the same question (arrivalGate.ts).
+          if (hasInternalLink && (link as string).startsWith("/messages?")) {
+            const gate = await loadModule(() => import("@/components/notificationPanel/arrivalGate"));
+            if (gate?.isOpenChatLink(link as string)) return;
+          }
           // Append ?ref=notif so we can attribute sessions that open a job
           // from a foreground-toast "View" tap (same attribution path as a
           // background-tap open). captureJobRef validates the token before
@@ -349,7 +357,8 @@ export function useNativePushSetup() {
           const [{ t, getLang }, { noticeInSpanish }] = await Promise.all([
             import("@/lib/i18n/language"), import("@/lib/i18n/noticeEs"), import("@/lib/i18n/enNotifications"),
           ]);
-          const say = (text: string | undefined) => (text && getLang() === "es" ? noticeInSpanish(text) : text);
+          const theirs = sendersOwnWords(hasInternalLink && (link as string).startsWith("/messages?"), notification.title);
+          const say = (text: string | undefined) => (text && getLang() === "es" ? noticeInSpanish(text, theirs) : text);
           // IPH-08: with the Face ID lock up it waits, and shows once the app is open again.
           whenAppUncovered(() => {
             toast(say(notification.title) || t("notif.toastNew"), {

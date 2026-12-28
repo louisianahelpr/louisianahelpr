@@ -6,8 +6,9 @@
  * server in English (phase 2).
  *
  * @mutate src/components/NotificationPanelView.tsx |           title={t("notif.title")} |           title="Notifications"
- * @mutate src/components/NotificationPanelView.tsx |               { key: "all", label: t("notif.all") }, |               { key: "all", label: "All" },
- * @mutate src/components/NotificationPanelView.tsx | <BellRing className="w-4 h-4" /> {pushBlocked ? t("notif.pushOffRow") : t("notif.turnOnPush")} | <BellRing className="w-4 h-4" /> Turn on push notifications
+ * @mutate src/components/NotificationPanelView.tsx | <BellRing className="w-4 h-4" /> {pushBlocked ? t("notif.pushOffRow") : turnOnWords} | <BellRing className="w-4 h-4" /> Turn on push notifications
+ * @mutate src/components/NotificationPanelView.tsx |         { key: "unread", label: t("notif.unread"), count: unreadCount }, |         { key: "unread", label: "Unread", count: unreadCount },
+ * @mutate src/components/NotificationPanelView.tsx |   const turnOnWords = isWebDesktop ? t("notif.turnOnPushHere") : t("notif.turnOnPush"); |   const turnOnWords = "Turn on push notifications";
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

@@ -21,6 +21,9 @@ import { offJobToast, fetchOffJobState } from "@/lib/offJobGate";
 import { classifySendRefusal } from "@/lib/messageSendRefusal";
 import { ADMIN_SEND_TEAM_MESSAGE_CODES, isTeamThreadKey, normalizeMessageRow, teamUserIdFromKey } from "@/lib/teamThread";
 import { report } from "@/lib/errorLogger";
+import { uploadMessageAttachment, uploadVoiceNote } from "@/lib/messageAttachments";
+import type { SendAttachment } from "@/components/richMessageInput/types";
+import { applyUnsentChange, dropUnsent, isSendingHere, isUnsent, keepUnsent, startSending, stopSending, unsentFile } from "./unsent";
 import { codeNamedIn, loadAdminRpcErrorCopy, rpcErrorMessage } from "@/lib/lifecycleErrors";
 import {
   deletedAccountNotice,
@@ -131,20 +134,81 @@ export function createSendHandlers({
     if (!matched) loadConversations(userId);
   };
 
+  /** One waiting message's new state: on its bubble, and in what this browser keeps (unsent.ts), so Back or a refresh
+   *  finds it as it is. */
+  const setStatus = (optimistic: Message, state: Pick<Message, "sendStatus" | "failReason">) => {
+    const next = { ...optimistic, failReason: undefined, ...state };
+    // F6: only a bubble still waiting; once the live copy arrived, a lost answer must not turn it into "Not sent".
+    setMessages((prev) => prev.map((m) => (m.clientId === optimistic.clientId && m.sendStatus ? { ...m, failReason: undefined, ...state } : m)));
+    keepUnsent(next);
+  };
+
+  /** MNO-05: "Not sent" with Try again on the bubble. A pop-up only when that chat is not on screen: over the chat it
+   *  covered the very bubble to tap. */
+  const notSent = (optimistic: Message) => {
+    // Delivered after all (its live copy came), or its chat was blocked or deleted meanwhile: nothing to say.
+    if (!isUnsent(optimistic.sender_id, optimistic.clientId)) return;
+    setStatus(optimistic, { sendStatus: "failed" });
+    const open = activeConvoRef.current;
+    const onScreen = !!open && open.jobId === optimistic.job_id && (isTeamThreadKey(open.jobId) || open.otherUserId === optimistic.receiver_id);
+    if (!onScreen) toast.error(t("msg.sendFailed"));
+  };
+
+  /**
+   * MNO-23: the photo, PDF or voice note goes up as part of the send, so a failed upload is a failed message (kept, with
+   * Try again) and never a lost one. Null when the message cannot go on now; its bubble already says why.
+   */
+  const uploadFirst = async (optimistic: Message): Promise<Message | null> => {
+    if (!optimistic.attachment_mime || optimistic.attachment_url || !optimistic.clientId) return optimistic;
+    const file = await unsentFile(optimistic.sender_id, optimistic.clientId);
+    if (!file) {
+      setStatus(optimistic, { sendStatus: "refused", failReason: "file_gone" });
+      return null;
+    }
+    let up: Awaited<ReturnType<typeof uploadMessageAttachment>>;
+    try {
+      up = file.voice
+        ? await uploadVoiceNote(file.blob, file.mime, optimistic.job_id, optimistic.sender_id)
+        : await uploadMessageAttachment(new File([file.blob], file.name, { type: file.mime }), optimistic.job_id, optimistic.sender_id);
+    } catch (err) { // A picture this browser cannot open: kept, and the reason goes to our log, never to the member.
+      up = { error: err instanceof Error ? err.message : String(err) };
+    }
+    if ("error" in up) {
+      report(new Error(`Chat attachment not uploaded: ${up.error}`), { severity: "warning", tags: { source: "sendHandlers.upload" } });
+      hapticError();
+      notSent(optimistic);
+      return null;
+    }
+    const ready: Message = { ...optimistic, attachment_url: up.path, attachment_mime: up.mime, attachment_size: up.size };
+    setMessages((prev) => prev.map((m) => (m.clientId === ready.clientId ? { ...m, attachment_url: up.path, attachment_size: up.size } : m)));
+    keepUnsent(ready); // a retry after this uploads nothing twice
+    return ready;
+  };
+
   // Performs the actual insert for one optimistic message and reconciles
   // its bubble with the server row (or marks it failed). Shared by the
   // first-attempt send path and the retry path so both stay in sync.
-  const dispatchMessage = async (optimistic: Message) => {
+  const dispatchMessage = async (message: Message) => {
+    if (isSendingHere(message.clientId)) return;
+    startSending(message.clientId);
+    try {
+      const ready = await uploadFirst(message);
+      if (ready) await insertMessage(ready);
+    } catch (err) { // Nothing may leave a bubble on "Sending…" for good.
+      report(err, { tags: { source: "sendHandlers.dispatchMessage" } });
+      notSent(message);
+    } finally {
+      stopSending(message.clientId);
+    }
+  };
+
+  const insertMessage = async (optimistic: Message) => {
     // Q262: a thread whose other party deleted their account has no receiver
     // (messages.receiver_id ON DELETE SET NULL). There is nobody to deliver to,
     // so refuse locally instead of sending a row the INSERT policy rejects.
     const receiverId = optimistic.receiver_id;
     if (receiverId === null) {
-      setMessages((prev) =>
-        prev.map((m) =>
-          m.clientId === optimistic.clientId ? { ...m, sendStatus: "refused" } : m,
-        ),
-      );
+      setStatus(optimistic, { sendStatus: "refused" });
       hapticError();
       toast.error(deletedAccountNotice());
       return;
@@ -221,15 +285,7 @@ export function createSendHandlers({
         // AUD31-42: no toast. At 375 the bottom toast sat on the refused bubble
         // and its label; the bubble's own sentence-case label (REFUSAL_BUBBLE_LABEL)
         // says why, right where the member is looking.
-        setMessages((prev) =>
-          prev.map((m) =>
-            m.clientId === optimistic.clientId
-              ? refusal.retryable
-                ? { ...m, sendStatus: "failed", failReason: refusal.kind }
-                : { ...m, sendStatus: "refused", failReason: refusal.kind }
-              : m,
-          ),
-        );
+        setStatus(optimistic, { sendStatus: refusal.retryable ? "failed" : "refused", failReason: refusal.kind });
         return;
       }
       // Thread closed — 24h after completion, or immediately on cancellation
@@ -252,11 +308,7 @@ export function createSendHandlers({
       ) {
         toast.error(deletedAccountToast());
         setActiveConvo?.((prev) => flipToDeletedAccountThread(prev, optimistic.job_id, receiverId));
-        setMessages((prev) =>
-          prev.map((m) =>
-            m.clientId === optimistic.clientId ? { ...m, sendStatus: "refused" } : m,
-          ),
-        );
+        setStatus(optimistic, { sendStatus: "refused" });
         // The inbox regroups this thread under the job's deleted-account row.
         loadConversations(userId!);
         return;
@@ -297,11 +349,7 @@ export function createSendHandlers({
           setActiveConvo?.((prev) => (prev ? patch(prev) : prev));
           // `refused`, not `failed`: the bubble keeps the text but offers no
           // tap-to-retry, because a retry into a closed thread cannot work.
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.clientId === optimistic.clientId ? { ...m, sendStatus: "refused" } : m,
-            ),
-          );
+          setStatus(optimistic, { sendStatus: "refused" });
           return;
         }
         const rlsRefusal = /row-level security/i.test(
@@ -323,11 +371,7 @@ export function createSendHandlers({
                 ? { ...prev, offJobState: offJob }
                 : prev,
             );
-            setMessages((prev) =>
-              prev.map((m) =>
-                m.clientId === optimistic.clientId ? { ...m, sendStatus: "refused" } : m,
-              ),
-            );
+            setStatus(optimistic, { sendStatus: "refused" });
             return;
           }
         }
@@ -363,20 +407,11 @@ export function createSendHandlers({
               ? { ...prev, recipientRestricted: true }
               : prev,
           );
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.clientId === optimistic.clientId ? { ...m, sendStatus: "refused" } : m,
-            ),
-          );
+          setStatus(optimistic, { sendStatus: "refused" });
           return;
         }
       }
-      toast.error(t("msg.sendFailed"));
-      setMessages((prev) =>
-        prev.map((m) =>
-          m.clientId === optimistic.clientId ? { ...m, sendStatus: "failed" } : m,
-        ),
-      );
+      notSent(optimistic);
       return;
     }
 
@@ -395,17 +430,10 @@ export function createSendHandlers({
     // Reconcile: swap the optimistic bubble for the confirmed server row.
     // If the realtime echo raced ahead and already appended the real row,
     // drop the optimistic placeholder instead of leaving a duplicate.
-    setMessages((prev) => {
-      const realAlreadyPresent = prev.some(
-        (m) => m.id === data.id && m.clientId === undefined,
-      );
-      if (realAlreadyPresent) {
-        return prev.filter((m) => m.clientId !== optimistic.clientId);
-      }
-      return prev.map((m) =>
-        m.clientId === optimistic.clientId ? { ...data, clientId: optimistic.clientId } : m,
-      );
-    });
+    // applyUnsentChange does it, for this page and (through dropUnsent) for one opened since.
+    const row = { ...data, clientId: undefined };
+    setMessages((prev) => applyUnsentChange(prev, { clientId: optimistic.clientId, settled: row }));
+    if (optimistic.clientId) dropUnsent(optimistic.sender_id, optimistic.clientId, row);
     // Refresh the conversation list so the sender's own thread re-sorts.
     loadConversations(userId!);
   };
@@ -461,18 +489,11 @@ export function createSendHandlers({
       // Q1883: final is read from the RPC's own codes, not from the copy, so a refusal stays final when the
       // admin copy chunk failed to load (copy null; loadAdminRpcErrorCopy reports that).
       const closed = copy !== null || (teamUser !== optimistic.sender_id && codeNamedIn(ADMIN_TEAM_SEND_CODES, error) !== null);
-      toast.error(refusal?.toast ?? copy ?? t("msg.sendFailedToast"));
-      setMessages((prev) =>
-        prev.map((m) =>
-          m.clientId === optimistic.clientId
-            ? refusal
-              ? refusal.retryable
-                ? { ...m, sendStatus: "failed", failReason: refusal.kind }
-                : { ...m, sendStatus: "refused", failReason: refusal.kind }
-              : { ...m, sendStatus: closed ? "refused" : "failed" }
-            : m,
-        ),
-      );
+      const words = refusal?.toast ?? copy;
+      if (words) toast.error(words);
+      if (refusal) setStatus(optimistic, { sendStatus: refusal.retryable ? "failed" : "refused", failReason: refusal.kind });
+      else if (closed) setStatus(optimistic, { sendStatus: "refused" });
+      else notSent(optimistic);
       return;
     }
     reconcileSent(optimistic, normalizeMessageRow(data), alreadyLanded);
@@ -485,7 +506,7 @@ export function createSendHandlers({
   // so they don't silently lose what they wrote.
   const sendMessage = async (
     content: string,
-    attachment?: { path: string; mime: string; size: number; duration?: number },
+    attachment?: SendAttachment,
     replyToId?: string | null,
     opts?: { isLocationShare?: boolean },
   ): Promise<boolean> => {
@@ -559,8 +580,18 @@ export function createSendHandlers({
       clientId,
       sendStatus: "sending",
     };
-    setMessages((prev) => [...prev, optimistic]);
-    scrollToBottom();
+    // MNO-05: written down before anything can go wrong. From here it is on its way, sent, or "Not sent" with Try again.
+    const { file, name } = attachment ?? {};
+    keepUnsent(optimistic, activeConvo, file && attachment
+      ? { blob: file, name: name ?? "attachment", mime: attachment.mime, duration: attachment.duration, voice: attachment.voice }
+      : undefined);
+    // MNO-01/04: a send that finished its upload after another chat was opened still goes to its own person (activeConvo
+    // here is the chat Send was tapped in), and its bubble never shows in the chat on screen now.
+    const onScreen = activeConvoRef.current;
+    if (onScreen && onScreen.jobId === activeConvo.jobId && onScreen.otherUserId === activeConvo.otherUserId) {
+      setMessages((prev) => [...prev, optimistic]);
+      scrollToBottom();
+    }
 
     await dispatchMessage(optimistic);
     return true;
@@ -571,10 +602,18 @@ export function createSendHandlers({
   const retryMessage = async (clientId: string) => {
     const failed = messages.find((m) => m.clientId === clientId && m.sendStatus === "failed");
     if (!failed) return;
-    setMessages((prev) =>
-      prev.map((m) => (m.clientId === clientId ? { ...m, sendStatus: "sending", failReason: undefined } : m)),
-    );
-    await dispatchMessage({ ...failed, sendStatus: "sending", failReason: undefined });
+    // The moment it is tried again is its time now, so a retry cut short by a refresh goes on too (RESUME_MS).
+    const again: Message = { ...failed, sendStatus: "sending", failReason: undefined, created_at: new Date().toISOString() };
+    setMessages((prev) => prev.map((m) => (m.clientId === clientId ? again : m)));
+    keepUnsent(again);
+    await dispatchMessage(again);
+  };
+
+  /** Delete an unsent message: nobody else ever had it. */
+  const discardUnsent = (clientId: string) => {
+    if (!userId) return;
+    setMessages((prev) => applyUnsentChange(prev, { clientId, settled: null }));
+    dropUnsent(userId, clientId, null);
   };
 
   return {
@@ -582,5 +621,6 @@ export function createSendHandlers({
     dispatchMessage,
     sendMessage,
     retryMessage,
+    discardUnsent,
   };
 }

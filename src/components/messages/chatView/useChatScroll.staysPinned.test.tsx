@@ -6,9 +6,9 @@
  * CLASS CHECK: while the reader is parked at the bottom, any size change of the thread (or of its content) re-pins it
  * to the newest message; a reader scrolled up in history, or a thread that opened on its first unread, is left alone.
  *
- * @mutate src/components/messages/chatView/useChatScroll.ts |       if (!landing() && !nearBottomRef.current) return; |       if (!landing()) return;
+ * @mutate src/components/messages/chatView/useChatScroll.ts |       else if (landing() \|\| nearBottomRef.current) el.scrollTop = el.scrollHeight; |       else if (landing()) el.scrollTop = el.scrollHeight;
  * @mutate src/components/messages/chatView/useChatScroll.ts |     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(pin); |     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => {});
- * @mutate src/components/messages/chatView/useChatScroll.ts |       landingUntilRef.current = initialFirstUnreadIdRef.current ? 0 : performance.now() + LANDING_MS; |       landingUntilRef.current = 0;
+ * @mutate src/components/messages/chatView/useChatScroll.ts |       landingUntilRef.current = performance.now() + LANDING_MS; |       landingUntilRef.current = 0;
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, render } from "@testing-library/react";

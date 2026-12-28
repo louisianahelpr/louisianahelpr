@@ -25,6 +25,9 @@ interface PullToRefreshWrapperProps {
    *  box whose `y` must not move between the empty and populated inbox —
    *  see e2e/prod-audit/activity-tabs-visible.spec.ts. Not styling. */
   "data-thread-area"?: boolean;
+  /** MNO-25 (messages audit 12-27): this list IS the page's scroller (the Inbox's two tabs), so it carries the shared
+   *  marker: Back returns to the same place in it (ScrollToTop, scrollRestore.ts) and a second tap on its tab goes up. */
+  pageScroll?: boolean;
 }
 
 const PullToRefreshWrapper = forwardRef<HTMLDivElement, PullToRefreshWrapperProps>(
@@ -38,6 +41,7 @@ const PullToRefreshWrapper = forwardRef<HTMLDivElement, PullToRefreshWrapperProp
       children,
       top,
       "data-thread-area": threadArea,
+      pageScroll = false,
     },
     ref,
   ) => (
@@ -48,6 +52,7 @@ const PullToRefreshWrapper = forwardRef<HTMLDivElement, PullToRefreshWrapperProp
       className={`relative overflow-auto px-0.5 ${className}`}
       style={style}
       data-thread-area={threadArea}
+      data-app-page-scroll={pageScroll ? "" : undefined}
     >
       {top}
       {/* Everything after this marker slides with the pull; `top` (above it)

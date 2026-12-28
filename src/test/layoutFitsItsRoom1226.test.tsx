@@ -56,7 +56,7 @@ const hsl = (h: number, s: number, l: number) => {
 describe("words keep the room they need", () => {
   it("UI-03: the phone alerts button goes under the sentence when both do not fit, and fills that line", () => {
     const view = src("src/components/NotificationPanelView.tsx");
-    const card = view.slice(view.indexOf('data-notif-push-card=""'), view.indexOf('{t("notif.turnOnPush")}'));
+    const card = view.slice(view.indexOf('data-notif-push-card=""'), view.indexOf("{turnOnWords}"));
     // 2026-12-26, bigger text at 375: the words ran to x=151 under a button that began at 132. Now 71 to 336, the button below them.
     expect(card).toMatch(/className="[^"]*\bflex-wrap\b/);
     expect(card).toContain('className="flex min-w-0 grow-[999] basis-72 items-center gap-3"');

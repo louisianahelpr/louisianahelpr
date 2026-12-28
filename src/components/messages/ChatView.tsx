@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import "@/lib/i18n/enScreens";
 import { useEffect, useRef, useState } from "react";
 import { chatDraftKey, useChatDraft } from "./chatView/useChatDraft";
+import { useChatBoxItem } from "./chatView/chatBox";
 import type { ChatViewProps } from "./chatView/chatViewProps";
 import { useNavigate } from "react-router-dom";
 import { AlertTriangle, X } from "lucide-react";
@@ -184,7 +185,8 @@ export function ChatView({
   const { reactions, react } = useMessageReactions(isTeam ? null : activeConvo?.jobId ?? null, userId);
   // The message being replied to. Cleared once a reply actually sends (the
   // composer only clears on acceptance, so a blocked message keeps its reply).
-  const [replyTo, setReplyTo] = useState<Message | null>(null);
+  // MNO-01: a reply waits in its own chat (chatBox.ts), never in the next one opened.
+  const [replyTo, setReplyTo] = useChatBoxItem(chatDraftKey(userId, activeConvo.jobId, activeConvo.otherUserId), "reply");
   // Drag-left-to-see-times. Attached to the thread scroller, and deliberately
   // inert until the gesture is clearly horizontal so vertical scrolling —
   // the primary gesture on this screen — is never stolen.

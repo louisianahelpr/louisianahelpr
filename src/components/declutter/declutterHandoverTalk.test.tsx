@@ -12,8 +12,8 @@
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |   const talkId = params.get("talk"); |   const talkId = params.get("chat");
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | {mine ? tr("cp.ot.you") : theOther} | {mine ? tr("cp.ot.you") : m.sender_id}
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |   const sendError = send.isError ? declutterErrorMessage(send.error) : null; |   const sendError = send.isError ? "Something went wrong." : null;
- * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |             {iAmSeller && !ended && <AddPorchPickup | {!ended && <AddPorchPickup
- * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |         {t && !ended && !talk.isError && ( |         {t && !talk.isError && (
+ * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |             {iAmSeller && !ended && !shut && <AddPorchPickup | {!ended && !shut && <AddPorchPickup
+ * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |         {t && !ended && !shut && !talk.isError && ( |         {t && !shut && !talk.isError && (
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx |   const ended = !!t && (t.closed_at !== null \|\| new Date(t.expires_at).getTime() <= Date.now()); |   const ended = false;
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -38,6 +38,8 @@ const state = {
 
 // B112: the open chat marks the viewer's side read (declutter_mark_talk_read); stubbed here.
 vi.mock("@/lib/declutter/talkRead", () => ({ markTalkRead: async () => undefined }));
+// F5: whether I blocked the other side (its own proof is in talkSafety.test.tsx).
+vi.mock("@/pages/user/useBlockedByMe", () => ({ useBlockedByMe: () => ({ data: false }) }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: state.me } }) }));
@@ -101,9 +103,10 @@ describe("the handover chat", () => {
     show();
     const list = await screen.findByRole("list", { name: "Messages" });
     // FTU-0821: the order chat's look: a day divider, then each bubble with who and when on a line under it.
-    const items = within(list).getAllByRole("listitem");
+    // The day divider is a list item too, told apart by its own mark (heardNotSeen1228: never role="separator" in a list).
+    const [days, items] = [true, false].map((day) => within(list).getAllByRole("listitem").filter((li) => li.hasAttribute("data-handover-talk-day") === day));
     expect(items).toHaveLength(2);
-    expect(within(list).getAllByRole("separator")).toHaveLength(1);
+    expect(days).toHaveLength(1);
     expect(items[0].textContent).toMatch(/^No spot near me\. Porch\?You · .+$/);
     expect(items[1].textContent).toMatch(/^Sure, I'll add it\.The seller · .+$/);
     expect(document.body.textContent).not.toContain(SELLER);

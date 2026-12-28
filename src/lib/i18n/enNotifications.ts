@@ -27,6 +27,9 @@ export const enNotifications = {
   "notif.pushOffHere": "Phone alerts are off for Louisiana Helpr. Turn on Notifications in Settings.",
   "notif.pushOffRow": "Phone alerts are off. Open Settings",
   "notif.pushWhy": "Get a phone alert when someone messages you or a payment comes in.",
+  // MNO-29: on a computer.
+  "notif.turnOnPushHere": "Turn on alerts on this computer",
+  "notif.pushWhyHere": "Get an alert here when someone messages you or a payment comes in. For your phone, open the app and allow notifications.",
   // V-285: says what it does (the rest of the message opens in place).
   "notif.more": "Read more",
   "notif.less": "Show less",

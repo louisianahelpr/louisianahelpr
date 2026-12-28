@@ -20,7 +20,7 @@
  * @mutate src/pages/jobs/appliedJobCard/HelperDonePayLine.tsx |   } else if (!job.disputed_at && pending && payoutAccountReady(profile)) { |   } else if (false) {
  * @mutate src/components/messages/jobStatusAnnouncement.ts |   { matches: /\bawarded\b\|^hired\b/i, jobStatus: "accepted", closesAt: null }, |   { matches: /\bawarded\b/i, jobStatus: "accepted", closesAt: null },
  * @mutate supabase/migrations/20261207173929_job_status_rows_hired_not_on_the_way.sql |   IF NEW.status::text = 'in_progress' AND OLD.status::text = 'accepted' THEN v_content := NULL; END IF; |
- * @mutate supabase/migrations/20261209214117_q4_61_message_alerts_follow_the_chat.sql |   v_email_on := COALESCE(v_email_on, true) AND NOT COALESCE(NEW.is_system, false)\n |   v_email_on := COALESCE(v_email_on, true)\n
+ * @mutate supabase/migrations/20261228084052_every_message_gets_its_alert.sql |   v_email_on := COALESCE(v_email_on, true) AND NOT COALESCE(NEW.is_system, false)\n |   v_email_on := COALESCE(v_email_on, true)\n
  * @mutate supabase/migrations/20261228061342_new_applicant_notice_reads_the_whole_window.sql |     v_link := '/posts?job=' \|\| NEW.job_id::text \|\| '&applicants=1'; |     v_link := '/posts?job=' \|\| NEW.job_id::text;
  * @mutate supabase/migrations/20261228061307_dbu_porch_pickup_one_table_of_states.sql |     CASE WHEN o.handover = 'meetup' THEN CASE v_kind WHEN 'booked' THEN 'Meeting booked' ELSE 'Meeting time changed' END |     CASE WHEN false THEN CASE v_kind WHEN 'booked' THEN 'Meeting booked' ELSE 'Meeting time changed' END
  * @mutate src/pages/home/HomeDashboard.tsx | t(l.arrived ? "home.arrivedAt" : "home.onWaySince", { time: started }) | t("home.started", { time: started })
@@ -235,7 +235,7 @@ describe("Q3-22 job-status rows and their alerts", () => {
     const n = fnBody("notify_message_recipient");
     // Restated by Q4-61 (20261209214117, JOB-542): a job chat is emailed with the first reminder, not per message; a
     // status row still sends no email.
-    expect(n.file).toBe("20261209214117_q4_61_message_alerts_follow_the_chat.sql");
+    expect(n.file).toBe("20261228084052_every_message_gets_its_alert.sql");
     expect(n.body).toContain("WHEN COALESCE(NEW.is_system, false) AND NEW.job_id IS NOT NULL THEN 'Job update'");
     expect(n.body).toContain("v_email_on := COALESCE(v_email_on, true) AND NOT COALESCE(NEW.is_system, false)");
     expect(n.body).toMatch(/INSERT INTO public\.notifications \(user_id, title, message, type, link, read\) VALUES \( NEW\.receiver_id, v_bell_title,/);

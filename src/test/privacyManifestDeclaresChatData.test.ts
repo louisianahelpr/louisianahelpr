@@ -1,7 +1,7 @@
 /**
  * The iOS privacy manifest declares the chat data the app collects (App Store
  * readiness sweep, B48 10-31). Chat voice notes are recorded and uploaded
- * (RichMessageInput -> useVoiceRecorder -> uploadVoiceNote), and chat messages
+ * (RichMessageInput -> useVoiceRecorder, sendHandlers -> uploadVoiceNote), and chat messages
  * are stored for the other person: while either is true, AudioData and
  * EmailsOrTextMessages must be declared, linked to the user (messages carry
  * the sender id). The manifest listed neither before.
@@ -30,7 +30,8 @@ describe("privacy manifest declares chat data", () => {
   it("voice notes are recorded and uploaded -> AudioData, linked", () => {
     const input = code("src/components/RichMessageInput.tsx");
     expect(input).toMatch(/useVoiceRecorder\(/);
-    expect(input).toMatch(/uploadVoiceNote\(/);
+    // MNO-23: the note goes up as part of its message (sendHandlers.uploadFirst), not in the box.
+    expect(code("src/pages/messages/messagesData/sendHandlers.ts")).toMatch(/uploadVoiceNote\(/);
     const d = declared("AudioData");
     expect(d, "AudioData must be declared").not.toBeNull();
     expect(d).toMatch(/<key>NSPrivacyCollectedDataTypeLinked<\/key>\s*<true\/>/);

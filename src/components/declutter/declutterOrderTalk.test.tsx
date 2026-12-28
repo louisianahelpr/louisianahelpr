@@ -16,7 +16,7 @@
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx | (m.mine ? tr("cp.ot.you") : theOther) | (m.mine ? theOther : tr("cp.ot.you"))
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx | {labels.data?.get(m.id) ?? (m.mine ? tr("cp.ot.you") | {(m.mine ? tr("cp.ot.you")
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx |   const labels = useManagerLabels("order_talk", (talk.data?.messages ?? []).map((m) => m.id)); |   const labels = useManagerLabels("order_talk", []);
- * @mutate src/components/declutter/DeclutterOrderTalk.tsx | return await sendOrderMessage(orderId, draft.trim(), photoPath); | return await sendOrderMessage(orderId, draft, photoPath);
+ * @mutate src/components/declutter/DeclutterOrderTalk.tsx | sendOnce({ words: draft.trim(), file: photo }) | sendOnce({ words: draft, file: photo })
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx |     onError: (err) => setRefusal(declutterErrorMessage(err)), |     onError: () => setRefusal("Something went wrong."),
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx |         {t && open && !talk.isError && ( |         {t && !talk.isError && (
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx |   const open = !!t?.open; |   const open = !!t;
@@ -25,7 +25,7 @@ import { OrderGetHelpNow } from "@/components/jobs/GetHelpNow";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { cleanup, render, screen, fireEvent, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter, useLocation } from "react-router-dom";
+import { Link, MemoryRouter, useLocation } from "react-router-dom";
 import { toast } from "sonner";
 import { OrderTalkButton, OrderTalkFromLink } from "./DeclutterOrderTalk";
 
@@ -116,6 +116,7 @@ function renderAt(path: string, ui: React.ReactNode) {
 }
 
 beforeEach(() => {
+  localStorage.clear(); // MNO-17: a draft waits in this browser for its chat
   labelState.asked = [];
   labelState.map = new Map();
   state.side = "buyer";
@@ -162,7 +163,7 @@ describe("D2-1: the paid-order chat", () => {
   it("?order_talk= opens the history oldest first, as You and The seller", async () => {
     renderAt(`/declutter?order_talk=${ORDER}`, <OrderTalkFromLink />);
     const list = await screen.findByRole("list", { name: "Messages" });
-    const items = within(list).getAllByRole("listitem").map((li) => li.textContent ?? "");
+    const items = within(list).getAllByRole("listitem").filter((li) => !li.hasAttribute("data-order-talk-day")).map((li) => li.textContent ?? "");
     expect(items[0]).toMatch(/^Is Saturday ok\?You · /); // #137: the bubble, then who and when under it
     expect(items[1]).toMatch(/^Yes, after 9\.The seller · /);
   });
@@ -181,7 +182,7 @@ describe("D2-1: the paid-order chat", () => {
     labelState.map = new Map([["m2", "Dana (helping Kaci)"], ["m1", "Dana (helping Kaci)"]]);
     renderAt(`/declutter?order_talk=${ORDER}`, <OrderTalkFromLink />);
     const list = await screen.findByRole("list", { name: "Messages" });
-    const items = within(list).getAllByRole("listitem").map((li) => li.textContent ?? "");
+    const items = within(list).getAllByRole("listitem").filter((li) => !li.hasAttribute("data-order-talk-day")).map((li) => li.textContent ?? "");
     expect(labelState.asked).toEqual(["m1", "m2"]);
     expect(items[0]).toMatch(/^Is Saturday ok\?Dana \(helping Kaci\) · /);
     expect(items[1]).toMatch(/^Yes, after 9\.Dana \(helping Kaci\) · /);
@@ -342,6 +343,49 @@ describe("D2-1: the paid-order chat", () => {
     fireEvent.click(within(quick).getByRole("button", { name: "I'm here." }));
     expect(box.value).toBe("I'm here.");
     expect(state.sent).toEqual([]);
+  });
+
+  // Messages audit 12-27. MNO-15: with 24 messages at 375 the chat opened at 0 of 2,411px, on message 1.
+  // @mutate src/components/declutter/DeclutterOrderTalk.tsx |   useStayAtNewest(scrollRef, talk.data?.messages[talk.data.messages.length - 1]); |   void useStayAtNewest;
+  it("MNO-15: the chat opens at its newest message", async () => {
+    const tall = vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(2411);
+    renderAt(`/declutter?order_talk=${ORDER}`, <OrderTalkFromLink />);
+    await screen.findByText("Yes, after 9.");
+    expect(document.querySelector("[data-order-talk-scroll]")!.scrollTop).toBe(2411);
+    tall.mockRestore();
+  });
+
+  // @mutate src/components/declutter/DeclutterOrderTalk.tsx |   const [draft, setDraft] = useChatDraft(boxKey); |   const [draft, setDraft] = useState("");
+  // @mutate src/components/declutter/DeclutterOrderTalk.tsx |             {!draft.trim() && <div className= |             {<div className=
+  // @mutate src/components/declutter/DeclutterOrderTalk.tsx | <OrderTalkSheet key={orderId} orderId | <OrderTalkSheet orderId
+  it("MNO-17: what was typed is there again after closing, in that order's chat only, and a quick line can't wipe it", async () => {
+    const OTHER = "00000000-0000-4000-8000-0000000000c2";
+    const type = async (words: string) => fireEvent.change(await screen.findByLabelText("Message"), { target: { value: words } });
+    const box = async () => ((await screen.findByLabelText("Message")) as HTMLTextAreaElement).value;
+    const first = renderAt(`/declutter?order_talk=${ORDER}`, <OrderTalkFromLink />);
+    await type("I can bring a truck on Saturday");
+    expect(document.querySelector("[data-order-talk-quick]")).toBeNull();
+    first.unmount();
+    const other = renderAt(`/declutter?order_talk=${OTHER}`, <OrderTalkFromLink />);
+    expect(await box()).toBe("");
+    other.unmount();
+    renderAt(`/declutter?order_talk=${ORDER}`, <OrderTalkFromLink />);
+    expect(await box()).toBe("I can bring a truck on Saturday");
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(state.sent).toEqual(["I can bring a truck on Saturday"]));
+    await waitFor(async () => expect(await box()).toBe(""));
+  });
+
+  it("MNO-17: another order's alert, tapped with a chat open, starts that order's own box, without the first one's refusal", async () => {
+    const OTHER = "00000000-0000-4000-8000-0000000000c2";
+    state.sendError = Object.assign(new Error("contact_info_not_allowed"), { code: "22023", hint: "Keep it in the app." });
+    renderAt(`/declutter?order_talk=${ORDER}`, <><OrderTalkFromLink /><Link to={`/declutter?order_talk=${OTHER}`}>next alert</Link></>);
+    fireEvent.change(await screen.findByLabelText("Message"), { target: { value: "for the first order" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await waitFor(() => expect(document.querySelector("[data-order-talk-refusal]")).not.toBeNull());
+    fireEvent.click(screen.getByText("next alert"));
+    await waitFor(() => expect((screen.getByLabelText("Message") as HTMLTextAreaElement).value).toBe(""));
+    expect(document.querySelector("[data-order-talk-refusal]")).toBeNull();
   });
 
   it("an ended chat keeps its history with no box and no Send", async () => {

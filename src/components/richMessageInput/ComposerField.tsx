@@ -38,7 +38,8 @@ export function ComposerField({ value, onSendKey, className, ...rest }: Composer
         e.preventDefault();
         onSendKey();
       }}
-      className={cn("min-h-11 max-h-32 resize-none py-2.5 leading-normal", className)}
+      // MNO-26: on a 320px phone the usual side padding left room for "Messag"; the hint fits with less.
+      className={cn("min-h-11 max-h-32 resize-none py-2.5 leading-normal max-[359px]:px-2.5", className)}
       {...rest}
     />
   );

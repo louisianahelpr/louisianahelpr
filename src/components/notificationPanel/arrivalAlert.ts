@@ -1,7 +1,9 @@
 import { report } from "@/lib/errorLogger";
+import { loadModule } from "@/lib/loadModule";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { notificationDestination } from "./notificationDestination";
 import { arrivalMayAlert } from "./arrivalGate";
+import { sendersOwnWords } from "../../../supabase/functions/_shared/messageAlert";
 import type { Notification } from "./types";
 
 /**
@@ -57,10 +59,17 @@ export async function arrivalAlerted(n: Notification): Promise<boolean> {
   // toast when the push lands with the app open, so a second one here would make every notice arrive twice.
   if (isNativePlatform) return true;
   // The same toast the app shows for a push that lands while it is open (nativePush.ts), in the reader's language.
-  const [{ toast }, { t, getLang }, { noticeInSpanish }] = await Promise.all([
-    import("sonner"), import("@/lib/i18n/language"), import("@/lib/i18n/noticeEs"), import("@/lib/i18n/enNotifications"),
+  // loadModule: a tab left open across a release gets no file back and is about to reload itself; the row is in the
+  // Inbox either way (live error log, 12-27: "reading 'noticeInSpanish'").
+  const [ui, lang, es] = await Promise.all([
+    loadModule(() => import("sonner")), loadModule(() => import("@/lib/i18n/language")),
+    loadModule(() => import("@/lib/i18n/noticeEs")), loadModule(() => import("@/lib/i18n/enNotifications")),
   ]);
-  const say = (text: string | undefined) => (text && getLang() === "es" ? noticeInSpanish(text) : text);
+  if (!ui || !lang || !es) return true;
+  const { toast } = ui;
+  const { t, getLang } = lang;
+  const { noticeInSpanish } = es;
+  const say = (text: string | undefined) => (text && getLang() === "es" ? noticeInSpanish(text, sendersOwnWords(n.type === "message", n.title)) : text);
   // Same resolution as a tap in the panel: a realtime row never opens somewhere different from the row itself.
   const to = notificationDestination(n);
   toast(say(n.title) || t("notif.toastNew"), {

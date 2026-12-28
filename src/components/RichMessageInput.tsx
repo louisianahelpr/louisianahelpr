@@ -4,35 +4,30 @@ import "@/lib/i18n/enMessages";
 import { useCallback, useEffect, useState, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { ComposerField } from "@/components/richMessageInput/ComposerField";
-import { Send, Plus, X, FileText, Loader2, Mic, MicOff, Square } from "lucide-react";
+import { Send, Plus, X, FileText, Mic, MicOff, Square } from "lucide-react";
 import { toast } from "sonner";
 import { scanMessage, type DetectedViolation } from "@/lib/messageScanner";
 import { MESSAGE_MAX_LENGTH } from "@/lib/messageLimits";
 import { hapticLight, hapticMedium, hapticError } from "@/lib/haptics";
-import { usePermissionRationale } from "@/hooks/usePermissionRationale";
 import { useVoiceDictation } from "@/hooks/useVoiceDictation";
 import { useVoiceRecorder } from "@/hooks/useVoiceRecorder";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { pickImagesNative, pickerFailure, takePhotoNative } from "@/lib/nativeCamera";
-import { settingsToastAction } from "@/lib/iphoneSettings";
 import { report } from "@/lib/errorLogger";
 import { assertWritable } from "@/hooks/useImpersonation";
-import {
-  uploadMessageAttachment,
-  uploadVoiceNote,
-  isImageMime,
-  isPdfMime,
-  MESSAGE_ATTACHMENT_MAX_BYTES,
-} from "@/lib/messageAttachments";
+import { isImageMime, isPdfMime, MESSAGE_ATTACHMENT_MAX_BYTES, MESSAGE_ATTACHMENT_MIME_WHITELIST } from "@/lib/messageAttachments";
+import { OFFLINE_MESSAGE_KEPT, requireOnline } from "@/lib/requireOnline";
 import { AttachSourceSheet } from "@/components/richMessageInput/AttachSourceSheet";
 import { ViolationDialog } from "@/components/richMessageInput/ViolationDialog";
-import type { SendAttachment, RichMessageInputProps } from "@/components/richMessageInput/types";
+import { useShareLocation } from "@/components/richMessageInput/useShareLocation";
+import { useChatBoxItem } from "@/components/messages/chatView/chatBox";
+import type { RichMessageInputProps } from "@/components/richMessageInput/types";
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
 
 export type { SendAttachment } from "@/components/richMessageInput/types";
 
 export const RichMessageInput = ({
-  onSend, onTyping, disabled, value, onChange, jobId, senderId, quickReplies, textOnly = false,
+  onSend, onTyping, disabled, value, onChange, jobId, senderId, quickReplies, textOnly = false, boxKey, recipientName,
 }: RichMessageInputProps) => {
   const [internalText, setInternalText] = useState("");
   const isControlled = value !== undefined;
@@ -41,9 +36,15 @@ export const RichMessageInput = ({
     if (isControlled) onChange?.(v);
     else setInternalText(v);
   };
-  const [stagedFile, setStagedFile] = useState<File | null>(null);
+  // MNO-01: the picked photo waits in its own chat (chatBox.ts), never in the next one opened.
+  const [stagedFile, setStagedFile] = useChatBoxItem(boxKey, "photo");
   const [imagePreview, setImagePreview] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
+  useEffect(() => {
+    if (!stagedFile || !isImageMime(stagedFile.type)) return;
+    const url = URL.createObjectURL(stagedFile);
+    setImagePreview(url);
+    return () => { URL.revokeObjectURL(url); setImagePreview(null); };
+  }, [stagedFile]);
   // The FULL scan result, not just the first label. ViolationDialog names the
   // exact text that tripped each rule, which it cannot do from a label alone —
   // and "which words are the problem" is the only question the blocked sender
@@ -63,7 +64,11 @@ export const RichMessageInput = ({
   // anchorRef doc / FilterSheet.tsx for why a ref rather than a
   // <PopoverTrigger> subtree.
   const attachButtonRef = useRef<HTMLButtonElement>(null);
-  const { request: requestPermission } = usePermissionRationale();
+  const { shareLocation, locationDialog } = useShareLocation({
+    recipientName,
+    // The explicit flag (not the "📍" prefix) is what exempts this app-made message from the client's content scan.
+    onSend: (content) => void onSend(content, undefined, { isLocationShare: true }),
+  });
 
   // Throttle the presence broadcast: without this, onTyping fires once per
   // keystroke, flooding the realtime channel with a broadcast per character.
@@ -85,15 +90,13 @@ export const RichMessageInput = ({
   // chunks against a stale `text` snapshot.
   const textRef = useRef(text);
   textRef.current = text;
+  const setTextRef = useRef(setText);
+  setTextRef.current = setText;
   const handleVoiceFinal = useCallback((dictated: string) => {
     const trimmed = textRef.current.trimEnd();
-    setText(trimmed ? `${trimmed} ${dictated}` : dictated);
+    setTextRef.current(trimmed ? `${trimmed} ${dictated}` : dictated);
+    // Frozen on the first render's copy, which is fine: onTyping reads a ref.
     notifyTyping();
-    // setText / notifyTyping are plain arrows in this component body, so they
-  // are re-created every render and this useCallback([]) freezes the FIRST
-  // pair forever. (This said they are "stable"; they are not.) Harmless
-  // today because what they close over is stable: onChange is a useState
-  // setter and onTyping is a useCallback reading a ref.
   }, []);
   const voice = useVoiceDictation({
     onFinal: handleVoiceFinal,
@@ -132,16 +135,12 @@ export const RichMessageInput = ({
         recorder.discard();
         return;
       }
-      setUploading(true);
-      const result = await uploadVoiceNote(recorder.blob, recorder.mime, jobId, senderId);
-      setUploading(false);
-      if ("error" in result) {
-        toast.error(result.error);
-        recorder.discard();
-        return;
-      }
-      onSend("", { path: result.path, mime: result.mime, size: result.size, duration: recorder.duration });
+      // MNO-23: offline, the note stays in the box. Otherwise it goes up as part of its message, which keeps it until
+      // the server has it, so a weak signal never loses what was said.
+      if (!requireOnline(OFFLINE_MESSAGE_KEPT)) return;
+      const { blob, mime, duration } = recorder;
       recorder.discard();
+      void onSend("", { file: blob, name: "voice-note", voice: true, mime, size: blob.size, duration });
       return;
     }
     // Start recording
@@ -159,8 +158,12 @@ export const RichMessageInput = ({
       toast.error(t("msg.fileTooBig", { mb: Math.round(MESSAGE_ATTACHMENT_MAX_BYTES / 1024 / 1024) }));
       return false;
     }
+    // Said when it is picked, in words, not when it is sent. HEIC cannot be cleaned of where it was taken.
+    if (!(MESSAGE_ATTACHMENT_MIME_WHITELIST as readonly string[]).includes(file.type) || file.type === "image/heic") {
+      toast.error(t("msg.fileKind"));
+      return false;
+    }
     setStagedFile(file);
-    setImagePreview(isImageMime(file.type) ? URL.createObjectURL(file) : null);
     return true;
   };
 
@@ -173,11 +176,7 @@ export const RichMessageInput = ({
     stageFile(file);
   };
 
-  const clearStaged = () => {
-    if (imagePreview) URL.revokeObjectURL(imagePreview);
-    setStagedFile(null);
-    setImagePreview(null);
-  };
+  const clearStaged = () => setStagedFile(null);
 
   const pickFromCamera = async () => {
     hapticLight();
@@ -220,77 +219,6 @@ export const RichMessageInput = ({
     filesInputRef.current?.click();
   };
 
-  const uploadStaged = async (): Promise<SendAttachment | null> => {
-    if (!stagedFile) return null;
-    if (!jobId || !senderId) {
-      toast.error(t("msg.uploadFail"));
-      return null;
-    }
-    setUploading(true);
-    const result = await uploadMessageAttachment(stagedFile, jobId, senderId);
-    setUploading(false);
-    if ("error" in result) {
-      toast.error(result.error);
-      // Clear the staged file + reset every native input so re-picking
-      // the SAME file fires onChange again and the user can retry.
-      clearStaged();
-      if (cameraInputRef.current) cameraInputRef.current.value = "";
-      if (libraryInputRef.current) libraryInputRef.current.value = "";
-      if (filesInputRef.current) filesInputRef.current.value = "";
-      return null;
-    }
-    return { path: result.path, mime: result.mime, size: result.size };
-  };
-
-  const handleShareLocation = async () => {
-    // Read-only impersonation: admins viewing as another user cannot send.
-    if (!assertWritable()) return;
-    if (!isNativePlatform && !navigator.geolocation) {
-      toast.error(t("msg.noLocation"));
-      return;
-    }
-    // Soft pre-prompt before triggering the OS permission dialog.
-    // Improves accept rates and keeps the OS prompt from being burned
-    // by a panic-tap "deny."
-    await requestPermission("location", async () => {
-      // Native reads through @capacitor/geolocation (CLLocationManager) —
-      // the WKWebView navigator.geolocation shim is unreliable in the shell.
-      if (isNativePlatform) {
-        try {
-          const { Geolocation } = await import("@capacitor/geolocation");
-          const pos = await Geolocation.getCurrentPosition({ enableHighAccuracy: false, timeout: 10000 });
-          const { latitude, longitude } = pos.coords;
-          // Bare "lat,lng" (MessageBubble builds the maps.google.com link at
-          // render time) — never a URL in the stored content. The explicit
-          // flag (not the "📍" prefix) is what exempts this app-generated
-          // share from the CLIENT scan; the server still scans it, and this
-          // EXACT shape is what LOCATION_SHARE_PATTERN
-          // (contactLeakRules.ts) exempts there too: a full-precision
-          // coordinate's digit tail can otherwise line up with the phone
-          // rule outside Louisiana (docs/OPEN.md queue #1 residual,
-          // 2026-09-14/15). 6 decimals is ~0.1 m.
-          onSend(`📍 Location: ${latitude.toFixed(6)},${longitude.toFixed(6)}`, undefined, { isLocationShare: true });
-        } catch {
-          toast.error(t("msg.locationDenied"), settingsToastAction());
-        }
-        return;
-      }
-      await new Promise<void>((resolve) => {
-        navigator.geolocation.getCurrentPosition(
-          (pos) => {
-            const { latitude, longitude } = pos.coords;
-            onSend(`📍 Location: ${latitude.toFixed(6)},${longitude.toFixed(6)}`, undefined, { isLocationShare: true });
-            resolve();
-          },
-          () => {
-            toast.error(t("msg.locationDenied"));
-            resolve();
-          },
-        );
-      });
-    });
-  };
-
   // Synchronous in-flight guard: two taps in one frame both read the same
   // `text` closure before React re-renders, so a state flag cannot stop the
   // second onSend. Released once the cleared text renders (or on failure).
@@ -302,13 +230,15 @@ export const RichMessageInput = ({
   const performSend = async () => {
     if (sendingRef.current) return;
     if (stagedFile) {
-      sendingRef.current = true;
-      const attachment = await uploadStaged();
-      if (!attachment) {
-        sendingRef.current = false;
-        return; // upload failed; toast already shown
+      if (!jobId || !senderId) {
+        toast.error(t("msg.uploadFail"));
+        return;
       }
-      onSend(text.trim(), attachment);
+      // MNO-23: offline, the photo stays in the box. Otherwise it goes up as part of its message, which keeps it.
+      if (!requireOnline(OFFLINE_MESSAGE_KEPT)) return;
+      sendingRef.current = true;
+      hapticLight();
+      void onSend(text.trim(), { file: stagedFile, name: stagedFile.name, mime: stagedFile.type, size: stagedFile.size });
       clearStaged();
       setText("");
       return;
@@ -330,7 +260,6 @@ export const RichMessageInput = ({
   };
 
   const handleSend = async () => {
-    if (uploading) return;
     // Read-only impersonation: admins viewing as another user cannot send.
     if (!assertWritable()) return;
 
@@ -371,7 +300,6 @@ export const RichMessageInput = ({
           <button
             onClick={clearStaged}
             className="absolute -top-2 -right-2 h-7 w-7 min-h-[28px] min-w-[28px] rounded-full bg-destructive text-destructive-foreground flex items-center justify-center after:absolute after:left-1/2 after:top-1/2 after:h-11 after:w-11 after:-translate-x-1/2 after:-translate-y-1/2 after:content-['']"
-            disabled={uploading}
             aria-label={t("chat.removeAttachment")}
           >
             <X className="w-3.5 h-3.5" />
@@ -426,10 +354,9 @@ export const RichMessageInput = ({
             <RoundIconButton
               aria-label={t("chat.sendVoice")}
               onClick={() => void handleVoiceNoteRecord()}
-              disabled={uploading}
               style={{ background: "hsl(var(--bark))", color: "hsl(var(--parchment))" }}
             >
-              {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-3.5 h-3.5" />}
+              <Send className="w-3.5 h-3.5" />
             </RoundIconButton>
           )}
         </div>
@@ -454,11 +381,11 @@ export const RichMessageInput = ({
           size="icon"
           className="shrink-0 h-11 w-11 rounded-full liquid-glass glass-press"
           onClick={() => { hapticLight(); setAttachSheetOpen(true); }}
-          disabled={disabled || uploading || recorder.state === "recording" || recorder.state === "stopped"}
+          disabled={disabled || recorder.state === "recording" || recorder.state === "stopped"}
           aria-label={t("chat.add")}
           title={t("chat.add")}
         >
-          {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Plus className="w-5 h-5" />}
+          <Plus className="w-5 h-5" />
         </Button>
         )}
         <ComposerField
@@ -479,7 +406,7 @@ export const RichMessageInput = ({
           // right — pushing Send under the shell's overflow clip on a narrow
           // phone. It must always be the field that gives, never the buttons.
           className="flex-1 min-w-0"
-          disabled={disabled || uploading || recorder.state === "recording" || recorder.state === "stopped"}
+          disabled={disabled || recorder.state === "recording" || recorder.state === "stopped"}
         />
         {/* Voice-to-text mic — appended just before Send so the most
             frequent action (Send) keeps the rightmost slot. Mounts only
@@ -498,7 +425,7 @@ export const RichMessageInput = ({
             size="icon"
             className="shrink-0 h-11 w-11 relative rounded-full liquid-glass glass-press"
             onClick={toggleVoice}
-            disabled={disabled || uploading}
+            disabled={disabled}
             aria-label={voice.isListening ? t("chat.stopDictate") : t("chat.dictate")}
             title={
               voice.isListening
@@ -538,7 +465,7 @@ export const RichMessageInput = ({
           size="icon"
           className="shrink-0 h-11 w-11 rounded-full"
           onClick={handleSend}
-          disabled={(!text.trim() && !stagedFile) || uploading || disabled || recorder.state === "recording" || recorder.state === "stopped"}
+          disabled={(!text.trim() && !stagedFile) || disabled || recorder.state === "recording" || recorder.state === "stopped"}
           aria-label={t("chat.send")}
         >
           <Send className="w-4 h-4" />
@@ -585,15 +512,16 @@ export const RichMessageInput = ({
         onPickLibrary={pickFromLibrary}
         onPickFiles={pickFromFiles}
         quickReplies={quickReplies}
-        onShareLocation={handleShareLocation}
+        onShareLocation={() => void shareLocation()}
         onRecordVoiceNote={() => void handleVoiceNoteRecord()}
-        voiceNoteDisabled={disabled || uploading || !!stagedFile}
+        voiceNoteDisabled={disabled || !!stagedFile}
       />
 
       <ViolationDialog
         violations={pendingViolations}
         onOpenChange={(open) => !open && setPendingViolations(null)}
       />
+      {locationDialog}
     </div>
   );
 };

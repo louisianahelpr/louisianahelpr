@@ -1611,6 +1611,11 @@ export const RPC_ERROR_COPY = {
     not_authenticated: DC.not_authenticated,
     wanted_not_found: DC.wanted_not_found,
   },
+  declutter_block_talk_writer: {
+    not_authenticated: DC.not_authenticated,
+    talk_not_found: DC.talk_not_found,
+    wanted_block_shared_job: DC.wanted_block_shared_job,
+  },
   declutter_block_wanted_poster: {
     account_restricted: DC.account_restricted,
     feature_disabled: DC.feature_disabled,

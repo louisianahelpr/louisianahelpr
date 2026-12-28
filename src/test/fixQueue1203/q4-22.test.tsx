@@ -141,7 +141,7 @@ describe("Q4-22", () => {
     const src = readFileSync("supabase/functions/expiring-jobs-push/index.ts", "utf8");
     const fn = src.slice(src.indexOf("export function expiringJobCopy"), src.indexOf("/** Pending applications per job"));
     const copy = new Function(
-      `${fn.replace("export function", "function").replace(/: \{ title: string; message: string \}/, "").replace(/\(title: string \| null, waiting: number, when: "day" \| "final"\)/, "(title, waiting, when)")}; return expiringJobCopy;`,
+      `${fn.replace("export function", "function").replace(/: \{ title: string; message: string \}/, "").replace(/\(title: string \| null, waiting: number, when: "day" \| "final", closesAt = ""\)/, "(title, waiting, when, closesAt)")}; return expiringJobCopy;`,
     )() as (t: string | null, n: number, w: "day" | "final") => { message: string };
     expect(copy("Mow", 0, "day").message).toBe(`Nobody has applied to "Mow" yet, and it closes in less than 24 hours. Share the link so more Helprs see it.`);
     expect(copy(null, 0, "day").message).not.toMatch(/boost/i);
@@ -235,7 +235,7 @@ describe("Q4-22", () => {
     const src = readFileSync("supabase/functions/expiring-jobs-push/index.ts", "utf8");
     const fn = src.slice(src.indexOf("export function expiringJobCopy"), src.indexOf("/** Pending applications per job"));
     const copy = new Function(
-      `${fn.replace("export function", "function").replace(/: \{ title: string; message: string \}/, "").replace(/\(title: string \| null, waiting: number, when: "day" \| "final"\)/, "(title, waiting, when)")}; return expiringJobCopy;`,
+      `${fn.replace("export function", "function").replace(/: \{ title: string; message: string \}/, "").replace(/\(title: string \| null, waiting: number, when: "day" \| "final", closesAt = ""\)/, "(title, waiting, when, closesAt)")}; return expiringJobCopy;`,
     )() as (t: string | null, n: number, w: "day" | "final") => { message: string };
     expect(copy("Mow", 0, "day").message).toBe('Nobody has applied to "Mow" yet, and it closes in less than 24 hours. Share the link so more Helprs see it.');
     expect(copy(null, 0, "day").message).toBe("Nobody has applied to your job yet, and it closes in less than 24 hours. Share the link so more Helprs see it.");

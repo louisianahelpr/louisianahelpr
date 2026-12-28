@@ -75,6 +75,17 @@ describe("Inbox: notifications", () => {
     expect(view).not.toContain("{inline && pushRow}");
     expect(enNotifications["notif.turnOnPush"]).toBe("Turn on phone alerts");
   });
+
+  // Messages audit 12-27: the button asks the browser it is tapped in, so "phone" was untrue at a desk.
+  it("MNO-29: on a computer the ask names this computer and says how the phone gets alerts", () => {
+    const view = src("components/NotificationPanelView.tsx");
+    expect(view).toContain('const turnOnWords = isWebDesktop ? t("notif.turnOnPushHere") : t("notif.turnOnPush");');
+    // Alerts turned off in the iPhone's Settings come first (IPH-12); then the computer's words, then the phone's.
+    expect(view).toContain('{pushBlocked ? t("notif.pushOffHere") : isWebDesktop ? t("notif.pushWhyHere") : t("notif.pushWhy")}');
+    expect(view.match(/pushBlocked \? t\("(?:core\.openSettings|notif\.pushOffRow)"\) : turnOnWords\}/g)?.length).toBe(2);
+    expect(enNotifications["notif.turnOnPushHere"]).toBe("Turn on alerts on this computer");
+    expect(enNotifications["notif.pushWhyHere"]).toMatch(/For your phone, open the app/);
+  });
 });
 
 describe("Inbox: the chat thread", () => {

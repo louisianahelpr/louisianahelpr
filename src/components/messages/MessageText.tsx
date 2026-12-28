@@ -37,5 +37,6 @@ export function MessageText({ text }: { text: string }) {
     at = start + raw.length;
   }
   parts.push(<Fragment key="end">{text.slice(at)}</Fragment>);
-  return <p className="[overflow-wrap:anywhere]">{parts}</p>;
+  // MNO-21 (messages audit 12-27): the line breaks as they were written, so a list reads as a list for both people.
+  return <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{parts}</p>;
 }

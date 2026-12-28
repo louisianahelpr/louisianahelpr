@@ -18,7 +18,7 @@
  * effect has anything to anchor to.
  */
 import { describe, expect, it, beforeEach, afterEach, vi } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, fireEvent } from "@testing-library/react";
 import { useChatScroll } from "./useChatScroll";
 import type { Conversation, Message } from "../types";
 
@@ -141,6 +141,31 @@ describe("opening a thread lands on the first unread message", () => {
   });
 });
 
+describe("the landing holds until the chat has its real height (MNO-02)", () => {
+  it("re-lands on the first unread when the job card or the safety note takes its height later", () => {
+    const observers: { cb: ResizeObserverCallback; targets: Element[] }[] = [];
+    vi.stubGlobal("ResizeObserver", class {
+      targets: Element[] = [];
+      constructor(cb: ResizeObserverCallback) { observers.push({ cb, targets: this.targets }); }
+      observe(t: Element) { this.targets.push(t); }
+      disconnect() { this.targets.length = 0; }
+    });
+    const { rerender, getByTestId } = render(<Harness activeConvo={convo(1)} messages={[]} />);
+    rerender(<Harness activeConvo={convo(1)} messages={THREAD} />);
+    scrolled = [];
+    const resize = () => observers.forEach((o) => { if (o.targets.length) o.cb([], {} as ResizeObserver); });
+    resize();
+    expect(scrolled.map((s) => s.id)).toContain("m4");
+    // The reader's own touch ends it.
+    fireEvent.touchStart(getByTestId("thread"), { touches: [{ clientY: 10 }] });
+    scrolled = [];
+    resize();
+    expect(scrolled).toEqual([]);
+    vi.unstubAllGlobals();
+  });
+});
+
+// @mutate src/components/messages/chatView/useChatScroll.ts | landingUntilRef.current = performance.now() + LANDING_MS; | landingUntilRef.current = initialFirstUnreadIdRef.current ? 0 : performance.now() + LANDING_MS;
 // Both halves of the owner's report. First: the unread snapshot zeroed, so the
 // thread lands wherever openConvo's double-rAF leaves it — the bottom. Second:
 // the once-per-conversation key dropped, so every realtime inbound message

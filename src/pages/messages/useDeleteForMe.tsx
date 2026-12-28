@@ -5,6 +5,7 @@ import "@/lib/i18n/enMessages";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { hapticError, hapticHeavy, hapticSuccess } from "@/lib/haptics";
 import { deleteConversationForMe } from "@/lib/archivedConversations";
+import { dropUnsentChats } from "./messagesData/unsent";
 import type { Conversation } from "@/components/messages/types";
 
 /**
@@ -34,6 +35,7 @@ export function useDeleteForMe({
     if (activeConvo && activeConvo.jobId === convo.jobId && activeConvo.otherUserId === convo.otherUserId) closeThread();
     const ok = await deleteConversationForMe(userId, convo.jobId, convo.otherUserId);
     if (ok) {
+      dropUnsentChats(userId, (c) => c.jobId === convo.jobId && c.otherUserId === convo.otherUserId); // F3: or it brings the row back
       hapticSuccess();
       toast(t("msg.deletedForMe"));
     } else {

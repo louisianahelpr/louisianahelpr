@@ -40,7 +40,7 @@ describe("FTUD-150: a delivery chat alert opens the chat", () => {
     expect(close).toBeGreaterThan(0);
     expect(mount).toBeGreaterThan(close);
     expect(page).toContain('params.get("delivery_talk")');
-    expect(read("src/components/declutter/DeliveryTalk.tsx")).toMatch(/export function DeliveryTalkFromLink\(\)[\s\S]*params\.get\("delivery_talk"\)[\s\S]*<DeliveryTalkSheet taskId=\{taskId\}/);
+    expect(read("src/components/declutter/DeliveryTalk.tsx")).toMatch(/export function DeliveryTalkFromLink\(\)[\s\S]*params\.get\("delivery_talk"\)[\s\S]*<DeliveryTalkSheet key=\{taskId\} taskId=\{taskId\}/);
   });
 });
 

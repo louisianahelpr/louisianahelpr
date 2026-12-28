@@ -27,6 +27,11 @@ export const ROLE_COPY_ALLOWLIST: readonly RoleCopyException[] = [
     reason: "A printed poster, not a person (owner 2026-11-21: the Thanksgiving banner prints as a 12x18 poster at Walgreens): \"Print it as a 12x18 poster at Walgreens\" and the \"12x18 poster (free)\" download name no party on a job.",
   },
   {
+    file: "supabase/functions/_shared/noticeEsSentences.ts",
+    text: "once the poster pays",
+    reason: "The English side of a Spanish pair: it must match respond_to_job_quote's stored words exactly to be recognised. Members never read it from here; the Spanish beside it names no role.",
+  },
+  {
     file: "src/lib/trustLine.ts",
     text: "repeat customer",
     reason: "The owner's exact trust-line copy (Q2478, OWNER DECIDED 2026-10-29 via lead): \"12 jobs done · 92% on time · 3 repeat customers\". It counts people who hired this member again, not a role anyone holds.",

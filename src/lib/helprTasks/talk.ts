@@ -13,6 +13,8 @@ export interface DeliveryTalkView {
   task_id: string;
   side: TalkSide;
   open: boolean;
+  /** You and someone in this chat blocked each other: neither can write here. Absent until 20261228102835 is live. */
+  blocked?: boolean;
   messages: Array<{ id: string; side: TalkSide; mine: boolean; body: string; created_at: string }>;
 }
 

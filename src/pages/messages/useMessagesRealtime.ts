@@ -5,6 +5,7 @@ import { subscribeWithRecovery } from "@/lib/realtimeRecovery";
 import { subscribeUserRealtime } from "@/lib/userRealtimeBus";
 import type { Conversation, Message } from "@/components/messages/types";
 import { isTeamThreadKey, normalizeMessageRow, teamUserIdFromKey } from "@/lib/teamThread";
+import { dropUnsent, isUnsent } from "./messagesData/unsent";
 
 /**
  * Realtime subscription. Messages I receive (any thread, drives the
@@ -205,6 +206,8 @@ export function useMessagesRealtime({
         },
         (payload) => {
           const msg = asMessage(payload.new);
+          // F6: the server has it, so it no longer waits here, whichever chat is open and whatever became of the answer.
+          if (msg.client_id && isUnsent(userId, msg.client_id)) dropUnsent(userId, msg.client_id, msg);
           // The POSTER's copy of a status announcement lands here, not on the
           // receiver listener above: the trigger stamps `sender_id` with
           // `NEW.customer_id` (migration 20260720130000). Same call, so the
@@ -213,7 +216,9 @@ export function useMessagesRealtime({
           // Only echo into the active thread — sender's own conversation
           // list refresh happens in the optimistic sendMessage flow.
           const active = activeConvoRef.current;
-          if (active && msg.job_id === active.jobId) {
+          // MNO-04: one job can hold several chats (a poster and each applicant), so the job alone is not enough: what I
+          // send to one person from another tab must not show up in the chat I have open with someone else.
+          if (active && msg.job_id === active.jobId && (msg.receiver_id === active.otherUserId || isTeamThreadKey(msg.job_id))) {
             setMessages((prev) => {
               // Already reconciled (insert resolved first) — skip.
               if (prev.some((m) => m.id === msg.id)) return prev;
@@ -221,7 +226,9 @@ export function useMessagesRealtime({
               // optimistic bubble matches this row, reconcile it in place
               // instead of appending a duplicate — keep the clientId so the
               // still-in-flight dispatchMessage's reconcile is a no-op.
-              const pendingIdx = prev.findIndex(
+              // The nonce says it for certain, whatever the bubble reads by now ("Not sent" when only the answer was lost).
+              const byNonce = msg.client_id ? prev.findIndex((m) => m.sendStatus !== undefined && m.clientId === msg.client_id) : -1;
+              const pendingIdx = byNonce !== -1 ? byNonce : prev.findIndex(
                 (m) =>
                   m.sendStatus === "sending" &&
                   m.sender_id === msg.sender_id &&

@@ -33,7 +33,7 @@ describe("push text follows the recipient's language (F260q)", () => {
 
   it("the sender reads the recipient's profiles.language and sends the translated text on both device paths", () => {
     expect(SENDER).toMatch(/\.from\('profiles'\)\s*\.select\('language'\)\s*\.eq\('user_id', payload\.user_id\)\s*\.maybeSingle\(\)/);
-    expect(SENDER).toMatch(/pushTextInLanguage\(langErr \? null : langRow\?\.language, payload\.title, payload\.body\)/);
+    expect(SENDER).toMatch(/pushTextInLanguage\(langErr \? null : langRow\?\.language, payload\.title, payload\.body, payload\.thread_id === 'message'\)/);
     expect(SENDER).toMatch(/sendApnsOne\(apnsHost, jwt, bundleId, t\.token, devicePayload\)/);
     expect(SENDER).toMatch(/\{ title: devicePayload\.title, message: devicePayload\.body,/);
     // The language read sits after the admin no-device fallback, so ops alerts and their severity stay English.

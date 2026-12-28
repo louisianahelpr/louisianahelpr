@@ -64,6 +64,7 @@ const CLASSIFIED: Record<string, Kind> = {
   "src/pages/info/giftGuides/GiftGuidesSidebar.tsx:subs": { kind: "not-user-data", why: "subscriber callbacks that redraw the gift guides menu when its public item counts arrive (owner 2026-11-22, Number on the right): page counts, nothing about the account" },
   "src/pages/info/giftGuides/wishListSync.ts:problemListeners": { kind: "not-user-data", why: "subscriber callbacks for the last sync refusal's words; the list itself is cleared on sign-out by useWishListSync (security review #2)" },
   "src/lib/giftPlannerDevice.ts:resets": { kind: "not-user-data", why: "the gift planner store's in-memory reset callbacks (security review of #4791); clearPlannerDevice, called by sign-out, runs them so the planner itself is cleared" },
+  "src/lib/chatDevice.ts:resets": { kind: "not-user-data", why: "the chat stores' in-memory reset callbacks (drafts, unsent messages, picked photos); clearChatDevice, called by sign-out, runs them (review of the messages batch, F2)" },
   "src/pages/info/giftGuides/fun/plannerStore.ts:viewer": { kind: "not-user-data", why: "who is looking at the gift planner (an account id or signed out), set from the auth state on every render of the planner page; a copy owned by anyone else is never shown, and sign-out clears the copy itself (clearPlannerDevice)" },
   "src/pages/info/giftGuides/fun/santaIdeas.ts:listeners": { kind: "not-user-data", why: "subscriber callbacks that redraw a Secret Santa reveal's device-only gift ideas when one is saved (owner 11-20); the ideas are per browser (localStorage, by group code), saved only when signed out, never read from or tied to an account" },
   "src/pages/posts/useBulkDismiss.ts:EMPTY": { kind: "not-user-data", why: "the one frozen empty Set the server snapshot of the hidden-posts store returns (FTU-0247); never written to" },
@@ -125,6 +126,9 @@ const CLASSIFIED: Record<string, Kind> = {
   "src/lib/identityCheck.ts:listeners": { kind: "not-user-data", why: "subscriber callbacks of the one Identity sheet's open/closed state (IdentityCheckHost); the state is a reason string, nothing about the account" },
   "src/components/mobileNav/useSectionTabs.ts:shownComingSoon": { kind: "not-user-data", why: "toast ids of the 'X is coming soon' notices shown (one per switched-off section label), dismissed and cleared on the next route change; section names, nothing about the account" },
   "src/lib/archivedConversations.ts:cache": { kind: "keyed-by-user-id" },
+  "src/components/messages/chatView/chatBox.ts:boxes": { kind: "keyed-by-user-id" }, // MNO-01
+  "src/pages/messages/messagesData/unsent.ts:tabs": { kind: "keyed-by-user-id" }, // MNO-05
+  "src/pages/messages/messagesData/unsent.ts:inFlight": { kind: "not-user-data", why: "random ids of the messages this tab is sending right now, removed when each send ends; no words, person or job in it (MNO-05, 2026-12-28)" },
   "src/lib/clearedConversations.ts:clearCache": { kind: "keyed-by-user-id" },
   "src/lib/userBlocks.ts:rowReads": { kind: "keyed-by-user-id", via: { call: "sharedRead(rowReads, currentUserId,", as: "blockReads" } },
   "src/lib/userBlocks.ts:hiddenReads": { kind: "keyed-by-user-id", via: { call: "sharedRead(hiddenReads, currentUserId,", as: "blockReads" } },

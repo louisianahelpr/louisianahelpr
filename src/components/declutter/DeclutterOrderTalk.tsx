@@ -9,7 +9,7 @@
  * (held open while a problem or refund request is open). An ended chat keeps its history and loses the box.
  * Its own module: DeclutterHandoverViews is at the component-size limit.
  */
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { Link, useInRouterContext, useSearchParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -25,11 +25,16 @@ import { useManagerLabels, useOrderTalkHelper } from "@/lib/declutter/managerMod
 import { fetchMyOrderTalks, fetchOrderTalk, MY_ORDER_TALKS_KEY, orderTalkPhotoUrl, sendOrderMessage } from "@/lib/declutter/orderTalk";
 import { talkTime } from "@/lib/declutter/talkTime";
 import { dateDividerLabel } from "@/components/messages/chatView/chatViewHelpers";
+import { clearSentPhoto, useChatBoxItem } from "@/components/messages/chatView/chatBox";
+import { chatDraftKey, clearSentDraft, useChatDraft } from "@/components/messages/chatView/useChatDraft";
+import { useStayAtNewest } from "@/components/messages/chatView/useStayAtNewest";
+import { talkSendKey, useSendOnce } from "./useSendOnce";
 import { FallbackImg } from "./FallbackImg";
 import { OrderTalkBuyerTown } from "./OrderTalkBuyerTown";
 import { focusSheetItself } from "./focusSheetItself";
 import { useMarkTalkRead } from "./useMarkTalkRead";
 import { OrderTalkSafetyNote } from "./OrderTalkSafetyNote";
+import { ReportTalkMessage, TalkMenu, useTalkSafety } from "./TalkSafety";
 import { Textarea } from "@/components/ui/textarea";
 import { getLang, t as tr } from "@/lib/i18n/language";
 import "@/lib/i18n/enChatParts";
@@ -108,7 +113,8 @@ function OrderTalkForMember({ orderId }: { orderId: string }) {
     next.delete("order_talk");
     setParams(next, { replace: true });
   };
-  return <OrderTalkSheet orderId={orderId} onClose={close} me={user.id} />;
+  // The key: another order's alert tapped while this chat is open starts a new box, never this one's words (MNO-01).
+  return <OrderTalkSheet key={orderId} orderId={orderId} onClose={close} me={user.id} />;
 }
 
 function OrderTalkSheet({ orderId, onClose, me }: { orderId: string; onClose: () => void; me: string }) {
@@ -137,19 +143,28 @@ function OrderTalkSheet({ orderId, onClose, me }: { orderId: string; onClose: ()
   // Audit 11-10 F360e: the chat's head shows the item's photo beside its title (the same photo_path the Messages row
   // shows, declutter_my_order_talks 20261111155616); none when the item or its photos are gone.
   const itemPhoto = itemRow ? orderTalkPhotoUrl(itemRow) : null;
-  const [draft, setDraft] = useState("");
+  // MNO-17 (messages audit 12-27): what is typed or picked waits in this chat, as in a job's chat, after the sheet closes.
+  const boxKey = chatDraftKey(me, `order-${orderId}`, "talk");
+  const [draft, setDraft] = useChatDraft(boxKey);
   // F389: at most one photo waits on the device; it is uploaded (private bucket, cleaned) only when Send is tapped.
-  const [photo, setPhoto] = useState<File | null>(null);
+  const [photo, setPhoto] = useChatBoxItem(boxKey, "photo");
+  // MNO-16: report a message, block who wrote it.
+  const safety = useTalkSafety(() => { void qc.invalidateQueries({ queryKey: key }); void qc.invalidateQueries({ queryKey: MY_ORDER_TALKS_KEY }); });
+  // MNO-15: the chat opens at its newest message and follows new ones.
+  const scrollRef = useRef<HTMLDivElement>(null);
+  useStayAtNewest(scrollRef, talk.data?.messages[talk.data.messages.length - 1]);
   const leak = draft.trim() ? scanMessage(draft)[0] ?? null : null;
   // AUD31-11: a refused message is said under the box, as Questions does, never in a toast over the box and draft.
   const [refusal, setRefusal] = useState<string | null>(null);
+  const sendKey = talkSendKey("order", orderId);
   const send = useMutation({
-    mutationFn: async () => {
+    mutationKey: sendKey,
+    mutationFn: async ({ words, file }: { words: string; file: File | null }) => {
       // The upload helper (photo cleaning) is loaded only for a photo send.
-      const handover = photo ? await import("@/lib/declutter/handover") : null;
-      const photoPath = handover && photo ? await handover.uploadOrderTalkPhoto(orderId, photo) : null;
+      const handover = file ? await import("@/lib/declutter/handover") : null;
+      const photoPath = handover && file ? await handover.uploadOrderTalkPhoto(orderId, file) : null;
       try {
-        return await sendOrderMessage(orderId, draft.trim(), photoPath);
+        return await sendOrderMessage(orderId, words, photoPath);
       } catch (e) {
         // A refused send (contact details, rate limit, a block) leaves no photo behind in storage (best effort).
         if (handover && photoPath) await handover.discardRefusedHandoverPhoto(photoPath);
@@ -157,9 +172,10 @@ function OrderTalkSheet({ orderId, onClose, me }: { orderId: string; onClose: ()
       }
     },
     // Messages -> Declutter's list (DeclutterOrderTalkInbox) shows who sent the last message: refresh it too.
-    onSuccess: () => { setDraft(""); setPhoto(null); setRefusal(null); void qc.invalidateQueries({ queryKey: key }); void qc.invalidateQueries({ queryKey: MY_ORDER_TALKS_KEY }); },
+    onSuccess: (_id, { words, file }) => { clearSentDraft(boxKey, words); if (file) clearSentPhoto(boxKey, file); setRefusal(null); void qc.invalidateQueries({ queryKey: key }); void qc.invalidateQueries({ queryKey: MY_ORDER_TALKS_KEY }); },
     onError: (err) => setRefusal(declutterErrorMessage(err)),
   });
+  const { sending, sendOnce } = useSendOnce(sendKey, send.mutate);
   const t = talk.data;
   const other = t?.side === "seller" ? "buyer" : "seller";
   // Area 08 H3 (design audit 11-18): every word of this chat follows the app language (enChatParts.ts cp.ot.*).
@@ -170,24 +186,29 @@ function OrderTalkSheet({ orderId, onClose, me }: { orderId: string; onClose: ()
   // "This chat has ended.", not "48 hours after the handover".
   const cancelled = (talkRow?.stage ?? orderLine?.order_status) === "refunded" || orderLine?.status === "cancelled_by_seller";
   const endedAt = !open && !cancelled && t?.open_until && new Date(t.open_until).getTime() <= Date.now() ? t.open_until : null;
+  // Block stays in reach in the pinned head; there is nobody to block before they write.
+  const lastFromOther = open ? t?.messages.filter((m) => !m.mine).pop()?.id : undefined;
   const formId = `order-talk-form-${orderId}`;
   return (
     <Sheet open onOpenChange={(o) => { if (!o) onClose(); }}>
       <SheetContent side="bottom" floor={!webDesktop} onOpenAutoFocus={focusSheetItself}
         className={`bg-premium-page flex max-h-[90dvh] flex-col overflow-hidden ${webDesktop ? "sm:max-w-[520px]" : ""}`} data-order-talk="">
-        {/* Audit 1122 #137: the sheet is a column. The head and the messages scroll; the message box with its Send
+        {/* Audit 1122 #137: the sheet is a column. The messages scroll; the head (whose chat, Block) and the box with its Send
             button stays pinned at the bottom, so Send is on screen at 375 without scrolling (it measured 800-856px
             in an 812px viewport). One way to close: the sheet's own X (the second Close button is gone). */}
-        <div className="min-h-0 flex-1 overflow-y-auto" data-order-talk-scroll="">
+        <div className="shrink-0">
         <SheetHero title={!t ? tr("cp.ot.title") : open
           ? tr(other === "buyer" ? "cp.ot.msgBuyer" : "cp.ot.msgSeller")
           : tr(other === "buyer" ? "cp.ot.chatBuyer" : "cp.ot.chatSeller")} />
-        {(itemTitle || itemPhoto) && (
+        {(itemTitle || itemPhoto || lastFromOther) && (
           <div className="mt-1 flex items-center gap-3" data-order-talk-head="">
             {itemPhoto && <FallbackImg src={itemPhoto} alt="" className="h-11 w-11 shrink-0 rounded-xl bg-photo-empty object-cover" data-order-talk-photo="" />}
             {itemTitle && <p className="min-w-0 truncate text-ds-14 text-muted-foreground" data-order-talk-item="">{tr("cp.ot.about", { title: itemTitle })}</p>}
+            <span className="ml-auto"><TalkMenu lastFromOther={lastFromOther} onBlock={safety.block} /></span>
           </div>
         )}
+        </div>
+        <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto" data-order-talk-scroll="">
         {talk.isError ? (
           <ErrorState variant="inline" title={tr("cp.ot.loadFailed")} body={declutterErrorMessage(talk.error)} onRetry={() => void talk.refetch()} />
         ) : talk.isPending || !t ? (
@@ -235,7 +256,7 @@ function OrderTalkSheet({ orderId, onClose, me }: { orderId: string; onClose: ()
                     {m.photo_hidden && <p className="italic opacity-80" data-order-talk-photo-hidden="">{tr("cp.ot.photoHidden")}</p>}
                     {m.body && <p className="whitespace-pre-wrap break-words">{m.body}</p>}
                   </div>
-                  <p className="mt-1 px-1 text-ds-11 text-muted-foreground" data-order-talk-meta="">{labels.data?.get(m.id) ?? (m.mine ? tr("cp.ot.you") : theOther)} · {clock(m.created_at)}</p>
+                  <p className="mt-1 px-1 text-ds-11 text-muted-foreground" data-order-talk-meta="">{labels.data?.get(m.id) ?? (m.mine ? tr("cp.ot.you") : theOther)} · {clock(m.created_at)}{!m.mine && <ReportTalkMessage onReport={() => safety.report(m.id)} />}</p>
                 </li>,
               ])}
             </ol>
@@ -243,25 +264,27 @@ function OrderTalkSheet({ orderId, onClose, me }: { orderId: string; onClose: ()
         )}
         </div>
         {t && open && !talk.isError && (
-          <form id={formId} className="shrink-0 space-y-2 border-t border-border pt-3 pb-[max(var(--safe-area-bottom,0px),12px)]" data-order-talk-composer="" onSubmit={(e) => { e.preventDefault(); if (draft.trim() || photo) send.mutate(); }}>
+          <form id={formId} className="shrink-0 space-y-2 border-t border-border pt-3 pb-[max(var(--safe-area-bottom,0px),12px)]" data-order-talk-composer="" onSubmit={(e) => { e.preventDefault(); if (draft.trim() || photo) sendOnce({ words: draft.trim(), file: photo }); }}>
             {/* VD2 item 4 (owner 12-12): the Messages safety reminder, closable, right above the box. */}
             <OrderTalkSafetyNote userId={me} />
             <label htmlFor={`order-talk-${orderId}`} className="sr-only">{tr("cp.ot.message")}</label>
-            {/* FTUD-260: one tap puts a common pickup line in the box; the sender can still edit it before Send. */}
-            <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none" role="group" aria-label={tr("cp.ot.qr.label")} data-order-talk-quick="">
+            {/* FTUD-260: one tap puts a common pickup line in the box; the sender can still edit it before Send. MNO-17:
+                gone once something is typed, so a tap never wipes a longer message. */}
+            {!draft.trim() && <div className="flex gap-1.5 overflow-x-auto pb-1 scrollbar-none" role="group" aria-label={tr("cp.ot.qr.label")} data-order-talk-quick="">
               {ORDER_TALK_QUICK.map((k) => (
                 <Button key={k} type="button" variant="outline" size="sm" className="shrink-0 rounded-full px-3 text-ds-13"
-                  disabled={send.isPending} onClick={() => { setDraft(tr(k)); setRefusal(null); }}>{tr(k)}</Button>
+                  disabled={sending} onClick={() => { setDraft(tr(k)); setRefusal(null); }}>{tr(k)}</Button>
               ))}
-            </div>
-            <Suspense fallback={null}><OrderTalkPhotoPicker file={photo} onChange={(f) => { setPhoto(f); setRefusal(null); }} disabled={send.isPending} /></Suspense>
+            </div>}
             <div className="flex items-end gap-2">
+              {/* MNO-15: a + beside the box, as in a job's chat; the big "Add a photo" tile left room for one message. */}
+              <Suspense fallback={<span className="h-11 w-11 shrink-0" aria-hidden />}><OrderTalkPhotoPicker file={photo} onChange={(f) => { setPhoto(f); setRefusal(null); }} disabled={sending} /></Suspense>
               <Textarea id={`order-talk-${orderId}`} rows={1} className="min-h-11 max-h-32 flex-1 resize-none rounded-[22px] border border-input bg-background px-4 py-2.5 text-ds-14"
                 maxLength={1000} value={draft} onChange={(e) => { setDraft(e.target.value); setRefusal(null); }}
                 placeholder={tr(other === "buyer" ? "cp.ot.writeBuyer" : "cp.ot.writeSeller")}
                 aria-invalid={refusal ? true : undefined} aria-describedby={refusal ? `order-talk-refusal-${orderId}` : leak ? `order-talk-leak-${orderId}` : undefined} />
-              <Button type="submit" variant="primary" size="icon" className="shrink-0 rounded-full" aria-label={send.isPending ? tr("cp.ot.sending") : tr("cp.ot.send")}
-                disabled={send.isPending || (draft.trim().length === 0 && !photo)}>
+              <Button type="submit" variant="primary" size="iconCompact" className="shrink-0 rounded-full" aria-label={sending ? tr("cp.ot.sending") : tr("cp.ot.send")}
+                disabled={sending || (draft.trim().length === 0 && !photo)}>
                 <SendHorizontal className="h-5 w-5" aria-hidden />
               </Button>
             </div>
@@ -271,6 +294,7 @@ function OrderTalkSheet({ orderId, onClose, me }: { orderId: string; onClose: ()
             {!refusal && leak && <p id={`order-talk-leak-${orderId}`} className="text-ds-13 text-foreground" data-order-talk-leak="">{leakLabel(leak.label)} (&ldquo;{leak.match}&rdquo;). {tr("cp.ot.leak")}</p>}
           </form>
         )}
+        {safety.dialogs}
       </SheetContent>
     </Sheet>
   );

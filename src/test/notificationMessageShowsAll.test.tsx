@@ -5,7 +5,8 @@
  *
  * @mutate src/components/notificationPanel/NotificationMessage.tsx |           {long && ( |           {false && (
  * @mutate src/components/notificationPanel/NotificationMessage.tsx |             e.stopPropagation();\n                setOpen | setOpen
- * @mutate src/components/NotificationPanelView.tsx | <NotificationMessage text={say(n.message)} time={timeAgo(n.created_at)} /> | <p className="line-clamp-2">{say(n.message)}</p>
+ * @mutate src/components/notificationPanel/NotificationMessage.tsx |   const long = cut ?? text.length > MESSAGE_FITS_THREE_LINES; |   const long = text.length > MESSAGE_FITS_THREE_LINES;
+ * @mutate src/components/NotificationPanelView.tsx | <NotificationMessage text={say(n.message, sendersOwnWords(n.type === "message", n.title))} time={timeAgo(n.created_at)} /> | <p className="line-clamp-2">{say(n.message)}</p>
  */
 import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
@@ -35,10 +36,23 @@ describe("a bell row shows its whole message on More (AUD31-19)", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
+  it("MNO-30: on a small phone a short notice that is really cut gets Read more; a long one that fits does not", () => {
+    const height = (name: "clientHeight" | "scrollHeight", px: () => number) => vi.spyOn(HTMLElement.prototype, name, "get").mockImplementation(px);
+    let whole = 80;
+    const spies = [height("clientHeight", () => 60), height("scrollHeight", () => whole)];
+    const cut = render(<NotificationMessage text={"Helpr support cancelled \"Clean the big kitchen\". Don't go."} />);
+    expect(screen.getByRole("button", { name: "Read more" })).toBeTruthy();
+    cut.unmount();
+    whole = 60;
+    render(<NotificationMessage text={MISSED} />);
+    expect(screen.queryByRole("button")).toBeNull();
+    spies.forEach((s) => s.mockRestore());
+  });
+
   it("the bell's rows draw their message through it (no clamped paragraph of their own)", () => {
     const src = blankComments(readFileSync(path.resolve(__dirname, "../components/NotificationPanelView.tsx"), "utf8"));
     expect(src.length).toBeGreaterThan(5000);
-    expect(src).toContain("<NotificationMessage text={say(n.message)} time={timeAgo(n.created_at)} />");
+    expect(src).toContain('<NotificationMessage text={say(n.message, sendersOwnWords(n.type === "message", n.title))} time={timeAgo(n.created_at)} />');
     expect(src).not.toMatch(/>\s*\{n\.message\}\s*</);
   });
 });

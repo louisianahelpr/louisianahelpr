@@ -133,6 +133,10 @@ const UNREACHABLE: Allowlist = {
   // Retry, inside the admin console, so no code's words exist at that site.
   declutter_admin_item: Object.fromEntries(["feature_disabled", "item_not_found", "not_admin"]
     .map((code) => [code, { reason: "no code's words at this site: AdminListingDialog (admin console only) shows one fixed load-error line and a Retry" }])),
+  // MNO-16 (20261228102835): who wrote a reported Declutter message, read only by the admin reports queue.
+  declutter_admin_reported_talk_messages: {
+    not_admin: { reason: "admin console only: hydrateReportedTalkMessages reports the error and the row reads 'Declutter message unavailable'" },
+  },
   // DEC-586 (20261215194754): which ids are test accounts, asked only from the admin console (seedRows.ts
   // fetchSeedUserIds), which throws so the admin list shows its own fixed load-error line, or (Reports) reports it and
   // keeps the list; fetchSeedUserIds dedupes the ids of one admin list, far under 5000.
@@ -410,6 +414,13 @@ const UNREACHABLE: Allowlist = {
   // Calls block_user_and_settle, so it inherits these. Any settlement raises wanted_block_shared_job and rolls back.
   declutter_block_wanted_poster: {
     invalid_target: { reason: "the poster is never the caller (wanted_not_found first) and always a real id" },
+    job_not_found: { reason: LADDER_AFTER_CANCEL },
+    not_authorized: { reason: `${LADDER_AFTER_CANCEL} The loop calls it only when customer_id = auth.uid().` },
+    job_not_cancelled: { reason: `${LADDER_AFTER_CANCEL} It skips a row the UPDATE did not change.` },
+  },
+  // MNO-16 (20261228102835): calls block_user_and_settle the same way, on the writer the server finds from the message.
+  declutter_block_talk_writer: {
+    invalid_target: { reason: "the writer is resolved on the server, never the caller (talk_not_found first) and never null" },
     job_not_found: { reason: LADDER_AFTER_CANCEL },
     not_authorized: { reason: `${LADDER_AFTER_CANCEL} The loop calls it only when customer_id = auth.uid().` },
     job_not_cancelled: { reason: `${LADDER_AFTER_CANCEL} It skips a row the UPDATE did not change.` },

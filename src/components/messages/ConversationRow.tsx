@@ -5,7 +5,7 @@ import { memo } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 import { BellOff, Briefcase, Check } from "lucide-react";
 import { PinnedChip } from "./PinnedChip";
-import { isImageMime } from "@/lib/messageAttachments";
+import { isAudioMime, isImageMime } from "@/lib/messageAttachments";
 import { LastMessageImageThumb } from "./LastMessageImageThumb";
 import { threadJobChipLabel } from "@/lib/expiredListingInThread";
 import { messageStatusChipFor } from "./messageStatusChip";
@@ -15,6 +15,13 @@ import type { Conversation } from "./types";
 import { rowAge } from "./rowAge";
 import { threadRoleCaption } from "./messageSections";
 import { wordInLang } from "@/lib/i18n/inLang";
+
+/** MNO-24: "Send my location" is stored as bare map numbers (useShareLocation.tsx); a preview says what it is. */
+const isLocationMessage = (body: string): boolean => body.startsWith("📍 Location: ");
+
+/** What an attachment with no words is called in a preview. */
+const attachmentWord = (mime: string | null | undefined): string =>
+  isImageMime(mime) ? t("msg.photo") : isAudioMime(mime) ? t("msg.att.voice") : mime ? "PDF" : "—";
 
 interface ConversationRowProps {
   convo: Conversation;
@@ -192,11 +199,15 @@ const ConversationRowBase = ({
   const lastIsImage =
     !!c.lastMessageAttachmentPath && isImageMime(c.lastMessageAttachmentMime);
   const hasUnreadFromOther = c.unread > 0;
+  // MNO-05: a message that never went out is the first thing to know about this chat.
+  const notSent = c.notSent ? c.notSent.text.trim() || attachmentWord(c.notSent.mime) : null;
   const previewBody = lastIsImage
     ? t("msg.photo")
     : c.lastMessageIsSystem
       ? storedSystemPreview(c.lastMessage) || "—"
-      : (c.lastMessage || "—");
+      : isLocationMessage(c.lastMessage)
+        ? t("msg.sharedLocation")
+        : (c.lastMessage || attachmentWord(c.lastMessageAttachmentMime));
 
   // F421/F437/F439 (owner 11-11): TITLE FIRST. The job is the headline with its photo, the other person's
   // name is line 2, and the "Active today" presence label is gone (it read the same on every row).
@@ -519,7 +530,7 @@ const ConversationRowBase = ({
                 first line it belongs to. Top-aligned it reads the same at
                 either height. */}
             <div className="flex items-start gap-1.5 mt-0.5 min-w-0">
-              {lastIsImage && c.lastMessageAttachmentPath && (
+              {lastIsImage && !notSent && c.lastMessageAttachmentPath && (
                 <LastMessageImageThumb
                   path={c.lastMessageAttachmentPath}
                   preResolvedUrl={c.lastMessageAttachmentSignedUrl}
@@ -531,14 +542,15 @@ const ConversationRowBase = ({
                   Messages shows two lines here as well. */}
               <p
                 data-testid="row-preview"
-                title={sentByMe ? t("msg.youSaid", { body: previewBody }) : previewBody}
+                title={notSent ?? (sentByMe ? t("msg.youSaid", { body: previewBody }) : previewBody)}
                 className="text-ds-12 truncate senior-clamp-2 min-w-0 flex-1"
                 style={{
                   color: hasUnreadFromOther ? "hsl(var(--ink-deep))" : "hsl(var(--olivewood) / 0.8)",
                   fontWeight: hasUnreadFromOther ? 600 : 400,
                 }}
               >
-                {sentByMe && (
+                {notSent && <span data-testid="row-not-sent" className="mr-1 font-semibold text-destructive-ink">{t("msg.notSent")}:</span>}
+                {sentByMe && !notSent && (
                   <span
                     className="mr-1"
                     style={{ color: "hsl(var(--olivewood) / 0.8)", fontWeight: 400 }}
@@ -546,7 +558,7 @@ const ConversationRowBase = ({
                     {t("msg.youPrefix")}
                   </span>
                 )}
-                {previewBody}
+                {notSent ?? previewBody}
               </p>
             </div>
           </div>

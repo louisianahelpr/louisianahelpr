@@ -25,7 +25,9 @@ describe("F427: no inline trash button on a sent message", () => {
     const bubble = code("src/components/messages/MessageBubble.tsx");
     expect(bubble).not.toContain("Trash2");
     expect(bubble).not.toContain('aria-label={t("chat.deleteMessage")}');
-    expect(bubble).not.toMatch(/onClick=\{\(\) => onDelete\(m\.id\)\}/);
+    // MNO-05 (12-27): the one inline Delete is on a message that was never sent, in words, never on a sent one.
+    expect(bubble.match(/onClick=\{\(\) => onDelete\(m\.id\)\}/g)).toHaveLength(1);
+    expect(bubble).toMatch(/\{\(isFailed \|\| isRefused\) && onDelete && \(\s*<InlineTextButton onClick=\{\(\) => onDelete\(m\.id\)\}/);
     const sheet = code("src/components/messages/MessageActionSheet.tsx");
     expect(sheet).toContain("onDelete(message.id);");
   });

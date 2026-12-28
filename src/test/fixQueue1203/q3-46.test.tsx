@@ -13,7 +13,7 @@
  * @mutate src/components/messages/ConversationRow.tsx | const palette = messageStatusChipFor(s); | const palette = MESSAGE_STATUS_CHIP;
  * @mutate src/components/notificationPanel/quickActions.ts | if (/choose your pickup time/i.test(n.message)) { | if (false) {
  * @mutate src/components/notificationPanel/notificationPanelHelpers.tsx |   [/\bYour Helpr is paid\b/g, "The person who did your job gets paid"], |
- * @mutate src/components/NotificationPanelView.tsx | noticeInSpanish(text) : plainNoticeWords(text)) | noticeInSpanish(text) : text)
+ * @mutate src/components/NotificationPanelView.tsx | noticeInSpanish(text, isMessage) : plainNoticeWords(text)) | noticeInSpanish(text, isMessage) : text)
  * @mutate src/components/messages/NotificationsWaitingNote.tsx |   if (notifications <= 0) return null; |   return null;
  * @mutate src/components/messages/ConversationListBody.tsx |               <NotificationsWaitingNote userId={userId} /> |               
  * @mutate src/pages/messages/Messages.tsx | ) : !chatEl ? ( | ) : !activeConvo ? (
@@ -97,7 +97,7 @@ describe("Q3-46 messages and notifications", () => {
     expect(plainNoticeWords("Pickup Sat 11/2, 3–5 PM · porch.")).toBe("Pickup Sat 11/2, 3–5 PM · Porch pickup.");
     expect(plainNoticeWords("Finish payout setup in your profile's Earnings tab and we send it.")).toBe("Finish payout setup in You › Money and we send it.");
     expect(plainNoticeWords("Something else entirely.")).toBe("Something else entirely.");
-    expect(src("src/components/NotificationPanelView.tsx")).toContain('lang === "es" ? noticeInSpanish(text) : plainNoticeWords(text)');
+    expect(src("src/components/NotificationPanelView.tsx")).toContain('lang === "es" ? noticeInSpanish(text, isMessage) : plainNoticeWords(text)');
   });
 
   it("V-282 review: 'and you get no strike.' mid-sentence reads as one sentence (real stored Declutter notices)", async () => {

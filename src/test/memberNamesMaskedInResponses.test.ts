@@ -127,7 +127,8 @@ const RESTATED_LATER: Record<string, string> = {
   // Q3-22 (20261207173929): a job thread's bell title and email name the job; the name read is verbatim.
   // Q4-61 JOB-541/JOB-542 (20261209214117): a read alert no longer holds back the next one; a job chat is not emailed
   // per message; the name read is verbatim.
-  notify_message_recipient: "20261209214117_q4_61_message_alerts_follow_the_chat.sql",
+  // MNO-07/12/20/24 (20261228084052): which alert holds back the next, and what a photo is called; the name read is verbatim.
+  notify_message_recipient: "20261228084052_every_message_gets_its_alert.sql",
 };
 
 /** Blank every call to the masking helpers, balanced parentheses, so what is left reads names raw. */

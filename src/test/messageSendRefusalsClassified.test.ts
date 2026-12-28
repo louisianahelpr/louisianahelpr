@@ -20,7 +20,7 @@
 // @mutate src/lib/messageSendRefusal.ts |   { kind: "rate_limited", match: (m) => RATE_LIMIT_RAISE.test(m), retryable: true, toastKey: "msg.refuse.rate.toast" }, | 
 // @mutate src/pages/messages/messagesData/sendHandlers.ts |       if (refusal) { |       if (false) {
 // @mutate src/pages/messages/messagesData/sendHandlers.ts |       if (refusal) {\n | \n      if (refusal) {\n        toast.error(refusal.toast);\n
-// @mutate src/components/messages/MessageBubble.tsx | {m.failReason ? REFUSAL_BUBBLE_LABEL[m.failReason] : t("msg.notSentRetry")} | {t("msg.notSentRetry")}
+// @mutate src/components/messages/MessageBubble.tsx | {whyNotSent(m, t("msg.notSentRetry"))} | {t("msg.notSentRetry")}
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -113,14 +113,15 @@ describe("every refusal a messages INSERT trigger raises is classified for the c
   it("the composer's send path and the bubble use the classification", () => {
     const send = blankComments(readFileSync(join(ROOT, "src/pages/messages/messagesData/sendHandlers.ts"), "utf8"));
     const at = send.indexOf("classifySendRefusal(");
-    const generic = send.indexOf('t("msg.sendFailed")');
+    const generic = send.indexOf("notSent(optimistic);", at);
     expect(at).toBeGreaterThan(0);
     expect(at).toBeLessThan(generic);
     // AUD31-42: the refused bubble's label says why; a toast there covered it at 375.
     const branch = send.slice(send.indexOf("if (refusal) {"), send.indexOf("return;", send.indexOf("if (refusal) {")));
-    expect(branch).toContain("setMessages(");
+    expect(branch).toContain("setStatus(optimistic, { sendStatus:");
     expect(branch).not.toMatch(/\btoast\b/);
     const bubble = blankComments(readFileSync(join(ROOT, "src/components/messages/MessageBubble.tsx"), "utf8"));
-    expect(bubble.match(/REFUSAL_BUBBLE_LABEL\[m\.failReason\]/g)?.length).toBe(2);
+    expect(bubble).toMatch(/REFUSAL_BUBBLE_LABEL\[m\.failReason\]/);
+    expect(bubble.match(/\{whyNotSent\(m, t\("msg\.notSent(?:Retry|Closed)"\)\)\}/g)?.length).toBe(2);
   });
 });

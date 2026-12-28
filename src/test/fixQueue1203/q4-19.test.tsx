@@ -56,6 +56,7 @@ vi.mock("@/integrations/supabase/client", () => ({
 }));
 // FTU-0821: the handover chat's reads.
 vi.mock("@/lib/declutter/talkRead", () => ({ markTalkRead: async () => undefined }));
+vi.mock("@/pages/user/useBlockedByMe", () => ({ useBlockedByMe: () => ({ data: false }) })); // F5: its proof is talkSafety.test.tsx
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "buyer-1" } }) }));
 vi.mock("@/lib/declutter/handoverTalk", () => ({

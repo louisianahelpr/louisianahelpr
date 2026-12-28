@@ -497,7 +497,7 @@ serve(async (req) => {
     .eq('user_id', payload.user_id)
     .maybeSingle()
   if (langErr) console.warn('Failed to load profiles.language; sending English', langErr)
-  const deviceText = pushTextInLanguage(langErr ? null : langRow?.language, payload.title, payload.body)
+  const deviceText = pushTextInLanguage(langErr ? null : langRow?.language, payload.title, payload.body, payload.thread_id === 'message')
 
   const iosTokens = tokens.filter((t) => t.platform === 'ios')
   const androidTokens = tokens.filter((t) => t.platform === 'android')

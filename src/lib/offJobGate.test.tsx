@@ -87,7 +87,7 @@ describe("off the job: source wiring", () => {
     expect(branch).toContain('sendStatus: "refused"');
     expect(branch).toContain("offJobState: offJob");
     expect(at, "asked after the retryable fallback: a refused send would still offer a retry").toBeLessThan(
-      code.indexOf('toast.error(t("msg.sendFailed"))'),
+      code.indexOf("notSent(optimistic);", at),
     );
     expect(code.lastIndexOf('refusalCode === "42501"', at)).toBeGreaterThan(0);
   });

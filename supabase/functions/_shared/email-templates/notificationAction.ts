@@ -22,6 +22,11 @@ export function notificationActionLabel(link: string | null | undefined, title?:
   // Shops emails (shops audit 11-08 #7): the buyer's orders and the shop's dashboard.
   if (path.startsWith("/shops/orders")) return "See your order";
   if (path.startsWith("/shops/dashboard")) return "See your shop's orders";
+  // MNO-28 (messages audit 12-27): the list of open jobs is not "the job", and a link to the posting form says what is
+  // left to do there.
+  if (path === "/jobs" && /[?&]tab=browse\b/.test(link ?? "")) return "See open jobs";
+  if (path === "/post-job" && /[?&](finish|resume)=/.test(link ?? "")) return "Finish posting";
+  if (path === "/post-job" && /[?&]rebook=/.test(link ?? "")) return "Post it again";
   if (path.startsWith("/jobs") || path.startsWith("/posts")) return "See the job";
   // MNO-19: the post they started, and a job to post again (the email's button read "Open Louisiana Helpr").
   if (path.startsWith("/post-job") && /[?&](finish=|resume=draft)/.test(link ?? "")) return "Finish posting";
@@ -42,6 +47,11 @@ const ACTION_BY_TITLE: Record<string, string> = {
   "New counteroffer": "Answer the counteroffer",
   "New trade offer": "Answer the trade offer",
   "Your listings are live": "See your listings",
+  // MNO-28: nothing was sold, so never "See your sale".
+  "Your listing wasn't approved": "See your listing",
+  "Your listing needs a change": "See your listing",
+  "Your listing came down": "See your listing",
+  "Your listing is waiting for a check": "See your listing",
   // SHO-496: a new Shops order has a 24-hour answer deadline, so the button names the answer, not the orders list.
   "New order": "Answer the order",
   // FTU-0560: a direct offer runs out at its deadline, so the button names the offer, not the job page.
@@ -73,6 +83,10 @@ const ACTION_LABEL_ES: Record<string, string> = {
   "Answer the counteroffer": "Responder la contraoferta",
   "Answer the trade offer": "Responder la oferta de cambio",
   "See your listings": "Ver mis anuncios",
+  "See your listing": "Ver mi anuncio",
+  "See open jobs": "Ver trabajos abiertos",
+  "Finish posting": "Terminar de publicar",
+  "Post it again": "Publicarlo de nuevo",
   "Answer the order": "Responder el pedido",
   "See the offer": "Ver la oferta",
   "Answer the offer": "Responder la oferta",

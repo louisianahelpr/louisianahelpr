@@ -2,7 +2,7 @@
  * Fix queue 12-03, packet Q3-08 (rentalsUi, printables, the location explainer, the Create sheet, the Help panel).
  * One test per finding, each named by its id.
  *
- * @mutate src/lib/i18n/enPermission.ts | While you're on your way to a job, the person who hired you sees where you are on a map until you arrive. The rest of the time, people only see a rough distance, never your exact location." | Other people only ever see a rough distance range, never your exact location."
+ * @mutate src/lib/i18n/enPermission.ts | While you're on your way to a job, the person who hired you sees where you are on a map until you arrive. The rest of the time, people only see a rough distance, never your exact location, unless you send it to them in a chat." | Other people only ever see a rough distance range, never your exact location."
  * @mutate src/components/create/CreateSheet.tsx | data-create-invite={s.key}>{t(`cz.inv.${s.key}` as MsgKey)}</p> | data-create-invite={s.key}></p>
  * @mutate src/components/help/HelpEntryPanel.tsx |             to="/help" |             to="/support"
  * @mutate src/components/help/HelpEntryPanel.tsx | {wordInLang("acct.help.contactSupport", "Contact support")} | Contact support

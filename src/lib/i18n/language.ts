@@ -42,7 +42,7 @@ function initialLang(): Lang {
 
 let lang: Lang = initialLang();
 let esDict: Record<MsgKey, string> | null = null;
-let esNotice: ((text: string) => string) | null = null;
+let esNotice: ((text: string, isMessage?: boolean) => string) | null = null;
 let esRow: ((text: string) => string | null) | null = null;
 let loading: Promise<void> | null = null;
 const listeners = new Set<() => void>();
@@ -128,10 +128,11 @@ export function t(key: MsgKey, vars?: Record<string, string | number>): string {
 
 /**
  * A server-written notice in Spanish (noticeEs.ts's known shapes), once the Spanish chunk has arrived; until then (and
- * in English) the text as written, so it switches in the same render as t()'s words.
+ * in English) the text as written, so it switches in the same render as t()'s words. `isMessage`: a message alert, whose
+ * words are the sender's own and stay theirs.
  */
-export function spanishNotice(text: string): string {
-  return esNotice ? esNotice(text) : text;
+export function spanishNotice(text: string, isMessage = false): string {
+  return esNotice ? esNotice(text, isMessage) : text;
 }
 
 /** A Jobs list row's phrase (JobQuietRow) in the reader's language: the English as written, or jobRowEs.ts's Spanish. */

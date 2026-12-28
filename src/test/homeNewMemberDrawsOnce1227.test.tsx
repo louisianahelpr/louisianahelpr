@@ -85,9 +85,9 @@ describe("HSU-03: a new member's first visit is drawn once", () => {
   });
 });
 
-const NOW = Date.parse("2027-01-10T15:00:00Z");
+const NOW = Date.parse("2036-01-10T15:00:00Z");
 const job = (over: Record<string, unknown> = {}) => ({
-  id: "j1", title: "Mow my front yard", status: "cancelled", helper_id: "me", customer_id: "p1", date_needed: "2027-01-12", start_time: "09:00:00",
+  id: "j1", title: "Mow my front yard", status: "cancelled", helper_id: "me", customer_id: "p1", date_needed: "2036-01-12", start_time: "09:00:00",
   payment_status: "refunded", is_group_job: false, ...over,
 });
 type Inputs = Parameters<typeof deriveNeedsYouTodos>[0];
@@ -124,7 +124,7 @@ describe("HSU-07: a cancelled job says who cancelled and what to do", () => {
 });
 
 describe("HSU-08: a booked crew counts as hired", () => {
-  const crew = (status: string) => ({ id: "c1", helper_id: null, status, poster_completed_at: null, payment_status: "escrow", created_at: "2027-01-01", is_group_job: true });
+  const crew = (status: string) => ({ id: "c1", helper_id: null, status, poster_completed_at: null, payment_status: "escrow", created_at: "2036-01-01", is_group_job: true });
   it("once it is booked, not while it still takes people", () => {
     expect(posterFirstJobState([crew("in_progress")])).toMatchObject({ posted: true, hired: true, finished: false, bookedJobId: "c1" });
     expect(posterFirstJobState([crew("accepted")]).hired).toBe(true);

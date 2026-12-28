@@ -1,8 +1,8 @@
 /**
  * SEQ-04 (security audit 12-27): the two chat messages the app draws specially, and nothing else that starts like them.
  *
- * A message is free text its sender chose. "📍 Location: https://any-site.example/login" used to show as "View location
- * on map" and open that site, and "📷 https://any-site.example/x.png" made the reader's phone fetch a picture from the
+ * A message is free text its sender chose. "📍 Location:" with any web address after it used to show as "View location
+ * on map" and open that site, and "📷" with any web address made the reader's phone fetch a picture from the
  * sender's server. A location is now two numbers, whatever the message wrapped them in, and the map address is built
  * here from them. A photo is an object in our own storage. Anything else is plain text (MessageText). The server refuses
  * the rest too: public.refuse_fake_special_message (20261228061000), held to these patterns by

@@ -73,7 +73,7 @@ describe("complete-signup's 'already finished' answer is not a signup failure (Q
     expect(block).toContain("const resumed = isSignupResumedOldAccount(completionErr);");
     expect(block).toMatch(/if \(!finished && !resumed\) \{ hapticError\(\); report\(completionErr/);
     expect(block.match(/report\(/g)?.length, "an unconditional report() would still page").toBe(1);
-    expect(block).toMatch(/note: PendingNoteKind \| undefined = finished \? "finished" : resumed \? "resumed" : undefined;[^;]*;\s*if \(!note\) toast\.error\(/);
+    expect(block).toMatch(/note: PendingNoteKind \| undefined = finished \? "finished" : resumed \? "resumed" : undefined;[^{}]*;\s*if \(!note\) toast\.error\(/);
   });
 
   it("Q2514: the window-expired answer, as the function sends it and the client throws it, is recognised; nothing else is", async () => {

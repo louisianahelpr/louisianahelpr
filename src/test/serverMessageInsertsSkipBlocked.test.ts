@@ -161,6 +161,18 @@ export function isSystemValue(ins: string): string {
   return items[at].toLowerCase();
 }
 
+/** What each text an insert writes into content starts with: a literal, NULL, or a name (words that are not the app's own). */
+export function contentStarts(stmt: string, ins: string): string[] {
+  const at = insertColumns(ins)?.indexOf("content") ?? -1;
+  const sel = /\)\s*SELECT\s+(?:DISTINCT\s+)?([\s\S]*?)\s+FROM\b/i.exec(ins);
+  const vals = /\)\s*VALUES\s*\(([\s\S]*)\)/i.exec(ins);
+  const value = (sel ? splitTop(sel[1]) : vals ? splitTop(vals[1]) : [])[at];
+  if (!value) return ["unreadable: no content value"];
+  const texts = /^v_\w+$/i.test(value) ? [...blankSqlComments(stmt).matchAll(new RegExp(`\\b${value}\\s*:=\\s*([^;]*);`, "gi"))].map((m) => m[1].trim()) : [value];
+  if (texts.length === 0) return [`unreadable: ${value} is never set`];
+  return texts.flatMap((t) => (/^CASE\b/i.test(t) ? [...t.matchAll(/\b(?:THEN|ELSE)\s+('[^']*'|[^\s;]+)/gi)].map((m) => m[1]) : [t]));
+}
+
 /** The highest per-recipient notice count a window may allow (the reviewer's "about 6"). */
 const MAX_NOTICES_PER_WINDOW = 10;
 
@@ -237,6 +249,19 @@ const CLEARED: Record<string, { why: string; offenders: (ctx: Ctx) => string[] }
           const cols = insertColumns(ins);
           if (!cols) out.push(`${n}: an insert with no column list (cannot show it leaves reply_to_id NULL)`);
           else if (cols.includes("reply_to_id")) out.push(`${n}: writes reply_to_id`);
+        }
+      return out;
+    },
+  },
+  refuse_fake_special_message: {
+    why: "it raises only for words that start like the app's own place or photo message, and every server insert writes a fixed phrase of its own that starts with neither (SEQ-04, 20261228061000)",
+    offenders: (ctx) => {
+      const out: string[] = [];
+      const body = bodyOf(ctx.defs.get("refuse_fake_special_message")?.stmt ?? "");
+      if (!/\bIF\s+public\.is_fake_special_message\(NEW\.content\)\s+THEN\s+RAISE\b/i.test(body)) out.push("refuse_fake_special_message: it raises for more than is_fake_special_message(NEW.content)");
+      for (const [n, d] of ctx.inserters)
+        for (const ins of messageInserts(d.stmt)) for (const start of contentStarts(d.stmt, ins)) {
+          if (!/^(?:NULL$|'[^'])/i.test(start) || /^'\s*(?:\u{1F4CD}|\u{1F4F7})/u.test(start)) out.push(`${n}: a message that starts with ${start}`);
         }
       return out;
     },

@@ -357,6 +357,8 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   // LEAD-PROFILE-LINK (20261101041833): no page for a test member; every list on the page drops is_seed rows.
   public_profile_by_handle: "hides",
   search_profiles_by_name: "hides",
+  profiles_member_update_columns: "locks", // SEQ security train (2026-12-28): the list of columns a member's own update may name; is_seed is on it because the app sends the whole row back, and its value stays pinned (20261025161836)
+  queue_analytics_erasure: "hides", // 20261228064000: a test profile never reached PostHog, so its deletion queues nothing to erase; gates no money
   seed_hidden_for: "hides",
   seed_hidden_from_caller: "hides",
   seed_hidden_in_discovery: "hides",

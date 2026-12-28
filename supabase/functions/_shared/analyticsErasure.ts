@@ -10,8 +10,9 @@
  *   POSTHOG_PROJECT_ID         the project's number
  * Without them nothing is erased and every run with somebody waiting reports a defect, so it cannot be forgotten.
  *
- * Zero imports, so a vitest loads it. Guard: src/test/analyticsErasure.test.ts.
+ * Its one import has none of its own, so a vitest loads it. Guard: src/test/analyticsErasure.test.ts.
  */
+import { caughtMessage } from "./caughtMessage.ts";
 
 type Fail = { message: string } | null;
 export interface ErasureClient {
@@ -75,7 +76,7 @@ export async function drainAnalyticsErasures(
     return out;
   } catch (e) {
     // Not swallowed: the caller records every failure here as a defect of the nightly run, which alerts.
-    out.failures.push(e instanceof Error ? e.message : String(e));
+    out.failures.push(caughtMessage(e));
     return out;
   }
 }

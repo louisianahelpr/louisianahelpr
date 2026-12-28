@@ -56,7 +56,7 @@ describe("the hook uses it", () => {
   it("every email change is planned first, and a refusal tells the member and the team and never reaches the sends", () => {
     expect(deliver).toContain("if (!isEmailChange(emailType)) return deliverTo(user, emailData, emailType, EmailTemplate, user.email)");
     const refuse = deliver.slice(deliver.indexOf("if (plan.kind === 'refuse') {"), deliver.indexOf("if (plan.kind === 'invalid') {"));
-    expect(refuse).toMatch(/await noticeToCurrentAddress\(user, emailData\)[\s\S]*await alertAuthEmail\([^)]*Turn on the Secure email change setting[\s\S]*return emailChangeRefused\(/);
+    expect(refuse).toMatch(/await alertAuthEmail\([^)]*Turn on the Secure email change setting[\s\S]*await noticeToCurrentAddress\(user, emailData\)[\s\S]*return emailChangeRefused\(/);
     expect(refuse).not.toContain("token_hash");
     expect(deliver.indexOf("for (const { to, tokenHash } of plan.sends)")).toBeGreaterThan(deliver.indexOf("if (plan.kind === 'invalid') {"));
   });

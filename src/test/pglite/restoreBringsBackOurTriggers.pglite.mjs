@@ -47,7 +47,7 @@ await prod.exec(`
   INSERT INTO cron.job SELECT n, 'job-' || n, '* * * * *', 'SELECT 1', true FROM generate_series(1, 25) n;`);
 
 // A stand-in for the Management API: the step's curl goes here instead.
-const srv = http.createServer((q, r) => { let b = ""; q.on("data", (d) => (b += d)).on("end", async () => { try { r.end(JSON.stringify((await prod.query(JSON.parse(b).query)).rows)); } catch (e) { r.statusCode = 400; r.end(String(e)); } }); });
+const srv = http.createServer((q, r) => { let b = ""; q.on("data", (d) => (b += d)).on("end", async () => { try { r.end(JSON.stringify((await prod.query(JSON.parse(b).query)).rows)); } catch (e) { console.error("query failed:", e); r.statusCode = 400; r.end("query failed"); } }); });
 await new Promise((ok) => srv.listen(0, "127.0.0.1", ok));
 const dir = mkdtempSync(join(os.tmpdir(), "restore-"));
 mkdirSync(join(dir, "out")); mkdirSync(join(dir, "bin"));

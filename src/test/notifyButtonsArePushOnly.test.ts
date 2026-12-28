@@ -21,8 +21,8 @@
  * @mutate src/lib/notifyWhenWorkLands.ts | export const NOTIFY_PREF_PATCH = { push_enabled: true, job_matches: true } as const; | export const NOTIFY_PREF_PATCH = { push_enabled: false, job_matches: true } as const;
  * @mutate src/lib/notifyWhenWorkLands.ts | .select("user_id"); | ;
  * @mutate src/pages/auth/Signup.tsx | const subtitle = signupSubtitle(searchParams.get("reason"), searchParams.get("redirect")) | const subtitle = undefined
- * @mutate src/hooks/useNotifyWhenWorkLands.ts | toast("Job alerts are on. We'll tell you when new jobs are posted."); | toast.success("You're set. We'll ping you when paid work lands.");
- * @mutate src/hooks/useNotifyWhenWorkLands.ts | toast.warning("Job alerts are on | toast.message("Job alerts are on
+ * @mutate src/hooks/useNotifyWhenWorkLands.ts | toast(wordInLang("jh.nt.on", "Job alerts are on. We'll tell you when new jobs are posted.")); | toast.success("You're set. We'll ping you when paid work lands.");
+ * @mutate src/hooks/useNotifyWhenWorkLands.ts | toast.warning(wordInLang("jh.nt.blocked" | toast.message(wordInLang("jh.nt.blocked"
  * @mutate src/hooks/useNotifyWhenWorkLands.ts | } else if (outcome === "dismissed") { | } else if (outcome === "never") {
  * @mutate src/lib/jobIntent.ts | return reason === "notify" ? t("signup.notifySubtitle") : undefined; | return undefined;
  */
@@ -161,9 +161,9 @@ describe("Notify me when work lands is push only (Q1313)", () => {
     const src = blankComments(readFileSync(join(ROOT, "src/hooks/useNotifyWhenWorkLands.ts"), "utf8"));
     expect(src).not.toMatch(/\btoast\.(success|message|info)\(/);
     expect(src).not.toMatch(/\bsuccessToast\(/);
-    expect(src).toMatch(/\btoast\("Job alerts are on\. We'll tell you/);
-    expect(src).toMatch(/\btoast\.warning\("Job alerts are on/);
+    expect(src).toMatch(/\btoast\(wordInLang\("jh\.nt\.on", "Job alerts are on\. We'll tell you/);
+    expect(src).toMatch(/\btoast\.warning\(wordInLang\("jh\.nt\.blocked", "Job alerts are on/);
     // Q946: Not now in our own rationale ("dismissed") is not a refusal: it never gets the Settings warning.
-    expect(src).toMatch(/outcome === "dismissed"\) \{[^}]*\btoast\("Job alerts are on\. You can allow notifications on this device later\."\)/);
+    expect(src).toMatch(/outcome === "dismissed"\) \{[^}]*\btoast\(wordInLang\("jh\.nt\.later", "Job alerts are on\. You can allow notifications on this device later\."\)\)/);
   });
 });

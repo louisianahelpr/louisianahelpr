@@ -16,7 +16,7 @@ const TITLE_WRAPS_CLASS = "page-title-wraps";
  * Re-measured when the row's width changes. Guard: src/test/titleShrinksWhenItWraps1121.test.tsx.
  */
 export function useTitleShrinksWhenItWraps<T extends HTMLElement>(enabled: boolean, title: unknown) {
-  const ref = useRef<T>(null);
+  const ref = useRef<T | null>(null);
   useLayoutEffect(() => {
     const el = ref.current;
     if (!enabled || !el) return;

@@ -6,7 +6,7 @@
  * open jobs, which Browse hides. Both readers now send the same search predicate and both leave out the viewer's own
  * posts; this test is shared by both.
  *
- * @mutate src/pages/search/SearchPage.tsx | .or(jobSearchOr(q)) | .ilike("title", `%${q}%`)
+ * @mutate src/pages/search/SearchPage.tsx | .or(jobSearchOr(q) ?? "id.is.null") | .ilike("title", `%${q}%`)
  * @mutate src/pages/search/SearchPage.tsx | if (userId) query = query.neq("customer_id", userId); | if (false) query = query.neq("customer_id", userId);
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -45,7 +45,7 @@ const { useDashboardJobsCount } = await import("@/hooks/useDashboardJobsCount");
 function client() {
   return new QueryClient({ defaultOptions: { queries: { retry: false } } });
 }
-const searchPredicate = () => calls.or.filter((c) => c.table === "open_jobs_browse" && c.f.startsWith("title.ilike")).map((c) => c.f);
+const searchPredicate = () => calls.or.filter((c) => c.table === "open_jobs_browse" && c.f.includes("title.imatch")).map((c) => c.f);
 
 async function searchPagePredicate(q: string): Promise<string> {
   calls.or.length = 0;
@@ -80,10 +80,10 @@ describe("Q1-09 JOB-006 (FTU-0195)", () => {
       const browse = await browseCountPredicate(q);
       const search = await searchPagePredicate(q);
       expect(search).toBe(browse);
-      expect(search).toMatch(/description\.ilike/);
+      expect(search).toMatch(/description\.imatch/);
     }
     // "yard" names Yard work's category, as on Browse.
-    expect(await searchPagePredicate("yard")).toMatch(/,category\.in\.\([^)]*yard_work[^)]*\)$/);
+    expect(await searchPagePredicate("yard")).toMatch(/,category\.in\.\([^)]*yard_work[^)]*\)\)\)$/);
     // No title-only search left on the jobs read.
     expect(calls.ilike.filter((c) => c === "open_jobs_browse.title")).toEqual([]);
   });

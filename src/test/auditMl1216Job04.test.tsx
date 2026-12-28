@@ -60,7 +60,7 @@ describe("JOB-164: the calendar link", () => {
     expect(enJobWorking["jw.addToCalendar"]).toBe("Add to calendar");
     expect(esJobWorking["jw.addToCalendar"]).toBe("Agregar al calendario");
     const src = SRC("src/components/dashboard/jobDetailDialog/JobStatTiles.tsx");
-    expect(src).toMatch(/sub: calendarUrl \? wordInLang\("jw\.addToCalendar", "Add to calendar"\) : null/);
+    expect(src).toMatch(/sub: \[calendarUrl \? wordInLang\("jw\.addToCalendar", "Add to calendar"\) : null\]/);
     expect(src).toMatch(/jobStartDateTime\(job\.date_needed, job\.start_time\)/);
   });
 });

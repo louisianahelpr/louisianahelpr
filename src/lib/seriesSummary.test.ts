@@ -6,7 +6,7 @@
  * @mutate src/lib/format.ts |   const count = visits.length > 0 ? ` · ${visits.length} visit${visits.length === 1 ? "" : "s"}` : ""; |   const count = "";
  * @mutate src/lib/format.ts |   const until = last ? ` until ${formatShortDate(last)}` : ""; |   const until = "";
  * @mutate src/components/dashboard/JobCardRepeatChip.tsx | {rowPhrase(seriesSummary(job) ?? formatRecurrenceInterval(job.recurrence_interval))} | {job.recurrence_interval \|\| "Recurring"}
- * @mutate src/components/dashboard/JobDetailDialog.tsx | {seriesSummary(job as Parameters<typeof seriesSummary>[0]) ?? recurrenceShapeLabel( | {(recurrenceShapeLabel(
+ * @mutate src/components/dashboard/JobDetailDialog.tsx | {rowPhrase(seriesSummary(job as Parameters<typeof seriesSummary>[0]) ?? recurrenceShapeLabel( | {rowPhrase(recurrenceShapeLabel(
  * @mutate src/hooks/useDashboardData.ts | recurrence_end_date, recurrence_days, recurrence_weeks, parent_job_id | recurrence_end_date, parent_job_id
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
@@ -41,7 +41,7 @@ describe("seriesSummary: the size of a Repeats job, before a Helpr agrees to it 
   it("the browse card and the apply sheet print it, and the browse read carries the fields it needs", () => {
     expect(read("src/components/dashboard/JobCardRepeatChip.tsx")).toMatch(/\{rowPhrase\(seriesSummary\(job\)/); // the repeat chip left JobCard.tsx (size limit)
     expect(read("src/components/dashboard/JobCard.tsx")).toContain("<JobCardRepeatChip job={job}");
-    expect(read("src/components/dashboard/JobDetailDialog.tsx")).toMatch(/\{seriesSummary\(job/);
+    expect(read("src/components/dashboard/JobDetailDialog.tsx")).toMatch(/\{rowPhrase\(seriesSummary\(job/);
     expect(read("src/hooks/useDashboardData.ts")).toMatch(/recurrence_days, recurrence_weeks/);
   });
 });

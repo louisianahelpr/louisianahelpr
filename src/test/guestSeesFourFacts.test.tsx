@@ -26,7 +26,7 @@
  * @mutate src/components/dashboard/GuestJobPreview.tsx |   if (day) facts.push({ label: "Day", value: day }); |
  * @mutate src/components/dashboard/GuestJobPreview.tsx |   if (town && area && area !== town) facts.push({ label: "Town", value: town }); |
  * @mutate src/components/dashboard/GuestJobPreview.tsx |   if (net != null) facts.push({ label: "Pay", |   if (net != null) facts.push({ label: "You'd take home",
- * @mutate src/pages/jobs/JobDetail.tsx | date_needed, date_window_end, start_time, is_flexible_schedule, status, expires_at, parish", | status, expires_at, parish",
+ * @mutate src/pages/jobs/JobDetail.tsx | date_needed, date_window_end, start_time, is_flexible_schedule, is_recurring, recurrence_interval, recurrence_days, recurrence_weeks, recurrence_end_date, status, expires_at, parish", | status, expires_at, parish",
  * @mutate src/components/dashboard/GuestJobPreview.tsx |   if (net != null) facts.push({ label: "Pay", value: `$${formatPriceFloor(net)}` }); |   if (job.budget) facts.push({ label: "Budget", value: `$${job.budget}` });
  * @mutate src/components/dashboard/GuestJobPreview.tsx |         <DialogFooter>\n | <DialogFooter><button onClick={onClose}>Not now</button>\n
  * @mutate src/pages/home/DashboardGuest.tsx | <GuestJobPreview job={detailJob} | <GuestJobPreview job={{ ...detailJob, title: detailJob.description ?? "" }}
@@ -85,6 +85,7 @@ describe("the guest job preview", () => {
       "id", "title", "category", "budget", "location",
       "urgent_fee", "is_group_job", "helpers_needed", "helper_fee_flat_cents", "helper_fee_percent",
       "date_needed", "date_window_end", "start_time", "is_flexible_schedule",
+      "is_recurring", "recurrence_interval", "recurrence_days", "recurrence_weeks", "recurrence_end_date",
     ]);
   });
 

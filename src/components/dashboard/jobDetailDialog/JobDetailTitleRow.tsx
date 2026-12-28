@@ -100,7 +100,9 @@ export function JobDetailTitleRow({ hero, job, viewerUserId, descExpanded, setDe
               {/* JOB-518 (audit 1216): a series pays this figure per visit; say so, with the count. */}
               {job.is_recurring && (
                 <p data-per-visit-line="" className="mt-1 font-sans text-ds-12 text-muted-foreground text-right whitespace-nowrap">
-                  {(() => { const n = seriesVisitCount(job); return n ? `for each visit · ${n} visit${n === 1 ? "" : "s"}` : "for each visit"; })()}
+                  {(() => { const n = seriesVisitCount(job); return !n ? wordInLang("jh.visit.each", "for each visit")
+                    : n === 1 ? wordInLang("jh.visit.eachOne", "for each visit · 1 visit")
+                    : wordInLang("jh.visit.eachN", `for each visit · ${n} visits`, { n }); })()}
                 </p>
               )}
             </div>

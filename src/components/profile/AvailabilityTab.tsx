@@ -34,7 +34,9 @@
 
 import { Button } from "@/components/ui/button";
 import { useState, useEffect, useCallback } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { report } from "@/lib/errorLogger";
+import { queryKeys } from "@/lib/queryKeys";
 import { HelperAvailability } from "@/components/HelperAvailability";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { WhoItsFor } from "@/components/profile/WhoItsFor";
@@ -124,6 +126,7 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
   // free, even when we could not read their hours.
   const [todaysHours, setTodaysHours] = useState<TodaysHours>({ kind: "unknown" });
   // Bumped when the grid below saves, so today's line re-reads the hours just saved (FTU-1739).
+  const queryClient = useQueryClient();
   const [hoursVersion, setHoursVersion] = useState(0);
   const { lang } = useLanguage();
   // Q2008 "Show me in Helprs near you": opt-in (profiles.show_near_you, default off). null until loaded.
@@ -382,7 +385,11 @@ export function AvailabilityTab({ userId, onBack }: AvailabilityTabProps) {
           a white bordered card inside a white bordered card, seven times
           (measured 7 nested pairs at 375 and 1440). The day cards are the
           cards; HelperAvailability supplies its own spacing. */}
-      <HelperAvailability userId={userId} onSaved={() => setHoursVersion((v) => v + 1)} />
+      <HelperAvailability userId={userId} onSaved={() => {
+        setHoursVersion((v) => v + 1);
+        // JFI-16: Browse keeps the hours for 2 minutes; without this "During my hours" still said "Add your weekly hours first".
+        void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.context(userId), refetchType: "all" });
+      }} />
     </ProfileTabBody>
   );
 }

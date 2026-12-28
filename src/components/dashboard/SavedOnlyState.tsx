@@ -1,6 +1,7 @@
 import { Bookmark } from "lucide-react";
 import { EmptyState, MAIN_TAB_EMPTY_BODY_LINES } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { Button } from "@/components/ui/button";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 /** The saved-ids read, as the saved-only feed needs it (Q1701). */
@@ -30,11 +31,22 @@ const NONE_OPEN = () => ({
   body: wordInLang("jh.saved.noneOpenBody", "Each one was filled or closed, or is one you applied to or passed on. Open a job and tap the bookmark at the top to keep it here."),
 });
 
+const FILTERED_OUT = () => ({
+  title: wordInLang("jh.saved.filteredTitle", "None of your saved jobs match these filters"),
+  body: wordInLang("jh.saved.filteredBody", "Clear the other filters to see every saved job that's still open."),
+});
+
 /**
  * What the saved-only browse feed shows when it has no saved job to list.
  * Moved out of BrowseTasksFeed (component-size ratchet).
  */
-export function SavedOnlyState({ savedRead }: { savedRead?: SavedRead }) {
+export function SavedOnlyState({ savedRead, hiddenByFilters = false, onClearFilters }: {
+  savedRead?: SavedRead;
+  /** JFI-08: a saved job is open and only another filter hides it, so "each one was filled or closed" is false. */
+  hiddenByFilters?: boolean;
+  /** Clears every filter but "Saved jobs only". */
+  onClearFilters?: () => void;
+}) {
   if (!savedRead?.failed) {
     /* Nothing saved: before the generic empty state, whose
        `filters.filteredJobs` is full (jobs exist, none saved). EmptyState,
@@ -46,13 +58,16 @@ export function SavedOnlyState({ savedRead }: { savedRead?: SavedRead }) {
        2026-10-13: the wrapper's pt-4 plus no button row). */
     /* Q1739: jobs ARE saved, but every one is closed, filled, applied to or
        passed on, so "Nothing saved yet" would be false. */
-    const copy = (savedRead?.total ?? 0) > 0 ? NONE_OPEN() : NOTHING_SAVED();
+    const copy = hiddenByFilters ? FILTERED_OUT() : (savedRead?.total ?? 0) > 0 ? NONE_OPEN() : NOTHING_SAVED();
     return (
       <div className="flex-1 min-h-0 flex">
         <EmptyState icon={Bookmark}
           title={copy.title}
           body={copy.body}
           bodyLines={MAIN_TAB_EMPTY_BODY_LINES}
+          action={hiddenByFilters && onClearFilters
+            ? <Button variant="outline" onClick={onClearFilters}>{wordInLang("pub.browse.clearFilters", "Clear filters")}</Button>
+            : undefined}
         />
       </div>
     );

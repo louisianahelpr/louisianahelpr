@@ -1,5 +1,4 @@
-import { useMemo, useState } from "react";
-import { addDays, format } from "date-fns";
+import { useState } from "react";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from "@/components/ui/sheet";
 import { TimePickerWheel } from "@/components/TimePickerWheel";
 import { Textarea } from "@/components/ui/textarea";
@@ -8,11 +7,36 @@ import { ChoicePill } from "@/components/ui/ChoicePill";
 import { RemoveFilterChip } from "@/components/ui/RemoveFilterChip";
 import { formatJobDate } from "@/lib/dateUtils";
 import { visitLocal } from "@/lib/jobVisits";
+import { addDaysYmd, jobLastDay } from "@/lib/jobDateWindow";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** The server's own window: 1 hour to 30 days out (job_visit_parse_time). */
 const DAYS = 30;
 /** Today is offered only while a time an hour out still fits in it. */
 const LAST_HOUR_TODAY = 22;
+
+/** The job's days and start, so no visit is offered once the work was to begin (JFI-18; the server checks it too). */
+export interface VisitJobDays {
+  date_needed?: string | null;
+  date_window_end?: string | null;
+  start_time?: string | null;
+}
+
+/** The days a visit can still be: today (Louisiana's) to 30 days out, never past the job's last day. */
+export function visitDays(job: VisitJobDays | undefined, now: Date): string[] {
+  const at = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(now);
+  const part = (type: string) => at.find((p) => p.type === type)?.value ?? "";
+  const today = `${part("year")}-${part("month")}-${part("day")}`;
+  const last = jobLastDay(job)?.slice(0, 10) ?? null;
+  const days = Array.from({ length: DAYS }, (_, i) => addDaysYmd(today, i)).slice(Number(part("hour")) < LAST_HOUR_TODAY ? 0 : 1);
+  return last ? days.filter((d) => d <= last) : days;
+}
+
+/** The picked time is at or after the start on the job's last day. No start time: any time that day is fine. */
+function afterStart(job: VisitJobDays | undefined, local: string | null): boolean {
+  const last = jobLastDay(job)?.slice(0, 10);
+  return !!last && !!job?.start_time && !!local && local >= visitLocal(last, job.start_time.slice(0, 5));
+}
 
 /** "2026-12-10 15:00" -> "Thu, Dec 10 at 3:00 PM" for the list of picked times (the server re-labels it once sent). */
 export function pickedLabel(local: string): string {
@@ -36,6 +60,7 @@ export function VisitTimesSheet({
   sendLabel,
   onSend,
   today = new Date(),
+  job,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -48,6 +73,7 @@ export function VisitTimesSheet({
   onSend: (slots: string[], note: string) => Promise<void>;
   /** For tests: the first day of the strip. */
   today?: Date;
+  job?: VisitJobDays;
 }) {
   const [date, setDate] = useState("");
   const [time, setTime] = useState("10:00");
@@ -55,12 +81,10 @@ export function VisitTimesSheet({
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const offerToday = today.getHours() < LAST_HOUR_TODAY;
-  const days = useMemo(
-    () => Array.from({ length: DAYS }, (_, i) => format(addDays(today, i), "yyyy-MM-dd")).slice(offerToday ? 0 : 1),
-    [today, offerToday],
-  );
-  const current = date && time ? visitLocal(date, time) : null;
+  const days = visitDays(job, today);
+  const chosen = date && time ? visitLocal(date, time) : null;
+  const tooLate = afterStart(job, chosen);
+  const current = tooLate ? null : chosen;
   // One time: the pick itself. Up to 3: the list, and the pick on the wheel when it is not in the list yet.
   const slots = max === 1
     ? (current ? [current] : [])
@@ -106,6 +130,7 @@ export function VisitTimesSheet({
             ))}
           </div>
           <TimePickerWheel value={time} onChange={setTime} ariaLabel="Visit time" />
+          {tooLate && <p role="status" data-visit-too-late="" className="text-ds-13 text-muted-foreground">{wordInLang("jw.visit.beforeStart", "Pick a time before the job starts.")}</p>}
           {max > 1 && (
             <div data-visit-picked="" className="space-y-2">
               <p className="text-ds-14 font-semibold">Times you can come ({slots.length} of {max})</p>

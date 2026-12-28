@@ -262,6 +262,7 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('admin_queue_still_pending',     'classify', 'labels an admin-queue ledger item still pending (close rule, Q355); NULL rule = cannot tell'),
   ('admin_alert_manual_close',      'classify', 'labels an admin alert title as closed only by a person (Q355 part 2); NULL title = not manual'),
   ('job_photos_shareable',          'classify', 'always false: no customer has been asked about our own posts and ads (PRO-01, 20261228061016; admin only)'),
+  ('job_search_hits',               'classify', 'labels a job as matching a saved search''s words (JFI-07, 20261228061304); NULL patterns = no search words, matches like an empty Browse search; service_role only, no access decision'),
   ('declutter_search_matches',      'classify', 'labels a Declutter item as matching a saved search''s words (DA-1, 20261030071817); NULL query = no search words, matches like an empty Browse search; no access decision'),
   ('cancel_fee_payee_frozen',       'classify', 'labels a hired Helpr as banned or under open ban review, so the poster''s late-cancel fee is waived (Q1415e, 20261102074317); NULL user = false'),
   ('declutter_seller_can_ship',     'classify', 'display read: whether checkout offers Ship it to me for a seller with no open shipping debt (S6 2e, 20261102054848; a NULL seller answers FALSE since 20261102095838, PGlite shippingSellerCanShipNull.pglite.mjs); the BEFORE INSERT trigger is the gate'),

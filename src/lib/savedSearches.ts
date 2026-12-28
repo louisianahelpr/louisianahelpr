@@ -19,6 +19,7 @@ import { offerPushAfterAction } from "@/hooks/useNotificationPermissionPrompt";
 // activityConstants from a src/lib module pulled that 16.7 KB module into app-shared, on every page's boot path
 // (/login 284 -> 286 KB gz, over the Q178 budget; TRAIN A, 2026-10-21).
 import { JOB_CATEGORY_LABELS } from "@/lib/jobCategories";
+import { categoryFilterLabel, isJobCategoryGroupId } from "@/lib/jobCategoryGroups";
 import { CATEGORY_LABEL } from "@/lib/declutter/categoryIcons";
 import { splitFreeWords } from "@/lib/declutter/freeWords";
 
@@ -111,7 +112,8 @@ const NEWER_COLUMNS = ",trades_only,ways,origin_lat,origin_lng";
 function categoryWord(section: string, category: string): string {
   // DBR-19: Declutter's own category words, in the reader's language.
   if (section === "declutter") return CATEGORY_LABEL[category] ? wordInLang(`decl.cat.${category}`, CATEGORY_LABEL[category]) : category;
-  return (JOB_CATEGORY_LABELS as Record<string, string>)[category] ?? category;
+  // Browse saves a group ("moving_errands") or, on an older search, one category (JFI-06).
+  return (JOB_CATEGORY_LABELS as Record<string, string>)[category] ?? categoryFilterLabel(category);
 }
 
 function sectionWord(section: string): string {
@@ -140,6 +142,11 @@ export function canAlertOn(d: SearchDraft): boolean {
   const words = q.normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/i).filter(Boolean);
   return !/^\d{5}$/.test(q) && (q === "" || words.some((w) => w.length > 1));
 }
+
+/** The longest search kept (the saved_searches_query_length CHECK); a longer one is saved by its first 200 characters. */
+const SAVED_QUERY_MAX = 200;
+const savedQuery = (q: string | null | undefined): string | null =>
+  Array.from((q ?? "").trim()).slice(0, SAVED_QUERY_MAX).join("").trim() || null;
 
 /** A saved search's longest default name. */
 const NAME_MAX = 60;
@@ -175,7 +182,10 @@ export function filterWords(s: { section: string; category: string | null; min_b
   if (s.min_budget && s.max_budget) out.push(wordInLang("ss.range", `$${s.min_budget} to $${s.max_budget}`, { min: s.min_budget, max: s.max_budget }));
   else if (s.max_budget) out.push(wordInLang("ss.under", `under $${s.max_budget}`, { max: s.max_budget }));
   else if (s.min_budget) out.push(wordInLang("ss.andUp", `$${s.min_budget} and up`, { min: s.min_budget }));
-  if (withCategory && s.category) out.push(categoryWord(s.section, s.category));
+  if (withCategory && s.category) {
+    const word = categoryWord(s.section, s.category);
+    out.push(s.section === "jobs" ? wordInLang(isJobCategoryGroupId(s.category) ? `postJob.group.${s.category}` : `jc.${s.category}`, word) : word);
+  }
   // BUY-13: the Declutter filters the search keeps, so the row says what it alerts on.
   const e = rowExtras(s);
   if (e.freeOnly) out.push(wordInLang("ss.free", "free"));
@@ -202,7 +212,7 @@ export function extrasAsColumns(e: DeclutterExtras | null | undefined): Pick<Sav
  */
 export function sameSearch(s: Pick<SavedSearch, "section" | "query" | "category" | "min_budget" | "max_budget" | "radius_miles"> & Partial<Pick<SavedSearch, "free_only" | "porch_only" | "drops_only" | "conditions" | "trades_only" | "ways">>, asked: SearchDraft): boolean {
   const d = alertDraft(asked);
-  const words = (q: string | null | undefined) => (q ?? "").trim().toLowerCase();
+  const words = (q: string | null | undefined) => (savedQuery(q) ?? "").toLowerCase();
   // BUY-13: Free, porch, drops and condition make it another search.
   const a = rowExtras(s), b = rowExtras(extrasAsColumns(d.extras));
   return s.section === d.section && words(s.query) === words(d.query) && (s.category ?? null) === (d.category ?? null)
@@ -332,7 +342,7 @@ export async function createSavedSearch(userId: string, asked: SearchDraft, emai
     user_id: userId,
     name: defaultName(d),
     section: d.section,
-    query: d.query.trim() || null,
+    query: savedQuery(d.query),
     category: d.category,
     min_budget: d.minDollars,
     max_budget: d.maxDollars,
@@ -374,7 +384,7 @@ export async function updateSavedSearchFilters(userId: string, search: SavedSear
   const d = alertDraft(asked);
   const renamed = search.name !== defaultName({ section: d.section, query: search.query ?? "", category: search.category, extras: { ...NO_EXTRAS, freeOnly: !!search.free_only } });
   const patch = {
-    query: d.query.trim() || null,
+    query: savedQuery(d.query),
     category: d.category,
     min_budget: d.minDollars,
     max_budget: d.maxDollars,

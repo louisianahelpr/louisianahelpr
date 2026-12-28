@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
-import { haversineMiles } from "@/lib/geo";
-import { getParishCentroid } from "@/lib/parishCentroids";
+import { driveLabel, jobTrip, tripLabel } from "@/lib/jobDistance";
 import { report } from "@/lib/errorLogger";
 import { useDrivingTime } from "@/hooks/useDrivingTime";
 import { useViewerCredentialTier } from "@/hooks/useViewerCredentialTier";
@@ -179,26 +178,19 @@ export function useJobDetailData({ job, guest, userLat, userLng }: UseJobDetailD
   // here (not inside the IIFE below) so the useDrivingTime hook can
   // run at the top level. Falls back to null on either axis when the
   // parish centroid or helpr coords are missing.
-  // JOB-153 (12-03): the job's own (rounded, ~0.7 mi) point when the row has it; the parish centre only when not.
-  const jobPoint = job?.latitude != null && job?.longitude != null
-    ? { lat: job.latitude, lng: job.longitude }
-    : getParishCentroid(job?.parish);
-  const distMilesForDriving =
-    userLat != null && userLng != null && jobPoint
-      ? haversineMiles(userLat, userLng, jobPoint.lat, jobPoint.lng)
-      : null;
+  // The shared rule (src/lib/jobDistance.ts): the job's published point, its parish only when it has none.
+  const trip = job ? jobTrip(job, userLat != null && userLng != null ? { lat: userLat, lng: userLng } : null) : null;
+  // A drive time only to the job's own spot: the parish's middle is not where anyone is driving.
+  const driveTo = trip && !trip.approximate ? trip : null;
   const drivingMinutes = useDrivingTime(
     userLat,
     userLng,
-    jobPoint?.lat ?? null,
-    jobPoint?.lng ?? null,
-    distMilesForDriving,
+    driveTo?.point.lat ?? null,
+    driveTo?.point.lng ?? null,
+    driveTo?.miles ?? null,
   );
-  const drivingLabel = drivingMinutes == null
-    ? null
-    : drivingMinutes < 60
-      ? `${drivingMinutes} min drive`
-      : `${Math.floor(drivingMinutes / 60)}h ${drivingMinutes % 60}m drive`;
+  const drivingLabel = driveLabel(drivingMinutes);
+  const distanceText = job ? tripLabel(job, trip)?.text ?? null : null;
 
   return {
     descExpanded, setDescExpanded,
@@ -210,7 +202,7 @@ export function useJobDetailData({ job, guest, userLat, userLng }: UseJobDetailD
     viewerOnCrew,
     repeatJobs,
     viewerTier,
-    distMilesForDriving,
+    distanceText,
     drivingLabel,
   };
 }

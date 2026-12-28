@@ -155,4 +155,4 @@ describe("why it had never shown before", () => {
 
 // Remove the commute test and the card prints "27h 6m · 1634 mi" again — the
 // owner's 2026-09-19 screenshot, verbatim.
-// @mutate src/components/dashboard/JobCard.tsx | const distanceMiles = isCommutableDistance(rawTripMiles) ? rawTripMiles : null; | const distanceMiles = rawTripMiles;
+// @mutate src/components/dashboard/JobCard.tsx | const distance = isCommutableDistance(rawTripMiles) ? tripLabel(job, trip) : null; | const distance = tripLabel(job, trip);

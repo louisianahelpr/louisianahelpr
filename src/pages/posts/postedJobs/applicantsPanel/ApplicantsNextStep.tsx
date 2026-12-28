@@ -14,6 +14,7 @@ type PickJob = {
   payment_status?: string | null;
   expires_at?: string | null;
   date_needed?: string | null;
+  date_window_end?: string | null;
   start_time?: string | null;
 };
 

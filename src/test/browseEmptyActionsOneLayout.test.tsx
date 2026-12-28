@@ -28,6 +28,7 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 vi.mock("@/hooks/useAgeGate", () => ({ useAgeGate: () => ({ gate: (_k: string, fn: () => void) => fn, gatedProps: () => ({}) }) }));
 
 import { EmptyStateActions } from "@/components/ui/EmptyStateActions";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { EmptyFeedActions } from "@/components/dashboard/EmptyFeedActions";
 
 const ROOT = resolve(__dirname, "../..");
@@ -98,7 +99,7 @@ describe("the empty Browse screens share one layout (owner 11-02)", () => {
   });
 
   it("Jobs' actions draw the same layout: + Post a job, then the bell link", () => {
-    render(<MemoryRouter><EmptyFeedActions onNotify={() => {}} /></MemoryRouter>);
+    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><EmptyFeedActions userId={undefined} onNotify={async () => {}} /></MemoryRouter></QueryClientProvider>);
     const post = screen.getByRole("button", { name: "Post a job" });
     const notify = screen.getByRole("button", { name: "Get job alerts" });
     expect(post.closest("[data-empty-actions]")).not.toBeNull();

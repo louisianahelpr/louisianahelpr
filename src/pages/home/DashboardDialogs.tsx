@@ -1,4 +1,5 @@
 import { Suspense, useState, type Dispatch, type SetStateAction } from "react";
+import { viewerPoint } from "@/pages/home/viewerPoint";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import type { useDashboardData } from "@/hooks/useDashboardData";
 import type { useDashboardFilters } from "@/hooks/useDashboardFilters";
@@ -68,8 +69,8 @@ export function DashboardDetailSheet({
         recommended={recommended}
         isSaved={detailJob ? savedJobIds.has(detailJob.id) : false}
         onToggleSave={handleToggleSave}
-        userLat={userLoc?.status === "ready" ? userLoc.lat : profileLoc?.lat ?? null}
-        userLng={userLoc?.status === "ready" ? userLoc.lng : profileLoc?.lng ?? null}
+        userLat={viewerPoint(userLoc, profileLoc)?.lat ?? null}
+        userLng={viewerPoint(userLoc, profileLoc)?.lng ?? null}
         /* Dismissing the sheet abandons the apply too. Without clearing
            the pending id, closing from the apply step left
            confirmApplyJobId set with no detail sheet to host it — and the

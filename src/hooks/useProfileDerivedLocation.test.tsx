@@ -2,8 +2,7 @@
  * FTU-0355: a first Browse had no distance on any card, though the profile knew where the member is. The profile's
  * own point (stored coordinates, then ZIP, then parish) now feeds the cards and the sheet, with no device prompt.
  *
- * @mutate src/components/dashboard/BrowseTasksFeed.tsx | getCachedUserLocation() ?? filters.profileLoc ?? null; | getCachedUserLocation();
- * @mutate src/pages/home/DashboardDialogs.tsx | userLoc.lat : profileLoc?.lat ?? null} | userLoc.lat : null}
+ * @mutate src/pages/home/viewerPoint.ts | getCachedUserLocation() ?? profileLoc; | getCachedUserLocation();
  */
 import { describe, expect, it, vi } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
@@ -16,6 +15,7 @@ vi.mock("@/hooks/usePermissionRationale", () => ({ usePermissionRationale: () =>
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ profile: null }) }));
 
 import { useProfileDerivedLocation } from "./useProfileDerivedLocation";
+import { viewerPoint } from "@/pages/home/viewerPoint";
 
 describe("FTU-0355: a profile-derived position for Browse distances", () => {
   it("stored coordinates (strings from PostgREST) are used as is", async () => {
@@ -36,7 +36,10 @@ describe("FTU-0355: a profile-derived position for Browse distances", () => {
 
   it("Browse and the job sheet fall back to it", () => {
     const read = (p: string) => blankComments(readFileSync(join(process.cwd(), p), "utf8"));
-    expect(read("src/components/dashboard/BrowseTasksFeed.tsx")).toContain("getCachedUserLocation() ?? filters.profileLoc ?? null");
+    // JFI-05: one answer for the list and the sheet (viewerPoint).
+    expect(viewerPoint({ status: "idle" }, { lat: 30.2, lng: -92 })).toEqual({ lat: 30.2, lng: -92 });
+    expect(read("src/components/dashboard/BrowseTasksFeed.tsx")).toContain("viewerPoint(filters.userLoc, filters.profileLoc)");
+    expect(read("src/pages/home/DashboardDialogs.tsx")).toContain("viewerPoint(userLoc, profileLoc)");
     expect(read("src/hooks/useDashboardFilters.ts")).toContain("useProfileDerivedLocation(profile)");
     expect(read("src/pages/home/Dashboard.tsx")).toContain("profileLoc={filters.profileLoc}");
   });

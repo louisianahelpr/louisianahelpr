@@ -168,7 +168,7 @@ describe("Q5-112 You, profiles, settings", () => {
     expect(page).toContain('<Section id="pp-helpr" title={wordInLang("yp.pp.jobsDone", "Jobs done")} icon={Star} headingOnPhone>');
     const jobs = code("src/components/profile/publicProfile/PublicJobPhotos.tsx");
     expect(jobs).toMatch(/max-lg:rounded-none max-lg:border-0 max-lg:p-0" aria-labelledby="pp-job-photos" data-testid="pp-job-photos" data-pp-plain="">/);
-    expect(jobs).toContain("/> Photos from jobs");
+    expect(jobs).toContain('/> {wordInLang("yp.photosFromJobs", "Photos from jobs")}');
     expect(jobs).not.toContain("From jobs\n");
   });
 });

@@ -104,6 +104,8 @@ const state = {
 
 // JOB-159: the person cards read the member's reply speed (its own test: posterCardsAgree.test.tsx).
 // An open crew asks how many spots a late removal closed (JOB-503); this page's tests have none closed.
+// JFI-26: no licensed job here (its own words: src/test/jobsFindWords1227.test.tsx).
+vi.mock("@/hooks/useJobNeedsLicense", () => ({ useJobNeedsLicense: () => ({ needs: null, checking: false }) }));
 vi.mock("@/pages/posts/postedJobCard/useCrewClosedSpots", () => ({ useCrewClosedSpots: () => 0 }));
 vi.mock("@/lib/trustLine", async (orig) => ({ ...(await orig<typeof import("@/lib/trustLine")>()), useReplySpeed: () => new Map() }));
 vi.mock("@/lib/cardHoldRead", async (orig) => ({ ...(await orig<typeof import("@/lib/cardHoldRead")>()), readCardReconfirmDue: async () => false }));
@@ -438,7 +440,7 @@ describe("a job closed to a Helpr who applied (#33)", () => {
 /**
  * FTU-1757: a shared link to a posted job whose poster has not paid yet said it "may have been filled, expired or taken
  * down". It opens once it is paid, so the page says that.
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | const waitsOnPayment = notOpenYet?.data === true; | const waitsOnPayment = false;
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | waitsOnPayment={notOpenYet?.data === true} | waitsOnPayment={false}
  */
 describe("a posted job still waiting on its payment (FTU-1757)", () => {
   it("says it isn't open yet, never filled or taken down", () => {

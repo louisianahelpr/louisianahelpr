@@ -1,26 +1,21 @@
-// Board 6 (spec §10 "Few nearby jobs"): after the nearby list, a divider
-// "Farther away · 25–N mi" and then the farther jobs, never mixed in.
+// Board 6 (spec §10 "Few nearby jobs"): after the nearby list, a divider "Farther away · 25-N mi" and then the farther
+// jobs, never mixed in.
 //
-// A pure ORDERING of the list the feed already decided to show: every job
-// comes back exactly once (near ∪ far === input, in each half's input order).
-// Distance is the same parish-centroid estimate the card's own "~X mi" pill
-// uses (JobCard): open_jobs_browse masks precise coordinates. A job whose
-// distance cannot be measured stays with the nearby list rather than being
-// pushed under a "farther" label it may not deserve.
+// A pure ORDERING of the list the feed already decided to show: every job comes back exactly once. Distance is the one
+// shared rule (src/lib/jobDistance.ts), the same number the row prints (JFI-05: this used to measure to the middle of
+// the parish while the row measured to the job). A job whose distance cannot be measured, or that may be near, stays
+// with the nearby list rather than being pushed under a "farther" label it may not deserve.
 //
-// QUIET NEAR YOU (owner 2026-10-21, additive, under "Any" distance only; the
-// caller passes `splitFarther` only with no distance filter and the default
-// order, so a radius the member set is never widened): when fewer than
-// QUIET_NEAR_MIN jobs are within NEARBY_MILES, the jobs 25-50 mi out come
-// right after the nearby ones, NEAREST FIRST, under the QUIET_LINE, each with
-// its distance and place ("~32 mi away · Lafayette"). Nothing is hidden and
-// nothing is invented: they are the same rows the feed already holds (the
-// open_jobs_browse read), only ordered and labelled. Jobs beyond 50 mi keep
-// the "Farther away" divider after them. The distance is the parish-centroid
-// ESTIMATE, hence the "~".
-import { haversineMiles, tripMiles } from "@/lib/geo";
-import { getCity } from "@/lib/locationUtils";
-import { getCentroidFromLocation, getParishCentroid } from "@/lib/parishCentroids";
+// A LIVE BOOST STAYS ON TOP, however far (JFI-13; owner 2026-08-29: Boosted is the one true pin to the top). It is paid
+// for, its row says Boosted and how far, and this split used to drop it to the end of the list.
+//
+// QUIET NEAR YOU (owner 2026-10-21, additive, under "Any" distance only; the caller passes `splitFarther` only with no
+// distance filter and the default order, so a radius the member set is never widened): when fewer than QUIET_NEAR_MIN
+// jobs are within NEARBY_MILES, the jobs 25-50 mi out come right after the nearby ones, NEAREST FIRST, under
+// quietLine(). Each row already gives its town and miles, so nothing is printed over it. Jobs beyond 50 mi keep the
+// "Farther away" divider after them.
+import { jobTrip, tripWithin, type JobTrip } from "@/lib/jobDistance";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** The board's nearby radius (and the filter sheet's default distance, spec §3). */
 export const NEARBY_MILES = 25;
@@ -28,43 +23,26 @@ export const NEARBY_MILES = 25;
 export const QUIET_NEAR_MIN = 5;
 /** How far out the quiet band reaches. */
 export const QUIET_MAX_MILES = 50;
-export const QUIET_LINE = "Showing jobs farther out while it's quiet near you";
+export const quietLine = () => wordInLang("jh.far.quiet", "Showing jobs farther out while it's quiet near you");
 
-interface SplittableJob {
-  id: string;
-  location?: string | null;
-  parish?: string | null;
-}
-
-/** The job's approximate distance from the viewer, or null when either side is unknown. */
-function approxJobMiles(job: SplittableJob, userLat: number | null, userLng: number | null): number | null {
-  if (userLat == null || userLng == null) return null;
-  const c = getParishCentroid(job.parish) ?? getCentroidFromLocation(job.location ?? null);
-  return c ? tripMiles(haversineMiles(userLat, userLng, c.lat, c.lng)) : null;
-}
+type SplittableJob = Parameters<typeof jobTrip>[0] & { id: string; isBoosted?: boolean | null };
 
 export interface FartherAwaySplit<J> {
-  /** The list in its new order: nearby (and unmeasured) first, then farther. */
+  /** The list in its new order: boosted, nearby (and unmeasured), then farther. */
   ordered: J[];
   /** Index in `ordered` of the first farther job, or null when there is no divider. */
   fartherFrom: number | null;
-  /** The divider's words, from the real distances ("Farther away · 25–60 mi"). */
+  /** The divider's words, from the real distances ("Farther away · 25-60 mi"). */
   label: string | null;
-  /** Index in `ordered` of the first quiet-band job (QUIET_LINE goes above it), or null. */
+  /** Index in `ordered` of the first quiet-band job (quietLine() goes above it), or null. */
   quietFrom: number | null;
-  /** Job id -> "~32 mi away · Lafayette", for each quiet-band job. */
-  distanceLabels: Map<string, string>;
-}
-
-/** "~32 mi away · Lafayette": the estimate and the job's town (or parish). */
-function awayLabel(job: SplittableJob, miles: number): string {
-  const place = getCity(job.location ?? "") || job.parish || "";
-  return place ? `~${Math.round(miles)} mi away · ${place}` : `~${Math.round(miles)} mi away`;
 }
 
 function dividerLabel(from: number, maxFar: number): string {
-  const top = Math.ceil(maxFar);
-  return top <= 100 ? `Farther away · ${from}–${top} mi` : `Farther away · over ${from} mi`;
+  const to = Math.ceil(maxFar);
+  return to <= 100
+    ? wordInLang("jh.far.range", `Farther away · ${from}–${to} mi`, { from, to })
+    : wordInLang("jh.far.over", `Farther away · over ${from} mi`, { from });
 }
 
 export function splitFartherAway<J extends SplittableJob>(
@@ -72,43 +50,40 @@ export function splitFartherAway<J extends SplittableJob>(
   userLat: number | null,
   userLng: number | null,
 ): FartherAwaySplit<J> {
+  const from = userLat != null && userLng != null ? { lat: userLat, lng: userLng } : null;
+  const boosted = jobs.filter((j) => j.isBoosted);
   const near: J[] = [];
-  const far: { job: J; miles: number }[] = [];
-  let maxFar = 0;
-  for (const j of jobs) {
-    const miles = approxJobMiles(j, userLat, userLng);
-    if (miles != null && miles > NEARBY_MILES) {
-      far.push({ job: j, miles });
-      maxFar = Math.max(maxFar, miles);
-    } else {
-      near.push(j);
-    }
+  const far: { job: J; trip: JobTrip }[] = [];
+  for (const job of jobs) {
+    if (job.isBoosted) continue;
+    const trip = jobTrip(job, from);
+    if (trip && !tripWithin(trip, NEARBY_MILES)) far.push({ job, trip });
+    else near.push(job);
   }
-  const none = { quietFrom: null, distanceLabels: new Map<string, string>() };
+  const top = [...boosted, ...near];
+  const farthest = (list: typeof far) => list.reduce((m, f) => Math.max(m, f.trip.miles), 0);
 
-  // Quiet near you: the 25-50 mi band, nearest first, labelled.
+  // Quiet near you: the 25-50 mi band, nearest first.
   if (near.length < QUIET_NEAR_MIN) {
-    const band = far.filter((f) => f.miles <= QUIET_MAX_MILES).sort((a, b) => a.miles - b.miles);
+    const band = far.filter((f) => tripWithin(f.trip, QUIET_MAX_MILES)).sort((a, b) => a.trip.miles - b.trip.miles);
     if (band.length > 0) {
-      const beyond = far.filter((f) => f.miles > QUIET_MAX_MILES);
-      const maxBeyond = beyond.reduce((m, f) => Math.max(m, f.miles), 0);
+      const beyond = far.filter((f) => !tripWithin(f.trip, QUIET_MAX_MILES));
       return {
-        ordered: [...near, ...band.map((f) => f.job), ...beyond.map((f) => f.job)],
-        fartherFrom: beyond.length > 0 ? near.length + band.length : null,
-        label: beyond.length > 0 ? dividerLabel(QUIET_MAX_MILES, maxBeyond) : null,
-        quietFrom: near.length,
-        distanceLabels: new Map(band.map((f) => [f.job.id, awayLabel(f.job, f.miles)])),
+        ordered: [...top, ...band.map((f) => f.job), ...beyond.map((f) => f.job)],
+        fartherFrom: beyond.length > 0 ? top.length + band.length : null,
+        label: beyond.length > 0 ? dividerLabel(QUIET_MAX_MILES, farthest(beyond)) : null,
+        quietFrom: top.length,
       };
     }
   }
 
-  // No divider when nothing is nearby (the divider would head the whole list)
-  // or nothing is far: the list is then one band and reads as it always did.
-  if (far.length === 0 || near.length === 0) return { ordered: jobs.slice(), fartherFrom: null, label: null, ...none };
+  // No divider when nothing is above it (it would head the whole list) or nothing is far: the list is then one band and
+  // reads as it always did.
+  if (far.length === 0 || top.length === 0) return { ordered: [...top, ...far.map((f) => f.job)], fartherFrom: null, label: null, quietFrom: null };
   return {
-    ordered: [...near, ...far.map((f) => f.job)],
-    fartherFrom: near.length,
-    label: dividerLabel(NEARBY_MILES, maxFar),
-    ...none,
+    ordered: [...top, ...far.map((f) => f.job)],
+    fartherFrom: top.length,
+    label: dividerLabel(NEARBY_MILES, farthest(far)),
+    quietFrom: null,
   };
 }

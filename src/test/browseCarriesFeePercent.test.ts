@@ -15,7 +15,7 @@
  *
  * @mutate supabase/migrations/20261221211101_guests_read_no_job_photos.sql |     helper_fee_flat_cents,\n    helper_fee_percent,\n |     helper_fee_flat_cents,\n
  * @mutate supabase/migrations/20261221211101_guests_read_no_job_photos.sql |     helper_fee_flat_cents,\n    helper_fee_percent,\n |     helper_fee_flat_cents,\n
- * @mutate supabase/migrations/20261221202010_map_pins_every_open_job.sql |     j.helper_fee_flat_cents,\n    -- Q2400: and the percent stamped with it (a 5% job is never priced at 10%).\n    j.helper_fee_percent,\n |     j.helper_fee_flat_cents,\n
+ * @mutate supabase/migrations/20261228061311_map_pins_say_when_only_the_area_is_known.sql |     j.helper_fee_flat_cents,\n    -- Q2400: and the percent stamped with it (a 5% job is never priced at 10%).\n    j.helper_fee_percent,\n |     j.helper_fee_flat_cents,\n
  * @mutate src/lib/guestJobsQuery.ts | parish, helper_fee_flat_cents, helper_fee_percent"; | parish, helper_fee_flat_cents";
  * @mutate src/pages/jobs/jobPage/useJobPage.ts | is_group_job, photos, helper_fee_flat_cents, helper_fee_percent, recurrence_days | is_group_job, photos, helper_fee_flat_cents, recurrence_days
  * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | feeStamp={{ helper_fee_flat_cents: j.helper_fee_flat_cents, helper_fee_percent: j.helper_fee_percent }} | feeStamp={{ helper_fee_flat_cents: j.helper_fee_flat_cents }}
@@ -57,8 +57,8 @@ describe("Q2400: a fee stamp never travels without its percent", () => {
       const def = defs.get(name);
       expect(def, name).toBeTruthy();
       const stmt = blankSqlComments(def!.stmt);
-      expect(stmt, `${name} RETURNS TABLE`).toMatch(/helper_fee_flat_cents integer, helper_fee_percent numeric(?:, date_window_end date)?(?:, description text)?\)/); // Q2408 appends date_window_end after them; JOB-007 the map's description
-      expect(stmt, `${name} outer SELECT`).toMatch(/(?:j\.)?helper_fee_flat_cents,\s*(?:j\.)?helper_fee_percent(?:,\s*(?:j\.)?date_window_end)?(?:,\s*(?:CASE WHEN \(SELECT auth\.uid\(\)\) IS NULL THEN public\.mask_guest_contact\(j\.description\) ELSE j\.description END|public\.mask_guest_contact\(j\.description\)) AS description)?\s*\n\s*FROM (?:public\.jobs j|scored)\b/);
+      expect(stmt, `${name} RETURNS TABLE`).toMatch(/helper_fee_flat_cents integer, helper_fee_percent numeric(?:, date_window_end date)?(?:, description text)?(?:, area_only boolean)?\)/); // Q2408 appends date_window_end after them; JOB-007 the map's description
+      expect(stmt, `${name} outer SELECT`).toMatch(/(?:j\.)?helper_fee_flat_cents,\s*(?:j\.)?helper_fee_percent(?:,\s*(?:j\.)?date_window_end)?(?:,\s*(?:CASE WHEN \(SELECT auth\.uid\(\)\) IS NULL THEN public\.mask_guest_contact\(j\.description\) ELSE j\.description END|public\.mask_guest_contact\(j\.description\)) AS description)?(?:,\s*\(j\.latitude IS NULL OR j\.longitude IS NULL\) AS area_only)?\s*\n\s*FROM (?:public\.jobs j|scored)\b/);
       n++;
     }
     expect(n).toBe(2);

@@ -32,13 +32,12 @@
 // only: until db-deploy lands, the two new keys are ABSENT and the map says so
 // rather than pretending.
 
-import { haversineMiles } from "@/lib/geo";
+import { jobWithinRadius } from "@/lib/jobDistance";
 import { jobMatchesWhen } from "@/lib/jobWhenFilter";
 import { categoryFilterMatches } from "@/lib/jobCategoryGroups";
-import { categoriesMatchingSearch } from "@/lib/jobCategories";
 import { browseSearchMatches } from "@/lib/browseSearch";
 import type { MapJob } from "./config";
-import { everyDayOff } from "@/lib/jobDateWindow";
+import { jobFitsHours } from "@/lib/jobFitsHours";
 import { displayedPayDollars } from "@/lib/jobDisplayPay";
 import { TIER_PERKS } from "@/lib/subscriptionTiers";
 
@@ -56,6 +55,8 @@ export interface MapJobFilterInput {
   nearbyMiles: number | null;
   /** Viewer coords, only when already resolved — never prompt for the map. */
   userLoc: { lat: number; lng: number } | null;
+  /** The viewer's saved town, for a job nothing else can place (jobWithinRadius). */
+  viewerTown?: string | null;
   /**
    * Subscription "early access" delay in ms. The list hides jobs younger than
    * this for free/lower tiers; without it here the map leaked exactly the
@@ -132,7 +133,6 @@ export function buildMapJobFilter(f: MapJobFilterInput): (job: MapJob) => boolea
   const min = f.minBudget ? parseFloat(f.minBudget) : null;
   const max = f.maxBudget ? parseFloat(f.maxBudget) : null;
   const q = f.searchQuery.trim().toLowerCase();
-  const searchCategories: string[] = categoriesMatchingSearch(f.searchQuery);
   const now = Date.now();
 
   return (job) => {
@@ -140,7 +140,7 @@ export function buildMapJobFilter(f: MapJobFilterInput): (job: MapJob) => boolea
     // Title, description and the category it sits under, exactly as the list (useDashboardFilters) matches
     // (A2-C22: "yard" finds "Yard work"). JOB-007: the map RPC returns the description now.
     // JOB-002: and the town and parish on the card ("Houma"), through the list's own helper (browseSearchMatches).
-    if (q && !browseSearchMatches(job, q, searchCategories)) return false;
+    if (q && !browseSearchMatches(job, q)) return false;
     // JOB-016: the take-home on the card, in whole dollars like the slider, as the list (useDashboardFilters) compares it.
     if (min !== null || max !== null) {
       const pay = Math.floor(displayedPayDollars({ ...job, budget: Number(job.budget) }, f.effectiveFee ?? TIER_PERKS.free.platformFeePercent));
@@ -148,12 +148,10 @@ export function buildMapJobFilter(f: MapJobFilterInput): (job: MapJob) => boolea
       if (max !== null && !Number.isNaN(max) && pay > max) return false;
     }
     if (f.urgentOnly && !job.is_urgent) return false;
-    if (f.nearbyMiles !== null && f.userLoc) {
-      // Map rows always carry coords (that is what makes them mappable), so
-      // unlike the list there is no location-string fallback path here.
-      const d = haversineMiles(f.userLoc.lat, f.userLoc.lng, Number(job.latitude), Number(job.longitude));
-      if (d > f.nearbyMiles) return false;
-    }
+    // The list's own distance rule. A pin at a parish's middle (`area_only`) is measured as the list measures that job:
+    // from its parish, never from the pin's made-up point.
+    if (f.nearbyMiles !== null && f.userLoc
+      && !jobWithinRadius(job.area_only ? { ...job, latitude: null, longitude: null } : job, f.userLoc, f.nearbyMiles, f.viewerTown)) return false;
     if (f.earlyAccessDelayMs > 0) {
       const age = now - new Date(job.created_at).getTime();
       if (age < f.earlyAccessDelayMs) return false;
@@ -187,17 +185,8 @@ export function buildMapJobFilter(f: MapJobFilterInput): (job: MapJob) => boolea
     // Same predicate as the list (useDashboardFilters); the map RPC has always returned `date_needed`.
     if (!jobMatchesWhen(job.date_needed, f.whenRange, job.date_window_end)) return false;
 
-    if (f.matchAvailability && f.daysOff && everyDayOff(job, f.daysOff)) return false;
-    if (f.matchAvailability && (f.helperAvailability?.length ?? 0) > 0) {
-      // Noon avoids the DST edge where a midnight-parsed date lands on the
-      // previous day — same reason the list parses `${date}T12:00:00`.
-      const jobDate = new Date(job.date_needed + "T12:00:00");
-      const slot = f.helperAvailability!.find((s) => s.day_of_week === jobDate.getDay());
-      if (!slot || !slot.is_available) return false;
-      if (job.start_time && job.start_time !== "flexible" && slot.start_time && slot.end_time) {
-        if (job.start_time < slot.start_time || job.start_time > slot.end_time) return false;
-      }
-    }
+    // JFI-17: the list's own rule, every day of the job's window.
+    if (f.matchAvailability && !jobFitsHours(job, f.helperAvailability ?? [], f.daysOff ?? [])) return false;
 
     return true;
   };

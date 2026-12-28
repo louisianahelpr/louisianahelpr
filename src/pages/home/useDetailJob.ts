@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect, useRef, type SetStateAction } from "react";
-import type { useSearchParams } from "react-router-dom";
+import { useLocation, useNavigate, type useSearchParams } from "react-router-dom";
+import { KEEP_PAGE } from "@/lib/keepPage";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import { toast } from "sonner";
 import { loadModule, untilReload } from "@/lib/loadModule";
@@ -7,6 +8,11 @@ import { report } from "@/lib/errorLogger";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 type SetSearchParams = ReturnType<typeof useSearchParams>[1];
+
+/** The history-state key on the entry opening a job pushes. */
+const SHEET_ENTRY = "memberJobSheet";
+const stateObject = (state: unknown): Record<string, unknown> =>
+  state && typeof state === "object" ? (state as Record<string, unknown>) : {};
 
 // The pin read loads on use (Q2705 pass 3: it stays off /jobs' first-screen download), as openJobFromPin does.
 const fetchJobForPin = (jobId: string): Promise<EnrichedJob | null> =>
@@ -31,6 +37,11 @@ type UseDetailJobArgs = {
 // verbatim from Dashboard so the page focuses on composition.
 export function useDetailJob({ containerRef, searchParams, setSearchParams, allJobs, feedSettled = false, blockedUserIds }: UseDetailJobArgs) {
   const [detailJob, setDetailJob] = useState<EnrichedJob | null>(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const onSheetEntry = stateObject(location.state)[SHEET_ENTRY] === true;
+  const leaving = useRef(false);
+  useEffect(() => { leaving.current = false; }, [location]);
   // Read when the direct job read answers, so a block list that loads meanwhile still counts.
   const blockedRef = useRef(blockedUserIds);
   blockedRef.current = blockedUserIds;
@@ -51,10 +62,11 @@ export function useDetailJob({ containerRef, searchParams, setSearchParams, allJ
     const el = containerRef.current;
     if (el) detailScrollSnapshotRef.current = el.scrollTop;
     setDetailJob(value);
-    // Mirror the open job into the URL (?job=<id>, replacing the entry so we
-    // don't spam history). This is what lets a jump to a sub-route from inside
-    // the dialog — e.g. the Helper Pro "Learn more" → /subscription — return to
-    // the open job on Back, instead of dropping onto the bare dashboard.
+    // Mirror the open job into the URL (?job=<id>). This is what lets a jump to a sub-route from inside the dialog
+    // (/subscription) return to the open job on Back, instead of dropping onto the bare list.
+    // JFI-02: opening PUSHES one entry, as the visitor's sheet does (useGuestJobSheet), so Back closes the job and the
+    // list is still there; it used to replace the list's own entry, and Back left Jobs. Going from one open job to the
+    // next stays on that one entry.
     if (value && typeof value !== "function") {
       setSearchParams((prev) => {
         const next = new URLSearchParams(prev);
@@ -65,21 +77,11 @@ export function useDetailJob({ containerRef, searchParams, setSearchParams, allJ
         // Working (dashboards build run 4; same rule as feedLinkForward.ts).
         if (!next.has("tab")) next.set("tab", "browse");
         return next;
-      }, { replace: true });
+      }, { replace: onSheetEntry, state: { ...stateObject(location.state), [SHEET_ENTRY]: true, [KEEP_PAGE]: true } });
     }
-  }, [containerRef, setSearchParams]);
+  }, [containerRef, setSearchParams, onSheetEntry, location.state]);
 
-  // Close the detail dialog and restore the feed scroll position captured
-  // at open time. We restore after a microtask to outlast any layout-shift
-  // the closing dialog might cause, and clear the snapshot so a future
-  // open captures a fresh value.
-  const closeDetailJob = useCallback(() => {
-    setDetailJob(null);
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      next.delete("job");
-      return next;
-    }, { replace: true });
+  const restoreScroll = useCallback(() => {
     const snapshot = detailScrollSnapshotRef.current;
     detailScrollSnapshotRef.current = null;
     if (snapshot == null) return;
@@ -91,7 +93,39 @@ export function useDetailJob({ containerRef, searchParams, setSearchParams, allJ
         if (el) el.scrollTop = snapshot;
       });
     });
-  }, [containerRef, setSearchParams]);
+  }, [containerRef]);
+
+  // Close the detail dialog and restore the feed scroll position captured
+  // at open time. We restore after a microtask to outlast any layout-shift
+  // the closing dialog might cause, and clear the snapshot so a future
+  // open captures a fresh value.
+  const closeDetailJob = useCallback(() => {
+    setDetailJob(null);
+    // Pops only the entry openDetailJob pushed; a job opened from a link drops ?job= in place.
+    // Once: a second close in the same moment must not step back past the list.
+    if (onSheetEntry) {
+      if (!leaving.current) { leaving.current = true; navigate(-1); }
+    }
+    else setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      next.delete("job");
+      return next;
+    }, { replace: true });
+    restoreScroll();
+  }, [restoreScroll, setSearchParams, onSheetEntry, navigate]);
+
+  // Back (or Forward) to an entry without ?job= closes the sheet with it, on the list where it was.
+  const jobParam = searchParams.get("job");
+  const hadJobParam = useRef(!!jobParam);
+  const closeRef = useRef(restoreScroll);
+  closeRef.current = restoreScroll;
+  useEffect(() => {
+    if (hadJobParam.current && !jobParam) {
+      setDetailJob(null);
+      closeRef.current();
+    }
+    hadJobParam.current = !!jobParam;
+  }, [jobParam]);
 
   // Re-open the detail dialog from the URL on mount (?job=<id>). Add-only and
   // one-shot: it restores the dialog after returning from a sub-route like

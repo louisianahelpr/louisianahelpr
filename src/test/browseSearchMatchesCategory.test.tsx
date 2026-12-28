@@ -6,9 +6,10 @@
  * place Browse searches, from one helper (categoriesMatchingSearch): the list (useDashboardFilters), its server
  * count (useDashboardJobsCount, so the "N jobs" header agrees with the list) and the map (buildMapJobFilter).
  *
- * @mutate src/hooks/useDashboardFilters.ts | if (searchQuery && !browseSearchMatches(job, searchQuery, searchCategories)) return false; | if (searchQuery && !browseSearchMatches(job, searchQuery, [])) return false;
- * @mutate src/lib/browseSearch.ts | ${cats.length ? `,category.in.(${cats.join(",")})` : ""} | ${""}
- * @mutate src/components/browseMap/mapFilter.ts | if (q && !browseSearchMatches(job, q, searchCategories)) return false; | if (q && !browseSearchMatches(job, q, [])) return false;
+ * @mutate src/hooks/useDashboardFilters.ts | if (searchQuery && !browseSearchMatches(job, searchQuery)) return false; |
+ * @mutate src/lib/browseSearch.ts | ...(cats.length ? [`category.in.(${cats.join(",")})`] : []) |
+ * @mutate src/lib/browseSearch.ts | job.description ?? "", categoryWords(job.category), | job.description ?? "",
+ * @mutate src/components/browseMap/mapFilter.ts | if (q && !browseSearchMatches(job, q)) return false; |
  * @mutate src/lib/jobCategories.ts | JOB_CATEGORY_LABELS[c].toLowerCase().includes(q) | c === q
  */
 import { describe, expect, it, vi } from "vitest";
@@ -73,9 +74,9 @@ describe("Browse search matches the category a job sits under (A2-C22)", () => {
     renderHook(() => useDashboardJobsCount({ userId: undefined, selectedCategory: null, searchQuery: "yard", minBudget: "", maxBudget: "",
       urgentOnly: false, boostedOnly: false, expiresWithin: "", earlyAccessTier: null, appliedJobIds: [], blockedUserIds: [], dismissedJobIds: [],
       savedOnlyJobIds: null }), { wrapper });
-    await waitFor(() => expect(orCalls.some((s) => s.startsWith("title.ilike"))).toBe(true));
-    const search = orCalls.find((s) => s.startsWith("title.ilike"))!;
-    expect(search).toMatch(/,category\.in\.\([^)]*yard_work[^)]*\)$/);
+    await waitFor(() => expect(orCalls.some((s) => s.includes("title.imatch"))).toBe(true));
+    const search = orCalls.find((s) => s.includes("title.imatch"))!;
+    expect(search).toMatch(/,category\.in\.\([^)]*yard_work[^)]*\)\)\)$/);
   });
 
   it("the map: 'yard' keeps the Yard work pin", () => {

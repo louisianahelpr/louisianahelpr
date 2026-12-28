@@ -8,7 +8,7 @@ import { describe, expect, it } from "vitest";
  * component both Helpr sheets use (the job sheet, Application sent) shows the
  * take-home alone.
  *
- * @mutate src/components/dashboard/helprTakeHome.tsx |       {!fixedPay && <span className="sr-only">Your pay </span>}<span |       Job price {formatPrice(job.budget)} · {!fixedPay && <span className="sr-only">Your pay </span>}<span
+ * @mutate src/components/dashboard/helprTakeHome.tsx |       {!fixedPay && <span className="sr-only">{wordInLang("jh.dlv.pay", "Your pay")} </span>}<span |       Job price {formatPrice(job.budget)} · {!fixedPay && <span className="sr-only">{wordInLang("jh.dlv.pay", "Your pay")} </span>}<span
  */
 const src = readFileSync(resolve(__dirname, "../components/dashboard/helprTakeHome.tsx"), "utf8");
 

@@ -99,7 +99,7 @@ describe("Jobs in Spanish (audit 11-30 High #4)", () => {
     vi.useFakeTimers({ toFake: ["Date"] });
     vi.setSystemTime(new Date("2037-11-07T22:00:00Z"));
     await spanish();
-    render(<JobStatTiles job={job({ date_needed: "2037-11-20", expires_at: "2037-11-08T22:00:00Z" })} distMilesForDriving={null} drivingLabel={null} />);
+    render(<JobStatTiles job={job({ date_needed: "2037-11-20", expires_at: "2037-11-08T22:00:00Z" })} distanceText={null} drivingLabel={null} />);
     const line = document.querySelector("[data-job-deadline-line]")?.textContent ?? "";
     expect(line).toContain("Cierra");
     expect(line).toContain("en 1 día");

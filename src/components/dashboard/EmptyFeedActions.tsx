@@ -4,6 +4,7 @@ import { EmptyStateActions } from "@/components/ui/EmptyStateActions";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { jobsEndCardSays, useJobAlertPrefs } from "@/components/dashboard/JobsEndCard";
 
 /**
  * The empty Browse feed's two ways out: Post a job, then Notify me when one
@@ -24,7 +25,11 @@ import { wordInLang } from "@/lib/i18n/inLang";
  *
  * Q3-23 review (FTU-1131): both labels read Spanish for a Spanish reader, like the empty title and body above them.
  */
-export function EmptyFeedActions({ onNotify }: { onNotify: () => void }) {
+export function EmptyFeedActions({ userId, onNotify: turnOnAlerts }: { userId: string | undefined; onNotify: () => Promise<void> }) {
+  // JFI-19: a member whose job alerts are on is told so, never asked to turn on what is on (the list's end does the same).
+  const { prefs, refresh } = useJobAlertPrefs(userId);
+  const askForAlerts = jobsEndCardSays({ nearby: false, narrowed: false, signedIn: !!userId, prefs }).showAlerts;
+  const onNotify = () => void turnOnAlerts().then(refresh);
   const navigate = useNavigate();
   const { gate, gatedProps } = useAgeGate();
   // Owner 11-02 (1.0.4): the same layout as Declutter's empty Browse (EmptyStateActions).
@@ -34,9 +39,12 @@ export function EmptyFeedActions({ onNotify }: { onNotify: () => void }) {
     <HideSectionCreateFab />
     <EmptyStateActions
       primary={{ label: wordInLang("jh.empty.postJob", "Post a job"), onClick: gate("post", () => navigate("/post-job")), buttonProps: gatedProps("post") }}
-      secondary={{ label: wordInLang("jh.empty.notifyWhenLands", "Get job alerts"), onClick: onNotify }}
+      secondary={askForAlerts ? { label: wordInLang("jh.empty.notifyWhenLands", "Get job alerts"), onClick: onNotify } : undefined}
       secondaryIcon={Bell}
     />
+    {!askForAlerts && (
+      <p data-job-alerts-on="" className="mt-3 text-center text-ds-14 text-muted-foreground">{wordInLang("jh.empty.alertsOn", "Job alerts are on.")}</p>
+    )}
     </>
   );
 }

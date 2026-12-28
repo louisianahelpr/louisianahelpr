@@ -25,12 +25,13 @@ import { Link } from "react-router-dom";
 import { categoryLabels } from "@/components/job-card/activityConstants";
 import { computeNet } from "@/components/dashboard/JobPrice";
 import { useJobTakeHomeFeeDollars } from "@/hooks/useFirstPayoutFee";
-import { formatCategory, formatPriceFloor } from "@/lib/format";
+import { formatCategory, formatPriceFloor, formatRecurrenceInterval, seriesSummary } from "@/lib/format";
 import { isGiveawayFixedPayJob, type FlatFeeStamp } from "@/lib/helprFlatFee";
 import { TIER_PERKS } from "@/lib/subscriptionTiers";
 import { getCity } from "@/lib/locationUtils";
 import { parishForTown, parishLabel } from "@/lib/parishes";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { rowPhrase } from "@/lib/i18n/language";
 import { jobDayLabel } from "@/lib/jobDateWindow";
 import { FLEXIBLE_TIME_LABEL, jobStartTimeLabel } from "@/lib/jobDate";
 import { GuestSaveJobButton } from "@/components/dashboard/GuestSaveJobButton";
@@ -44,6 +45,7 @@ export const GUEST_JOB_FIELDS = [
   "id", "title", "category", "budget", "location",
   "urgent_fee", "is_group_job", "helpers_needed", "helper_fee_flat_cents", "helper_fee_percent",
   "date_needed", "date_window_end", "start_time", "is_flexible_schedule",
+  "is_recurring", "recurrence_interval", "recurrence_days", "recurrence_weeks", "recurrence_end_date",
 ] as const;
 
 export type GuestJob = FlatFeeStamp & {
@@ -61,6 +63,11 @@ export type GuestJob = FlatFeeStamp & {
   date_window_end?: string | null;
   start_time?: string | null;
   is_flexible_schedule?: boolean | null;
+  is_recurring?: boolean | null;
+  recurrence_interval?: string | null;
+  recurrence_days?: number[] | null;
+  recurrence_weeks?: number | null;
+  recurrence_end_date?: string | null;
   /** The view's parish stem, read only for the share line (jobShareLine.mjs, F269a); the sheet derives its own. */
   parish?: string | null;
   /** F268a (owner 11-12): the shared-link page only (GuestJobPage). The view's guest copy, masked on the server
@@ -84,6 +91,22 @@ export function guestTakeHome(job: GuestJob, firstPayoutFeeDollars = 0): number 
   return net > 0 ? net : null;
 }
 
+/** How many Helprs share the pay: 1 unless it is a crew job. */
+const guestCrewSize = (job: GuestJob): number => (job.is_group_job && (job.helpers_needed ?? 0) > 1 ? job.helpers_needed! : 1);
+
+/** What the pay figure is for (JFI-14): one visit, one Helpr's share, both, or the whole job. */
+export function guestPayIsFor(job: GuestJob): string {
+  const crew = guestCrewSize(job);
+  if (job.is_recurring) {
+    return crew > 1
+      ? wordInLang("pub.job.payVisitShare", "Your share for each visit. {n} Helprs in all.", { n: crew })
+      : wordInLang("pub.job.payVisit", "What you take home for each visit.");
+  }
+  return crew > 1
+    ? wordInLang("pub.job.payShare", "Your share of a job for {n} Helprs.", { n: crew })
+    : wordInLang("pub.job.payTakeHome", "What you take home for this job.");
+}
+
 /** "Lafayette Parish" from the town; the town alone when it names no single parish; null with no town. */
 export function guestJobArea(location: string | null | undefined): string | null {
   const town = location ? getCity(location).trim() : "";
@@ -104,6 +127,8 @@ const FACT_KEYS: Record<string, string> = {
   Day: "pub.fact.Day",
   Time: "pub.fact.Time",
   Pay: "pub.fact.Pay",
+  Visits: "pub.fact.Visits",
+  Crew: "pub.fact.Crew",
 };
 export const guestFactLabel = (label: string): string => (FACT_KEYS[label] ? wordInLang(FACT_KEYS[label], label) : label);
 
@@ -123,6 +148,10 @@ export function guestJobFacts(job: GuestJob, firstPayoutFeeDollars = 0): Array<{
   if (day) facts.push({ label: "Day", value: day });
   if (time) facts.push({ label: "Time", value: time });
   else if (!day && !(job.date_needed || job.start_time)) facts.push({ label: "Time", value: FLEXIBLE_TIME_LABEL });
+  // JFI-14: a series and a crew say so, or six visits read as one job and a share as the whole pay.
+  if (job.is_recurring) facts.push({ label: "Visits", value: rowPhrase(seriesSummary(job as Parameters<typeof seriesSummary>[0]) ?? formatRecurrenceInterval(job.recurrence_interval)) });
+  const crew = guestCrewSize(job);
+  if (crew > 1) facts.push({ label: "Crew", value: `${crew} Helprs` });
   const net = guestTakeHome(job, firstPayoutFeeDollars);
   // Owner 2026-10-30: the giveaway shows its pay with no "take home" words.
   // The pay row says "Pay" for every paid job (F217: one label, never a second figure; owner 2026-11-27, polish audit
@@ -157,6 +186,7 @@ export function GuestJobPreview({ job, onClose, onSignUp }: {
         <Button asChild variant="link" size="sm" className="self-start px-0 text-ds-13 font-semibold">
           <Link to={`/jobs/${encodeURIComponent(job.id)}`} data-guest-whole-job="">{wordInLang("pub.job.seeWhole", "See the whole job")}</Link>
         </Button>
+        {(job.is_recurring || guestCrewSize(job) > 1) && <p data-guest-pay-is-for="" className="text-ds-13 text-muted-foreground">{guestPayIsFor(job)}</p>}
         {/* FTU-0142: what joining costs and how the pay works, before the one action. */}
         <p data-guest-job-pay-note="" className="text-ds-13 text-muted-foreground">
           {wordInLang("pub.job.payNote", "Joining is free. Their payment is held safely and released to you once the work is approved.")}

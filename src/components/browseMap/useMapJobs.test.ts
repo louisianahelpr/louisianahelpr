@@ -3,7 +3,7 @@
  * SQL half: src/test/pglite/mapPinsUngeocodedJobs.pglite.mjs (more jobs than the old cap, one pin each).
  *
  * @mutate src/components/browseMap/useMapJobs.ts | while (last === MAP_READ_ROWS) { | while (last < 0) {
- * @mutate supabase/migrations/20261221202010_map_pins_every_open_job.sql | j.created_at DESC, j.id DESC; | j.created_at DESC, j.id DESC LIMIT 100;
+ * @mutate supabase/migrations/20261228061311_map_pins_say_when_only_the_area_is_known.sql | j.created_at DESC, j.id DESC; | j.created_at DESC, j.id DESC LIMIT 100;
  */
 import { renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";

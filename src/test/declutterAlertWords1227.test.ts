@@ -8,7 +8,9 @@
  * @mutate src/lib/declutter/titleSuggest.ts |         if (!endsWell(w[end - 1])) continue; |
  * @mutate src/lib/declutter/titleSuggest.ts | const SPLIT = /[^a-z0-9']+/; | const SPLIT = /[^a-z0-9]+/;
  * @mutate src/components/declutter/DeclutterFilterPanel.tsx | .split(/[.,]/)[0] |
- * @mutate supabase/migrations/20261228061700_declutter_alerts_know_the_same_words.sql |              ('sofa couch loveseat settee'), |
+ * @mutate supabase/migrations/20261228122954_declutter_search_drops_every_accent.sql |              ('sofa couch loveseat settee'), |
+ * @mutate src/lib/declutter/searchMatch.ts | const MAX_QUERY = 200; | const MAX_QUERY = 200000;
+ * @mutate src/lib/declutter/searchMatch.ts | const MAX_LETTERS = 40; | const MAX_LETTERS = 40000;
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -18,7 +20,7 @@ import { alertDraft, canAlertOn, defaultName, sameSearch, type SearchDraft } fro
 import { titleSuggestions } from "@/lib/declutter/titleSuggest";
 import { guestAlertHref } from "@/lib/declutter/guestAlert";
 import { rememberSignupRedirect, takeSignupRedirect, loginUrlFor } from "@/lib/jobIntent";
-import { browseMatchStrength } from "@/lib/declutter/searchMatch";
+import { browseMatchStrength, searchWords } from "@/lib/declutter/searchMatch";
 import { wholeDollars } from "@/components/declutter/DeclutterFilterPanel";
 
 const draft = (query: string, over: Partial<SearchDraft> = {}): SearchDraft => ({ section: "declutter", query, category: null, minDollars: null, maxDollars: null, radiusMiles: null, ...over });
@@ -48,6 +50,15 @@ describe("an alert watches what the search showed", () => {
   it("a synonym counts only at the start of a word", () => {
     const has = (q: string, title: string) => browseMatchStrength(q, { title }) > 0;
     expect([has("carpet", "Drugstore makeup"), has("carpet", "Area rug"), has("sofa", "Gray couches")]).toEqual([false, true, true]);
+  });
+  it("Browse and the server read the same first part of a search", () => {
+    expect(searchWords("x".repeat(1_000))).toEqual(["x".repeat(40)]);
+    expect(searchWords(`${"-".repeat(200)}teapot`)).toEqual([]);
+    expect(searchWords("dọn sillo\u0301n")).toEqual(["don", "sillon"]);
+    const sql = blankSqlComments(newestFunction("declutter_search_matches").body);
+    expect(sql).toContain("declutter_search_stem(left(q, 40))");
+    expect(sql).toContain("normalize(left(COALESCE(p_query, ''), 200), NFD)");
+    expect(sql).not.toContain("translate(");
   });
   it("the server's synonyms are Browse's own list", () => {
     const ts = readFileSync("src/lib/declutter/searchMatch.ts", "utf8");

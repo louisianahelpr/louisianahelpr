@@ -15,7 +15,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { useJobTakeHomeFeeDollars } from "@/hooks/useFirstPayoutFee";
-import { guestFactLabel, guestJobFacts, type GuestJob } from "@/components/dashboard/GuestJobPreview";
+import { guestFactLabel, guestJobFacts, guestPayIsFor, type GuestJob } from "@/components/dashboard/GuestJobPreview";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { ShareJobButton } from "@/components/jobs/ShareJobButton";
 import { getCity } from "@/lib/locationUtils";
@@ -40,6 +40,7 @@ export function GuestJobPage({ job, onSignUp, onBrowse }: {
   const when = [factValue("Day"), factValue("Time")].filter(Boolean).join(" · ");
   const town = factValue("Town");
   const area = factValue("Parish", "Area");
+  const visits = factValue("Visits");
   return (
     <article data-guest-job-page="" className="space-y-5">
       {/* V-109 (fix queue 1203): a first-timer is told what this site is and how its jobs work. */}
@@ -58,13 +59,14 @@ export function GuestJobPage({ job, onSignUp, onBrowse }: {
               <p className="mt-1 text-ds-24 font-bold tabular-nums leading-none text-foreground">{pay.value}</p>
               <p data-guest-job-pay-explainer="" className="ml-auto mt-1 max-w-[10rem] text-ds-13 text-muted-foreground">
                 {/* V-110 review: not payNote, which repeats how1/how3 below; this only says what the number is. */}
-                {wordInLang("pub.job.payTakeHome", "What you take home for this job.")}
+                {guestPayIsFor(job)}
               </p>
             </div>
           )}
         </div>
         <dl data-job-facts="" className="border-y border-border">
           {when && <FactRow label={wordInLang("jobPage.whenRow", "When")} data-job-meta="">{when}</FactRow>}
+          {visits && <FactRow label={guestFactLabel("Visits")} data-job-visits-fact="">{visits}</FactRow>}
           {area && (
             <FactRow label={wordInLang("jobPage.whereRow", "Where")} data-job-town="">
               {town && <>{town}, </>}<span>{area}</span>

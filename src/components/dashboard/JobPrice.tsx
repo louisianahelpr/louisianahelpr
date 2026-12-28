@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { formatPrice, formatPriceFloor } from "@/lib/format";
 import { netUrgentFeeDollars } from "@/lib/stripeFees";
 import { netAfterFirstPayoutFee } from "@/lib/firstPayoutFee";
@@ -163,7 +164,7 @@ export function JobPrice({
     return (
       <div className={chipClass} style={chipSurface}>
         {amountNode}
-        {perVisit && <span className="sr-only" data-per-visit="">{" a visit"}</span>}
+        {perVisit && <span className="sr-only" data-per-visit="">{` ${wordInLang("jh.visit.a", "a visit")}`}</span>}
         {/* Owner 2026-11-27 (signed-out Jobs list at 390): "Remove after fees from the money part." The figure stands
             alone on the list row and in the job pop-up, replacing 11-22's small "after fees" label here.
             Guard: src/test/jobRowsPriceAlone1127.test.tsx. */}

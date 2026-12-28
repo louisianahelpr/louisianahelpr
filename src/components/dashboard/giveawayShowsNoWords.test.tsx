@@ -9,8 +9,8 @@
  * @mutate src/pages/jobs/jobPage/JobPageParts.tsx | {!fixedPay && <span className="sr-only">Your pay </span>}${formatPriceFloor(net)}</p> | <span className="sr-only">Your pay </span>${formatPriceFloor(net)}</p>
  * @mutate src/pages/jobs/jobPage/JobPageParts.tsx |       {disputed && <p data-helpr-money-held="" | {!disputed && <p data-helpr-money-held="" className="sr-only">You take home</p>}{disputed && <p data-helpr-money-held=""
  * @mutate src/pages/jobs/jobPage/JobPageParts.tsx |     firstPayoutFee > 0 && !disputed && !fixedPay ? setupFeeWords(firstPayoutFee) : null, |     firstPayoutFee > 0 && !disputed ? setupFeeWords(firstPayoutFee) : null,
- * @mutate src/components/dashboard/helprTakeHome.tsx |       {!fixedPay && <span className="sr-only">Your pay </span>}<span className="font-semibold |       {"You take home "}<span className="font-semibold
- * @mutate src/components/dashboard/helprTakeHome.tsx |         {!fixedPay && <span className="sr-only">Your pay </span>}${formatPriceFloor(net)} |         <span className="sr-only">Your pay </span>${formatPriceFloor(net)}
+ * @mutate src/components/dashboard/helprTakeHome.tsx |       {!fixedPay && <span className="sr-only">{wordInLang("jh.dlv.pay", "Your pay")} </span>}<span className="font-semibold |       {"You take home "}<span className="font-semibold
+ * @mutate src/components/dashboard/helprTakeHome.tsx |         {!fixedPay && <span className="sr-only">{wordInLang("jh.dlv.pay", "Your pay")} </span>}${formatPriceFloor(net)} |         <span className="sr-only">Your pay </span>${formatPriceFloor(net)}
  * @mutate src/components/dashboard/applyConfirmDialog/ApplyEarningsBreakdown.tsx |         ${formatPriceFloor(takeHome)} |         ${formatPriceFloor(takeHome)} after fees
  * @mutate src/components/messages/chatView/DealCard.tsx | {!isGiveawayFixedPayJob(job) && <span className="sr-only">Your pay </span>}${formatPriceFloor(net)} | <span className="sr-only">Your pay </span>${formatPriceFloor(net)}
  * @mutate src/pages/tips/TipMoment.tsx | isGiveawayFixedPayJob(job) ? "Job" : "Your pay for the job" | "Your pay for the job"

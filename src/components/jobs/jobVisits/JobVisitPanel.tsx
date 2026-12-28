@@ -29,7 +29,7 @@ import {
   ACTIVE_VISIT, ASK_TO_SEE_LABEL, answerJobVisit, cancelJobVisit, fetchJobVisits, myVisit, requestJobVisit,
   VISIT_GENERIC_ERROR, type JobVisit,
 } from "@/lib/jobVisits";
-import { VisitTimesSheet } from "./VisitTimesSheet";
+import { VisitTimesSheet, visitDays, type VisitJobDays } from "./VisitTimesSheet";
 
 const CARD = "rounded-2xl border border-border bg-card p-4";
 
@@ -41,20 +41,22 @@ export interface JobVisitPanelProps {
   side: "poster" | "helpr";
   /** "Dana": the poster's first name, for the Helpr's words. */
   posterFirst?: string | null;
+  /** The job's days and start: a visit is always before them. */
+  job?: VisitJobDays;
 }
 
-export default function JobVisitPanel({ jobId, userId, side, posterFirst }: JobVisitPanelProps) {
+export default function JobVisitPanel({ jobId, userId, side, posterFirst, job }: JobVisitPanelProps) {
   const visits = useQuery({ queryKey: jobVisitsKey(jobId), queryFn: () => fetchJobVisits(jobId), staleTime: 30_000 });
   const queryClient = useQueryClient();
   const refresh = () => void queryClient.invalidateQueries({ queryKey: jobVisitsKey(jobId) });
   // A failed read hides the panel: the page works without it, and Apply stays the way on.
   if (visits.isPending || visits.isError) return null;
-  if (side === "helpr") return <HelprVisit jobId={jobId} visit={myVisit(visits.data, userId)} posterFirst={posterFirst ?? null} onChanged={refresh} />;
+  if (side === "helpr") return <HelprVisit jobId={jobId} visit={myVisit(visits.data, userId)} posterFirst={posterFirst ?? null} job={job} onChanged={refresh} />;
   const live = visits.data.filter((v) => ACTIVE_VISIT.has(v.status));
   if (live.length === 0) return null;
   return (
     <section aria-label="Visits to see the job" data-job-visits="poster" className="space-y-3">
-      {live.map((v) => <PosterVisit key={v.id} visit={v} jobId={jobId} onChanged={refresh} />)}
+      {live.map((v) => <PosterVisit key={v.id} visit={v} jobId={jobId} job={job} onChanged={refresh} />)}
     </section>
   );
 }
@@ -102,7 +104,7 @@ function CancelConfirm({ open, onOpenChange, onYes, busy }: { open: boolean; onO
   );
 }
 
-function HelprVisit({ jobId, visit, posterFirst, onChanged }: { jobId: string; visit: JobVisit | null; posterFirst: string | null; onChanged: () => void }) {
+function HelprVisit({ jobId, visit, posterFirst, job, onChanged }: { jobId: string; visit: JobVisit | null; posterFirst: string | null; job?: VisitJobDays; onChanged: () => void }) {
   const navigate = useNavigate();
   const [asking, setAsking] = useState(false);
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -112,6 +114,7 @@ function HelprVisit({ jobId, visit, posterFirst, onChanged }: { jobId: string; v
 
   const askSheet = (
     <VisitTimesSheet
+      job={job}
       open={asking}
       onOpenChange={setAsking}
       title="Ask to see the job"
@@ -135,10 +138,13 @@ function HelprVisit({ jobId, visit, posterFirst, onChanged }: { jobId: string; v
     return (
       <div data-job-visits="helpr" data-visit-status={visit?.status ?? "none"} className="space-y-2">
         {ended && <p className="text-ds-13 text-muted-foreground">{ended}</p>}
-        <Button type="button" variant="outline" size="lg" className="w-full rounded-full text-ds-16" onClick={() => setAsking(true)}>
-          <CalendarClock className="mr-2 h-4 w-4" aria-hidden />
-          {ASK_TO_SEE_LABEL}
-        </Button>
+        {/* Nothing to ask for once no day is left before the job. */}
+        {visitDays(job, new Date()).length > 0 && (
+          <Button type="button" variant="outline" size="lg" className="w-full rounded-full text-ds-16" onClick={() => setAsking(true)}>
+            <CalendarClock className="mr-2 h-4 w-4" aria-hidden />
+            {ASK_TO_SEE_LABEL}
+          </Button>
+        )}
         {askSheet}
       </div>
     );
@@ -194,7 +200,7 @@ function HelprVisit({ jobId, visit, posterFirst, onChanged }: { jobId: string; v
   );
 }
 
-function PosterVisit({ visit, jobId, onChanged }: { visit: JobVisit; jobId: string; onChanged: () => void }) {
+function PosterVisit({ visit, jobId, job, onChanged }: { visit: JobVisit; jobId: string; job?: VisitJobDays; onChanged: () => void }) {
   const navigate = useNavigate();
   const [pick, setPick] = useState<string | null>(visit.slots.length === 1 ? visit.slots[0].local : null);
   const [suggesting, setSuggesting] = useState(false);
@@ -225,6 +231,7 @@ function PosterVisit({ visit, jobId, onChanged }: { visit: JobVisit; jobId: stri
           <Button type="button" variant="link" size="sm" className="px-0" disabled={busy !== null}
             onClick={() => void run("decline", () => answerJobVisit(visit.id, "decline"), "Declined.")}>Say no to a visit</Button>
           <VisitTimesSheet
+            job={job}
             open={suggesting}
             onOpenChange={setSuggesting}
             title="Suggest a time"

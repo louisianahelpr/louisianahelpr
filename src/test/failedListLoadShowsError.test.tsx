@@ -120,8 +120,11 @@ describe("Browse feed: a failed jobs query shows the error state", () => {
       setLocationFilter: vi.fn(),
     };
     const noop = vi.fn();
+    // The empty list reads the member's alert switches (useJobAlertPrefs); they are in the cache, so nothing is fetched.
+    const client = new QueryClient();
+    client.setQueryData(["jobs-end-alert-prefs", "user-1"], null);
     render(
-      <MemoryRouter>
+      <QueryClientProvider client={client}><MemoryRouter>
         <BrowseTasksFeed
           view="list"
           density={"comfortable" as never}
@@ -151,7 +154,7 @@ describe("Browse feed: a failed jobs query shows the error state", () => {
           isFetchingNextPage={false}
           fetchNextPage={noop}
         />
-      </MemoryRouter>,
+      </MemoryRouter></QueryClientProvider>,
     );
   };
 

@@ -262,6 +262,8 @@ describe("offer privacy (b): every read path that returns the offeree is caller-
     // thread on the job; returns a boolean about the OTHER party, never the offeree.
     "function:get_thread_counterparty_deleted": "no-return",
     "function:get_open_jobs_for_map": "no-return",
+    // JFI-26: reads it only to refuse a job under a live offer; returns one number, the license tier.
+    "function:get_open_job_license_need": "no-return",
     "function:get_public_open_jobs": "no-return",
     "function:get_ranked_open_jobs": "no-return",
     "function:instant_book_claim": "no-return",

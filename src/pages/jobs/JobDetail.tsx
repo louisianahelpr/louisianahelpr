@@ -1,4 +1,6 @@
 import { lazy, Suspense, useRef } from "react";
+import { LicensedJobState } from "@/components/jobs/LicensedJobState";
+import { useJobNeedsLicense } from "@/hooks/useJobNeedsLicense";
 import { Link, useLocation, useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { Briefcase } from "lucide-react";
@@ -91,7 +93,7 @@ const JobDetail = () => {
       if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id ?? "")) return null;
       const data = unwrap<unknown>(
         await readJobsAheadOfDb(
-          "id, title, description, category, budget, location, urgent_fee, is_group_job, helpers_needed, helper_fee_flat_cents, helper_fee_percent, date_needed, date_window_end, start_time, is_flexible_schedule, status, expires_at, parish",
+          "id, title, description, category, budget, location, urgent_fee, is_group_job, helpers_needed, helper_fee_flat_cents, helper_fee_percent, date_needed, date_window_end, start_time, is_flexible_schedule, is_recurring, recurrence_interval, recurrence_days, recurrence_weeks, recurrence_end_date, status, expires_at, parish",
           (columns) => supabase.from("open_jobs_browse").select(columns).eq("id", id!).maybeSingle(),
           { browseView: true },
         ),
@@ -106,12 +108,15 @@ const JobDetail = () => {
         urgent_fee: row.urgent_fee, is_group_job: row.is_group_job, helpers_needed: row.helpers_needed,
         helper_fee_flat_cents: row.helper_fee_flat_cents, helper_fee_percent: row.helper_fee_percent,
         date_needed: row.date_needed, date_window_end: row.date_window_end, start_time: row.start_time,
-        is_flexible_schedule: row.is_flexible_schedule, parish: row.parish, description: row.description,
+        is_flexible_schedule: row.is_flexible_schedule, is_recurring: row.is_recurring, recurrence_interval: row.recurrence_interval,
+        recurrence_days: row.recurrence_days, recurrence_weeks: row.recurrence_weeks, recurrence_end_date: row.recurrence_end_date, parish: row.parish, description: row.description,
       };
     },
     enabled: !!id && !authLoading && !user,
     staleTime: 60 * 1000,
   });
+  // JFI-26: hidden only because it is for licensed pros is not "isn't open anymore".
+  const license = useJobNeedsLicense(id, !authLoading && !user && status === "success" && !job && !!id && UUID_RE.test(id), null);
   // Q571: offline with nothing loaded is not "this job isn't available".
   const phase = useFeedPhase({ status, fetchStatus });
 
@@ -238,6 +243,12 @@ const JobDetail = () => {
                 </Button>
               }
             />
+          ) : !job && license.checking ? (
+            <div role="status" aria-busy="true" aria-label="Loading job">
+              <JobCardSkeleton />
+            </div>
+          ) : !job && license.needs ? (
+            <LicensedJobState needs={license.needs} signedIn={false} />
           ) : !job && id && UUID_RE.test(id) ? (
             /* F286a (audit 11-10, High): a job that exists but is not public (hired,
                done, cancelled, expired) is what an email or push link opens for its

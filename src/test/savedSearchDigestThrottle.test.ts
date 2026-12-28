@@ -19,7 +19,7 @@
  * JOB-035 (2026-12-22, 20261222070101): the throttle left the match query. It dropped every match inside the hour; now
  * they queue, the sweep holds them, and delivery (which still owns the throttle) sends them as one notice.
  *
- * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql |     GROUP BY s.user_id\n  LOOP |       AND (s.last_notified_at IS NULL OR s.last_notified_at < now() - interval '1 hour')\n    GROUP BY s.user_id\n  LOOP
+ * @mutate supabase/migrations/20261228061304_saved_searches_match_every_word.sql |     GROUP BY s.user_id\n  LOOP |       AND (s.last_notified_at IS NULL OR s.last_notified_at < now() - interval '1 hour')\n    GROUP BY s.user_id\n  LOOP
  * @mutate supabase/migrations/20261226064903_quote_requests_reach_helprs_and_keep_their_terms.sql |        AND NOT public.saved_search_alert_on_hold(q.user_id, q.matched_search_ids)\n | 
  * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n\n  -- ST-011: the matched |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n  UPDATE public.saved_searches SET last_notified_at = now() WHERE id = ANY(p_search_ids);\n\n  -- ST-011: the matched
  * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n\n  -- ST-011: the matched |   v_is_urgent := COALESCE(v_job.is_urgent, false);\n  UPDATE public.saved_searches SET last_notified_at = now() WHERE id = ANY(p_search_ids);\n\n  -- ST-011: the matched

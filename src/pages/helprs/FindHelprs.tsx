@@ -252,7 +252,7 @@ export default function FindHelprs() {
         {q.data && q.data.helprs.slice(0, shownHelprs).some((h) => h.is_id_verified) && (
           <p className="flex items-center gap-1.5 text-ds-13 text-muted-foreground" data-helprs-id-key="">
             <IdVerifiedShield className="h-3.5 w-3.5 shrink-0" />
-            <span><span className="font-semibold text-foreground">{ID_VERIFIED_LABEL}:</span> {ID_VERIFIED_DESCRIPTION.split(". ")[0]}.</span>
+            <span><span className="font-semibold text-foreground">{w("yp.badge.id", ID_VERIFIED_LABEL)}:</span> {w("yp.badge.idWhat", ID_VERIFIED_DESCRIPTION).split(". ")[0].replace(/\.$/, "")}.</span>
           </p>
         )}
         {q.data && q.data.helprs.length > 0 && (
@@ -273,7 +273,7 @@ export default function FindHelprs() {
                         {f.name}
                         {h.is_id_verified && (
                           <span className="inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-ds-11 font-semibold" style={ID_VERIFIED_PILL_STYLE}>
-                            <IdVerifiedShield className="h-3 w-3" />{ID_VERIFIED_LABEL}
+                            <IdVerifiedShield className="h-3 w-3" />{w("yp.badge.id", ID_VERIFIED_LABEL)}
                           </span>
                         )}
                       </Link>
@@ -299,7 +299,7 @@ export default function FindHelprs() {
                       {f.skills.length > 0 && (
                         <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={w("pub.helprs.skills", "Skills")}>
                           {(skillsOpen ? f.allSkills : f.skills).map((s) => (
-                            <li key={s} className="rounded-full border border-foreground/30 px-2.5 py-0.5 text-ds-13 text-foreground">{skillWords(s)}</li>
+                            <li key={s} className="rounded-full border border-foreground/30 px-2.5 py-0.5 text-ds-13 text-foreground">{chipText(s) === s ? skillWords(s) : chipText(s)}</li>
                           ))}
                           {/* Exec review 12-07 E8: "+8 more" was plain text with nothing to tap; it opens the rest. */}
                           {f.moreSkills > 0 && (

@@ -9,13 +9,12 @@ import { InstantBookPanel } from "@/components/jobs/InstantBookPanel";
 import { useFeature } from "@/hooks/useFeature";
 import { InstantBookingCard } from "@/components/jobs/InstantBookingCard";
 import { Link, useNavigate } from "react-router-dom";
-import { NO_SHOW_ROW_ANCHOR } from "@/lib/reliabilityLadder";
 import { Briefcase } from "lucide-react";
+import { NO_SHOW_ROW_ANCHOR } from "@/lib/reliabilityLadder";
 import AppPage from "@/components/AppPage";
 import { CountdownRows } from "@/components/job-card/CountdownRows";
 import { collapsedClocks } from "@/components/job-card/collapsedClocks";
 import { Button } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { noArrivalStep } from "./noArrivalStep";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { JobCardSkeleton } from "@/components/ui/skeletons/JobCardSkeleton";
@@ -58,7 +57,7 @@ import { CREW_ROSTER_STATUSES, DONE_FACE_LABEL, NO_ARRIVAL_WAITS } from "./jobPa
 import { posterStatusLine } from "@/components/job-card/jobStatusLine";
 import type { Job } from "@/components/job-card/activityConstants";
 import { usePageConfirmArrival } from "./usePageConfirmArrival";
-import { usePageMarkFixDone } from "./usePageMarkFixDone"; import { MarkFixDoneConfirm } from "@/components/jobs/MarkFixDoneConfirm"; import { JobVisitSlot } from "./JobVisitSlot";
+import { usePageMarkFixDone } from "./usePageMarkFixDone"; import { MarkFixDoneConfirm } from "@/components/jobs/MarkFixDoneConfirm"; import { JobUnavailable } from "./JobUnavailable"; import { JobVisitSlot } from "./JobVisitSlot";
 import { hiredHelprFace } from "./hiredHelprFace";
 import { ApplyNextLine, HelprIdNeededLine, HelprPayoutHeldNotice, useHelprPageMore } from "./hiredPageMore";
 import { HAS_HELPR, usePosterPageActions } from "./posterPageActions";
@@ -207,18 +206,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
     // #33: the Helpr applied, the job closed to them: the Working row's own name, date and words (JobClosedForMe).
     if (closedForMe?.isPending || closedForMe?.data || notOpenYet?.isPending) return <JobClosedForMe closedForMe={closedForMe} checking={notOpenYet?.isPending} />;
     // FTU-1757: posted but not paid yet, so it isn't filled, expired or taken down. A failed read keeps the plain words.
-    const waitsOnPayment = notOpenYet?.data === true;
-    return (
-      <AppPage title={t("jobPage.title")} backTo="/jobs">
-        <EmptyState
-          variant="inline"
-          icon={Briefcase}
-          title={t(waitsOnPayment ? "jobPage.notOpenYet" : "jobPage.unavailable")}
-          body={t(waitsOnPayment ? "jobPage.notOpenYetBody" : "jobPage.unavailableBody")}
-          action={<Button variant="outline" size="sm" className="rounded-full" onClick={() => navigate("/jobs")}>{t("jobPage.browseJobs")}</Button>}
-        />
-      </AppPage>
-    );
+    return <JobUnavailable jobId={id} userId={userId} waitsOnPayment={notOpenYet?.data === true} />;
   }
 
   const { job, party } = q.data;
@@ -247,8 +235,9 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   // Q2595 (1102b row 9): someone never hired, on a job that is over (expired, cancelled, filled by someone else), has no
   // pay to read and no address coming: no money box, no address line, a way on (Browse jobs). Q2673 (1102e row 5): a
   // Helpr who cancelled has given the job up, even though it is open again: no pay, no "street address is shared" line.
-  const cancelledByMe = myApplication.data?.status === "rejected" && myApplication.data.closed_reason === "helper_cancelled";
-  const closedToMe = !isPoster && !isHired && !instantUntil && viewer.action.kind === "none" && ((!party && !takesApplications(job)) || cancelledByMe);
+  // JFI-15: nor one whose application was turned down or closed; an offer made again is "see_offer", never "none".
+  const applicationClosed = myApplication.data?.status === "rejected";
+  const closedToMe = !isPoster && !isHired && !instantUntil && viewer.action.kind === "none" && ((!party && !takesApplications(job)) || applicationClosed);
   // The job's own Working card, in its live bucket, opened (F10): `?job=` names a job on Working (`?highlight=` there
   // is an application id), and `open=1` expands the card instead of only pulsing it.
   const highlight = `/jobs?tab=working&job=${encodeURIComponent(job.id)}&open=1`;
@@ -462,7 +451,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
 
         <div data-job-main="" className="flex min-w-0 flex-col gap-4 empty:hidden lg:col-start-1">
           {(isPoster || isHired) && <RevisionAsk job={job} side={isPoster ? "poster" : "helpr"} posterFirst={posterFirst} />}
-          {isHired && <HiredPetCare job={job} userId={userId} crewConfirmed={crewConfirmed} />}{/* Owner 12-09: visits Helprs asked for, answered here (lazy). */}<JobVisitSlot show={isPoster && open} jobId={job.id} userId={userId} side="poster" />
+          {isHired && <HiredPetCare job={job} userId={userId} crewConfirmed={crewConfirmed} />}{/* Owner 12-09: visits Helprs asked for, answered here (lazy). */}<JobVisitSlot show={isPoster && open} jobId={job.id} userId={userId} side="poster" job={job} />
           {/* The Helpr's photos, as soon as they're submitted: the job's two parties only, off the party read. Big, in the main column (mockup 4). */}
           {party && (isPoster || isHired) && ((job.proof_before_urls ?? []).some(Boolean) || (job.proof_after_urls ?? []).some(Boolean)) && (
             <section aria-label={t("jobPage.photos")} className={`${CARD} p-4 lg:p-5`}>
@@ -554,7 +543,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             )}
             {/* V-112: under Apply, that it is free and what happens next. */}
             {primary && viewer.action.kind === "apply" && canApply && <ApplyNextLine posterFirst={posterFirst} />}
-            {/* Owner 12-09: "Ask to see the job first", and the visit once asked (lazy, its own chunk). */}<JobVisitSlot show={!isPoster && !isHired && open && !closedToMe && !instantUntil && viewer.action.kind !== "see_offer"} jobId={job.id} userId={userId} side="helpr" posterFirst={posterFirst} />
+            {/* Owner 12-09: "Ask to see the job first", and the visit once asked (lazy, its own chunk). */}<JobVisitSlot show={!isPoster && !isHired && open && !closedToMe && !instantUntil && viewer.action.kind !== "see_offer"} jobId={job.id} userId={userId} side="helpr" posterFirst={posterFirst} job={job} />
             {/* Not beside an instant booking's "You're booked" (B80), nor to a Helpr already offered it (JA-50). */}
             {!isPoster && !isHired && !closedToMe && !instantUntil && viewer.action.kind !== "see_offer" && <p className="text-ds-13 text-muted-foreground">{t("jw.page.addrLater")}</p>}
           </section>

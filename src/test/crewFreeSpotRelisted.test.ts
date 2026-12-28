@@ -84,7 +84,8 @@ const JOB_TEXT_MASKED = "20261208035957_job_text_masked_for_everyone_but_the_pos
 const SERIES_DATE_HOLDERS = "20261215234942_series_date_holders_keep_the_series.sql";
 // JOB-160 (12-16): get_jobs_for_my_applications restated verbatim plus the poster's fee columns hidden from a non-party.
 // JOB-028 (12-21): the map restated without its 100-row stop; crew rule untouched.
-const MAP_EVERY_JOB = "20261221202010_map_pins_every_open_job.sql";
+// JFI-21 (12-28): restated once more to say which pins are only an area; crew rule untouched.
+const MAP_EVERY_JOB = "20261228061311_map_pins_say_when_only_the_area_is_known.sql";
 const POSTER_FEES_HIDDEN = "20261217110240_job160_applicant_reads_no_poster_fees.sql";
 // A2-B6 restates the browse view verbatim + scope_video_url (the poster's scope video).
 const SCOPE_VIDEO = "20261029194021_browse_carries_scope_video.sql";
@@ -95,6 +96,8 @@ const TAKES_APPLICANTS: Record<string, string> = {
   get_ranked_open_jobs: `WHERE ${RELISTED}`,
   get_open_jobs_for_map: `WHERE ${RELISTED}`,
   get_public_open_jobs: `WHERE ${RELISTED}`,
+  // JFI-26 (12-28): "this job is for licensed pros", said for a relisted crew spot too.
+  get_open_job_license_need: `AND ${RELISTED}`,
   enforce_application_job_state: "AND NOT (v_job.status = 'accepted' AND COALESCE(public.crew_spots_open(NEW.job_id), 0) > 0) THEN",
   apply_to_job: "IF v_status != 'open' AND NOT (v_status = 'accepted' AND COALESCE(public.crew_spots_open(p_job_id), 0) > 0) THEN",
   get_jobs_for_my_applications: "OR (j.status = 'accepted' AND j.is_group_job IS TRUE AND public.crew_spots_open(j.id) > 0)",
@@ -129,7 +132,7 @@ describe("Q1409: a booked crew's free spot is re-listed until its start", () => 
   });
 
   it.each(Object.entries(TAKES_APPLICANTS))("%s reads crew_spots_open", (fn, rule) => {
-    expect([THIS, RESTATED, SEED_SWITCH, LISTING_START, UNDER_18, FEE_STAMP, MEMBERSHIPS, FEE_PERCENT, CARD_HOLD, DATE_WINDOW, DATE_WINDOW_APPLY, PRIVATE_COLUMNS, MAP_AREA_PIN, GUEST_DESCRIPTION, GUEST_TEXT, HIDE_BLOCKED, HIDE_BLOCKED_MORE, FAR_BANDS, MAP_DESCRIPTION, JOB_TEXT_MASKED, SERIES_DATE_HOLDERS, POSTER_FEES_HIDDEN, MAP_EVERY_JOB, "20261221211101_guests_read_no_job_photos.sql" /* JOB-014: no photos without a session */], `${fn} is not the Q1409 definition or its Q1411/Q552/Q1401/Q1586/Q1839/Q1848/Q2400/Q2399/Q2408/Q2742/map-area-pin/F268a/F268a-text/hide-blocked/far-bands/map-description/job-text-masked/JOB-501/JOB-160 restatement`).toContain(EFFECTIVE.get(fn)?.file);
+    expect([THIS, RESTATED, SEED_SWITCH, LISTING_START, UNDER_18, FEE_STAMP, MEMBERSHIPS, FEE_PERCENT, CARD_HOLD, DATE_WINDOW, DATE_WINDOW_APPLY, PRIVATE_COLUMNS, MAP_AREA_PIN, GUEST_DESCRIPTION, GUEST_TEXT, HIDE_BLOCKED, HIDE_BLOCKED_MORE, FAR_BANDS, MAP_DESCRIPTION, JOB_TEXT_MASKED, SERIES_DATE_HOLDERS, POSTER_FEES_HIDDEN, MAP_EVERY_JOB, "20261228061358_licensed_job_link_says_so.sql", "20261221211101_guests_read_no_job_photos.sql" /* JOB-014: no photos without a session */], `${fn} is not the Q1409 definition or its Q1411/Q552/Q1401/Q1586/Q1839/Q1848/Q2400/Q2399/Q2408/Q2742/map-area-pin/F268a/F268a-text/hide-blocked/far-bands/map-description/job-text-masked/JOB-501/JOB-160 restatement`).toContain(EFFECTIVE.get(fn)?.file);
     expect(body(fn).replace(/\s+/g, " ")).toContain(rule.replace(/\s+/g, " "));
   });
 

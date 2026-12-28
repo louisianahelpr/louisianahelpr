@@ -7,6 +7,7 @@ import type { PushRequestOutcome } from "@/lib/nativePush";
 import { loadModule } from "@/lib/loadModule";
 import { report } from "@/lib/errorLogger";
 import { NOTIFY_SIGNUP_URL } from "@/lib/jobIntent";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { saveNotifyPreference } from "@/lib/notifyWhenWorkLands";
 
 /**
@@ -41,7 +42,7 @@ export function useNotifyWhenWorkLands(): () => Promise<void> {
       await saveNotifyPreference(user.id);
     } catch (err) {
       report(err, { tags: { source: "notifyWhenWorkLands.save" } });
-      toast.error("Couldn’t save that. Try again.");
+      toast.error(wordInLang("jh.nt.saveFailed", "Couldn’t save that. Try again."));
       return;
     }
     let outcome: PushRequestOutcome;
@@ -61,13 +62,13 @@ export function useNotifyWhenWorkLands(): () => Promise<void> {
     // the tap looked like it did nothing (owner, on device, 2026-10-06).
     if (outcome === "granted") {
       // JOB-038: one name for the action everywhere ("Get job alerts"), and the toast names it.
-      toast("Job alerts are on. We'll tell you when new jobs are posted.");
+      toast(wordInLang("jh.nt.on", "Job alerts are on. We'll tell you when new jobs are posted."));
     } else if (outcome === "dismissed") {
       // Not now in our own rationale dialog: no OS prompt was shown and nothing is blocked, so
       // sending them to Settings would be wrong (Q946, the declined-vs-denied signal).
-      toast("Job alerts are on. You can allow notifications on this device later.");
+      toast(wordInLang("jh.nt.later", "Job alerts are on. You can allow notifications on this device later."));
     } else {
-      toast.warning("Job alerts are on, but this device isn’t allowed to notify you. Turn on notifications for Helpr in Settings.");
+      toast.warning(wordInLang("jh.nt.blocked", "Job alerts are on, but this device isn’t allowed to notify you. Turn on notifications for Helpr in Settings."));
     }
   }, [user, navigate, request]);
 }

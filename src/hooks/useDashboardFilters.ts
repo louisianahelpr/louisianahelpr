@@ -1,13 +1,13 @@
 import { useState, useMemo, useCallback } from "react";
 import { categoryFilterMatches } from "@/lib/jobCategoryGroups";
-import { categoriesMatchingSearch } from "@/lib/jobCategories";
 import { browseSearchMatches } from "@/lib/browseSearch";
 import { useSearchParams } from "react-router-dom";
 import { useSearchParamMirror } from "@/hooks/useSearchParamMirror";
+import { useFiltersSheetEntry } from "@/hooks/useFiltersSheetEntry";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import type { Database } from "@/integrations/supabase/types";
-import { haversineMiles, parseNearbyFilter } from "@/lib/geo";
-import { jobAreaPoint } from "@/lib/jobAreaPoint";
+import { parseNearbyFilter } from "@/lib/geo";
+import { jobWithinRadius } from "@/lib/jobDistance";
 import { useUserLocation } from "@/hooks/useUserLocation";
 import { useProfileDerivedLocation } from "@/hooks/useProfileDerivedLocation";
 import { sortJobsSmart, compareJobsBySortMode } from "@/lib/smartSort";
@@ -18,15 +18,10 @@ import type { MapJobFilterInput } from "@/components/browseMap/mapFilter";
 import { useDashboardJobsCount } from "@/hooks/useDashboardJobsCount";
 import { jobMatchesWhen, jobWhenRange } from "@/lib/jobWhenFilter";
 import { useDaysOff } from "@/hooks/useDaysOff";
-import { everyDayOff, jobLastDay } from "@/lib/jobDateWindow";
+import { jobLastDay } from "@/lib/jobDateWindow";
+import { jobFitsHours } from "@/lib/jobFitsHours";
+import { todayYmd } from "@/lib/jobDate";
 import { isJobExcludedForViewer, type ViewerFeedExclusions } from "@/pages/home/viewerFeedExclusions";
-
-/**
- * Extra miles a job placed only by its parish gets in a radius filter (see the Nearby filter below). 40: Cameron's
- * centre in parishCentroids.ts (-93.17) is about 37 miles from the parish's west end at the Sabine River (~-93.84),
- * the widest spread found, so a job really within the radius is not hidden for being placed at its parish centre.
- */
-const APPROX_SLACK_MI = 40;
 
 // Persisted browse-feed sort key. Stored in localStorage so a helper's
 // pick survives reloads; defaults to "smart" the very first time the
@@ -176,6 +171,7 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
   } as Record<string, string>)[k] ?? "");
   const newSinceAt = newFor.key === filterKey ? Date.parse(newFor.raw) : NaN;
   const newSince = Number.isFinite(newSinceAt) ? newSinceAt : null;
+  useFiltersSheetEntry(filtersOpen, filterKey, () => setFiltersOpen(false));
 
   // ── URL ⇄ state ─────────────────────────────────────────────────────────
   // See useSearchParamMirror for the rationale: a history entry has to carry
@@ -277,7 +273,11 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
     savedOnlyJobIds !== null ? "on" : ""].filter(Boolean).length;
   const hasFilters = activeFilterCount > 0;
 
-  const clearFilters = () => {
+  /** Something besides "Saved jobs only" narrows the list (JFI-08). */
+  const hasOtherFilters = activeFilterCount > (savedOnlyJobIds !== null ? 1 : 0);
+
+  /** Everything but "Saved jobs only". */
+  const clearOtherFilters = () => {
     setSearchQuery("");
     setSelectedCategory(null);
     setMinBudget("");
@@ -288,6 +288,10 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
     setMatchAvailability(false);
     setBoostedOnly(false);
     setUrgentOnly(false);
+  };
+
+  const clearFilters = () => {
+    clearOtherFilters();
     onClearSavedOnly?.();
   };
 
@@ -341,18 +345,10 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
   // Memberships off: no early-access wait for anyone (owner 2026-10-27).
   const membershipsOn = useMembershipsOn();
 
-  // Local "YYYY-MM-DD" for today — used to hide past-dated jobs. Built from
-  // local date parts (not toISOString, which is UTC and would flip the day
-  // near midnight for US timezones).
-  const todayLocalDate = useMemo(() => {
-    const d = new Date();
-    const m = String(d.getMonth() + 1).padStart(2, "0");
-    const day = String(d.getDate()).padStart(2, "0");
-    return `${d.getFullYear()}-${m}-${day}`;
-  }, []);
+  // Today in Louisiana, the calendar date_needed is written in, whatever zone the phone is set to.
+  const todayLocalDate = todayYmd();
 
   const whenRange = useMemo(() => jobWhenRange(jobWhen), [jobWhen]);
-  const searchCategories = useMemo<string[]>(() => categoriesMatchingSearch(searchQuery), [searchQuery]);
 
   const filteredJobs = useMemo(() => browsableJobs
     .filter((job) => {
@@ -382,7 +378,7 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
       if (urgentOnly && !job.is_urgent) return false;
       // The category it sits under counts too ("yard" finds "Yard work", A2-C22), and so does the town on the card
       // (JOB-002: "Houma" finds Houma jobs), the same fields the count and the map ask for (browseSearchMatches).
-      if (searchQuery && !browseSearchMatches(job, searchQuery, searchCategories)) return false;
+      if (searchQuery && !browseSearchMatches(job, searchQuery)) return false;
       // A group id (the filter sheet's 8 groups) or one legacy category value.
       if (!categoryFilterMatches(selectedCategory, job.category)) return false;
       // JOB-016 / FTU-0354: "Filter by what the job pays." compares the take-home on the card (in whole dollars, like the slider), the same
@@ -392,46 +388,10 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
         if (minBudget && pay < parseFloat(minBudget)) return false;
         if (maxBudget && pay > parseFloat(maxBudget)) return false;
       }
-      // "Nearby" radius. Three distinct cases, kept apart deliberately —
-      // collapsing the last two into one `else` is what made this filter a
-      // silent no-op for every logged-out visitor (BD-001).
-      if (nearbyMiles !== null) {
-        const jPoint = jobAreaPoint(job);
-        if (userLoc.status === "ready" && jPoint) {
-          // 1. The real filter. Both ends have a position, so measure.
-          //    The job's is the view's 2dp-masked pair (~1.1km), which is
-          //    well inside the error a phone's own fix already carries — it
-          //    cannot move a job across a 5-mile boundary, let alone a 25.
-          //    A job whose address never geocoded (owner bug 2026-11-10) is
-          //    measured from its parish's centre instead, with APPROX_SLACK_MI
-          //    of slack (the widest parish's half-width): wrongly hiding a
-          //    real listing is worse than one extra card.
-          const limit = jPoint.approximate ? nearbyMiles + APPROX_SLACK_MI : nearbyMiles;
-          if (haversineMiles(userLoc.lat, userLoc.lng, jPoint.lat, jPoint.lng) > limit) return false;
-        } else if (userLoc.status === "ready") {
-          // 2. We know where the VIEWER is, but this job has no geocode and no
-          //    parish we can place — geocoding failed, is still pending, or the
-          //    poster deleted their account (which nulls the coordinates). We
-          //    cannot measure it.
-          //
-          //    It is kept, not hidden: a poster whose geocode failed silently
-          //    losing their listing is a worse failure than one extra card in
-          //    a radius result, and it is invisible to them. The location
-          //    string narrows it where the viewer has a saved location.
-          const myLoc = profile?.location?.trim().toLowerCase();
-          if (myLoc) {
-            const jobLoc = (job.location ?? "").toLowerCase().trim();
-            const near = jobLoc.length > 0 && (jobLoc.includes(myLoc) || myLoc.includes(jobLoc));
-            if (!near) return false;
-          }
-        }
-        // 3. `userLoc` is idle / loading / denied — there is no "here" to
-        //    measure from, so no radius can be honest. Every job is kept, so
-        //    denying the location permission leaves a usable feed rather than
-        //    an empty one. What must NOT happen is the UI claiming a filter
-        //    ran: `nearbyUnavailable` below is returned for exactly that, and
-        //    the toolbar heading reads it.
-      }
+      // The distance filter: the one rule the map also calls (src/lib/jobDistance.ts). While `userLoc` is idle, loading
+      // or denied there is no "here" to measure from, so every job stays (denying location must not empty the list) and
+      // `nearbyUnavailable` below is what tells the UI that no distance is on (BD-001).
+      if (nearbyMiles !== null && userLoc.status === "ready" && !jobWithinRadius(job, userLoc, nearbyMiles, profile?.location)) return false;
       if (expiresWithin && job.expires_at) {
         const hoursLeft = (new Date(job.expires_at).getTime() - Date.now()) / (1000 * 60 * 60);
         if (expiresWithin === "24h" && hoursLeft > 24) return false;
@@ -456,17 +416,8 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
       // enforces it via `public.early_access_cutoff()`.
       const jobAge = Date.now() - new Date(job.created_at).getTime();
       if (jobAge < earlyAccessDelayMs(earlyAccessTier, membershipsOn)) return false;
-      // JOB-251: a day marked off on Schedule beats the weekly hours.
-      if (matchAvailability && everyDayOff(job, daysOff)) return false;
-      if (matchAvailability && helperAvailability.length > 0) {
-        const jobDate = new Date(job.date_needed + "T12:00:00");
-        const jobDow = jobDate.getDay();
-        const slot = helperAvailability.find(s => s.day_of_week === jobDow);
-        if (!slot || !slot.is_available) return false;
-        if (job.start_time && job.start_time !== "flexible" && slot.start_time && slot.end_time) {
-          if (job.start_time < slot.start_time || job.start_time > slot.end_time) return false;
-        }
-      }
+      // During my hours: any day of the job's window that is not marked off and falls in the weekly hours.
+      if (matchAvailability && !jobFitsHours(job, helperAvailability, daysOff)) return false;
       return true;
     })
     .sort((a, b) => {
@@ -519,7 +470,7 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
         }
         default: return compareJobsBySortMode(a, b, sortBy, effectiveFee);
       }
-    }), [browsableJobs, userId, searchQuery, searchCategories, selectedCategory, minBudget, maxBudget, locationFilter, nearbyMiles, userLoc, expiresWithin, whenRange, earlyAccessTier, matchAvailability, helperAvailability, daysOff, sortBy, boostedOnly, urgentOnly, profile?.parish, profile?.location, smartIndexByJobId, todayLocalDate, effectiveFee, viewerExclusions, membershipsOn]);
+    }), [browsableJobs, userId, searchQuery, selectedCategory, minBudget, maxBudget, locationFilter, nearbyMiles, userLoc, expiresWithin, whenRange, earlyAccessTier, matchAvailability, helperAvailability, daysOff, sortBy, boostedOnly, urgentOnly, profile?.parish, profile?.location, smartIndexByJobId, todayLocalDate, effectiveFee, viewerExclusions, membershipsOn]);
 
   // The same filter state, shaped for the Browse map. The map runs its own
   // (unpaginated) fetch against a narrow PII-safe row, so it can't reuse
@@ -540,6 +491,7 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
       matchAvailability,
       nearbyMiles,
       userLoc: userLoc.status === "ready" ? { lat: userLoc.lat, lng: userLoc.lng } : null,
+      viewerTown: profile?.location,
       // Mirrors the list's early-access gate. Without it the map leaked
       // exactly the brand-new jobs the subscription perk exists to hold back.
       earlyAccessDelayMs: earlyAccessDelayMs(earlyAccessTier, membershipsOn),
@@ -555,7 +507,7 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
     }),
     [
       selectedCategory, searchQuery, minBudget, maxBudget, urgentOnly, boostedOnly,
-      expiresWithin, whenRange, matchAvailability, nearbyMiles, userLoc, earlyAccessTier,
+      expiresWithin, whenRange, matchAvailability, nearbyMiles, userLoc, profile?.location, earlyAccessTier,
       helperAvailability, daysOff, effectiveFee,
     ],
   );
@@ -653,7 +605,7 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
     matchAvailability, setMatchAvailability,
     boostedOnly, setBoostedOnly,
     urgentOnly, setUrgentOnly,
-    activeFilterCount, hasFilters, clearFilters, newSince,
+    activeFilterCount, hasFilters, hasOtherFilters, clearFilters, clearOtherFilters, newSince,
     filteredJobs, nearbyJobs, mapFilter,
     // NULL whenever a filter the server count cannot express is actually
     // narrowing the feed, which falls the header back to the rendered count.

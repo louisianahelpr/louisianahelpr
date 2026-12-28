@@ -73,7 +73,7 @@
 // @mutate src/hooks/useDrivingTime.ts | if (!isCommutableDistance(miles)) return null; | if (false) return null;
 // @mutate src/hooks/useUserLocation.ts | setState({ status: "ready", lat, lng, source: "device", approximate: !precise }); | failWith("Couldn’t get your location");
 // @mutate src/hooks/useUserLocation.ts | if (precise) void persistUserLocation(lat, lng); | void persistUserLocation(lat, lng);
-// @mutate src/components/dashboard/JobDetailDialog.tsx | distMilesForDriving={distMilesForDriving} | distMilesForDriving={null}
+// @mutate src/components/dashboard/JobDetailDialog.tsx | distanceText={distanceText} | distanceText={null}
 
 import { describe, it, expect, vi } from "vitest";
 import { readFileSync, statSync } from "node:fs";
@@ -134,11 +134,8 @@ const CODE = new Map(FILES.map((f) => [f, code(f)]));
  * than a real-fix-to-real-fix measurement like the arrival gate's.
  */
 const CENTROID_DISTANCE_SURFACES = FILES.filter(
-  (f) =>
-    /getParishCentroid|getCentroidFromLocation/.test(text.get(f)!) &&
-    /haversineMiles\s*\(/.test(text.get(f)!) &&
-    f !== "lib/parishCentroids.ts" &&
-    f !== "lib/geo.ts",
+  // JFI-05: one module measures (lib/jobDistance.ts, over jobAreaPoint); these are its readers.
+  (f) => /\bjobTrip\(|\bjobWithinRadius\(/.test(CODE.get(f)!) && f !== "lib/jobDistance.ts",
 );
 
 /** Modules that render a drive-time estimate. */
@@ -161,8 +158,8 @@ describe("completeness — the inventory is real and non-empty", () => {
     );
   });
 
-  it("found at least the two ETA surfaces that exist", () => {
-    expect(ETA_SURFACES.length).toBeGreaterThanOrEqual(2);
+  it("found the one ETA surface there is: the job sheet (JFI-20 took the guess off the row)", () => {
+    expect(ETA_SURFACES).toEqual(["components/dashboard/jobDetailDialog/useJobDetailData.ts"]);
   });
 
   it("comment-stripping did not empty the files it is applied to", () => {
@@ -331,9 +328,9 @@ describe("the detail sheet still states the true distance", () => {
     // where the user asked about THIS job, so it answers. Hiding the number
     // here was the wrong half of the original fix.
     const dlg = CODE.get("components/dashboard/JobDetailDialog.tsx")!;
-    expect(dlg).toMatch(/distMilesForDriving=\{distMilesForDriving\}/);
+    expect(dlg).toMatch(/distanceText=\{distanceText\}/);
     // and no wrapper is reintroduced around it
-    expect(dlg).not.toMatch(/distMilesForDriving=\{\w+\(/);
+    expect(dlg).not.toMatch(/distanceText=\{\w+\(/);
   });
 });
 

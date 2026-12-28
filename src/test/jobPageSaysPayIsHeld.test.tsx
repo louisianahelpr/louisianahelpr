@@ -2,7 +2,7 @@
  * FTU-1741 (audit 12-16): Helprs only see funded jobs, but the job page never said the pay was already held, the one
  * fact that answers "will I get stiffed?". Before the hire, a funded open job says so once under the pay.
  *
- * @mutate src/pages/jobs/jobPage/JobPageParts.tsx |   const heldLine = !hired && | const heldLine = false && !hired &&
+ * @mutate src/pages/jobs/jobPage/JobPageParts.tsx |   const heldLine = !beforeHire ? null | const heldLine = beforeHire ? null
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { cleanup, render } from "@testing-library/react";

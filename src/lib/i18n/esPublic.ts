@@ -415,4 +415,16 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "pub.offerBanner.bodyUntilStart": "Tiene hasta que empiece ({when}) para aceptar antes de que el trabajo se abra para todos los Helprs.",
   "pub.offerBanner.cancel": "Dejar de ofrecerle este trabajo a {name}",
   "pub.offerBanner.firstLook": "Tiempo para aceptar",
+  // Jobs find audit 12-27 (JFI).
+  "pub.fact.Visits": "Visitas",
+  "pub.fact.Crew": "Equipo",
+  "pub.job.payVisit": "Lo que usted recibe por cada visita.",
+  "pub.job.payShare": "Su parte de un trabajo para {n} Helprs.",
+  "pub.job.payVisitShare": "Su parte por cada visita. {n} Helprs en total.",
+  "pub.job.licensedTitle": "Este trabajo es para profesionales con licencia",
+  "pub.job.licensedBody": "Está abierto, pero solo los Helprs con licencia verificada pueden verlo y postularse. ¿Tiene una? Agréguela a su perfil.",
+  "pub.job.insuredTitle": "Este trabajo es para profesionales con licencia y seguro",
+  "pub.job.insuredBody": "Está abierto, pero solo los Helprs con licencia y seguro verificados pueden verlo y postularse. ¿Tiene ambos? Agréguelos a su perfil.",
+  "pub.job.addLicense": "Agregar una licencia",
+  "pub.helprs.neighbor": "Un vecino",
 };

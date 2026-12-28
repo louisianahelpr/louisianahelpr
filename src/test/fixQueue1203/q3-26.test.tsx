@@ -160,10 +160,11 @@ describe("Q3-26 no-shop dashboard", () => {
     const points = (await screen.findAllByRole("listitem")).map((li) => li.textContent);
     expect(screen.getByText("Sell what you make to neighbors near you")).toBeTruthy();
     expect(points).toEqual([
-      "Cakes, crafts, plants, gifts: anything you make or sell locally.",
+      // SMA-07: only what a shop can list, and where the bank really is.
+      "Cakes, crafts, candles, gifts: things you make or grow, or a service you do.",
       "Free to open, and you keep the full price you set. If you cancel an order after you accept it, the card cost comes out of your next payout.",
       "Buyers order and message you in the app. You choose pickup or delivery.",
-      "We send your money to your bank after the buyer gets their order. You add your bank once in Settings.",
+      "We send your money to your bank after the buyer gets their order. You add your bank in You > Money after your first sale.",
     ]);
     expect(points.join(" ")).not.toMatch(/Payouts start with your first sale/);
     expect(screen.getByText("Once you open, orders from buyers will show up here.")).toBeTruthy();

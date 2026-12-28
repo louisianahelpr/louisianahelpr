@@ -237,6 +237,11 @@ export const SHOPS_ERROR_COPY: Record<string, string> = {
   order_final: "This order was picked up and is final.",
   not_in_person: "A left-out order can't be a no-show; it finishes on its own after the ready date.",
   too_early_for_no_show: "You can report a no-show once the ready date is over.",
+  // SMA-01 (20261228132711): marked ready after the ready day, the buyer first gets one full open day.
+  no_show_needs_open_day: "The buyer was told late that it was ready, so they get one full day you're open to come. After that you can report a no-show.",
+  // SMA-02 (20261228132712): once the shop said it handed the order over, neither side cancels it.
+  shop_says_handed_over: "The shop says you have this order, so it can't be cancelled. If you don't have it, tap \"I didn't get it\" on the order.",
+  handed_over_no_cancel: "You said you handed this order over, so it can't be cancelled. If something went wrong, contact support.",
   // S004 (Shops audit 11-12): a Helpr-delivered order is never the buyer's no-show.
   helpr_delivery_no_show: "A Helpr delivers this order, so it can't be a buyer no-show. If the Helpr didn't come, report it on the order.",
   // S002 (Shops audit 11-12): "I got it" waits for the ready day, a ready mark or the shop's handover.

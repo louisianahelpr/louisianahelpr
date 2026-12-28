@@ -13,6 +13,8 @@
  * Guard: src/test/noticesInSpanish.test.ts.
  */
 
+import { SHOP_NOTICE_SHAPES, SHOP_TOKEN_RE, shopSentences, shopTokenInSpanish } from "./noticeEsShops.ts";
+
 type Shape = readonly [english: string, spanish: string];
 
 // Titles first, then messages. Kept as one list: a template either matches the whole text or it doesn't.
@@ -1767,8 +1769,8 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Enjoy your order", "Disfrute su pedido"],
   ["The shop says the work is done", "La tienda dice que el trabajo está hecho"],
   ['The shop marked your order for {day} as done. If it is, tap "It\'s done". If something\'s wrong, tap "Something\'s wrong" by {fulltime}; after that the shop is paid.', 'La tienda marcó su pedido para el {day} como hecho. Si es así, toque "Ya está hecho". Si algo está mal, toque "Algo está mal" antes del {fulltime}; después de eso, se le paga a la tienda.'],
-  ['The shop marked your order for {day} as delivered. If you have it, tap "I got it". If you didn\'t get it, tap "I didn\'t get it" by {fulltime}; after that the shop is paid.', 'La tienda marcó su pedido para el {day} como entregado a domicilio. Si ya lo tiene, toque "Ya lo tengo". Si no lo recibió, toque "No lo recibí" antes del {fulltime}; después de eso, se le paga a la tienda.'],
-  ['The shop marked your order for {day} as handed over. If you have it, tap "I got it". If you didn\'t get it, tap "I didn\'t get it" by {fulltime}; after that the shop is paid.', 'La tienda marcó su pedido para el {day} como entregado. Si ya lo tiene, toque "Ya lo tengo". Si no lo recibió, toque "No lo recibí" antes del {fulltime}; después de eso, se le paga a la tienda.'],
+  ['The shop marked your order for {day} as delivered. If you have it, tap "I got it". If you didn\'t get it, tap "I didn\'t get it" by {fulltime}; after that the shop is paid.', 'La tienda marcó su pedido para el {day} como entregado a domicilio. Si ya lo tiene, toque "Lo recibí". Si no lo recibió, toque "No lo recibí" antes del {fulltime}; después de eso, se le paga a la tienda.'],
+  ['The shop marked your order for {day} as handed over. If you have it, tap "I got it". If you didn\'t get it, tap "I didn\'t get it" by {fulltime}; after that the shop is paid.', 'La tienda marcó su pedido para el {day} como entregado. Si ya lo tiene, toque "Lo recibí". Si no lo recibió, toque "No lo recibí" antes del {fulltime}; después de eso, se le paga a la tienda.'],
   ['This is about your order for {day}. If you were there, tap "I was there" on the order by {fulltime}, and our team looks at it. If we don\'t hear from you by then, nothing is refunded, the shop is paid, and you get a Shops strike.', 'Es sobre su pedido para el {day}. Si sí estuvo, toque "Sí estuve ahí" en el pedido antes del {fulltime}, y nuestro equipo lo revisa. Si no sabemos de usted para entonces, no se reembolsa nada, a la tienda se le paga y usted recibe una falta en Shops.'],
   ["We asked the buyer about your order for {day}. If they don't answer by {fulltime}, you are paid for it. If they say they were there, our team looks at it first.", "Le preguntamos al comprador sobre su pedido para el {day}. Si no responde antes del {fulltime}, a usted se le paga. Si dice que sí estuvo, nuestro equipo lo revisa primero."],
   ["The buyer didn't answer in 48 hours, so you are paid for the order ({amount}).", "El comprador no respondió en 48 horas, así que a usted se le paga el pedido ({amount})."],
@@ -1897,24 +1899,28 @@ const NAME_WORDS: Record<string, string> = {
 
 type Compiled = { re: RegExp; tokens: string[]; spanish: string };
 let compiled: Compiled[] | null = null;
+let shopCompiled: Compiled[] | null = null;
 function compile(): Compiled[] {
-  if (compiled) return compiled;
-  compiled = NOTICE_SHAPES.map(([english, spanish]) => {
+  compiled ??= compileShapes(NOTICE_SHAPES);
+  return compiled;
+}
+function compileShapes(shapes: readonly Shape[]): Compiled[] {
+  return shapes.map(([english, spanish]) => {
     const tokens: string[] = [];
     const body = english
       .split(/(\{[a-z0-9]+\})/)
       .map((part) => {
         const tok = part.match(/^\{([a-z0-9]+)\}$/)?.[1];
-        if (tok && TOKEN_RE[tok]) {
+        const value = tok && (TOKEN_RE[tok] ?? SHOP_TOKEN_RE[tok]);
+        if (tok && value) {
           tokens.push(tok);
-          return TOKEN_RE[tok];
+          return value;
         }
         return part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
       })
       .join("");
     return { re: new RegExp(`^${body}$`), tokens, spanish };
   });
-  return compiled;
 }
 
 /**
@@ -2028,7 +2034,19 @@ export function noticeInSpanish(text: string): string {
   if (!text) return text;
   const refund = refundNoticeInSpanish(text);
   if (refund !== null) return refund;
-  for (const { re, tokens, spanish } of compile()) {
+  const whole = matchShape(text, compile());
+  if (whole !== null) return whole;
+  // SMA-15 / SSH-10: a Shops notice, sentence by sentence, then whole. Every sentence is known, or it stays as written.
+  // Sentences first: a shape that opens with a shop's {name} would take the sentence before it as part of the name.
+  shopCompiled ??= compileShapes(SHOP_NOTICE_SHAPES);
+  const said = shopSentences(text).map((s) => matchShape(s, shopCompiled!) ?? matchShape(s, compile()));
+  if (said.every((s) => s !== null)) return said.join(" ");
+  return matchShape(text, shopCompiled) ?? text;
+}
+
+/** The first shape that is the whole of `text`, in Spanish, or null. */
+function matchShape(text: string, shapes: Compiled[]): string | null {
+  for (const { re, tokens, spanish } of shapes) {
     const m = text.match(re);
     if (!m) continue;
     const vals: Record<string, string> = {};
@@ -2040,6 +2058,7 @@ export function noticeInSpanish(text: string): string {
         vals[tok] = ld ? `${FULL_DAYS[ld[1]] ?? ld[1]} ${ld[3]} ${MONTHS[ld[2]] ?? ld[2]}` : m[i + 1];
       }
       if (tok === "what" || tok === "fee" || tok === "next" || tok === "fulltime" || tok === "fulltime2") vals[tok] = shopPieceInSpanish(tok, m[i + 1]);
+      if (SHOP_TOKEN_RE[tok]) vals[tok] = shopTokenInSpanish(tok, m[i + 1]);
       if (tok === "wd") vals[tok] = DAYS[m[i + 1]] ?? m[i + 1];
       if (tok === "win") vals[tok] = m[i + 1].replace(/^\w{3}/, (d) => DAYS[d] ?? d);
     });
@@ -2054,5 +2073,5 @@ export function noticeInSpanish(text: string): string {
     // "de el comprador" -> "del comprador", "a el" -> "al" (only ever from a re-written fallback word).
     return out.replace(/\bde el (comprador|vendedor)\b/g, "del $1").replace(/\ba el (comprador|vendedor)\b/g, "al $1");
   }
-  return text;
+  return null;
 }

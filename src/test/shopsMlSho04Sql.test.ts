@@ -3,7 +3,7 @@
  * is told, and which shop notices are emailed. Read from the effective (newest) definitions, so a later restatement
  * that drops a fix turns this red.
  *
- * @mutate supabase/migrations/20261222200308_sho284_shop_order_deadline_emails.sql | 'Order cancelled late', 'No-show recorded', | 'No-show recorded',
+ * @mutate supabase/migrations/20261228134635_shops_ready_day_reminders.sql | 'Order cancelled late', 'No-show recorded', | 'No-show recorded',
  * @mutate supabase/migrations/20261222200304_sho301_part_refunds.sql |   IF v_outcome IN ('closed_refunded', 'closed_partially_refunded') THEN | IF false THEN
  */
 import { readFileSync, readdirSync } from "node:fs";
@@ -78,6 +78,7 @@ describe("SHO-306: the shop's cancel and refund notices are emailed", () => {
     expect(later).toEqual([
       "20261217024500_shops_order_emails_receipts_by_title.sql",
       "20261222200308_sho284_shop_order_deadline_emails.sql", // SHO-284: two title lists added, these kept
+      "20261228134635_shops_ready_day_reminders.sql", // SMA-17/SMA-19: two title lists added, these kept
     ]);
   });
 });

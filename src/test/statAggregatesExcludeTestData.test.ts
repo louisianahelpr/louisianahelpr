@@ -47,6 +47,7 @@ const REVIEW = "REVIEW: a displayed number that still counts test data (b62 phas
 // @two-way src/test/statAggregatesExcludeTestData.test.ts:Object.keys(ALLOWED).filter((n) => !inventory.has(n)
 const ALLOWED: Record<string, string> = {
   my_card_extras: "MOQ-11 (20261228060009): the caller's own bumps, delivery raises, tips and gift parts (seller_id, buyer_id or tipper_id = auth.uid()); it adds up one own order's gift give-backs, never a cross-member stat",
+  shop_ready_day_sweep: "SMA-19 (20261228134635): gathers ONE shop's own orders due tomorrow or today into that shop's one reminder; a test order only ever reaches a test shop, never a cross-member stat",
   // SHO-301 (20261223110909): the admin's part refund of one shop order.
   shops_admin_refund_part: "SHO-301: adds up the earlier refunds of the ONE order being refunded, so a repeat or too much is refused, never a cross-member stat",
   shops_admin_refund_part_preview: "SHO-301: adds up the earlier refunds of the ONE order the admin has open, never a cross-member stat",

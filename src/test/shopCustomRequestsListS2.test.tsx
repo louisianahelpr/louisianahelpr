@@ -15,6 +15,7 @@ import { MemoryRouter } from "react-router-dom";
 
 const fetchMyCustomRequests = vi.fn();
 vi.mock("@/lib/shops/customRequests", () => ({ fetchMyCustomRequests: () => fetchMyCustomRequests() }));
+vi.mock("@/lib/shops/api", async (orig) => ({ ...(await orig<object>()), fetchShop: async () => ({ id: "s1", paused: false }) }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn() }) }));
 
 import ShopCustomRequestsList, { answerByText, goodUntilText } from "@/components/shops/ShopCustomRequestsList";

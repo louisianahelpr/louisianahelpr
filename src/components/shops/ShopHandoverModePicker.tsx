@@ -63,8 +63,10 @@ export default function HandoverModePicker({ shopId }: { shopId: string }) {
  * shop is paid"; in person, the heading is "Pickup and buyer protection". V-449: where the pickup is (the shop's area)
  * and when the exact address shows (on the order once the shop accepts: shops_order_pickup_address, ShopOrderCard).
  */
-export function HandoverModeNote({ shopId, areaLabel, inPerson = false }: {
+export function HandoverModeNote({ shopId, areaLabel, inPerson = false, preorderBy = null }: {
   shopId: string; areaLabel?: string | null;
+  /** SSH-26: a preorder has no day to choose and no answer to wait for; the ready-by day, in words. */
+  preorderBy?: string | null;
   /** SHO-072: a rental line makes the order in person on the server (20261108200421), whatever the shop picked. */
   inPerson?: boolean;
 }) {
@@ -77,9 +79,13 @@ export function HandoverModeNote({ shopId, areaLabel, inPerson = false }: {
     <div className="space-y-1 rounded-xl bg-muted/60 p-3" data-testid="shop-order-handover-mode">
       <p className="text-ds-13 font-semibold">{mode.data === "in_person" ? t("shb.hand.head") : shopWords(HANDOVER_MODE_TEXT[mode.data].label)}</p>
       <p className="text-ds-11 text-muted-foreground" data-testid="shop-order-pickup-spot">
-        {area ? t("shb.hand.spot", { area }) : t("shb.hand.spotNoArea")}
+        {preorderBy ? (area ? t("shb.hand.preSpot", { area }) : t("shb.hand.preSpotNoArea"))
+          : area ? t("shb.hand.spot", { area }) : t("shb.hand.spotNoArea")}
       </p>
-      <p className="text-ds-11 text-muted-foreground">{t(mode.data === "porch" ? "shb.hand.porch" : "shb.hand.in_person")}</p>
+      <p className="text-ds-11 text-muted-foreground">
+        {preorderBy ? t(mode.data === "porch" ? "shb.hand.prePorch" : "shb.hand.preInPerson", { date: preorderBy })
+          : t(mode.data === "porch" ? "shb.hand.porch" : "shb.hand.in_person")}
+      </p>
     </div>
   );
 }

@@ -1304,7 +1304,7 @@ export default defineConfig(({ mode, command }) => ({
             // Q178). Same shape as pdf-documents: their own small chunk, fetched with their importers only.
             {
               name: "spent-reads",
-              test: /[\\/]src[\\/]lib[\\/]declutter[\\/](purchaseSpend|paidCents|refundedCents|cardExtras)\.ts$/,
+              test: /[\\/]src[\\/]lib[\\/](?:declutter[\\/](purchaseSpend|paidCents|refundedCents|cardExtras)|shops[\\/]shopPurchases)\.ts$/,
               priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
@@ -1429,7 +1429,7 @@ export default defineConfig(({ mode, command }) => ({
             // list (app-shared +2.6 KB raw, on every route's boot).
             {
               name: "i18n-notice-es",
-              test: /[\\/](supabase[\\/]functions[\\/]_shared|src[\\/]lib[\\/]i18n)[\\/]noticeEs\.ts$/,
+              test: /[\\/](supabase[\\/]functions[\\/]_shared|src[\\/]lib[\\/]i18n)[\\/]noticeEs(?:Shops)?\.ts$/,
               priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,

@@ -73,7 +73,7 @@ describe("/shops/mine intro: what opening a shop means", () => {
     const text = card.textContent ?? "";
     expect(screen.getByRole("heading", { name: "Open your shop. It's free." })).toBeTruthy();
     expect(text).toMatch(/Used things go in Declutter\./);
-    expect(text).toMatch(/card is held, not charged\. You have 24 hours to accept/);
+    expect(text).toMatch(/card is held, not charged\. You have up to 24 hours to accept/);
     expect(text).toMatch(/street address stays private until you accept an order/);
     expect(text).toMatch(/shows to members as soon as you tap Open my shop/);
     // V-463 (audit 12-3): no "Payouts" jargon; says what the shop keeps, how buyers pay and when the bank is asked for.

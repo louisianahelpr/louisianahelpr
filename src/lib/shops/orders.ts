@@ -105,8 +105,8 @@ export function buyerPaidCents(o: Pick<ShopOrder, "total_cents" | "setup_fee_cen
   return o.total_cents + setupFeeChargedCents(o);
 }
 
-// SHO-191 (12-03): the window ends sooner when the ready date ends first (20261203155133).
-export const ORDER_HOLD_TEXT = "Your card is held, not charged. The shop has 24 hours to accept, or until your ready date ends if that's sooner. Your card is charged only if it does.";
+// SSH-19 (20261228134844): the window ends when the shop closes on the ready date, if that comes first.
+export const ORDER_HOLD_TEXT = "Your card is held, not charged. The shop has 24 hours to accept, or until it closes on your ready date if that's sooner. Your card is charged only if it does.";
 
 /** The buyer's words for a shop's cancel rule, in the member's language (SHO-197). */
 export function cancelPolicyText(policy: CancelPolicy, readyTap: ReadyTapCancel | null | undefined): { label: string; detail: string } {
@@ -394,9 +394,12 @@ const SERVER_NO_NAME = "A shopper";
 
 export async function fetchShopOrderBuyerNames(orderIds: string[]): Promise<Record<string, string>> {
   if (orderIds.length === 0) return {};
-  const rows = unwrap(await supabase.rpc("shops_my_order_buyer_names", { p_order_ids: orderIds.slice(0, 100) }));
+  // SMA-25: the server answers 100 at a time; asking only once left a busy shop's oldest open orders (the ones due
+  // first) with no name.
+  const groups = Array.from({ length: Math.ceil(orderIds.length / 100) }, (_, i) => orderIds.slice(i * 100, (i + 1) * 100));
+  const rows = (await Promise.all(groups.map(async (ids) => unwrap(await supabase.rpc("shops_my_order_buyer_names", { p_order_ids: ids })) ?? []))).flat();
   // SHO-231: the server's stand-in for a buyer with no name ('A shopper', 20261106170629) reads in the member's language.
-  return Object.fromEntries((rows ?? []).map((r) => [r.order_id, r.first_name === SERVER_NO_NAME ? tr("sho.aShopper") : r.first_name]));
+  return Object.fromEntries(rows.map((r) => [r.order_id, r.first_name === SERVER_NO_NAME ? tr("sho.aShopper") : r.first_name]));
 }
 
 /** The RPC's error with its plain-words copy (read at each call site) as userMessage. */

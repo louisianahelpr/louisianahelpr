@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { NativeSelect } from "@/components/ui/select";
 import { formatItemPrice, type ShopItem } from "@/lib/shops/items";
 import { findVariant, listValues, variantLabel, type ShopItemOptions, type ShopVariant } from "@/lib/shops/variants";
@@ -46,6 +47,39 @@ export function choiceSoldOut(options: ShopItemOptions, picked: string[], index:
   return withIt.length > 0 && withIt.every((v) => !hasStock(v));
 }
 
+/** SSH-05: the combination this item's order already holds (so the sheet opens on what the buyer chose), or null. */
+function chosenPick(options: ShopItemOptions, itemId: string, qty: Record<string, number>): string[] | null {
+  const v = options.variants.find((x) => x.active && (qty[lineKey(itemId, x.id)] ?? 0) > 0);
+  return v ? [...v.values] : null;
+}
+
+/** SSH-05: one chosen combination in "Your order": its own name, price, number and Remove. */
+export function OrderedOptionLine({ item, variant, count, maxPerLine, onQty }: {
+  item: ShopItem;
+  variant: ShopVariant;
+  count: number;
+  maxPerLine: number;
+  onQty: (n: number) => void;
+}) {
+  const { t } = useLanguage();
+  const name = `${item.title} (${variantLabel(variant.values)})`;
+  return (
+    <li className="flex items-center justify-between gap-3" data-order-item={item.id} data-testid="shop-order-option-line">
+      <div className="min-w-0">
+        <p className="text-ds-13 font-semibold [overflow-wrap:anywhere]">{item.title}</p>
+        <p className="text-ds-13 [overflow-wrap:anywhere]">{variantLabel(variant.values)}</p>
+        <p className="text-ds-11 text-muted-foreground">{t("sho.sheet.each", { price: formatItemPrice(variant.price_cents) })}</p>
+      </div>
+      <div className="flex shrink-0 flex-col items-end gap-1">
+        <QuantityStepper label={name} max={variant.stock_count == null ? maxPerLine : Math.min(maxPerLine, variant.stock_count)} value={count} onChange={onQty} />
+        <InlineTextButton className="tap-44 text-ds-11" onClick={() => onQty(0)} aria-label={t("sho.sheet.removeItem", { item: name })}>
+          {t("sho.sheet.remove")}
+        </InlineTextButton>
+      </div>
+    </li>
+  );
+}
+
 export default function ShopOrderOptions({ item, options, qty, maxPerLine, onQty, locked = false }: {
   item: ShopItem;
   options: ShopItemOptions;
@@ -56,7 +90,7 @@ export default function ShopOrderOptions({ item, options, qty, maxPerLine, onQty
   onQty: (key: string, n: number) => void;
 }) {
   const { t } = useLanguage();
-  const [picked, setPicked] = useState<string[]>(() => firstPick(options));
+  const [picked, setPicked] = useState<string[]>(() => chosenPick(options, item.id, qty) ?? firstPick(options));
   const variant = findVariant(options, picked);
   const inStock = variant && (variant.stock_count == null || variant.stock_count > 0);
   const others = options.variants.filter((v) => v.id !== variant?.id && (qty[lineKey(item.id, v.id)] ?? 0) > 0);

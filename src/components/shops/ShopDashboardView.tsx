@@ -29,7 +29,8 @@ import { useShopOrdersFollowNotices } from "@/lib/shops/useShopOrdersFollowNotic
 import { useSellerSetupFeeDue } from "@/hooks/useSellerSetupFeeDue";
 import { usePayoutSetupBlock } from "@/hooks/usePayoutSetupPaused";
 import { formatPriceExact } from "@/lib/format";
-import { fetchMyShopId, fetchOwnShopIdWhilePaused } from "@/lib/shops/api";
+import { fetchMyShopId, fetchOwnShopIdWhilePaused, fetchShop } from "@/lib/shops/api";
+import { HiddenShopNotice } from "./ShopEditNotices";
 import { fetchMyShopStrikes, SHOP_STRIKE_LIMIT } from "@/lib/shops/strikes";
 import { queryKeys } from "@/lib/queryKeys";
 import { usePayoutSetupHireStatus } from "@/hooks/usePayoutSetupHireAllowed";
@@ -50,6 +51,7 @@ import {
 } from "@/lib/shops/orders";
 import { orderMovedOn, shopAcceptErrorMessage, shopsErrorMessage } from "@/lib/shops/errors";
 import { parseLocalDate } from "@/lib/dateUtils";
+import { shopLocale } from "@/lib/shops/shopLocale";
 import { ShopsNotice, ShopsPausedNotice, useShopsPaused } from "./shopsUi";
 import { readyDateText, ShopOrderCard } from "./ShopOrderCard";
 import { ShopTalkFromLink, ShopTalksDashRow } from "./ShopTalk";
@@ -171,6 +173,9 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
   // SHO-333: open requests sit under "Waiting for your answer", closed ones under Done.
   const openRequests = (requests.data ?? []).filter((r) => r.role === "shop" && (r.status === "requested" || r.status === "quoted")).length;
   const closedRequests = (requests.data ?? []).filter((r) => r.role === "shop").length - openRequests;
+  // SMA-12: the shop page's own read (the setup card's and the pause row's key: no extra request).
+  const shopPage = useQuery({ queryKey: ["shops", "page", myId.data ?? ""], queryFn: () => fetchShop(myId.data as string), enabled: !!myId.data && !paused });
+  const hiddenShop = !paused && shopPage.data?.hidden === true;
   const Frame = embedded ? EmbeddedFrame : AppPage;
   const refresh = () => void qc.invalidateQueries({ queryKey: ["shops", "shop-orders"] });
 
@@ -196,7 +201,7 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
       // SHO-248: say where the order went (To do) and for when; it leaves "Needs you", which a lit chip would hide.
       const done = (orders.data ?? []).find((o) => o.id === id);
       const name = buyerNames.data?.[id];
-      const date = done ? parseLocalDate(done.ready_date).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" }) : null;
+      const date = done ? parseLocalDate(done.ready_date).toLocaleDateString(shopLocale(), { weekday: "short", month: "short", day: "numeric" }) : null;
       toast.success(!charged ? t("shb.dash.acceptedSoon") : date ? (name ? t("shb.dash.acceptedNamed", { name, date }) : t("shb.dash.acceptedTo", { date })) : t("shb.dash.accepted"));
       setAccepting(null);
       const othersWaiting = (orders.data ?? []).some((o) => o.status === "held" && o.id !== id) || newRequests > 0;
@@ -302,9 +307,12 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
         <ShopsPausedNotice />
         {/* SHO-038 (deep audit 12-03): the owner's setup steps, pickup address first, until each is done. */}
         {/* SHO-069 (12-03): the shop's own pause (not the Shops switch above) says so here, with Open again. */}
+        {/* SMA-12: a shop Louisiana Helpr hid says so here too, first, with why; Share would send people to a page they
+            can't see, and the setup steps (photos, items) are locked meanwhile. */}
+        {hiddenShop ? <HiddenShopNotice hiddenReason={shopPage.data?.hidden_reason ?? null} /> : null}
         {!paused && <ShopPausedBanner shopId={myId.data} />}
-        {!paused && <ShopSetupCard shopId={myId.data} />}
-        {!paused && header?.(myId.data)}
+        {!paused && !hiddenShop && <ShopSetupCard shopId={myId.data} />}
+        {!paused && !hiddenShop && header?.(myId.data)}
         {/* Area 07 M5: the settings sat under every order with no way to them from the top; one link jumps there
             (from lg they are already in view in the side column). */}
         {!paused && <InlineTextButton onClick={toSettings} className="btn-press inline-flex min-h-11 items-center gap-1.5 text-ds-13 font-semibold text-primary no-underline lg:hidden" data-testid="shop-settings-jump">
@@ -448,7 +456,7 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
       </div>
       {!paused && <div className="min-w-0 space-y-6">
         {/* Area 07 M8: the shop's products on its dashboard, not only at the bottom of Edit my shop. */}
-        <ShopDashboardProducts shopId={myId.data} />
+        <ShopDashboardProducts shopId={myId.data} hidden={hiddenShop} />
         {/* Area 07 M5: every setting under one "Shop settings" head, one radio-card look and one save line. */}
         <section className="scroll-mt-4 space-y-6" id="shop-settings" aria-labelledby="shop-settings-head" data-testid="shop-settings">
           <ShopSectionHead id="shop-settings-head" label={t("shb.dash.toSettings")} />
@@ -471,7 +479,8 @@ export default function ShopDashboardView({ embedded = false, header, footer }: 
           <ShopDailyCap shopId={myId.data} />
           {/* SHO-069 review: pause the shop from Shop settings ("Take a break"), not only from the shop page. */}
           <ShopPauseRow shopId={myId.data} />
-          <Button asChild variant="outline" size="sm" className="rounded-full">
+          {/* SMA-26: the words wrap; at 320 in Spanish the button ran past the edge. */}
+          <Button asChild variant="outline" size="sm" className="h-auto max-w-full whitespace-normal rounded-full py-3 text-center">
             <Link to="/shops/mine" data-testid="shop-settings-hours-link">{t("shb.dash.hoursLink")}</Link>
           </Button>
           {footer}

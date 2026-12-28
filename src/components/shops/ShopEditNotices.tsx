@@ -25,12 +25,10 @@ export function useShopsPausedForMe(): boolean {
   return (strikes.data?.length ?? 0) >= SHOP_STRIKE_LIMIT;
 }
 
-export function ShopEditNotices({ hidden, hiddenReason }: { hidden: boolean; hiddenReason: string | null }) {
+/** The hidden shop's notice, on Edit my shop and (SMA-12) at the top of the Shop tab. */
+export function HiddenShopNotice({ hiddenReason }: { hiddenReason: string | null }) {
   const { t } = useLanguage();
   return (
-    <>
-      <ShopMyStrikes />
-      {hidden && (
         <div data-testid="shop-hidden-notice">
           <ShopsNotice tone="warn" title={t("shb.edit.hiddenTitle")}>
             {hiddenReason && <p>{t("shb.edit.hiddenReason", { reason: hiddenReason })}</p>}
@@ -40,7 +38,14 @@ export function ShopEditNotices({ hidden, hiddenReason }: { hidden: boolean; hid
             </p>
           </ShopsNotice>
         </div>
-      )}
+  );
+}
+
+export function ShopEditNotices({ hidden, hiddenReason }: { hidden: boolean; hiddenReason: string | null }) {
+  return (
+    <>
+      <ShopMyStrikes />
+      {hidden && <HiddenShopNotice hiddenReason={hiddenReason} />}
     </>
   );
 }

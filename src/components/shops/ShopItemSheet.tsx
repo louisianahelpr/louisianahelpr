@@ -26,8 +26,12 @@ function onlyItem(qty: ShopQty, itemId: string): ShopQty {
   return Object.fromEntries(Object.entries(qty).filter(([k, n]) => isItemKey(k, itemId) && n > 0));
 }
 
-function ItemSheetBody({ item, options, preorder, orderable, preorders, onDone, reportable = false }: {
+/** SSH-25: why nothing here can be ordered: the member is at the strike limit, or the shop has no open day. */
+type OrderBlocked = "struck" | "noDays" | null;
+
+function ItemSheetBody({ item, options, preorder, orderable, preorders, onDone, reportable = false, blocked = null }: {
   item: ShopItem;
+  blocked?: OrderBlocked;
   /** SHO-183: a visitor reports the item here, not on every card of the grid. */
   reportable?: boolean;
   options?: ShopItemOptions;
@@ -41,11 +45,14 @@ function ItemSheetBody({ item, options, preorder, orderable, preorders, onDone, 
   const { qty, setQty } = useShopCart();
   // SHO-358: outside the US App Store the Downloads box below sells nothing, so the sheet doesn't send the buyer there.
   const buyMode = useDownloadBuyMode();
-  const canOrder = orderable.some((i) => i.id === item.id);
+  const canOrder = !blocked && orderable.some((i) => i.id === item.id);
   // Lines of OTHER items already in the order (options included), for the preorder rule.
   const otherLines = Object.entries(qty).filter(([k, n]) => n > 0 && !isItemKey(k, item.id));
   const otherHasPreorder = otherLines.some(([k]) => preorders?.has(k.split(":")[0]));
-  const locked = preorder ? otherLines.length > 0 : otherHasPreorder;
+  // SSH-25: work done at the buyer's place is ordered on its own too, said here and not only once it is in the order.
+  const homeMix = item.at_buyer === true ? otherLines.length > 0
+    : otherLines.some(([k]) => orderable.some((i) => i.at_buyer === true && isItemKey(k, i.id)));
+  const locked = homeMix || (preorder ? otherLines.length > 0 : otherHasPreorder);
   // The draft starts as what the order already holds of this item (so the sheet can change or remove it). S2-027:
   // an item not in the order yet starts at 1, so "Add to order" is live at once (no greyed main button, no extra +).
   // Items with options keep 0: the buyer picks a combination first.
@@ -81,7 +88,7 @@ function ItemSheetBody({ item, options, preorder, orderable, preorders, onDone, 
         <div className="space-y-0.5">
           <p className="text-base font-bold">{options ? t("sho.item.from", { price: formatItemPrice(item.price_cents) }) : formatItemPrice(item.price_cents)}</p>
           <p className="text-ds-11 text-muted-foreground">
-            {shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? t("sho.item.item"))} · {preorder ? preorderLabel(preorder) : readinessLabel(item)}
+            {shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? t("sho.item.item"))} · {preorder && !item.orders_closed ? preorderLabel(preorder) : readinessLabel(item)}
           </p>
         </div>
         {item.description.trim() && <p className="whitespace-pre-line break-words text-ds-13">{item.description}</p>}
@@ -93,11 +100,11 @@ function ItemSheetBody({ item, options, preorder, orderable, preorders, onDone, 
         )}
         {!canOrder ? (
           <p className="text-ds-13 text-muted-foreground" data-testid="shop-item-sheet-cant">
-            {item.kind === "digital" ? (buyMode === "none" ? t("shb.items.notInApp") : t("sho.item.buyBelow")) : preorder && preorder.open === false ? t("sho.item.preorderClosed") : t("sho.item.soldOut")}
+            {blocked ? t(blocked === "struck" ? "sho.item.struck" : "sho.sheet.noDaysTitle") : item.orders_closed ? t("sho.item.foodClosed") : item.kind === "digital" ? (buyMode === "none" ? t("shb.items.notInApp") : t("sho.item.buyBelow")) : preorder && preorder.open === false ? t("sho.item.preorderClosed") : t("sho.item.soldOut")}
           </p>
         ) : locked ? (
           <p className="text-ds-13 text-muted-foreground" data-testid="shop-item-sheet-locked">
-            {preorder ? t("sho.sheet.preorderAlone") : t("sho.sheet.notWithPreorder")}
+            {homeMix ? t(item.at_buyer === true ? "sho.item.homeAlone" : "sho.item.notWithHome") : preorder ? t("sho.sheet.preorderAlone") : t("sho.sheet.notWithPreorder")}
           </p>
         ) : options ? (
           <ul>
@@ -136,6 +143,7 @@ export default function ShopItemSheet({ item, onClose, ...rest }: {
   orderable: ShopItem[];
   preorders?: ReadonlyMap<string, ItemPreorder>;
   reportable?: boolean;
+  blocked?: OrderBlocked;
 }) {
   return (
     <Sheet open={item !== null} onOpenChange={(o) => { if (!o) onClose(); }}>

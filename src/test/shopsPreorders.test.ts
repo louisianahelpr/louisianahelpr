@@ -21,13 +21,16 @@
  *
  * @mutate supabase/migrations/20261108184654_shops_preorders.sql |   preorder_ready_by IS NULL OR preorder_ready_by - preorder_set_on <= 150); |   preorder_ready_by IS NULL OR preorder_ready_by - preorder_set_on <= 200);
  * @mutate supabase/migrations/20261112220952_shops_preorder_buyer_cancel_full_refund.sql |     WHEN p_reason IN ('preorder_shop_late', 'preorder_date_moved', 'preorder_goal_missed', 'preorder_buyer_cancelled') THEN 'full_shop_pays_fee' |     WHEN p_reason IN ('preorder_shop_late', 'preorder_date_moved', 'preorder_goal_missed') THEN 'keep_card_fee'
- * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |       AND NOT EXISTS (SELECT 1 FROM public.shop_refunds x WHERE x.order_id = so.id)\n     ORDER BY so.id LIMIT 200\n  LOOP\n    BEGIN\n      o := public.shop_lock_open_charged_order(c.id, false);\n      UPDATE public.shop_orders SET status = 'refunded', close_reason = 'preorder_goal_missed' |       AND NOT EXISTS (SELECT 1 FROM public.shop_refunds x WHERE x.order_id = so.id)\n     ORDER BY so.id LIMIT 200\n  LOOP\n    BEGIN\n      UPDATE public.shop_orders SET status = 'refunded', close_reason = 'preorder_goal_missed'
+ * @mutate supabase/migrations/20261228132712_shops_preorder_handed_over_is_not_late.sql |       o := public.shop_lock_open_charged_order(c.id, false);\n      IF EXISTS (SELECT 1 FROM public.shop_handovers h WHERE h.order_id = o.id AND h.shop_confirmed_at IS NOT NULL) THEN |       IF EXISTS (SELECT 1 FROM public.shop_handovers h WHERE h.order_id = o.id AND h.shop_confirmed_at IS NOT NULL) THEN
+ * @mutate supabase/migrations/20261228132712_shops_preorder_handed_over_is_not_late.sql | AND h.ready_at IS NULL AND h.shop_confirmed_at IS NULL\n       AND h.problem_at IS NULL | AND h.ready_at IS NULL\n       AND h.problem_at IS NULL
+ * @mutate supabase/migrations/20261228132712_shops_preorder_handed_over_is_not_late.sql |     RAISE EXCEPTION 'shop_says_handed_over' USING |     RAISE NOTICE 'shop_says_handed_over' USING
+ * @mutate supabase/migrations/20261228132712_shops_preorder_handed_over_is_not_late.sql |     RAISE EXCEPTION 'handed_over_no_cancel' USING |     RAISE NOTICE 'handed_over_no_cancel' USING
  * @mutate supabase/functions/shop-checkout/index.ts |   const { data, error } = await asBuyer.rpc("shops_cancel_preorder", { p_order_id: orderId });\n  if (error) return rpcRefusal(error);\n  const d = data as { refund_id?: string; refund_cents?: number } \| null;\n  const refund = await sendRefundNow(admin, orderId, d?.refund_id); |   const refund = await sendRefundNow(admin, orderId, null);\n  const { data, error } = await asBuyer.rpc("shops_cancel_preorder", { p_order_id: orderId });\n  if (error) return rpcRefusal(error);\n  const d = data as { refund_id?: string; refund_cents?: number } \| null;
  * @mutate supabase/functions/stripe-webhook/handlers/shopCheckout.ts |         const done = await captureShopHold(stripe, supabase, answer.order_id, piId, 0); |         const done = "skipped";
  * @mutate supabase/migrations/20261108184654_shops_preorders.sql |   IF v_ready IS NOT NULL AND public.shop_local_today() < v_ready - 14 THEN | IF v_ready IS NOT NULL AND public.shop_local_today() < v_ready - 140 THEN
  * @mutate supabase/migrations/20261206212945_shops_preorder_options_and_ended_preorders.sql |     AND NOT EXISTS (SELECT 1 FROM public.shop_orders o WHERE o.id = NEW.order_id AND o.preorder_item_id = NEW.item_id) THEN |     AND NOT EXISTS (SELECT 1 FROM public.shop_orders o WHERE o.id = NEW.order_id) THEN
- * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |     WHEN ((o.ready_date + 8)::timestamp AT TIME ZONE 'America/Chicago') <= now() THEN 'preorder_shop_late'\n | \n
- * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |       THEN 'preorder_goal_missed'\n    WHEN ((o.ready_date + 8) |       THEN 'buyer_cancelled'\n    WHEN ((o.ready_date + 8)
+ * @mutate supabase/migrations/20261228132712_shops_preorder_handed_over_is_not_late.sql |     WHEN ((o.ready_date + 8)::timestamp AT TIME ZONE 'America/Chicago') <= now() THEN 'preorder_shop_late'\n | \n
+ * @mutate supabase/migrations/20261228132712_shops_preorder_handed_over_is_not_late.sql |       THEN 'preorder_goal_missed'\n    WHEN ((o.ready_date + 8) |       THEN 'buyer_cancelled'\n    WHEN ((o.ready_date + 8)
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -96,6 +99,20 @@ describe("Shops preorders: card age, fee policy, row locks, auto-accept", () => 
     // S2-019 (owner-approved): the buyer's own preorder cancel is a full refund; the shop carries the card fee.
     // The late time is the sweep's own (ready-by + 7, end of day).
     expect(flat(body("shop_preorder_sweep"))).toContain("AND ((so.ready_date + 8)::timestamp AT TIME ZONE 'America/Chicago') <= now()");
+  });
+
+  it("SMA-02: the shop's \"Handed over\" stops every preorder refund, before and under the lock", () => {
+    const sweep = flat(body("shop_preorder_sweep"));
+    expect(sweep).toContain("AND h.ready_at IS NULL AND h.shop_confirmed_at IS NULL AND h.problem_at IS NULL AND ((so.ready_date + 8)");
+    expect(sweep).toContain("AND (h.ready_at IS NOT NULL OR h.shop_confirmed_at IS NOT NULL)) THEN CONTINUE;");
+    const refuses = (fn: string, code: string) => {
+      const b = flat(body(fn));
+      const at = b.indexOf(`h.shop_confirmed_at IS NOT NULL) THEN RAISE EXCEPTION '${code}'`);
+      expect(at, fn).toBeGreaterThan(b.indexOf("shop_lock_open_charged_order("));
+      expect(b.indexOf("shop_write_refund("), fn).toBeGreaterThan(at);
+    };
+    refuses("shops_cancel_preorder", "shop_says_handed_over");
+    refuses("shops_shop_cancel_order", "handed_over_no_cancel");
   });
 
   it("money review 11-08: no early ready tap on a preorder, no preorder item on an ordinary order", () => {

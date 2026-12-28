@@ -11,7 +11,7 @@
  * @mutate src/pages/u/PublicProfilePage.tsx | {!isMe && <SectionSub text={sectionSubtitle("sale", first)} />} | {null}
  * @mutate src/components/profile/publicProfile/profileCopy.ts |   return wordInLang("pub.pp.pays", `Pays ${price}`, { price }); |   return price;
  * @mutate src/components/profile/publicProfile/profileCopy.ts |   return isMe ? wordInLang("pub.pp.openJobs", "Open jobs") : wordInLang("pub.pp.jobsTitle", `Jobs ${first} posted`, { first }); |   return "Open jobs";
- * @mutate src/pages/profile/Receipts.tsx |         kind: "order" as const, |
+ * @mutate src/pages/profile/Receipts.tsx |         kind: "order" as const,\n |
  * @mutate src/pages/profile/Receipts.tsx |       {r.kind && <span | {false && <span
  * @mutate src/pages/profile/Receipts.tsx | <EmptyState variant="inline" icon={ReceiptText} title={t("mny.rc.emptyTitle")} | <EmptyState variant="inline" icon={ReceiptText} title=""
  * @mutate src/pages/profile/Receipts.tsx | ) : phase === "offline-empty" && receipts.length === 0 ? ( | ) : false ? (

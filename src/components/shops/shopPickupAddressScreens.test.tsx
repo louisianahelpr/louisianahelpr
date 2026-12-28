@@ -13,7 +13,8 @@
  *  3. ShopEditView mounts the form for an existing shop.
  *
  * @mutate src/components/shops/ShopOrderCard.tsx | const PICKUP_VISIBLE = new Set(["accepted"]); | const PICKUP_VISIBLE = new Set(["held", "accepted", "handed_over"]);
- * @mutate src/components/shops/ShopOrderCard.tsx |       {side === "buyer" && !delivered && !byHelpr && !atBuyer && PICKUP_VISIBLE.has(order.status) && <PickupAddress orderId={order.id} service={isServiceOrder(order)} />} |       {!delivered && !byHelpr && !atBuyer && PICKUP_VISIBLE.has(order.status) && <PickupAddress orderId={order.id} service={isServiceOrder(order)} />}
+ * @mutate src/components/shops/ShopOrderCard.tsx |   const goesThere = side === "buyer" && !delivered |   const goesThere = !delivered
+ * @mutate src/components/shops/ShopOrderCard.tsx |     !handover.isLoading && !handover.data?.shop_confirmed_at && !handover.data?.problem_at; |     true;
  * @mutate src/components/shops/ShopOrderCard.tsx |   const atBuyer = order.shop_order_lines.some((l) => l.at_buyer); |   const atBuyer = false;
  * @mutate src/components/shops/ShopPickupAddressSection.tsx |     if (!isLouisianaZip5(zip.trim())) { |     if (false) {
  * @mutate src/lib/shops/pickupAddress.ts |   return /^[0-9]{5}$/.test(zip) && isLouisianaZip(zip); |   return /^7[01][0-9]{3}$/.test(zip);
@@ -45,6 +46,9 @@ vi.mock("@/lib/shops/pickupAddress", async (orig) => ({
   ...(await orig<typeof import("@/lib/shops/pickupAddress")>()),
   ...api,
 }));
+
+const handover = vi.hoisted(() => ({ fetchHandover: vi.fn() }));
+vi.mock("@/lib/shops/handoverBatch", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/handoverBatch")>()), ...handover }));
 
 import { ShopOrderCard } from "./ShopOrderCard";
 import ShopPickupAddressSection from "./ShopPickupAddressSection";
@@ -98,6 +102,20 @@ describe("the buyer sees where to pick up only once the shop accepted", () => {
     wrap(<ul><ShopOrderCard order={o} side="buyer" heading="Bayou Bakes" /></ul>);
     await screen.findByText("Bayou Bakes");
     expect(screen.queryByTestId("shop-order-pickup-address")).toBeNull();
+    expect(api.fetchOrderPickupAddress).not.toHaveBeenCalled();
+  });
+
+  const paid = () => ({ ...order("accepted"), captured_at: "2026-10-28T12:00:00Z" }) as ShopOrder;
+  it("marked ready: still there", async () => {
+    handover.fetchHandover.mockResolvedValue({ order_id: "order-accepted", ready_at: "2026-10-30T12:00:00Z", problem_at: null, shop_confirmed_at: null });
+    wrap(<ul><ShopOrderCard order={paid()} side="buyer" heading="Bayou Bakes" /></ul>);
+    expect((await screen.findByTestId("shop-order-pickup-address")).textContent).toContain("705 W University Ave");
+  });
+  it.each([["shop_confirmed_at", "The shop says you have it"], ["problem_at", "Problem reported. Money on hold"]])("%s: a maker's address is not shown or asked for any more", async (col, pill) => {
+    handover.fetchHandover.mockResolvedValue({ order_id: "order-accepted", ready_at: null, problem_at: null, shop_confirmed_at: null, [col]: "2026-10-30T12:00:00Z" });
+    wrap(<ul><ShopOrderCard order={paid()} side="buyer" heading="Bayou Bakes" /></ul>);
+    await screen.findByText(pill);
+    expect(screen.queryByText(/pickup address/i)).toBeNull();
     expect(api.fetchOrderPickupAddress).not.toHaveBeenCalled();
   });
 

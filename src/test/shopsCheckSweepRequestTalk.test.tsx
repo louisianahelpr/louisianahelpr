@@ -21,6 +21,7 @@ import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 
 const fetchMyCustomRequests = vi.fn();
 vi.mock("@/lib/shops/customRequests", () => ({ fetchMyCustomRequests: () => fetchMyCustomRequests() }));
+vi.mock("@/lib/shops/api", async (orig) => ({ ...(await orig<object>()), fetchShop: async () => ({ id: "s1", paused: false }) }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn() }) }));
 const talk = vi.hoisted(() => ({ request: vi.fn(async (_id: string) => "11111111-1111-4111-8111-111111111111"), order: vi.fn() }));
 vi.mock("@/lib/shops/talk", async (io) => ({

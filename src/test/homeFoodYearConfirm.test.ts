@@ -6,7 +6,7 @@
  * @mutate supabase/migrations/20261222200306_sho070_home_food_waits_for_the_year.sql |   IF v_home_food AND NOT public.shop_cottage_confirmed(s.owner_id) THEN |   IF false THEN
  * @mutate supabase/migrations/20261222200306_sho070_home_food_waits_for_the_year.sql |   IF i.kind = 'home_food' AND NOT public.shop_cottage_confirmed(s.owner_id) THEN |   IF false THEN
  * @mutate supabase/migrations/20261222200306_sho070_home_food_waits_for_the_year.sql |   IF v_kind = 'home_food' AND NOT public.shop_cottage_confirmed(s.owner_id) THEN |   IF false THEN
- * @mutate supabase/migrations/20261222200306_sho070_home_food_waits_for_the_year.sql |              NOT public.shop_cottage_confirmed(o.seller_id) |              false
+ * @mutate supabase/migrations/20261228134844_shops_answer_by_closing_time.sql |              NOT public.shop_cottage_confirmed(o.seller_id) |              false
  * @mutate supabase/migrations/20261222200306_sho070_home_food_waits_for_the_year.sql |     UPDATE public.shops SET cottage_year_asked = v_year WHERE id = r.id; |     PERFORM 1;
  */
 import { readdirSync, readFileSync } from "node:fs";

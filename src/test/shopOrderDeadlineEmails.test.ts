@@ -4,8 +4,8 @@
  * the newest function that sends it, so a reworded title cannot silently drop its email.
  * Behaviour proof: src/test/pglite/shopsMoneyRules.pglite.mjs (section SHO-284).
  *
- * @mutate supabase/migrations/20261222200308_sho284_shop_order_deadline_emails.sql | 'The shop says you have your order', 'The shop says the work is done', 'Did you get your order?', | 'Did you get your order?',
- * @mutate supabase/migrations/20261222200308_sho284_shop_order_deadline_emails.sql | interval '48 hours') AT TIME ZONE | interval '24 hours') AT TIME ZONE
+ * @mutate supabase/migrations/20261228134635_shops_ready_day_reminders.sql | 'The shop says you have your order', 'The shop says the work is done', 'Did you get your order?', | 'Did you get your order?',
+ * @mutate supabase/migrations/20261228134634_shops_order_clocks_say_what_happens.sql |   v_by := public.shop_until_words(now() + interval '48 hours'); |   v_by := public.shop_until_words(now() + interval '24 hours');
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["The shop says you have your order", "La tienda dice que usted ya tiene su pedido"],\n | 
  */
 import { describe, expect, it } from "vitest";
@@ -47,7 +47,7 @@ describe("Shops notices with a deadline are emailed (SHO-284)", () => {
 
   it("the three handed-over notices name the moment, in English and Spanish", () => {
     const sql = DEFS.get("shops_mark_handed_over")?.stmt ?? "";
-    expect(sql).toContain("(now() + interval '48 hours') AT TIME ZONE 'America/Chicago'");
+    expect(sql).toContain("v_by := public.shop_until_words(now() + interval '48 hours');");
     const words = [...sql.matchAll(/format\('(The shop marked your order(?:[^']|'')*)'/g)].map((m) => m[1].replace(/''/g, "'"));
     expect(words).toHaveLength(3);
     for (const w of words) {

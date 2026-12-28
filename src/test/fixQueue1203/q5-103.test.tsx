@@ -18,6 +18,7 @@ import type { ReactNode } from "react";
 
 const state = vi.hoisted(() => ({ requests: [] as unknown[] }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), error: vi.fn() }) }));
+vi.mock("@/lib/shops/api", async (orig) => ({ ...(await orig<object>()), fetchShop: async () => ({ id: "s1", paused: false }) }));
 vi.mock("@/lib/shops/customRequests", () => ({ fetchMyCustomRequests: async () => state.requests }));
 
 import ShopCustomRequestsList from "@/components/shops/ShopCustomRequestsList";

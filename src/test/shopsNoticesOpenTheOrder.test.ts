@@ -23,6 +23,7 @@ const NOT_ABOUT_ONE_ORDER: Record<string, string> = {
   shop_give_strike: "the whole shop",
   shop_orders_custom_request_reopen: "a custom request that is open again",
   shop_preorder_sweep: "a preorder goal, about the item and all its orders",
+  shop_ready_day_sweep: "several orders due the same day, in one notice (one order links itself; SMA-19)",
   shops_admin_remove_review: "a review",
   shops_admin_remove_strike: "the whole shop",
   shops_close_my_shop: "custom requests closed with the shop",

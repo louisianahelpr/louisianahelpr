@@ -43,7 +43,8 @@ import { ShopReportShop } from "./ShopReport";
 import { ShopReviewsCard } from "./ShopReviews";
 import ShopOrderSheet from "./ShopOrderSheet";
 import ShopReviewOrderBar from "./ShopReviewOrderBar";
-import { ShopCartProvider } from "./shopCart";
+import { orderableItems, ShopCartProvider } from "./shopCart";
+import { useShopsPausedForMe } from "./ShopEditNotices";
 import ShopDigitalBuy from "./ShopDigitalBuy";
 import ShopCustomRequestSheet from "./ShopCustomRequestSheet";
 import ShopSetupCard from "./ShopSetupCard";
@@ -83,11 +84,13 @@ export default function ShopView() {
   const customOrders = useQuery({ queryKey: ["shops", "custom-orders", id], queryFn: () => fetchCustomOrders(id), enabled: !!id });
   // The owner's own items (ShopItemsList reads the same query): an owner whose shop lists nothing yet
   // gets the empty state and "Add an item" FIRST, ahead of Share and Print (audit 2026-10-28 P5-2).
+  // SSH-25: a visitor's page reads it too, so "You can still order now for a later day" needs something to order.
   const ownItems = useQuery({
     queryKey: ["shops", "items", id],
     queryFn: () => fetchShopItems(id),
-    enabled: !!id && !!shop.data?.mine && !!shop.data?.offers_selling,
+    enabled: !!id && !!shop.data?.offers_selling,
   });
+  const struck = useShopsPausedForMe();
   // SHO-184: following says what it does (new-item alerts), once the server has saved it.
   // SHO-180: the button flips at once (the count with it) and goes back if the server refuses.
   const follow = useMutation({
@@ -246,7 +249,7 @@ export default function ShopView() {
           reviewCount={s.review_count}
           badges={s.badges}
           hours={s.hours}
-          orderLater={canOrder && s.offers_selling}
+          orderLater={canOrder && s.offers_selling && !struck && orderableItems(ownItems.data, undefined).length > 0}
           paused={s.paused}
           pickupLine={s.offers_selling}
           actions={
@@ -266,7 +269,8 @@ export default function ShopView() {
                 <Button
                   type="button"
                   variant="outline"
-                  className="rounded-full"
+                  // SSH-18: the Spanish words wrap instead of running out of the button at 320.
+                  className="h-auto max-w-full whitespace-normal rounded-full py-2.5"
                   onClick={() => document.getElementById("shop-custom-request")?.closest("section")?.scrollIntoView({ behavior: "smooth", block: "start" })}
                 >
                   {t("shv.askCustom")}

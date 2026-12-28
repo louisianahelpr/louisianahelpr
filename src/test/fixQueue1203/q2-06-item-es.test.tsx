@@ -198,7 +198,7 @@ describe("SHO-049: Add an item / Edit item in Español", () => {
     const r = await leftInEnglish(
       () => <ShopItemOptionsEditor shopId="sh1" itemId="it1" basePriceCents={1800} />,
       () => !!document.getElementById("option-name-0"),
-      ["Options (optional)", "Option name", "Choices, separated by commas", "Add an option list", "Price ($)", "Stock", "Made to order",
+      ["Options (optional)", "Option name", "Choices, separated by commas", "Add an option list", "Price ($)", "Stock", "No limit",
         "Save options", "Remove all options", "Leave stock blank if you make each one to order.", "From $1 to $5,000.",
         "Remove all options?", "Keep them", "Combinations"],
       pressRemoveAll,

@@ -37,6 +37,7 @@ import {
 import { quoteCustomRequest } from "@/lib/shops/customRequests";
 import { CUSTOM_ORDER_LEAD_DAYS, earliestReadyDate, fetchOrderTerms, readyDateProblem, type OrderTerms } from "@/lib/shops/orders";
 import { defaultAtBuyer, ShopItemWhere } from "./ShopItemWhere";
+import { untickedWords } from "./shopItemPublishBlockers";
 import { SHOP_ITEM_MAX_PRICE_CENTS, shopsErrorMessage } from "@/lib/shops/errors";
 
 /** The kinds a price can be for (shops_quote_custom_request refuses a rental: S5). */
@@ -143,6 +144,13 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
   const canSend = priceOk && readyFromOk && allTicked && note.length <= NOTE_MAX && !cottageUnknown && !cottageReached
     && (!cottageNeedsTick || underCap) && !send.isPending;
   const id = (s: string) => `quote-${requestId}-${s}`;
+  // SMA-21: what Send price still waits for, in the item editor's own words (publishBlockers).
+  const missing = [
+    ...(!priceOk ? [cents === null ? wordInLang("sed.ie.needPrice", "Enter a price.")
+      : wordInLang("sed.ie.priceRange", `Set a price from $1 to ${dollars(SHOP_ITEM_MAX_PRICE_CENTS)}.`, { max: dollars(SHOP_ITEM_MAX_PRICE_CENTS) })] : []),
+    ...(!readyFromOk && terms.data ? [words("shb.cq.needDay")] : []),
+    ...(!allTicked || (cottageNeedsTick && !underCap) ? [untickedWords(need.filter((k) => !ticked.includes(k)).length + (cottageNeedsTick && !underCap ? 1 : 0))] : []),
+  ];
 
   return (
     <div className="space-y-3 border-t border-border pt-3" data-testid="shop-custom-quote-form">
@@ -253,9 +261,15 @@ export default function ShopCustomQuoteForm({ requestId, shopId, wantedDate, onD
       {kind === "home_food" && cottage.isLoading && (
         <p className="text-ds-11 text-muted-foreground" role="status">{words("shb.cq.checking")}</p>
       )}
+      {missing.length > 0 && !send.isPending ? (
+        <div className="space-y-1 text-ds-13" id={id("missing")} data-testid="shop-quote-missing">
+          <p className="font-medium">{words("shb.cq.toSend")}</p>
+          <ul className="list-disc space-y-0.5 pl-5">{missing.map((m) => <li key={m}>{m}</li>)}</ul>
+        </div>
+      ) : null}
       <div className="flex flex-wrap gap-2">
         <Button type="button" variant="outline" disabled={send.isPending} onClick={onDone}>{words("shb.cr.cancel")}</Button>
-        <Button type="button" className="btn-grad-primary" disabled={!canSend} onClick={() => send.mutate()}>
+        <Button type="button" className="btn-grad-primary" disabled={!canSend} aria-describedby={missing.length > 0 ? id("missing") : undefined} onClick={() => send.mutate()}>
           {words(send.isPending ? "shb.cq.sending" : "shb.cq.send")}
         </Button>
       </div>

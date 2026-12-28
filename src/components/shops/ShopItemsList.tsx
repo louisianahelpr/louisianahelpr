@@ -17,6 +17,8 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { fetchShopItems } from "@/lib/shops/items";
 import { fetchItemOptions } from "@/lib/shops/variants";
 import { fetchItemPreorders } from "@/lib/shops/preorders";
+import { fetchOrderTerms } from "@/lib/shops/orders";
+import { useShopsPausedForMe } from "./ShopEditNotices";
 import { SHOP_ITEMS_GRID, ShopItemsGrid } from "./ShopProfile";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import ShopItemSheet from "./ShopItemSheet";
@@ -52,7 +54,12 @@ export default function ShopItemsList({ shopId, reportable = false, orderable = 
   const sharesOrder = useHasShopCart();
   const [openId, setOpenId] = useState<string | null>(null);
   const opened = orderable && sharesOrder ? live.find((i) => i.id === openId) ?? null : null;
-  const canOrder = orderableItems(items.data, preorders.data);
+  // SSH-25: no "Add to order" where nothing can be ordered: a member at the strike limit, or a shop with no open day
+  // (the order sheet below says which; both reads are the ones it makes). A download needs no open day.
+  const struck = useShopsPausedForMe();
+  const terms = useQuery({ queryKey: ["shops", "order-terms", shopId], queryFn: () => fetchOrderTerms(shopId), enabled: !!shopId && orderable && sharesOrder });
+  const blocked = struck ? "struck" as const : terms.data?.open_weekdays.length === 0 ? "noDays" as const : null;
+  const canOrder = blocked ? [] : orderableItems(items.data, preorders.data);
   // SHO-154 (12-03): a download's card "Buy" opens its billing step in ShopDigitalBuy (?buy=<id>, the same param the
   // app's link-out uses); in the iPhone app it opens the website, as ShopDigitalBuy's own Buy does.
   // SHO-358: the app links out only on the US App Store storefront; anywhere else (or while StoreKit answers) the card
@@ -98,10 +105,10 @@ export default function ShopItemsList({ shopId, reportable = false, orderable = 
       ) : (
         <ShopItemsGrid items={live} reportable={reportable} withOptions={options.data} preorders={preorders.data} onOrder={orderable && sharesOrder ? setOpenId : undefined}
           onOpen={orderable && sharesOrder ? setOpenId : undefined} orderableIds={new Set(canOrder.map((i) => i.id))}
-          onBuyDigital={orderable && sharesOrder && (buyMode === "web" || buyMode === "app") ? buyDigital : undefined} />
+          onBuyDigital={orderable && sharesOrder && !struck && (buyMode === "web" || buyMode === "app") ? buyDigital : undefined} />
       )}
       {orderable && sharesOrder && (
-        <ShopItemSheet item={opened} onClose={closeSheet} options={opened ? options.data?.get(opened.id) : undefined}
+        <ShopItemSheet item={opened} blocked={blocked} onClose={closeSheet} options={opened ? options.data?.get(opened.id) : undefined}
           preorder={opened ? preorders.data?.get(opened.id) : undefined} orderable={canOrder}
           preorders={preorders.data} reportable={reportable} />
       )}

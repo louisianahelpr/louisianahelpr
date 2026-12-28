@@ -5,11 +5,11 @@
  *   SHO-264 src/test/pglite/sho264HandoverNudgeWords.pglite.mjs
  *   SHO-244 src/test/pglite/sho244OrderNoticeWords.pglite.mjs
  *
- * @mutate supabase/migrations/20261222200308_sho284_shop_order_deadline_emails.sql |      OR (NEW.title IN ('Order declined', 'Order not answered', 'Order could not go through')\n         AND NEW.link LIKE '/shops/orders%') |      OR (false)
- * @mutate supabase/migrations/20261222200308_sho284_shop_order_deadline_emails.sql |      OR (NEW.title IN ('Order dropped', 'Order withdrawn', 'Order cancelled', 'Order cancelled late', 'No-show recorded',\n                       'Order refunded', 'Preorder cancelled')\n         AND NEW.link LIKE '/shops/dashboard%') |      OR (false)
- * @mutate supabase/migrations/20261222200302_sho263_300_364_problem_windows.sql |        AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL) -- (b) SHO-264 |        AND true
- * @mutate supabase/migrations/20261222200302_sho263_300_364_problem_windows.sql |             THEN 'If the work is done, tap "Mark complete" on the order. | THEN 'If they have it, tap "Handed over" on the order.
- * @mutate supabase/migrations/20261222200306_sho070_home_food_waits_for_the_year.sql |     format('%s ordered %s for %s ($%s for you). | format('%s wants %s for %s ($%s for you).
+ * @mutate supabase/migrations/20261228134635_shops_ready_day_reminders.sql |      OR (NEW.title IN ('Order declined', 'Order not answered', 'Order could not go through')\n         AND NEW.link LIKE '/shops/orders%') |      OR (false)
+ * @mutate supabase/migrations/20261228134635_shops_ready_day_reminders.sql |      OR (NEW.title IN ('Order dropped', 'Order withdrawn', 'Order cancelled', 'Order cancelled late', 'No-show recorded',\n                       'Order refunded', 'Preorder cancelled')\n         AND NEW.link LIKE '/shops/dashboard%') |      OR (false)
+ * @mutate supabase/migrations/20261228134635_shops_ready_day_reminders.sql |        AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL) -- (b) SHO-264 |        AND true
+ * @mutate supabase/migrations/20261228134635_shops_ready_day_reminders.sql |             THEN 'If the work is done, tap "Mark complete" on the order. | THEN 'If they have it, tap "Handed over" on the order.
+ * @mutate supabase/migrations/20261228134844_shops_answer_by_closing_time.sql |     format('%s ordered %s for %s ($%s for you). | format('%s wants %s for %s ($%s for you).
  * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |             ELSE ' Open Shops > Orders to see where to pick it up.' END, |             ELSE '' END,
  * @mutate supabase/functions/_shared/noticeEs.ts | 'Pedido nuevo: {n} × "{q}" para el {day}, | 'New order: {n} × "{q}" para el {day},
  */
@@ -48,7 +48,7 @@ describe("SHO-264: the held nudge names the button each side has", () => {
     expect(b).toContain("AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL)");
     expect(b).toContain(`THEN 'If the work is done, tap "Mark complete" on the order.`);
     expect(b).toContain(`THEN 'If the work is done, tap "It''s done" on the order in Shops.`);
-    expect(b).toContain(`THEN 'If it''s delivered, tap "Handed over" on the order.`);
+    expect(b).toContain(`THEN 'If it''s delivered, tap "Delivered" on the order.`); // the button's real words (SMA-17, 20261228134635)
   });
 });
 

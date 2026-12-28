@@ -9,7 +9,7 @@
  *  4. The shop's ready tap waits until 14 days before ready-by: "You can mark it ready from <date>".
  *
  * @mutate src/components/shops/ShopItemPreorderEditor.tsx |       goal: f.withGoal ? whole(f.goal, "preorder_goal") : null, |       goal: null,
- * @mutate src/components/shops/ShopProfile.tsx |                {preorders?.get(item.id) ? ( |                {false ? (
+ * @mutate src/components/shops/ShopProfile.tsx |                {preorders?.get(item.id) && !item.orders_closed ? ( |                {false ? (
  * @mutate src/lib/shops/preorders.ts |   const data = await invokeShopCheckoutAction({ action: "preorder_cancel", order_id: orderId }); |   const data = await invokeShopCheckoutAction({ action: "buyer_cancel", order_id: orderId });
  * @mutate src/components/shops/ShopMyOrdersView.tsx | (o.preorder_item_id ? <BuyerCancelPreorder order={o} /> : <BuyerCancelOrder order={o} />) | <BuyerCancelOrder order={o} />
  * @mutate src/components/shops/ShopHandoverActions.tsx |   const tooEarly = readyFrom !== null && today < readyFrom; |   const tooEarly = false;

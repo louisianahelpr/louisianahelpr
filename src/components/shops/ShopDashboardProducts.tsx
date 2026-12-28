@@ -45,7 +45,7 @@ function useOnScreen<T extends Element>() {
   return [ref, on] as const;
 }
 
-export default function ShopDashboardProducts({ shopId }: { shopId: string }) {
+export default function ShopDashboardProducts({ shopId, hidden = false }: { shopId: string; /** SMA-12: Louisiana Helpr hid the shop. */ hidden?: boolean }) {
   const { t } = useLanguage();
   const items = useQuery({ queryKey: ["shops", "items", shopId], queryFn: () => fetchShopItems(shopId) });
   // The same read (and key) Edit my shop's list uses. One gate with the items, so a price never repaints to "From".
@@ -71,10 +71,11 @@ export default function ShopDashboardProducts({ shopId }: { shopId: string }) {
               {rows.slice(0, SHOWN).map((i) => (
                 <li key={i.id} data-shop-product-row="">
                   {/* SHO-125: each row opens its own item (the Edit item screen, SHO-127), and says if it is sold out. */}
-                  <Link to={`/shops/mine#edit-item=${encodeURIComponent(i.id)}`} className="btn-press flex min-h-11 items-baseline gap-3 px-4 py-3">
-                    <span className="min-w-0 flex-1 truncate text-ds-15 font-semibold" title={i.title}>{i.title}</span>
-                    <span className="shrink-0 text-ds-13 text-muted-foreground">
-                      {t("shb.prod.line", { status: t(statusKey(i.status)), price: itemPriceWords(i, !!options.data?.has(i.id), t) })}
+                  <Link to={`/shops/mine#edit-item=${encodeURIComponent(i.id)}`} className="btn-press flex min-h-11 flex-col gap-x-3 gap-y-0.5 px-4 py-3 sm:flex-row sm:items-baseline lg:flex-col">
+                    {/* SMA-20: two lines on a phone (and in the narrow side column), so the status never squeezes the name out. */}
+                    <span className="w-full min-w-0 truncate text-ds-15 font-semibold sm:w-auto sm:flex-1 lg:w-full lg:flex-none" title={i.title}>{i.title}</span>
+                    <span className="min-w-0 text-ds-13 text-muted-foreground sm:shrink-0 lg:shrink">
+                      {t("shb.prod.line", { status: hidden && i.status === "live" ? t("shb.prod.hidden") : t(statusKey(i.status)), price: itemPriceWords(i, !!options.data?.has(i.id), t) })}
                       {i.kind !== "service" && i.kind !== "rental" && i.kind !== "digital" ? ` · ${readinessLabel(i)}` : ""}
                     </span>
                   </Link>
@@ -87,11 +88,11 @@ export default function ShopDashboardProducts({ shopId }: { shopId: string }) {
           )}
           <HideSectionCreateFab active={addOnScreen} />
           <div className="flex flex-wrap items-center gap-3">
-            <SectionActionPill asChild>
+            {!hidden && <SectionActionPill asChild>
               <Link ref={addRef} to="/shops/mine#add-item" data-testid="shop-dashboard-add-item">
                 <Plus className="h-4 w-4" aria-hidden /> {t("shb.prod.add")}
               </Link>
-            </SectionActionPill>
+            </SectionActionPill>}
             {rows.length > 0 && (
               // Audit 12-01 #220: a 44px tap target at phone width (it was a 19px text link), like shop-settings-jump.
               // SHO-125: lands on the items list itself (ShopEditView scrolls #shop-my-items into view), not the shop form.

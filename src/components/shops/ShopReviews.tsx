@@ -20,6 +20,7 @@ import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from 
 import { Textarea } from "@/components/ui/textarea";
 import { focusSheetItself } from "@/components/declutter/focusSheetItself";
 import { shopsErrorMessage } from "@/lib/shops/errors";
+import { shopLocale } from "@/lib/shops/shopLocale";
 import { clearReviewPrompt, reviewPromptWaiting } from "@/lib/declutter/reviewPrompt";
 import { fetchMyOrderReview, fetchShopReviews, leaveShopReview, myOrderReviewKey, SHOP_REVIEWS_PAGE, shopReviewsKey, type ShopReview } from "@/lib/shops/reviews";
 import { ShopCard } from "./ShopProfile";
@@ -36,7 +37,7 @@ const monthYear = (iso: string, lang: string) =>
 /** A Chicago calendar day ("2026-12-18") read as that day, never shifted by the viewer's clock. */
 const dayLong = (isoDate: string) => {
   const [y, m, d] = isoDate.slice(0, 10).split("-").map(Number);
-  return new Date(y, (m ?? 1) - 1, d ?? 1).toLocaleDateString(undefined, { month: "long", day: "numeric" });
+  return new Date(y, (m ?? 1) - 1, d ?? 1).toLocaleDateString(shopLocale(), { month: "long", day: "numeric" });
 };
 
 /** Today's Chicago calendar day ("2026-12-05"), to compare with shows_on. */

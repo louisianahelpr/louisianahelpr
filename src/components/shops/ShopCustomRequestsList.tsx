@@ -13,10 +13,12 @@ import { Button } from "@/components/ui/button";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { parseLocalDate } from "@/lib/dateUtils";
-import { getLang, t as tr, useLanguage } from "@/lib/i18n/language";
+import { t as tr, useLanguage } from "@/lib/i18n/language";
+import { shopLocale } from "@/lib/shops/shopLocale";
 import "@/lib/i18n/enShopsBrowse";
 import { customDayText, fetchMyCustomRequests, type CustomRequest } from "@/lib/shops/customRequests";
 import { closeCustomRequest, formatCents } from "@/lib/shops/orders";
+import { fetchShop } from "@/lib/shops/api";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { ShopRequestPhotoRow } from "./ShopRequestPhotos";
 import ShopCustomQuoteForm from "./ShopCustomQuoteForm";
@@ -25,7 +27,7 @@ import { OrderStatusPill } from "./ShopOrderCard";
 import { ShopOrderMessageButton } from "./ShopTalk";
 import { ShopReportRequest } from "./ShopReport";
 
-const dateLang = () => (getLang() === "es" ? "es-US" : undefined);
+const dateLang = shopLocale;
 
 const OPEN = new Set<CustomRequest["status"]>(["requested", "quoted"]);
 /** SHO-036 review: a request the shop's close withdrew (20261207112408) never reads as the buyer's own withdraw. */
@@ -98,6 +100,10 @@ export default function ShopCustomRequestsList({ side, part = "all" }: {
   const mine = (list.data ?? []).filter((r) => r.role === side);
   const open = part === "closed" ? [] : mine.filter((r) => OPEN.has(r.status));
   const earlier = part === "open" ? [] : mine.filter((r) => !OPEN.has(r.status));
+  // The dashboard's own read of the shop (same key as its paused banner).
+  const myShopId = side === "shop" ? open[0]?.shop_id ?? null : null;
+  const myShop = useQuery({ queryKey: ["shops", "page", myShopId ?? ""], queryFn: () => fetchShop(myShopId as string), enabled: !!myShopId });
+  const shopPaused = myShop.data?.paused === true;
   // S2-024 (Shops audit 2): a failed read says so, with Try again, instead of showing nothing (a shop could not tell
   // its requests were missing). An empty read still shows nothing: the orders around it stand on their own.
   if (list.isError && part !== "closed") {
@@ -144,10 +150,14 @@ export default function ShopCustomRequestsList({ side, part = "all" }: {
       )}
       {OPEN.has(r.status) && openId !== r.id && (
         <div className="flex flex-wrap gap-2">
-          {side === "shop" && r.status === "requested" && (
+          {/* SMA-13: a paused shop can't send a price (shops_quote_custom_request refuses), so it isn't offered the form. */}
+          {side === "shop" && shopPaused && (
+            <p className="basis-full text-ds-13" data-testid="shop-custom-request-paused">{t("shb.cr.pausedAnswer")}</p>
+          )}
+          {side === "shop" && !shopPaused && r.status === "requested" && (
             <Button type="button" size="sm" className="btn-grad-primary rounded-full" onClick={() => setOpenId(r.id)}>{t("shb.cr.sendPrice")}</Button>
           )}
-          {side === "shop" && r.status === "quoted" && (
+          {side === "shop" && !shopPaused && r.status === "quoted" && (
             <Button type="button" size="sm" variant="outline" className="rounded-full" onClick={() => setOpenId(r.id)}>{t("shb.cr.changePrice")}</Button>
           )}
           {side === "buyer" && r.status === "quoted" && (

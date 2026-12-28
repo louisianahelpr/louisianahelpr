@@ -4,8 +4,8 @@
  * (newest) shops_browse; behaviour on a real database is src/test/pglite/shopsBrowseSearch.pglite.mjs (3x; skip red;
  * 14 planted defects red). Speed: one query, the item test reads the partial covering index shop_items_live_title_idx.
  *
- * @mutate supabase/migrations/20261217013059_shops_browse_hidden_left_out_for_owner.sql | AND i.shop_id = s.id AND i.status = 'live' AND strpos(lower(i.title), qw.w) > 0))) | AND i.shop_id = s.id AND strpos(lower(i.title), qw.w) > 0)))
- * @mutate supabase/migrations/20261217013059_shops_browse_hidden_left_out_for_owner.sql | WHERE s.offers_selling AND NOT s.paused | WHERE true
+ * @mutate supabase/migrations/20261228135430_shops_word_check_search_and_close.sql | AND i.shop_id = s.id AND i.status = 'live' AND public.shop_search_hit(i.title, qw.w)))) | AND i.shop_id = s.id AND public.shop_search_hit(i.title, qw.w))))
+ * @mutate supabase/migrations/20261228135430_shops_word_check_search_and_close.sql | WHERE s.offers_selling AND NOT s.paused | WHERE true
  * @mutate supabase/migrations/20261112203620_shops_browse_searches_item_titles.sql | DROP FUNCTION IF EXISTS public.shops_browse(numeric, numeric, text, text, integer, integer); |
  * @mutate supabase/migrations/20261112203620_shops_browse_searches_item_titles.sql | CREATE INDEX IF NOT EXISTS shop_items_live_title_idx ON public.shop_items (shop_id) INCLUDE (title) WHERE status = 'live'; |
  */
@@ -27,7 +27,7 @@ describe("S043: shops_browse searches item titles on the server", () => {
     expect(b).toContain("p_offset integer DEFAULT 0, p_query text DEFAULT NULL )");
     expect(b).toContain("FROM regexp_split_to_table(lower(left(btrim(COALESCE(p_query, '')), 80)), '\\s+') AS w WHERE w <> '' LIMIT 6) q;");
     expect(b).toContain(
-      "AND (v_words IS NULL OR NOT EXISTS ( SELECT 1 FROM unnest(v_words) AS qw(w) WHERE strpos(lower(COALESCE(s.name, '') || ' ' || COALESCE(c.label, '') || ' ' || COALESCE(s.area_label, '')), qw.w) = 0 AND NOT EXISTS (SELECT 1 FROM public.shop_items i WHERE s.offers_selling AND NOT s.paused AND i.shop_id = s.id AND i.status = 'live' AND strpos(lower(i.title), qw.w) > 0)))",
+      "AND (v_words IS NULL OR NOT EXISTS ( SELECT 1 FROM unnest(v_words) AS qw(w) WHERE NOT public.shop_search_hit(COALESCE(s.name, '') || ' ' || COALESCE(c.label, '') || ' ' || COALESCE(s.area_label, ''), qw.w) AND NOT EXISTS (SELECT 1 FROM public.shop_items i WHERE s.offers_selling AND NOT s.paused AND i.shop_id = s.id AND i.status = 'live' AND public.shop_search_hit(i.title, qw.w))))",
     );
     // Visibility, the cap and paging are unchanged.
     expect(b).toContain("WHERE public.shop_visible_to(s.id, v_uid)");

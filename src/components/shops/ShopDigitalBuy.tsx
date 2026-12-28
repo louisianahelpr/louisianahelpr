@@ -34,6 +34,7 @@ import { shopWords } from "@/lib/shops/shopWords";
 import { useFirstPayoutFeeCents } from "@/hooks/useFirstPayoutFee";
 import { useDownloadBuyMode } from "@/hooks/useDownloadBuyMode";
 import { useAuthReady } from "@/hooks/useAuthReady";
+import { usePageRestored } from "@/hooks/usePageRestored";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 
@@ -66,6 +67,8 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
   const [picked, setPicked] = useState<ShopItem | null>(null);
   const [addr, setAddr] = useState<BillingAddress>({ line1: "", city: "", state: "LA", postal_code: "" });
   const [opening, setOpening] = useState(false);
+  // SSH-03: Back from the payment page can bring this page back as it was left, stuck on "Opening…".
+  usePageRestored(() => setOpening(false));
 
   // S2-015 (Shops audit 2): shop-checkout adds the first-time setup fee to a download too; say so before paying.
   const setupFeeCents = useFirstPayoutFeeCents();
@@ -145,7 +148,8 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
         {downloads.map((d) => (
           <li key={d.id} className="flex flex-wrap items-center gap-2 rounded-2xl border border-border p-3">
             <FileDown className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden />
-            <div className="min-w-0 flex-1">
+            {/* SSH-18: the name keeps room to read; on a small phone the button drops under it. */}
+            <div className="min-w-[9rem] flex-1">
               <p className="line-clamp-2 text-ds-13 font-medium [overflow-wrap:anywhere]">{d.title}</p>
               <p className="text-ds-11 text-muted-foreground">{t("shb.sp.dl.kind")}</p>
             </div>
@@ -173,6 +177,8 @@ export default function ShopDigitalBuy({ shopId }: { shopId: string }) {
             {/* SHO-511: the same amounts, in the member's language. */}
             {`${payLine(picked)}. ${shopWords(SHOP_SERVICE_FEE_INCLUDED)}`} {t("shb.sp.dl.whereAfter")}
           </p>
+          {/* SSH-21: said before paying, not first on the order. */}
+          <p className="text-ds-13 font-medium" data-testid="shop-digital-no-cancel">{t("shb.sp.dl.noCancel")}</p>
           <p className="text-ds-13 font-medium">{t("shb.sp.dl.billingTitle")}</p>
           {/* SHO-362: the card page must show this same address, or the purchase stops (nothing charged). */}
           <p className="text-ds-11 text-muted-foreground" data-testid="shop-digital-billing-note">{t("shb.sp.dl.billingNote")}</p>

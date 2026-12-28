@@ -16,6 +16,8 @@ import "@/lib/i18n/enMoneyPages";
 import { moneyNote, moneyShortDate } from "./moneyWords";
 import { giftPurchases } from "@/lib/giftPurchases";
 import { GiftPurchasesSpent } from "./GiftPurchasesSpent";
+import { ShopPurchasesSpent } from "./ShopPurchasesSpent";
+import { fetchMyShopPurchases, shopPurchasesKey } from "@/lib/shops/shopPurchases";
 import { loadModule, untilReload } from "@/lib/loadModule";
 
 // On demand (Q178): a static import of the gift card page's read put its chunk on /profile?tab=earnings' critical path.
@@ -89,10 +91,12 @@ export function SpentSection() {
   const purchases = useQuery({ queryKey: purchasesKey(user?.id ?? ""), queryFn: () => fetchMyPurchases(user!.id), enabled: !!user?.id });
   // FTU-0676 / FTU-1354: gift cards this member bought (the gift card page's read and key). A failed read fails the figure.
   const sentGifts = useQuery({ queryKey: ["gift-cards-sent", user?.id], queryFn: () => giftCardReads().then((m) => (m ? m.fetchSentGiftCards(user!.id) : untilReload())), enabled: !!user?.id });
-  const isLoading = spend.isLoading || (!!user?.id && (purchases.isLoading || sentGifts.isLoading));
-  const isError = spend.isError || purchases.isError || sentGifts.isError;
-  const isFetching = spend.isFetching || purchases.isFetching || sentGifts.isFetching;
-  const refetch = () => { void spend.refetch(); void purchases.refetch(); void sentGifts.refetch(); };
+  // SSH-07: Shops orders count too (shopPurchases.ts, Receipts' read and key). A failed read fails the figure.
+  const shopBuys = useQuery({ queryKey: shopPurchasesKey(user?.id), queryFn: () => fetchMyShopPurchases(user!.id), enabled: !!user?.id });
+  const isLoading = spend.isLoading || (!!user?.id && (purchases.isLoading || sentGifts.isLoading || shopBuys.isLoading));
+  const isError = spend.isError || purchases.isError || sentGifts.isError || shopBuys.isError;
+  const isFetching = spend.isFetching || purchases.isFetching || sentGifts.isFetching || shopBuys.isFetching;
+  const refetch = () => { void spend.refetch(); void purchases.refetch(); void sentGifts.refetch(); void shopBuys.refetch(); };
   const [scope, setScope] = useState<EarningsRange>("lifetime");
   const { t, lang } = useLanguage();
 
@@ -114,9 +118,10 @@ export function SpentSection() {
   const rows = since === null ? allRows : allRows.filter((r) => rowMs(r) >= since);
   const bought = (purchases.data ?? []).filter((p) => since === null || p.ms >= since).sort((a, b) => b.ms - a.ms);
   const gifts = giftPurchases(sentGifts.data ?? []).filter((g) => !g.refunded && (since === null || g.ms >= since)).sort((a, b) => b.ms - a.ms);
-  const totalSpent = (spentTotalCents(rows) + bought.reduce((s, p) => s + p.cents, 0) + gifts.reduce((s, g) => s + g.chargedCents, 0)) / 100;
+  const fromShops = (shopBuys.data ?? []).filter((p) => since === null || p.ms >= since).sort((a, b) => b.ms - a.ms);
+  const totalSpent = (spentTotalCents(rows) + fromShops.reduce((s, p) => s + p.cents, 0) + bought.reduce((s, p) => s + p.cents, 0) + gifts.reduce((s, g) => s + g.chargedCents, 0)) / 100;
   const spentCount = rows.length;
-  const boughtCount = bought.length;
+  const boughtCount = bought.length + fromShops.length;
   const giftCount = gifts.length;
   const giftNote = giftCount > 0 ? ` · ${giftCount === 1 ? t("mny.s.giftsOne") : t("mny.s.giftsN", { n: giftCount })}` : "";
   const listed = [...rows].sort((a, b) => rowMs(b) - rowMs(a));
@@ -243,6 +248,8 @@ export function SpentSection() {
           ))}
         </div>
       )}
+
+      {!isLoading && !isError && <ShopPurchasesSpent purchases={fromShops} />}
 
       {!isLoading && !isError && <GiftPurchasesSpent gifts={gifts} />}
 

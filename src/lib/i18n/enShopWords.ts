@@ -7,7 +7,7 @@
 import { addEnglish } from "./enRegistry";
 
 export const enShopWords = {
-  "shw.your_card_is_held_not_charged_the_shop_has_24_hours_to_accept_or_until": "Your card is held, not charged. The shop has 24 hours to accept, or until your ready date ends if that's sooner. Your card is charged only if it does.",
+  "shw.your_card_is_held_not_charged_the_shop_has_24_hours_to_accept_or_until": "Your card is held, not charged. The shop has 24 hours to accept, or until it closes on your ready date if that's sooner. Your card is charged only if it does.",
   "shw.includes_a_small_louisiana_helpr_service_fee": "Includes a small Louisiana Helpr service fee.",
   "shw.cancel_for_a_refund_until_24_hours_before_the_ready_date": "Cancel for a refund until 24 hours before the ready date",
   "shw.free_to_cancel_until_the_shop_accepts": "Free to cancel until the shop accepts",
@@ -56,7 +56,7 @@ export const enShopWords = {
   "shw.buyers_order_only_what_you_list": "Buyers order only what you list.",
   "shw.custom_orders_paid_in_full": "Custom orders, paid in full",
   "shw.buyers_can_ask_you_for_something_made_to_order_when_they_order_your_pr": "Buyers can ask you for something made to order. When they order your price, their card is held, and it is charged in full when you accept.",
-  "shw.your_card_is_held_not_charged_the_shop_confirms_your_ready_date_within": "Your card is held, not charged. The shop confirms your ready date within 24 hours, or before that day ends if that's sooner. Your card is charged only then.",
+  "shw.your_card_is_held_not_charged_the_shop_confirms_your_ready_date_within": "Your card is held, not charged. The shop confirms your ready date within 24 hours, or before it closes that day if that's sooner. Your card is charged only then.",
   "shw.half_is_charged_when_the_shop_accepts_and_the_rest_on_the_ready_date_t": "Half is charged when the shop accepts, and the rest on the ready date to the same card.",
   "shw.preorder_paid": "Preorder, paid",
   "shw.preorder_charging_the_card": "Preorder (charging the card)",
@@ -164,6 +164,7 @@ export const enShopWords = {
   "shw.ready.inDay": "Ready in {n} day",
   "shw.ready.inDays": "Ready in {n} days",
   "shw.ready.download": "Instant download",
+  "shw.ready.foodClosed": "Not taking home-food orders right now",
   "shw.ready.bookAny": "Book for any open day",
   "shw.ready.bookDay": "Book {n} day ahead",
   "shw.ready.bookDays": "Book {n} days ahead",
@@ -212,6 +213,10 @@ export const enShopWords = {
   "she.invalid_payment": "We couldn't open the payment page just now. Please try again.",
   "she.quote_already_ordered": "You already ordered this price. It's in your orders.",
   "she.order_not_open": "This order is already closed or answered. Refresh to see where it stands.",
+  "she.no_show_needs_open_day": "The buyer was told late that it was ready, so they get one full day you're open to come. After that you can report a no-show.",
+  "she.shop_says_handed_over": "The shop says you have this order, so it can't be cancelled. If you don't have it, tap \"I didn't get it\" on the order.",
+  "she.handed_over_no_cancel": "You said you handed this order over, so it can't be cancelled. If something went wrong, contact support.",
+  "she.preorder_ready": "The shop already marked this order ready, so it can't be cancelled.",
   "she.order_not_payable": "This order can't be paid any more. Start a new order.",
   "she.preorder_full": "Not that many are left to preorder. Lower the number and try again.",
   "she.preorder_closed": "This preorder is closed.",

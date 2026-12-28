@@ -16,7 +16,7 @@ import { execSync } from "node:child_process";
 import { readFileSync, readdirSync, rmSync } from "node:fs";
 import { VitePWA } from "vite-plugin-pwa";
 import { visualizer } from "rollup-plugin-visualizer";
-import { ITEM_PAGES_PINNED_RE, SHARED_DIR_RE, adminIconFiles, bootModules, clientReachers, bootIconFiles, declutterItemSplit, declutterTabSplit,guestIconSplit, guestBrowseSplit, sellingIconFiles, buyingIconFiles, guidesIconFiles, profileIconFiles, homeIconFiles, homePageRoots, itemIconFiles, jobsBrowseFirstScreenModules, jobsBrowseReach, profileFirstScreenModules, signedInOnlyModules, signedInSplit, staticReach } from "./scripts/perf/bootReach.mjs";
+import { ITEM_PAGES_PINNED_RE, SHARED_DIR_RE, adminIconFiles, bootModules, clientReachers, bootIconFiles, declutterItemSplit, declutterTabSplit,guestIconSplit, guestBrowseSplit, sellingIconFiles, buyingIconFiles, guidesIconFiles, profileIconFiles, homeGuestIconFiles, homeIconFiles, homePageRoots, itemIconFiles, jobsBrowseFirstScreenModules, jobsBrowseReach, profileFirstScreenModules, signedInOnlyModules, signedInSplit, staticReach } from "./scripts/perf/bootReach.mjs";
 
 const require = createRequire(import.meta.url);
 /** The register-on-import English screen dictionaries (src/lib/i18n/en*.ts minus enCore/enRegistry and the en.ts type). */
@@ -255,6 +255,7 @@ const jobsBrowseFirstScreen = jobsBrowseFirstScreenModules(process.cwd(), { home
 // Q2705 pass 2 (11-17): all of /jobs' Browse reach; the jobs-late, jobs-signed-in and jobs-dock groups read it.
 const jobsReach = jobsBrowseReach(process.cwd());
 const homeIcons = homeIconFiles(process.cwd());
+const homeGuestIcons = homeGuestIconFiles(process.cwd());
 const bootIcons = bootIconFiles(process.cwd());
 const itemIcons = itemIconFiles(process.cwd());
 // Admin's own icons (bootReach.mjs adminIconFiles): pinned so the entriesAware merge cannot regroup them onto /admin.
@@ -1104,6 +1105,14 @@ export default defineConfig(({ mode, command }) => ({
               minShareCount: 2,
               minSize: 0,
               includeDependenciesRecursively: false /* the modules alone */,
+            },
+            // The ones a guest page draws too (the job categories on /browse), apart, so it does not fetch all of Home's.
+            {
+              name: "icons-home-guest",
+              test: (id: string) => /lucide-react[\\/]dist[\\/]esm[\\/]icons[\\/]/.test(id) && homeGuestIcons.has(id.split("?")[0].replace(/^.*[\\/]/, "").replace(/\.mjs$/, "")),
+              priority: 91.5,
+              minSize: 0,
+              includeDependenciesRecursively: false // as icons-home
             },
             {
               name: "icons-home",
@@ -2254,6 +2263,16 @@ export default defineConfig(({ mode, command }) => ({
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay where they are, as in browse-first-screen */,
             },
+            // The one piece of /browse's first screen that Declutter's list draws too: in browse-first-screen it made every
+            // Declutter visitor download the Jobs page and its words (about 29 KB gz) for one button (2026-12-28).
+            {
+              name: "remove-filter-chip",
+              test: /[\\/]src[\\/]components[\\/]ui[\\/]RemoveFilterChip\.tsx$/,
+              minShareCount: 2,
+              priority: 12.5,
+              minSize: 0,
+              includeDependenciesRecursively: false /* the chip alone; its icon and React stay where they are */,
+            },
             {
               name: "browse-first-screen",
               // Not the skeleton bone (BROWSE_GROUP_SKIPS): with it here, the /home route skeleton (App.tsx, drawn
@@ -2315,6 +2334,16 @@ export default defineConfig(({ mode, command }) => ({
               priority: 10.5,
               minSize: 0,
               includeDependenciesRecursively: false /* their deps stay put, as in shared-late */,
+            },
+            // The hook that sets a page's title, and /browse's own title: in shared-late the guest Jobs page downloaded
+            // every public page's titles, the sign-in errors and the human check to set one title (2026-12-28).
+            {
+              name: "page-title",
+              test: /[\\/]src[\\/](hooks[\\/]usePageMeta\.ts|lib[\\/]browsePageMeta\.mjs)$/,
+              minShareCount: 2,
+              priority: 10.8,
+              minSize: 0,
+              includeDependenciesRecursively: false /* the two modules alone */,
             },
             {
               name: "shared-late",

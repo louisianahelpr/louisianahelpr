@@ -28,6 +28,7 @@ export function declutterItemSplit(root: string, split?: { deep: Set<string>; ho
 export const ITEM_PAGES_PINNED_RE: RegExp;
 export const ITEM_SHARED_PINNED_RE: RegExp;
 export function homeIconFiles(root: string): Set<string>;
+export function homeGuestIconFiles(root: string): Set<string>;
 export function bootIconFiles(root: string): Set<string>;
 export function itemIconFiles(root: string): Set<string>;
 export function guestIconFiles(root: string): Set<string>;

@@ -180,12 +180,17 @@ const CITY_TO_PARISH: Record<string, string> = {
  * lets us put a "~X mi" chip on cards without re-running geocoding.
  */
 export function getCentroidFromLocation(location: string | null | undefined): { lat: number; lng: number } | null {
+  return getParishCentroid(parishFromLocation(location));
+}
+
+/** The parish named in, or holding the town of, a display location; null when neither is known. */
+export function parishFromLocation(location: string | null | undefined): string | null {
   if (!location) return null;
   // 1) Explicit "X Parish" anywhere in the string.
   const parishMatch = location.match(/([A-Za-z.\s]+?)\s+Parish/i);
   if (parishMatch) {
-    const c = getParishCentroid(parishMatch[1].trim());
-    if (c) return c;
+    const named = parishMatch[1].trim();
+    if (getParishCentroid(named)) return named;
   }
   // 2) City lookup — extract the city token from "..., City, LA".
   const parts = location.split(",").map((s) => s.trim()).filter(Boolean);
@@ -196,6 +201,5 @@ export function getCentroidFromLocation(location: string | null | undefined): { 
   const stateIdx = parts.findIndex((p) => /^LA\b/i.test(p) || /Louisiana/i.test(p));
   const cityToken = stateIdx > 0 ? parts[stateIdx - 1] : parts[parts.length - 2] || parts[0];
   const key = cityToken.toLowerCase().replace(/\s+/g, " ").trim();
-  const parish = CITY_TO_PARISH[key];
-  return parish ? getParishCentroid(parish) : null;
+  return CITY_TO_PARISH[key] ?? null;
 }

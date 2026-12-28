@@ -4,6 +4,7 @@
  * Rust is money only (spec §1.1); every figure comes from the job row or the
  * real fee rule, or it is not shown (§1.5).
  */
+import { wordInLang } from "@/lib/i18n/inLang";
 import { workIsBackWithHelper } from "@/components/job-card/activityFilters";
 import { completedAndRefunded } from "@/lib/completedAndRefunded";
 import { Link } from "react-router-dom";
@@ -269,7 +270,7 @@ export function useHelprMoney(job: JobPageRow, noShow = false) {
   // Owner 2026-10-25: members never see the Helpr fee, its rate or its maths,
   // only the take-home (and the one-time setup fee on the payout it comes out of).
   const lines = [
-    helpers > 1 ? `Your share of a job for ${helpers} Helprs.` : null,
+    helpers > 1 ? wordInLang("pub.job.payShare", "Your share of a job for {n} Helprs.", { n: helpers }) : null,
     firstPayoutFee > 0 && !disputed && !fixedPay ? setupFeeWords(firstPayoutFee) : null,
   ].filter(Boolean) as string[];
   return { net, fixedPay, lines, noPay, disputed };
@@ -354,7 +355,14 @@ export function HelprMoneyNotes({ job, hired, noShow = false }: { job: JobPageRo
     : at ? `Approved. Your pay goes out ${payoutDay(at)}.` : "Approved. Your pay goes out with the next payout.";
   // FTU-1741 (audit 12-16): Helprs only ever see funded jobs, but the page never said so. Before the hire, a held
   // payment is said once, the landing page's promise ("held until the work is done") on the job itself.
-  const heldLine = !hired && !disputed && job.status === "open" && (job.payment_status === "escrow" || job.payment_status === "held") ? t("jw.page.payHeld") : null;
+  // JFI-04: only "escrow" is money Helpr has (a bank payment that arrived, a gift card, a charged card). "held" is a card
+  // that was saved, or held near the job's day, and is charged at the hire (_shared/cardHold.ts), so it says that.
+  const beforeHire = !hired && !disputed && job.status === "open";
+  // On a repeating job that is the first visit's pay only; charge-recurring-visits takes each later one on its own.
+  const repeats = !job.parent_job_id && (job.recurrence_days?.length ?? 0) > 0;
+  const heldLine = !beforeHire ? null
+    : job.payment_status === "escrow" ? t(repeats ? "jw.page.payHeldRepeats" : "jw.page.payHeld")
+    : job.payment_status === "held" ? t(repeats ? "jw.page.payAtHireRepeats" : "jw.page.payAtHire") : null;
   if (!paid && !heldLine && lines.length === 0) return null;
   return (
     <div data-helpr-money-notes="" className="space-y-1.5">

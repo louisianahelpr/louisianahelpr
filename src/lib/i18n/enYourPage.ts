@@ -143,6 +143,8 @@ export const enYourPage = {
   "yp.pick.checkYes": "It's clear, use it",
   "yp.pick.checkNo": "Don't use it",
   "yp.pick.failed": "Couldn’t change that photo on your page. Try again.",
+  // Jobs find audit 12-27 (JFI).
+  "yp.photosFromJobs": "Photos from jobs",
 } as const;
 
 addEnglish(enYourPage);

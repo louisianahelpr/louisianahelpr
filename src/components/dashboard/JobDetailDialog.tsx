@@ -25,6 +25,7 @@ import { JobDetailNotes } from "@/components/job-card/JobNotes";
 import { ScopeVideo } from "@/components/jobs/ScopeVideo";
 import { safeScopeVideoUrl } from "@/lib/scopeVideo";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { rowPhrase } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobWorking";
 
 export interface JobDetailDialogProps {
@@ -101,7 +102,7 @@ const JobDetailDialog = ({
     viewerOnCrew,
     repeatJobs,
     viewerTier,
-    distMilesForDriving,
+    distanceText,
     drivingLabel,
   } = useJobDetailData({ job, guest, userLat, userLng });
 
@@ -479,7 +480,7 @@ const JobDetailDialog = ({
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-ds-12 font-semibold border" style={{ color: "hsl(var(--sage-ink))", borderColor: "hsl(var(--bark) / 0.45)" }}>
                 <Repeat className="w-3 h-3" />
-                {seriesSummary(job as Parameters<typeof seriesSummary>[0]) ?? recurrenceShapeLabel(job as Parameters<typeof recurrenceShapeLabel>[0])}
+                {rowPhrase(seriesSummary(job as Parameters<typeof seriesSummary>[0]) ?? recurrenceShapeLabel(job as Parameters<typeof recurrenceShapeLabel>[0]))}
                 {/* FTU-0360: the price beside the title is per visit; the figure stays bare (owner 11-27), the unit is here. */}
                 {` · ${wordInLang("jw.payPerVisit", "pay is per visit")}`}
               </span>
@@ -527,7 +528,7 @@ const JobDetailDialog = ({
             estimate a drive nobody drives. So the Where tile reads "~1634 mi"
             with no ETA — true, and not pretending to be a commute. */}
         <JobDetailNotes job={job} guest={guest} viewerUserId={viewerUserId} />
-        <JobStatTiles job={job} distMilesForDriving={distMilesForDriving} drivingLabel={drivingLabel} viewerUserId={viewerUserId} viewerOnCrew={viewerOnCrew} />
+        <JobStatTiles job={job} distanceText={distanceText} drivingLabel={drivingLabel} viewerUserId={viewerUserId} viewerOnCrew={viewerOnCrew} />
         </div>
         {/* Posted-by — always visible now, no toggle (owner: "remove
             details and put posted by info here"). Poster card is

@@ -13,7 +13,7 @@
  * @mutate supabase/migrations/20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql | 'title', CASE WHEN (SELECT auth.uid()) IS NULL THEN public.mask_guest_contact(j.title) ELSE j.title END, | 'title', j.title,
  * @mutate supabase/migrations/20261221211101_guests_read_no_job_photos.sql |     CASE WHEN customer_id = auth.uid() THEN materials_note ELSE public.mask_guest_contact(materials_note) END AS materials_note, |     materials_note,
  * @mutate supabase/migrations/20261221211101_guests_read_no_job_photos.sql |     CASE WHEN customer_id = auth.uid() THEN materials_note ELSE public.mask_guest_contact(materials_note) END AS materials_note, |     materials_note,
- * @mutate supabase/migrations/20261221202010_map_pins_every_open_job.sql |     public.mask_guest_contact(j.title) AS title, |     j.title AS title,
+ * @mutate supabase/migrations/20261228061311_map_pins_say_when_only_the_area_is_known.sql |     public.mask_guest_contact(j.title) AS title, |     j.title AS title,
  * @mutate supabase/migrations/20261114234033_guests_read_masked_job_text.sql |           '[email hidden]', 'g'), |           '', 'g'),
  */
 import { readdirSync, readFileSync } from "node:fs";

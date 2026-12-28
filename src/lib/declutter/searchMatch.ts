@@ -30,9 +30,15 @@ export function stemWord(w: string): string {
   return w;
 }
 
+/** How much of a search is read, here and in the SQL twin: its first characters, and letters of one word. */
+const MAX_QUERY = 200;
+const MAX_LETTERS = 40;
+
 /** The query's words, stemmed; empty when the query has no letters or digits. */
 export function searchWords(query: string): string[] {
-  return fold(query).split(SPLIT).filter(Boolean).map(stemWord);
+  // Whole characters, as Postgres's left() counts them.
+  const read = query.length > MAX_QUERY ? Array.from(query.slice(0, MAX_QUERY * 2)).slice(0, MAX_QUERY).join("") : query;
+  return fold(read).split(SPLIT).filter(Boolean).map((w) => stemWord(w.slice(0, MAX_LETTERS)));
 }
 
 /** The item's words (step 3), stemmed and joined by single spaces. */

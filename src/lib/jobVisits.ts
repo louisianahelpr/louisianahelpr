@@ -53,6 +53,7 @@ const TIME_TOO_SOON = "Pick a time at least an hour from now.";
 const TIME_TOO_FAR = "Pick a day within the next 30 days.";
 const JOB_NOT_OPEN = "This job isn't taking visits anymore.";
 const BLOCKED = "You can't do that with this member.";
+const TIME_AFTER_START = "Pick a time before the job starts.";
 const RESTRICTED = "Your account can't do that right now.";
 const NOT_FOUND = "This visit isn't available anymore.";
 
@@ -75,6 +76,8 @@ export const JOB_VISIT_RPC_ERROR_COPY = {
     visit_time_invalid: TIME_INVALID,
     visit_time_too_soon: TIME_TOO_SOON,
     visit_time_too_far: TIME_TOO_FAR,
+    visit_time_after_start: TIME_AFTER_START,
+    visit_application_closed: "Your application for this job is closed, so you can't ask to see it.",
     visit_note_too_long: "Keep the note under 300 characters.",
   },
   answer_job_visit: {
@@ -88,6 +91,7 @@ export const JOB_VISIT_RPC_ERROR_COPY = {
     visit_time_invalid: TIME_INVALID,
     visit_time_too_soon: TIME_TOO_SOON,
     visit_time_too_far: TIME_TOO_FAR,
+    visit_time_after_start: TIME_AFTER_START,
     visit_time_not_offered: "Pick one of the times they offered, or suggest another.",
     visit_time_passed: "That time has passed. Pick a new one.",
   },

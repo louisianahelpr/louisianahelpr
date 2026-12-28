@@ -191,6 +191,8 @@ describe("a guest opening a shared link", () => {
       "id", "title", "description", "category", "budget", "location",
       "urgent_fee", "is_group_job", "helpers_needed", "helper_fee_flat_cents", "helper_fee_percent",
       "date_needed", "date_window_end", "start_time", "is_flexible_schedule",
+      // JFI-14: so a series says how many visits.
+      "is_recurring", "recurrence_interval", "recurrence_days", "recurrence_weeks", "recurrence_end_date",
       "status", "expires_at",
       // F269a (owner 11-11): the share line names the parish from the view's own column, as api/share.ts does.
       "parish",

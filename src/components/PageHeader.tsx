@@ -3,6 +3,7 @@ import { HeaderInboxEntry } from "@/components/inbox/TopBarInbox";
 import BackButton, { BACK_BUTTON_BOX_CLASS } from "@/components/BackButton";
 import HelprMark from "@/components/HelprMark";
 import { PageTitleBar } from "@/components/header/PageTitleBar";
+import { useTitleBelowActions } from "@/components/header/useTitleBelowActions";
 import { useTitleShrinksWhenItWraps } from "@/components/header/useTitleShrinksWhenItWraps";
 import type { CSSProperties, ReactNode } from "react";
 
@@ -264,7 +265,10 @@ const PageHeader = ({ title, meta, onBack, backTo, rightSlot, titleActions, phon
   // space for a header bar that had nothing in it.
   // V-332: with the page's own icons, Help and the Inbox in the row, a long title had under 100px at 375. On a phone it
   // takes the full width of the row's second line instead; back and the icons keep the first.
-  const longTitleBelow = wrapTitle && !!titleActions && titleTag === "h1" && !hidesTitle && !phoneHidesTitle && title.length > LONG_TITLE_CHARS;
+  const mayGoBelow = wrapTitle && !!titleActions && titleTag === "h1" && !hidesTitle && !phoneHidesTitle;
+  // JFI-01: a short title goes there too when the buttons leave it too little room to read.
+  const room = useTitleBelowActions(mayGoBelow, title);
+  const longTitleBelow = mayGoBelow && (title.length > LONG_TITLE_CHARS || room.below);
   const showTopBar = showBrand || !!rightSlot;
   // Only absorb the safe-area inset when nothing above us has already cleared
   // it: no own top bar AND no sibling header stacked above (topInsetHandled).
@@ -341,7 +345,7 @@ const PageHeader = ({ title, meta, onBack, backTo, rightSlot, titleActions, phon
               it) so the chevron reads as a lead-in to the heading and the title
               stays the dominant element. Vertically centered against the whole
               eyebrow/title/meta stack. Consistent across every PageHeader page. */}
-          <div className={`flex items-center gap-3${longTitleBelow ? " max-sm:flex-wrap max-sm:gap-y-1" : ""}`}>
+          <div ref={room.row} className={`flex items-center gap-3${longTitleBelow ? " max-sm:flex-wrap max-sm:gap-x-0 max-sm:gap-y-1" : ""}`}>
             {!hideBack && (
               <div className="shrink-0">
                 <BackButton onClick={onBack} to={backTo} label={backLabel} />
@@ -386,7 +390,7 @@ const PageHeader = ({ title, meta, onBack, backTo, rightSlot, titleActions, phon
                   {title}
                 </p>
               ) : (
-                <h1 ref={titleRef} className={`text-page-title leading-tight ${wrapTitle ? `break-words${title.length > LONG_TITLE_CHARS ? " page-title-long" : ""}` : "truncate"}${hidesTitle ? " sr-only" : phoneHidesTitle ? " max-sm:sr-only" : ""}`}>
+                <h1 ref={(el) => { titleRef.current = el; room.heading.current = el; }} className={`text-page-title leading-tight ${wrapTitle ? `break-words${title.length > LONG_TITLE_CHARS ? " page-title-long" : ""}` : "truncate"}${hidesTitle ? " sr-only" : phoneHidesTitle ? " max-sm:sr-only" : ""}`}>
                   {title}
                 </h1>
               )}
@@ -406,7 +410,8 @@ const PageHeader = ({ title, meta, onBack, backTo, rightSlot, titleActions, phon
             )}
             {/* UX-6: the one Help entry on a phone's back-arrow screens. `empty:hidden`: a guest, who has none, keeps the row as it was.
                 V-332 (owner 12-22): Help stays, and the Inbox sits beside it. */}
-            <div className="ml-auto flex items-center gap-1 shrink-0 empty:hidden">
+            {/* Under the largest text size the buttons are wider than a small phone: they wrap, never run off the edge. */}
+            <div className={`ml-auto flex items-center gap-1 shrink-0 empty:hidden${longTitleBelow ? " max-sm:shrink max-sm:flex-wrap max-sm:justify-end" : ""}`}>
               {titleActions}
               <HelpEntry />
               <HeaderInboxEntry />

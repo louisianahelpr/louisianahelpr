@@ -7,7 +7,7 @@
  *   - the map adapter and the first-job Home row: never carried date_window_end, so they printed the first day.
  * The SQL behaviour is proven in src/test/pglite/mapAndRankedReadDateWindow.pglite.mjs (red 9 FAIL before, green after).
  *
- * @mutate supabase/migrations/20261221202010_map_pins_every_open_job.sql | (NULL end = one-day job, as before).\n    AND (j.date_needed IS NULL OR public.job_offer_cutoff(COALESCE(j.date_window_end, j.date_needed), j.start_time) | (NULL end = one-day job, as before).\n    AND (j.date_needed IS NULL OR public.job_offer_cutoff(j.date_needed, j.start_time)
+ * @mutate supabase/migrations/20261228061311_map_pins_say_when_only_the_area_is_known.sql | (NULL end = one-day job, as before).\n    AND (j.date_needed IS NULL OR public.job_offer_cutoff(COALESCE(j.date_window_end, j.date_needed), j.start_time) | (NULL end = one-day job, as before).\n    AND (j.date_needed IS NULL OR public.job_offer_cutoff(j.date_needed, j.start_time)
  * @mutate src/hooks/useDashboardData.ts | return !jobDayHasEnded(jobLastDay(j) ?? j.date_needed, now.getTime()); | return !jobDayHasEnded(j.date_needed, now.getTime());
  * @mutate src/hooks/useDashboardFilters.ts |       const lastDay = jobLastDay(job); |       const lastDay = job.date_needed;
  * @mutate src/components/browseMap/mapJobToEnrichedJob.ts |     date_window_end: job.date_window_end ?? null, |     date_window_end: null,
@@ -33,7 +33,7 @@ describe("Q2408: the map and the first-job Home keep a window job until its last
       const body = def!.stmt.replace(/--[^\n]*/g, (m) => " ".repeat(m.length));
       expect(body).toMatch(/job_offer_cutoff\(COALESCE\(j\.date_window_end, j\.date_needed\), j\.start_time\) > now\(\)/);
       expect(body).not.toMatch(/job_offer_cutoff\(j\.date_needed, j\.start_time\) > now\(\)/);
-      expect(body).toMatch(/RETURNS TABLE\([^)]*date_window_end date(?:, description text)?\)/); // JOB-007: the map appends its description
+      expect(body).toMatch(/RETURNS TABLE\([^)]*date_window_end date(?:, description text)?(?:, area_only boolean)?\)/); // JOB-007: the map appends its description
     });
   }
 });

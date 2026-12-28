@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { computeNet } from "@/components/dashboard/JobPrice";
 import { helperShareCount, type HelperEarningsJob } from "@/lib/helperEarnings";
 import { useFirstPayoutFeeDollars } from "@/hooks/useFirstPayoutFee";
@@ -59,7 +60,7 @@ export function JobPriceTakeHome({ job, className = "", after = "", fallback = n
   if (bare) {
     return (
       <span data-job-price-take-home="" className={`font-display text-ds-24 font-bold leading-none tabular-nums text-[hsl(var(--ink-deep))] ${className}`}>
-        {!fixedPay && <span className="sr-only">Your pay </span>}${formatPriceFloor(net)}
+        {!fixedPay && <span className="sr-only">{wordInLang("jh.dlv.pay", "Your pay")} </span>}${formatPriceFloor(net)}
         {/* Owner 2026-11-27: the job pop-up's figure stands alone (no "after fees"). Guard: jobRowsPriceAlone1127.test.tsx. */}
       </span>
     );
@@ -67,7 +68,7 @@ export function JobPriceTakeHome({ job, className = "", after = "", fallback = n
   return (
     <span data-job-price-take-home="" className={className}>
       {/* Owner 11-01: "Remove you take home." The figure alone; a screen reader still hears "Your pay". */}
-      {!fixedPay && <span className="sr-only">Your pay </span>}<span className="font-semibold tabular-nums text-[hsl(var(--accent-ink))]">${formatPriceFloor(net)}</span>
+      {!fixedPay && <span className="sr-only">{wordInLang("jh.dlv.pay", "Your pay")} </span>}<span className="font-semibold tabular-nums text-[hsl(var(--accent-ink))]">${formatPriceFloor(net)}</span>
       {/* Owner 2026-11-27 (polish audit #1): the price stands alone, no "after fees". Guard: src/test/noAfterFeesAnywhere1127.test.ts. */}
       {after}
     </span>

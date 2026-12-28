@@ -5,6 +5,7 @@
  * Guard: src/test/listingDeadline.test.tsx, JobStatTiles.test.tsx.
  */
 import { formatTimeLeft, jobStartDateTime } from "@/lib/dateUtils";
+import { jobLastDay } from "@/lib/jobDateWindow";
 
 /** The instant a job starts: its start time in the job's zone, or the END of
  *  its day when it has none ("sometime that day" has not run out until the
@@ -18,11 +19,12 @@ export function jobStartTarget(dateNeeded: string | null | undefined, startTime?
 
 export type ListingDeadline = { at: Date; startsFirst: boolean };
 
-/** The start or the close, whichever is first; no close (expires_at): null, and nothing is drawn. */
-export function listingDeadline(job: { expires_at?: string | null; date_needed?: string | null; start_time?: string | null }): ListingDeadline | null {
+/** The start or the close, whichever is first; no close (expires_at): null, and nothing is drawn. A job for "any day this
+ *  week" starts by its LAST day (JFI-09: it read "Starts · 1 hour left" on the evening of its first). */
+export function listingDeadline(job: { expires_at?: string | null; date_needed?: string | null; date_window_end?: string | null; start_time?: string | null }): ListingDeadline | null {
   const closeMs = job.expires_at ? Date.parse(job.expires_at) : NaN;
   if (!Number.isFinite(closeMs)) return null;
-  const startMs = jobStartTarget(job.date_needed, job.start_time)?.getTime() ?? NaN;
+  const startMs = jobStartTarget(jobLastDay(job), job.start_time)?.getTime() ?? NaN;
   const startsFirst = Number.isFinite(startMs) && startMs < closeMs;
   return { at: new Date(startsFirst ? startMs : closeMs), startsFirst };
 }

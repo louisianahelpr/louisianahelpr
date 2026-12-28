@@ -14,11 +14,11 @@
  *                      Home's to-dos on both sides (get_my_activity_cores' poster_/helpr_guarantee_claims; PGlite proof
  *                      src/test/pglite/activityCoresGuaranteeClaims.pglite.mjs).
  *
- * @mutate src/lib/browseSearch.ts | \|\| (job.location ?? "").toLowerCase().includes(q) | \|\| false
- * @mutate src/lib/browseSearch.ts | ,location.ilike.${q},parish.ilike.${q} | ${""}
- * @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql | OR strpos(lower(COALESCE(public.mask_job_location(NEW.location), '')), lower(btrim(s.query))) > 0 | OR false
- * @mutate supabase/migrations/20261221202003_saved_search_jobs_measure_from_origin.sql | OR strpos(lower(COALESCE(j.parish, '')), lower(btrim(s.query))) > 0 | OR false
- * @mutate src/hooks/useDashboardJobsCount.ts | query = query.or(jobSearchOr(searchQuery)); | query = query.or(`title.ilike.${searchQuery}`);
+ * @mutate src/lib/browseSearch.ts | job.location ?? "", job.parish ?? ""]; | ];
+ * @mutate src/lib/browseSearch.ts | ["title", "description", "location", "parish"] | ["title", "description"]
+ * @mutate supabase/migrations/20261228061304_saved_searches_match_every_word.sql | NEW.category::text, public.mask_job_location(NEW.location), NEW.parish) | NEW.category::text, NULL, NEW.parish)
+ * @mutate supabase/migrations/20261228061304_saved_searches_match_every_word.sql | j.category::text, public.mask_job_location(j.location), j.parish) | j.category::text, NULL, NULL)
+ * @mutate src/hooks/useDashboardJobsCount.ts | query = query.or(searchOr); | query = query.or(`title.ilike.${searchQuery}`);
  * @mutate src/components/postjob/BudgetSection.tsx | <BudgetUnitLine budget={budgetNum} isRecurring={isRecurring} | <BudgetUnitLine budget={budgetNum} isRecurring={false}
  * @mutate src/components/postjob/BudgetUnitLine.tsx | t("postJob.f.unitVisitsPaidEach", { | t("postJob.f.unitVisits", {
  * @mutate src/pages/post-job/FormStep.tsx | question={t(budgetQuestionKey(form.isRecurring, form.isGroupJob))} | question={t("postJob.priceQ")}
@@ -127,13 +127,13 @@ describe("Q3-27 JOB-002: search finds the town on the card", () => {
     expect(keep({ id: "b", title: "Mow", category: "yard_work", budget: 50, location: "Lafayette, LA", parish: "Lafayette" } as unknown as MapJob)).toBe(false);
 
     // The count, and /search (both send jobSearchOr): the town and the parish are in the server's predicate.
-    expect(jobSearchOr("houma")).toMatch(/,location\.ilike\.[^,]*houma[^,]*,parish\.ilike\.[^,]*houma/);
+    expect(jobSearchOr("houma")).toMatch(/,location\.imatch\."h[^,]*m[^,]*",parish\.imatch\."h[^,]*m/);
     renderHook(() => useDashboardJobsCount({ userId: undefined, selectedCategory: null, searchQuery: "houma", minBudget: "", maxBudget: "",
       urgentOnly: false, boostedOnly: false, expiresWithin: "", earlyAccessTier: null, appliedJobIds: [], blockedUserIds: [], dismissedJobIds: [],
       savedOnlyJobIds: null }), { wrapper });
-    await waitFor(() => expect(orCalls.some((s) => s.startsWith("title.ilike"))).toBe(true));
-    expect(orCalls.find((s) => s.startsWith("title.ilike"))).toBe(jobSearchOr("houma"));
-    expect(src("src/pages/search/SearchPage.tsx")).toMatch(/\.or\(jobSearchOr\(q\)\)/);
+    await waitFor(() => expect(orCalls.some((s) => s.includes("title.imatch"))).toBe(true));
+    expect(orCalls.find((s) => s.includes("title.imatch"))).toBe(jobSearchOr("houma"));
+    expect(src("src/pages/search/SearchPage.tsx")).toMatch(/\.or\(jobSearchOr\(q\) \?\? "id\.is\.null"\)/);
   });
 
   it("JOB-002: a saved search alerts on and counts the town and parish, read from the masked 'City, State', never the street", () => {
@@ -143,18 +143,10 @@ describe("Q3-27 JOB-002: search finds the town on the card", () => {
       const def = defs.get(fn);
       expect(def, fn).toBeDefined();
       const body = blankSqlComments(def?.stmt ?? "");
-      // The jobs query match: from "s.query IS NULL" to the location_keyword clause.
-      const start = body.indexOf("s.query IS NULL");
-      const end = body.indexOf("s.location_keyword IS NULL", start);
-      expect(start, fn).toBeGreaterThan(0);
-      expect(end, fn).toBeGreaterThan(start);
-      const block = body.slice(start, end).replace(/\s+/g, " ");
-      const q = "lower(btrim(s.query))) > 0";
-      for (const kept of [`lower(${row}.title), ${q}`, `lower(COALESCE(${row}.description, '')), ${q}`]) expect(block, fn).toContain(kept);
-      expect(block, fn).toContain(`lower(COALESCE(public.mask_job_location(${row}.location), '')), ${q}`);
-      expect(block, fn).toContain(`lower(COALESCE(${row}.parish, '')), ${q}`);
-      // Never the raw street address.
-      expect(block, fn).not.toContain(`COALESCE(${row}.location`);
+      // JFI-07: one word rule for both. The town goes in masked, and the raw street address never does.
+      const call = /public\.job_search_hits\([\s\S]*?parish\)/.exec(body)?.[0] ?? "";
+      for (const kept of [`${row}.title`, `${row}.description`, `public.mask_job_location(${row}.location)`, `${row}.parish`]) expect(call, fn).toContain(kept);
+      expect(call.replace(`public.mask_job_location(${row}.location)`, ""), fn).not.toContain(`${row}.location`);
     }
     const proof = readFileSync(join(ROOT, "src/test/pglite/q327SavedSearchTown.pglite.mjs"), "utf8");
     expect(proof).toContain("20261207201426_saved_search_jobs_match_town_parish.sql");

@@ -10,6 +10,8 @@ import {
   Clock,
 } from "lucide-react";
 import type { ReactNode } from "react";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enYourPage";
 import {
   Popover,
   PopoverContent,
@@ -457,9 +459,9 @@ export const RecognitionRow = ({
       group: "account",
       // THE canonical treatment, imported rather than restated — see
       // `IdVerifiedPill.tsx` for the three other forms this replaced.
-      label: ID_VERIFIED_LABEL,
+      label: wordInLang("yp.badge.id", ID_VERIFIED_LABEL),
       icon: <IdVerifiedShield />,
-      description: ID_VERIFIED_DESCRIPTION,
+      description: wordInLang("yp.badge.idWhat", ID_VERIFIED_DESCRIPTION),
     });
   }
 

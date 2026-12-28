@@ -18,6 +18,8 @@ export interface MapJob {
   longitude: number;
   parish: string | null;
   created_at: string;
+  /** The job has no map point of its own: the pin is the middle of its ZIP or parish. Absent before the database has it. */
+  area_only?: boolean;
 
   // ── Browse-card parity fields ───────────────────────────────────────────
   // Added to `get_open_jobs_for_map` by migration 20260823120000 so a pin

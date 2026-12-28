@@ -15,6 +15,7 @@ import JobCard from "@/components/dashboard/JobCard";
 import { BrowseTasksToolbar } from "@/components/dashboard/BrowseTasksToolbar";
 import { BrowseFiltersButton } from "@/components/dashboard/browseTasksToolbar/BrowseTasksActions";
 import { JobActiveFilters } from "@/components/dashboard/JobActiveFilters";
+import { NearbyUnavailableLine } from "@/components/dashboard/NearbyUnavailableLine";
 import { GuestBrowseHeaderRow } from "./GuestBrowseHeaderRow";
 import { useDashboardFilters } from "@/hooks/useDashboardFilters";
 import { sheetResultCount } from "@/pages/home/headerJobCount";
@@ -67,6 +68,7 @@ import { t as tr, useLanguage } from "@/lib/i18n/language";
 import { useGuestPosterEnrichment } from "./useGuestPosterEnrichment";
 import { useGuestSessionCheck } from "./useGuestSessionCheck";
 import { useGuestJobSheet } from "./useGuestJobSheet";
+import { viewerPoint } from "./viewerPoint";
 
 /** Calls onMount once it is drawn: inside a Suspense beside a lazy part, it says when that part is on screen. */
 function OnMount({ onMount }: { onMount: () => void }) {
@@ -153,6 +155,7 @@ const DashboardGuest = () => {
     // pay sorts must use the same one or the order won't match the numbers.
     effectiveFee: TIER_PERKS.free.platformFeePercent,
   });
+  const from = viewerPoint(filters.userLoc, null);
   // JOB-013: a filter keeps reading pages until it has matches; a page that fails with nothing listed is an error.
   const stillLooking = useGuestFeedKeepsLooking(feed, filters.filteredJobs.length);
   const feedReady = arrived && !stillLooking;
@@ -248,7 +251,9 @@ const DashboardGuest = () => {
     } />}
     {/* Walk 12-1 (FINDINGS.md:228): the phone shows the category that is ON as a removable chip ("Moving ×"), as member Browse does. */}
     {/* Review 12-03: the chip row owns its 8px under the tab row's hairline (design rule 5); nothing when no category is on. */}
-    {appLook && filters.selectedCategory && <div className="pt-2"><JobActiveFilters category={filters.selectedCategory} onClearCategory={() => filters.setSelectedCategory(null)} /></div>}
+    {/* JFI-12: price, date, distance and the rest too, at every width, and one line when a distance could not be used. */}
+    <div data-browse-filters-row="" className="pt-2 empty:hidden"><JobActiveFilters filters={filters} category={filters.selectedCategory} onClearCategory={() => filters.setSelectedCategory(null)} /></div>
+    <NearbyUnavailableLine flush unavailable={filters.nearbyUnavailable} loading={filters.userLoc.status === "loading" || filters.userLoc.status === "idle"} onRetry={filters.retryLocation} />
     <BrowseTasksToolbar
       // Same anchor the Filters button carries, so the desktop-web popover
       // opens against it instead of floating.
@@ -418,6 +423,9 @@ const DashboardGuest = () => {
               onApply={requireSignup}
               onReport={requireSignup}
               onSelect={openDetailJob}
+              // JFI-21: with a distance on, each row says how far (or which parish, when that is all we know).
+              userLat={from?.lat ?? null}
+              userLng={from?.lng ?? null}
               index={idx}
             />
           ))}

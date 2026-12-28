@@ -206,6 +206,7 @@ describe("Jobs & Posts opens on Browse, Browse leftmost, one-word labels", () =>
     const setSearchParams = vi.fn();
     const { result } = renderHook(() =>
       useDetailJob({ containerRef: { current: null }, searchParams: new URLSearchParams(), setSearchParams, allJobs: [] }),
+      { wrapper: MemoryRouter },
     );
     act(() => result.current.openDetailJob({ id: "j-1" } as EnrichedJob));
     const update = setSearchParams.mock.calls[0][0] as (p: URLSearchParams) => URLSearchParams;

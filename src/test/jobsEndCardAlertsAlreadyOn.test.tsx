@@ -6,7 +6,7 @@
  *
  * @mutate src/components/dashboard/JobsEndCard.tsx |   const alertsOn = o.signedIn && o.prefs?.job_matches === true && o.prefs?.push_enabled === true; |   const alertsOn = false;
  * @mutate src/components/dashboard/JobsEndCard.tsx |   const title = o.narrowed |   const title = false
- * @mutate src/components/dashboard/JobsEndCard.tsx |  void onAlerts().then(() => qc.invalidateQueries({ queryKey: alertsKey(userId) })); |  void onAlerts();
+ * @mutate src/components/dashboard/JobsEndCard.tsx |  void onAlerts().then(refresh); |  void onAlerts();
  * D-053 (owner 12-22): the member's list ends as quietly as the signed-out one.
  * @mutate src/components/dashboard/JobsEndCard.tsx | <GuestAlertsButton onNotify={alerts} /> | <><p>Check back soon.</p><GuestAlertsButton onNotify={alerts} /></>
  * @mutate src/components/dashboard/BrowseTasksFeed.tsx |               narrowed={filters.activeFilterCount - (nearby ? 1 : 0) > 0} |               narrowed={false}

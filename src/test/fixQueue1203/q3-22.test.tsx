@@ -21,7 +21,7 @@
  * @mutate src/components/messages/jobStatusAnnouncement.ts |   { matches: /\bawarded\b\|^hired\b/i, jobStatus: "accepted", closesAt: null }, |   { matches: /\bawarded\b/i, jobStatus: "accepted", closesAt: null },
  * @mutate supabase/migrations/20261207173929_job_status_rows_hired_not_on_the_way.sql |   IF NEW.status::text = 'in_progress' AND OLD.status::text = 'accepted' THEN v_content := NULL; END IF; |
  * @mutate supabase/migrations/20261209214117_q4_61_message_alerts_follow_the_chat.sql |   v_email_on := COALESCE(v_email_on, true) AND NOT COALESCE(NEW.is_system, false)\n |   v_email_on := COALESCE(v_email_on, true)\n
- * @mutate supabase/migrations/20261226064431_backout_reopens_the_applicants.sql |     v_link := '/posts?job=' \|\| NEW.job_id::text \|\| '&applicants=1'; |     v_link := '/posts?job=' \|\| NEW.job_id::text;
+ * @mutate supabase/migrations/20261228061342_new_applicant_notice_reads_the_whole_window.sql |     v_link := '/posts?job=' \|\| NEW.job_id::text \|\| '&applicants=1'; |     v_link := '/posts?job=' \|\| NEW.job_id::text;
  * @mutate supabase/migrations/20261207174354_declutter_booked_notice_names_the_item.sql |     CASE WHEN o.handover = 'meetup' THEN CASE v_kind WHEN 'booked' THEN 'Meeting booked' ELSE 'Meeting time changed' END |     CASE WHEN false THEN CASE v_kind WHEN 'booked' THEN 'Meeting booked' ELSE 'Meeting time changed' END
  * @mutate src/pages/home/HomeDashboard.tsx | t(l.arrived ? "home.arrivedAt" : "home.onWaySince", { time: started }) | t("home.started", { time: started })
  *
@@ -251,7 +251,7 @@ describe("Q3-22 job-status rows and their alerts", () => {
 describe("Q3-22 notices open the right place", () => {
   it("FTU-0245: 'review and pick a Helpr' and the expiring-job reminders open the applicants", () => {
     const { file, body } = fnBody("notify_on_application");
-    expect(file).toBe("20261226064431_backout_reopens_the_applicants.sql");
+    expect(file).toBe("20261228061342_new_applicant_notice_reads_the_whole_window.sql");
     expect(body).toContain("v_link := '/posts?job=' || NEW.job_id::text || '&applicants=1';");
     const edge = code("supabase/functions/expiring-jobs-push/index.ts");
     expect(edge).toContain('link: `/posts?job=${job.id}${waiting > 0 ? "&applicants=1" : ""}`,');

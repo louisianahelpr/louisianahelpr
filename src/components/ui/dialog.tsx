@@ -316,7 +316,9 @@ const DialogContent = React.forwardRef<
           // Share. That trap is documented above and was verified once already.
           className="absolute right-[56px] top-2 z-10 flex h-11 items-center gap-2" data-corner-row=""
         >
-          <PopupCornerCover className="-left-1 -right-14 -top-2 h-[52px]" />
+          {/* JFI-25: the cover is a bar across the whole card, so scrolled words slide under it instead of stopping
+              mid-word beside the first icon. Wider than any card and cut off by the card's own edge. */}
+          <PopupCornerCover className="-right-14 -top-2 h-[52px] w-[100vw]" />
           {topRightSlot}
         </div>
       )}

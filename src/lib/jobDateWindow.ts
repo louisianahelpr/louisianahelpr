@@ -10,7 +10,7 @@ import { todayYmd } from "@/lib/jobDate";
 export const DATE_WINDOW_EXTRA_DAYS = 6;
 
 /** "2026-11-04" + 6 -> "2026-11-10" (calendar days, no time zone shift). */
-function addDaysYmd(ymd: string, days: number): string {
+export function addDaysYmd(ymd: string, days: number): string {
   const [y, m, d] = ymd.split("-").map(Number);
   return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
 }
@@ -57,15 +57,12 @@ export function jobLastDay(job: JobDays): string | null {
   return hasDateWindow(job) ? job.date_window_end! : job.date_needed;
 }
 
-/** JOB-251: true when every day the job can be done is one the member marked off (a window with a free day still shows). */
-export function everyDayOff(job: JobDays, daysOff: readonly string[]): boolean {
-  const last = jobLastDay(job);
-  if (!last || !job?.date_needed || daysOff.length === 0) return false;
-  // Days already gone can't be worked, so only today onward counts. "Today" is Louisiana's day (the calendar
-  // date_needed is written in), not the phone's.
-  const today = todayYmd();
-  const start = job.date_needed > today ? job.date_needed : today;
-  if (start > last) return false;
-  for (let d = start; d <= last; d = addDaysYmd(d, 1)) if (!daysOff.includes(d)) return false;
-  return true;
+/** Every day the job can still be done: its one day, or each day of its window from today (Louisiana's day) on. */
+export function jobDaysLeft(job: JobDays, today: string = todayYmd()): string[] {
+  const last = jobLastDay(job)?.slice(0, 10);
+  if (!last || !job?.date_needed) return [];
+  const first = job.date_needed.slice(0, 10);
+  const days: string[] = [];
+  for (let d = first > today ? first : today; d <= last; d = addDaysYmd(d, 1)) days.push(d);
+  return days;
 }

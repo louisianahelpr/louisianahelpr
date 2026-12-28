@@ -3,7 +3,7 @@
  *
  * @mutate src/components/dashboard/jobDetailDialog/JobDetailFooter.tsx | viewerAppPosition !== null && viewerApp && (viewerApp.status === "rejected" \|\| viewerApp.closed_reason) ? ( | false ? (
  * @mutate src/lib/jobShareContent.ts | const price = shareTakeHomeDollars(job); | const price = job.budget ?? null;
- * @mutate src/components/dashboard/jobDetailDialog/useJobDetailData.ts | const jobPoint = job?.latitude != null && job?.longitude != null | const jobPoint = false
+ * @mutate src/components/dashboard/jobDetailDialog/useJobDetailData.ts | const trip = job ? jobTrip(job, | const trip = job ? jobTrip({ ...job, latitude: null, longitude: null },
  * @mutate src/pages/jobs/jobPage/useJobPage.ts | if (!jobId \|\| !userId \|\| userId === posterId) return; | if (!jobId \|\| !userId) return;
  * @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx | if (!submittedRef.current) safeStorage.removeItem(draftKey); | safeStorage.removeItem(draftKey);
  * @mutate src/components/dashboard/applyConfirmDialog/ApplyEarningsBreakdown.tsx | {earningsHeadline && ( | {true && (
@@ -162,13 +162,14 @@ describe("Q4-06 job sheet data", () => {
     const user = { userLat: 30.45, userLng: -91.15 }; // Baton Rouge
     const point = { latitude: 30.12, longitude: -92.4 };
     const withPoint = renderHook(() => useJobDetailData({ job: detailJob(point), guest: false, ...user }));
-    expect(withPoint.result.current.distMilesForDriving).toBeCloseTo(haversineMiles(30.45, -91.15, 30.12, -92.4), 5);
+    expect(withPoint.result.current.distanceText).toBe(`~${Math.round(haversineMiles(30.45, -91.15, 30.12, -92.4))} mi`);
     const c = getParishCentroid("Lafayette")!;
     const without = renderHook(() => useJobDetailData({ job: detailJob(), guest: false, ...user }));
-    expect(without.result.current.distMilesForDriving).toBeCloseTo(haversineMiles(30.45, -91.15, c.lat, c.lng), 5);
-    expect(withPoint.result.current.distMilesForDriving).not.toBeCloseTo(without.result.current.distMilesForDriving!, 1);
-    // The Browse card's pill does the same.
-    expect(src("src/components/dashboard/JobCard.tsx")).toMatch(/jobLat != null && jobLng != null\s*\? \{ lat: jobLat, lng: jobLng \}/);
+    expect(haversineMiles(30.45, -91.15, c.lat, c.lng)).toBeLessThan(80);
+    // JFI-21: a parish's middle can be 37 miles off, so it is named rather than given as a number.
+    expect(without.result.current.distanceText).toBe("Somewhere in Lafayette Parish");
+    // The Browse card measures through the same rule.
+    expect(src("src/components/dashboard/JobCard.tsx")).toContain("jobTrip(job,");
   });
 
   it("JOB-008: the job page records one view for a member who is not the poster, never for the poster", () => {

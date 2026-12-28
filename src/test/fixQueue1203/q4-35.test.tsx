@@ -15,9 +15,9 @@
 // @mutate src/hooks/useDashboardFilters.ts |     savedOnlyJobIds !== null ? "on" : ""].filter(Boolean).length; |     ""].filter(Boolean).length;
 // @mutate src/hooks/useDashboardFilters.ts |     onClearSavedOnly?.(); |
 // @mutate src/hooks/useDashboardFilters.ts |         const pay = Math.floor(displayedPayDollars(job, effectiveFee)); |         const pay = job.budget;
-// @mutate src/lib/browseSearch.ts | \|\| (job.description ?? "").toLowerCase().includes(q) | \|\| false
+// @mutate src/lib/browseSearch.ts | [job.title, job.description ?? "", | [job.title,
 // @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql |         '/jobs?tab=browse', |         '/home',
-// @mutate supabase/migrations/20261222070101_saved_search_hourly_rollup.sql |       AND (s.min_budget IS NULL OR public.job_take_home_whole_dollars(NEW.budget, NEW.urgent_fee, NEW.is_group_job, NEW.helpers_needed, NEW.helper_fee_flat_cents, NEW.helper_fee_percent) >= s.min_budget) |       AND (s.min_budget IS NULL OR NEW.budget >= s.min_budget)
+// @mutate supabase/migrations/20261228061304_saved_searches_match_every_word.sql |       AND (s.min_budget IS NULL OR public.job_take_home_whole_dollars(NEW.budget, NEW.urgent_fee, NEW.is_group_job, NEW.helpers_needed, NEW.helper_fee_flat_cents, NEW.helper_fee_percent) >= s.min_budget) |       AND (s.min_budget IS NULL OR NEW.budget >= s.min_budget)
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { render, screen, renderHook, act, cleanup, waitFor } from "@testing-library/react";
@@ -174,8 +174,9 @@ const NEW_MIGRATION = "20261204004751_job_alerts_take_home_and_map_description.s
 // restated both after that, adding the town and parish to the query match and keeping the budget lines as is; the
 // take-home checks below still run on that newest body.
 // JOB-035 (12-22): the trigger was restated again so matches inside the hour are kept; the counts were not.
-const ROLLUP_MIGRATION = "20261222070101_saved_search_hourly_rollup.sql";
-const TOWN_MIGRATION = "20261221202003_saved_search_jobs_measure_from_origin.sql";
+// JFI-07 (12-28) restated both once more for the word-by-word search; the budget lines are as they were.
+const ROLLUP_MIGRATION = "20261228061304_saved_searches_match_every_word.sql";
+const TOWN_MIGRATION = "20261228061304_saved_searches_match_every_word.sql";
 const defs = effectiveDefs(MIG);
 function newest(fn: string): string {
   const d = defs.get(fn);
@@ -241,9 +242,9 @@ describe("Q4-35 Jobs Browse", () => {
     expect(off.result.current.activeFilterCount).toBe(0);
   });
 
-  it("FTU-0357: desktop shows what is on (Saved ×) in the Browse strip", () => {
+  it("FTU-0357: desktop shows what is on (Saved ×) above the list (JFI-03: its own row)", () => {
     const dash = readFileSync("src/pages/home/Dashboard.tsx", "utf8");
-    const strip = dash.slice(dash.indexOf("const desktopBrowseEnd"), dash.indexOf("const phoneBrowseSearch"));
+    const strip = dash.slice(dash.indexOf("const desktopBrowseChips"), dash.indexOf("const phoneBrowseChips"));
     expect(strip).toMatch(/<JobActiveFilters filters=\{filters\} savedOn=\{savedOnly\} onClearSaved=\{toggleSavedOnly\}\s+category=\{filters\.selectedCategory\}/);
     expect(dash).toMatch(/onClearSavedOnly: clearSavedOnly/);
   });
@@ -274,8 +275,8 @@ describe("Q4-35 Jobs Browse", () => {
     expect(f(mapJob({ description: "Wash a car" }))).toBe(false);
     const map = newest("get_open_jobs_for_map");
     // JOB-154 (Q4-38) restated the map RPC after this packet, masking the description for every caller (a guest too).
-    expect([NEW_MIGRATION, "20261208035957_job_text_masked_for_everyone_but_the_poster.sql", "20261221202010_map_pins_every_open_job.sql"]).toContain(defs.get("get_open_jobs_for_map")!.file);
-    expect(map).toMatch(/RETURNS TABLE\([^)]*\bdescription text\)/);
+    expect([NEW_MIGRATION, "20261208035957_job_text_masked_for_everyone_but_the_poster.sql", "20261221202010_map_pins_every_open_job.sql", "20261228061311_map_pins_say_when_only_the_area_is_known.sql"]).toContain(defs.get("get_open_jobs_for_map")!.file);
+    expect(map).toMatch(/RETURNS TABLE\([^)]*\bdescription text(?:, area_only boolean)?\)/);
     expect(map).toMatch(/(?:CASE WHEN \(SELECT auth\.uid\(\)\) IS NULL THEN public\.mask_guest_contact\(j\.description\) ELSE j\.description END|public\.mask_guest_contact\(j\.description\)) AS description/);
     const sql = readFileSync(`${MIG}/${NEW_MIGRATION}`, "utf8");
     expect(sql).toMatch(/DROP FUNCTION IF EXISTS public\.get_open_jobs_for_map\(\);/);

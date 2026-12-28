@@ -215,7 +215,9 @@ describe("guest /browse-only code is split off every other route's boot (LEAD-PO
   it("holds the map, browse and job-card code, and none of it is reached by another first screen or the boot", () => {
     expect(browseOnly.size).toBeGreaterThan(40); // 84 on 2026-10-31
     // src/lib/savedSearches.ts left this list 11-09: the saved-searches dialog loads on its first open (jobsFirstScreenStaysLight).
-    for (const rel of ["src/hooks/useMapKitJs.ts", "src/hooks/useSearchParamMirror.ts", "src/hooks/useDashboardJobsCount.ts", "src/lib/jobDisplayPay.ts", "src/components/dashboard/JobPrice.tsx"]) {
+    // src/hooks/useMapKitJs.ts left it 12-28: a Browse row no longer asks for a drive time (JFI-05), so /browse opens without it.
+    expect(staticReach(ROOT, [abs("src/pages/home/DashboardGuest.tsx")]).has(abs("src/hooks/useMapKitJs.ts"))).toBe(false);
+    for (const rel of ["src/hooks/useSearchParamMirror.ts", "src/hooks/useDashboardJobsCount.ts", "src/lib/jobDisplayPay.ts", "src/components/dashboard/JobPrice.tsx"]) {
       expect(browseOnly.has(abs(rel)), rel).toBe(true);
     }
     const others = staticReach(ROOT, [

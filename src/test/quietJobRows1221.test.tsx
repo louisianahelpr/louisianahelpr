@@ -164,8 +164,8 @@ describe("the empty page and the end of the list", () => {
     cleanup();
     const setLocationFilter = vi.fn();
     render(<GuestListEnd filters={filters({ nearbyApplied: true, nearbyMiles: 5, setLocationFilter })} onNotify={vi.fn()} />);
-    fireEvent.click(screen.getByRole("button", { name: "Widen to 25 mi" }));
-    expect(setLocationFilter).toHaveBeenCalledWith("nearby:25");
+    fireEvent.click(screen.getByRole("button", { name: "Widen to 10 mi" })); // JFI-22: the next distance Filters offers
+    expect(setLocationFilter).toHaveBeenCalledWith("nearby:10");
     // Both widen words come from the dictionary, so Spanish has them.
     const s = code("src/components/sections/GuestListEnd.tsx");
     expect(s).toContain('wordInLang("decl.widenTo", `Widen to ${next} mi`, { miles: next })');

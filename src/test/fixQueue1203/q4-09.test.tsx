@@ -295,7 +295,7 @@ describe("fix queue 12-3 Q4-09", () => {
   it("FTU-1739: a Helpr who never saved hours is told to save them; the 9-5 grid is labelled suggested", async () => {
     db.todayRow = { data: null, error: null };
     db.week = { data: [], error: null };
-    render(<MemoryRouter><AvailabilityTab userId="u-1" onBack={vi.fn()} /></MemoryRouter>);
+    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><AvailabilityTab userId="u-1" onBack={vi.fn()} /></MemoryRouter></QueryClientProvider>);
     expect(await screen.findByText("Save your hours below to show when you're available. Or turn on for 2 hours now.")).toBeInTheDocument();
     expect(await screen.findByText("These are suggested hours. Tap Save availability to use them.")).toBeInTheDocument();
     expect(screen.queryByText(/Your hours today start at|show you're free until/)).toBeNull();
@@ -307,7 +307,7 @@ describe("fix queue 12-3 Q4-09", () => {
   it("FTU-1739: a Helpr with saved hours sees no suggested-hours note and today's real hours", async () => {
     db.todayRow = { data: { is_available: true, start_time: "00:00", end_time: "23:59" }, error: null };
     db.week = { data: [0, 1, 2, 3, 4, 5, 6].map((d) => ({ id: `r${d}`, day_of_week: d, is_available: true, start_time: "00:00", end_time: "23:59" })), error: null };
-    render(<MemoryRouter><AvailabilityTab userId="u-1" onBack={vi.fn()} /></MemoryRouter>);
+    render(<QueryClientProvider client={new QueryClient()}><MemoryRouter><AvailabilityTab userId="u-1" onBack={vi.fn()} /></MemoryRouter></QueryClientProvider>);
     expect(await screen.findByText(/show you're free until 11:59 PM/)).toBeInTheDocument();
     await waitFor(() => expect(screen.getByRole("button", { name: "Save availability" })).toBeInTheDocument());
     expect(document.querySelector("[data-suggested-hours]")).toBeNull();

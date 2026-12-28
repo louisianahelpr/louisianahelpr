@@ -585,4 +585,9 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.photoAsk.title": "¿Su Helpr puede mostrar las fotos de este trabajo?",
   "jw.photoAsk.body": "Si dice que sí, las fotos de después pueden aparecer en su página pública, donde cualquiera las puede ver. Nunca ponemos su dirección con ellas. Puede cambiarlo cuando quiera.",
   "jw.photoAsk.failed": "No se pudo guardar. Inténtelo de nuevo.",
+  // Jobs find audit 12-27 (JFI).
+  "jw.page.payAtHire": "La tarjeta de quien publicó se cobra cuando le contrata. Luego Helpr guarda el pago, y usted lo recibe 3 días después de que se aprueba el trabajo.",
+  "jw.page.payHeldRepeats": "Helpr ya tiene guardado el pago de la primera visita. Quien publicó paga cada visita siguiente por separado, unos días antes. A usted se le paga 3 días después de que se aprueba cada visita.",
+  "jw.page.payAtHireRepeats": "La primera visita se cobra a la tarjeta de quien publicó cuando le contrata, y Helpr guarda ese pago. Cada visita siguiente se paga por separado, unos días antes. A usted se le paga 3 días después de que se aprueba cada visita.",
+  "jw.visit.beforeStart": "Elija una hora antes de que empiece el trabajo.",
 };

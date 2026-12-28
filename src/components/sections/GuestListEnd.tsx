@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { GuestAlertsButton } from "@/components/dashboard/GuestEmptyStateActions";
 import type { useDashboardFilters } from "@/hooks/useDashboardFilters";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { nextRadiusRung } from "@/lib/browseEmptyCopy";
 
 /**
  * The end of the signed-out Jobs list. Owner 12-21 (quiet list, D-053): one filled "Get job alerts", the same button the
@@ -10,8 +11,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
  * Guard: src/test/quietJobRows1221.test.tsx.
  */
 export function GuestListEnd({ filters, onNotify }: { filters: ReturnType<typeof useDashboardFilters>; onNotify: () => void }) {
-  const miles = filters.nearbyMiles ?? 0;
-  const next = miles < 5 ? 10 : miles < 10 ? 25 : miles < 25 ? 50 : null;
+  const next = nextRadiusRung(filters.nearbyMiles ?? 0);
   return (
     <div className="flex flex-col items-center gap-2 pb-6 pt-8" data-guest-list-end="">
       {filters.nearbyApplied && (

@@ -180,6 +180,8 @@ export const AppliedJobsTab = ({
     queryClient.setQueryData<AppliedActivity>(queryKeys.activity.applied(userId), (prev) =>
       prev ? { ...prev, appliedApps: prev.appliedApps.filter((a) => a.id !== appId) } : prev,
     );
+    // JFI-16: the job is back on Browse now, not up to two minutes later.
+    void queryClient.invalidateQueries({ queryKey: queryKeys.dashboard.context(userId), refetchType: "all" });
     hapticSuccess();
     const title = withdrawTarget.jobTitle;
     if (title) confirmConsequential(wordInLang("jw.withdrawnFrom", `Withdrawn from ${title}.`, { title }));

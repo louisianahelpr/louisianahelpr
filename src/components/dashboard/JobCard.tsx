@@ -1,6 +1,7 @@
 import { memo, useCallback } from "react";
 import "@/lib/i18n/enJobCard";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { rowPhrase } from "@/lib/i18n/language";
 import { MapPin, Calendar, Clock, Timer } from "lucide-react";
 import { JobQuietRow } from "./JobQuietRow";
 import { hapticLight } from "@/lib/haptics";
@@ -12,12 +13,10 @@ import { JobCardRepeatChip } from "./JobCardRepeatChip";
 import { earlyAccessDelayMs } from "@/lib/earlyAccess";
 import { jobStartTimeLabel } from "@/lib/jobDate";
 import { getCity } from "@/lib/locationUtils";
-import { haversineMiles, isCommutableDistance, tripMiles } from "@/lib/geo";
-import { getParishCentroid, getCentroidFromLocation } from "@/lib/parishCentroids";
+import { isCommutableDistance } from "@/lib/geo";
+import { jobTrip, tripLabel } from "@/lib/jobDistance";
 import { usePrefetchOnTouch } from "@/lib/usePrefetchOnTouch";
-import { useDrivingTime } from "@/hooks/useDrivingTime";
 import { prefetchJobDialog } from "./prefetchJobDialog";
-import { formatDistanceLabel, formatDrivingLabel } from "./jobCardDistance";
 import { JobPrice } from "./JobPrice";
 import { JobCardBadge } from "./JobCardBadges";
 import { jobCardInteractiveProps } from "./jobCardInteractiveProps";
@@ -78,19 +77,8 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
   // answers "" for an absent location, which every reader here already guards.
   const cityState = getCity(job.location ?? "");
 
-  // Distance pill — uses the viewer's cached session location (lifted in
-  // from Dashboard via useUserLocation, which caches at the module level
-  // for 5 minutes) and the job's own point. JOB-153 (12-03): open_jobs_browse publishes latitude/longitude rounded
-  // to 2 places (~0.7 mi), used when present; the parish centroid only when null. Approximate either way, so the
-  // label keeps its "~". Renders silently as null when either side is missing.
-  const { latitude: jobLat, longitude: jobLng } = job;
-  const destCentroid =
-    userLat != null && userLng != null
-      ? jobLat != null && jobLng != null
-        ? { lat: jobLat, lng: jobLng }
-        : getParishCentroid((job as { parish?: string | null }).parish) ??
-          getCentroidFromLocation(job.location)
-      : null;
+  // How far, by the one rule every surface shares (src/lib/jobDistance.ts): the job's published point, or its parish
+  // when it has none. Null, and nothing drawn, when either side is missing.
   // THE PILL IS A COMMUTE PILL, SO IT ONLY RENDERS FOR A COMMUTE.
   //
   // Owner, 2026-09-19: this read "27h 6m · 1634 mi" on a Shreveport job —
@@ -114,31 +102,12 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
   // NOTE what this is NOT: it is not a claim that the viewer is somewhere
   // illegitimate, and nothing here discards a coordinate. `userLat/userLng`
   // stay exactly as they arrived and the radius filter still runs on them.
-  const rawTripMiles = tripMiles(
-    destCentroid && userLat != null && userLng != null
-      ? haversineMiles(userLat, userLng, destCentroid.lat, destCentroid.lng)
-      : null,
-  );
-  const distanceMiles = isCommutableDistance(rawTripMiles) ? rawTripMiles : null;
-  // EVERY value here is approximate and the visible text says so; the rule and
-  // its rationale live with the formatter (see ./jobCardDistance).
-  const distanceLabel = formatDistanceLabel(distanceMiles);
-  // The same figure without the typographic "~" — see the aria-label below.
-  const spokenDistance = distanceLabel?.replace(/^~/, "") ?? null;
-
-  // Driving-time estimate — the heuristic (JOB-022: MapKit Directions only on the job detail). Combined with the distance pill below to read "12 min ·
-  // 4.5 mi" instead of just distance, which is more useful for a helpr
-  // deciding whether a job is worth the drive.
-  const drivingMinutes = useDrivingTime(
-    userLat,
-    userLng,
-    destCentroid?.lat ?? null,
-    destCentroid?.lng ?? null,
-    distanceMiles,
-    // JOB-022: the card's drive time is the heuristic only (hidden below 430px anyway); no MapKit per card.
-    { precise: false },
-  );
-  const drivingLabel = formatDrivingLabel(drivingMinutes);
+  const trip = jobTrip(job, userLat != null && userLng != null ? { lat: userLat, lng: userLng } : null);
+  const rawTripMiles = trip?.miles ?? null;
+  // JFI-20: miles only. The bare "3 min" read as how long the job takes, and it was a guess the sheet's real route
+  // disagreed with; the drive time is on the sheet.
+  const distance = isCommutableDistance(rawTripMiles) ? tripLabel(job, trip) : null;
+  const distanceLabel = distance?.text ?? null;
 
   // How long the work takes — jobs.estimated_hours, collected on every post
   // and returned by BOTH feed sources (the `open_jobs_browse` view the
@@ -235,11 +204,7 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
         {row && (
           <JobQuietRow
             job={job} recommended={!!recommended} town={cityState} timeLabel={timeLabel}
-            distance={distanceLabel ? {
-              text: drivingLabel ? `${drivingLabel} · ${distanceLabel}` : distanceLabel,
-              // Spoken without the "~": screen readers say "tilde" or swallow it.
-              spoken: drivingLabel ? `Approximately ${drivingLabel} drive, ${spokenDistance} away` : `Approximately ${spokenDistance} away`,
-            } : null}
+            distance={distance}
             expiry={expiryText ? { text: expiryText, soon: isExpiringSoon } : null}
             price={price}
           />
@@ -345,18 +310,9 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
                   `shrink-0`, so it is still the city that gives. */}
               <span className="truncate font-sans min-w-[2.75rem]">{cityState}</span>
             </span>
-            {distanceLabel && (
+            {distance && (
               <span role="img"
-                // Spoken from the UNTILDED label: the visible "~" is a
-                // typographic mark for "approximately", and the word itself
-                // is already in this sentence. Screen readers variously
-                // announce "tilde" or swallow it, and neither is what the
-                // sighted reader gets.
-                aria-label={
-                  drivingLabel
-                    ? `Approximately ${drivingLabel} drive, ${spokenDistance} away`
-                    : `Approximately ${spokenDistance} away`
-                }
+                aria-label={rowPhrase(distance.spoken)}
                 className="inline-flex shrink-0 items-center gap-0.5 px-1.5 py-px rounded-full font-sans font-semibold whitespace-nowrap text-ds-9"
                 style={{
                   letterSpacing: "0.02em",
@@ -365,16 +321,6 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
                   border: "0.5px solid hsl(var(--burnt-sienna) / 0.22)",
                 }}
               >
-                {/* The drive-time half is hidden below 430px. Measured at 375
-                    with a radius on: this pill is ~80px wide with "32 min · ",
-                    and together with the date and either the clock or the
-                    countdown it left the city group 8px — "Denham Springs"
-                    rendered as a pin icon and nothing, "Gonzales" as "(".
-                    The miles alone are ~40px, and the miles are the number the
-                    radius filter is about; the minutes are on the sheet. */}
-                {drivingLabel && (
-                  <span className="hidden [@media(min-width:430px)]:inline">{drivingLabel} · </span>
-                )}
                 {distanceLabel}
               </span>
             )}

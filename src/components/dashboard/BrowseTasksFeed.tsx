@@ -14,7 +14,7 @@ import {
   RecommendedJobCardSkeleton,
 } from "@/components/ui/skeletons/JobCardSkeleton";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getCachedUserLocation } from "@/hooks/useUserLocation";
+import { viewerPoint } from "@/pages/home/viewerPoint";
 import { compareJobsBySortMode } from "@/lib/smartSort";
 import { useNotifyWhenWorkLands } from "@/hooks/useNotifyWhenWorkLands";
 import { useNotifyFromSignup } from "@/hooks/useNotifyFromSignup";
@@ -105,11 +105,7 @@ export function BrowseTasksFeed({
   // we never re-prompt just to render a distance pill. Passing primitives
   // down (not the full GeoState object) keeps SwipeableJobCard's memo
   // stable across unrelated dashboard re-renders.
-  const filterLoc = filters.userLoc?.status === "ready"
-    ? { lat: filters.userLoc.lat, lng: filters.userLoc.lng }
-    : null;
-  // FTU-0355: then the profile's own point (stored coordinates, signup ZIP or parish), so a first visit shows "~12 mi".
-  const fallbackLoc = filterLoc ?? getCachedUserLocation() ?? filters.profileLoc ?? null;
+  const fallbackLoc = viewerPoint(filters.userLoc, filters.profileLoc);
   const userLat = fallbackLoc?.lat ?? null;
   const userLng = fallbackLoc?.lng ?? null;
   const notifyWhenWorkLands = useNotifyWhenWorkLands();
@@ -376,7 +372,7 @@ export function BrowseTasksFeed({
         />
       </div>
       ) : savedOnly && (savedRead?.failed || visibleJobs.length === 0) ? (
-        <SavedOnlyState savedRead={savedRead} />
+        <SavedOnlyState savedRead={savedRead} hiddenByFilters={filters.hasOtherFilters && (filters.savedShownCount ?? 0) > 0} onClearFilters={filters.clearOtherFilters} />
       ) : filters.filteredJobs.length === 0 && hasNextPage && !loadError && !offline ? (
         <div className="px-4 py-6 flex justify-center" data-paging-for-matches="">
           <span className="text-ds-11 text-muted-foreground inline-flex items-center gap-2">
@@ -459,7 +455,7 @@ export function BrowseTasksFeed({
               )
             ) : (
               // Post a job + Notify me (and the under-18 grey-out, Q1586(c)).
-              <EmptyFeedActions onNotify={notifyWhenWorkLands} />
+              <EmptyFeedActions userId={user?.id} onNotify={notifyWhenWorkLands} />
             )
           }
         />
@@ -482,9 +478,8 @@ export function BrowseTasksFeed({
         const endCard = !showFullSkeleton && !hasNextPage && combinedVisible.length > 0 ? (() => {
           // Only a radius that RAN (A2-B5): before location is shared it keeps every job.
           const nearby = filters.nearbyApplied;
-          const miles = filters.nearbyMiles ?? 0;
-          // The next round rung, then "any distance" (clears the radius).
-          const next = miles < 5 ? 10 : miles < 10 ? 25 : miles < 25 ? 50 : null;
+          // The next choice in Filters, then "any distance" (clears the radius): the empty list's own rule.
+          const next = nextRadiusRung(filters.nearbyMiles ?? 0);
           return (
             <JobsEndCard
               userId={user?.id}

@@ -52,7 +52,7 @@ describe("Jobs categories live in Filters (owner 11-25)", () => {
     const feed = read("src/components/dashboard/BrowseTasksFeed.tsx");
     expect(feed).toContain("const narrowed = filters.hasFilters && !groupTitle;");
     // Not narrowed -> Post a job + Notify me (EmptyFeedActions), not "Clear filters".
-    expect(feed).toMatch(/narrowed \? \([\s\S]*?<EmptyFeedActions onNotify=\{notifyWhenWorkLands\} \/>/);
+    expect(feed).toMatch(/narrowed \? \([\s\S]*?<EmptyFeedActions userId=\{user\?\.id\} onNotify=\{notifyWhenWorkLands\} \/>/);
   });
 
   it("the phone header draws the filters-on chips under the tabs on Browse only, fed by the feed's own filter", () => {

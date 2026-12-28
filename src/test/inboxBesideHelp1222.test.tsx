@@ -4,7 +4,7 @@
  *
  * @mutate src/components/PageHeader.tsx | <HeaderInboxEntry /> | {null}
  * @mutate src/components/inbox/TopBarInbox.tsx | if (!user \|\| pathname.startsWith("/admin")) return null; | if (!user) return null;
- * @mutate src/components/PageHeader.tsx | const longTitleBelow = wrapTitle && !!titleActions | const longTitleBelow = false && !!titleActions
+ * @mutate src/components/PageHeader.tsx | const mayGoBelow = wrapTitle && !!titleActions | const mayGoBelow = false && !!titleActions
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";

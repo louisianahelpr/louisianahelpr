@@ -4,6 +4,7 @@ import { unwrap } from "@/lib/supabaseResult";
 import { jobSearchOr } from "@/lib/browseSearch";
 import { earlyAccessDelayMs } from "@/lib/earlyAccess";
 import { jobWhenRange } from "@/lib/jobWhenFilter";
+import { todayYmd } from "@/lib/jobDate";
 import { categoriesForFilter } from "@/lib/jobCategoryGroups";
 
 // True total of jobs matching the current Browse filters — NOT "how many
@@ -102,11 +103,8 @@ export async function fetchDashboardJobsCount(filters: DashboardJobsCountFilters
     appliedJobIds, blockedUserIds, dismissedJobIds, savedOnlyJobIds,
   } = filters;
   const now = new Date();
-  const todayLocalDate = (() => {
-    const m = String(now.getMonth() + 1).padStart(2, "0");
-    const d = String(now.getDate()).padStart(2, "0");
-    return `${now.getFullYear()}-${m}-${d}`;
-  })();
+  // Louisiana's day, as the list reads it (useDashboardFilters).
+  const todayLocalDate = todayYmd();
 
   // "Only saved jobs" with an empty set is a real answer, zero (see the in() below).
   if (savedOnlyJobIds !== null && savedOnlyJobIds.length === 0) return 0;
@@ -174,11 +172,12 @@ export async function fetchDashboardJobsCount(filters: DashboardJobsCountFilters
   if (maxBudget) query = query.lte("budget", parseFloat(maxBudget));
   if (urgentOnly) query = query.eq("is_urgent", true);
   if (boostedOnly) query = query.gt("boost_expires_at", now.toISOString());
-  if (searchQuery.trim()) {
+  const searchOr = jobSearchOr(searchQuery);
+  if (searchOr) {
     // Q2350: a quoted value, so a comma or ")" in the search cannot break the `.or()` list (src/lib/postgrestIlike.ts).
     // The category a job sits under matches too ("yard" counts "Yard work", A2-C22), and the town and parish on the
     // card (JOB-002), as the list does: /search's own predicate (jobSearchOr).
-    query = query.or(jobSearchOr(searchQuery));
+    query = query.or(searchOr);
   }
   if (expiresWithin) {
     const hoursMap: Record<string, number> = { "24h": 24, "3d": 72, "7d": 168 };

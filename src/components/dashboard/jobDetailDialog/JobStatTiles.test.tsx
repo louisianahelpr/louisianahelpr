@@ -46,11 +46,11 @@ function makeJob(overrides: Partial<EnrichedJob> = {}): EnrichedJob {
 
 function renderTiles(job: EnrichedJob) {
   const { container } = render(
-    <JobStatTiles job={job} distMilesForDriving={null} drivingLabel={null} />,
+    <JobStatTiles job={job} distanceText={null} drivingLabel={null} />,
   );
   const row = container.querySelector<HTMLElement>('[class*="grid-cols-"]');
   expect(row, "the compact meta row did not render").not.toBeNull();
-  const cols = Number(/grid-cols-(\d+)/.exec(row!.className)?.[1]);
+  const cols = Number(/(?:^|\s)(?:sm:)?grid-cols-(\d+)(?!.*grid-cols)/.exec(row!.className)?.[1]);
   return { row: row!, cols, cells: Array.from(row!.children) as HTMLElement[] };
 }
 
@@ -151,7 +151,7 @@ describe("JobStatTiles is mounted with a job that carries the flexible flag", ()
 
 // The exact line the owner photographed on 2026-09-19: two tiles laid into
 // three columns leaves the third one empty.
-// @mutate src/components/dashboard/jobDetailDialog/JobStatTiles.tsx | rowItems.length >= 4 ? "grid-cols-4" : rowItems.length === 3 ? "grid-cols-3" : "grid-cols-2" | rowItems.length === 4 ? "grid-cols-4" : "grid-cols-3"
+// @mutate src/components/dashboard/jobDetailDialog/JobStatTiles.tsx | rowItems.length >= 4 ? "grid-cols-2 sm:grid-cols-4" : rowItems.length === 3 ? "grid-cols-3" : "grid-cols-2" | rowItems.length === 4 ? "grid-cols-4" : "grid-cols-3"
 
 /**
  * Q1464: a booked crew a member left is re-listed for its free spot (Q1409).
@@ -160,21 +160,21 @@ describe("JobStatTiles is mounted with a job that carries the flexible flag", ()
  */
 describe("JobStatTiles — a re-listed crew's tile says its open spots (Q1464)", () => {
   it("a crew of 3 with 1 spot open reads '1 spot open', not '3 Helprs'", () => {
-    render(<JobStatTiles job={makeJob({ is_group_job: true, helpers_needed: 3, crew_spots_open: 1 })} distMilesForDriving={null} drivingLabel={null} />);
+    render(<JobStatTiles job={makeJob({ is_group_job: true, helpers_needed: 3, crew_spots_open: 1 })} distanceText={null} drivingLabel={null} />);
     expect(screen.getByText("1 spot open")).toBeTruthy();
     expect(screen.queryByText("3 Helprs")).toBeNull();
   });
 
   it("a staffing crew (every spot open) and an unknown count keep the size", () => {
-    render(<JobStatTiles job={makeJob({ is_group_job: true, helpers_needed: 3, crew_spots_open: 3 })} distMilesForDriving={null} drivingLabel={null} />);
+    render(<JobStatTiles job={makeJob({ is_group_job: true, helpers_needed: 3, crew_spots_open: 3 })} distanceText={null} drivingLabel={null} />);
     expect(screen.getByText("3 Helprs")).toBeTruthy();
     cleanup();
-    render(<JobStatTiles job={makeJob({ is_group_job: true, helpers_needed: 3, crew_spots_open: null })} distMilesForDriving={null} drivingLabel={null} />);
+    render(<JobStatTiles job={makeJob({ is_group_job: true, helpers_needed: 3, crew_spots_open: null })} distanceText={null} drivingLabel={null} />);
     expect(screen.getByText("3 Helprs")).toBeTruthy();
   });
 
   it("two spots open reads plural", () => {
-    render(<JobStatTiles job={makeJob({ is_group_job: true, helpers_needed: 4, crew_spots_open: 2 })} distMilesForDriving={null} drivingLabel={null} />);
+    render(<JobStatTiles job={makeJob({ is_group_job: true, helpers_needed: 4, crew_spots_open: 2 })} distanceText={null} drivingLabel={null} />);
     expect(screen.getByText("2 spots open")).toBeTruthy();
   });
 });
@@ -193,7 +193,7 @@ describe("A3-94: the deadline tile names whichever comes first, the start or the
 
   it("the listing closes days after the start: Starts · 17 hours left", () => {
     at();
-    render(<JobStatTiles job={makeJob({ date_needed: "2054-11-08", start_time: "09:00", expires_at: "2054-11-11T22:00:00Z" })} distMilesForDriving={null} drivingLabel={null} />);
+    render(<JobStatTiles job={makeJob({ date_needed: "2054-11-08", start_time: "09:00", expires_at: "2054-11-11T22:00:00Z" })} distanceText={null} drivingLabel={null} />);
     expect(screen.getByText("Starts")).toBeTruthy();
     expect(screen.queryByText("Closes")).toBeNull();
     expect(screen.getByText("17 hours left")).toBeTruthy();
@@ -201,7 +201,7 @@ describe("A3-94: the deadline tile names whichever comes first, the start or the
 
   it("the listing closes before the start: Closes, with its own time left", () => {
     at();
-    render(<JobStatTiles job={makeJob({ date_needed: "2054-11-20", start_time: "09:00", expires_at: "2054-11-08T22:00:00Z" })} distMilesForDriving={null} drivingLabel={null} />);
+    render(<JobStatTiles job={makeJob({ date_needed: "2054-11-20", start_time: "09:00", expires_at: "2054-11-08T22:00:00Z" })} distanceText={null} drivingLabel={null} />);
     expect(screen.getByText("Closes")).toBeTruthy();
     expect(screen.getByText("1 day left")).toBeTruthy();
   });
@@ -209,8 +209,12 @@ describe("A3-94: the deadline tile names whichever comes first, the start or the
 
 // JOB-519 (audit 1216): the crew tile says it's a crew and that the pay is split, not a bare "Helprs" / "3 Helprs".
 describe("JobStatTiles: the crew tile explains the split (JOB-519)", () => {
-  it("the crew tile says 'Pay is split' under the count", () => {
-    render(<JobStatTiles job={makeJob({ is_group_job: true, helpers_needed: 3, crew_spots_open: 3 })} distMilesForDriving={null} drivingLabel={null} />);
+  it("the crew tile tells the poster 'Pay is split', and a Helpr that the price is already their share (JFI-10)", () => {
+    render(<JobStatTiles job={makeJob({ is_group_job: true, helpers_needed: 3, crew_spots_open: 3 })} distanceText={null} drivingLabel={null} />);
+    expect(screen.getByText("Your share, 3 Helprs in all")).toBeTruthy();
+    expect(screen.queryByText("Pay is split")).toBeNull();
+    cleanup();
+    render(<JobStatTiles job={makeJob({ is_group_job: true, helpers_needed: 3, crew_spots_open: 3 })} distanceText={null} drivingLabel={null} viewerUserId="poster" />);
     expect(screen.getByText("3 Helprs")).toBeTruthy();
     expect(screen.getByText("Pay is split")).toBeTruthy();
   });

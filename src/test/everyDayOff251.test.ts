@@ -1,12 +1,15 @@
 import { afterEach, describe, it, expect, vi } from "vitest";
-import { everyDayOff } from "@/lib/jobDateWindow";
+import { jobFitsHours } from "@/lib/jobFitsHours";
 import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 
 /**
  * JOB-251: "Match my availability" hides a job only when every day it can be done is marked off.
- * @mutate src/lib/jobDateWindow.ts | const today = todayYmd(); | const today = new Date().toISOString().slice(0, 10);
- * @mutate src/lib/jobDateWindow.ts | if (!daysOff.includes(d)) return false; | if (!daysOff.includes(d)) return true;
+ * JFI-17: the weekly hours and the days off are one rule now (jobFitsHours); with no hours saved, only days off count.
+ * @mutate src/lib/jobDateWindow.ts | today: string = todayYmd() | today: string = new Date().toISOString().slice(0, 10)
+ * @mutate src/lib/jobFitsHours.ts | if (!job.date_needed) return true; | if (!job.date_needed) return false;
  */
+type Day = Parameters<typeof jobFitsHours>[0];
+const everyDayOff = (job: Day, daysOff: string[]) => !jobFitsHours(job, [], daysOff);
 describe("a job with a date window and the member's days off", () => {
   afterEach(() => vi.useRealTimers());
   const days = { date_needed: "2036-12-30", date_window_end: "2037-01-01" };

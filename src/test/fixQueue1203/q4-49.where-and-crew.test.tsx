@@ -47,28 +47,28 @@ const job = (over: Partial<EnrichedJob> = {}) => ({
 
 describe("FTU-0351 the job sheet says when the street address comes and that the map is approximate", () => {
   it("FTU-0351 a Helpr browsing (or a guest) is told the street address comes after they accept", () => {
-    render(<JobStatTiles job={job()} distMilesForDriving={null} drivingLabel={null} viewerUserId="helpr-1" />);
+    render(<JobStatTiles job={job()} distanceText={null} drivingLabel={null} viewerUserId="helpr-1" />);
     expect(screen.getByText(ADDR_LATER)).toBeInTheDocument();
     cleanup();
-    render(<JobStatTiles job={job()} distMilesForDriving={null} drivingLabel={null} viewerUserId={null} />);
+    render(<JobStatTiles job={job()} distanceText={null} drivingLabel={null} viewerUserId={null} />);
     expect(screen.getByText(ADDR_LATER)).toBeInTheDocument();
   });
 
   it("FTU-0351 the poster and the hired Helpr already have the address: no line", () => {
-    render(<JobStatTiles job={job()} distMilesForDriving={null} drivingLabel={null} viewerUserId="poster" />);
+    render(<JobStatTiles job={job()} distanceText={null} drivingLabel={null} viewerUserId="poster" />);
     expect(screen.queryByText(ADDR_LATER)).toBeNull();
     cleanup();
-    render(<JobStatTiles job={job({ helper_id: "helpr-1", status: "accepted" })} distMilesForDriving={null} drivingLabel={null} viewerUserId="helpr-1" />);
+    render(<JobStatTiles job={job({ helper_id: "helpr-1", status: "accepted" })} distanceText={null} drivingLabel={null} viewerUserId="helpr-1" />);
     expect(screen.queryByText(ADDR_LATER)).toBeNull();
   });
 
   it("FTU-0351 a crew member who already joined (no helper_id on a crew job) gets no 'after you accept' line", () => {
     const crew = job({ is_group_job: true, helpers_needed: 3, status: "accepted" });
-    render(<JobStatTiles job={crew} distMilesForDriving={null} drivingLabel={null} viewerUserId="crew-1" viewerOnCrew />);
+    render(<JobStatTiles job={crew} distanceText={null} drivingLabel={null} viewerUserId="crew-1" viewerOnCrew />);
     expect(screen.queryByText(ADDR_LATER)).toBeNull();
     cleanup();
     // Not on the crew yet: still told.
-    render(<JobStatTiles job={crew} distMilesForDriving={null} drivingLabel={null} viewerUserId="crew-1" viewerOnCrew={false} />);
+    render(<JobStatTiles job={crew} distanceText={null} drivingLabel={null} viewerUserId="crew-1" viewerOnCrew={false} />);
     expect(screen.getByText(ADDR_LATER)).toBeInTheDocument();
   });
 
@@ -96,7 +96,7 @@ describe("FTU-0351 the job sheet says when the street address comes and that the
   });
 
   it("FTU-0351 the map opened from Where carries an 'Approximate area' caption", () => {
-    const { container } = render(<JobStatTiles job={job()} distMilesForDriving={null} drivingLabel={null} viewerUserId="helpr-1" />);
+    const { container } = render(<JobStatTiles job={job()} distanceText={null} drivingLabel={null} viewerUserId="helpr-1" />);
     expect(container.querySelector("[data-approx-area]")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /^Where:/ }));
     expect(screen.getByTestId("map")).toBeInTheDocument();

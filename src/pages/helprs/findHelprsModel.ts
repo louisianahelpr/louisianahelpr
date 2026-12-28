@@ -40,7 +40,7 @@ export function directoryCardFacts(h: DirectoryHelpr, s: DirectoryStats | undefi
   const done = Number(s?.completed_jobs_as_helper ?? 0);
   const parish = h.parish?.trim() ? `${h.parish.trim()} Parish` : null;
   return {
-    name: h.full_name?.trim() || "A neighbor",
+    name: h.full_name?.trim() || w("pub.helprs.neighbor", "A neighbor"),
     place: h.town?.trim() || parish,
     // FTU-0204: the words in the reader's language ("New" stays the sentinel the page tests, drawn through pub.helprs.noReviews).
     rating: reviews > 0 && avg !== null && Number.isFinite(avg)

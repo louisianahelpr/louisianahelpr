@@ -3,7 +3,7 @@ import { ProgressiveJobList } from "@/components/dashboard/ProgressiveJobList";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import type { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { JobFeedCard, type JobCardCommonProps } from "@/components/dashboard/feedCards";
-import { QUIET_LINE, splitFartherAway } from "@/pages/home/fartherAwaySplit";
+import { quietLine, splitFartherAway } from "@/pages/home/fartherAwaySplit";
 
 /** The first screen on a phone stays jobs; the deliveries follow them. */
 const DELIVERIES_AFTER_JOBS = 4;
@@ -49,7 +49,7 @@ export function MainFeedSection({
   /**
    * Board 6: move jobs beyond 25 mi under a "Farther away" divider, and when
    * it is quiet near you (fewer than 5 within 25 mi) list the 25-50 mi jobs
-   * nearest first with their distance (fartherAwaySplit.ts). Only under the
+   * nearest first (fartherAwaySplit.ts). Only under the
    * default order with no distance filter: an explicit sort or a radius is
    * the viewer's own order, and the split would override it or widen it.
    */
@@ -60,7 +60,7 @@ export function MainFeedSection({
     () =>
       splitFarther
         ? splitFartherAway(jobs, userLat, userLng)
-        : { ordered: jobs, fartherFrom: null, label: null, quietFrom: null, distanceLabels: new Map<string, string>() },
+        : { ordered: jobs, fartherFrom: null, label: null, quietFrom: null },
     [jobs, splitFarther, userLat, userLng],
   );
   // Never under "Farther away" or "Quiet near you": those lines are about the jobs below them.
@@ -86,7 +86,6 @@ export function MainFeedSection({
           >
             {i === split.fartherFrom && split.label && <FartherAwayDivider label={split.label} />}
             {i === split.quietFrom && <QuietLine />}
-            {split.distanceLabels.has(job.id) && <AwayLabel label={split.distanceLabels.get(job.id)!} />}
             <JobFeedCard job={job} index={i} recommended={job.id === recommendedBadgeId} common={common} />
           </div>
           </>
@@ -101,12 +100,7 @@ export function MainFeedSection({
 /** "Farther away · 25–60 mi": a hairline rule either side of a small caps caption (board 6). */
 /** "Quiet near you" line above the first farther-out job: its own spacing, like the divider, so the row keeps the list pitch. */
 function QuietLine() {
-  return <p data-quiet-line="" className="pt-1 pb-2 text-ds-13 text-muted-foreground">{QUIET_LINE}</p>;
-}
-
-/** "25 mi away" over a farther-out job. */
-function AwayLabel({ label }: { label: string }) {
-  return <p data-away-label="" className="pb-1 text-ds-12 font-semibold text-muted-foreground">{label}</p>;
+  return <p data-quiet-line="" className="pt-1 pb-2 text-ds-13 text-muted-foreground">{quietLine()}</p>;
 }
 
 function FartherAwayDivider({ label }: { label: string }) {

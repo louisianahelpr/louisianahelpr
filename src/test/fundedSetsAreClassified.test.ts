@@ -90,6 +90,9 @@ const LISTED = [
   // Job visits (20261209235000): a Helpr may ask to see a listed job, a held card included (the same set apply_to_job
   // takes); no money moves, nothing is hired.
   "request_job_visit",
+  // JFI-26 (20261228061358): is a job open and hidden from the caller only by its license rule? The browse view's own set,
+  // a held card included; read only, one number.
+  "get_open_job_license_need",
   // the predicates themselves
   "job_payment_is_listed",
 ] as const;

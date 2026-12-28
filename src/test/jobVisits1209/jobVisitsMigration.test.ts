@@ -20,8 +20,8 @@
  * @mutate src/components/notificationPreferences/JobRemindersGroup.tsx |   "remind_job_visit",\n] as const; | ] as const;
  * @mutate supabase/migrations/20261209235000_job_visits.sql |   AFTER INSERT ON public.user_blocks | AFTER INSERT ON public.user_roles
  * @mutate supabase/migrations/20261209235000_job_visits.sql |                               AND NOT public.job_visit_pair_blocked(v_job.customer_id, v.helper_id)\n |
- * @mutate supabase/migrations/20261209235000_job_visits.sql |   IF v_job.created_at > public.early_access_cutoff() AND v_job.offered_to_helper_id IS DISTINCT FROM v_uid THEN | IF false THEN
- * @mutate supabase/migrations/20261209235000_job_visits.sql | WHERE v.job_id = v_job.id AND v.helper_id = v_uid) >= 2 THEN | WHERE v.job_id = v_job.id AND v.helper_id = v_uid) >= 20 THEN
+ * @mutate supabase/migrations/20261228061327_job_visits_before_the_job_and_not_after_a_no.sql |   IF v_job.created_at > public.early_access_cutoff() AND v_job.offered_to_helper_id IS DISTINCT FROM v_uid THEN | IF false THEN
+ * @mutate supabase/migrations/20261228061327_job_visits_before_the_job_and_not_after_a_no.sql | WHERE v.job_id = v_job.id AND v.helper_id = v_uid) >= 2 THEN | WHERE v.job_id = v_job.id AND v.helper_id = v_uid) >= 20 THEN
  * @mutate supabase/migrations/20261209235000_job_visits.sql | 'note', CASE WHEN v_poster THEN public.mask_guest_contact(v.note) ELSE v.note END, | 'note', v.note,
  * @mutate src/pages/jobs/jobPage/JobVisitSlot.tsx | const JobVisitPanel = lazy(() => import("@/components/jobs/jobVisits/JobVisitPanel")); | import JobVisitPanel from "@/components/jobs/jobVisits/JobVisitPanel";
  */

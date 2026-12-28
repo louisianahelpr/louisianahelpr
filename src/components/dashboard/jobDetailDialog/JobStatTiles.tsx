@@ -3,6 +3,7 @@ import { MapPin, Calendar, Clock, Timer, Users } from "lucide-react";
 import { getCity } from "@/lib/locationUtils";
 import { timeLeftInLang } from "@/lib/timeLeftInLang";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { rowPhrase } from "@/lib/i18n/language";
 import { differenceInHours } from "date-fns";
 import { jobDateMs, jobStartTimeLabel } from "@/lib/jobDate";
 import { jobStartDateTime } from "@/lib/dateUtils";
@@ -13,10 +14,13 @@ import { openCrewSpots } from "@/components/job-card/JobHelprsChip";
 import { listingDeadline } from "@/lib/listingDeadline";
 import { jobDayLabel } from "@/lib/jobDateWindow";
 import "@/lib/i18n/enJobWorking";
+import "@/lib/i18n/enJobsHelpr";
 
 interface JobStatTilesProps {
   job: EnrichedJob;
-  distMilesForDriving: number | null;
+  /** How far, in the words the Browse row prints (src/lib/jobDistance.ts), or null when it is not known. */
+  distanceText: string | null;
+  /** "17 min drive", from a real route. */
   drivingLabel: string | null;
   /** FTU-0351: who is reading. Not the poster and not the hired Helpr = they see the town, not the street. */
   viewerUserId?: string | null;
@@ -45,7 +49,7 @@ interface JobStatTilesProps {
    appears on the feed card, so they are new information that earns the
    space. The row stays >=44pt tall so Where/Date remain HIG-legal tap
    targets. */
-export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, viewerUserId, viewerOnCrew = false }: JobStatTilesProps) => {
+export const JobStatTiles = ({ job, distanceText, drivingLabel, viewerUserId, viewerOnCrew = false }: JobStatTilesProps) => {
   const [showMap, setShowMap] = useState(false);
   // FTU-0351 (fix queue 12-03 Q4-49): the sheet showed a town and a half-mile circle and said nothing about the
   // street. Anyone who is not the poster and not the hired Helpr is told when the street address comes.
@@ -87,19 +91,6 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, viewerUse
             !!startAt,
           );
         }
-        // Distance estimate when both helpr coords + parish centroid
-        // available. distMilesForDriving + drivingLabel are computed
-        // above (because useDrivingTime is a hook); we just compose
-        // the user-facing copy here.
-        const distMiles = distMilesForDriving;
-        const distOnly = distMiles != null
-          ? distMiles < 1 ? "less than 1 mi" : `~${Math.round(distMiles)} mi`
-          : null;
-        // Compose distance + driving time on one line when both are
-        // available: "12 min · ~4 mi". Falls back to either alone.
-        const distLabel = distOnly && drivingLabel
-          ? `${drivingLabel} · ${distOnly}`
-          : drivingLabel ?? distOnly;
         // A3-94 (audit 11-01): the listing's close can be days after the job starts (all 115 dated open jobs on
         // prod, read-only); a Helpr read "Closes · 4 days left" on work starting in 30 minutes. The tile names
         // whichever comes first: "Starts" (the job's start) or "Closes" (expires_at).
@@ -116,7 +107,8 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, viewerUse
         const tiles = [
           {
             Icon: MapPin,
-            label: "Where",
+            key: "where",
+            label: wordInLang("jh.tile.where", "Where"),
             // A job whose poster deleted their account is anonymised, not
             // removed (20260901033011), so it stands with no address. The tile
             // cannot be dropped the way Time/Closes are — the compact row is
@@ -124,7 +116,8 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, viewerUse
             // so it prints the same em dash the Date tile uses for a value it
             // hasn't got, and stops being a control: there is no pin to reveal.
             value: job.location ? getCity(job.location).replace(/,\s*LA\s*$/i, "") : "—",
-            sub: distLabel,
+            // JFI-11: two short lines. On one line the phone tile cut the miles off ("57 min drive · ~...").
+            sub: [drivingLabel, distanceText],
             href: null,
             onClick: job.location ? () => setShowMap((v) => !v) : undefined,
             expanded: job.location ? showMap : undefined,
@@ -132,10 +125,11 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, viewerUse
           },
           {
             Icon: Calendar,
-            label: "Date",
-            value: dateValid ? jobDayLabel(job) : "—",
+            key: "date",
+            label: wordInLang("jh.tile.date", "Date"),
+            value: dateValid ? rowPhrase(jobDayLabel(job)) : "—",
             // JOB-164: the Date tile is a link; say so, so it no longer looks like the plain Time tile beside it.
-            sub: calendarUrl ? wordInLang("jw.addToCalendar", "Add to calendar") : null,
+            sub: [calendarUrl ? wordInLang("jw.addToCalendar", "Add to calendar") : null],
             href: calendarUrl,
             onClick: undefined,
             expanded: undefined,
@@ -155,9 +149,10 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, viewerUse
           ...(timeLabel
             ? [{
                 Icon: Clock,
-                label: "Time",
-                value: timeLabel,
-                sub: null,
+                key: "time",
+                label: wordInLang("jh.tile.time", "Time"),
+                value: rowPhrase(timeLabel),
+                sub: [],
                 href: null,
                 onClick: undefined,
                 expanded: undefined,
@@ -178,12 +173,17 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, viewerUse
                 Icon: Users,
                 // JOB-519 (audit 1216): "Helprs" / "3 Helprs" didn't say the pay is split. The tile is a crew's now,
                 // with a short line under it (the tile truncates, so a long sentence would read "Pay is sp…").
-                label: "Crew",
+                key: "crew",
+                label: wordInLang("jh.tile.crew", "Crew"),
                 // A bare number reads fine next to "Abbeville"/"Sat, Aug 29"
                 // (both nouns), but a bare "3" answers no visible question —
                 // the word makes it self-contained.
-                value: open != null ? `${open} spot${open === 1 ? "" : "s"} open` : `${job.helpers_needed} Helprs`,
-                sub: wordInLang("jh.crew.sub", "Pay is split"),
+                value: open != null ? rowPhrase(`${open} spot${open === 1 ? "" : "s"} open`) : `${job.helpers_needed} Helprs`,
+                // JFI-10: the price above is already one Helpr's share, so "Pay is split" read as split again. The poster
+                // sees the whole price, so theirs still says it is split.
+                sub: [viewerUserId && viewerUserId === job.customer_id
+                  ? wordInLang("jh.crew.sub", "Pay is split")
+                  : wordInLang("jh.crew.yourShare", `Your share, ${job.helpers_needed} Helprs in all`, { n: job.helpers_needed ?? 0 })],
                 href: null,
                 onClick: undefined,
                 expanded: undefined,
@@ -204,10 +204,11 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, viewerUse
           ...(deadline
             ? [{
                 Icon: Timer,
+                key: "deadline",
                 // Audit 11-30 High #4: "Cierra · en 6 días" for a Spanish reader (English as written).
                 label: startsFirst ? wordInLang("jh.dl.starts", "Starts") : wordInLang("jh.dl.closes", "Closes"),
                 value: timeLeftInLang(deadline),
-                sub: null,
+                sub: [],
                 href: null,
                 onClick: undefined,
                 expanded: undefined,
@@ -217,9 +218,8 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, viewerUse
         ];
         // Where / Date / Time / Crew are the compact row; the optional
         // Estimated / Closes entries stay as tiles below it.
-        const ROW_LABELS = ["Where", "Date", "Time", "Crew"];
-        const rowItems = tiles.filter((t) => ROW_LABELS.includes(t.label));
-        const tileItems = tiles.filter((t) => !ROW_LABELS.includes(t.label));
+        const rowItems = tiles.filter((t) => t.key !== "deadline");
+        const tileItems = tiles.filter((t) => t.key === "deadline");
 
         // Four SEPARATE cells, not one bar with dividers (owner, via the
         // job-dialog mockup: "it should be basically identical to this") —
@@ -236,13 +236,14 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, viewerUse
         // photographed on 2026-09-19. Deriving the count instead of listing it
         // is what makes a future optional tile safe to add.
         const gridCols =
-          rowItems.length >= 4 ? "grid-cols-4" : rowItems.length === 3 ? "grid-cols-3" : "grid-cols-2";
+          // JFI-11: four tiles in one row left about 60px each at 320, so on a phone they are two to a row.
+          rowItems.length >= 4 ? "grid-cols-2 sm:grid-cols-4" : rowItems.length === 3 ? "grid-cols-3" : "grid-cols-2";
         const compactRow = (
           <div
             key="compact-meta"
             className={`grid gap-1.5 ${gridCols}`}
           >
-            {rowItems.map(({ Icon, label, value, sub, href, onClick, expanded }) => {
+            {rowItems.map(({ key, Icon, label, value, sub, href, onClick, expanded }) => {
               const Wrapper: ElementType = href ? "a" : onClick ? "button" : "div";
               // `type` is the button literal union, not a bare string — a
               // widened `string` here fails to satisfy <button>'s prop type.
@@ -253,7 +254,7 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, viewerUse
                 : {};
               return (
                 <Wrapper
-                  key={label}
+                  key={key}
                   {...wrapperProps}
                   aria-label={href || onClick ? `${label}: ${value}` : undefined}
                   // Spec v2 rebuild (audit 2026-10-21): a flat --subtle tile with an
@@ -267,19 +268,21 @@ export const JobStatTiles = ({ job, distMilesForDriving, drivingLabel, viewerUse
                   />
                   <span
                     // Design audit 11-17 #11: 12 px read small on the desktop sheet; 14 px from 640px.
-                    className="font-sans font-semibold text-ds-12 sm:text-ds-14 leading-tight tracking-tight truncate max-w-full"
+                    className="font-sans font-semibold text-ds-12 sm:text-ds-14 leading-tight tracking-tight max-w-full [overflow-wrap:anywhere]"
                     style={{ color: "hsl(var(--ink-deep))" }}
                   >
                     {value}
                   </span>
-                  {sub && (
+                  {/* Words wrap and are never cut, at any width, language or text size. */}
+                  {sub.filter(Boolean).map((line) => (
                     <span
-                      className="font-sans text-ds-10 sm:text-ds-12 truncate max-w-full"
+                      key={line}
+                      className="font-sans text-ds-10 sm:text-ds-12 leading-tight max-w-full [overflow-wrap:anywhere]"
                       style={{ color: "hsl(var(--olivewood) / 0.8)" }}
                     >
-                      {sub}
+                      {line}
                     </span>
-                  )}
+                  ))}
                 </Wrapper>
               );
             })}

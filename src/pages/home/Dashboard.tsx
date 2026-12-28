@@ -307,9 +307,6 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
      other line above to save space"). The search still opens in place, leftward, out of the cluster. */
   const desktopBrowseEnd = isWebDesktop ? (
     <div ref={desktopStripRef} data-feed-strip="" className="flex items-center gap-1 shrink-0 pb-0.5">
-      {/* FTU-0357: what is ON shows here on desktop too ("Saved ×"), so a narrowed list says why. */}
-      <JobActiveFilters filters={filters} savedOn={savedOnly} onClearSaved={toggleSavedOnly}
-        category={filters.selectedCategory} onClearCategory={() => filters.setSelectedCategory(null)} />
       {filters.searchOpen && (
         <BrowseSearchBar filters={filters} className="ml-auto" />
       )}
@@ -333,6 +330,15 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
     <SectionSearchBar noun="jobs" home="/jobs" value={filters.searchQuery} onChange={filters.setSearchQuery}
       filter={<BrowseFiltersButton filters={filters} filtersButtonRef={filtersButtonRef} />} />
   );
+
+  /* FTU-0357: what is ON shows on desktop too ("Saved ×"), so a narrowed list says why. JFI-03: on its own row above the
+     list, as on the phone. In the tabs row a few chips covered Posted and Working and could not be pressed past. */
+  const desktopBrowseChips = isWebDesktop && !wantsQuotes ? (
+    <div data-browse-filters-row="" className="px-4 pt-2 empty:hidden">
+      <JobActiveFilters filters={filters} savedOn={savedOnly} onClearSaved={toggleSavedOnly}
+        category={filters.selectedCategory} onClearCategory={() => filters.setSelectedCategory(null)} />
+    </div>
+  ) : null;
 
   /* Phone row 2: owner 11-25 ("move the category chips into the filter bc they take up too much space here") took the
      category chip row off Browse; Category is the Filters sheet's first section. What is ON shows here as small
@@ -480,6 +486,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
                     onClearAllFilters={() => scrollFeedToTop(containerRef.current)}
                   />
 
+                  {desktopBrowseChips}
                   <WantsQuotesSlot active={wantsQuotes} onShowAllJobs={showAllJobs}>
                   <BrowseTasksFeed
                     view={isWebDesktop ? "list" : view}

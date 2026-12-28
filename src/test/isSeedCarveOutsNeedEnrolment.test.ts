@@ -289,6 +289,8 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   get_parish_activity: "hides",
   get_fair_price_hint: "hides", // 20261120205106 (owner 11-20 ease batch): seed jobs, test and seed accounts never set a real range
   get_public_open_jobs: "hides",
+  // JFI-26: "this job is for licensed pros" is never said about a test job.
+  get_open_job_license_need: "hides",
   get_public_profile_reviews: "hides",
   get_public_profile_stats: "hides",
   helpr_job_after_photos: "hides", // 20261105172514 (share-profile H4): a seed or test job's photos never reach a public page

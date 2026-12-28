@@ -102,7 +102,7 @@ function useJobHits(q: string, userId: string | null) {
       // search finds what Browse lists. Your own posts are left out, as Browse leaves them out
       // (useDashboardJobsCount), so "See all N jobs" opens a list of the same size.
       const browseQuery = (columns: string) => {
-        let query = supabase.from("open_jobs_browse").select(columns, { count: "exact" }).or(jobSearchOr(q));
+        let query = supabase.from("open_jobs_browse").select(columns, { count: "exact" }).or(jobSearchOr(q) ?? "id.is.null");
         if (userId) query = query.neq("customer_id", userId);
         if (blocked.length) query = query.not("customer_id", "in", `(${blocked.join(",")})`);
         return query.order("created_at", { ascending: false }).limit(MAX_ROWS);

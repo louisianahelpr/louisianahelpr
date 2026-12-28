@@ -24103,6 +24103,11 @@ export type Database = {
         Returns: string
       }
       open_job_has_photo: { Args: { p_job_id: string }; Returns: boolean }
+      get_open_job_license_need: { Args: { p_job_id: string }; Returns: number }
+      job_search_hits: { Args: { p_patterns: string[]; p_title: string; p_description: string; p_category: string; p_location: string; p_parish: string }; Returns: boolean }
+      job_search_loose: { Args: { p_word: string }; Returns: string }
+      job_search_patterns: { Args: { p_query: string }; Returns: string[] }
+      job_search_stem: { Args: { p_word: string }; Returns: string }
       ops_alert_apply: {
         Args: {
           p_sample?: string

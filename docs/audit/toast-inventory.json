@@ -1,25 +1,25 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1462,
-    "files": 443,
-    "rendering": 1393,
-    "suppressedByPolicy": 69,
+    "calls": 1460,
+    "files": 442,
+    "rendering": 1390,
+    "suppressedByPolicy": 70,
     "byKind": {
-      "confirmConsequential": 66,
+      "confirmConsequential": 65,
       "errorToast": 13,
       "successToast": 8,
       "toast": 332,
-      "toast.error": 933,
+      "toast.error": 931,
       "toast.loading": 1,
       "toast.message": 1,
-      "toast.success": 78,
+      "toast.success": 79,
       "toast.warning": 30
     },
     "copyPiecesByForm": {
-      "literal": 277,
+      "literal": 273,
       "template": 68,
-      "dynamic": 1178,
+      "dynamic": 1180,
       "jsx": 1
     }
   },
@@ -6552,7 +6552,7 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 115,
+      "line": 114,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6562,7 +6562,7 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 208,
+      "line": 207,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -6590,7 +6590,7 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 216,
+      "line": 215,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6600,7 +6600,7 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 218,
+      "line": 217,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6610,7 +6610,7 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 286,
+      "line": 274,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6620,7 +6620,7 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 290,
+      "line": 278,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6656,7 +6656,7 @@
     },
     {
       "file": "src/components/dashboard/BrowseTasksFeed.tsx",
-      "line": 328,
+      "line": 324,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15506,16 +15506,6 @@
       "renders": true
     },
     {
-      "file": "src/components/jobs/JobPhotoAsk.tsx",
-      "line": 28,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "jobPhotoChoiceRefusal(e) ?? userFacingError(e, t(\"jw.photoAsk.failed\"))"
-      },
-      "renders": true
-    },
-    {
       "file": "src/components/jobs/MissedReturnSheet.tsx",
       "line": 52,
       "kind": "toast.error",
@@ -15554,7 +15544,7 @@
     },
     {
       "file": "src/components/jobs/jobVisits/JobVisitPanel.tsx",
-      "line": 69,
+      "line": 71,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -15564,7 +15554,7 @@
     },
     {
       "file": "src/components/jobs/jobVisits/JobVisitPanel.tsx",
-      "line": 73,
+      "line": 75,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15574,7 +15564,7 @@
     },
     {
       "file": "src/components/jobs/jobVisits/JobVisitPanel.tsx",
-      "line": 124,
+      "line": 127,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -15584,7 +15574,7 @@
     },
     {
       "file": "src/components/jobs/jobVisits/JobVisitPanel.tsx",
-      "line": 237,
+      "line": 244,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -16482,7 +16472,7 @@
     },
     {
       "file": "src/components/profile/AvailabilityTab.tsx",
-      "line": 277,
+      "line": 280,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16535,7 +16525,7 @@
     },
     {
       "file": "src/components/profile/AvailabilityTab.tsx",
-      "line": 299,
+      "line": 302,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17043,7 +17033,7 @@
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
-        "text": "t(email ? \"sec.checkInbox\" : \"sec.checkInboxFirst\", { email: waitingFor })",
+        "text": "t(\"sec.checkInbox\", { email: waitingFor })",
         "from": "src/lib/i18n/language.ts",
         "branches": [
           {
@@ -17203,11 +17193,11 @@
     },
     {
       "file": "src/components/profile/SecurityTab.tsx",
-      "line": 143,
+      "line": 154,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
-        "text": "t(email ? \"sec.checkInbox\" : \"sec.checkInboxFirst\", { email: trimmed })",
+        "text": "t(\"sec.checkInbox\", { email: trimmed })",
         "from": "src/lib/i18n/language.ts",
         "branches": [
           {
@@ -17855,11 +17845,11 @@
     },
     {
       "file": "src/components/profile/publicProfile/PublicJobPhotos.tsx",
-      "line": 82,
+      "line": 77,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(e, t(\"yp.pick.failed\"))"
+        "text": "userFacingError(e, \"Couldn’t change that photo on your page. Try again.\")"
       },
       "renders": true
     },
@@ -23103,7 +23093,7 @@
     },
     {
       "file": "src/components/support/SupportForm.tsx",
-      "line": 203,
+      "line": 200,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -23406,41 +23396,213 @@
     },
     {
       "file": "src/hooks/useNotifyWhenWorkLands.ts",
-      "line": 44,
+      "line": 45,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Couldn’t save that. Try again."
+        "form": "dynamic",
+        "text": "wordInLang(\"jh.nt.saveFailed\", \"Couldn’t save that. Try again.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(english, vars)",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? fill(english, vars) : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(english, vars)",
+                "from": "src/lib/i18n/language.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/hooks/useNotifyWhenWorkLands.ts",
-      "line": 64,
+      "line": 65,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Job alerts are on. We'll tell you when new jobs are posted."
+        "form": "dynamic",
+        "text": "wordInLang(\"jh.nt.on\", \"Job alerts are on. We'll tell you when new jobs are posted.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(english, vars)",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? fill(english, vars) : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(english, vars)",
+                "from": "src/lib/i18n/language.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/hooks/useNotifyWhenWorkLands.ts",
-      "line": 68,
+      "line": 69,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Job alerts are on. You can allow notifications on this device later."
+        "form": "dynamic",
+        "text": "wordInLang(\"jh.nt.later\", \"Job alerts are on. You can allow notifications on this device later.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(english, vars)",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? fill(english, vars) : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(english, vars)",
+                "from": "src/lib/i18n/language.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/hooks/useNotifyWhenWorkLands.ts",
-      "line": 70,
+      "line": 71,
       "kind": "toast.warning",
       "title": {
-        "form": "literal",
-        "text": "Job alerts are on, but this device isn’t allowed to notify you. Turn on notifications for Helpr in Settings."
+        "form": "dynamic",
+        "text": "wordInLang(\"jh.nt.blocked\", \"Job alerts are on, but this device isn’t allowed to notify you. Turn on notifications for Helpr in Settings.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(english, vars)",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? fill(english, vars) : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(english, vars)",
+                "from": "src/lib/i18n/language.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -24472,7 +24634,7 @@
     },
     {
       "file": "src/pages/auth/ResetPassword.tsx",
-      "line": 216,
+      "line": 210,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24482,7 +24644,7 @@
     },
     {
       "file": "src/pages/auth/ResetPassword.tsx",
-      "line": 228,
+      "line": 222,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24542,27 +24704,7 @@
     },
     {
       "file": "src/pages/auth/Signup.tsx",
-      "line": 296,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "saysAccountExists(why) ? why : `${why} ${nextMessage}`",
-        "branches": [
-          {
-            "form": "dynamic",
-            "text": "why"
-          },
-          {
-            "form": "template",
-            "text": "${why} ${nextMessage}"
-          }
-        ]
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/auth/Signup.tsx",
-      "line": 317,
+      "line": 310,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24572,7 +24714,7 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 238,
+      "line": 225,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24632,7 +24774,7 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 244,
+      "line": 231,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24642,7 +24784,7 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 252,
+      "line": 239,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24695,8 +24837,8 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 317,
-      "kind": "confirmConsequential",
+      "line": 302,
+      "kind": "toast.success",
       "title": {
         "form": "dynamic",
         "text": "isInNativeApp() ? wl(\"fd.pend.confirmedInApp\", \"Email confirmed. You’re logged in.\") : wl(\"fd.pend.confirmedHere\", \"Email confirmed. You’re logged in here. Started in the Louisiana Helpr app or another window? Open it and tap Log in.\")",
@@ -24797,7 +24939,7 @@
           }
         ]
       },
-      "renders": true
+      "renders": false
     },
     {
       "file": "src/pages/auth/completeProfile/CompleteProfileAvatar.tsx",
@@ -24975,7 +25117,7 @@
     },
     {
       "file": "src/pages/home/homeDashboard/GetStartedGuide.tsx",
-      "line": 258,
+      "line": 256,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -25582,7 +25724,7 @@
     },
     {
       "file": "src/pages/home/useDetailJob.ts",
-      "line": 134,
+      "line": 168,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -25635,7 +25777,7 @@
     },
     {
       "file": "src/pages/home/useDetailJob.ts",
-      "line": 139,
+      "line": 173,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -25895,7 +26037,7 @@
     },
     {
       "file": "src/pages/info/giftGuides/fun/GiftPlanner.tsx",
-      "line": 92,
+      "line": 91,
       "kind": "successToast",
       "title": {
         "form": "dynamic",
@@ -25905,7 +26047,7 @@
     },
     {
       "file": "src/pages/info/giftGuides/fun/GiftPlanner.tsx",
-      "line": 96,
+      "line": 95,
       "kind": "successToast",
       "title": {
         "form": "dynamic",
@@ -25988,7 +26130,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 185,
+      "line": 187,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -26041,7 +26183,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 186,
+      "line": 188,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -26094,7 +26236,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 193,
+      "line": 195,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -26111,7 +26253,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 194,
+      "line": 196,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26121,7 +26263,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 202,
+      "line": 204,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26131,7 +26273,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 215,
+      "line": 217,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26141,7 +26283,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 235,
+      "line": 237,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26151,7 +26293,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 244,
+      "line": 246,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -26161,7 +26303,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 256,
+      "line": 258,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -26895,7 +27037,7 @@
     },
     {
       "file": "src/pages/messages/Messages.tsx",
-      "line": 346,
+      "line": 350,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -26949,7 +27091,7 @@
     },
     {
       "file": "src/pages/messages/Messages.tsx",
-      "line": 386,
+      "line": 390,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -26976,7 +27118,7 @@
     },
     {
       "file": "src/pages/messages/Messages.tsx",
-      "line": 396,
+      "line": 400,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -30476,7 +30618,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 222,
+      "line": 221,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -30486,7 +30628,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 272,
+      "line": 271,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -30506,7 +30648,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 292,
+      "line": 291,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -30516,7 +30658,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 300,
+      "line": 299,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -30542,7 +30684,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 309,
+      "line": 308,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -30552,7 +30694,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 503,
+      "line": 499,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

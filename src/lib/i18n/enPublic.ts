@@ -468,6 +468,18 @@ export const enPublic = {
   "pub.offerBanner.bodyUntilStart": "They’ll have until it starts ({when}) to accept before this job opens to all Helprs.",
   "pub.offerBanner.cancel": "Stop offering this job to {name}",
   "pub.offerBanner.firstLook": "Time to accept",
+  // Jobs find audit 12-27 (JFI).
+  "pub.fact.Visits": "Visits",
+  "pub.fact.Crew": "Crew",
+  "pub.job.payVisit": "What you take home for each visit.",
+  "pub.job.payShare": "Your share of a job for {n} Helprs.",
+  "pub.job.payVisitShare": "Your share for each visit. {n} Helprs in all.",
+  "pub.job.licensedTitle": "This job is for licensed pros",
+  "pub.job.licensedBody": "It's open, but only Helprs with a checked license can see it and apply. Have one? Add it to your profile.",
+  "pub.job.insuredTitle": "This job is for licensed and insured pros",
+  "pub.job.insuredBody": "It's open, but only Helprs with a checked license and insurance can see it and apply. Have both? Add them to your profile.",
+  "pub.job.addLicense": "Add a license",
+  "pub.helprs.neighbor": "A neighbor",
 } as const;
 
 addEnglish(enPublic);

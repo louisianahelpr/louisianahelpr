@@ -128,4 +128,6 @@ export const esYourPage: Record<keyof typeof enYourPage, string> = {
   "yp.pick.checkYes": "Está bien, usarla",
   "yp.pick.checkNo": "No usarla",
   "yp.pick.failed": "No se pudo cambiar esa foto en su página. Inténtelo de nuevo.",
+  // Jobs find audit 12-27 (JFI).
+  "yp.photosFromJobs": "Fotos de trabajos",
 };

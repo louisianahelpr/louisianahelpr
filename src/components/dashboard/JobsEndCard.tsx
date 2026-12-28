@@ -31,6 +31,19 @@ export function jobsEndCardSays(o: { nearby: boolean; narrowed: boolean; signedI
 
 const alertsKey = (userId: string | undefined) => ["jobs-end-alert-prefs", userId] as const;
 
+/** The member's own two alert switches, read once for the list's end and the empty list (JFI-19). */
+export function useJobAlertPrefs(userId: string | undefined) {
+  const qc = useQueryClient();
+  const { data } = useQuery({
+    queryKey: alertsKey(userId),
+    enabled: !!userId,
+    staleTime: 60_000,
+    queryFn: async (): Promise<AlertPrefs> =>
+      unwrap(await supabase.from("notification_preferences").select("job_matches, push_enabled").eq("user_id", userId!).maybeSingle()) ?? null,
+  });
+  return { prefs: data, refresh: () => qc.invalidateQueries({ queryKey: alertsKey(userId) }) };
+}
+
 /**
  * The end of a member's Jobs list. It mounts only at the end of a list, so its one small read is never on a longer first
  * screen. D-053 (owner 12-22): the same quiet end the signed-out list has (GuestListEnd), one "Get job alerts" button
@@ -48,16 +61,9 @@ export function JobsEndCard({ userId, nearby, narrowed, onWiden, widenLabel, onA
   widenLabel?: string;
   onAlerts: () => Promise<void>;
 }) {
-  const qc = useQueryClient();
-  const { data } = useQuery({
-    queryKey: alertsKey(userId),
-    enabled: !!userId,
-    staleTime: 60_000,
-    queryFn: async (): Promise<AlertPrefs> =>
-      unwrap(await supabase.from("notification_preferences").select("job_matches, push_enabled").eq("user_id", userId!).maybeSingle()) ?? null,
-  });
-  const says = jobsEndCardSays({ nearby, narrowed, signedIn: !!userId, prefs: data });
-  const alerts = () => void onAlerts().then(() => qc.invalidateQueries({ queryKey: alertsKey(userId) }));
+  const { prefs, refresh } = useJobAlertPrefs(userId);
+  const says = jobsEndCardSays({ nearby, narrowed, signedIn: !!userId, prefs });
+  const alerts = () => void onAlerts().then(refresh);
   return (
     <div data-testid="browse-end-card" className="flex flex-col items-center gap-2 px-4 pb-6 pt-8 text-center">
       {/* JOB-018: Browse leaves out the viewer's own jobs, so a new poster scrolling to check theirs went live never

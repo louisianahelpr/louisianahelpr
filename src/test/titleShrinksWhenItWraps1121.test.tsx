@@ -4,7 +4,7 @@
  * line at the large size sets `page-title-wraps`, which index.css sets at the long-title size on a phone.
  *
  * @mutate src/components/header/useTitleShrinksWhenItWraps.ts |       el.classList.toggle(TITLE_WRAPS_CLASS, wraps); |       void wraps;
- * @mutate src/components/PageHeader.tsx | <h1 ref={titleRef} className= | <h1 className=
+ * @mutate src/components/PageHeader.tsx | titleRef.current = el; |
  * @mutate src/index.css |   [data-app-page-scroll] h1.text-page-title.page-title-wraps,\n |
  */
 import { afterEach, describe, expect, it, vi } from "vitest";

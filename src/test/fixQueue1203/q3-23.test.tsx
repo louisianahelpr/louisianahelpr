@@ -17,7 +17,7 @@
  * @mutate src/components/job-card/PaymentHeldDialog.tsx |       detail: idCheckOn\n | detail: true\n
  * @mutate src/components/job-card/PaymentHeldDialog.tsx |       label: wordInLang("jw.hired.paid", "You get paid"), |       label: "You get paid",
  * @mutate src/pages/info/helpCenter/helpCenterContentEs.ts | horas antes del inicio${helpIdOn() ? ", cuando su identificación ya esté verificada" : ""}. | horas antes del inicio, cuando su identificación ya esté verificada.
- * @mutate src/components/dashboard/EmptyFeedActions.tsx | secondary={{ label: wordInLang("jh.empty.notifyWhenLands", "Get job alerts"), | secondary={{ label: "Notify me when one lands",
+ * @mutate src/components/dashboard/EmptyFeedActions.tsx | secondary={askForAlerts ? { label: wordInLang("jh.empty.notifyWhenLands", "Get job alerts"), | secondary={askForAlerts ? { label: "Notify me when one lands",
  * @mutate src/components/reviewPanel/reviewLiveNow.ts | wordInLang("rv.sentHeld", "Review sent. They'll see it once they review you too, or in 14 days.") | "Review sent. They'll see it once they review you too, or in 14 days."
  * @mutate src/lib/helpSuggestions.ts | helpQuestionAnchor("Finding Work", 1) | helpQuestionAnchor("Finding Work", 0)
  * @mutate src/components/job-card/ActivityOfferDialogs.tsx | { actions.hiredPayout?.close(); actions.setPaymentHeldSide("helpr"); } | { actions.hiredPayout?.close(); }
@@ -26,6 +26,7 @@
  * @mutate src/components/tracker/jobNextStep.ts |     if (o.noShowRepostedOn != null && o.noShowStartPassed) return | if (false) return
  * @mutate src/components/reviewPanel/ReviewQuestionCard.tsx |         placeholder={wordInLang("rv.placeholderPublic", "Add a few words (shown on their profile)")} |         placeholder="Add a few words (optional)"
  */
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -222,13 +223,13 @@ describe("FTU-0249 / FTU-0337 / FTU-1131: the empty Posted and Working tabs", ()
 
   it("FTU-1131 (review): the Jobs feed's empty buttons read Spanish in Spanish, with no English left", async () => {
     await act(async () => { setLang("es"); await ensureLangLoaded(); });
-    wrap(<EmptyFeedActions onNotify={vi.fn()} />);
+    wrap(<QueryClientProvider client={new QueryClient()}><EmptyFeedActions userId={undefined} onNotify={async () => {}} /></QueryClientProvider>);
     expect(screen.getByRole("button", { name: "Publicar un trabajo" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Recibir avisos de trabajos/ })).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/Post a job|Get job alerts/);
     cleanup();
     __resetLangForTests();
-    wrap(<EmptyFeedActions onNotify={vi.fn()} />);
+    wrap(<QueryClientProvider client={new QueryClient()}><EmptyFeedActions userId={undefined} onNotify={async () => {}} /></QueryClientProvider>);
     expect(screen.getByRole("button", { name: "Post a job" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Get job alerts/ })).toBeTruthy();
   });

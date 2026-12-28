@@ -2,8 +2,9 @@
  * BUY-49: a Declutter distance alert measured from the profile, while Browse measures from the device or ZIP. Behaviour
  * of the sender: src/test/pglite/savedSearchKeepsItsOrigin.pglite.mjs.
  *
- * @mutate supabase/migrations/20261221202003_saved_search_jobs_measure_from_origin.sql |                OR (COALESCE(s.origin_lat, p.latitude) IS NOT NULL AND COALESCE(s.origin_lng, p.longitude) IS NOT NULL\n                    AND public.miles_between(COALESCE(s.origin_lat, p.latitude), | OR (p.latitude IS NOT NULL AND p.longitude IS NOT NULL\n                    AND public.miles_between(p.latitude,
+ * @mutate supabase/migrations/20261228061304_saved_searches_match_every_word.sql |                OR (COALESCE(s.origin_lat, p.latitude) IS NOT NULL AND COALESCE(s.origin_lng, p.longitude) IS NOT NULL\n                    AND public.miles_between(COALESCE(s.origin_lat, p.latitude), | OR (p.latitude IS NOT NULL AND p.longitude IS NOT NULL\n                    AND public.miles_between(p.latitude,
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | radiusMiles: from ? maxMiles : null, origin: from ?? null, extras | radiusMiles: from ? maxMiles : null, extras
+ * @mutate src/lib/savedSearches.ts | const SAVED_QUERY_MAX = 200; | const SAVED_QUERY_MAX = 20000;
  * @mutate src/lib/savedSearches.ts |   const origin = d.origin && d.radiusMiles ? |   const origin = false ?
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -40,6 +41,14 @@ describe("a saved search keeps where it measured from", () => {
     expect(h.inserts[0]).toMatchObject({ radius_miles: 25, origin_lat: 30.22, origin_lng: -92.02 });
     await createSavedSearch("u", { ...draft, radiusMiles: null, origin: { lat: 30.2241, lng: -92.0198 } }, true);
     expect(h.inserts[1]).not.toHaveProperty("origin_lat");
+  });
+
+  it("a search is saved by its first 200 characters, whole ones, the most the database keeps", async () => {
+    await createSavedSearch("u", { ...draft, query: "\u{1F600}".repeat(300), radiusMiles: null }, true);
+    expect(h.inserts[0].query).toBe("\u{1F600}".repeat(200));
+    await createSavedSearch("u", { ...draft, query: "  ", radiusMiles: null }, true);
+    expect(h.inserts[1].query).toBeNull();
+    expect(readFileSync(join(process.cwd(), "supabase/migrations/20261228061304_saved_searches_match_every_word.sql"), "utf8")).toContain("char_length(query) <= 200)");
   });
 
   it("a database not yet deployed still saves the search, without the origin", async () => {

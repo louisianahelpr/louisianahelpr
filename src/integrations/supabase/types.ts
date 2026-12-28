@@ -18750,6 +18750,7 @@ export type Database = {
         Returns: string
       }
       is_fake_special_message: { Args: { p_content: string }; Returns: boolean }
+      job_place_label: { Args: { p_location: string; p_parish?: string }; Returns: string }
       owner_alert_text: {
         Args: { p_key: string; p_kind: string }
         Returns: boolean

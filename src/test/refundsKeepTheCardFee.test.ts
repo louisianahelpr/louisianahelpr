@@ -838,7 +838,8 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // SELLER's new order chat. STABLE (no write allowed), SELECTs only: declutter_refunds and declutter_hand_refunds are
       // read in an EXISTS solely to HIDE the town once any refund is pending or done; it returns text, never an amount,
       // records no refund and decides no fee.
-      declutter_order_buyer_town: "20261212054844_declutter_seller_checks_and_buyer_town.sql 70e7e7158b8bd044",
+      // Review N1 (20261228140800): only where the town is read from changed (job_place_label). Still a read; no refund, amount or fee.
+      declutter_order_buyer_town: "20261228140800_alerts_say_the_town_never_the_street.sql d8702f27f09fbc46",
       // Q1928 gap 1 (20261102065446, lead PASS 067e16c1a5): the admin's read of a member's Declutter fee debts (names
       // declutter_refunds only to label each debt's reason) and the admin waiver, which clears a debt's REMAINING
       // amount under consume_fee_debt's lock. Neither records a refund nor decides a refund amount or fee.

@@ -9,6 +9,7 @@ import {
   assertHealthy,
   getSession,
   newUserContext,
+  openNotificationGroups,
   rest,
   sessionsAvailable,
   forgetSession,
@@ -355,6 +356,7 @@ test(j7, async ({ browser, request, journey }) => {
     }
 
     const NUDGES = "Saved Helpr availability nudges";
+    await openNotificationGroups(hp);
     const child = hp.getByRole("switch", { name: NUDGES });
     await expect(child, "the nudges switch is still disabled — its parent is off").toBeEnabled({ timeout: 30_000 });
     const was = await child.getAttribute("aria-checked");
@@ -385,12 +387,14 @@ test(j7, async ({ browser, request, journey }) => {
     await assertHealthy(hp, "toggle flipped");
     await wrote;
     await hp.reload();
+    await openNotificationGroups(hp);
     await expect(hp.getByRole("switch", { name: NUDGES }), "the toggle did not persist").not.toHaveAttribute("aria-checked", String(was), { timeout: 30_000 });
     await journey.milestone(hp, "notification-toggled");
     wrote = savedPref();
     await hp.getByRole("switch", { name: NUDGES }).click();
     await wrote;
     await hp.reload();
+    await openNotificationGroups(hp);
     await expect(hp.getByRole("switch", { name: NUDGES }), "the toggle was not restored").toHaveAttribute("aria-checked", String(was), { timeout: 30_000 });
   });
 

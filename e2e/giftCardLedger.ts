@@ -155,6 +155,32 @@ export function checkShortfall(differenceCents: number, e: { costCents: number; 
   return differenceCents === expected ? [] : [`shortfall charge ${differenceCents}¢ ≠ cost − gift = ${expected}¢`];
 }
 
+/**
+ * card_hold_at_post (Q2399): the difference was put on hold, not charged, so the job is 'held' and the gift stays
+ * RESERVED for it until the hire charges the card (_shared/heldGift.ts). A gift already spent here would be gone if the
+ * job were never hired.
+ */
+export function checkHeldWithGift(gift: GiftRow, job: { id: string; payment_status: string }): string[] {
+  const out: string[] = [];
+  if (job.payment_status !== "held") out.push(`job payment_status ${job.payment_status}, expected held after the difference was put on hold`);
+  if (gift.status !== "reserved") out.push(`gift status ${gift.status}, expected reserved until the hire`);
+  if (gift.job_id !== job.id) out.push(`reserved gift job_id ${gift.job_id} ≠ job ${job.id}`);
+  if (gift.redeemed_at !== null) out.push("a reserved gift already carries redeemed_at");
+  return out;
+}
+
+/** The held job was cancelled: the SAME gift is spendable again, at its whole value, and no replacement was minted. */
+export function checkReleased(gift: GiftRow, replacements: GiftRow[], e: { amountCents: number; recipientId: string }): string[] {
+  const out: string[] = [];
+  if (gift.status !== "sent" || gift.payment_status !== "paid") out.push(`released gift is ${gift.status}/${gift.payment_status}, expected sent/paid (spendable)`);
+  if (gift.job_id !== null) out.push(`released gift is still tied to job ${gift.job_id}`);
+  if (gift.redeemed_at !== null) out.push("a released gift carries redeemed_at");
+  if (cents(gift.amount) !== e.amountCents) out.push(`released gift is worth ${cents(gift.amount)}¢, not ${e.amountCents}¢`);
+  if (gift.recipient_id !== e.recipientId) out.push(`released gift belongs to ${gift.recipient_id}, not the recipient`);
+  if (replacements.length) out.push(`${replacements.length} replacement gift(s) minted for a gift that was never spent`);
+  return out;
+}
+
 /** The difference Checkout's webhook consumed the reservation and funded the job. */
 export function checkConsumed(gift: GiftRow, job: { id: string; payment_status: string }): string[] {
   const out: string[] = [];

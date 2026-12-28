@@ -8,12 +8,15 @@
 // Dry run unless the workflow's `apply` box is ticked (ASC_APPLY=1). Refuses
 // when: the build is not VALID (still processing / failed), there is no
 // editable version, a review submission is already open for this app, or the
-// version has no screenshots for a required display type.
+// version has no screenshots for a required display type, the uploaded pictures
+// are not the ones in fastlane/screenshots, or the age rating is not 18+ with
+// every question answered (release-age-rating sets it).
 //
 // Run: gh workflow run asc-iap.yml -f mode=release-submit -f build=<n> [-f apply=true]
 
 import { mintToken, asc, ascAll } from "./asc-client.mjs";
-import { APPLY, findApp, iosVersions } from "./release-lib.mjs";
+import { readdirSync } from "node:fs";
+import { APPLY, ageRatingGaps, ageRatingTarget, findApp, iosVersions } from "./release-lib.mjs";
 
 const EDITABLE = new Set([
   "PREPARE_FOR_SUBMISSION", "DEVELOPER_REJECTED", "REJECTED", "METADATA_REJECTED", "INVALID_BINARY",
@@ -44,15 +47,28 @@ const open = (await ascAll(`/v1/reviewSubmissions?filter[app]=${app.id}&filter[p
   .filter((s) => ["WAITING_FOR_REVIEW", "IN_REVIEW", "UNRESOLVED_ISSUES"].includes(s.attributes.state));
 if (open.length) fail(`a review submission is already open: ${open.map((s) => `${s.id} ${s.attributes.state}`).join(", ")}`);
 
+const rating = await ageRatingTarget(token, app.id);
+if (!rating || rating.live) fail("no age rating in preparation for this version");
+const gaps = ageRatingGaps(rating.decl.attributes);
+if (gaps.length) fail(`age rating not ready (${gaps.join(", ")}): run mode=release-age-rating with apply first`);
+console.log("age rating: 18+, every question answered");
+
 const locs = await ascAll(`/v1/appStoreVersions/${version.id}/appStoreVersionLocalizations?limit=50`, token);
 for (const l of locs) {
   const sets = await ascAll(`/v1/appStoreVersionLocalizations/${l.id}/appScreenshotSets?limit=50`, token);
   const counts = {};
-  for (const s of sets) counts[s.attributes.screenshotDisplayType] = (await ascAll(`/v1/appScreenshotSets/${s.id}/appScreenshots?limit=50`, token)).length;
+  const uploaded = [];
+  for (const s of sets) {
+    const shots = await ascAll(`/v1/appScreenshotSets/${s.id}/appScreenshots?limit=50`, token);
+    counts[s.attributes.screenshotDisplayType] = shots.length;
+    for (const x of shots) uploaded.push(x.attributes.fileName);
+  }
   console.log(`  ${l.attributes.locale} supportUrl=${l.attributes.supportUrl} screenshots=${JSON.stringify(counts)}`);
   for (const alts of REQUIRED_SETS) {
     if (!alts.some((t) => counts[t] > 0)) fail(`${l.attributes.locale} has no screenshots for any of ${alts.join("/")}`);
   }
+  const repo = readdirSync(`fastlane/screenshots/${l.attributes.locale}`).filter((f) => /\.(jpe?g|png)$/.test(f)).sort();
+  if (uploaded.sort().join() !== repo.join()) fail(`${l.attributes.locale} pictures on App Store Connect are not the repo's set: ${uploaded.join(", ") || "none"}`);
 }
 
 if (!APPLY) {

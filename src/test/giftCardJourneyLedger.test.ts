@@ -14,8 +14,10 @@ import { describe, expect, it } from "vitest";
 import {
   checkClaimed,
   checkConsumed,
+  checkHeldWithGift,
   checkMinted,
   checkPreRegistered,
+  checkReleased,
   checkReserved,
   checkRestored,
   checkSettled,
@@ -125,7 +127,7 @@ describe("gift card journey ledger checks catch a wrong row", () => {
     expect(Object.entries(caught).filter(([, v]) => v.length === 0).map(([k]) => k)).toEqual([]);
   });
 
-  // @mutate e2e/giftCardLedger.ts | if (gift.status !== "reserved") | if (false)
+  // @mutate e2e/giftCardLedger.ts | if (gift.status !== "reserved") out.push(`gift status ${gift.status}, expected reserved while the shortfall is unpaid`); |
   it("reserved for a shortfall, the shortfall itself, and its consumption", () => {
     const reserved = row({ id: "g1", status: "reserved", payment_status: "paid", recipient_id: RECIPIENT, job_id: "job-b" });
     const unpaid = { id: "job-b", payment_status: "unpaid" };
@@ -143,6 +145,33 @@ describe("gift card journey ledger checks catch a wrong row", () => {
     expect(checkConsumed(reserved, funded), "still reserved after payment").not.toEqual([]);
     expect(checkConsumed(consumed, unpaid), "job never funded").not.toEqual([]);
     expect(checkConsumed({ ...consumed, redeemed_at: null }, funded)).not.toEqual([]);
+  });
+
+  // Q2399: the difference is held until the hire, so the gift must NOT be spent yet, and comes back whole on a cancel.
+  // @mutate e2e/giftCardLedger.ts | if (gift.status !== "reserved") out.push(`gift status ${gift.status}, expected reserved until the hire`); |
+  // @mutate e2e/giftCardLedger.ts | if (replacements.length) out.push( | if (false) out.push(
+  it("a held difference keeps the gift reserved, and a cancel releases the same gift", () => {
+    const job = { id: "job-b", payment_status: "held" };
+    const held = row({ status: "reserved", payment_status: "paid", recipient_id: RECIPIENT, job_id: "job-b", stripe_session_id: null });
+    expect(checkHeldWithGift(held, job)).toEqual([]);
+    expect(checkHeldWithGift(held, { ...job, payment_status: "unpaid" }), "the hold was never recorded").not.toEqual([]);
+    eachCaught((x) => checkHeldWithGift(x, job), held, {
+      "spent before the hire": { status: "redeemed" },
+      "reserved for another job": { job_id: "job-q" },
+      "stamped as spent": { redeemed_at: IN_90 },
+    });
+    const free = row({ status: "sent", payment_status: "paid", recipient_id: RECIPIENT, amount: 24.56, stripe_session_id: null });
+    const e = { amountCents: 2456, recipientId: RECIPIENT };
+    expect(checkReleased(free, [], e)).toEqual([]);
+    expect(checkReleased(free, [free], e), "paid back twice").not.toEqual([]);
+    eachCaught((x) => checkReleased(x, [], e), free, {
+      "still reserved": { status: "reserved" },
+      "not spendable": { payment_status: "refunded" },
+      "still on the job": { job_id: "job-b" },
+      "stamped as spent": { redeemed_at: IN_90 },
+      "worth less": { amount: 20 },
+      "to a stranger": { recipient_id: "stranger" },
+    });
   });
 
   // @mutate e2e/giftCardLedger.ts | if (restored.length !== 1) return | if (false) return

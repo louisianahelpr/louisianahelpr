@@ -6125,8 +6125,8 @@ describe("create-payment edge function", () => {
         expect(res.status).toBe(200);
         expect(stripeMock.refunds.create).not.toHaveBeenCalled();
         expect(scenario.writes.find((w) => w.table === "payment_refunds")?.payload).toMatchObject({ stripe_refund_id: "re_full" });
-        const flip = scenario.writes.find((w) => w.table === "jobs" && w.op === "update" && (w.payload as Record<string, unknown>).status === "cancelled");
-        expect(flip?.payload).toMatchObject({ status: "cancelled", payment_status: "refunded" });
+        const flip = scenario.writes.find((w) => w.table === "jobs" && w.op === "update" && (w.payload as Record<string, unknown>).payment_status === "refunded");
+        expect(flip?.payload).toEqual({ payment_status: "refunded" });
       });
 
       // Review of Q1209 (should-fix): a covering refund ANOTHER flow wrote (a
@@ -6275,10 +6275,125 @@ describe("create-payment edge function", () => {
       };
 
       const claimWrite = () => scenario.writes.find((w) => w.table === "jobs" && w.op === "update" && (w.payload as Record<string, unknown>).payment_status === "cancelling");
-      const closingFlip = () => scenario.writes.find((w) => w.table === "jobs" && w.op === "update" && (w.payload as Record<string, unknown>).status === "cancelled");
+      // The seeded job is FINISHED: only its payment closes (the database refuses completed -> cancelled).
+      const closingFlip = () => scenario.writes.find((w) => w.table === "jobs" && w.op === "update" && (w.payload as Record<string, unknown>).payment_status === "refunded");
       const missClosingFlip = () => {
-        scenario.writeOverrides = [{ table: "jobs", op: "update", when: (p) => p.status === "cancelled", rows: [] }];
+        scenario.writeOverrides = [{ table: "jobs", op: "update", when: (p) => p.payment_status === "refunded", rows: [] }];
       };
+
+      // A finished job (2026-12-27): the money went back, then the write to 'cancelled' was refused by the database and
+      // the job stuck in 'cancelling'. The double refuses that move too (mocks/jobStatusMoves.ts).
+      describe("on a finished job", () => {
+        const note = (id: string) => scenario.writes
+          .filter((w) => w.table === "notifications" && w.op === "insert")
+          .flatMap((w) => (Array.isArray(w.payload) ? w.payload : [w.payload]) as Array<Record<string, unknown>>)
+          .filter((n) => n.user_id === id);
+        const pages = (title: RegExp) => slackAlerts.filter((a) => title.test(String((a as { title?: string }).title))) as Array<{ severity?: string; message?: string }>;
+
+        // @mutate supabase/functions/create-payment/index.ts |       const generalJobFinished = job.status === "completed"; |       const generalJobFinished = false;
+        it("ends completed / refunded in one go, and says so to the admin", async () => {
+          seedFull();
+          const res = await call();
+          expect(res.status).toBe(200);
+          expect(await json(res)).toMatchObject({ refunded: true, partial: false, jobStatus: "completed" });
+          expect(closingFlip()?.payload).toEqual({ payment_status: "refunded" });
+          expect(pages(/./)).toHaveLength(0);
+        });
+
+        it("control: a job still being worked on is cancelled, and its Helpr is told by the database, not here", async () => {
+          seedFull("escrow");
+          scenario.reads.jobs.rows![0].status = "in_progress";
+          const res = await call();
+          expect(await json(res)).toMatchObject({ jobStatus: "cancelled" });
+          expect(closingFlip()?.payload).toMatchObject({ status: "cancelled", payment_status: "refunded", cancelled_by: ADMIN.id });
+          expect(note(HELPER.id)).toHaveLength(0);
+        });
+
+        // @mutate supabase/functions/create-payment/index.ts |         if (paidPeople.length > 0) { |         if (false) {
+        // @mutate supabase/functions/create-payment/index.ts | if (!isPartial && generalJobFinished && job.payment_status !== "refunded") { | if (!isPartial && generalJobFinished) {
+        it("tells the Helpr once that the pay is not coming, never the typed reason; a second press repeats nothing", async () => {
+          seedFull();
+          await call();
+          expect(note(HELPER.id)).toHaveLength(1);
+          expect(String(note(HELPER.id)[0].message)).toContain("you won't be paid for it");
+          expect(String(note(HELPER.id)[0].message)).not.toContain("goodwill");
+          expect(note(POSTER.id)).toHaveLength(1);
+
+          resetSupabaseMock(); resetStripeMock(); stripeMock.accounts.retrieve.mockResolvedValue(PAYABLE_CONNECT_ACCOUNT); resetSharedMocks();
+          seedFull("refunded");
+          stripeMock.refunds.list.mockResolvedValue({ data: [{ id: "re_g", amount: 10000, status: "succeeded", metadata: { source: "admin_refund_general", partial: "false" } }] });
+          const again = await call();
+          expect(again.status).toBe(200);
+          expect(stripeMock.refunds.create).not.toHaveBeenCalled();
+          expect(note(HELPER.id)).toHaveLength(0);
+        });
+
+        // @mutate supabase/functions/create-payment/index.ts |           paidPeople = [...new Set( |           void [...new Set(
+        it("a crew job tells every member", async () => {
+          seedFull();
+          Object.assign(scenario.reads.jobs.rows![0], { helper_id: null, is_group_job: true, helpers_needed: 2 });
+          scenario.reads.group_job_helpers = { rows: [{ helper_id: "member-a" }, { helper_id: "member-b" }] };
+          const res = await call();
+          expect(res.status).toBe(200);
+          expect([note("member-a").length, note("member-b").length]).toEqual([1, 1]);
+        });
+
+        // The poster's failed notice pages (announceRefund); the Helpr's, who was waiting for this pay, does too.
+        // @mutate supabase/functions/create-payment/index.ts |           if (!told) untold = "the notice could not be written"; |
+        // @mutate supabase/functions/create-payment/index.ts |           if (crewReadErr) untold = `the crew could not be read: ${crewReadErr.message}`; |
+        it("a Helpr notice that can't be written, or a crew that can't be read, pages; the refund still stands", async () => {
+          const untold = /its Helpr was not told/;
+          seedFull();
+          scenario.writeOverrides = [{ table: "notifications", op: "insert", when: (p) => Array.isArray(p), error: { message: "insert refused" } }];
+          expect((await call()).status).toBe(200);
+          expect(pages(untold)[0]?.message).toContain("Tell the Helpr by hand");
+
+          resetSupabaseMock(); resetStripeMock(); stripeMock.accounts.retrieve.mockResolvedValue(PAYABLE_CONNECT_ACCOUNT); resetSharedMocks();
+          seedFull();
+          Object.assign(scenario.reads.jobs.rows![0], { helper_id: null, is_group_job: true, helpers_needed: 2 });
+          // The roster answers until the refund is out (the party check reads it too), then stops answering.
+          scenario.writeOverrides = [{ table: "jobs", op: "update", when: (p) => {
+            if (p.payment_status === "refunded") scenario.reads.group_job_helpers = { error: { message: "timeout" } };
+            return false;
+          } }];
+          expect((await call()).status).toBe(200);
+          expect(pages(untold)[0]?.message).toContain("Tell every member of the crew by hand");
+        });
+
+        // @mutate supabase/functions/create-payment/index.ts | generalRefundUpdateErr && attempt < 3; attempt++ | false && attempt < 3; attempt++
+        it("a close that errors once is tried again and lands: one refund, no page", async () => {
+          seedFull();
+          let left = 1;
+          scenario.writeOverrides = [{ table: "jobs", op: "update", when: (p) => p.payment_status === "refunded" && left-- > 0, error: { message: "connection reset" } }];
+          const res = await call();
+          expect(res.status).toBe(200);
+          expect(stripeMock.refunds.create).toHaveBeenCalledTimes(1);
+          expect(pages(/./)).toHaveLength(0);
+        });
+
+        // @mutate supabase/functions/create-payment/index.ts |           if (generalRefundUpdateErr) { |           if (false) {
+        it("a close that keeps failing is a 500 and a critical page saying how to finish it; nobody is told it is done", async () => {
+          seedFull();
+          scenario.writeOverrides = [{ table: "jobs", op: "update", when: (p) => p.payment_status === "refunded", error: { message: "connection reset" } }];
+          const res = await call();
+          expect(res.status).toBe(500);
+          const [page] = pages(/refund went out but its job could not be closed/);
+          expect(page?.severity).toBe("critical");
+          expect(page?.message).toContain("set payment_status to 'refunded' and leave the status 'completed'");
+          expect(note(HELPER.id)).toHaveLength(0);
+        });
+
+        // @mutate supabase/functions/create-payment/index.ts |         else if (generalClaimHeld) { |         else if (false) {
+        it("a refund Stripe never answered pages at once and stays claimed, so nothing can pay the Helpr over it", async () => {
+          seedFull();
+          stripeMock.refunds.create.mockRejectedValueOnce(Object.assign(new Error("socket hang up"), { type: "StripeConnectionError" }));
+          const res = await call();
+          expect(res.status).toBe(500);
+          expect(closingFlip()).toBeUndefined();
+          expect(pages(/Stripe's answer is unknown/)[0]?.message).toMatch(/Leave payment_status 'cancelling'.*refund it in the Stripe Dashboard, less the card fee/);
+          expect(pages(/Stripe's answer is unknown/)[0]?.message).not.toContain("payout_pending");
+        });
+      });
 
       // Q1490 (lh-money-escrow review of Q1390): a crew member the poster
       // blocked is owed a fee out of this escrow; a FULL refund would hand the
@@ -6342,7 +6457,7 @@ describe("create-payment edge function", () => {
       // first job's $2 setup fee too; the ledger reason and the notice say so.
       // @mutate supabase/functions/create-payment/index.ts | const keptSetupCents = isPartial ? 0 : split.setupKeptCents; | const keptSetupCents = 0;
       // @mutate supabase/functions/create-payment/index.ts | ? setupFeeKeptReason(null, generalKeptSetupCents) | ? setupFeeKeptReason(null, 0)
-      it("a full refund of a first job returns everything but the kept $2 setup fee, still cancels the job, and says so (Q1674)", async () => {
+      it("a full refund of a first job returns everything but the kept $2 setup fee, still closes the job, and says so (Q1674)", async () => {
         seedFull();
         scenario.reads.jobs.rows![0] = { ...scenario.reads.jobs.rows![0], onboarding_fee_amount: 2 };
         stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_g", status: "succeeded", amount: 11400, amount_received: 11400 });
@@ -6355,7 +6470,7 @@ describe("create-payment edge function", () => {
         // transaction here) and the kept $2 setup fee (owner, 2026-10-14).
         expect(args.amount).toBe(10839);
         expect(args.metadata).toMatchObject({ partial: "false", source: "admin_refund_general", kept_setup_fee_cents: "200", kept_card_fee_cents: "361" });
-        expect(closingFlip()?.payload).toMatchObject({ status: "cancelled", payment_status: "refunded" });
+        expect(closingFlip()?.payload).toEqual({ payment_status: "refunded" });
         const ledger = scenario.writes.find((w) => w.table === "payment_refunds");
         expect(String((ledger?.payload as Record<string, unknown>)?.reason)).toContain("less the card processing fee and the kept $2 setup fee");
         const note = scenario.writes.find(
@@ -6367,7 +6482,7 @@ describe("create-payment edge function", () => {
       // lh-money-escrow review N1: earlier admin PARTIALS that already returned
       // everything but the kept fee must not leave the job payable (Q1320).
       // @mutate supabase/functions/create-payment/index.ts |           if (!nothingLeftToSend) { |           if (true) {
-      it("a full refund after partials already returned all but the kept $2 sends nothing to Stripe and still cancels the job (Q1674)", async () => {
+      it("a full refund after partials already returned all but the kept $2 sends nothing to Stripe and still closes the job (Q1674)", async () => {
         seedFull();
         scenario.reads.jobs.rows![0] = { ...scenario.reads.jobs.rows![0], onboarding_fee_amount: 2 };
         stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_g", status: "succeeded", amount: 11400, amount_received: 11400 });
@@ -6377,7 +6492,7 @@ describe("create-payment edge function", () => {
         const res = await call();
         expect(res.status).toBe(200);
         expect(stripeMock.refunds.create).not.toHaveBeenCalled();
-        expect(closingFlip()?.payload).toMatchObject({ status: "cancelled", payment_status: "refunded" });
+        expect(closingFlip()?.payload).toEqual({ payment_status: "refunded" });
         expect(slackAlerts.some((a) => (a as { title?: string }).title === "Full refund sent nothing: only the kept fees were left")).toBe(true);
         // The poster is not told a NEW refund is on its way (lh-money-escrow re-review note 1).
         const note = scenario.writes.find(
@@ -6403,7 +6518,7 @@ describe("create-payment edge function", () => {
         const res = await call();
         expect(res.status).toBe(200);
         expect(stripeMock.refunds.create).not.toHaveBeenCalled();
-        expect(closingFlip()?.payload).toMatchObject({ status: "cancelled", payment_status: "refunded" });
+        expect(closingFlip()?.payload).toEqual({ payment_status: "refunded" });
         const note = scenario.writes.find(
           (w) => w.table === "notifications" && (w.payload as Record<string, unknown>).user_id === POSTER.id,
         );
@@ -6474,7 +6589,7 @@ describe("create-payment edge function", () => {
         const args = stripeMock.refunds.create.mock.calls[0][0];
         expect(args.amount).toBe(2500);
         expect(args.metadata).toMatchObject({ partial: "false", kept_card_fee_cents: "106", kept_setup_fee_cents: "0" });
-        expect(closingFlip()?.payload).toMatchObject({ status: "cancelled", payment_status: "refunded" });
+        expect(closingFlip()?.payload).toEqual({ payment_status: "refunded" });
         const note = scenario.writes.find(
           (w) => w.table === "notifications" && (w.payload as Record<string, unknown>).user_id === POSTER.id,
         );
@@ -6571,7 +6686,7 @@ describe("create-payment edge function", () => {
         const res = await call();
         expect(res.status).toBe(200);
         const flip = closingFlip();
-        expect(flip?.payload).toMatchObject({ status: "cancelled", payment_status: "refunded" });
+        expect(flip?.payload).toEqual({ payment_status: "refunded" });
         expect(flip?.filters).toEqual(expect.arrayContaining([
           { op: "eq", column: "status", value: "completed" },
           { op: "in", column: "payment_status", value: ["cancelling", "refunded"] },
@@ -6738,7 +6853,7 @@ describe("create-payment edge function", () => {
         seedFull();
         missClosingFlip();
         scenario.reads.jobs.selectOverrides = [
-          { includes: "id, status, payment_status", result: { rows: [{ id: "job-1", status: "cancelled", payment_status: "refunded" }] } },
+          { includes: "id, status, payment_status", result: { rows: [{ id: "job-1", status: "completed", payment_status: "refunded" }] } },
         ];
         const res = await call();
         expect(res.status).toBe(200);
@@ -7458,7 +7573,7 @@ describe("create-payment: the admin refunds give the gift card back (Q454)", () 
     expect(res.status).toBe(200);
     expect((await json(res)).giftRestoreFailed).toBe(true);
     expect(restoreCalls()).toHaveLength(0);
-    expect(jobFlip()?.payload).toMatchObject({ status: "cancelled", payment_status: "refunded" });
+    expect(jobFlip()?.payload).toEqual({ payment_status: "refunded" });
     // Q1208 (1): the payout-during-refund case pages under its own title.
     const page = slackAlerts.find((a) => (a as { title?: string }).title === "Admin refund refunded a job whose payout already moved: gift card NOT returned") as
       | { severity?: string; message?: string } | undefined;

@@ -18656,6 +18656,7 @@ export type Database = {
         Args: { p_ends_at: string; p_percent_off: number; p_starts_at: string }
         Returns: string
       }
+      end_idle_admin_sessions: { Args: never; Returns: number }
       final_warning_ends_at: { Args: { p_user_id: string }; Returns: string }
       pick_new_date_by_words: { Args: { p_from: string }; Returns: string }
       poster_finish_job_refusal: { Args: { p_job_id: string; p_now?: string; p_user_id: string }; Returns: string }

@@ -15,7 +15,7 @@ import { unwrap } from "@/lib/supabaseResult";
 import { publicReviewIds } from "@/hooks/useProfileTabData";
 import { formatCategory, formatPrice, formatPriceFloor, wrappedSeasonLabel } from "@/lib/format";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
-import { earnedDollarsWithLedger } from "@/components/profile/earningsTab/earningsTabHelpers";
+import { earnedDollarsWithLedger, isEarnedJob } from "@/components/profile/earningsTab/earningsTabHelpers";
 import { useFirstPayoutFeeDollars } from "@/hooks/useFirstPayoutFee";
 import { jobLocalMidnightMs } from "../../../supabase/functions/_shared/cancellationFee";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
@@ -29,7 +29,7 @@ import { TAB_TITLES } from "./types";
 import { StatCard, WrappedPreviewTiles, type StatCardProps } from "./WrappedStatCard";
 import { WrappedEmptyYear } from "./WrappedEmptyYear";
 import { wordInLang } from "@/lib/i18n/inLang";
-import { posterPaidDollars, type PosterChargedJob } from "@/lib/posterJobCost";
+import { posterKeptPaidDollars, type PosterChargedJob } from "@/lib/posterJobCost";
 import { readJobsAheadOfDb } from "@/lib/jobColumns";
 
 const YEAR = new Date().getFullYear();
@@ -218,7 +218,7 @@ async function fetchWrappedStats(userId: string, firstPayoutFee = 0): Promise<Wr
   // `jobsPosted` below intentionally still counts every posted job — that one
   // is an activity count, not a money claim.
   const totalSpent = finished
-    .reduce((acc, j) => acc + posterPaidDollars(j), 0);
+    .reduce((acc, j) => acc + posterKeptPaidDollars(j), 0); // a refunded job was not paid for
   // Total earned = take-home as on /work-record and Earnings: a job already paid out counts its transfer
   // (payout_transfers; Q1273: the one that bore the setup fee reads it lower), the rest resolve per job in
   // helperEarnings.ts (stamped fee, frozen %, tier rate; net urgent bonus; a group job's 1/N, hence helpers_needed).
@@ -231,7 +231,7 @@ async function fetchWrappedStats(userId: string, firstPayoutFee = 0): Promise<Wr
   const ledgerRes = await supabase.from("payout_transfers").select("job_id, amount_cents, status, metadata").eq("helper_id", userId);
   if (ledgerRes.error) report(ledgerRes.error, { severity: "warning", tags: { area: "helpr_wrapped.ledger" }, context: { user_id: userId } });
   const ledger = (ledgerRes.error ? [] : ledgerRes.data ?? []) as Array<{ job_id: string; amount_cents: number; status: "pending" | "paid" | "failed" | "reversed"; metadata: unknown }>;
-  const totalEarned = earnedDollarsWithLedger(completed, feeFallbackPct, firstPayoutFee, ledger);
+  const totalEarned = earnedDollarsWithLedger(completed.filter(isEarnedJob), feeFallbackPct, firstPayoutFee, ledger);
 
   // Unique people worked with — union of helper_ids from posted jobs (who accepted)
   // and customer_ids from completed helper jobs. FTU-0647: finished posted jobs only (a cancelled one kept its helper_id).

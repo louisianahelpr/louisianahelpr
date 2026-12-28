@@ -63,8 +63,8 @@ test.describe("signed out", () => {
       expect(new URL(page.url()).pathname, `a guest on /jobs/{${which}} was moved off the link`).toBe(`/jobs/${id}`);
       // The open fixture is shown only while it is browsable (open_jobs_browse); either face is a real screen.
       const face = job
-        ? page.getByText(job.title).first().or(page.getByText(/This job isn[’']t available\./).first())
-        : page.getByText(/This job isn[’']t available\./).first();
+        ? page.getByText(job.title).first().or(page.getByText(/This job isn[’']t available/).first())
+        : page.getByText(/This job isn[’']t available/).first();
       await expect(face, `guest /jobs/{${which}}: no job and no not-available screen`).toBeVisible({ timeout: 30_000 });
       await expect(page.getByLabel(/^password$/i), "a guest job link met a login form").toHaveCount(0);
       await assertHealthy(page, info, `signed-out /jobs/{${which}}`);
@@ -194,7 +194,7 @@ test.describe("signed in (helper)", () => {
     await page.goto(`/messages?jobId=${fx.goneJobId}`);
     await settle(page);
     await assertHealthy(page, info, "messages-gone");
-    await expect(page.getByRole("heading", { name: /messages/i }).first()).toBeVisible();
+    await expect(page.getByRole("heading", { name: /^(Inbox|Messages)$/i }).first()).toBeVisible();
     await ctx.close();
   });
 

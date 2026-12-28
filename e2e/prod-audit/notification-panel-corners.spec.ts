@@ -8,18 +8,20 @@
  * pair too.
  *
  * Measured, not read: the open panel's COMPUTED radii at 375, in Chromium AND
- * WebKit, light and dark, against the real backend as the shared poster. No
+ * WebKit, light and dark, against the real backend as the shared admin. No
  * writes. A screenshot of the panel's top is kept per run.
  */
 // Shown able to fail: without the option the top corners compute to 0px.
 // @mutate src/components/NotificationPanelView.tsx | screenPanelContentProps(band, { roundTopCorners: true, contentMaxWidth | screenPanelContentProps(band, { contentMaxWidth
+// ADMIN'S BELL (2026-12-27): members lost the panel on 11-15, when the Inbox icon took the bell's place and the list
+// became the Inbox's Notifications tab; the drop-down panel is the admin top bar's now, so that is where it is measured.
 import { test, expect, webkit, type Browser } from "../prodTest";
 import { getSession, type Session } from "./harness";
 import { AUTH_STORAGE_KEY } from "../journeys/fixtures";
 
-let poster: Session;
+let admin: Session;
 test.beforeAll(async ({ request }) => {
-  poster = await getSession(request, "poster");
+  admin = await getSession(request, "admin");
 });
 
 for (const engine of ["chromium", "webkit"] as const) {
@@ -46,11 +48,11 @@ for (const engine of ["chromium", "webkit"] as const) {
               /* signed out: the bell assertion below fails visibly */
             }
           },
-          { key: AUTH_STORAGE_KEY, val: JSON.stringify(poster), theme },
+          { key: AUTH_STORAGE_KEY, val: JSON.stringify(admin), theme },
         );
         const page = await ctx.newPage();
-        await page.goto("/home", { waitUntil: "domcontentloaded" });
-        const bell = page.getByRole("button", { name: "Notifications" }).first();
+        await page.goto("/admin", { waitUntil: "domcontentloaded" });
+        const bell = page.getByRole("button", { name: /^Notifications/ }).first();
         await expect(bell).toBeVisible({ timeout: 45_000 });
         await page.waitForTimeout(700);
         await bell.tap();

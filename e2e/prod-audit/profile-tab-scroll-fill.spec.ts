@@ -240,9 +240,11 @@ for (const vw of [375, 1440] as const) {
       `VN-46: the tab would not scroll to its last row at ${vw} (stopped at ${bottom!.scrollTop} of ${bottom!.max})`,
     ).toBeGreaterThanOrEqual(bottom!.max - 2);
 
-    // The two controls the owner named as cut off, now on screen.
+    // The control the owner named as cut off can be brought on screen. It is no longer at the foot of the tab: "Send a
+    // test" sits above the switches since V-368, so it is scrolled to, as a person would.
     const testRow = page.getByRole("button", { name: /test/i }).first();
     if (await testRow.count()) {
+      await testRow.scrollIntoViewIfNeeded();
       await expect(testRow, "VN-46: the Send-a-Test control is still not reachable").toBeInViewport();
     }
 

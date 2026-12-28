@@ -1,18 +1,18 @@
-Louisiana Helpr is the local app for getting things done and clearing things out. Hire someone nearby for a job, find work near you, and buy, sell or give away used household things. One account does all of it.
+Hire local help, find paid work, and buy or sell used things with people near you in Louisiana. One free account does all of it.
 
-JOBS
+HIRE LOCAL HELP
 Post what you need. Describe the job, add photos and set your price. Yard work, cleaning, moving help, handyman fixes, assembly, pet care, errands, storm prep, painting and more, plus skilled trades like electrical, plumbing and HVAC.
 
 Pick your Helpr. Helprs are local people who do the jobs. See who applied, read their profile and reviews, and chat before you hire.
 
 Pay when you hire. Your card is charged when you pick your Helpr, and the money is held safely until you approve the work.
 
-Looking for work? Browse jobs near you, see your take-home, then apply. The person who hires you pays through the app. The money is held and released to you once they approve the work.
+BUY AND SELL USED THINGS
+Declutter is the part of the app for used things.
 
-DECLUTTER
 Sell what you don't use anymore. Snap a few photos, set a price and list it, or list a whole bunch at once. Moving? Run a moving out sale, then hire a Helpr to haul away what's left.
 
-Buy from people nearby. Browse used furniture, tools, baby and kids gear, home decor and more. Buy now or make an offer.
+Buy from people nearby. Browse used furniture, tools, kids gear, home decor and more. The price you see is the full price for pickup. Buy now or make an offer.
 
 Give it away. List things for free and pick who gets them. Looking for something? Post a Wanted and let sellers come to you.
 
@@ -20,11 +20,11 @@ Pickup or delivery. Pick a pickup time with the seller, or have it delivered by 
 
 Pay in the app. The money is held until the handover is confirmed.
 
-HOLIDAY GIFT GUIDES
-Gift ideas for her, him and kids, holiday deals, stocking stuffers and free printables like gift tags and coloring books. Save the gifts you like to your list. Each gift links to the store that sells it.
+FIND PAID WORK
+Browse jobs near you, see your take-home, then apply. Applying is free. The person who hires you pays through the app, and the money is held before you start. You're paid 3 days after they approve the work.
 
-BUILT FOR LOUISIANA
-Louisiana Helpr is made for Louisiana and nowhere else. Chat in the app, and pay through Stripe. Joining and posting are free. Any service fee is shown before you pay: louisianahelpr.com/fees.
+MADE FOR LOUISIANA
+Louisiana Helpr is for Louisiana and nowhere else. Chat in the app, and pay through Stripe. Joining and posting are free. Any service fee is shown before you pay: louisianahelpr.com/fees.
 
 Members must be 18 or older.
 

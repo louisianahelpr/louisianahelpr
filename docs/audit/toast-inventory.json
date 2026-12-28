@@ -1,9 +1,9 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1460,
+    "calls": 1461,
     "files": 442,
-    "rendering": 1390,
+    "rendering": 1391,
     "suppressedByPolicy": 70,
     "byKind": {
       "confirmConsequential": 65,
@@ -14,12 +14,12 @@
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 79,
-      "toast.warning": 29
+      "toast.warning": 30
     },
     "copyPiecesByForm": {
       "literal": 277,
       "template": 68,
-      "dynamic": 1176,
+      "dynamic": 1177,
       "jsx": 1
     }
   },
@@ -2936,7 +2936,7 @@
     },
     {
       "file": "src/components/admin/AdminJobs.tsx",
-      "line": 283,
+      "line": 284,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2946,7 +2946,7 @@
     },
     {
       "file": "src/components/admin/AdminJobs.tsx",
-      "line": 293,
+      "line": 294,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2973,7 +2973,7 @@
     },
     {
       "file": "src/components/admin/AdminJobs.tsx",
-      "line": 386,
+      "line": 387,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -7069,7 +7069,7 @@
     },
     {
       "file": "src/components/declutter/BumpRow.tsx",
-      "line": 52,
+      "line": 53,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16075,7 +16075,34 @@
     },
     {
       "file": "src/components/notificationPreferences/useSendTestPush.ts",
-      "line": 55,
+      "line": 52,
+      "kind": "toast.warning",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"np.tr.justSent\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/notificationPreferences/useSendTestPush.ts",
+      "line": 61,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -16102,7 +16129,7 @@
     },
     {
       "file": "src/components/notificationPreferences/useSendTestPush.ts",
-      "line": 94,
+      "line": 100,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16129,7 +16156,7 @@
     },
     {
       "file": "src/components/notificationPreferences/useSendTestPush.ts",
-      "line": 96,
+      "line": 102,
       "kind": "toast.warning",
       "title": {
         "form": "dynamic",
@@ -16156,7 +16183,7 @@
     },
     {
       "file": "src/components/notificationPreferences/useSendTestPush.ts",
-      "line": 98,
+      "line": 104,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -16183,7 +16210,7 @@
     },
     {
       "file": "src/components/notificationPreferences/useSendTestPush.ts",
-      "line": 105,
+      "line": 111,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

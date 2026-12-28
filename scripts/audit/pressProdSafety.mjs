@@ -352,8 +352,11 @@ export const SESSION_END_RX = /\bsign ?out\b|\blog ?out\b|\bsign out everywhere\
  * DESTRUCTIVE_RX word, so none was ever gated. The 10:50:07Z PATCH is what set
  * auto_publish_enabled = true on prod (the public-posting kill switch), and the
  * Facebook switch the owner turned off was being flipped by the same runs.
+ *
+ * "Turn offers on / off for all N now" (declutter settings, src/lib/declutter/offersForAll.ts) splits the verb, so it
+ * was pressed ungated and tried to rewrite every listing the shared account has (51303077494, 3 GATE MISSes).
  */
-export const STATE_TOGGLE_LABEL_RX = /\b(turn on|turn off|enable|disable|activate|pause|resume|go live)\b/i;
+export const STATE_TOGGLE_LABEL_RX = /\b(turn on|turn off|turn offers (?:on|off)|enable|disable|activate|pause|resume|go live)\b/i;
 const TOGGLE_ROLES = new Set(["switch", "checkbox", "menuitemcheckbox", "menuitemradio", "radio"]);
 /*
  * `data-account-setting` (release gate run 41553094625, 2026-11-03: 18 GATE
@@ -1148,6 +1151,22 @@ export const PRESS_SIDE_EFFECT_BODY_WRITES = [
     keys: ["last_seen_at"],
     why: "opening a saved search stamps last_seen_at so its \"N new\" count restarts (src/lib/savedSearches.ts markSeen)",
   },
+  // press-every-control 51303077494 (4 MISSes on /messages): opening a conversation marks its messages, and the bell
+  // rows about them, read, exactly as opening a Declutter talk does (declutter_mark_talk_read above). The bell's own
+  // rows send the same body with no type filter: those stay a gated write (isNotificationOpen).
+  {
+    method: "PATCH",
+    path: "/rest/v1/messages",
+    keys: ["read"],
+    why: "opening a conversation marks the messages in it read; its purpose is to open the conversation",
+  },
+  {
+    method: "PATCH",
+    path: "/rest/v1/notifications",
+    keys: ["read"],
+    query: { type: "eq.message" },
+    why: "opening a conversation marks the message notices about it read; the bell's own rows carry no type and stay writes",
+  },
 ];
 
 /** True when the body is a JSON object whose keys are exactly `keys`. */
@@ -1188,7 +1207,8 @@ export function pressWriteKind({ method, url, body = null }) {
   if (!PRESS_WRITE_SURFACE_RX.test(pathname)) return "read";
   if (Object.hasOwn(PRESS_PASS_THROUGH_RPCS, pathname)) return "read";
   if (Object.hasOwn(PRESS_SIDE_EFFECT_WRITES, pathname)) return "side-effect";
-  if (PRESS_SIDE_EFFECT_BODY_WRITES.some((e) => e.method === m && e.path === pathname && bodyHasExactlyKeys(body, e.keys))) return "side-effect";
+  if (PRESS_SIDE_EFFECT_BODY_WRITES.some((e) => e.method === m && e.path === pathname && bodyHasExactlyKeys(body, e.keys) &&
+    Object.entries(e.query ?? {}).every(([k, v]) => u.searchParams.get(k) === v))) return "side-effect";
   if (isReadRpcPath(pathname) || isDeclaredReadRpcPath(pathname) || isStorageSignPath(pathname) || isStorageListPath(pathname)) return "read";
   const fn = /^\/functions\/v1\/([a-z0-9-]+)/.exec(pathname)?.[1];
   if (fn === "stripe-connect" && !isStripeWriteRequest(url, body)) return "read";

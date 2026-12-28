@@ -138,10 +138,12 @@ describe("F193/F195/F196/F202/F203: the edge functions' member notices (Part 3)"
 });
 
 describe("F203: the test notice says the Louisiana time, 12-hour, never UTC", () => {
-  it("a send at 21:42 UTC on Nov 9 reads 'Sent Mon, Nov 9 at 3:42 PM.'", () => {
-    const n = buildSelfTestNotification(new Date("2026-11-09T21:42:00Z"));
-    expect(n.message).toBe("If you got this, notifications are working. Sent Mon, Nov 9 at 3:42 PM.");
+  it("a send at 21:42 UTC on Nov 9 reads 'Sent Mon, Nov 9 at 3:42:07 PM.'", () => {
+    const n = buildSelfTestNotification(new Date("2026-11-09T21:42:07Z"));
+    expect(n.message).toBe("If you got this, notifications are working. Sent Mon, Nov 9 at 3:42:07 PM.");
     expect(n.message).not.toMatch(/UTC/);
+    // The database drops a notice word for word the same as a recent one, so two tests in one minute must differ.
+    expect(buildSelfTestNotification(new Date("2026-11-09T21:42:08Z")).message).not.toBe(n.message);
   });
 });
 

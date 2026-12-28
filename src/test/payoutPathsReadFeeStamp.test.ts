@@ -35,7 +35,7 @@
 // @mutate supabase/functions/void-cancelled-payments/index.ts | helper_fee_percent: job.helper_fee_percent, helper_fee_flat_cents: job.helper_fee_flat_cents }, | helper_fee_percent: job.helper_fee_percent },
 // @mutate supabase/functions/create-payment/index.ts |             platform_fee_amount: escrowFlatFeeCents / 100, |             platform_fee_amount: 0,
 // @mutate src/lib/jobColumns.ts |   "helper_fee_flat_cents",\n  "helper_fee_percent", |   "helper_fee_percent",
-// @mutate src/hooks/useProfileTabData.ts | const jobsQuery = supabase.from("jobs").select(JOB_READABLE_COLUMNS).neq("status", "cancelled"); | const jobsQuery = supabase.from("jobs").select("id, budget, helper_fee_percent, status").neq("status", "cancelled");
+// @mutate src/hooks/useProfileTabData.ts | const jobsQuery = () => supabase.from("jobs").select(JOB_READABLE_COLUMNS).neq("status", "cancelled"); | const jobsQuery = supabase.from("jobs").select("id, budget, helper_fee_percent, status").neq("status", "cancelled");
 // @mutate src/components/profile/EarningsForecastCard.tsx | helper_fee_percent, helper_fee_flat_cents, urgent_fee | helper_fee_percent, urgent_fee
 // @mutate src/pages/profile/HelprWrapped.tsx | customer_id, helper_fee_percent, helper_fee_flat_cents, platform_fee_amount | customer_id, helper_fee_percent, platform_fee_amount
 // @mutate src/components/admin/AdminExport.tsx | platform_fee_percent, helper_fee_percent, helper_fee_flat_cents, is_group_job | platform_fee_percent, helper_fee_percent, is_group_job

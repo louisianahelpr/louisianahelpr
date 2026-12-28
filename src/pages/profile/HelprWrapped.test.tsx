@@ -98,8 +98,8 @@ function bothSides() {
     ],
     // $450 gross at 15% → $382.50 take-home.
     helped: [
-      { id: "h1", budget: 300, category: "yard_work", customer_id: "y1", helper_fee_percent: 15, platform_fee_amount: null, urgent_fee: 0, helpers_needed: 1, is_group_job: false, payment_status: "released" },
-      { id: "h2", budget: 150, category: "yard_work", customer_id: "y2", helper_fee_percent: 15, platform_fee_amount: null, urgent_fee: 0, helpers_needed: 1, is_group_job: false, payment_status: "released" },
+      { id: "h1", budget: 300, category: "yard_work", customer_id: "y1", helper_fee_percent: 15, platform_fee_amount: null, urgent_fee: 0, helpers_needed: 1, is_group_job: false, payment_status: "released", status: "completed" },
+      { id: "h2", budget: 150, category: "yard_work", customer_id: "y2", helper_fee_percent: 15, platform_fee_amount: null, urgent_fee: 0, helpers_needed: 1, is_group_job: false, payment_status: "released", status: "completed" },
     ],
     reviewsGiven: [{ id: "rg1", rating: 5 }, { id: "rg2", rating: 4 }, { id: "rg3", rating: 5 }],
     // 5, 3, 4 → mean 4.0. A max would read 5.0.
@@ -121,6 +121,17 @@ describe("/wrapped tells the truth about a year", () => {
     expect(screen.getByText("$650")).toBeTruthy();
     // …alongside, not instead of, the earnings tile.
     expect(screen.getByText("earned")).toBeTruthy();
+    expect(screen.getByText("$382.50")).toBeTruthy();
+  });
+
+  // An admin's full refund of a finished job leaves it completed / refunded (2026-12-27).
+  // @mutate src/pages/profile/HelprWrapped.tsx | earnedDollarsWithLedger(completed.filter(isEarnedJob), | earnedDollarsWithLedger(completed,
+  // @mutate src/pages/profile/HelprWrapped.tsx | acc + posterKeptPaidDollars(j) | acc + Number(j.budget ?? 0)
+  it("a finished job that was refunded is neither earned nor paid for", async () => {
+    rows.posted = [...rows.posted, { ...(rows.posted[0] as Record<string, unknown>), id: "p9", budget: 900, payment_status: "refunded" }];
+    rows.helped = [...rows.helped, { ...(rows.helped[0] as Record<string, unknown>), id: "h9", budget: 700, payment_status: "refunded" }];
+    renderWrapped();
+    expect(await screen.findByText("$650")).toBeTruthy();
     expect(screen.getByText("$382.50")).toBeTruthy();
   });
 

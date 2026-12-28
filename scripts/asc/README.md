@@ -10,6 +10,9 @@ GitHub secrets cannot be read back.
 | `create` | yes | Creates/completes the 12 products. Idempotent — skips what exists |
 | `screenshots` | yes | Uploads the review screenshot; replaces any in state `FAILED` |
 | `inspect` | no | Dumps one subscription and one IAP in full, for diffing |
+| `release-status` | no | Versions, submissions, builds, age rating, pictures |
+| `release-age-rating` | with `apply` | Sets the age rating to 18+ and answers every question |
+| `release-submit` | with `apply` | Attaches a build and submits the version for review |
 | `fix-availability` | yes | Sets `availableInNewTerritories: false` on subscriptions |
 
 The review screenshot is `assets/review-screenshot.png` (committed). Its capture spec,

@@ -12,7 +12,7 @@ import { useAuthReady } from "@/hooks/useAuthReady";
 import { unwrap } from "@/lib/supabaseResult";
 import { getCategoryIcon } from "@/lib/categoryIcons";
 import { formatPriceExact } from "@/lib/format";
-import { posterPaidDollars } from "@/lib/posterJobCost";
+import { posterKeptPaidDollars } from "@/lib/posterJobCost";
 import { shareFileNative, shareNative } from "@/lib/nativeShare";
 import { report } from "@/lib/errorLogger";
 import {
@@ -233,7 +233,7 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
           category: categoryLabels[j.category ?? "other"] ?? "Other",
           serviceDate: serviceDate(j),
           helpers: j.helperNames,
-          paid: posterPaidDollars(j),
+          paid: posterKeptPaidDollars(j),
           where: j.parish ?? j.location ?? null,
         })),
       ),
@@ -524,9 +524,9 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
                               "paid" is part of the number — an unlabelled
                               figure here reads as the listing price, which is
                               exactly the thing it no longer is. */}
-                          {posterPaidDollars(job) > 0 && (
+                          {posterKeptPaidDollars(job) > 0 && (
                             <span className="inline-flex items-center gap-1 text-ds-11 font-medium tabular-nums" style={{ color: "hsl(var(--accent-ink))" }}>
-                              ${formatPriceExact(posterPaidDollars(job))}
+                              ${formatPriceExact(posterKeptPaidDollars(job))}
                               <span className="font-normal text-muted-foreground">{wordInLang("jt.home.paid", "paid")}</span>
                             </span>
                           )}

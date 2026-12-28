@@ -1,6 +1,12 @@
 
 - 2026-11-18 ~8:50 AM (owner, pop-up): gift guides affiliate disclosure moves to the bottom of /gift-guides (small muted line), not the top. Owner chose this after being told FTC 16 CFR Part 255 guidance says bottom-only notices are unlikely to be seen and affiliate programs can drop non-compliant sites. Gift guides page goes public (no ?preview=1); each guide gets a #hash link for Pinterest pins.
 
+## Pop-up answers (2026-12-27, owner)
+- 2026-12-27 (owner, pop-up), ADMIN SIGN-INS (SEC-04): "Yes, sign out everywhere" for both admin accounts, once; after that an admin sign-in not used for 30 days ends on its own.
+- 2026-12-27 (owner, pop-up), BUMP WORDING (MON-02): "Yes, use it". The words for the optional Declutter bump in the Terms, Fees, Help, How Declutter works and the bump screen are approved word for word, in English and Spanish.
+- 2026-12-27 (owner, pop-up), BACKUPS: backups move to the private repo.
+- 2026-12-27 (owner, pop-up), APP STORE: the app is rated 18+ and gets new pictures; submit when ready.
+
 ## Audit money and rules calls (2026-12-22, owner pop-ups; audit round four)
 - 2026-12-22 ~12:10 PM (owner, pop-up), TIPS (JOB-379, JOB-389, JOB-392): a tip is held until the Helpr adds a bank, the same way delivery tips already work. A tip the bank takes back comes back from the Helpr. On a crew job the tip goes to each person, and the customer sees the full total before agreeing.
 - 2026-12-22 ~12:10 PM (owner, pop-up), JOB PAYMENT AND TIMING (JOB-071, JOB-112, JOB-417, JOB-503, JOB-508, JOB-576, FTU-0555, FTU-0293): bank payment is offered only when the job is 7 or more days away, and a bank refund is less the processing cost. After a no-show there are 24 hours to pick a new date. Removing a crew member in the last 24 hours is a late cancel. A crew member who finishes early is approved on their own after the normal approval time. "Deny" refunds the customer, after a confirm step. A Helpr backing out in the first 15 minutes follows the normal late-cancel rule. Checkout shows "Opening secure checkout..." and does not create the payment early.

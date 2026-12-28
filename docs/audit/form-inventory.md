@@ -53,7 +53,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/adminJobs/AdminJobsSearch.tsx` | input×1 | search |  | Search jobs by title or id |
 | `src/components/admin/adminJobs/EndSeriesSection.tsx` | textarea×1 |  | 500 | e.g. the poster asked support to stop it |
 | `src/components/admin/adminJobs/JobDetailDialog.tsx` | date/calendar×1 |  |  | chargeback-evidence-due · admin-job-party · admin-job-no-cancel |
-| `src/components/admin/adminJobs/RefundJobDialog.tsx` | input×2, textarea×1 | checkbox, number |  | Helpr at fault · Refund amount · Refund reason (optional) · refund-payout-pending |
+| `src/components/admin/adminJobs/RefundJobDialog.tsx` | input×2, textarea×1 | checkbox, number |  | Helpr at fault · Refund amount · Refund reason (optional) · refund-series-note · refund-payout-pending |
 | `src/components/admin/adminJobs/RemoveJobDialog.tsx` | textarea×1 |  |  | Reason for cancelling job |
 | `src/components/admin/adminJobs/StatusOverrideDialog.tsx` | textarea×1 |  |  | admin-override-no-reopen · Reason for status override |
 | `src/components/admin/AdminMarketing.tsx` | input×2, textarea×2, select×2 | text, email | 150 | subject · How to write it · plain · html · marketing-preview · Segment · Parish · Pick a parish |

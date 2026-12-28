@@ -392,7 +392,7 @@ test.describe.serial("admin and safety journeys", () => {
       const ban = ap.getByRole("dialog").filter({ has: ap.getByRole("radiogroup", { name: "Action type" }) }).first();
       await expect(ban).toBeVisible({ timeout: 20_000 });
       await ban.getByRole("radio", { name: /Perm Ban/ }).click();
-      await ban.getByLabel("Reason note").fill(`E2E ban journey ${RUN}`);
+      await ban.getByLabel("Reason they’ll read").fill(`E2E ban journey ${RUN}`);
       await journey.milestone(ap, "ban-dialog");
       await ban.getByRole("button", { name: "Permanently Ban" }).click();
       await expect(ban).toBeHidden({ timeout: 30_000 });

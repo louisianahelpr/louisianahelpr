@@ -13,6 +13,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, rmSync } from "nod
 import { join } from "node:path";
 import { readLiveCache, sessionAlive, writeCache } from "../liveSession";
 import {
+  blurStripeForm,
   clickStripeSubmit,
   fillStripeCardFields,
   openCardFields,
@@ -555,7 +556,7 @@ export async function payOnStripeCheckout(page: Page) {
   // tap, and tap again if still on Stripe, naming any inline error it shows.
   for (let attempt = 1; attempt <= 3; attempt++) {
     await untickStripeLink(page);
-    await page.getByRole("heading", { name: /^Pay / }).first().click().catch(() => {});
+    await blurStripeForm(page);
     await clickStripeSubmit(page);
     const left = await page
       .waitForURL((url) => url.hostname.toLowerCase() !== "checkout.stripe.com", { timeout: 40_000 })
@@ -641,6 +642,23 @@ export async function assertHealthy(page: Page, where: string, opts: { allow?: s
     await page.waitForTimeout(500);
   }
   expect(stuck, `${where}: stuck or blank at ${page.url()}`).toBeNull();
+}
+
+/**
+ * Notification settings folds its groups on a phone (V-358, 12-03): the switches inside are in the page but hidden, so
+ * a step that reaches for one waits for a control nobody can press. Unfold every group, as a person would, after each
+ * load of the tab.
+ */
+export async function openNotificationGroups(page: Page) {
+  const groups = page.locator("[data-notification-group]");
+  await expect(groups.first(), "Notification settings drew no groups").toBeVisible({ timeout: 60_000 });
+  const n = await groups.count();
+  for (let i = 0; i < n; i++) {
+    const g = groups.nth(i);
+    if ((await g.getAttribute("aria-expanded")) === "true") continue;
+    await g.click();
+    await expect(g).toHaveAttribute("aria-expanded", "true");
+  }
 }
 
 /** Service-role (local .env) or admin-account (CI) token that may read error_logs, else null. */

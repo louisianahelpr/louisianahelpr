@@ -17,6 +17,7 @@ import { GIFT_CARDS_ROW_ANCHOR } from "@/pages/profile/giftCards/constants";
 import { useLanguage } from "@/lib/i18n/language";
 // F236/F258 (audit 11-10): the Declutter buyer's fee, from the numbers checkoutAmounts charges (never retyped).
 import { DECLUTTER_BUYER_FEE_WORDS } from "@/lib/declutter/money";
+import { BUMP_PRICE_WORDS } from "@/lib/declutter/bumpPrices"; // MON-02
 import { GIFT_CARD_HANDLING_FEE_CAP_CENTS } from "@/lib/posterFees"; // La. R.S. 51:1423(B)(2) $1 gift card handling fee (guard: giftCardFeeLouisianaCap)
 import { LAST_EDITED } from "./legalSections";
 import { TERMS_WORDS_BODY } from "./termsWords";
@@ -25,10 +26,8 @@ import { BOOST_DURATION_HOURS, BOOST_FEE_CENTS, formatFeeUsd } from "@/lib/produ
 import { CommunityRulesLink } from "./CommunityRulesLink";
 import { useFeature } from "@/hooks/useFeature";
 import { TERMS_SHIPPING_GET_ITEM, TERMS_SHIPPING_PARAGRAPHS } from "../declutterShippingCopy";
-// The approval window and the payout schedule are the platform's binding
-// promises about when money moves; derive them from the same config the cron
-// enforces rather than restating "24"/"3 days" as prose literals. Owner
-// 2026-10-23: nothing is paid without the poster's approval.
+// The approval window and the payout schedule are binding promises about when money moves: read them from the config the
+// cron enforces, never retyped. Owner 2026-10-23: nothing is paid without the poster's approval.
 import { APPROVAL_WINDOW_HOURS, STANDARD_PAYOUT_PHRASE } from "../../../../supabase/functions/_shared/escrowTiming";
 
 /** One rule on its own line inside a Terms paragraph (V-627): a bulleted line that is still phrasing content, so a
@@ -60,7 +59,7 @@ export const TermsContent = () => {
         "Doing jobs: Louisiana Helpr keeps a service fee from each Helpr payout; a Helpr always sees what they will take home before they apply.",
         // F236 (audit 11-10): the short version names the amounts (the buyer's fee from checkout's numbers). The one-time
         // account setup fee is retired (owner 2026-12-15, audit V-006: "It's gone, fix the words"; onboarding_fee_cents 0).
-        `On Declutter, the buyer pays a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout; the seller keeps the whole item price.`,
+        `On Declutter, the buyer pays a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout; the seller keeps the whole item price. Bumping a listing to the top is optional: ${BUMP_PRICE_WORDS}.`,
         // V-608 (audit 12-16): the tab at the top is labelled "Rules", so the bullet names it that way and opens it; FTU-0954: one name, "Community rules".
         <>Cancellations, disputes, and behavior rules live in <Link to={docHref("community")} className="link-standard font-semibold" style={{ color: "hsl(var(--bark))" }} data-tldr-rules-link="">our Community rules (the Rules tab)</Link>. They’re part of this agreement.</>,
         "Helprs are independent contractors, not employees.",
@@ -161,12 +160,13 @@ export const TermsContent = () => {
             <p><strong className="text-foreground">Posting a job:</strong> {POSTER_PAYS_SENTENCE}</p>
             <p><strong className="text-foreground">Service fee:</strong> Louisiana Helpr keeps a service fee from each Helpr’s pay, deducted from the payout; it covers card processing. Every job shows the Helpr the amount they will take home before they apply, and a job keeps the fee in force when it was paid for. Every payout to a Helpr, for a job or a delivery, is paid to the exact cent. Tips are paid in full, and a card fee you owe for a refund you were at fault for comes off your payout, to the cent.</p>
             <p><strong className="text-foreground">What we keep from a Helpr’s pay:</strong> only the service fee above, plus a card fee you owe for a refund you were at fault for.</p>
-            <p><strong className="text-foreground">Other things we charge for:</strong> the buyer’s service fee on Declutter, Declutter delivery, a job boost if the person who posts buys one, the card cost added on top of a tip, and the gift card handling fee. You see each one before you pay.</p>
+            <p><strong className="text-foreground">Other things we charge for:</strong> the buyer’s service fee on Declutter, Declutter delivery, a job boost if the person who posts buys one, a Declutter bump if the seller buys one, the card cost added on top of a tip, and the gift card handling fee. You see each one before you pay.</p>
             <p><strong className="text-foreground">Urgent job fee:</strong> {formatDollarsWhole(URGENT_FEE_FLOOR_DOLLARS)} minimum bonus, added by the poster for priority placement. It is part of the job price the poster pays and goes to the Helpr (split among the crew on a group job), with the service fee above taken from each Helpr’s share of the job price, bonus included.</p>
             {/* Job Boost and Tipping moved here verbatim from the Profile → Legal tab's "Platform Fees" row,
                 which was a paraphrase of this section. They were the only two fee statements that lived
                 ONLY there, so they were promoted into the canonical Terms rather than dropped. */}
             <p><strong className="text-foreground">Job boost:</strong> the person who posts can pay {formatFeeUsd(BOOST_FEE_CENTS)} to show their job at the top of the feed for {BOOST_DURATION_HOURS} hours. It is optional.</p>
+            <p><strong className="text-foreground">Declutter bump:</strong> listing and selling are free, and a bump is optional. A seller can pay {BUMP_PRICE_WORDS} on our website to show a listing at the top of Browse and search, marked &ldquo;Ad&rdquo;. If other listings are bumped too, they share the top. If you buy more time, it is added to the end. The time keeps running if the item sells, goes on hold or comes down. We don’t refund the time that is left, and it can’t be moved to another listing. If the same listing is back up before the bump ends, it shows at the top again until then. If the item sells or comes down before your payment goes through, the bump doesn’t start and we refund it.</p>
             <p><strong className="text-foreground">Tipping:</strong> 100% of tips go to the Helpr. The person tipping sees the total they pay before they pay; nothing is taken from the Helpr’s tip. If the Helpr can’t be paid yet because they have no bank added or their ID check isn’t finished, we hold the tip and send it in full once they can. With automatic tips on a crew job, a set amount goes to each Helpr, a percent is worked out on each Helpr’s part, and your maximum covers the whole crew. If the tipper’s bank takes a tip back, that amount comes out of the Helpr’s balance; if the bank then decides the tip was fair, we send it again.</p>
             <p><strong className="text-foreground">Gift cards:</strong> the buyer pays the gift card amount plus a one-time handling fee of at most {formatDollarsWhole(GIFT_CARD_HANDLING_FEE_CAP_CENTS / 100)}, shown in the total before they pay. There are no other gift card fees, and nothing is taken from the card’s value.</p>
           </>
@@ -330,7 +330,7 @@ export const TermsContent = () => {
             <p>Your saved card is charged only when you check out and pay, or automatically in a part of Louisiana Helpr where you turned on automatic charges.</p>
             <p><strong className="text-foreground">What you pay:</strong> the item price plus a service fee of {DECLUTTER_BUYER_FEE_WORDS}, once per checkout, which covers running Declutter and card processing. You see one total before you pay, delivery included.</p>
             <p>Items from the same seller go into one checkout: one payment, one pickup or delivery.</p>
-            <p><strong className="text-foreground">Sellers pay no fee</strong> and receive the whole item price, less anything they owe from a sale they cancelled. We hold the payment through Stripe until the sale is final.</p>
+            <p><strong className="text-foreground">Sellers pay no fee</strong> and receive the whole item price, less anything they owe from a sale they cancelled. A bump is optional and paid for separately (see Fee model). We hold the payment through Stripe until the sale is final.</p>
           </>
         }
       />

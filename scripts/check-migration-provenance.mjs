@@ -33,7 +33,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { LOOKUP_CONCURRENCY, mapPooled, parseAppliedVersions, provenanceFindings, receiptInsertSql } from "./lib/migrationProvenance.mjs";
+import { LOOKUP_CONCURRENCY, mapPooled, parseAppliedVersions, provenanceFindings, receiptInsertSql, retryTransient } from "./lib/migrationProvenance.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CONFIG = JSON.parse(readFileSync(join(ROOT, "scripts/audit/migration-provenance.json"), "utf8"));
@@ -52,15 +52,19 @@ async function query(sql, { readOnly }) {
   return res.json();
 }
 
-/** GET one GitHub REST path under this repo; null on 404, throws on anything else. */
+/**
+ * GET one GitHub REST path under this repo; null on 404, throws on anything else. One read of several hundred answering
+ * 502 failed the whole night (db-drift-detect 52152435592, 2026-12-27), so a 5xx or a dropped connection is asked again;
+ * one that keeps failing still throws (exit 2, red).
+ */
 async function githubGet(path) {
   const token = process.env.GITHUB_TOKEN;
   const repo = process.env.GITHUB_REPOSITORY;
   if (token && repo) {
-    const res = await fetch(`https://api.github.com/repos/${repo}/${path}`, {
+    const res = await retryTransient(() => fetch(`https://api.github.com/repos/${repo}/${path}`, {
       headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" },
       signal: AbortSignal.timeout(30_000),
-    });
+    }));
     if (res.status === 404) return null;
     if (!res.ok) throw new Error(`GitHub ${path}: ${res.status}`);
     return res.json();

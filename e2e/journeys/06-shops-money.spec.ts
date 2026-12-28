@@ -7,11 +7,12 @@
  *   hold -> accept -> ready -> picked up -> payout   the buyer pays the hosted
  *              Checkout and the order lands 'held' (nothing captured); the shop
  *              accepts and the card is charged; the shop marks it ready; the
- *              buyer confirms pickup; the shop's payout row is made and sent.
+ *              buyer confirms pickup; the shop's payout row is made, due 24
+ *              hours later, then brought forward by this run and sent.
  *   hold -> withdraw   the buyer withdraws before the shop answers: the order
  *              closes, never captured, and no refund row exists.
  *   accept -> free cancel   the buyer cancels inside the free window: the
- *              whole total is refunded and the refund is sent.
+ *              total less the card's own cost is refunded and the refund is sent.
  *   custom request -> price -> order -> accept   the buyer asks, the shop
  *              prices it, the buyer orders at that price, the shop accepts, and
  *              the buyer's free cancel refunds it.
@@ -43,6 +44,8 @@ import {
   newUserContext,
   type Session,
 } from "./fixtures";
+import { serviceKey } from "./throwaway";
+import { srFetch } from "../serviceRoleFetch";
 import { skipLivePay } from "../prod-audit/fundedOpenJob";
 import { assertHealthy as assertHealthyScreen, clearConsentGate, dismissChrome } from "../prod-audit/harness";
 
@@ -235,17 +238,60 @@ test.describe("Shops money (SHO-504)", () => {
     return order;
   }
 
-  /** Free buyer cancel: every cent back, and the refund actually sent. */
+  /** Free buyer cancel: everything back but what the card itself cost (spec L41, the shop never pays it), and the refund actually sent. */
   async function cancelFree(api: APIRequestContext, order: Order): Promise<void> {
-    const quote = await rpc<{ can_cancel: boolean; free: boolean; refund_cents: number }>(api, buyer, "shops_order_cancel_quote", { p_order_id: order.id });
-    expect(quote, "a cancel a week ahead should be free").toMatchObject({ can_cancel: true, free: true, refund_cents: order.total_cents });
+    const quote = await rpc<{ can_cancel: boolean; free: boolean; paid_cents: number; refund_cents: number; kept_cents: number }>(api, buyer, "shops_order_cancel_quote", { p_order_id: order.id });
+    expect(quote, "a cancel a week ahead should be free").toMatchObject({ can_cancel: true, free: true, paid_cents: order.total_cents });
+    expect(quote.refund_cents + quote.kept_cents, "the refund and what is kept are not the whole total").toBe(order.total_cents);
+    // The card's own cost on the order: 2.9% + 30c, up to 4.4% + 30c for a card from abroad, and that cost's sales tax
+    // (under 12% anywhere in Louisiana). More kept than that is a fee nobody agreed to; nothing kept is the old rule.
+    expect(quote.kept_cents, "a free cancel kept nothing: the card cost is the buyer's (spec L41)").toBeGreaterThan(0);
+    expect(quote.kept_cents, "a free cancel kept more than the card cost").toBeLessThanOrEqual(Math.ceil((order.total_cents * 0.044 + 30) * 1.12));
     await checkout(api, buyer, { action: "buyer_cancel", order_id: order.id, expect: "free" });
     const closed = await waitForStatus(api, buyer, order.id, "refunded");
     expect(closed.close_reason).toBe("buyer_cancelled_free");
     await expect
       .poll(async () => refundOf(await readOrder(api, buyer, order.id))?.executed_at ?? null, { timeout: 14 * 60_000, intervals: [5_000, 30_000], message: "the refund was never sent" })
       .not.toBeNull();
-    expect(refundOf(await readOrder(api, buyer, order.id))?.refund_cents, "a free cancel refunds the whole total").toBe(order.total_cents);
+    expect(refundOf(await readOrder(api, buyer, order.id))?.refund_cents, "the refund sent is not the one the buyer was quoted").toBe(quote.refund_cents);
+  }
+
+  /**
+   * The shop is paid 24 hours after the pickup (owner 2026-12-22), so a run can never sit and watch it happen. It checks
+   * the wait is really there (the row is pending, and due a day after the handover), then moves its OWN order's payout
+   * to now, as the Declutter payout proof does with its own hand-over, and watches declutter-money send it.
+   */
+  async function payoutWaitsThenArrives(api: APIRequestContext, orderId: string): Promise<void> {
+    const key = serviceKey();
+    if (!key) skipUncovered("Shops payout not proven", "SUPABASE_SERVICE_ROLE_KEY is not available: the run cannot read when its payout is due");
+    const base = `${SUPABASE_URL}/rest/v1`;
+    const sr = async <T,>(method: "GET" | "PATCH", path: string, data?: Record<string, unknown>): Promise<T> => {
+      const r = await srFetch(key, method, `${base}/${path}`, { data, extra: { Prefer: "return=representation" } });
+      return readJson<T>(r, `${method} ${path.split("?")[0]}`);
+    };
+    const [order] = await sr<Array<{ is_seed: boolean; handed_over_at: string; seller_id: string }>>("GET", `shop_orders?id=eq.${orderId}&select=is_seed,handed_over_at,seller_id`);
+    expect(order, "this run's order is not a test order; its payout is left alone").toMatchObject({ is_seed: true, seller_id: seller.user.id });
+    const read = async () => {
+      const rows = await sr<Array<{ id: string; status: string; next_attempt_at: string }>>("GET", `shop_payouts?order_id=eq.${orderId}&select=id,status,next_attempt_at`);
+      expect(rows, "a confirmed pickup owes the shop exactly one payout").toHaveLength(1);
+      return rows[0];
+    };
+    const owed = await read();
+    if (owed.status === "nothing_due") return; // a debt used it up: nothing is ever sent
+    expect(owed.status, "the shop's payout went out before the buyer's 24 hours").toBe("pending");
+    const waitHours = (Date.parse(owed.next_attempt_at) - Date.parse(order.handed_over_at)) / 3_600_000;
+    expect(waitHours, "the shop's payout is not due 24 hours after the pickup").toBeGreaterThan(23.9);
+    expect(waitHours, "the shop's payout waits longer than a day").toBeLessThan(24.6);
+
+    const [bank] = await sr<Array<{ stripe_account_id: string | null; stripe_payouts_enabled: boolean | null }>>("GET", `profiles?user_id=eq.${seller.user.id}&select=stripe_account_id,stripe_payouts_enabled`);
+    if (!bank?.stripe_account_id || !bank.stripe_payouts_enabled) {
+      skipUncovered("Shops payout not proven", "the test shop belongs to a test account with no payout account, so its payout can never be sent. helper-e2e holds the one sanctioned TEST payout account (scripts/e2e/seatStripeAccounts.mjs): give that account a shop and this leg pays it");
+    }
+    await sr("PATCH", `shop_payouts?id=eq.${owed.id}&order_id=eq.${orderId}&status=eq.pending`, { next_attempt_at: new Date().toISOString() });
+    // declutter-money sends payouts every 10 minutes.
+    await expect
+      .poll(async () => (await read()).status, { timeout: 14 * 60_000, intervals: [30_000], message: "the shop's payout came due and was never sent" })
+      .toBe("succeeded");
   }
 
   /** Leaves nothing open: a leg that failed half way withdraws or cancels its own order. Problems are reported, never thrown over the real failure. */
@@ -283,19 +329,10 @@ test.describe("Shops money (SHO-504)", () => {
 
       await rpc(request, buyer, "shops_confirm_pickup", { p_order_id: orderId });
       expect((await readOrder(request, buyer, orderId)).handed_over_at, "the confirmed pickup did not complete the order").not.toBeNull();
-      await told(request, seller, "Picked up", since);
+      await told(request, seller, "Order picked up", since);
       await told(request, buyer, "Enjoy your order", since);
 
-      // declutter-money sends payouts every 10 minutes. 'nothing_due' is a payout a debt used up.
-      await expect
-        .poll(async () => {
-          const rows = await readJson<Array<{ status: string }>>(
-            await request.get(`${SUPABASE_URL}/rest/v1/shop_payouts?order_id=eq.${orderId}&select=status`, { headers: rest(seller) }),
-            "read the shop's payout",
-          );
-          return rows.map((r) => r.status).join(",");
-        }, { timeout: 14 * 60_000, intervals: [30_000], message: "the shop's payout was never sent" })
-        .toMatch(/^(succeeded|nothing_due)$/);
+      await payoutWaitsThenArrives(request, orderId);
     } finally {
       await undo(request, orderId);
     }
@@ -319,7 +356,7 @@ test.describe("Shops money (SHO-504)", () => {
     }
   });
 
-  test("accepted -> the buyer cancels in time: everything back", async ({ request }) => {
+  test("accepted -> the buyer cancels in time: everything back but the card cost", async ({ request }) => {
     test.setTimeout(22 * 60_000);
     const since = new Date(Date.now() - 5_000).toISOString();
     let orderId: string | null = null;
@@ -388,7 +425,7 @@ test.describe("Shops money (SHO-504)", () => {
       test(`Shops screens: ${desktop ? 1440 : 375} ${colorScheme}`, async ({ browser, request }, info) => {
         test.setTimeout(8 * 60_000);
         const items = await rpc<Item[]>(request, buyer, "shops_shop_items", { p_shop_id: shopId });
-        const screens: Array<{ name: string; who: Session; url: string }> = [
+        const screens: Array<{ name: string; who: Session; url: string; lands?: string }> = [
           { name: "browse", who: buyer, url: "/shops" },
           { name: "shop", who: buyer, url: `/shops/${shopId}` },
           ...[...new Map(items.map((i) => [i.kind, i])).values()].map((i) => ({
@@ -397,7 +434,8 @@ test.describe("Shops money (SHO-504)", () => {
           { name: "buyer-orders", who: buyer, url: "/shops/orders" },
           { name: "own-shop", who: seller, url: `/shops/${shopId}` },
           { name: "edit-shop", who: seller, url: "/shops/mine" },
-          { name: "dashboard", who: seller, url: "/shops/dashboard" },
+          // The old address of the Shops section's Shop tab (SHO-250): notices and emails still link to it.
+          { name: "dashboard", who: seller, url: "/shops/dashboard", lands: "/shops?tab=shop" },
         ];
         for (const who of [buyer, seller]) {
           const ctx = await newUserContext(browser, who, { desktop });
@@ -410,7 +448,11 @@ test.describe("Shops money (SHO-504)", () => {
               await clearConsentGate(page);
               await dismissChrome(page);
               await expect(page.locator("h1").first(), `${screen.name}: no title`).toBeVisible({ timeout: 45_000 });
-              expect(new URL(page.url()).pathname, `${screen.name}: sent somewhere else`).toBe(screen.url.split("?")[0]);
+              const [path, query = ""] = (screen.lands ?? screen.url).split("?");
+              await expect
+                .poll(() => new URL(page.url()).pathname, { message: `${screen.name}: sent somewhere else`, timeout: 15_000 })
+                .toBe(path);
+              if (screen.lands) expect(new URL(page.url()).search, `${screen.name}: opened on the wrong tab`).toContain(query);
               await assertHealthyScreen(page, info, `shops-${screen.name}`);
             }
           } finally {

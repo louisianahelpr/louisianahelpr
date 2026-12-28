@@ -24,7 +24,10 @@
  * On 2026-10-12 hygiene kept 118 branches by patch-id while only 94 items held
  * lines not on main, so branches whose content had landed were never cleaned.
  */
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
+import { closeSync, mkdtempSync, openSync, readSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 /** Paths whose lines are regenerated or re-edited on every landing. */
 export const IGNORED_PATHS = [
@@ -179,10 +182,10 @@ export function unlandedContent(git, ref, mainRef, mainIndex, { strict = false }
       else if (l.startsWith("-")) removed.push(l.slice(1));
     }
     const addedSet = new Set(added.map((l) => l.trim()));
-    const fileMissing = added.map(sigLine).filter((s) => s && !onMain?.has(s) && !mainIndex.has(s));
+    const fileMissing = added.map(sigLine).filter((s) => s && !onMain?.has(s) && !mainIndex.has(s)).map(ownCopy);
     // A removed line still in main's copy that the ref does not re-add elsewhere in the file.
     const fileRemovedStill = onMain
-      ? removed.map(sigLine).filter((s) => s && onMain.has(s) && !addedSet.has(s))
+      ? removed.map(sigLine).filter((s) => s && onMain.has(s) && !addedSet.has(s)).map(ownCopy)
       : [];
     const fileShort = [];
     if (strict) {
@@ -203,6 +206,62 @@ export function unlandedContent(git, ref, mainRef, mainIndex, { strict = false }
     }
   }
   return { ref, mergeBase, files, missing, removedStill, shortMissing, stranded: isStranded(missing, removedStill) };
+}
+
+/**
+ * The same result, minus what main TOOK after the ref forked and has changed since (nightly-red #2366).
+ *
+ * unlandedContent compares with main's tree as it is NOW, so work that landed and was later reworded, moved on or
+ * replaced read as "never landed": by 2026-12-27 branch-prune listed 2,497 branches, nearly all of them landed trains,
+ * and a branch whose work really was lost could not be seen among them. A line main's own history added after the
+ * merge base did land; whatever happened to it next was decided on main. Likewise a deletion main made in that file.
+ *
+ * For the stranded REPORT only, never for deciding a delete (`strict` results are refused): main's present tree is the
+ * safe test for that. One walk of main's history for all the results, holding only the lines still in question.
+ * @param {(argv: string[], onLine: (line: string) => void) => void} streamGit git stdout line by line
+ */
+export function withoutLandedLater(git, streamGit, mainRef, results) {
+  if (results.some((r) => r.shortMissing)) throw new Error("withoutLandedLater is not for strict results");
+  const open = results.filter((r) => r.mergeBase && r.files.length);
+  if (!open.length) return results;
+  const order = new Map(git(["rev-list", "--reverse", "--topo-order", mainRef]).split("\n").filter(Boolean).map((sha, i) => [sha, i]));
+  const added = new Map(), removed = new Map(); // line (or file + line) -> the newest commit of main that did it
+  let oldest = null;
+  for (const r of open) {
+    if (oldest === null || order.get(r.mergeBase) < order.get(oldest)) oldest = r.mergeBase;
+    for (const f of r.files) {
+      for (const l of f.missing) added.set(l, -1);
+      for (const l of f.removedStill) removed.set(`${f.file}\n${l}`, -1);
+    }
+  }
+  let at = -1, file = "", inHeader = false;
+  streamGit(["log", "--topo-order", "--reverse", "--no-merges", "-p", "-U0", "--no-renames", "--no-color", "--no-ext-diff", "--format=%x00%H", `${oldest}..${mainRef}`], (line) => {
+    if (line.startsWith("\0")) { at = order.get(line.slice(1)) ?? -1; file = ""; return; }
+    if (line.startsWith("diff --git ")) { inHeader = true; file = ""; return; }
+    if (inHeader) {
+      if (line.startsWith("--- a/")) file = line.slice(6);
+      else if (line.startsWith("+++ b/")) file = line.slice(6);
+      else if (line.startsWith("@@")) inHeader = false;
+      return;
+    }
+    const side = line[0] === "+" ? added : line[0] === "-" ? removed : null;
+    const s = side && sigLine(line.slice(1));
+    if (!s) return;
+    const key = side === added ? s : `${file}\n${s}`;
+    if (side.has(key)) side.set(key, at);
+  });
+  return results.map((r) => {
+    if (!open.includes(r)) return r;
+    const base = order.get(r.mergeBase);
+    const files = r.files.map((f) => ({
+      ...f,
+      missing: f.missing.filter((l) => added.get(l) <= base),
+      removedStill: f.removedStill.filter((l) => removed.get(`${f.file}\n${l}`) <= base),
+    })).filter((f) => f.missing.length || f.removedStill.length);
+    const missing = files.reduce((n, f) => n + f.missing.length, 0);
+    const removedStill = files.reduce((n, f) => n + f.removedStill.length, 0);
+    return { ...r, files, missing, removedStill, stranded: isStranded(missing, removedStill) };
+  });
 }
 
 /** Stranded: any added line missing from main, or a deletion of at least 5 lines that never landed. */
@@ -291,6 +350,39 @@ export function gitRunner(cwd) {
     env: { ...process.env, GIT_OPTIONAL_LOCKS: "0", GIT_TERMINAL_PROMPT: "0" },
     stdio: [o.input ? "pipe" : "ignore", "pipe", "pipe"],
   });
+}
+
+/**
+ * `(args, onLine)`: git's stdout one line at a time, through a temp file, for output too big for one string (main's
+ * patches since the oldest fork were 1.09 GB on 2026-12-27). Throws when git fails: a half-read history proves nothing.
+ */
+export function gitLineStreamer(cwd) {
+  return (argv, onLine) => {
+    const dir = mkdtempSync(join(tmpdir(), "lh-stranded-log-"));
+    const path = join(dir, "out");
+    try {
+      // One handle for writing and reading: reopening the path by name could read another file (CodeQL js/file-system-race).
+      const fd = openSync(path, "w+");
+      const r = spawnSync("git", argv, { cwd, stdio: ["ignore", fd, "inherit"], env: { ...process.env, GIT_OPTIONAL_LOCKS: "0" } });
+      if (r.status !== 0) { closeSync(fd); throw new Error(`git ${argv[0]} failed (${r.status ?? r.signal ?? r.error?.message})`); }
+      try {
+        const buf = Buffer.alloc(1 << 22);
+        let rest = Buffer.alloc(0), n, at = 0;
+        while ((n = readSync(fd, buf, 0, buf.length, at)) > 0) {
+          at += n;
+          const chunk = Buffer.concat([rest, buf.subarray(0, n)]);
+          const end = chunk.lastIndexOf(10);
+          if (end >= 0) for (const l of chunk.toString("utf8", 0, end).split("\n")) onLine(l);
+          rest = Buffer.from(chunk.subarray(end + 1));
+        }
+        if (rest.length) onLine(rest.toString("utf8"));
+      } finally {
+        closeSync(fd);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
 }
 
 /**

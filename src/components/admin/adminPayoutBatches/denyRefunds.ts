@@ -9,7 +9,7 @@ import { warnIfGiftNotReturned } from "@/components/admin/giftRestoreWarning";
  * Helpr's payout, and the customer's money sat with us until somebody thought to refund the job by hand.
  *
  * No new money code: each job goes through create-payment's admin_refund_general, the refund Admin > Jobs already uses
- * (it claims the job, checks nothing was paid out, uses Stripe idempotency keys, cancels the job, gives a gift card back
+ * (it claims the job, checks nothing was paid out, uses Stripe idempotency keys, closes the job as refunded, gives a gift card back
  * and tells both people). This file only decides which jobs, and says honestly what happened to each.
  */
 export interface DeniedJob {

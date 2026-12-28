@@ -33,7 +33,7 @@ import { type APIRequestContext, type Browser } from "@playwright/test";
 import { test } from "../prodTest";
 import { ANON, SUPABASE_URL, stripeModeFromCheckoutUrl, type Session } from "../journeys/fixtures";
 import { fitJobTitle } from "../../scripts/lib/jobTextBounds.mjs";
-import { clickStripeSubmit, fillStripeCardFields, openCardFields, untickStripeLink, waitForStripePaymentMethods } from "../stripeCheckoutCard";
+import { blurStripeForm, clickStripeSubmit, fillStripeCardFields, openCardFields, untickStripeLink, waitForStripePaymentMethods } from "../stripeCheckoutCard";
 import { answerStripeReturn } from "../stripeReturn";
 import { captureHeldCard } from "../cardHold";
 import {
@@ -241,7 +241,7 @@ async function payCheckout(browser: Browser, url: string): Promise<void> {
     });
     for (let attempt = 1; attempt <= 3; attempt++) {
       await untickStripeLink(page);
-      await page.getByRole("heading", { name: /^Pay / }).first().click().catch(() => {});
+      await blurStripeForm(page);
       await clickStripeSubmit(page);
       const left = await page
         .waitForURL((u) => u.hostname !== "checkout.stripe.com", { timeout: 40_000 })

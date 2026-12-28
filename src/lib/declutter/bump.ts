@@ -10,14 +10,12 @@ import { invokeDeclutter } from "@/lib/declutter/api";
 import { checkoutPageFrom, type CheckoutPage } from "@/lib/payments/checkoutPage";
 import { runtimePlatform } from "@/lib/storePurchasePause";
 import { getLang } from "@/lib/i18n/language";
+import type { BumpDays } from "./bumpPrices";
 
 export { isBumped } from "./isBumped";
 
-export type BumpDays = 1 | 7;
-export const BUMP_CHOICES: ReadonlyArray<{ days: BumpDays; cents: number }> = [
-  { days: 1, cents: 100 },
-  { days: 7, cents: 500 },
-];
+// Type only: a value re-exported here put the 6 KB signed-in-late chunk on /declutter. BumpRow takes the prices from bumpPrices.
+export type { BumpDays } from "./bumpPrices";
 
 /** "Fri, Dec 18, 3:05 PM" in Louisiana time, in the member's language. */
 export function bumpUntilText(untilIso: string): string {

@@ -15,6 +15,7 @@ import { lazy, Suspense } from "react";
 import { HelprSpinner } from "@/components/ui/HelprSpinner";
 import { AnalyticsPanel, StatTile } from "@/components/analytics/AnalyticsPanel";
 import { NotEnoughYet } from "@/components/analytics/NotEnoughYet";
+import { isEarnedJob } from "@/components/profile/earningsTab/earningsTabHelpers";
 import {
   earningsByMonth,
   earningsTotals,
@@ -38,7 +39,9 @@ interface EarningsFeePanelProps {
   windowLabel: string;
 }
 
-export function EarningsFeePanel({ jobs, feeFallbackPercent, windowLabel }: EarningsFeePanelProps) {
+export function EarningsFeePanel({ jobs: finished, feeFallbackPercent, windowLabel }: EarningsFeePanelProps) {
+  // The rows are finished jobs; one that was refunded paid the Helpr nothing (isEarnedJob, the Money page's own rule).
+  const jobs = finished.filter((j) => isEarnedJob({ status: "completed", payment_status: j.payment_status }));
   const totals = earningsTotals(jobs, feeFallbackPercent);
   const months = earningsByMonth(jobs, feeFallbackPercent);
 

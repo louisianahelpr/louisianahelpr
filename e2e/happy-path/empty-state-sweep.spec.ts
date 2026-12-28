@@ -70,6 +70,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { homedir } from "node:os";
 import AxeBuilder from "@axe-core/playwright";
+import { SCRIPTLESS_FRAMES } from "../axeFrames";
 import type { Page } from "@playwright/test";
 import { AXE_TAGS } from "./axeTags";
 import {
@@ -357,6 +358,7 @@ async function auditEmptyScreen(
     result.layout = layout;
 
     const axe = await new AxeBuilder({ page })
+      .exclude(SCRIPTLESS_FRAMES)
       .withTags(AXE_TAGS)
       .analyze();
     const order = { critical: 0, serious: 1, moderate: 2, minor: 3 } as const;

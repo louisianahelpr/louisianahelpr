@@ -39,9 +39,8 @@ import { fitJobTitle } from "../../../scripts/lib/jobTextBounds.mjs";
  *   4. a reachable TRIGGER (message on a funded thread) writes the recipient's
  *      in-app row AND an email_send_log row — guarded to a funded thread the
  *      lifecycle spec leaves behind, else reported uncovered rather than funded.
- *   5. a DIRECT OFFER (poster offers an unfunded job to the helper) writes the
- *      helper's new_offers row, and the helper's decline writes the poster's
- *      "Offer declined" row (Q230).
+ *   5. a DIRECT OFFER on an unfunded job tells the helper nothing, and a
+ *      decline of it is refused and tells the poster nothing (Q2093, Q2116).
  *
  * The saved-search alert and the tip notification are asserted in
  * ../04-money-outcomes.spec.ts, where the job they need is funded.
@@ -212,7 +211,7 @@ test.describe("notifications & email", () => {
     await request.delete(`${SUPABASE_URL}/rest/v1/messages?id=eq.${msg.id}`, { headers: posterHeaders });
   });
 
-  test("an unfunded direct offer tells the helper nothing, and the helper's decline notifies the poster", async ({ request, journey }) => {
+  test("an unfunded direct offer tells the helper nothing, and declining it is refused and tells the poster nothing", async ({ request, journey }) => {
     // The same INSERT PostJob makes when the poster offers the job to one Helpr
     // (jobSubmitHelpers.ts: offered_to_helper_id + direct_offer_status
     // 'pending' + a response window). Unfunded on purpose, and that is now the
@@ -276,24 +275,24 @@ test.describe("notifications & email", () => {
     journey.cleanup("drop any offer notification an unpaid offer wrongly sent", () => drop(rest(helper), offer));
     expect(offer, "an UNFUNDED direct offer told the helper (Q2093: only the job's first funding may)").toEqual([]);
 
-    // 2. The helper declines through the app's own RPC (no strike on this
-    //    path: respond_to_direct_offer's decline branch only reopens the job).
+    // 2. The helper cannot decline it (Q2116, 2026-11): the app never shows an unpaid offer, so only a direct call gets
+    //    here, and accepting that decline once told the poster "declined" while they could still pay, which opened the
+    //    paid job to everyone with nobody hired. A PAID offer's decline and its "Offer declined" notice are proven in
+    //    src/test/pglite/acceptCompletesAfterStripeSetup.pglite.mjs (D5) and offerNoticesWaitForFunding.pglite.mjs.
     const declined = await request.post(`${SUPABASE_URL}/rest/v1/rpc/respond_to_direct_offer`, {
       headers: rest(helper),
       data: { p_job_id: job.id, p_accept: false },
     });
-    expect(declined.ok(), `respond_to_direct_offer(decline) failed: ${declined.status()} ${await declined.text()}`).toBe(true);
+    const refusal = await declined.text();
+    expect(declined.status(), `declining an unpaid offer was not refused: ${refusal}`).toBe(403);
+    expect(refusal).toContain("job_not_funded");
+    const after = await request.get(`${SUPABASE_URL}/rest/v1/jobs?id=eq.${job.id}&select=status,direct_offer_status`, { headers: posterHeaders });
+    expect(await after.json(), "the refused decline changed the job").toEqual([{ status: "open", direct_offer_status: "pending" }]);
 
-    // 3. The poster is told, with a link to the job.
-    let told: Row[] = [];
-    await expect
-      .poll(async () => (told = await rowsFor(posterHeaders, posterId, `job_id=eq.${job.id}&title=eq.${encodeURIComponent("Offer declined")}`)).length, {
-        timeout: 30_000,
-        message: "the poster never received the offer-declined notification",
-      })
-      .toBe(1);
-    expect(told[0].link, "the offer-declined notification does not open the job").toBe(`/posts?job=${job.id}`);
-    journey.cleanup("drop the poster's decline notification", () => drop(posterHeaders, told));
+    // 3. The poster is told nothing.
+    const told = await rowsFor(posterHeaders, posterId, `job_id=eq.${job.id}&title=eq.${encodeURIComponent("Offer declined")}`);
+    journey.cleanup("drop any decline notice an unpaid offer wrongly sent", () => drop(posterHeaders, told));
+    expect(told, "a refused decline told the poster their offer was declined").toEqual([]);
   });
 
   test("every notification producer no leg asserts is annotated uncovered", async () => {

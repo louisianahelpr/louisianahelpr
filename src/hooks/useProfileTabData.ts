@@ -274,14 +274,11 @@ export function useProfileEarnings(userId: string | undefined, enabled: boolean)
       // from the tab that exists to account for it.
       //
       // PostgREST cannot express `helper_id = me OR id IN (subquery)` in one
-      // request, so the roster ids are fetched first and folded into the `or`.
-      // Empty roster (the case today: zero rows in prod) degrades to exactly
-      // the previous query.
-      const rosterRes = await supabase
-        .from("group_job_helpers")
-        .select("job_id")
-        .eq("helper_id", id);
-      const rosterJobIds = [...new Set((unwrap(rosterRes) ?? []).map((r) => r.job_id))];
+      // request. The roster is read BESIDE the member's own jobs, never before
+      // them: read first, it made every Money visit wait for two round trips in
+      // a row, and on a slow phone the page stood on its skeleton past 15 s
+      // (e2e-journeys 51782713182). Only a member with a crew job their own
+      // read did not return pays for a second one.
       // NO `is_seed` FILTER HERE, AND THE OMISSION IS DELIBERATE — READ THIS
       // BEFORE ADDING ONE BACK.
       //
@@ -314,12 +311,10 @@ export function useProfileEarnings(userId: string | undefined, enabled: boolean)
       // job's take-home is priced on the viewer's tier, or at 5% with no 70c
       // once a crew job settles (more than the transfer). JOB_READABLE_COLUMNS
       // carries it (Q1839).
-      const jobsQuery = supabase.from("jobs").select(JOB_READABLE_COLUMNS).neq("status", "cancelled");
-      const [jobsRes, tipsRes] = await Promise.all([
-        (rosterJobIds.length
-          ? jobsQuery.or(`helper_id.eq.${id},id.in.(${rosterJobIds.join(",")})`)
-          : jobsQuery.eq("helper_id", id)
-        ).order("created_at", { ascending: false }),
+      const jobsQuery = () => supabase.from("jobs").select(JOB_READABLE_COLUMNS).neq("status", "cancelled");
+      const [rosterRes, jobsRes, tipsRes] = await Promise.all([
+        supabase.from("group_job_helpers").select("job_id").eq("helper_id", id),
+        jobsQuery().eq("helper_id", id).order("created_at", { ascending: false }),
         // Only PAID tips count toward displayed earnings. Unfiltered, a
         // `pending` row — written by create-payment before the tipper even
         // reaches Stripe, and left behind for good if they abandon checkout —
@@ -327,7 +322,11 @@ export function useProfileEarnings(userId: string | undefined, enabled: boolean)
         supabase.from("tips").select("id, amount, job_id, created_at, tipper_id").eq("helper_id", id).eq("payment_status", "paid"),
       ]);
       // Cast, not `.overrideTypes()`: see the note in src/lib/jobColumns.ts.
-      const jobs = readableJobRows<Job>(unwrap(jobsRes));
+      const own = readableJobRows<Job>(unwrap(jobsRes));
+      const crewIds = [...new Set((unwrap(rosterRes) ?? []).map((r) => r.job_id))].filter((jobId) => !own.some((j) => j.id === jobId));
+      const crew = crewIds.length ? readableJobRows<Job>(unwrap(await jobsQuery().in("id", crewIds))) : [];
+      // Newest first, as one read would have answered.
+      const jobs = crew.length ? [...own, ...crew].sort((x, y) => Date.parse(y.created_at) - Date.parse(x.created_at)) : own;
       const allTips = unwrap(tipsRes) ?? [];
       const completedJobIds = new Set(jobs.filter((j) => j.status === "completed").map((j) => j.id));
       return { jobs, tips: allTips.filter((t) => completedJobIds.has(t.job_id)) };

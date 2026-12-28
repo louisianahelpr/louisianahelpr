@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { WorkRecordReserve } from "@/components/profile/WorkRecordReserve";
+import { groupsStartOpen } from "@/components/notificationPreferences/groupsStartOpen";
 import { Skeleton } from "@/components/ui/skeleton";
 import { SOCIAL_SIGN_IN_ENABLED } from "@/lib/socialAuth";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
@@ -328,7 +329,19 @@ export const NOTIFICATION_ROWS = 43;
  * draws the Text alerts card's box and the switches card at 39 rows of 99px (the measured card less its label strip,
  * over its 39 rows), so the row count, the median row and the icons all match.
  */
-export const SMS_CARD_RESERVE_PX = 355;
+export const SMS_CARD_RESERVE_PX = 643;
+/**
+ * Refresh 2026-12-27 (run 52174023730, 375, both test accounts, landmark boxes): the "how much is off" line 37.7px, the
+ * push card 162.4, the Text alerts card 643 (its form is open now), the Send a test card 100, then the switches card
+ * 795.5 with its groups folded (V-358). The reserve still drew the switches open: 5,236px of rows for a 1,927px tab,
+ * and three blocks for five, so on a phone the whole page jumped when the settings arrived.
+ */
+const NOTIFICATION_SUMMARY_RESERVE_PX = 38;
+const NOTIFICATION_TEST_CARD_RESERVE_PX = 100;
+export const NOTIFICATION_SWITCHES_FOLDED_PX = 795;
+/** The rows that keep their round icon while the groups are folded, and the folded group headers under them. */
+const FOLDED_ICON_ROWS = 3;
+const FOLDED_GROUPS = 8;
 /**
  * Refresh 2026-11-14 (run 43643232719, main 391ec43df8, 375, both test accounts): 44 icons in all (the Text alerts
  * card's one, then 43 in the switches card, which now holds the Declutter and Shops groups too), the switches card
@@ -371,49 +384,64 @@ const ReviewRowReserve = () => (
 
 /**
  * M11 (owner 11-16, ce40c5e0b2): with no phone or browser registered for push, the tab opens with the "Push
- * notifications" card (PushDeviceHint) ABOVE the Text alerts card. The reserve still drew only Text alerts + the
- * switches, so loading-states-refresh 43990736717 (2026-11-17, both test accounts) read "3 placeholder rows -> 4
- * real rows" on every settled stage. The push card's box comes first now. Its height is from the card's own classes at
- * 375 (py-4 32 + title 24 + gap 4 + the two-line sentence 38 + gap 12 + the h-11 button 44), not yet measured in CI;
- * it has no round icon, so the media count stays 44, and the row median stays the Text alerts card's 355px.
+ * notifications" card (PushDeviceHint) ABOVE the Text alerts card. Its height is the measured one (run 52174023730).
  */
-export const PUSH_CARD_RESERVE_PX = 154;
-const NotificationsReserve = () => (
-  <>
-  <div aria-hidden data-push-card-reserve="" style={{ height: PUSH_CARD_RESERVE_PX }}
-    className="mb-4 rounded-2xl liquid-glass overflow-hidden px-4 py-4 space-y-3">
-    <Skeleton className="h-5 w-2/5 rounded" />
-    <Skeleton className="h-4 w-11/12 rounded" />
-    <Skeleton className="h-11 w-full rounded-full" />
-  </div>
-  <div aria-hidden data-testid="profile-tab-fallback" data-sms-card-reserve="" style={{ height: SMS_CARD_RESERVE_PX }}
-    className="mb-4 rounded-2xl liquid-glass overflow-hidden p-card space-y-3">
-    <div className="flex items-center gap-3">
-      <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
-      <Skeleton className="h-4 w-1/3 rounded" />
-    </div>
-    <Skeleton className="h-12 w-full rounded-full" />
-    <Skeleton className="h-4 w-5/6 rounded" />
-    <Skeleton className="h-4 w-2/3 rounded" />
-  </div>
-  <div aria-hidden className="rounded-2xl liquid-glass overflow-hidden">
-    <div className="flex justify-end gap-4 px-card py-2">
-      <Skeleton className="h-3 w-10 rounded" />
-      <Skeleton className="h-3 w-12 rounded" />
-    </div>
-    {Array.from({ length: NOTIFICATION_ROWS }, (_, i) => (
-      <div key={i} style={{ height: NOTIFICATION_ROW_PX }} className="flex items-center gap-3 border-t border-border/40 px-card">
-        <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
-        <Skeleton className="h-4 w-1/3 rounded" />
-        <div className="ml-auto flex gap-4">
-          <Skeleton className="h-7 w-12 rounded-full" />
-          <Skeleton className="h-7 w-12 rounded-full" />
-        </div>
+export const PUSH_CARD_RESERVE_PX = 162;
+const NotificationsReserve = () => {
+  const open = groupsStartOpen();
+  return (
+    <>
+      <div aria-hidden data-summary-reserve="" style={{ height: NOTIFICATION_SUMMARY_RESERVE_PX }} className="mb-3 space-y-2">
+        <Skeleton className="h-4 w-11/12 rounded" />
+        <Skeleton className="h-3 w-1/2 rounded" />
       </div>
-    ))}
-  </div>
-  </>
-);
+      <div aria-hidden data-push-card-reserve="" style={{ height: PUSH_CARD_RESERVE_PX }}
+        className="mb-3 rounded-2xl liquid-glass overflow-hidden px-4 py-4 space-y-3">
+        <Skeleton className="h-5 w-2/5 rounded" />
+        <Skeleton className="h-4 w-11/12 rounded" />
+        <Skeleton className="h-11 w-full rounded-full" />
+      </div>
+      <div aria-hidden data-testid="profile-tab-fallback" data-sms-card-reserve="" style={{ height: SMS_CARD_RESERVE_PX }}
+        className="mb-3 rounded-2xl liquid-glass overflow-hidden p-card space-y-3">
+        <div className="flex items-center gap-3">
+          <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
+          <Skeleton className="h-4 w-1/3 rounded" />
+        </div>
+        <Skeleton className="h-12 w-full rounded-full" />
+        <Skeleton className="h-4 w-5/6 rounded" />
+        <Skeleton className="h-4 w-2/3 rounded" />
+      </div>
+      <div aria-hidden data-test-card-reserve="" style={{ height: NOTIFICATION_TEST_CARD_RESERVE_PX }}
+        className="mb-3 rounded-2xl liquid-glass overflow-hidden px-4 py-3 flex items-center gap-3">
+        <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
+        <Skeleton className="h-4 w-1/2 rounded" />
+      </div>
+      <div aria-hidden data-switches-reserve={open ? "open" : "folded"} style={open ? undefined : { height: NOTIFICATION_SWITCHES_FOLDED_PX }}
+        className="rounded-2xl liquid-glass overflow-hidden">
+        <div className="flex justify-end gap-4 px-card py-2">
+          <Skeleton className="h-3 w-10 rounded" />
+          <Skeleton className="h-3 w-12 rounded" />
+        </div>
+        {Array.from({ length: open ? NOTIFICATION_ROWS : FOLDED_ICON_ROWS }, (_, i) => (
+          <div key={i} style={{ height: open ? NOTIFICATION_ROW_PX : 64 }} className="flex items-center gap-3 border-t border-border/40 px-card">
+            <Skeleton className="h-9 w-9 shrink-0 rounded-full" />
+            <Skeleton className="h-4 w-1/3 rounded" />
+            <div className="ml-auto flex gap-4">
+              <Skeleton className="h-7 w-12 rounded-full" />
+              <Skeleton className="h-7 w-12 rounded-full" />
+            </div>
+          </div>
+        ))}
+        {!open && Array.from({ length: FOLDED_GROUPS }, (_, i) => (
+          <div key={`g${i}`} className="flex h-[49px] items-center justify-between border-t border-border/40 px-card">
+            <Skeleton className="h-4 w-1/4 rounded" />
+            <Skeleton className="h-3 w-12 rounded" />
+          </div>
+        ))}
+      </div>
+    </>
+  );
+};
 
 /**
  * Legal (Q2013, skeleton-shape check, 2026-10-17): the real tab is the Terms / Rules / Privacy pill row, then the
@@ -507,6 +535,14 @@ export const ProfileTabFallback = ({ tab, onBack }: ProfileTabFallbackProps) => 
   <ProfileTabBody>
     <ProfileTabHeader title={profileTabTitle(tab, currentSearch())} onBack={onBack} />
     <WhoItsFor tab={reserveTabFor(tab)} />
+    {/* The tab's own opening line ("Everything always shows in your Inbox..."), drawn by the page beside its header. */}
+    {tab === "notifications" && (
+      <div aria-hidden data-intro-reserve="" className="mb-2 space-y-2" style={{ height: 57 }}>
+        <Skeleton className="h-3 w-full rounded" />
+        <Skeleton className="h-3 w-11/12 rounded" />
+        <Skeleton className="h-3 w-2/3 rounded" />
+      </div>
+    )}
     <ProfileTabBodyReserve tab={tab} />
   </ProfileTabBody>
 );

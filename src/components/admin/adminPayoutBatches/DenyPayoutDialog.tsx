@@ -105,7 +105,7 @@ export function DenyPayoutDialog({ helperId, alreadyDenied, denyHold, onRefunded
             {left.length > 0 ? (
               <>
                 <p>
-                  {left.length === 1 ? "This job is cancelled" : "These jobs are cancelled"} and the person who posted gets back
+                  {left.length === 1 ? "This job closes as refunded" : "These jobs close as refunded"} and the person who posted gets back
                   what they paid, less the card processing cost and any account setup fee. This can't be undone.
                 </p>
                 <ul className="mt-2 space-y-2" data-deny-refund-jobs="">

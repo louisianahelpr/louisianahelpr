@@ -65,6 +65,8 @@ export const ANON_ONLY_RPCS = {
     "20261204054627 grants anon only; fetchItemPickupWindows takes this branch only when ItemPickupBlock gets guest={!user} (DeclutterItemView)",
   declutter_guest_item_pickup_places:
     "20261204054627 grants anon only; fetchItemPickupPlaces takes this branch only when ItemPickupBlock gets guest={!user} (DeclutterItemView)",
+  declutter_public_moving_sale:
+    "20261213071636 grants anon only; fetchPublicMovingSale runs only in GuestMovingSale, which PublicProfileMovingSale draws only when currentUserId is null (a member reads fetchSellerMovingSale)",
 };
 
 // ---------------------------------------------------------------------------

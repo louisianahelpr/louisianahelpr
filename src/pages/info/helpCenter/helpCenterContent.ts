@@ -27,6 +27,7 @@ import { CREDENTIAL_TIER_CATEGORIES } from "@/components/postjob/detailsSection/
 import { JOB_CATEGORY_LABELS, JOB_CATEGORY_VALUES } from "@/lib/jobCategories";
 // F236/F258 (audit 11-10): the Declutter buyer's fee, from the numbers checkoutAmounts charges (never retyped).
 import { DECLUTTER_BUYER_FEE_WORDS } from "@/lib/declutter/money";
+import { BUMP_PRICE_WORDS } from "@/lib/declutter/bumpPrices";
 import { DECLUTTER_NOT_ALLOWED } from "@/lib/declutter/notAllowed";
 // F411 (audit 11-10): the "Common problems" steps name the controls by the labels the job card renders.
 import { NOT_RIGHT_LABEL, RELEASE_ACTION } from "@/lib/releaseCopy";
@@ -349,6 +350,12 @@ export const FAQ_SECTIONS: FaqSection[] = [
         q: 'What is a Declutter strike, and what does "Not approved" mean?',
         a: 'A strike is a mark for breaking a Declutter rule, like not paying in time for an item you were buying, not picking up an item you bought, missing a handover you agreed to (pickup, meetup or delivery), or selling an item that wasn\'t as described. Tap Why? next to your strike count to see each one and the day it goes away. Each strike goes away 1 year after you got it. At 3 strikes you can\'t buy or sell on Declutter until one goes away, and your jobs aren\'t affected. "Being checked" means someone from Louisiana Helpr is looking at a listing before buyers see it. A listing marked Not approved can\'t go up, and "Taken down by Louisiana Helpr" means a live listing came down. Either way the reason is on the listing. If you think we got it wrong, message Support.',
       },
+      {
+        // MON-02: what a bump does and what happens to the time left (declutter_bump_paid, browse_declutter order).
+        anchor: "bump",
+        q: "What is a bump, and what does it cost?",
+        a: `Selling on Declutter is free. If you want more people to see an item, open Manage listing on our website and bump it to the top of Browse and search: ${BUMP_PRICE_WORDS}. It says "Ad" while it's bumped, and if other listings are bumped too, they share the top. If you buy more time, it's added to the end.\n\nThe time keeps running if the item sells, goes on hold or comes down. We don't refund what's left, and it can't move to another listing. If the same listing goes back up before the bump ends, it's at the top again until then. If the item sells or comes down before your payment goes through, the bump doesn't start and we refund it.`,
+      },
     ],
   },
   {
@@ -493,7 +500,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // HelpCenter fills SETUP_FEE_PHRASE from it (withSetupFeeAmount, F236/F258).
         // FTU-0943: the taxed jobs are TAXABLE_CATEGORIES (auto, appliance repair) AND the TAXED_KINDS answer at posting
         // (item repair, fabric and clothes cleaning, alterations), _shared/salesTax.ts; the list named only the first.
-        a: `When you post a job, you pay the job price (including any urgent bonus you add), plus Louisiana sales tax on the labor for taxable job types (repairing a movable item, like an appliance, a car or furniture, and cleaning or altering carpets, rugs, upholstery or clothes). If you choose to boost a job so more Helprs see it, the boost price shows before you pay.\n\nOn Declutter, the buyer pays the item price plus a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout, and the seller keeps the whole item price.\n\nWhen you do a job, every job shows exactly what you will take home before you apply. You are paid to the exact cent, and tips are paid in full.\n\nIf a paid job is cancelled, the cancel screen shows exactly what you will get back before you confirm. If the mistake was ours, you get everything back.`,
+        a: `When you post a job, you pay the job price (including any urgent bonus you add), plus Louisiana sales tax on the labor for taxable job types (repairing a movable item, like an appliance, a car or furniture, and cleaning or altering carpets, rugs, upholstery or clothes). If you choose to boost a job so more Helprs see it, the boost price shows before you pay.\n\nOn Declutter, the buyer pays the item price plus a service fee of ${DECLUTTER_BUYER_FEE_WORDS}, once per checkout, and the seller keeps the whole item price. A seller can choose to bump a listing to the top for ${BUMP_PRICE_WORDS}.\n\nWhen you do a job, every job shows exactly what you will take home before you apply. You are paid to the exact cent, and tips are paid in full.\n\nIf a paid job is cancelled, the cancel screen shows exactly what you will get back before you confirm. If the mistake was ours, you get everything back.`,
       },
       // FTU-1549: the Terms "Gift cards" row (termsGiftCards.tsx), in plain words.
       {

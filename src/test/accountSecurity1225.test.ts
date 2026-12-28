@@ -18,7 +18,7 @@
  * @mutate supabase/migrations/20261226052633_blocks_views_pets_fees_private.sql | DROP POLICY IF EXISTS "Users can read their own view counts" ON public.profile_views; | SELECT 1;
  * @mutate supabase/migrations/20261226052633_blocks_views_pets_fees_private.sql |     AND NOT EXISTS (SELECT 1 FROM public.user_blocks b\n                     WHERE (b.blocker_id = _uid | AND NOT EXISTS (SELECT 1 FROM public.saved_helpers b\n                     WHERE (b.blocker_id = _uid
  * @mutate supabase/migrations/20261226052633_blocks_views_pets_fees_private.sql |   IF NOT public.can_read_job_access_notes(p_job_id) THEN | IF false THEN
- * @mutate supabase/migrations/20261226052633_blocks_views_pets_fees_private.sql | CASE WHEN (SELECT public.has_role((SELECT auth.uid()), 'admin'::public.app_role)) THEN js.revenue_30d END AS revenue_30d | js.revenue_30d
+ * @mutate supabase/migrations/20261228052849_refunded_jobs_bring_in_no_fee.sql | CASE WHEN (SELECT public.has_role((SELECT auth.uid()), 'admin'::public.app_role)) THEN js.revenue_30d END AS revenue_30d | js.revenue_30d
  * @mutate supabase/migrations/20261226052634_analytics_events_write_limit.sql | CREATE TRIGGER trg_analytics_events_00_throttle BEFORE INSERT ON public.analytics_events\n | CREATE TRIGGER trg_analytics_events_00_throttle BEFORE UPDATE ON public.analytics_events\n
  * @mutate supabase/migrations/20261226052634_analytics_events_write_limit.sql | e.created_at > now() - interval '24 hours' LIMIT v_guest_day_cap | e.created_at > now() - interval '1 minute' LIMIT v_guest_day_cap
  * @mutate supabase/migrations/20261226052634_analytics_events_write_limit.sql | v_row_bytes      CONSTANT int := 4096; | v_row_bytes      CONSTANT int := 16384;

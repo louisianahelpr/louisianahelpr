@@ -210,6 +210,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.loadFailedBody": "Sus ajustes guardados están a salvo. Toque Intentar de nuevo para cargarlos.",
   "np.admin.title": "Administración",
   "np.admin.body": "La actividad de los miembros siempre llega a su Buzón. El correo está apagado a menos que lo encienda. Push está encendido solo para los reportes de miembros.",
+  "np.tr.justSent": "Se acaba de enviar una prueba. Intente de nuevo en un minuto.",
   "np.tr.sentPlain": "Prueba enviada. Revise su Buzón y su correo.",
   "np.tr.inbox": "su Buzón",
   "np.tr.emailTo": "correo a {to}",

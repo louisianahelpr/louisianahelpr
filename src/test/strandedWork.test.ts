@@ -13,7 +13,11 @@
  * mutations below remove each decision it rests on.
  */
 // @mutate scripts/lib/strandedContent.mjs |   return missing > 0 \|\| removedStill >= 5; |   return removedStill >= 5;
-// @mutate scripts/lib/strandedContent.mjs | .filter((s) => s && !onMain?.has(s) && !mainIndex.has(s)); | .filter((s) => s && !onMain?.has(s));
+// @mutate scripts/lib/strandedContent.mjs | .filter((s) => s && !onMain?.has(s) && !mainIndex.has(s)).map(ownCopy); | .filter((s) => s && !onMain?.has(s)).map(ownCopy);
+// @mutate scripts/lib/strandedContent.mjs |       missing: f.missing.filter((l) => added.get(l) <= base), |       missing: f.missing,
+// @mutate scripts/lib/strandedContent.mjs |       missing: f.missing.filter((l) => added.get(l) <= base), |       missing: f.missing.filter((l) => added.get(l) < 0),
+// @mutate scripts/lib/strandedContent.mjs | <= base),\n    })).filter( | >= 0),\n    })).filter(
+// @mutate scripts/stranded-work.mjs | withoutLandedLater(git, streamGit, MAIN_REF(), [...branches, ...closedResults.filter((r) => r.stranded)]); | [...branches, ...closedResults.filter((r) => r.stranded)];
 // @mutate scripts/lib/strandedContent.mjs |   /^docs\/OPEN\.md$/, |
 // @mutate scripts/stranded-work.mjs |     stale: accepted.filter((a) => !itemKeys.has(key(a)) && !freshIds.has(a.id)), |     stale: [],
 // @mutate scripts/stranded-work.mjs |     if (status.some((l) => !l.startsWith("?? "))) { |     if (false) {
@@ -31,7 +35,7 @@ import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync, rmSync, mkdirSync, realpathSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { buildMainIndex, unlandedContent, isIgnoredPath } from "../../scripts/lib/strandedContent.mjs";
+import { buildMainIndex, gitLineStreamer, unlandedContent, isIgnoredPath, withoutLandedLater } from "../../scripts/lib/strandedContent.mjs";
 // @ts-expect-error — plain .mjs module, no declaration file
 import { localInventory, remoteInventory, judge, makeGit, setMainRef, landedElsewhere, splitAccepted, closedPullRequests } from "../../scripts/stranded-work.mjs";
 
@@ -309,5 +313,80 @@ describe("stranded-work: every place work sits", () => {
     const l = judge([{ id: "branch:old-lane", sha: "ddd" }, { id: "branch:new-work", sha: "fff" }], local);
     expect(l.unaccepted.map((i: { id: string }) => i.id)).toEqual(["branch:new-work"]);
     expect(l.stale.map((i: { id: string }) => i.id)).toEqual(["worktree:/x@HEAD"]);
+  });
+});
+
+/**
+ * nightly-red #2366: the check compared a branch with main's tree as it is NOW, so work that landed and was later
+ * reworded read as stranded. By 2026-12-27 it listed 2,497 branches and nobody could see the ones really lost.
+ */
+describe("work that landed and was changed later is not stranded; work that never landed still is", () => {
+  let dir = "";
+  let g: (args: string[], o?: object) => string;
+  const L = (n: string) => `export const ${n} = 'a line long enough to be matched';`;
+  const put = (names: string[]) => writeFileSync(join(dir, "m.ts"), names.map(L).join("\n") + "\n");
+  const save = (m: string) => { sh(dir, "add", "-A"); sh(dir, "commit", "-q", "-m", m); };
+  const judgeRef = (ref: string) => {
+    const r = unlandedContent(g, ref, "main", buildMainIndex(g, "main"));
+    return { now: r.stranded, after: withoutLandedLater(g, gitLineStreamer(dir), "main", [r])[0] };
+  };
+  const del = ["d1", "d2", "d3", "d4", "d5"];
+
+  beforeAll(() => {
+    dir = realpathSync(mkdtempSync(join(tmpdir(), "lh-stranded-later-")));
+    g = makeGit(dir);
+    sh(dir, "init", "-q", "-b", "main");
+    put(["base", ...del]); save("first");
+    sh(dir, "switch", "-q", "-c", "ancient", "main"); put(["base", ...del, "never"]); save("ancient"); sh(dir, "switch", "-q", "main");
+    put(["gone", "base", ...del]); save("main adds 'gone'");
+    put(["base", ...del]); save("main drops 'gone' before any branch forks");
+    const branch = (name: string, lines: string[]) => { sh(dir, "switch", "-q", "-c", name, "main"); put(lines); save(name); sh(dir, "switch", "-q", "main"); };
+    branch("landed", ["base", ...del, "one", "two"]);
+    branch("half", ["base", ...del, "one", "lost"]);
+    branch("revives", ["base", ...del, "gone"]);
+    branch("deletes", ["base"]);
+    put(["base", ...del, "one", "two"]); save("land it");
+    put(["base", ...del, "three"]); save("reword it");
+  });
+  afterAll(() => rmSync(dir, { recursive: true, force: true }));
+
+  it("landed, then reworded on main: on main's record, not stranded", () => {
+    const r = judgeRef("landed");
+    expect(r.now).toBe(true); // what the check said before
+    expect(r.after).toMatchObject({ stranded: false, missing: 0, files: [] });
+  });
+
+  it("only half of it landed: still stranded, naming only the lost line", () => {
+    const { after } = judgeRef("half");
+    expect(after.stranded).toBe(true);
+    expect(after.files[0].missing).toEqual([L("lost")]);
+  });
+
+  it("a line main held only BEFORE the branch forked does not excuse it", () => {
+    // Judged together with a branch that forked before main ever added it, so the walk does see main adding it.
+    const idx = buildMainIndex(g, "main");
+    const both = ["ancient", "revives"].map((ref) => unlandedContent(g, ref, "main", idx));
+    expect(withoutLandedLater(g, gitLineStreamer(dir), "main", both)[1]).toMatchObject({ stranded: true, missing: 1 });
+  });
+
+  it("a deletion main never made stays stranded until main makes it, even if the lines come back", () => {
+    expect(judgeRef("deletes").after).toMatchObject({ stranded: true, removedStill: 5 });
+    put(["base", "three"]); save("main deletes them");
+    put(["base", ...del, "three"]); save("and brings them back");
+    expect(judgeRef("deletes").after.stranded).toBe(false);
+  });
+
+  it("refuses a strict result: a branch is only ever DELETED on main's present content", () => {
+    const strict = unlandedContent(g, "landed", "main", buildMainIndex(g, "main"), { strict: true });
+    expect(() => withoutLandedLater(g, gitLineStreamer(dir), "main", [{ ...strict, shortMissing: 1 }])).toThrow(/strict/);
+  });
+
+  it("the remote report uses it", () => {
+    sh(dir, "update-ref", "refs/remotes/origin/landed", "landed");
+    sh(dir, "update-ref", "refs/remotes/origin/half", "half");
+    setMainRef("main");
+    const noPrs = (_: string[], o?: { raw?: boolean }) => (o?.raw ? "" : []);
+    const ids = remoteInventory(g, buildMainIndex(g, "main"), noPrs, { now: Date.now() + 48 * 3_600_000 }).map((i: { id: string }) => i.id);
+    expect(ids).toEqual(["remote:origin/half"]);
   });
 });

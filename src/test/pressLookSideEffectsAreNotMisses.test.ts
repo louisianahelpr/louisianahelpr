@@ -6,7 +6,7 @@
  * viewer's own code on first look). Both are side effects of LOOKING, aborted every run, so they never stuck and
  * failed every run. The referral mint is a side effect (still aborted, noted on the row, not a miss).
  *
- * @mutate scripts/audit/pressProdSafety.mjs |   if (PRESS_SIDE_EFFECT_BODY_WRITES.some((e) => e.method === m && e.path === pathname && bodyHasExactlyKeys(body, e.keys))) return "side-effect"; |
+ * @mutate scripts/audit/pressProdSafety.mjs |   if (PRESS_SIDE_EFFECT_BODY_WRITES.some((e) => e.method === m && e.path === pathname && bodyHasExactlyKeys(body, e.keys) && |   if (false && PRESS_SIDE_EFFECT_BODY_WRITES.some((e) => e.method === m && e.path === pathname && bodyHasExactlyKeys(body, e.keys) &&
  * @mutate scripts/audit/pressProdSafety.mjs |   return got.length === want.length && got.every((k, i) => k === want[i]); |   return true;
  * @mutate scripts/audit/pressProdSafety.mjs |   "/rest/v1/referral_codes": "the viewer's own referral code, | "/rest/v1/referral_codes_x": "the viewer's own referral code,
  */

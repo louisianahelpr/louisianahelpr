@@ -1,5 +1,6 @@
-import { test, expect, FAKE_HELPER, installSupabaseMocks, mockRpc, mockTable, seedAuthedSession, type FakeUser, type MockRule } from "./fixtures";
-import { DATE, SEED_JOBS } from "./seedData";
+import { test, expect, buildFakeProfile, FAKE_HELPER, installSupabaseMocks, mockRpc, mockTable, seedAuthedSession, type FakeUser, type MockRule } from "./fixtures";
+import { DATE } from "./seedData";
+import { readFileSync } from "node:fs";
 
 // App Store product-page screenshots, generated from the real app (1.0.4 refresh, owner 11-02: "refresh the App
 // Store pictures"). OPT-IN, never part of CI: it makes marketing images and asserts only that each one shows the
@@ -22,7 +23,8 @@ import { DATE, SEED_JOBS } from "./seedData";
 // SIZES ARE EXACT. deliver picks the App Store device slot from the pixel size, and these are CSS size x
 // deviceScaleFactor, never upscaled:
 //   iPhone 6.9"  440 x 956  @3 = 1320 x 2868  (deliver's APP_IPHONE_67 slot, which App Store Connect shows as 6.9")
-//   iPad 13"    1024 x 1366 @2 = 2048 x 2732  (APP_IPAD_PRO_3GEN_129)
+// The iPad frame is an 11" iPad's screen (820 x 1180): its words are bigger inside the caption's 2048 x 2732 picture
+// (APP_IPAD_PRO_3GEN_129, exact size written by the caption script) than a 13" screen's, and it is the same layout.
 // iPhone 6.7" (430 x 932 @3 = 1290 x 2796) is produced on request only (APPSTORE_SHOTS_67=1): fastlane 2.238 maps
 // 1290x2796 AND 1320x2868 to the SAME slot (deliver/app_screenshot.rb DEVICE_RESOLUTIONS), so uploading both sets
 // would put 16 pictures in one 10-picture slot.
@@ -31,7 +33,7 @@ const OUT = process.env.APPSTORE_SHOTS_DIR || "e2e-artifacts/appstore";
 
 const DEVICES = [
   { key: "iphone69", css: { width: 440, height: 956 }, scale: 3 },
-  { key: "ipad13", css: { width: 1024, height: 1366 }, scale: 2 },
+  { key: "ipad13", css: { width: 820, height: 1180 }, scale: 2.5 },
   ...(process.env.APPSTORE_SHOTS_67 === "1" ? [{ key: "iphone67", css: { width: 430, height: 932 }, scale: 3 }] : []),
 ];
 
@@ -46,118 +48,109 @@ const SHOT_USER: FakeUser = { ...FAKE_HELPER, fullName: "Camille Thibodeaux" };
  * src/lib/earlyAccess.ts) from this viewer. Hardcoded dates emptied this feed once (2026-09-15..21) while the spec
  * kept passing; the `shown.length` check below is what notices if it empties again.
  */
-const AGO = (minutes: number) => new Date(Date.now() - minutes * 60_000).toISOString();
+// Every shot is taken at half past two in the afternoon, Louisiana time, today: no chat at midnight.
+const TODAY_CT = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
+const SHOT_TIME = Date.parse(`${TODAY_CT}T14:30:00-06:00`);
+const AGO = (minutes: number) => new Date(SHOT_TIME - minutes * 60_000).toISOString();
 
-const POSTERS = ["Danielle P.", "Tre B.", "Marie H.", "Eli T.", "Renee G.", "Andre S.", "Lucas M."];
+const POSTERS = ["Danielle P.", "Tre B.", "Marie H.", "Eli T.", "Renee G.", "Andre S.", "Lucas M.", "Nora V."];
 const posterId = (i: number) => `cc000000-0000-4000-8000-00000000000${i + 1}`;
 
 type JobFields = { title: string; category: string; budget: number; parish: string; location: string; latitude: number; longitude: number; date_needed: string; description: string; created_at: string } & Record<string, unknown>;
 const job = (i: number, j: JobFields) => ({
   id: `aa000000-0000-4000-8000-00000000000${i + 1}`,
   status: "open", payment_status: "escrow", is_urgent: false, is_group_job: false, helpers_needed: 1,
+  // The fee stamp create-payment puts on every job today (src/lib/helprFlatFee.ts), so "you earn" is the real figure.
+  helper_fee_percent: 10, helper_fee_flat_cents: 70,
   credential_tier: 0, is_seed: false, customer_id: posterId(i), start_time: "09:00:00",
   ...j,
 });
 
 const FEED_JOBS = [
-  job(0, { title: "Mow and edge a corner lot", category: "yard_work", budget: 85, parish: "East Baton Rouge",
-    location: "Baton Rouge, LA", latitude: 30.4515, longitude: -91.1871, date_needed: DATE(3),
+  job(0, { title: "Mow and edge a corner lot", category: "yard_work", budget: 85, parish: "Lafayette",
+    location: "Lafayette, LA", latitude: 30.2, longitude: -92.05, date_needed: DATE(3),
     description: "Front and back, about a quarter acre. Bagging the clippings preferred.", created_at: AGO(95) }),
-  job(1, { title: "Deep clean before move-out", category: "cleaning", budget: 220, parish: "Orleans",
-    location: "New Orleans, LA", latitude: 29.9511, longitude: -90.0715, date_needed: DATE(1), start_time: "13:00:00",
-    description: "Two bedroom shotgun. Kitchen, bath, floors, and the windows inside.", created_at: AGO(45) }),
+  job(1, { title: "Deep clean before move-out", category: "cleaning", budget: 220, parish: "Lafayette",
+    location: "Lafayette, LA", latitude: 30.18, longitude: -92.03, date_needed: DATE(1), start_time: "13:00:00",
+    description: "Two bedroom, one bath. Kitchen, bath, floors, and the inside of the windows. It is empty, so nothing to move. I have the mop and bucket.", created_at: AGO(45) }),
   job(2, { title: "Help unloading a moving truck", category: "moving", budget: 140, parish: "Lafayette",
-    location: "Lafayette, LA", latitude: 30.2241, longitude: -92.0198, date_needed: DATE(5), start_time: "08:00:00",
+    location: "Youngsville, LA", latitude: 30.0996, longitude: -91.9901, date_needed: DATE(5), start_time: "08:00:00",
     is_group_job: true, helpers_needed: 2,
     description: "26-foot truck to a second floor apartment. About three hours.", created_at: AGO(150) }),
-  job(3, { title: "Fix a leaking kitchen faucet", category: "plumbing", budget: 110, parish: "Jefferson",
-    location: "Metairie, LA", latitude: 29.9841, longitude: -90.1529, date_needed: DATE(2), start_time: "10:30:00",
+  job(3, { title: "Fix a leaking kitchen faucet", category: "plumbing", budget: 110, parish: "Lafayette",
+    location: "Broussard, LA", latitude: 30.1471, longitude: -91.9612, date_needed: DATE(2), start_time: "10:30:00",
     description: "Dripping at the base. The new cartridge is already bought.", created_at: AGO(70) }),
-  job(4, { title: "Pressure wash a driveway", category: "pressure_washing", budget: 95, parish: "Ascension",
-    location: "Gonzales, LA", latitude: 30.2383, longitude: -90.9201, date_needed: DATE(4), start_time: "11:00:00",
+  job(4, { title: "Pressure wash a driveway", category: "pressure_washing", budget: 95, parish: "Lafayette",
+    location: "Scott, LA", latitude: 30.2357, longitude: -92.0946, date_needed: DATE(4), start_time: "11:00:00",
     description: "Concrete drive and front walk. Mildew on the shaded side.", created_at: AGO(115) }),
-  job(5, { title: "Assemble a crib and dresser", category: "assembly", budget: 120, parish: "St. Tammany",
-    location: "Mandeville, LA", latitude: 30.358, longitude: -90.0653, date_needed: DATE(6), start_time: "14:00:00",
+  job(5, { title: "Put together a crib and dresser", category: "assembly", budget: 120, parish: "Lafayette",
+    location: "Lafayette, LA", latitude: 30.21, longitude: -91.99, date_needed: DATE(6), start_time: "14:00:00",
     description: "Both still boxed, instructions inside. Haul the cardboard out after.", created_at: AGO(200) }),
-  job(6, { title: "Trim low limbs on two live oaks", category: "yard_work", budget: 260, parish: "Caddo",
-    location: "Shreveport, LA", latitude: 32.5252, longitude: -93.7502, date_needed: DATE(8), start_time: "07:30:00",
+  job(6, { title: "Trim low limbs on two oaks", category: "yard_work", budget: 260, parish: "Lafayette",
+    location: "Carencro, LA", latitude: 30.3171, longitude: -92.049, date_needed: DATE(8), start_time: "07:30:00",
     description: "Limbs hanging over the shed roof. Bring your own pole saw.", created_at: AGO(260) }),
+  job(7, { title: "Walk two dogs", category: "pet_care", budget: 45, parish: "Lafayette",
+    location: "Lafayette, LA", latitude: 30.24, longitude: -92.0, date_needed: DATE(7), start_time: "08:30:00",
+    description: "Both friendly, leashes by the door. About thirty minutes.", created_at: AGO(310) }),
 ];
 const DETAIL_JOB = FEED_JOBS[1];
 
-// The member's own jobs from the shared seed, kept only where nothing is wrong: no dispute, no fix request, no
-// cancellation or failed payment, and not the seed's own "Mow and edge a corner lot" (the feed has one).
-const TROUBLE_STATUS = new Set(["disputed", "revision_requested", "cancelled"]);
-const TROUBLE_PAYMENT = new Set(["cancelling", "failed", "chargeback", "refunded", "cancelled"]);
-const MY_JOBS = (SEED_JOBS as unknown as Record<string, unknown>[]).filter((j) =>
-  (j.customer_id === SHOT_USER.id || j.helper_id === SHOT_USER.id) &&
-  !TROUBLE_STATUS.has(String(j.status)) && !TROUBLE_PAYMENT.has(String(j.payment_status ?? "")) &&
-  j.title !== "Mow and edge a corner lot");
-
 // ── Declutter sample ────────────────────────────────────────────────────────
-// Made-up listings from made-up neighbors. Photos are drawn below (an object on a soft tile), so no real member's
-// photo is ever shown. Prices are ordinary garage-sale prices (owner 11-01).
+// Made-up listings from made-up neighbors, with real photos that are NOT a member's: each file in store-photos/ is a
+// public domain (CC0) picture, its source and license in store-photos/SOURCES.md. `file` is the photo, never an emoji
+// (owner 12-27: the clip art looked fake). The buyer's price on every screen is the app's own (price + 5% + 70 cents).
+const PHOTO_DIR = new URL("./store-photos/", import.meta.url);
 const SELLERS = [
   { id: "dd000000-0000-4000-8000-000000000001", name: "Marie H." },
   { id: "dd000000-0000-4000-8000-000000000002", name: "Andre S." },
   { id: "dd000000-0000-4000-8000-000000000003", name: "Renee G." },
 ];
-type Sample = { title: string; category: string; cents: number; area: string; lat: number; lng: number; seller: string; art: string; tint: string; stars?: number; mins: number; desc: string };
+type Sample = { title: string; category: string; cents: number; area: string; lat: number; lng: number; seller: string; file: string; size?: "small" | "large"; stars?: number; mins: number; desc: string };
 const ITEMS_SRC: Sample[] = [
-  { title: "Solid oak rocking chair", category: "furniture", cents: 4500, area: "Lafayette", lat: 30.22, lng: -92.02, seller: SELLERS[0].id, art: "🪑", tint: "#efe4d2", stars: 4, mins: 40,
-    desc: "Sturdy and smooth. A few scuffs on the arms from years on the porch." },
-  { title: "Two fishing rods and a tackle box", category: "hunting_fishing", cents: 4000, area: "Broussard", lat: 30.15, lng: -91.96, seller: SELLERS[1].id, art: "🎣", tint: "#dcebef", stars: 4, mins: 75,
-    desc: "Both rods spool fine. Tackle box comes with what's in it." },
-  { title: "Kids bike, 20 inch", category: "bikes", cents: 3500, area: "Metairie", lat: 29.98, lng: -90.15, seller: SELLERS[2].id, art: "🚲", tint: "#dfe9f2", stars: 3, mins: 120,
-    desc: "Outgrown. Tires hold air, brakes work." },
-  { title: "Cast iron skillet, 12 inch", category: "kitchen", cents: 2000, area: "Baton Rouge", lat: 30.45, lng: -91.19, seller: SELLERS[0].id, art: "🍳", tint: "#e7e2dc", stars: 4, mins: 160,
-    desc: "Seasoned and smooth. No rust." },
-  { title: "Acoustic guitar with case", category: "musical_instruments", cents: 9000, area: "Lafayette", lat: 30.21, lng: -92.03, seller: SELLERS[1].id, art: "🎸", tint: "#f3e7cf", stars: 4, mins: 210,
-    desc: "Plays well, new strings last month. Soft case included." },
-  { title: "Board games bundle", category: "toys_games", cents: 1500, area: "Youngsville", lat: 30.1, lng: -91.99, seller: SELLERS[2].id, art: "🎲", tint: "#e3efe2", stars: 4, mins: 260,
-    desc: "Five games, all pieces counted." },
-  { title: "Moving boxes, about 20", category: "moving_supplies", cents: 0, area: "Lafayette", lat: 30.23, lng: -92.01, seller: SELLERS[0].id, art: "📦", tint: "#efe6d8", stars: 3, mins: 300,
-    desc: "Free. Mixed sizes, flattened. Come get them." },
-  { title: "Table lamp, brass base", category: "home_decor", cents: 2500, area: "Scott", lat: 30.24, lng: -92.09, seller: SELLERS[1].id, art: "💡", tint: "#f4ecd6", stars: 4, mins: 340,
-    desc: "Works. Shade has a small mark on the back." },
-  { title: "Bookshelf, five shelves", category: "furniture", cents: 3000, area: "Carencro", lat: 30.32, lng: -92.05, seller: SELLERS[2].id, art: "📚", tint: "#ece3d6", stars: 4, mins: 380,
-    desc: "Solid wood. Easy to take apart for the car." },
-  { title: "Fleur-de-lis wall art", category: "home_decor", cents: 1800, area: "Lafayette", lat: 30.2, lng: -92.01, seller: SELLERS[0].id, art: "⚜️", tint: "#e9e4f0", stars: 4, mins: 420,
-    desc: "Metal, about two feet tall. Hanging hook on the back." },
-  { title: "Rain boots, size 8", category: "clothing", cents: 1000, area: "Broussard", lat: 30.14, lng: -91.97, seller: SELLERS[1].id, art: "👢", tint: "#f2e6dc", stars: 4, mins: 470,
-    desc: "Worn a handful of times." },
-  { title: "Youth football", category: "sports_outdoors", cents: 800, area: "Lafayette", lat: 30.22, lng: -92.0, seller: SELLERS[2].id, art: "🏈", tint: "#e6ecdc", stars: 4, mins: 520,
-    desc: "Holds air, good grip. Outgrown, not worn out." },
+  { title: "Round side table", category: "furniture", cents: 4500, area: "Lafayette", lat: 30.22, lng: -92.02, seller: SELLERS[0].id, file: "side-table", mins: 40,
+    desc: "Dark wood top on metal legs. Solid, no wobble. About two feet across." },
+  { title: "Red cruiser bike", category: "bikes", cents: 8000, area: "Lafayette", lat: 30.21, lng: -92.03, seller: SELLERS[2].id, file: "bicycle", mins: 75,
+    desc: "Rides smooth. Tires hold air, brakes work, rear rack included." },
+  { title: "Classical guitar", category: "musical_instruments", cents: 9000, area: "Lafayette", lat: 30.23, lng: -92.01, seller: SELLERS[1].id, file: "guitar", mins: 120,
+    desc: "Plays well, new strings last month." },
+  { title: "Two yard chairs", category: "outdoor_garden", cents: 5000, area: "Broussard", lat: 30.15, lng: -91.96, seller: SELLERS[0].id, file: "lawn-chairs", size: "large", mins: 160,
+    desc: "White wood, sturdy. Selling the pair." },
+  { title: "Record player", category: "electronics", cents: 6000, area: "Scott", lat: 30.24, lng: -92.09, seller: SELLERS[1].id, file: "turntable", mins: 210,
+    desc: "Works great. Dust cover and cables included." },
+  { title: "Accent chair", category: "furniture", cents: 0, area: "Lafayette", lat: 30.2, lng: -92.01, seller: SELLERS[2].id, file: "chair", mins: 260,
+    desc: "Free. We moved and have no room for it. Come get it." },
+  { title: "Pair of table lamps", category: "home_decor", cents: 3000, area: "Youngsville", lat: 30.1, lng: -91.99, seller: SELLERS[0].id, file: "lamp", mins: 300,
+    desc: "Both work. Pleated shades, no stains." },
+  { title: "Skateboard", category: "sports_outdoors", cents: 2500, area: "Carencro", lat: 30.32, lng: -92.05, seller: SELLERS[1].id, file: "skateboard", mins: 340,
+    desc: "Wheels roll smooth. Light use." },
+  { title: "Potted succulent", category: "home_decor", cents: 1200, area: "Lafayette", lat: 30.19, lng: -92.0, seller: SELLERS[2].id, file: "succulent", mins: 380,
+    desc: "Healthy, in a white pot. Needs a sunny window." },
 ];
 // The signed-in member's own listings, for Selling.
 const MINE_SRC: Sample[] = [
-  { title: "Patio table and four chairs", category: "outdoor_garden", cents: 12000, area: "Lafayette", lat: 30.22, lng: -92.0, seller: SHOT_USER.id, art: "🪴", tint: "#e3ecdf", stars: 4, mins: 90,
-    desc: "Aluminum frame, glass top. Cushions included." },
-  { title: "Box fan", category: "appliances", cents: 1500, area: "Lafayette", lat: 30.22, lng: -92.0, seller: SHOT_USER.id, art: "🌀", tint: "#dfe8ef", stars: 4, mins: 180,
-    desc: "Three speeds, quiet." },
-  { title: "Baby swing", category: "baby_kids", cents: 3000, area: "Lafayette", lat: 30.22, lng: -92.0, seller: SHOT_USER.id, art: "🧸", tint: "#f2e3e6", stars: 4, mins: 400,
-    desc: "Clean, all parts, runs on batteries or the plug." },
+  { title: "Two wood coffee tables", category: "furniture", cents: 6000, area: "Lafayette", lat: 30.22, lng: -92.0, seller: SHOT_USER.id, file: "coffee-tables", size: "large", mins: 90,
+    desc: "Selling both together. Light wood, clean tops." },
+  { title: "Blue typewriter", category: "home_decor", cents: 5500, area: "Lafayette", lat: 30.22, lng: -92.0, seller: SHOT_USER.id, file: "typewriter", mins: 180,
+    desc: "All the keys work. Needs a new ribbon." },
+  { title: "Leather duffel bag", category: "clothing", cents: 3500, area: "Lafayette", lat: 30.22, lng: -92.0, seller: SHOT_USER.id, file: "duffel", mins: 400,
+    desc: "Broken in, no tears. Zipper runs smooth." },
 ];
 const itemId = (i: number) => `ee000000-0000-4000-8000-0000000000${String(10 + i)}`;
 const ALL_SRC = [...ITEMS_SRC, ...MINE_SRC];
 const ITEMS = ALL_SRC.map((s, i) => ({
   id: itemId(i), seller_id: s.seller, status: "live", title: s.title, description: s.desc, category: s.category,
-  condition_stars: s.stars ?? 4, delivery_size: "small", price_cents: s.cents, current_price_cents: s.cents,
+  condition_stars: s.stars ?? 4, delivery_size: s.size ?? "small", price_cents: s.cents, current_price_cents: s.cents,
   area_label: s.area, area_lat: s.lat, area_lng: s.lng, created_at: AGO(s.mins + 30), live_at: AGO(s.mins),
-  porch_ok: true, accepts_offers: s.cents > 0, handovers: ["home", "porch"],
+  porch_ok: s.seller !== SHOT_USER.id, accepts_offers: s.cents > 0, handovers: s.seller === SHOT_USER.id ? ["home"] : ["home", "porch"],
 }));
-const PHOTOS = ALL_SRC.map((_, i) => ({ id: `ef000000-0000-4000-8000-0000000000${String(10 + i)}`, item_id: itemId(i), storage_path: `sample/${itemId(i)}.svg`, position: 0 }));
+const PHOTOS = ALL_SRC.map((_, i) => ({ id: `ef000000-0000-4000-8000-0000000000${String(10 + i)}`, item_id: itemId(i), storage_path: `sample/${itemId(i)}.jpg`, position: 0 }));
 const DETAIL_ITEM = ITEMS[0];
 
-/** A listing photo: the object, large, on a soft tile. Served for every storage URL (public and transformed). */
-function photoSvg(path: string): string {
+/** The photo behind a storage URL (public and transformed). An unknown path throws: no shot may show a stand-in. */
+function photoJpeg(path: string): Buffer {
   const i = PHOTOS.findIndex((p) => path.includes(p.item_id));
-  const s = ALL_SRC[i] ?? { art: "📦", tint: "#eee" };
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="960" height="960" viewBox="0 0 960 960">` +
-    `<defs><radialGradient id="g" cx="50%" cy="40%" r="75%"><stop offset="0" stop-color="#ffffff" stop-opacity=".75"/><stop offset="1" stop-color="${s.tint}" stop-opacity="0"/></radialGradient></defs>` +
-    `<rect width="960" height="960" fill="${s.tint}"/><rect width="960" height="960" fill="url(#g)"/>` +
-    `<ellipse cx="480" cy="760" rx="260" ry="34" fill="#000" opacity=".07"/>` +
-    `<text x="480" y="600" font-size="460" text-anchor="middle" font-family="Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, sans-serif">${s.art}</text></svg>`;
+  if (i < 0) throw new Error(`no sample photo for ${path}`);
+  return readFileSync(new URL(`${ALL_SRC[i].file}.jpg`, PHOTO_DIR));
 }
 
 const SEEDED_POSTER = "00000000-0000-4000-8000-00000000c1ce"; // the shared seed's poster (home's live job)
@@ -173,33 +166,51 @@ const msg = (n: number, jobIdx: number, fromMe: boolean, content: string, minsAg
   content, created_at: AGO(minsAgo), read, is_system: false,
 });
 const MESSAGES = [
-  msg(0, 1, false, "Hi! Can you bring your own vacuum? Mine just quit.", 6, false),
-  msg(1, 1, true, "Yes, I'll bring mine. Is 1:00 still good?", 25),
-  msg(2, 3, true, "I can come by Wednesday morning for the faucet.", 70),
-  msg(3, 3, false, "Perfect, I'll leave the cartridge on the counter.", 55),
-  msg(4, 4, false, "The hose bib is on the left side of the house.", 180),
-  msg(5, 2, true, "I can be one of the two. What time is the truck arriving?", 300),
+  msg(0, 1, true, "Hi Tre! I can do this one. Is there a vacuum there?", 64),
+  msg(1, 1, false, "Mine just quit. Can you bring yours?", 52),
+  msg(2, 1, true, "Sure, I'll bring mine. Do you want the oven done too?", 41),
+  msg(3, 1, false, "That would be great. The kitchen is the worst of it.", 33),
+  msg(4, 1, true, "No problem. Is 1:00 still good?", 25),
+  msg(5, 1, false, "1:00 is perfect. I'll be there to let you in.", 16),
+  msg(10, 1, true, "Great. It should take me about three hours.", 9),
+  msg(11, 1, false, "Sounds good. Thank you!", 6),
+  msg(6, 3, true, "I can come by Wednesday morning for the faucet.", 70),
+  msg(7, 3, false, "Perfect, I'll leave the cartridge on the counter.", 55),
+  msg(8, 4, false, "The hose bib is on the left side of the house.", 180),
+  msg(9, 2, true, "I can be one of the two. What time is the truck arriving?", 300),
 ];
 
-// The switches that are on for EVERYONE on prod (public.feature_switches, read 2026-11-02). Anything a regular member
-// cannot see (memberships, quotes, rentals, shops, shipping, instant book) stays off, so no shot shows it.
+// The switches that are on for EVERYONE on prod (public.feature_switches, read 2026-12-27; sponsor_25days left out, the
+// giveaway ended Dec 25). Anything a regular member cannot see (shops, rentals, shipping, memberships, instant book)
+// stays off, so no shot shows it.
 const LIVE_SWITCHES = Object.fromEntries([
-  "applicant_proof", "card_hold_at_post", "checkout_nudge", "come_back_emails", "confirm_reminders", "declutter",
-  "declutter_add_helpr", "declutter_haul_away", "declutter_moving_out", "declutter_price_hint", "declutter_refund_requests",
-  "declutter_seller_delivery", "declutter_wanted", "identity_check", "job_reach", "payout_after_hire", "payout_setup",
-  "price_guidance", "scanner_safe_confirm_links", "sms_alerts",
+  "ai_support_answers", "applicant_proof", "card_hold_at_post", "checkout_nudge", "come_back_emails",
+  "confirm_reminders", "declutter", "declutter_add_helpr", "declutter_haul_away", "declutter_manager",
+  "declutter_moving_out", "declutter_price_hint", "declutter_refund_requests", "declutter_seller_delivery",
+  "declutter_wanted", "job_reach", "payout_after_hire", "payout_setup", "quotes", "refund_requests",
+  "scanner_safe_confirm_links", "sms_alerts",
 ].map((k) => [k, true]));
+
+/** public.platform_settings as prod answers it (read 2026-12-27): no setup fee is charged any more. */
+const PLATFORM = [{ id: "7d000000-0000-4000-8000-000000000001", customer_fee_percent: 12, helper_fee_percent: 12, hybrid_idv_enabled: false,
+  idv_auto_approve_threshold: 85, onboarding_fee_cents: 0, min_supported_build: 7117, feature_flags: {} }];
 
 function rules(): MockRule[] {
   return [
+    // The member lives in Lafayette, so Declutter shows how far each item is.
+    { match: (u, m) => m === "GET" && u.pathname === "/rest/v1/profiles" && (u.searchParams.get("user_id") ?? "").includes(SHOT_USER.id),
+      handle: () => ({ status: 200, body: [{ ...buildFakeProfile(SHOT_USER), location: "Lafayette, LA", zip_code: "70501", latitude: 30.2241, longitude: -92.0198 }] }) },
+    mockRpc("get_public_platform_settings", PLATFORM),
+    mockRpc("declutter_browse", { items: ITEMS, total: ITEMS.length, more: false }),
+    mockRpc("declutter_my_item_view_counts", MINE_SRC.map((_, i) => ({ item_id: itemId(ITEMS_SRC.length + i), views: [8, 9, 6][i] }))),
+    mockTable("notifications", []),
     mockRpc("feature_switches_for_me", LIVE_SWITCHES),
     // No stars or review counts anywhere: a made-up rating on a product page would be a fake review.
     mockRpc("get_public_profile_stats", []),
     mockRpc("declutter_visible_reviews", []),
     mockTable("open_jobs_browse", FEED_JOBS, { honorFilters: true }),
-    // `jobs` answers only the jobs this member is a party to, as RLS does: the feed's jobs come from open_jobs_browse,
-    // so the job page treats the viewer as a Helpr who can apply (a jobs row would make them a party, with no Apply).
-    mockTable("jobs", MY_JOBS, { honorFilters: true }),
+    // No jobs of the member's own: the job page then treats the viewer as a Helpr who can apply, and no badge asks for them.
+    mockTable("jobs", []),
     mockRpc("get_message_thread_job_titles", FEED_JOBS.map((j) => ({ job_id: j.id, title: j.title }))),
     // Nothing that reads as a problem on Home: no disputes, no fix requests.
     mockTable("disputes", []),
@@ -212,21 +223,56 @@ function rules(): MockRule[] {
     mockTable("messages", MESSAGES, { honorFilters: true }),
     // No gift card banner on Post a job: the shared seed gives this member two.
     mockTable("gift_cards", []),
-    { match: (u) => u.pathname.startsWith("/storage/v1/"),
-      handle: (u) => ({ status: 200, body: photoSvg(u.pathname), headers: { "content-type": "image/svg+xml" } }) },
   ];
 }
 
 const SHOTS = [
-  { slug: "01-home", url: "/home", wait: "" },
   { slug: "02-jobs", url: "/jobs", wait: FEED_JOBS[0].title },
   { slug: "03-job", url: `/jobs/${DETAIL_JOB.id}`, wait: DETAIL_JOB.title },
   { slug: "04-post-job", url: "/post-job", wait: "" },
   { slug: "05-declutter", url: "/declutter", wait: ITEMS_SRC[0].title },
   { slug: "06-declutter-item", url: `/declutter/item/${DETAIL_ITEM.id}`, wait: DETAIL_ITEM.title },
   { slug: "07-selling", url: "/declutter?tab=selling", wait: MINE_SRC[0].title },
-  { slug: "08-messages", url: "/messages", wait: "" },
+  { slug: "08-messages", url: `/messages?userId=${DETAIL_JOB.customer_id}&jobId=${DETAIL_JOB.id}`, wait: "Sounds good. Thank you!" },
 ];
+
+/**
+ * The screens as the App Store build draws them. In a browser an iPad-wide page gets the website's left rail, which the
+ * iPad app never shows (useIsWebDesktop is false there), and the paid Bump row, which the app hides. Capacitor's own
+ * custom-platform hook makes the bundle answer "ios"; its plugins fall back to their web versions.
+ * The Keychain plugin has no such fallback (its iOS half would call itself forever), so it gets an empty in-memory one.
+ */
+async function asTheIphoneApp(page: import("@playwright/test").Page) {
+  await page.addInitScript(() => {
+    const kept = new Map<string, unknown>();
+    const keychain: Record<string, (o: { prefixedKey: string; data?: unknown }) => unknown> = {
+      setSynchronizeKeychain: () => undefined,
+      internalGetItem: (o) => ({ data: kept.get(o.prefixedKey) ?? null }),
+      internalSetItem: (o) => void kept.set(o.prefixedKey, o.data),
+      internalRemoveItem: (o) => ({ success: kept.delete(o.prefixedKey) }),
+      internalClearItemsWithPrefix: () => kept.clear(),
+      internalGetPrefixedKeys: () => ({ keys: [...kept.keys()] }),
+    };
+    Object.assign(window, {
+      CapacitorCustomPlatform: { name: "ios", plugins: {} },
+      Capacitor: {
+        PluginHeaders: [{ name: "SecureStorage", methods: Object.keys(keychain).map((name) => ({ name, rtype: "promise" })) }],
+        nativePromise: async (_plugin: string, method: string, options: { prefixedKey: string }) => keychain[method](options),
+      },
+    });
+  });
+  // The app looks for its live update on the website: none here, and nothing else outside this machine is asked.
+  await page.route(/^https:\/\/www\.louisianahelpr\.com\//, (r) => r.abort());
+}
+
+/** Registered after the mocks, so it answers first. */
+async function servePhotos(page: import("@playwright/test").Page) {
+  await page.route((u) => u.hostname === SUPABASE_HOST && u.pathname.startsWith("/storage/v1/"), (r) =>
+    r.fulfill({ status: 200, contentType: "image/jpeg", headers: { "access-control-allow-origin": "*" }, body: photoJpeg(new URL(r.request().url()).pathname) }));
+}
+
+/** Words no store picture may carry: closed sections, retired fees and prices, the giveaway, test rows, errors. */
+const NEVER = /\bSoon\b|\bShops\b|\bHomes\b|\bExplore\b|[Ss]etup fee|a mile\b|Bump to the top|25 Days|[Gg]iveaway|[Hh]oliday|SEED|\bTEST\b/;
 
 /**
  * Proof, per shot, that the live backend was never reached: every response from the Supabase host must have been
@@ -259,14 +305,20 @@ for (const device of DEVICES) {
         test.skip(!RUN, "opt-in: set RUN_APPSTORE_SHOTS=1 (see the note above)");
         test.setTimeout(60_000);
         await seedAuthedSession(context, SHOT_USER, baseURL ?? "");
-        await installSupabaseMocks(page, { user: SHOT_USER, seed: true, rules: rules() });
+        await asTheIphoneApp(page);
+        await installSupabaseMocks(page, { user: SHOT_USER, rules: rules() });
+        await servePhotos(page);
         const checkBackend = watchBackend(page);
-        await page.addInitScript(() => {
+        await page.addInitScript((userId) => {
           try {
             localStorage.setItem("helpr_onboarding", JSON.stringify({ seen: true, completed: true }));
             localStorage.setItem("helpr_welcomed", "1");
+            // The first-visit tips, already closed.
+            localStorage.setItem("lh.declutter.memberIntroSeen", "9");
+            localStorage.setItem(`helpr_browse_how_it_works_${userId}`, "1");
           } catch { /* no-storage guard */ }
-        });
+        }, SHOT_USER.id);
+        await page.clock.setFixedTime(SHOT_TIME);
         await page.setViewportSize(device.css);
         await page.goto(shot.url);
         await page.waitForTimeout(2500);
@@ -286,7 +338,7 @@ for (const device of DEVICES) {
         }
 
         if (shot.wait) {
-          await expect(page.getByText(shot.wait, { exact: false }).first(), `${shot.slug} never rendered ${JSON.stringify(shot.wait)}`)
+          await expect(page.getByText(shot.wait, { exact: false }).filter({ visible: true }).first(), `${shot.slug} never rendered ${JSON.stringify(shot.wait)}`)
             .toBeVisible({ timeout: 10_000 });
         }
         await page.waitForLoadState("networkidle").catch(() => {});
@@ -296,6 +348,13 @@ for (const device of DEVICES) {
         expect(text, `${shot.slug} shows an error banner`).not.toMatch(/isn't available right now|something went wrong|couldn't load/i);
         expect(text.trim().length, `${shot.slug} rendered almost nothing`).toBeGreaterThan(80);
         expect(text, `${shot.slug} is a login screen`).not.toMatch(/Forgot Password\?/i);
+        const seen = await page.locator("body").innerText();
+        expect(seen.match(NEVER)?.[0] ?? null, `${shot.slug} shows something it must not`).toBeNull();
+        if (shot.slug.includes("declutter")) {
+          // One buyer price, the same on the card and on the item page: price + 5% + 70 cents.
+          const c = DETAIL_ITEM.price_cents;
+          expect(seen).toContain(`$${((c + Math.round(c * 0.05) + 70) / 100).toFixed(2)}`);
+        }
         if (shot.url === "/jobs") {
           // POPULATED, not merely non-empty: the empty feed also clears the checks above.
           const shown = FEED_JOBS.filter((j) => text.includes(j.title));

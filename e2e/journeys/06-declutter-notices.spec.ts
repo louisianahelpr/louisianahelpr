@@ -2,9 +2,10 @@
  * Declutter's notices on the real backend, between the two shared seed accounts (helper-e2e sells, poster-e2e buys).
  * Nothing is ever paid: Declutter money runs on live Stripe, so both legs stop before Pay.
  *
- *   DEC-481  an offer writes the seller's 'New offer' (type declutter_offers, link ...&offer=<id>) and its email log row
- *            (suppressed test_recipient, a test account is never mailed); the seller's counter marks that row read and
- *            tells the buyer.
+ *   DEC-481  an offer writes the seller's 'New offer' (type declutter_offers, link ...&offer=<id>) and no email at all: a
+ *            test account is never mailed, and email_declutter_notice stops before the call is made (a member's email
+ *            is proven in src/test/pglite/declutterNoticesEmail.pglite.mjs); the seller's counter marks that row read
+ *            and tells the buyer.
  *   DEC-424  the buyer posts a Wanted; the seller's alert opens I have this with the matching listing picked; the
  *            seller sends a price; the buyer accepts it from the notice's link and reaches checkout; the post is closed.
  *
@@ -32,6 +33,8 @@ import { ensureDeclutterFixture } from "../prod-audit/declutterFixture";
 
 const avail = sessionsAvailable();
 const RUN = Date.now().toString(36).slice(-6);
+/** A word no other listing or post carries, letters only, so the Wanted match can only be this run's own listing. */
+const ODD_WORD = `zq${RUN.replace(/[0-9]/g, (d) => "abcdefghij"[Number(d)])}`;
 const REST = `${SUPABASE_URL}/rest/v1`;
 
 type Notice = { id: string; title: string; link: string | null; read: boolean };
@@ -112,10 +115,11 @@ test.describe("Declutter notices", () => {
     expect(told.title).toBe("New offer");
     expect(told.read).toBe(false);
 
+    // The trigger runs in the notice's own transaction and send-notification-email logs within seconds: give a wrongly
+    // sent one time to show, then there must be none.
+    await new Promise((r) => setTimeout(r, 15_000));
     const emails = `notification_logs?user_id=eq.${seller.user.id}&channel=eq.email&category=eq.declutter_offers&created_at=gte.${encodeURIComponent(since)}&select=status,error_message`;
-    await expect
-      .poll(async () => sr<Array<{ status: string; error_message: string | null }>>(key, "GET", emails), { message: "the offer's email is logged", timeout: 90_000 })
-      .toContainEqual({ status: "suppressed", error_message: "test_recipient" });
+    expect(await sr<Array<{ status: string; error_message: string | null }>>(key, "GET", emails), "a test account was emailed about an offer").toEqual([]);
 
     await rpc(request, seller, "declutter_respond_offer", { p_offer_id: offerId, p_action: "counter", p_amount_cents: 3500 });
     const answered = await oneNotice(request, seller, offerNotice, since, "the seller's offer notice is still there");
@@ -136,10 +140,12 @@ test.describe("Declutter notices", () => {
     const seller = await getSession(request, "helper");
     const buyer = await getSession(request, "poster");
     const since = new Date(Date.now() - 60_000).toISOString();
-    const itemId = await setUp(request, admin, seller, buyer, key, since, "wanted", journey.cleanup);
+    const itemId = await setUp(request, admin, seller, buyer, key, since, `wanted ${ODD_WORD}`, journey.cleanup);
 
     const wantedId = await rpc<string>(request, buyer, "declutter_create_wanted", {
-      p_what: "Fixture rocking chair", p_category: "furniture", p_max_price_cents: 4500,
+      // The odd word too: an alert goes to a seller once a week for each poster, and leftover "Fixture rocking chair"
+      // listings from cut-off runs took it (32 of them on 2026-12-25), so this run's listing was never the one named.
+      p_what: `Fixture rocking chair ${ODD_WORD}`, p_category: "furniture", p_max_price_cents: 4500,
       p_radius_miles: 5, p_lat: 30.4571, p_lng: -91.1874, p_public: true,
     });
     // Deleting the post also deletes its match, so the next run's alert isn't held by the once-a-week limit.

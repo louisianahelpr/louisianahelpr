@@ -351,13 +351,16 @@ async function readJob(api: APIRequestContext, session: Session, jobId: string) 
  * photo ask (which deliberately does not re-navigate) is free.
  */
 async function openCard(card: Locator) {
-  const progress = card.locator("[data-job-progress]");
-  if (await progress.isVisible().catch(() => false)) return;
-  await card.getByRole("heading", { level: 2 }).first().click();
+  // Open is proved by the card's own "Close <title>" chevron (MineJobFace onCollapse), as 02-marketplace's card() does.
+  // A SHUT card draws [data-job-progress] too (its small progress bar), so that read "already open" and the photo ask,
+  // which only an open card has, was never found (e2e-real-backend 51771818841, 2026-12-25). Nothing on the face is
+  // pressed to open it: its title goes to the job page, and its one button may be the step itself. The link
+  // /jobs?tab=working&job=<id>&open=1 opens it in place (useOpenWorkingDeepLink), so the caller navigates with that.
   await expect(
-    progress,
-    "the card did not open when its heading was clicked, so the tracker (and every control on it) can never render",
-  ).toBeVisible({ timeout: 30_000 });
+    card.getByRole("button", { name: /^Close / }),
+    "the Working card did not open from its own link, so the tracker (and every control on it) can never render",
+  ).toBeVisible({ timeout: 45_000 });
+  await expect(card.locator("[data-job-progress]").first(), "the open card shows no tracker").toBeVisible({ timeout: 30_000 });
 }
 
 async function uploadProofThroughTheApp(
@@ -395,7 +398,7 @@ async function uploadProofThroughTheApp(
       ([key, value]) => localStorage.setItem(key, value),
       [AUTH_STORAGE_KEY, JSON.stringify(helper)] as const,
     );
-    await page.goto(`/jobs?job=${jobId}`);
+    await page.goto(`/jobs?tab=working&job=${jobId}&open=1`);
   }
 
   // Scoped by the run id, which is unique per run and is part of the job
@@ -1115,7 +1118,7 @@ test.describe("full money loop against production", () => {
       ([key, value]) => localStorage.setItem(key, value),
       [AUTH_STORAGE_KEY, JSON.stringify(helper)] as const,
     );
-    await page.goto(`/jobs?job=${job.id}`);
+    await page.goto(`/jobs?tab=working&job=${job.id}&open=1`);
     const trackerCard = page.locator("div.liquid-glass").filter({ hasText: runId }).first();
     await expect(
       trackerCard,

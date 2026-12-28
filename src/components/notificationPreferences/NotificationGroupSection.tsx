@@ -1,18 +1,6 @@
 import { useId, useState, type ReactNode, type Ref } from "react";
 import { NotificationGroupHeader } from "./NotificationGroupHeader";
-
-/** Below this width the groups start folded (V-358: about seven phone screens of open switches). */
-const PHONE_QUERY = "(max-width: 767px)";
-
-/**
- * Whether a group starts open: always on a wider screen, and on a phone only when a link opens the page at one spot
- * (?show=declutter, ?show=job-alerts and the rest, useShowFollowScroll), so that spot is never folded away.
- */
-function groupsStartOpen(): boolean {
-  if (typeof window === "undefined") return true;
-  if (new URLSearchParams(window.location.search).has("show")) return true;
-  return !(typeof window.matchMedia === "function" && window.matchMedia(PHONE_QUERY).matches);
-}
+import { groupsStartOpen } from "./groupsStartOpen";
 
 /**
  * V-358 review (fix queue Q3-16): one group of switches on Notification settings (Messages, Jobs, Money, Account,

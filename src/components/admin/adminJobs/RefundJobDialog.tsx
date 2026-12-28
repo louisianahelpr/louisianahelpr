@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import type { Job } from "./types";
+import { isSeriesJob } from "./EndSeriesSection";
 import { HelprFaultFields } from "../helprFault/HelprFaultFields";
 import type { HelprFaultKind } from "../helprFault/helprFault";
 import { Input } from "@/components/ui/input";
@@ -77,8 +78,8 @@ export const RefundJobDialog = ({
           <DialogBody>
             <p>
               Issues a Stripe refund for the captured payment. Leave the
-              amount field blank for a full refund (cancels the job +
-              notifies both parties); enter a smaller dollar amount to issue
+              amount field blank for a full refund (cancels the job, or closes
+              a finished one as refunded, and notifies both parties); enter a smaller dollar amount to issue
               a partial refund (job state stays intact). Every refund keeps the
               card processing fee Stripe charged (it can&apos;t be returned);
               a partial can be at most what is left after that. Logged to
@@ -156,6 +157,15 @@ export const RefundJobDialog = ({
             onChange={(e) => onReasonChange(e.target.value)}
             rows={3}
           />
+          {/* 12-27: a finished first visit stays completed, so its series is still live; only a visit not done yet is
+              cancelled, and a cancelled first visit ends the series (charge-recurring-visits skips it). */}
+          {!paidOut && detailJob && isSeriesJob(detailJob) && (
+            <p className="rounded-ds-sm bg-secondary/30 p-3 text-ds-11 text-foreground" data-testid="refund-series-note">
+              {detailJob.parent_job_id || detailJob.status === "completed"
+                ? "This is one visit of a repeating job. Only this visit is refunded: later visits still get booked and charged. To stop them, end the recurring series on the job's page here."
+                : "This is the first visit of a repeating job. A full refund cancels it and ends the series."}
+            </p>
+          )}
           {/* JOB-565: approved, payout not sent yet. A full refund stops it. */}
           {!paidOut && detailJob?.payment_status === "payout_pending" && (
             <p className="rounded-ds-sm bg-secondary/30 p-3 text-ds-11 text-foreground" data-testid="refund-payout-pending">

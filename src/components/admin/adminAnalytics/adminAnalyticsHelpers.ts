@@ -269,7 +269,8 @@ export const computeMetrics = (
   allJobs.forEach(j => {
     const cat = j.category ? formatCategory(j.category) : "other";
     categoryMap[cat] = (categoryMap[cat] || 0) + 1;
-    if (j.status === "completed") {
+    // A finished job that was refunded brought in nothing.
+    if (j.status === "completed" && j.payment_status !== "refunded") {
       categoryRevenueMap[cat] = (categoryRevenueMap[cat] || 0) + (j.budget || 0);
     }
   });

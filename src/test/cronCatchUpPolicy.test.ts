@@ -54,6 +54,8 @@ const files = readdirSync(MIG)
 
 /** Exactly the jobs that may be re-run late, each with its reason in the migration. */
 const CATCH_UP_SAFE = [
+  // SEC-04: ends admin sign-ins unused for 30 days; a late run ends exactly what the next would.
+  "admin-idle-sessions",
   // SHO-070: once per shop per year by its own mark, so a repeat tells nobody twice.
   "shops-cottage-year-notice",
   "cleanup-notifications",

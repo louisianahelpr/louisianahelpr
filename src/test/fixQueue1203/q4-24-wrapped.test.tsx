@@ -6,7 +6,7 @@
  * FTU-0647: finished work counts in the year it was finished, not the year it was posted.
  *
  * @mutate src/pages/profile/HelprWrapped.tsx | j.status === "completed" && inYear(serviceDate(j)) | j.status === "completed" && inYear(j.created_at)
- * @mutate src/pages/profile/HelprWrapped.tsx |     .reduce((acc, j) => acc + posterPaidDollars(j), 0); |     .reduce((acc, j) => acc + (j.budget ?? 0), 0);
+ * @mutate src/pages/profile/HelprWrapped.tsx |     .reduce((acc, j) => acc + posterKeptPaidDollars(j), 0); |     .reduce((acc, j) => acc + (j.budget ?? 0), 0);
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";

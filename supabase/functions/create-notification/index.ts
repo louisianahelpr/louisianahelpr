@@ -264,6 +264,10 @@ serve(async (req) => {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
+      // Its own small limit: each send differs by the second, so the duplicate trigger no longer holds it to one a minute,
+      // and every one is a real email and push.
+      const testRl = await checkRateLimit(req, { windowMs: 60_000, maxRequests: 5, keyPrefix: "create-notification-self-test", subject: user.id });
+      if (!testRl.allowed) return rateLimitResponse(testRl.retryAfter ?? 60, corsHeaders);
       built = buildSelfTestNotification(new Date());
     } else {
       const tpl = requestedTemplate !== null && Object.prototype.hasOwnProperty.call(NOTIFICATION_TEMPLATES, requestedTemplate)
@@ -533,7 +537,28 @@ serve(async (req) => {
         job_id: sanitizedJobId,
       })
       .select("id")
-      .single();
+      .maybeSingle();
+
+    // No error and no row: a trigger dropped it. Usually that is suppress_exact_duplicate_notification, and the member
+    // already has the same words from the last 10 minutes: a skip, not a failure (it answered 500 on prod 2026-12-27).
+    // But trg_notifications_seed_boundary drops the row too when its own check throws, and then a real member's notice
+    // is lost. So it is a skip only when that twin is really there; otherwise, or if we cannot look, it is the error below.
+    if (!insertError && !inserted) {
+      const { data: twin, error: twinError } = await adminClient
+        .from("notifications")
+        .select("id")
+        .eq("user_id", user_id)
+        .eq("title", title)
+        .eq("message", message)
+        .gte("created_at", new Date(Date.now() - 10 * 60_000).toISOString())
+        .limit(1);
+      if (!twinError && twin && twin.length > 0) {
+        return new Response(JSON.stringify({ success: true, skipped: true, reason: "duplicate" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      console.error("notification dropped by the database with no recent twin:", { type, title, twinError });
+    }
 
     if (insertError || !inserted?.id) {
       console.error("Failed to create notification:", insertError);

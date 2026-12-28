@@ -8,11 +8,16 @@
  *
  *   node src/test/pglite/declutterListingBump.pglite.mjs                     # all PASS
  *   NEW_MIGRATION=skip node src/test/pglite/declutterListingBump.pglite.mjs  # RED: the migration absent
+ *   BUMP_ON_HOLD=skip node src/test/pglite/declutterListingBump.pglite.mjs   # RED: a listing on hold is not bumped
+ *
+ * And 20261228045504_paid_bump_starts_on_hold.sql: a bump paid while the listing is on hold starts, once; one paid
+ * after it sold, was withdrawn, ended or was removed does not.
  */
 import { readFileSync } from "node:fs";
 import { buildHandoverWorld, MIG_DIR } from "../../../scripts/declutter/handoverPhotoWorld.mjs";
 
 const NEW_FILE = "20261212044505_declutter_listing_bump.sql";
+const ON_HOLD_FILE = "20261228045504_paid_bump_starts_on_hold.sql";
 const skip = process.env.NEW_MIGRATION === "skip";
 if (skip) console.log("NEW_MIGRATION=skip: running WITHOUT the new migration (expect FAILs)");
 const { svc, run, one, me, refused, liveItemSql, USERS } = await buildHandoverWorld();
@@ -27,7 +32,8 @@ const ok = (cond, label) => { if (cond) pass++; else fail++; console.log(`${cond
 await run(`ALTER TABLE public.declutter_items ADD COLUMN IF NOT EXISTS seller_hidden boolean NOT NULL DEFAULT false`);
 
 if (!skip) {
-  const sql = readFileSync(process.env.MIGRATION_PATH ?? `${MIG_DIR}${NEW_FILE}`, "utf8");
+  const sql = readFileSync(process.env.MIGRATION_PATH ?? `${MIG_DIR}${NEW_FILE}`, "utf8")
+    + (process.env.BUMP_ON_HOLD === "skip" ? "" : readFileSync(`${MIG_DIR}${ON_HOLD_FILE}`, "utf8"));
   for (let i = 0; i < 3; i++) {
     const r = await run(sql);
     ok(!r?.error, `the migration applies (run ${i + 1} of 3)${r?.error ? `: ${r.error}` : ""}`);
@@ -103,6 +109,30 @@ await run(`UPDATE public.declutter_items SET status = 'paused' WHERE id = '${LIV
 const before = await until(LIVE);
 ok((await paidRes(s3[0]?.bump_id, "cs_test_late", 100))?.result === "item_gone", "a bump paid after the listing came down answers item_gone");
 ok(String(await until(LIVE)) === String(before), "and adds no time");
+
+// MON-02: the listing's state when the payment lands decides. On hold: the bump starts. Sold or down: it does not.
+const paidWhile = async (n, status) => {
+  const id = I(n);
+  await run(liveItemSql({ id, seller: SELLER, title: `Item ${n}`, price: 1500, floor: 500 }));
+  const opened = await start(SELLER, id, 1, A(n));
+  await svc(`SELECT public.declutter_bump_attach('${opened[0]?.bump_id}', 'cs_test_${n}')`);
+  await run(`SET session_replication_role = replica`);
+  const moved = await run(`UPDATE public.declutter_items SET status = '${status}' WHERE id = '${id}'`);
+  await run(`SET session_replication_role = origin`);
+  const is = one(await svc(`SELECT status FROM public.declutter_items WHERE id = '${id}'`));
+  if (is !== status) console.log(`  could not set ${status}: ${JSON.stringify(moved)}`);
+  const pay = () => paidRes(opened[0]?.bump_id, `cs_test_${n}`, 100);
+  return { id, set: is === status, first: await pay(), after: await until(id), pay };
+};
+const hold = await paidWhile(50, "reserved");
+ok(hold.set && hold.first?.result === "paid" && Math.abs(new Date(hold.after).getTime() - Date.now() - day) < 60_000,
+  `paid while on hold: the bump starts and its day runs (${JSON.stringify(hold.first)})`);
+const replay = await hold.pay();
+ok(replay?.result === "already" && String(await until(hold.id)) === String(hold.after), `the same payment told twice starts it once (${JSON.stringify(replay)})`);
+for (const [n, status] of [[51, "sold"], [52, "completed"], [53, "withdrawn"], [54, "ended"], [55, "removed"], [56, "paused"]]) {
+  const r = await paidWhile(n, status);
+  ok(r.set && r.first?.result === "item_gone" && r.after === null, `paid after it was ${status}: refused, no time added (${JSON.stringify(r.first)})`);
+}
 
 // Grants, as prod reads them.
 const acl = await svc(`SELECT proname, proacl::text AS acl FROM pg_proc WHERE proname IN ('declutter_bump_start','declutter_bump_attach','declutter_bump_paid') ORDER BY proname`);

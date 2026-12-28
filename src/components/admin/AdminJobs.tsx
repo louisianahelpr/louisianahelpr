@@ -240,7 +240,7 @@ const AdminJobs = () => {
     const isPartial = !fault && partialCents !== null && partialCents < totalCents;
 
     // Face ID / Touch ID gate: an admin refund moves real money back out of Stripe
-    // and cancels the job. No undo. Runs after the amount validation so a rejected
+    // and closes the job. No undo. Runs after the amount validation so a rejected
     // form never raises an OS prompt. No-op on web. On device it prompts whenever
     // the device can authenticate its owner at all — falling back to the passcode
     // when biometry is unavailable or locked out (see requireBiometric).
@@ -266,10 +266,11 @@ const AdminJobs = () => {
       warnIfGiftNotReturned(data);
       if (fault) toastHelprFaultOutcome(data);
       if (!isPartial) {
-        // Full refund cancels the job — reflect locally. Partial refund
-        // leaves job state intact server-side, so don't mutate either.
+        // A full refund closes the job: cancelled, or still completed when the
+        // work was done (the server says which). A partial leaves it as it is.
+        const status = (data as { jobStatus?: Job["status"] } | null)?.jobStatus ?? (detailJob.status === "completed" ? "completed" : "cancelled");
         setJobs((prev) => prev.map((j) => j.id === detailJob.id
-          ? { ...j, status: "cancelled" as Job["status"], payment_status: "refunded" as Job["payment_status"] }
+          ? { ...j, status, payment_status: "refunded" as Job["payment_status"] }
           : j));
       }
       setRefundOpen(false);

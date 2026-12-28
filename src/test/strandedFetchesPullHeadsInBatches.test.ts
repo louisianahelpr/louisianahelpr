@@ -31,6 +31,7 @@ function fakeGit(failWhen: (argv: Argv) => boolean = () => false) {
       return "";
     }
     if (argv[0] === "for-each-ref") return "";
+    if (argv[0] === "rev-parse" && argv[1] === "--show-toplevel") return process.cwd();
     // unlandedContent's first read of each fetched head; no merge base ends its judging there.
     if (argv[0] === "merge-base") { judged.push(argv[2]); throw new Error("no merge base"); }
     throw new Error(`unexpected git ${argv.join(" ")}`);

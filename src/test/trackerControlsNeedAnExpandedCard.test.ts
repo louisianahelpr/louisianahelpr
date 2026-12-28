@@ -118,9 +118,9 @@ describe("tracker controls are only reachable on an expanded card", () => {
         "chip without opening the card first waits out its timeout and then fails in language that " +
         'reads like a broken completion flow — "the card never asked for the before photo" on a ' +
         "funded, hired job.\n\n" +
-        "Open the card the way e2e/journeys/02-marketplace.spec.ts does: click the card's level-2 " +
-        'heading, then wait for `locator("[data-job-progress]")`. Do not assert on the ' +
-        'sr-only "Expand job details" button — its accessible name flips to "Collapse job details".\n\n' +
+        "Open the card the way e2e/journeys/02-marketplace.spec.ts does: follow the card's own link " +
+        "(/jobs?tab=working&job=<id>&open=1), wait for its `Close <title>` button, then for " +
+        '`locator("[data-job-progress]")`. The tracker alone proves nothing: a shut card draws a small one.\n\n' +
         offenders.join("\n"),
     ).toEqual([]);
   });
@@ -129,4 +129,4 @@ describe("tracker controls are only reachable on an expanded card", () => {
 // The exact fault this guard was built from: the money loop reaching for the
 // before-photo chip on a card it never opened. Removing the expansion block
 // from prod-lifecycle.spec.ts is the 2026-09-22 failure, restored.
-// @mutate e2e/prod-lifecycle.spec.ts | const progress = card.locator("[data-job-progress]"); | const progress = card.getByRole("button", { name: /nothing/ });
+// @mutate e2e/prod-lifecycle.spec.ts | card.locator("[data-job-progress]").first(), "the open card shows no tracker" | card.getByRole("button", { name: /nothing/ }), "the open card shows no tracker"

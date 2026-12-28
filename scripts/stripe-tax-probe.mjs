@@ -22,7 +22,7 @@
  * Never prints the key.
  */
 import { appendFileSync } from "node:fs";
-import { clickStripeSubmit, fillStripeCardFields, openCardFields, stripeForm, untickStripeLink, waitForStripeFormDrawn } from "../e2e/stripeCheckoutForm.mjs";
+import { blurStripeForm, clickStripeSubmit, fillStripeCardFields, openCardFields, stripeForm, untickStripeLink, waitForStripeFormDrawn } from "../e2e/stripeCheckoutForm.mjs";
 
 const API = "https://api.stripe.com";
 const key = process.env.STRIPE_TEST_SECRET_KEY ?? "";
@@ -205,7 +205,7 @@ async function payCheckout(browser, url, cardNumber, label) {
     let left = false;
     for (let press = 1; press <= 3 && !left; press++) {
       await untickStripeLink(page);
-      await page.getByRole("heading", { name: /^Pay |^Set up|^Save/ }).first().click().catch(() => undefined);
+      await blurStripeForm(page);
       await clickStripeSubmit(page);
       left = await page.waitForURL((u) => u.hostname.toLowerCase() !== "checkout.stripe.com", { timeout: 40_000 }).then(() => true, () => false);
       if (!left) console.log(`${label}: press ${press} did not leave Stripe's page`);

@@ -252,7 +252,10 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
   "sql:request_job_detail_change": { uncovered: GAP("request_job_detail_change on a hired journey job (each booked Helpr answers with respond_job_detail_change)") },
   "sql:respond_job_detail_change": { uncovered: GAP("respond_job_detail_change after the poster asks to change a hired journey job's details") },
   "sql:settle_job_detail_change": { uncovered: GAP("settle_job_detail_change when the last booked Helpr accepts, or a crew member leaves after the rest accepted (Q1500)") },
-  "sql:respond_to_direct_offer": { driven: { spec: NOTIF, evidence: "rpc/respond_to_direct_offer" } },
+  "sql:respond_to_direct_offer": {
+    uncovered:
+      "tells the poster only when a PAID offer is declined (Q2116: an unpaid one is refused, job_not_funded) and a nightly never pays in LIVE mode (owner 2026-09-27); notifications.spec.ts asserts the refusal and that NO notice is written, and the paid decline is proven in src/test/pglite/acceptCompletesAfterStripeSetup.pglite.mjs",
+  },
   "sql:review_credential": { uncovered: ADMIN_ONLY("the credential review queue; the shared helper has no pending credential to review") },
   "sql:rpc_decide_crew_dispute": { uncovered: DISPUTE },
   "sql:rpc_decide_dispute": { uncovered: DISPUTE },

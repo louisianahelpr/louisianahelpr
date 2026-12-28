@@ -9,19 +9,19 @@
  * (~/.lh-shots/notif-panel-jump/measure.mjs); nothing failed if it came back.
  *
  * This is that measurement as a check, in Chromium AND WebKit:
- *   1. the poster gets three unread "Test from Helpr" rows of its own
+ *   1. the admin gets three unread "Test from Helpr" rows of its own
  *      (create-notification, template "test": no link, so a tap marks the row
  *      read and KEEPS the panel open, and the row leaves the Unread tab);
  *   2. open the bell, pick Unread, and require a SHORT list (the panel is
  *      content-sized, not at max height; at max height the scroll area absorbs
  *      the change and the check would be vacuous). The panel's notification
  *      reads are narrowed on the wire to the rows this spec created, because
- *      the shared poster's own backlog fills the panel;
+ *      the shared admin's own backlog fills the panel;
  *   3. tap one row and sample the panel's bottom edge every animation frame,
  *      stepping a paused fake clock one frame at a time (see sampleEdge);
  *   4. assert the row really left AND the edge really moved (a no-op cannot
  *      pass), and that no single frame moved it more than MAX_FRAME_PX.
- * Writes: three notifications on the shared poster account, marked read and
+ * Writes: three notifications on the shared admin account, marked read and
  * deleted again in afterAll (own-row UPDATE and DELETE, as notifications.spec
  * does).
  */
@@ -31,6 +31,8 @@
 // Q931: on the desktop website the panel's WIDTH followed its content, so the
 // last unread row leaving moved its left edge (445px with a row -> 233px).
 // @mutate src/components/NotificationPanelView.tsx |  [.web-desktop_&]:w-[28rem]"}> | "}>
+// ADMIN'S BELL (2026-12-27): members lost the panel on 11-15, when the Inbox icon took the bell's place and the list
+// became the Inbox's Notifications tab; the drop-down panel is the admin top bar's now, so that is where it is measured.
 import { test, expect, webkit, type Browser, type Page } from "../prodTest";
 import { newUserContext, sessionFor, SUPABASE_URL, ANON, rest, type Session } from "./harness";
 
@@ -40,17 +42,17 @@ export const MAX_FRAME_PX = 40;
 const FRAME_MS = 16;
 const TITLE = "Test from Helpr";
 
-let poster: Session;
+let admin: Session;
 const created: string[] = [];
 
 test.beforeAll(async ({ request }) => {
-  poster = await sessionFor(request, "poster");
+  admin = await sessionFor(request, "admin");
 });
 
 test.afterAll(async ({ request }) => {
   for (const id of created) {
-    await request.patch(`${SUPABASE_URL}/rest/v1/notifications?id=eq.${id}`, { headers: rest(poster), data: { read: true } });
-    await request.delete(`${SUPABASE_URL}/rest/v1/notifications?id=eq.${id}`, { headers: rest(poster) });
+    await request.patch(`${SUPABASE_URL}/rest/v1/notifications?id=eq.${id}`, { headers: rest(admin), data: { read: true } });
+    await request.delete(`${SUPABASE_URL}/rest/v1/notifications?id=eq.${id}`, { headers: rest(admin) });
   }
 });
 
@@ -58,14 +60,22 @@ test.afterAll(async ({ request }) => {
 async function seedUnread(request: import("@playwright/test").APIRequestContext, n: number): Promise<string[]> {
   const since = new Date(Date.now() - 1000).toISOString();
   for (let i = 0; i < n; i++) {
-    const r = await request.post(`${SUPABASE_URL}/functions/v1/create-notification`, {
-      headers: { apikey: ANON, Authorization: `Bearer ${poster.access_token}`, "Content-Type": "application/json" },
-      data: { user_id: poster.user.id, template: "test", title: "IGNORED", message: "IGNORED" },
+    // Its words carry the second it was sent, and the database drops an exact copy.
+    if (i > 0) await new Promise((r) => setTimeout(r, 1_100));
+    const post = () => request.post(`${SUPABASE_URL}/functions/v1/create-notification`, {
+      headers: { apikey: ANON, Authorization: `Bearer ${admin.access_token}`, "Content-Type": "application/json" },
+      data: { user_id: admin.user.id, template: "test", title: "IGNORED", message: "IGNORED" },
     });
+    let r = await post();
+    // The self test is limited to 5 a minute, and this file sends 7: wait the minute out once.
+    if (r.status() === 429) {
+      await new Promise((done) => setTimeout(done, 61_000));
+      r = await post();
+    }
     expect(r.ok(), `seed notification: ${r.status()} ${await r.text()}`).toBe(true);
   }
   const rows = (await request
-    .get(`${SUPABASE_URL}/rest/v1/notifications?user_id=eq.${poster.user.id}&title=eq.${encodeURIComponent(TITLE)}&created_at=gte.${encodeURIComponent(since)}&select=id`, { headers: rest(poster) })
+    .get(`${SUPABASE_URL}/rest/v1/notifications?user_id=eq.${admin.user.id}&title=eq.${encodeURIComponent(TITLE)}&created_at=gte.${encodeURIComponent(since)}&select=id`, { headers: rest(admin) })
     .then((x) => x.json())) as { id: string }[];
   const mine = rows.map((r) => r.id).filter((id) => !created.includes(id));
   created.push(...mine);
@@ -105,8 +115,8 @@ for (const engine of ["chromium", "webkit"] as const) {
     const mine = await seedUnread(request, 3);
     const browser: Browser = engine === "chromium" ? defaultBrowser : await webkit.launch();
     try {
-      const ctx = await newUserContext(browser, poster);
-      // The shared poster carries hundreds of real unread notifications, so its
+      const ctx = await newUserContext(browser, admin);
+      // The shared admin carries hundreds of real unread notifications, so its
       // list overflows the panel and no jump could happen (first CI run: 4936px
       // in 451px). Narrow the panel's OWN reads to the rows this spec created:
       // real rows, the real backend, only an id filter added on the wire.
@@ -124,8 +134,8 @@ for (const engine of ["chromium", "webkit"] as const) {
       // until sampleEdge pauses it.
       await page.clock.install();
       await page.setViewportSize({ width: 375, height: 812 });
-      await page.goto("/home");
-      await page.getByRole("button", { name: "Notifications" }).first().click();
+      await page.goto("/admin");
+      await page.getByRole("button", { name: /^Notifications/ }).first().click();
       const panel = page.locator('[role="dialog"][aria-labelledby]');
       await expect(panel).toBeVisible({ timeout: 20_000 });
       await panel.getByRole("radio", { name: /Unread/ }).click();
@@ -135,7 +145,7 @@ for (const engine of ["chromium", "webkit"] as const) {
       // A short list: the panel is content-sized, so its edge follows the list.
       const scroller = panel.locator(".overscroll-contain").first();
       const [sh, ch] = await scroller.evaluate((el) => [el.scrollHeight, el.clientHeight]);
-      expect(sh, `the poster's Unread list fills the panel (${sh}px in ${ch}px), so this run cannot see a jump; mark its old notifications read`).toBeLessThanOrEqual(ch + 1);
+      expect(sh, `the admin's Unread list fills the panel (${sh}px in ${ch}px), so this run cannot see a jump; mark its old notifications read`).toBeLessThanOrEqual(ch + 1);
 
       await page.waitForTimeout(800); // entry animations done
       const before = await rows.count();
@@ -171,9 +181,9 @@ for (const engine of ["chromium", "webkit"] as const) {
  * unread"). Chromium is enough: this is layout, not an engine quirk.
  */
 test("notification panel at 1440: the last unread row leaving keeps the panel's width and left edge (Q931)", async ({ request, browser }) => {
-  test.setTimeout(2 * 60_000);
+  test.setTimeout(3 * 60_000); // may wait out the self test's one-minute limit (seedUnread)
   const mine = await seedUnread(request, 1);
-  const ctx = await newUserContext(browser, poster);
+  const ctx = await newUserContext(browser, admin);
   const ids = mine.join(",");
   await ctx.route(/\/rest\/v1\/notifications\?/, (route) => {
     const req = route.request();
@@ -182,8 +192,8 @@ test("notification panel at 1440: the last unread row leaving keeps the panel's 
   });
   const page = await ctx.newPage();
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/home");
-  await page.getByRole("button", { name: "Notifications" }).first().click();
+  await page.goto("/admin");
+  await page.getByRole("button", { name: /^Notifications/ }).first().click();
   const panel = page.locator('[role="dialog"][aria-labelledby]');
   await expect(panel).toBeVisible({ timeout: 20_000 });
   await panel.getByRole("radio", { name: /Unread/ }).click();

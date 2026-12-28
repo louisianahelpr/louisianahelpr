@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { readdirSync } from "./helpers/trackedFiles";
 // @ts-expect-error - plain .mjs tool script, no types
 import * as harness from "../../scripts/audit/press-every-control.mjs";
 
@@ -36,12 +37,27 @@ const derived = deriveRouteSet({
 
 // @mutate scripts/audit/press-every-control.mjs | (only !== null && moduleIsPureRedirect(readComponent(only[1], appSrc))) | (only !== null && /Redirect$/.test(only[1]))
 // @mutate scripts/audit/press-every-control.mjs |   return returns.some(isNav) && returns.every((r) => isNav(r) \|\| r === "null"); |   return returns.some(isNav) && returns.some((r) => isNav(r) \|\| r === "null");
+// @mutate scripts/audit/press-every-control.mjs | if (url === "/admin") for (const v of adminViews) | for (const v of adminViews)
 // @mutate scripts/audit/press-every-control.mjs | for (const v of adminViews) push(`${url}?view=${v}`, r, ["admin"]); |
 describe("press-every-control route derivation", () => {
   it("maps every <Route path> in App.tsx to at least one derived row", () => {
     const bases = new Set(derived.map((r) => r.base));
     const missing = independentPaths.filter((p) => !bases.has(p));
     expect(missing).toEqual([]);
+  });
+
+  it("walks each admin view on /admin, and no other page once more for every view", () => {
+    const admin = deriveRouteSet({ seedJobId: "J", helperId: "H", customerId: "C", adminViews: ["analytics", "jobs"] }).filter((r) => r.url.startsWith("/admin"));
+    expect(admin.filter((r) => r.url.includes("?view=")).map((r) => r.url).sort()).toEqual(["/admin?view=analytics", "/admin?view=jobs"]);
+    // The previews and sponsors are still walked, each once.
+    const others = admin.map((r) => r.url).filter((u) => u !== "/admin" && !u.startsWith("/admin?"));
+    expect(others.length).toBeGreaterThan(4);
+    expect(new Set(others).size).toBe(others.length);
+    // Only the /admin page reads the address's view: a second page that starts to is walked per view too.
+    const readers = readdirSync(resolve(repoRoot, "src/pages/admin"), { recursive: true })
+      .map((f) => String(f))
+      .filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f) && /\.get\("view"\)/.test(readFileSync(resolve(repoRoot, "src/pages/admin", f), "utf8")));
+    expect(readers).toEqual(["Admin.tsx"]);
   });
 
   it("marks pure redirect routes so their targets are not pressed twice", () => {

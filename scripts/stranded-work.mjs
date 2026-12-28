@@ -13,7 +13,8 @@
  *
  * "On main" is decided by scripts/lib/strandedContent.mjs (every significant
  * added line exists on main; deletions landed), never by SHA, patch-id or
- * subject. Cloud sessions and routines push `claude/*` branches and open PRs,
+ * subject. The remote half also counts a line main added after the ref forked
+ * and has reworded since (withoutLandedLater): it landed. Cloud sessions and routines push `claude/*` branches and open PRs,
  * so the remote half covers them; work that never left a cloud container
  * cannot be seen from here, which is why every cloud prompt must push.
  *
@@ -30,7 +31,7 @@ import { execFileSync } from "node:child_process";
 import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
-import { buildMainIndex, buildRefsContentIndex, contentCoveredBy, unlandedContent } from "./lib/strandedContent.mjs";
+import { buildMainIndex, buildRefsContentIndex, contentCoveredBy, gitLineStreamer, unlandedContent, withoutLandedLater } from "./lib/strandedContent.mjs";
 import { STRANDED_AFTER_HOURS, waitingForTrain } from "./prune-stale-branches.mjs";
 
 const ROOT = resolve(dirname(new URL(import.meta.url).pathname), "..");
@@ -103,7 +104,7 @@ export function localInventory(git, mainIndex, { cwdOf = defaultCwds } = {}) {
  * branch-prune red on the next push to main (runs 37253753256, 37255504600,
  * 37266968261, 37266988478, 2026-10-05) for work minutes old.
  */
-export function remoteInventory(git, mainIndex, gh = defaultGh, { now = Date.now() } = {}) {
+export function remoteInventory(git, mainIndex, gh = defaultGh, { now = Date.now(), streamGit = gitLineStreamer(git(["rev-parse", "--show-toplevel"]).trim()) } = {}) {
   const out = [];
   const open = gh(["pr", "list", "--state", "open", "--limit", "1000", "--json", "number,headRefOid,headRefName,createdAt,title,author"]);
   // A branch an open PR carries is tracked by that PR (and by the stale-PR check below).
@@ -119,10 +120,24 @@ export function remoteInventory(git, mainIndex, gh = defaultGh, { now = Date.now
     }));
     return contentCoveredBy(r, openPrIndex);
   };
+  const branches = [];
   for (const name of git(["for-each-ref", "--format=%(refname:short)", "refs/remotes/origin"]).split("\n").filter(Boolean)) {
     if (/^origin(\/HEAD|\/main)?$/.test(name) || openHeads.has(name)) continue;
     if (Number(git(["rev-list", "--count", `${MAIN_REF()}..${name}`]).trim()) === 0) continue;
     const r = unlandedContent(git, name, MAIN_REF(), mainIndex);
+    if (r.stranded) branches.push(r);
+  }
+  const closed = closedPullRequests(gh).filter((p) => !p.mergedAt && p.closedAt >= SINCE && !/dependabot/i.test(p.author?.login ?? ""));
+  fetchPullHeads(git, closed.map((pr) => pr.number));
+  const closedResults = closed.map((pr) => {
+    const ref = `refs/stranded/pr/${pr.number}`;
+    try { return unlandedContent(git, ref, MAIN_REF(), mainIndex); } catch { return { ref, mergeBase: null, stranded: true, missing: -1, removedStill: 0, files: [] }; }
+  });
+  // One walk of main's history for every branch and closed PR still in question.
+  const judged = withoutLandedLater(git, streamGit, MAIN_REF(), [...branches, ...closedResults.filter((r) => r.stranded)]);
+  const byRef = new Map(judged.map((r) => [r.ref, r]));
+  for (const { ref: name } of branches) {
+    const r = byRef.get(name);
     if (!r.stranded) continue;
     if (carriedByOpenPr(r)) continue;
     const tipHours = (now - Number(git(["log", "-1", "--format=%ct", name]).trim()) * 1000) / 3_600_000;
@@ -131,13 +146,9 @@ export function remoteInventory(git, mainIndex, gh = defaultGh, { now = Date.now
     const fresh = tipHours < STRANDED_AFTER_HOURS || waitingForTrain(name.replace(/^origin\//, ""), tipHours);
     out.push({ kind: "remote-branch", id: `remote:${name}`, sha: git(["rev-parse", name]).trim(), missing: r.missing, removedStill: r.removedStill, files: r.files.map((f) => f.file), ...(fresh ? { fresh: true } : {}) });
   }
-  const closed = closedPullRequests(gh).filter((p) => !p.mergedAt && p.closedAt >= SINCE && !/dependabot/i.test(p.author?.login ?? ""));
-  fetchPullHeads(git, closed.map((pr) => pr.number));
   for (const pr of closed) {
-    const ref = `refs/stranded/pr/${pr.number}`;
-    let r;
-    try { r = unlandedContent(git, ref, MAIN_REF(), mainIndex); } catch { r = { stranded: true, missing: -1, removedStill: 0, files: [] }; }
-    if (!r.stranded) continue;
+    const r = byRef.get(`refs/stranded/pr/${pr.number}`);
+    if (!r?.stranded) continue;
     // A PR the lead closed because its work reached main another way carries
     // a "Landed ..." note (owner rule 2026-10-04: close landed cloud/auto-land
     // copies with a 'landed in' comment). Its leftover lines are superseded

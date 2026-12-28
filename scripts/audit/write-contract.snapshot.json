@@ -1,7 +1,7 @@
 {
  "appliedMigrations": {
-  "count": 2432,
-  "latest": "20261212194402",
+  "count": 2683,
+  "latest": "20261226090232",
   "versions": [
    "20260311000404",
    "20260311001514",
@@ -2434,7 +2434,258 @@
    "20261212191645",
    "20261212192613",
    "20261212193712",
-   "20261212194402"
+   "20261212194402",
+   "20261213071322",
+   "20261213071330",
+   "20261213071506",
+   "20261213071635",
+   "20261213071636",
+   "20261213071729",
+   "20261213071933",
+   "20261213072439",
+   "20261213073124",
+   "20261213073237",
+   "20261213073819",
+   "20261213074134",
+   "20261215090000",
+   "20261215091000",
+   "20261215092000",
+   "20261215194308",
+   "20261215194349",
+   "20261215194701",
+   "20261215194728",
+   "20261215194754",
+   "20261215195408",
+   "20261215195441",
+   "20261215200747",
+   "20261215205013",
+   "20261215210440",
+   "20261215211502",
+   "20261215213036",
+   "20261215232119",
+   "20261215232357",
+   "20261215232433",
+   "20261215232828",
+   "20261215233146",
+   "20261215233411",
+   "20261215234942",
+   "20261215235305",
+   "20261216002531",
+   "20261216110719",
+   "20261216120000",
+   "20261216120100",
+   "20261216120200",
+   "20261216120300",
+   "20261216120400",
+   "20261216120500",
+   "20261216120600",
+   "20261216120700",
+   "20261216120800",
+   "20261216120900",
+   "20261216121000",
+   "20261216121100",
+   "20261216121200",
+   "20261216121300",
+   "20261216121400",
+   "20261216121500",
+   "20261216121600",
+   "20261216191530",
+   "20261216191600",
+   "20261216191700",
+   "20261216191800",
+   "20261216191900",
+   "20261217013059",
+   "20261217013356",
+   "20261217013357",
+   "20261217013358",
+   "20261217013748",
+   "20261217014349",
+   "20261217021244",
+   "20261217022201",
+   "20261217022211",
+   "20261217022307",
+   "20261217022321",
+   "20261217022409",
+   "20261217022503",
+   "20261217022541",
+   "20261217022619",
+   "20261217023052",
+   "20261217023142",
+   "20261217024427",
+   "20261217024500",
+   "20261217025000",
+   "20261217105119",
+   "20261217110000",
+   "20261217110010",
+   "20261217110020",
+   "20261217110030",
+   "20261217110040",
+   "20261217110050",
+   "20261217110100",
+   "20261217110110",
+   "20261217110120",
+   "20261217110130",
+   "20261217110140",
+   "20261217110150",
+   "20261217110200",
+   "20261217110210",
+   "20261217110220",
+   "20261217110230",
+   "20261217110240",
+   "20261217110250",
+   "20261217110300",
+   "20261217110310",
+   "20261217110320",
+   "20261217110330",
+   "20261217110340",
+   "20261217110350",
+   "20261217110400",
+   "20261217110410",
+   "20261217110420",
+   "20261217110430",
+   "20261217110440",
+   "20261217110450",
+   "20261217110500",
+   "20261217110510",
+   "20261217110520",
+   "20261217110530",
+   "20261217110540",
+   "20261217110550",
+   "20261217110600",
+   "20261217110610",
+   "20261217110620",
+   "20261217110630",
+   "20261217110640",
+   "20261217110650",
+   "20261217110700",
+   "20261217110710",
+   "20261217110720",
+   "20261217110730",
+   "20261217110740",
+   "20261217110750",
+   "20261217110800",
+   "20261217110810",
+   "20261217120000",
+   "20261217120010",
+   "20261217120020",
+   "20261218110700",
+   "20261221201001",
+   "20261221201002",
+   "20261221201003",
+   "20261221202002",
+   "20261221202003",
+   "20261221202004",
+   "20261221202005",
+   "20261221202006",
+   "20261221202007",
+   "20261221202008",
+   "20261221202009",
+   "20261221202010",
+   "20261221202011",
+   "20261221202012",
+   "20261221203010",
+   "20261221203030",
+   "20261221203040",
+   "20261221203050",
+   "20261221203100",
+   "20261221203110",
+   "20261221203120",
+   "20261221203130",
+   "20261221204001",
+   "20261221204002",
+   "20261221204003",
+   "20261221204004",
+   "20261221205001",
+   "20261221205002",
+   "20261221205003",
+   "20261221205004",
+   "20261221205005",
+   "20261221210701",
+   "20261221210810",
+   "20261221210820",
+   "20261221210830",
+   "20261221210840",
+   "20261221210850",
+   "20261221210901",
+   "20261221210902",
+   "20261221210903",
+   "20261221210904",
+   "20261221210905",
+   "20261221210906",
+   "20261221210907",
+   "20261221210908",
+   "20261221210909",
+   "20261221211101",
+   "20261221211102",
+   "20261221211103",
+   "20261221212001",
+   "20261221212002",
+   "20261221212003",
+   "20261221212004",
+   "20261221212005",
+   "20261221212006",
+   "20261222070101",
+   "20261222070102",
+   "20261222070103",
+   "20261222070104",
+   "20261222070105",
+   "20261222070201",
+   "20261222070202",
+   "20261222070301",
+   "20261222070302",
+   "20261222070303",
+   "20261222070304",
+   "20261222200100",
+   "20261222200101",
+   "20261222200102",
+   "20261222200103",
+   "20261222200200",
+   "20261222200201",
+   "20261222200202",
+   "20261222200203",
+   "20261222200204",
+   "20261222200205",
+   "20261222200206",
+   "20261222200207",
+   "20261222200300",
+   "20261222200301",
+   "20261222200302",
+   "20261222200303",
+   "20261222200304",
+   "20261222200305",
+   "20261222200306",
+   "20261222200307",
+   "20261222200308",
+   "20261222200309",
+   "20261222200400",
+   "20261223110909",
+   "20261223111226",
+   "20261223130000",
+   "20261223140000",
+   "20261224230713",
+   "20261224230714",
+   "20261224230807",
+   "20261225045636",
+   "20261225050704",
+   "20261225050705",
+   "20261226052632",
+   "20261226052633",
+   "20261226052634",
+   "20261226052635",
+   "20261226052717",
+   "20261226052718",
+   "20261226052719",
+   "20261226052720",
+   "20261226052721",
+   "20261226052722",
+   "20261226052723",
+   "20261226052724",
+   "20261226064431",
+   "20261226064903",
+   "20261226065128",
+   "20261226065529",
+   "20261226085416",
+   "20261226090232"
   ]
  },
  "functions": {
@@ -2843,6 +3094,15 @@
     "nargs": 2
    }
   ],
+  "admin_flagged_job_count": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "admin_gift_card_paid_job_ids": [
    {
     "anon": false,
@@ -2864,6 +3124,15 @@
     "nargs": 2
    }
   ],
+  "admin_job_payout_holds": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "admin_last_activity": [
    {
     "anon": false,
@@ -2880,6 +3149,17 @@
     "authenticated": true,
     "nargdefaults": 0,
     "nargs": 0
+   }
+  ],
+  "admin_lift_helper_restriction": [
+   {
+    "anon": false,
+    "args": [
+     "p_helper_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
    }
   ],
   "admin_list_category_suggestions": [
@@ -2974,6 +3254,15 @@
    }
   ],
   "admin_payouts_held_for_review": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "admin_queue_counts": [
    {
     "anon": false,
     "args": [],
@@ -3118,12 +3407,36 @@
     "nargs": 2
    }
   ],
+  "admin_set_job_flag_review": [
+   {
+    "anon": false,
+    "args": [
+     "p_job_id",
+     "p_reviewed"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 2
+   }
+  ],
   "admin_set_payout_hold": [
    {
     "anon": false,
     "args": [
      "p_helper_id",
      "p_reason"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 2
+   }
+  ],
+  "admin_set_store_review_grant": [
+   {
+    "anon": false,
+    "args": [
+     "p_key",
+     "p_on"
     ],
     "authenticated": true,
     "nargdefaults": 0,
@@ -3179,6 +3492,17 @@
     "anon": false,
     "args": [
      "p_report_ids"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "admin_test_user_ids": [
+   {
+    "anon": false,
+    "args": [
+     "p_user_ids"
     ],
     "authenticated": true,
     "nargdefaults": 0,
@@ -3387,6 +3711,15 @@
     "nargs": 4
    }
   ],
+  "approve_early_crew_members": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "are_safe_media_urls": [
    {
     "anon": false,
@@ -3522,11 +3855,38 @@
     "args": [
      "p_kind",
      "p_actor",
+     "p_title",
+     "p_visit_date"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 4
+   },
+   {
+    "anon": false,
+    "args": [
+     "p_kind",
+     "p_actor",
      "p_title"
     ],
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 3
+   }
+  ],
+  "backout_notice_text_now": [
+   {
+    "anon": false,
+    "args": [
+     "p_kind",
+     "p_actor",
+     "p_title",
+     "p_visit_date",
+     "p_state"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 5
    }
   ],
   "ban_fingerprint": [
@@ -3625,6 +3985,17 @@
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 3
+   }
+  ],
+  "block_quote": [
+   {
+    "anon": false,
+    "args": [
+     "p_blocked"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
    }
   ],
   "block_shadowbanned_applications": [
@@ -4225,6 +4596,15 @@
     "nargs": 2
    }
   ],
+  "clear_tracking_position_on_crew_arrival": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "clear_tracking_position_on_job_exit": [
    {
     "anon": false,
@@ -4244,6 +4624,15 @@
    }
   ],
   "close_backout_notices_on_closed_job": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "close_backout_notices_on_rehire": [
    {
     "anon": false,
     "args": [],
@@ -4349,6 +4738,32 @@
     "nargs": 0
    }
   ],
+  "confirm_ask_is_due": [
+   {
+    "anon": false,
+    "args": [
+     "p_now",
+     "p_last",
+     "p_from",
+     "p_due"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 4
+   }
+  ],
+  "confirm_ask_waking_time": [
+   {
+    "anon": false,
+    "args": [
+     "p_from",
+     "p_to"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 2
+   }
+  ],
   "confirm_job_continue_day": [
    {
     "anon": false,
@@ -4450,11 +4865,14 @@
      "p_parish",
      "p_window_hours",
      "p_zip_code",
-     "p_tax_kind"
+     "p_tax_kind",
+     "p_photos",
+     "p_credential_tier",
+     "p_require_photo_proof"
     ],
     "authenticated": true,
-    "nargdefaults": 9,
-    "nargs": 13
+    "nargdefaults": 12,
+    "nargs": 16
    }
   ],
   "credential_document_path_ok": [
@@ -4468,6 +4886,27 @@
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 3
+   }
+  ],
+  "crew_auto_approval_since": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "crew_backout_closes_at": [
+   {
+    "anon": false,
+    "args": [
+     "p_date",
+     "p_start"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 2
    }
   ],
   "crew_closed_spot_count": [
@@ -4491,6 +4930,15 @@
    }
   ],
   "crew_fee_pays_unconfirmed": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "crew_member_approval_window": [
    {
     "anon": false,
     "args": [],
@@ -4799,6 +5247,19 @@
     "nargs": 7
    }
   ],
+  "declutter_admin_decide_strike_appeal": [
+   {
+    "anon": false,
+    "args": [
+     "p_strike_id",
+     "p_decision",
+     "p_note"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 3
+   }
+  ],
   "declutter_admin_decide_stuck_delivery": [
    {
     "anon": false,
@@ -4902,15 +5363,27 @@
     "nargs": 1
    }
   ],
+  "declutter_admin_member_strikes": [
+   {
+    "anon": false,
+    "args": [
+     "p_user"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "declutter_admin_open_problems": [
    {
     "anon": false,
     "args": [
-     "p_include_test"
+     "p_include_test",
+     "p_with_case"
     ],
     "authenticated": true,
-    "nargdefaults": 1,
-    "nargs": 1
+    "nargdefaults": 2,
+    "nargs": 2
    }
   ],
   "declutter_admin_order_extras": [
@@ -5036,6 +5509,18 @@
     "nargs": 3
    }
   ],
+  "declutter_admin_remove_strike": [
+   {
+    "anon": false,
+    "args": [
+     "p_strike_id",
+     "p_note"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 2
+   }
+  ],
   "declutter_admin_reported_items": [
    {
     "anon": false,
@@ -5115,6 +5600,30 @@
    }
   ],
   "declutter_admin_shipping_trouble": [
+   {
+    "anon": false,
+    "args": [
+     "p_include_test"
+    ],
+    "authenticated": true,
+    "nargdefaults": 1,
+    "nargs": 1
+   }
+  ],
+  "declutter_admin_stop_sale": [
+   {
+    "anon": false,
+    "args": [
+     "p_item_id",
+     "p_note",
+     "p_report_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 1,
+    "nargs": 3
+   }
+  ],
+  "declutter_admin_strike_appeals": [
    {
     "anon": false,
     "args": [
@@ -5206,6 +5715,19 @@
     "nargs": 2
    }
   ],
+  "declutter_answer_buyer_no_show": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_id",
+     "p_note",
+     "p_photo_paths"
+    ],
+    "authenticated": true,
+    "nargdefaults": 1,
+    "nargs": 3
+   }
+  ],
   "declutter_answer_delivery_time": [
    {
     "anon": false,
@@ -5277,6 +5799,19 @@
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 0
+   }
+  ],
+  "declutter_appeal_strike": [
+   {
+    "anon": false,
+    "args": [
+     "p_strike_id",
+     "p_note",
+     "p_photo_path"
+    ],
+    "authenticated": true,
+    "nargdefaults": 1,
+    "nargs": 3
    }
   ],
   "declutter_apply_seller_fault": [
@@ -5546,6 +6081,42 @@
     "nargs": 1
    }
   ],
+  "declutter_browse": [
+   {
+    "anon": true,
+    "args": [
+     "p_query",
+     "p_category",
+     "p_min_cents",
+     "p_max_cents",
+     "p_conditions",
+     "p_free_only",
+     "p_trades_only",
+     "p_lat",
+     "p_lng",
+     "p_max_miles",
+     "p_sort",
+     "p_offset",
+     "p_limit",
+     "p_exclude_own",
+     "p_with_photos"
+    ],
+    "authenticated": true,
+    "nargdefaults": 15,
+    "nargs": 15
+   }
+  ],
+  "declutter_browse_pins": [
+   {
+    "anon": false,
+    "args": [
+     "p_item_ids"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "declutter_bulk_discount": [
    {
     "anon": false,
@@ -5616,6 +6187,15 @@
     "authenticated": true,
     "nargdefaults": 0,
     "nargs": 1
+   }
+  ],
+  "declutter_bundle_coverage": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
    }
   ],
   "declutter_bundle_preview": [
@@ -5708,7 +6288,7 @@
   ],
   "declutter_buyer_fee_cents": [
    {
-    "anon": false,
+    "anon": true,
     "args": [
      "p_items_cents"
     ],
@@ -5743,7 +6323,7 @@
   ],
   "declutter_buyer_total_cents": [
    {
-    "anon": false,
+    "anon": true,
     "args": [
      "p_price_cents"
     ],
@@ -7034,6 +7614,15 @@
     "nargs": 2
    }
   ],
+  "declutter_handover_code_not_kept": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "declutter_handover_photo_access": [
    {
     "anon": false,
@@ -7055,6 +7644,18 @@
     "authenticated": true,
     "nargdefaults": 0,
     "nargs": 1
+   }
+  ],
+  "declutter_handover_photos_due": [
+   {
+    "anon": false,
+    "args": [
+     "p_limit",
+     "p_paths"
+    ],
+    "authenticated": false,
+    "nargdefaults": 2,
+    "nargs": 2
    }
   ],
   "declutter_handover_refused": [
@@ -7460,6 +8061,17 @@
     "nargs": 0
    }
   ],
+  "declutter_item_photos_to_move": [
+   {
+    "anon": false,
+    "args": [
+     "p_limit"
+    ],
+    "authenticated": false,
+    "nargdefaults": 1,
+    "nargs": 1
+   }
+  ],
   "declutter_item_pickup_places": [
    {
     "anon": false,
@@ -7516,6 +8128,17 @@
     "anon": true,
     "args": [
      "p_item_ids"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "declutter_item_seller_delivery_terms": [
+   {
+    "anon": true,
+    "args": [
+     "p_item_id"
     ],
     "authenticated": true,
     "nargdefaults": 0,
@@ -8226,14 +8849,14 @@
   ],
   "declutter_miles": [
    {
-    "anon": false,
+    "anon": true,
     "args": [
      "p_lat1",
      "p_lng1",
      "p_lat2",
      "p_lng2"
     ],
-    "authenticated": false,
+    "authenticated": true,
     "nargdefaults": 0,
     "nargs": 4
    }
@@ -9637,6 +10260,17 @@
     "nargs": 3
    }
   ],
+  "declutter_problem_awaits_seller": [
+   {
+    "anon": false,
+    "args": [
+     "p_problem"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "declutter_problem_refund_side": [
    {
     "anon": false,
@@ -9697,6 +10331,17 @@
      "p_item_id"
     ],
     "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "declutter_public_moving_sale": [
+   {
+    "anon": true,
+    "args": [
+     "p_handle"
+    ],
+    "authenticated": false,
     "nargdefaults": 0,
     "nargs": 1
    }
@@ -10392,6 +11037,38 @@
     "nargs": 2
    }
   ],
+  "declutter_restore_retained_strikes_by_keys": [
+   {
+    "anon": false,
+    "args": [
+     "p_user_id",
+     "p_phone_sha256",
+     "p_card_sha256",
+     "p_bank_sha256"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 4
+   }
+  ],
+  "declutter_restore_strikes_on_payment_key": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "declutter_restore_strikes_on_phone": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "declutter_retain_strikes_on_delete": [
    {
     "anon": false,
@@ -10648,25 +11325,25 @@
   ],
   "declutter_search_matches": [
    {
-    "anon": false,
+    "anon": true,
     "args": [
      "p_query",
      "p_title",
      "p_description",
      "p_category"
     ],
-    "authenticated": false,
+    "authenticated": true,
     "nargdefaults": 0,
     "nargs": 4
    }
   ],
   "declutter_search_stem": [
    {
-    "anon": false,
+    "anon": true,
     "args": [
      "p_word"
     ],
-    "authenticated": false,
+    "authenticated": true,
     "nargdefaults": 0,
     "nargs": 1
    }
@@ -10990,6 +11667,18 @@
     "nargs": 2
    }
   ],
+  "declutter_seller_told_of_checkout": [
+   {
+    "anon": false,
+    "args": [
+     "p_line_id",
+     "p_seller"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 2
+   }
+  ],
   "declutter_selling_home": [
    {
     "anon": false,
@@ -11255,6 +11944,18 @@
     "authenticated": true,
     "nargdefaults": 0,
     "nargs": 3
+   }
+  ],
+  "declutter_set_photo_order": [
+   {
+    "anon": false,
+    "args": [
+     "p_item_id",
+     "p_photo_ids"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 2
    }
   ],
   "declutter_set_pickup_windows": [
@@ -12022,6 +12723,31 @@
     "nargs": 3
    }
   ],
+  "declutter_wanted_point_free": [
+   {
+    "anon": false,
+    "args": [
+     "p_wanted_id",
+     "p_item_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 2
+   }
+  ],
+  "declutter_wanted_queue_answer": [
+   {
+    "anon": false,
+    "args": [
+     "p_wanted_id",
+     "p_item_id",
+     "p_amount_cents"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 3
+   }
+  ],
   "declutter_wanted_record_match": [
    {
     "anon": false,
@@ -12050,6 +12776,15 @@
    }
   ],
   "declutter_wanted_seed_from_poster": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "declutter_wanted_send_pending_answers": [
    {
     "anon": false,
     "args": [],
@@ -12187,6 +12922,18 @@
     "args": [
      "p_user_id",
      "p_job_id"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 2
+   }
+  ],
+  "deliver_quote_request_alert": [
+   {
+    "anon": false,
+    "args": [
+     "p_user_id",
+     "p_request_id"
     ],
     "authenticated": false,
     "nargdefaults": 0,
@@ -12863,6 +13610,15 @@
     "nargs": 0
    }
   ],
+  "enforce_jobs_proof_paths_uploaded": [
+   {
+    "anon": true,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "enforce_message_non_sender_read_only": [
    {
     "anon": false,
@@ -13044,6 +13800,15 @@
    }
   ],
   "enforce_review_validity": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "enforce_revision_columns_client_lock": [
    {
     "anon": false,
     "args": [],
@@ -13342,6 +14107,17 @@
     "nargs": 0
    }
   ],
+  "final_warning_ends_at": [
+   {
+    "anon": false,
+    "args": [
+     "p_user_id"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "find_helprs": [
    {
     "anon": true,
@@ -13451,6 +14227,17 @@
     "authenticated": true,
     "nargdefaults": 0,
     "nargs": 0
+   }
+  ],
+  "get_crew_roster": [
+   {
+    "anon": false,
+    "args": [
+     "p_job_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
    }
   ],
   "get_fair_price_hint": [
@@ -13596,6 +14383,17 @@
     ],
     "authenticated": true,
     "nargdefaults": 1,
+    "nargs": 1
+   }
+  ],
+  "get_job_pet_summary": [
+   {
+    "anon": false,
+    "args": [
+     "p_job_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
     "nargs": 1
    }
   ],
@@ -13783,6 +14581,18 @@
     ],
     "authenticated": true,
     "nargdefaults": 0,
+    "nargs": 2
+   }
+  ],
+  "get_older_conversations": [
+   {
+    "anon": false,
+    "args": [
+     "p_before",
+     "p_limit"
+    ],
+    "authenticated": true,
+    "nargdefaults": 1,
     "nargs": 2
    }
   ],
@@ -15289,6 +16099,24 @@
     "nargs": 0
    }
   ],
+  "helpr_task_unfilled_alert_reset": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "helpr_task_unfilled_alert_sweep": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "helpr_task_vehicle_fits": [
    {
     "anon": false,
@@ -15818,6 +16646,17 @@
     "nargs": 1
    }
   ],
+  "job14_notice_when": [
+   {
+    "anon": false,
+    "args": [
+     "p_at"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "job_access_notes_changed": [
    {
     "anon": false,
@@ -15859,6 +16698,29 @@
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 1
+   }
+  ],
+  "job_category_label": [
+   {
+    "anon": false,
+    "args": [
+     "p_category"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "job_day_can_be_booked": [
+   {
+    "anon": false,
+    "args": [
+     "p_day",
+     "p_start"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 2
    }
   ],
   "job_expires_at_for_schedule": [
@@ -16060,6 +16922,17 @@
     "nargs": 4
    }
   ],
+  "job_reopen_state": [
+   {
+    "anon": false,
+    "args": [
+     "p_job"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "job_take_home_whole_dollars": [
    {
     "anon": false,
@@ -16074,6 +16947,15 @@
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 6
+   }
+  ],
+  "job_tracking_set_eta_minutes": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
    }
   ],
   "job_visit_chat_open": [
@@ -16202,6 +17084,15 @@
     "nargs": 0
    }
   ],
+  "jobs_crew_never_revision_requested": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "jobs_instant_book_server_only": [
    {
     "anon": false,
@@ -16221,6 +17112,15 @@
    }
   ],
   "jobs_location_rederives_place": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "jobs_no_self_offer": [
    {
     "anon": false,
     "args": [],
@@ -16645,6 +17545,17 @@
     "nargs": 2
    }
   ],
+  "member_places": [
+   {
+    "anon": false,
+    "args": [
+     "p_user_ids"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "member_under_18": [
    {
     "anon": false,
@@ -16796,6 +17707,15 @@
     "nargs": 0
    }
   ],
+  "my_final_warning_until": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "my_job_photos": [
    {
     "anon": false,
@@ -16839,6 +17759,17 @@
     "anon": false,
     "args": [
      "p_ids"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "newcomers_not_back_yet": [
+   {
+    "anon": false,
+    "args": [
+     "p_user_ids"
     ],
     "authenticated": false,
     "nargdefaults": 0,
@@ -17043,6 +17974,24 @@
     "nargs": 0
    }
   ],
+  "notify_helper_arrival_confirmed": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "notify_helper_on_crew_offer": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "notify_helper_on_direct_offer": [
    {
     "anon": false,
@@ -17052,7 +18001,25 @@
     "nargs": 0
    }
   ],
+  "notify_helper_on_job_offer": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "notify_helper_on_tip": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "notify_helper_work_confirmed": [
    {
     "anon": false,
     "args": [],
@@ -17149,6 +18116,15 @@
    }
   ],
   "notify_poster_on_status_change": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "notify_poster_work_started": [
    {
     "anon": false,
     "args": [],
@@ -17260,6 +18236,17 @@
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 4
+   }
+  ],
+  "open_job_has_photo": [
+   {
+    "anon": true,
+    "args": [
+     "p_job_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
    }
   ],
   "ops_alert_apply": [
@@ -17656,6 +18643,125 @@
     "nargs": 0
    }
   ],
+  "photo_clean_done": [
+   {
+    "anon": false,
+    "args": [
+     "p_bucket",
+     "p_name",
+     "p_version",
+     "p_rewritten"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 4
+   }
+  ],
+  "photo_clean_due": [
+   {
+    "anon": false,
+    "args": [
+     "p_limit"
+    ],
+    "authenticated": false,
+    "nargdefaults": 1,
+    "nargs": 1
+   }
+  ],
+  "photo_clean_enqueue": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "photo_clean_still_due": [
+   {
+    "anon": false,
+    "args": [
+     "p_bucket",
+     "p_name",
+     "p_version"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 3
+   }
+  ],
+  "photo_direct_upload_refused": [
+   {
+    "anon": false,
+    "args": [
+     "p_bucket",
+     "p_metadata"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 2
+   }
+  ],
+  "photo_keep_owner": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "photo_upload_allowed": [
+   {
+    "anon": false,
+    "args": [
+     "p_bucket",
+     "p_name",
+     "p_upsert",
+     "p_mimetype",
+     "p_size"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 5
+   }
+  ],
+  "photo_upload_stored": [
+   {
+    "anon": false,
+    "args": [
+     "p_bucket",
+     "p_name",
+     "p_owner"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 3
+   }
+  ],
+  "photo_waits_for_cleaning": [
+   {
+    "anon": false,
+    "args": [
+     "p_bucket",
+     "p_name"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 2
+   }
+  ],
+  "pick_new_date_by_words": [
+   {
+    "anon": false,
+    "args": [
+     "p_from"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "pin_age_attested_at": [
    {
     "anon": false,
@@ -17698,6 +18804,18 @@
     "authenticated": false,
     "nargdefaults": 1,
     "nargs": 3
+   }
+  ],
+  "poster_remove_crew_member_quote": [
+   {
+    "anon": false,
+    "args": [
+     "_job_id",
+     "_slot_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 2
    }
   ],
   "pre_verification_wipe_objects": [
@@ -18141,6 +19259,18 @@
     "nargs": 9
    }
   ],
+  "quote_request_announceable_to": [
+   {
+    "anon": false,
+    "args": [
+     "p_request",
+     "p_user_id"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 2
+   }
+  ],
   "quote_request_follows_poster_deletion": [
    {
     "anon": false,
@@ -18508,6 +19638,17 @@
     "anon": false,
     "args": [
      "p_job_id"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "refund_request_closed_notice": [
+   {
+    "anon": false,
+    "args": [
+     "p_request_id"
     ],
     "authenticated": false,
     "nargdefaults": 0,
@@ -20066,6 +21207,15 @@
     "nargs": 1
    }
   ],
+  "reopen_filled_applications": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "replace_stripe_customer": [
    {
     "anon": false,
@@ -20219,11 +21369,12 @@
    {
     "anon": false,
     "args": [
-     "p_job_id"
+     "p_job_id",
+     "p_note"
     ],
     "authenticated": true,
-    "nargdefaults": 0,
-    "nargs": 1
+    "nargdefaults": 1,
+    "nargs": 2
    }
   ],
   "resolve_auto_tip": [
@@ -20236,6 +21387,19 @@
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 2
+   }
+  ],
+  "resolve_dispute_and_release": [
+   {
+    "anon": false,
+    "args": [
+     "p_job_id",
+     "p_user_id",
+     "p_payout_at"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 3
    }
   ],
   "resolve_missed_return_on_job_change": [
@@ -20363,6 +21527,15 @@
     "authenticated": false,
     "nargdefaults": 3,
     "nargs": 4
+   }
+  ],
+  "restore_held_date_window": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
    }
   ],
   "restore_helpr_fault_fee": [
@@ -20874,11 +22047,12 @@
     "anon": false,
     "args": [
      "_job_id",
-     "_slot_id"
+     "_slot_id",
+     "_expected_fee_cents"
     ],
     "authenticated": true,
-    "nargdefaults": 0,
-    "nargs": 2
+    "nargdefaults": 1,
+    "nargs": 3
    }
   ],
   "rpc_poster_report_member_no_show": [
@@ -20913,6 +22087,19 @@
     "authenticated": true,
     "nargdefaults": 0,
     "nargs": 1
+   }
+  ],
+  "rpc_request_fix": [
+   {
+    "anon": false,
+    "args": [
+     "p_job_id",
+     "p_description",
+     "p_photos"
+    ],
+    "authenticated": true,
+    "nargdefaults": 1,
+    "nargs": 3
    }
   ],
   "rpc_set_instant_book_floor": [
@@ -21035,6 +22222,27 @@
     "nargs": 1
    }
   ],
+  "saved_addresses_cap": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "saved_search_alert_on_hold": [
+   {
+    "anon": false,
+    "args": [
+     "p_user_id",
+     "p_search_ids"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 2
+   }
+  ],
   "saved_search_category_matches": [
    {
     "anon": false,
@@ -21045,6 +22253,24 @@
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 2
+   }
+  ],
+  "saved_search_job_within": [
+   {
+    "anon": false,
+    "args": [
+     "p_miles",
+     "p_from_lat",
+     "p_from_lng",
+     "p_member_parish",
+     "p_job_lat",
+     "p_job_lng",
+     "p_job_zip",
+     "p_job_parish"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 8
    }
   ],
   "saved_search_new_counts": [
@@ -21436,6 +22662,17 @@
     "nargs": 0
    }
   ],
+  "series_offer_candidates": [
+   {
+    "anon": false,
+    "args": [
+     "p_job_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "series_release_dates": [
    {
     "anon": false,
@@ -21483,6 +22720,18 @@
     "authenticated": true,
     "nargdefaults": 1,
     "nargs": 1
+   }
+  ],
+  "set_day_off": [
+   {
+    "anon": false,
+    "args": [
+     "p_date",
+     "p_off"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 2
    }
   ],
   "set_dispute_deadline": [
@@ -21869,6 +23118,17 @@
     "nargs": 1
    }
   ],
+  "shop_cottage_confirmed": [
+   {
+    "anon": false,
+    "args": [
+     "p_owner_id"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "shop_cottage_sales_cents": [
    {
     "anon": false,
@@ -21899,6 +23159,29 @@
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 0
+   }
+  ],
+  "shop_custom_request_ended_at": [
+   {
+    "anon": false,
+    "args": [
+     "p_request_id"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "shop_custom_request_photo_paths": [
+   {
+    "anon": false,
+    "args": [
+     "p_user",
+     "p_request_ids"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 2
    }
   ],
   "shop_custom_request_sweep": [
@@ -22107,6 +23390,39 @@
     "nargs": 6
    }
   ],
+  "shop_digital_orphans": [
+   {
+    "anon": false,
+    "args": [
+     "p_limit"
+    ],
+    "authenticated": false,
+    "nargdefaults": 1,
+    "nargs": 1
+   }
+  ],
+  "shop_digital_path_sold": [
+   {
+    "anon": false,
+    "args": [
+     "p_path"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "shop_digital_sold_paths": [
+   {
+    "anon": false,
+    "args": [
+     "p_owner"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "shop_extras_readable": [
    {
     "anon": false,
@@ -22224,6 +23540,17 @@
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 3
+   }
+  ],
+  "shop_hold_needs_hand_refund": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_id"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
    }
   ],
   "shop_hold_order_for_hand_refund": [
@@ -22363,6 +23690,15 @@
    }
   ],
   "shop_items_download_has_no_options": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "shop_items_downloads_wait": [
    {
     "anon": false,
     "args": [],
@@ -22576,6 +23912,17 @@
     "nargs": 0
    }
   ],
+  "shop_order_gift_refunded_cents": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_id"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "shop_order_is_service": [
    {
     "anon": false,
@@ -22585,6 +23932,26 @@
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 1
+   }
+  ],
+  "shop_order_item_words": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_id"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "shop_order_keep_digital_files": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
    }
   ],
   "shop_order_line_snapshot_tax_kind": [
@@ -22672,6 +24039,17 @@
     "anon": false,
     "args": [
      "o"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "shop_order_shop_words": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_id"
     ],
     "authenticated": false,
     "nargdefaults": 0,
@@ -22888,6 +24266,15 @@
     "nargs": 1
    }
   ],
+  "shop_paperwork_ring_admins": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "shop_payout_executed": [
    {
     "anon": false,
@@ -23010,6 +24397,15 @@
     "nargs": 1
    }
   ],
+  "shop_pickup_address_changed_tell_buyers": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "shop_pickup_addresses_clear_point": [
    {
     "anon": false,
@@ -23125,6 +24521,87 @@
     "nargs": 1
    }
   ],
+  "shop_refund_not_after_part": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "shop_refund_part_amounts": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_id",
+     "p_items_cents"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 2
+   }
+  ],
+  "shop_refund_part_block": [
+   {
+    "anon": false,
+    "args": [
+     "o"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "shop_refund_part_executed": [
+   {
+    "anon": false,
+    "args": [
+     "p_refund_id",
+     "p_stripe_refund_id",
+     "p_succeeded",
+     "p_error"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 4
+   }
+  ],
+  "shop_refund_part_reversed": [
+   {
+    "anon": false,
+    "args": [
+     "p_id",
+     "p_stripe_refund_id",
+     "p_why"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 3
+   }
+  ],
+  "shop_refund_parts_due": [
+   {
+    "anon": false,
+    "args": [
+     "p_limit"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "shop_refund_parts_items_cents": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_id"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "shop_refund_reopen_or_hold": [
    {
     "anon": false,
@@ -23138,6 +24615,15 @@
     "nargs": 3
    }
   ],
+  "shop_refund_restore_gift": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "shop_refund_reversed": [
    {
     "anon": false,
@@ -23148,6 +24634,15 @@
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 2
+   }
+  ],
+  "shop_refund_split_gift": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
    }
   ],
   "shop_refund_sweep": [
@@ -23227,6 +24722,27 @@
     "nargs": 1
    }
   ],
+  "shop_request_photos_due": [
+   {
+    "anon": false,
+    "args": [
+     "p_limit",
+     "p_paths"
+    ],
+    "authenticated": false,
+    "nargdefaults": 2,
+    "nargs": 2
+   }
+  ],
+  "shop_requests_awaiting_me": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "shop_return_stock": [
    {
     "anon": false,
@@ -23258,6 +24774,15 @@
     "authenticated": false,
     "nargdefaults": 0,
     "nargs": 1
+   }
+  ],
+  "shop_review_tell_reviewee": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
    }
   ],
   "shop_rows_seed_from_owner": [
@@ -23321,6 +24846,17 @@
     "nargs": 6
    }
   ],
+  "shop_settle_no_show": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_id"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "shop_sos_number_sent_tell_admins": [
    {
     "anon": false,
@@ -23380,6 +24916,15 @@
     "nargs": 2
    }
   ],
+  "shop_steps_awaiting_me": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "shop_takes_custom": [
    {
     "anon": false,
@@ -23402,6 +24947,31 @@
     "nargs": 1
    }
   ],
+  "shop_talk_about": [
+   {
+    "anon": false,
+    "args": [
+     "p_talk_id",
+     "p_order_id",
+     "p_request_id"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 3
+   }
+  ],
+  "shop_talk_has_open_order": [
+   {
+    "anon": false,
+    "args": [
+     "p_talk_id",
+     "p_uid"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 2
+   }
+  ],
   "shop_talk_side": [
    {
     "anon": false,
@@ -23414,11 +24984,31 @@
     "nargs": 2
    }
   ],
+  "shop_talks_unread_count": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "shop_text_clean": [
    {
     "anon": false,
     "args": [
      "p_text"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "shop_untaken_delivery_cents": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_id"
     ],
     "authenticated": false,
     "nargdefaults": 0,
@@ -23603,6 +25193,34 @@
     "nargs": 3
    }
   ],
+  "shops_admin_refund_part": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_id",
+     "p_items_cents",
+     "p_reason",
+     "p_note",
+     "p_request_id",
+     "p_on_top_of"
+    ],
+    "authenticated": true,
+    "nargdefaults": 1,
+    "nargs": 6
+   }
+  ],
+  "shops_admin_refund_part_preview": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_id",
+     "p_items_cents"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 2
+   }
+  ],
   "shops_admin_refund_preview": [
    {
     "anon": false,
@@ -23633,6 +25251,18 @@
     "args": [
      "p_strike_id",
      "p_note"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 2
+   }
+  ],
+  "shops_admin_remove_talk_message": [
+   {
+    "anon": false,
+    "args": [
+     "p_message_id",
+     "p_report_id"
     ],
     "authenticated": true,
     "nargdefaults": 0,
@@ -23729,7 +25359,27 @@
     "nargs": 3
    }
   ],
+  "shops_admin_talk_context": [
+   {
+    "anon": false,
+    "args": [
+     "p_message_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "shops_assert_owner_eligible": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "shops_assert_owner_settings_eligible": [
    {
     "anon": false,
     "args": [],
@@ -23926,6 +25576,28 @@
     "nargs": 1
    }
   ],
+  "shops_contest_no_show": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_id",
+     "p_note",
+     "p_photo_path"
+    ],
+    "authenticated": true,
+    "nargdefaults": 2,
+    "nargs": 3
+   }
+  ],
+  "shops_cottage_year_notice_sweep": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "shops_create_item": [
    {
     "anon": false,
@@ -23941,6 +25613,17 @@
     "authenticated": true,
     "nargdefaults": 0,
     "nargs": 7
+   }
+  ],
+  "shops_custom_request_photo_slot": [
+   {
+    "anon": false,
+    "args": [
+     "p_request_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
    }
   ],
   "shops_decline_custom_request": [
@@ -23991,6 +25674,37 @@
     "nargs": 1
    }
   ],
+  "shops_held_order_where": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "shops_helpr_delivery_ready": [
+   {
+    "anon": false,
+    "args": [
+     "p_shop_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "shops_inform_near_line_sweep": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "shops_item_open_orders": [
    {
     "anon": false,
@@ -23998,6 +25712,17 @@
      "p_item_id"
     ],
     "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "shops_item_photo_ref": [
+   {
+    "anon": false,
+    "args": [
+     "p_photo_id"
+    ],
+    "authenticated": false,
     "nargdefaults": 0,
     "nargs": 1
    }
@@ -24147,11 +25872,33 @@
     "nargs": 1
    }
   ],
+  "shops_my_order_refund_parts": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
   "shops_my_order_review": [
    {
     "anon": false,
     "args": [
      "p_order_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
+   }
+  ],
+  "shops_my_order_shops": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_ids"
     ],
     "authenticated": true,
     "nargdefaults": 0,
@@ -24213,6 +25960,19 @@
    }
   ],
   "shops_my_talks": [
+   {
+    "anon": false,
+    "args": [
+     "p_before",
+     "p_before_id",
+     "p_side"
+    ],
+    "authenticated": true,
+    "nargdefaults": 3,
+    "nargs": 3
+   }
+  ],
+  "shops_my_talks_summary": [
    {
     "anon": false,
     "args": [],
@@ -24345,6 +26105,15 @@
     "nargs": 1
    }
   ],
+  "shops_own_shop_id": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "shops_permit_files_due": [
    {
     "anon": false,
@@ -24355,6 +26124,17 @@
     "authenticated": false,
     "nargdefaults": 2,
     "nargs": 2
+   }
+  ],
+  "shops_photo_file_attached": [
+   {
+    "anon": false,
+    "args": [
+     "p_path"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 1
    }
   ],
   "shops_public_photo_path": [
@@ -24489,6 +26269,18 @@
     "nargs": 1
    }
   ],
+  "shops_reorder_item_photos": [
+   {
+    "anon": false,
+    "args": [
+     "p_item_id",
+     "p_photo_ids"
+    ],
+    "authenticated": true,
+    "nargdefaults": 0,
+    "nargs": 2
+   }
+  ],
   "shops_report_digital_problem": [
    {
     "anon": false,
@@ -24514,6 +26306,19 @@
    }
   ],
   "shops_report_not_received": [
+   {
+    "anon": false,
+    "args": [
+     "p_order_id",
+     "p_note",
+     "p_photo_path"
+    ],
+    "authenticated": true,
+    "nargdefaults": 1,
+    "nargs": 3
+   }
+  ],
+  "shops_report_problem_after_handover": [
    {
     "anon": false,
     "args": [
@@ -24650,11 +26455,13 @@
     "anon": false,
     "args": [
      "p_talk_id",
-     "p_body"
+     "p_body",
+     "p_about_order_id",
+     "p_about_request_id"
     ],
     "authenticated": true,
-    "nargdefaults": 0,
-    "nargs": 2
+    "nargdefaults": 2,
+    "nargs": 4
    }
   ],
   "shops_set_cancel_policy": [
@@ -24911,11 +26718,13 @@
    {
     "anon": false,
     "args": [
-     "p_shop_id"
+     "p_shop_id",
+     "p_before_at",
+     "p_before_id"
     ],
     "authenticated": true,
-    "nargdefaults": 0,
-    "nargs": 1
+    "nargdefaults": 2,
+    "nargs": 3
    }
   ],
   "shops_shop_special": [
@@ -24961,6 +26770,19 @@
     ],
     "authenticated": true,
     "nargdefaults": 0,
+    "nargs": 3
+   }
+  ],
+  "shops_talk_context": [
+   {
+    "anon": false,
+    "args": [
+     "p_talk_id",
+     "p_order_id",
+     "p_request_id"
+    ],
+    "authenticated": true,
+    "nargdefaults": 2,
     "nargs": 3
    }
   ],
@@ -25436,6 +27258,15 @@
     "nargs": 0
    }
   ],
+  "stamp_dispute_prior_status": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "stamp_dispute_settlement_claim": [
    {
     "anon": false,
@@ -25528,11 +27359,13 @@
      "p_price_cents",
      "p_note",
      "p_available_note",
-     "p_photo_paths"
+     "p_photo_paths",
+     "p_available_date",
+     "p_available_time"
     ],
     "authenticated": true,
-    "nargdefaults": 1,
-    "nargs": 5
+    "nargdefaults": 3,
+    "nargs": 7
    }
   ],
   "subscription_purchase_eligibility": [
@@ -25750,6 +27583,15 @@
     "nargs": 0
    }
   ],
+  "sweep_job_offer_expiry": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "sweep_job_post_drafts": [
    {
     "anon": false,
@@ -25771,6 +27613,17 @@
    }
   ],
   "sweep_job_visit_reminders": [
+   {
+    "anon": false,
+    "args": [
+     "p_now"
+    ],
+    "authenticated": false,
+    "nargdefaults": 1,
+    "nargs": 1
+   }
+  ],
+  "sweep_jobs_needs_you_reminders": [
    {
     "anon": false,
     "args": [
@@ -26063,6 +27916,15 @@
     "nargs": 1
    }
   ],
+  "throttle_client_analytics_event": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
   "throttle_client_error_log": [
    {
     "anon": false,
@@ -26094,6 +27956,27 @@
    }
   ],
   "track_revision_scope_creep": [
+   {
+    "anon": false,
+    "args": [],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 0
+   }
+  ],
+  "tracking_position_allowed": [
+   {
+    "anon": false,
+    "args": [
+     "p_job_id",
+     "p_helper_id"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 2
+   }
+  ],
+  "tracking_position_only_on_the_way": [
    {
     "anon": false,
     "args": [],
@@ -26254,6 +28137,17 @@
     "nargs": 0
    }
   ],
+  "win_back_recipients": [
+   {
+    "anon": false,
+    "args": [
+     "p_limit"
+    ],
+    "authenticated": false,
+    "nargdefaults": 1,
+    "nargs": 1
+   }
+  ],
   "wipe_on_provider_takeover": [
    {
     "anon": false,
@@ -26369,6 +28263,19 @@
     "authenticated": true,
     "nargdefaults": 0,
     "nargs": 1
+   }
+  ],
+  "write_job_offer_notice": [
+   {
+    "anon": false,
+    "args": [
+     "p_job_id",
+     "p_helper_id",
+     "p_deadline"
+    ],
+    "authenticated": false,
+    "nargdefaults": 0,
+    "nargs": 3
    }
   ]
  },
@@ -26533,6 +28440,53 @@
    "rls": true,
    "triggers": [
     "before:insert",
+    "before:insert|update|delete"
+   ]
+  },
+  "admin_job_flag_reviews": {
+   "checks": [],
+   "columnGrants": {},
+   "columns": {
+    "job_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "reviewed_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    },
+    "reviewed_by": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "uuid"
+    }
+   },
+   "grants": {
+    "authenticated": [
+     "SELECT"
+    ]
+   },
+   "kind": "table",
+   "policies": [
+    {
+     "cmd": "SELECT",
+     "name": "Admins read job flag reviews",
+     "permissive": "PERMISSIVE",
+     "roles": [
+      "authenticated"
+     ]
+    }
+   ],
+   "rls": true,
+   "triggers": [
     "before:insert|update|delete"
    ]
   },
@@ -27046,7 +29000,7 @@
   },
   "applications": {
    "checks": [
-    "CHECK (((closed_reason IS NULL) OR (closed_reason = ANY (ARRAY['job_cancelled'::text, 'party_blocked'::text, 'offer_expired'::text, 'not_confirmed'::text, 'no_show'::text, 'helper_cancelled'::text, 'offer_withdrawn'::text]))))",
+    "CHECK (((closed_reason IS NULL) OR (closed_reason = ANY (ARRAY['job_cancelled'::text, 'party_blocked'::text, 'offer_expired'::text, 'not_confirmed'::text, 'no_show'::text, 'helper_cancelled'::text, 'offer_withdrawn'::text, 'filled'::text]))))",
     "CHECK ((stake_status = ANY (ARRAY['none'::text, 'staked'::text, 'returned'::text, 'forfeited'::text])))",
     "CHECK (((suggested_start_time IS NULL) OR (suggested_date IS NOT NULL)))",
     "CHECK (((stake_amount IS NULL) OR (stake_amount >= (0)::numeric)))"
@@ -29786,6 +31740,7 @@
    ],
    "rls": true,
    "triggers": [
+    "after:update",
     "before:insert|update|delete"
    ]
   },
@@ -31085,6 +33040,7 @@
    "rls": true,
    "triggers": [
     "after:insert|update",
+    "after:update",
     "before:insert|update|delete",
     "before:update"
    ]
@@ -31152,6 +33108,56 @@
      "hasDefault": false,
      "notNull": true,
      "type": "text"
+    }
+   },
+   "grants": {},
+   "kind": "table",
+   "policies": [],
+   "rls": true,
+   "triggers": [
+    "before:insert|update|delete"
+   ]
+  },
+  "declutter_gift_restores": {
+   "checks": [
+    "CHECK ((restore_cents > 0))"
+   ],
+   "columnGrants": {},
+   "columns": {
+    "created_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    },
+    "credit_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "order_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "refund_key": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "text"
+    },
+    "restore_cents": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "integer"
     }
    },
    "grants": {},
@@ -31427,11 +33433,25 @@
    ],
    "columnGrants": {},
    "columns": {
+    "buyer_no_show_answer_by": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
+    "buyer_no_show_reported_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
     "code": {
      "enum": null,
      "generated": false,
      "hasDefault": false,
-     "notNull": true,
+     "notNull": false,
      "type": "text"
     },
     "confirmed_at": {
@@ -35066,6 +37086,8 @@
   "declutter_problems": {
    "checks": [
     "CHECK (((admin_note IS NULL) OR (char_length(admin_note) <= 1000)))",
+    "CHECK (((buyer_side_note IS NULL) OR ((char_length(btrim(buyer_side_note)) >= 1) AND (char_length(btrim(buyer_side_note)) <= 1000))))",
+    "CHECK ((cardinality(buyer_side_photo_paths) <= 3))",
     "CHECK (((buyer_wants IS NULL) OR (buyer_wants = ANY (ARRAY['refund'::text, 'swap_fix'::text]))))",
     "CHECK ((((status = 'open'::text) AND (decision IS NULL) AND (fault IS NULL) AND (decided_at IS NULL) AND (withdrawn_at IS NULL)) OR ((status = 'decided'::text) AND (decision IS NOT NULL) AND (fault IS NOT NULL) AND (decided_at IS NOT NULL) AND (withdrawn_at IS NULL)) OR ((status = 'withdrawn'::text) AND (decision IS NULL) AND (fault IS NULL) AND (decided_at IS NULL) AND (withdrawn_at IS NOT NULL))))",
     "CHECK (((decision IS NULL) OR (decision = ANY (ARRAY['refund_buyer'::text, 'pay_seller'::text, 'delivery_damage'::text, 'refund_part'::text, 'redeliver'::text]))))",
@@ -35108,6 +37130,27 @@
      "hasDefault": false,
      "notNull": false,
      "type": "text"
+    },
+    "buyer_side_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
+    "buyer_side_note": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "text"
+    },
+    "buyer_side_photo_paths": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "text[]"
     },
     "buyer_wants": {
      "enum": null,
@@ -35368,12 +37411,14 @@
    "triggers": [
     "after:insert",
     "after:insert|update",
+    "after:update",
     "before:insert|update",
     "before:insert|update|delete"
    ]
   },
   "declutter_refund_requests": {
    "checks": [
+    "CHECK (((admin_refund_reason IS NULL) OR (admin_refund_reason = ANY (ARRAY['not_as_described'::text, 'admin_no_fault'::text, 'admin_buyer_fault'::text]))))",
     "CHECK (((status = 'agreed'::text) <= ((refund_id IS NOT NULL) AND (settled_at IS NOT NULL))))",
     "CHECK (((status = 'declined'::text) <= (declined_at IS NOT NULL)))",
     "CHECK (((char_length(btrim(note)) >= 1) AND (char_length(btrim(note)) <= 1000)))",
@@ -35390,6 +37435,13 @@
    ],
    "columnGrants": {},
    "columns": {
+    "admin_refund_reason": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "text"
+    },
     "answer_by": {
      "enum": null,
      "generated": false,
@@ -35870,11 +37922,26 @@
   "declutter_retained_strikes": {
    "checks": [
     "CHECK ((expires_at > given_at))",
+    "CHECK (((identity_sha256 IS NOT NULL) OR (phone_sha256 IS NOT NULL) OR (cardinality(card_sha256) > 0) OR (cardinality(bank_sha256) > 0)))",
     "CHECK ((identity_sha256 ~ '^[0-9a-f]{64}$'::text))",
     "CHECK ((offender_side = ANY (ARRAY['buyer'::text, 'seller'::text])))"
    ],
    "columnGrants": {},
    "columns": {
+    "bank_sha256": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "text[]"
+    },
+    "card_sha256": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "text[]"
+    },
     "expires_at": {
      "enum": null,
      "generated": false,
@@ -35900,7 +37967,7 @@
      "enum": null,
      "generated": false,
      "hasDefault": false,
-     "notNull": true,
+     "notNull": false,
      "type": "text"
     },
     "offender_side": {
@@ -35908,6 +37975,13 @@
      "generated": false,
      "hasDefault": false,
      "notNull": true,
+     "type": "text"
+    },
+    "phone_sha256": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
      "type": "text"
     },
     "reason": {
@@ -36778,7 +38852,7 @@
   "declutter_seller_fee_debts": {
    "checks": [
     "CHECK (((remaining_cents >= 0) AND (remaining_cents <= amount_cents)))",
-    "CHECK ((((source_kind = 'refund_card_fee'::text) AND (refund_id = source_ref) AND (num_nonnulls(refund_id, shop_refund_id, raise_id) = 1)) OR ((source_kind = 'shop_refund_card_fee'::text) AND (shop_refund_id = source_ref) AND (num_nonnulls(refund_id, shop_refund_id, raise_id) = 1)) OR ((source_kind = 'raise_card_fee'::text) AND (raise_id = source_ref) AND (num_nonnulls(refund_id, shop_refund_id, raise_id) = 1)) OR ((source_kind = ANY (ARRAY['ship_label'::text, 'ship_adjustment'::text, 'ship_hazmat_fee'::text, 'ship_void_rejected'::text])) AND (num_nonnulls(refund_id, shop_refund_id, raise_id) = 0))))",
+    "CHECK ((((source_kind = 'refund_card_fee'::text) AND (refund_id = source_ref) AND (num_nonnulls(refund_id, shop_refund_id, raise_id) = 1)) OR ((source_kind = 'shop_refund_card_fee'::text) AND (shop_refund_id = source_ref) AND (num_nonnulls(refund_id, shop_refund_id, raise_id) = 1)) OR ((source_kind = 'raise_card_fee'::text) AND (raise_id = source_ref) AND (num_nonnulls(refund_id, shop_refund_id, raise_id) = 1)) OR ((source_kind = ANY (ARRAY['ship_label'::text, 'ship_adjustment'::text, 'ship_hazmat_fee'::text, 'ship_void_rejected'::text, 'shop_part_refund'::text, 'shop_hand_refund'::text])) AND (num_nonnulls(refund_id, shop_refund_id, raise_id) = 0))))",
     "CHECK ((amount_cents > 0))"
    ],
    "columnGrants": {
@@ -37240,7 +39314,8 @@
     "CHECK (((appeal_note IS NULL) OR (char_length(appeal_note) <= 1000)))",
     "CHECK ((expires_at > given_at))",
     "CHECK ((offender_side = ANY (ARRAY['buyer'::text, 'seller'::text])))",
-    "CHECK ((reason = ANY (ARRAY['missed_checkout'::text, 'not_picked_up'::text, 'seller_no_show'::text, 'item_gone_after_sale'::text, 'cancelled_after_offers'::text, 'not_as_described'::text, 'fake_offer'::text, 'false_report'::text, 'problem_decided'::text])))"
+    "CHECK ((reason = ANY (ARRAY['missed_checkout'::text, 'not_picked_up'::text, 'seller_no_show'::text, 'item_gone_after_sale'::text, 'cancelled_after_offers'::text, 'not_as_described'::text, 'fake_offer'::text, 'false_report'::text, 'problem_decided'::text])))",
+    "CHECK (((removed_note IS NULL) OR (char_length(removed_note) <= 1000)))"
    ],
    "columnGrants": {},
    "columns": {
@@ -37348,6 +39423,13 @@
      "hasDefault": false,
      "notNull": false,
      "type": "uuid"
+    },
+    "removed_note": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "text"
     },
     "user_id": {
      "enum": null,
@@ -37507,6 +39589,7 @@
    "rls": true,
    "triggers": [
     "after:insert",
+    "after:update",
     "before:insert",
     "before:insert|update|delete"
    ]
@@ -37874,6 +39957,63 @@
      "notNull": false,
      "type": "timestamp with time zone"
     },
+    "seller_pointed_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
+    "wanted_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    }
+   },
+   "grants": {},
+   "kind": "table",
+   "policies": [],
+   "rls": true,
+   "triggers": [
+    "before:insert|update|delete"
+   ]
+  },
+  "declutter_wanted_pending_answers": {
+   "checks": [
+    "CHECK ((amount_cents >= 100))"
+   ],
+   "columnGrants": {},
+   "columns": {
+    "amount_cents": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "integer"
+    },
+    "created_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    },
+    "item_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "seller_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    },
     "wanted_id": {
      "enum": null,
      "generated": false,
@@ -38240,6 +40380,13 @@
      "hasDefault": false,
      "notNull": false,
      "type": "timestamp with time zone"
+    },
+    "prior_status": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "text"
     },
     "reason": {
      "enum": null,
@@ -39336,6 +41483,20 @@
      "notNull": false,
      "type": "uuid"
     },
+    "restored_from_shop_order_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "uuid"
+    },
+    "restored_shop_refund_key": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "text"
+    },
     "shop_order_id": {
      "enum": null,
      "generated": false,
@@ -39525,7 +41686,8 @@
   "gift_price_alerts": {
    "checks": [
     "CHECK (((email = lower(btrim(email))) AND ((length(email) >= 3) AND (length(email) <= 254)) AND (email ~ '^[^@[:space:]]+@[^@[:space:]]+\\.[a-z]{2,}$'::text)))",
-    "CHECK (((jsonb_typeof(items) = 'array'::text) AND ((jsonb_array_length(items) >= 1) AND (jsonb_array_length(items) <= 60)) AND (pg_column_size(items) <= 65536)))"
+    "CHECK (((jsonb_typeof(items) = 'array'::text) AND ((jsonb_array_length(items) >= 1) AND (jsonb_array_length(items) <= 60)) AND (pg_column_size(items) <= 65536)))",
+    "CHECK (((pending_items IS NULL) OR ((jsonb_typeof(pending_items) = 'array'::text) AND ((jsonb_array_length(pending_items) >= 1) AND (jsonb_array_length(pending_items) <= 60)) AND (pg_column_size(pending_items) <= 65536))))"
    ],
    "columnGrants": {},
    "columns": {
@@ -40045,8 +42207,7 @@
      "DELETE",
      "INSERT",
      "REFERENCES",
-     "SELECT",
-     "UPDATE"
+     "SELECT"
     ]
    },
    "kind": "table",
@@ -40082,6 +42243,7 @@
     "after:insert",
     "after:insert|update",
     "after:update",
+    "after:update|delete",
     "before:delete",
     "before:insert",
     "before:insert|update",
@@ -41065,7 +43227,7 @@
   },
   "helpr_task_payouts": {
    "checks": [
-    "CHECK (((debt_cents >= 0) AND (amount_cents = ((helpr_payout_round_down_cents((pay_cents - fee_cents)) - debt_cents) - setup_fee_cents)) AND (amount_cents >= 0)))",
+    "CHECK (((debt_cents >= 0) AND (amount_cents >= 0) AND ((((amount_cents + debt_cents) + setup_fee_cents) = (pay_cents - fee_cents)) OR (((amount_cents + debt_cents) + setup_fee_cents) = (((pay_cents - fee_cents) / 100) * 100)))))",
     "CHECK (((attempts >= 0) AND (attempts <= 100)))",
     "CHECK ((fee_cents >= 0))",
     "CHECK (((status = 'nothing_due'::text) = (amount_cents = 0)))",
@@ -41422,9 +43584,9 @@
   "helpr_task_tips": {
    "checks": [
     "CHECK (((charged_cents IS NULL) OR (charged_cents > 0)))",
-    "CHECK ((((payment_status = 'paid'::text) = (paid_at IS NOT NULL)) AND ((payment_status = 'paid'::text) <= (charged_cents IS NOT NULL))))",
-    "CHECK ((((payout_transfer_id IS NULL) = (paid_out_at IS NULL)) AND ((payout_transfer_id IS NULL) OR (held AND (payment_status = 'paid'::text)))))",
-    "CHECK ((payment_status = ANY (ARRAY['pending'::text, 'paid'::text])))",
+    "CHECK ((((payment_status <> 'pending'::text) = (paid_at IS NOT NULL)) AND ((payment_status <> 'pending'::text) <= (charged_cents IS NOT NULL))))",
+    "CHECK ((((payout_transfer_id IS NULL) = (paid_out_at IS NULL)) AND ((payout_transfer_id IS NULL) OR (held AND (payment_status <> 'pending'::text)))))",
+    "CHECK ((payment_status = ANY (ARRAY['pending'::text, 'paid'::text, 'disputed'::text, 'refunded'::text])))",
     "CHECK (((payout_transfer_id IS NULL) OR (payout_transfer_id ~ '^tr_'::text)))",
     "CHECK (((tip_cents >= 300) AND (tip_cents <= 100000)))"
    ],
@@ -41670,7 +43832,7 @@
      "enum": null,
      "generated": false,
      "hasDefault": false,
-     "notNull": true,
+     "notNull": false,
      "type": "text"
     },
     "dropoff_distance_m": {
@@ -41761,6 +43923,13 @@
      "enum": null,
      "generated": false,
      "hasDefault": false,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    },
+    "open_since": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
      "notNull": true,
      "type": "timestamp with time zone"
     },
@@ -42050,6 +44219,13 @@
      "hasDefault": false,
      "notNull": true,
      "type": "integer"
+    },
+    "unfilled_alerted_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
     },
     "updated_at": {
      "enum": null,
@@ -42915,6 +45091,88 @@
    "policies": [],
    "rls": true,
    "triggers": [
+    "before:insert|update|delete"
+   ]
+  },
+  "job_card_hidden": {
+   "checks": [
+    "CHECK ((jobs_list = ANY (ARRAY['posted'::text, 'working'::text])))"
+   ],
+   "columnGrants": {
+    "authenticated": {
+     "INSERT": [
+      "job_id",
+      "jobs_list",
+      "user_id"
+     ]
+    }
+   },
+   "columns": {
+    "hidden_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    },
+    "job_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "jobs_list": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "text"
+    },
+    "user_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    }
+   },
+   "grants": {
+    "authenticated": [
+     "DELETE",
+     "SELECT"
+    ]
+   },
+   "kind": "table",
+   "policies": [
+    {
+     "cmd": "INSERT",
+     "name": "job_card_hidden_add_own",
+     "permissive": "PERMISSIVE",
+     "roles": [
+      "authenticated"
+     ]
+    },
+    {
+     "cmd": "SELECT",
+     "name": "job_card_hidden_read_own",
+     "permissive": "PERMISSIVE",
+     "roles": [
+      "authenticated"
+     ]
+    },
+    {
+     "cmd": "DELETE",
+     "name": "job_card_hidden_remove_own",
+     "permissive": "PERMISSIVE",
+     "roles": [
+      "authenticated"
+     ]
+    }
+   ],
+   "rls": true,
+   "triggers": [
+    "before:insert",
     "before:insert|update|delete"
    ]
   },
@@ -43932,6 +46190,68 @@
     "before:insert|update|delete"
    ]
   },
+  "job_held_date_windows": {
+   "checks": [],
+   "columnGrants": {},
+   "columns": {
+    "created_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    },
+    "first_day": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "date"
+    },
+    "first_start": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "time without time zone"
+    },
+    "job_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "offered_day": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "date"
+    },
+    "offered_start": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "time without time zone"
+    },
+    "window_end": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "date"
+    }
+   },
+   "grants": {},
+   "kind": "table",
+   "policies": [],
+   "rls": true,
+   "triggers": [
+    "before:insert|update|delete"
+   ]
+  },
   "job_helpr_fault_fee_deductions": {
    "checks": [
     "CHECK ((deducted_cents > 0))",
@@ -44623,11 +46943,13 @@
   },
   "job_quote_requests": {
    "checks": [
+    "CHECK ((credential_tier = ANY (ARRAY[0, 2, 3])))",
     "CHECK (((char_length(btrim(description)) >= 10) AND (char_length(btrim(description)) <= 4000)))",
     "CHECK (((estimated_hours IS NULL) OR ((estimated_hours > (0)::numeric) AND (estimated_hours <= (24)::numeric))))",
     "CHECK ((invited_only = false))",
     "CHECK (((location IS NULL) OR (char_length(location) <= 300)))",
     "CHECK (((parish IS NULL) OR (char_length(parish) <= 60)))",
+    "CHECK (((cardinality(photos) <= 10) AND are_safe_media_urls(photos)))",
     "CHECK ((status = ANY (ARRAY['open'::text, 'agreed'::text, 'closed'::text, 'cancelled'::text])))",
     "CHECK (((tax_kind IS NULL) OR (tax_kind = ANY (ARRAY['item_repair'::text, 'fabric_cleaning'::text, 'clothes_cleaning'::text, 'clothing_alterations'::text]))))",
     "CHECK (((char_length(btrim(title)) >= 3) AND (char_length(btrim(title)) <= 120)))",
@@ -44681,6 +47003,13 @@
      "hasDefault": true,
      "notNull": true,
      "type": "timestamp with time zone"
+    },
+    "credential_tier": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "integer"
     },
     "date_needed": {
      "enum": null,
@@ -44759,6 +47088,13 @@
      "notNull": false,
      "type": "text"
     },
+    "photos": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "text[]"
+    },
     "poster_id": {
      "enum": null,
      "generated": false,
@@ -44772,6 +47108,13 @@
      "hasDefault": false,
      "notNull": true,
      "type": "timestamp with time zone"
+    },
+    "require_photo_proof": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "boolean"
     },
     "start_time": {
      "enum": null,
@@ -44849,6 +47192,7 @@
   "job_quotes": {
    "checks": [
     "CHECK (((char_length(btrim(available_note)) >= 1) AND (char_length(btrim(available_note)) <= 120)))",
+    "CHECK (((available_start_time IS NULL) OR (available_date IS NOT NULL)))",
     "CHECK ((last_offer_side = ANY (ARRAY['quoter'::text, 'poster'::text])))",
     "CHECK (((char_length(btrim(note)) >= 1) AND (char_length(btrim(note)) <= 500)))",
     "CHECK (((offer_count >= 1) AND (offer_count <= 20)))",
@@ -44858,12 +47202,26 @@
    ],
    "columnGrants": {},
    "columns": {
+    "available_date": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "date"
+    },
     "available_note": {
      "enum": null,
      "generated": false,
      "hasDefault": false,
      "notNull": true,
      "type": "text"
+    },
+    "available_start_time": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "time without time zone"
     },
     "created_at": {
      "enum": null,
@@ -45662,12 +48020,14 @@
     "CHECK (((sales_tax_rate IS NULL) OR ((sales_tax_rate >= (0)::numeric) AND (sales_tax_rate <= (1)::numeric))))",
     "CHECK (((budget >= (10)::numeric) AND (budget <= (1000)::numeric)))",
     "CHECK ((credential_tier = ANY (ARRAY[0, 2, 3])))",
+    "CHECK (((is_group_job IS NOT TRUE) OR (budget IS NULL) OR (helpers_needed IS NULL) OR (budget >= ((10 * helpers_needed))::numeric)))",
     "CHECK (((date_window_end IS NULL) OR ((date_needed IS NOT NULL) AND (date_window_end > date_needed) AND (date_window_end <= (date_needed + 6)))))",
     "CHECK (((date_window_end IS NULL) OR ((COALESCE(is_group_job, false) = false) AND (COALESCE(is_recurring, false) = false) AND (recurrence_days IS NULL) AND (parent_job_id IS NULL) AND (pricing_mode IS DISTINCT FROM 'quotes'::text))))",
     "CHECK ((char_length(description) <= 1000))",
     "CHECK (((helper_fee_flat_cents IS DISTINCT FROM 700) OR (id = '11f8b084-ccd1-47b6-92ab-26338f701468'::uuid)))",
     "CHECK (((payment_status IS DISTINCT FROM 'held'::text) OR (helper_confirmed_at IS NULL)))",
     "CHECK (((helper_fee_flat_cents IS NULL) OR ((helper_fee_flat_cents >= 0) AND (helper_fee_flat_cents <= 10000))))",
+    "CHECK (((helpers_needed IS NULL) OR (((helpers_needed >= 1) AND (helpers_needed <= 10)) AND ((is_group_job IS NOT TRUE) OR (helpers_needed >= 2)))))",
     "CHECK (((materials_note IS NULL) OR (char_length(materials_note) <= 500)))",
     "CHECK ((payment_status = ANY (ARRAY['unpaid'::text, 'escrow'::text, 'payout_pending'::text, 'released'::text, 'refunded'::text, 'cancelled'::text, 'abandoned'::text, 'failed'::text, 'chargeback'::text, 'cancelling'::text, 'held'::text])))",
     "CHECK (are_safe_media_urls(photos))",
@@ -48924,7 +51284,7 @@
   "needs_you_reminder_sends": {
    "checks": [
     "CHECK ((rung = ANY (ARRAY[1, 2])))",
-    "CHECK ((step = ANY (ARRAY['offer'::text, 'refund_answer'::text, 'refund_offer'::text, 'shop_order'::text, 'no_show_answer'::text, 'refund_return'::text])))"
+    "CHECK ((step = ANY (ARRAY['offer'::text, 'refund_answer'::text, 'refund_offer'::text, 'shop_order'::text, 'no_show_answer'::text, 'refund_return'::text, 'job_offer'::text, 'jobs_refund_answer'::text, 'guarantee_helpr_answer'::text, 'guarantee_poster_answer'::text, 'guarantee_fix_day'::text, 'job_fix_owed'::text, 'job_fix_check'::text, 'job_mark_done'::text])))"
    ],
    "columnGrants": {},
    "columns": {
@@ -49219,6 +51579,13 @@
      "notNull": true,
      "type": "boolean"
     },
+    "admin_report": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "boolean"
+    },
     "created_at": {
      "enum": null,
      "generated": false,
@@ -49283,6 +51650,13 @@
      "type": "boolean"
     },
     "email_admin_activity": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "boolean"
+    },
+    "email_admin_report": {
      "enum": null,
      "generated": false,
      "hasDefault": true,
@@ -49857,7 +52231,7 @@
   },
   "notifications": {
    "checks": [
-    "CHECK ((type = ANY (ARRAY['info'::text, 'success'::text, 'warning'::text, 'job_update'::text, 'application'::text, 'review'::text, 'payment'::text, 'job_match'::text, 'job_updates'::text, 'work_status'::text, 'transit_updates'::text, 'system_alert'::text, 'new_offers'::text, 'expired'::text, 'financial_alerts'::text, 'verified'::text, 'message'::text, 'admin_alert'::text, 'declutter_listings'::text, 'declutter_offers'::text, 'declutter_sales'::text, 'declutter_pickups'::text, 'declutter_refunds'::text, 'declutter_price_drops'::text, 'declutter_wanted'::text, 'declutter_questions'::text, 'shops_orders'::text, 'shops_messages'::text, 'shops_updates'::text, 'admin_activity'::text, 'shops_following'::text, 'giveaway_reminders'::text])))"
+    "CHECK ((type = ANY (ARRAY['info'::text, 'success'::text, 'warning'::text, 'job_update'::text, 'application'::text, 'review'::text, 'payment'::text, 'job_match'::text, 'job_updates'::text, 'work_status'::text, 'transit_updates'::text, 'system_alert'::text, 'new_offers'::text, 'expired'::text, 'financial_alerts'::text, 'verified'::text, 'message'::text, 'admin_alert'::text, 'declutter_listings'::text, 'declutter_offers'::text, 'declutter_sales'::text, 'declutter_pickups'::text, 'declutter_refunds'::text, 'declutter_price_drops'::text, 'declutter_wanted'::text, 'declutter_questions'::text, 'shops_orders'::text, 'shops_messages'::text, 'shops_updates'::text, 'admin_activity'::text, 'shops_following'::text, 'giveaway_reminders'::text, 'admin_report'::text])))"
    ],
    "columnGrants": {},
    "columns": {
@@ -50840,7 +53214,9 @@
    ]
   },
   "parish_match_alert_queue": {
-   "checks": [],
+   "checks": [
+    "CHECK ((num_nonnulls(job_id, quote_request_id) = 1))"
+   ],
    "columnGrants": {},
    "columns": {
     "attempts": {
@@ -50868,7 +53244,7 @@
      "enum": null,
      "generated": false,
      "hasDefault": false,
-     "notNull": true,
+     "notNull": false,
      "type": "uuid"
     },
     "notify_at": {
@@ -50877,6 +53253,13 @@
      "hasDefault": false,
      "notNull": true,
      "type": "timestamp with time zone"
+    },
+    "quote_request_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "uuid"
     },
     "retry_after": {
      "enum": null,
@@ -51037,6 +53420,7 @@
    "policies": [],
    "rls": true,
    "triggers": [
+    "after:insert",
     "before:insert|update|delete"
    ]
   },
@@ -52232,6 +54616,104 @@
      "hasDefault": false,
      "notNull": true,
      "type": "uuid"
+    }
+   },
+   "grants": {},
+   "kind": "table",
+   "policies": [],
+   "rls": true,
+   "triggers": [
+    "before:insert|update|delete"
+   ]
+  },
+  "photo_clean_queue": {
+   "checks": [],
+   "columnGrants": {},
+   "columns": {
+    "attempts": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "integer"
+    },
+    "bucket_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "text"
+    },
+    "by_server": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "boolean"
+    },
+    "claimed_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
+    "name": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "text"
+    },
+    "queued_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    },
+    "replaced_version": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "text"
+    },
+    "version": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "text"
+    }
+   },
+   "grants": {},
+   "kind": "table",
+   "policies": [],
+   "rls": true,
+   "triggers": [
+    "before:insert|update|delete"
+   ]
+  },
+  "photo_upload_door": {
+   "checks": [
+    "CHECK (id)"
+   ],
+   "columnGrants": {},
+   "columns": {
+    "closed_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
+    "id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "boolean"
     }
    },
    "grants": {},
@@ -53463,6 +55945,13 @@
      "type": "boolean"
     },
     "stripe_identity_verified_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
+    "stripe_payout_checking_at": {
      "enum": null,
      "generated": false,
      "hasDefault": false,
@@ -56537,7 +59026,7 @@
   },
   "reports": {
    "checks": [
-    "CHECK ((reported_type = ANY (ARRAY['job'::text, 'message'::text, 'user'::text, 'support'::text, 'review'::text, 'application'::text, 'declutter_item'::text, 'declutter_wanted'::text, 'declutter_question'::text, 'declutter_answer'::text, 'declutter_review'::text, 'shop'::text, 'shop_item'::text, 'shop_talk_message'::text, 'home_listing'::text, 'home_talk_message'::text, 'shop_review'::text])))",
+    "CHECK ((reported_type = ANY (ARRAY['job'::text, 'message'::text, 'user'::text, 'support'::text, 'review'::text, 'application'::text, 'declutter_item'::text, 'declutter_wanted'::text, 'declutter_question'::text, 'declutter_answer'::text, 'declutter_review'::text, 'shop'::text, 'shop_item'::text, 'shop_talk_message'::text, 'home_listing'::text, 'home_talk_message'::text, 'shop_review'::text, 'shop_custom_request'::text])))",
     "CHECK ((status = ANY (ARRAY['pending'::text, 'new'::text, 'investigating'::text, 'reviewed'::text, 'resolved'::text, 'dismissed'::text])))"
    ],
    "columnGrants": {},
@@ -56850,7 +59339,9 @@
   },
   "reviews": {
    "checks": [
+    "CHECK (((feedback IS NULL) OR (char_length(feedback) <= 1000)))",
     "CHECK (((rating >= 1) AND (rating <= 5)))",
+    "CHECK (((response_text IS NULL) OR (char_length(response_text) <= 500)))",
     "CHECK (((cardinality(tags) <= 19) AND (array_position(tags, NULL::text) IS NULL) AND (tags <@ ARRAY['On time'::text, 'Great work'::text, 'Friendly'::text, 'Fair price'::text, 'Would hire again'::text, 'Clear about the job'::text, 'Approved quickly'::text, 'Would work again'::text, 'Great communicator'::text, 'Quality work'::text, 'Very professional'::text, 'Highly recommend'::text, 'Friendly & helpful'::text, 'Clear instructions'::text, 'Job as described'::text, 'Respectful'::text, 'Easy to work with'::text, 'Would work with again'::text, 'Paid fast'::text])))"
    ],
    "columnGrants": {},
@@ -57143,6 +59634,119 @@
    "rls": true,
    "triggers": [
     "before:insert|update|delete"
+   ]
+  },
+  "saved_addresses": {
+   "checks": [
+    "CHECK (((char_length(btrim(city)) >= 1) AND (char_length(btrim(city)) <= 100)))",
+    "CHECK (((char_length(btrim(street)) >= 1) AND (char_length(btrim(street)) <= 200)))",
+    "CHECK ((zip ~ '^[0-9]{5}$'::text))"
+   ],
+   "columnGrants": {
+    "authenticated": {
+     "INSERT": [
+      "city",
+      "street",
+      "user_id",
+      "zip"
+     ],
+     "UPDATE": [
+      "city",
+      "street",
+      "zip"
+     ]
+    }
+   },
+   "columns": {
+    "city": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "text"
+    },
+    "created_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    },
+    "id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "street": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "text"
+    },
+    "user_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "zip": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "text"
+    }
+   },
+   "grants": {
+    "authenticated": [
+     "DELETE",
+     "SELECT"
+    ]
+   },
+   "kind": "table",
+   "policies": [
+    {
+     "cmd": "INSERT",
+     "name": "saved_addresses_add_own",
+     "permissive": "PERMISSIVE",
+     "roles": [
+      "authenticated"
+     ]
+    },
+    {
+     "cmd": "UPDATE",
+     "name": "saved_addresses_edit_own",
+     "permissive": "PERMISSIVE",
+     "roles": [
+      "authenticated"
+     ]
+    },
+    {
+     "cmd": "SELECT",
+     "name": "saved_addresses_read_own",
+     "permissive": "PERMISSIVE",
+     "roles": [
+      "authenticated"
+     ]
+    },
+    {
+     "cmd": "DELETE",
+     "name": "saved_addresses_remove_own",
+     "permissive": "PERMISSIVE",
+     "roles": [
+      "authenticated"
+     ]
+    }
+   ],
+   "rls": true,
+   "triggers": [
+    "before:insert",
+    "before:insert|update|delete",
+    "before:update"
    ]
   },
   "saved_homes": {
@@ -59040,6 +61644,47 @@
     "before:insert|update|delete"
    ]
   },
+  "shop_custom_request_photos": {
+   "checks": [],
+   "columnGrants": {},
+   "columns": {
+    "checked_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
+    "created_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    },
+    "path": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "text"
+    },
+    "request_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    }
+   },
+   "grants": {},
+   "kind": "table",
+   "policies": [],
+   "rls": true,
+   "triggers": [
+    "before:insert|update|delete"
+   ]
+  },
   "shop_custom_requests": {
    "checks": [
     "CHECK (((closed_reason IS NULL) OR (closed_reason = 'shop_closed'::text)))",
@@ -59052,6 +61697,13 @@
    ],
    "columnGrants": {},
    "columns": {
+    "at_buyer": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "boolean"
+    },
     "buyer_id": {
      "enum": null,
      "generated": false,
@@ -59150,6 +61802,13 @@
      "notNull": false,
      "type": "date"
     },
+    "reopened_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
     "shop_id": {
      "enum": null,
      "generated": false,
@@ -59212,12 +61871,13 @@
   "shop_delivery_refunds": {
    "checks": [
     "CHECK (((attempts >= 0) AND (attempts <= 100)))",
-    "CHECK ((reason = ANY (ARRAY['no_helpr'::text, 'delivery_not_done'::text])))",
+    "CHECK (((gift_refund_cents >= 0) AND (gift_refund_cents <= refund_cents)))",
+    "CHECK ((reason = ANY (ARRAY['no_helpr'::text, 'delivery_not_done'::text, 'no_trip'::text])))",
     "CHECK ((refund_cents > 0))",
     "CHECK ((status = ANY (ARRAY['pending'::text, 'succeeded'::text, 'failed'::text])))",
     "CHECK ((stripe_payment_intent_id ~ '^pi_'::text))",
     "CHECK (((stripe_refund_id IS NULL) OR (stripe_refund_id ~ '^(re|pyr)_'::text)))",
-    "CHECK (((status <> 'succeeded'::text) OR (stripe_refund_id IS NOT NULL)))"
+    "CHECK (((status <> 'succeeded'::text) OR (stripe_refund_id IS NOT NULL) OR (gift_refund_cents = refund_cents)))"
    ],
    "columnGrants": {},
    "columns": {
@@ -59241,6 +61901,13 @@
      "hasDefault": false,
      "notNull": false,
      "type": "timestamp with time zone"
+    },
+    "gift_refund_cents": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "integer"
     },
     "id": {
      "enum": null,
@@ -59318,6 +61985,7 @@
    "policies": [],
    "rls": true,
    "triggers": [
+    "after:insert",
     "before:insert",
     "before:insert|update|delete"
    ]
@@ -59559,12 +62227,14 @@
       "confirmed_at",
       "confirmed_how",
       "created_at",
+      "no_show_at",
       "order_id",
       "problem_at",
       "problem_note",
       "problem_withdrawn_at",
       "ready_at",
       "ready_photo_path",
+      "reported_after_at",
       "shop_confirmed_at",
       "shop_side_at"
      ]
@@ -59612,6 +62282,13 @@
      "hasDefault": true,
      "notNull": true,
      "type": "boolean"
+    },
+    "no_show_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
     },
     "order_id": {
      "enum": null,
@@ -59661,6 +62338,13 @@
      "hasDefault": false,
      "notNull": false,
      "type": "text"
+    },
+    "reported_after_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
     },
     "shop_confirmed_at": {
      "enum": null,
@@ -59769,6 +62453,56 @@
      ]
     }
    ],
+   "rls": true,
+   "triggers": [
+    "before:insert|update|delete"
+   ]
+  },
+  "shop_inform_alerts": {
+   "checks": [
+    "CHECK ((stage = ANY (ARRAY['near'::text, 'over'::text])))"
+   ],
+   "columnGrants": {},
+   "columns": {
+    "alerted_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    },
+    "gross_cents": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "bigint"
+    },
+    "sales": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "integer"
+    },
+    "shop_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "stage": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "text"
+    }
+   },
+   "grants": {},
+   "kind": "table",
+   "policies": [],
    "rls": true,
    "triggers": [
     "before:insert|update|delete"
@@ -59957,7 +62691,16 @@
     "CHECK (((\"position\" >= 0) AND (\"position\" <= 11)))",
     "CHECK ((storage_path ~ '^[0-9a-f-]{36}/shop-items/[0-9a-f-]{36}/[A-Za-z0-9._-]{1,100}$'::text))"
    ],
-   "columnGrants": {},
+   "columnGrants": {
+    "authenticated": {
+     "SELECT": [
+      "created_at",
+      "id",
+      "item_id",
+      "position"
+     ]
+    }
+   },
    "columns": {
     "created_at": {
      "enum": null,
@@ -60002,11 +62745,7 @@
      "type": "text"
     }
    },
-   "grants": {
-    "authenticated": [
-     "SELECT"
-    ]
-   },
+   "grants": {},
    "kind": "table",
    "policies": [
     {
@@ -60295,7 +63034,6 @@
       "kind",
       "lead_time_days",
       "live_at",
-      "owner_id",
       "preorder_cap",
       "preorder_goal",
       "preorder_goal_by",
@@ -60328,6 +63066,20 @@
      "hasDefault": true,
      "notNull": true,
      "type": "boolean"
+    },
+    "base_price_cents": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "integer"
+    },
+    "base_stock_count": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "integer"
     },
     "created_at": {
      "enum": null,
@@ -60391,6 +63143,13 @@
      "hasDefault": true,
      "notNull": true,
      "type": "text[]"
+    },
+    "options_base_saved": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "boolean"
     },
     "owner_id": {
      "enum": null,
@@ -60696,6 +63455,82 @@
     "before:insert|update|delete"
    ]
   },
+  "shop_order_digital_files": {
+   "checks": [],
+   "columnGrants": {},
+   "columns": {
+    "byte_size": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "bigint"
+    },
+    "created_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    },
+    "ext": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "text"
+    },
+    "file_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "file_name": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "text"
+    },
+    "id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "order_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "position": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "smallint"
+    },
+    "storage_path": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "text"
+    }
+   },
+   "grants": {},
+   "kind": "table",
+   "policies": [],
+   "rls": true,
+   "triggers": [
+    "before:insert|update|delete"
+   ]
+  },
   "shop_order_lines": {
    "checks": [
     "CHECK ((line_cents = (unit_cents * quantity)))",
@@ -60955,7 +63790,7 @@
     "CHECK (((status <> ALL (ARRAY['awaiting_hold'::text, 'held'::text, 'accepted'::text])) OR ((buyer_id IS NOT NULL) AND (seller_id IS NOT NULL) AND (shop_id IS NOT NULL))))",
     "CHECK (((status <> 'partially_refunded'::text) OR ((captured_at IS NOT NULL) AND (close_reason = 'refunded_by_hand'::text))))",
     "CHECK ((payment_plan = ANY (ARRAY['full_hold'::text, 'deposit_50'::text])))",
-    "CHECK ((premium_cents = ((round(((items_cents)::numeric * 0.05)))::integer + 70)))",
+    "CHECK (((premium_cents = ((round(((items_cents)::numeric * 0.05)))::integer + 70)) OR ((fulfillment = 'shop_delivers'::text) AND (premium_cents = ((round((((items_cents + delivery_cents))::numeric * 0.05)))::integer + 70)))))",
     "CHECK ((ready_tap_cancel = ANY (ARRAY['ends_at_tap'::text, 'from_day_before'::text, 'never_shortens'::text])))",
     "CHECK (((status <> 'refunded'::text) OR ((captured_at IS NOT NULL) AND (close_reason = ANY (ARRAY['buyer_cancelled_free'::text, 'shop_cancelled'::text, 'no_ready_photo'::text, 'admin_refunded'::text, 'refunded_by_hand'::text, 'preorder_cancelled'::text, 'preorder_goal_missed'::text, 'preorder_shop_late'::text, 'preorder_date_moved'::text])))))",
     "CHECK (((setup_fee_cents >= 0) AND (setup_fee_cents <= 10000)))",
@@ -61263,6 +64098,13 @@
      "notNull": false,
      "type": "timestamp with time zone"
     },
+    "hold_needs_hand_refund_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
     "hold_release_attempts": {
      "enum": null,
      "generated": false,
@@ -61454,6 +64296,7 @@
    "rls": true,
    "triggers": [
     "after:insert",
+    "after:insert|update",
     "after:update",
     "before:insert",
     "before:insert|update",
@@ -61484,6 +64327,7 @@
       "executed_at",
       "id",
       "items_cents",
+      "next_attempt_at",
       "order_id",
       "setup_fee_cents",
       "status"
@@ -61837,7 +64681,17 @@
     "CHECK (((\"position\" >= 0) AND (\"position\" <= 11)))",
     "CHECK ((storage_path ~ '^[0-9a-f-]{36}/shops/[A-Za-z0-9._-]{1,100}$'::text))"
    ],
-   "columnGrants": {},
+   "columnGrants": {
+    "authenticated": {
+     "SELECT": [
+      "created_at",
+      "id",
+      "photo_kind",
+      "position",
+      "shop_id"
+     ]
+    }
+   },
    "columns": {
     "created_at": {
      "enum": null,
@@ -61889,11 +64743,7 @@
      "type": "text"
     }
    },
-   "grants": {
-    "authenticated": [
-     "SELECT"
-    ]
-   },
+   "grants": {},
    "kind": "table",
    "policies": [
     {
@@ -62049,9 +64899,186 @@
    "policies": [],
    "rls": true,
    "triggers": [
+    "after:update",
     "before:insert|update",
     "before:insert|update|delete",
     "before:update"
+   ]
+  },
+  "shop_refund_parts": {
+   "checks": [
+    "CHECK (((attempts >= 0) AND (attempts <= 100)))",
+    "CHECK ((gift_refund_cents = 0))",
+    "CHECK ((items_cents > 0))",
+    "CHECK (((char_length(note) >= 1) AND (char_length(note) <= 500)))",
+    "CHECK ((premium_cents >= 0))",
+    "CHECK ((reason = ANY (ARRAY['damaged'::text, 'missing'::text, 'not_as_described'::text, 'late'::text, 'other'::text])))",
+    "CHECK ((refund_cents > 0))",
+    "CHECK (((status <> 'succeeded'::text) OR (stripe_refund_id IS NOT NULL)))",
+    "CHECK ((shop_share_from = ANY (ARRAY['payout'::text, 'next_pay'::text])))",
+    "CHECK ((status = ANY (ARRAY['pending'::text, 'succeeded'::text, 'failed'::text])))",
+    "CHECK ((stripe_payment_intent_id ~ '^pi_'::text))",
+    "CHECK ((stripe_refund_id ~ '^(re|pyr)_'::text))",
+    "CHECK ((tax_cents >= 0))",
+    "CHECK ((refund_cents = ((items_cents + premium_cents) + tax_cents)))"
+   ],
+   "columnGrants": {},
+   "columns": {
+    "attempts": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "integer"
+    },
+    "created_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    },
+    "executed_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
+    "gift_refund_cents": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "integer"
+    },
+    "given_by": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "uuid"
+    },
+    "id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "is_seed": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "boolean"
+    },
+    "items_cents": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "integer"
+    },
+    "last_error": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "text"
+    },
+    "next_attempt_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    },
+    "note": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "text"
+    },
+    "order_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "premium_cents": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "integer"
+    },
+    "reason": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "text"
+    },
+    "refund_cents": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "integer"
+    },
+    "request_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "uuid"
+    },
+    "shop_share_from": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "text"
+    },
+    "status": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "text"
+    },
+    "stripe_payment_intent_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "text"
+    },
+    "stripe_refund_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "text"
+    },
+    "tax_cents": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "integer"
+    }
+   },
+   "grants": {},
+   "kind": "table",
+   "policies": [],
+   "rls": true,
+   "triggers": [
+    "before:insert",
+    "before:insert|update|delete"
    ]
   },
   "shop_refunds": {
@@ -62060,6 +65087,7 @@
     "CHECK (((attempts >= 0) AND (attempts <= 100)))",
     "CHECK ((card_fee_cents >= 0))",
     "CHECK ((fee_policy = ANY (ARRAY['keep_card_fee'::text, 'full_shop_pays_fee'::text, 'full_platform_absorbs'::text])))",
+    "CHECK (((gift_refund_cents >= 0) AND (gift_refund_cents <= refund_cents)))",
     "CHECK ((kept_cents =\nCASE\n    WHEN (fee_policy = 'keep_card_fee'::text) THEN card_fee_cents\n    ELSE 0\nEND))",
     "CHECK (((note IS NULL) OR (char_length(note) <= 500)))",
     "CHECK ((paid_cents > 0))",
@@ -62067,13 +65095,13 @@
     "CHECK ((reason = ANY (ARRAY['buyer_cancelled'::text, 'shop_cancelled'::text, 'no_ready_photo'::text, 'shop_removed'::text, 'problem_shop_fault'::text, 'problem_no_fault'::text, 'problem_our_mistake'::text, 'unpaid_close_tax'::text, 'preorder_goal_missed'::text, 'preorder_shop_late'::text, 'preorder_date_moved'::text, 'preorder_buyer_cancelled'::text])))",
     "CHECK (((reversals >= 0) AND (reversals <= 100)))",
     "CHECK (((review_reason IS NULL) OR (char_length(review_reason) <= 300)))",
-    "CHECK (((settled_by_hand_cents IS NULL) OR (settled_by_hand_cents = refund_cents)))",
+    "CHECK (((settled_by_hand_cents IS NULL) OR (settled_by_hand_cents = (refund_cents - gift_refund_cents))))",
     "CHECK (((status <> 'settled_by_hand'::text) OR ((settled_by_hand_ref IS NOT NULL) AND (settled_by_hand_cents IS NOT NULL))))",
     "CHECK ((((setup_fee_refund_cents >= 0) AND (setup_fee_refund_cents <= 10000)) AND ((setup_fee_refund_cents = 0) OR (fee_policy <> 'keep_card_fee'::text))))",
     "CHECK ((status = ANY (ARRAY['pending'::text, 'succeeded'::text, 'failed'::text, 'held_for_review'::text, 'settled_by_hand'::text])))",
     "CHECK ((stripe_payment_intent_id ~ '^pi_'::text))",
     "CHECK (((stripe_refund_id IS NULL) OR (stripe_refund_id ~ '^(re|pyr)_'::text)))",
-    "CHECK (((status <> 'succeeded'::text) OR (stripe_refund_id IS NOT NULL)))",
+    "CHECK (((status <> 'succeeded'::text) OR (stripe_refund_id IS NOT NULL) OR (gift_refund_cents = refund_cents)))",
     "CHECK ((tax_cents >= 0))",
     "CHECK (((tax_cents < paid_cents) AND (card_fee_cents <= paid_cents)))",
     "CHECK ((tax_kept_cents =\nCASE\n    WHEN (taxed_base_cents IS NULL) THEN shop_refund_tax_kept(kept_cents, tax_cents, paid_cents)\n    ELSE shop_refund_tax_kept_on_base(kept_cents, tax_cents, taxed_base_cents)\nEND))",
@@ -62133,6 +65161,13 @@
      "hasDefault": false,
      "notNull": true,
      "type": "text"
+    },
+    "gift_refund_cents": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "integer"
     },
     "held_notified_at": {
      "enum": null,
@@ -62317,6 +65352,7 @@
    ],
    "rls": true,
    "triggers": [
+    "after:insert",
     "before:insert",
     "before:insert|update",
     "before:insert|update|delete"
@@ -62413,14 +65449,15 @@
    "policies": [],
    "rls": true,
    "triggers": [
+    "after:insert",
     "before:insert|update|delete"
    ]
   },
   "shop_specials": {
    "checks": [
     "CHECK ((char_length(body) <= 300))",
-    "CHECK (((char_length(title) >= 3) AND (char_length(title) <= 80)))",
-    "CHECK (((ends_on >= starts_on) AND (ends_on <= (starts_on + 30))))"
+    "CHECK (((ends_on >= starts_on) AND (ends_on <= (starts_on + 30))))",
+    "CHECK (((char_length(title) >= 3) AND (char_length(title) <= 80)))"
    ],
    "columnGrants": {},
    "columns": {
@@ -62493,7 +65530,6 @@
    "policies": [],
    "rls": true,
    "triggers": [
-    "before:insert|update",
     "before:insert|update",
     "before:insert|update|delete"
    ]
@@ -62607,6 +65643,20 @@
    ],
    "columnGrants": {},
    "columns": {
+    "about_order_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "uuid"
+    },
+    "about_request_id": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "uuid"
+    },
     "body": {
      "enum": null,
      "generated": false,
@@ -62626,6 +65676,20 @@
      "generated": false,
      "hasDefault": true,
      "notNull": true,
+     "type": "uuid"
+    },
+    "removed_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "timestamp with time zone"
+    },
+    "removed_by": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
      "type": "uuid"
     },
     "sender_id": {
@@ -62824,7 +65888,6 @@
       "name",
       "offers_quotes",
       "offers_selling",
-      "owner_id",
       "parishes_served",
       "paused",
       "pin_lat",
@@ -62870,6 +65933,13 @@
      "hasDefault": false,
      "notNull": false,
      "type": "timestamp with time zone"
+    },
+    "cottage_year_asked": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "smallint"
     },
     "created_at": {
      "enum": null,
@@ -64084,6 +67154,40 @@
     "before:insert|update|delete"
    ]
   },
+  "store_review_switch_grants": {
+   "checks": [],
+   "columnGrants": {},
+   "columns": {
+    "created_at": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": true,
+     "notNull": true,
+     "type": "timestamp with time zone"
+    },
+    "granted_by": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": false,
+     "type": "uuid"
+    },
+    "key": {
+     "enum": null,
+     "generated": false,
+     "hasDefault": false,
+     "notNull": true,
+     "type": "text"
+    }
+   },
+   "grants": {},
+   "kind": "table",
+   "policies": [],
+   "rls": true,
+   "triggers": [
+    "before:insert|update|delete"
+   ]
+  },
   "str_calendar_connections": {
    "checks": [
     "CHECK ((platform = ANY (ARRAY['airbnb'::text, 'vrbo'::text, 'booking_com'::text, 'other'::text])))"
@@ -64987,11 +68091,11 @@
   "tip_hold_redrives": {
    "checks": [
     "CHECK ((amount_cents > 0))",
-    "CHECK ((status = ANY (ARRAY['owed'::text, 'reversed'::text, 'repaying'::text, 'repaid'::text, 'failed'::text, 'not_reversed'::text, 'kept'::text, 'cancelled'::text])))",
     "CHECK ((held_for = ANY (ARRAY['payout_hold'::text, 'no_bank'::text])))",
-    "CHECK (((transfer_id IS NOT NULL) OR ((held_for = 'no_bank'::text) AND (status <> 'owed'::text))))",
+    "CHECK ((status = ANY (ARRAY['owed'::text, 'reversed'::text, 'repaying'::text, 'repaid'::text, 'failed'::text, 'not_reversed'::text, 'kept'::text, 'cancelled'::text])))",
     "CHECK (((stripe_mode IS NULL) OR (stripe_mode = ANY (ARRAY['live'::text, 'test'::text]))))",
-    "CHECK ((tip_source = ANY (ARRAY['job'::text, 'delivery'::text])))"
+    "CHECK ((tip_source = ANY (ARRAY['job'::text, 'delivery'::text])))",
+    "CHECK (((transfer_id IS NOT NULL) OR ((held_for = 'no_bank'::text) AND (status <> 'owed'::text))))"
    ],
    "columnGrants": {},
    "columns": {
@@ -65119,7 +68223,7 @@
   "tips": {
    "checks": [
     "CHECK (((amount > (0)::numeric) AND (amount <= (1000)::numeric)))",
-    "CHECK ((payment_status = ANY (ARRAY['pending'::text, 'paid'::text, 'failed'::text])))",
+    "CHECK ((payment_status = ANY (ARRAY['pending'::text, 'paid'::text, 'failed'::text, 'disputed'::text, 'refunded'::text])))",
     "CHECK ((source = ANY (ARRAY['manual'::text, 'auto'::text])))"
    ],
    "columnGrants": {},

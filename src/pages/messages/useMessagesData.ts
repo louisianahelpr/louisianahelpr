@@ -35,14 +35,18 @@ import {
   fetchConversations,
 } from "./messagesData/loadConversations";
 import { createSendHandlers } from "./messagesData/sendHandlers";
+import { FIRST_LINK } from "./useMessagesDeepLink";
+import { applyUnsentChange, dropUnsentChats, interruptedSends, onlyUnsentWith, onUnsentChange, withUnsent, withUnsentMessages } from "./messagesData/unsent";
 import { fetchCounterpartyDeleted, flipToDeletedAccountThread, threadPairFilter } from "@/lib/deletedCounterparty";
 import { isTeamThreadKey, normalizeMessageRow, teamThreadKey, teamUserIdFromKey } from "@/lib/teamThread";
 import { buildTeamThreadPlaceholder } from "./messagesData/loadConversations";
+import { loadModule } from "@/lib/loadModule";
 import { fetchDeepLinkPerson, newestThreadWith, type DeepLinkPerson } from "./messagesData/personOnlyLink";
 import { readJobGiftCards, readJobTips } from "./messagesData/threadMoneyReads";
 
 /** No jobs (one shared set, so nothing re-reads for it). */
 const NO_JOBS: ReadonlySet<string> = new Set();
+const userBlocks = () => loadModule(() => import("@/lib/userBlocks"));
 /** Stable empty list so a cold cache doesn't hand consumers a new array
     identity on every render (which would defeat the memoized rows). */
 const NO_CONVERSATIONS: Conversation[] = [];
@@ -62,6 +66,10 @@ function threadRows(uid: string, convo: Pick<Conversation, "jobId" | "otherUserI
   const cleared = clearedBefore(uid, convo.jobId, convo.otherUserId);
   return cleared ? pair.gt("created_at", cleared) : pair;
 }
+
+/** The same chat: one job and one other person (a team thread is one thread whichever staff member is on it). */
+const isSameThread = (a: Pick<Conversation, "jobId" | "otherUserId"> | null, b: Pick<Conversation, "jobId" | "otherUserId">): boolean =>
+  !!a && a.jobId === b.jobId && (isTeamThreadKey(a.jobId) || a.otherUserId === b.otherUserId);
 
 /** The notification link fragment that names this thread (for clearing it). */
 const threadLinkFragment = (jobId: string): string => {
@@ -122,6 +130,7 @@ export function useMessagesData({
   deepLinkJobId,
   deepLinkUserId,
   deepLinkTeamUserId = null,
+  linkTurn = FIRST_LINK,
   navigate,
   scrollToBottom,
   activeConvoRef,
@@ -136,6 +145,8 @@ export function useMessagesData({
   deepLinkUserId: string | null;
   /** `?teamThread=<user>`: open that user's "Louisiana Helpr Team" thread. */
   deepLinkTeamUserId?: string | null;
+  /** Which arrival those three belong to (useLinkTurn): a new one is a newly tapped link, opened once. */
+  linkTurn?: string;
   navigate: NavigateFunction;
   scrollToBottom: (behavior?: ScrollBehavior) => void;
   activeConvoRef: MutableRefObject<Conversation | null>;
@@ -170,7 +181,25 @@ export function useMessagesData({
   // Guards the "couldn't load previews" warning to once per mount, so the
   // inbox poll loop doesn't re-toast on every refresh while previews fail.
   const thumbWarningShown = useRef(false);
-  const deepLinkHandled = useRef(false);
+  // MNO-03: the links already opened, by their turn (useLinkTurn). Each is opened once, and once any link was, the one
+  // the page mounted on is over too: its thread is not opened again when the URL stops naming one.
+  const linksHandled = useRef(new Set<string>());
+  const linkDone = () => linksHandled.current.has(linkTurn);
+  /** Take this link's turn. `opened`: its chat is on screen. Otherwise the chat before it closes while it is looked up,
+   *  and `stale` says the member opened something else by hand in the meantime. */
+  const takeLink = () => {
+    linksHandled.current.add(linkTurn).add(FIRST_LINK);
+    setDeepLinkSettled(false);
+    setDeepLinkPerson(null);
+    return {
+      lookUp: () => {
+        setActiveConvo(null);
+        activeConvoRef.current = null;
+        const turn = ++openTurn.current;
+        return () => !mounted.current || openTurn.current !== turn;
+      },
+    };
+  };
   // F27: true once a deep link (or a resumed `?chat=<jobId>&with=<userId>`) has opened its thread or
   // given up. Messages keeps a flag that names a thread in the URL until then, instead of stripping it
   // as stale before the inbox has even loaded.
@@ -181,6 +210,13 @@ export function useMessagesData({
   // carries the flag on an entry nobody here pushed, so a re-open replaces it WITHOUT the marker and
   // the in-app close replaces back to the list instead of popping out of Messages.
   const pushedThreadEntry = useRef(false);
+  /** Which opening is the latest, and whether this page is still here (MNO-04, openConvo). */
+  const openTurn = useRef(0);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
 
   // Put the open thread in the URL — see the contract on chatOpenPath. This PUSHES rather than replaces so the OS/gesture back
   // pops straight back to the list (the old `replace: true` overwrote the
@@ -251,6 +287,22 @@ export function useMessagesData({
   // Deleted" (ConversationList) would drop it from that view but never
   // bring it back into the main inbox until an unrelated refetch happened.
   const [archiveNonce, setArchiveNonce] = useState(0);
+  // MNO-05: an unsent message was kept, sent, deleted or tried again (here, by a page left since, or in another tab).
+  const [unsentNonce, setUnsentNonce] = useState(0);
+  useEffect(() => onUnsentChange((change) => {
+    setUnsentNonce((n) => n + 1);
+    setMessages((prev) => applyUnsentChange(prev, change));
+  }), []);
+  // F3: a chat a block took away (theirs, from any screen or phone, or the other person's) never comes back for a message
+  // that was not sent. Asked only when such a message is all that is left of a chat.
+  useEffect(() => {
+    if (!resolvedUserId || !allConversations) return;
+    const left = onlyUnsentWith(resolvedUserId, allConversations);
+    if (left.length === 0) return;
+    void userBlocks().then((m) => (m ? m.getBlockedUserIds(resolvedUserId) : new Set<string>())).then((blocked) => {
+      if (left.some((id) => blocked.has(id))) dropUnsentChats(resolvedUserId, (c) => !!c.otherUserId && blocked.has(c.otherUserId));
+    }).catch(() => { /* not known now: the row stays, and the next load asks again */ });
+  }, [resolvedUserId, allConversations]);
   useEffect(() => {
     const onArchiveChanged = () => setArchiveNonce((n) => n + 1);
     window.addEventListener(ARCHIVE_CHANGED_EVENT, onArchiveChanged);
@@ -275,13 +327,14 @@ export function useMessagesData({
   const conversations = useMemo(() => {
     if (!allConversations) return NO_CONVERSATIONS;
     if (!resolvedUserId) return allConversations;
-    return allConversations.filter(
+    // MNO-05: a chat holding a message that was never sent says so, and has its row even with no other message in it.
+    return withUnsent(resolvedUserId, allConversations).filter(
       // Q335: a deleted-account thread (otherUserId null) archives too.
-      (c) => !isArchived(resolvedUserId, c.jobId, c.otherUserId, c.lastAt),
+      (c) => !!c.notSent || !isArchived(resolvedUserId, c.jobId, c.otherUserId, c.lastAt),
     );
     // archiveNonce is a dependency even though it's not read in the body —
     // bumping it forces a re-read of the archive map.
-  }, [allConversations, resolvedUserId, archiveNonce]);
+  }, [allConversations, resolvedUserId, archiveNonce, unsentNonce]);
 
   // A DISABLED query reports `isPending` forever. `enabled: !!resolvedUserId`,
   // so if the session never rehydrates — which is exactly what happens when the
@@ -399,6 +452,13 @@ export function useMessagesData({
     // enabled on it), so this is unreachable without one; the thread filter
     // needs a real id rather than the string "null".
     if (!resolvedUserId) return;
+    // MNO-04 (audit 12-27): the reads below can come back after another chat was opened, or after Back. Their answer is
+    // dropped then: one person's messages never show under another person's name, and a chat nobody saw stays unread.
+    // The ref is set here, not only by the page's effect, so a second tap in the same moment counts too.
+    const opening = ++openTurn.current;
+    activeConvoRef.current = convo;
+    const stillOpen = () => mounted.current && openTurn.current === opening && isSameThread(activeConvoRef.current, convo);
+    setLoadingMore(false);
     setActiveConvo(convo);
     setHasMoreMessages(false);
     setChatLoadError(false);
@@ -436,6 +496,7 @@ export function useMessagesData({
       isTeam ? Promise.resolve({ data: [], error: null }) : readJobTips(convo.jobId),
       isTeam ? Promise.resolve({ data: [], error: null }) : readJobGiftCards(convo.jobId),
     ]);
+    if (!stillOpen()) return;
     const { error } = messagesRes;
     const data = messagesRes.data?.map(normalizeMessageRow) ?? null;
     // Job lookup is best-effort: a failure here just means no system
@@ -473,7 +534,13 @@ export function useMessagesData({
       const sorted = [...data]
         .reverse()
         .map((m) => (unreadIds.includes(m.id) ? { ...m, read: true } : m));
-      setMessages(sorted);
+      // MNO-05: what never reached the server is still here, and so is a message that arrived while this was loading.
+      const withKept = withUnsentMessages(resolvedUserId, convo, sorted);
+      const have = new Set(sorted.map((m) => m.id));
+      setMessages((live) => {
+        const arrived = live.filter((m) => !m.sendStatus && !m.clientId && !have.has(m.id));
+        return arrived.length > 0 ? [...sorted, ...arrived, ...withKept.slice(sorted.length)] : withKept;
+      });
       setHasMoreMessages(data.length === CHAT_PAGE_SIZE);
       if (unreadIds.length > 0) {
         // Clear the conversation-list unread count optimistically too.
@@ -560,12 +627,12 @@ export function useMessagesData({
     }
     setChatLoading(false);
     scrollToBottom();
-  }, [resolvedUserId, openThreadUrl, scrollToBottom, setConversations]);
+  }, [resolvedUserId, openThreadUrl, scrollToBottom, setConversations, activeConvoRef]);
 
   // Auto-open conversation from deep link. Ran inside the old loader; now it
-  // waits on the query's first successful result. The ref guard keeps it to
-  // once per mount exactly as before, so a background refetch never yanks the
-  // user back into a thread they navigated away from.
+  // waits on the query's first successful result. `linkDone` keeps it to once
+  // per tapped link, so a background refetch never yanks the user back into a
+  // thread they navigated away from.
   //
   // THE ONE LOADER. A deep link opens its thread through `openConvo`, the same
   // call an inbox tap makes — never `setActiveConvo` + `openThreadUrl` by hand.
@@ -576,7 +643,7 @@ export function useMessagesData({
   // (owner, 2026-09-14: 38 messages). Declared below `openConvo` because it
   // depends on it. Guarded by src/test/threadOpenSingleLoader.test.ts.
   useEffect(() => {
-    if (deepLinkHandled.current) return;
+    if (linkDone()) return;
     if (!resolvedUserId || !allConversations) return;
     // jobId alone is enough. Every message notification produced in prod
     // carries ONLY `?jobId=` (notify_message_recipient, migration
@@ -587,7 +654,7 @@ export function useMessagesData({
     // in someone's list.
     // A team-thread key is not a job: those links are `?teamThread=` (below).
     if (!deepLinkJobId || isTeamThreadKey(deepLinkJobId)) return;
-    deepLinkHandled.current = true;
+    const link = takeLink();
     const settle = () => setDeepLinkSettled(true);
 
     const openIfMatch = (list: Conversation[]) => {
@@ -611,6 +678,7 @@ export function useMessagesData({
       return;
     }
 
+    const stale = link.lookUp();
     void (async () => {
       // Not in the cached inbox — but the cache may simply predate the thread
       // this link points at (the common case: the user just applied and was
@@ -641,12 +709,14 @@ export function useMessagesData({
       // Unused when the refetch finds the thread; never an unhandled rejection.
       void placeholderP?.catch(() => {});
       await loadConversations(resolvedUserId);
+      if (stale()) return; // the member opened another chat by hand meanwhile: never swap it under them (MNO-03)
       const refreshed = queryClient.getQueryData<Conversation[]>(
         queryKeys.messages.conversations(resolvedUserId),
       );
       if (refreshed && openIfMatch(refreshed)) return;
       if (!placeholderP) return;
       const placeholder = await placeholderP;
+      if (stale()) return;
       // A dead thread (deleted user AND deleted job) or a failed lookup: say
       // so, and leave the inbox untouched.
       if ("problem" in placeholder) {
@@ -674,6 +744,7 @@ export function useMessagesData({
     resolvedUserId,
     deepLinkJobId,
     deepLinkUserId,
+    linkTurn,
     openConvo,
     setConversations,
     loadConversations,
@@ -685,10 +756,10 @@ export function useMessagesData({
   // dialog's "Open conversation". Same single loader and same confirm-against-
   // a-refetch as the job deep link above; only staff ever get a placeholder.
   useEffect(() => {
-    if (deepLinkHandled.current) return;
+    if (linkDone()) return;
     if (!resolvedUserId || !allConversations) return;
     if (!deepLinkTeamUserId) return;
-    deepLinkHandled.current = true;
+    const link = takeLink();
     const settle = () => setDeepLinkSettled(true);
     const key = teamThreadKey(deepLinkTeamUserId);
     const find = (list: Conversation[] | undefined) => list?.find((c) => c.jobId === key);
@@ -698,10 +769,12 @@ export function useMessagesData({
       settle();
       return;
     }
+    const stale = link.lookUp();
     void (async () => {
       const placeholderP = buildTeamThreadPlaceholder(resolvedUserId, deepLinkTeamUserId);
       void placeholderP.catch(() => {});
       await loadConversations(resolvedUserId);
+      if (stale()) return;
       const refreshed = find(
         queryClient.getQueryData<Conversation[]>(queryKeys.messages.conversations(resolvedUserId)),
       );
@@ -710,6 +783,7 @@ export function useMessagesData({
         return;
       }
       const placeholder = await placeholderP;
+      if (stale()) return;
       if ("problem" in placeholder) {
         toast.error(placeholder.problem);
         return;
@@ -720,6 +794,7 @@ export function useMessagesData({
   }, [
     allConversations,
     resolvedUserId,
+    linkTurn,
     deepLinkTeamUserId,
     openConvo,
     setConversations,
@@ -731,10 +806,10 @@ export function useMessagesData({
   // newest chat with that person now, confirmed against a refetch like the links above; with none, the inbox keeps a
   // notice with their name and photo saying how a chat starts (deepLinkPerson), never a box no message could go through.
   useEffect(() => {
-    if (deepLinkHandled.current) return;
+    if (linkDone()) return;
     if (!resolvedUserId || !allConversations) return;
     if (deepLinkJobId || deepLinkTeamUserId || !deepLinkUserId || deepLinkUserId === resolvedUserId) return;
-    deepLinkHandled.current = true;
+    const link = takeLink();
     const settle = () => setDeepLinkSettled(true);
     const cached = newestThreadWith(allConversations, deepLinkUserId);
     if (cached) {
@@ -742,8 +817,10 @@ export function useMessagesData({
       settle();
       return;
     }
+    const stale = link.lookUp();
     void (async () => {
       await loadConversations(resolvedUserId);
+      if (stale()) return;
       const refreshed = newestThreadWith(
         queryClient.getQueryData<Conversation[]>(queryKeys.messages.conversations(resolvedUserId)) ?? [],
         deepLinkUserId,
@@ -754,7 +831,7 @@ export function useMessagesData({
       }
       setDeepLinkPerson(await fetchDeepLinkPerson(deepLinkUserId));
     })().finally(settle);
-  }, [allConversations, resolvedUserId, deepLinkJobId, deepLinkUserId, deepLinkTeamUserId, openConvo, loadConversations, queryClient]);
+  }, [allConversations, resolvedUserId, deepLinkJobId, deepLinkUserId, deepLinkTeamUserId, linkTurn, openConvo, loadConversations, queryClient]);
 
   // Pull-to-refresh for the open chat thread: re-fetch the most recent
   // page of messages without the navigate / clear churn that openConvo
@@ -766,6 +843,7 @@ export function useMessagesData({
       .or(`sender_id.eq.${userId},flagged_hidden.eq.false`)
       .order("created_at", { ascending: false })
       .limit(CHAT_PAGE_SIZE);
+    if (!isSameThread(activeConvoRef.current, activeConvo)) return; // another chat is open now (MNO-04)
     const { error } = res;
     const data = res.data?.map(normalizeMessageRow) ?? null;
 
@@ -782,12 +860,9 @@ export function useMessagesData({
         // Keep any still-in-flight optimistic bubbles the refetch
         // doesn't yet know about so a pull-to-refresh never drops a
         // message the user is mid-send on.
-        const pending = prev.filter(
-          (m) => m.sendStatus === "sending" || m.sendStatus === "failed" || m.sendStatus === "refused",
-        );
-        const serverIds = new Set(sorted.map((m) => m.id));
-        const stillPending = pending.filter((m) => !serverIds.has(m.id));
-        return [...sorted, ...stillPending];
+        const pending = prev.filter((m) => m.sendStatus !== undefined);
+        const arrived = new Set(sorted.map((m) => m.client_id).filter(Boolean));
+        return [...sorted, ...pending.filter((m) => !arrived.has(m.clientId))];
       });
       setHasMoreMessages(data.length === CHAT_PAGE_SIZE);
     }
@@ -803,6 +878,8 @@ export function useMessagesData({
       .lt("created_at", oldestMsg.created_at)
       .order("created_at", { ascending: false })
       .limit(CHAT_PAGE_SIZE);
+    // Another chat is open now (MNO-04): its own opening already reset the "Load earlier" button.
+    if (!isSameThread(activeConvoRef.current, activeConvo)) return;
     const { error } = res;
     const data = res.data?.map(normalizeMessageRow) ?? null;
 
@@ -901,6 +978,8 @@ export function useMessagesData({
     patchConversationForMessage,
     sendMessage,
     retryMessage,
+    discardUnsent,
+    dispatchMessage,
   } = createSendHandlers({
     userId,
     cachedUser,
@@ -914,6 +993,14 @@ export function useMessagesData({
     activeConvoRef,
     loadConversations,
     setActiveConvo,
+  });
+
+  // MNO-05: a send that a refresh or a closed tab cut short a moment ago goes on by itself (never twice: same client_id).
+  const resumed = useRef<string | null>(null);
+  useEffect(() => {
+    if (!resolvedUserId || resumed.current === resolvedUserId) return;
+    resumed.current = resolvedUserId;
+    for (const m of interruptedSends(resolvedUserId)) void dispatchMessage(m);
   });
 
   return {
@@ -948,5 +1035,6 @@ export function useMessagesData({
     checkCounterpartyDeleted,
     sendMessage,
     retryMessage,
+    discardUnsent,
   };
 }

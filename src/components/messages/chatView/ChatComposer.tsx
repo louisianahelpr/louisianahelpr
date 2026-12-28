@@ -6,7 +6,8 @@ import "@/lib/i18n/enMessages";
 import type { Dispatch, SetStateAction } from "react";
 import { Lock, X } from "lucide-react";
 import { ChatQuickReplies } from "./ChatQuickReplies";
-import { RichMessageInput } from "@/components/RichMessageInput";
+import { chatDraftKey } from "./useChatDraft";
+import { RichMessageInput, type SendAttachment } from "@/components/RichMessageInput";
 import { assertWritable } from "@/hooks/useImpersonation";
 import { Link } from "react-router-dom";
 import { hoursUntilThreadCloses, threadClosedCopy } from "@/lib/messagingLockout";
@@ -155,7 +156,7 @@ export function ChatComposer({
   setDraft: Dispatch<SetStateAction<string>>;
   sendMessage: (
     content: string,
-    attachment?: { path: string; mime: string; size: number; duration?: number },
+    attachment?: SendAttachment,
     replyToId?: string | null,
     opts?: { isLocationShare?: boolean },
   ) => Promise<boolean>;
@@ -435,7 +436,7 @@ export function ChatComposer({
               jobId={activeConvo.jobId}
               onSelect={(msg) => setDraft(msg)}
               // Same read-only-impersonation guard the typed-send path runs.
-              onSend={(msg) => { if (!assertWritable()) return; void sendMessage(msg); }}
+              onSend={(msg) => { if (!assertWritable()) return; void sendMessage(msg).then((ok) => { if (!ok) setDraft(msg); }); }}
               audience={activeConvo?.viewerIsPoster ? "poster" : "helper"}
               jobStatus={activeConvo.jobStatus}
               // JOB-537: the job-step chips are for the Helpr hired on this job (not one only offered it), on its day.
@@ -465,7 +466,8 @@ export function ChatComposer({
           // content scan blocked it, the user keeps both their text AND the
           // message they were replying to, so retrying is one tap.
           if (accepted) onCancelReply?.();
-          if (!accepted && content.trim()) setDraft(content);
+          // Raw map numbers from "Send my location" are not something the member typed.
+          if (!accepted && content.trim() && !opts?.isLocationShare) setDraft(content);
         }}
         onTyping={broadcastTyping}
         // A team thread is text only: attachment storage paths are job-scoped
@@ -473,6 +475,8 @@ export function ChatComposer({
         textOnly={!!activeConvo.teamThread}
         jobId={activeConvo.jobId}
         senderId={userId || undefined}
+        boxKey={chatDraftKey(userId, activeConvo.jobId, activeConvo.otherUserId)}
+        recipientName={activeConvo.otherUserName}
       />
     </div>
   );

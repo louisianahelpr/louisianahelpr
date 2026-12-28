@@ -10,7 +10,7 @@ import { resolveFirstUnreadTargetId } from "./chatViewHelpers";
  * conversation change, the keyboard-open re-anchor, the pull-to-refresh
  * wiring, and the merged thread ref. Extracted verbatim from ChatView.
  */
-/** How long a caught-up thread is held on its newest message while it lays out (#142). */
+/** How long an opened thread is held where it opened (its newest message, or its first unread) while it lays out (#142, MNO-02). */
 const LANDING_MS = 1200;
 
 export function useChatScroll({
@@ -75,6 +75,8 @@ export function useChatScroll({
       initialUnreadCountRef.current,
     );
   }
+  /** The position read above, run again when the layout moves without a scroll (MNO-02). */
+  const rereadRef = useRef<() => void>(() => {});
   // Tracks whether the first-unread message is currently scrolled off
   // screen (above the viewport). Drives the "Jump to new messages" chip.
   const [firstUnreadOffscreen, setFirstUnreadOffscreen] = useState(false);
@@ -113,7 +115,11 @@ export function useChatScroll({
     if (!el) return;
     const onScroll = () => {
       const distFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-      setShowJumpToBottom(distFromBottom > 120);
+      // MNO-02: also when the newest message is not wholly in view, however short the way down is.
+      const all = el.querySelectorAll<HTMLElement>("[data-msg-id]");
+      const newest = all[all.length - 1];
+      const newestCut = !!newest && newest.getBoundingClientRect().bottom > el.getBoundingClientRect().bottom + 8;
+      setShowJumpToBottom(distFromBottom > 120 || newestCut);
       nearBottomRef.current = distFromBottom <= 120;
       const firstUnreadId = initialFirstUnreadIdRef.current;
       if (firstUnreadId) {
@@ -137,6 +143,7 @@ export function useChatScroll({
     // a scroll event first (e.g. when the conversation opens scrolled at
     // the top by an external anchor).
     onScroll();
+    rereadRef.current = onScroll;
     return () => el.removeEventListener("scroll", onScroll);
   }, [messages.length]);
 
@@ -168,11 +175,15 @@ export function useChatScroll({
      this would burn its one shot doing nothing. Pinned by
      useChatScroll.unreadLanding.test.tsx, which renders in that same order.
 
-     It re-applies for a few frames because it has to beat `openConvo`'s
-     double-rAF `scrollToBottom()`, which is scheduled before this effect
-     runs and would otherwise land last and win. Same shape as the
-     keyboard re-anchor below, and equally a no-op on frames where nothing
-     moved. `openConvo` itself is untouched. */
+     MNO-02 (messages audit 12-27): it was re-applied for 4 frames only, which beats `openConvo`'s double-rAF
+     `scrollToBottom()` but not the layout: the job card and the safety note get their height after that, and the chat
+     stayed 120-206px short, its one new message under the box, marked read. The landing hold below now keeps
+     re-applying it (LANDING_MS, until the reader touches anything), as it does for a caught-up chat. */
+  const toFirstUnread = () => {
+    scrollContainerRef.current
+      ?.querySelector<HTMLElement>(`[data-msg-id="${initialFirstUnreadIdRef.current}"]`)
+      ?.scrollIntoView({ behavior: "auto", block: "start" });
+  };
   const unreadLandingKeyRef = useRef<string | null>(null);
   useEffect(() => {
     const convoKey = `${activeConvo.jobId}|${activeConvo.otherUserId}`;
@@ -183,21 +194,7 @@ export function useChatScroll({
     const targetId = initialFirstUnreadIdRef.current;
     if (!targetId || initialUnreadCountRef.current <= 0) return;
 
-    let raf = 0;
-    let frames = 0;
-    const land = () => {
-      const el = scrollContainerRef.current;
-      const node = el?.querySelector<HTMLElement>(
-        `[data-msg-id="${targetId}"]`,
-      );
-      if (node) node.scrollIntoView({ behavior: "auto", block: "start" });
-      // 4 frames clears the double rAF with room to spare; short enough that
-      // a reader who scrolls immediately is not fought for long.
-      if (++frames < 4) raf = requestAnimationFrame(land);
-    };
-    land();
-    raf = requestAnimationFrame(land);
-    return () => cancelAnimationFrame(raf);
+    toFirstUnread();
   }, [activeConvo.jobId, activeConvo.otherUserId, messages.length]);
 
   /* STAY ON THE NEWEST MESSAGE WHILE THE CHAT LAYS OUT (audit 1122 #142, measured: a 131-message thread with no
@@ -207,9 +204,9 @@ export function useChatScroll({
      it) have their height; the thread then shrinks or grows and the animation ends short of the bottom.
      - Landing: for LANDING_MS after a caught-up thread's first page arrives, every frame pins it to the bottom (an
        instant scroll also ends the stale smooth one), until the reader touches, wheels, clicks (a scrollbar drag) or presses a key.
+     - Landing on a first unread message: the same hold, on that message (MNO-02). A short chat clamps to its bottom.
      - After that, while nearBottomRef says "parked at the bottom", every size change of the thread or of its content
-       re-pins it (no scroll event fires for those). A reader scrolled up (more than 120px) is never pulled down, and a
-       thread that opened on its first unread message keeps that landing. */
+       re-pins it (no scroll event fires for those). A reader scrolled up (more than 120px) is never pulled down. */
   const landingKeyRef = useRef<string | null>(null);
   const landingUntilRef = useRef(0);
   useEffect(() => {
@@ -218,13 +215,13 @@ export function useChatScroll({
     const convoKey = `${activeConvo.jobId}|${activeConvo.otherUserId}`;
     if (messages.length > 0 && landingKeyRef.current !== convoKey) {
       landingKeyRef.current = convoKey;
-      landingUntilRef.current = initialFirstUnreadIdRef.current ? 0 : performance.now() + LANDING_MS;
+      landingUntilRef.current = performance.now() + LANDING_MS;
     }
     const landing = () => performance.now() < landingUntilRef.current;
     const pin = () => {
-      if (initialFirstUnreadIdRef.current) return;
-      if (!landing() && !nearBottomRef.current) return;
-      el.scrollTop = el.scrollHeight;
+      if (landing() && initialFirstUnreadIdRef.current && initialUnreadCountRef.current > 0) toFirstUnread();
+      else if (landing() || nearBottomRef.current) el.scrollTop = el.scrollHeight;
+      rereadRef.current();
     };
     const stopLanding = () => { landingUntilRef.current = 0; };
     el.addEventListener("wheel", stopLanding, { passive: true });

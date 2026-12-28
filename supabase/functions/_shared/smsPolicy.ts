@@ -89,11 +89,11 @@ const SMS_FIXED_LINKS = new Set(["/shops/dashboard", "/declutter?tab=buying", "/
 export function smsLinkPath(kind: SmsKind, jobId: unknown, link?: unknown): string {
   if (kind === "message") return "/messages";
   if (kind === "money_problem") return "/profile?tab=earnings";
-  // MSG-10: the job's own page has the pay button. My Posts leaves out a job whose payment failed.
-  if (kind === "payment_problem") {
-    return typeof jobId === "string" && UUID_RE.test(jobId) ? `/jobs/${jobId.toLowerCase()}` : "/posts";
-  }
-  if (typeof jobId === "string" && UUID_RE.test(jobId)) return `/jobs?job=${jobId.toLowerCase()}`;
+  // MNO-06 (messages audit 12-27): the job's own page, which works for both sides. /jobs?job= opened the Helpr's Working
+  // list first, so a poster looked at an empty page for up to 6 seconds before their job came up.
+  // MSG-10: it has the pay button too, and My Posts leaves out a job whose payment failed.
+  if (typeof jobId === "string" && UUID_RE.test(jobId)) return `/jobs/${jobId.toLowerCase()}`;
+  if (kind === "payment_problem") return "/posts";
   // SHO-474: a shop's "answer the new order" reminder opens the shop's order list. DEC-457: a Declutter reminder opens
   // the member's own Buying or Selling tab, not Browse.
   if (kind === "needs_you" && typeof link === "string" && SMS_FIXED_LINKS.has(link)) return link;

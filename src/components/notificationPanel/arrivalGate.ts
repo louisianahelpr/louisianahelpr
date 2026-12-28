@@ -1,6 +1,7 @@
 import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { isInQuietHours } from "@/lib/quietHours";
+import { teamThreadKey } from "@/lib/teamThread";
 import { categoryAllows, loadArrivalLookups, resetArrivalCategory } from "./arrivalCategory";
 import type { Notification } from "./types";
 
@@ -59,11 +60,15 @@ async function loadPrefs(userId: string): Promise<ArrivalPrefs | null> {
   return prefs;
 }
 
-function isOpenChatLink(link: string | null): boolean {
+/** Is this the link of the chat on screen? The phone's push listener asks too (nativePush.ts, MNO-27). */
+export function isOpenChatLink(link: string | null): boolean {
   if (!openChat || !link) return false;
   const q = link.indexOf("?");
   if (q < 0) return false;
   const params = new URLSearchParams(link.slice(q + 1));
+  // A support chat is one chat whichever staff member wrote.
+  const teamThread = params.get("teamThread");
+  if (teamThread) return openChat.jobId === teamThreadKey(teamThread);
   return params.get("jobId") === openChat.jobId && params.get("userId") === openChat.otherUserId;
 }
 

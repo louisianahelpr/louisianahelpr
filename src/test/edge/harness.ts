@@ -550,7 +550,7 @@ function rewriteExternalImports(src: string): string {
   // so the REAL modules serve (cardHold.ts itself is walked: SHARED_WALKED, it
   // imports slack-alerts).
   out = out.replace(
-    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/(cardHoldCopy|listedPaymentStatus|cardHoldPlan)\.ts["'];?/g,
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/(cardHoldCopy|listedPaymentStatus|cardHoldPlan|lastPickReminder)\.ts["'];?/g,
     `import {$1} from "../../../supabase/functions/_shared/$2.ts";`,
   );
   // JOB-106: `_shared/boostEligibility.ts` imports only pure modules (cancellationFee, listedPaymentStatus,

@@ -1,7 +1,8 @@
 /**
  * Chat text wraps and our own links can be tapped (list #23, Messages audit L1, L2).
  *
- * @mutate src/components/messages/MessageText.tsx | <p className="[overflow-wrap:anywhere]">{parts}</p> | <p>{parts}</p>
+ * @mutate src/components/messages/MessageText.tsx | <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{parts}</p> | <p className="whitespace-pre-wrap">{parts}</p>
+ * @mutate src/components/messages/MessageText.tsx | <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{parts}</p> | <p className="[overflow-wrap:anywhere]">{parts}</p>
  * @mutate src/components/messages/MessageText.tsx |     if (url.hostname !== "louisianahelpr.com" && url.hostname !== "www.louisianahelpr.com") return null; |
  * @mutate src/components/messages/MessageBubble.tsx |   return <MessageText text={content} />; |   return <p>{content}</p>;
  */
@@ -19,6 +20,14 @@ describe("MessageText", () => {
   it("a long unbroken word wraps inside the bubble", () => {
     const { container } = show("x".repeat(300));
     expect(container.querySelector("p")?.className).toContain("[overflow-wrap:anywhere]");
+  });
+
+  it("MNO-21: a list keeps its lines, and markup in it stays plain text", () => {
+    const { container } = show("Here is the list:\n1. Rake the front\n<b>2.</b> Bag the leaves");
+    const p = container.querySelector("p")!;
+    expect(p.className).toContain("whitespace-pre-wrap");
+    expect(p.textContent).toBe("Here is the list:\n1. Rake the front\n<b>2.</b> Bag the leaves");
+    expect(p.querySelector("b")).toBeNull();
   });
 
   it("our own link is tappable and stays in the app, without the sentence's full stop", () => {

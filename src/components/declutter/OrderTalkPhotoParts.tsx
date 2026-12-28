@@ -10,9 +10,8 @@
  */
 import { useEffect, useId, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Camera, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { AddPhotoTile } from "@/components/ui/AddPhotoTile";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { handoverPhotoUrl } from "@/lib/declutter/handover";
 import { FallbackImg } from "./FallbackImg";
@@ -25,11 +24,11 @@ export function OrderTalkPhotoPicker({ file, onChange, disabled = false }: { fil
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
   return (
-    <div data-order-talk-photo-picker="">
+    <div className="shrink-0" data-order-talk-photo-picker="">
       <HiddenFileInput id={id} accept="image/*" tabIndex={-1} disabled={disabled}
         onChange={(e) => { const f = e.target.files?.[0]; if (f && f.type.startsWith("image/")) onChange(f); e.target.value = ""; }} />
       {preview ? (
-        <div className="relative h-20 w-20">
+        <div className="relative h-14 w-14">
           <FallbackImg src={preview} alt={wl("cp.ot.photoToSend", "Photo to send")} className="h-full w-full rounded-xl bg-photo-empty object-cover" />
           <Button type="button" variant="ghost" size="iconCompact" aria-label={wl("cp.ot.removePhoto", "Remove photo")} disabled={disabled}
             className="absolute -right-2 -top-2 [&_svg]:size-4" onClick={() => onChange(null)}>
@@ -39,11 +38,11 @@ export function OrderTalkPhotoPicker({ file, onChange, disabled = false }: { fil
           </Button>
         </div>
       ) : (
-        <AddPhotoTile disabled={disabled} onClick={() => document.getElementById(id)?.click()}
-          className="gap-1 text-ds-12 font-semibold text-[hsl(var(--bark))] dark:text-foreground">
-          <Camera className="h-5 w-5" aria-hidden />
-          {wl("cp.ot.addPhoto", "Add a photo")}
-        </AddPhotoTile>
+        // MNO-15 (messages audit 12-27): the job chat's + beside the box; as a tile it took the room of two messages.
+        <Button type="button" variant="ghost" size="iconCompact" disabled={disabled} onClick={() => document.getElementById(id)?.click()}
+          className="rounded-full liquid-glass glass-press" aria-label={wl("cp.ot.addPhoto", "Add a photo")} title={wl("cp.ot.addPhoto", "Add a photo")}>
+          <Plus className="h-5 w-5" aria-hidden />
+        </Button>
       )}
     </div>
   );

@@ -10,6 +10,10 @@
  * @mutate supabase/functions/_shared/email-templates/notification.tsx | <BrandButton href={actionUrl} label={actionLabel ?? w.open} widthPx={230} /> | <BrandButton href={actionUrl} label="View Details" widthPx={230} />
  * @mutate supabase/functions/send-notification-email/index.ts | notificationActionLabel(link, englishTitle), lang), | notificationActionLabel(link), lang),
  *
+ * MNO-28 (messages audit 12-27)
+ * @mutate supabase/functions/_shared/email-templates/notificationAction.ts |   if (path === "/jobs" && /[?&]tab=browse\b/.test(link ?? "")) return "See open jobs"; |
+ * @mutate supabase/functions/_shared/email-templates/notificationAction.ts |   "Your listing came down": "See your listing", |
+ *
  * F174 F175 F180 (owner's message review 11-09): a notice that asks for one action names it on the button.
  * @mutate supabase/functions/_shared/email-templates/notificationAction.ts |   "Still on for tomorrow?": "Confirm I'm still on", |
  * @mutate supabase/functions/_shared/email-templates/notificationAction.ts |   if (byTitle) return byTitle; |
@@ -29,7 +33,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { blankComments } from "./helpers/blankNonCode";
-import { NOTICE_SIGNOFF, keepNumberUnitsTogether, notificationActionLabel } from "../../supabase/functions/_shared/email-templates/notificationAction";
+import { NOTICE_SIGNOFF, actionLabelInLanguage, keepNumberUnitsTogether, notificationActionLabel } from "../../supabase/functions/_shared/email-templates/notificationAction";
 
 const read = (p: string) => blankComments(readFileSync(join(process.cwd(), p), "utf8"));
 
@@ -74,6 +78,24 @@ describe("the notice email names its action and signs off as Louisiana Helpr (AU
     for (const [link, title, label] of byTitle) expect(notificationActionLabel(link, title), title).toBe(label);
     expect(notificationActionLabel("/declutter?tab=selling&order_talk=1")).toBe("Read the message");
     expect(notificationActionLabel("/declutter?tab=buying&talk=1")).toBe("Read the message");
+  });
+
+  it("MNO-28: the list of jobs, a listing and the posting form are each named, in both languages", () => {
+    const want: [string, string, string][] = [
+      ["/jobs?tab=browse&q=mow", "Not picked this time", "See open jobs"],
+      ["/jobs?tab=browse", "This job was filled", "See open jobs"],
+      ["/declutter?tab=selling", "Your listing wasn't approved", "See your listing"],
+      ["/declutter?tab=selling", "Your listing came down", "See your listing"],
+      ["/declutter?tab=selling", "Your listing is waiting for a check", "See your listing"],
+      ["/post-job?finish=1", "Finish posting your job", "Finish posting"],
+      ["/post-job?rebook=1", "Your job expired", "Post it again"],
+    ];
+    for (const [link, title, label] of want) {
+      expect(notificationActionLabel(link, title), title).toBe(label);
+      expect(actionLabelInLanguage(label, "es"), label).not.toBe(label);
+    }
+    // One job's own link still says so.
+    expect(notificationActionLabel("/jobs?job=1&tab=working")).toBe("See the job");
   });
 
   it("the template draws that label and the site's name; the sender passes the label from the notice's link", () => {

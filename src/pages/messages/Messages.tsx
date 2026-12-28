@@ -7,7 +7,7 @@ import { BlockUserDialog, type BlockTarget } from "@/components/BlockUserDialog"
 import { hapticHeavy, hapticSuccess, hapticError } from "@/lib/haptics";
 import { MESSAGE_MAX_LENGTH } from "@/lib/messageLimits";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
-import { DeleteMessageConfirm } from "./DeleteMessageConfirm";
+import { DeleteMessageConfirm, UNSENT_ID } from "./DeleteMessageConfirm";
 import { toast } from "sonner";
 import ReportDialog from "@/components/ReportDialog";
 import { useChatPresence } from "@/hooks/useChatPresence";
@@ -18,12 +18,13 @@ import { withInbox } from "@/components/inbox/withInbox";
 import { archiveConversation } from "@/lib/archivedConversations";
 import { useDeleteForMe } from "./useDeleteForMe";
 import { ChatOpeningPane } from "@/components/messages/chatView/ChatOpeningPane";
-import type { Conversation } from "@/components/messages/types";
+import type { Conversation, Message } from "@/components/messages/types";
 import { ChatView } from "@/components/messages/ChatView";
+import { chatDraftKey } from "@/components/messages/chatView/useChatDraft";
+import { dropUnsentChats } from "./messagesData/unsent";
 import { ConversationList } from "@/components/messages/ConversationList";
 import { SectionBoundary } from "@/components/SectionBoundary";
 import { wordInLang } from "@/lib/i18n/inLang";
-
 import {
   MESSAGES_LIST_PATH,
   THREAD_OPEN_STATE,
@@ -31,7 +32,7 @@ import {
   isThreadOpenEntry,
 } from "./constants";
 import { useMessagesData } from "./useMessagesData";
-import { useMessagesDeepLink } from "./useMessagesDeepLink";
+import { useLinkTurn, useMessagesDeepLink } from "./useMessagesDeepLink";
 import { useMessagesRealtime } from "./useMessagesRealtime";
 import { useThreadMuteActions } from "./useThreadMuteActions";
 import { useMessageSections } from "./useMessageSections";
@@ -49,6 +50,7 @@ const Messages = () => {
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const { resumedThread, deepLinkJobId, deepLinkUserId, deepLinkTeamUserId } = useMessagesDeepLink(searchParams);
+  const { linkTurn, freshLink } = useLinkTurn(searchParams);
   // The URL's "a thread is open" flag — MobileNav hides the entire bottom
   // dock while it is set. See the contract on chatOpenPath in
   // ./messages/constants; the effect below is what keeps it honest.
@@ -117,13 +119,13 @@ const Messages = () => {
     applyJobStatusAnnouncement,
     checkCounterpartyDeleted,
     sendMessage,
-    retryMessage,
+    retryMessage, discardUnsent,
   } = useMessagesData({
     userId,
     cachedUser,
     deepLinkJobId,
     deepLinkUserId,
-    deepLinkTeamUserId,
+    deepLinkTeamUserId, linkTurn,
     navigate,
     scrollToBottom,
     activeConvoRef,
@@ -189,8 +191,9 @@ const Messages = () => {
   useEffect(() => {
     const wasFlagged = prevThreadFlag.current;
     prevThreadFlag.current = threadFlagInUrl;
-    if (wasFlagged && !threadFlagInUrl) setActiveConvo(null);
-  }, [threadFlagInUrl, setActiveConvo]);
+    // MNO-03: a tapped alert for another chat takes the flag away too, and useMessagesData has just opened that chat.
+    if (wasFlagged && !threadFlagInUrl && !freshLink) setActiveConvo(null);
+  }, [threadFlagInUrl, freshLink, setActiveConvo]);
 
   // Leave the open thread. `openConvo` PUSHED the flagged entry, so the honest
   // close is a history pop — identical to the swipe-back / hardware back, and
@@ -327,6 +330,11 @@ const Messages = () => {
 
   const deleteMessage = async (messageId: string) => {
     hapticHeavy();
+    if (messageId.startsWith(UNSENT_ID)) { // MNO-05: it only ever was on this phone
+      discardUnsent(messageId.slice(UNSENT_ID.length));
+      setDeleteMessageConfirm(null);
+      return;
+    }
     // The attachment goes FIRST: storage RLS only lets the sender remove it
     // while a message row still names the object, and after the row delete
     // nothing names it at all (2026-09-14 storage audit). Never blocks the
@@ -346,12 +354,12 @@ const Messages = () => {
       toast.error(error && /message_locked/.test(error.message) ? t("msg.lockedDelete") : t("msg.deleteFailed"));
     } else {
       const remaining = messages.filter((m) => m.id !== messageId);
-      setMessages(remaining);
+      setMessages((now) => now.filter((m) => m.id !== messageId)); // MNO-04: never this chat's list over one opened since
       // If the deleted row was the thread's latest, the inbox row would
       // keep previewing the deleted text — re-derive the preview from
       // what's left (empty preview when nothing human remains).
       if (activeConvo) {
-        const lastReal = [...remaining].reverse().find((m) => !m.is_system);
+        const lastReal = [...remaining].reverse().find((m) => !m.is_system && !m.sendStatus);
         setConversations((prev) =>
           prev.map((c) =>
             c.jobId === activeConvo.jobId && c.otherUserId === activeConvo.otherUserId
@@ -397,14 +405,15 @@ const Messages = () => {
       return;
     }
     const editedAt = data[0].edited_at ?? new Date().toISOString();
-    const updated = messages.map((m) =>
+    const edit = (list: Message[]) => list.map((m) =>
       m.id === messageId ? { ...m, content: trimmed, edited_at: editedAt, flagged_hidden: data[0].flagged_hidden ?? m.flagged_hidden } : m,
     );
-    setMessages(updated);
+    const updated = edit(messages);
+    setMessages(edit); // MNO-04, as in deleteMessage
     // Mirror deleteMessage: only the thread's latest real message drives
     // the inbox preview, so re-derive it the same way.
     if (activeConvo) {
-      const lastReal = [...updated].reverse().find((m) => !m.is_system);
+      const lastReal = [...updated].reverse().find((m) => !m.is_system && !m.sendStatus);
       if (lastReal?.id === messageId) {
         setConversations((prev) =>
           prev.map((c) =>
@@ -453,6 +462,7 @@ const Messages = () => {
 
   const chatEl = activeConvo ? (
     <ChatView
+      key={chatDraftKey(userId, activeConvo.jobId, activeConvo.otherUserId)} // MNO-01: each chat has its own box, menus and scroll place
       activeConvo={activeConvo}
       onCloseThread={closeThread}
       keyboardInset={keyboardInset}
@@ -521,8 +531,8 @@ const Messages = () => {
           onBlocked={() => {
             // Drop the conversation locally and exit chat view
             setConversations((prev) => prev.filter((c) => c.otherUserId !== blockTarget.id));
-            // Same single exit as the back button — never hand-roll the
-            // close, or the `?chat=1` flag outlives the thread again.
+            if (userId) dropUnsentChats(userId, (c) => c.otherUserId === blockTarget.id); // F3: or an unsent message brings the row back
+            // The same single exit as the back button, or the `?chat=1` flag outlives the thread again.
             if (activeConvo?.otherUserId === blockTarget.id) closeThread();
           }}
           // Block-and-report combo: after the block succeeds, open the multi-step Report dialog so the trust team

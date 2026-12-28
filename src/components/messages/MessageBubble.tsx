@@ -6,6 +6,7 @@ import "@/lib/i18n/enScreens";
 import { Loader2, RotateCw, MapPin, MoreHorizontal } from "lucide-react";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { MessageAttachment } from "@/components/MessageAttachment";
+import { UnsentAttachment } from "./UnsentAttachment";
 import { MessageText } from "./MessageText";
 import { ReadReceipt } from "@/components/ChatPresence";
 import { useLongPress } from "@/hooks/useLongPress";
@@ -64,6 +65,10 @@ const renderMessageContent = (
  * row can own a `useLongPress` (hooks can't run inside a map) — a long
  * press opens the shared MessageActionSheet via `onLongPress`.
  */
+/** Why the server refused it, or that its photo is no longer on this phone (MNO-23). */
+const whyNotSent = (m: Message, otherwise: string): string =>
+  m.failReason === "file_gone" ? t("msg.unsent.fileGone") : m.failReason ? REFUSAL_BUBBLE_LABEL[m.failReason] : otherwise;
+
 /** JOB-603: "Hank" from the thread's "Hank H."; the house word when the name is missing. */
 const firstNameOf = (name: string | null | undefined): string => name?.trim().split(/\s+/)[0] || t("msg.hidden.them");
 
@@ -80,6 +85,7 @@ export function MessageBubble({
   activeConvo,
   retryMessage,
   setLightboxPhoto,
+  onDelete,
   onLongPress,
 }: {
   m: Message;
@@ -108,7 +114,7 @@ export function MessageBubble({
   activeConvo: Conversation;
   retryMessage: (clientId: string) => void;
   setLightboxPhoto: (url: string | null) => void;
-  /** Kept in the props shape for the thread map; the bubble itself has no delete control (F427). */
+  /** A SENT message has no delete control here (F427: it is in the long-press sheet); an unsent one does. */
   onDelete?: (id: string) => void;
   onLongPress: (m: Message) => void;
 }) {
@@ -185,6 +191,9 @@ export function MessageBubble({
             duration={m.attachment_duration}
             mine={mine}
           />
+        )}
+        {!m.attachment_url && m.attachment_mime && m.sendStatus && m.clientId && (
+          <UnsentAttachment userId={m.sender_id} clientId={m.clientId} mime={m.attachment_mime} duration={m.attachment_duration} />
         )}
         {/* Quoted parent — inside the bubble and above the content, so the
             reply reads as one unit rather than two stacked messages. Clamped
@@ -320,11 +329,11 @@ export function MessageBubble({
             title={t("chat.retry")}
           >
             <RotateCw className="w-2.5 h-2.5" />
-            {m.failReason ? REFUSAL_BUBBLE_LABEL[m.failReason] : t("msg.notSentRetry")}
+            {whyNotSent(m, t("msg.notSentRetry"))}
           </InlineTextButton>
         ) : isRefused ? (
           <span className="text-destructive-ink font-medium">
-            {m.failReason ? REFUSAL_BUBBLE_LABEL[m.failReason] : t("msg.notSentClosed")}
+            {whyNotSent(m, t("msg.notSentClosed"))}
           </span>
         ) : mine && m.flagged_hidden ? (
           // JOB-603: hidden by the server's scan, so never "Delivered" or a bare time.
@@ -369,6 +378,12 @@ export function MessageBubble({
                 Delete is in the long-press MessageActionSheet (onDelete there,
                 same "Delete this message?" confirm), as iMessage and WhatsApp. */}
           </>
+        )}
+        {/* MNO-05: an unsent message stays until it is sent or taken away here (the page asks first). */}
+        {(isFailed || isRefused) && onDelete && (
+          <InlineTextButton onClick={() => onDelete(m.id)} className="mr-4 font-medium" aria-label={t("msg.unsent.delete")}>
+            {t("msg.delete")}
+          </InlineTextButton>
         )}
       </div>
     </div>

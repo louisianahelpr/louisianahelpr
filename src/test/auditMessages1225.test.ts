@@ -18,7 +18,7 @@
  * @mutate supabase/migrations/20261226052718_backout_email_says_what_is_true.sql | WHEN 'late' THEN 'Offer declined: pick a new date' | WHEN 'late' THEN 'Offer declined'
  * @mutate supabase/migrations/20261226052722_declutter_answer_reminders_bundles_only.sql | UPDATE public.declutter_bundle_requests b SET reminded_at = now() | UPDATE public.declutter_offers b SET reminded_at = now()
  * @mutate supabase/migrations/20261226052720_must_act_notices_are_emailed.sql |           AND j.is_group_job IS NOT TRUE\n | \n
- * @mutate supabase/functions/_shared/smsPolicy.ts |   if (kind === "payment_problem") { |   if (false) {
+ * @mutate supabase/functions/_shared/smsPolicy.ts |   if (kind === "payment_problem") return "/posts"; |   if (false) return "/posts";
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -154,6 +154,7 @@ describe("one event, one message, and it is true (audit 12-25)", () => {
     expect(body("sms_claim_due")).toContain("r.kind NOT IN ('money_problem', 'payment_problem')");
     const job = "3f1b2c4d-0000-4000-8000-00000000000a";
     expect(smsLinkPath("payment_problem", job)).toBe(`/jobs/${job}`);
+    expect(smsLinkPath("payment_problem", null)).toBe("/posts");
   });
 
   it("MON-05: the crew loop asks for a live transfer and no payout notice since it", () => {

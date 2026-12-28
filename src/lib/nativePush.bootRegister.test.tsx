@@ -41,6 +41,7 @@
 // @mutate src/lib/nativePush.ts | if (isActive) void syncNativeRegistration("resume"); | void isActive;
 // @mutate src/lib/nativePush.ts | if (event === "SIGNED_IN") void syncNativeRegistration("signin"); | void event;
 // @mutate src/lib/nativePush.ts | track("push_token_buffered", { platform }); | void platform;
+// @mutate src/lib/nativePush.ts |             if (gate?.isOpenChatLink(link as string)) return; |             void gate;
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act, waitFor } from "@testing-library/react";
 import { MemoryRouter, useNavigate } from "react-router-dom";
@@ -95,7 +96,8 @@ vi.mock("@capacitor/app", () => ({
   },
 }));
 
-vi.mock("@capacitor/browser", () => ({ Browser: { close: vi.fn() } }));
+vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }) }));
+vi.mock("@capacitor/browser",() => ({ Browser: { close: vi.fn() } }));
 
 vi.mock("@/integrations/supabase/client", () => {
   const deleteChain = {
@@ -200,6 +202,29 @@ describe("useNativePushSetup — cold launch that redirects away from /", () => 
     // Inventory floor: registration, registrationError, pushNotificationReceived,
     // pushNotificationActionPerformed — all four attached, not a subset.
     expect(Object.keys(pushListeners).length).toBeGreaterThan(3);
+  });
+});
+
+describe("a push for the chat being read (MNO-27)", () => {
+  // Messages audit 12-27: seen in the simulated iPhone app, the pop-up covered the very message it was about.
+  it("drops no pop-up over that chat; any other chat, and any other notice, still does", async () => {
+    await bootAtRootWithLaunchRedirect();
+    await waitFor(() => expect(pushListeners.pushNotificationReceived).toBeTypeOf("function"));
+    const { setOpenChat } = await import("@/components/notificationPanel/arrivalGate");
+    const { toast } = await import("sonner");
+    const shown = async (link: string) => {
+      vi.mocked(toast).mockClear();
+      await act(async () => { await pushListeners.pushNotificationReceived({ title: "Marie B.", body: "Here", data: { link } }); });
+      return vi.mocked(toast).mock.calls.length;
+    };
+    const close = setOpenChat({ jobId: "j1", otherUserId: "marie" });
+    expect(await shown("/messages?jobId=j1&userId=marie")).toBe(0);
+    expect(await shown("/messages?jobId=j1&userId=bo")).toBe(1);
+    expect(await shown("/jobs?job=j1")).toBe(1);
+    close();
+    expect(await shown("/messages?jobId=j1&userId=marie")).toBe(1);
+    setOpenChat({ jobId: "team:me", otherUserId: "staff-1" });
+    expect(await shown("/messages?teamThread=me&userId=staff-2")).toBe(0);
   });
 });
 

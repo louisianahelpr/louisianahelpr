@@ -312,7 +312,9 @@ describe("every pop-up title is sentence case", () => {
     // "Let this member back in?" and "Close this report as handled?" beside "Dismiss this report?".
     // 316 (jobs-post audit, 12-28): +1 "Cancel this request?" on the poster's quote page (JPO-21).
     // 317 (Shops audit, 12-28): +1 "Remove this photo?", the check before an item's photo is taken off (sed.removePhotoTitle).
-    expect(all.length).toBe(317);
+    // 321 (messages audit, 2026-12-28): +4 "Send {name} your location?", "Send them your location?",
+    // "Delete this message?" (one never sent) and "Block this person?" (the Declutter chats).
+    expect(all.length).toBe(321);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

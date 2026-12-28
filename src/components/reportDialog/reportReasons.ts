@@ -1,6 +1,6 @@
 
 // Moved out of ReportDialog.tsx unchanged (component-size ratchet, Q806).
-export type ReportedType = "job" | "message" | "user" | "review" | "application" | "declutter_item" | "declutter_wanted" | "declutter_question" | "declutter_answer" | "declutter_review" | "shop" | "shop_item" | "shop_talk_message" | "shop_custom_request" | "home_listing" | "home_talk_message" | "shop_review";
+export type ReportedType = "job" | "message" | "user" | "review" | "application" | "declutter_item" | "declutter_wanted" | "declutter_question" | "declutter_answer" | "declutter_review" | "declutter_talk_message" | "shop" | "shop_item" | "shop_talk_message" | "shop_custom_request" | "home_listing" | "home_talk_message" | "shop_review";
 
 interface Reason {
   label: string;
@@ -130,6 +130,15 @@ export const REASONS: Record<ReportedType, readonly Reason[]> = {
     { label: "Shares contact info" },
     { label: "Something else" },
   ],
+  // MNO-16: a message in a Declutter order, pickup or delivery chat.
+  declutter_talk_message: [
+    { label: "Spam or scam" },
+    { label: "Harassment or abuse" },
+    { label: "Threats or violence" },
+    { label: "Inappropriate content" },
+    { label: "Payment requested off Helpr" },
+    { label: "Something else" },
+  ],
   // Q1947: a message in a shop chat (Messages -> Shops, or the chat on a shop's page or order card).
   shop_talk_message: [
     { label: "Spam or scam" },
@@ -192,6 +201,7 @@ export const REPORTED_NOUN: Record<ReportedType, string> = {
   shop: "Shop",
   shop_item: "Item",
   shop_talk_message: "Message",
+  declutter_talk_message: "Message",
   shop_custom_request: "Request",
   home_listing: "Listing",
   home_talk_message: "Message",
@@ -217,6 +227,7 @@ export const REASON_PROMPT: Record<ReportedType, string> = {
   shop: "What's wrong with this shop?",
   shop_item: "What's wrong with this item?",
   shop_talk_message: "What's wrong with this message?",
+  declutter_talk_message: "What's wrong with this message?",
   shop_custom_request: "What's wrong with this request?",
   home_listing: "What's wrong with this listing?",
   home_talk_message: "What's wrong with this message?",

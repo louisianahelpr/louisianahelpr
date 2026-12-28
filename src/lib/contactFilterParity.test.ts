@@ -269,16 +269,17 @@ describe("location share pattern: one definition", () => {
 });
 
 describe("location shares never read as a phone number on the server (docs/OPEN.md queue #1 residual, 2026-09-15)", () => {
-  // RichMessageInput sends bare "📍 Location: <lat>,<lng>" (never a URL —
+  // useShareLocation.tsx (RichMessageInput) sends bare "📍 Location: <lat>,<lng>" (never a URL —
   // MessageBubble builds the maps.google.com link at render time) with the
   // client scan skipped by `isLocationShare`; contact_leak_reason still
   // scans every inserted message regardless, which is what this guards.
-  const SRC = readFileSync(resolve(process.cwd(), "src/components/RichMessageInput.tsx"), "utf8");
+  const SRC = readFileSync(resolve(process.cwd(), "src/components/richMessageInput/useShareLocation.tsx"), "utf8");
 
   it("every location share in RichMessageInput is the bare lat,lng shape, rounded to 6 decimals", () => {
     const shares = [...SRC.matchAll(/📍 Location: (\$\{[^`]+?\})`/g)].map((m) => m[1]);
-    expect(shares.length, "no location share found in RichMessageInput.tsx — this guard is blind").toBeGreaterThanOrEqual(2);
-    for (const s of shares) expect(s).toBe("${latitude.toFixed(6)},${longitude.toFixed(6)}");
+    expect(shares.length, "no location share found in useShareLocation.tsx — this guard is blind").toBeGreaterThanOrEqual(1);
+    for (const s of shares) expect(s).toBe("${spot.lat},${spot.lng}");
+    expect(SRC).toContain("return { lat: coords.latitude.toFixed(6), lng: coords.longitude.toFixed(6) };");
     // Never the old URL-wrapped shape — that is exactly what let a 3-digit
     // longitude's digit tail line up with the phone rule.
     expect(SRC).not.toMatch(/📍 Location: https:\/\//);

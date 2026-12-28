@@ -10,6 +10,7 @@ import { hydrateReportedQuestions, isQuestionReport, questionAuthor, questionSho
 import { hydrateReportedShops, isShopReport, reportedShopFor, shopSubject } from "@/components/admin/adminReports/reportedShops";
 import { hydrateReportedHomes, homeSubject, HOME_LISTING_REPORT, HOME_TALK_MESSAGE_REPORT } from "@/components/admin/adminReports/reportedHomes";
 import { hydrateReportedJobWords, isJobWordsReport, jobWordsSubject } from "@/components/admin/adminReports/reportedJobWords";
+import { DECLUTTER_TALK_REPORT, hydrateReportedTalkMessages, talkMessageSubject } from "@/components/admin/adminReports/reportedTalkMessages";
 import type { Report } from "@/components/admin/adminReports/reportType";
 import { fetchSeedUserIds, mentionsTestMarker } from "@/components/admin/seedRows";
 
@@ -52,10 +53,10 @@ export async function fetchReports(filter: ReportQueueFilter): Promise<Report[]>
   // fallback exists to distinguish — gone vs. unreadable — were both wrong
   // for every job report.
   // Item B: a listing report holds a declutter_items id; its person is the seller (reportedListings.ts).
-  const isUserSubject = (r: Report) => r.reported_type !== "job" && r.reported_type !== "application" && r.reported_type !== LISTING_REPORT && r.reported_type !== WANTED_REPORT && !isQuestionReport(r.reported_type) && !isShopReport(r.reported_type) && r.reported_type !== HOME_LISTING_REPORT && r.reported_type !== HOME_TALK_MESSAGE_REPORT && !isJobWordsReport(r.reported_type);
+  const isUserSubject = (r: Report) => r.reported_type !== DECLUTTER_TALK_REPORT && r.reported_type !== "job" && r.reported_type !== "application" && r.reported_type !== LISTING_REPORT && r.reported_type !== WANTED_REPORT && !isQuestionReport(r.reported_type) && !isShopReport(r.reported_type) && r.reported_type !== HOME_LISTING_REPORT && r.reported_type !== HOME_TALK_MESSAGE_REPORT && !isJobWordsReport(r.reported_type);
   const { listings, failed: listingsFailed } = await hydrateReportedListings(reportRows);
-  const [{ words: jobWords, failed: jobWordsFailed }, { posts: wantedPosts, failed: wantedFailed }, { questions, failed: questionsFailed }, { shops, failed: shopsFailed }, { homes, failed: homesFailed }] =
-    await Promise.all([hydrateReportedJobWords(reportRows), hydrateReportedWanted(reportRows), hydrateReportedQuestions(reportRows), hydrateReportedShops(reportRows), hydrateReportedHomes(reportRows)]);
+  const [{ talkMessages, failed: talkMessagesFailed }, { words: jobWords, failed: jobWordsFailed }, { posts: wantedPosts, failed: wantedFailed }, { questions, failed: questionsFailed }, { shops, failed: shopsFailed }, { homes, failed: homesFailed }] =
+    await Promise.all([hydrateReportedTalkMessages(reportRows), hydrateReportedJobWords(reportRows), hydrateReportedWanted(reportRows), hydrateReportedQuestions(reportRows), hydrateReportedShops(reportRows), hydrateReportedHomes(reportRows)]);
   // Q366: an 'application' report holds an APPLICATION id. The person is
   // its helper and the context is its job; both are read from the row.
   const appIds = [...new Set(reportRows.filter(r => r.reported_type === "application").map(r => r.reported_id))];
@@ -104,6 +105,7 @@ export async function fetchReports(filter: ReportQueueFilter): Promise<Report[]>
       : isQuestionReport(r.reported_type) ? questionAuthor(r.reported_type, questions.get(r.reported_id))
       : isShopReport(r.reported_type) ? reportedShopFor(r, shops)?.owner_id ?? null
       : r.reported_type === HOME_LISTING_REPORT ? homes.get(r.reported_id)?.owner_id ?? null
+      : r.reported_type === DECLUTTER_TALK_REPORT ? talkMessages.get(r.reported_id)?.writer ?? null
       : isJobWordsReport(r.reported_type) ? jobWords.get(r.reported_id)?.author ?? null
       : r.reported_type === "job" ? jobPoster.get(r.reported_id) ?? null
       : isUserSubject(r) ? r.reported_id : null;
@@ -172,6 +174,7 @@ export async function fetchReports(filter: ReportQueueFilter): Promise<Report[]>
       if (isShopReport(r.reported_type)) return shopSubject(r.reported_type, reportedShopFor(r, shops), shopsFailed);
       if (r.reported_type === HOME_LISTING_REPORT) return homeSubject(homes.get(r.reported_id), homesFailed);
       if (r.reported_type === HOME_TALK_MESSAGE_REPORT) return "Homes message";
+      if (r.reported_type === DECLUTTER_TALK_REPORT) return talkMessageSubject(talkMessages.get(r.reported_id), talkMessagesFailed);
       if (isJobWordsReport(r.reported_type)) return jobWordsSubject(r.reported_type, jobWords.get(r.reported_id), jobWordsFailed, nameFor, (id) => (id ? jobTitles.get(id) : undefined));
       return isUserSubject(r) ? nameFor(r.reported_id) : (jobTitles.get(r.reported_id) ?? "Deleted job");
     };
@@ -211,6 +214,7 @@ export async function fetchReports(filter: ReportQueueFilter): Promise<Report[]>
         || (isShopReport(r.reported_type) && reportedShopFor(r, shops)?.is_seed === true)
         // A Homes listing has no is_seed of its own: a test owner's listing is test data.
         || (r.reported_type === HOME_LISTING_REPORT && seedIds.has(homes.get(r.reported_id)?.owner_id ?? ""))
+        || (r.reported_type === DECLUTTER_TALK_REPORT && seedIds.has(talkMessages.get(r.reported_id)?.writer ?? ""))
         || (r.reporter_id !== null && seedIds.has(r.reporter_id))
         || (r.reported_type === "application"
           && (seedIds.has(appHelper.get(r.reported_id) ?? "") || seedIds.has(appJob.get(r.reported_id) ?? "")))

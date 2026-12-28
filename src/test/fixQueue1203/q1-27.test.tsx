@@ -140,7 +140,7 @@ describe("SHO-474 a shop's order reminders are texted", () => {
     expect(smsLinkPath("needs_you", null)).toBe("/declutter");
     expect(smsLinkPath("message", null, "/shops/dashboard")).toBe("/messages");
     const job = "0b8f1c62-3d55-4a39-9a4e-4f1f0c2b7a11";
-    expect(smsLinkPath("needs_you", job, "/shops/dashboard")).toBe(`/jobs?job=${job}`);
+    expect(smsLinkPath("needs_you", job, "/shops/dashboard")).toBe(`/jobs/${job}`);
     const text = buildSmsBody({ kind: "needs_you", link: "/shops/dashboard", firstText: false, appUrl: "https://www.louisianahelpr.com/" });
     expect(text).toBe("Louisiana Helpr: A reply or approval is due soon. https://www.louisianahelpr.com/shops/dashboard Reply STOP to opt out.");
     const sender = blankComments(read("supabase/functions/send-sms-notification/index.ts"));

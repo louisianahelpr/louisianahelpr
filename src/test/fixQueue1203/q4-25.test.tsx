@@ -15,7 +15,7 @@
  *
  * @mutate src/components/notificationPanel/NotificationMessage.tsx |   const text = listNoticeText(raw); |   const text = raw;
  * @mutate src/components/notificationPanel/NotificationLeading.tsx |   const goodGlyph = money ? goodMoneyGlyph(n.title ?? "") : null; |   const goodGlyph = null;
- * @mutate src/components/notificationPanel/NotificationMessage.tsx | text-ds-15 leading-snug [overflow-wrap:anywhere]${open ? "" : " line-clamp-3"} | text-ds-13 [overflow-wrap:anywhere]${open ? "" : " line-clamp-2"}
+ * @mutate src/components/notificationPanel/NotificationMessage.tsx | text-ds-15 leading-snug whitespace-pre-line [overflow-wrap:anywhere]${open ? "" : " line-clamp-3"} | text-ds-13 [overflow-wrap:anywhere]${open ? "" : " line-clamp-2"}
  * @mutate src/index.css | #000 calc(100% - 24px), transparent);\n  mask-image | #000 88%, transparent);\n  mask-image
  * @mutate src/components/ReferralSection.tsx |         setCashedOut(paid); |
  */

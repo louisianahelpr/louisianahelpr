@@ -25,6 +25,7 @@ import { cronError, cronResult } from "../_shared/cron-result.ts";
 import { serve } from "../_shared/buildStamp.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { fetchFunction } from "../_shared/functionFetch.ts";
+import { closesAtLabel, lastPickWindowEnd } from "../_shared/lastPickReminder.ts";
 import { LISTED_PAYMENT_STATUSES } from "../_shared/listedPaymentStatus.ts";
 
 const corsHeaders = {
@@ -37,12 +38,12 @@ const corsHeaders = {
 type Client = any;
 
 /** What the poster reads: the applicants waiting, when there are any. */
-export function expiringJobCopy(title: string | null, waiting: number, when: "day" | "final"): { title: string; message: string } {
+export function expiringJobCopy(title: string | null, waiting: number, when: "day" | "final", closesAt = ""): { title: string; message: string } {
   const what = title ? `"${title}"` : "Your job";
   if (waiting > 0) {
     const people = waiting === 1 ? "1 person has" : `${waiting} people have`;
     return when === "final"
-      ? { title: "Pick someone today", message: `${people} applied to ${what}, and it expires in a few hours. Pick someone before it closes.` }
+      ? { title: "Pick someone today", message: `${people} applied to ${what}. Pick someone by ${closesAt}, or it closes.` }
       // JOB-451 (audit 12-03): this runs for anything closing within 24 h, often in a few hours, so never "tomorrow".
       : { title: "Your job expires soon", message: `${people} applied to ${what}, and it closes in less than 24 hours. Pick someone before it closes.` };
   }
@@ -110,7 +111,7 @@ serve(async (req) => {
   try {
     const now = new Date();
     const in24h = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-    const in6h = new Date(now.getTime() + 6 * 60 * 60 * 1000);
+    const finalEnd = lastPickWindowEnd(now);
     const defectsFromCounts: string[] = [];
     const emailNotes: string[] = [];
 
@@ -157,7 +158,9 @@ serve(async (req) => {
         //    meaning we get both in-app + push from a single INSERT.
         const waiting = applicantCounts.counts.get(job.id) ?? 0;
         const copy = expiringJobCopy(job.title, waiting, "day");
-        const { error: notifErr } = await supabase.from("notifications").insert({
+        // MNO-10: the last reminder below goes to this job in this same run and says the time, so this one stays quiet.
+        const lastOneGoesNow = waiting > 0 && new Date(job.expires_at) <= finalEnd;
+        const { error: notifErr } = lastOneGoesNow ? { error: null } : await supabase.from("notifications").insert({
           user_id: job.customer_id,
           job_id: job.id,
           title: copy.title,
@@ -190,7 +193,7 @@ serve(async (req) => {
           markFailures.push(`mark ${job.id}: ${markErr.message}`);
         }
 
-        if (waiting > 0) await emailPoster(job.customer_id, job.id, copy, emailNotes);
+        if (waiting > 0 && !lastOneGoesNow) await emailPoster(job.customer_id, job.id, copy, emailNotes);
         results.push({ job_id: job.id, status: "sent" });
       } catch (err) {
         console.error(`[expiring-jobs-push] failed to notify for job ${job.id}`, err);
@@ -198,7 +201,7 @@ serve(async (req) => {
       }
     }
 
-    // Final reminder: the last 6 hours, someone has applied, nobody hired yet.
+    // Final reminder: the last 6 hours, or the evening before a morning job (lastPickReminder.ts), someone has applied, nobody hired yet.
     // Same shape as the day-out read above (open, funded, unhired, has a poster). The
     // values are named here so each guard's @mutate string stays unique to that read
     // (unpaidJobsSendNoNotices, retryingCronsSkipOwnerlessJobs mutate the day-out one).
@@ -207,22 +210,22 @@ serve(async (req) => {
     const NO_POSTER = null;
     const { data: finalJobs, error: finalErr } = await supabase
       .from("jobs")
-      .select("id, title, customer_id")
+      .select("id, title, customer_id, expires_at")
       .eq("status", "open")
       .in("payment_status", LISTED_FOR_FINAL)
       .is("helper_id", null)
       .not("customer_id", "is", NO_POSTER)
       .is("expiring_final_notif_sent", null)
       .gt("expires_at", now.toISOString())
-      .lte("expires_at", in6h.toISOString());
+      .lte("expires_at", finalEnd.toISOString());
     if (finalErr) defectsFromCounts.push(`final read: ${finalErr.message}`);
     const finalCounts = await pendingApplicantCounts(supabase, (finalJobs ?? []).map((j: { id: string }) => j.id));
     if (finalCounts.error) defectsFromCounts.push(finalCounts.error);
     let finalSent = 0;
-    for (const job of (finalJobs ?? []) as Array<{ id: string; title: string | null; customer_id: string }>) {
+    for (const job of (finalJobs ?? []) as Array<{ id: string; title: string | null; customer_id: string; expires_at: string }>) {
       const waiting = finalCounts.counts.get(job.id) ?? 0;
       if (waiting === 0) continue;
-      const copy = expiringJobCopy(job.title, waiting, "final");
+      const copy = expiringJobCopy(job.title, waiting, "final", closesAtLabel(new Date(job.expires_at), now));
       // Mark first: a failed mark sends nothing, so the poster is never nudged twice.
       const { data: marked, error: markErr } = await supabase
         .from("jobs")

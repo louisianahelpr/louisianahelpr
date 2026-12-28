@@ -24,7 +24,7 @@ describe("JOB-554: Delete says it is for everyone", () => {
     expect(page).toContain("otherUserName={activeConvo?.otherUserName}");
     const dialog = blankComments(readFileSync("src/pages/messages/DeleteMessageConfirm.tsx", "utf8"));
     expect(dialog.length).toBeGreaterThan(700);
-    expect(dialog).toMatch(/description=\{t\("msg\.deleteBody", \{ name: \(otherUserName \|\| t\("msg\.thisPerson"\)\)\.replace\(/);
+    expect(dialog).toMatch(/description=\{unsent \? t\("msg\.unsent\.deleteBody"\) : t\("msg\.deleteBody", \{ name: \(otherUserName \|\| t\("msg\.thisPerson"\)\)\.replace\(/);
   });
 });
 

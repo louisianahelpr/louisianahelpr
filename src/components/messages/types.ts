@@ -44,13 +44,15 @@ export type Message = {
    *   `undefined`.
    */
   clientId?: string;
+  /** The stored row's copy of that nonce (`messages.client_id`): how a kept unsent message learns it did arrive. */
+  client_id?: string | null;
   sendStatus?: "sending" | "failed" | "refused";
   /**
    * Why the server refused the send, when a trigger on messages said so
    * (src/lib/messageSendRefusal.ts, Q998). The bubble names it instead of a
    * bare "Not Sent". Cleared when a retry starts.
    */
-  failReason?: import("@/lib/messageSendRefusal").SendRefusalKind;
+  failReason?: import("@/lib/messageSendRefusal").SendRefusalKind | "file_gone";
   /**
    * JOB-603: the server's content scan hid this row from its receiver (scan_message_content). The read policy shows
    * it only to its sender, whose bubble then says the other person didn't get it instead of reading as delivered.
@@ -129,6 +131,8 @@ export type Conversation = {
   /** JOB-551: the viewer is the Helpr a direct offer is waiting on (offered, not yet hired, job still open). The
       empty thread then says "Ask anything before you accept." instead of "Say hello." */
   viewerIsOfferedHelper?: boolean;
+  /** MNO-05: this chat's newest message that never reached the server (messagesData/unsent.ts). */
+  notSent?: { text: string; mime: string | null };
   lastMessage: string;
   lastAt: string;
   unread: number;

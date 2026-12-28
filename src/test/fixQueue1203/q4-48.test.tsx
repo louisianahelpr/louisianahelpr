@@ -441,7 +441,7 @@ describe("FTU-0473: Messages words reach Spanish members", () => {
       "msg.dictateOff", "msg.voiceStartFail", "msg.fileTooBig", "msg.uploadFail", "msg.noLocation", "msg.locationDenied", "msg.recording",
       "msg.voiceNoteLen", "msg.dictateStopTitle", "msg.dictateTitle", "msg.replyingSelf", "msg.replyingTo", "msg.replyingThem",
       "msg.delivered", "msg.read", "msg.readAt", "msg.readBy", "msg.readByAt", "msg.readAtSr", "msg.strike1", "msg.strike2", "msg.strike3",
-      "msg.contactBlocked", "msg.sendFailedToast", "msg.toast.offJob", "msg.toast.deleted", "msg.toast.recipientRestricted",
+      "msg.contactBlocked", "msg.toast.offJob", "msg.toast.deleted", "msg.toast.recipientRestricted",
       "msg.toast.notOnJob", "msg.toast.threadClosed", "msg.toast.threadCancelled", "msg.blk.title", "msg.blk.cancels1", "msg.blk.cancelsN",
       "msg.blk.pay1", "msg.blk.pay2", "msg.blk.noFee", "msg.blk.hiredStrike", "msg.blk.li1", "msg.blk.li2", "msg.blk.li3", "msg.blk.li4",
       "msg.blk.jobsCancelled", "msg.blk.jobsAria", "msg.blk.late", "msg.blk.showAll", "msg.blk.coversOne", "msg.blk.covers1",

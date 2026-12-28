@@ -184,6 +184,7 @@ export function ConversationListBody({
             refreshing={refreshing}
             isPulling={isPulling}
             canTrigger={canTrigger}
+            pageScroll
             className="flex-1 min-h-0 px-3 py-3"
             style={{
               /* CLEARANCE FOR THE DOCK, AND ONLY WHERE THE DOCK EXISTS

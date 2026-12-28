@@ -28,6 +28,7 @@ const LABEL: Record<string, string> = {
   shop_review: "Reported shop review: ",
   // Q2209: a Homes chat message (20261106191100 keeps the listing headline and the words, never a name).
   home_talk_message: "Reported Homes message: ",
+  declutter_talk_message: "Reported Declutter message: ",
   // DEC-573: a Declutter listing as it read when it was reported (20261210211000 keeps title, price, words, photos).
   declutter_item: "Reported listing: ",
 };

@@ -221,7 +221,7 @@ describe("send-sms-notification", () => {
     expect(form.get("To")).toBe("+12255550123");
     expect(form.get("MessagingServiceSid")).toBe(MG);
     expect(form.get("Body")).toBe(
-      `Louisiana Helpr: New job offer. Answer soon. https://www.louisianahelpr.com/jobs?job=${JOB} Reply STOP to opt out.`,
+      `Louisiana Helpr: New job offer. Answer soon. https://www.louisianahelpr.com/jobs/${JOB} Reply STOP to opt out.`,
     );
     expect(scenario.rpcCalls?.[1]).toMatchObject({
       name: "sms_record_result", args: { p_sms_id: "sms-1", p_status: "sent", p_provider_sid: "SM123", p_error_code: null },

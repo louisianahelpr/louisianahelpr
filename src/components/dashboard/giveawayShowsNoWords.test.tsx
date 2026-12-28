@@ -12,7 +12,7 @@
  * @mutate src/components/dashboard/helprTakeHome.tsx |       {!fixedPay && <span className="sr-only">{wordInLang("jh.dlv.pay", "Your pay")} </span>}<span className="font-semibold |       {"You take home "}<span className="font-semibold
  * @mutate src/components/dashboard/helprTakeHome.tsx |         {!fixedPay && <span className="sr-only">{wordInLang("jh.dlv.pay", "Your pay")} </span>}${formatPriceFloor(net)} |         <span className="sr-only">Your pay </span>${formatPriceFloor(net)}
  * @mutate src/components/dashboard/applyConfirmDialog/ApplyEarningsBreakdown.tsx |         ${formatPriceFloor(takeHome)} |         ${formatPriceFloor(takeHome)} after fees
- * @mutate src/components/messages/chatView/DealCard.tsx | {!isGiveawayFixedPayJob(job) && <span className="sr-only">Your pay </span>}${formatPriceFloor(net)} | <span className="sr-only">Your pay </span>${formatPriceFloor(net)}
+ * @mutate src/components/messages/chatView/DealCard.tsx | {!isGiveawayFixedPayJob(job) && <span className="sr-only">{t("msg.dc.yourPay")} </span>}${formatPriceFloor(net)} | <span className="sr-only">{t("msg.dc.yourPay")} </span>${formatPriceFloor(net)}
  * @mutate src/pages/tips/TipMoment.tsx | isGiveawayFixedPayJob(job) ? "Job" : "Your pay for the job" | "Your pay for the job"
  * @mutate src/components/dashboard/CompactJobCard.tsx | isNet && !isGiveawayFixedPayJob(job) ? "you earn " | isNet ? "you earn "
  * @mutate src/components/profile/schedule/ScheduleCard.tsx |   const amountTitle = isPosted ? wordInLang("jt.sched.yourBudgetForThisJob", "Your budget for this job") : fixedPay ? undefined : |   const amountTitle = isPosted ? wordInLang("jt.sched.yourBudgetForThisJob", "Your budget for this job") :
@@ -89,7 +89,7 @@ describe("the giveaway shows $50 with no words; every other job keeps them", () 
     const root = resolve(__dirname, "../../..");
     const deal = blankComments(readFileSync(resolve(root, "src/components/messages/chatView/DealCard.tsx"), "utf8"));
     // Owner 11-01 (A3-87): the chat card's figure stands alone; only an ordinary job's screen reader hears "Your pay".
-    expect(deal).toContain('{!isGiveawayFixedPayJob(job) && <span className="sr-only">Your pay </span>}${formatPriceFloor(net)}');
+    expect(deal).toContain('{!isGiveawayFixedPayJob(job) && <span className="sr-only">{t("msg.dc.yourPay")} </span>}${formatPriceFloor(net)}');
     expect(deal).not.toMatch(/you take home|held safely/i);
     const tip = blankComments(readFileSync(resolve(root, "src/pages/tips/TipMoment.tsx"), "utf8"));
     expect(tip).toContain('isGiveawayFixedPayJob(job) ? "Job" : "Your pay for the job"');

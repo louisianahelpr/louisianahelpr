@@ -8,6 +8,7 @@ import { forgetHeldLinks } from "@/lib/linkSecrets";
 import { forgetOfferDays } from "@/lib/offerDaySaid";
 import { clearPlannerDevice } from "@/lib/giftPlannerDevice";
 import { setTypedPlace } from "@/lib/typedPlace";
+import { clearChatDevice, clearChatFiles } from "@/lib/chatDevice";
 import { clearPendingSetupLink } from "@/lib/declutter/setupLinkPending";
 import { clearPersistedAuthToken } from "@/lib/persistedAuthToken";
 import { markIntentionalSignOut } from "@/lib/unexpectedSignOut";
@@ -319,6 +320,8 @@ export async function signOutWithPushCleanup(requested?: SignOutOptions) {
   forgetOfferDays(); // review N2: an offer's day and clash, as the server told this member. Cannot throw.
   // The ZIP or town typed into Declutter this visit (DBR-04): never where the next person is. Cannot throw.
   setTypedPlace(null);
+  // Typed and unsent chat messages, with their photos and voice notes: never the next person's either (F2).
+  clearChatDevice();
   // In-memory first: synchronous, so it is done before anything can hang.
   try {
     queryClient.clear();
@@ -336,6 +339,7 @@ export async function signOutWithPushCleanup(requested?: SignOutOptions) {
     clearSavedBunch(),
     // The same for a one-item listing in progress (components/declutter/useSellSaved.ts).
     clearSavedSellOne(),
+    clearChatFiles(),
   ]).catch((err) => {
     console.error("[signOut] cache wipe failed — prior user data may persist", err);
   });

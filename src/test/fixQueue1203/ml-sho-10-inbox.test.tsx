@@ -18,6 +18,11 @@ import type { ReactNode } from "react";
 import type { Conversation } from "@/components/messages/types";
 
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
+// MNO-18: the search also asks the server which chats hold the words; none do here (its own test covers it).
+vi.mock("@/components/messages/useMessageTextMatches", async (io) => {
+  const answer = { matches: new Set<string>(), looking: false };
+  return { ...(await io<typeof import("@/components/messages/useMessageTextMatches")>()), useMessageTextMatches: () => answer };
+});
 // jsdom has no layout, so the real virtualizer draws no rows; draw them all, flat, so ORDER can be read.
 vi.mock("@/components/VirtualList", () => ({
   VirtualList: <T,>({ items, getKey, renderItem }: {

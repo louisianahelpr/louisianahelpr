@@ -185,7 +185,7 @@ describe("3. wired into Jobs Browse and Declutter Browse", () => {
     // Deep audit 11-22 #29: the spacer first, then (on a phone) Save this search under the overlaying chips.
     expect(feed).toContain('top={view === "map" ? undefined : <><ScrollAwaySpacer /><JobsSaveSearchRow filters={filters} user={user} place="list" />');
     const ptr = code("src/components/PullToRefreshWrapper.tsx");
-    expect(ptr).toMatch(/data-thread-area=\{threadArea\}\s*>\s*\{top\}/);
+    expect(ptr).toMatch(/data-thread-area=\{threadArea\}\s*data-app-page-scroll=\{pageScroll \? "" : undefined\}\s*>\s*\{top\}/);
     const dash = code("src/pages/home/Dashboard.tsx");
     expect(dash).toContain('titleCardClassName={isWebDesktop ? "" : "!overflow-visible z-10"}');
   });

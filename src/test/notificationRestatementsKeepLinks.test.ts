@@ -297,6 +297,8 @@ const NOT_LINK_REWRITES = new Set([
   // shops_admin_set_hidden: 20261221210830 already writes both links with ?order=, so this patch finds nothing to change.
   "20261221210904_shops_notices_name_and_open_the_order.sql",
   "20261221210906_shops_unread_chats_in_the_badge_read.sql", // my_badge_reads: adds a count, no link
+  "20261228084053_one_tap_one_alert_and_night_cancels.sql", // one alert for Running late, a night text, how to stop a reminder
+  "20261228102835_declutter_chats_report_and_block.sql", // not links: a reported Declutter message is called a message
 ]);
 
 const INSERTS_NOTIFICATION = /\binsert\s+into\s+(?:public\.)?notifications\b/i;

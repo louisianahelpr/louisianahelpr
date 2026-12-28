@@ -31,6 +31,7 @@ import { openIphoneSettings } from "@/lib/iphoneSettings";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 // The Spanish notice shapes arrive with the Spanish words (es.ts chunk), never on the English path.
 import { spanishNotice as noticeInSpanish } from "@/lib/i18n/language";
+import { sendersOwnWords } from "../../supabase/functions/_shared/messageAlert";
 import "@/lib/i18n/enNotifications";
 
 export function NotificationPanelView({
@@ -83,7 +84,7 @@ export function NotificationPanelView({
   // F260q (owner 11-11): the panel's own words in the member's language (enNotifications.ts / esNotifications.ts).
   const { t, lang } = useLanguage();
   // F260q (owner 11-11): the server writes notices in English; Spanish readers see the known shapes re-written (noticeEs.ts).
-  const say = (text: string) => (lang === "es" ? noticeInSpanish(text) : plainNoticeWords(text)); // V-282: everyday words
+  const say = (text: string, isMessage = false) => (lang === "es" ? noticeInSpanish(text, isMessage) : plainNoticeWords(text)); // V-282: everyday words; F8: a sender's own words stay theirs
   // V-282: a title can read differently by its message ("Checkout closed" vs "Time ran out to pay"), so it has its own helper.
   const sayTitle = (n: Notification) => (lang === "es" ? noticeInSpanish(n.title) : plainNoticeTitle(n.title, n.message));
   // Polish audit 11-27 #13: the Inbox list's end clears the floating dock where it is painted (hidden on the desktop
@@ -152,16 +153,19 @@ export function NotificationPanelView({
   // push row was a fixed footer above the dock's blank room.
   // V-291 (visual audit 12-3): on the Inbox page the way to phone alerts was a small link under the whole list (about
   // 3,300px down on a phone). It is a card at the top now, saying what the alerts are for; it goes once they are on.
+  // MNO-29 (messages audit 12-27): the button turns alerts on in the browser it is tapped in, so on a computer it says
+  // that, and how the phone gets its own.
+  const turnOnWords = isWebDesktop ? t("notif.turnOnPushHere") : t("notif.turnOnPush");
   const inlinePushCard = inline && showPushRow ? (
     // UI-03 (audit 12-25): the button sat over the end of the sentence with Bigger text on, in Spanish and at 320. The
     // sentence keeps at least 18rem; without room for both, the button takes its own full-width line under it.
     <div data-notif-push-card="" className="mt-3 mb-1 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3">
       <div className="flex min-w-0 grow-[999] basis-72 items-center gap-3">
         <BellRing className="w-5 h-5 shrink-0" style={{ color: "hsl(var(--bark))" }} aria-hidden />
-        <p className="min-w-0 flex-1 font-sans text-ds-14 leading-snug" style={{ color: "hsl(var(--ink-deep))" }}>{pushBlocked ? t("notif.pushOffHere") : t("notif.pushWhy")}</p>
+        <p className="min-w-0 flex-1 font-sans text-ds-14 leading-snug" style={{ color: "hsl(var(--ink-deep))" }}>{pushBlocked ? t("notif.pushOffHere") : isWebDesktop ? t("notif.pushWhyHere") : t("notif.pushWhy")}</p>
       </div>
       <Button type="button" variant="primary" size="sm" onClick={pushBlocked ? openIphoneSettings : enablePush} className="grow rounded-full">
-        {t(pushBlocked ? "core.openSettings" : "notif.turnOnPush")}
+        {pushBlocked ? t("core.openSettings") : turnOnWords}
       </Button>
     </div>
   ) : null;
@@ -183,7 +187,7 @@ export function NotificationPanelView({
         marginBottom: inline ? undefined : "var(--safe-area-bottom, 0px)",
       }}
     >
-      <BellRing className="w-4 h-4" /> {pushBlocked ? t("notif.pushOffRow") : t("notif.turnOnPush")}
+      <BellRing className="w-4 h-4" /> {pushBlocked ? t("notif.pushOffRow") : turnOnWords}
     </ListRow>
   ) : null;
   const body = (
@@ -224,6 +228,7 @@ export function NotificationPanelView({
           refreshing={refreshing}
           isPulling={isPulling}
           canTrigger={canTrigger}
+          pageScroll={inline}
           className="flex-1 min-h-0 no-scrollbar overscroll-contain"
           top={inlineHeader}
           // The Inbox page's room for the floating dock is the scroll's own end, so the rows pass under the dock (#13).
@@ -338,7 +343,7 @@ export function NotificationPanelView({
                               )}
                             </div>
                             {/* V-283: the time shares the "Read more" line, so the title has the whole width on a phone. */}
-                            <NotificationMessage text={say(n.message)} time={timeAgo(n.created_at)} />
+                            <NotificationMessage text={say(n.message, sendersOwnWords(n.type === "message", n.title))} time={timeAgo(n.created_at)} />
                             {/* Inline quick-action pills — only for actionable
                                 types so chat/review/payment rows stay clean. */}
                             {(() => {

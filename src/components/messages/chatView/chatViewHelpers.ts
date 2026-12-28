@@ -104,12 +104,14 @@ export function buildTimeline(
     return DUPLICATE_PATTERNS.some((p) => coveredKinds.has(p.kind) && p.matches.test(text));
   };
 
+  // MNO-05: an unsent message from earlier stays last, where it is seen, not above what came since.
+  const newestSent = messages.reduce((at, m) => (!m.sendStatus && m.created_at > at ? m.created_at : at), "");
   const items: TimelineItem[] = messages
     .filter((m) => !isDuplicateStoredSystem(m))
     .map((m) => ({
       type: "message",
       key: m.clientId ?? m.id,
-      at: m.created_at,
+      at: m.sendStatus && Date.parse(m.created_at) < Date.parse(newestSent) ? newestSent : m.created_at,
       message: m,
     }));
   // Only include system events that fall within the loaded window —

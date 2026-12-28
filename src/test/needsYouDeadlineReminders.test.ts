@@ -117,7 +117,7 @@ describe("needs-you deadline reminders (A3-85)", () => {
     expect(SMS_KIND_PHRASES.needs_you).toBe("A reply or approval is due soon.");
     expect(smsLinkPath("needs_you", null)).toBe("/declutter");
     const job = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
-    expect(smsLinkPath("needs_you", job)).toBe(`/jobs?job=${job}`);
+    expect(smsLinkPath("needs_you", job)).toBe(`/jobs/${job}`);
     const t = buildSmsBody({ kind: "needs_you", jobId: job, firstText: true, appUrl: "https://www.louisianahelpr.com" });
     expect(t.length).toBeLessThanOrEqual(160);
   });

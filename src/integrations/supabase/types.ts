@@ -22185,7 +22185,27 @@ export type Database = {
         Args: { p_note: string; p_report_id?: string; p_wanted_id: string }
         Returns: string
       }
+      declutter_admin_reported_talk_messages: {
+        Args: { p_ids: string[] }
+        Returns: {
+          chat: string
+          reported_id: string
+          writer: string
+          writer_side: string
+        }[]
+      }
+      declutter_block_talk_writer: { Args: { p_message_id: string }; Returns: string }
       declutter_block_wanted_poster: { Args: { p_wanted_id: string }; Returns: string }
+      declutter_talk_message: {
+        Args: { p_message_id: string }
+        Returns: {
+          body: string
+          chat: string
+          sides: string[]
+          writer: string
+          writer_side: string
+        }[]
+      }
       declutter_reopen_wanted: { Args: { p_wanted_id: string }; Returns: string }
       declutter_remove_wanted: { Args: { p_wanted_id: string }; Returns: string[] }
       declutter_my_reply_listings: {

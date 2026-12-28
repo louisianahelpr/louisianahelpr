@@ -13,7 +13,7 @@
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | {leak && <p id= | {false && leak && <p id=
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | aria-label={tr("cp.ot.messages")} | aria-label="Messages"
  * @mutate src/components/declutter/SellerTalks.tsx | title={tr("cp.ht.listFailed")} | title="We couldn't load your handover chats."
- * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | {!iAmSeller && porchOpen && ( | {false && porchOpen && (
+ * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | {!iAmSeller && porchOpen && !shut && ( | {false && porchOpen && !shut && (
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | {sendError && <p id= | {false && sendError && <p id=
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | Array.isArray(i.handovers) && i.handovers.includes("porch")); | Array.isArray(i.handovers) && i.handovers.includes("meetup"));
 
@@ -38,6 +38,7 @@ const today = (h: number) => { const d = new Date(); d.setHours(h, 5, 0, 0); ret
 const yesterday = (h: number) => { const d = new Date(); d.setDate(d.getDate() - 1); d.setHours(h, 5, 0, 0); return d.toISOString(); };
 
 vi.mock("@/lib/declutter/talkRead", () => ({ markTalkRead: async () => undefined }));
+vi.mock("@/pages/user/useBlockedByMe", () => ({ useBlockedByMe: () => ({ data: false }) })); // F5: its proof is talkSafety.test.tsx
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => false }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: state.me } }) }));
@@ -140,7 +141,7 @@ describe("FTU-0821: the chat about getting an item, all in Spanish and built lik
     show(<HandoverTalkFromLink />);
     await screen.findByText("Sí, claro.");
     const list = screen.getByRole("list", { name: "Mensajes" });
-    const days = within(list).getAllByRole("separator").map((d) => d.textContent);
+    const days = within(list).getAllByRole("listitem").filter((li) => li.hasAttribute("data-handover-talk-day")).map((d) => d.textContent);
     expect(days).toEqual(["Ayer", "Hoy"]);
     const theirs = document.querySelector<HTMLElement>('[data-handover-talk-bubble="theirs"]')!;
     const mine = document.querySelector<HTMLElement>('[data-handover-talk-bubble="mine"]')!;

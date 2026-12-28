@@ -13,6 +13,7 @@
  * Guard: src/test/noticesInSpanish.test.ts.
  */
 
+import { MESSAGE_SHAPES, SENTENCE_SHAPES, sentencesOf, TITLE_WORDS, whenInSpanish } from "./noticeEsSentences.ts";
 import { SHOP_NOTICE_SHAPES, SHOP_TOKEN_RE, shopSentences, shopTokenInSpanish } from "./noticeEsShops.ts";
 
 type Shape = readonly [english: string, spanish: string];
@@ -1217,10 +1218,10 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["{any}: The meeting is {date} at {time}.", "{any}: la reunión es el {date} a las {time}."],
   // ── Shops social pages (12-03; 20261203192627 shops_admin_clear_links). {any} is the admin's reason, carried over
   // as written. Wording from the build spec's EN / ES copy. ──
-  ["We took a link off your shop", "Quitamos un enlace de tu tienda"],
-  ["We took links off your shop", "Quitamos enlaces de tu tienda"],
-  ["{any} You can add a different one in Edit shop.", "{any} Puedes agregar otro en Editar tienda."],
-  ["{any} You can add different ones in Edit shop.", "{any} Puedes agregar otros en Editar tienda."],
+  ["We took a link off your shop", "Quitamos un enlace de su tienda"],
+  ["We took links off your shop", "Quitamos enlaces de su tienda"],
+  ["{any} You can add a different one in Edit shop.", "{any} Puede agregar otro en Editar tienda."],
+  ["{any} You can add different ones in Edit shop.", "{any} Puede agregar otros en Editar tienda."],
   // ── FTU-1649 / FTU-1668 (12-03): the one "account open again" notice (_shared/accountReopenedNotice.ts and
   // 20261204003000_account_reopened_one_notice), and the admin message title in our team's words. ──
   ["Your account is open again", "Su cuenta está abierta de nuevo"],
@@ -1849,6 +1850,8 @@ const TOKEN_RE: Record<string, string> = {
   // Q5-31 review: the listing-rounds sweep's day, to_char(d, 'FMDay, Mon FMDD'): "Saturday, Dec 12" -> "sábado 12 dic".
   longdate: "((?:Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday), (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) \\d{1,2})",
 
+  // MNO-14: a day, a time or a fixed phrase (whenInSpanish), and a day with its year.
+  when: "(.+?)", longday: "([A-Z][a-z]+ \\d{1,2}, \\d{4})",
   // Q4-08 review: a deadline's weekday ("Thu", re-written "jue") and a second clock time in one notice.
   wd: `(${Object.keys(DAYS).join("|")})`, time2: "(\\d{1,2}:\\d{2} [AP]M)",
   // Q3-22 review (FTU-0813): a porch window as declutter_pickup_when writes it, "Sat 12/5, 3–5 PM" or "Sat 12/5, 3:00 PM".
@@ -1895,11 +1898,16 @@ const NAME_WORDS: Record<string, string> = {
   "the seller": "el vendedor",
   "the shop": "la tienda", // SHO-489: a Shops notice whose shop has no name to show
   "your helpr": "su Helpr", // Q4-08 review: the confirm notices' fallback when the Helpr has no name to show
+  // MNO-14: the other fallbacks the server writes.
+  "a helpr": "un Helpr", "the helpr": "el Helpr", "a helpr you picked": "un Helpr que eligió", "the helpr doing it": "el Helpr que lo hace",
+  "a crew member": "una persona del equipo", "your friend": "su amigo", "a neighbor": "alguien cerca", "the other person": "la otra persona",
 };
 
 type Compiled = { re: RegExp; tokens: string[]; spanish: string };
 let compiled: Compiled[] | null = null;
 let shopCompiled: Compiled[] | null = null;
+let sentences: Compiled[] | null = null;
+let messages: Compiled[] | null = null;
 function compile(): Compiled[] {
   compiled ??= compileShapes(NOTICE_SHAPES);
   return compiled;
@@ -1921,6 +1929,13 @@ function compileShapes(shapes: readonly Shape[]): Compiled[] {
       .join("");
     return { re: new RegExp(`^${body}$`), tokens, spanish };
   });
+}
+
+/** MNO-14: "December 10, 2026" / "Dec 10, 2026" -> "10 de diciembre de 2026" / "10 dic 2026". */
+function longDayInSpanish(d: string): string {
+  const m = d.match(/^(\w+) (\d{1,2}), (\d{4})$/);
+  if (!m) return d;
+  return FULL_MONTHS[m[1]] && m[1] !== "May" ? `${m[2]} de ${FULL_MONTHS[m[1]]} de ${m[3]}` : `${m[2]} ${MONTHS[m[1]] ?? m[1]} ${m[3]}`;
 }
 
 /**
@@ -2030,18 +2045,32 @@ function refundNoticeInSpanish(text: string): string | null {
 }
 
 /** A server-written notice's title or message in Spanish, or the English unchanged when no known shape matches. */
-export function noticeInSpanish(text: string): string {
+export function noticeInSpanish(text: string, isMessage = false): string {
   if (!text) return text;
+  // First: a message alert carries the sender's own words. "Did you get your item?" from a seller is theirs, never
+  // re-written as one of the app's notices (messageAlert.ts says which alerts are a person's).
+  messages ??= compileShapes(MESSAGE_SHAPES);
+  const chat = matchShape(text, messages);
+  if (chat !== null || isMessage) return chat ?? text;
   const refund = refundNoticeInSpanish(text);
   if (refund !== null) return refund;
   const whole = matchShape(text, compile());
   if (whole !== null) return whole;
-  // SMA-15 / SSH-10: a Shops notice, sentence by sentence, then whole. Every sentence is known, or it stays as written.
-  // Sentences first: a shape that opens with a shop's {name} would take the sentence before it as part of the name.
+  // SMA-15 / SSH-10 and MNO-14: sentence by sentence. Every sentence is known, or the notice stays as written. A Shops
+  // notice reads in Shops' own words first, then the rest of the app's; last, a notice that uses sentences of both.
+  // Sentences before whole texts: a shape that opens with a {name} would take the sentence before it as part of the name.
   shopCompiled ??= compileShapes(SHOP_NOTICE_SHAPES);
-  const said = shopSentences(text).map((s) => matchShape(s, shopCompiled!) ?? matchShape(s, compile()));
-  if (said.every((s) => s !== null)) return said.join(" ");
-  return matchShape(text, shopCompiled) ?? text;
+  sentences ??= compileShapes(SENTENCE_SHAPES);
+  for (const [split, lists] of [
+    [shopSentences, [shopCompiled, compile()]],
+    [sentencesOf, [sentences, compile()]],
+    [sentencesOf, [shopCompiled, sentences, compile()]],
+  ] as const) {
+    const said = split(text).map((s) => lists.reduce<string | null>((found, list) => found ?? matchShape(s, list), null));
+    if (said.every((s) => s !== null)) return said.join(" ");
+  }
+  // One that carries somebody's own words over several sentences.
+  return matchShape(text, shopCompiled) ?? matchShape(text, sentences) ?? text;
 }
 
 /** The first shape that is the whole of `text`, in Spanish, or null. */
@@ -2059,6 +2088,9 @@ function matchShape(text: string, shapes: Compiled[]): string | null {
       }
       if (tok === "what" || tok === "fee" || tok === "next" || tok === "fulltime" || tok === "fulltime2") vals[tok] = shopPieceInSpanish(tok, m[i + 1]);
       if (SHOP_TOKEN_RE[tok]) vals[tok] = shopTokenInSpanish(tok, m[i + 1]);
+      if (tok === "when") vals[tok] = whenInSpanish(m[i + 1]);
+      if (tok === "longday") vals[tok] = longDayInSpanish(m[i + 1]);
+      if ((tok === "q" || tok === "q2" || tok === "place" || tok === "any") && TITLE_WORDS[m[i + 1].toLowerCase()]) vals[tok] = TITLE_WORDS[m[i + 1].toLowerCase()];
       if (tok === "wd") vals[tok] = DAYS[m[i + 1]] ?? m[i + 1];
       if (tok === "win") vals[tok] = m[i + 1].replace(/^\w{3}/, (d) => DAYS[d] ?? d);
     });

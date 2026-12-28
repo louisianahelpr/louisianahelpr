@@ -19,6 +19,7 @@ import {
 import { isClearedMessage } from "@/lib/clearedConversations";
 import type { Conversation } from "./types";
 import { byLastAtDesc } from "./byLastAtDesc";
+import { textMatchKey, useMessageTextMatches } from "./useMessageTextMatches";
 import { serverNow } from "@/lib/messagingLockout";
 import { isThreadAgedOut } from "./threadAgeOut";
 // The Active tab's predicate and its job states (LIVE_JOB_STATUSES) live there.
@@ -71,6 +72,8 @@ export function useConversationListState({
   // local filter over `conversations`, so no debounce needed.
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  // MNO-18: a word from any message in a chat finds that chat, asked of the database while searching only.
+  const { matches: textMatches, looking: lookingForText } = useMessageTextMatches(userId, searchQuery);
   /* ONE PRESS OUT, AND THE FOCUS COMES BACK — the same dismiss contract
      PostsHeader states (see the note there, owner 2026-09-19). The field
      unmounts under the caret, so without this `document.activeElement` falls
@@ -367,9 +370,9 @@ export function useConversationListState({
       const name = c.otherUserName?.toLowerCase() ?? "";
       const snippet = c.lastMessage?.toLowerCase() ?? "";
       const title = c.jobTitle?.toLowerCase() ?? "";
-      return name.includes(q) || snippet.includes(q) || title.includes(q);
+      return name.includes(q) || snippet.includes(q) || title.includes(q) || textMatches.has(textMatchKey(c));
     });
-  }, [orderedConversations, allTabConversations, searchQuery, inboxTab, userId, pinNonce, allConversations, archiveNonce]);
+  }, [orderedConversations, allTabConversations, searchQuery, textMatches, inboxTab, userId, pinNonce, allConversations, archiveNonce]);
   const isRecentlyDeletedView = inboxTab === "recentlyDeleted";
   // Pinned and Recently Deleted both read a different source than the
   // default inbox (see filteredConversations above), so an empty default
@@ -395,7 +398,7 @@ export function useConversationListState({
   // True when an active search filters every thread out — drives a tidy
   // "No conversations match" state in place of the list.
   const noSearchMatches =
-    !!searchQuery.trim() && filteredConversations.length === 0;
+    !!searchQuery.trim() && filteredConversations.length === 0 && !lookingForText;
 
   /* And the same thing for a TAB that filters everything out.
      `hasThreads` asks whether the whole inbox has anything, so it stayed true

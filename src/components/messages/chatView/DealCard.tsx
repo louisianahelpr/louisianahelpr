@@ -85,7 +85,7 @@ function HelprDealPrice({ job }: { job: TakeHomeJob }) {
     <div className="shrink-0 text-right" data-deal-take-home="">
       {/* Owner 11-01 (A3-87): "Remove you take home": the figure alone; a screen reader still hears "Your pay"
           (the giveaway, owner 10-30, has no words at all). */}
-      <p className="font-sans font-bold text-ds-16 tabular-nums" style={{ color: "hsl(var(--ink-deep))" }}>{!isGiveawayFixedPayJob(job) && <span className="sr-only">Your pay </span>}${formatPriceFloor(net)}</p>
+      <p className="font-sans font-bold text-ds-16 tabular-nums" style={{ color: "hsl(var(--ink-deep))" }}>{!isGiveawayFixedPayJob(job) && <span className="sr-only">{t("msg.dc.yourPay")} </span>}${formatPriceFloor(net)}</p>
       {/* Owner 2026-11-27 (polish audit #1): the price stands alone, no "after fees". Guard: src/test/noAfterFeesAnywhere1127.test.ts. */}
     </div>
   );
@@ -383,9 +383,11 @@ export function DealCard({ convo, userId, hasMessages = false, keyboardOpen = fa
           (Q2369, e2e/journeys/messages-thread.spec.ts). */}
       {!folded && <JobProgress progress={stage} compact noLine={!!step} />}
 
-      <div className="flex items-center justify-between gap-3">
+      {/* MNO-26 (messages audit 12-27): folded, the two buttons take a line each when both do not fit (320 in English, 375
+          in Spanish): "Show progress" ran under "Open in Jobs" and its arrow was covered. */}
+      <div className={`flex items-center justify-between gap-x-3 gap-y-1 ${folded ? "flex-wrap" : ""}`} data-deal-foot="">
         {folded ? (
-          <div className="min-w-0 flex-1">
+          <div className="flex-auto">
             <Button type="button" variant="ghost" size="sm" data-deal-expand="" aria-expanded={false} onClick={() => setShowProgress(true)} className="-ml-3 text-muted-foreground">
               {t("cp.showProgress")}
               <ChevronDown className="ml-1 h-4 w-4" aria-hidden />

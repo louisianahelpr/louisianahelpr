@@ -1,4 +1,5 @@
 /** Props of ChatView (src/components/messages/ChatView.tsx); moved out whole so the component file stays under the size ratchet. */
+import type { SendAttachment } from "@/components/richMessageInput/types";
 import type { Dispatch, Ref, SetStateAction } from "react";
 import type { BlockTarget } from "@/components/BlockUserDialog";
 import type { Conversation, Message } from "../types";
@@ -42,7 +43,7 @@ export interface ChatViewProps {
    *  typed text on `false` so a blocked message isn't silently lost. */
   sendMessage: (
     content: string,
-    attachment?: { path: string; mime: string; size: number; duration?: number },
+    attachment?: SendAttachment,
     replyToId?: string | null,
     opts?: { isLocationShare?: boolean },
   ) => Promise<boolean>;

@@ -582,7 +582,7 @@ test(stepTitle("message", "drop"), async ({ browser, request, journey }) => {
     await loseNextResponse(t.page, `${SUPABASE_URL}/rest/v1/messages**`);
     if (!(await t.box.inputValue())) await t.box.fill(text);
     await t.send.click();
-    const retry = t.page.getByRole("button", { name: /Retry sending|tap to retry/i }).first();
+    const retry = t.page.getByRole("button", { name: /Retry sending|tap to (retry|try again)/i }).first();
     await expect(retry, "a lost send left no retry affordance (silent)").toBeVisible({ timeout: 60_000 });
     await retry.click();
     await expectExactlyOnce(request, t.poster, q, "messages row");

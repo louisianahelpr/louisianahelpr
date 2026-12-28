@@ -38,7 +38,7 @@
  * @mutate src/lib/archivedConversations.ts | if (other === DELETED_PARTY_KEY \|\| other === "null") return { jobId, otherUserId: null }; | if (other === DELETED_PARTY_KEY) return { jobId, otherUserId: null };
  * @mutate src/lib/archivedConversations.ts | return UUID_RE.test(other) ? { jobId, otherUserId: other } : null; | return { jobId, otherUserId: other };
  * @mutate src/lib/archivedConversations.ts | if (cannotExist(error)) { | if (false) {
- * @mutate src/pages/messages/useMessagesData.ts |       (c) => !isArchived(resolvedUserId, c.jobId, c.otherUserId, c.lastAt), |       (c) => c.otherUserId === null \|\| !isArchived(resolvedUserId, c.jobId, c.otherUserId, c.lastAt),
+ * @mutate src/pages/messages/useMessagesData.ts |       (c) => !!c.notSent \|\| !isArchived(resolvedUserId, c.jobId, c.otherUserId, c.lastAt), |       (c) => c.otherUserId === null \|\|!isArchived(resolvedUserId, c.jobId, c.otherUserId, c.lastAt),
  * @mutate src/components/messages/ConversationListBody.tsx |                       return selectMode \|\| isRecentlyDeletedView \|\| c.teamThread ? row : ( |                       return selectMode \|\| isRecentlyDeletedView \|\| c.teamThread \|\| c.otherUserId === null ? row : (
  * @mutate src/components/messages/ConversationListBody.tsx | onTogglePin={c.otherUserId === null ? undefined : () => handleTogglePin(c)} | onTogglePin={() => handleTogglePin(c)}
  * @mutate src/pages/messages/Messages.tsx | batchArchiveConfirm?.every((c) => c.otherUserId === null) | false
@@ -78,6 +78,7 @@ const KNOWN_EQ: Record<string, string> = {
   "src/pages/messages/messagesData/loadConversations.ts:uid": "the signed-in viewer's own inbox",
   "src/pages/user/useUserProfileData.ts:userId": "a profile page's subject, a live user",
   "src/pages/user/useUserProfileData.ts:currentUserId": "the signed-in viewer",
+  "src/components/messages/useMessageTextMatches.ts:userId": "the signed-in viewer searching their own chats (MNO-18)",
 };
 
 // Every `otherUserId ?? ""` / `|| ""`: allowed only where the "" feeds a falsy
@@ -260,7 +261,7 @@ describe("a deleted-account thread can be archived, never pinned (Q335, owner 20
 
   it("no archive path skips a deleted-account thread", () => {
     const hook = blankComments(read("src/pages/messages/useMessagesData.ts"));
-    expect(hook).toMatch(/\(c\) => !isArchived\(resolvedUserId, c\.jobId, c\.otherUserId, c\.lastAt\)/);
+    expect(hook).toMatch(/\(c\) => !!c\.notSent \|\| !isArchived\(resolvedUserId, c\.jobId, c\.otherUserId, c\.lastAt\)/);
     const page = blankComments(read("src/pages/messages/Messages.tsx"));
     const archiveFn = page.slice(page.indexOf("const archiveConversationLocal"), page.indexOf("const confirmBatchArchive"));
     const batchFn = page.slice(page.indexOf("const confirmBatchArchive"), page.indexOf("useThreadMuteActions({"));

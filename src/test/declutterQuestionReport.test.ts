@@ -32,8 +32,8 @@ describe("Declutter questions and answers can be reported (B48)", () => {
     // Shops H2 (20261105182210) restated both again with the shop types and branch; the question rules are unchanged.
     // Q1947 (20261105225245) restated both once more with shop_talk_message, and the Homes report (20261106165850)
     // with home_listing, and Homes messages (20261106191100) with home_talk_message; the question rules are unchanged.
-    // Q1948 L46 (20261112094500) restated the type CHECK with shop_review, and SHO-336 (20261221210830) with shop_custom_request; the question rules are unchanged.
-    expect(typeFile).toBe("20261221210830_sho334_sho336_sho454_hide_counts_request_report.sql");
+    // Q1948 L46 (20261112094500) restated the type CHECK with shop_review, and SHO-336 (20261221210830) with shop_custom_request, and MNO-16 (20261228102835) with declutter_talk_message; the question rules are unchanged.
+    expect(typeFile).toBe("20261228102835_declutter_chats_report_and_block.sql");
     // Q2390 p37 (20261103222939) restated the trigger function verbatim with its not-found as PT404 only; Shops H2
     // (20261105182210) restated it again with the shop branch added.
     // Q1948 L46 (20261112094500) restated it with the shop_review branch, and SHO-336 (20261221210830) with shop_custom_request.

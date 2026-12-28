@@ -1,5 +1,10 @@
 export type SendAttachment = {
-  path: string;
+  /** Already in storage: its path there. */
+  path?: string;
+  /** Still on this phone: uploaded as part of the send, and kept with the message until it is (MNO-23). */
+  file?: Blob;
+  name?: string;
+  voice?: boolean;
   mime: string;
   size: number;
   /** Duration in seconds — only set for voice notes. */
@@ -39,4 +44,8 @@ export interface RichMessageInputProps {
   /** Hide the "+" (photo, file, location, voice note, quick replies): the
    *  thread takes text only. Dictation stays — it only types. */
   textOnly?: boolean;
+  /** The chat this box belongs to (chatDraftKey). A picked photo waits under it, in that chat only (chatBox.ts). */
+  boxKey?: string;
+  /** Who gets the message, named when a location is about to be sent. */
+  recipientName?: string;
 }

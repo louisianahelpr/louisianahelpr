@@ -19,6 +19,8 @@ export const esNotifications: Record<keyof typeof enNotifications, string> = {
   "notif.pushOffHere": "Los avisos en el teléfono están apagados para Louisiana Helpr. Active Notificaciones en Ajustes.",
   "notif.pushOffRow": "Avisos del teléfono apagados. Abrir Ajustes",
   "notif.pushWhy": "Reciba un aviso en el teléfono cuando alguien le escriba o llegue un pago.",
+  "notif.turnOnPushHere": "Activar avisos en esta computadora",
+  "notif.pushWhyHere": "Reciba un aviso aquí cuando alguien le escriba o llegue un pago. Para su teléfono, abra la app y permita las notificaciones.",
   "notif.more": "Leer más",
   "notif.less": "Ver menos",
   "notif.fold.hide": "Ocultar las otras novedades",

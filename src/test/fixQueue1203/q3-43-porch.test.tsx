@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/DeclutterPorchHandover.tsx | text: wl("dho.nx.tapGotIt", "Tap I got it once you have it") } | text: "Tap I got it once you have it" }
  * @mutate src/components/declutter/DeclutterPorchHandover.tsx | {refunded ? REFUNDED_IN_FULL.seller : t("dsl.nx.handedOver")} | {refunded ? REFUNDED_IN_FULL.seller : "Handed over."}
  * @mutate src/lib/declutter/sellerPayoutRule.ts | return wordInLang(`dpo.rule.${kind}`, englishPayoutRule(kind)); | return englishPayoutRule(kind);
- * @mutate src/components/declutter/OrderTalkPhotoParts.tsx | {wl("cp.ot.addPhoto", "Add a photo")} | Add a photo
+ * @mutate src/components/declutter/OrderTalkPhotoParts.tsx | aria-label={wl("cp.ot.addPhoto", "Add a photo")} | aria-label="Add a photo"
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx | (&ldquo;{leak.match}&rdquo;). {tr("cp.ot.leak")}</p>} | (&ldquo;{leak.match}&rdquo;). Keep contact details and payment out of the chat.</p>}
  */
 import { afterEach, describe, expect, it } from "vitest";
@@ -70,7 +70,7 @@ describe("FTU-0826: porch and delivery lines, money notes and the payout rule in
     expect(screen.getByText("Entregado.")).toBeTruthy();
     cleanup();
     render(<OrderTalkPhotoPicker file={null} onChange={() => {}} />);
-    expect(screen.getByText("Agregar una foto")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Agregar una foto" })).toBeTruthy(); // MNO-15: the job chat's +
     expect(document.body.textContent).not.toMatch(/Add a photo|Handed over|waits until we decide/);
   });
 

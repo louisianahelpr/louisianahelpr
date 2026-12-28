@@ -118,6 +118,33 @@ describe("signOutWithPushCleanup", () => {
     expect([...disk.keys()]).toEqual(["someone-elses-key"]);
   });
 
+  // @mutate src/lib/authSignOut.ts |   clearChatDevice();\n | \n
+  // @mutate src/lib/authSignOut.ts |     clearChatFiles(), |     Promise.resolve(),
+  it("clears typed and unsent chat messages with their photos and voice notes, on disk and in memory (F2)", async () => {
+    const { keepUnsent, isUnsent, unsentFile } = await import("@/pages/messages/messagesData/unsent");
+    type Kept = Parameters<typeof keepUnsent>;
+    disk.clear();
+    disk.set("someone-elses-key", 1);
+    window.localStorage.setItem("helpr.chatDraft:u1:job-1:marie", "half a sentence");
+    window.localStorage.setItem("helpr.chatDraft:u2:job-9:cy", "an earlier member's");
+    window.localStorage.setItem("helpr.chatUnsent:u2", "[]");
+    window.localStorage.setItem("someone-elses-key", "1");
+    keepUnsent(
+      { id: "optimistic-c1", clientId: "c1", job_id: "job-1", sender_id: "u1", receiver_id: "marie", content: "The gate code is on the door", attachment_mime: "image/png", created_at: new Date().toISOString(), sendStatus: "failed" } as Kept[0],
+      { jobId: "job-1", otherUserId: "marie" } as Kept[1],
+      { blob: new Blob(["pixels"]), name: "gate.png", mime: "image/png" },
+    );
+    await vi.waitFor(() => expect(disk.has("helpr.chatUnsentFile:c1")).toBe(true));
+    expect(window.localStorage.getItem("helpr.chatUnsent:u1")).toContain("gate code");
+    const { signOutWithPushCleanup } = await import("./authSignOut");
+    await signOutWithPushCleanup();
+    expect([...disk.keys()]).toEqual(["someone-elses-key"]);
+    expect(Object.keys(window.localStorage).filter((k) => k.startsWith("helpr.chat"))).toEqual([]);
+    expect(window.localStorage.getItem("someone-elses-key")).toBe("1");
+    expect(isUnsent("u1", "c1")).toBe(false);
+    expect(await unsentFile("u1", "c1")).toBeNull();
+  });
+
   it("a plain Log Out ends THIS device's session only; Sign out Everywhere stays global", async () => {
     // supabase-js defaults to scope "global": a phone Log Out used to sign the
     // web out too (verified live, 2026-09-12).

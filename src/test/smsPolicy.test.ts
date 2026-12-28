@@ -52,7 +52,10 @@ describe("buildSmsBody", () => {
   });
 
   it("only a real uuid reaches the link; anything else falls back to /jobs", () => {
-    expect(smsLinkPath("job_offer", JOB)).toBe(`/jobs?job=${JOB}`);
+    // MNO-06 (messages audit 12-27): the job's own page, for the poster and the Helpr alike.
+    for (const kind of ["job_offer", "application", "job_update", "job_cancelled", "starting_soon"] as const) {
+      expect(smsLinkPath(kind, JOB), kind).toBe(`/jobs/${JOB}`);
+    }
     expect(smsLinkPath("job_offer", "123 Main St, Baton Rouge")).toBe("/jobs");
     expect(smsLinkPath("job_offer", `${JOB}&x=Lexi`)).toBe("/jobs");
     expect(smsLinkPath("message", JOB)).toBe("/messages");

@@ -10,16 +10,16 @@
  *   3b. A refused send removes the uploaded photo (it never stays in storage).
  *   4. The picker and photo are lazy: DeclutterOrderTalk never imports OrderTalkPhotoParts or the upload statically.
  *
- * @mutate src/components/declutter/DeclutterOrderTalk.tsx | disabled={send.isPending \|\| (draft.trim().length === 0 && !photo)}> | disabled={send.isPending \|\| draft.trim().length === 0}>
- * @mutate src/components/declutter/DeclutterOrderTalk.tsx | .uploadOrderTalkPhoto(orderId, photo) : null; | .uploadOrderTalkPhoto(orderId, photo) && null : null;
+ * @mutate src/components/declutter/DeclutterOrderTalk.tsx | disabled={sending \|\| (draft.trim().length === 0 && !photo)}> | disabled={sending \|\| draft.trim().length === 0}>
+ * @mutate src/components/declutter/DeclutterOrderTalk.tsx | .uploadOrderTalkPhoto(orderId, file) : null; | .uploadOrderTalkPhoto(orderId, file) && null : null;
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx |                     {m.photo_hidden && <p | {false && <p
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx |                     {m.photo_path && <Suspense | {false && <Suspense
- * @mutate src/components/declutter/DeclutterOrderTalk.tsx |     onSuccess: () => { setDraft(""); setPhoto(null); | onSuccess: () => { setDraft("");
+ * @mutate src/components/declutter/DeclutterOrderTalk.tsx | if (file) clearSentPhoto(boxKey, file); | void clearSentPhoto;
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx | if (handover && photoPath) await handover.discardRefusedHandoverPhoto(photoPath); | if (false) await handover.discardRefusedHandoverPhoto(photoPath);
  */
 import { readFileSync } from "node:fs";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { cleanup, render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router-dom";
 import { OrderTalkFromLink } from "./DeclutterOrderTalk";
@@ -69,6 +69,7 @@ function renderChat() {
 }
 
 beforeEach(() => {
+  localStorage.clear();
   state.sent = [];
   state.uploaded = [];
   state.messages = [];
@@ -105,6 +106,11 @@ describe("F389: a photo in the order chat", () => {
     await waitFor(() => expect(state.discarded).toEqual([PATH]));
     expect(state.sent).toEqual([]);
     expect(screen.getByRole("button", { name: "Remove photo" })).toBeTruthy();
+    // MNO-17 (messages audit 12-27): closed and opened again, it still waits in this chat, until it is taken out.
+    cleanup();
+    renderChat();
+    fireEvent.click(await screen.findByRole("button", { name: "Remove photo" }));
+    expect(await screen.findByRole("button", { name: /Add a photo/ })).toBeTruthy();
   });
 
   it("a text message still sends with no photo", async () => {

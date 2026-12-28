@@ -10,9 +10,9 @@
  *   JOB-608                 src/test/pglite/q461PushDevices.pglite.mjs
  *   JOB-611                 src/test/pglite/q461TestPush.pglite.mjs (+ src/test/fixQueue1203/q4-61.edge.test.ts)
  *
- * @mutate supabase/migrations/20261209214117_q4_61_message_alerts_follow_the_chat.sql |        AND n.read = false\n |
- * @mutate supabase/migrations/20261209214117_q4_61_message_alerts_follow_the_chat.sql |     AND NEW.team_thread_user_id IS NOT NULL; |     AND true;
- * @mutate supabase/migrations/20261209214117_q4_61_message_alerts_follow_the_chat.sql |        AND NOT public.is_off_job(m.job_id, m.receiver_id)\n |
+ * @mutate supabase/migrations/20261228084052_every_message_gets_its_alert.sql |        AND n.read = false\n |
+ * @mutate supabase/migrations/20261228084052_every_message_gets_its_alert.sql |     AND NEW.team_thread_user_id IS NOT NULL\n |     AND true\n
+ * @mutate supabase/migrations/20261228084052_every_message_gets_its_alert.sql |        AND NOT public.is_off_job(m.job_id, m.receiver_id)\n |
  * @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql |       IF v_rem_kind IS NOT NULL AND v_rem_always IS TRUE THEN |       IF false THEN
  * @mutate supabase/migrations/20261209214119_q4_61_running_late_reaches_the_poster.sql | 'job_updates', 'Running late', NULL, 15) | 'job_updates', 'Running later', NULL, 15)
  * @mutate src/components/job-card/RunningLateSheet.tsx |       const { error } = await supabase.rpc("helper_running_late", { p_job_id: jobId, p_minutes: minutes }); |       const error = { code: "PGRST202" };
@@ -121,15 +121,15 @@ afterEach(() => cleanup());
 describe("JOB-541 / JOB-542 / JOB-606: message alerts follow the chat", () => {
   it("JOB-541: only an UNREAD alert holds the next one back", () => {
     const fn = newest("notify_message_recipient");
-    expect(fn.file).toBe(migration("_q4_61_message_alerts_follow_the_chat.sql"));
+    expect(fn.file).toBe(migration("_every_message_gets_its_alert.sql"));
     expect(fn.body).toMatch(/AND n\.link = v_link\s+AND n\.read = false\s+AND n\.created_at > now\(\) - interval '15 minutes'/);
   });
 
   it("JOB-542: a job chat is emailed with the 15-minute reminder, a support thread at once", () => {
     const fn = newest("notify_message_recipient");
-    expect(fn.body).toMatch(/v_email_on := COALESCE\(v_email_on, true\) AND NOT COALESCE\(NEW\.is_system, false\)\s+AND NEW\.team_thread_user_id IS NOT NULL;/);
+    expect(fn.body).toMatch(/v_email_on := COALESCE\(v_email_on, true\) AND NOT COALESCE\(NEW\.is_system, false\)\s+AND NEW\.team_thread_user_id IS NOT NULL\s+AND NOT EXISTS \(SELECT 1 FROM public\.support_replies/);
     const sweep = newest("sweep_unread_message_reminders");
-    expect(sweep.file).toBe(migration("_q4_61_message_alerts_follow_the_chat.sql"));
+    expect(sweep.file).toBe(migration("_every_message_gets_its_alert.sql"));
     expect(sweep.body).toMatch(/IF v_rung = 1 THEN\s+SELECT p\.email_messages INTO v_email_on/);
     expect(sweep.body).toContain("'/functions/v1/send-notification-email'");
     // The settings row says when the email comes, in both languages.

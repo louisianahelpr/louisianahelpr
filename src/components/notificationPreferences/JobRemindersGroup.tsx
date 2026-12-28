@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { SwitchSlot } from "./SwitchSlot";
 import { useShowFollowScroll } from "./useShowFollowScroll";
+import { groupStatus } from "./groupStatus";
 import { NotificationGroupSection } from "./NotificationGroupSection";
 import { NOTIF_ROW_DESC, NOTIF_ROW_GRID, NOTIF_ROW_SWITCHES } from "./rowLayout";
 import type { Prefs } from "./types";
@@ -19,7 +20,7 @@ import type { Prefs } from "./types";
  * option to choose which one they get"). Rendered from public.job_reminder_types
  * (migration 20261030031059), so a new reminder is one row there:
  *   - always on (a job can't work without it): shown as "Always on", no switch.
- *     The push fan-out sends it even with its category switched off;
+ *     Push and email both send it even with its category switched off;
  *   - switchable: ON by default, one switch bound to its
  *     notification_preferences column. Off = it is not sent at all.
  * For everyone who takes or posts jobs (never role-based). Push master off
@@ -50,9 +51,12 @@ interface ReminderType {
 const notDeployed = (code: string | undefined) => code === "42P01" || code === "PGRST205";
 
 export function JobRemindersGroup({
-  prefs, loaded, savingKey, locked, columnsReady, onToggle,
+  prefs, pushReaches, emailMasterEnabled, loaded, savingKey, locked, columnsReady, onToggle,
 }: {
   prefs: Prefs;
+  /** Push is on and at least one phone or browser gets it. */
+  pushReaches: boolean;
+  emailMasterEnabled: boolean;
   loaded: boolean;
   savingKey: string | null;
   locked: boolean;
@@ -101,10 +105,10 @@ export function JobRemindersGroup({
   // ?show=job-reminders: open at this group, about 20 rows down, not the top of the screen, and light it for a moment.
   const { ref: heading, highlighted } = useShowFollowScroll<HTMLDivElement>("job-reminders", state !== "absent");
   if (state === "absent") return null;
-  // V-358 review (Q3-16): the header says how many shown reminder switches are off.
-  const off = (types ?? []).filter((r) => !r.always_on && isReminderKey(r.pref_column) && columnsReady(r.pref_column) && prefs[r.pref_column] !== true).length;
+  const keys = (types ?? []).flatMap((r) => (!r.always_on && isReminderKey(r.pref_column) && columnsReady(r.pref_column) ? [r.pref_column] : []));
+  const status = groupStatus(prefs, [], (k) => prefs[k] === true, emailMasterEnabled, keys);
   return (
-    <NotificationGroupSection group="job-reminders" label={t("np.jr.title")} off={off} description={t("np.jr.desc")} headerRef={heading} testId="job-reminders-group" highlighted={highlighted}>
+    <NotificationGroupSection group="job-reminders" label={t("np.jr.title")} status={status} description={t("np.jr.desc")} headerRef={heading} testId="job-reminders-group" highlighted={highlighted}>
       {state === "failed" ? (
         <div className="px-3 min-[360px]:px-4 py-2.5">
           <ErrorState
@@ -173,9 +177,9 @@ export function JobRemindersGroup({
                     data-always-on-pill=""
                   >
                     <Lock className="w-3 h-3 shrink-0" aria-hidden />
-                    {/* JOB-552 (audit 1216): fan_out_push_on_notification stops at the push master switch before its
-                        always-on branch, so with push off these come by email and text only; the pill says so. */}
-                    {prefs.push_enabled === false ? t("np.jr.alwaysOnNoPush") : t("np.jr.alwaysOn")}
+                    {/* JOB-552 (audit 1216) / SET-07: with push off, or no phone or browser that gets it,
+                        send-notification-email sends these even with every email switch off; the pill says so. */}
+                    {pushReaches ? t("np.jr.alwaysOn") : t("np.jr.alwaysOnNoPush")}
                   </span>
                 )}
               </div>

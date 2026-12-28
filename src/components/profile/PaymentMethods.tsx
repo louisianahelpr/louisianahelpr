@@ -42,6 +42,11 @@ const BRANDS: Record<string, string> = {
 /** wallet-cards' own refusal sentences, so a Spanish reader gets them in Spanish. */
 const REASON_KEYS = (Object.keys(enAccount) as (keyof typeof enAccount)[]).filter((k) => k.startsWith("acct.cards.why."));
 
+/** SET-20: a card works through the last day of its month. */
+export function cardExpired(c: Pick<WalletCard, "exp_month" | "exp_year">, now: Date = new Date()): boolean {
+  return !!c.exp_month && !!c.exp_year && new Date(c.exp_year, c.exp_month, 1).getTime() <= now.getTime();
+}
+
 async function walletCards<T>(body: Record<string, unknown>): Promise<T> {
   const { data, error } = await supabase.functions.invoke("wallet-cards", { body });
   if (error) throw await functionInvokeError(error);
@@ -177,10 +182,12 @@ function PaymentMethodsDialog({ open, onOpenChange, justAdded }: { open: boolean
                       <CreditCard className="w-5 h-5 shrink-0 text-muted-foreground" aria-hidden />
                       <span className="flex-1 min-w-0">
                         <span className="block text-ds-15 font-semibold leading-tight text-foreground">{nameOf(c)}</span>
-                        <span className="block text-ds-13 text-muted-foreground mt-0.5">
-                          {c.exp_month && c.exp_year ? t("acct.cards.expires", { date: `${c.exp_month}/${String(c.exp_year).slice(-2)}` }) : null}
+                        {/* SET-20: a card whose month has passed says so; "Expires 1/25" read as still good. */}
+                        <span className={`block text-ds-13 mt-0.5 ${cardExpired(c) ? "font-semibold text-[hsl(var(--alert-ink))]" : "text-muted-foreground"}`}>
+                          {c.exp_month && c.exp_year ? t(cardExpired(c) ? "acct.cards.expired" : "acct.cards.expires", { date: `${c.exp_month}/${String(c.exp_year).slice(-2)}` }) : null}
                         </span>
                         {c.is_default && <span className="block text-ds-13 text-foreground mt-0.5">{t("acct.cards.isDefault")}</span>}
+                        {c.is_default && cardExpired(c) && <span className="block text-ds-13 text-foreground mt-0.5">{t("acct.cards.expiredFix")}</span>}
                         {c.in_use && <span className="block text-ds-13 text-muted-foreground mt-0.5">{t("acct.cards.inUse")}</span>}
                       </span>
                       {busy === c.id && <Loader2 className="w-4 h-4 shrink-0 animate-spin text-muted-foreground" aria-hidden />}

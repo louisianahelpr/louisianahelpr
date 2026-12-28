@@ -21,8 +21,9 @@ import { toast } from "sonner";
 import { formatName } from "@/lib/utils";
 import type { Database } from "@/integrations/supabase/types";
 import { requireBiometric } from "@/lib/biometricGate";
+import { formatPriceExact } from "@/lib/format";
 import { userFacingError } from "@/lib/userFacingError";
-import { functionInvokeError } from "@/lib/supabaseResult";
+import { functionErrorBody, functionInvokeError } from "@/lib/supabaseResult";
 
 type Profile = Database["public"]["Tables"]["profiles"]["Row"];
 
@@ -41,12 +42,16 @@ export function DeleteUserDialog({ profile, onClose, onSuccess }: DeleteUserDial
   const [confirmText, setConfirmText] = useState("");
   // FTU-1654: emailed to them, so it is required.
   const [reason, setReason] = useState("");
+  // SET-01: the member still has gift card or referral money. The server refused once with the amount; pressing Delete
+  // again after reading it agrees to that amount and no more.
+  const [lostCents, setLostCents] = useState(0);
   const ready = confirmText === CONFIRM_PHRASE && reason.trim().length > 0;
 
   const handleClose = () => {
     if (deleting) return;
     setConfirmText("");
     setReason("");
+    setLostCents(0);
     onClose();
   };
 
@@ -62,8 +67,14 @@ export function DeleteUserDialog({ profile, onClose, onSuccess }: DeleteUserDial
     setDeleting(true);
     try {
       const { data, error } = await supabase.functions.invoke("admin-delete-user", {
-        body: { userId: profile.user_id, reason: reason.trim() },
+        body: { userId: profile.user_id, reason: reason.trim(), ...(lostCents > 0 ? { accepted_loss_cents: lostCents } : {}) },
       });
+      const refused = error ? await functionErrorBody(error) : null;
+      if (refused?.code === "money_lost" && typeof refused.lost_cents === "number") {
+        setLostCents(refused.lost_cents);
+        setConfirmText("");
+        return;
+      }
       if (error) throw await functionInvokeError(error);
       if (data?.error) throw new Error(data.error);
       confirmConsequential(
@@ -74,6 +85,7 @@ export function DeleteUserDialog({ profile, onClose, onSuccess }: DeleteUserDial
       onSuccess?.();
       setConfirmText("");
       setReason("");
+      setLostCents(0);
       onClose();
     } catch (err) {
       toast.error(userFacingError(err, "Couldn’t delete that account. Try again."));
@@ -106,6 +118,11 @@ export function DeleteUserDialog({ profile, onClose, onSuccess }: DeleteUserDial
               This can't be undone. Their sign-in, contact details, ID, messages and listings are erased.
             </p>
           </div>
+          {lostCents > 0 && (
+            <p role="alert" data-admin-delete-money="" className="text-ds-13 font-semibold" style={{ color: "hsl(var(--alert-ink))" }}>
+              Nothing was deleted yet. This member still has ${formatPriceExact(lostCents / 100)} in gift cards or referral bonuses, and deleting loses it for good. Type {CONFIRM_PHRASE} again to delete anyway.
+            </p>
+          )}
           <div className="space-y-1.5">
             <p className="text-ds-13 font-medium text-muted-foreground">Reason they'll read</p>
             <Textarea

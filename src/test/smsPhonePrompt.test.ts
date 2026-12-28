@@ -105,7 +105,9 @@ describe("the waiting-card re-read is capped at 10 min", () => {
     const waiting = { phone_e164: null, sms_opt_in: false, opted_in_at: null, opted_out_at: null, opt_out_source: null, pending_phone: "+12255550123", pending_since: "2026-10-28T03:00:00Z" };
     expect(smsConfirmWaitingFresh(waiting, t0 + 9 * 60_000)).toBe(true);
     expect(smsConfirmWaitingFresh(waiting, t0 + 10 * 60_000)).toBe(false);
-    expect(smsConfirmWaitingFresh({ ...waiting, sms_opt_in: true }, t0 + 60_000)).toBe(false);
+    // SET-05: texts already on and a new number waiting for its code is a wait too; on with nothing waiting is not.
+    expect(smsConfirmWaitingFresh({ ...waiting, sms_opt_in: true }, t0 + 60_000)).toBe(true);
+    expect(smsConfirmWaitingFresh({ ...waiting, sms_opt_in: true, pending_phone: null }, t0 + 60_000)).toBe(false);
     expect(smsConfirmWaitingFresh({ ...waiting, pending_since: null }, t0 + 60_000)).toBe(false);
     expect(smsConfirmWaitingFresh(undefined, t0)).toBe(false);
   });

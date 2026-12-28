@@ -25,10 +25,12 @@ import { es } from "@/lib/i18n/es";
 const ROOT = join(__dirname, "..", "..");
 const read = (rel: string) => blankComments(readFileSync(join(ROOT, rel), "utf8"));
 
+// SET-01: the deleteAccount.money* lines are left out on purpose: unspent gift card money really is lost, and
+// set01DeleteWarnsAboutMoney.test.tsx reads them.
 // The dialog's words live in the dictionary (Spanish option, 2026-10-29): its source plus every
 // deleteAccount.* line in both languages is what the member can read.
 const DIALOG_SRC = read("src/components/profile/DeleteAccountDialog.tsx");
-const copy = (d: Record<string, string>) => Object.entries(d).filter(([k]) => k.startsWith("deleteAccount.")).map(([, v]) => v).join("\n");
+const copy = (d: Record<string, string>) => Object.entries(d).filter(([k]) => k.startsWith("deleteAccount.") && !k.startsWith("deleteAccount.money")).map(([, v]) => v).join("\n");
 const DIALOG = `${DIALOG_SRC}\n${copy(en)}\n${copy(es)}`;
 const PURGE = read("supabase/functions/_shared/accountPurge.ts");
 const FN = read("supabase/functions/delete-own-account/index.ts");

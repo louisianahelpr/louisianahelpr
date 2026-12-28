@@ -183,7 +183,7 @@ describe("Q4-16 messages and notifications", () => {
     const card = src("src/components/notificationPreferences/SmsAlertsCard.tsx");
     // Rendered in the opted-in state AND the off/stopped state.
     expect(card.match(/t\("np\.sms\.what"\)/g)?.length).toBe(2);
-    expect(card).toMatch(/\(!agreed \|\| !validPhone\) && \(\s*<p[^>]*>\{t\("np\.sms\.turnOnHint"\)\}/);
+    expect(card).toMatch(/\(!agreed \|\| !validPhone\) && \(\s*<p[^>]*>\{t\(moving \? "np\.sms\.changeHint" : "np\.sms\.turnOnHint"\)\}/);
   });
 
   it("FTU-0467: with the phone keyboard up the deal card is one row and the safety banner steps aside", () => {

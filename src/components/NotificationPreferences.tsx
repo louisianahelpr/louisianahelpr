@@ -1,6 +1,7 @@
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enNotifPrefs";
 import type { ReactNode } from "react";
+import type { MsgKey } from "@/lib/i18n/en";
 // Quiet-hours window stored here is enforced server-side by the
 // send-push-notification edge function (PR #446).
 import { useEffect, useRef, useState } from "react";
@@ -17,8 +18,9 @@ import { defaultPrefs, trimTime, rows, declutterRows, shopsRows } from "./notifi
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
 import { promotionsEmailOn } from "@/lib/promotionsEmail";
 import { SwitchSlot } from "./notificationPreferences/SwitchSlot";
+import { useRereadOnReturn } from "./notificationPreferences/useRereadOnReturn";
 import { MainRowGroups } from "./notificationPreferences/MainRowGroups";
-import { groupOffCount } from "./notificationPreferences/groupOffCount";
+import { groupStatus } from "./notificationPreferences/groupStatus";
 import { ALL_PRESENT, columnsPresentIn, dailyMaxColumnsPresent, declutterColumnsPresent, shopsColumnsPresent, adminActivityColumnsPresent, stripMissingColumns, type ColumnPresence } from "./notificationPreferences/deployLagColumns";
 import { CategoryRow } from "./notificationPreferences/CategoryRow";
 import { DeclutterNotificationGroup } from "./notificationPreferences/DeclutterNotificationGroup";
@@ -46,9 +48,8 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
   const [userId, setUserId] = useState<string | null>(null);
   const [loaded, setLoaded] = useState(false);
   // The member's saved row could not be read (Q2311). Every switch stays disabled and nothing is written until a retry
-  // reads it: `prefs` then holds only `defaultPrefs`, and both writers send the WHOLE row, so one press would save
-  // those defaults over every setting the member really has (email_messages, quiet hours and the rest). `loadAttempt`
-  // re-runs the load effect from the retry button.
+  // reads it: `prefs` then holds only `defaultPrefs`, so a press would save the opposite of a guess. `loadAttempt`
+  // re-runs the load effect from the retry button, and when the page comes back into view (SET-02).
   const [loadFailed, setLoadFailed] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const locked = !loaded || loadFailed;
@@ -70,11 +71,15 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
   const authUserId = authUser?.id ?? null;
   // Q2320 (finding lh-silent-failure@4ffa9adb8c#4): the account whose settings `prefs` holds. When the signed-in
   // account changes while this screen stays open, everything read for the old one is dropped and the switches lock
-  // until the new account's row is read: both writers send the WHOLE row, so one press in between would have saved
-  // the first account's settings into the second (src/test/notificationMasterSwitch.test.tsx).
+  // until the new account's row is read, so a press never acts on the first account's settings (src/test/notificationMasterSwitch.test.tsx).
   const loadedFor = useRef<string | null>(null);
+  /** The account whose row has been read at least once (SET-02). */
+  const readOnce = useRef<string | null>(null);
+  /** Counts presses, so a re-read that started before one never draws the old value over it. */
+  const presses = useRef(0);
   const forgetAccount = () => {
     loadedFor.current = null;
+    readOnce.current = null;
     setUserId(null);
     setPrefs(defaultPrefs);
     setColumns(ALL_PRESENT);
@@ -104,6 +109,7 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
         loadedFor.current = user.id;
       }
       setUserId(user.id);
+      const pressesBefore = presses.current;
       // Independent reads, fired together (sequential awaits caused the long blank before the toggles hydrated).
       const [deviceCount, { data, error }, consentRead] = await Promise.all([
         // Phones + browsers that can get a push (notificationPreferences/pushDeviceCount.ts); null = the read failed.
@@ -119,7 +125,7 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
           .eq("user_id", user.id)
           .maybeSingle(),
       ]);
-      if (cancelled) return;
+      if (cancelled || (readOnce.current === user.id && presses.current !== pressesBefore)) return;
       setPushTokenCount(deviceCount);
       // Display only: a failed read shows a never-chosen Promotions switch off; pressing it writes the member's ON. Logged.
       if (consentRead.error) {
@@ -129,6 +135,7 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
       // No row yet is expected (defaults apply); a real query failure is not.
       if (error) {
         console.error("[NotificationPreferences] failed to load preferences:", error);
+        if (readOnce.current === user.id) return; // SET-02: a re-read that failed keeps the settings already on screen.
         // No toast: the card below says so and carries the Try again button
         // (ErrorState also reports the failure), so a toast was a second
         // message for one failure with a "try again" that had no button.
@@ -137,6 +144,7 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
         return;
       }
       setLoadFailed(false);
+      readOnce.current = user.id;
       if (data) {
         // The cast is a LEFTOVER, not a requirement. It was added while
         // `quiet_start` / `quiet_end` were still absent from the generated
@@ -174,21 +182,31 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
     // The id is a primitive and is what every query below actually uses.
   }, [authReady, authUserId, loadAttempt]);
 
-  // Both writers below send the WHOLE prefs object, so both have to drop
-  // `email_enabled` while the column is still deploying (see
-  // `emailMasterColumn`). One place, so the two paths cannot diverge.
-  //
-  // `email_promotions` is written ONLY by a press on its own switch (Q2299).
-  // It is the one consent column with a never-chosen NULL, and the whole-row
-  // write would otherwise send whatever this screen holds for it: after a
-  // failed load that is defaultPrefs' NULL, which would silently erase a
-  // member's Promotions-off and restart the welcome and come-back emails
-  // (lh-silent-failure review, 2026-10-21, finding 1).
-  const writable = (p: Prefs, pressed?: keyof Prefs): Partial<Prefs> => {
-    const payload: Partial<Prefs> = { ...p };
+  // SET-02: the page can stay open while another device, or an email's unsubscribe link, changes a switch. Read the row
+  // again when it comes back into view, so what it shows is what is saved.
+  useRereadOnReturn(() => { if (userId && !loadFailed) setLoadAttempt((n) => n + 1); }, saving);
+
+  // SET-02: a save sends ONLY what was pressed. Both writers used to send the whole row as this screen first read it, so
+  // one press put every other switch back: a choice made on another device, or from an email's unsubscribe link, was
+  // undone (and `email_promotions`, Q2299, needed its own exception). A column still deploying is left out.
+  const save = async (patch: Partial<Prefs>, key: string, failedWords: MsgKey) => {
+    if (!userId || loadFailed) return;
+    const before: Partial<Prefs> = Object.fromEntries(Object.keys(patch).map((k) => [k, prefs[k as keyof Prefs]]));
+    const payload: Partial<Prefs> = { ...patch };
     stripMissingColumns(payload, columns);
-    if (pressed !== "email_promotions") delete payload.email_promotions;
-    return payload;
+    hapticLight();
+    presses.current += 1;
+    setPrefs((cur) => ({ ...cur, ...patch }));
+    setSavingKey(key);
+    const { error } = await supabase
+      .from("notification_preferences")
+      .upsert({ user_id: userId, ...payload }, { onConflict: "user_id" });
+    setSavingKey(null);
+    if (error) {
+      setPrefs((cur) => ({ ...cur, ...before }));
+      hapticError();
+      toast.error(t(failedWords));
+    }
   };
 
   // What a switch shows. Promotions email alone can be never chosen (NULL),
@@ -199,60 +217,15 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
       : prefs[key] === true;
 
   const toggle = async (key: keyof Prefs) => {
-    // After a failed load `prefs` is only the defaults: writing it would
-    // overwrite the member's real settings (Q2311).
+    // After a failed load `prefs` is only the defaults, so the opposite of one would be a guess (Q2311).
     if (!userId || loadFailed) return;
     // The opposite of what the switch SHOWS, so the first press on a
     // never-chosen Promotions email is an explicit choice either way.
-    const newVal = !shownOn(key);
-    const updated = { ...prefs, [key]: newVal };
-
-    // No write-through mirroring any more. `job_applications` used to be
-    // slaved to `new_offers`, `payments` to `financial_alerts`, and
-    // `job_updates` to `transit_updates || work_status`, because those three
-    // columns had no switch of their own — the mirror was standing in for a
-    // control. They have switches now (constants.tsx), so mirroring would do
-    // the opposite of what it was for: turn "Applications" off, then touch
-    // "Job Offers", and the user's explicit choice would be silently
-    // overwritten by a value they never set.
-    hapticLight();
-    setPrefs(updated);
-    setSavingKey(key);
-
-    const { error } = await supabase
-      .from("notification_preferences")
-      .upsert({ user_id: userId, ...writable(updated, key) }, { onConflict: "user_id" });
-
-    setSavingKey(null);
-    if (error) {
-      setPrefs(prefs);
-      hapticError();
-      toast.error(t("np.saveFailed"));
-    }
+    await save({ [key]: !shownOn(key) }, key, "np.saveFailed");
   };
 
-  // Patch a partial-update onto prefs and persist. Used by the
-  // quiet-hours toggle/time controls (and the Email master switch) so
-  // we can write several keys together (a single round-trip) instead
-  // of sequential `toggle()` round-trips that would each fight for the
-  // optimistic-state slot. `key` identifies which control to show the
-  // inline spinner next to.
-  const patchPrefs = async (patch: Partial<Prefs>, key: string) => {
-    if (!userId || loadFailed) return;
-    const updated = { ...prefs, ...patch };
-    hapticLight();
-    setPrefs(updated);
-    setSavingKey(key);
-    const { error } = await supabase
-      .from("notification_preferences")
-      .upsert({ user_id: userId, ...writable(updated) }, { onConflict: "user_id" });
-    setSavingKey(null);
-    if (error) {
-      setPrefs(prefs);
-      hapticError();
-      toast.error(t("np.quietSaveFailed"));
-    }
-  };
+  // Several keys in one write (quiet hours' two ends, the daily limits). `key` names the control that shows the spinner.
+  const patchPrefs = (patch: Partial<Prefs>, key: string) => save(patch, key, "np.quietSaveFailed");
 
   const quietEnabled = !!prefs.quiet_start && !!prefs.quiet_end;
   const toggleQuiet = () => {
@@ -349,7 +322,7 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
         is registered; then the Text alerts card; then the switches. */}
     {/* V-358 review: only once the member's settings are in; until then `prefs` is only the defaults. The early
         return above already holds the placeholder while !loaded; this keeps the line honest if that ever changes. */}
-    {!loadFailed && loaded && <NotificationSummary off={summaryOffCount(prefs, columns, shownOn)} noPushDevice={pushTokenCount === 0} />}
+    {!loadFailed && loaded && <NotificationSummary off={summaryOffCount(columns, shownOn)} pushOn={prefs.push_enabled} emailOn={emailMasterEnabled} noPushDevice={pushTokenCount === 0} />}
     {!loadFailed && pushTokenCount === 0 && <PushDeviceHint />}
     {textAlerts}
     {/* V-368: "Send a test" sits with the push and text setup it tests, as its own card above the switches. */}
@@ -486,7 +459,7 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
           says how many of its switches are off (V-358 review, notificationPreferences/MainRowGroups.tsx). */}
       <MainRowGroups prefs={prefs} columns={columns} renderRow={renderRow} shownOn={shownOn} emailMasterEnabled={emailMasterEnabled}
         toggle={toggle} loaded={loaded} savingKey={savingKey} locked={locked} saving={saving} />
-      {!loadFailed && <JobRemindersGroup prefs={prefs} loaded={loaded} savingKey={savingKey} locked={locked} columnsReady={(key) => columns[key]} onToggle={(key) => void toggle(key)} />}
+      {!loadFailed && <JobRemindersGroup prefs={prefs} pushReaches={prefs.push_enabled && pushTokenCount !== 0} emailMasterEnabled={emailMasterEnabled} loaded={loaded} savingKey={savingKey} locked={locked} columnsReady={(key) => columns[key]} onToggle={(key) => void toggle(key)} />}
 
       {/* The Declutter group (owner 2026-10-28): once its columns are deployed (a missing column could not save). Last,
           after the Jobs rows, so nothing that is not Declutter sits under it (NIGHT-SET-Declutterse-4). */}
@@ -541,10 +514,10 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
         </p>
       </div>
 
-      {declutterColumnsPresent(columns) && <DeclutterNotificationGroup renderRow={renderRow} off={groupOffCount(prefs, declutterRows, shownOn)}
+      {declutterColumnsPresent(columns) && <DeclutterNotificationGroup renderRow={renderRow} status={groupStatus(prefs, declutterRows, shownOn, emailMasterEnabled)}
         dailyMax={dailyMaxColumnsPresent(columns) ? <DailyMaxChoices prefs={prefs} patchPrefs={patchPrefs} disabled={locked || !prefs.push_enabled || saving} /> : null} />}
       {/* The Shops group (shops audit 11-08 #6): once its columns are deployed, like Declutter's. */}
-      {shopsColumnsPresent(columns) && <ShopsNotificationGroup renderRow={renderRow} off={groupOffCount(prefs, shopsRows, shownOn)} />}
+      {shopsColumnsPresent(columns) && <ShopsNotificationGroup renderRow={renderRow} status={groupStatus(prefs, shopsRows, shownOn, emailMasterEnabled)} />}
       {/* Admins only (owner 11-12): the bell's member-activity notices; push and email off by default. */}
       {adminActivityColumnsPresent(columns) && <AdminActivityNotificationGroup renderRow={renderRow} />}
 

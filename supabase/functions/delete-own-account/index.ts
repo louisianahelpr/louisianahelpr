@@ -4,6 +4,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeadersFull as corsHeaders } from "../_shared/cors.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
 import { closeUnpaidShopPages, DECLUTTER_HELD_BLOCKS_DELETION_MESSAGE, DECLUTTER_WHY_MESSAGES, describeDeleteError, findActiveWork, findFeeDebtOwed, purgeAccount, FEE_DEBT_BLOCKS_DELETION_MESSAGE, MONEY_OWED_BLOCKS_DELETION_MESSAGE, SERIES_BLOCKS_DELETION_MESSAGE, SHOP_PAYOUT_BLOCKS_DELETION_MESSAGE, SHOPS_BLOCKS_DELETION_MESSAGE } from "../_shared/accountPurge.ts";
+import { lossAccepted, moneyLostMessage, readAccountHoldings } from "../_shared/accountHoldings.ts";
 import { publicErrorMessage } from "../_shared/publicError.ts";
 import { REAUTH_REQUIRED_CODE, REAUTH_REQUIRED_MESSAGE, REAUTH_WINDOW_SECONDS, signedInWithin } from "../_shared/recentSignIn.ts";
 
@@ -154,11 +155,29 @@ serve(async (req) => {
       });
     }
 
+    // SET-01: gift card money and an uncashed referral bonus are gone for good with the account, so the member sees the
+    // exact amount first and the delete waits until they agree to lose that much. Fails closed on a read error.
+    const holding = await readAccountHoldings(supabaseAdmin, user.id);
+    if (!holding.ok) {
+      console.error(`[delete-own-account] holdings read failed for ${user.id}:`, holding.detail);
+      return new Response(
+        JSON.stringify({ error: "Couldn't verify account state. Please try again." }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
     // FTU-0609: the read-only check stops here, before anything is erased. Nothing blocks the delete.
     if (checkOnly) {
-      return new Response(JSON.stringify({ ok: true }), {
+      return new Response(JSON.stringify({ ok: true, holdings: holding.holdings }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    }
+
+    if (!lossAccepted(holding.holdings, body.accepted_loss_cents)) {
+      return new Response(
+        JSON.stringify({ error: moneyLostMessage(holding.holdings), code: "money_lost", holdings: holding.holdings }),
+        { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
     }
 
     // Erase what must be erased and anonymise what must be retained, BEFORE
@@ -217,11 +236,18 @@ serve(async (req) => {
   }
 });
 
+interface DeleteBody {
+  confirmation?: unknown;
+  check?: unknown;
+  /** SET-01: the most money the member agreed to lose, in cents. */
+  accepted_loss_cents?: unknown;
+}
+
 /** The request's JSON body; an empty object when there is none or it isn't JSON (the confirmation check then refuses it). */
-async function readBody(req: Request): Promise<{ confirmation?: unknown; check?: unknown }> {
+async function readBody(req: Request): Promise<DeleteBody> {
   try {
     const parsed: unknown = await req.json();
-    return parsed && typeof parsed === "object" ? (parsed as { confirmation?: unknown; check?: unknown }) : {};
+    return parsed && typeof parsed === "object" ? (parsed as DeleteBody) : {};
   } catch (_err) {
     // Not JSON: no confirmation and no check flag, so the delete path answers 400 "Invalid confirmation".
     return {};

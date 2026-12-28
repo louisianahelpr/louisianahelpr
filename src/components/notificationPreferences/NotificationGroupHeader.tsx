@@ -1,18 +1,18 @@
 import { ChevronDown } from "lucide-react";
 import { ListRow } from "@/components/ui/ListRow";
 import { notifPrefGroup } from "@/lib/i18n/notifPrefWords";
-import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enNotifPrefs";
 // F103 (owner UI audit 11-09): the header over each group of rows on Notification settings (Messages, Jobs, Money,
 // Account), in the Declutter group's own heading style. V-358 review (fix queue Q3-16): the header is the button that
-// folds the group, and says "All on" or "2 off" so a member can tell which part needs them without opening it.
+// folds the group, and says "All on", "2 off" or "Push off" so a member can tell which part needs them without opening it.
 // The fold button is the shared ListRow (OWN-SHARED: no hand-made <button>), flush with the group's rows.
-export function NotificationGroupHeader({ group, label, off, open, onToggle, controls }: {
+export function NotificationGroupHeader({ group, label, status, open, onToggle, controls }: {
   /** The group (a main row group's English name, or an id such as "declutter"); data-notification-group carries it. */
   group: string;
   /** The group's name when it has its own key (Job reminders, Declutter, Shops); otherwise the `np.g.<group>` word. */
   label?: string;
-  off: number;
+  /** What is on and off in it (groupStatus.ts). */
+  status: string;
   open: boolean;
   onToggle: () => void;
   controls: string;
@@ -30,7 +30,7 @@ export function NotificationGroupHeader({ group, label, off, open, onToggle, con
         {/* A space for screen readers ("Shops, All on"); a flex row draws no gap for it. */}
         {" "}
         <span className="shrink-0 font-normal text-ds-13 text-muted-foreground" data-group-status="">
-          {off === 0 ? t("np.grp.allOn") : off === 1 ? t("np.grp.oneOff") : t("np.grp.off", { n: off })}
+          {status}
         </span>
         <ChevronDown
           aria-hidden="true"

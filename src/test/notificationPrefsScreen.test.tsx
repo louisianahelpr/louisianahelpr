@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { render, screen, waitFor } from "@testing-library/react";
-import { rows, declutterRows } from "@/components/notificationPreferences/constants";
+import { GIVEAWAY_REMINDERS_SHOWN, rows, declutterRows } from "@/components/notificationPreferences/constants";
 import NotificationPreferences from "@/components/NotificationPreferences";
 
 let PREFS_ROW: Record<string, unknown> = { user_id: "u1", push_enabled: true, quiet_start: null, quiet_end: null };
@@ -76,7 +76,11 @@ describe("prefs screen renders a control for every row", () => {
     render(<NotificationPreferences />);
     await waitFor(() => expect(screen.getByLabelText("Job offers push")).toBeTruthy());
     for (const r of rows) {
-      expect(screen.getByLabelText(`${r.label} push`), `${r.key} push`).toBeTruthy();
+      // SET-17: out of sight between giveaways; the column and its registry row stay.
+      if (r.key === "giveaway_reminders" && !GIVEAWAY_REMINDERS_SHOWN) { expect(screen.queryByLabelText(`${r.label} push`)).toBeNull(); continue; }
+      // SET-16: a kind nothing is pushed under shows a dash, not a switch that does nothing.
+      if (r.noPushSwitch) expect(screen.getByText(`${r.label}: By email only, no push for this`), `${r.key} push dash`).toBeTruthy();
+      else expect(screen.getByLabelText(`${r.label} push`), `${r.key} push`).toBeTruthy();
       // A row with no email to send shows a dash that says so, not a switch that does nothing.
       if (r.noEmailSwitch) expect(screen.getByText(`${r.label}: ${r.noEmailSwitch}`), `${r.key} email dash`).toBeTruthy();
       else expect(screen.getByLabelText(`${r.label} email`), `${r.key} email`).toBeTruthy();

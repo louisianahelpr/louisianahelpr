@@ -5,7 +5,7 @@
  * "This device" read "Last seen Oct 20" while signed in right then, and its parts were joined by a CSS
  * margin, so the text itself read "Oct 20· 22 sign-ins". SecurityTab builds the line with sessionSeenWords.
  */
-// @mutate src/components/profile/sessionSeenWords.ts |   const parts = [opts.isThisDevice ? "Active now" : `Last seen ${when}`]; |   const parts = [`Last seen ${when}`];
+// @mutate src/components/profile/sessionSeenWords.ts |   const parts = [opts.isThisDevice ? "Active now" : `${opts.loggedIn ? "Logged in" : "Last seen"} ${when}`]; |   const parts = [`Last seen ${when}`];
 // @mutate src/components/profile/sessionSeenWords.ts |   return parts.join(" · "); |   return parts.join("· ");
 // @mutate src/components/profile/SecurityTab.tsx | (sessionSeenWords({ isThisDevice, lastSeenAt | (sessionSeenWords({ isThisDevice: false, lastSeenAt
 import { describe, it, expect } from "vitest";

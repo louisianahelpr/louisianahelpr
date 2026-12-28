@@ -8,7 +8,9 @@ import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { hapticError } from "@/lib/haptics";
 import { useDeleteReauth } from "@/components/profile/DeleteAccountReauth";
 import { DeleteAccountRefusal } from "@/components/profile/DeleteAccountRefusal";
+import { DeleteMoneyWarning, holdingLines } from "@/components/profile/DeleteHoldingsNotice";
 import type { DeleteRefusal } from "@/lib/deleteRefusal";
+import { moneyLostCents, type AccountHoldings } from "@/lib/deleteHoldings";
 import { useLanguage } from "@/lib/i18n/language";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -39,6 +41,10 @@ interface DeleteAccountDialogProps {
   /** FTUD-367: the read-only check found nothing open. Step 1 then opens with "Nothing is open, so you can delete now."
    *  instead of the full rule; absent or false (still checking, or the check failed) keeps the rule. */
   checkClear?: boolean;
+  /** SET-01: what the account still holds, from the same check. Money in it must be agreed to before Continue works. */
+  holdings?: AccountHoldings | null;
+  lossAccepted?: boolean;
+  setLossAccepted?: (accepted: boolean) => void;
   /**
    * Extra rows for the "Kept, without your name" column.
    *
@@ -89,9 +95,10 @@ const WHAT_HAPPENS: readonly MsgKey[] = ["deleteAccount.whatOpenWork", "deleteAc
  * opener is what is true for this member: a refusal already names the one reason above the list, so the rule is left
  * out; a check that found nothing open says so in one line; only while the check runs (or if it failed) the rule shows.
  */
-function whatHappensLines(refused: boolean, checkClear: boolean): readonly MsgKey[] {
+function whatHappensLines(refused: boolean, checkClear: boolean, holdsSomething: boolean): readonly MsgKey[] {
   if (refused) return ["deleteAccount.whatMembership"];
-  if (checkClear) return ["deleteAccount.nothingOpen", "deleteAccount.whatMembership"];
+  // SET-01: with posts, listings or money still there, "Nothing is open" was not true.
+  if (checkClear) return [holdsSomething ? "deleteAccount.nothingInProgress" : "deleteAccount.nothingOpen", "deleteAccount.whatMembership"];
   return WHAT_HAPPENS;
 }
 
@@ -100,15 +107,17 @@ function whatHappensLines(refused: boolean, checkClear: boolean): readonly MsgKe
 // /profile (lh-money-escrow review, 2026-10-21).
 const DOWNLOAD_LINE: MsgKey = "deleteAccount.downloadFirst";
 
-function WhatHappens({ lines }: { lines: readonly MsgKey[] }) {
+interface WhatHappensProps { lines: readonly MsgKey[]; ending: readonly string[] }
+
+function WhatHappens(props: WhatHappensProps) {
   const inRouter = useInRouterContext();
-  return inRouter ? <WhatHappensRouted lines={lines} /> : <WhatHappensList lines={lines} />;
+  return inRouter ? <WhatHappensRouted {...props} /> : <WhatHappensList {...props} />;
 }
 
-function WhatHappensRouted({ lines }: { lines: readonly MsgKey[] }) {
+function WhatHappensRouted(props: WhatHappensProps) {
   const { pathname } = useLocation();
-  if (!pathname.startsWith("/profile")) return <WhatHappensList lines={lines} />;
-  return <WhatHappensList lines={lines} extra={<DownloadFirst />} />;
+  if (!pathname.startsWith("/profile")) return <WhatHappensList {...props} />;
+  return <WhatHappensList {...props} extra={<DownloadFirst />} />;
 }
 
 /** Design audit area 09 L12: the download hint is the download itself (the same export as Settings' row), not a pointer to Settings. */
@@ -189,7 +198,7 @@ function TakeABreakLine({ onGo }: { onGo: () => void }) {
   );
 }
 
-function WhatHappensList({ lines, extra }: { lines: readonly MsgKey[]; extra?: ReactNode }) {
+function WhatHappensList({ lines, ending, extra }: WhatHappensProps & { extra?: ReactNode }) {
   const { t } = useLanguage();
   return (
     <ul
@@ -202,6 +211,12 @@ function WhatHappensList({ lines, extra }: { lines: readonly MsgKey[]; extra?: R
         <li key={line} className="flex items-start gap-2 text-ds-13 leading-snug text-foreground">
           <Check aria-hidden="true" className="w-4 h-4 shrink-0 mt-[2px]" style={{ color: "hsl(var(--bark))" }} />
           <span>{t(line)}</span>
+        </li>
+      ))}
+      {ending.map((line) => (
+        <li key={line} data-delete-ending="" className="flex items-start gap-2 text-ds-13 leading-snug text-foreground">
+          <X aria-hidden="true" className="w-4 h-4 shrink-0 mt-[2px]" style={{ color: "hsl(var(--alert-ink))" }} />
+          <span>{line}</span>
         </li>
       ))}
       {extra}
@@ -256,6 +271,8 @@ function RetentionSummary({ extraKeptItems }: { extraKeptItems?: string[] }) {
     // Referral credit is real spendable value and it does not survive the
     // account, so the person deciding deserves to know before they decide.
     t("deleteAccount.erasedCredit"),
+    // SET-01: purge_user_data closes every gift card the member claimed, spent or not.
+    t("deleteAccount.erasedGiftCards"),
   ];
   const kept = [
     t("deleteAccount.keptPayments"),
@@ -331,6 +348,9 @@ export function DeleteAccountDialog({
   extraKeptItems,
   refusal = null,
   checkClear = false,
+  holdings = null,
+  lossAccepted = false,
+  setLossAccepted,
 }: DeleteAccountDialogProps) {
   // Delegate, and nothing else. This used to also run
   // `setDeleteConfirmText(""); setDeleteStep(1)` on every close — harmless
@@ -390,6 +410,9 @@ export function DeleteAccountDialog({
   }
 
   if (deleteStep === 1) {
+    const ending = refusal === null ? holdingLines(holdings, t) : [];
+    // SET-01: money is only asked about when the delete can go ahead.
+    const money = refusal === null && holdings !== null && moneyLostCents(holdings) > 0 ? holdings : null;
     return (
       <BrandConfirmDialog
         open={open}
@@ -401,13 +424,15 @@ export function DeleteAccountDialog({
         primaryLabel={t("deleteAccount.continue")}
         // FTU-0609: the read-only check already said no, so there is nothing to continue to.
         primaryHidden={refusal !== null}
+        primaryDisabled={money !== null && !lossAccepted}
         primaryTone="bark"
         primaryHaptic="warning"
         onPrimary={(e) => { e.preventDefault(); setDeleteStep(2); }}
         secondaryLabel={t("deleteAccount.cancel")}
       >
         {refusal !== null && <DeleteAccountRefusal refusal={refusal} onLeave={() => handleOpenChange(false)} />}
-        <WhatHappens lines={whatHappensLines(refusal !== null, checkClear)} />
+        {money && <DeleteMoneyWarning holdings={money} accepted={lossAccepted} onAccept={(v) => setLossAccepted?.(v)} onLeave={() => handleOpenChange(false)} />}
+        <WhatHappens lines={whatHappensLines(refusal !== null, checkClear, money !== null || ending.length > 0)} ending={ending} />
         <RetentionSummary extraKeptItems={extraKeptItems} />
         <TakeABreak onGo={() => handleOpenChange(false)} />
       </BrandConfirmDialog>

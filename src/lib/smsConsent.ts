@@ -58,8 +58,12 @@ const SMS_CONFIRM_POLL_CAP_MS = 10 * 60_000;
 
 /** A confirmation text is waiting (not yet YES) and was sent under 10 minutes ago. */
 export function smsConfirmWaitingFresh(c: SmsConsent | undefined, now: number = Date.now()): boolean {
-  return !!c?.pending_phone && !c.sms_opt_in && !!c.pending_since && now - Date.parse(c.pending_since) < SMS_CONFIRM_POLL_CAP_MS;
+  // SET-05: also while texts are on and a new number is waiting (a member moving them to another phone).
+  return !!c?.pending_phone && !!c.pending_since && now - Date.parse(c.pending_since) < SMS_CONFIRM_POLL_CAP_MS;
 }
+
+/** SET-05: /profile?tab=notifications&text_number=change opens the Text alerts card at "Change number". */
+export const CHANGE_TEXT_NUMBER_PARAM = "text_number";
 
 /** US numbers only, mirroring public.sms_normalize_phone. Null when invalid. */
 export function normalizeUsPhone(input: string): string | null {

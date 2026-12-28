@@ -638,7 +638,7 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // "Yes." on its own was an answer some readers could not act on.
         // FTUD-198: "Delete account" is the last row of You › Settings, below Log out (SettingsTab.tsx, V-320), not
         // under "Your account"; and the refusals cover Declutter and Shops too (deleteRefusal.ts codes), not only jobs.
-        a: "Yes. Go to You › Settings and scroll to the bottom: \"Delete account\" is below Log out. We ask for your password, or a code we email you, to confirm it's you. First finish or cancel anything still underway: a job, a Declutter sale or purchase, or a Shops order. We can't delete an account while money is still being held or is on its way to you. Just need a break from selling? Turn on Away mode in Declutter › Selling instead. We keep transaction records as Louisiana law requires but remove your personal data.",
+        a: "Yes. Go to You › Settings and scroll to the bottom: \"Delete account\" is below Log out. We ask for your password, or a code we email you, to confirm it's you. First finish or cancel anything still underway: a job, a Declutter sale or purchase, or a Shops order. We can't delete an account while money is still being held or is on its way to you. Use any gift card money first: it goes away with your account. Just need a break from selling? Turn on Away mode in Declutter › Selling instead. We keep transaction records as Louisiana law requires but remove your personal data.",
       },
       {
         q: "How do I make the text and buttons bigger?",
@@ -666,6 +666,12 @@ export const FAQ_SECTIONS: FaqSection[] = [
       {
         q: "I forgot my password",
         a: "On Log in, tap Forgot password? and we'll email you a link to set a new one.",
+      },
+      {
+        // SET-19: name, phone and area are all on Edit profile, and no answer said so. Last, because an answer's link counts its place.
+        q: "How do I change my name or phone number?",
+        anchor: "name-phone",
+        a: "Go to You › Settings › Edit profile. Your name, photo, phone and area are all there. Tap Save when you're done.\n\nIf you get text alerts, they keep going to your old number until you move them: tap Move them to a new number under the phone box, and we'll text the new number a code.",
       },
     ],
   },

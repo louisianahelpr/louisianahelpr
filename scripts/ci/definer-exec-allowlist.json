@@ -64,6 +64,7 @@
   "authenticated": {
     "api_pre_request()": "reviewed 2026-12-25 (Q14): SEC-05 (20261226052632): made for the API to run before every request as the request's own role, guests included (not switched on by that migration: docs/runbooks/two-step-switch.md); it returns nothing, or refuses the caller's own session while it owes the two-step code.",
     "my_closed_chat_partners()": "client",
+    "my_signed_in_devices()": "client",
     "two_step_satisfied()": "policy",
     "declutter_item_seller_delivery_terms(uuid)": "client",
     "declutter_set_photo_order(uuid, uuid[])": "client",

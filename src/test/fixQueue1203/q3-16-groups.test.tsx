@@ -10,7 +10,7 @@
  *
  * @mutate src/components/notificationPreferences/NotificationGroupSection.tsx |   const [open, setOpen] = useState(groupsStartOpen); |   const [open, setOpen] = useState(true);
  * @mutate src/components/notificationPreferences/NotificationGroupSection.tsx |       <div id={bodyId} hidden={!open}> |       <div id={bodyId}>
- * @mutate src/components/notificationPreferences/groupOffCount.ts |   return keys.filter((k) => defaultPrefs[k] === true && !isOn(prefs, k, emailOn)).length; |   return 0;
+ * @mutate src/components/notificationPreferences/groupStatus.ts |   keys.filter((k) => defaultPrefs[k] === true && !shownOn(k)).length; |   0;
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -21,7 +21,7 @@ import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/langu
 import { enNotifPrefs } from "@/lib/i18n/enNotifPrefs";
 import { esNotifPrefs } from "@/lib/i18n/esNotifPrefs";
 import { declutterRows, defaultPrefs, rows, shopsRows } from "@/components/notificationPreferences/constants";
-import { groupOffCount } from "@/components/notificationPreferences/groupOffCount";
+import { switchKeys, turnedOffCount } from "@/components/notificationPreferences/groupStatus";
 import type { Prefs } from "@/components/notificationPreferences/types";
 
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "u1" }, isReady: true }) }));
@@ -107,16 +107,16 @@ describe("Q3-16 V-358 review: the summary waits for the settings", () => {
 });
 
 describe("Q3-16 V-358 review: each group folds and says how many are off", () => {
-  it("V-358: groupOffCount counts a group's switches that start on and are off now", () => {
+  it("V-358: turnedOffCount counts a group's switches that start on and are off now", () => {
     const jobs = rows.filter((r) => r.group === "Jobs");
     expect(jobs.length).toBeGreaterThan(4);
-    expect(groupOffCount(defaultPrefs, jobs, (k) => defaultPrefs[k] === true)).toBe(0);
+    expect(turnedOffCount(switchKeys(jobs), (k) => defaultPrefs[k] === true)).toBe(0);
     const off: Prefs = { ...defaultPrefs, job_matches: false, email_job_matches: false, email_quote_reminders: false };
-    expect(groupOffCount(off, jobs, (k) => off[k] === true)).toBe(2);
-    expect(groupOffCount(off, jobs, (k) => off[k] === true, ["email_quote_reminders"])).toBe(3);
+    expect(turnedOffCount(switchKeys(jobs), (k) => off[k] === true)).toBe(2);
+    expect(turnedOffCount(switchKeys(jobs, ["email_quote_reminders"]), (k) => off[k] === true)).toBe(3);
     // Helpr on the way by email starts off for everyone, so it is never counted.
     const transit: Prefs = { ...defaultPrefs, email_transit_updates: false };
-    expect(groupOffCount(transit, jobs, (k) => transit[k] === true)).toBe(0);
+    expect(turnedOffCount(switchKeys(jobs), (k) => transit[k] === true)).toBe(0);
   });
 
   it("V-358: on a phone every group starts folded, its header says All on or 2 off, and a tap opens it", async () => {

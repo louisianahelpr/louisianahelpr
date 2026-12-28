@@ -1,19 +1,28 @@
 import { Fragment, type ReactNode } from "react";
 import type { Prefs, Row } from "./types";
-import { rows } from "./constants";
+import { GIVEAWAY_REMINDERS_SHOWN, rows } from "./constants";
 import { giveawayColumnsPresent, type ColumnPresence } from "./deployLagColumns";
 import { QuoteRemindersRow } from "./QuoteRemindersRow";
 import { MessagePreviewRow } from "./MessagePreviewRow";
 import { SavedHelprNudgeCard } from "./SavedHelprNudgeCard";
 import { NotificationGroupSection } from "./NotificationGroupSection";
-import { groupOffCount } from "./groupOffCount";
+import { groupStatus } from "./groupStatus";
+
+/** The main rows on the page now: the Giveaway reminders row only in its season and once its columns are deployed (20261119200128). */
+export const shownMainRows = (columns: ColumnPresence): Row[] =>
+  rows.filter((r) => r.key !== "giveaway_reminders" || (GIVEAWAY_REMINDERS_SHOWN && giveawayColumnsPresent(columns)));
+
+/** The switches drawn inside a main group that have no row of their own; its header and the page summary count them. */
+export function groupExtraKeys(group: string, columns: ColumnPresence): (keyof Prefs)[] {
+  if (group === "Messages" && columns.message_preview) return ["message_preview"];
+  if (group === "Jobs") return ["saved_helper_availability", ...(columns.email_quote_reminders ? ["email_quote_reminders" as const] : [])];
+  return [];
+}
 
 /** The main rows in their groups, in order (Messages, Jobs, Money, Account, News); each group's rows sit together. */
 export function mainRowGroups(columns: ColumnPresence): { group: string; items: Row[] }[] {
   const out: { group: string; items: Row[] }[] = [];
-  for (const item of rows) {
-    // The Giveaway reminders row (20261119200128) waits for its columns, like the Declutter and Shops groups.
-    if (item.key === "giveaway_reminders" && !giveawayColumnsPresent(columns)) continue;
+  for (const item of shownMainRows(columns)) {
     const group = item.group ?? "";
     const last = out[out.length - 1];
     if (last && last.group === group) last.items.push(item);
@@ -82,10 +91,8 @@ export function MainRowGroups({ prefs, columns, renderRow, shownOn, emailMasterE
   return (
     <>
       {mainRowGroups(columns).map(({ group, items }) => {
-        // The quote reminders email sits in Jobs, so the Jobs header counts it (the page summary does too).
-        const extra: (keyof Prefs)[] = group === "Jobs" && columns.email_quote_reminders ? ["email_quote_reminders"] : [];
         return (
-          <NotificationGroupSection key={`group-${group}`} group={group} off={groupOffCount(prefs, items, shownOn, extra)}>
+          <NotificationGroupSection key={`group-${group}`} group={group} status={groupStatus(prefs, items, shownOn, emailMasterEnabled, groupExtraKeys(group, columns))}>
             {items.map(renderItem)}
           </NotificationGroupSection>
         );

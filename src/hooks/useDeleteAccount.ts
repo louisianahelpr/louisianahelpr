@@ -6,6 +6,7 @@ import { signOutWithPushCleanup } from "@/lib/authSignOut";
 import { clearPersistedAuthToken } from "@/lib/persistedAuthToken";
 import { functionErrorBody, functionErrorMessage } from "@/lib/supabaseResult";
 import { readDeleteRefusal, type DeleteRefusal } from "@/lib/deleteRefusal";
+import { moneyLostCents, readHoldings, type AccountHoldings } from "@/lib/deleteHoldings";
 
 /**
  * Account deletion, as one flow, for every screen that offers it.
@@ -75,6 +76,11 @@ export interface UseDeleteAccount {
     refusal: DeleteRefusal | null;
     /** FTUD-367: the read-only check answered and found nothing open, so step 1 says that instead of the long rule. */
     checkClear: boolean;
+    /** SET-01: what the account still holds (gift card money, referral bonus, posts, listings), from the server. */
+    holdings: AccountHoldings | null;
+    /** SET-01: the member ticked that they lose the money above. Only asked when there is some. */
+    lossAccepted: boolean;
+    setLossAccepted: (accepted: boolean) => void;
   };
 }
 
@@ -96,12 +102,16 @@ export function useDeleteAccount(): UseDeleteAccount {
   // FTUD-367: true only once this opening's check answered with no refusal (false while it runs or when it failed).
   const [checkClear, setCheckClear] = useState(false);
 
+  // SET-01: what the account holds, and whether the member agreed to lose the money in it. The server checks the amount.
+  const [holdings, setHoldings] = useState<AccountHoldings | null>(null);
+  const [lossAccepted, setLossAccepted] = useState(false);
+
   const runCheck = async () => {
     const run = ++checkRun.current;
     try {
       const res = await supabase.functions.invoke("delete-own-account", { body: { check: true } });
       if (run !== checkRun.current) return;
-      if (!res?.error) { setCheckClear(true); return; }
+      if (!res?.error) { setHoldings(readHoldings(res?.data)); setCheckClear(true); return; }
       const message = await functionErrorMessage(res.error, "");
       const refused = readDeleteRefusal(res.error, await functionErrorBody(res.error), message);
       if (refused && run === checkRun.current) setCheckRefusal(refused);
@@ -166,7 +176,10 @@ export function useDeleteAccount(): UseDeleteAccount {
     }
     try {
       const { error } = await supabase.functions.invoke("delete-own-account", {
-        body: { confirmation: SERVER_CONFIRM_PHRASE },
+        body: {
+          confirmation: SERVER_CONFIRM_PHRASE,
+          ...(lossAccepted && holdings ? { accepted_loss_cents: moneyLostCents(holdings) } : {}),
+        },
       });
       if (error) throw error;
     } catch (err: unknown) {
@@ -178,7 +191,19 @@ export function useDeleteAccount(): UseDeleteAccount {
       const message = await functionErrorMessage(err, "Couldn’t delete your account. Try again.");
       // SHO-478: a 409 is a refusal (open work, money still moving): it stays in the dialog with a button to the
       // screen that clears it. Anything else is a failure to retry, as before.
-      const refused = readDeleteRefusal(err, await functionErrorBody(err), message);
+      const body = await functionErrorBody(err);
+      // SET-01: money in the account that the member hasn't agreed to lose (the check failed, or a gift arrived since).
+      // Back to step 1, which now says the exact amount and asks. Nothing was deleted.
+      const found = body?.code === "money_lost" ? readHoldings(body) : null;
+      if (found) {
+        setHoldings(found);
+        setLossAccepted(false);
+        setConfirmText("");
+        setStep(1);
+        setDeleting(false);
+        return;
+      }
+      const refused = readDeleteRefusal(err, body, message);
       if (refused) setRefusal(refused);
       else toast.error(message);
       setDeleting(false);
@@ -230,6 +255,8 @@ export function useDeleteAccount(): UseDeleteAccount {
       setRefusal(null);
       setCheckRefusal(null);
       setCheckClear(false);
+      setHoldings(null);
+      setLossAccepted(false);
       setOpen(true);
       void runCheck();
     },
@@ -255,6 +282,9 @@ export function useDeleteAccount(): UseDeleteAccount {
       onAcknowledgeDeleted: () => { void finish(); },
       refusal: refusal ?? checkRefusal,
       checkClear: checkClear && !refusal && !checkRefusal,
+      holdings,
+      lossAccepted,
+      setLossAccepted,
     },
   };
 }

@@ -16,10 +16,10 @@
  *     Promotions-off with the screen's default (lh-silent-failure review
  *     2026-10-21, finding 1).
  *
- * @mutate src/components/NotificationPreferences.tsx |     const newVal = !shownOn(key); |     const newVal = !prefs[key];
+ * @mutate src/components/NotificationPreferences.tsx | save({ [key]: !shownOn(key) }, | save({ [key]: !prefs[key] },
  * @mutate src/components/NotificationPreferences.tsx | emailShownOn={shownOn(item.emailKey)} | emailShownOn={!!prefs[item.emailKey]}
  * @mutate src/components/NotificationPreferences.tsx |       setMarketingConsent(consentRead.data?.marketing_consent === true); |       setMarketingConsent(false);
- * @mutate src/components/NotificationPreferences.tsx |     if (pressed !== "email_promotions") delete payload.email_promotions; |
+ * @mutate src/components/NotificationPreferences.tsx | .upsert({ user_id: userId, ...payload }, | .upsert({ user_id: userId, ...prefs, ...payload },
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor, fireEvent, cleanup } from "@testing-library/react";

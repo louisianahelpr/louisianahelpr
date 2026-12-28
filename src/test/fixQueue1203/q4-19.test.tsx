@@ -258,7 +258,7 @@ describe("JOB-548: the pending-approval chip says who acts next", () => {
 describe("FTU-0497: quiet hours say what really happens", () => {
   it("FTU-0497: no more 'Hold'; pushes are skipped, job reminders too, Inbox and email still have them", () => {
     expect(enNotifPrefs["np.quiet.desc"]).toBe(
-      "App notifications are skipped during these hours, job reminders too. They wait in your Inbox, and emails still come.",
+      "App notifications are skipped during these hours, job reminders too. They wait in your Inbox, and emails still come. Texts are sent when the hours end.",
     );
     expect(enNotifPrefs["np.quiet.desc"]).not.toMatch(/Hold/);
     expect(esNotifPrefs["np.quiet.desc"]).toMatch(/se omiten/);

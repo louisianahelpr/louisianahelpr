@@ -37,7 +37,7 @@ import { EmailWaitingLine, usePendingEmail } from "@/components/profile/EmailCha
 import { SignInMethodsCard } from "@/components/profile/SignInMethodsCard";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
 import { useArrivalGate } from "@/hooks/useArrivalGate";
-import { parseUserAgent, thisDeviceFingerprint, useSecuritySessions } from "@/components/profile/securitySessions";
+import { useSecuritySessions } from "@/components/profile/securitySessions";
 import { userFacingError } from "@/lib/userFacingError";
 import { AppLockGracePicker } from "@/components/profile/AppLockGracePicker";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
@@ -56,7 +56,7 @@ interface SecurityTabProps {
 
 export function SecurityTab({ email, onBack, onRequestDelete }: SecurityTabProps) {
   const { lang } = useLanguage();
-  const { sessionGroups, sessionsLoading, sessionsFetchFailed, sessionsOffline } = useSecuritySessions();
+  const { sessionGroups, sessionsLive, sessionsLoading, sessionsFetchFailed, sessionsOffline } = useSecuritySessions();
   const { isLoading: factorLoading } = useVerifiedFactor();
   const securityReady = useArrivalGate(!sessionsLoading, !factorLoading);
 
@@ -89,6 +89,7 @@ export function SecurityTab({ email, onBack, onRequestDelete }: SecurityTabProps
   // Change-email uses an in-app branded dialog rather than the native
   // browser prompt() — prompt() is off-brand and unreliable inside the
   // Capacitor iOS WebView.
+  const [showAllDevices, setShowAllDevices] = useState(false);
   const [emailDialogOpen, setEmailDialogOpen] = useState(false);
   const [newEmail, setNewEmail] = useState("");
   const [emailError, setEmailError] = useState("");
@@ -414,7 +415,7 @@ export function SecurityTab({ email, onBack, onRequestDelete }: SecurityTabProps
           <div className="min-w-0 flex-1">
             <h2 className="font-display font-bold leading-tight text-headline-card" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.015em" }}>
               {/* Fix queue 1203 V-404: plain words, and the last-active time only (no sign-in counts). */}
-              {t("sec.whereLoggedIn")}
+              {t(sessionsLive ? "sec.whereLoggedIn" : "sec.recentLogins")}
             </h2>
             <p className="text-ds-13 font-sans mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {t("sec.whereLoggedInBody")}
@@ -438,11 +439,11 @@ export function SecurityTab({ email, onBack, onRequestDelete }: SecurityTabProps
           </p>
         ) : (
           <div className="space-y-2">
-            {sessionGroups.map((group) => {
+            {(showAllDevices ? sessionGroups : sessionGroups.slice(0, 5)).map((group) => {
               const IconCmp =
                 group.icon === "phone" ? Smartphone :
                 group.icon === "tablet" ? Tablet : Monitor;
-              const isThisDevice = group.fingerprint === thisDeviceFingerprint(sessionGroups, parseUserAgent(navigator.userAgent).label); // FTU-0617: only the newest same-label group
+              const { isThisDevice } = group;
               return (
                 <div
                   key={group.fingerprint}
@@ -466,15 +467,8 @@ export function SecurityTab({ email, onBack, onRequestDelete }: SecurityTabProps
                       className="text-ds-13 font-semibold text-foreground leading-tight flex items-center gap-2 flex-wrap"
                     >
                       <span className="truncate">{group.label}</span>
-                      {/* "This device" matches the DEVICE actually holding the
-                          screen — the group whose UA label equals this
-                          browser's own — not `idx === 0`. The old index test
-                          badged whichever device signed in most recently, so
-                          reading this list on your iPhone could label
-                          "Mac · Chrome" as this device: exactly the wrong
-                          signal on the screen people read to spot intrusions.
-                          Falls back to nothing when no group matches (e.g. the
-                          current session predates login_history). */}
+                      {/* The very log-in this screen is using (my_signed_in_devices), never "the newest one": the wrong
+                          badge is the wrong signal on the screen people read to spot intrusions. */}
                       {isThisDevice && (
                         <span
                           className="text-ds-11 font-semibold px-1.5 py-0.5 rounded-full"
@@ -491,12 +485,17 @@ export function SecurityTab({ email, onBack, onRequestDelete }: SecurityTabProps
                       className="text-ds-13 font-sans mt-0.5"
                       style={{ color: "hsl(var(--olivewood) / 0.8)" }}
                     >
-                      {sessionSeenInLang(sessionSeenWords({ isThisDevice, lastSeenAt: group.lastSeenAt, ipAddress: group.ipAddress }), lang)}
+                      {sessionSeenInLang(sessionSeenWords({ isThisDevice, lastSeenAt: group.lastSeenAt, ipAddress: group.ipAddress, loggedIn: !sessionsLive }), lang)}
                     </p>
                   </div>
                 </div>
               );
             })}
+            {!showAllDevices && sessionGroups.length > 5 && (
+              <Button variant="link" size="sm" className="px-0" onClick={() => setShowAllDevices(true)} data-security-more-devices="">
+                {t("sec.moreDevices", { n: sessionGroups.length - 5 })}
+              </Button>
+            )}
           </div>
         )}
 

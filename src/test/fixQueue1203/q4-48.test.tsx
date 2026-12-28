@@ -342,7 +342,7 @@ describe("V-359 / V-360 / V-364: Notification settings layout", () => {
       { kind: "starting_soon", label: "Starting soon", description: "About 30 minutes before a job starts.", always_on: false, pref_column: "remind_starting_soon", sort_order: 1 },
       { kind: "approve", label: "Approve the work", description: "When a job needs your OK.", always_on: true, pref_column: null, sort_order: 2 },
     ];
-    render(<JobRemindersGroup prefs={defaultPrefs} loaded savingKey={null} locked={false} columnsReady={() => true} onToggle={() => {}} />);
+    render(<JobRemindersGroup prefs={defaultPrefs} pushReaches emailMasterEnabled loaded savingKey={null} locked={false} columnsReady={() => true} onToggle={() => {}} />);
     await screen.findByText("Starting soon");
     const head = document.querySelector("[data-reminder-column-head]");
     expect(head?.textContent).toBe("Push + email + text"); // JOB-553 (audit 1216): the App column only ever switched push

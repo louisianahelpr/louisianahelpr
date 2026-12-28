@@ -1,3 +1,4 @@
+import { dollars, lossAccepted, moneyLostCents, readAccountHoldings } from "../_shared/accountHoldings.ts";
 import * as React from "npm:react@18.3.1";
 import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { createClient } from "npm:@supabase/supabase-js@2";
@@ -74,7 +75,7 @@ serve(async (req) => {
       });
     }
 
-    const { userId, reason: rawReason } = await req.json();
+    const { userId, reason: rawReason, accepted_loss_cents: acceptedLoss } = await req.json();
     // FTU-1654: the member is told why, so a reason is required.
     const reason = typeof rawReason === "string" ? rawReason.trim().slice(0, 500) : "";
     if (!reason) {
@@ -193,6 +194,28 @@ serve(async (req) => {
       );
     }
 
+    // SET-01: the member's unspent gift card money and uncashed referral bonus are lost with the account. The admin sees
+    // the exact amount and has to agree to it, as the member does in delete-own-account. Fails closed.
+    const holding = await readAccountHoldings(supabaseAdmin, userId);
+    if (!holding.ok) {
+      console.error(`[admin-delete-user] holdings read failed for ${userId}:`, holding.detail);
+      return new Response(
+        JSON.stringify({ error: "Couldn't verify account state. Please try again." }),
+        { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+    if (!lossAccepted(holding.holdings, acceptedLoss)) {
+      const lost = moneyLostCents(holding.holdings);
+      return new Response(
+        JSON.stringify({
+          error: `This member still has ${dollars(lost)} in gift cards or referral bonuses. Deleting the account loses it for good. Nothing was deleted.`,
+          code: "money_lost",
+          lost_cents: lost,
+        }),
+        { status: 409, headers: { ...corsHeaders, "Content-Type": "application/json" } },
+      );
+    }
+
     // Write audit log BEFORE deletion so the record survives cascade deletes
     const { error: auditError } = await supabaseAdmin.from("admin_audit_log").insert({
       admin_id: caller.id,
@@ -203,6 +226,7 @@ serve(async (req) => {
         email: profile?.email ?? null,
         full_name: profile?.full_name ?? null,
         reason,
+        money_lost_cents: moneyLostCents(holding.holdings),
       },
     });
     // NOTE: a PostgrestBuilder is a lazy PromiseLike that implements `then`

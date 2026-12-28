@@ -28,7 +28,7 @@ import { defaultPrefs } from "./constants";
 
 describe("Job reminders: one switch for every channel, in a cell as wide as App and Email", () => {
   it("each reminder's switch or Always on sits in a cell as wide as both columns, on its right edge (V-359)", async () => {
-    render(<JobRemindersGroup prefs={defaultPrefs} loaded savingKey={null} locked={false} columnsReady={() => true} onToggle={() => {}} />);
+    render(<JobRemindersGroup prefs={defaultPrefs} pushReaches emailMasterEnabled loaded savingKey={null} locked={false} columnsReady={() => true} onToggle={() => {}} />);
     await screen.findByText("Starting soon");
     const cells = [...document.querySelectorAll<HTMLElement>("[data-reminder-switch-cell]")];
     expect(cells.length).toBeGreaterThan(1);
@@ -43,14 +43,14 @@ describe("Job reminders: one switch for every channel, in a cell as wide as App 
 });
 
 // JOB-552 (audit 1216): with push off, the always-on reminders don't push (fan_out_push_on_notification stops at the
-// master switch first); the pill says "On, no push" instead of "Always on". JOB-553: the column is "Push", not "App".
+// master switch first); the pill says "On, by email" (SET-07) instead of "Always on". JOB-553: the column is "Push", not "App".
 describe("Job reminders with push turned off (JOB-552, JOB-553)", () => {
-  it("the always-on pill says it comes without push; with push on it stays Always on", async () => {
-    const { unmount } = render(<JobRemindersGroup prefs={{ ...defaultPrefs, push_enabled: false }} loaded savingKey={null} locked={false} columnsReady={() => true} onToggle={() => {}} />);
+  it("the always-on pill says it comes by email; with push on it stays Always on", async () => {
+    const { unmount } = render(<JobRemindersGroup prefs={{ ...defaultPrefs, push_enabled: false }} pushReaches={false} emailMasterEnabled loaded savingKey={null} locked={false} columnsReady={() => true} onToggle={() => {}} />);
     await screen.findByText("Starting soon");
-    expect(document.querySelector("[data-always-on-pill]")?.textContent).toBe("On, no push");
+    expect(document.querySelector("[data-always-on-pill]")?.textContent).toBe("On, by email");
     unmount();
-    render(<JobRemindersGroup prefs={{ ...defaultPrefs, push_enabled: true }} loaded savingKey={null} locked={false} columnsReady={() => true} onToggle={() => {}} />);
+    render(<JobRemindersGroup prefs={{ ...defaultPrefs, push_enabled: true }} pushReaches emailMasterEnabled loaded savingKey={null} locked={false} columnsReady={() => true} onToggle={() => {}} />);
     await screen.findByText("Starting soon");
     expect(document.querySelector("[data-always-on-pill]")?.textContent).toBe("Always on");
   });
@@ -60,7 +60,7 @@ describe("Job reminders with push turned off (JOB-552, JOB-553)", () => {
     const { esNotifPrefs } = await import("@/lib/i18n/esNotifPrefs");
     expect(enNotifPrefs["np.h.app"]).toBe("Push");
     expect(esNotifPrefs["np.h.app"]).toBe("Push");
-    expect(enNotifPrefs["np.jr.desc"]).toMatch(/with push turned off they come by email and text only/);
-    expect(esNotifPrefs["np.jr.alwaysOnNoPush"]).toBe("Activo, sin push");
+    expect(enNotifPrefs["np.jr.desc"]).toMatch(/If your emails are off, we still email those when push can't reach you/);
+    expect(esNotifPrefs["np.jr.alwaysOnNoPush"]).toBe("Activo, por correo");
   });
 });

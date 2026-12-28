@@ -224,8 +224,8 @@ export const enAccount = {
   "sec.sessions": "Active sessions",
   "sec.sessionsBody": "Recent sign-ins, grouped by device.",
   "sec.offline": "You're offline. Recent sign-ins will load when you're back online.",
-  "sec.sessionsFailed": "Couldn't load session history — try again?",
-  "sec.sessionsNone": "No recent sessions on record yet.",
+  "sec.sessionsFailed": "We couldn't load your devices. Try again in a moment.",
+  "sec.sessionsNone": "No other devices to show yet.",
   "sec.thisDevice": "This device",
   "sec.seen.active": "Active now",
   "sec.seen.last": "Last seen {when}",
@@ -851,6 +851,16 @@ export const enAccount = {
   "ref.shareDialog": "Share your referral",
   "ref.confirmCashOut": "Confirm your referral cash-out",
   "ref.cashOutFailed": "Couldn’t cash out. Try again.",
+  "pef.textsStillGoTo": "Your text alerts still go to {phone}.",
+  "pef.textsMove": "Move them to a new number",
+  "acct.addr.fromJob": "From your last job",
+  "acct.addr.fromJobAbout": "We offer it when you post again. Keep it here, or add a different one and that one fills in instead.",
+  "acct.addr.keep": "Keep it",
+  "acct.cards.expired": "Expired {date}",
+  "acct.cards.expiredFix": "Add a new card so repeat visits and tips keep working.",
+  "sec.recentLogins": "Recent log-ins",
+  "sec.moreDevices": "Show {n} more",
+  "sec.seen.loggedIn": "Logged in {when}",
 } as const;
 
 addEnglish(enAccount);

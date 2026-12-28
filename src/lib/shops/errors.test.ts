@@ -110,13 +110,13 @@ describe("shopsErrorMessage", () => {
       setLang("es");
       await ensureLangLoaded();
       expect(shopsErrorMessage({ code: "23514", message: shop })).toBe(
-        "Tu descripción menciona una red social. Quítalo: los compradores te escriben y pagan en la app. Agrega tus redes en Redes sociales.",
+        "Su descripción menciona una red social. Quítelo: los compradores le escriben y pagan en la app. Agregue sus redes en Redes sociales.",
       );
       expect(shopsErrorMessage({ code: "23514", message: faq })).toBe(
         `Phone number detected in a question or answer. ${esShopsBrowse["shb.err.faqSocialPages"]}`,
       );
-      expect(esShopsBrowse["shb.err.shopTextSocialPages"]).toMatch(/^Deja los teléfonos.*Redes sociales\.$/);
-      expect(esShopsBrowse["shb.err.faqSocialPages"]).toMatch(/preguntas y respuestas\. Agrega tus redes en Redes sociales\.$/);
+      expect(esShopsBrowse["shb.err.shopTextSocialPages"]).toMatch(/^Deje los teléfonos.*Redes sociales\.$/);
+      expect(esShopsBrowse["shb.err.faqSocialPages"]).toMatch(/preguntas y respuestas\. Agregue sus redes en Redes sociales\.$/);
     } finally {
       __resetLangForTests();
     }

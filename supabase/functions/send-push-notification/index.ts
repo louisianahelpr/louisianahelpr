@@ -498,7 +498,6 @@ serve(async (req) => {
     .maybeSingle()
   if (langErr) console.warn('Failed to load profiles.language; sending English', langErr)
   const deviceText = pushTextInLanguage(langErr ? null : langRow?.language, payload.title, payload.body)
-  const devicePayload: PushPayload = { ...payload, ...deviceText }
 
   const iosTokens = tokens.filter((t) => t.platform === 'ios')
   const androidTokens = tokens.filter((t) => t.platform === 'android')
@@ -560,6 +559,10 @@ serve(async (req) => {
       }
     }
   }
+
+  // SET-09: built after the unread count above is on the payload. It used to be copied before it, so no push carried a
+  // number and the icon of a closed app never moved.
+  const devicePayload: PushPayload = { ...payload, ...deviceText }
 
   let sent = 0
   let failed = 0

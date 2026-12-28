@@ -237,7 +237,9 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // with no em dash, the back-out words (respond_to_direct_offer's too), the email list, the payment text kind and the crew payout notice.
     // (2026-12-26: 36.) JOBS-02 (20261226064431) adds one condition to expire_unanswered_offers in place: an "any day this
     // week" job whose other days come back is not "too late to hire someone else".
-    expect(rewritten.length).toBe(36);
+    // (2026-12-28: 37.) SET-08 (20261228053333) makes the push, the texts and the email ask the same switch: its
+    // in-place rewrite of fan_out_push_on_notification is the new one (the other two were on the list already).
+    expect(rewritten.length).toBe(37);
     const copy = rewritten.filter(([, d]) => d.rewrites.some((r) => r.startsWith("20260925143327"))).map(([n]) => n);
     expect(copy.sort()).toEqual([]);
   });

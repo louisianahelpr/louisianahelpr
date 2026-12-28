@@ -4,17 +4,19 @@ import type { Notification } from "./types";
 
 /**
  * Which notification_preferences column decides whether a row may chime on the website (FTU-0498, fix queue 12-03
- * Q4-61). The same resolution as fan_out_push_on_notification (newest: 20261209214121):
+ * Q4-61). The same resolution as fan_out_push_on_notification (newest: 20261228053333):
  *   1. a job reminder (job_reminder_kind: job_reminder_types by type + title + message LIKE): always on = allowed,
  *      a switchable one follows its own remind_* column;
  *   2. the member's own "Send a test" checks the device only (JOB-611);
- *   3. otherwise the category column from notification_type_pref_map for n.type (no row or a NULL column = only the
- *      Push switch applies).
+ *   3. otherwise the column notification_type_pref_map gives this title, else this type (notification_pref_column,
+ *      20261228053333; no row or a NULL column = only the Push switch applies).
  * Both lookup tables are readable by any signed-in member and change only by migration, so they load once per session.
  */
 
 type ReminderRow = { kind: string; always_on: boolean; pref_column: string | null; match_type: string; match_title: string; match_message_like: string | null };
-export type ArrivalLookups = { typeColumns: Map<string, string | null>; reminders: ReminderRow[] };
+export type ArrivalLookups = { typeColumns: Map<string, string | null>; reminders: ReminderRow[];
+  /** SET-08: the switch a title names over its type's own (title_pref_columns; a key with '%' is a pattern). */
+  titleColumns?: Map<string, Record<string, string>> };
 
 let lookups: Promise<ArrivalLookups | null> | null = null;
 
@@ -25,7 +27,7 @@ export function resetArrivalCategory(): void {
 
 async function fetchLookups(): Promise<ArrivalLookups | null> {
   const [map, rem] = await Promise.all([
-    supabase.from("notification_type_pref_map").select("type, pref_column"),
+    supabase.from("notification_type_pref_map").select("type, pref_column, title_pref_columns"),
     supabase.from("job_reminder_types").select("kind, always_on, pref_column, match_type, match_title, match_message_like"),
   ]);
   const error = map.error ?? rem.error;
@@ -35,6 +37,7 @@ async function fetchLookups(): Promise<ArrivalLookups | null> {
   }
   return {
     typeColumns: new Map((map.data ?? []).map((r) => [r.type, r.pref_column])),
+    titleColumns: new Map((map.data ?? []).flatMap((r) => (r.title_pref_columns ? [[r.type, r.title_pref_columns as Record<string, string>] as const] : []))),
     reminders: rem.data ?? [],
   };
 }
@@ -74,13 +77,22 @@ function reminderFor(n: Notification, reminders: ReminderRow[]): ReminderRow | n
   return hits[0] ?? null;
 }
 
+/** public.notification_pref_column, in its order: the whole title, the longest title pattern, then the type's switch. */
+function columnFor(n: Notification, l: ArrivalLookups): string | null | undefined {
+  const byTitle = l.titleColumns?.get(n.type) ?? {};
+  if (Object.prototype.hasOwnProperty.call(byTitle, n.title)) return byTitle[n.title];
+  const pattern = Object.keys(byTitle).filter((k) => k.includes("%") && likeMatches(k, n.title))
+    .sort((a, b) => b.length - a.length || (a < b ? -1 : 1))[0];
+  return pattern ? byTitle[pattern] : l.typeColumns.get(n.type);
+}
+
 /** True when the row's own switch (reminder or category) is on in this member's settings, as the push decides it. */
 export function categoryAllows(n: Notification, prefs: Record<string, unknown>, l: ArrivalLookups): boolean {
   const reminder = reminderFor(n, l.reminders);
   if (reminder && reminder.always_on === true) return true;
   if (n.type === "info" && n.title === "Test from Helpr") return true;
   if (reminder && reminder.pref_column) return prefs[reminder.pref_column] === true;
-  const column = l.typeColumns.get(n.type);
+  const column = columnFor(n, l);
   // No map row: the push still sends (with a server warning), so the page may chime too.
   if (!column) return true;
   // A column the row does not carry (no preferences row yet) is the column default, which the push self-heals to.

@@ -51,7 +51,8 @@ export function useBunchChoices(userId: string | undefined, setWays: (u: (w: Sel
 
   /** What the seller chose becomes next time's start, on the single form too. Listing has already happened. */
   async function remember(ways: SellerHandover[]): Promise<void> {
-    if (!userId) return;
+    // SET-02: when the saved row could not be read, these are only the app's defaults: never saved over the member's own.
+    if (!userId || saved.isError) return;
     try {
       await saveSellerDefaults(userId, { ...choices, freeAfterDays: choices.freeAfterDays ?? saved.data?.freeAfterDays ?? SELLER_DEFAULTS.freeAfterDays, handovers: ways, acceptsOffers: saved.data?.acceptsOffers ?? SELLER_DEFAULTS.acceptsOffers, acceptsTrades: saved.data?.acceptsTrades });
     } catch (err) {

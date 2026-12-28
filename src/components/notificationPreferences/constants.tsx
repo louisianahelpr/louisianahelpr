@@ -115,11 +115,17 @@ export const trimTime = (v: string | null | undefined): string | null => {
 // changes. Keys, columns and switches are unchanged; only the order moved Messages to the top.
 // FTU-0489 / V-363 (audit 12-3, fix queue Q3-16): every main row says what it sends, in one line.
 // FTU-0507 (audit 12-3): Promotions and Giveaway reminders are news, not account settings, so they sit under "News".
+/**
+ * SET-17: the 25 Days giveaway ended Dec 23, 2026, so its row is out of sight. The column, everyone's saved choice and
+ * the reminder's own code stay: set this to true when the next giveaway starts and every choice is back as it was left.
+ */
+export const GIVEAWAY_REMINDERS_SHOWN: boolean = false;
+
 export const rows: Row[] = [
   { key: "messages", emailKey: "email_messages", label: "New messages", description: "Job messages and Declutter chats. A job message you haven't read gets a reminder after 15 minutes and again after 2 hours; a Declutter chat gets one reminder. Texts only come if Text alerts are on. A chat is emailed with the first reminder.", icon: <MessageSquare className="w-3.5 h-3.5" />, group: "Messages" },
   { key: "new_offers", emailKey: "email_new_offers", label: "Job offers", description: "When someone offers you a job directly.", icon: <Briefcase className="w-3.5 h-3.5" />, group: "Jobs" },
   { key: "job_applications", emailKey: "email_job_applications", label: "Applications", description: "When someone applies to a job you posted, or withdraws.", icon: <Users className="w-3.5 h-3.5" />, group: "Jobs" },
-  { key: "job_updates", emailKey: "email_job_updates", label: "Changes to my jobs", description: "New times, cancellations, expiring posts and other changes to jobs you posted or are booked on.", icon: <RefreshCw className="w-3.5 h-3.5" />, group: "Jobs" },
+  { key: "job_updates", emailKey: "email_job_updates", label: "Changes to my jobs", description: "New times, cancellations, disputes, expiring posts and other changes to jobs you posted or are booked on.", icon: <RefreshCw className="w-3.5 h-3.5" />, group: "Jobs" },
   // The Daily Match Digest row renders directly beneath this one (see
   // NotificationPreferences.tsx) — it is a delivery mode FOR this category,
   // and it greys out when this switch is off.
@@ -130,12 +136,12 @@ export const rows: Row[] = [
   // Audit 11-10 F452: the email switch starts OFF for everyone (notification_preferences.email_transit_updates
   // DEFAULT false since 20260418215317, a live "heading your way" notice is for push), so the row says so.
     { key: "transit_updates", emailKey: "email_transit_updates", label: "Helpr on the way", description: "As your Helpr heads your way. Email is off unless you turn it on.", icon: <Navigation className="w-3.5 h-3.5" />, group: "Jobs" },
-  { key: "work_status", emailKey: "email_work_status", label: "Helpr's progress", description: "When the work starts and when it's marked done.", icon: <CheckCircle2 className="w-3.5 h-3.5" />, group: "Jobs" },
+  { key: "work_status", emailKey: "email_work_status", label: "Helpr's progress", description: "When an arrival is confirmed, when the work starts and when it's marked done.", icon: <CheckCircle2 className="w-3.5 h-3.5" />, group: "Jobs" },
   { key: "payments", emailKey: "email_payments", label: "Receipts and refunds", description: "Job receipts and refunds.", icon: <Receipt className="w-3.5 h-3.5" />, group: "Money" },
   { key: "financial_alerts", emailKey: "email_financial_alerts", label: "Payouts and tips", description: "The hold and charge on your card for a job you post, adding your bank, payouts and tips.", icon: <DollarSign className="w-3.5 h-3.5" />, group: "Money" },
   { key: "reviews", emailKey: "email_reviews", label: "Reviews", description: "When someone reviews you, and reminders to leave yours.", icon: <Star className="w-3.5 h-3.5" />, group: "Account" },
-  { key: "system_alerts", emailKey: "email_system_alerts", label: "Account and safety alerts", description: "Warnings about payments and payouts, disputes, account holds, application results and replies from our support team.", icon: <ShieldAlert className="w-3.5 h-3.5" />, group: "Account" },
-  { key: "promotions", emailKey: "email_promotions", label: "Promotions", description: "News and offers from Louisiana Helpr. Turning this off never stops job or sale updates.", icon: <Megaphone className="w-3.5 h-3.5" />, group: "News" },
+  { key: "system_alerts", emailKey: "email_system_alerts", label: "Account and safety alerts", description: "Warnings about payments and payouts, account holds, application results and replies from our support team.", icon: <ShieldAlert className="w-3.5 h-3.5" />, group: "Account" },
+  { key: "promotions", emailKey: "email_promotions", label: "Promotions", description: "News and offers from Louisiana Helpr. Turning this off never stops job or sale updates.", icon: <Megaphone className="w-3.5 h-3.5" />, group: "News", noPushSwitch: true },
   // 25 Days of Louisiana Giveaways (owner 11-19, 20261119200128): a few reminders, Nov 30 to Dec 23. On for everyone;
   // push and the bell only. Shown once its columns are deployed (giveawayColumnsPresent).
   { key: "giveaway_reminders", emailKey: "email_giveaway_reminders", label: "Giveaway reminders", description: "A few reminders about our 25 Days of Louisiana Giveaways in December.", icon: <Gift className="w-3.5 h-3.5" />, group: "News", noEmailSwitch: "In the app only, no email for this" },

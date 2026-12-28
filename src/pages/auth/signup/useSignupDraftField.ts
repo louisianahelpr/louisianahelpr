@@ -9,7 +9,9 @@ import { clearSignupDraft, readSignupDraft, writeSignupDraft, type SignupDraftKe
  * when the page unmounts (account created, or the member left for another page) and on sign-out.
  */
 export function useSignupDraftField(key: SignupDraftKey): [string, Dispatch<SetStateAction<string>>] {
-  const [value, setValue] = useState(() => readSignupDraft(key));
+  // HSU-09: a name typed before a look at Log in comes back with the tab (AuthModeTabs). The email has its own hook below.
+  const carried = (useLocation().state as Partial<Record<SignupDraftKey, unknown>> | null)?.[key];
+  const [value, setValue] = useState(() => readSignupDraft(key) || (key !== "email" && typeof carried === "string" ? carried : ""));
   useEffect(() => writeSignupDraft(key, value), [key, value]);
   useEffect(() => () => clearSignupDraft(key), [key]);
   return [value, setValue];

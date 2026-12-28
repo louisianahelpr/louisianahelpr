@@ -61,7 +61,7 @@ describe("Home's gift guides strip (owner 11-21)", () => {
     expect(home.split('<GiftGuidesPromo where="home" giveawayLink={!giveawayShows && giveawayLinkShows(isNativePlatform)} />').length).toBe(2);
     expect(home.indexOf("data-home-date")).toBeLessThan(strip);
     expect(home.indexOf("<PageTitleBar")).toBeLessThan(strip);
-    expect(strip).toBeLessThan(home.indexOf('data-testid="home-top-loading"'));
+    expect(strip).toBeLessThan(home.indexOf("<HomeTopLoading />"));
     expect(strip).toBeLessThan(home.indexOf("data-home-columns"));
     expect(home).toContain('{promoShows && <Suspense fallback={<div aria-hidden data-gift-promo-hold="" className="h-14 sm:h-12" />}><GiftGuidesPromo where="home" giveawayLink={!giveawayShows && giveawayLinkShows(isNativePlatform)} /></Suspense>}');
     expect(home).toContain("const [promoShows] = useState(() => giftPromoShows());");

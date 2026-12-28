@@ -17,10 +17,12 @@ import { signOutOtherDevices } from "@/lib/authSignOutOthers";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { authConnectionTrouble, isAuthNetworkFailure, isWeakPasswordError, resetPasswordError, weakPasswordWords } from "@/lib/authErrors";
+import { cameFromEmailLink } from "@/lib/recoveryLink";
 import { owesTwoStep } from "@/lib/twoStep";
 import { giveTwoStepCode } from "@/lib/twoStepCode";
 import "@/lib/i18n/enScreens"; // registers the two-step words
 import {
+  learnPasswordRules,
   passwordProblem,
   unmetPasswordRules,
   PASSWORD_MIN_LENGTH,
@@ -128,6 +130,8 @@ const ResetPasswordForm = ({ linkToken }: { linkToken: string | null }) => {
   // inline under the field. A toast alone is not enough here: it is gone in
   // four seconds, and the thing it is describing is still on screen.
   const [submitError, setSubmitError] = useState<string | null>(null);
+  // The server said no to the password still in the field: no tick, no "Strong", no "long enough" (HSU-01).
+  const [refused, setRefused] = useState(false);
 
   useEffect(() => {
     // OA-014: the fragment is a claim, not a session. `type=recovery` used to
@@ -150,7 +154,7 @@ const ResetPasswordForm = ({ linkToken }: { linkToken: string | null }) => {
     };
 
     const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-      if (claimPendingRef.current) return;
+      if (claimPendingRef.current || (event === "SIGNED_IN" && !cameFromEmailLink(session?.access_token))) return;
       if (event === "PASSWORD_RECOVERY" || (event === "SIGNED_IN" && session)) {
         setSessionEmail(session?.user?.email ?? "");
         setCodeOwed(owesTwoStep(session));
@@ -160,7 +164,9 @@ const ResetPasswordForm = ({ linkToken }: { linkToken: string | null }) => {
     });
 
     supabase.auth.getSession().then(({ data: { session } }) => {
-      if (session && !claimPendingRef.current) {
+      // HSU-10: only the session itself can say an email link was used lately. The address cannot: anyone holding an
+      // unlocked phone can type "#x" or "?code=x" after it.
+      if (session && !claimPendingRef.current && cameFromEmailLink(session.access_token)) {
         setSessionEmail(session.user?.email ?? "");
         setCodeOwed(owesTwoStep(session));
         setReady(true);
@@ -238,6 +244,7 @@ const ResetPasswordForm = ({ linkToken }: { linkToken: string | null }) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitError(null);
+    setRefused(false);
     if (password !== confirm) { fail(wl("fd.reset.noMatchStop", "Passwords don’t match.")); return; }
     // One sentence naming everything still missing, from the shared rule list
     // — not four hand-written checks that between them covered three of the
@@ -264,13 +271,11 @@ const ResetPasswordForm = ({ linkToken }: { linkToken: string | null }) => {
       // was reported as a failed sign-in on a screen where the sign-in had
       // already succeeded.
       if (isWeakPasswordError(error)) {
-        // Normally our own rules caught it before the request and this branch
-        // is unreachable; reaching it means the client list and the project
-        // policy have drifted apart. Say what OUR rules can still explain, and
-        // otherwise hand over Supabase's own sentence verbatim rather than
-        // replacing a specific reason with a vague one — an unexplained
-        // refusal on the account-recovery path is a locked-out user.
-        // Walk 12-1 #223: a breached ("pwned") password read GoTrue's raw sentence; weakPasswordWords names it.
+        // Our own rules passed it, so the project's policy asks for more (or the password is a known leaked one). The
+        // rules it names join the page's own (HSU-01), and the line says exactly what this password lacks. Walk 12-1
+        // #223: a breached ("pwned") one is named by weakPasswordWords.
+        learnPasswordRules(error);
+        setRefused(true);
         fail(passwordProblem(password) ?? weakPasswordWords(error));
       } else {
         fail(resetPasswordError(error.message));
@@ -409,14 +414,14 @@ const ResetPasswordForm = ({ linkToken }: { linkToken: string | null }) => {
                   // Editing the field retires the last rejection. Leaving it up
                   // would have the screen still asserting a problem with a
                   // password the user has since replaced.
-                  onChange={(e) => { setPassword(e.target.value); setSubmitError(null); }}
+                  onChange={(e) => { setPassword(e.target.value); setSubmitError(null); setRefused(false); }}
                   required
                   minLength={PASSWORD_MIN_LENGTH}
                   autoComplete="new-password"
                   {...{ passwordrules: NEW_PASSWORD_RULES }}
                   aria-invalid={submitError ? true : undefined}
                   aria-describedby={submitError ? "reset-password-error" : undefined}
-                  className={`${passwordValid ? "pr-20" : "pr-11"} rounded-ds-md bg-white/60 dark:bg-white/5 border-[hsl(var(--bark)/0.28)] dark:border-white/15 shadow-[inset_0_1px_2px_hsl(var(--ink-deep)/0.05)] placeholder:text-[hsl(var(--olivewood)/0.8)]`}
+                  className={`${passwordValid && !refused ? "pr-20" : "pr-11"} rounded-ds-md bg-white/60 dark:bg-white/5 border-[hsl(var(--bark)/0.28)] dark:border-white/15 shadow-[inset_0_1px_2px_hsl(var(--ink-deep)/0.05)] placeholder:text-[hsl(var(--olivewood)/0.8)]`}
                 />
                 <button
                   type="button"
@@ -426,16 +431,16 @@ const ResetPasswordForm = ({ linkToken }: { linkToken: string | null }) => {
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
-                {passwordValid && (
+                {passwordValid && !refused && (
                   <Check className="absolute right-10 top-1/2 -translate-y-1/2 w-4 h-4 text-primary pointer-events-none" aria-hidden />
                 )}
               </div>
               {/* F021 follow-up (owner UI audit 11-09, the lead's call): the same up-front rule list as Sign up, one
                   tick per part as it is met. passwordProblem() still names exactly what is missing, inline, after
                   "Update password". */}
-              <PasswordRuleList password={password} />
+              <PasswordRuleList password={password} refused={refused} />
               {/* The one shared strength meter (also on Sign up step 1). */}
-              <PasswordStrengthMeter password={password} />
+              <PasswordStrengthMeter password={password} refused={refused} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="confirm" className="text-ds-13 font-sans font-medium">{wl("fd.reset.confirm", "Confirm password")}</Label>

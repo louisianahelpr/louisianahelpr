@@ -13,6 +13,7 @@ import { signupChoiceWaiting } from "@/lib/oauthRedirectError";
 import { hadSessionOnThisBrowser } from "@/lib/hadSession";
 import { track, AhaEvent } from "@/lib/analytics";
 import { rememberJobIntent } from "@/lib/jobIntent";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { hasPreload } from "@/lib/lazyWithPreload";
 import { isLockedOut } from "@/lib/banStatus";
 import { Under13Blocked } from "@/components/auth/Under13Blocked";
@@ -482,8 +483,8 @@ const ProtectedRoute = ({
        */
       <div className="min-h-screen flex bg-premium-page" data-auth-retrying="true" aria-busy="true">
         <ErrorState
-          title="We couldn't load your account."
-          body="Looks like a brief connection hiccup — you're still signed in. Tap Try again."
+          title={wordInLang("fd.home.accountFailed", "We couldn't load your account.")}
+          body={wordInLang("fd.home.accountFailedBody", "The connection dropped for a moment. You're still logged in. Tap Try again.")}
           retryDisabled={retrying}
           onRetry={() => {
             setRetrying(true);

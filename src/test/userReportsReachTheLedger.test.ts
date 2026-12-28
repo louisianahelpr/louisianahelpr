@@ -95,6 +95,8 @@ export const SURFACES: Surface[] = [
     note: "password reset email never came (audit 11-10): opens /support on the login topic" },
   { file: "src/pages/auth/SignupPending.tsx", kind: "entry", target: "/support?topic=", channel: "support-redirect",
     note: "confirmation email never came (audit 11-10): opens /support on the login topic" },
+  { file: "src/pages/auth/loginAbout.tsx", kind: "entry", target: "/support?topic=", channel: "support-redirect",
+    note: "the two-step code screen's \"Lost your phone?\" (HSU-16, audit 12-27): opens /support on the login topic" },
   { file: "src/components/shops/ShopMyStrikes.tsx", kind: "entry", target: "/support?topic=", channel: "support-redirect",
     note: "a shop's strikes list, the strike appeal link (SHO-418): opens /support?topic=message with the strike subject" },
   { file: "src/components/jobs/GetHelpNow.tsx", kind: "entry", target: "/support?topic=", channel: "support-redirect",

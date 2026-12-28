@@ -11,6 +11,7 @@
     "get_public_profile_stats(uuid[])": "client",
     "get_ranked_open_jobs(integer, integer, boolean, numeric, numeric, numeric)": "reviewed 2026-10-05 (Q14): public ranked browse data (masked, seed-gated, src/config/showSeedJobs.ts); no app caller since /jobs was deleted, scripts/launch-go.mjs calls it as anon at launch.",
     "get_safe_profiles(uuid[])": "client",
+    "signup_email_bounced(uuid)": "client",
     "open_job_has_photo(uuid)": "reviewed 2026-12-21 (Q14): JOB-014, the job link preview (api/share.ts, publishable key) asks whether an open, public job has a photo. One yes/no; guests read no photo URL.",
     "my_credential_tier()": "reviewed 2026-10-05 (Q14): read inside the open_jobs_browse view; answers for auth.uid() only.",
     "seed_jobs_hidden_publicly()": "reviewed 2026-10-12 (Q14): the global launch switch, one public boolean. No app code calls it (the old client match was the feature-flag KEY constant in src/config/showSeedJobs.ts, and live 2026-10-12 only definer functions call it, no view or policy); scripts/check-launch-flags.sh reads it as anon with the publishable key.",
@@ -943,6 +944,7 @@
     "declutter_wanted_point_free(uuid, uuid)": "reviewed 2026-12-15 (Q14): Declutter DEC-430 RPC (20261215211502); both switches, banned refusal, declutter_assert_member(true); only the caller's own free listing (seller_id = caller), only a public open post the caller may see (not own, not blocked, poster not out or under 18); one notice to the poster, no offer and no price"
   },
   "unscoped": {
+    "signup_email_bounced(uuid)": "reviewed 2026-12-28 (Q1284): HSU-11 (20261228090329); asked before anyone is signed in, so there is no caller to read. It answers yes or no, never an address, and only for an account made in the last day and still unconfirmed, by the random id sign-up handed that same browser; any other id is a plain no. Changes nothing.",
     "photo_direct_upload_refused(text, jsonb)": "reviewed 2026-12-26 (Q1284): SEC-03 (20261226065128); read inside two RESTRICTIVE storage.objects policies that are the same for every member, so who asks changes nothing. It can only refuse a write that storage's own policies, which do read the caller, already allowed; it returns one yes/no about a bucket and the door switch.",
     "photo_waits_for_cleaning(text, text)": "reviewed 2026-12-26 (Q1284): SEC-03 (20261226065128); the policy that calls it tests owner = auth.uid() first and it can only hide a file, never show one. It says whether one exact bucket and path still waits to be cleaned; the caller needs the full path to ask, and gets no other fact about the file or its owner.",
     "api_pre_request()": "reviewed 2026-12-25 (Q1284): SEC-05 (20261226052632); reads the caller through two_step_satisfied(), which answers for auth.uid() only. Returns nothing.",

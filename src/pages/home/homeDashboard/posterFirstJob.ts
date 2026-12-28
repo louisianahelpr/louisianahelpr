@@ -31,6 +31,7 @@ type FirstJobRow = {
   poster_completed_at: string | null;
   payment_status?: string | null;
   created_at?: string | null;
+  is_group_job?: boolean | null;
 };
 
 /** From the member's posted jobs (RLS: "Users can view their own jobs"). Exported for its test. */
@@ -41,6 +42,9 @@ type FirstJobRow = {
  * it was never paid"); it is on no Posted list, so the checklist sent the member to a list without it.
  */
 const ENDED_UNDONE = new Set(["cancelled", "canceled", "expired", "closed"]);
+/** HSU-08: a crew job never gets a helper_id (its Helprs are on the roster), so once booked its status says so. */
+const CREW_BOOKED = new Set(["accepted", "in_progress", "revision_requested", "completed"]);
+const hasHelpr = (j: FirstJobRow) => !!j.helper_id || (j.is_group_job === true && CREW_BOOKED.has(j.status ?? ""));
 const neverPaid = (j: FirstJobRow) => (NEVER_PAID_STATUSES as readonly (string | null | undefined)[]).includes(j.payment_status);
 export function posterFirstJobState(jobs: FirstJobRow[]): PosterFirstJobState {
   const paid = jobs.filter((j) => !neverPaid(j));
@@ -48,10 +52,10 @@ export function posterFirstJobState(jobs: FirstJobRow[]): PosterFirstJobState {
     [...rows].sort((a, b) => (b.created_at ?? "").localeCompare(a.created_at ?? ""))[0]?.id ?? undefined;
   return {
     posted: paid.some((j) => !ENDED_UNDONE.has(j.status ?? "")),
-    hired: paid.some((j) => !!j.helper_id),
+    hired: paid.some(hasHelpr),
     finished: paid.some((j) => !!j.poster_completed_at || j.status === "completed"),
     hireJobId: newest(paid.filter((j) => j.status === "open")),
-    bookedJobId: newest(paid.filter((j) => !!j.helper_id && !ENDED_UNDONE.has(j.status ?? "") && j.status !== "completed")),
+    bookedJobId: newest(paid.filter((j) => hasHelpr(j) && !ENDED_UNDONE.has(j.status ?? "") && j.status !== "completed")),
     openJobId:
       [...paid.filter((j) => !!j.id && j.status === "open" && !j.helper_id)].sort((a, b) => (a.created_at ?? "").localeCompare(b.created_at ?? ""))[0]?.id ?? null,
   };
@@ -77,7 +81,7 @@ export function usePosterFirstJob(userId: string | undefined, enabled = true) {
       if (pre) return posterFirstJobState(pre);
       return posterFirstJobState(
         unwrap(
-          await supabase.from("jobs").select("id, helper_id, status, poster_completed_at, payment_status, created_at").eq("customer_id", userId!).limit(50),
+          await supabase.from("jobs").select("id, helper_id, status, poster_completed_at, payment_status, created_at, is_group_job").eq("customer_id", userId!).limit(50),
         ) ?? [],
       );
     },

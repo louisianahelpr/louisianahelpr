@@ -4,7 +4,7 @@
  * spends the token (verifyOtp). An already signed-in browser never unlocks the form before that tap.
  *
  * @mutate supabase/functions/auth-email-hook/index.ts |     : emailType === 'recovery' && !!emailData.token_hash |     : false
- * @mutate src/pages/auth/ResetPassword.tsx |       if (session && !claimPendingRef.current) { |       if (session) {
+ * @mutate src/pages/auth/ResetPassword.tsx |       if (session && !claimPendingRef.current && |       if (session &&
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";

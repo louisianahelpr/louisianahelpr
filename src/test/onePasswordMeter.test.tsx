@@ -4,7 +4,7 @@
  * --alert, Almost/Strong olive; never rust (money only). The auth pages' background wash is neutral too.
  *
  * @mutate src/components/auth/PasswordStrengthMeter.tsx |   return "hsl(var(--alert-ink))"; |   return "hsl(var(--burnt-sienna))";
- * @mutate src/pages/auth/ResetPassword.tsx |               <PasswordStrengthMeter password={password} /> |               {null}
+ * @mutate src/pages/auth/ResetPassword.tsx |               <PasswordStrengthMeter password={password} refused={refused} /> |               {null}
  * @mutate src/components/auth/AuthShell.tsx |       {/* Polish audit 11-27 #140 (owner 11-17 "white everywhere"): no ambient | <div style={{ background: "radial-gradient(50% 45% at 88% 78%, hsl(var(--burnt-sienna) / 0.08) 0%, transparent 60%)" }} />{/* x
  */
 import { describe, it, expect } from "vitest";
@@ -33,7 +33,7 @@ describe("one password strength meter", () => {
   it("both pages render the shared meter and score nothing themselves", () => {
     for (const f of ["src/pages/auth/ResetPassword.tsx", "src/pages/auth/signup/SignupStep1.tsx"]) {
       const s = read(f);
-      expect(s).toMatch(/<PasswordStrengthMeter password=\{password\} \/>/);
+      expect(s).toMatch(/<PasswordStrengthMeter password=\{password\} refused=\{[^}]+\} \/>/);
       expect(s).not.toMatch(/passwordStrength\(/);
     }
   });

@@ -4,7 +4,7 @@
  * another window? Open it and tap Log in.", which is nonsense in the app itself. In the app it now says only that the
  * email is confirmed and the person is logged in; in a browser the old words stay.
  *
- * @mutate src/pages/auth/SignupPending.tsx | toast.success(isInNativeApp() ? | toast.success(false ?
+ * @mutate src/pages/auth/SignupPending.tsx | confirmConsequential(isInNativeApp() ? | confirmConsequential(false ?
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";

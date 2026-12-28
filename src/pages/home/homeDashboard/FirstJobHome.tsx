@@ -20,7 +20,7 @@ import { ChecklistProgress } from "./ChecklistProgress";
 import { JobAlertsCard } from "./jobAlertsOnDemand";
 import type { Profile } from "@/components/profile/profileLanding/types";
 import "@/lib/i18n/enHome";
-import { t as tr } from "@/lib/i18n/language";
+import { getLang, rowPhrase, t as tr } from "@/lib/i18n/language";
 
 // The paused-payout note under the checklist: its code is fetched only when it can show (payout setup paused, payouts
 // not on, and the checklist drawn, which the new-member guide hides), not on every member's Home (land #5157, Q178).
@@ -112,8 +112,8 @@ export function JobsNearYouList({ jobs, seeAll }: { jobs: NearJob[]; seeAll?: Re
                 <span className="flex-1 min-w-0">
                   <span className="block text-ds-15 font-semibold text-foreground truncate">{j.title}</span>
                   {/* Polish audit 11-27 #3: the shared details line (pin, calendar), never a cut "·" string. */}
-                  <JobMetaLine className="text-ds-13 text-muted-foreground" place={getCity(j.location ?? "") || j.parish} extra={j.distance_band}
-                    day={hasDateWindow(j) ? jobDayLabel(j) : j.date_needed ? formatShortDate(j.date_needed) : null} />
+                  <JobMetaLine className="text-ds-13 text-muted-foreground" place={getCity(j.location ?? "") || j.parish} extra={j.distance_band ? rowPhrase(j.distance_band) : null}
+                    day={hasDateWindow(j) ? rowPhrase(jobDayLabel(j)) : j.date_needed ? formatShortDate(j.date_needed, getLang() === "es" ? "es-US" : "en-US") : null} />
                 </span>
                 {j.pricing_mode === "quotes" ? (
                   <span className="shrink-0 text-ds-13 font-semibold text-foreground">{tr("home.fj.quotes")}</span>
@@ -165,7 +165,9 @@ export function FirstJobHome({ profile, alertsOff, withGuide = false }: {
     { key: "payouts", label: tr("home.fj.payouts"), done: payoutsDone, go: () => navigate("/profile?tab=payment") },
     { key: "apply", label: tr("home.fj.apply"), done: false, go: () => navigate("/jobs") },
   ];
-  const steps = allSteps.filter((st) => st.key !== "payouts" || !payoutStepPaused);
+  // HSU-17: no "Apply to your first job" while there is no open job to apply to.
+  const noJobs = near.isSuccess && near.data.length === 0;
+  const steps = allSteps.filter((st) => (st.key !== "payouts" || !payoutStepPaused) && (st.key !== "apply" || !noJobs));
   const jobs = near.data ?? [];
 
   return (

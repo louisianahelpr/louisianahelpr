@@ -378,7 +378,7 @@ describe("design audit r2 #44: Home's skeleton reserves the Needs-you card's hei
     const { HOME_NEEDS_YOU_MIN_PX } = await import("@/lib/homeSkeleton");
     expect(HOME_NEEDS_YOU_MIN_PX).toBeGreaterThanOrEqual(170);
     expect(readFileSync("index.html", "utf8")).toContain(`data-skeleton-part="next-up" style="min-height:${HOME_NEEDS_YOU_MIN_PX}px"`);
-    const home = blankComments(readFileSync("src/pages/home/HomeDashboard.tsx", "utf8"));
+    const home = blankComments(readFileSync("src/pages/home/homeDashboard/HeldBlocksSkeleton.tsx", "utf8"));
     expect(home).toMatch(/data-testid="home-top-loading"[^>]*style=\{\{ minHeight: HOME_NEEDS_YOU_MIN_PX \}\}/);
   });
 });

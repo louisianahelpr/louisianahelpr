@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enScreens"; // registers the screen words t() reads here
@@ -22,17 +22,22 @@ export function AuthModeTabs({
   signupHref = "/signup",
   loginHref = "/login",
   email,
+  names,
 }: {
   active: Mode;
   signupHref?: string;
   loginHref?: string;
   email?: string;
+  /** HSU-09: the names typed on sign-up ride along too, and Log in hands them back unread. */
+  names?: { firstName: string; lastName: string };
 }) {
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const arrived = useLocation().state as { firstName?: string; lastName?: string } | null;
   const go = (next: Mode) => {
-    const state = email && email.trim() ? { email: email.trim() } : undefined;
-    navigate(next === "login" ? loginHref : signupHref, { state });
+    const kept = Object.entries({ email, firstName: arrived?.firstName, lastName: arrived?.lastName, ...names })
+      .flatMap(([k, v]) => (typeof v === "string" && v.trim() ? [[k, v.trim()]] : []));
+    navigate(next === "login" ? loginHref : signupHref, { state: kept.length > 0 ? Object.fromEntries(kept) : undefined });
   };
   return (
     <div data-testid="auth-mode-tabs">

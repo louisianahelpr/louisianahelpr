@@ -90,11 +90,11 @@ describe("FTU-0031: with no open job, the landing draws ONE Declutter grid", () 
 
 describe("FTU-0040: the no-jobs words say what is true", () => {
   it("FTU-0040: no 'Every job is taken' and no 'near you', in English and Spanish", () => {
-    expect(NO_JOBS_DECLUTTER_SHELL.title).toBe("New on Declutter");
+    expect(NO_JOBS_DECLUTTER_SHELL.title).toBe("On Declutter right now");
     expect(NO_JOBS_DECLUTTER_SHELL.line).toBe("No open jobs this minute. Here’s what neighbors are selling.");
     expect(enLanding["landing.shell.noJobsTitle"]).toBe(NO_JOBS_DECLUTTER_SHELL.title);
     expect(enLanding["landing.shell.noJobsLine"]).toBe(NO_JOBS_DECLUTTER_SHELL.line);
-    expect(esLanding["landing.shell.noJobsTitle"]).toBe("Lo nuevo en Declutter");
+    expect(esLanding["landing.shell.noJobsTitle"]).toBe("Ahora en Declutter");
     expect(esLanding["landing.shell.noJobsLine"]).toBe("No hay trabajos abiertos en este momento. Esto es lo que venden sus vecinos.");
     for (const words of [NO_JOBS_DECLUTTER_SHELL.title, NO_JOBS_DECLUTTER_SHELL.line]) {
       expect(words).not.toMatch(/taken|near you|—/);

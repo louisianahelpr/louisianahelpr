@@ -81,6 +81,7 @@ export function sectionCardLines(
   current: { jobs: string | null; declutter: string | null },
   jobTodos: number,
   near: { jobs?: number; declutter?: number },
+  declutterTodos = 0,
 ): { jobs: string | null; declutter: string | null } {
   // Design audit r2 #37: in the reader's language ("241 items near you" was English in Spanish).
   const jobsNear = jobTodos === 0 && (near.jobs ?? 0) > 0
@@ -93,7 +94,9 @@ export function sectionCardLines(
       ? wordInLang("home.c.itemNear", `${near.declutter} for sale`, { n: 1 })
       : wordInLang("home.c.itemsNear", `${near.declutter} for sale`, { n: near.declutter! })
     : null;
-  return { jobs: jobsNear ?? current.jobs, declutter: declutterNear ?? current.declutter };
+  // HSU-18: what needs the member comes first here too, as it does for Jobs; the for-sale count always hid it.
+  const declutterMine = countLine([[declutterTodos, wordInLang("home.c.needsYou", "needs you"), wordInLang("home.c.needYou", "need you")]]);
+  return { jobs: jobsNear ?? current.jobs, declutter: declutterMine ?? declutterNear ?? current.declutter };
 }
 
 /** True once the page has finished loading (routePrefetch's whenPageSettled): the cards' counts wait for it. */
@@ -268,6 +271,7 @@ export function useHomeSummary(user: SupaUser | null) {
           },
           jobTodos,
           { jobs: jobsNear.data, declutter: declutterOn ? declutterNear.data : undefined },
+          todos.filter((t) => t.section === "declutter").length,
         ),
         shops: shops.line,
         homes: countLine([[props.length, wordInLang("home.c.property", "property"), wordInLang("home.c.properties", "properties")]]),

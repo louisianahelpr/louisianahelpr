@@ -26,6 +26,7 @@ import {
   pendingEmailTypo,
   PASSWORD_MIN_LENGTH,
   NEW_PASSWORD_RULES,
+  passwordProblem,
   unmetPasswordRules,
 } from "./signupHelpers";
 import { PasswordStrengthMeter } from "@/components/auth/PasswordStrengthMeter";
@@ -168,6 +169,9 @@ export function SignupStep1({
   const handleContinue = () => {
     if (loading) return;
     setAttempted(true);
+    // HSU-14: the box is named on the first tap, with every other missing field, not in a second round.
+    const agreed = acceptedPolicies && ageConfirmed;
+    if (!agreed) setNudgeKey((k) => k + 1);
     if (!firstName.trim()) {
       firstNameRef.current?.focus();
       return;
@@ -191,14 +195,9 @@ export function SignupStep1({
       passwordRef.current?.focus();
       return;
     }
-    // "Create account" stays active even when a required box is unchecked — tapping it
-    // here shakes + highlights the offending box(es) instead of being a dead
-    // grey button. `nudgeKey` re-mounts the labels so repeated taps replay the
-    // shake. Both the policies agreement and the 18+ attestation are hard gates.
-    if (!acceptedPolicies || !ageConfirmed) {
-      setNudgeKey((k) => k + 1);
-      return;
-    }
+    // "Create account" stays active even when the box is unchecked: the tap shook and outlined it above. `nudgeKey`
+    // re-mounts the label so repeated taps replay the shake. Both the policies and the 18+ attestation are hard gates.
+    if (!agreed) return;
     void onContinue();
   };
 
@@ -252,7 +251,7 @@ export function SignupStep1({
         {/* Owner 11-30: the one line sits under the H and ABOVE the Log in / Create account tabs. */}
         <p className="text-ds-14 text-muted-foreground">{subtitle ?? t("signup.subtitle")}</p>
         {/* Signup-confusion 11-19: which form this is, right above the form (AuthModeTabs). */}
-        <div className="w-full mt-3"><AuthModeTabs active="signup" loginHref={loginHref} email={email} /></div>
+        <div className="w-full mt-3"><AuthModeTabs active="signup" loginHref={loginHref} email={email} names={{ firstName, lastName }} /></div>
       </div>
 
       <section className="space-y-3.5">
@@ -337,7 +336,7 @@ export function SignupStep1({
               no blank line between the rules and the referral toggle. Nothing moves when the first key is typed. */}
           <div className="flex items-center justify-between gap-3">
             <Label htmlFor="password" className={labelCls}>{t("login.password")}</Label>
-            <div className="w-32 shrink-0" data-signup-strength=""><PasswordStrengthMeter password={password} /></div>
+            <div className="w-32 shrink-0" data-signup-strength=""><PasswordStrengthMeter password={password} refused={!!serverPasswordError} /></div>
           </div>
           <div className="relative">
             <Input ref={passwordRef} id="password" type={showPassword ? "text" : "password"} enterKeyHint="next" value={password} onChange={(e) => setPassword(e.target.value)} onKeyDown={onPasswordKeyDown} onKeyUp={trackCaps} required minLength={PASSWORD_MIN_LENGTH} aria-invalid={passwordError} aria-describedby={passwordError ? "signup-password-error" : undefined}
@@ -361,13 +360,13 @@ export function SignupStep1({
           {passwordError && (
             <p id="signup-password-error" role="alert" className="inline-flex items-start gap-1 text-ds-13 text-[hsl(var(--destructive-ink))]">
               <X className="w-3.5 h-3.5 shrink-0 mt-px" aria-hidden />
-              {serverPasswordError ?? (password ? t("pw.finishRules") : t("signup.passwordMissing"))}
+              {serverPasswordError ?? (password.length >= PASSWORD_MIN_LENGTH ? passwordProblem(password) : password ? t("pw.finishRules") : t("signup.passwordMissing"))}
             </p>
           )}
           {/* F021 (owner UI audit 11-09): the rule shows under the field from the start; owner 11-30: only the parts still
               unmet, each gone once met. Audit 11-30 #2: after "Create account" the red line points at the list ("Finish the
               password rules below.") instead of repeating a rule the list already shows. */}
-          <PasswordRuleList password={password} />
+          <PasswordRuleList password={password} refused={!!serverPasswordError} />
         </div>
         {/* Collapsed by default so it costs nothing to the many who have none; open when a `?ref=` link brought one,
             so the person sees what will be sent. */}
@@ -385,7 +384,7 @@ export function SignupStep1({
       <label
         key={nudgeKey}
         htmlFor="policies"
-        className={`flex items-start gap-3 px-0 py-2 min-h-[44px] [@media(pointer:fine)]:min-h-0 rounded-ds-md cursor-pointer transition-colors ${nudgeKey > 0 && !(acceptedPolicies && ageConfirmed) ? "animate-attention-nudge" : ""}`}
+        className={`-mx-2 flex items-start gap-3 px-2 py-2 min-h-[44px] [@media(pointer:fine)]:min-h-0 rounded-ds-md cursor-pointer transition-colors ${nudgeKey > 0 && !(acceptedPolicies && ageConfirmed) ? "animate-attention-nudge" : ""}`}
         style={{
           border: nudgeKey > 0 && !(acceptedPolicies && ageConfirmed) ? "1px solid hsl(var(--alert) / 0.55)" : "1px solid transparent",
         }}
@@ -411,6 +410,23 @@ export function SignupStep1({
         </span>
       </label>
 
+      {/* F022 (owner UI audit 11-09): "Create account" with the box unticked showed no words on it (every other field names
+          what is missing). The message is SHOWN right under that box (HSU-14: it sat under the optional email box, which then read as the required one), in the same error style as the fields, and is
+          still the alert a screen reader hears. Keyed on nudgeKey so a repeat tap re-announces. */}
+      <p
+        key={`consent-alert-${nudgeKey}`}
+        role="alert"
+        data-consent-error=""
+        className={nudgeKey > 0 && !(acceptedPolicies && ageConfirmed) ? "mt-1.5 flex items-start gap-1 text-ds-13 text-[hsl(var(--destructive-ink))]" : "sr-only"}
+      >
+        {nudgeKey > 0 && !(acceptedPolicies && ageConfirmed) ? (
+          <>
+            <X className="w-3.5 h-3.5 shrink-0 mt-px" aria-hidden />
+            {t("signup.consentNeeded")}
+          </>
+        ) : ""}
+      </p>
+
       {/* Marketing email opt-in: optional, UNCHECKED by default, persisted to
           profiles.marketing_consent so send-marketing-blast filters honestly. */}
       <label
@@ -429,22 +445,6 @@ export function SignupStep1({
         </span>
       </label>
 
-      {/* F022 (owner UI audit 11-09): "Create account" with the box unticked showed no words on it (every other field names
-          what is missing). The message is SHOWN under the box now, in the same error style as the fields, and is
-          still the alert a screen reader hears. Keyed on nudgeKey so a repeat tap re-announces. */}
-      <p
-        key={`consent-alert-${nudgeKey}`}
-        role="alert"
-        data-consent-error=""
-        className={nudgeKey > 0 && !(acceptedPolicies && ageConfirmed) ? "flex items-start gap-1 px-1.5 text-ds-13 text-[hsl(var(--destructive-ink))]" : "sr-only"}
-      >
-        {nudgeKey > 0 && !(acceptedPolicies && ageConfirmed) ? (
-          <>
-            <X className="w-3.5 h-3.5 shrink-0 mt-px" aria-hidden />
-            {t("signup.consentNeeded")}
-          </>
-        ) : ""}
-      </p>
       </div>
 
       {/* "Create account" sits BELOW the consent (Q2256 / audit #44, owner 2026-10-21:

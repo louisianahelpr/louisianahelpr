@@ -20390,6 +20390,10 @@ export type Database = {
         Args: { p_item_id: string; p_option_names: string[]; p_variants: Json }
         Returns: Json
       }
+      signup_email_bounced: {
+        Args: { p_user_id: string }
+        Returns: boolean
+      }
       sponsor_25days_on_for: { Args: { p_user_id: string }; Returns: boolean }
       sponsor_admin_add_invite: { Args: { p_brand: string; p_email?: string }; Returns: string }
       sponsor_admin_add_signup: { Args: { p_signup: Json }; Returns: string }

@@ -14,23 +14,23 @@ const KEY = "helpr.pendingSignup";
 trackKey(KEY);
 const MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 
-export function rememberPendingSignup(email: string, now: number = Date.now()): void {
+export function rememberPendingSignup(email: string, now: number = Date.now(), userId?: string): void {
   const e = email.trim();
   if (!e) return;
-  safeStorage.setItem(KEY, JSON.stringify({ email: e, at: now }));
+  safeStorage.setItem(KEY, JSON.stringify({ email: e, at: now, userId }));
 }
 
 /** The address a sign-up on this device is waiting on, or null (none, unreadable, or older than 7 days). */
-export function readPendingSignup(now: number = Date.now()): { email: string } | null {
+export function readPendingSignup(now: number = Date.now()): { email: string; userId?: string } | null {
   try {
     const raw = safeStorage.getItem(KEY);
     if (!raw) return null;
-    const v = JSON.parse(raw) as { email?: unknown; at?: unknown };
+    const v = JSON.parse(raw) as { email?: unknown; at?: unknown; userId?: unknown };
     if (typeof v.email !== "string" || !v.email || typeof v.at !== "number" || now - v.at > MAX_AGE_MS || v.at > now + 60_000) {
       safeStorage.removeItem(KEY);
       return null;
     }
-    return { email: v.email };
+    return typeof v.userId === "string" ? { email: v.email, userId: v.userId } : { email: v.email };
   } catch {
     // An unreadable record is no pending sign-up: the normal sign-up form shows, which is always safe.
     return null;

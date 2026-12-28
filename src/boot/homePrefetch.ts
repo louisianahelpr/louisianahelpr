@@ -43,7 +43,7 @@ export function homeFirstJobUrls(supabaseUrl: string, userId: string): { applica
 /** The REST URL supabase-js sends for usePosterFirstJob's read (PosterFirstJobCard.tsx; see the test). */
 export function homePosterFirstJobUrl(supabaseUrl: string, userId: string): string {
   const u = new URL(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/jobs`);
-  u.searchParams.set("select", "id,helper_id,status,poster_completed_at,payment_status,created_at");
+  u.searchParams.set("select", "id,helper_id,status,poster_completed_at,payment_status,created_at,is_group_job");
   u.searchParams.set("customer_id", `eq.${userId}`);
   u.searchParams.set("limit", "50");
   return u.toString();

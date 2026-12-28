@@ -10,6 +10,7 @@
  * @mutate src/components/landing/cuteDeclutterPicks.ts |     if (seen.has(key)) return; |
  * @mutate src/components/landing/cuteDeclutterPicks.ts |   for (const re of PLAIN) if (re.test(title)) s -= 4; |
  * @mutate src/components/landing/FreshDeclutterSection.tsx |         const ranked = pickCuteFirst(rows); |         const ranked = rows;
+ * @mutate src/components/landing/cuteDeclutterPicks.ts | christmasTime(now) ? christmas : OFF_SEASON | christmas
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -36,19 +37,21 @@ const OWNER_EXAMPLES = [
   ["Pair of cream knit Christmas stockings with red velvet bows", "holiday_seasonal"],
   ["Large Woven Seagrass and Rope Basket", "home_decor"],
 ] as const;
+/** Christmas is coming: the owner's stockings count as cute. */
+const DEC_1 = new Date("2026-12-01T18:00:00Z");
 const row = ([title, category]: readonly [string, string], i: number) => ({ id: `r${i}`, title, category });
 
 describe("the landing's Declutter grid leads with cute, giftable pieces (owner 11-18)", () => {
   it("every owner example outranks every plain popular item", () => {
     expect(OWNER_EXAMPLES.length).toBeGreaterThan(6);
-    const plainBest = Math.max(...POPULAR_TOP.map(([t, c]) => cuteScore(t, c)));
-    for (const [t, c] of OWNER_EXAMPLES) expect(cuteScore(t, c), t).toBeGreaterThan(plainBest);
-    for (const [t, c] of POPULAR_TOP) expect(cuteScore(t, c), t).toBeLessThanOrEqual(0);
+    const plainBest = Math.max(...POPULAR_TOP.map(([t, c]) => cuteScore(t, c, DEC_1)));
+    for (const [t, c] of OWNER_EXAMPLES) expect(cuteScore(t, c, DEC_1), t).toBeGreaterThan(plainBest);
+    for (const [t, c] of POPULAR_TOP) expect(cuteScore(t, c, DEC_1), t).toBeLessThanOrEqual(0);
   });
 
   it("pickCuteFirst puts the cute ones first even when they come last in popular order, keeping popular order within a tier", () => {
     const rows = [...POPULAR_TOP, ...OWNER_EXAMPLES].map(row);
-    const out = pickCuteFirst(rows);
+    const out = pickCuteFirst(rows, DEC_1);
     expect(out.length).toBe(rows.length);
     const firstSeven = out.slice(0, OWNER_EXAMPLES.length).map((r) => r.title).sort();
     expect(firstSeven).toEqual(OWNER_EXAMPLES.map(([t]) => t).sort());
@@ -62,13 +65,22 @@ describe("the landing's Declutter grid leads with cute, giftable pieces (owner 1
     expect(pickCuteFirst([b, a]).map((r) => r.id)).toEqual(["r1", "r0"]);
   });
 
+  it("HSU-13: Christmas things stop leading the day after Christmas, and come back November 1", () => {
+    const rows = [row(["Santa hand soap set", "home_decor"], 0), row(["NOEL snowman sign", "holiday_seasonal"], 1), row(["Large Woven Seagrass and Rope Basket", "home_decor"], 2), row(["Round mirror", "home_decor"], 3)];
+    const order = (day: string) => pickCuteFirst(rows, new Date(day)).map((r) => r.id);
+    expect(order("2026-12-26T18:00:00Z").slice(0, 2)).toEqual(["r2", "r3"]);
+    expect(order("2026-12-26T05:30:00Z").indexOf("r1")).toBeLessThan(2); // still Christmas night in Louisiana
+    expect(order("2027-10-31T18:00:00Z").slice(0, 2)).toEqual(["r2", "r3"]);
+    expect(order("2027-11-01T18:00:00Z").indexOf("r1")).toBeLessThan(2);
+  });
+
   it("never a test listing, by title, wherever it sits", () => {
     for (const t of ["SEED TEST Woven basket", "SEED TEST Table lamp", "SEED TEST Throw pillows (pair)", "seed test lamp", "Wooden step stool (TEST listing)", "Box of mason jars (TEST free item)"]) {
       expect(isTestListingTitle(t), t).toBe(true);
     }
     for (const [t] of [...OWNER_EXAMPLES, ...POPULAR_TOP]) expect(isTestListingTitle(t), t).toBe(false);
     const rows = [row(["SEED TEST Woven basket", "home_decor"], 0), row(["SEED TEST Table lamp", "home_decor"], 1), ...OWNER_EXAMPLES.map(row)];
-    const out = pickCuteFirst(rows);
+    const out = pickCuteFirst(rows, DEC_1);
     expect(out.length).toBe(OWNER_EXAMPLES.length);
     expect(out.some((r) => /seed test/i.test(r.title))).toBe(false);
   });

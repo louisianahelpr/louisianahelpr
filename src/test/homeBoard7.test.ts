@@ -74,7 +74,7 @@ describe("Home matches board 7", () => {
 
   it("desktop is board 11: two columns from 1280, sections on the right, Coming up as a table, no Next up dots", () => {
     // Two columns: left = Next up / To do / Coming up, right = Your sections.
-    const cols = src.match(/<div data-home-columns className="([^"]*)">/);
+    const cols = src.match(/<div data-home-columns className="([^"]*)"/);
     expect(cols, "the columns wrapper").not.toBeNull();
     expect(cols![1]).toMatch(/\bxl:grid\b/);
     expect(cols![1]).toMatch(/xl:grid-cols-\[minmax\(0,3fr\)_minmax\(0,2fr\)\]/);

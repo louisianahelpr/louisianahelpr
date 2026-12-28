@@ -13,11 +13,11 @@ import { es } from "@/lib/i18n/es";
  *
  * @mutate src/lib/i18n/enScreens.ts | "signup.agreeLead": "I’m 18 or older and agree to the" | "signup.agreeLead": "I agree to the"
  * @mutate src/lib/i18n/es.ts | "signup.agreeLead": "Tengo 18 años o más y acepto los" | "signup.agreeLead": "Acepto los"
- * @mutate src/pages/auth/signup/SignupStep1.tsx | {serverPasswordError ?? (password ? t("pw.finishRules") : t("signup.passwordMissing"))} | {serverPasswordError ?? (password ? "Check your password" : t("signup.passwordMissing"))}
+ * @mutate src/pages/auth/signup/SignupStep1.tsx | {serverPasswordError ?? (password.length >= PASSWORD_MIN_LENGTH ? passwordProblem(password) : password ? t("pw.finishRules") : t("signup.passwordMissing"))} | {serverPasswordError ?? (password ? "Check your password" : t("signup.passwordMissing"))}
  *
  * F022 (owner UI audit 11-09): Continue with the consent box unticked named nothing on the box. The message shows
  * under it, in the fields' error style, and stays the screen-reader alert.
- * @mutate src/pages/auth/signup/SignupStep1.tsx | className={nudgeKey > 0 && !(acceptedPolicies && ageConfirmed) ? "flex items-start gap-1 px-1.5 text-ds-13 text-[hsl(var(--destructive-ink))]" : "sr-only"} | className="sr-only"
+ * @mutate src/pages/auth/signup/SignupStep1.tsx | className={nudgeKey > 0 && !(acceptedPolicies && ageConfirmed) ? "mt-1.5 flex items-start gap-1 text-ds-13 text-[hsl(var(--destructive-ink))]" : "sr-only"} | className="sr-only"
  */
 const step1 = readFileSync(resolve(__dirname, "SignupStep1.tsx"), "utf8");
 const terms = readFileSync(resolve(__dirname, "../../info/legal/TermsSection.tsx"), "utf8");
@@ -37,11 +37,11 @@ describe("sign-up step 1 fits one line per item", () => {
   // F021 (owner UI audit 11-09; lead's call 11-09, superseding the 10-25 "remove the stuff under the password"): the rule
   // shows under the field from the start and ticks off live; the error after Continue still names what is missing.
   // The list is the shared PasswordRuleList (also on Reset password, the F021 follow-up).
-  // @mutate src/components/auth/PasswordRuleList.tsx | const unmet = PASSWORD_RULES.filter((r) => !r.test(password)); | const unmet: typeof PASSWORD_RULES = [];
-  // @mutate src/pages/auth/signup/SignupStep1.tsx |           <PasswordRuleList password={password} />\n | \n
+  // @mutate src/components/auth/PasswordRuleList.tsx | const unmet = unmetPasswordRules(password); | const unmet: typeof rules = [];
+  // @mutate src/pages/auth/signup/SignupStep1.tsx |           <PasswordRuleList password={password} refused={!!serverPasswordError} />\n | \n
   it("F021: the password rule shows under the field from the start (only the unmet parts, owner 11-30); the error still names what is missing", () => {
-    expect(step1).toContain("<PasswordRuleList password={password} />");
-    expect(ruleList).toContain("const unmet = PASSWORD_RULES.filter((r) => !r.test(password));");
+    expect(step1).toContain("<PasswordRuleList password={password} refused={!!serverPasswordError} />");
+    expect(ruleList).toContain("const unmet = unmetPasswordRules(password);");
     expect(ruleList).toContain('t("signup.passwordHint", { n: PASSWORD_MIN_LENGTH })');
     expect(ruleList).toContain('data-rule-met="false"');
     expect(en["signup.passwordHint"]).toMatch(/^At least \{n\} characters\.$/);

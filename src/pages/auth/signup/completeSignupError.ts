@@ -25,19 +25,30 @@
 // copy it goes and gets it.
 
 import { userFacingError } from "@/lib/userFacingError";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { getLang } from "@/lib/i18n/language";
 
 /**
  * The account is made; something after it was not. Used for every failure we
  * cannot say anything more specific about.
  */
 export const SIGNUP_SAVED_ACCOUNT_ONLY =
-  "Your account is created, but your details didn’t save. Log in to finish your profile.";
+  "Your account is created, but some of your details didn’t save. Confirm your email, then log in to finish.";
 
 /**
  * Same situation, plus the one cause the person can act on themselves.
  */
 export const SIGNUP_SAVED_ACCOUNT_ONLY_OFFLINE =
-  "Your account is created, but your details didn’t save. The connection dropped. Log in to finish your profile.";
+  "Your account is created, but the connection dropped and some of your details didn’t save. Confirm your email, then log in to finish.";
+
+/** The two lines above in the reader's language. */
+const savedAccountLines = () => ({
+  savedOnly: wordInLang("fd.signup.savedOnly", SIGNUP_SAVED_ACCOUNT_ONLY),
+  offline: wordInLang("fd.signup.savedOnlyOffline", SIGNUP_SAVED_ACCOUNT_ONLY_OFFLINE),
+});
+
+/** HSU-12: these lines already say the account is created and what to do, so Signup adds nothing after them. */
+export const saysAccountExists = (copy: string): boolean => Object.values(savedAccountLines()).includes(copy);
 
 /** Duck-typed `FunctionsHttpError.context`: the unread `Response`. */
 type ErrorBodyCarrier = { context?: { json?: () => unknown } };
@@ -65,6 +76,9 @@ async function bodyMessage(err: unknown): Promise<string | null> {
   }
 }
 
+/** The answers isSignupAlreadyFinished, isSignupResumedOldAccount and isSignupUnknownAccount read below. */
+const STEERING = /^(Profile already completed\b|Signup completion window expired\b|Invalid user$)/;
+
 /**
  * The sentence to show for an error returned by
  * `supabase.functions.invoke("complete-signup")`.
@@ -76,6 +90,7 @@ async function bodyMessage(err: unknown): Promise<string | null> {
  * shape we cannot name is the last shape whose text we should trust.
  */
 export async function completeSignupErrorCopy(err: unknown): Promise<string> {
+  const { savedOnly, offline } = savedAccountLines();
   const name = (err as { name?: unknown } | null)?.name;
 
   switch (name) {
@@ -84,23 +99,24 @@ export async function completeSignupErrorCopy(err: unknown): Promise<string> {
     // cannot ride in on the same path.
     case "FunctionsHttpError": {
       const message = await bodyMessage(err);
-      return message
-        ? userFacingError(message, SIGNUP_SAVED_ACCOUNT_ONLY)
-        : SIGNUP_SAVED_ACCOUNT_ONLY;
+      // The three answers Signup acts on are matched by their English, whatever the language.
+      if (message && STEERING.test(message)) return message;
+      // Every other sentence the function writes is English only: a Spanish reader gets our own line.
+      return message && getLang() !== "es" ? userFacingError(message, savedOnly) : savedOnly;
     }
 
     // The fetch never landed: offline, DNS, TLS, abort. The only one of the
     // three the person can do anything about, so it gets the extra clause.
     case "FunctionsFetchError":
-      return SIGNUP_SAVED_ACCOUNT_ONLY_OFFLINE;
+      return offline;
 
     // Supabase's relay failed in front of the function. Nothing to read and
     // nothing the person can do differently.
     case "FunctionsRelayError":
-      return SIGNUP_SAVED_ACCOUNT_ONLY;
+      return savedOnly;
 
     default:
-      return SIGNUP_SAVED_ACCOUNT_ONLY;
+      return savedOnly;
   }
 }
 
@@ -123,8 +139,6 @@ export async function completeSignupErrorCopy(err: unknown): Promise<string> {
  */
 export const SIGNUP_ALREADY_FINISHED = /^Profile already completed\b/;
 
-export const SIGNUP_ALREADY_FINISHED_COPY = "Your account is already set up: confirm your email, then log in.";
-
 export function isSignupAlreadyFinished(err: unknown): boolean {
   return err instanceof Error && SIGNUP_ALREADY_FINISHED.test(err.message);
 }
@@ -137,13 +151,10 @@ export function isSignupAlreadyFinished(err: unknown): boolean {
  * signUp resent the confirmation email and returned that account, and the unauthenticated completion refuses an
  * account older than 30 minutes (supabase/functions/complete-signup/index.ts). That refusal is the design, not
  * a failure: confirming and logging in lands on /complete-profile behind the consent gate (7 of the 8 accounts
- * the rows matched were confirmed and signed in afterwards). So it is not reported and the person is told what
- * happened, kindly.
+ * the rows matched were confirmed and signed in afterwards). So it is not reported and Check your email
+ * says what happened, kindly (signupPending/PendingNote.tsx).
  */
 const SIGNUP_RESUMED_OLD_ACCOUNT = /^Signup completion window expired\b/;
-
-export const SIGNUP_RESUMED_OLD_ACCOUNT_COPY =
-  "You already started an account with this email. We sent the confirmation email again: confirm it, then log in to finish your profile.";
 
 export function isSignupResumedOldAccount(err: unknown): boolean {
   return err instanceof Error && SIGNUP_RESUMED_OLD_ACCOUNT.test(err.message);

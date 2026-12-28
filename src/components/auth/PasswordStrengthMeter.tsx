@@ -15,10 +15,11 @@ export function strengthColor(score: number): string {
   return "hsl(var(--alert-ink))";
 }
 
-export function PasswordStrengthMeter({ password }: { password: string }) {
+/** `refused`: the server just said no to this very password, so the meter steps aside: never "Strong" (HSU-01). */
+export function PasswordStrengthMeter({ password, refused = false }: { password: string; refused?: boolean }) {
   // Audit 11-30 #2: the empty field keeps the meter's row (an empty slot the same height), so the first keystroke
   // does not push the form down.
-  if (!password) return <div className="h-4" aria-hidden data-password-strength-slot="" />;
+  if (!password || refused) return <div className="h-4" aria-hidden data-password-strength-slot="" />;
   const { score, label } = passwordStrength(password);
   const barColor = strengthColor(score);
   return (

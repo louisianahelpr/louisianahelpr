@@ -14,7 +14,7 @@
  * @mutate src/pages/home/homeDashboard/homeTopSettled.ts |   return firstSettled && (!needPoster \|\| posterSettled); |   return true;
  * @mutate src/pages/home/homeDashboard/homeTopSettled.ts |   return firstSettled && (!needPoster \|\| posterSettled); |   return firstSettled;
  * @mutate src/pages/home/homeDashboard/homeTopSettled.ts |   if (!userId \|\| timedOut) return true; |   if (!userId) return true;
- * @mutate src/pages/home/HomeDashboard.tsx |         {topSettled && <div data-home-columns | {<div data-home-columns
+ * @mutate src/pages/home/HomeDashboard.tsx |         {topSettled && !firstHeld && <div data-home-columns | {<div data-home-columns
  * @mutate src/pages/home/HomeDashboard.tsx |             {!holdUnderNextUp && <>\n |             {<>\n
  * @mutate src/pages/home/HomeDashboard.tsx | empty:hidden${holdBelowNextUp ? " max-xl:hidden" : ""}`}> | empty:hidden`}>
  * @mutate src/pages/home/HomeDashboard.tsx |             {holdBelowNextUp && <HeldBlocksSkeleton />} |
@@ -164,8 +164,8 @@ describe("Home's columns wait for the first-week cards' reads (Q2706/Q2708)", ()
   it("Home draws its columns only once settled, and the to-dos load until both activity reads answer", () => {
     const home = code("src/pages/home/HomeDashboard.tsx");
     expect(home).toContain("const topSettled = useHomeTopSettled(user?.id, firstJob);");
-    expect(home).toContain("{topSettled && <div data-home-columns");
-    expect(home).toContain('{!topSettled && (');
+    expect(home).toContain("{topSettled && !firstHeld && <div data-home-columns");
+    expect(home).toContain('{(!topSettled || firstHeld || newHeld) && <HomeTopLoading />}');
     const todos = code("src/pages/home/homeDashboard/useNeedsYouTodos.ts");
     expect(todos).toContain("const jobsLoading = !derive || posted.isPending || applied.isPending;");
     // Inventory floor: the gate covers both first-week cards.

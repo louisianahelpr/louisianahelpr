@@ -163,8 +163,9 @@ export function pendingEmailTypo(email: string, keptEmail: string | null): strin
  *
  * The Supabase project's own policy must say the same: Auth settings, minimum length 12, required characters NONE. It
  * cannot be read from this repo; it can be measured, because GoTrue refuses a short password with its rules in plain
- * text and creates nothing: POST /auth/v1/signup {"password":"a"} answers 422 weak_password and lists every rule. While
- * the project still asks for more, its refusal is restated under the password field (weakPasswordWords, authErrors.ts).
+ * text and creates nothing: POST /auth/v1/signup {"password":"a"} answers 422 weak_password and lists every rule.
+ * scripts/check-auth-password-policy.mjs compares the two every hour. While the project still asks for more, its first
+ * refusal teaches this page the rest (learnPasswordRules below), so the screen and the server judge by one list.
  *
  * Only a NEW password is held to this. Log in never checks it, so a member with an older password signs in as before.
  */
@@ -185,6 +186,8 @@ export interface PasswordRule {
   need: string;
   /** The dictionary key of `need`, so passwordProblem() speaks the member's language. */
   needKey: MsgKey;
+  /** The number in `need`, when it is not PASSWORD_MIN_LENGTH. */
+  n?: number;
   test: (password: string) => boolean;
 }
 
@@ -197,9 +200,63 @@ export const PASSWORD_RULES: readonly PasswordRule[] = [
   },
 ];
 
+/** Supabase takes at most 72 bytes; an accented letter is 2 of them and an emoji 4 or more. */
+const PASSWORD_MAX_BYTES = 72;
+/** Not in PASSWORD_RULES: almost nobody meets it, so it is named only once a password is too long, never up front. */
+const MAX_RULE: PasswordRule = {
+  label: `${PASSWORD_MAX_BYTES} characters or fewer`,
+  need: `${PASSWORD_MAX_BYTES} characters or fewer`,
+  needKey: "pw.needShorter",
+  n: PASSWORD_MAX_BYTES,
+  test: (p) => new TextEncoder().encode(p).length <= PASSWORD_MAX_BYTES,
+};
+
+/**
+ * HSU-01 (audit 12-27): rules the server named in a refusal that PASSWORD_RULES does not have. The page called a long
+ * plain password "Strong" while the server refused it. Kept for this page load only: a reload asks the server again.
+ */
+let learnedRules: readonly PasswordRule[] = [];
+
+/** One "at least one character of each" set, as GoTrue spells it out ("ABC...XYZ"), as a rule with words. */
+function ruleForSet(set: string): PasswordRule {
+  const [label, needKey]: [string, MsgKey] = set.includes("ABC")
+    ? ["a capital letter", "pw.needUpper"]
+    : set.includes("abc")
+      ? ["a small letter", "pw.needLower"]
+      : set.includes("012")
+        ? ["a number", "pw.needNumber"]
+        : ["a symbol like ! or #", "pw.needSymbol"];
+  return { label, need: label, needKey, test: (p) => [...p].some((c) => set.includes(c)) };
+}
+
+/** Reads the rules out of GoTrue's weak_password message. Anything it does not recognise teaches nothing. */
+export function learnPasswordRules(error: unknown): void {
+  const raw = (error as { message?: unknown } | null)?.message;
+  const message = typeof raw === "string" ? raw : "";
+  const rules: PasswordRule[] = [];
+  const min = Number(/at least (\d+) characters/i.exec(message)?.[1] ?? 0);
+  if (min > PASSWORD_MIN_LENGTH) {
+    rules.push({ label: `${min}+ characters`, need: `${min} characters or more`, needKey: "pw.needLength", n: min, test: (p) => p.length >= min });
+  }
+  // GoTrue adds its next sentence on the same line ("... Password is known to be weak ..."), and those letters read as symbols.
+  const sets = /one character of each:\s*(.+)$/is.exec(message)?.[1].split(". Password ")[0];
+  if (sets) rules.push(...sets.trim().replace(/\.$/, "").split(", ").filter(Boolean).map(ruleForSet));
+  if (rules.length > 0) learnedRules = rules;
+}
+
+/** Every rule a new password is held to now: ours, plus any the server has named. */
+export function passwordRules(): readonly PasswordRule[] {
+  return [...PASSWORD_RULES, ...learnedRules];
+}
+
+/** A rule's words in the member's language. */
+export function passwordRuleWords(r: PasswordRule): string {
+  return t(r.needKey, { n: r.n ?? PASSWORD_MIN_LENGTH });
+}
+
 /** Every rule the password does not yet satisfy, in display order. */
 export function unmetPasswordRules(password: string): readonly PasswordRule[] {
-  return PASSWORD_RULES.filter((r) => !r.test(password));
+  return [...passwordRules(), MAX_RULE].filter((r) => !r.test(password));
 }
 
 /**
@@ -210,7 +267,7 @@ export function unmetPasswordRules(password: string): readonly PasswordRule[] {
 export function passwordProblem(password: string): string | null {
   const unmet = unmetPasswordRules(password);
   if (unmet.length === 0) return null;
-  const needs = unmet.map((r) => t(r.needKey, { n: PASSWORD_MIN_LENGTH }));
+  const needs = unmet.map(passwordRuleWords);
   const joined =
     needs.length === 1
       ? needs[0]

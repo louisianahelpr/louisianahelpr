@@ -53,7 +53,7 @@ export const esLanding: Record<keyof typeof enLanding, string> = {
   "landing.shell.jobsLineId": "Se verifica una identificación con foto antes de contratar o salir a un trabajo. Los Helprs cobran cuando está hecho.",
   "landing.shell.declutterTitle": "Hallazgos en Declutter",
   "landing.shell.declutterLine": "Cosas usadas de sus vecinos. Recójalo, reúnanse o pida que un Helpr se lo entregue.",
-  "landing.shell.noJobsTitle": "Lo nuevo en Declutter",
+  "landing.shell.noJobsTitle": "Ahora en Declutter",
   "landing.shell.noJobsLine": "No hay trabajos abiertos en este momento. Esto es lo que venden sus vecinos.",
   "landing.live.builtHere": "Hecho y dirigido en Delcambre, Luisiana.",
   "landing.live.getQuotes": "Pida cotizaciones",

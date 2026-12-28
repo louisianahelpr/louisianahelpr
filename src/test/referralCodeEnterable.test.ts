@@ -127,7 +127,7 @@ describe("a referral code can be typed, not only deep-linked", () => {
     expect(SIGNUP).toContain('searchParams.get("ref")');
     // …and the seed is canonicalised, so link and keyboard agree on screen.
     expect(SIGNUP).toMatch(
-      /searchParams\.get\("ref"\) \|\| ""\)\s*\.trim\(\)\s*\.toUpperCase\(\)/,
+      /searchParams\.get\("ref"\) \|\| readPendingReferral\(\)\)\s*\.trim\(\)\s*\.toUpperCase\(\)/,
     );
   });
 

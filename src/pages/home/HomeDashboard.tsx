@@ -42,9 +42,8 @@ import { profileHasTown } from "./homeDashboard/profileHasTown";
 import { usePosterFirstJob } from "./homeDashboard/posterFirstJob";
 import { PosterFirstJobCard } from "./homeDashboard/posterFirstJobOnDemand";
 import { HelprsNearYou } from "./homeDashboard/helprsNearYouOnDemand";
-import { useHomeTopSettled, useHoldWhileFirstVisitReads } from "./homeDashboard/homeTopSettled";
-import { HeldBlocksSkeleton } from "./homeDashboard/HeldBlocksSkeleton";
-import { HOME_NEEDS_YOU_MIN_PX } from "@/lib/homeSkeleton";
+import { useHomeTopSettled, useHoldWhileFirstVisitReads, useNewHomeHeld } from "./homeDashboard/homeTopSettled";
+import { HeldBlocksSkeleton, HomeTopLoading } from "./homeDashboard/HeldBlocksSkeleton";
 import { optionalLazy } from "@/lib/optionalLazy";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { useLanguage, getLang } from "@/lib/i18n/language";
@@ -204,7 +203,10 @@ function HomeDashboardScreen() {
   // Get started, jobs and items near them) in place of "You're all caught up" and an empty "Coming up". Same "new" rule
   // as the first-job checklist below. (Its welcome card went on 2026-11-24, owner.)
   const welcome = !!firstJob?.isNew && !summary.usesDeclutter && !summary.declutterPending && !next && !summary.todosLoading && !summary.waiting;
+  // HSU-03 (audit 12-27): the first visit is drawn ONCE, when it is known whether the member is new (homeTopSettled.ts).
+  const firstHeld = useHoldWhileFirstVisitReads(firstVisit && (!topSettled || summary.todosLoading || summary.declutterPending));
   const sellOpen = visible.filter(isLive).some((v) => v.key === "declutter"), jobsOpen = visible.some((v) => v.key === "jobs"); // FTU-0104: hidden Jobs leaves Home
+  const newHeld = useNewHomeHeld(firstVisit && welcome && !firstHeld, { sell: sellOpen, jobs: jobsOpen, money: !!money.pending });
   // FTU-0092: once the reads behind `welcome` have answered, remember which Home this was for the route skeleton.
   const welcomeSettled = firstJob !== null && !summary.todosLoading && !summary.declutterPending;
   useEffect(() => {
@@ -273,16 +275,8 @@ function HomeDashboardScreen() {
         {/* Board 11 (desktop): TWO columns under the greeting from 1280px (below that the left column is
             too narrow for the Coming up table). Left (~60%): Next up, To do, Coming up (a table from
             900px). Right (~40%): the money tiles, then YOUR SECTIONS as a compact 2x2. The phone keeps one column in the same order. */}
-        {!topSettled && (
-          <section data-testid="home-top-loading" aria-busy="true" aria-label={t("home.loadingAria")} className="liquid-glass p-card flex flex-col gap-1.5" style={{ minHeight: HOME_NEEDS_YOU_MIN_PX }}>
-            <span className="sr-only">{t("home.loadingSr")}</span>
-            <p aria-hidden className="text-ds-12">&nbsp;</p>
-            <p aria-hidden className="text-ds-18 font-bold leading-snug"><span className="inline-block w-3/4 rounded-md bg-muted animate-pulse">&nbsp;</span></p>
-            <p aria-hidden className="text-ds-14"><span className="inline-block w-1/2 rounded-md bg-muted animate-pulse">&nbsp;</span></p>
-            <div aria-hidden className="h-11 mt-1" />
-          </section>
-        )}
-        {topSettled && <div data-home-columns className="flex flex-col gap-section xl:grid xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-6 xl:items-start">
+        {(!topSettled || firstHeld || newHeld) && <HomeTopLoading />}
+        {topSettled && !firstHeld && <div data-home-columns className="flex flex-col gap-section xl:grid xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] xl:gap-6 xl:items-start" style={newHeld ? { display: "none" } : undefined}>
           <div data-home-main className="flex flex-col gap-section min-w-0">
             {/* Board 143: a failed bank payout, first under the greeting; renders nothing unless one is open. */}
             <PayoutFailedCard />

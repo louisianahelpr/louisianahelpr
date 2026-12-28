@@ -47,8 +47,9 @@ interface GuideFacts { applied: boolean; posted: boolean; listed: boolean; saved
 /** Fix queue Q3-05: `tour` puts "Take a quick tour" first (FTU-0106); `shop` adds "Find a deal on Declutter" (FTU-0070),
  *  led with when `fewJobs` (fewer than 3 open jobs) and the member made no start picks. */
 /** FTU-0107 (Q3-41): `emails` adds "Email me jobs and items near me" for a member who never opted in to email. */
+/** HSU-17: `noJobs`, the open-jobs read answered with none: "Apply to your first job" led to an empty page, so it waits. */
 /** FTU-0104: `jobsOpen` false (the member hid Jobs in Customize) drops the apply, post and alerts steps. */
-export interface GuideOpts { tour?: boolean; shop?: boolean; fewJobs?: boolean; emails?: boolean; jobsOpen?: boolean }
+export interface GuideOpts { tour?: boolean; shop?: boolean; fewJobs?: boolean; emails?: boolean; jobsOpen?: boolean; noJobs?: boolean }
 /** FTU-0068 / V-084: the plain line under a step, so "apply" (earn), "list" (sell) and "post" (hire) read apart. */
 const SUB: Partial<Record<GuideStepKey, MsgKey>> = { tour: "home.gs.tourSub", apply: "home.gs.applySub", skills: "home.gs.skillsSub", list: "home.gs.listSub", shop: "home.gs.shopSub", post: "home.gs.postSub", emails: "home.gs.emailsSub" };
 /** The fewest open jobs (statewide read) for jobs to lead Get started; under it the buying step leads (FTU-0070). */
@@ -77,7 +78,7 @@ export function guideSteps(picks: StartPick[], declutterOpen: boolean, alertsOff
   // step is hidden while this guide shows, so without it a new member never met the step (Find a Helpr lists only
   // members who show skills).
   const apply = out.indexOf("apply");
-  if (apply >= 0) out.splice(apply + 1, 0, "skills");
+  if (apply >= 0) out.splice(opts.noJobs ? apply : apply + 1, opts.noJobs ? 1 : 0, "skills");
   out.push("photo");
   // FTU-1692 (review 12-03): sign-up never asks for a town, so with no town or ZIP on the profile the job lists can't
   // be "near you". Only for a member missing one, the same rule as alerts: never a step that is already done.
@@ -192,6 +193,7 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
   // FTU-0070: the same open-jobs read as the strip under the guide (one cached query).
   const near = useJobsNearYou(shown && shop && declutterOpen);
   const fewJobs = (near.data?.length ?? 0) < FEW_JOBS;
+  const noJobs = near.isSuccess && near.data.length === 0;
   const [tourSeen, setTourSeen] = useState(() => readTourSeen(userId));
   useEffect(() => {
     setTourSeen(readTourSeen(userId));
@@ -209,7 +211,7 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
   // FTU-0107: after the tap the step stays and ticks, even once the refreshed profile says consent is on.
   const [optedIn, setOptedIn] = useState(false);
   const emails = emailsOff || optedIn;
-  const keys = useMemo(() => guideSteps(picks, declutterOpen, alertsOff, noTown, { tour, shop, fewJobs, emails, jobsOpen }), [picks, declutterOpen, alertsOff, noTown, tour, shop, fewJobs, emails, jobsOpen]);
+  const keys = useMemo(() => guideSteps(picks, declutterOpen, alertsOff, noTown, { tour, shop, fewJobs, emails, jobsOpen, noJobs }), [picks, declutterOpen, alertsOff, noTown, tour, shop, fewJobs, emails, jobsOpen, noJobs]);
   // FTU-0095 (fix queue 12-03): an accidental Hide can be taken back on the spot.
   const [justHid, setJustHid] = useState(false);
 

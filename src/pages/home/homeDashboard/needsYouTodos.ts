@@ -106,8 +106,19 @@ function withBackout<J extends { id: string; status?: string | null }>(j: J, bac
  */
 function helprSide(job: Job, lineId: string): string {
   if (!job.helper_id) return tr("todo.youApplied");
+  if (job.status === "cancelled") return tr("todo.wereHired"); // HSU-07: it said "You're hired" under "Cancelled"
   if (lineId === "on_the_way") return tr("todo.onTheWay");
   return (job as { helper_arrived_at?: string | null }).helper_arrived_at ? tr("todo.working") : tr("todo.hired");
+}
+/**
+ * HSU-07 (audit 12-27): someone backed out, so the task says who and what now, in the red banner's sense
+ * (backoutBannerText.ts, which stays off Home's first load): a Helpr whose job the poster cancelled read only "Cancelled".
+ */
+function backoutTask(job: object): string | null {
+  const n = (job as { backout_notice?: BackoutNotice }).backout_notice;
+  if (!n) return null;
+  const key = `todo.bo.${n.backout_kind}` as const;
+  return n.actor_name ? tr(key, { name: n.actor_name }) : tr(`${key}Anon`);
 }
 const HOUR = 3_600_000;
 /** A3-83: the poster's step when the Helpr marked it done (or fixed what was asked): its Next up button is todo.reviewWork. */
@@ -314,7 +325,7 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
       item: {
         id: `p-${j.id}`,
         section: "jobs",
-        title: n > 0 ? (n === 1 ? tr("todo.reviewOne") : tr("todo.reviewN", { n })) : scheduleAskedOfMe(j) ? tr("todo.answerNewTime") : continueDayWords(cd[j.id], { side: "poster", otherFirst: null }) ?? todoTask(j, "poster", line, now, { pendingApplicants: n }, i.helperNames),
+        title: n > 0 ? (n === 1 ? tr("todo.reviewOne") : tr("todo.reviewN", { n })) : scheduleAskedOfMe(j) ? tr("todo.answerNewTime") : backoutTask(j) ?? continueDayWords(cd[j.id], { side: "poster", otherFirst: null }) ?? todoTask(j, "poster", line, now, { pendingApplicants: n }, i.helperNames),
         meta: `${j.helper_id ? tr("todo.youHired") : tr("todo.youPosted")} · ${j.title}`,
         // "Open job" opens THE job (audit #12, 2026-10-21); the applicant
         // review lands on the Posted list where applicants are handled, on THIS job's card with its applicants open
@@ -336,7 +347,7 @@ export function deriveNeedsYouTodos(i: NeedsYouInputs, now: number = Date.now())
         section: "jobs",
         // JA-39 (Jobs audit 11-01): on the way is not working yet. The task is the arrival tap, and the side word
         // says where they are ("You're on the way · Haul off..."), never "You're working" before they arrive.
-        title: (line.id === "refund_answer" ? null : scheduleAskedOfMe(a.job) ? tr("todo.answerNewTime") : continueDayWords(cd[a.job!.id], { side: "helpr", otherFirst: helprOther(a) })) ?? (line.id === "on_the_way" ? tr("todo.onTheWayTask") : todoTask(a.job!, "helpr", line, now, { application: a.status })),
+        title: (line.id === "refund_answer" ? null : scheduleAskedOfMe(a.job) ? tr("todo.answerNewTime") : backoutTask(a.job!) ?? continueDayWords(cd[a.job!.id], { side: "helpr", otherFirst: helprOther(a) })) ?? (line.id === "on_the_way" ? tr("todo.onTheWayTask") : todoTask(a.job!, "helpr", line, now, { application: a.status })),
         meta: `${helprSide(a.job!, line.id)} · ${a.job!.title}`,
         // JA-39: the button IS the arrival step ("I've arrived"), run by the Working card's tracker (not a crew: a
         // member's steps are on the roster), instead of "Open job" and a second tap on the page.

@@ -16,7 +16,8 @@ import { getSignupConfirmRedirect, isInNativeApp, isPhoneBrowser } from "@/lib/a
 import { peekJobIntent, peekSignupRedirectItem, peekSignupRedirectJob, postAuthDestination } from "@/lib/jobIntent";
 import { peekSignupResume } from "@/lib/signupResume";
 import { report } from "@/lib/errorLogger";
-import { PENDING_SIGNUP_EMAIL_SESSION_KEY, clearPendingSignup, forgetPendingAddress } from "@/lib/pendingSignup";
+import { confirmConsequential } from "@/lib/toastPolicy";
+import { PENDING_SIGNUP_EMAIL_SESSION_KEY, clearPendingSignup, forgetPendingAddress, readPendingSignup } from "@/lib/pendingSignup";
 import "@/lib/i18n/enVerify";
 import { useLanguage } from "@/lib/i18n/language";
 // Audit 11-30 High #1: the card stayed English in Spanish. English stays inline; wl() gives the Spanish (enFrontDoor.ts /
@@ -28,6 +29,8 @@ import { holdLinkSecrets, spendLinkSecret } from "@/lib/linkSecrets";
 import { useHeldLink } from "@/pages/auth/useHeldLink";
 import { ConfirmLinkPanel } from "./signupPending/ConfirmLinkPanel";
 import { OpenMailButton } from "./signupPending/OpenMailButton";
+import { AskForAddress, BouncedNote, PendingNote, type PendingNoteKind } from "./signupPending/PendingNote";
+import { useSignupBounced } from "./signupPending/useSignupBounced";
 import { CONFIRM_LINK_RESUME_PATHS, confirmLinkFromApp, confirmLinkItem, confirmLinkJob, confirmLinkResume, readConfirmLink } from "../../../supabase/functions/_shared/confirmLink";
 
 // How long to disable the resend button after each send. Supabase's own
@@ -86,6 +89,7 @@ const SignupPending = () => {
   // it into sessionStorage so a refresh, or coming back to the tab, still knows
   // who we're waiting on. sessionStorage (not local) so it dies with the tab
   // rather than lingering on a shared machine.
+  const [waiting] = useState(() => readPendingSignup());
   const routerEmail: string = (location.state as { email?: string } | null)?.email ?? "";
   // Third source (Q193): ProtectedRoute sends EVERY signed-in, unconfirmed
   // account here from any protected route, with no router state and often a
@@ -104,13 +108,21 @@ const SignupPending = () => {
       return routerEmail;
     }
     try {
-      return sessionStorage.getItem(PENDING_EMAIL_KEY) ?? "";
+      // HSU-21: then this device's own record: a new tab said "your email" and offered no Resend.
+      return sessionStorage.getItem(PENDING_EMAIL_KEY) || waiting?.email || "";
     } catch {
       // Silent by design: an unreadable record just means we cannot prefill
       // the address, which is a blank field, not a broken screen.
-      return "";
+      return waiting?.email ?? "";
     }
   });
+  // HSU-11: the new account's email came back undelivered, so nothing will ever arrive at this address.
+  // The id counts only with its own address: a bounce is never said about a different one that is on screen.
+  const shown = prefillEmail.trim().toLowerCase();
+  const newUserId = shown === routerEmail.trim().toLowerCase() ? (location.state as { userId?: string } | null)?.userId
+    : shown === waiting?.email.toLowerCase() ? waiting.userId : undefined;
+  const bounced = useSignupBounced(newUserId, prefillEmail);
+  const note = (location.state as { note?: PendingNoteKind } | null)?.note;
   const [resending, setResending] = useState(false);
   // AUD31-57 sibling: the ID-check promise below shows only while the identity_check switch is on.
   const turnstileRef = useRef<TurnstileHandle>(null);
@@ -201,8 +213,9 @@ const SignupPending = () => {
   // One tap. The address is the one we're already telling the user about,
   // so asking them to re-type it into a form was ceremony around a value we
   // already had. Nothing to open, nothing to close.
-  const handleResend = async () => {
-    if (resendCooldown > 0 || resending || !prefillEmail) return;
+  const handleResend = () => sendLinkTo(prefillEmail);
+  const sendLinkTo = async (address: string) => {
+    if (resendCooldown > 0 || resending || !address.trim()) return;
     setResending(true);
     // Same landing as Signup's first email (`emailRedirectTo` there): the link
     // opens THIS page, whose poll admits the confirmed account into the app.
@@ -210,7 +223,7 @@ const SignupPending = () => {
     // Never held on the security box unless the server refuses (A3-B1).
     const { error } = await runWithCaptcha(turnstileRef.current, (captchaToken) => supabase.auth.resend({
       type: "signup",
-      email: prefillEmail.trim(),
+      email: address.trim(),
       options: {
         emailRedirectTo: getSignupConfirmRedirect(peekJobIntent() ?? peekSignupRedirectJob() ?? confirmLinkJob(location.search),
           peekSignupRedirectItem() ?? confirmLinkItem(location.search), peekSignupResume() ?? confirmLinkResume(location.search)),
@@ -251,6 +264,7 @@ const SignupPending = () => {
     // case this is: signed out, that would tell anyone whether an address has
     // a confirmed account. (Signed in AND confirmed never stays here: the poll
     // above takes that session into the app.)
+    setPrefillEmail(address);
     setResent(true);
     setResendCooldown(RESEND_COOLDOWN_S);
   };
@@ -299,8 +313,9 @@ const SignupPending = () => {
   const confirmLink = readConfirmLink((routerEmail ? null : heldLink) ?? location.search, location.hash);
   // FTU-0015 (audit 12-3): the link may open in a different browser than the sign-up; say it worked here, and where to go.
   // FTU-0002: the AASA now opens the ?token_hash= link in the app, where "Started in the app? Open it" makes no sense.
-  const sayConfirmedHere = () => toast.success(isInNativeApp() ? wl("fd.pend.confirmedInApp", "Email confirmed. You’re logged in.")
-    : wl("fd.pend.confirmedHere", "Email confirmed. You’re logged in here. Started in the Louisiana Helpr app or another window? Open it and tap Log in."), { id: "email-confirmed" });
+  // HSU-05: toast.success is silenced (toastPolicy.ts), so nobody ever read this. Home shows nothing that says it.
+  const sayConfirmedHere = () => confirmConsequential(isInNativeApp() ? wl("fd.pend.confirmedInApp", "Email confirmed. You’re logged in.")
+    : wl("fd.pend.confirmedHere", "Email confirmed. You’re logged in here. Started in the Louisiana Helpr app or another window? Open it and tap Log in."), { id: "email-confirmed", duration: 10_000 });
   if (backToApp) {
     return (
       <AuthShell hideHeader hideBack centerColumn maxWidth="sm" noWebChrome>
@@ -355,11 +370,13 @@ const SignupPending = () => {
        button above "your account exists" contradicted the card). */
     <AuthShell hideHeader hideBack centerColumn maxWidth="sm" noWebChrome>
       <div className="liquid-glass auth-card p-5 sm:p-6 lg:p-8 space-y-6">
-        <AuthCardHead testId="signup-pending-card-head" title={wl("fd.pend.title", "Check your email")} />
+        <AuthCardHead testId="signup-pending-card-head" title={bounced ? wl("fd.pend.bouncedTitle", "Our email didn’t reach you") : wl("fd.pend.title", "Check your email")} />
         {/* Name the ADDRESS. It's the one fact this screen exists to
             convey — how someone catches "jane@gmial.com" without opening
             the resend panel to look. Falls back to the generic sentence on
             a cold load, where router state carries no email. */}
+        {bounced ? <BouncedNote email={prefillEmail} onChangeIt={forgetPendingAddress} /> : <>
+        {note && <PendingNote kind={note} email={prefillEmail} />}
         <p className="text-ds-14 font-sans text-center text-balance" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
           {wl("fd.pend.sentLead", "We’ve sent a verification link to")}{" "}
           {prefillEmail
@@ -455,13 +472,13 @@ const SignupPending = () => {
             </div>
           </div>
         </div>
-
+        </>}
 
         {/* The escape hatches (resend, start over, log in), stacked and
             centred: the card is /login's 384px column now, too narrow to
             pair three sentences on one row. */}
         <div className="border-t pt-4 space-y-2 text-center" style={{ borderColor: "hsl(var(--olivewood) / 0.12)" }}>
-          {prefillEmail && (
+          {prefillEmail && !bounced && (
             <p className="text-ds-13 font-sans shrink-0" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {wl("fd.pend.didntGet", "Didn’t get it?")}{" "}
               <InlineTextButton
@@ -477,7 +494,8 @@ const SignupPending = () => {
               </InlineTextButton>
             </p>
           )}
-          {resent && (
+          {!prefillEmail && <AskForAddress onSend={(a) => void sendLinkTo(a)} sending={resending} />}
+          {resent && !bounced && (
             <div
               role="status"
               data-resend-result=""
@@ -496,7 +514,7 @@ const SignupPending = () => {
             </div>
           )}
           {/* FTU-0011 (audit 12-3): confirmed already? A real button, right after Resend. */}
-          {!resent && (
+          {!resent && !bounced && (
             <div className="flex items-center justify-center gap-2 text-ds-13 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               <span>{wl("fd.pend.confirmedQ", "Confirmed?")}</span>
               <Button asChild variant="outline" size="sm" data-pending-login-button="">

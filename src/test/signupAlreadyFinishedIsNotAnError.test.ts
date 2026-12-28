@@ -28,7 +28,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
-import { SIGNUP_ALREADY_FINISHED, SIGNUP_RESUMED_OLD_ACCOUNT_COPY, completeSignupErrorCopy, isSignupAlreadyFinished, isSignupResumedOldAccount } from "@/pages/auth/signup/completeSignupError";
+import { SIGNUP_ALREADY_FINISHED, completeSignupErrorCopy, isSignupAlreadyFinished, isSignupResumedOldAccount } from "@/pages/auth/signup/completeSignupError";
 
 const ROOT = resolve(__dirname, "../..");
 const fn = blankComments(readFileSync(resolve(ROOT, "supabase/functions/complete-signup/index.ts"), "utf8"));
@@ -73,7 +73,7 @@ describe("complete-signup's 'already finished' answer is not a signup failure (Q
     expect(block).toContain("const resumed = isSignupResumedOldAccount(completionErr);");
     expect(block).toMatch(/if \(!finished && !resumed\) \{ hapticError\(\); report\(completionErr/);
     expect(block.match(/report\(/g)?.length, "an unconditional report() would still page").toBe(1);
-    expect(block).toMatch(/toast\[finished \|\| resumed \? "info" : "error"\]\(finished \? SIGNUP_ALREADY_FINISHED_COPY : resumed \? SIGNUP_RESUMED_OLD_ACCOUNT_COPY :/);
+    expect(block).toMatch(/note: PendingNoteKind \| undefined = finished \? "finished" : resumed \? "resumed" : undefined;[^;]*;\s*if \(!note\) toast\.error\(/);
   });
 
   it("Q2514: the window-expired answer, as the function sends it and the client throws it, is recognised; nothing else is", async () => {
@@ -85,6 +85,5 @@ describe("complete-signup's 'already finished' answer is not a signup failure (Q
     for (const s of ["Profile already completed. Please log in.", "Account already active. Please log in to update your profile.", "Invalid user", "Finishing your account timed out"]) {
       expect(isSignupResumedOldAccount(new Error(s)), s).toBe(false);
     }
-    expect(SIGNUP_RESUMED_OLD_ACCOUNT_COPY).toMatch(/confirm it, then log in/);
   });
 });

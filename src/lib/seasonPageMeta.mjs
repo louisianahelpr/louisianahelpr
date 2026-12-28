@@ -45,8 +45,25 @@ const HELP_META = {
   },
 };
 
+/** PUB-11 (audit 12-27): the guides' landing and deals page once the holidays are over (guideSeason.mjs; the caller passes it). */
+const GUIDES_OVER_META = {
+  "/gift-guides": {
+    title: "Gift ideas for her, him & kids | Louisiana Helpr",
+    description: "Gift ideas for her, him and the kids, from little gifts under $10 to gifts under $25 and $50. Each pick shows the price we last checked.",
+    ogTitle: "Gift guides from Louisiana Helpr",
+    ogDescription: "Gift ideas for her, him and the kids, each with the price we last checked.",
+  },
+  "/gift-guides/cyber-monday": {
+    title: "Deals and discount codes | Louisiana Helpr",
+    description: "Sales and discount codes from brands you already love, picked by Louisiana Helpr.",
+    ogTitle: "Deals",
+    ogDescription: "Sales and discount codes from brands you already love, picked by Louisiana Helpr.",
+  },
+};
+
 /** The words that replace a page's own head right now, or null while its own words are still true. */
-export function seasonPageMetaFor(path, { nowMs = Date.now(), hubOver = false, helpSeason = "any" } = {}) {
+export function seasonPageMetaFor(path, { nowMs = Date.now(), hubOver = false, helpSeason = "any", guidesOver = false } = {}) {
+  if (Object.prototype.hasOwnProperty.call(GUIDES_OVER_META, path)) return guidesOver ? GUIDES_OVER_META[path] : null;
   if (path === "/holidays/hire-a-helpr") return HELP_META[helpSeason] ?? null;
   const table = path === "/holidays" ? (hubOver ? HUB_OVER_META : null) : giveawayOver(nowMs) ? GIVEAWAY_OVER_META : null;
   return table && Object.prototype.hasOwnProperty.call(table, path) ? table[path] : null;

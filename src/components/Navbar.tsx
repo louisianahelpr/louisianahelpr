@@ -16,6 +16,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { giveawayLinkShows } from "@/components/giftGuidesPromoGate";
+import { guideSeasonOver } from "@/lib/guideSeason.mjs";
 import { guestReturnPath, loginUrlFor, signupUrlFor } from "@/lib/jobIntent";
 
 // FTU-0066: the English / Español switch in the guest bar too, so a Spanish reader does not have to scroll to the
@@ -283,7 +284,7 @@ const Navbar = forwardRef<HTMLElement, NavbarProps>(({ solid = false, landing = 
                 aria-current={navSection(location.pathname) === "guides" ? "page" : undefined}
                 data-testid="nav-gift-guides"
               >
-                {wordInLang("landing.giftGuides.title", "Holiday gift guides")}
+                {guideSeasonOver() ? wordInLang("nav.giftGuides", "Gift guides") : wordInLang("landing.giftGuides.title", "Holiday gift guides")}
               </Link>
             </Button>
             {/* V-052 (fix queue 12-3 Q3-04): visitors from the 25 Days posts on Facebook could not find the giveaway. Dec 1

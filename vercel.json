@@ -61,6 +61,26 @@
       "permanent": false
     },
     {
+      "source": "/post",
+      "destination": "/post-job",
+      "permanent": false
+    },
+    {
+      "source": "/you",
+      "destination": "/profile",
+      "permanent": false
+    },
+    {
+      "source": "/hire",
+      "destination": "/helprs",
+      "permanent": false
+    },
+    {
+      "source": "/hire/:service",
+      "destination": "/helprs",
+      "permanent": false
+    },
+    {
       "source": "/sell",
       "destination": "/declutter/sell",
       "permanent": false

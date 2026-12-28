@@ -1272,10 +1272,6 @@ export const PRICES_1201 = {
   "https://www.faulkcalls.com/product-page/duck-goose-set": 79.95,
   // 25-days-sponsors#3 Cajun Belle Studio Swamp Lotus Tea Print (same price, was dated 2026-11-21; other-r2): SWAMP LOTUS TEA PRINT $75.00, Add to Cart
   "https://www.rozlecompte.com/product-page/swamp-lotus-tea-print": 75,
-  // 25-days-sponsors#36 CMI Entertainment at The Strand Theatre A Christmas Carol (same price, was dated 2026-11-21; other-r2): Strand: tickets $61/$51/$41 incl fees, Sun Dec 6 2026 3 PM, Buy Tickets live
-  "https://thestrandtheatre.com/shows/season-42-a-christmas-carol/": 41,
-  // 25-days-sponsors#38 The Nutcracker with a Live Orchestra (same price, was dated 2026-11-21; other-r2): Strand: tickets $134.81/$107.41/$85.49/$62.47 incl fees, Tue Dec 8 2026 7 PM, Buy Tickets live
-  "https://thestrandtheatre.com/shows/world-ballet-company-nutcracker-with-a-live-orchestra/": 62.47,
   // 25-days-sponsors#41 Rip Van Winkle Gardens House Tours (same price, was dated 2026-11-21; other-r2): House tours: adults $14, seniors $12, kids 6-17 $8
   "https://www.ripvanwinklegardens.com/": 14,
   // 25-days-sponsors#42 The Strand Theatre 3 Redneck Tenors (same price, was dated 2026-11-21; other-r2): Strand: tickets $51/$41/$36, student $26 (incl fees), Buy Tickets live

@@ -132,7 +132,7 @@ describe("Q2426: the link preview (api/share.ts + vercel.json)", () => {
     expect(html).toContain('<meta property="og:title" content="$26.95 · Oak Rocking Chair"');
     expect(html).toContain('<meta property="product:price:amount" content="26.95" />');
     expect(html).toContain('<meta property="product:price:currency" content="USD" />');
-    expect(html).toContain('<meta property="og:description" content="From a neighbor in Mid-City, Baton Rouge. Pick up, or get it delivered from $5. Pay safely on Louisiana Helpr."');
+    expect(html).toContain('<meta property="og:description" content="From a neighbor in Mid-City, Baton Rouge. Pick up, or get it delivered. Pay safely on Louisiana Helpr."');
     expect(html).not.toMatch(/pay in the app/i);
     // FTUD-33 (12-11): a live item is indexed, in the page and with no X-Robots-Tag header.
     expect(html).toContain('<meta name="robots" content="index, follow"');
@@ -163,7 +163,7 @@ describe("Q2426: the link preview (api/share.ts + vercel.json)", () => {
     html = await (await page(ITEM)).text();
     expect(html).toContain('<meta property="og:title" content="$13.83 · Vintage Duck Touch Lamp"');
     expect(html).toContain('<meta property="product:price:amount" content="13.83" />');
-    expect(html).toContain('<meta property="og:description" content="From a neighbor. Pick up, or get it delivered from $5. Pay safely on Louisiana Helpr."');
+    expect(html).toContain('<meta property="og:description" content="From a neighbor. Pick up, or get it delivered. Pay safely on Louisiana Helpr."');
   });
 
   it("the fee-included price (owner 11-30, #42) and the title case rules (owner 11-20)", () => {

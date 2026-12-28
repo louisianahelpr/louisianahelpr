@@ -28,6 +28,7 @@ import { functionErrorMessage } from "@/lib/supabaseResult";
 import { hapticError } from "@/lib/haptics";
 import { findSupportTopic, SUPPORT_REPLY_PROMISE, supportFallbackPayload, OLD_FUNCTION_TOPIC_REFUSAL, topicWords } from "@/lib/supportTopics";
 import { type Draft, EMAIL_MAX, EMAIL_RE, type FieldKey, MESSAGE_MAX, NAME_MAX, SUBJECT_MAX, SUPPORT_EMAIL, ticketSubject, validate } from "./supportDraft";
+import { useKeptSupportDraft } from "./useKeptSupportDraft";
 
 /** Shared squircle treatment used by every panel on the public pages. */
 // F044 (owner UI audit 11-09): the white card style, not a tinted beige panel.
@@ -93,6 +94,8 @@ export function SupportForm({ variant = "page", onBack }: { variant?: "page" | "
   const [askedKey, setAskedKey] = useState<string | null>(null);
   const [answeredByAi, setAnsweredByAi] = useState(false);
   const [checking, setChecking] = useState(false);
+
+  useKeptSupportDraft({ draft, setDraft, who: user?.id ?? "", ready: isReady, aimed: { topic: searchParams.get("topic") ? initialTopic : "", subject: initialSubject }, done: sent || answeredByAi });
 
   // A signed-in visitor is never asked to retype their own name and email —
   // the edge function reads both from their profile, which is also the copy we

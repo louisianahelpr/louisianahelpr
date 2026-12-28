@@ -101,7 +101,7 @@ describe("Q3-02: gift guides, 25 Days and Holiday", () => {
     expect(FUN_WORDS.santaLead.startsWith("Free, no sign-up.")).toBe(true);
     expect(FUN_WORDS.santaLead).toContain("you get one private link per person to text or message them. Only they can see their match");
     const santa = code("src/pages/info/giftGuides/fun/SecretSanta.tsx");
-    const note = santa.indexOf("{W.santaKeepNote}");
+    const note = santa.indexOf("data-santa-keep-note"); // PUB-11: the real day (santaKeepUntil)
     expect(note).toBeGreaterThan(santa.indexOf("{W.santaLead}"));
     expect(note).toBeLessThan(santa.indexOf("data-santa-draw"));
   });

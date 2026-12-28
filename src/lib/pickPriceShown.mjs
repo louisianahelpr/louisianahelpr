@@ -1,24 +1,37 @@
 /**
  * Whether a gift-guide pick shows its price on `today` (YYYY-MM-DD, Louisiana), and the dollars it shows. ONE rule for
  * the card (src/components/giftGuides/PickPrice.tsx: "~$24") and the guide's JSON-LD (src/lib/seoBodies.mjs
- * giftGuideItemListLd: an Offer only where the card shows a price, at the same rounded dollars), so structured data
- * never states a price the page does not show (Google: "Don't mark up content that is not visible to readers").
- * A price older than PRICE_MAX_AGE_DAYS is hidden. Plain ESM: api/share.ts imports it through seoBodies.mjs.
+ * giftGuideItemListLd: an Offer only where the card shows a current price, at the same rounded dollars), so structured
+ * data never states a price the page does not show (Google: "Don't mark up content that is not visible to readers").
+ * Two questions, two functions (audit 12-27 PUB-01: on Jan 1 every guide lost its prices, price sections and sort at once
+ * while still promising one on every gift):
+ *   pickPriceCurrent: checked in the last PRICE_MAX_AGE_DAYS. Reads "~$24", and may be an Offer in the page data.
+ *   pickPriceShown:   checked on a real day, however long ago. An older one reads with its day, "~$24 on Nov 24", so it is
+ *                     never passed off as today's price; the price sections, sort and filters go by it.
+ * Plain ESM: api/share.ts imports it through seoBodies.mjs.
  * Holiday audit 1121 (High): the limit was 3 days and nothing refreshes the files on a schedule (prices are re-imported
  * by hand, scripts/gift-guide-picks.mjs), so every price checked Nov 21 went blank on Wed Nov 25, the week of Black
  * Friday, and the price sections and sort fell apart with them. The limit is now 30 days: each list still says "Prices
- * as of <check day>, may change" (PricesAsOf), and scripts/gift-guide-price-age.mjs exits 1 once the newest check is
- * 2+ days old so the refresh is noticed long before anything hides. The import keeps its own 3-day limit
+ * checked <days>, may change" (PricesAsOf), and scripts/gift-guide-price-age.mjs exits 1 once the newest check is
+ * 2+ days old so the refresh is noticed long before a price needs its day. The import keeps its own 3-day limit
  * (scripts/giftGuidePrice.mjs). Never an invented price.
- * Guard: src/test/giftGuideStructuredData1121.test.ts.
+ * Guards: src/test/giftGuideStructuredData1121.test.ts, src/test/audit1227/pubPrices.test.tsx.
  */
 export const PRICE_MAX_AGE_DAYS = 30;
 
 const dayNumber = (ymd) => Date.parse(`${ymd}T12:00:00Z`) / 86400000;
 
-export function pickPriceShown(price, priceAt, today) {
-  if (!price || !(price > 0) || !priceAt || !/^\d{4}-\d{2}-\d{2}$/.test(priceAt)) return false;
-  const age = dayNumber(today) - dayNumber(priceAt);
+const priceAge = (price, priceAt, today) => {
+  if (!price || !(price > 0) || !priceAt || !/^\d{4}-\d{2}-\d{2}$/.test(priceAt)) return -1;
+  return dayNumber(today) - dayNumber(priceAt);
+};
+
+/** Whether the card shows a price at all: one somebody read, on a day that is not in the future. */
+export const pickPriceShown = (price, priceAt, today) => priceAge(price, priceAt, today) >= 0;
+
+/** Whether that price is recent enough to read as today's ("~$24", no day). An older one always carries its day. */
+export function pickPriceCurrent(price, priceAt, today) {
+  const age = priceAge(price, priceAt, today);
   return age >= 0 && age <= PRICE_MAX_AGE_DAYS;
 }
 
@@ -68,4 +81,11 @@ export function checkedDays(first, last, locale) {
     return locale === "en-US" ? `${md(first)}–${d(last)}` : `${d(first)}–${md(last)}`;
   }
   return `${md(first)}–${md(last)}`;
+}
+
+/** The day beside an older price: "Nov 24", with its year once that is not the year of `today` ("Nov 24, 2026", "24 nov 2026"). */
+export function priceDay(priceAt, today, locale) {
+  const day = checkedDays(priceAt, priceAt, locale);
+  const year = priceAt.slice(0, 4);
+  return year === today.slice(0, 4) ? day : `${day}${locale === "en-US" ? "," : ""} ${year}`;
 }

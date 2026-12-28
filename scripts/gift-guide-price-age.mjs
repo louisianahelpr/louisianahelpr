@@ -33,5 +33,5 @@ for (const slug of LIVE_GUIDES_1121.filter((s) => isOwnerList(s))) {
   stale ||= bad;
   console.log(`${bad ? "STALE" : "ok   "} ${slug}: ${picks.length} picks, newest check ${newest ?? "none"} (${age} days), oldest ${oldest ?? "none"} (${oldestAge} days), unpriced ${unpriced}`);
 }
-if (stale) console.log(`Refresh due: re-read prices, then append same-price re-checks to scripts/giftGuidePriceRecheck.mjs and set priceAt in the picks JSON (never re-run gift-guide-picks.mjs; prices hide 30 days after their check).`);
+if (stale) console.log(`Refresh due: re-read prices, then append same-price re-checks to scripts/giftGuidePriceRecheck.mjs and set priceAt in the picks JSON (never re-run gift-guide-picks.mjs; 30 days after its check a price shows its day, "~$24 on Nov 24").`);
 process.exit(stale ? 1 : 0);

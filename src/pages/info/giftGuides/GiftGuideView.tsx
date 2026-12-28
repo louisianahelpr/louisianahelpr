@@ -43,6 +43,7 @@ import { DupeLink } from "./DupeLink";
 import { guideItemCountLabel } from "./guideItemCount";
 import { isThemeGuide } from "@/content/giftGuideLive.mjs";
 import { isOur25DaysPage } from "@/lib/our25DaysPage.mjs";
+import { giveawayOver } from "@/lib/giveawayOver.mjs";
 import { PickLink } from "./PickLink";
 import { amazonCartTapped } from "./amazonCartHint";
 import { kidAgeLine } from "./kidAgeLine";
@@ -216,7 +217,7 @@ export function PickRow({ pick, guide, rank, eager, similar = true, age }: { pic
               come from G.sponsorPrizeType ("Product" reads "One of their products"; "Session" is now Photo session, Classes
               or Wellness sessions). V-548: a sponsor shown by a person's name says the prize itself (G.sponsorPrizeNamed). */}
           {toOurPage && <small className="gg-nm-meta gg-nm-note" data-gift-no-site="">{G.sponsorNoSite}</small>}
-          {giftType ? <small className="gg-nm-meta" data-gift-prize="">{G.sponsorPrizeLead}<span className="gg-price" data-gift-type="">{G.sponsorPrizeNamed[pick.name] ?? G.sponsorPrizeType[giftType] ?? giftType}</span></small> : <small className="gg-nm-meta"><PickPrice pick={pick} /></small>}
+          {giftType ? <small className="gg-nm-meta" data-gift-prize="">{giveawayOver() ? G.sponsorPrizeLeadOver : G.sponsorPrizeLead}<span className="gg-price" data-gift-type="">{G.sponsorPrizeNamed[pick.name] ?? G.sponsorPrizeType[giftType] ?? giftType}</span></small> : <small className="gg-nm-meta"><PickPrice pick={pick} /></small>}
           {(badges || code || ship || back) && (
             <span className="gg-badges">
               {badges?.map((b) => <i key={b} className={`gg-bdg gg-bdg-${b}`} data-gift-badge={b}>{G.badges[b]}</i>)}

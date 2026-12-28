@@ -69,7 +69,6 @@ export const SPONSOR_GIFT_TYPES: Readonly<Record<string, SponsorGiftType>> = {
   "Tree Frogs Adventure Park": "Experience",
   "Hello Darlin'": "Experience",
   "Wanderlust by Abby": "Experience",
-  "Britt Creates": "Photo session",
   "GoodWolf Power Yoga": "Classes",
   "Hannahbelle Photography": "Photo session",
   "Tiffany Morton Cosmetic Tattooing": "Gift card",
@@ -118,8 +117,7 @@ export const SPONSOR_GIFT_TYPES: Readonly<Record<string, SponsorGiftType>> = {
   "Adagio Teas": "Gift set", // Frosty's Faves Sampler Set: six holiday loose-leaf blends (owner 12-01: sponsors guide only)
   // 25 Days 2026-12-01 (owner: one TABASCO hot sauce in each of 12 bundles; days never shown)
   TABASCO: "Product",
-  // 25 Days 2026-12-14 (lineup-sync-1214): the tracker sponsors added to the lineup (Xlear, BonWellness and Sara Cormier
-  // Photography wait in notConfirmed, scripts/gift-guide-sponsor-order-1121.json)
+  // 25 Days 2026-12-14 (lineup-sync-1214): the tracker sponsors added to the lineup
   "Lost Bayou Ramblers": "Experience",
   "Dream Pairs": "Product",
   "Izzat": "Gift card",
@@ -131,6 +129,17 @@ export const SPONSOR_GIFT_TYPES: Readonly<Record<string, SponsorGiftType>> = {
   "Jarrell Brothers Dairy": "Gift set",
   // Walk 12-1 (audit 12-1 #13): Wholy Matcha signed up Nov 30 (a $25 digital gift card)
   "Wholy Matcha": "Gift card",
+  // Audit 12-27 PUB-07: the seven whose prize ran in the 25 days but who were still waiting off this page
+  "Written on the River": "Gift set",
+  "Megan Benoit's Closet": "Gift card",
+  "Haylie Rudisill": "Product",
+  "Sara Cormier Photography": "Photo session",
+  "Barclell Photography": "Photo session",
+  BonWellness: "Gift set",
+  Xlear: "Gift set",
+  // Audit 12-27 PUB-13: both shows are over (December 6 and 8), so no ticket price is shown
+  "CMI Entertainment at The Strand Theatre A Christmas Carol": "Experience",
+  "The Nutcracker with a Live Orchestra": "Experience",
 };
 
 /** The sponsors guide's label for a row with no price shown, or undefined (a row with a price, or any other guide). */

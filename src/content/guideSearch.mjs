@@ -26,13 +26,13 @@ export const GUIDE_SEARCH = {
     title: "Gifts for her 2026: Christmas ideas under $25 & $50 | Louisiana Helpr",
     who: "for her",
     intro:
-      "Christmas gift ideas for her, from stocking stuffers under $10 to gifts under $25, $50 and $100, with Louisiana gifts mixed in. Every gift shows its price, and each one links straight to the store that sells it.",
+      "Christmas gift ideas for her, from stocking stuffers under $10 to gifts under $25, $50 and $100, with Louisiana gifts mixed in. Each gift shows the price we last checked and links straight to the store that sells it.",
   },
   him: {
     title: "Gifts for him 2026: Christmas ideas under $25 & $50 | Louisiana Helpr",
     who: "for him",
     intro:
-      "Christmas gift ideas for him, from stocking stuffers under $10 to gifts under $25, $50 and $100, with Louisiana gifts mixed in. Every gift shows its price, and each one links straight to the store that sells it.",
+      "Christmas gift ideas for him, from stocking stuffers under $10 to gifts under $25, $50 and $100, with Louisiana gifts mixed in. Each gift shows the price we last checked and links straight to the store that sells it.",
   },
   kids: {
     title: "Christmas gifts for kids 2026: by age & price | Louisiana Helpr",
@@ -74,8 +74,8 @@ export function guideSearchDescription(slug, count, leadName) {
   const lead = String(leadName ?? "").trim();
   const head = `${n} Christmas gift ideas ${s.who}: stocking stuffers under $10, gifts under $25 and $50`;
   const tries = [
-    ...(lead ? [`${head}, and favorites like ${lead}. Every pick shows its price.`, `${head}, and favorites like ${lead}.`] : []),
-    `${head}. Every pick shows its price.`,
+    ...(lead ? [`${head}, and favorites like ${lead}.`] : []),
+    `${head}. Each pick shows a price we checked.`,
     `${head}.`,
   ];
   return tries.find((t) => t.length <= MAX_DESCRIPTION) ?? tries[tries.length - 1];

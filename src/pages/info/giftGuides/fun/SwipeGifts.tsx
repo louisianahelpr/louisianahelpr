@@ -13,6 +13,7 @@ import { PickPrice, PricesAsOf } from "@/components/giftGuides/PickPrice";
 import { track } from "@/lib/analytics";
 import { PickRow, PickThumb } from "../GiftGuideView";
 import { GiftOut } from "../GiftOut";
+import { useGuideWords } from "../useGuideWords";
 import { addToWishList } from "../giftList";
 import { FunBody, funHeader } from "./FunPage";
 import { SwipeSavedGrid } from "./SwipeSavedGrid";
@@ -85,6 +86,7 @@ function SwipeGhost({ leaving, onDone }: { leaving: Leaving; onDone: () => void 
 }
 
 export default function SwipeGifts() {
+  useGuideWords(); // PUB-15: redraws this page's own words when the Spanish ones arrive (GuidesFrame redraws only itself)
   const webDesktop = useIsWebDesktop();
   const location = useLocation();
   const santa = readSantaFor(location.state);

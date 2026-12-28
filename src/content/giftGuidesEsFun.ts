@@ -132,7 +132,6 @@ export const funEs: Twin<FunWords> = {
   santaCopy: "Copiar enlace",
   santaCopied: "Copiado",
   santaShareText: (name: string) => `${name}, aquí está quién le tocó en el amigo secreto. ¡Ábralo cuando nadie esté mirando!`,
-  santaKeepNote: "Los enlaces dejan de funcionar el 15 de enero, o un mes después del día del intercambio si es más tarde. No guardamos correos ni números de teléfono.",
   santaKeepUntil: (day: string) => `Los enlaces dejan de funcionar el ${day}. No guardamos correos ni números de teléfono.`,
   santaPlayingToo: "¿Usted también participa? Abra su propio enlace (solo el suyo) para ver quién le tocó.",
   santaStartOver: "Empezar un grupo nuevo",

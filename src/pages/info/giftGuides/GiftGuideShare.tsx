@@ -10,7 +10,7 @@ import { ToggleChip } from "@/components/ui/ToggleChip";
 import { SITE_ORIGIN } from "@/lib/publicPageMeta.mjs";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
 import { giftGuides as G } from "@/content/giftGuides";
-import { SEARCH_ITEM_ROWS, guideBySlug, loadSearchItems, searchGuides, searchItemDollars, searchItems, searchPages, splitItemsByGuide, type SearchItem } from "@/content/giftGuideCatalog";
+import { SEARCH_ITEM_ROWS, guideBySlug, loadSearchItems, searchGuides, searchItemPrice, searchItems, searchPages, splitItemsByGuide, type SearchItem } from "@/content/giftGuideCatalog";
 import { MY_LIST_SLUG, useGiftList } from "./giftList";
 import { pickAnchor } from "@/content/giftGuidePickAnchor";
 import { openMyLists } from "./saveForPeople";
@@ -471,8 +471,8 @@ export function GiftGuideTools({ path, title, image, many = false, myList = fals
   const shown = pages.length + Math.min(found.length, 12) + itemTotal;
   const itemRow = (item: SearchItem) => {
     const [name, slug, , , image] = item;
-    // Holiday audit 1121 #7: the price beside the guide, by the card's own rule (fresh, rounded).
-    const dollars = searchItemDollars(item);
+    // Holiday audit 1121 #7: the price beside the guide, by the card's own rule (rounded, with its day when it is not current).
+    const price = searchItemPrice(item);
     return (
       <li key={`${slug} ${name}`}>
         {/* Guide audit 1123 I2: lands ON the gift (its row's #link), on another guide or the one you are on. */}
@@ -480,7 +480,7 @@ export function GiftGuideTools({ path, title, image, many = false, myList = fals
           {image && <img className="gg-search-thumb gg-search-thumb-item" loading="lazy" decoding="async" src={image} alt="" width={36} height={36} />}
           <span className="gg-search-item">
             <span className="gg-search-item-name">{name}</span>
-            <small>{slug === SPONSORS_SLUG ? G.searchLocalShop : G.searchItemIn(guideBySlug(slug)?.title ?? "")}{dollars !== null && <span data-gift-found-price="">{` · ${G.priceApprox(dollars)}`}</span>}</small>
+            <small>{slug === SPONSORS_SLUG ? G.searchLocalShop : G.searchItemIn(guideBySlug(slug)?.title ?? "")}{price !== null && <span data-gift-found-price="">{` · ${price}`}</span>}</small>
           </span>
         </Link>
       </li>

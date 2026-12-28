@@ -13,8 +13,8 @@ export const GUIDE_UPDATED = {
     "hash": "1d59b045160380d7"
   },
   "25-days-sponsors": {
-    "day": "2026-12-14",
-    "hash": "74817f79b9c76e91"
+    "day": "2026-12-28",
+    "hash": "3d0f6f972a191cc8"
   },
   "black-friday": {
     "day": "2026-12-03",
@@ -29,7 +29,7 @@ export const GUIDE_UPDATED = {
     "hash": "45c12e026d46590c"
   },
   "holidays": {
-    "day": "2026-12-26",
-    "hash": "ce9aab99ad16763a"
+    "day": "2026-12-28",
+    "hash": "aa9492a8b88507fd"
   }
 };

@@ -15,9 +15,10 @@
 
 import { TOWN_PAGE_SERVICES, TOWN_PAGE_TOWNS, townPagePath } from "./townPages.mjs";
 import { TOWN_FEES_LINK, TOWN_FREE_LINE, TOWN_TRUST_LINE } from "./townPageWords.mjs";
-import { pickPriceShown, shownDollars } from "./pickPriceShown.mjs";
+import { pickPriceCurrent, shownDollars } from "./pickPriceShown.mjs";
 import { isOur25DaysPage } from "./our25DaysPage.mjs";
 import { giveawayOver } from "./giveawayOver.mjs";
+import { guideSeasonOver } from "./guideSeason.mjs";
 import { DEALS_WORDS, STEAL_CATEGORIES, STEAL_KIND, dealName, dealShows } from "../content/giftGuideDeals.mjs";
 import { SMALL_BIZ_WORDS, smallBizSections } from "../content/giftGuideSmallBiz.mjs";
 import { GUIDE_CROSS_LINKS, GUIDE_SEARCH } from "../content/guideSearch.mjs";
@@ -91,7 +92,8 @@ export function seoPageBody(crumbs, inner) {
 }
 
 const HOME = { name: "Louisiana Helpr", path: "/" };
-const GUIDES = { name: "Holiday gift guides", path: "/gift-guides" };
+// PUB-11 (audit 12-27): the guides' name follows the date (guideSeason.mjs), so it is read when the page is served.
+const GUIDES = { get name() { return guideSeasonOver() ? "Gift guides" : "Holiday gift guides"; }, path: "/gift-guides" };
 
 /* ------------------------------------------------------------------ *
  * Gift guides
@@ -319,7 +321,7 @@ function productImage(src) {
 }
 
 /**
- * ItemList JSON-LD for a guide (structured data, lead 11-21). A pick whose card shows a price on `today` (the shared
+ * ItemList JSON-LD for a guide (structured data, lead 11-21). A pick whose card shows a current price on `today` (the shared
  * rule, pickPriceShown.mjs) is a schema.org Product with its photo and one Offer at the dollars the card shows; any
  * other pick stays a plain ListItem (name and shop link), because a Product with no offers, review or rating is an
  * error in Google's Product rules. Only visible data: no availability (we show none), no rating, no review, ever.
@@ -338,7 +340,7 @@ export function giftGuideItemListLd(slug, guide, today) {
       const x = extra && typeof extra === "object" ? extra : {};
       const image = productImage(x.image);
       // Google search setup 11-23: a plain row carries its photo too (schema.org Thing.image), never a price.
-      if (!pickPriceShown(x.price, x.priceAt, today)) return { "@type": "ListItem", position: i + 1, name, url: href, ...(image ? { image } : {}) };
+      if (!pickPriceCurrent(x.price, x.priceAt, today)) return { "@type": "ListItem", position: i + 1, name, url: href, ...(image ? { image } : {}) };
       return {
         "@type": "ListItem",
         position: i + 1,
@@ -386,7 +388,7 @@ export function giftGuidesLandingBody(groups) {
     .join("");
   return page(
     [HOME, GUIDES],
-    `<h1>Holiday gift guides 2026</h1><p>Christmas gift ideas for her, him and the kids from Louisiana Helpr, from stocking stuffers under $10 to gifts under $25 and $50, with Louisiana gifts mixed in. Every pick shows its price, and each guide links to the store that sells every pick.</p>${sections}${crossLinks("")}`,
+    `<h1>${guideSeasonOver() ? "Gift guides" : "Holiday gift guides 2026"}</h1><p>${guideSeasonOver() ? "Gift ideas for her, him and the kids from Louisiana Helpr, from little gifts under $10" : "Christmas gift ideas for her, him and the kids from Louisiana Helpr, from stocking stuffers under $10"} to gifts under $25 and $50, with Louisiana gifts mixed in. Each pick shows the price we last checked and links to the store that sells it.</p>${sections}${crossLinks("")}`,
   );
 }
 
@@ -396,7 +398,7 @@ export function giftGuidesLandingLd(groups) {
   return {
     "@context": "https://schema.org",
     "@type": "ItemList",
-    name: "Holiday gift guides 2026",
+    name: guideSeasonOver() ? "Gift guides" : "Holiday gift guides 2026",
     url: `${SEO_SITE_ORIGIN}/gift-guides`,
     numberOfItems: all.length,
     itemListElement: all.map(([s, n], i) => ({ "@type": "ListItem", position: i + 1, name: n, url: `${SEO_SITE_ORIGIN}/gift-guides/${s}` })),
@@ -428,13 +430,13 @@ export function hireBody(service, town) {
     crumbs,
     `<h1>${escapeHtml(`${label} in ${town.name}, LA`)}</h1>` +
       // FTU-0050: the app's own intro (pub.town.intro), so the words don't change once the app loads.
-      `<p>${escapeHtml(`Need ${service.phrase} in ${town.name}? Post the job on Louisiana Helpr and a local Helpr can take it.`)}</p>` +
+      `<p>${escapeHtml(`Need ${service.phrase} in ${town.name}? Post the job on Louisiana Helpr, and Helprs can see it and apply.`)}</p>` +
       // FTU-0050: the same free-posting and trust lines the app's town page draws (townPageWords.mjs).
       `<p>${escapeHtml(TOWN_FREE_LINE)} <a href="/fees">${escapeHtml(TOWN_FEES_LINK)}</a></p>` +
       // FTU-0050: the landing's three hiring steps, word for word (hireSteps.ts HIRE_STEPS; a test compares them).
       `<h2>How it works</h2><ol>${HIRE_STEP_WORDS.map(([t, d]) => `<li><strong>${escapeHtml(t)}</strong> ${escapeHtml(d)}</li>`).join("")}</ol>` +
       `<p>${escapeHtml(TOWN_TRUST_LINE)} <a href="/safety">How we keep it safe</a></p>` +
-      `<p><a href="/post-job">Post a job</a> · <a href="/helprs?town=${encodeURIComponent(town.name)}">${escapeHtml(`See Helprs in ${town.name}`)}</a></p>` +
+      `<p><a href="/post-job">Post a job</a> · <a href="/helprs">Find a Helpr</a></p>` + // PUB-06: never "See Helprs in <town>" here, the server cannot know if there are any
       `<h2>${escapeHtml(`${label} in other Louisiana towns`)}</h2><ul>${otherTowns}</ul>` +
       `<h2>${escapeHtml(`More help in ${town.name}`)}</h2><ul>${otherServices}</ul>`,
   );

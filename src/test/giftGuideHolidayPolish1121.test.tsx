@@ -4,7 +4,7 @@
  *   - the landing's head and pre-JS body name only what is live (they promised budget, career and store guides);
  *   - search matches word starts (not the inside of words) and every meaning-word points to a live guide.
  *
- * @mutate src/lib/publicPageMeta.mjs |     description: "Christmas gift ideas for her, him and the kids, from stocking stuffers under $10 to gifts under $25 and $50. Every pick shows its price and store.", |     description: "Gift ideas for everyone on your list, from Louisiana Helpr: by person, budget, career and store, plus Louisiana favorites.",
+ * @mutate src/lib/publicPageMeta.mjs |     description: "Christmas gift ideas for her, him and the kids, from stocking stuffers under $10 to gifts under $25 and $50. Each pick shows the price we last checked.", |     description: "Gift ideas for everyone on your list, from Louisiana Helpr: by person, budget, career and store, plus Louisiana favorites.",
  * @mutate src/content/giftGuideCatalog.ts |   if (w.length >= 5) return hay.includes(w); |   return hay.includes(w);
  * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |   const pages = query.trim() ? searchPages(query) : []; |   const pages: { to: string; title: string; tint: string }[] = [];
  * @mutate src/content/giftGuideCatalog.ts |     budgetSlugs.push("her", "him", "kids"); |     budgetSlugs.push();
@@ -115,7 +115,7 @@ describe("heading order never skips a level (holiday audit 1121: h1 then h3 on t
 });
 
 describe("budget chips need prices a shopper can see (holiday audit 1121)", () => {
-  it("the sponsors page shows its budget chips while its prices show, and none once they have aged out", async () => {
+  it("the sponsors page keeps its budget chips while its rows show a price, an older dated one too", async () => {
     await loadAllGuidePicks();
     vi.useFakeTimers({ toFake: ["Date"] });
     const chips = (iso: string) => {
@@ -128,7 +128,9 @@ describe("budget chips need prices a shopper can see (holiday audit 1121)", () =
       return has;
     };
     expect(chips("2026-11-22T18:00:00Z")).toBe(true);
-    expect(chips("2027-02-01T18:00:00Z")).toBe(false);
+    // Audit 12-27 PUB-01: an older price stays on the row with its day, so the chips stay; before any check, none.
+    expect(chips("2027-02-01T18:00:00Z")).toBe(true);
+    expect(chips("2026-10-01T18:00:00Z")).toBe(false);
     vi.useRealTimers();
   });
 });

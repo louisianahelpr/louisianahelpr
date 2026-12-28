@@ -9,13 +9,13 @@
  * trucks... read from the pick names by KINDS below, the most common first), and the stores that sell the priced ones.
  * One function for the head (giftGuidePageMeta.mjs, before and after JS), the visible intro (GuideQa.tsx and the
  * pre-JS body, seoBodies.mjs) and the llms.txt line (scripts/generate-llms-txt.mjs), so they cannot drift.
- * Plain words: no hype, no "y'all", no dates to act by, no emoji. Prices are the card's rounded dollars, and only where
- * the card shows one on `today` (pickPriceShown.mjs).
+ * Plain words: no hype, no "y'all", no dates to act by, no emoji. Prices are the card's rounded dollars, and a price
+ * range is said only while every price behind it is current on `today` (pickPriceShown.mjs).
  * Plain dependency-light ESM: api/share.ts and the guide page both import it. Types: themeGuideSearch.d.mts.
  * Guard: src/test/themeGuideSearch1125.test.ts.
  */
 
-import { pickPriceShown, shownDollars } from "../lib/pickPriceShown.mjs";
+import { pickPriceCurrent, pickPriceShown, shownDollars } from "../lib/pickPriceShown.mjs";
 import { GUIDE_TITLE_SUFFIX } from "./guideSearch.mjs";
 
 /** V-509: the intro's opening words for a theme whose name alone does not say what it is (default: "<theme> Christmas gifts for kids"). */
@@ -74,8 +74,10 @@ export function themeGuideFacts(picks, count, today) {
   const n = Number(count) || rows.length;
   const priced = rows.filter((p) => pickPriceShown(p.price, p.priceAt, today));
   const dollars = priced.map((p) => shownDollars(p.price));
-  const min = dollars.length ? Math.min(...dollars) : null;
-  const max = dollars.length ? Math.max(...dollars) : null;
+  // PUB-01 (audit 12-27): "from $4 to $120" carries no day, so it is said only while every price it rests on is current.
+  const current = dollars.length > 0 && priced.every((p) => pickPriceCurrent(p.price, p.priceAt, today));
+  const min = current ? Math.min(...dollars) : null;
+  const max = current ? Math.max(...dollars) : null;
   const top = priced.length ? priced.reduce((a, b) => (shownDollars(b.price) > shownDollars(a.price) ? b : a)) : null;
   const tally = (list) => [...list.reduce((m, k) => m.set(k, (m.get(k) ?? 0) + 1), new Map())].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
   const kinds = tally(rows.map((p) => giftKind(p.name))).filter(([k, c]) => k && c >= MIN_KIND).map(([k]) => k);
@@ -140,7 +142,7 @@ export function themeGuideSearch(name, picks, count, today, { deals = false } = 
   const range = f.min !== null && f.max !== null && f.max > f.min ? `, from $${f.min} to $${f.max}` : "";
   const every = deals
     ? "Every deal shows its Black Friday price, and each one links straight to the store's page."
-    : f.priced === f.count ? "Every gift shows its price, and each one links straight to the store that sells it." : "Each gift links straight to the store that sells it.";
+    : f.priced === f.count ? "Each gift shows the price we last checked and links straight to the store that sells it." : "Each gift links straight to the store that sells it.";
   // V-509: a theme a grandparent may not know says what it is first (the page sits behind its banner, no subtitle).
   const lead = THEME_INTRO_LEAD[theme] ?? `${theme} Christmas gifts for kids`;
   const intro = deals ? `${theme} deals${what}${range}. ${every}` : `${lead}${what}${range}. ${every}`;

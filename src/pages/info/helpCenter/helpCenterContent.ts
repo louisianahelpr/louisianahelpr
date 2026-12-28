@@ -33,6 +33,7 @@ import { DECLUTTER_NOT_ALLOWED } from "@/lib/declutter/notAllowed";
 import { NOT_RIGHT_LABEL, RELEASE_ACTION } from "@/lib/releaseCopy";
 // FTU-0922/FTU-1528: the Helpr Guarantee's windows, the same numbers the Terms row and guarantee_rules() use.
 import { GUARANTEE_RULES } from "@/lib/guarantee/rules";
+import { FORM_1099K_TRANSACTION_THRESHOLD, form1099kGrossLabel } from "@/lib/moneyLimits";
 
 
 /**
@@ -290,6 +291,13 @@ export const FAQ_SECTIONS: FaqSection[] = [
         q: "Can I both post jobs and do them?",
         a: 'Yes, every account can do both. There\'s no separate "poster" or "Helpr" mode.',
       },
+      // PUB-05 (audit 12-27): everyday words that found nothing in the search (Android, crew, repeat, receipt, tax form,
+      // background check, notifications). Each is last in its topic, so the older #faq-...-qN links keep their answers.
+      {
+        anchor: "android",
+        q: "Is there an app for iPhone or Android?",
+        a: "There is an iPhone app on the App Store. There is no Android app yet. On an Android phone or a computer, use louisianahelpr.com in your browser.",
+      },
     ],
   },
   {
@@ -405,6 +413,11 @@ export const FAQ_SECTIONS: FaqSection[] = [
         // which is the version of this error that costs the platform a job.
         a: `Yes. ${NO_HIRE_REFUND} After you accept a Helpr, cancelling works the same up to 24 hours before the start, with no strike. Closer than that, the Helpr also gets part of the price for holding the time, and it counts as a strike. You'll see the exact amount first.`,
       },
+      {
+        anchor: "repeat-or-crew",
+        q: "Can a job repeat, or need more than one Helpr?",
+        a: "Yes. When you post, open More options. Pick Repeats for a job that comes back, like weekly mowing: you pay one visit at a time. Pick Crew (2+ Helprs) when one person isn't enough, and the price is split between them.",
+      },
     ],
   },
   {
@@ -506,6 +519,17 @@ export const FAQ_SECTIONS: FaqSection[] = [
       {
         q: "How do I use a gift card?",
         a: "Open the link in the gift card email we sent you and log in, or sign up free if you're new. The credit works toward any job you post or Declutter item you buy, and it never expires. If something you paid for with it is cancelled or refunded in full, that part comes back as gift card credit.",
+      },
+      {
+        anchor: "receipts",
+        q: "Where are my receipts?",
+        a: "Open You › Money › Receipts. Your charges and refunds are listed there.",
+      },
+      {
+        // The Rules' own 1099-K row (CommunitySection), from the same numbers (moneyLimits.ts).
+        anchor: "tax-form",
+        q: "Will I get a tax form, like a 1099?",
+        a: `Stripe, our payment company, sends you a 1099-K tax form if you are paid more than ${form1099kGrossLabel()} and get more than ${FORM_1099K_TRANSACTION_THRESHOLD} payments in a year. You may still owe tax on what you earn without a form.`,
       },
     ],
   },
@@ -614,6 +638,12 @@ export const FAQ_SECTIONS: FaqSection[] = [
         q: "What is the Helpr Guarantee?",
         a: `If a one-Helpr job isn't done right, open the job and tap Not done right within ${GUARANTEE_RULES.claimWindowHours} hours of it being done, before the Helpr is paid. Add a note and up to ${GUARANTEE_RULES.maxPhotos} photos. Your Helpr has 48 hours to pick a day to fix it (within ${GUARANTEE_RULES.fixWithinDays} days), and their pay waits meanwhile. If they can't fix it, or the fix doesn't solve it, our team decides and may refund the job price. You can use it once per job.`,
       },
+      {
+        // The Safety page's own words (safety.notCovered).
+        anchor: "background-checks",
+        q: "Do you run background checks?",
+        a: "No. We don't run background checks. Read a Helpr's reviews and finished jobs before you hire, and keep your messages and payment in the app. In an emergency, call 911 first.",
+      },
     ],
   },
   {
@@ -666,6 +696,11 @@ export const FAQ_SECTIONS: FaqSection[] = [
       {
         q: "I forgot my password",
         a: "On Log in, tap Forgot password? and we'll email you a link to set a new one.",
+      },
+      {
+        anchor: "notifications",
+        q: "How do I turn notifications, emails or text messages on or off?",
+        a: "Go to You › Notifications. Each kind has its own switch. Text messages are off until you turn on Text alerts there.",
       },
       {
         // SET-19: name, phone and area are all on Edit profile, and no answer said so. Last, because an answer's link counts its place.

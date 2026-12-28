@@ -91,7 +91,7 @@ describe("the filter logic", () => {
     expect(priceBand({ price: 49.99, priceAt: TODAY }, TODAY)).toBe("50-up");
     expect(priceBand({ price: 499, priceAt: TODAY }, TODAY)).toBe("50-up");
     expect(priceBand({ price: 12 }, TODAY)).toBeNull();
-    expect(priceBand({ price: 12, priceAt: "2026-09-01" }, TODAY)).toBeNull();
+    expect(priceBand({ price: 12, priceAt: "2026-09-01" }, TODAY)).toBe("10-25"); // an older price still shows, with its day (audit 12-27)
   });
 
   const tags: KidTags = {

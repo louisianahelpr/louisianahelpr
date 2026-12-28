@@ -21,7 +21,8 @@
  *     2026-11-18; one line 2026-11-22).
  */
 import { inGuideLang } from "./giftGuidesLang";
-import { checkedDays } from "@/lib/pickPriceShown.mjs";
+import { checkedDays, priceDay } from "@/lib/pickPriceShown.mjs";
+import { dealsPageName, guideSeasonOver } from "@/lib/guideSeason.mjs";
 import codesFile from "@/content/giftGuideCodes.json";
 import type { SponsorGiftType } from "./giftGuideSponsorGiftTypes";
 
@@ -103,7 +104,7 @@ export const LOUISIANA_MADE_BRANDS = ["Dirty Coast", "Fleurty Girl", "Café Du M
 // their 9 other hosts join the list. Guide audit links-1122n/12 (2026-11-24): Adage Pilates Centre and Teleflora link their own site.
 // 25 Days placements 2026-11-27: Luminous Advanced Aesthetics, Miss Claudia's (its Etsy shop, from its Instagram bio) and
 // Jubilant Soapsetions link the website Small Business Saturday links.
-export const SPONSOR_SITES = ["www.luminousadvancedaesthetics.com", "missclaudiasvintage.etsy.com", "jubilantsoapsetions.com", "www.ethansclosetccb.com", "charmedpagebooks.com", "wildcatbrothers.com", "pixiedust.eco", "thestrandtheatre.com", "basicbee.co", "www.zydecochopchop.com", "www.faulkcalls.com", "www.writtenontheriver.com", "www.rozlecompte.com", "meganbenoitscloset.com", "www.lepetittheatre.com", "www.theallwayslounge.net", "citysightseeingneworleans.com", "davidrabalaisfilm.com", "www.facebook.com", "www.instagram.com", "calendly.com", "www.shopbirdwells.com", "www.goodwolfyoga.com", "www.tayssweets.org", "treefrogspark.com", "www.handmadebyhayli.com", "thecrabmanplus.com", "tysboutiqueshop.bigcartel.com", "jaboombaits.com", "www.perfectlyplannedeventsla.com", "cajunfiya.com", "www.louisianahelpr.com", "www.beaversabundance.com", "www.softlifecollective.org", "www.creolequeen.com", "suzimarquesphotography.com", "www.crabtrapfunctionalfitness.com", "jessicalanhamphoto.com", "brittcreatesstudio.com", "www.phyllisguydancecenter.com", "www.botanicalnailandskinstudio.com", "www.adagepilatescentre.com", "www.tabasco.com"] as const;
+export const SPONSOR_SITES = ["www.luminousadvancedaesthetics.com", "missclaudiasvintage.etsy.com", "jubilantsoapsetions.com", "www.ethansclosetccb.com", "charmedpagebooks.com", "wildcatbrothers.com", "pixiedust.eco", "thestrandtheatre.com", "www.cmientertainment.com", "worldballetcompany.com", "basicbee.co", "www.zydecochopchop.com", "www.faulkcalls.com", "www.writtenontheriver.com", "www.rozlecompte.com", "meganbenoitscloset.com", "www.lepetittheatre.com", "www.theallwayslounge.net", "citysightseeingneworleans.com", "davidrabalaisfilm.com", "www.facebook.com", "www.instagram.com", "calendly.com", "www.shopbirdwells.com", "www.goodwolfyoga.com", "www.tayssweets.org", "treefrogspark.com", "www.handmadebyhayli.com", "thecrabmanplus.com", "tysboutiqueshop.bigcartel.com", "jaboombaits.com", "www.perfectlyplannedeventsla.com", "cajunfiya.com", "www.louisianahelpr.com", "www.beaversabundance.com", "www.softlifecollective.org", "www.creolequeen.com", "suzimarquesphotography.com", "www.crabtrapfunctionalfitness.com", "jessicalanhamphoto.com", "www.phyllisguydancecenter.com", "www.botanicalnailandskinstudio.com", "www.adagepilatescentre.com", "www.tabasco.com"] as const;
 /**
  * The national 25 Days sponsors' own shops (train 1120b, owner 11-20 ~8:35 AM: each gets one best-fit guide spot with
  * the sponsor badge, 0% allowed). Kept apart from SPONSOR_SITES, which are Louisiana businesses: a Louisiana host's
@@ -284,8 +285,9 @@ export interface PageBanner { lead: string; title: string; tint: "red" | "green"
 
 const giftGuidesEnglish = {
   /** The header title on every gift guides page, by the back arrow (owner 11-21: "add holiday to gift guides where it is by the back arrow"). */
-  headerTitle: "Holiday gift guides",
-  title: "Holiday gift guides",
+  // PUB-11 (audit 12-27): "Holiday" through the greeting's own last day (guideSeason.mjs), then plain "Gift guides".
+  get headerTitle(): string { return guideSeasonOver() ? "Gift guides" : "Holiday gift guides"; },
+  get title(): string { return guideSeasonOver() ? "Gift guides" : "Holiday gift guides"; },
   /**
    * Each guides sub-page's banner (owner 2026-11-22 #13: "gifts tags and all the other sections should have the same top
    * section as the guides and the deals"): the small italic lead and the big serif title in the gingham arch, its
@@ -355,7 +357,7 @@ const giftGuidesEnglish = {
    * Amazon statement above covers it. One per guide page, under a list that shows an Amazon pick.
    */
   // V-498 / V-522: the line says why it is there (Amazon picks on the page) and that it is an affiliate link.
-  primeTrial: { lead: "Some of these gifts ship from Amazon.", label: "Try Prime free for faster holiday delivery", tag: "(affiliate link)", href: "https://www.amazon.com/prime?tag=louisianahelpr-20" },
+  primeTrial: { lead: "Some of these gifts ship from Amazon.", get label(): string { return guideSeasonOver() ? "Try Prime free for faster delivery" : "Try Prime free for faster holiday delivery"; }, tag: "(affiliate link)", href: "https://www.amazon.com/prime?tag=louisianahelpr-20" },
   /** V-495: the phone's list of the other kids' theme guides at the end of a theme guide (no sidebar there). */
   moreKidsGuides: "More kids' guides",
   /** V-517: the line under a gift that only works with something else. */
@@ -365,7 +367,7 @@ const giftGuidesEnglish = {
   /** V-517: the line under a player on a theme guide, saying why it is there (giftGuidePickNotes.ts). */
   playsLine: { "numberblocks-tonies": "Plays the Numberblocks tonies", "numberblocks-yoto": "Plays the Numberblocks Yoto card" },
   allGuidesLabel: "All guides",
-  sidebarLabel: "Holiday gift guides",
+  get sidebarLabel(): string { return guideSeasonOver() ? "Gift guides" : "Holiday gift guides"; },
   /** The phone menu sheet's title: the phone header's own words (guide consistency audit 1122 #19). */
   menuSheetTitle: "Gift guides",
   /**
@@ -383,9 +385,7 @@ const giftGuidesEnglish = {
    */
   // Owner 2026-11-29 ("Black Friday deals ... and small business Saturday are over. Remove that."): only Cyber Monday
   // is left (giftGuideLive.mjs ENDED_PAGES_1129).
-  sideDeals: [
-    { id: "cyber-monday", label: "Holiday Deals" },
-  ],
+  get sideDeals(): { id: string; label: string }[] { return [{ id: "cyber-monday", label: dealsPageName("Holiday Deals") }]; },
   /** The left menu's group headings (owner 11-21: "guides, deals, free, make it fun should all be their own section"). */
   sideHeads: { guides: "Guides", deals: "Deals", free: "Free printables", louisiana: "Louisiana" },
   /** UI-19 (audit 12-25): what the + beside Kids opens, read by screen readers only. */
@@ -460,6 +460,8 @@ const giftGuidesEnglish = {
   priceApprox: (dollars: number) => `~$${dollars}`,
   /** A ticket, gift card or membership's lowest listed amount (holiday audit 1121 #63). */
   priceFrom: (dollars: number) => `from $${dollars}`,
+  /** After an older price: the day we checked it ("~$24 on Nov 24"), so it never reads as today's (audit 12-27 PUB-01). */
+  priceOnDay: (ymd: string, today: string) => `on ${priceDay(ymd, today, "en-US")}`,
   /**
    * One note per page under a list that shows prices. Audit 11-30 #106: it named only the OLDEST check day ("Prices as
    * of Nov 21") after the Walmart picks were re-priced Nov 29; it now names the span of the shown prices' check days,
@@ -789,6 +791,8 @@ const giftGuidesEnglish = {
   sponsorCount: (n: number) => `${n} ${n === 1 ? "sponsor" : "sponsors"}`,
   /** FTU-0908 / V-544: a sponsor row's prize type reads as a prize, not a price. */
   sponsorPrizeLead: "Giving away: ",
+  /** The same line once the giveaway is over (audit 12-27 PUB-09). */
+  sponsorPrizeLeadOver: "Gave: ",
   /** FTU-0908: a sponsor row with no page of its own says so, so the row doesn't look broken. */
   sponsorNoSite: "No website yet",
   /** FTU-1508: under a list someone shared, how to make your own. */
@@ -825,6 +829,7 @@ const giftGuidesEnglish = {
    */
   sponsorPrizeNamed: {
     "Tevin Lewis, District 2 Alderman": "A gift card to Shucks",
+    "Haylie Rudisill": "A Santa wreath sash",
   } as Record<string, string>,
   /**
    * Fix queue 1203 Q3-02 (V-011, V-024): the line at the top of a guide's list, so a first-time shopper knows who

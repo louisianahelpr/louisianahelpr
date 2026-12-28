@@ -36,6 +36,7 @@ import {
 import "./sponsor.css";
 import { Button } from "@/components/ui/button";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
 
 
 function useBackend(): SponsorBackend | null {
@@ -61,13 +62,18 @@ function shouldLogVisit(ref: string | null): boolean {
   return true;
 }
 
-/** The page's own top: the dev-only sample-data ribbon and the thin plaid trim. */
+/** PUB-15: the giveaway pages are written in English only; a Spanish reader is told so, in Spanish, at the top. */
+const IN_ENGLISH_NOTE = "Esta página está en inglés. ¿Tiene una pregunta? Escríbanos en español.";
+
+/** The page's own top: the dev-only sample-data ribbon, the thin plaid trim and, in Spanish, the note above. */
 export function SponsorChrome() {
+  const { lang } = useLanguage();
   const demo = import.meta.env.DEV && typeof window !== "undefined" && new URLSearchParams(window.location.search).has("demo");
   return (
     <>
       {demo ? <div className="lh25-demo-ribbon">LOCAL PREVIEW · SAMPLE DATA · NOT LIVE</div> : null}
       <PlaidTrim />
+      {lang === "es" ? <p lang="es" className="px-4 py-3 text-center text-ds-15" data-sponsor-in-english=""><Link to="/support" className="underline">{IN_ENGLISH_NOTE}</Link></p> : null}
     </>
   );
 }
@@ -89,7 +95,7 @@ function EntrantPage({ enterUrl, wall = null }: { enterUrl: string; wall?: React
   return (
     <>
       <Head25days />
-      <div className="lh25 min-h-screen bg-premium-page pb-safe-nav">
+      <div lang="en" className="lh25 min-h-screen bg-premium-page pb-safe-nav">
         <SponsorChrome />
         {/* FTU-1092: after the last day closes, a thank-you instead of the entry button. */}
         {countdown(Date.now()).phase === "over" ? <EntrantThanks /> : <EntrantHero enterUrl={enterUrl} />}
@@ -153,7 +159,7 @@ export default function SponsorPage() {
   }
   if (!backend || stateQ.isPending) {
     return (
-      <div className="lh25 min-h-screen bg-premium-page pb-safe-nav">
+      <div lang="en" className="lh25 min-h-screen bg-premium-page pb-safe-nav">
         <SponsorChrome />
         {/* FTU-1116 (audit 12-3): the hero is static, so a slow phone sees the green band, the logo and the title at
             once (no buttons until the state is in), not a lone spinner. */}
@@ -169,7 +175,7 @@ export default function SponsorPage() {
   }
   if (stateQ.isError) {
     return (
-      <div className="lh25 min-h-screen bg-premium-page pb-safe-nav">
+      <div lang="en" className="lh25 min-h-screen bg-premium-page pb-safe-nav">
         <SponsorChrome />
         <div className="lh25-loading" role="alert">
           <ReportErrorScreen source="SponsorPage" title="We couldn't load this page" />
@@ -188,7 +194,7 @@ export default function SponsorPage() {
     return (
       <>
         <HeadSponsor />
-        <div className="lh25 min-h-screen bg-premium-page pb-safe-nav" data-testid="sponsor-ended">
+        <div lang="en" className="lh25 min-h-screen bg-premium-page pb-safe-nav" data-testid="sponsor-ended">
           <SponsorChrome />
           <div className="lh25-loading">
             <h1 className="text-ds-24">{C.ended.title}</h1>
@@ -210,7 +216,7 @@ export default function SponsorPage() {
   return (
     <PlaceholderPreview.Provider value={preview}>
       <HeadSponsor />
-      <div className="lh25 min-h-screen bg-premium-page pb-safe-nav">
+      <div lang="en" className="lh25 min-h-screen bg-premium-page pb-safe-nav">
         <SponsorChrome />
         <Hero greetingBrand={state.greetingBrand} />
         <TrustStrip />

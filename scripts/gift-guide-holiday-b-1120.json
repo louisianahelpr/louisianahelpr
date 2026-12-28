@@ -1421,14 +1421,13 @@
     "Hello Darlin'",
     "Phyllis Guy Dance Center",
     "Hair Fashion and Spa",
-    "Britt Creates",
     "Hannahbelle Photography",
     "Jessica Lanham Photography",
     "Olivia Grace Photography",
     "Suzi Marques Photography",
     "Summar T. Photography",
     "Barclell Photography",
-    "Haylie Rudisill",
+    "Sara Cormier Photography",
     "Ripley's Crawfish",
     "Tevin Lewis",
     "Ace Bungee Fitness",
@@ -1504,7 +1503,9 @@
     "Adagio Teas",
     "Dream Pairs",
     "FUFU&GAGA",
-    "Homsee"
+    "Homsee",
+    "BonWellness",
+    "Xlear"
    ]
   }
  },
@@ -1765,8 +1766,33 @@
   "Suzi Marques Photography": {
    "gift": "Family mini session in Lafayette"
   },
-  "Britt Creates": {
-   "gift": "Resume refresh + headshot session"
+  "Written on the River": {
+   "gift": "Louisiana tumbler + stickers",
+   "href": "https://www.writtenontheriver.com/"
+  },
+  "Megan Benoit's Closet": {
+   "gift": "Gift card",
+   "href": "https://www.facebook.com/profile.php?id=100095652008390"
+  },
+  "Haylie Rudisill": {
+   "gift": "Santa wreath sash",
+   "href": "https://www.louisianahelpr.com/25days"
+  },
+  "Sara Cormier Photography": {
+   "gift": "Mini photo session",
+   "href": "https://www.louisianahelpr.com/25days"
+  },
+  "Barclell Photography": {
+   "gift": "Family photo sitting + 11x14 wall portrait",
+   "href": "https://www.louisianahelpr.com/25days"
+  },
+  "BonWellness": {
+   "gift": "Three Wise Melts set + case",
+   "href": "https://www.instagram.com/bonwellnessofficial/"
+  },
+  "Xlear": {
+   "gift": "Family pack: nasal sprays, gum, mints + toothpaste",
+   "href": "https://www.instagram.com/xlear/"
   },
   "GoodWolf Power Yoga": {
    "gift": "5-class pass",

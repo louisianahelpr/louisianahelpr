@@ -1,11 +1,11 @@
 /**
  * OPS-4 (owner approved 10-29): a town + service page for Google, /hire/<service>/<town> ("Handyman in Baton Rouge").
  * What Louisiana Helpr does for that job in that town, in the landing's own true words, one way to post the job, and
- * links to the same service in the nearby towns and the other services in this town (V-156). No counts, so nothing reads "0"
- * in a town with no Helprs yet (lead 10-31: nothing shown at zero). Data: src/lib/townPages.mjs.
+ * links to the same service in the nearby towns and the other services in this town (V-156). Never a "0" (lead 10-31): a
+ * town with nobody listed for the work says so in words, with what to do next (PUB-06, audit 12-27). Data: src/lib/townPages.mjs.
  * Guard: src/pages/info/hireTownPage.test.tsx.
  */
-import { Suspense } from "react";
+import { Suspense, useState } from "react";
 import { Link, Navigate, useParams } from "react-router-dom";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 import { Button } from "@/components/ui/button";
@@ -84,6 +84,8 @@ const HIRE_STEP_KEYS = ["hire1", "hire2", "hire3"] as const;
 
 function TownPage({ service, town }: { service: TownPageService; town: TownPageTown }) {
   usePageMeta(townPageMeta(service, town));
+  // How many Helprs here list this work (TownHelprs reads it): null until it is known, or when the read fails.
+  const [listed, setListed] = useState<number | null>(null);
   // Walk 12-1 #44: re-render when the Spanish dictionary arrives or the footer switch flips the language.
   useLanguage();
   // Under 18 (Q1586(c)): the link greys out and says why instead of opening the form. It stays a real link, so
@@ -104,11 +106,12 @@ function TownPage({ service, town }: { service: TownPageService; town: TownPageT
     <PublicHeaderPage title={serviceIn(service, town.name)} width="public" wrapTitle bottomPaddingClassName="pb-12 md:pb-16"
       headerWrapperClassName={TOWN_HEADER_COLUMN}>
       <div className={`mx-auto ${TOWN_COLUMN} space-y-section font-sans`} data-town-page={`${service.slug}/${town.slug}`}>
-        {/* V-154 (Q3-17 review): one real photo at the top, so a town with no Helprs yet is not only words. */}
-        <TownPhoto />
+        {/* V-154: one real photo at the top. PUB-20 (audit 12-27): it is two mowed yards, so only the yard work pages show
+            it; a pet care or moving page is plain until there is a photo of that work. */}
+        {service.category === "yard_work" && <TownPhoto />}
         <section className="space-y-4">
           <p className="text-ds-17" style={ink}>
-            {wordInLang("pub.town.intro", `Need ${service.phrase} in ${town.name}? Post the job on Louisiana Helpr and a local Helpr can take it.`, {
+            {wordInLang("pub.town.intro", `Need ${service.phrase} in ${town.name}? Post the job on Louisiana Helpr, and Helprs can see it and apply.`, {
               phrase: wordInLang(`pub.town.phrase.${service.category}`, service.phrase),
               town: town.name,
             })}
@@ -126,10 +129,16 @@ function TownPage({ service, town }: { service: TownPageService; town: TownPageT
           {/* Train 11-18: the green primary on the right of the pair, both on one line (buttonPairsPrimaryRight). */}
           {/* L014: the page named no Helprs; the directory, filtered to this town, is one tap away. */}
           {/* F260t (audit 11-10): read as plain text at 1440 and in dark; now the secondary button it is. */}
+          {/* PUB-06 (audit 12-27): with nobody listed for this work here, the button opened "No Helprs match yet". It
+              opens the whole directory then. */}
           <Button asChild variant="outline" size="default" className="rounded-full w-full sm:w-auto">
+            {listed === 0 ? (
+              <Link to="/helprs" data-town-helprs="">{wordInLang("pub.helprs.title", "Find a Helpr")}</Link>
+            ) : (
             <Link to={`/helprs?town=${encodeURIComponent(town.name)}`} data-town-helprs="">
               {wordInLang("pub.town.seeHelprs", `See Helprs in ${town.name}`, { town: town.name })}
             </Link>
+            )}
           </Button>
           <Button asChild size="default" className="rounded-full w-full sm:w-auto">
             <Link
@@ -152,7 +161,7 @@ function TownPage({ service, town }: { service: TownPageService; town: TownPageT
           </p>
         </section>
         <Suspense fallback={null}>
-          <TownHelprs skill={skillChipLabel(service.category as JobCategory)} town={town.name} />
+          <TownHelprs skill={skillChipLabel(service.category as JobCategory)} town={town.name} onListed={setListed} />
         </Suspense>
         <section aria-labelledby="town-how" className="space-y-3">
           <h2 id="town-how" className="text-ds-17 font-semibold" style={ink}>{wordInLang("pub.town.how", "How it works")}</h2>

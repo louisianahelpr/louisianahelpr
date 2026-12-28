@@ -93,7 +93,7 @@ function Countdown() {
 }
 
 /** "25 Days of Louisiana Giveaways" with everything after "of" in italic, as in the sponsor email; the words are unchanged. */
-function HeadlineMain({ text }: { text: string }) {
+export function HeadlineMain({ text }: { text: string }) {
   const m = /^(.*?\bof)\s+(.+)$/.exec(text);
   if (!m) return <span className="lh25-h1-main">{text}</span>;
   return (

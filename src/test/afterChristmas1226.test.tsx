@@ -6,7 +6,7 @@
  * @mutate src/components/giftGuidesPromoGate.ts | return !native && todayIso(now) >= GIVEAWAY_FIRST_DAY && !giveawayOver(now.getTime()); | return !native && todayIso(now) >= GIVEAWAY_FIRST_DAY && !giftPromoOver(now);
  * @mutate src/components/sponsor/Sections.tsx | const words = over ? C.hero.nextYear : C.hero; | const words = C.hero;
  * @mutate src/content/holidayHub/holidayHub.mjs | if (item.tba) return today > | if (item.tba) return today < "2000" &&
- * @mutate api/share.ts | const page = { ...own, ...seasonPageMetaFor(`/${id}`, { hubOver: hubSeasonOver(today), helpSeason: holidayHelpSeason(today) }) }; | const page = own;
+ * @mutate api/share.ts | const page = { ...own, ...seasonPageMetaFor(`/${id}`, { hubOver: hubSeasonOver(today), helpSeason: holidayHelpSeason(today), guidesOver: guideSeasonOver() }) }; | const page = own;
  * @mutate src/pages/info/holidays/HolidayHub.tsx | {over ? <HolidaySeasonOver /> : <HolidayHubList />} | <HolidayHubList />
  * @mutate api/share.ts | withGuideShell(page, hubShellOn(shells.pages[slug], louisianaToday(new Date())), shells.css) | withGuideShell(page, shells.pages[slug], shells.css)
  * @mutate src/content/holidayHub/holidayHub.mjs |   if (md >= "12-26" \|\| md < "02-01") return "after"; |   if (md >= "12-26" \|\| md < "12-01") return "after";

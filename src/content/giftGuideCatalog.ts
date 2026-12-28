@@ -22,7 +22,7 @@ import { OLD_PEOPLE_SLUGS, RELATION_PAGES } from "@/content/giftGuidePeople.mjs"
 import { searchPageGuides } from "@/content/guideSearchIndex.mjs";
 import { ENDED_PAGES_1129, isEndedPage, isLiveGuide, isThemeGuide } from "@/content/giftGuideLive.mjs";
 import { RETIRED_TO_SEARCH_PAGE } from "@/content/retiredGuideForward";
-import { pickPriceShown, shownDollars } from "@/lib/pickPriceShown.mjs";
+import { pickPriceCurrent, pickPriceShown, shownDollars } from "@/lib/pickPriceShown.mjs";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { dupesFor, type DupeEntry, type GuideDupe } from "@/content/giftGuideDupes";
 
@@ -962,9 +962,17 @@ export const queryBudget = (words: string[]): number | null => {
 
 const searchToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Chicago" }).format(new Date());
 
-/** The whole dollars an item search row shows ("~$24", the card's own rule: fresh, rounded), or null (#7). */
+/** The whole dollars an item search row shows ("~$24", the card's own rule, rounded), or null (#7). */
 export const searchItemDollars = ([, , price, priceAt]: SearchItem, today: string = searchToday()): number | null =>
   price && priceAt && pickPriceShown(price, priceAt, today) ? shownDollars(price) : null;
+
+/** What that row reads: "~$24", or "~$24 on Nov 24" when the price is not current, as the card does. */
+export const searchItemPrice = (item: SearchItem, today: string = searchToday()): string | null => {
+  const dollars = searchItemDollars(item, today);
+  const [, , price, priceAt] = item;
+  if (dollars === null || !priceAt) return null;
+  return pickPriceCurrent(price, priceAt, today) ? giftGuides.priceApprox(dollars) : `${giftGuides.priceApprox(dollars)} ${giftGuides.priceOnDay(priceAt, today)}`;
+};
 
 /**
  * Audit 11-30 High #10: on a guide page the search ranks THAT guide's gifts first (Her "socks" led with Bluey socks;
@@ -993,7 +1001,7 @@ export const SEARCH_ITEM_ROWS = 20;
  * names starting with the first word first, at most `max`. Filler words are dropped as in searchGuides.
  * Holiday audit 1121 #7: a budget ("under $25", "cheap ... under 40") keeps only the items whose shown price is at or
  * under it, cheapest first; with no other word it lists the cheapest gifts under it. An item with no price showing
- * today (none checked, or older than PRICE_MAX_AGE_DAYS) is never listed under a budget.
+ * today (none checked) is never listed under a budget.
  */
 export const searchItems = (items: SearchItem[], query: string, max = 6, today: string = searchToday()): SearchItem[] => {
   const all = queryWords(query).filter((w) => !SEARCH_FILLER.has(w));

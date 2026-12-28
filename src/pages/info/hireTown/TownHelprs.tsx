@@ -4,7 +4,8 @@
  * service, three of them (photo, first name and initial, town, ID verified, rating) and a "See all" link to the
  * directory filtered the same way. Who is listed is public.find_helprs' decision, the same read /helprs makes; ratings
  * come from get_public_profile_stats, the same as the directory and the profile page.
- * Nothing at zero (lead 10-31): no Helprs yet, a failed read or a build ahead of its migration draws nothing.
+ * No Helprs yet (PUB-06, audit 12-27): it says so in words, never a "0", and offers the two real steps: post anyway, or
+ * be the first Helpr. A failed read or a build ahead of its migration draws nothing.
  * Loaded lazily by HireTownPage, so the page's first paint does not wait on it.
  */
 import { useEffect, useState } from "react";
@@ -44,23 +45,38 @@ function townHelprsCountLine(n: number, town: string): string {
   return line.replace("{n}", shown).replace("{town}", town);
 }
 
-export default function TownHelprs({ skill, town }: { skill: string; town: string }) {
+export default function TownHelprs({ skill, town, onListed }: { skill: string; town: string; onListed?: (n: number | null) => void }) {
   // A plain effect, not React Query: the town page is a public SEO page that renders without the app's query client
   // in its prerender and tests, and this optional block must never be the thing that breaks it.
   const [data, setData] = useState<{ helprs: DirectoryHelpr[]; stats: Map<string, DirectoryStats> } | null>(null);
   useEffect(() => {
     let live = true;
     setData(null);
+    onListed?.(null);
     fetchTownHelprs(skill, town).then(
-      (d) => { if (live) setData(d); },
+      (d) => { if (live) { setData(d); onListed?.(d.helprs.length); } },
       // Optional block: a failed read (or a build ahead of its migration) draws nothing, the page's own words stay.
       // A refusal find_helprs has words for (account_restricted, search_too_long) is logged in those words.
       (err: unknown) => console.warn("[TownHelprs] Helprs list did not load", rpcErrorMessage("find_helprs", err) ?? err),
     );
     return () => { live = false; };
-  }, [skill, town]);
-  const helprs = data?.helprs ?? [];
-  if (helprs.length === 0) return null;
+  }, [skill, town, onListed]);
+  if (!data) return null;
+  const helprs = data.helprs;
+  if (helprs.length === 0) {
+    return (
+      <section aria-labelledby="town-no-helprs" className="space-y-1 rounded-2xl liquid-glass p-card" data-town-no-helprs="">
+        <h2 id="town-no-helprs" className="text-ds-17 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>
+          {w("pub.town.noneTitle", "No Helprs in {town} list this work yet", { town }).replace("{town}", town)}
+        </h2>
+        <p className="text-ds-15 text-muted-foreground">{w("pub.town.noneBody", "You can still post the job. Helprs from other towns can see it and apply.")}</p>
+        <p className="text-ds-15 text-muted-foreground">
+          {w("pub.town.noneFirst", "Do this work? Be the first Helpr here.")}{" "}
+          <Link to="/profile?tab=profile&focus=skills" className="font-semibold text-foreground underline underline-offset-2">{w("pub.helprs.joinLink", "Add your skills")}</Link>
+        </p>
+      </section>
+    );
+  }
   const all = `/helprs?skill=${encodeURIComponent(skill)}&town=${encodeURIComponent(town)}`;
   return (
     <section aria-labelledby="town-helprs" className="space-y-3" data-town-helprs-list="">

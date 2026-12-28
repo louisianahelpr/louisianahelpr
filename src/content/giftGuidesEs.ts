@@ -5,6 +5,8 @@
  * Voice: usted, like the rest of the app's Spanish (esFrontDoor.ts).
  */
 import { checkedDays, type GiftGuidesWords } from "./giftGuides";
+import { priceDay } from "@/lib/pickPriceShown.mjs";
+import { guideSeasonOver } from "@/lib/guideSeason.mjs";
 import { bitsEs, dealCardsEs, dealNamesEs, dealsEs, samsEs, sbsEs, smallBizEs } from "./giftGuidesEsDeals";
 import { qaEs } from "./giftGuidesEsQa";
 import { hubEs } from "./giftGuidesEsHub";
@@ -85,8 +87,8 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & typeof tablesEs & { hints: Tw
     seeList: "Ver lista",
     share: "Envíe su lista por mensaje de texto, Messenger o un enlace. No necesitan iniciar sesión.",
   },
-  headerTitle: "Guías de regalos navideños",
-  title: "Guías de regalos navideños",
+  get headerTitle() { return guideSeasonOver() ? "Guías de regalos" : "Guías de regalos navideños"; },
+  get title() { return guideSeasonOver() ? "Guías de regalos" : "Guías de regalos navideños"; },
   pageBanners: {
     "/gift-guides/printables/gift-tags": { lead: "imprimibles gratis", title: "Etiquetas de regalo" },
     "/gift-guides/printables/coloring-books": { lead: "imprimibles gratis", title: "Libros para colorear" },
@@ -112,20 +114,20 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & typeof tablesEs & { hints: Tw
   // The Amazon statement stays word for word in English (Amazon Associates Operating Agreement); only the lead is Spanish.
   disclosureLead: "Enlaces de afiliado:",
   storesStatement: "Louisiana Helpr puede ganar una comisión cuando compra en Walmart, Target, Amazon u otra tienda enlazada aquí, sin costo extra para usted.",
-  primeTrial: { lead: "Algunos de estos regalos se envían desde Amazon.", label: "Pruebe Prime gratis para recibirlos más rápido en las fiestas", tag: "(enlace de afiliado)" },
+  primeTrial: { lead: "Algunos de estos regalos se envían desde Amazon.", get label() { return guideSeasonOver() ? "Pruebe Prime gratis para recibirlos más rápido" : "Pruebe Prime gratis para recibirlos más rápido en las fiestas"; }, tag: "(enlace de afiliado)" },
   moreKidsGuides: "Más guías para niños",
   needsLine: (what: string) => `Necesita ${what} (se vende por separado)`,
   needsWhat: { toniebox: "una Toniebox", yoto: "un reproductor Yoto" },
   playsLine: { "numberblocks-tonies": "Reproduce los tonies de Numberblocks", "numberblocks-yoto": "Reproduce la tarjeta Yoto de Numberblocks" },
   allGuidesLabel: "Todas las guías",
-  sidebarLabel: "Guías de regalos navideños",
+  get sidebarLabel() { return guideSeasonOver() ? "Guías de regalos" : "Guías de regalos navideños"; },
   menuSheetTitle: "Guías de regalos",
   endedFrom: {
     "black-friday": "Black Friday ya terminó. Estas ofertas siguen vigentes.",
     sbs: "Small Business Saturday ya terminó. Todavía puede comprar en estos negocios de Luisiana.",
   },
   endedFromDismiss: "Cerrar",
-  sideDeals: [{ id: "cyber-monday", label: "Ofertas navideñas" }],
+  get sideDeals() { return [{ id: "cyber-monday", label: guideSeasonOver() ? "Ofertas" : "Ofertas navideñas" }]; },
   sideHeads: { guides: "Guías", deals: "Ofertas", free: "Imprimibles gratis", louisiana: "Luisiana" },
   sideKidsThemes: "Guías para niños por tema",
   sideHolidayHub: "Luces y eventos navideños",
@@ -165,6 +167,7 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & typeof tablesEs & { hints: Tw
   badges: { trending: "Popular", tiktok: "Popular en TikTok", preorder: "Preventa", "louisiana-made": "Hecho en Luisiana", sponsor: "Patrocinador de 25 Días", "ships-fast": "Envío rápido", "local-pickup": "Recogida local", "shop-louisiana": "Compre en Luisiana" },
   alsoSponsoringTitle: "También patrocinan",
   priceFrom: (dollars: number) => `desde $${dollars}`,
+  priceOnDay: (ymd: string, today: string) => `el ${priceDay(ymd, today, "es-US")}`,
   pricesAsOf: (first: string, last: string) => `Precios revisados ${checkedDays(first, last, "es-US")}, pueden cambiar`,
   giveaways: {
     title: "25 Días de sorteos de Luisiana",
@@ -288,6 +291,7 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & typeof tablesEs & { hints: Tw
   sponsorsIntroOver: "Estos negocios y marcas hicieron posible nuestros 25 Días de Sorteos de Luisiana. Deles las gracias comprando con ellos.",
   sponsorCount: (n: number) => `${n} ${n === 1 ? "patrocinador" : "patrocinadores"}`,
   sponsorPrizeLead: "Regala: ",
+  sponsorPrizeLeadOver: "Regaló: ",
   sponsorNoSite: "Todavía no tiene sitio web",
   sharedOwnHow: "Haga la suya: toque ♥ en cualquier regalo de nuestras guías y luego Compartir.",
   sharedOwnStart: "Empiece con regalos para ella",
@@ -312,6 +316,7 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & typeof tablesEs & { hints: Tw
   saveForOtherShort: "Para otra persona",
   sponsorPrizeNamed: {
     "Tevin Lewis, District 2 Alderman": "Una tarjeta de regalo de Shucks",
+    "Haylie Rudisill": "Una banda de Santa para corona navideña",
   },
   guideAbout: "Ideas de regalo escogidas por Louisiana Helpr. Toque un regalo para comprarlo en la tienda que lo vende.",
   guidePricesAbout: (first: string, last: string) => `"~$24" quiere decir unos $24. Precios revisados ${checkedDays(first, last, "es-US")}, y la tienda los puede cambiar.`,

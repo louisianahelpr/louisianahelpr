@@ -76,6 +76,7 @@ export const enLanding = {
   "landing.proof.photoAlt": "A freshly mowed yard in New Iberia",
   // The Holiday gift guides card (owner 2026-11-16, GiftGuidesBand.tsx).
   "landing.giftGuides.title": "Holiday gift guides",
+  "landing.giftGuides.titleAfter": "Gift guides", // after December 31 (guideSeason.mjs)
   "landing.giftGuides.body": "Gift ideas for her, for him and for the kids.",
   "landing.giftGuides.cta": "See the gift guides",
   // FTU-0030: the section cards' one start link each (SectionsShowcase CARD_START).

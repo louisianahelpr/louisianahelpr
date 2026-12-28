@@ -32,6 +32,18 @@ vi.mock("@/lib/declutter/sellBundlePct", () => ({ useSellBundlePct: () => null }
 // for it; src/test/declutterBump.test.tsx mocks its own answer over the real module.
 vi.mock("@/lib/declutter/bump", async (orig) => ({ ...(await orig<typeof import("@/lib/declutter/bump")>()), fetchBumpedUntil: async () => new Map() }));
 
+// PUB-11 (audit 12-27): the guides' names follow the date (src/lib/guideSeason.mjs). A test on the real clock reads the
+// in-season words, so nothing turns red on January 1; a test that sets the clock gets the real answer for that day.
+vi.mock("@/lib/guideSeason.mjs", async (orig) => {
+  const real = await orig<typeof import("@/lib/guideSeason.mjs")>();
+  return {
+    ...real,
+    guideSeasonOver: (now?: Date) => (now || vi.isFakeTimers() ? real.guideSeasonOver(now) : false),
+    hubLinkOver: (now?: Date) => (now || vi.isFakeTimers() ? real.hubLinkOver(now) : false),
+    dealsPageName: (title: string, now?: Date) => (now || vi.isFakeTimers() ? real.dealsPageName(title, now) : title),
+  };
+});
+
 // Unmount every render after every test, in every file. RTL only registers its
 // own auto-cleanup when a test file imports it statically; a file that loads it
 // with `await import(...)` left its renders mounted, and a React update fired

@@ -20,6 +20,7 @@ import { offerPushAfterAction } from "@/hooks/useNotificationPermissionPrompt";
 // (/login 284 -> 286 KB gz, over the Q178 budget; TRAIN A, 2026-10-21).
 import { JOB_CATEGORY_LABELS } from "@/lib/jobCategories";
 import { CATEGORY_LABEL } from "@/lib/declutter/categoryIcons";
+import { splitFreeWords } from "@/lib/declutter/freeWords";
 
 /** The sections a member can save a search in today (Shops and Homes open later). */
 export type SavedSearchSection = "jobs" | "declutter";
@@ -108,7 +109,8 @@ const EXTRA_COLUMNS = ",free_only,porch_only,drops_only,conditions";
 const NEWER_COLUMNS = ",trades_only,ways,origin_lat,origin_lng";
 
 function categoryWord(section: string, category: string): string {
-  if (section === "declutter") return CATEGORY_LABEL[category] ?? category;
+  // DBR-19: Declutter's own category words, in the reader's language.
+  if (section === "declutter") return CATEGORY_LABEL[category] ? wordInLang(`decl.cat.${category}`, CATEGORY_LABEL[category]) : category;
   return (JOB_CATEGORY_LABELS as Record<string, string>)[category] ?? category;
 }
 
@@ -116,14 +118,39 @@ function sectionWord(section: string): string {
   return SECTION_LABEL[section as SavedSearchSection] ?? section;
 }
 
+/**
+ * DBR-05 (audit 12-27): the alert watches what the search showed. "free toys" shows free toys, so it is saved as "toys"
+ * with Free on; it was saved as the words, and alerted on paid items whose text says "free" and never on a free one.
+ * Declutter only: in Jobs the words are just words. The same draft twice gives the same answer.
+ */
+export function alertDraft(d: SearchDraft): SearchDraft {
+  if (d.section !== "declutter") return d;
+  const { query, free } = splitFreeWords(d.query);
+  return free ? { ...d, query, extras: { ...(d.extras ?? NO_EXTRAS), freeOnly: true } } : d;
+}
+
+/**
+ * DBR-05: whether an alert on this search could ever tell the member something it should. Not for a ZIP code alone (no
+ * listing says it, so it would never fire), and not for an emoji or single letters ("h&m" is "h" and "m"): those match
+ * nearly everything.
+ */
+export function canAlertOn(d: SearchDraft): boolean {
+  if (d.section !== "declutter") return true;
+  const q = alertDraft(d).query.trim();
+  const words = q.normalize("NFD").replace(/[\u0300-\u036f]/g, "").split(/[^a-z0-9]+/i).filter(Boolean);
+  return !/^\d{5}$/.test(q) && (q === "" || words.some((w) => w.length > 1));
+}
+
 /** A saved search's longest default name. */
 const NAME_MAX = 60;
 
 /** `"chair" in Declutter` / `Yard work in Jobs` / `Everything in Jobs`. */
-export function defaultName(d: Pick<SearchDraft, "section" | "query" | "category">): string {
+export function defaultName(d: Pick<SearchDraft, "section" | "query" | "category" | "extras">): string {
   const q = d.query.trim();
-  const where = ` in ${sectionWord(d.section)}`;
-  const what = q ? `“${q}”` : d.category ? categoryWord(d.section, d.category) : "Everything";
+  // DBR-19: "lamp" en Declutter, for a Spanish reader.
+  const where = wordInLang("ss.nameIn", " in {section}", { section: wordInLang(`nav.${d.section}`, sectionWord(d.section)) });
+  const free = !!d.extras?.freeOnly && !q && !d.category;
+  const what = q ? `“${q}”` : d.category ? categoryWord(d.section, d.category) : free ? wordInLang("ss.nameFree", "Free items") : wordInLang("ss.nameAll", "Everything");
   if (what.length + where.length <= NAME_MAX || !q) return `${what}${where}`.slice(0, NAME_MAX);
   // SS-7: a long search is cut at a word, with "…" and its closing quote, never mid-word ("…eight matching chai").
   const room = NAME_MAX - where.length - 3;
@@ -173,7 +200,8 @@ export function extrasAsColumns(e: DeclutterExtras | null | undefined): Pick<Sav
  * BUY-54: the same search saved twice sent every alert twice and used up the 10-search cap. Same section, words (any
  * case), category, price and distance = the same search (the origin is a rounded position; it does not make it new).
  */
-export function sameSearch(s: Pick<SavedSearch, "section" | "query" | "category" | "min_budget" | "max_budget" | "radius_miles"> & Partial<Pick<SavedSearch, "free_only" | "porch_only" | "drops_only" | "conditions" | "trades_only" | "ways">>, d: SearchDraft): boolean {
+export function sameSearch(s: Pick<SavedSearch, "section" | "query" | "category" | "min_budget" | "max_budget" | "radius_miles"> & Partial<Pick<SavedSearch, "free_only" | "porch_only" | "drops_only" | "conditions" | "trades_only" | "ways">>, asked: SearchDraft): boolean {
+  const d = alertDraft(asked);
   const words = (q: string | null | undefined) => (q ?? "").trim().toLowerCase();
   // BUY-13: Free, porch, drops and condition make it another search.
   const a = rowExtras(s), b = rowExtras(extrasAsColumns(d.extras));
@@ -193,7 +221,7 @@ export function rowSummary(s: SavedSearch, paused = false): string {
   // The name already says the category when it was named after it.
   const named = !s.query?.trim() && !!s.category;
   // FTU-0234: a name typed by hand may not say where it searches, so the row says it.
-  const section = new RegExp(` in (${Object.values(SECTION_LABEL).join("|")})$`).test(s.name ?? "") ? [] : [wordInLang(`nav.${s.section}`, sectionWord(s.section))];
+  const section = new RegExp(` (in|en) (${Object.values(SECTION_LABEL).join("|")}|Trabajos)$`).test(s.name ?? "") ? [] : [wordInLang(`nav.${s.section}`, sectionWord(s.section))];
   return [...section, channel, ...filterWords(s, !named)].join(" · ");
 }
 
@@ -298,7 +326,8 @@ export function savedSearchSaveError(err: unknown, fallback: string): string {
   return mutationErrorMessage(err, fallback);
 }
 
-export async function createSavedSearch(userId: string, d: SearchDraft, email: boolean): Promise<string> {
+export async function createSavedSearch(userId: string, asked: SearchDraft, email: boolean): Promise<string> {
+  const d = alertDraft(asked);
   const row = {
     user_id: userId,
     name: defaultName(d),
@@ -341,8 +370,9 @@ export async function updateSavedSearch(userId: string, id: string, patch: { not
  * Its alerts, email and "N new" stay. A name the member never changed follows the new words; one they typed stays.
  * Every filter column is written, so a filter turned off is cleared too.
  */
-export async function updateSavedSearchFilters(userId: string, search: SavedSearch, d: SearchDraft): Promise<void> {
-  const renamed = search.name !== defaultName({ section: d.section, query: search.query ?? "", category: search.category });
+export async function updateSavedSearchFilters(userId: string, search: SavedSearch, asked: SearchDraft): Promise<void> {
+  const d = alertDraft(asked);
+  const renamed = search.name !== defaultName({ section: d.section, query: search.query ?? "", category: search.category, extras: { ...NO_EXTRAS, freeOnly: !!search.free_only } });
   const patch = {
     query: d.query.trim() || null,
     category: d.category,

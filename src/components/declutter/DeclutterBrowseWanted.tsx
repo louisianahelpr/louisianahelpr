@@ -80,12 +80,14 @@ export function NothingForSaleActions({ guest }: { guest: boolean }) {
  * DEC-032: on a phone the map replaces the list, so a search or filter that matches nothing needs the list's own ways
  * out beside "No items on the map here." (Show all, the near-spelling search, Wanted).
  */
-export function MapEmptyActions({ query, category, guest, nearSearch, onNear, onShowAll }: {
+export function MapEmptyActions({ query, category, guest, nearSearch, onNear, onClearFilters, onShowAll }: {
   query: string;
   category: string | null;
   guest: boolean;
   nearSearch: string | null;
   onNear: () => void;
+  /** DBR-08: set when only the filters hide the matches. */
+  onClearFilters?: () => void;
   onShowAll: () => void;
 }) {
   const { t } = useLanguage();
@@ -96,6 +98,7 @@ export function MapEmptyActions({ query, category, guest, nearSearch, onNear, on
           {t("decl.searchInstead", { word: nearSearch })}
         </Button>
       )}
+      {onClearFilters && <Button type="button" size="sm" className="rounded-full" onClick={onClearFilters}>{t("decl.clearFilters")}</Button>}
       <Button type="button" variant="outline" size="sm" className="rounded-full" data-testid="declutter-map-show-all" onClick={onShowAll}>
         {t("decl.showAll")}
       </Button>

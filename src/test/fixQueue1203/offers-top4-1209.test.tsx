@@ -14,8 +14,8 @@
  * @mutate src/lib/declutter/afterCard.ts |   if (next?.action === "answer" && next.offerId && UUID.test(next.offerId)) return | if (false) return
  *
  * DEC-415: the poster's Wanted card printed bare item prices for replies and matches.
- * @mutate src/components/declutter/DeclutterWantedViews.tsx | {formatName(r.seller_name)}{" · "}{oneItemTotalDollars(r.amount_cents)}{" · "}{replyStatus(r)} | {formatName(r.seller_name)}{" · "}{formatPrice(r.amount_cents)}{" · "}{replyStatus(r)}
- * @mutate src/components/declutter/DeclutterWantedViews.tsx |                     {m.title} · {buyerPriceLabel(m.price_cents, t("dsl.wv.free"))} |                     {m.title} · {formatPrice(m.price_cents)}
+ * @mutate src/components/declutter/DeclutterWantedViews.tsx | {formatName(r.seller_name === "A neighbor" ? null : r.seller_name, t("decl.neighbor"))}{" · "}{oneItemTotalDollars(r.amount_cents)}{" · "}{replyStatus(r)} | {formatName(r.seller_name === "A neighbor" ? null : r.seller_name, t("decl.neighbor"))}{" · "}{formatPrice(r.amount_cents)}{" · "}{replyStatus(r)}
+ * @mutate src/components/declutter/WantedMatchLinks.tsx | · {buyerPriceLabel(m.price_cents, t("dsl.wv.free"))}</span> | · {formatPrice(m.price_cents)}</span>
  *
  * Q2116: behaviour on a database is src/test/pglite/quoteHireFailsRefunds.pglite.mjs (22 PASS applied 3x, measured 2026-12-09;
  * NEW_MIGRATION=skip 15 FAIL; 6 planted mutants each red). This file pins the newest definitions and the pure parts.
@@ -158,7 +158,7 @@ describe("DEC-077: Accept on a seller's offer with no saved card", () => {
 
 describe("DEC-415: the poster's Wanted card shows the one fee-included price", () => {
   it("replies, the Next line and matches use the buyer price helpers, never a bare formatPrice", () => {
-    const src = blankComments(readSource(join(REPO, "src/components/declutter/DeclutterWantedViews.tsx")) ?? "");
+    const src = ["DeclutterWantedViews", "WantedMatchLinks"].map((f) => blankComments(readSource(join(REPO, `src/components/declutter/${f}.tsx`)) ?? "")).join("\n");
     expect(src).toContain("{oneItemTotalDollars(r.amount_cents)}");
     // Q4-97 FTU-1311: the Next line is t("dsl.wv.answerOffer", { price: ... }) now, and a free match reads the reader's "Free".
     expect(src).toContain("price: oneItemTotalDollars(first.amount_cents)");

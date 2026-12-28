@@ -54,7 +54,7 @@ export function DeclutterSellerCard({ sellerId, noun = "seller", extra = null, a
   const top = topReviewTags(tagLists.data ?? []);
   const loading = card.isLoading || stats.isLoading;
   const reviews = stats.data?.count ?? 0;
-  const name = formatName(card.data?.name, "A neighbor");
+  const name = formatName(card.data?.name, wordInLang("decl.neighbor", "A neighbor"));
   const joined = memberSinceLabel(card.data?.joinedAt);
   const see = seeLabel ?? `See the ${noun}`;
   // DA-18: the rating is in the link's name: the card's words read "4.0 stars from 1 review" (the sr-only words below).

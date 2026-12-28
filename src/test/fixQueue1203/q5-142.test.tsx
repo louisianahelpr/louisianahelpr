@@ -106,7 +106,7 @@ describe("Q5-142 Declutter Low findings", () => {
     // FTU-0739: no "near you" when no location is known.
     expect(en["decl.empty.noneAnywhere"]).toBe("Nothing for sale on Declutter yet.");
     expect(es["decl.empty.noneAnywhere"]).toBeTruthy();
-    expect(src("components/declutter/DeclutterBrowseView.tsx")).toContain('others.length === 0 ? (origin.status === "ready" ? t("decl.empty.none") : t("decl.empty.noneAnywhere"))');
+    expect(src("components/declutter/DeclutterBrowseEmpty.tsx")).toContain('t(located ? "decl.empty.none" : "decl.empty.noneAnywhere")');
     // FTU-0830: no "Cancel" next to Move, and no "the other side".
     expect(en["dbk.cancel"]).toBe("Keep the current time");
     for (const k of ["dbk.movedPickup", "dbk.movedMeet"] as const) expect(en[k]).toContain("Message the seller");

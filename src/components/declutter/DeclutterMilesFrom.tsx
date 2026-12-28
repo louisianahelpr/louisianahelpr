@@ -143,9 +143,9 @@ export function DeclutterAddZip({ ask, maxMiles, onOpen }: { ask: OriginAsk; max
   const { origin } = ask;
   if (origin.status !== "none" || origin.zipOnFile || maxMiles !== null) return null;
   return (
-    <div data-add-zip="" className="-mb-4 flex min-h-11 items-center gap-1.5 text-ds-13 text-muted-foreground">
+    <div data-add-zip="" className="-mb-2 flex min-h-11 items-center gap-1.5 text-ds-13 text-muted-foreground">
       <MapPin className="h-4 w-4 shrink-0" aria-hidden />
-      <Button type="button" variant="link" size="sm" data-add-zip-open="" className="px-0 text-ds-13 font-semibold" onClick={onOpen}>
+      <Button type="button" variant="link" size="sm" data-add-zip-open="" className="min-w-0 whitespace-normal px-0 text-left text-ds-13 font-semibold leading-snug" onClick={onOpen}>
         {t("decl.mf.addZipSee")}
       </Button>
     </div>
@@ -166,8 +166,8 @@ export function DeclutterSavedNear({ ask, maxMiles }: { ask: OriginAsk; maxMiles
   const words = saved ? t("decl.loc.savedNear") : ask.guest ? t("decl.loc.needPlaceGuest", { miles: maxMiles ?? "" }) : t("decl.loc.needPlace", { miles: maxMiles ?? "" });
   return (
     <div data-saved-near={saved ? "saved" : "none"} role="status" className="-mb-4 flex min-h-11 flex-wrap items-center gap-x-1.5 gap-y-1 text-ds-13 text-muted-foreground">
-      <MapPin className="h-4 w-4 shrink-0" aria-hidden />
-      <span>{words}</span>
+      {/* The pin stays beside its words when they take two lines (Spanish at 375 left it on a line of its own). */}
+      <span className="flex min-w-0 items-center gap-1.5"><MapPin className="h-4 w-4 shrink-0" aria-hidden /><span className="min-w-0">{words}</span></span>
       {!ask.asking && offerAsk(ask) && (
         <Button type="button" variant="link" size="sm" data-saved-near-ask="" className="shrink-0 px-1 text-ds-13 font-semibold" onClick={ask.askDevice}>
           {ask.asked ? t("decl.mf.tryAgain") : t("decl.mf.useMine")}
@@ -177,7 +177,21 @@ export function DeclutterSavedNear({ ask, maxMiles }: { ask: OriginAsk; maxMiles
   );
 }
 
-/** The device's note after "Use my location" (denied, timed out), as a quiet status line; nothing without one. */
-export function DeclutterDeviceNote({ ask }: { ask: OriginAsk }) {
-  return ask.deviceNote ? <p data-device-note="" className="text-ds-13 text-muted-foreground" role="status">{ask.deviceNote}</p> : null;
+/**
+ * The device's note after "Use my location" (denied, timed out), as a quiet status line; nothing without one. DBR-22: at
+ * every width (a phone saw only the button's words change), with the other way to say where you are.
+ */
+export function DeclutterDeviceNote({ ask, onZip }: { ask: OriginAsk; onZip?: () => void }) {
+  const { t } = useLanguage();
+  if (!ask.deviceNote) return null;
+  return (
+    <div data-device-note="" className="flex flex-wrap items-center gap-x-1.5 text-ds-13 text-muted-foreground" role="status">
+      <span>{ask.deviceNote}</span>
+      {onZip && (
+        <Button type="button" variant="link" size="sm" data-device-note-zip="" className="px-0 text-ds-13 font-semibold" onClick={onZip}>
+          {t("decl.loc.typeZip")}
+        </Button>
+      )}
+    </div>
+  );
 }

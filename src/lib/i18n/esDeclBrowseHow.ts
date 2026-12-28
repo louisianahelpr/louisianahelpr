@@ -9,5 +9,5 @@ export const esDeclBrowseHow: Record<keyof typeof enDeclBrowseHow, string> = {
   "decl.how.words": "Los artículos con sus palabras en el título van primero.",
   "decl.how.held": "Los artículos apartados para otra persona van al final.",
   "decl.lookedAt": "Porque usted vio {category}",
-  "decl.suggest": "Prueba",
+  "decl.suggest": "Pruebe",
 };

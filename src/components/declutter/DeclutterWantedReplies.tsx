@@ -44,6 +44,8 @@ import "@/lib/i18n/enSellForm";
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
 
 
+/** The server already shortens a name; its own "A neighbor" is said in the reader's language (DBR-19). */
+const formatNameOrNeighbor = (name: string) => formatName(name === "A neighbor" ? null : name, t("decl.neighbor"));
 const firstName = (posterName: string) => (posterName === "A neighbor" ? "them" : posterName.split(" ")[0]);
 // FTU-1311: the poster in the reader's language ("them" stays the code-side marker for "no name").
 const whoWords = (who: string) => (who === "them" ? t("dsl.wr.them") : who);
@@ -186,8 +188,7 @@ function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: W
               <p className="text-ds-12 font-semibold uppercase tracking-wide text-[hsl(var(--sage-ink))]">{t("dsl.wr.wanted")}</p>
               <p className="text-ds-15 font-semibold [overflow-wrap:anywhere]">{post.what}</p>
               <p className="text-ds-13 text-muted-foreground">
-                {/* The server already shortens (member_display_name); its own "A neighbor" fallback is a label: formatName keeps it as is. */}
-                {formatName(post.poster_name === "A neighbor" ? null : post.poster_name)} · {t("dsl.wr.upTo")} <span className={money}>{formatPrice(post.max_price_cents)}</span> · {t("dsl.wr.aboutMi", { miles: post.miles })}
+                {formatNameOrNeighbor(post.poster_name)} · {t("dsl.wr.upTo")} <span className={money}>{formatPrice(post.max_price_cents)}</span> · {t("dsl.wr.aboutMi", { miles: post.miles })}
               </p>
               {/* Audit 10-30 #19: every photo the poster added, each tap opens the shared full-screen viewer. */}
               {photos.length > 0 && (
@@ -413,7 +414,7 @@ export function WantedNearSection({ at, userId, where }: { at: { lat: number; ln
             <div className="min-w-0 flex-1">
               <p className="line-clamp-2 break-words text-ds-15 font-semibold" title={w.what}>{w.what}</p>
               <p className="text-ds-13 text-muted-foreground">
-                {tr("dsl.wr.upToCap")} <span className={money}>{formatPrice(w.max_price_cents)}</span> · {formatName(w.poster_name === "A neighbor" ? null : w.poster_name)} · {tr("dsl.wr.mi", { miles: w.miles })}
+                {tr("dsl.wr.upToCap")} <span className={money}>{formatPrice(w.max_price_cents)}</span> · {formatNameOrNeighbor(w.poster_name)} · {tr("dsl.wr.mi", { miles: w.miles })}
               </p>
             </div>
             <WantedPostSafety post={w} menu />

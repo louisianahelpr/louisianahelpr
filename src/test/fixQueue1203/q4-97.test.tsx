@@ -216,8 +216,8 @@ describe("Q4-97 DEC-417 DEC-418 Wanted alerts", () => {
   });
 
   it("DEC-417: the poster's card names a free match in the reader's language", () => {
-    const views = blankComments(readFileSync(join(root, "src/components/declutter/DeclutterWantedViews.tsx"), "utf8"));
-    expect(views).toContain('{m.title} · {buyerPriceLabel(m.price_cents, t("dsl.wv.free"))}');
+    const views = blankComments(readFileSync(join(root, "src/components/declutter/WantedMatchLinks.tsx"), "utf8"));
+    expect(views).toContain('{buyerPriceLabel(m.price_cents, t("dsl.wv.free"))}');
     expect(esDeclSell["dsl.wv.free"]).toBe("Gratis");
   });
 

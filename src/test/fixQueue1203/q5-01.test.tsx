@@ -9,7 +9,7 @@
  * src/test/pglite/q5-01SearchAccentsTestSaves.pglite.mjs, run below).
  *
  * @mutate src/boot/declutterRoute.ts |   if (["selling", "mine", "sales"].includes(view ?? "")) return | if (["selling", "mine"].includes(view ?? "")) return
- * @mutate src/components/declutter/DeclutterMap.tsx | retrySrc={photoPublicUrl(cover.get(selected.item.id)!)} width={THUMB_PHOTO_PX} | width={THUMB_PHOTO_PX}
+ * @mutate src/components/declutter/DeclutterMapItemLink.tsx | retrySrc={photoPublicUrl(cover.get(row.item.id)!)} width={THUMB_PHOTO_PX} | width={THUMB_PHOTO_PX}
  * @mutate src/components/declutter/DeclutterMap.tsx |             {emptyActions} |
  * @mutate src/components/declutter/DeclutterWatching.tsx | goneIds.forEach((id) => toggleWatch({ id, on: false })) | undefined
  * @mutate src/components/savedSearches/SaveSearchSheet.tsx | {paused ? t("srch.ss.paused") : t("srch.ss.on")} | {paused ? t("srch.ss.paused") : t("srch.ss.off")}
@@ -106,9 +106,9 @@ describe("DEC-026: notice links start their own tab's chunk", () => {
 
 describe("DEC-027 / DEC-032: the map", () => {
   it("DEC-027: the pin preview asks for the square thumb, with the original as the retry", () => {
-    const code = src("src/components/declutter/DeclutterMap.tsx");
-    expect(code).toContain("src={squarePhotoUrl(photoPublicUrl(cover.get(selected.item.id)!), THUMB_PHOTO_PX) ?? photoPublicUrl(cover.get(selected.item.id)!)}");
-    expect(code).toContain("retrySrc={photoPublicUrl(cover.get(selected.item.id)!)} width={THUMB_PHOTO_PX} height={THUMB_PHOTO_PX}");
+    const code = src("src/components/declutter/DeclutterMapItemLink.tsx");
+    expect(code).toContain("src={squarePhotoUrl(photoPublicUrl(cover.get(row.item.id)!), THUMB_PHOTO_PX) ?? photoPublicUrl(cover.get(row.item.id)!)}");
+    expect(code).toContain("retrySrc={photoPublicUrl(cover.get(row.item.id)!)} width={THUMB_PHOTO_PX} height={THUMB_PHOTO_PX}");
     expect(code).not.toContain('<FallbackImg src={photoPublicUrl(');
   });
 

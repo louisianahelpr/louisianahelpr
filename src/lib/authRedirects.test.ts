@@ -40,7 +40,18 @@ describe("safeInternalRedirect", () => {
     expect(safeInternalRedirect("/home?quickApply=1")).toBe("/home?quickApply=1");
   });
 
+  // DBR-10 (2026-12-28): `?redirect=` is already decoded when it is read; a second decode broke "black & decker".
+  it("hands a path on exactly as it is, however often it is checked", () => {
+    for (const path of ["/declutter?q=black+%26+decker&alert=1", "/declutter?q=100%25+cotton", "/search?q=lamp%20%232", "/profile?tab=earnings#top"]) {
+      expect(safeInternalRedirect(safeInternalRedirect(path))).toBe(path);
+    }
+  });
+
   it.each([
+    ["encoded second slash", "/%2Fevil.com"],
+    ["encoded backslash", "/%5Cevil.com"],
+    ["encoded auth screen", "/%6Cogin?x=1"],
+    ["newline in the query", "/home?x=\n1"],
     ["absolute https", "https://evil.com"],
     ["absolute http", "http://evil.com/jobs/1"],
     ["protocol-relative", "//evil.com"],
@@ -75,5 +86,7 @@ describe("safeInternalRedirect", () => {
 // @mutate src/lib/authRedirects.ts | for (let i = 0; i < value.length; i += 1) { | for (let i = 0; i < 0; i += 1) {
 // The second half of the same check: a bare "//host" is absolute to a browser.
 // @mutate src/lib/authRedirects.ts | if (value.startsWith("//") \|\| value.startsWith("/\\")) return null; | if (false) return null;
+// A path is handed on as it is: "black & decker" must not come back as "black".
+// @mutate src/lib/authRedirects.ts |   const asIs = raw.startsWith("/"); |   const asIs = false;
 // A redirect must never point back at an auth screen, or login loops forever.
 // @mutate src/lib/authRedirects.ts | if (/^\/(login\|signup\|forgot-password\|reset-password)\b/.test(value)) return null; | if (false) return null;

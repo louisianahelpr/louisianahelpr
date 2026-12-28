@@ -430,6 +430,7 @@ export const es: Record<MsgKey, string> = {
   "signup.jobSubtitle": "Regístrese para postularse y le llevaremos directamente de vuelta a este trabajo.",
   "signup.postSubtitle": "Su trabajo quedó guardado en este navegador. Después de confirmar su correo, vuelva aquí e inicie sesión para publicarlo.",
   "signup.sellSubtitle": "Su anuncio quedó guardado en este navegador. Después de confirmar su correo, vuelva aquí e inicie sesión para publicarlo.",
+  "signup.alertSubtitle": "Regístrese, confirme su correo en este navegador y le traeremos de vuelta para activar su aviso.",
   "signup.saveItemSubtitle": "Regístrese y se lo guardamos. Le llevaremos directamente de vuelta a donde estaba.",
   "zip.unknown": "No reconocemos ese código postal como de Louisiana. Lo que ve cerca de usted depende de la parroquia, así que revíselo; si no, lo publicado cerca no le llegará.",
 

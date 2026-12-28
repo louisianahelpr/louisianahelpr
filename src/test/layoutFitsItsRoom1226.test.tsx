@@ -111,8 +111,8 @@ describe("words keep the room they need", () => {
     expect(cls).not.toContain("whitespace-nowrap");
   });
 
-  it("UI-10: beside the map the condition and distance stack, and the tab row drops two words, until 1300px", () => {
-    const blocks = css.match(/@media \(min-width: 900px\) and \(max-width: 1299\.98px\) \{[\s\S]*?\n\}/g) ?? [];
+  it("UI-10: beside the map the condition and distance stack at every computer width (DBR-21), and the tab row drops two words until 1300px", () => {
+    const blocks = css.match(/@media \(min-width: 900px\) \{[\s\S]*?\n\}/g) ?? [];
     const cards = blocks.find((b) => b.includes("[data-card-place]")) ?? "";
     expect(cards).toContain("[data-browse-split] [data-card-place] { flex-direction: column; }");
     expect(cards).toContain("[data-browse-split] [data-card-place] [data-card-condition] { white-space: normal; }");

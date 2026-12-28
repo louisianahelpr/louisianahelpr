@@ -147,7 +147,9 @@ describe("#14 results bar: Price and Condition beside Sort, and how we sort", ()
     fireEvent.click(screen.getByRole("button", { name: "Price" }));
     fireEvent.click(screen.getByRole("button", { name: "Condition" }));
     expect(onFilters.mock.calls).toEqual([["price"], ["condition"]]);
-    expect(document.querySelector("[data-results-how]")?.textContent).toBe(
+    // DBR-12: the line is inside the Sort menu now, under the choices.
+    expect(document.querySelector("[data-results-how]")).toBeNull();
+    expect(sortHowKeys("closest", true).map((k) => enDeclBrowseHow[k as keyof typeof enDeclBrowseHow]).join(" ")).toBe(
       "How we sort: closest to you first. Items with your words in the title come first. Items on hold for someone else go last.",
     );
     // Price sorts do not rank by words (applyBrowseFilters), so the line never claims it.

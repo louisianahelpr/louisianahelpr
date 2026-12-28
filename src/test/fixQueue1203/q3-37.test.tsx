@@ -21,7 +21,7 @@
  * @mutate src/components/declutter/DeclutterHomeView.tsx | add={view === "free" ? { label | add={false ? { label
  * @mutate src/components/declutter/DeclutterFreeView.tsx |       {desktop ? ( |       {false ? (
  * @mutate src/components/admin/settings/DeclutterProblemsCard.tsx |       confirmConsequential("Decided: damaged | toast("Decided: damaged
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |                 {filters.freeOnly && filterCount === 1 && !q && !zipSearch && ( |                 {false && (
+ * @mutate src/components/declutter/DeclutterBrowseEmpty.tsx |             {only(filters.freeOnly) && !q && ( |             {false && (
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -298,20 +298,20 @@ describe("Q3-37 DEC-391 / FTU-0710 / FTU-0711 / FTU-1304 / FTU-1075 / FTU-1329: 
     await waitFor(() => expect(toasts().length).toBeGreaterThan(0));
   });
 
-  it("DEC-391 / FTU-1304: on Free the floating pill reads Give away and opens Sell with Free on; strings in both languages", async () => {
+  it("DEC-391 / FTU-1304: on Free the floating pill reads Give (DBR-17: the longer words spilled out of the round button) and opens Sell with Free on; strings in both languages", async () => {
     const home = blankComments(readFileSync(resolve(__dirname, "../../components/declutter/DeclutterHomeView.tsx"), "utf8"));
     // One SectionCreateFab (audit1110BuilderOneEasy pins `const fab = desktop || ownMainButton ? undefined : <SectionCreateFab`); on Free it
     // drops the "Sell" text and takes the Give away label + Sell-with-Free path instead.
-    expect(home).toMatch(/const fab = desktop \|\| ownMainButton \? undefined : <SectionCreateFab section="declutter" text=\{view === "free" \? undefined : t\("decl\.hv\.sell"\)\} add=\{view === "free" \? \{ label: t\("decl\.fv\.giveAwayFab"\), path: SELL_FREE_PATH \} : undefined\}/);
+    expect(home).toMatch(/const fab = desktop \|\| ownMainButton \? undefined : <SectionCreateFab section="declutter" text=\{view === "free" \? undefined : t\("decl\.hv\.sell"\)\} add=\{view === "free" \? \{ label: t\("decl\.fv\.giveAwayLabel"\), cta: t\("decl\.fv\.giveAwayFab"\), path: SELL_FREE_PATH \} : undefined\}/);
     const { enDeclutter } = await import("@/lib/i18n/enDeclutter");
     const { enDeclBrowse } = await import("@/lib/i18n/enDeclBrowse");
     const { esDeclutter } = await import("@/lib/i18n/esDeclutter");
     const { enListForSeller } = await import("@/lib/i18n/enListForSeller");
     const { esListForSeller } = await import("@/lib/i18n/esListForSeller");
-    expect(enDeclutter["decl.fv.giveAwayFab"]).toBe("Give away");
+    expect(enDeclutter["decl.fv.giveAwayFab"]).toBe("Give");
     for (const k of ["decl.fv.intro", "decl.fv.giveAway", "decl.fv.farther"] as const) expect(esDeclutter[k], k).toBeTruthy();
     expect(enDeclBrowse["decl.fv.giveAway"]).toBe("Give something away");
-    expect(esDeclutter["decl.fv.giveAwayFab"]).toBe("Regalar");
+    expect(esDeclutter["decl.fv.giveAwayFab"]).toBe("Dar");
     for (const k of ["lfs.ap.title", "lfs.ap.statementsTitle", "lfs.ap.tickFirst", "lfs.ap.loadFailed"] as const) {
       expect(enListForSeller[k], k).toBeTruthy();
       expect(esListForSeller[k], k).toBeTruthy();

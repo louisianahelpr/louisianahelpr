@@ -1,6 +1,7 @@
 import { safeStorage, trackKey } from "@/lib/safeStorage";
 import { safeInternalRedirect } from "@/lib/authRedirects";
 import { t } from "@/lib/i18n/language";
+import { ALERT_REASON } from "@/lib/declutter/guestAlert";
 import { SAVE_ITEM_REASON } from "@/lib/declutter/guestSave";
 
 /**
@@ -205,6 +206,8 @@ export function signupSubtitle(reason: string | null | undefined, redirect: stri
   if (notify) return notify;
   // F052 (UI audit 11-09): a guest who pressed a Declutter card's heart.
   if (reason === SAVE_ITEM_REASON) return t("signup.saveItemSubtitle");
+  // DBR-10: a guest who asked for an alert on a search (guestAlert.ts).
+  if (reason === ALERT_REASON) return t("signup.alertSubtitle");
   // Owner 11-20 (ease batch): a guest who started a job post; it is kept on the device (src/lib/guestPostDraft.ts).
   if (reason === "post") return t("signup.postSubtitle");
   // Owner 11-21: a guest who filled a Declutter listing; it is kept on the device (src/lib/guestSellDraft.ts).

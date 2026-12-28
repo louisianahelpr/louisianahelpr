@@ -11,24 +11,21 @@
  * bottom edge; tapping the preview opens the item page.
  */
 import { Button } from "@/components/ui/button";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Loader2, MapPin, MapPinOff, X } from "lucide-react";
 import { useMapKitJs } from "@/hooks/useMapKitJs";
+import { useCloseOnBack } from "@/hooks/useCloseOnBack";
+import { DeclutterMapList } from "./DeclutterMapList";
+import { MapItemLink } from "./DeclutterMapItemLink";
 import { report } from "@/lib/errorLogger";
 import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
-import { photoPublicUrl, type DeclutterItem, type DeclutterMapPin } from "@/lib/declutter/api";
-import { milesLabel } from "@/lib/declutter/distance";
+import type { DeclutterItem, DeclutterMapPin } from "@/lib/declutter/api";
 import { buyerPriceLabel } from "./BuyerPrice";
 import { LA_BOUNDS, readIsDark } from "@/components/browseMap/config";
-import { clusterElement, pinElement, PIN_HEIGHT } from "@/components/browseMap/mapMarkers";
+import { clusterCannotSplit, clusterElement, pinElement, PIN_HEIGHT } from "@/components/browseMap/mapMarkers";
 import { fitToPins, laRegion } from "@/components/browseMap/MapLayers";
 import { colorSchemeFor, getMapKit, regionFromBounds, type MKAnnotation, type MKMap } from "@/components/browseMap/mapkitRuntime";
 import { useMapFollowsTheme } from "@/components/browseMap/useMapLayersSync";
-import { squarePhotoUrl, THUMB_PHOTO_PX } from "@/lib/declutter/photoSizes";
-import { FallbackImg } from "./FallbackImg";
-import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
-import { categoryIcon } from "@/lib/declutter/categoryIcons";
 import { IconActionButton } from "@/components/dashboard/IconActionButton";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBrowse";
@@ -76,6 +73,8 @@ export default function DeclutterMap({
   const [containerEl, setContainerEl] = useState<HTMLDivElement | null>(null);
   const [mapReady, setMapReady] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [listIds, setListIds] = useState<string[] | null>(null);
+  const closeList = useCallback(() => setListIds(null), []);
 
   // Only items Browse lists AND the server gave a pin: the map and the list describe one set.
   const placed = useMemo(
@@ -86,6 +85,10 @@ export default function DeclutterMap({
     [rows, pins],
   );
   const selected = placed.find((p) => p.item.id === selectedId) ?? null;
+
+  // The bubble's items that Browse still lists, in Browse's order (a filter changed meanwhile drops the others).
+  const listed = useMemo(() => (listIds ? placed.filter((p) => listIds.includes(p.item.id)) : []), [listIds, placed]);
+  useCloseOnBack(listed.length > 0, closeList); // DBR-07: Back closes the list first
 
   // Build the map once MapKit is ready and the box exists.
   useEffect(() => {
@@ -112,11 +115,18 @@ export default function DeclutterMap({
         return new mk.Annotation(
           cluster.coordinate,
           () => clusterElement(members.length, () => {
-            const lats = members.map((m) => m.coordinate.latitude);
-            const lngs = members.map((m) => m.coordinate.longitude);
-            if (!lats.length) return;
+            const coords = members.map((m) => m.coordinate);
+            if (!coords.length) return;
+            // DBR-02: items that share one rough point never spread apart, so their bubble lists them.
+            if (clusterCannotSplit(coords)) {
+              setSelectedId(null);
+              setListIds(members.map((m) => m.data?.itemId).filter((id): id is string => typeof id === "string"));
+              return;
+            }
+            const lats = coords.map((c) => c.latitude);
+            const lngs = coords.map((c) => c.longitude);
             map.setRegionAnimated(regionFromBounds(mk, [[Math.min(...lats), Math.min(...lngs)], [Math.max(...lats), Math.max(...lngs)]], 1.4), true);
-          }, ITEM_NOUN),
+          }, ITEM_NOUN, clusterCannotSplit(members.map((m) => m.coordinate))),
           { calloutEnabled: false },
         );
       };
@@ -154,7 +164,7 @@ export default function DeclutterMap({
           isUrgent: false,
           jobId: p.item.id,
           label: `${p.item.title} — ${buyerPriceLabel(p.item.current_price_cents)} — near ${p.item.area_label}`,
-          onActivate: () => setSelectedId(p.item.id),
+          onActivate: () => { setListIds(null); setSelectedId(p.item.id); },
         }),
         {
           anchorOffset: typeof DOMPoint === "function" ? new DOMPoint(0, -PIN_HEIGHT / 2) : undefined,
@@ -223,36 +233,16 @@ export default function DeclutterMap({
         </div>
       )}
       {/* Every pin is a rough area, so the map says so once (owner 2026-10-28). */}
-      {!unusable && placed.length > 0 && !selected && (
+      {!unusable && placed.length > 0 && !selected && listed.length === 0 && (
         <p className="pointer-events-none absolute left-3 top-3 z-[400] rounded-full border border-border bg-card/95 px-3 py-1 text-ds-12 text-muted-foreground">
           {t("decl.map.rough")}
         </p>
       )}
-      {selected && (
+      {listed.length > 0 && <DeclutterMapList rows={listed} cover={cover} approximate={approximate} onClose={closeList} />}
+      {selected && listed.length === 0 && (
         <div className="absolute inset-x-3 bottom-3 z-[450] flex justify-center">
           <div className="relative w-full max-w-[26rem]">
-            <Link
-              to={`/declutter/item/${selected.item.id}`}
-              data-map-preview=""
-              className="flex items-center gap-3 rounded-2xl border border-border bg-card p-2.5 pr-12 shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-photo-empty">
-                {/* DA-15: the one missing-photo look, the category icon, under the photo as on every card. */}
-                <PhotoPlaceholder icon={categoryIcon(selected.item.category)} seed={selected.item.category} className="absolute inset-0 h-full w-full" iconClassName="h-6 w-6" />
-                {cover.get(selected.item.id) && <FallbackImg src={squarePhotoUrl(photoPublicUrl(cover.get(selected.item.id)!), THUMB_PHOTO_PX) ?? photoPublicUrl(cover.get(selected.item.id)!)} retrySrc={photoPublicUrl(cover.get(selected.item.id)!)} width={THUMB_PHOTO_PX} height={THUMB_PHOTO_PX} alt="" className="relative h-full w-full object-cover" />}
-              </span>
-              <span className="min-w-0 flex-1">
-                {/* Owner 11-27 (polish audit #2, "One price, fee included"): ONE price, the buyer's total with the fee in it. */}
-                <span className="block text-ds-15 font-bold tabular-nums text-foreground">{buyerPriceLabel(selected.item.current_price_cents)}</span>
-                <span className="block truncate text-ds-15 font-semibold text-foreground" title={selected.item.title}>{selected.item.title}</span>
-                {/* NIGHT-BUYINGrealma-2: "Mid-City, Baton Rouge · 2 ..." cut the miles, the one number that matters on a map.
-                    The place may be cut; the miles have their own line and never are. */}
-                {selected.item.area_label && <span className="block truncate text-ds-12 text-muted-foreground" title={selected.item.area_label}>{selected.item.area_label}</span>}
-                {milesLabel(selected.miles, approximate) && (
-                  <span className="block whitespace-nowrap text-ds-12 font-medium text-foreground" data-map-preview-miles="">{milesLabel(selected.miles, approximate)}</span>
-                )}
-              </span>
-            </Link>
+            <MapItemLink row={selected} cover={cover} approximate={approximate} data-map-preview="" className="rounded-2xl border border-border bg-card p-2.5 pr-12 shadow-lg" />
             {/* The one corner-icon look (CHROME_ICON_LOOK: exit disc, tint, press, ring); the span only places it. */}
             <span className="absolute right-1.5 top-1/2 -translate-y-1/2" data-map-preview-close="">
               <IconActionButton bare ariaLabel={t("decl.map.closePreview")} onClick={() => setSelectedId(null)} icon={<X className="h-4 w-4" aria-hidden />} />

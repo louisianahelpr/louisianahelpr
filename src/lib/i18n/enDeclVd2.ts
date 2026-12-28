@@ -16,6 +16,13 @@ export const enDeclVd2 = {
   "vd2.ot.safety": "Keep chats and payments on Helpr. The seller is paid 24 hours after the handover, and either of you can report a problem from the order.",
 
   "vd2.hiw.title": "How Declutter works",
+  "vd2.hiw.buyTitle": "Buying",
+  "vd2.hiw.buy1Title": "Find it",
+  "vd2.hiw.buy1": "Pay for it in the app, or make an offer.",
+  "vd2.hiw.buy2Title": "Get it",
+  "vd2.hiw.buy2": "Pick a time to pick it up, or have a local Helpr bring it.",
+  "vd2.hiw.buy3Title": "Check it",
+  "vd2.hiw.buy3": "You have 24 hours to look it over and tell us if something is wrong.",
   "vd2.hiw.sellTitle": "Selling",
   "vd2.hiw.step1Title": "List it",
   "vd2.hiw.step1": "Add photos, a title and a price. Listing is free.",

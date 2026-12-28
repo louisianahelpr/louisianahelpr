@@ -13,7 +13,7 @@
  * @mutate src/lib/declutter/searchMatch.ts |   return words.every((w) => text.includes(w)); |   return text.includes(words.join(" "));
  * @mutate src/lib/declutter/searchMatch.ts |   if (w.length > 3 && w.endsWith("s") && !w.endsWith("ss")) return w.slice(0, -1); |
  * @mutate src/lib/declutter/searchMatch.ts |   return [title, description ?? "", (category ?? "").replace(/_/g, " ")] |   return [title]
- * @mutate src/pages/search/SearchPage.tsx | read(searchOrFilter(q) ?? "title.ilike.*")]); | read(searchOrFilter(q, ["title", "title", "title"]) ?? "title.ilike.*")]);
+ * @mutate src/pages/search/SearchPage.tsx | read(searchOrFilter(q) ?? "title.ilike.*"), bumped]); | read(searchOrFilter(q, ["title", "title", "title"]) ?? "title.ilike.*"), bumped]);
  * @mutate src/pages/search/SearchPage.tsx | !seen.has(it.id) && matchesSearch(q, it) | !seen.has(it.id)
  * @mutate src/lib/declutter/searchMatch.ts | const trimmed = w.length >= 3 && w.endsWith("y") ? w.slice(0, -1) : w; | const trimmed = w;
  * @mutate src/lib/declutter/searchMatch.ts |     return `or(${t}.imatch.${loose},${d}.imatch.${loose},${c}.imatch.${loose})`; |     return `or(${t}.imatch.${loose})`;

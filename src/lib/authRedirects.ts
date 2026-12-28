@@ -141,6 +141,12 @@ export const safeInternalRedirect = (raw: string | null | undefined): string | n
     // hostile input is not an error worth paging anyone about.
     return null;
   }
+  // A target that already reads as a path is handed on AS IT IS. `?redirect=` was decoded once when it was read from the
+  // address; handing on the second decode broke what it carried: "black & decker" came back as "black", and "100% cotton"
+  // no longer decoded at all. The second decode is still what every check below looks at in the path, so an encoded
+  // "//host" or "/login" is refused as before.
+  const asIs = raw.startsWith("/");
+  if (asIs) value = `${value.split(/[?#]/)[0]}${/[?#].*$/s.exec(raw)?.[0] ?? ""}`;
   // Tab / newline / NUL and other C0 controls are STRIPPED by the URL parser
   // before a browser resolves a location, so `"/\t/evil.com"` becomes
   // `"//evil.com"` — a protocol-relative URL — after the prefix checks below
@@ -161,5 +167,5 @@ export const safeInternalRedirect = (raw: string | null | undefined): string | n
   if (/^[^?#]*:/.test(value)) return null;
   // Never loop a user back onto an auth screen.
   if (/^\/(login|signup|forgot-password|reset-password)\b/.test(value)) return null;
-  return value;
+  return asIs ? raw : value;
 };

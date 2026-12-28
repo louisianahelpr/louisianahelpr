@@ -15,6 +15,8 @@ export const enSignupWhy = {
   // Owner 11-21: a guest who filled a Declutter listing (src/lib/guestSellDraft.ts).
   "signup.sellSubtitle": "Your listing is saved in this browser. After you confirm your email, come back here and log in to post it.",
   "signup.saveItemSubtitle": "Sign up and we'll save it for you. We'll take you straight back to where you were.",
+  // DBR-10: a guest who tapped "Get an alert when one is listed" (guestAlert.ts).
+  "signup.alertSubtitle": "Sign up, confirm your email in this browser, and we'll bring you back to set your alert.",
   // FTU-1530: /become-a-helpr and /become-a-helper land on sign-up with reason=work (vercel.json), then on /browse.
   "signup.workSubtitle": "Sign up to apply for paid local jobs. Next, we'll show you open jobs near you.",
 } as const;

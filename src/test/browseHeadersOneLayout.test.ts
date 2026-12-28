@@ -1,5 +1,5 @@
 // @mutate src/components/sections/browseHeaderSpacing.ts | export const COMPACT_TOP_ROW = "app-top-bar flex items-center gap-1 pt-2 pb-0.5"; | export const COMPACT_TOP_ROW = "app-top-bar flex items-center gap-1 pt-2 pb-2";
-// @mutate src/components/declutter/DeclutterBrowseView.tsx | <div className={BROWSE_EMPTY_SLOT} data-browse-empty-slot=""> | <div data-browse-empty-slot="">
+// @mutate src/components/declutter/DeclutterBrowseEmpty.tsx | <div className={BROWSE_EMPTY_SLOT} data-browse-empty-slot=""> | <div data-browse-empty-slot="">
 /**
  * OWNER 11-12 (iPhone screenshots of Jobs and Declutter Browse, both empty):
  * 1. Both Browses have ONE layout: search + filter, tabs (no category chip row since owner 11-25: the categories are
@@ -19,7 +19,7 @@ const read = (f: string) => blankComments(readFileSync(resolve(__dirname, "../..
 
 describe("owner 11-12: Jobs and Declutter Browse share one layout", () => {
   it("both empty states sit in the shared slot and use the shared BrowseEmptyState", () => {
-    for (const f of ["src/components/dashboard/BrowseTasksFeed.tsx", "src/components/declutter/DeclutterBrowseView.tsx"]) {
+    for (const f of ["src/components/dashboard/BrowseTasksFeed.tsx", "src/components/declutter/DeclutterBrowseEmpty.tsx"]) {
       const s = read(f);
       expect({ f, slot: s.includes("<div className={BROWSE_EMPTY_SLOT} data-browse-empty-slot=\"\">") }).toEqual({ f, slot: true });
       expect({ f, shared: s.includes("<BrowseEmptyState") }).toEqual({ f, shared: true });

@@ -47,7 +47,7 @@ const BUYER_SCREENS = [
   "src/pages/u/PublicProfilePage.tsx",
   "src/pages/home/homeDashboard/ForSaleNearYou.tsx",
   "src/pages/search/SearchPage.tsx",
-  "src/components/declutter/DeclutterWantedViews.tsx", // DEC-415: the poster's Wanted card (replies and matches)
+  "src/components/declutter/WantedMatchLinks.tsx", // DEC-415: the poster's Wanted card, its matches (replies: oneItemTotalDollars)
 ];
 
 function tsxFiles(): string[] {

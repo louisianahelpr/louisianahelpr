@@ -31,6 +31,8 @@ const TITLES: Record<string, number> = {
   "src/components/declutter/SellingNowRow.tsx": 1,
   // The profile eyebrow beside Selling now (#61, 2026-10-28): same style as SellingNowRow.
   "src/components/declutter/DeclutterProfileSection.tsx": 1,
+  // DBR-12 (2026-12-27): the search words, for screen readers only (sr-only); the search box shows them.
+  "src/components/declutter/DeclutterResultsBar.tsx": 1,
 };
 
 describe("Declutter section headings are one size", () => {

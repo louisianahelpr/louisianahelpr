@@ -23,7 +23,7 @@
  * declutterOrderCardDuringRefund.test.tsx and declutterOfferActionsShared.test.ts).
  * @mutate src/components/declutter/DeclutterPorchPlaces.tsx | data-porch-one-address="">{free ? t("ppk.afterConfirm") : t("ppk.afterPay")}</p>} | data-porch-one-address="">{t("ppk.afterPay")}</p>}
  * @mutate src/components/declutter/DeclutterPayForSeller.tsx |                   free={itemsTotalCents === 0} forDelivery | forDelivery
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |           <HideSectionCreateFab />\n          <BrowseEmptyState |           <BrowseEmptyState
+ * @mutate src/components/declutter/DeclutterBrowseEmpty.tsx |       <HideSectionCreateFab />\n      <BrowseEmptyState |       <BrowseEmptyState
  * @mutate src/components/declutter/DeclutterFreeClaim.tsx | <span className="line-clamp-2 break-words text-ds-15 font-semibold" data-free-ask-title="" | <span className="block truncate text-ds-15 font-semibold" data-free-ask-title=""
  * @mutate src/pages/admin/preview/messagesPreviewSamples.ts |       declutter_my_order_talks: stage === "inbox" ? declutterOrderTalks(ago) : [], |       declutter_my_order_talks: [],
  * @mutate src/components/declutter/DeclutterOfferPanel.tsx |               aria-invalid={amount.trim() && offerProblem ? true : undefined} |               aria-invalid={undefined}
@@ -140,7 +140,7 @@ describe("Area 05 Mediums (source reads; the screens' own tests render them)", (
     expect([code("src/components/declutter/DeclutterTradeViews.tsx"), code("src/components/declutter/DeclutterPayForSeller.tsx")].join("\n")).toContain("free={itemsTotalCents === 0} forDelivery");
   });
   it("#9: Browse's no-results state hides the floating + Sell", () => {
-    expect([code("src/components/declutter/DeclutterBrowseView.tsx"), code("src/components/declutter/declutterBrowseParts.ts")].join("\n")).toMatch(/data-browse-empty-slot="">\s*(?:\{\s*\}\s*)?<HideSectionCreateFab \/>\s*<BrowseEmptyState/);
+    expect([code("src/components/declutter/DeclutterBrowseEmpty.tsx")].join("\n")).toMatch(/data-browse-empty-slot="">\s*(?:\{\s*\}\s*)?<HideSectionCreateFab \/>\s*<BrowseEmptyState/);
   });
   it("#10: a free ask's title wraps to two lines", () => {
     expect(code("src/components/declutter/DeclutterFreeClaim.tsx")).toContain('className="line-clamp-2 break-words text-ds-15 font-semibold" data-free-ask-title=""');

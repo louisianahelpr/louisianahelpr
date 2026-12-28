@@ -5,8 +5,8 @@
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | const listLoading = ((items.isLoading \|\| fullListWaiting) && (!preview \|\| others.length === 0)) \|\| photos.isLoading | const listLoading = items.isLoading \|\| photos.isLoading
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |   const previewFits = !!capped && origin.status !== "pending" && previewIsTopOfList(capped.near, from, defaultView); |   const previewFits = !!capped;
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |     queryFn: () => fetchPhotos(others.map((i) => i.id)),\n    enabled: others.length > 0,\n    placeholderData: keepPreviousData, |     queryFn: () => fetchPhotos(others.map((i) => i.id)),\n    enabled: others.length > 0,
- * @mutate src/components/declutter/useBrowseUrlSync.ts |       if (next.toString() !== params.toString()) setParams(next, { replace: true, preventScrollReset: true }); |
- * @mutate src/components/declutter/DeclutterBrowseView.tsx | whenAll={preview ? undefined : ( | whenAll={(
+ * @mutate src/components/declutter/useBrowseUrlSync.ts |       if (search !== params.toString()) setParams(new URLSearchParams(search), { replace: true, preventScrollReset: true, state: entryState.current }); |
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx | whenAll={preview \|\| restFailed ? undefined : ( | whenAll={(
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";

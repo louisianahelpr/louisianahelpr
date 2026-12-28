@@ -82,6 +82,7 @@ export const enSearch = {
   "srch.ss.emailBody": "At most one a day, when something new matches",
   "srch.ss.save": "Save search",
   "srch.ss.whichSection": "Which section",
+  "srch.ss.alreadyOff": "Its alerts are off. Turn them on in Saved searches.",
   "srch.ss.already": "You already saved this search",
   "srch.ss.findIt": "Find it in You › Settings › Saved searches.",
   "srch.ss.view": "View",

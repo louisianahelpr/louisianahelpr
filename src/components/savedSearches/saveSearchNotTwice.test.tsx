@@ -3,7 +3,7 @@
  * count toward the 10-search cap), and the "Save this search" pill didn't change after saving. Now the sheet checks
  * the member's saved searches first and says it's already saved instead of adding a copy, and the pill reads
  * "Search saved" (a link to the list) until the filters change.
- * @mutate src/components/savedSearches/SaveSearchSheet.tsx |     if (mine?.some((s) => sameSearch(s, d))) { |     if (false) {
+ * @mutate src/components/savedSearches/SaveSearchSheet.tsx |     if (same) { |     if (false) {
  * @mutate src/components/savedSearches/SaveSearchButton.tsx |   if (isSaved) { |   if (false) {
  * @mutate src/lib/savedSearches.ts |   return s.section === d.section && words(s.query) === words(d.query) |   return s.section === d.section
  */

@@ -20,7 +20,7 @@ import { hapticError } from "@/lib/haptics";
 import { geocodeJobAddress } from "@/lib/geocode";
 import { postPartialWords, rememberPostPartial } from "./postPartialProblems";
 import { recordJobActionForPermissionPrompt } from "@/hooks/useNotificationPermissionPrompt";
-import { buildJobInsertPayload } from "./jobSubmitHelpers";
+import { buildJobInsertPayload, type JobInsertPayload } from "./jobSubmitHelpers";
 import { hasUnfilledPlaceholders } from "@/lib/postingTemplates";
 import { isScheduleTooSoon } from "@/lib/jobExpiry";
 import { scheduleTooSoonCopy } from "@/lib/jobScheduleCopy";
@@ -425,14 +425,45 @@ export interface UseJobSubmitParams {
   maintenanceRequestId?: string | null;
   // Media upload callbacks
   /** Resolves to how many picked photos did not end up on the job (JOB-056); void from older callers. */
-  uploadAndAttachPhotos: (jobId: string) => Promise<number | void>;
-  uploadAndAttachScopeVideo: (jobId: string) => Promise<void>;
+  uploadAndAttachPhotos: (jobId: string, replace?: boolean) => Promise<number | void>;
+  uploadAndAttachScopeVideo: (jobId: string, replace?: boolean) => Promise<void>;
+  /** JPO-05: goes up when the poster changes the photos or the video (useJobMediaUpload). */
+  mediaRev?: number;
+  /** JPO-04: resolves once a kept post's photos are back in the form. */
+  mediaReady?: () => Promise<unknown>;
+  /** Review N9: the form is the kept draft brought back (absent: it may be). Only then does posting replace its unpaid job. */
+  holdsKeptDraft?: () => boolean;
   /** jobs_poster_fee is on for this poster (owner 2026-10-18); absent = off. */
   posterFeeOn?: boolean;
   /** JOB-096 follow-up: the checkout sheet closed on a job that is paid; show its payment-success page. */
   goToPaidJob?: (jobId: string) => void;
   /** IPH-01: the poster shut the payment page unpaid ("expired"), or the server could not be asked ("unknown"). */
   onLeftCheckout?: (outcome: "expired" | "unknown") => void;
+}
+
+/** One press of "Continue to secure checkout" and every retry of it. */
+interface PostAttempt {
+  key: string;
+  /** What was posted (postSignature). */
+  sig: string;
+  jobId: string | null;
+  /** The kept, unpaid job of an earlier visit (adoptUnpaidJob), not one posted by this form. */
+  kept?: boolean;
+  /** JPO-05: the media and pets its job already carries; null when they are not all there. */
+  mediaRev?: number | null;
+  petsKey?: string | null;
+}
+const petsKeyOf = (ids: string[] | undefined) => [...(ids ?? [])].sort().join(",");
+
+/**
+ * What makes two presses the same post. Left out: `expires_at` (floored to now + 1 hour, so for a job starting within
+ * the hour it differs on every press), the offer's end (now + the picked hours, which IS in it) and the parish (looked
+ * up from the ZIP a moment after it is typed; the ZIP is in it).
+ */
+function postSignature(payload: JobInsertPayload, more: { accessNotes: string; offerResponseHours: number | null }): string {
+  const { expires_at: _expires, direct_offer_expires_at: _offerEnds, parish: _parish, customer_id: _poster, ...fields } = payload as Record<string, unknown>;
+  void _expires; void _offerEnds; void _parish; void _poster;
+  return JSON.stringify({ ...fields, ...more });
 }
 
 /** The 30-second double-post guard's stamp (set after the insert). JOB-074: cleared when the poster backs out of checkout. */
@@ -656,9 +687,9 @@ export function useJobSubmit(params: UseJobSubmitParams) {
    * the job between presses it is a new attempt, and the old one's job, if it
    * landed, is cleaned up rather than left behind.
    */
-  const attemptRef = useRef<{ key: string; sig: string; jobId: string | null } | null>(null);
+  const attemptRef = useRef<PostAttempt | null>(null);
   /** JOB-096 review: the attempt last handed to checkout, put back in attemptRef when the poster comes back from it. */
-  const handedOffRef = useRef<{ key: string; sig: string; jobId: string | null } | null>(null);
+  const handedOffRef = useRef<PostAttempt | null>(null);
   const COOLDOWN_KEY = POST_JOB_COOLDOWN_KEY;
   const COOLDOWN_MS = 30_000; // 30 second cooldown
 
@@ -728,11 +759,8 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     setTimeout(() => scrollToField("start-time"), 60);
   };
 
-  const handleSubmit = async () => {
-    if (!requireOnline()) return;
-    const user = await runPreSubmitChecks();
-    if (!user) return;
-
+  /** The job row this form would post, and its signature (JPO-04: also taken when a kept post opens). */
+  const draftOfPost = (userId: string) => {
     // Q1461: the two notes are stored apart. Materials is public and rides on
     // the job row; Access & Parking (the `specialRequirements` field) is
     // private to the booked Helpr and is written to job_access_notes after
@@ -742,7 +770,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
 
     const buildPayload = () =>
       buildJobInsertPayload({
-        userId: user.id,
+        userId,
         // Always NULL. There are no business accounts: `businesses` and
         // `business_members` were dropped in migration 20260828011811, and the
         // jobs INSERT policy now requires `business_id IS NULL`. The column is
@@ -786,21 +814,80 @@ export function useJobSubmit(params: UseJobSubmitParams) {
         department: null,
       });
 
-    // `expires_at` is left out: it is floored to now + 1 hour, so for a job
-    // starting within the hour it differs on every press, and a retry would
-    // read as an edit and post a second job.
-    const { expires_at: _expiresAt, ...sigFields } = buildPayload();
-    void _expiresAt;
     // The access notes are not on the payload, but they are part of what was
     // posted: editing them between attempts is an edit.
-    const sig = JSON.stringify({ ...sigFields, accessNotes });
+    return { accessNotes, buildPayload, sig: () => postSignature(buildPayload(), { accessNotes, offerResponseHours: offerToHelperId ? offerResponseHours : null }) };
+  };
+
+  /**
+   * JPO-04 / JPO-19 / JPO-20: the kept, unpaid job this form was just filled from. Paying with nothing changed pays for
+   * THAT job, photos and Declutter items included; an edit posts it fresh, as any edited retry does.
+   */
+  const adoptUnpaidJob = (jobId: string) => {
+    attemptRef.current = { key: crypto.randomUUID(), sig: draftOfPost("").sig(), jobId, mediaRev: params.mediaRev ?? 0, petsKey: petsKeyOf(selectedPetIds), kept: true };
+    // Read again at the press, like any job handed to checkout before: it may have been paid meanwhile.
+    handedOffRef.current = attemptRef.current;
+  };
+
+  /** The form was emptied for another job: the kept one stays as it is, never replaced by this one. */
+  const forgetUnpaidJob = () => {
+    // Review F5: the key names the job the NEXT post replaces. Left behind, posting another job deleted the kept one.
+    const kept = attemptRef.current?.jobId;
+    if (kept && safeStorage.getItem(DRAFT_CHECKOUT_JOB_KEY) === kept) safeStorage.removeItem(DRAFT_CHECKOUT_JOB_KEY);
+    attemptRef.current = null;
+    handedOffRef.current = null;
+  };
+
+  /** Attaches the picked pets; false when that failed (reported). `replace` first takes off the ones there before. */
+  const attachPets = async (jobId: string, replace = false): Promise<boolean> => {
+    const ids = selectedPetIds ?? [];
+    if (replace) {
+      const { error } = await supabase.from("job_pets" as never).delete().eq("job_id", jobId);
+      if (error) {
+        report(error, { tags: { source: "useJobSubmit.detachPets" }, context: { job_id: jobId } });
+        return false;
+      }
+    }
+    if (ids.length === 0) return true;
+    const { error } = await supabase.from("job_pets" as never).insert(ids.map((petId) => ({ job_id: jobId, pet_id: petId })) as never);
+    if (error) {
+      report(error, { tags: { source: "useJobSubmit.attachPets" }, context: { job_id: jobId, pet_count: ids.length } });
+      return false;
+    }
+    return true;
+  };
+
+  /** Review F5: a job that turned out paid is done with. Left saved, its key sent every later post back to it. */
+  const forgetPaidJob = (jobId: string) => {
+    attemptRef.current = null;
+    handedOffRef.current = null;
+    if (safeStorage.getItem(DRAFT_CHECKOUT_JOB_KEY) === jobId) safeStorage.removeItem(DRAFT_CHECKOUT_JOB_KEY);
+  };
+
+  const handleSubmit = async () => {
+    if (!requireOnline()) return;
+    const user = await runPreSubmitChecks();
+    if (!user) return;
+    await params.mediaReady?.(); // JPO-04: never post while a kept post's photos are still on their way
+
+    const { accessNotes, buildPayload, sig: signature } = draftOfPost(user.id);
+    const sig = signature();
     const prior = attemptRef.current;
     // JOB-096 review: back from a checkout. Its job may have been paid since the sheet closed (the webhook can land
     // after the poster taps Done): ask again now, and a paid one goes to its payment-success page, never to a
     // second checkout or a second job.
-    if (prior?.jobId && prior === handedOffRef.current && (await leftCheckoutOutcome(prior.jobId)) === "paid") {
-      attemptRef.current = null;
-      handedOffRef.current = null;
+    const leftJob = prior?.jobId && prior === handedOffRef.current ? prior.jobId : null;
+    const left = leftJob ? await leftCheckoutOutcome(leftJob) : null;
+    // Review N11: a kept job came from an earlier visit, so its old payment page may be open somewhere, or paid with the
+    // word still on its way. With no answer, no second page is opened for it and no copy is posted beside it.
+    if (left === "unknown" && prior?.kept) {
+      toast.error(wordInLang("pjs.keptUnchecked", "We couldn't check whether you already paid, so we didn't open a new payment page. Try again in a moment."));
+      setSaving(false);
+      submittingRef.current = false;
+      return;
+    }
+    if (left === "paid" && prior?.jobId) {
+      forgetPaidJob(prior.jobId);
       setSaving(false);
       submittingRef.current = false;
       goToPaidJob(prior.jobId);
@@ -812,7 +899,19 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       // that cannot be deleted stays an unpaid draft in Post a Job) and start
       // a new attempt, rather than paying for the stale one.
       const staleId = prior.jobId ?? (await findJobByKey(user.id, prior.key));
-      if (staleId) await cleanupOrphanJob(staleId);
+      if (staleId && !(await cleanupOrphanJob(staleId, { keptIsExpected: true }))) {
+        // JPO-04: its payment page is still open (closing it failed, or it was opened again): close it, then remove it,
+        // so the edited post is never the second one the poster can pay for.
+        const closed = await expireCancelledCheckout(staleId);
+        if (closed === "paid" && (await priorDraftMoneyIsLive(staleId))) {
+          forgetPaidJob(staleId);
+          setSaving(false);
+          submittingRef.current = false;
+          goToPaidJob(staleId);
+          return;
+        }
+        if (closed === "expired") await cleanupOrphanJob(staleId);
+      }
       attemptRef.current = null;
       handedOffRef.current = null;
     }
@@ -823,7 +922,11 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       // left as a second job. cleanupOrphanJob keeps one that is funded or still has a live
       // checkout (it may be paid at any moment, and the poster's DELETE policy refuses it too);
       // that one stays until its checkout expires, and an unpaid job is never shown in Posts.
-      const priorDraftJob = safeStorage.getItem(DRAFT_CHECKOUT_JOB_KEY);
+      // Review N9: only the kept draft brought back replaces that job. Coming back later and picking a category for another
+      // one is a new job: the kept one stays (paid from its email link, or gone after its time), and only its key goes.
+      const savedKey = safeStorage.getItem(DRAFT_CHECKOUT_JOB_KEY);
+      const priorDraftJob = params.holdsKeptDraft?.() === false ? null : savedKey;
+      if (savedKey && !priorDraftJob) safeStorage.removeItem(DRAFT_CHECKOUT_JOB_KEY);
       let priorGone = !!priorDraftJob && (await cleanupOrphanJob(priorDraftJob, { keptIsExpected: true }));
       if (priorDraftJob && !priorGone) {
         // FTU-1700 (audit 12-03): kept because its Checkout Session is still open (the poster used Back on Stripe's
@@ -848,7 +951,7 @@ export function useJobSubmit(params: UseJobSubmitParams) {
         if (closed === "expired") priorGone = await cleanupOrphanJob(priorDraftJob, { keptIsExpected: true });
       }
       if (priorDraftJob && priorGone) safeStorage.removeItem(DRAFT_CHECKOUT_JOB_KEY);
-      attemptRef.current = { key: crypto.randomUUID(), sig, jobId: null };
+      attemptRef.current = { key: crypto.randomUUID(), sig, jobId: null, mediaRev: params.mediaRev ?? 0, petsKey: petsKeyOf(selectedPetIds) };
     }
     const attempt = attemptRef.current;
 
@@ -900,6 +1003,18 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       // answers yes when the job is already linked to this order, whatever
       // the job's payment state since; best effort, as on the first post.
       if (declutterOrderId) await linkSetupJobOrTell(declutterOrderId, attempt.jobId);
+      // JPO-05: what was added or taken off since the last try goes on the job before it is paid for. Review shows it,
+      // and this used to go straight to the payment page without it.
+      if (attempt.mediaRev !== (params.mediaRev ?? 0)) {
+        const missing = await uploadAndAttachPhotos(attempt.jobId, true);
+        await uploadAndAttachScopeVideo(attempt.jobId, true);
+        if (missing) rememberPostPartial(attempt.jobId, "photos");
+        attempt.mediaRev = missing ? null : params.mediaRev ?? 0;
+      }
+      if (attempt.petsKey !== petsKeyOf(selectedPetIds)) {
+        if (await attachPets(attempt.jobId, true)) attempt.petsKey = petsKeyOf(selectedPetIds);
+        else rememberPostPartial(attempt.jobId, "pets");
+      }
       safeStorage.setItem(COOLDOWN_KEY, Date.now().toString());
       await startPayment(attempt.jobId, Promise.resolve());
       return;
@@ -1029,16 +1144,8 @@ export function useJobSubmit(params: UseJobSubmitParams) {
        far worse outcome than a poster re-attaching from Edit. Reported so a
        systematic failure is visible rather than silent. */
     if (selectedPetIds && selectedPetIds.length > 0) {
-      const { error: petErr } = await supabase
-        .from("job_pets" as never)
-        .insert(
-          selectedPetIds.map((petId) => ({ job_id: jobData.id, pet_id: petId })) as never,
-        );
-      if (petErr) {
-        report(petErr, {
-          tags: { source: "useJobSubmit.attachPets" },
-          context: { job_id: jobData.id, pet_count: selectedPetIds.length },
-        });
+      if (!(await attachPets(jobData.id))) {
+        attempt.petsKey = null;
         // JOB-055: Edit has no pets field, so point at a path that exists.
         toast.error(wordInLang("pjs.petsNotAttached", "Your job posted, but the pet details didn’t attach"), {
           description: postPartialWords("pets"),
@@ -1141,7 +1248,10 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     }
 
     const photosMissing = await uploadAndAttachPhotos(jobData.id);
-    if (typeof photosMissing === "number" && photosMissing > 0) rememberPostPartial(jobData.id, "photos");
+    if (typeof photosMissing === "number" && photosMissing > 0) {
+      rememberPostPartial(jobData.id, "photos");
+      attempt.mediaRev = null;
+    }
     await uploadAndAttachScopeVideo(jobData.id);
     // JOB-076: the success haptic and the first-post confetti wait for PaymentSuccess, once the money is held.
 
@@ -1410,5 +1520,5 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     }
   };
 
-  return { handleReview, handleSubmit, paymentPageOpened };
+  return { handleReview, handleSubmit, paymentPageOpened, adoptUnpaidJob, forgetUnpaidJob };
 }

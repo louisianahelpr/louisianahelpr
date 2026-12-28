@@ -15,8 +15,8 @@
  * @mutate supabase/functions/_shared/notification-templates.ts |   return `/jobs/${f.job.id}`; |   return `/jobs?job=${f.job.id}`;
  * @mutate supabase/functions/_shared/notification-templates.ts | Next: find another job in Browse.`, | Next: find another job in Find work.`,
  * @mutate supabase/migrations/20261221202002_series_offer_candidates.sql | on the job''s card in Working. | from My Jobs.
- * @mutate supabase/migrations/20261101180708_direct_offer_notice_next_step.sql |       '/jobs/' \|\| NEW.id::text, |       '/jobs?job=' \|\| NEW.id::text,
- * @mutate supabase/migrations/20261101180708_direct_offer_notice_next_step.sql | offered you "' \|\| NEW.title \|\| '". Next: accept' | offered you a job: "' \|\| NEW.title \|\| '" for $' \|\| NEW.budget \|\| '. Next: accept'
+ * @mutate supabase/migrations/20261228084542_hire_any_day_of_the_window_and_edit_notices.sql |       '/jobs/' \|\| NEW.id::text, |       '/jobs?job=' \|\| NEW.id::text,
+ * @mutate supabase/migrations/20261228084542_hire_any_day_of_the_window_and_edit_notices.sql | offered you "' \|\| NEW.title \|\| '". Next: accept' | offered you a job: "' \|\| NEW.title \|\| '" for $' \|\| NEW.budget \|\| '. Next: accept'
  *
  * The direct offer (SQL, notify_helper_on_direct_offer) is proved in
  * src/test/pglite/directOfferNoticeNextStep.pglite.mjs; this reads its NEWEST definition.

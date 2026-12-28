@@ -1,25 +1,25 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1461,
-    "files": 448,
-    "rendering": 1392,
+    "calls": 1467,
+    "files": 449,
+    "rendering": 1398,
     "suppressedByPolicy": 69,
     "byKind": {
       "confirmConsequential": 67,
       "errorToast": 13,
       "successToast": 8,
-      "toast": 335,
-      "toast.error": 928,
+      "toast": 337,
+      "toast.error": 932,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 78,
       "toast.warning": 30
     },
     "copyPiecesByForm": {
-      "literal": 272,
+      "literal": 266,
       "template": 66,
-      "dynamic": 1184,
+      "dynamic": 1196,
       "jsx": 1
     }
   },
@@ -15077,7 +15077,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 156,
+      "line": 158,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -15087,7 +15087,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 161,
+      "line": 163,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -15097,7 +15097,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 166,
+      "line": 168,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -15107,7 +15107,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 409,
+      "line": 428,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15117,7 +15117,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 416,
+      "line": 435,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -15127,7 +15127,60 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 424,
+      "line": 442,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"jh.offer.dayChanged\", \"The day changed, please look again.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(english, vars)",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? fill(english, vars) : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(english, vars)",
+                "from": "src/lib/i18n/language.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
+      "line": 449,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15137,7 +15190,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 435,
+      "line": 460,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15147,7 +15200,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 441,
+      "line": 466,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15157,7 +15210,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 445,
+      "line": 470,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -15167,7 +15220,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 476,
+      "line": 501,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -15177,7 +15230,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 565,
+      "line": 590,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15187,7 +15240,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 576,
+      "line": 601,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15197,7 +15250,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 582,
+      "line": 607,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15207,7 +15260,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 591,
+      "line": 616,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -15217,7 +15270,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 595,
+      "line": 620,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -15227,7 +15280,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 628,
+      "line": 653,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15237,7 +15290,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 635,
+      "line": 660,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -15247,7 +15300,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 648,
+      "line": 673,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -15257,7 +15310,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 663,
+      "line": 688,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -15267,7 +15320,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 671,
+      "line": 696,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -15277,7 +15330,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 695,
+      "line": 720,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -16276,7 +16329,7 @@
     },
     {
       "file": "src/components/postjob/AiJobBuilder.tsx",
-      "line": 84,
+      "line": 88,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16286,7 +16339,7 @@
     },
     {
       "file": "src/components/postjob/AiJobBuilder.tsx",
-      "line": 88,
+      "line": 92,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16339,7 +16392,7 @@
     },
     {
       "file": "src/components/postjob/AiJobBuilder.tsx",
-      "line": 118,
+      "line": 122,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16392,7 +16445,7 @@
     },
     {
       "file": "src/components/postjob/AiJobBuilder.tsx",
-      "line": 130,
+      "line": 134,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16402,7 +16455,7 @@
     },
     {
       "file": "src/components/postjob/AiJobBuilder.tsx",
-      "line": 131,
+      "line": 135,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16412,29 +16465,29 @@
     },
     {
       "file": "src/components/postjob/CurrentLocationPill.tsx",
-      "line": 223,
+      "line": 226,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Location isn’t supported on this device."
+        "form": "dynamic",
+        "text": "tr(\"pjm.loc.unsupported\")"
       },
       "renders": true
     },
     {
       "file": "src/components/postjob/CurrentLocationPill.tsx",
-      "line": 255,
+      "line": 258,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "denied ? \"Location access is off. Turn it on in Settings, or type the address instead.\" : \"Couldn’t get your location. Try again or type it in.\"",
+        "text": "denied ? tr(\"pjm.loc.off\") : tr(\"pjm.loc.failed\")",
         "branches": [
           {
-            "form": "literal",
-            "text": "Location access is off. Turn it on in Settings, or type the address instead."
+            "form": "dynamic",
+            "text": "tr(\"pjm.loc.off\")"
           },
           {
-            "form": "literal",
-            "text": "Couldn’t get your location. Try again or type it in."
+            "form": "dynamic",
+            "text": "tr(\"pjm.loc.failed\")"
           }
         ]
       },
@@ -16442,21 +16495,21 @@
     },
     {
       "file": "src/components/postjob/CurrentLocationPill.tsx",
-      "line": 274,
+      "line": 277,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Couldn’t resolve your address. Try typing it instead."
+        "form": "dynamic",
+        "text": "tr(\"pjm.loc.noAddress\")"
       },
       "renders": true
     },
     {
       "file": "src/components/postjob/CurrentLocationPill.tsx",
-      "line": 282,
+      "line": 285,
       "kind": "toast.error",
       "title": {
-        "form": "literal",
-        "text": "Louisiana Helpr is available in Louisiana only."
+        "form": "dynamic",
+        "text": "tr(\"pjm.loc.laOnly\")"
       },
       "renders": true
     },
@@ -18267,17 +18320,60 @@
     },
     {
       "file": "src/components/quotes/MyQuoteCard.tsx",
-      "line": 26,
+      "line": 27,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Quote withdrawn"
+        "form": "dynamic",
+        "text": "wordInLang(\"qt.my.withdrawn\", \"Quote withdrawn\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(english, vars)",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? fill(english, vars) : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(english, vars)",
+                "from": "src/lib/i18n/language.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/quotes/MyQuoteCard.tsx",
-      "line": 29,
+      "line": 30,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18287,7 +18383,7 @@
     },
     {
       "file": "src/components/quotes/PostJobQuoteChoice.tsx",
-      "line": 237,
+      "line": 257,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18297,21 +18393,107 @@
     },
     {
       "file": "src/components/quotes/PostJobQuoteChoice.tsx",
-      "line": 239,
+      "line": 259,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Your request is up"
+        "form": "dynamic",
+        "text": "wordInLang(\"qt.ask.up\", \"Your request is up\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(english, vars)",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? fill(english, vars) : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(english, vars)",
+                "from": "src/lib/i18n/language.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "description": {
-        "form": "literal",
-        "text": "We'll let you know when quotes come in."
+        "form": "dynamic",
+        "text": "wordInLang(\"qt.ask.upBody\", \"We'll let you know when quotes come in.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(english, vars)",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? fill(english, vars) : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(english, vars)",
+                "from": "src/lib/i18n/language.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/quotes/PostJobQuoteChoice.tsx",
-      "line": 243,
+      "line": 263,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -18321,27 +18503,156 @@
     },
     {
       "file": "src/components/quotes/QuoteAnswerControls.tsx",
-      "line": 85,
+      "line": 89,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "out === \"accepted\" ? \"Quote accepted\" : out === \"declined\" ? \"Quote declined\" : \"Counter-offer sent\"",
+        "text": "out === \"accepted\" ? wordInLang(\"qt.an.accepted\", \"Quote accepted\") : out === \"declined\" ? wordInLang(\"qt.an.declined\", \"Quote declined\") : wordInLang(\"qt.an.countered\", \"Counter-offer sent\")",
         "branches": [
           {
-            "form": "literal",
-            "text": "Quote accepted"
+            "form": "dynamic",
+            "text": "wordInLang(\"qt.an.accepted\", \"Quote accepted\")",
+            "from": "src/lib/i18n/inLang.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(english, vars)",
+                "from": "src/lib/i18n/language.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "w === key ? fill(english, vars) : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "fill(english, vars)",
+                    "from": "src/lib/i18n/language.ts",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "s"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                      }
+                    ]
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
           },
           {
             "form": "dynamic",
-            "text": "out === \"declined\" ? \"Quote declined\" : \"Counter-offer sent\"",
+            "text": "out === \"declined\" ? wordInLang(\"qt.an.declined\", \"Quote declined\") : wordInLang(\"qt.an.countered\", \"Counter-offer sent\")",
             "branches": [
               {
-                "form": "literal",
-                "text": "Quote declined"
+                "form": "dynamic",
+                "text": "wordInLang(\"qt.an.declined\", \"Quote declined\")",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "fill(english, vars)",
+                    "from": "src/lib/i18n/language.ts",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "s"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                      }
+                    ]
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? fill(english, vars) : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "fill(english, vars)",
+                        "from": "src/lib/i18n/language.ts",
+                        "branches": [
+                          {
+                            "form": "dynamic",
+                            "text": "s"
+                          },
+                          {
+                            "form": "dynamic",
+                            "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                          }
+                        ]
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
               },
               {
-                "form": "literal",
-                "text": "Counter-offer sent"
+                "form": "dynamic",
+                "text": "wordInLang(\"qt.an.countered\", \"Counter-offer sent\")",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "fill(english, vars)",
+                    "from": "src/lib/i18n/language.ts",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "s"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                      }
+                    ]
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? fill(english, vars) : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "fill(english, vars)",
+                        "from": "src/lib/i18n/language.ts",
+                        "branches": [
+                          {
+                            "form": "dynamic",
+                            "text": "s"
+                          },
+                          {
+                            "form": "dynamic",
+                            "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                          }
+                        ]
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -18351,7 +18662,7 @@
     },
     {
       "file": "src/components/quotes/QuoteAnswerControls.tsx",
-      "line": 93,
+      "line": 97,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -27867,6 +28178,36 @@
       "renders": true
     },
     {
+      "file": "src/pages/post-job/KeptPostNotes.tsx",
+      "line": 71,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"postJob.kept.backFailed\")"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/KeptPostNotes.tsx",
+      "line": 74,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "t(n === 1 ? \"postJob.kept.backOne\" : \"postJob.kept.backMany\")"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/KeptPostNotes.tsx",
+      "line": 78,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"postJob.kept.backFailed\")"
+      },
+      "renders": true
+    },
+    {
       "file": "src/pages/post-job/useHaulAwayPrefill.ts",
       "line": 85,
       "kind": "toast.error",
@@ -28111,60 +28452,7 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 335,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "wordInLang(\"pjs.rebookLoadFailed\", \"Couldn’t load your last job. Fill in the details yourself.\")",
-        "from": "src/lib/i18n/inLang.ts",
-        "branches": [
-          {
-            "form": "dynamic",
-            "text": "fill(english, vars)",
-            "from": "src/lib/i18n/language.ts",
-            "branches": [
-              {
-                "form": "dynamic",
-                "text": "s"
-              },
-              {
-                "form": "dynamic",
-                "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
-              }
-            ]
-          },
-          {
-            "form": "dynamic",
-            "text": "w === key ? fill(english, vars) : w",
-            "branches": [
-              {
-                "form": "dynamic",
-                "text": "fill(english, vars)",
-                "from": "src/lib/i18n/language.ts",
-                "branches": [
-                  {
-                    "form": "dynamic",
-                    "text": "s"
-                  },
-                  {
-                    "form": "dynamic",
-                    "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
-                  }
-                ]
-              },
-              {
-                "form": "dynamic",
-                "text": "w"
-              }
-            ]
-          }
-        ]
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 419,
+      "line": 489,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -28217,7 +28505,7 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 423,
+      "line": 493,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -28227,7 +28515,7 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 444,
+      "line": 515,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -28280,7 +28568,7 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 464,
+      "line": 535,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -28290,7 +28578,7 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 477,
+      "line": 549,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -28343,7 +28631,7 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 546,
+      "line": 621,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -28396,7 +28684,7 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 551,
+      "line": 626,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -28406,7 +28694,7 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 555,
+      "line": 631,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -28416,7 +28704,7 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 575,
+      "line": 651,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -28469,7 +28757,7 @@
     },
     {
       "file": "src/pages/post-job/useJobFormEffects.ts",
-      "line": 662,
+      "line": 738,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -28522,7 +28810,17 @@
     },
     {
       "file": "src/pages/post-job/useJobMediaUpload.ts",
-      "line": 52,
+      "line": 53,
+      "kind": "toast.error",
+      "title": {
+        "form": "literal",
+        "text": "A photo or video you removed is still on the job. You can remove it from the job page."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobMediaUpload.ts",
+      "line": 96,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -28532,7 +28830,7 @@
     },
     {
       "file": "src/pages/post-job/useJobMediaUpload.ts",
-      "line": 84,
+      "line": 133,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -28542,7 +28840,7 @@
     },
     {
       "file": "src/pages/post-job/useJobMediaUpload.ts",
-      "line": 92,
+      "line": 141,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -28552,7 +28850,7 @@
     },
     {
       "file": "src/pages/post-job/useJobMediaUpload.ts",
-      "line": 99,
+      "line": 148,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -28572,7 +28870,7 @@
     },
     {
       "file": "src/pages/post-job/useJobMediaUpload.ts",
-      "line": 232,
+      "line": 327,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -28582,7 +28880,7 @@
     },
     {
       "file": "src/pages/post-job/useJobMediaUpload.ts",
-      "line": 267,
+      "line": 366,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -28592,7 +28890,7 @@
     },
     {
       "file": "src/pages/post-job/useJobMediaUpload.ts",
-      "line": 289,
+      "line": 388,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -28759,7 +29057,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 499,
+      "line": 530,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -28812,7 +29110,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 506,
+      "line": 537,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -28865,7 +29163,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 515,
+      "line": 546,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -28875,7 +29173,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 517,
+      "line": 548,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -28928,7 +29226,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 521,
+      "line": 552,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -28981,7 +29279,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 527,
+      "line": 558,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -28991,7 +29289,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 529,
+      "line": 560,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -29044,7 +29342,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 530,
+      "line": 561,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -29097,7 +29395,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 534,
+      "line": 565,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -29150,7 +29448,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 535,
+      "line": 566,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -29203,7 +29501,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 536,
+      "line": 567,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -29256,7 +29554,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 537,
+      "line": 568,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -29309,7 +29607,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 540,
+      "line": 571,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -29370,7 +29668,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 541,
+      "line": 572,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -29423,7 +29721,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 546,
+      "line": 577,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -29476,7 +29774,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 547,
+      "line": 578,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -29529,7 +29827,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 557,
+      "line": 588,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -29589,7 +29887,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 569,
+      "line": 600,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -29602,7 +29900,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 574,
+      "line": 605,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -29655,7 +29953,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 575,
+      "line": 606,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -29708,7 +30006,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 579,
+      "line": 610,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -29718,7 +30016,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 581,
+      "line": 612,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -29771,7 +30069,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 585,
+      "line": 616,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -29824,7 +30122,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 592,
+      "line": 623,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -29877,7 +30175,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 684,
+      "line": 715,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -29930,7 +30228,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 693,
+      "line": 724,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -29983,7 +30281,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 709,
+      "line": 740,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -30036,7 +30334,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 715,
+      "line": 746,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -30089,7 +30387,60 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 889,
+      "line": 884,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.keptUnchecked\", \"We couldn't check whether you already paid, so we didn't open a new payment page. Try again in a moment.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(english, vars)",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? fill(english, vars) : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(english, vars)",
+                "from": "src/lib/i18n/language.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/useJobSubmit.ts",
+      "line": 992,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -30105,7 +30456,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 956,
+      "line": 1071,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -30268,7 +30619,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 1018,
+      "line": 1133,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -30325,7 +30676,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 1043,
+      "line": 1150,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -30432,7 +30783,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 1078,
+      "line": 1185,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -30448,7 +30799,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 1104,
+      "line": 1211,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -30548,7 +30899,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 1294,
+      "line": 1404,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -30617,7 +30968,7 @@
     },
     {
       "file": "src/pages/post-job/useJobSubmit.ts",
-      "line": 1403,
+      "line": 1513,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -30670,7 +31021,7 @@
     },
     {
       "file": "src/pages/post-job/usePostJobForm.ts",
-      "line": 64,
+      "line": 68,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -30680,7 +31031,60 @@
     },
     {
       "file": "src/pages/post-job/usePostJobForm.ts",
-      "line": 912,
+      "line": 437,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.alreadyPosted\", \"That job is already posted. Here it is.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(english, vars)",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? fill(english, vars) : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(english, vars)",
+                "from": "src/lib/i18n/language.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/post-job/usePostJobForm.ts",
+      "line": 1036,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -30854,7 +31258,7 @@
     },
     {
       "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 272,
+      "line": 265,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -30864,7 +31268,7 @@
     },
     {
       "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 275,
+      "line": 268,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -30874,7 +31278,7 @@
     },
     {
       "file": "src/pages/posts/EditJobDialog.tsx",
-      "line": 285,
+      "line": 278,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -33594,7 +33998,7 @@
     },
     {
       "file": "src/pages/quotes/QuoteRequestPage.tsx",
-      "line": 145,
+      "line": 158,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -33604,7 +34008,7 @@
     },
     {
       "file": "src/pages/quotes/QuoteRequestPage.tsx",
-      "line": 222,
+      "line": 257,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -33614,7 +34018,7 @@
     },
     {
       "file": "src/pages/quotes/QuoteRequestPage.tsx",
-      "line": 226,
+      "line": 261,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -33624,17 +34028,60 @@
     },
     {
       "file": "src/pages/quotes/QuoteRequestPage.tsx",
-      "line": 231,
+      "line": 266,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Request cancelled"
+        "form": "dynamic",
+        "text": "wordInLang(\"qt.cancelled\", \"Request cancelled\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(english, vars)",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? fill(english, vars) : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(english, vars)",
+                "from": "src/lib/i18n/language.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/pages/quotes/QuoteRequestPage.tsx",
-      "line": 234,
+      "line": 269,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

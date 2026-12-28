@@ -54,13 +54,15 @@ export function finishSchedule(row: FinishScheduleRow): FinishSchedule {
 
 /**
  * Once the finish link's job has loaded, open Review the way When and where's Continue does (`open` runs
- * handleReview, so a day that has passed stops on When and where with its own message). Once only.
+ * handleReview, so a day that has passed stops on When and where with its own message).
+ * Review N11: once for each job a link loads, not once per open form. `loads` counts them. A second link in a form still
+ * open filled it in but never named its job as the one to pay for, so paying posted, and charged for, a copy.
  */
-export function useOpenReviewWhenFinishLoaded(loaded: boolean, open: () => void): void {
-  const done = useRef(false);
+export function useOpenReviewWhenFinishLoaded(loads: number, open: () => void): void {
+  const done = useRef(0);
   useEffect(() => {
-    if (done.current || !loaded) return;
-    done.current = true;
+    if (done.current === loads) return;
+    done.current = loads;
     open();
-  }, [loaded, open]);
+  }, [loads, open]);
 }

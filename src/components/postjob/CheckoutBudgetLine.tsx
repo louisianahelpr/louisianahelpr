@@ -17,8 +17,10 @@ import { useLanguage } from "@/lib/i18n/language";
  */
 export function CheckoutBudgetLine({
   budgetNum, totalWithTax, hasGift, giftAppliedAmount, isUrgent, urgentFeeNum, onboardingFeeAmount, visitCount = 1, crewSize = 1,
-  taxable = false, visitTotal,
+  taxable = false, visitTotal, crewBonus = 0,
 }: {
+  /** JPO-27: the urgent bonus in dollars, which a crew shares like the price (0 when off). */
+  crewBonus?: number;
   budgetNum: number;
   totalWithTax: number;
   hasGift: boolean;
@@ -38,7 +40,10 @@ export function CheckoutBudgetLine({
   const { t: tr } = useLanguage();
   const series = visitCount > 1;
   const crew = crewSize > 1;
-  const crewShare = crew ? allocateCents(Math.round(budgetNum * 100), crewSize, crewSize - 1) / 100 : 0;
+  // JPO-27: each Helpr's share is of the price AND the urgent bonus, split the way process-scheduled-payouts splits them
+  // (each its own largest remainder). "$26.66 each" of an $80 job left out the $15 they also share.
+  const shareOf = (dollars: number) => allocateCents(Math.round(dollars * 100), crewSize, crewSize - 1);
+  const crewShare = crew ? (shareOf(budgetNum) + shareOf(crewBonus)) / 100 : 0;
   const crewLine = crew && budgetNum > 0 ? (
     <p className="text-ds-12 mt-0.5" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
       {tr("postJob.co.crewEach", { n: crewSize, amount: formatPriceExact(crewShare) })}

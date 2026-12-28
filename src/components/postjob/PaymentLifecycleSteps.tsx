@@ -7,6 +7,7 @@ import { earlyAccessDelayMs } from "@/lib/earlyAccess";
 import { useMembershipsOn } from "@/hooks/useMembershipsOn";
 import { assertNeverSafe } from "@/lib/assertNever";
 import type { JobStatus } from "@/lib/statusLabels";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** Extracted from PaymentSuccess (component-size ratchet, 2026-10-05); unchanged markup. */
 // Visual lifecycle preview — replaces the dense paragraph that used to
@@ -14,13 +15,13 @@ import type { JobStatus } from "@/lib/statusLabels";
 // machine: open → accepted → in_progress → completed) but presents it
 // as scannable steps so customers know what to expect next.
 /** What each lifecycle point means, for the line under the one tracker (Posted, Hired, Working, Done). */
-const STEP_CAPTIONS = [
+const stepCaptions = () => [
   "",
-  "You review applicants and pick one.",
-  "Your Helpr arrives and gets to work.",
+  wordInLang("pd.s.pick", "You review applicants and pick one."),
+  wordInLang("pd.s.work", "Your Helpr arrives and gets to work."),
   // JOB-124: money moves only after the poster approves, and the payout goes out days later (escrowTiming.ts).
-  `You approve the work, and your Helpr is paid ${STANDARD_PAYOUT_DAYS_AFTER_APPROVAL} days later.`,
-] as const;
+  wordInLang("pd.s.approve", "You approve the work, and your Helpr is paid {days} days later.", { days: STANDARD_PAYOUT_DAYS_AFTER_APPROVAL }),
+];
 
 /**
  * The Posted caption: how long the longest-waiting Helpr (no membership) waits, from the
@@ -29,7 +30,9 @@ const STEP_CAPTIONS = [
  * page promised "within 20 min" while members saw the job at once).
  */
 function liveNowCaption(delayMinutes: number): string {
-  return delayMinutes > 0 ? `Live now. Nearby Helprs see it within ${delayMinutes} min.` : "Live now. Nearby Helprs can see it.";
+  return delayMinutes > 0
+    ? wordInLang("pd.s.liveIn", "Live now. Nearby Helprs see it within {min} min.", { min: delayMinutes })
+    : wordInLang("pd.s.live", "Live now. Nearby Helprs can see it.");
 }
 
 /** Posted · Hired · Working · Done on the one 8-step tracker: Posted, Hired, Working, all done. */
@@ -82,7 +85,7 @@ export function PaymentLifecycleSteps({ current = 0, directOffer = false }: { cu
   const at = Math.min(3, Math.max(0, current));
   return (
     <div className="mt-3">
-      <JobProgress progress={{ stage: STAGE_OF[at], waitingOnYou: false, tone: "progress", word: "", next: at === 0 ? (directOffer ? DIRECT_OFFER_CAPTION : liveNowCaption(delayMinutes)) : STEP_CAPTIONS[at], held: false }} />
+      <JobProgress progress={{ stage: STAGE_OF[at], waitingOnYou: false, tone: "progress", word: "", next: at === 0 ? (directOffer ? wordInLang("pd.s.offered", DIRECT_OFFER_CAPTION) : liveNowCaption(delayMinutes)) : stepCaptions()[at], held: false }} />
     </div>
   );
 }

@@ -3,7 +3,7 @@ import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { refuseUnconfirmedEmail } from "../_shared/requireConfirmedEmail.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.99.0";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
-import { JOB_DAYS, keepStatedFacts, sanitizeJob } from "./sanitize.ts";
+import { JOB_DAYS, REPEAT_DAYS, keepStatedFacts, sanitizeJob } from "./sanitize.ts";
 import { fetchWithRetry } from "./retry.ts";
 import { claudeFetch, claudeJson } from "../_shared/claudeMessages.ts";
 import { readJobPhoto } from "./photo.ts";
@@ -28,6 +28,8 @@ const JOB_POSTING_SCHEMA = {
     helpers_needed: { type: "number", description: "Number of helprs needed if group job" },
     preferred_day: { type: "string", enum: [...JOB_DAYS, "none"], description: "The day the person asked for, or none" },
     start_time: { type: "string", description: "The start time the person asked for, 24-hour HH:MM, or empty" },
+    repeat_days: { type: "array", items: { type: "string", enum: [...REPEAT_DAYS] }, description: "The weekdays the job repeats on every week, only when the person asked for a weekly job; else an empty list" },
+    repeat_weeks: { type: "number", description: "For how many weeks it repeats, only when the person said" },
   },
   required: ["title", "description", "category", "estimated_hours", "budget_min", "budget_max"],
   additionalProperties: false,
@@ -178,6 +180,9 @@ to exactly that number; never raise or lower it. If they name a day, set
 preferred_day to it (a weekday, today or tomorrow); if they name a start time, set
 start_time to it in 24-hour HH:MM ("Saturday morning around 9" is saturday and
 09:00). If they name neither, use "none" and an empty start_time; never invent one.
+If they ask for the job every week ("every Tuesday for 6 weeks"), set repeat_days to
+those weekdays and repeat_weeks to the number of weeks they said. Leave repeat_days
+empty for a one-time job, every other week or monthly.
 
 Given a brief description of what the user needs help with (and, when one is attached, a photo of the job: describe only what the photo actually shows and never guess at anything it does not), generate a complete job posting with:
 1. A clear, concise title (target 24 chars or fewer — the form's title field hard-caps at exactly 32 and rejects anything longer, so aim well under the cap rather than skimming it)

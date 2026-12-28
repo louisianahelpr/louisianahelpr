@@ -59,7 +59,7 @@ function SendQuoteForm({ requestId, userId }: { requestId: string; userId: strin
 
   const send = useMutation({
     mutationFn: () =>
-      submitJobQuote({ requestId, priceDollars: dollarsTyped ?? 0, note: note.trim(), when: dayTimeLabel(other?.date || request?.date_needed, jobStartTimeLabel(other?.time ?? request?.start_time)), other, photoPaths: photos }),
+      submitJobQuote({ requestId, priceDollars: dollarsTyped ?? 0, note: note.trim(), when: dayTimeLabel(other?.date || request?.date_needed, jobStartTimeLabel(other?.time ?? request?.start_time), "en"), other, photoPaths: photos }),
     onSuccess: () => {
       toast("Quote sent", { description: "We'll let you know when they answer." });
       void qc.invalidateQueries({ queryKey: ["quotes"] });

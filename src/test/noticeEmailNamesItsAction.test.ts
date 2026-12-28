@@ -48,6 +48,10 @@ describe("the notice email names its action and signs off as Louisiana Helpr (AU
     // Shops emails (shops audit 11-08 #7)
     ["/shops/orders", "See your order"],
     ["/shops/dashboard", "See your shop's orders"],
+    // MNO-19
+    ["/post-job?finish=abc", "Finish posting"],
+    ["/post-job?resume=draft", "Finish posting"],
+    ["/post-job?rebook=abc", "Post it again"],
     [null, "Open Louisiana Helpr"],
     ["/home", "Open Louisiana Helpr"],
   ];

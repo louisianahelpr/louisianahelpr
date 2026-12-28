@@ -32,14 +32,14 @@ export function OpenQuoteRequestRow({ r }: { r: OpenQuoteRequest }) {
       <div className="mt-3">
         {quoted ? (
           <p className="text-sm font-medium text-foreground">
-            You sent a quote.{" "}
+            {wordInLang("qt.row.sent", "You sent a quote.")}{" "}
             <Link to={QUOTE_HOMES.myQuotes} className="underline underline-offset-2">
-              See it in my Jobs
+              {wordInLang("qt.row.see", "See it in my Jobs")}
             </Link>
           </p>
         ) : (
           <Button asChild size="sm">
-            <Link to={`/quotes/send/${r.id}`}>Send a quote</Link>
+            <Link to={`/quotes/send/${r.id}`}>{wordInLang("qt.row.send", "Send a quote")}</Link>
           </Button>
         )}
       </div>

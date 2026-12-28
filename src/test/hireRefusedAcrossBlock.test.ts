@@ -78,6 +78,18 @@ const CANCEL_HOLD_HIRES: Record<string, string> = {
 };
 
 /**
+ * Offers made by a TRIGGER on the money write, where a RAISE would undo the payment: a blocked pair is skipped (no
+ * application, no seat) BEFORE the first hiring write, never refused with an error. Two-way with the inventory.
+ */
+// @two-way src/test/hireRefusedAcrossBlock.test.ts:a SKIPS_BLOCKED_PAIR entry no longer matches HIRE_WRITE
+const SKIPS_BLOCKED_PAIR: Record<string, string> = {
+  // 20261228081332 (JPO-16): a paid crew job's direct offer becomes one unanswered seat; a blocked pair gets no seat and
+  // the poster is told, in the same words as any other reason, that the Helpr can't take it. Behaviour:
+  // src/test/pglite/crewDirectOffer.pglite.mjs.
+  jobs_crew_offer_takes_a_spot: "an offered crew seat; a blocked pair is skipped",
+};
+
+/**
  * Functions whose body matches HIRE_WRITE but hire nobody, with why. Two-way:
  * each must still match (else it is stale here).
  */
@@ -143,6 +155,7 @@ describe("Q345: every hire RPC refuses across a block", () => {
   const hireFns = new Map<string, string>();
   const notHiresSeen = new Set<string>();
   const cancelHoldSeen = new Map<string, string>();
+  const skipsSeen = new Map<string, string>();
   for (const [name, def] of defs) {
     const dropped = droppedAfter.get(name);
     if (dropped && dropped > def.file) continue;
@@ -150,6 +163,7 @@ describe("Q345: every hire RPC refuses across a block", () => {
     if (HIRE_WRITE.test(body)) {
       if (NOT_HIRES[name]) notHiresSeen.add(name);
       else if (CANCEL_HOLD_HIRES[name]) cancelHoldSeen.set(name, body);
+      else if (SKIPS_BLOCKED_PAIR[name]) skipsSeen.set(name, body);
       else hireFns.set(name, body);
     }
   }
@@ -164,6 +178,18 @@ describe("Q345: every hire RPC refuses across a block", () => {
     expect([...notHiresSeen].sort(), "a NOT_HIRES entry no longer matches HIRE_WRITE").toEqual(Object.keys(NOT_HIRES).sort());
     expect([...hireFns.keys()].sort()).toEqual(EXPECTED);
     expect([...cancelHoldSeen.keys()].sort(), "a CANCEL_HOLD_HIRES entry no longer matches HIRE_WRITE").toEqual(Object.keys(CANCEL_HOLD_HIRES).sort());
+  });
+
+  // @mutate supabase/migrations/20261228081332_crew_direct_offer_takes_a_spot.sql |        AND NOT public.are_users_blocked(v_helper, NEW.customer_id)\n |
+  it("a trigger-made offer skips a blocked pair before its first hiring write, and no member can call it", () => {
+    expect([...skipsSeen.keys()].sort(), "a SKIPS_BLOCKED_PAIR entry no longer matches HIRE_WRITE").toEqual(Object.keys(SKIPS_BLOCKED_PAIR).sort());
+    for (const [name, body] of skipsSeen) {
+      const check = body.search(/\bIF\b[^;]*?AND\s+NOT\s+public\.are_users_blocked\s*\(v_helper, NEW\.customer_id\)[^;]*?\bTHEN\b/i);
+      expect(check, `${name} has no block check`).toBeGreaterThan(-1);
+      expect(check).toBeLessThan(body.search(HIRE_WRITE));
+      const sql = blankSqlComments(readFileSync(join(MIG_DIR, defs.get(name)?.file ?? ""), "utf8"));
+      expect(sql).toMatch(new RegExp(`REVOKE ALL ON FUNCTION public\\.${name}\\([^)]*\\) FROM PUBLIC, anon, authenticated;`));
+    }
   });
 
   for (const name of Object.keys(CANCEL_HOLD_HIRES)) {
@@ -237,7 +263,7 @@ describe("Q345: every hire RPC refuses across a block", () => {
 // @mutate supabase/migrations/20261103032329_solo_hire_takes_helpr_schedule_lock.sql | IF public.are_users_blocked(v_helper_id, v_job_customer) THEN | IF false THEN
 // @mutate supabase/migrations/20261103025348_crew_seat_takes_helpr_schedule_lock.sql | IF public.are_users_blocked(v_job_customer, v_helper_id) THEN | IF false THEN
 // @mutate supabase/migrations/20261209203135_unhireable_paid_booking_refunds_and_tells_poster.sql | IF public.are_users_blocked(auth.uid(), v_customer) THEN | IF false THEN
-// @mutate supabase/migrations/20261103032329_solo_hire_takes_helpr_schedule_lock.sql |   IF public.are_users_blocked(p_helper, v_customer) THEN |   IF false THEN
+// @mutate supabase/migrations/20261228084542_hire_any_day_of_the_window_and_edit_notices.sql |   IF public.are_users_blocked(p_helper, v_customer) THEN |   IF false THEN
 // @mutate supabase/migrations/20261226064903_quote_requests_reach_helprs_and_keep_their_terms.sql | IF public.are_users_blocked(v_req.poster_id, v_q.quoter_id) THEN | IF false THEN
 // @mutate supabase/migrations/20261103042402_booking_continue_day_nudge_not_found_is_404.sql | IF public.are_users_blocked(v_uid, v_q.quoter_id) THEN | IF false THEN
 // @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |   IF public.are_users_blocked(v_uid, o.buyer_id) THEN\n    RAISE EXCEPTION 'applicant_blocked' |   IF false THEN\n    RAISE EXCEPTION 'applicant_blocked'

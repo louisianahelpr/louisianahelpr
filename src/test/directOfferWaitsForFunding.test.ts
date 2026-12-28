@@ -40,15 +40,15 @@
  * stands aside for a job booked from an agreed quote), so its @mutate lines
  * point there; the trigger, the list, the sweep and the clock stay on J's file.
  *
- * @mutate supabase/migrations/20261101180708_direct_offer_notice_next_step.sql | AND public.job_payment_is_listed(NEW.payment_status)\n     -- Only a live job | AND true\n     -- Only a live job
+ * @mutate supabase/migrations/20261228084542_hire_any_day_of_the_window_and_edit_notices.sql | AND public.job_payment_is_listed(NEW.payment_status)\n     -- Only a live job | AND true\n     -- Only a live job
  * @mutate supabase/migrations/20261105102419_applicant_jobs_hide_private_columns.sql | AND public.job_payment_is_listed(j.payment_status) | AND true
  * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql | AND public.job_payment_is_listed(payment_status) | AND true
  * @mutate supabase/migrations/20261018024631_direct_offer_waits_for_funding.sql | AFTER INSERT OR UPDATE OF offered_to_helper_id, payment_status ON public.jobs | AFTER INSERT OR UPDATE OF offered_to_helper_id ON public.jobs
- * @mutate supabase/migrations/20261101180708_direct_offer_notice_next_step.sql |        OR OLD.payment_status IN ('unpaid', 'abandoned', 'failed')\n       -- A funded job |        OR NOT public.job_payment_is_funded(OLD.payment_status)\n       -- A funded job
- * @mutate supabase/migrations/20261101180708_direct_offer_notice_next_step.sql |      -- cancelled row).\n     AND NEW.status::text = 'open' |      -- cancelled row).\n     AND true
- * @mutate supabase/migrations/20261101180708_direct_offer_notice_next_step.sql | OR public.job_offer_cutoff(NEW.date_needed, NEW.start_time) > now()) | OR true)
- * @mutate supabase/migrations/20261027185146_card_hold_at_post.sql | NEW.direct_offer_expires_at := LEAST( | NEW.direct_offer_expires_at := GREATEST(
- * @mutate supabase/migrations/20261027185146_card_hold_at_post.sql |      AND (OLD.payment_status IS NULL\n          OR OLD.payment_status IN ('unpaid', 'abandoned', 'failed'))\n  THEN |   THEN
+ * @mutate supabase/migrations/20261228084542_hire_any_day_of_the_window_and_edit_notices.sql |        OR OLD.payment_status IN ('unpaid', 'abandoned', 'failed')\n       -- A funded job |        OR NOT public.job_payment_is_funded(OLD.payment_status)\n       -- A funded job
+ * @mutate supabase/migrations/20261228084542_hire_any_day_of_the_window_and_edit_notices.sql |      -- cancelled row).\n     AND NEW.status::text = 'open' |      -- cancelled row).\n     AND true
+ * @mutate supabase/migrations/20261228084542_hire_any_day_of_the_window_and_edit_notices.sql | OR public.job_offer_cutoff(COALESCE(NEW.date_window_end, NEW.date_needed), NEW.start_time) > now()) | OR true)
+ * @mutate supabase/migrations/20261228084542_hire_any_day_of_the_window_and_edit_notices.sql | NEW.direct_offer_expires_at := LEAST(\n | NEW.direct_offer_expires_at := GREATEST(\n
+ * @mutate supabase/migrations/20261228084542_hire_any_day_of_the_window_and_edit_notices.sql |      AND (OLD.payment_status IS NULL\n          OR OLD.payment_status IN ('unpaid', 'abandoned', 'failed'))\n  THEN |   THEN
  * @mutate supabase/migrations/20261018024631_direct_offer_waits_for_funding.sql |   BEFORE UPDATE OF payment_status ON public.jobs |   BEFORE UPDATE OF status ON public.jobs
  * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |             OR public.job_offer_cutoff(COALESCE(date_window_end, date_needed), start_time) > now()) |             OR true)
  * @mutate supabase/migrations/20261102070622_late_cancel_notice_whole_dollars.sql |            v_job.id\n           WHERE public.job_payment_is_funded(v_job.payment_status); |            v_job.id\n           WHERE true;
@@ -191,7 +191,8 @@ describe("a direct offer waits for the money (owner, 2026-10-17)", () => {
     expect(body).toMatch(NEVER_PAID);
     expect(body).not.toMatch(/NOT\s+public\.job_payment_is_funded\s*\(\s*OLD\.payment_status\s*\)/i);
     expect(body).toMatch(/NEW\.status::text\s*=\s*'open'/i);
-    expect(body).toMatch(/job_offer_cutoff\s*\(\s*NEW\.date_needed\s*,\s*NEW\.start_time\s*\)\s*>\s*now\(\)/i);
+    // JPO-09 (20261228084542): an "any day this week" job can be answered until its last day.
+    expect(body).toMatch(/job_offer_cutoff\s*\(\s*COALESCE\(NEW\.date_window_end, NEW\.date_needed\)\s*,\s*NEW\.start_time\s*\)\s*>\s*now\(\)/i);
   });
 
   it("the expiry sweep tells no poster 'open to everyone' about a job past its start cutoff (delta review #3)", () => {
@@ -214,7 +215,7 @@ describe("a direct offer waits for the money (owner, 2026-10-17)", () => {
     const body = bodyOf(defs.get("restart_direct_offer_clock_on_funding")!.stmt);
     // Only on the first arrival of the money, and never past the start cutoff.
     expect(body).toMatch(NEVER_PAID);
-    expect(body).toMatch(/NEW\.direct_offer_expires_at\s*:=\s*LEAST\s*\(\s*now\(\)[\s\S]*job_offer_cutoff\s*\(\s*NEW\.date_needed\s*,\s*NEW\.start_time\s*\)/i);
+    expect(body).toMatch(/NEW\.direct_offer_expires_at\s*:=\s*LEAST\s*\(\s*now\(\)[\s\S]*job_offer_cutoff\s*\(\s*COALESCE\(NEW\.date_window_end, NEW\.date_needed\)\s*,\s*NEW\.start_time\s*\)/i);
   });
 
   it("a pending bank job is the only unpaid job that carries a PaymentIntent (what My Posts keys on)", () => {

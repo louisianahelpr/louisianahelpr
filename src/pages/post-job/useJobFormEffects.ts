@@ -5,7 +5,7 @@ import { todayYmd } from "@/lib/jobDate";
 import { buildSellForMePrefill, SELL_FOR_ME_PARAM } from "@/lib/declutter/sellForMe";
 import { buildMovingDayPrefill, MOVING_DAY_PARAM } from "@/lib/declutter/movingDayJob";
 import { getLang } from "@/lib/i18n/currentLang";
-import { useEffect, useCallback } from "react";
+import { useEffect, useCallback, useRef } from "react";
 import { keptDraftInCategory } from "@/hooks/useDraftJob";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { toast } from "sonner";
@@ -23,6 +23,7 @@ import { readMatchmakerLink } from "@/lib/matchmakerLink";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { finishSchedule, isFinishLink, prefillJobId, type FinishScheduleRow } from "./finishPostLink";
 import { markPrefilled } from "./prefillOnce";
+import { alreadyPosted, readUnpaidPost, type UnpaidPost, type UnpaidPostRow } from "./unpaidPost";
 import { rebookExtras, type DraftExtras, type PostTaxKind, type RebookRow } from "./draftExtras";
 
 // Loaded alone, then called: work chained straight onto import() runs inside Vite's preload wrapper, where a
@@ -65,6 +66,7 @@ export interface UseJobFormEffectsParams {
     includeMaterials: boolean;
     materialsNote: string;
     offerToHelperId: string | null;
+    address?: { streetAddress: string; city: string; addrState: string; zipCode: string };
   } & DraftExtras) => void;
   // Setters
   setOnboardingFeeCents: (v: number) => void;
@@ -92,6 +94,16 @@ export interface UseJobFormEffectsParams {
   setIsFlexibleSchedule?: (v: boolean) => void;
   setDateWindowEnd?: (v: string | null) => void;
   onFinishLoaded?: () => void;
+  /** JPO-04/19/20: the rest of the unpaid job a finish link opened (pets, offer, Declutter links, photos). */
+  onUnpaidPost?: (jobId: string, post: UnpaidPost) => void;
+  /** It was paid for already: nothing to finish. */
+  onAlreadyPosted?: (jobId: string) => void;
+  /** JPO-20: the job a link names is gone (or another account's), or could not be read. */
+  onJobLinkProblem?: (problem: "gone" | "failed") => void;
+  /** MNO-19: who is signed in is not known yet, or nobody is: the link's job is private, so it waits. */
+  waitForSignIn?: boolean;
+  /** Goes up on Try again: the link's job is read once more. */
+  linkTry?: number;
   setParish: (v: string | null) => void;
   /** JOB-050: the 5-digit ZIP Louisiana has no parish for, or null (zipCheck.ts). */
   setZipNotFound?: (zip: string | null) => void;
@@ -115,6 +127,8 @@ export interface UseJobFormEffectsParams {
   onMaintenanceUnusable?: (linkedJobId: string | null) => void;
   /** JOB-063: this tab already filled the form from this link (prefillOnce.ts); the kept draft opens instead. */
   skipPrefill?: boolean;
+  /** JPO-01/02: empties the form before a link fills it with another job (useJobEntry startFromLink). */
+  onStartFromLink?: (opts?: { keepsOffer?: boolean }) => void;
   // Autosave fields
   title: string;
   description: string;
@@ -152,6 +166,8 @@ export interface UseJobFormEffectsParams {
   offerResponseHours?: number;
   priceMode?: string;
   quoteWindowHours?: number;
+  photoCount?: number;
+  hasVideo?: boolean;
 }
 
 export function useJobFormEffects(params: UseJobFormEffectsParams) {
@@ -232,8 +248,28 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
     offerResponseHours,
     priceMode,
     quoteWindowHours,
+    photoCount = 0,
+    hasVideo = false,
     skipPrefill = false,
+    onStartFromLink,
+    onUnpaidPost,
+    onAlreadyPosted,
+    onJobLinkProblem,
+    waitForSignIn = false,
+    linkTry = 0,
   } = params;
+
+  // JPO-01/02: which link the form was last filled from. A different one starts from an empty form, so a gate code, a
+  // materials note, a price or a bonus of the last job is never left on this one. The same link read again (its other
+  // params changed) fills in as before and empties nothing the poster typed.
+  const filledFrom = useRef<string | null>(null);
+  const beginLink = (key: string) => {
+    if (filledFrom.current === key) return;
+    filledFrom.current = key;
+    onStartFromLink?.({ keepsOffer: !!searchParams.get("offerTo") });
+  };
+  // The job a repost or finish link names right now. A slower answer for one the poster has left is dropped.
+  const wantedJob = useRef<string | null>(null);
 
   useEffect(() => {
     // Auth is already checked by ProtectedRoute — just fetch the one-time
@@ -317,11 +353,19 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
 
   // One-tap rebook: load from query params
   useEffect(() => {
-    if (skipPrefill) return; // JOB-063
+    if (skipPrefill || waitForSignIn) return; // JOB-063
     // FTU-0292: a finish link loads the same row, plus its day and time (finishPostLink.ts).
     const rebookId = prefillJobId(searchParams);
     const finishing = isFinishLink(searchParams);
+    // The link is gone (Back to the first screen): the same job picked again later starts over.
+    if (!rebookId) {
+      wantedJob.current = null;
+      if (filledFrom.current?.startsWith("job:")) filledFrom.current = null;
+    }
     if (rebookId) {
+      // Read already, and only another param changed (the offer was taken off): the poster's edits stay.
+      if (wantedJob.current === rebookId) return;
+      wantedJob.current = rebookId;
       // Named columns, not `*`: jobs.offered_to_helper_id is not selectable
       // (20260915045110), and a rebook never copies an offer anyway.
       // Q1461: + the materials note, through readJobsAheadOfDb (42703 on a
@@ -330,10 +374,31 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
       // FTU-0292: a finish link also reads the day window (ahead of the database too, so the retry drops it).
       void readJobsAheadOfDb(`${finishing ? "date_window_end, " : ""}${JOB_READABLE_COLUMNS}, materials_note, tax_kind`, (columns) =>
         supabase.from("jobs").select(columns).eq("id", rebookId).single(),
-      ).then(({ data: raw, error }) => {
+      ).then(async ({ data: raw, error }) => {
+        if (wantedJob.current !== rebookId) return;
+        // JPO-20: told on the page, where it stays, never in a toast that is gone in seconds.
+        const problem = (kind: "gone" | "failed") => {
+          wantedJob.current = null; // Try again reads it again
+          onJobLinkProblem?.(kind);
+        };
         if (error || !raw) {
-          toast.error(wordInLang("pjs.rebookLoadFailed", "Couldn’t load your last job. Fill in the details yourself."));
+          problem(!error || (error as { code?: string }).code === "PGRST116" ? "gone" : "failed");
           return;
+        }
+        let unpaid: UnpaidPost | null = null;
+        let ownNotes: string | null = null;
+        if (finishing) {
+          const row = raw as unknown as UnpaidPostRow;
+          if (alreadyPosted(row)) { onAlreadyPosted?.(rebookId); return; }
+          try {
+            // Everything at once, before Review opens: what it shows is what gets paid for.
+            [unpaid, ownNotes] = await Promise.all([readUnpaidPost(rebookId, row), fetchJobAccessNote(rebookId)]);
+          } catch (err) {
+            report(err, { severity: "warning", tags: { source: "useJobFormEffects.finishPost" }, context: { job_id: rebookId } });
+            if (wantedJob.current === rebookId) problem("failed");
+            return;
+          }
+          if (wantedJob.current !== rebookId) return;
         }
         // Runtime Zod check at this Supabase boundary — see validateResult.ts.
         // Logs schema drift to Sentry but still renders so the rebook flow
@@ -342,6 +407,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
         // full Supabase Row type so downstream setters keep their types.
         checkDrift("jobRow", raw, "usePostJobForm.rebookJobLoad");
         const data = readableJobRow(raw);
+        beginLink(`job:${rebookId}`);
         setTitle(data.title);
         setDescription(data.description);
         setCategory(data.category);
@@ -369,8 +435,10 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
           setIncludeMaterials?.(true);
           setMaterialsNote?.(materials);
         }
-        fetchJobAccessNote(rebookId).then(
-          (notes) => { if (notes) setSpecialRequirements(notes); },
+        if (finishing) setSpecialRequirements(ownNotes ?? "");
+        else fetchJobAccessNote(rebookId).then(
+          // JPO-01: only while this job is still the one on the form; a late answer is another house's gate code.
+          (notes) => { if (notes && wantedJob.current === rebookId) setSpecialRequirements(notes); },
           // The rebook still works without them; the poster can retype.
           (err) => report(err, { severity: "warning", tags: { source: "useJobFormEffects.rebookAccessNote" } }),
         );
@@ -394,15 +462,17 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
         if (extra.helpersNeeded) setHelpersNeeded?.(extra.helpersNeeded);
         setIsUrgent?.(extra.isUrgent);
         if (extra.urgentFee) setUrgentFee?.(extra.urgentFee);
-        if (data.is_recurring && extra.recurrenceDays) setRecurrenceDays?.(extra.recurrenceDays);
+        if (data.is_recurring) setRecurrenceDays?.(extra.recurrenceDays ?? []);
         if (data.is_recurring && extra.recurrenceWeeks !== undefined) setRecurrenceWeeks?.(extra.recurrenceWeeks);
         setSeriesSplitOk?.(extra.seriesSplitOk);
-        markPrefilled(searchParams); // JOB-063
+        // A post tied to Declutter is never kept as a draft, so a reload has only its job to open.
+        if (!unpaid || (unpaid.itemIds.length === 0 && !unpaid.orderId)) markPrefilled(searchParams); // JOB-063
+        if (unpaid) onUnpaidPost?.(rebookId, unpaid);
         if (finishing) onFinishLoaded?.();
       });
       return;
     }
-  }, [searchParams, skipPrefill]);
+  }, [searchParams, skipPrefill, waitForSignIn, linkTry]);
 
   // Q768: an imported STR turnover (`?turnover=<event id>`, from the sync's
   // notice) pre-fills a cleaning job. The sync no longer creates an unpaid
@@ -423,6 +493,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
           toast("You already posted the cleaning job for this checkout.");
           return;
         }
+        beginLink(`turnover:${turnoverId}`);
         setCategory("cleaning");
         setTitle(p.title);
         setDescription(p.description);
@@ -464,6 +535,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
           toast("You already booked a Helpr for this purchase. This posts another job.");
         }
         const p = buildSetupJobPrefill(info, kind, todayYmd());
+        beginLink(`order:${orderId}`);
         setCategory(p.category);
         setTitle(p.title);
         setDescription(p.description);
@@ -490,6 +562,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
     // Audit 10-30 #14: the param stays in the address, so a reload runs this again. What the member typed wins over
     // the template.
     const kept = keptDraftInCategory(p.category);
+    beginLink("sellForMe");
     setCategory(p.category);
     setTitle(kept?.title || p.title);
     setDescription(kept?.description || p.description);
@@ -503,6 +576,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
     if (!raw) return;
     if (skipPrefill) return; // JOB-063
     const p = buildMovingDayPrefill(raw, todayYmd(), getLang()); // FTUD-153
+    beginLink(`movingDay:${raw}`);
     setCategory(p.category);
     setTitle(p.title);
     setDescription(p.description);
@@ -518,6 +592,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
     const mm = readMatchmakerLink(searchParams);
     if (!mm) return;
     if (skipPrefill) return; // JOB-063
+    beginLink(`mm:${searchParams.toString()}`);
     setCategory(mm.category);
     setTitle(mm.title);
     if (mm.description) setDescription(mm.description);
@@ -552,6 +627,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
           onMaintenanceUnusable?.(p.linkedJobId);
           return;
         }
+        beginLink(`repair:${requestId}`);
         if (p.autoApproveLimit) toast(`Your auto-approve limit for this property is $${p.autoApproveLimit}.`);
         setCategory(p.category);
         setTitle(p.title);
@@ -681,9 +757,9 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
     const location = composeLocationString({ streetAddress, city, addrState, zipCode });
     if (title || description || streetAddress || budget) {
       // JOB-047: + the tax answer, pets, photo proof, repeat days, split-OK and the offer window.
-      saveDraft({ title, description, category, location, dateNeeded, startTime, estimatedHours, budget, specialRequirements, isRecurring, recurrenceInterval, recurrenceEndDate, isFlexibleSchedule, dateWindowEnd, isUrgent, urgentFee, isGroupJob, helpersNeeded, credentialTier, includeMaterials, materialsNote, offerToHelperId, taxKind, selectedPetIds, requirePhotoProof, photoProofTouched, recurrenceDays, recurrenceWeeks, seriesSplitOk, offerResponseHours, priceMode, quoteWindowHours });
+      saveDraft({ title, description, category, location, address: { streetAddress, city, addrState, zipCode }, dateNeeded, startTime, estimatedHours, budget, specialRequirements, isRecurring, recurrenceInterval, recurrenceEndDate, isFlexibleSchedule, dateWindowEnd, isUrgent, urgentFee, isGroupJob, helpersNeeded, credentialTier, includeMaterials, materialsNote, offerToHelperId, taxKind, selectedPetIds, requirePhotoProof, photoProofTouched, recurrenceDays, recurrenceWeeks, seriesSplitOk, offerResponseHours, priceMode, quoteWindowHours, photoCount, hasVideo });
     }
-  }, [title, description, category, streetAddress, city, addrState, zipCode, dateNeeded, startTime, estimatedHours, budget, specialRequirements, isRecurring, recurrenceInterval, recurrenceEndDate, isFlexibleSchedule, dateWindowEnd, isUrgent, urgentFee, isGroupJob, helpersNeeded, credentialTier, includeMaterials, materialsNote, offerToHelperId, taxKind, selectedPetIds, requirePhotoProof, photoProofTouched, recurrenceDays, recurrenceWeeks, seriesSplitOk, offerResponseHours, priceMode, quoteWindowHours, saveDraft]);
+  }, [title, description, category, streetAddress, city, addrState, zipCode, dateNeeded, startTime, estimatedHours, budget, specialRequirements, isRecurring, recurrenceInterval, recurrenceEndDate, isFlexibleSchedule, dateWindowEnd, isUrgent, urgentFee, isGroupJob, helpersNeeded, credentialTier, includeMaterials, materialsNote, offerToHelperId, taxKind, selectedPetIds, requirePhotoProof, photoProofTouched, recurrenceDays, recurrenceWeeks, seriesSplitOk, offerResponseHours, priceMode, quoteWindowHours, photoCount, hasVideo, saveDraft]);
 
   useEffect(() => {
     const timer = setTimeout(autoSave, 2000);

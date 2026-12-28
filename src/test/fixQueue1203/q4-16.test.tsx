@@ -223,7 +223,7 @@ describe("Q4-129 posting a job", () => {
     const sql = effectiveDefs("supabase/migrations").get("jobs_open_edit_tells_applicants")?.stmt ?? "";
     expect(sql.length).toBeGreaterThan(1000);
     expect(sql).toMatch(/NEW\.direct_offer_status = 'pending' AND NEW\.offered_to_helper_id IS NOT NULL\s+AND public\.job_payment_is_listed\(NEW\.payment_status\)/);
-    expect(sql).toContain("NEW.direct_offer_expires_at := LEAST(NEW.direct_offer_expires_at, public.job_offer_cutoff(NEW.date_needed, NEW.start_time));");
+    expect(sql).toContain("NEW.direct_offer_expires_at := LEAST(NEW.direct_offer_expires_at, public.job_offer_cutoff(COALESCE(NEW.date_window_end, NEW.date_needed), NEW.start_time));"); // JPO-09: a window's last day
   });
 
   it("JOB-090: one claimed gift goes straight onto this post", async () => {

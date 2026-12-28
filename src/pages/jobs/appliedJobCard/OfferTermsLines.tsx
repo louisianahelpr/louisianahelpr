@@ -12,6 +12,7 @@ import "@/lib/i18n/enJobsHelpr";
 import "@/lib/i18n/enCardLines";
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { jobDayLabel } from "@/lib/jobDateWindow";
+import { useOfferDay, useOfferDayClash } from "@/lib/offerDay";
 import { recurringVisitDates } from "@/lib/recurringSchedule";
 import { SeriesTermsLine } from "@/components/series/SeriesTermsLine";
 import type { Job } from "@/components/job-card/activityConstants";
@@ -34,10 +35,10 @@ function clock(hhmm: string): string {
   return `${h % 12 === 0 ? 12 : h % 12}:${String(m || 0).padStart(2, "0")} ${h >= 12 ? "PM" : "AM"}`;
 }
 
-function whenLabel(job: OfferJob): string {
+function whenLabel(job: OfferJob, booked: string | null): string {
   if (!job.date_needed) return "";
-  // Q2408: a window job prints its window ("Any day Nov 4-10"), never its first day as if it were the one day.
-  const day = jobDayLabel(job);
+  // Review F1: accepting an "any day this week" offer books one day, so the note names that day, not the week.
+  const day = jobDayLabel(booked ? { date_needed: booked } : job);
   return job.start_time ? `${day}, ${clock(job.start_time)}` : day;
 }
 
@@ -74,14 +75,22 @@ export function OfferHeadline({ job, posterFirst, direct, seriesLine, payoutLabe
 export function OfferCommitNote({ job }: { job: OfferJob }) {
   // JOBS-01: the ID check is named only while it is switched on (PaymentHeldDialog, AwardGateDialog read the same).
   const idCheckOn = useIdentityCheckOnStore();
-  const when = whenLabel(job);
+  const when = whenLabel(job, useOfferDay(job));
   const visits = visitCount(job);
+  const clash = useOfferDayClash(job);
   const booked = visits > 1
     ? t("jh.offer.ifAcceptSeries", { n: String(visits), when })
     : when ? t("jh.offer.ifAccept", { when }) : "";
   return (
-    <p data-offer-commit="" className="font-sans text-ds-13 leading-snug text-muted-foreground">
-      {[booked, t(idCheckOn ? "jh.offer.next" : "jh.offer.nextNoId"), t("jh.offer.rules")].filter(Boolean).join(" ")}
-    </p>
+    <>
+      {clash && (
+        <p data-offer-clash="" className="font-sans text-ds-13 font-semibold leading-snug" style={{ color: "hsl(var(--burnt-sienna))" }}>
+          {t("jh.offer.clash", { when })}
+        </p>
+      )}
+      <p data-offer-commit="" className="font-sans text-ds-13 leading-snug text-muted-foreground">
+        {[booked, t(idCheckOn ? "jh.offer.next" : "jh.offer.nextNoId"), t("jh.offer.rules")].filter(Boolean).join(" ")}
+      </p>
+    </>
   );
 }

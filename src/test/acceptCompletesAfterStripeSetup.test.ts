@@ -30,10 +30,10 @@
 // @mutate supabase/migrations/20261209203135_unhireable_paid_booking_refunds_and_tells_poster.sql |     v_done := public.complete_direct_offer_accept(p_job_id, auth.uid()); |     v_done := jsonb_build_object('action', 'accepted');
 // @mutate supabase/migrations/20261209203135_unhireable_paid_booking_refunds_and_tells_poster.sql |       INSERT INTO public.job_accept_pending (job_id, helper_id)\n      VALUES (p_job_id, auth.uid()) |       PERFORM 1; -- (job_id, helper_id)\n      -- VALUES (p_job_id, auth.uid())
 // @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |                AND public.direct_accept_block_reason(p.job_id, p.helper_id) IS NULL)) |               AND true))
-// @mutate supabase/migrations/20261103032329_solo_hire_takes_helpr_schedule_lock.sql |   IF public.direct_accept_block_reason(p_job_id, p_helper) IS NOT NULL THEN |   IF false THEN
+// @mutate supabase/migrations/20261228084542_hire_any_day_of_the_window_and_edit_notices.sql |   IF public.direct_accept_block_reason(p_job_id, p_helper) IS NOT NULL THEN |   IF false THEN
 // @mutate supabase/migrations/20261209203135_unhireable_paid_booking_refunds_and_tells_poster.sql |     v_block := public.direct_accept_block_reason(p_job_id, auth.uid()); |     v_block := NULL;
-// @mutate supabase/migrations/20261027185146_card_hold_at_post.sql |      AND COALESCE(public.get_user_credential_tier(p_helper), 0) < v_job.credential_tier THEN |      AND false THEN
-// @mutate supabase/migrations/20261027185146_card_hold_at_post.sql | AND public.job_offer_cutoff(v_job.date_needed, v_job.start_time) <= now() THEN\n    RETURN 'job_date_has_passed'; | AND public.job_offer_cutoff(v_job.date_needed, v_job.start_time) <= now() - interval '1 day' THEN\n    RETURN 'job_date_has_passed';
+// @mutate supabase/migrations/20261228084542_hire_any_day_of_the_window_and_edit_notices.sql |      AND COALESCE(public.get_user_credential_tier(p_helper), 0) < v_job.credential_tier THEN |      AND false THEN
+// @mutate supabase/migrations/20261228084542_hire_any_day_of_the_window_and_edit_notices.sql | AND public.job_offer_cutoff(COALESCE(v_job.date_window_end, v_job.date_needed), v_job.start_time) <= now() THEN\n    RETURN 'job_date_has_passed'; | AND public.job_offer_cutoff(COALESCE(v_job.date_window_end, v_job.date_needed), v_job.start_time) <= now() - interval '1 day' THEN\n    RETURN 'job_date_has_passed';
 // @mutate supabase/migrations/20261003214350_direct_offer_accept_works_like_an_offer.sql | DROP POLICY IF EXISTS "Targeted helper can respond to direct offer" ON public.jobs; | SELECT 1;
 // @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |       JOIN public.job_accept_pending p ON p.job_id = e.id |       JOIN public.job_accept_pending p ON false
 // @mutate supabase/migrations/20261228061342_new_applicant_notice_reads_the_whole_window.sql |   IF TG_OP = 'INSERT' AND NEW.status = 'pending' THEN |   IF TG_OP = 'INSERT' THEN
@@ -178,7 +178,8 @@ describe("the database: Hire is an offer, Accept completes after setup (Q1180)",
     // the conditions themselves, not only their answers (a mutated condition kept its RETURN)
     expect(gate).toMatch(/COALESCE\(public\.get_user_credential_tier\(p_helper\), 0\) < v_job\.credential_tier THEN\s+RETURN 'credential_tier_required';/);
     // Q1401 (20261012185633): the offer closes at the job's start, not its day.
-    expect(gate).toMatch(/IF v_job\.date_needed IS NOT NULL\s+AND public\.job_offer_cutoff\(v_job\.date_needed, v_job\.start_time\) <= now\(\) THEN\s+RETURN 'job_date_has_passed';/);
+    // JPO-09 (20261228084542): on an "any day this week" job, the start of its last day.
+    expect(gate).toMatch(/IF v_job\.date_needed IS NOT NULL\s+(?:--[^\n]*\s+)?AND public\.job_offer_cutoff\(COALESCE\(v_job\.date_window_end, v_job\.date_needed\), v_job\.start_time\) <= now\(\) THEN\s+RETURN 'job_date_has_passed';/);
     expect(gate).toContain("public.is_helper_shadowbanned(p_helper)");
     // the tap refuses the same things before recording anything (should-fix B)
     expect(direct).toMatch(/IF public\.is_caller_banned\(\) THEN\s+RAISE EXCEPTION 'account_restricted'/);

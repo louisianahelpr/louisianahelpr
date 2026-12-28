@@ -77,8 +77,8 @@ export const seasonalJobs: SeasonalJob[] = [
     typical_duration_minutes: 180,
     seasons: [{ from: "07-15", to: "09-10" }],
   },
-  // Audit 11-21 (S39): in late November "In season" was only storm prep. The holidays get their own (Nov 15 to Dec 31;
-  // a window may not wrap past Dec 31). No price, as every seasonal template.
+  // Audit 11-21 (S39): in late November "In season" was only storm prep. The holidays get their own (Nov 15 to Dec 24:
+  // JPO-30, they still led the list two days after Christmas). No price, as every seasonal template.
   {
     id: "holiday-lights",
     category: "handyman",
@@ -87,7 +87,7 @@ export const seasonalJobs: SeasonalJob[] = [
     description:
       "Hang string lights along the porch, the front windows and the bushes, and plug them into a timer. Lights and a ladder are here; nothing above the first floor.",
     typical_duration_minutes: 120,
-    seasons: [{ from: "11-15", to: "12-31" }],
+    seasons: [{ from: "11-15", to: "12-24" }],
   },
   {
     id: "holiday-guest-clean",
@@ -97,7 +97,7 @@ export const seasonalJobs: SeasonalJob[] = [
     description:
       "Clean the kitchen, two bathrooms and the living room, change the guest bed, and take out the trash before family arrives.",
     typical_duration_minutes: 180,
-    seasons: [{ from: "11-15", to: "12-31" }],
+    seasons: [{ from: "11-15", to: "12-24" }],
   },
   {
     id: "holiday-furniture-move",
@@ -107,7 +107,34 @@ export const seasonalJobs: SeasonalJob[] = [
     description:
       "Move a couch and two chairs to make room for the tree and a second table, set up folding chairs, then put it all back after the holidays.",
     typical_duration_minutes: 90,
-    seasons: [{ from: "11-15", to: "12-31" }],
+    seasons: [{ from: "11-15", to: "12-24" }],
+  },
+  // JPO-30 (audit 12-27): once Christmas is over the work is taking it all down. Two windows: one may not wrap the year.
+  {
+    id: "holiday-lights-down",
+    category: "handyman",
+    icon: "🎄",
+    title: "Take down Christmas lights",
+    description:
+      "Take the string lights down from the porch, the front windows and the bushes, coil them and pack them in the bins in the garage. A ladder is here; nothing above the first floor.",
+    typical_duration_minutes: 90,
+    seasons: [
+      { from: "12-26", to: "12-31" },
+      { from: "01-01", to: "01-15" },
+    ],
+  },
+  {
+    id: "holiday-tree-haul",
+    category: "yard_work",
+    icon: "🌲",
+    title: "Haul off the Christmas tree",
+    description:
+      "Carry a 6-foot real tree out of the living room, sweep up the needles, and take it to the curb or the parish drop-off. The ornaments and the stand are already off.",
+    typical_duration_minutes: 60,
+    seasons: [
+      { from: "12-26", to: "12-31" },
+      { from: "01-01", to: "01-15" },
+    ],
   },
 ];
 

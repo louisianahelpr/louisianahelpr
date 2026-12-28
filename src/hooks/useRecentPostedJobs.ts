@@ -46,6 +46,9 @@ async function fetchRecentPostedJobs(
       // not after it, so LIMIT still returns the last N real jobs. A null
       // payment_status (pre-escrow rows) is kept: `not.in` alone drops nulls.
       .or(`payment_status.is.null,payment_status.not.in.(${NEVER_PAID_STATUSES.join(",")})`)
+      // JPO-29 (audit 12-27): the later visits of a repeating job are their own rows (charge-recurring-visits), so three
+      // of them filled all three tiles, and reposting one made a one-time job. The job itself is listed once.
+      .is("parent_job_id", null)
       .order("created_at", { ascending: false })
       .limit(limit),
   );

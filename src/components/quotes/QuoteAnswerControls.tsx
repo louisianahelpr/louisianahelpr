@@ -22,15 +22,16 @@ import {
   type QuoteOffer,
 } from "@/lib/quotes/api";
 import { quoteErrorMessage } from "@/lib/quotes/errors";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export function OfferThread({ offers, mySide }: { offers: QuoteOffer[]; mySide: "quoter" | "poster" }) {
   if (offers.length <= 1) return null;
   return (
-    <ol className="mt-3 space-y-1.5 border-l-2 border-border pl-3" aria-label="Offers so far">
+    <ol className="mt-3 space-y-1.5 border-l-2 border-border pl-3" aria-label={wordInLang("qt.an.offers", "Offers so far")}>
       {offers.map((o, i) => (
         <li key={`${o.at}-${i}`} className="text-sm">
           <span className="font-medium text-foreground">
-            {o.by === mySide ? "You" : "They"}: {dollars(o.price_cents)}
+            {o.by === mySide ? wordInLang("qt.an.you", "You") : wordInLang("qt.an.they", "They")}: {dollars(o.price_cents)}
           </span>
           {o.note ? <span className="text-muted-foreground"> · {o.note}</span> : null}
         </li>
@@ -51,12 +52,15 @@ export function QuoteAnswerControls({
   quoteId,
   priceCents,
   acceptLabel,
-  acceptNote = "You agree to this price, and they are told. You can't take it back.",
+  acceptNote = wordInLang("qt.an.agree", "You agree to this price, and they are told. You can't take it back."),
   invalidate,
+  declineOnly = false,
 }: {
   quoteId: string;
   priceCents: number;
   acceptLabel: string;
+  /** The day can no longer be booked: only Decline is offered. */
+  declineOnly?: boolean;
   /** What accepting does, said in the confirm (audit 11-21, G8). */
   acceptNote?: string;
   /** React Query keys to refresh after an answer. */
@@ -83,7 +87,7 @@ export function QuoteAnswerControls({
       }),
     onSuccess: (out) => {
       toast(
-        out === "accepted" ? "Quote accepted" : out === "declined" ? "Quote declined" : "Counter-offer sent",
+        out === "accepted" ? wordInLang("qt.an.accepted", "Quote accepted") : out === "declined" ? wordInLang("qt.an.declined", "Quote declined") : wordInLang("qt.an.countered", "Counter-offer sent"),
       );
       setCountering(false);
       setPrice("");
@@ -103,7 +107,7 @@ export function QuoteAnswerControls({
         }}
       >
         <div className="space-y-1.5">
-          <Label htmlFor={`counter-price-${quoteId}`}>Your price (whole dollars)</Label>
+          <Label htmlFor={`counter-price-${quoteId}`}>{wordInLang("qt.yourPriceWhole", "Your price (whole dollars)")}</Label>
           <Input
             id={`counter-price-${quoteId}`}
             inputMode="numeric"
@@ -114,11 +118,11 @@ export function QuoteAnswerControls({
             aria-describedby={`counter-help-${quoteId}`}
           />
           <p id={`counter-help-${quoteId}`} className="text-xs text-muted-foreground">
-            From ${MIN_QUOTE_DOLLARS} to ${MAX_QUOTE_DOLLARS.toLocaleString("en-US")}. They have 48 hours to answer.
+            {wordInLang("qt.an.range", "From ${min} to ${max}. They have 48 hours to answer.", { min: MIN_QUOTE_DOLLARS, max: MAX_QUOTE_DOLLARS.toLocaleString("en-US") })}
           </p>
         </div>
         <div className="space-y-1.5">
-          <Label htmlFor={`counter-note-${quoteId}`}>Note (optional)</Label>
+          <Label htmlFor={`counter-note-${quoteId}`}>{wordInLang("qt.an.note", "Note (optional)")}</Label>
           <Textarea
             id={`counter-note-${quoteId}`}
             maxLength={500}
@@ -129,51 +133,56 @@ export function QuoteAnswerControls({
         </div>
         <div className="flex flex-wrap gap-2">
           <Button type="button" size="sm" variant="outline" onClick={() => setCountering(false)} disabled={answer.isPending}>
-            Back
+            {wordInLang("qt.back", "Back")}
           </Button>
           <Button type="submit" size="sm" disabled={counterDollars == null || answer.isPending}>
-            Send counter-offer
+            {wordInLang("qt.an.send", "Send counter-offer")}
           </Button>
         </div>
       </form>
     );
   }
 
+  const asked = dollars(priceCents);
   return (
     <div className="mt-3 flex flex-wrap gap-2">
-      <Button type="button" size="sm" disabled={answer.isPending} onClick={() => setConfirmAccept(true)}>
-        {acceptLabel}
-      </Button>
-      <Button type="button" size="sm" variant="outline" disabled={answer.isPending} onClick={() => setCountering(true)}>
-        Counter
-      </Button>
+      {!declineOnly && (
+        <>
+          <Button type="button" size="sm" disabled={answer.isPending} onClick={() => setConfirmAccept(true)}>
+            {acceptLabel}
+          </Button>
+          <Button type="button" size="sm" variant="outline" disabled={answer.isPending} onClick={() => setCountering(true)}>
+            {wordInLang("qt.an.counter", "Counter")}
+          </Button>
+        </>
+      )}
       <Button type="button" size="sm" variant="ghost" disabled={answer.isPending} onClick={() => setConfirmDecline(true)}>
-        Decline
+        {wordInLang("qt.an.decline", "Decline")}
       </Button>
       <BrandConfirmDialog
         open={confirmDecline}
         onOpenChange={setConfirmDecline}
-        title={`Decline ${dollars(priceCents)}?`}
-        description="This quote ends and they are told. You can't take it back."
-        primaryLabel="Decline quote"
+        title={wordInLang("qt.an.declineAsk", "Decline {price}?", { price: asked })}
+        description={wordInLang("qt.an.declineBody", "This quote ends and they are told. You can't take it back.")}
+        primaryLabel={wordInLang("qt.an.declineYes", "Decline quote")}
         primaryTone="sienna"
         onPrimary={() => {
           setConfirmDecline(false);
           answer.mutate("decline");
         }}
-        secondaryLabel="Keep it"
+        secondaryLabel={wordInLang("qt.keep", "Keep it")}
       />
       <BrandConfirmDialog
         open={confirmAccept}
         onOpenChange={setConfirmAccept}
-        title={`Accept ${dollars(priceCents)}?`}
+        title={wordInLang("qt.an.acceptAsk", "Accept {price}?", { price: asked })}
         description={acceptNote}
         primaryLabel={acceptLabel}
         onPrimary={() => {
           setConfirmAccept(false);
           answer.mutate("accept");
         }}
-        secondaryLabel="Not yet"
+        secondaryLabel={wordInLang("qt.an.notYet", "Not yet")}
       />
     </div>
   );

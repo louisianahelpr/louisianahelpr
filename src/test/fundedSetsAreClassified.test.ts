@@ -66,6 +66,7 @@ const LISTED = [
   "apply_to_job", "job_is_funded", /* deliver_saved_search_alert: JOB-027 (20261217110300) reads the set through job_announceable_to */ "notify_helpers_on_job_post", "notify_saved_searches_on_new_job",
   "notify_helper_on_direct_offer", "restart_direct_offer_clock_on_funding", "expire_pending_direct_offers",
   "get_my_pending_direct_offers", "jobs_offer_target_gone_retires_offer", "record_backout_notice", "direct_accept_block_reason",
+  "jobs_crew_offer_leaves_the_job", "jobs_crew_offer_takes_a_spot",
   "enforce_group_roster_award_gate", "link_str_turnover_job", "rentals_request_job_state",
   // Q2058 (20261106215556): the tenant sees the Helpr's photos of a BOOKED repair job, the same set as the line above.
   "rentals_request_photo_rows",

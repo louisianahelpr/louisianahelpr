@@ -36,6 +36,27 @@ export function formatJobDate(dateStr: string): string {
 }
 
 /**
+ * JPO-13: formatJobDate, with the year when it is not this one ("Mon, Dec 27, 2027"). For a date that can be months away:
+ * a year-long repeating job read "First visit Wed, Dec 30 · last Mon, Dec 27", as if it ended before it began.
+ */
+export function formatJobDateYear(dateStr: string): string {
+  const year = parseLocalDate(dateStr).getFullYear();
+  if (year === new Date().getFullYear()) return formatJobDate(dateStr);
+  return parseLocalDate(dateStr).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+}
+
+/** A weekday's name in the reader's language: "Mon" / "lun", or "Monday" / "lunes". 0 is Sunday. */
+export function weekdayName(day: number, style: "short" | "long" = "short"): string {
+  // 2023-01-01 was a Sunday; noon, so no time zone moves it.
+  return new Date(2023, 0, 1 + day, 12).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: style });
+}
+
+/** "Mon, Wed" / "lun, mié": the days a job repeats on. */
+export function weekdayList(days: readonly number[]): string {
+  return days.map((d) => weekdayName(d)).join(", ");
+}
+
+/**
  * formatJobDate with a numeric month and no comma ("Sun 11/29"; Spanish "dom 29/11"): a phone-width Jobs list row
  * (owner 2026-11-27: category, place, day and time on ONE line with an icon each, so the day gives up its month name).
  */

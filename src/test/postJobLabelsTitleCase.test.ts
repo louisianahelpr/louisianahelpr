@@ -18,7 +18,6 @@ import { blankComments } from "./helpers/blankNonCode";
  * placeholders / helper sentences are not labels, so they are not checked.
  */
 // @mutate src/components/postjob/AddressBlock.tsx | >{t("postJob.addr.street")}</Label> | >Street Address</Label>
-// @mutate src/components/postjob/CurrentLocationPill.tsx | "Use my location" | "Use My Location"
 // @mutate src/components/postjob/CheckoutStep.tsx | <CheckoutSummaryRow label={tr("postJob.co.jobBudget")} amount | <CheckoutSummaryRow label="Job Budget" amount
 // @mutate src/components/postjob/CheckoutStep.tsx | <span className="flex flex-col">{tr("postJob.co.setupFee")} <span className="text-ds-11 text-muted-foreground font-normal">{tr("postJob.co.firstJobOnly")}</span></span> | <span className="flex flex-col">One-Time Account Setup <span className="text-ds-11 text-muted-foreground font-normal">(First Job Only)</span></span>
 // @mutate src/components/postjob/jobTypeOptions.ts | { value: "once", label: "One-time" }, | { value: "once", label: "One-Time" },

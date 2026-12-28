@@ -127,10 +127,13 @@ describe("the three fixed sites do not drift back", () => {
   // Owner, 2026-10-01: the CTA shows the budget, the same number as the field
   // and the "Use $X" chip; fees are shown on the review screen.
   it("quotes the post-a-job CTA budget exactly, not the fee-inclusive total", () => {
-    const src = site("../pages/post-job/FormStep.tsx");
-    expect(src).toMatch(/formatPriceExact\(form\.budgetNum\)/);
-    expect(src).not.toMatch(/formatPrice\(form\.budgetNum\)/);
-    expect(src).not.toMatch(/formatPrice(Exact)?\(form\.totalCharge\)/);
+    // JPO-14 moved the button's words into SubmitLabel; the form hands it the typed budget.
+    const form = site("../pages/post-job/FormStep.tsx");
+    expect(form).toMatch(/<SubmitLabel [^>]*price=\{!askingQuotes && formReady \? form\.budgetNum : 0\}/);
+    expect(form).not.toMatch(/formatPrice(Exact)?\(form\.totalCharge\)/);
+    const src = site("../pages/post-job/SubmitLabel.tsx");
+    expect(src).toMatch(/formatPriceExact\(price\)/);
+    expect(src).not.toMatch(/formatPrice\(price\)/);
   });
 
   it("states the payment-success escrow amount exactly", () => {

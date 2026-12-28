@@ -132,6 +132,15 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
       "tells a Helpr their pending direct accept ended because the poster changed the offer's terms; a pending accept needs a Helpr whose payout setup is unfinished, and every journey account is a seed account whose accept is never pending (helper_accept_missing's seed carve-out). Proven in PGlite instead (src/test/pglite/acceptCompletesAfterStripeSetup.pglite.mjs S14, P7, P9; Q1185)",
   },
   "sql:complete_job_accept": { driven: { spec: ADMIN_SAFETY, evidence: "rpc/accept_job_offer" } },
+  "sql:complete_direct_offer_accept": {
+    uncovered: "\"The day is set\": only when a Helpr accepts a funded direct offer on an \"any day this week\" job (JPO-09); a nightly never pays in LIVE mode (owner 2026-09-27), so no journey has a funded one. Proven in src/test/pglite/windowHiresAndEditNotices.pglite.mjs.",
+  },
+  "sql:end_accepts_whose_day_changed": {
+    uncovered: "\"The day changed\": only when a yes waited on live Stripe setup and its day stopped working (review N2); a journey cannot finish Stripe onboarding (Stripe is LIVE). Proven in src/test/pglite/windowHiresAndEditNotices.pglite.mjs.",
+  },
+  "sql:jobs_crew_offer_takes_a_spot": {
+    uncovered: "tells the poster when the Helpr they offered a crew spot can't take it, as the crew job is paid for (JPO-16); a nightly never pays in LIVE mode (owner 2026-09-27). Proven in src/test/pglite/crewDirectOffer.pglite.mjs.",
+  },
   "sql:complete_pending_accepts_on_setup": {
     uncovered:
       "fires only when Stripe reports a Helpr's payout setup and Stripe ID done while their accept is pending; every account a journey has is a seed account whose accept is never pending (helper_accept_missing's seed carve-out), and a journey cannot finish live Stripe onboarding (Stripe is LIVE). Proven in PGlite instead (src/test/pglite/acceptCompletesAfterStripeSetup.pglite.mjs, Q1180)",

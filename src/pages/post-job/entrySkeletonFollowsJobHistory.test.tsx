@@ -31,7 +31,7 @@ vi.mock("@/hooks/useRecentPostedJobs", async (importActual) => {
 // Every jobs read in this file fails: the "failed read writes nothing" case.
 vi.mock("@/integrations/supabase/client", () => {
   const chain: Record<string, unknown> = {};
-  for (const m of ["select", "eq", "or", "order"]) chain[m] = () => chain;
+  for (const m of ["select", "eq", "or", "is", "order"]) chain[m] = () => chain;
   chain.limit = async () => ({ data: null, error: { message: "boom", code: "500" } });
   return { supabase: { from: () => chain } };
 });

@@ -136,7 +136,7 @@ describe("Q3-20", () => {
     const { result } = renderHook(() => usePostedJobApplicants("j1", true));
     await waitFor(() => expect(result.current).toBe(0));
     const page = src("src/pages/post-job/PaymentSuccess.tsx");
-    expect(page).toContain('applicants === 0 ? t("postJob.ret.seeYourJob") : "View applicants"');
+    expect(page).toContain('applicants === 0 ? t("postJob.ret.seeYourJob") : wordInLang("pd.b.applicants", "View applicants")');
     expect(page).toContain("{lifecycleStep === 0 && !directOffer && <PaymentWhatsNext jobId={resolvedJobId} cardHold={cardHold} />}");
   });
 

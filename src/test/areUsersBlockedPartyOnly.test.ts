@@ -199,6 +199,7 @@ const EXPECTED_CALLERS = [
   // applicant and the job's poster, so it never asks about a third person. It
   // gets the real answer through the pg_trigger_depth() > 0 arm; a NULL would
   // only hold that applicant's edit notice back.
+  "jobs_crew_offer_takes_a_spot", // a funding trigger: the poster and the Helpr they offered the spot to
   "jobs_open_edit_tells_applicants",
   "list_open_quote_requests",
   // The application notice (20261021174935) names the applicant only when neither has blocked the other:

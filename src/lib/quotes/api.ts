@@ -312,9 +312,10 @@ export function bookedJobPayment(status: string | null | undefined, jobStatus?: 
   return "unknown";
 }
 
-export async function fetchBookedJobPayment(jobId: string): Promise<BookedJobPayment> {
-  const row = unwrap(await supabase.from("jobs").select("payment_status, status, helper_id").eq("id", jobId).maybeSingle());
-  return bookedJobPayment(row?.payment_status, row?.status, row?.helper_id);
+/** The job made from a request: where its payment stands, and its own last day and start (its poster can move them). */
+export async function fetchBookedJobPayment(jobId: string): Promise<{ payment: BookedJobPayment; day: string | null; start: string | null }> {
+  const row = unwrap(await supabase.from("jobs").select("payment_status, status, helper_id, date_needed, date_window_end, start_time").eq("id", jobId).maybeSingle());
+  return { payment: bookedJobPayment(row?.payment_status, row?.status, row?.helper_id), day: row?.date_window_end ?? row?.date_needed ?? null, start: row?.start_time ?? null };
 }
 
 /** Whole dollars, no cents: every quote price is a whole-dollar amount. */

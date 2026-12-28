@@ -28,6 +28,9 @@ type Kind =
 const CLASSIFIED: Record<string, Kind> = {
   "src/lib/linkSecrets.ts:memory": { kind: "cleared-on-sign-out", reset: "forgetHeldLinks" },
   "src/lib/declutter/browseKept.ts:keptByEntry": { kind: "not-user-data", why: "which row Declutter Browse drew above its grid, by history entry (DBR-01, 12-27), so Back finds the same page; device-kept category looks, read only by that entry's own random key" },
+  "src/lib/offerDaySaid.ts:said": { kind: "cleared-on-sign-out", reset: "forgetOfferDays" },
+  "src/lib/offerDay.ts:watchers": { kind: "not-user-data", why: "subscriber callbacks that redraw an offer when the server says its day (review N2, 2026-12-28); nothing about the account" },
+  "src/lib/authUserChanged.ts:listeners": { kind: "not-user-data", why: "subscriber callbacks told when who is signed in becomes known or changes (JPO-02, 2026-12-28), so the last member's post draft goes; it holds no id" },
   "src/lib/externalPageReturn.ts:waiting": { kind: "not-user-data", why: "the screens waiting for the in-app browser sheet to close (IPH-01, 2026-12-28): callbacks, each told once and forgotten when the sheet goes away; nothing about the account" },
   "src/pages/post-job/checkoutCancelReturn.ts:asking": { kind: "not-user-data", why: "the one question in flight per job id about a payment page that was left (IPH-01, 2026-12-28), removed as it answers; it holds a promise of expired, paid or unknown, and a job id only its poster can ask about" },
   "src/boot/pageImport.ts:waiting": { kind: "not-user-data", why: "the App.tsx import paths (\"./pages/...\") of pages whose files are still downloading before the page lists arrive (DEC-606, 2026-12-25); fixed strings from the build, each removed when its page loads, nothing about the account" },

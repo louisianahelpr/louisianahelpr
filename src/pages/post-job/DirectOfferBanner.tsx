@@ -30,6 +30,8 @@ interface DirectOfferBannerProps {
    *  LEAST(.., job_offer_cutoff)), so a window that runs past it is not listed and the sentence names the start. */
   dateNeeded?: string | null;
   startTime?: string | null;
+  /** JPO-16: a crew job. The offer holds one of its spots; the others are open to everyone at once (20261228081332). */
+  crew?: boolean;
   /** For tests: the instant the windows are measured from. */
   now?: number;
 }
@@ -67,6 +69,7 @@ export function DirectOfferBanner({
   onResponseHoursChange,
   dateNeeded,
   startTime,
+  crew = false,
   now,
 }: DirectOfferBannerProps) {
   // "First L." (owner 2026-10-21: never a member's last name); formatName is
@@ -99,7 +102,11 @@ export function DirectOfferBanner({
             {wordInLang("pub.offerBanner.title", `Offering this job to ${name}`, { name })}
           </p>
           <p className="text-ds-13 text-muted-foreground">
-            {cutByStart
+            {crew
+              ? cutByStart
+                ? wordInLang("pub.offerBanner.bodyCrewUntilStart", `They’ll have until it starts (${startLabel}) to accept one spot on your crew. Every other spot is open to all Helprs right away.`, { when: startLabel ?? "" })
+                : wordInLang("pub.offerBanner.bodyCrew", `They’ll have ${windowWords(responseHours)} to accept one spot on your crew. Every other spot is open to all Helprs right away.`, { window: windowWords(responseHours) })
+              : cutByStart
               ? wordInLang("pub.offerBanner.bodyUntilStart", `They’ll have until it starts (${startLabel}) to accept before this job opens to all Helprs.`, { when: startLabel ?? "" })
               : wordInLang("pub.offerBanner.body", `They’ll have ${windowWords(responseHours)} to accept before this job opens to all Helprs.`, { window: windowWords(responseHours) })}
           </p>

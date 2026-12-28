@@ -4,7 +4,7 @@
  * now forwards PageHeader's `wrapTitle`, and the quote request page passes it:
  * the phone title wraps onto a second line instead of ending in "...".
  *
- * @mutate src/pages/quotes/QuoteRequestPage.tsx |       <AppPage title={TITLE} backTo={QUOTE_HOMES.myRequests} wrapTitle> |       <AppPage title={TITLE} backTo={QUOTE_HOMES.myRequests}>
+ * @mutate src/pages/quotes/QuoteRequestPage.tsx |       <AppPage title={title} backTo={QUOTE_HOMES.myRequests} wrapTitle> |       <AppPage title={title} backTo={QUOTE_HOMES.myRequests}>
  * @mutate src/components/AppPage.tsx | hidesTitle={hidesTitle} sticky={stickyHeader} wrapTitle={wrapTitle} desktopHidden={desktopHidesHeader} hideBack={guestFrame && topLevelForGuests} /> | hidesTitle={hidesTitle} sticky={stickyHeader} desktopHidden={desktopHidesHeader} hideBack={guestFrame && topLevelForGuests} />
  * @mutate src/components/profile/ProfileTabHeader.tsx |         wrapTitle={wrapTitle}\n |
  */
@@ -44,6 +44,6 @@ describe("the quote request page's title wraps, never cut (AUD31-64)", () => {
     const appPage = blankComments(readFileSync(resolve(__dirname, "../..", "src/components/AppPage.tsx"), "utf8"));
     expect(appPage).toMatch(/<ProfileTabHeader [^>]*\bwrapTitle=\{wrapTitle\}[^>]*\/>/);
     const src = blankComments(readFileSync(resolve(__dirname, "../..", "src/pages/quotes/QuoteRequestPage.tsx"), "utf8"));
-    expect(src).toMatch(/<AppPage title=\{TITLE\}[^>]*\bwrapTitle\b[^>]*>/);
+    expect(src).toMatch(/<AppPage title=\{title\}[^>]*\bwrapTitle\b[^>]*>/);
   });
 });

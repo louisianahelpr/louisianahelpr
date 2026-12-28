@@ -310,7 +310,8 @@ describe("every pop-up title is sentence case", () => {
     // 311 (audit, 12-28): +1 the check before a Helpr's photo goes on their public page (yp.pick.checkTitle, PRO-01).
     // 315 (admin audit, 12-27): +4 questions before one tap: "Make this person an admin?", "Block iPhones older than build {n}?",
     // "Let this member back in?" and "Close this report as handled?" beside "Dismiss this report?".
-    expect(all.length).toBe(315);
+    // 316 (jobs-post audit, 12-28): +1 "Cancel this request?" on the poster's quote page (JPO-21).
+    expect(all.length).toBe(316);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

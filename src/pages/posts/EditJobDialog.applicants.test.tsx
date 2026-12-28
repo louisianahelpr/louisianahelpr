@@ -5,7 +5,7 @@
  *
  * @mutate src/pages/posts/EditJobDialog.tsx | if (waitingApplicants > 0 && jobChanged) { | if (true) {
  * @mutate src/pages/posts/EditJobDialog.tsx |       if (!address.zipCode.trim()) return | if (false) return
- * @mutate src/pages/posts/EditJobDialog.tsx | <p className="text-ds-14 font-sans text-foreground">{applicantsToldLine(waitingApplicants)}</p> | <p />
+ * @mutate src/pages/posts/EditJobDialog.tsx | {applicantsToldLine(waitingApplicants, !addressChanged && | {applicantsToldLine(0, !addressChanged &&
  */
 import type { ReactNode } from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -35,7 +35,8 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 
-const { EditJobDialog, applicantsToldLine } = await import("./EditJobDialog");
+const { EditJobDialog } = await import("./EditJobDialog");
+const { applicantsToldLine } = await import("./editJobParts");
 const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i18n/language");
 
 const job = (over: Partial<Job> = {}) =>
@@ -67,7 +68,8 @@ describe("Edit job (JOB-069)", () => {
     await screen.findByText(/People have applied to this kind of work/);
     retitle();
     fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
-    expect(await screen.findByText("2 people applied. We'll tell them what changed.")).toBeTruthy();
+    // JPO-18 (audit 12-27): only the title changed, and those go out at most once an hour.
+    expect(await screen.findByText("2 people applied. We tell them about small fixes at most once an hour.")).toBeTruthy();
     expect(h.update).not.toHaveBeenCalled();
     const both = screen.getAllByRole("button", { name: "Save changes" });
     fireEvent.click(both[both.length - 1]);

@@ -18,6 +18,7 @@ import type { CardHoldLine } from "@/lib/cardHoldRead";
 import { NO_HIRE_REFUND } from "@/lib/refundWords";
 import "@/lib/i18n/enPostJob";
 import { t } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /** How many Helprs the new-job alerts already reached, or null when not known (off, failed, not a number). */
 function useReach(jobId: string | null): number | null {
@@ -50,7 +51,7 @@ export function usePostedJobApplicants(jobId: string | null, enabled: boolean): 
 export function noHireLine(cardHold: CardHoldLine | null): string {
   if (cardHold && !cardHold.scheduled) return t("postJob.ret.nextHoldReleased");
   if (cardHold?.scheduled) return t("postJob.ret.nextNeverCharged");
-  return NO_HIRE_REFUND;
+  return wordInLang("pd.noHire", NO_HIRE_REFUND);
 }
 
 export function PaymentWhatsNext({ jobId, cardHold }: { jobId: string | null; cardHold: CardHoldLine | null }) {

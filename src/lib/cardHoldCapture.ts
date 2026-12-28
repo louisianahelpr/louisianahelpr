@@ -33,9 +33,9 @@ const WAITING_FALLBACK = "This job is waiting on payment. We've let the person w
 const UNKNOWN = "Couldn't finish your accept. Refresh the page to see where it stands.";
 
 /** The hire on a held card, done by create-payment capture_hold. Never throws. */
-async function captureHeldCard(jobId: string): Promise<HoldCapture> {
+async function captureHeldCard(jobId: string, offerDay?: string | null): Promise<HoldCapture> {
   try {
-    const { data, error } = await supabase.functions.invoke("create-payment", { body: { action: "capture_hold", jobId } });
+    const { data, error } = await supabase.functions.invoke("create-payment", { body: { action: "capture_hold", jobId, ...(offerDay ? { offerDay } : {}) } });
     if (error) {
       const body = await functionErrorBody(error);
       const said = typeof body?.error === "string" && body.error ? body.error : null;
@@ -71,17 +71,18 @@ async function captureHeldCard(jobId: string): Promise<HoldCapture> {
 export async function withCardHoldCapture<R extends { data?: unknown; error: unknown }>(
   jobId: string,
   run: () => PromiseLike<R>,
-  opts: { knownHeld?: boolean } = {},
+  /** `offerDay` (review N2): the day an "any day this week" offer showed; the hire refuses another one, uncharged. */
+  opts: { knownHeld?: boolean; offerDay?: string | null } = {},
 ): Promise<R & { holdMessage?: string }> {
   if (opts.knownHeld) {
-    const capture = await captureHeldCard(jobId);
+    const capture = await captureHeldCard(jobId, opts.offerDay);
     if (capture.kind === "done") return { data: capture.result, error: null } as R;
     if (capture.kind !== "not_held") return { data: null, error: { message: "payment_not_captured" }, holdMessage: capture.message } as R & { holdMessage?: string };
     return afterNotHeld(await run());
   }
   const first = await run();
   if (!first.error || !isPaymentNotCaptured(first.error)) return first;
-  const capture = await captureHeldCard(jobId);
+  const capture = await captureHeldCard(jobId, opts.offerDay);
   if (capture.kind === "done") return { ...first, data: capture.result, error: null };
   if (capture.kind === "not_held") return afterNotHeld(await run());
   return { ...first, holdMessage: capture.message };

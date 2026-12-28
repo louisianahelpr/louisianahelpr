@@ -213,7 +213,7 @@ describe("one wallet: no screen promises a saved card is never charged automatic
   // "where you turned on automatic charges" a newcomer can't place (postJob.m.saveCardStripePay); the repeating line
   // names automatic tips the same way (postJob.m.saveCardRepeatPay).
   // @mutate src/lib/i18n/enPostJob.ts | "Stripe stores it securely. It's charged when you pay, and for automatic tips or repeating jobs if you turn those on." | "Stripe stores it securely. It's charged only when you pay."
-  // @mutate src/components/postjob/CheckoutStep.tsx | ? tr("postJob.m.saveCardRepeatPay") | ? tr("postJob.m.saveCardRepeat")
+  // @mutate src/components/postjob/CheckoutStep.tsx | "pjm.saveCardByHand" : "postJob.m.saveCardRepeatPay" | "pjm.saveCardByHand" : "postJob.m.saveCardRepeat"
   // @mutate src/components/postjob/CheckoutStep.tsx | checked={!!saveCardForFuture \|\| isRecurring} | checked={!!saveCardForFuture}
   it("Jobs' save-card switch says the card is the wallet card for automatic charges, on both lines (Q2143)", () => {
     const src = blankComments(readFileSync(join(REPO, "src/components/postjob/CheckoutStep.tsx"), "utf8"));

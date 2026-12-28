@@ -3,8 +3,8 @@
  * step 5 said only "8 visits · $80 in labor". It now says the first and last visit, and that the start date picked
  * isn't one of the days.
  *
- * @mutate src/components/postjob/RecurringSchedulePicker.tsx |             {dates[0] !== startDate && startDate ? ` (${formatJobDate(startDate)} isn't one of the days)` : ""} |
- * @mutate src/components/postjob/RecurringSchedulePicker.tsx | `First visit ${formatJobDate(dates[0])} · last ${formatJobDate(dates[dates.length - 1])}` | `First visit ${formatJobDate(dates[0])}`
+ * @mutate src/components/postjob/RecurringSchedulePicker.tsx |             {dates[0] !== startDate && startDate ? ` ${tr("pjm.rep.notADay", { date: formatJobDateYear(startDate) })}` : ""} |
+ * @mutate src/lib/i18n/enPostJobMore.ts | "First visit {first} · last {last}" | "First visit {first}"
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -30,8 +30,8 @@ describe("A3-107: Repeats says the first and last visit", () => {
   // @mutate src/pages/post-job/FormStep.tsx |             taxKind={form.taxKind}\n            selectedPetIds | selectedPetIds
   it("taxed work says plus sales tax beside the price of a visit; other work says nothing", () => {
     const text = (taxed: boolean) => render(<RecurringSchedulePicker days={[1]} setDays={noop} weeks={2} setWeeks={noop} startDate="2026-11-02" budget={50} splitOk={false} setSplitOk={noop} taxed={taxed} />).container.textContent?.replace(/\s+/g, " ");
-    expect(text(true)).toContain("$50 per visit, plus sales tax, charged a few days before each one");
-    expect(text(false)).toContain("$50 per visit, charged a few days before each one");
+    expect(text(true)).toContain("$50 per visit, plus sales tax. You pay for each later visit a few days before it");
+    expect(text(false)).toContain("$50 per visit. You pay for each later visit a few days before it");
     expect(readFileSync("src/components/postjob/LogisticsSection.tsx", "utf8")).toContain("taxed={isLaborTaxable(category, taxKind)}");
     const form = readFileSync("src/pages/post-job/FormStep.tsx", "utf8");
     const call = form.slice(form.indexOf("<LogisticsSection"), form.indexOf("/>", form.indexOf("<LogisticsSection")));

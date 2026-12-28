@@ -18,13 +18,13 @@
  * @mutate src/pages/quotes/QuoteRequestPage.tsx |   if (reqs.isError) { |   if (reqs.isError \|\| quotes.isError) {
  * @mutate src/pages/quotes/QuoteRequestPage.tsx | const requestReturnPath = (requestId: string) => `/quotes/request/${requestId}`; | const requestReturnPath = (requestId: string) => `/post-job?r=${requestId}`;
  * @mutate src/pages/quotes/QuoteRequestPage.tsx |       const jobId = await bookAcceptedQuote(id); |       const jobId = id;
- * @mutate src/pages/quotes/QuoteRequestPage.tsx | (agreed && (!request.job_id \|\| paid.data === "not_paid")) | (agreed && !request.job_id)
- * @mutate src/pages/quotes/QuoteRequestPage.tsx | (agreed && (!request.job_id \|\| paid.data === "not_paid")) | (agreed)
+ * @mutate src/pages/quotes/QuoteRequestPage.tsx | (agreed && (!request.job_id \|\| payment === "not_paid")) | (agreed && !request.job_id)
+ * @mutate src/pages/quotes/QuoteRequestPage.tsx | (agreed && (!request.job_id \|\| payment === "not_paid")) | (agreed)
  * @mutate src/components/quotes/QuoteAnswerControls.tsx |   return n >= MIN_QUOTE_DOLLARS && n <= MAX_QUOTE_DOLLARS ? n : null; |   return n;
  * @mutate src/pages/quotes/SendQuotePage.tsx |   const ready = dollarsTyped != null && note.trim().length > 0 && !uploading\n |   const ready = !uploading\n
  * @mutate src/pages/quotes/QuoteRequestPage.tsx |   const bookedJobId = request && (request.status === "agreed" \|\| request.status === "closed") ? request.job_id : null; |   const bookedJobId = request?.status === "agreed" ? request.job_id : null;
  * @mutate src/pages/quotes/QuoteRequestPage.tsx |     mutationFn: () => pay(bookedJobId as string, { feeQuote, returnPath: requestReturnPath(id) }), |     mutationFn: () => bookAcceptedQuote(id),
- * @mutate src/pages/quotes/QuoteRequestPage.tsx |             Book and pay\n |             Book and pay {dollars(accepted.price_cents)}\n
+ * @mutate src/pages/quotes/QuoteRequestPage.tsx |             {wordInLang("qt.bookAndPay", "Book and pay")}\n |             Book and pay {dollars(accepted.price_cents)}\n
  * @mutate src/components/quotes/MyQuoteCard.tsx |   const myTurn = pending && quote.last_offer_side === "poster"; |   const myTurn = pending;
  * @mutate src/components/quotes/quotesUi.tsx |   return settled ? <NotFound /> : <QuotesGateFrame title={title} backTo={backTo} label={label} />; |   return settled ? <NotFound /> : null;
  * @mutate src/components/quotes/quotesUi.tsx |       <p role="status" className="sr-only"> |       <p role="status" className="sr-only animate-pulse">
@@ -34,7 +34,7 @@
  * @mutate src/lib/quotes/api.ts |   if (jobStatus === "cancelled" && (NEVER_PAID_STATUSES as readonly string[]).includes(s)) return "cancelled"; |   void jobStatus;
  * @mutate src/lib/quotes/api.ts |   if (s === "chargeback") return "disputed"; |   if (s === "chargeback") return "paid";
  * @mutate src/lib/quotes/api.ts |   return "unknown";\n} |   return "paid";\n}
- * @mutate src/pages/quotes/QuoteRequestPage.tsx |   return ownPrice ? "Posted" : "Booked";\n} |   return ownPrice ? "Posted and paid" : "Booked and paid";\n}
+ * @mutate src/pages/quotes/QuoteRequestPage.tsx | wordInLang("qt.bk.booked", "Booked") | wordInLang("qt.bk.bookedPaid", "Booked and paid")
  */
 import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -232,7 +232,7 @@ describe("board 115: quotes side by side", () => {
     expect(table.textContent).not.toMatch(/take.?home|receives/i);
     expect(screen.getByText(/Each amount is the job price/)).toBeInTheDocument();
     // AUD31-50: "use Dana, Ray's card" gave the two names one "'s".
-    // @mutate src/components/quotes/QuotesSideBySide.tsx | ${own.slice(0, -1).join(", ")} or ${own[own.length - 1]} | ${names.join(", ")}
+    // @mutate src/components/quotes/QuotesSideBySide.tsx | const own = names.map((n) => wordInLang("qt.side.own", "{name}'s", { name: n })); | const own = names;
     expect(screen.getByText(/Each amount is the job price/).textContent).toContain("To accept, use Dana's or Ray's card below.");
   });
 
@@ -284,8 +284,8 @@ describe("the poster's quotes on a request", () => {
 
   // JOBS-19: what gets booked is named before the yes and beside Book and pay.
   // @mutate src/components/quotes/quotesUi.tsx | q.available_date ?? request.date_needed | request.date_needed
-  // @mutate src/components/quotes/quotesUi.tsx |   return { when, words: q.available_date \|\| !note \|\| note === when ? null : note }; |   return { when: note, words: null };
-  // @mutate src/pages/quotes/QuoteRequestPage.tsx | <p>Pay now to book it for {when}. The money | <p>Pay now to book it. The money
+  // @mutate src/components/quotes/quotesUi.tsx |   return { when, words: q.available_date \|\| !note \|\| note === dayTimeLabel(date, start, "en") ? null : note }; |   return { when: note, words: null };
+  // @mutate src/pages/quotes/QuoteRequestPage.tsx | "Pay now to book it for {when}. The money | "Pay now to book it. The money
   it("says the exact day and time a quote books, for a day the Helpr offered and for a words-only note", async () => {
     state.rpc.get_my_quote_requests = [REQ];
     state.rpc.get_quotes_for_request = [

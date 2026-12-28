@@ -558,8 +558,8 @@ describe("PaymentSuccess follows the job's stage (Q1788)", () => {
   });
 
   // JOB-102 (audit 12-03): a direct offer said "Live now. Nearby Helprs can see it." and offered "View applicants".
-  // @mutate src/pages/post-job/PaymentSuccess.tsx | (directOffer ? "View offer" : applicants | (false ? "View offer" : applicants
-  // @mutate src/components/postjob/PaymentLifecycleSteps.tsx | (directOffer ? DIRECT_OFFER_CAPTION : liveNowCaption(delayMinutes)) | liveNowCaption(delayMinutes)
+  // @mutate src/pages/post-job/PaymentSuccess.tsx | (directOffer ? wordInLang("pd.b.viewOffer", "View offer") : applicants | (false ? "View offer" : applicants
+  // @mutate src/components/postjob/PaymentLifecycleSteps.tsx | (directOffer ? wordInLang("pd.s.offered", DIRECT_OFFER_CAPTION) : liveNowCaption(delayMinutes)) | liveNowCaption(delayMinutes)
   it("a paid direct offer to one Helpr is not 'live': it says the offer is sent and offers View offer", async () => {
     offerTargets = new Map([[JOB_ID, "h1"]]);
     jobsLookup = {
@@ -605,4 +605,4 @@ describe("PaymentSuccess follows the job's stage (Q1788)", () => {
 // @mutate src/pages/post-job/PaymentSuccess.tsx |           if (status === "payout_pending") setPayingOut(true); |
 // @mutate src/pages/post-job/PaymentSuccess.tsx | const HELD_STATUSES = new Set(["escrow", "payout_pending", "released"]); | const HELD_STATUSES = new Set(["escrow", "payout_pending", "released", "unpaid", "refunded"]);
 // @mutate src/components/postjob/PaymentLifecycleSteps.tsx |   const at = Math.min(3, Math.max(0, current)); |   const at = 0;
-// @mutate src/pages/post-job/PaymentSuccess.tsx |                 {lifecycleStep === 0 ? (directOffer ? "View offer" : applicants === 0 ? t("postJob.ret.seeYourJob") : "View applicants") : "View job"} |                 View applicants
+// @mutate src/pages/post-job/PaymentSuccess.tsx |                 {lifecycleStep === 0 ? (directOffer ? wordInLang("pd.b.viewOffer", "View offer") : applicants === 0 ? t("postJob.ret.seeYourJob") : wordInLang("pd.b.applicants", "View applicants")) : wordInLang("pd.b.viewJob", "View job")} |                 View applicants

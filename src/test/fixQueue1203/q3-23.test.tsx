@@ -316,7 +316,7 @@ describe("FTU-0382: a no-show repost whose date has passed", () => {
   // nobody and Share sends a job nobody can apply to. The Posted card's face and the job page lead with Pick a new date
   // (Edit job), never Share.
   // @mutate src/pages/posts/postedJobCard/posterFaceAction.ts |       if (h.startPassed && h.edit) return | if (false) return
-  // @mutate src/pages/jobs/jobPage/posterPageActions.tsx |   const pickDateLeads = open && startPassed && canEdit && (pending === 0 \|\| hasJobStarted(job.date_window_end ?? job.date_needed, job.start_time ?? null)); |   const pickDateLeads = false;
+  // @mutate src/pages/jobs/jobPage/posterPageActions.tsx |   const pickDateLeads = open && startPassed && canEdit; |   const pickDateLeads = false;
   it("FTU-0382: an open job whose start passed leads with Pick a new date (Edit job) on the card face and the page", async () => {
     const { posterFaceAction } = await import("@/pages/posts/postedJobCard/posterFaceAction");
     const edit = vi.fn();
@@ -332,13 +332,14 @@ describe("FTU-0382: a no-show repost whose date has passed", () => {
     expect(posterFaceAction("no_applicants", { is_group_job: false, helper_id: null }, { ...h, startPassed: false }).label).toBe("Share job");
     // The card passes the date and its Edit; the page leads with Edit job when the start passed.
     const card = code("src/pages/posts/postedJobCard/posterFaceAction.ts");
-    expect(card).toMatch(/startPassed: a\.job\.status === "open" && hasJobStarted\(a\.job\.date_needed, a\.job\.start_time \?\? null\)/);
+    expect(card).toMatch(/startPassed: a\.job\.status === "open" && hiringClosed\(a\.job\)/);
     expect(card).toMatch(/edit: a\.onEdit \? \(\) => a\.onEdit\?\.\(job\) : undefined/);
     expect(code("src/pages/posts/PostedJobCard.tsx")).toMatch(/onCancel, onViewDispute, onEdit,/);
     const page = code("src/pages/jobs/jobPage/posterPageActions.tsx");
     expect(page).toMatch(/: pickDateLeads\s*\? \{ label: tr\("jp\.pickNewDate"\), go: flows\.edit, disabled: !flows\.ready \}/);
     // JOBS-12 / JOBS-13: with applicants waiting too; none of them can be hired until the date moves.
-    expect(page).toContain("const pickDateLeads = open && startPassed && canEdit && (pending === 0 || hasJobStarted(job.date_window_end ?? job.date_needed, job.start_time ?? null));");
+    expect(page).toContain("const pickDateLeads = open && startPassed && canEdit;");
+    expect(page).toContain('const startPassed = status === "open" && hiringClosed(job);');
     const { enJobPoster } = await import("@/lib/i18n/enJobPoster");
     const { esJobPoster } = await import("@/lib/i18n/esJobPoster");
     for (const k of ["jp.pickNewDate", "jp.pickNewDateNote"] as const) {

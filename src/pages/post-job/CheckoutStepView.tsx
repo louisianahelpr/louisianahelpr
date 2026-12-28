@@ -1,3 +1,4 @@
+import { KeptDeclutterNote, LostMediaNote } from "./KeptPostNotes";
 import { CheckoutStep } from "@/components/postjob/CheckoutStep";
 import { PostJobStepHeader } from "@/components/postjob/PostJobStepHeader";
 import { PostJobPreviewCard, previewDetailsOf } from "@/components/postjob/PostJobPreviewCard";
@@ -10,6 +11,7 @@ import { QueryClientContext } from "@tanstack/react-query";
 import { petProfilesQueryKey } from "@/pages/profile/petProfiles/petProfilesQuery";
 import { bankPayAllowed, bankPayShown } from "../../../supabase/functions/_shared/cardHoldPlan";
 import { giftRestInLang, postPromiseChargeInLang } from "@/lib/postPromiseInLang";
+import { materialsNoteForPost } from "./postJobFormHelpers";
 import type { usePostJobForm } from "./usePostJobForm";
 import "@/lib/i18n/enPostJob";
 import { useLanguage } from "@/lib/i18n/language";
@@ -125,7 +127,7 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
           component and its usePostingQuality hook had no other callers, so both
           were deleted with it. */}
       {/* FTU-0292: the "Finish posting your job" notice opens here with the post they started. */}
-      {form.isFinishing && (
+      {form.isFinishing && !form.checkoutCancelled && (
         <p className="font-sans text-ds-13 text-foreground" data-testid="finish-line">{tr("postJob.finishLine")}</p>
       )}
       {/* JOB-049: back from Stripe's page without paying. */}
@@ -136,6 +138,8 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
       {form.checkoutUnchecked && !form.checkoutCancelled && (
         <p ref={bringIntoView} className="font-sans text-ds-13 text-foreground" role="status" data-testid="checkout-unchecked-note">{tr("postJob.leftUnchecked")}</p>
       )}
+      <LostMediaNote form={form} />
+      <KeptDeclutterNote form={form} />
       {/* First post (B59): the Helpr Guarantee, said plainly, from one shared constant. */}
       <FirstPostGuarantee oneHelpr={!form.isGroupJob} firstPost={form.isFirstPost === true} />
       {form.quoteReview ? <WithQuoteAsk form={form}>{(ask) => checkout(ask)}</WithQuoteAsk> : checkout()}
@@ -150,7 +154,8 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
   function checkout(quoteAsk?: QuoteAsk) {
     // JOBS-18: a quote request carries the photos, the license choice and one day. What it does not carry is left off
     // its Review and said once, instead of being listed and then lost.
-    const leftOut = quoteAsk && (!!form.scopeVideoPreviewUrl || !!form.specialRequirements?.trim() || !!form.selectedPetIds?.length);
+    const materials = materialsNoteForPost({ includeMaterials: !!form.includeMaterials, materialsNote: form.materialsNote ?? "" });
+    const leftOut = quoteAsk && (!!form.scopeVideoPreviewUrl || !!form.specialRequirements?.trim() || !!materials || !!form.selectedPetIds?.length);
     return (
       <>
       {leftOut && <p data-quote-left-out="" className="text-ds-13 text-muted-foreground">{tr("postJob.m.quoteLeftOut")}</p>}
@@ -181,6 +186,7 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
         estimatedHours={form.estimatedHours}
         isFlexibleSchedule={form.isFlexibleSchedule}
         specialRequirements={quoteAsk ? "" : form.specialRequirements}
+        materials={quoteAsk ? null : materials}
         isRecurring={form.isRecurring}
         isGroupJob={form.isGroupJob}
         helpersNeeded={parseInt(form.helpersNeeded) || 2}

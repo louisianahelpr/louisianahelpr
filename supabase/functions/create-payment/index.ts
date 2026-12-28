@@ -1830,6 +1830,8 @@ serve(async (req) => {
     if (action === "capture_hold") {
       const { jobId } = body;
       if (typeof jobId !== "string" || !STRIPE_MODE_UUID_RE.test(jobId)) throw new PublicError("Missing jobId");
+      // Review N2: the day an "any day this week" offer showed. The hire refuses another day before anything is charged.
+      const offerDay = typeof body.offerDay === "string" && /^\d{4}-\d{2}-\d{2}$/.test(body.offerDay) ? body.offerDay : null;
       const json = (payload: Record<string, unknown>, status = 200) =>
         new Response(JSON.stringify(payload), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status });
       const { data: job, error: jobErr } = await supabaseAdmin
@@ -1867,7 +1869,9 @@ serve(async (req) => {
       const hire = () => seatOpen
         ? asHelpr.rpc("rpc_group_member_confirm", { _job_id: jobId })
         : directOpen
-          ? asHelpr.rpc("respond_to_direct_offer", { p_job_id: jobId, p_accept: true })
+          ? offerDay
+            ? asHelpr.rpc("accept_direct_offer_on_day", { p_job_id: jobId, p_day: offerDay })
+            : asHelpr.rpc("respond_to_direct_offer", { p_job_id: jobId, p_accept: true })
           : asHelpr.rpc("accept_job_offer", { p_job_id: jobId });
       const notCaptured = (e: { message?: string } | null) => /payment_not_captured/.test(String(e?.message ?? ""));
       /** Is this Helpr hired on the job now (their seat confirmed, or the job confirmed to them)? A failed read is "no". */

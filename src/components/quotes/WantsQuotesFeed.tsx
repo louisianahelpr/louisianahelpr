@@ -13,6 +13,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { fetchOpenQuoteRequests } from "@/lib/quotes/api";
 import { QuotesNotice } from "@/components/quotes/quotesUi";
 import { OpenQuoteRequestRow } from "@/components/quotes/OpenQuoteRequestRow";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export function WantsQuotesFeed({ onShowAllJobs }: { onShowAllJobs: () => void }) {
   const q = useQuery({ queryKey: ["quotes", "open"], queryFn: fetchOpenQuoteRequests });
@@ -20,22 +21,22 @@ export function WantsQuotesFeed({ onShowAllJobs }: { onShowAllJobs: () => void }
     <div className="flex-1 min-h-0 overflow-y-auto px-4 pt-3 pb-safe-nav" data-wants-quotes-feed>
       <div className="flex items-center gap-2 mb-3">
         <p className="flex-1 min-w-0 text-sm text-muted-foreground">
-          People near you want a price for these jobs. Send yours.
+          {wordInLang("qt.feed.lead", "People near you want a price for these jobs. Send yours.")}
         </p>
         <Button type="button" size="sm" variant="outline" className="shrink-0" onClick={onShowAllJobs}>
-          Show all jobs
+          {wordInLang("qt.feed.all", "Show all jobs")}
         </Button>
       </div>
       {q.isPending ? (
-        <p className="text-sm text-muted-foreground">Loading open requests…</p>
+        <p className="text-sm text-muted-foreground">{wordInLang("qt.feed.loading", "Loading open requests…")}</p>
       ) : q.isError ? (
         <ErrorState variant="inline" onRetry={() => void q.refetch()} />
       ) : q.data.length === 0 ? (
-        <QuotesNotice title="No open requests right now">
-          When someone near you asks for quotes on a job, it shows up here.
+        <QuotesNotice title={wordInLang("qt.feed.none", "No open requests right now")}>
+          {wordInLang("qt.feed.noneBody", "When someone near you asks for quotes on a job, it shows up here.")}
         </QuotesNotice>
       ) : (
-        <ul className="space-y-3" aria-label="Jobs that want quotes">
+        <ul className="space-y-3" aria-label={wordInLang("qt.ls.openLink", "Jobs that want quotes")}>
           {q.data.map((r) => (
             <OpenQuoteRequestRow key={r.id} r={r} />
           ))}

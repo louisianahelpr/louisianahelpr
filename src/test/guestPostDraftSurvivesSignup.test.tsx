@@ -138,7 +138,8 @@ describe("a guest's job post survives sign-up and email verification (owner 11-2
   });
 
   it("the draft lives in the tracked device key (survives a reload and an app restart) and is written before leaving", () => {
-    expect(read("src/hooks/useDraftJob.ts")).toContain('const DRAFT_KEY = "helpr_draft_job";');
+    expect(read("src/lib/postDraftDevice.ts")).toContain('POST_DRAFT_KEY = "helpr_draft_job";');
+    expect(read("src/hooks/useDraftJob.ts")).toContain("POST_DRAFT_KEY as DRAFT_KEY");
     expect(read("src/lib/safeStorage.ts")).toContain('"helpr_draft_job",');
     const form = read("src/pages/post-job/usePostJobForm.ts");
     expect(form).toMatch(/const finishAsGuest = useCallback\(\(\) => \{\s*saveDraftNow\(\);[\s\S]*?navigate\(guestPostSignupUrl\(\)\);/);

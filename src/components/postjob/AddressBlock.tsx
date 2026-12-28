@@ -65,6 +65,13 @@ export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, a
   const [outOfState, setOutOfState] = useState(false);
   const complete = !!(streetAddress.trim() && city.trim() && zipCode.trim());
   const oneBox = mapKitUsable && !manual;
+  // JPO-03: the unit rides after the street ("955 Lee Dr, Apt 12"), the way posters already type it.
+  const [building, ...unitParts] = streetAddress.split(", ");
+  const unit = unitParts.join(", ");
+  const setUnit = (next: string) => {
+    const clean = next.replace(/,/g, "").replace(/^\s+/, "");
+    setStreetAddress(clean ? `${building}, ${clean}` : building);
+  };
   // Q2709: the shared link Button, in the same ink and type as Post a job's "More dates".
   const link = "px-0 font-sans text-ds-13 font-semibold text-[hsl(var(--bark))]";
 
@@ -93,6 +100,7 @@ export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, a
           />
         </div>
         {oneBox && complete && !changing ? (
+          <>
           <div className="flex items-center gap-3 rounded-ds-md border border-border bg-card px-3 py-2.5" data-testid="address-summary">
             <MapPin className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
             <p className="min-w-0 flex-1 font-sans text-ds-14 text-foreground">
@@ -100,6 +108,12 @@ export function AddressBlock({ streetAddress, setStreetAddress, city, setCity, a
             </p>
             <Button type="button" variant="link" size="sm" className={link} onClick={() => setChanging(true)}>{t("postJob.addr.change")}</Button>
           </div>
+          {/* JPO-03: the search only finds the building, so the apartment is asked for here. */}
+          <div className="space-y-1.5">
+            <Label htmlFor="addressUnit" className="text-ds-11 text-muted-foreground">{t("postJob.addr.unit")}</Label>
+            <Input id="addressUnit" value={unit} onChange={(e) => setUnit(e.target.value)} maxLength={30} autoComplete="address-line2" />
+          </div>
+          </>
         ) : oneBox ? (
           <>
             <Label htmlFor="streetAddress" className={privacyLine ? "text-ds-11 text-muted-foreground" : undefined}>

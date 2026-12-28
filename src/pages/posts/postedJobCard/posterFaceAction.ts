@@ -12,7 +12,7 @@ import { NOT_RIGHT_LABEL } from "@/lib/releaseCopy";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobPoster";
 import { shareNative } from "@/lib/nativeShare";
-import { hasJobStarted } from "@/lib/dateUtils";
+import { hiringClosed } from "@/lib/offerDeadline";
 import { deviceOpensShareSheet, jobShareContent } from "@/lib/jobShareContent";
 
 /**
@@ -246,7 +246,7 @@ export function usePosterFaceAction(a: {
     // Audit 12-1 #10: the Posted card's share words read the member's language.
     // V-127: "Share my job" where the device only copies too ("Copy job link" said nothing of why); the note says what to do with it.
     shareLabel: opensSheet ? t("jp.shareJob") : t("jp.shareMyJob"),
-    startPassed: a.job.status === "open" && hasJobStarted(a.job.date_needed, a.job.start_time ?? null),
+    startPassed: a.job.status === "open" && hiringClosed(a.job),
     edit: a.onEdit ? () => a.onEdit?.(job) : undefined,
   });
   // FTU-1709: the card hands this down (OpenMoreSheetContext); its More sheet takes each ask once when it draws.

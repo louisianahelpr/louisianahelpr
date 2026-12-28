@@ -1,5 +1,7 @@
 import { Users } from "lucide-react";
 import type { HelprActivity } from "@/hooks/useHelprActivity";
+import "@/lib/i18n/enPostJobMore";
+import { useLanguage } from "@/lib/i18n/language";
 
 /**
  * Two-sided liquidity signal on Review: a quiet confidence cue that the Helpr side is active before the
@@ -8,6 +10,7 @@ import type { HelprActivity } from "@/hooks/useHelprActivity";
  * is meaningful (>= 3, decided by useHelprActivity). Moved out of CheckoutStep (A2-C32) unchanged.
  */
 export function HelprActivityNote({ activity }: { activity: HelprActivity | null }) {
+  const { t: tr } = useLanguage();
   if (!activity) return null;
   return (
     <div
@@ -23,7 +26,7 @@ export function HelprActivityNote({ activity }: { activity: HelprActivity | null
           {activity.count} Helprs
         </span>{" "}
         {/* Design audit r2 #11: the plain fact, without the brochure tail ("your job will reach an active community"). */}
-        <span className="text-muted-foreground">work in {activity.parish} Parish.</span>
+        <span className="text-muted-foreground">{tr("pjm.workInParish", { parish: activity.parish })}</span>
       </p>
     </div>
   );

@@ -289,6 +289,8 @@ export const enJobsHelpr = {
   "jh.offer.directNamed": "{name} offered you this job directly. You didn't need to apply.",
   "jh.offer.perVisit": "{amount} per visit",
   "jh.offer.booksEvery": "Accepting books you for every visit.",
+  "jh.offer.clash": "You already have a job at that time ({when}). Accept only if you can do both.",
+  "jh.offer.dayChanged": "The day changed, please look again.",
   "jh.offer.ifAccept": "If you accept, you're booked for {when}.",
   "jh.offer.ifAcceptSeries": "If you accept, you're booked for all {n} visits, starting {when}.",
   "jh.offer.next": "Next you add your bank and check your ID with Stripe, one time only. The street address shows here once you're booked.",

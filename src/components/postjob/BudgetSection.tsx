@@ -10,14 +10,12 @@ import { Button } from "@/components/ui/button";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
 import { formatPriceExact } from "@/lib/format";
 import "@/lib/i18n/enPostJob";
+import "@/lib/i18n/enPostJobMore";
 import { useLanguage } from "@/lib/i18n/language";
 import { MIN_JOB_BUDGET_DOLLARS, MAX_JOB_BUDGET_DOLLARS, MAX_URGENT_FEE_DOLLARS, URGENT_FEE_FLOOR_DOLLARS, formatDollarsWhole } from "@/lib/moneyLimits";
 
 const URGENT_FEE_AMOUNTS = ["5", "10", "15", "20"] as const;
-const URGENT_FEE_OPTIONS: readonly SegmentedOption<string>[] = [
-  ...URGENT_FEE_AMOUNTS.map((amt) => ({ value: amt, label: `$${amt}` })),
-  { value: "custom", label: "Custom" },
-];
+const URGENT_FEE_OPTIONS: readonly SegmentedOption<string>[] = URGENT_FEE_AMOUNTS.map((amt) => ({ value: amt, label: `$${amt}` }));
 
 /**
  * PRICING_MODE_REMOVED — 2026-08-19.
@@ -130,6 +128,10 @@ export function BudgetSection({
   // path then rejects.
   const overBudgetCap = (parseFloat(budget) || 0) > MAX_JOB_BUDGET_DOLLARS;
   const urgentFeeNum = parseFloat(urgentFee) || 0;
+  // JPO-06: an amount that is not one of the four (a draft, a repost: $37) IS "Other", with the number in its box. It
+  // showed the bonus switched on with nothing picked and no amount anywhere but the button at the bottom.
+  const presetFee = (URGENT_FEE_AMOUNTS as readonly string[]).includes(urgentFee);
+  const otherUrgentFee = isUrgent && (customUrgentFee || (urgentFee.trim() !== "" && !presetFee));
   const showUrgentMinWarning =
     isUrgent && urgentFee.trim() !== "" && urgentFeeNum < URGENT_FEE_FLOOR_DOLLARS;
   // The bonus cap ($250, Q210(c)) is the shared constant create-payment and the
@@ -309,21 +311,22 @@ export function BudgetSection({
         {isUrgent && (
           <div className="space-y-3">
             <p className="text-ds-11 text-muted-foreground">
-              {tr("postJob.f.urgentHelp")}
+              {/* JPO-27: a crew's bonus is split between its Helprs (process-scheduled-payouts), so no one gets it whole. */}
+              {isGroupJob ? tr("pjm.urgent.crewHelp") : tr("postJob.f.urgentHelp")}
             </p>
             <Label className="text-ds-11">{tr("postJob.f.urgentBonusRange", { min: formatDollarsWhole(URGENT_FEE_FLOOR_DOLLARS), max: formatDollarsWhole(MAX_URGENT_FEE_DOLLARS) })}</Label>
             {/* Q2709: the four amounts + Custom are one pick-one set, so they are the shared switch. Audit 11-21 (L25): in the
                 solid olive tone, like "Set a price" and "One-time" on the same screen (it was the white "quiet" pill). */}
             <SegmentedControl
               ariaLabel={tr("postJob.f.urgentBonus")}
-              options={URGENT_FEE_OPTIONS}
-              value={customUrgentFee ? "custom" : (URGENT_FEE_AMOUNTS as readonly string[]).includes(urgentFee) ? urgentFee : null}
+              options={[...URGENT_FEE_OPTIONS, { value: "custom", label: tr("pjm.urgent.other") }]}
+              value={otherUrgentFee ? "custom" : presetFee ? urgentFee : null}
               onChange={(v) => {
                 if (v === "custom") { setCustomUrgentFee(true); setUrgentFee(""); }
                 else { setUrgentFee(v); setCustomUrgentFee(false); }
               }}
             />
-            {customUrgentFee && (
+            {otherUrgentFee && (
               <div className="flex items-center gap-2 mt-1">
                 <Label htmlFor="custom-urgent-fee" className="text-ds-11 font-sans text-muted-foreground shrink-0">
                   {tr("postJob.f.customBonus")}
@@ -336,7 +339,7 @@ export function BudgetSection({
                   max={MAX_URGENT_FEE_DOLLARS}
                   step="1"
                   value={urgentFee}
-                  onChange={(e) => setUrgentFee(e.target.value)}
+                  onChange={(e) => { setCustomUrgentFee(true); setUrgentFee(e.target.value); }}
                   className="w-32"
                   aria-label={tr("postJob.f.customBonusAria")}
                 />
@@ -365,7 +368,7 @@ export function BudgetSection({
                 role="status"
               >
                 <p className="text-ds-11" style={{ color: "hsl(var(--burnt-sienna))" }}>
-                  The most an urgent bonus can be is {formatDollarsWhole(MAX_URGENT_FEE_DOLLARS)}.
+                  {tr("pjm.urgent.max", { max: formatDollarsWhole(MAX_URGENT_FEE_DOLLARS) })}
                 </p>
               </div>
             )}

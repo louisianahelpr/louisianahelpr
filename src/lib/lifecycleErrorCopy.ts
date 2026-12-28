@@ -47,6 +47,8 @@ export const LIFECYCLE_REASONS: Record<string, string> = {
   job_address_not_louisiana: "Helpr is in Louisiana only for now. Use a Louisiana address.",
   // Board 66/172 slice 4: the category is locked once people have applied.
   category_locked_after_applications: "People have applied to this kind of work, so the category stays. Post a new job for different work.",
+  // JPO-10: a repeating job's first visit is one of its repeat days (jobs_series_keeps_its_visits, 20261228100813).
+  series_first_visit_not_a_repeat_day: "This job doesn't repeat on that day. Pick one of its days for the first visit.",
   no_helper_assigned: "No Helpr has been assigned to this job yet.",
   not_authorized: "Only the person who posted this job can do that.",
   job_not_found: "We couldn't find that job.",
@@ -210,6 +212,13 @@ export const RPC_ERROR_COPY = {
     job_starts_too_soon: JOB_STARTS_TOO_SOON_COPY,
     invalid_deadline: "That answer-by time has already passed. Pick a longer window and try again.",
   },
+  // JPO-09: hiring for one day of an "any day this week" job (20261228084542).
+  accept_application_on_day: {
+    ...ACCEPT_REASONS,
+    job_starts_too_soon: "That day starts too soon for your Helpr to answer an offer. Pick a later day.",
+    invalid_deadline: "That answer-by time has already passed. Pick a longer window and try again.",
+    day_not_in_window: "That day isn't one of the days on your post anymore. Refresh, then pick a day.",
+  },
   // Hiring an applicant at the day/time they suggested (owner 2026-10-23, 20261023134752).
   accept_application_at_suggested_time: {
     ...ACCEPT_REASONS,
@@ -327,6 +336,33 @@ export const RPC_ERROR_COPY = {
   },
   // useOfferHandlers — responding to a direct offer.
   respond_to_direct_offer: {
+    offer_expired: "This offer expired — the job is open to everyone again.",
+    offer_not_pending: "This offer isn't yours to respond to any more.",
+    not_your_offer: "This offer isn't yours to respond to any more.",
+    job_not_open: "This job is no longer open.",
+    job_not_found: "This job is no longer available.",
+    // Q345: blocked in either direction. Never says who blocked.
+    applicant_blocked: "This offer is no longer available to you.",
+    // Q1185: the accept now completes through complete_job_accept, and is
+    // refused up front for what the deferred completion would refuse.
+    offer_not_active: "This offer is no longer available — it may have expired or gone to someone else.",
+    helper_unknown: "We couldn't read your account right now. Try again in a moment.",
+    credential_tier_required: "You don't have the credentials this job requires. Add your license or insurance in your profile to accept it.",
+    // Q1401: the listing closes at the job's start (job_offer_cutoff), not its day.
+    job_date_has_passed: "This job has already started, so the offer can't be accepted.",
+    // Q2399: the poster's card is only held; capture_hold charges it first (cardHoldCapture.ts).
+    payment_not_captured: "This job is waiting on payment. We've let the person who posted it know.",
+    job_expired: "This posting has expired.",
+    job_not_funded: "This job's payment isn't secured right now, so the offer can't be accepted yet.",
+    account_restricted: "Your account is restricted right now, so you can't accept jobs.",
+    // CMP-4: a decline of an instant booking is the instant decline (20261101071621).
+    not_authenticated: "Sign in again to continue.",
+    booking_not_pending: "This booking already ended. Refresh the page to see where it stands.",
+    decline_window_closed: "The 2 hours to decline have ended, so you're booked.",
+  },
+  // Review N2: the yes with the day the card showed. respond_to_direct_offer answers inside it, in its own words.
+  accept_direct_offer_on_day: {
+    offer_day_changed: "The day changed, please look again.",
     offer_expired: "This offer expired — the job is open to everyone again.",
     offer_not_pending: "This offer isn't yours to respond to any more.",
     not_your_offer: "This offer isn't yours to respond to any more.",

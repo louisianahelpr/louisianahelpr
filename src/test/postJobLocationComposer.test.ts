@@ -14,7 +14,7 @@
  * @mutate src/lib/geocode.ts |   ].filter(Boolean);\n  return segments.join(", "); |   ];\n  return segments.join(", ");
  * @mutate src/pages/post-job/useJobFormEffects.ts |     const location = composeLocationString({ streetAddress, city, addrState, zipCode }); |     const location = `${streetAddress.trim()}, ${city.trim()}, ${addrState.trim()} ${zipCode}`;
  * @mutate src/pages/post-job/jobSubmitHelpers.ts |     location: composeLocationString({ streetAddress, city, addrState, zipCode }), |     location: `${streetAddress.trim()}, ${city.trim()}, ${addrState.trim()} ${zipCode}`,
- * @mutate src/pages/post-job/postJobFormHelpers.ts |       if (/^\d/.test(locParts[0].trim())) { |       if (false) {
+ * @mutate src/pages/post-job/postJobFormHelpers.ts | const hasTown = !STREET_PART.test(before[before.length - 1]); | const hasTown = true;
  * @mutate src/pages/post-job/postJobFormHelpers.ts |     zipCode: f.zipCode.replace(/\D/g, "").slice(0, 5), |     zipCode: f.zipCode,
  */
 import { readFileSync } from "node:fs";

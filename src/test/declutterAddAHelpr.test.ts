@@ -251,7 +251,7 @@ describe("Declutter Add a Helpr", () => {
     expect(submit.match(/safeStorage\.setItem\(DRAFT_CHECKOUT_JOB_KEY/g) ?? []).toHaveLength(2);
     // ... and the form never autosaves or flushes one while ?declutterOrder= is open.
     const form = code("src/pages/post-job/usePostJobForm.ts");
-    expect(form).toContain("const { noDraft, declutterOrderId } = useDeclutterIntent(searchParams);");
+    expect(form).toContain("const { noDraft: linkNoDraft, declutterOrderId: linkOrderId } = useDeclutterIntent(searchParams);");
     expect(code("src/pages/post-job/useDeclutterIntent.ts")).toContain('return { declutterOrderId, noDraft: !!(declutterOrderId || searchParams.get("haulAway")) };');
     expect(form).toContain("const saveDraft = useCallback<typeof saveAnyDraft>((d) => { if (!noDraft) { saveAnyDraft(d); setDraftSavedThisVisit(true); } }, [noDraft, saveAnyDraft]);");
     expect(form).toContain("const flushDraft = useCallback(() => { if (!noDraft) flushAnyDraft(); }, [noDraft, flushAnyDraft]);");

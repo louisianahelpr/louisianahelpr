@@ -6,6 +6,7 @@ import { useAuthReady } from "@/hooks/useAuthReady";
 import { useFeatureStatus } from "@/hooks/useFeature";
 import { isMyQuoteRequest } from "@/lib/quotes/api";
 import { quoteRequestTarget, quotesHubTarget } from "@/lib/quotes/homes";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * /quotes, retired (owner 2026-10-19): sends an old hub link to its new home.
@@ -31,14 +32,14 @@ export default function QuotesHubRedirect() {
   if (!requestId || (isReady && !uid) || (quotes.settled && !quotes.on)) return fallback;
   if (own.isError) {
     return (
-      <AppPage title="Quotes" backTo="/home">
+      <AppPage title={wordInLang("qt.hub", "Quotes")} backTo="/home">
         <ErrorState variant="inline" onRetry={() => void own.refetch()} />
       </AppPage>
     );
   }
   if (!own.isSuccess) {
     return (
-      <AppPage title="Quotes" backTo="/home">
+      <AppPage title={wordInLang("qt.hub", "Quotes")} backTo="/home">
         <p className="sr-only" role="status">Loading</p>
       </AppPage>
     );

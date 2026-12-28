@@ -495,6 +495,8 @@ export const enPublic = {
   // JOB-178 / JOB-182 (fix queue 1203 Q4-58): the rest of the Post a job direct-offer banner (DirectOfferBanner.tsx).
   "pub.offerBanner.body": "They’ll have {window} to accept before this job opens to all Helprs.",
   "pub.offerBanner.bodyUntilStart": "They’ll have until it starts ({when}) to accept before this job opens to all Helprs.",
+  "pub.offerBanner.bodyCrew": "They’ll have {window} to accept one spot on your crew. Every other spot is open to all Helprs right away.",
+  "pub.offerBanner.bodyCrewUntilStart": "They’ll have until it starts ({when}) to accept one spot on your crew. Every other spot is open to all Helprs right away.",
   "pub.offerBanner.cancel": "Stop offering this job to {name}",
   "pub.offerBanner.firstLook": "Time to accept",
   // Jobs find audit 12-27 (JFI).

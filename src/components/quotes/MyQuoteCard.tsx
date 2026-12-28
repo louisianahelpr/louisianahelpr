@@ -10,7 +10,8 @@ import { Button } from "@/components/ui/button";
 import { dollars, offersOf, withdrawJobQuote, type MyJobQuote } from "@/lib/quotes/api";
 import { jobStartTimeLabel } from "@/lib/jobDate";
 import { quoteErrorMessage } from "@/lib/quotes/errors";
-import { QUOTE_STATUS_LABEL, dayTimeLabel, timeLeft } from "./quotesUi";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { dayTimeLabel, quoteStatusLabel, timeLeft } from "./quotesUi";
 import { OfferThread, QuoteAnswerControls } from "./QuoteAnswerControls";
 
 const MINE_KEY = ["quotes", "mine"] as const;
@@ -23,7 +24,7 @@ export function MyQuoteCard({ quote }: { quote: MyJobQuote }) {
   const withdraw = useMutation({
     mutationFn: () => withdrawJobQuote(quote.id),
     onSuccess: () => {
-      toast("Quote withdrawn");
+      toast(wordInLang("qt.my.withdrawn", "Quote withdrawn"));
       void qc.invalidateQueries({ queryKey: MINE_KEY });
     },
     onError: (err) => toast.error(quoteErrorMessage(err)),
@@ -37,14 +38,16 @@ export function MyQuoteCard({ quote }: { quote: MyJobQuote }) {
       </div>
       <p className="mt-1 text-sm text-muted-foreground">
         {myTurn
-          ? "They sent a counter-offer"
+          ? wordInLang("qt.my.countered", "They sent a counter-offer")
           : theirTurn
-            ? "Waiting for their answer"
-            : (QUOTE_STATUS_LABEL[quote.status] ?? "Closed")}
+            ? wordInLang("qt.my.waiting", "Waiting for their answer")
+            : quoteStatusLabel(quote.status)}
         {pending && timeLeft(quote.respond_until) ? ` · ${timeLeft(quote.respond_until)}` : ""}
       </p>
       <p className="mt-0.5 text-xs text-muted-foreground">
-        {quote.available_date && quote.status !== "accepted" ? `You offered ${quote.available_note}` : `Needed ${dayTimeLabel(quote.date_needed, jobStartTimeLabel(quote.start_time))}`}
+        {quote.available_date && quote.status !== "accepted"
+          ? wordInLang("qt.my.offered", "You offered {when}", { when: quote.available_note ?? "" })
+          : wordInLang("qt.needed", "Needed {when}", { when: dayTimeLabel(quote.date_needed, jobStartTimeLabel(quote.start_time)) })}
         {quote.parish ? ` · ${quote.parish}` : ""}
       </p>
       <OfferThread offers={offersOf(quote.offers)} mySide="quoter" />
@@ -54,20 +57,20 @@ export function MyQuoteCard({ quote }: { quote: MyJobQuote }) {
               server without job_payment (undefined) keeps the earlier reading. */}
           {quote.job_id && (quote.job_payment === "paid" || quote.job_payment === undefined) ? (
             <>
-              It's booked.{" "}
+              {wordInLang("qt.my.booked", "It's booked.")}{" "}
               <Link to={`/jobs/${quote.job_id}`} className="font-medium underline underline-offset-2">
-                Open the job
+                {wordInLang("qt.openJob", "Open the job")}
               </Link>
             </>
           ) : quote.job_payment === "bank_pending" ? (
             <>
-              <span className="font-semibold">Bank payment pending.</span> It is booked once their bank payment
-              clears, usually 1 to 4 business days.
+              <span className="font-semibold">{wordInLang("qt.my.bank", "Bank payment pending.")}</span>{" "}
+              {wordInLang("qt.my.bankBody", "It is booked once their bank payment clears, usually 1 to 4 business days.")}
             </>
           ) : quote.job_payment === "closed" ? (
-            "This job has closed."
+            wordInLang("qt.my.closed", "This job has closed.")
           ) : (
-            "Accepted. It is booked once it is paid for."
+            wordInLang("qt.my.accepted", "Accepted. It is booked once it is paid for.")
           )}
         </p>
       )}
@@ -75,7 +78,7 @@ export function MyQuoteCard({ quote }: { quote: MyJobQuote }) {
         <QuoteAnswerControls
           quoteId={quote.id}
           priceCents={quote.price_cents}
-          acceptLabel={`Accept ${dollars(quote.price_cents)}`}
+          acceptLabel={wordInLang("qt.acceptPrice", "Accept {price}", { price: dollars(quote.price_cents) })}
           invalidate={[MINE_KEY]}
         />
       )}
@@ -88,7 +91,7 @@ export function MyQuoteCard({ quote }: { quote: MyJobQuote }) {
           disabled={withdraw.isPending}
           onClick={() => withdraw.mutate()}
         >
-          Withdraw my quote
+          {wordInLang("qt.my.withdraw", "Withdraw my quote")}
         </Button>
       )}
     </li>

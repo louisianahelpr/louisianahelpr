@@ -11,7 +11,7 @@
  * @mutate src/pages/post-job/useDeclutterIntent.ts |   const [intent] = useState(() => readDeclutterIntent(searchParams));\n  return intent; |   return readDeclutterIntent(searchParams);
  * @mutate src/pages/post-job/useDeclutterIntent.ts |   return { declutterOrderId, noDraft: !!(declutterOrderId \|\| searchParams.get("haulAway")) }; |   return { declutterOrderId, noDraft: !!declutterOrderId };
  * @mutate src/pages/post-job/usePostJobForm.ts | haulAwayDonation,\n    declutterOrderId,\n | haulAwayDonation,\n    declutterOrderId: searchParams.get("declutterOrder"),\n
- * @mutate src/pages/post-job/usePostJobForm.ts |   const { noDraft, declutterOrderId } = useDeclutterIntent(searchParams); |   const { declutterOrderId } = useDeclutterIntent(searchParams);\n  const noDraft = !!(searchParams.get("haulAway") \|\| searchParams.get("declutterOrder"));
+ * @mutate src/pages/post-job/usePostJobForm.ts |   const noDraft = linkNoDraft \|\| !!keptLinks; |   const noDraft = !!(searchParams.get("haulAway") \|\| searchParams.get("declutterOrder"));
  * @mutate src/pages/post-job/PostJob.tsx |   return <PostJob key={key} />; |   return <PostJob />;
  * @mutate src/pages/post-job/useDeclutterIntent.ts |   if (!samePost) key.current = postJobIntentKey(searchParams); |   key.current = postJobIntentKey(searchParams);
  */
@@ -91,7 +91,7 @@ describe("Q1963: the Declutter link survives a tap on Post", () => {
 
   it("usePostJobForm and PostJob use it: the draft gate and the submit's order id come from the one-time read; the route keys the form", () => {
     const form = code("src/pages/post-job/usePostJobForm.ts");
-    expect(form).toContain("const { noDraft, declutterOrderId } = useDeclutterIntent(searchParams);");
+    expect(form).toContain("const { noDraft: linkNoDraft, declutterOrderId: linkOrderId } = useDeclutterIntent(searchParams);");
     expect(form).not.toMatch(/noDraft = !!\(searchParams/);
     expect(form).not.toMatch(/declutterOrderId: searchParams/);
     expect(form).toMatch(/\n\s+declutterOrderId,\n/);

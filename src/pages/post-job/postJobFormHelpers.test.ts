@@ -67,4 +67,4 @@ describe("parseLocationIntoFields", () => {
 
 // Kills the "City, ST" branch so a street-less location falls through to the
 // catch-all and is written back as "Baton Rouge, LA, Delcambre, LA, 70501".
-// @mutate src/pages/post-job/postJobFormHelpers.ts | if (locParts.length === 2) { | if (locParts.length === 99) {
+// @mutate src/pages/post-job/postJobFormHelpers.ts | const end = parts.length >= 2 ? | const end = parts.length >= 3 ?

@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect, useCallback } from "react";
-import { scoreApplicant, type ApplicantData } from "@/lib/applicantScoring";
+import { recommendedApplicantId, scoreApplicant, type ApplicantData } from "@/lib/applicantScoring";
 import { type DistanceBand } from "./useApplicantSignals";
 import { type EnrichedApplication } from "../../../components/job-card/activityConstants";
 
@@ -24,6 +24,8 @@ type ScoredApp = {
    */
   promotedByTier: boolean;
 };
+
+const appliedFirst = (a: ScoredApp, b: ScoredApp) => (a.app.created_at ?? "").localeCompare(b.app.created_at ?? "");
 
 interface UseApplicantComparisonArgs {
   applications: EnrichedApplication[];
@@ -137,12 +139,13 @@ export function useApplicantComparison({
       // Order by rankScore (quality + the bounded tier boost). Ties fall back
       // to quality so a paid applicant never displaces an equal-ranking free
       // one who scored higher on merit alone.
-      sorted.sort((a, b) => (b.rankScore - a.rankScore) || (b.score - a.score));
+      // JPO-17: still level (three new Helprs all score 0) = who applied first; it was whatever order the database gave.
+      sorted.sort((a, b) => (b.rankScore - a.rankScore) || (b.score - a.score) || appliedFirst(a, b));
       // Disclosure input: who did the money actually move? Compare against the
       // quality-only order rather than labelling every paid card, so the chip
       // means "this position was bought" instead of "this person subscribes"
       // (the Pro/Elite chip beside their name already says the latter).
-      const qualityOrder = [...scored].sort((a, b) => b.score - a.score);
+      const qualityOrder = [...scored].sort((a, b) => (b.score - a.score) || appliedFirst(a, b));
       const qualityIndex = new Map(qualityOrder.map((s, i) => [s.app.helper_id, i]));
       sorted.forEach((s, i) => {
         s.promotedByTier = s.rankScore > s.score && i < (qualityIndex.get(s.app.helper_id) ?? i);
@@ -155,7 +158,7 @@ export function useApplicantComparison({
       });
     } else if (applicantSort === "soonest") {
       // "soonest" = first to apply (ascending created_at)
-      sorted.sort((a, b) => a.app.created_at.localeCompare(b.app.created_at));
+      sorted.sort(appliedFirst);
     }
 
     return { sortedApplications: sorted, scoreMap: map };
@@ -202,15 +205,16 @@ export function useApplicantComparison({
   // endorsement that can be bought for $10/mo is worth nothing to the poster
   // and, quickly, nothing to the helper who bought it. Priority Placement can
   // move a card up the list; it can never put this badge on it.
-  const topHelperIdByScore = useMemo(() => {
-    if (applications.length === 0) return null;
-    let topId: string | null = null;
-    let topScore = -Infinity;
-    scoreMap.forEach((score, id) => {
-      if (score > topScore) { topScore = score; topId = id; }
-    });
-    return topId;
-  }, [applications, scoreMap]);
+  // JPO-17: and only for someone with jobs or reviews behind them who is clearly ahead (recommendedApplicantId).
+  const topHelperIdByScore = useMemo(
+    () => recommendedApplicantId(applications.map((app) => ({
+      id: app.helper_id,
+      score: scoreMap.get(app.helper_id) ?? 0,
+      completedJobs: completedCountsMap.get(app.helper_id) ?? 0,
+      reviewCount: app.reviewCount ?? 0,
+    }))),
+    [applications, scoreMap, completedCountsMap],
+  );
 
   // Opening a different job's applicants resets the sort to the default.
   // This branched on pricing_mode ("accept_bids" jobs opened on bid_asc)

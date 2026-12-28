@@ -1,3 +1,4 @@
+import { LinkProblemNote, LostMediaNote } from "./KeptPostNotes";
 import { Button } from "@/components/ui/button";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { DeclutterOrderLine } from "./DeclutterOrderLine";
@@ -13,10 +14,10 @@ import { DirectOfferBanner } from "./DirectOfferBanner";
 import { OpenJobLimitNotice } from "./OpenJobLimitNotice";
 import { ResumePhotosCard } from "./ResumePhotosCard";
 import { zipBlocks } from "./zipCheck";
-// formatPriceExact, not formatPrice: this button quotes the CHARGE. See the
-// note at the render site — `formatPrice` rounds to whole dollars, which
-// silently understated every total whose fee carried cents.
+import { SubmitLabel } from "./SubmitLabel";
 import { formatPriceExact } from "@/lib/format";
+import { weekdayList } from "@/lib/dateUtils";
+import "@/lib/i18n/enPostJobMore";
 import type { FormStepProps } from "./formStepProps";
 import { PLACEHOLDER_BLOCK, blockerWords, detailsBlocker } from "./detailsBlocker";
 import { focusFirstPlaceholder } from "./focusFirstPlaceholder";
@@ -38,6 +39,7 @@ import "@/lib/i18n/enPostJob";
 import { bankPayAllowed, bankPayShown } from "../../../supabase/functions/_shared/cardHoldPlan";
 import { giftRestInLang, postPromiseInLang } from "@/lib/postPromiseInLang";
 import { todayYmd } from "@/lib/jobDate";
+import { jobDaysLeft } from "@/lib/jobDateWindow";
 import type { MsgKey } from "@/lib/i18n/en";
 import { isLaborTaxable } from "@/lib/salesTax";
 import { PriceModeChoice, QuoteRequestSection, type PriceMode } from "@/components/quotes/PostJobQuoteChoice";
@@ -79,8 +81,10 @@ export function FormStep({ form }: FormStepProps) {
   const quotesEligible = quotesOn && quotesShape;
   const priceMode: PriceMode = quotesEligible ? priceModeRaw : "price";
   const askingQuotes = priceMode === "quotes";
+  // JPO-11: a quote is for one day, so an "any day this week" job asks which, instead of quietly keeping the first.
+  const quoteDays = askingQuotes && form.dateWindowEnd ? jobDaysLeft({ date_needed: form.dateNeeded, date_window_end: form.dateWindowEnd }) : [];
   const submitDisabled = askingQuotes
-    ? !(form.detailsComplete && form.logisticsComplete) || underAge
+    ? !(form.detailsComplete && form.logisticsComplete) || underAge || quoteDays.length > 0
     : atOpenJobLimit || !formReady || underAge;
 
   // Scanned once per render: the screen-2 gate, the back-to-fix button and
@@ -104,6 +108,8 @@ export function FormStep({ form }: FormStepProps) {
     else if (form.isRecurring && form.recurrenceDays.length === 0) logisticsBlock = t("postJob.pickRepeatDay"); // JOBS-06
     // JOB-072: a phone number or email in the materials or access notes (the server refuses those at Pay).
     else if (form.notesLeak) logisticsBlock = t("postJob.removeContact");
+    // JPO-15: the DAY has gone by (a saved draft), so a later start is not the fix.
+    else if (form.dateNeeded < todayYmd()) logisticsBlock = t("pjm.pickNewDay");
     // The schedule is filled in but has already gone by. This branch is why
     // `scheduleInPast` is surfaced separately from `logisticsComplete`: the
     // button used to read "Review & pay · $72" in exactly this state and then
@@ -115,6 +121,8 @@ export function FormStep({ form }: FormStepProps) {
     submitLabel = detailsBlock ?? submitLabel;
   } else if (logisticsBlock) {
     submitLabel = logisticsBlock;
+  } else if (quoteDays.length > 0) {
+    submitLabel = wordInLang("qt.ask.oneDayCta", "Pick one day to continue");
   } else if (askingQuotes && !form.isGuest) {
     // A2-C32 (lead option A): Get quotes has a Review too (7 of 7); "Ask for quotes" is on it.
     submitLabel = t("postJob.review");
@@ -235,10 +243,11 @@ export function FormStep({ form }: FormStepProps) {
           offerToHelperName={form.offerToHelperName}
           onCancel={form.clearOffer}
           responseHours={form.offerResponseHours}
-          onResponseHoursChange={form.setOfferResponseHours} dateNeeded={form.dateNeeded} startTime={form.isFlexibleSchedule ? null : form.startTime}
+          onResponseHoursChange={form.setOfferResponseHours} dateNeeded={form.dateNeeded} startTime={form.isFlexibleSchedule ? null : form.startTime} crew={form.isGroupJob}
         />
       )}
 
+      <LinkProblemNote form={form} /><LostMediaNote form={form} />
       {atOpenJobLimit && <OpenJobLimitNotice count={form.openJobCount ?? 5} />}
 
       {underAge && <AgeGateNote kind="post" />}
@@ -318,6 +327,15 @@ export function FormStep({ form }: FormStepProps) {
           {form.isRepost && (
             <p data-testid="repost-line" className="rounded-[20px] liquid-glass p-card text-sm">
               {t("postJob.repostLine")}
+              {/* JPO-06: a copied bonus is money, so the line says it came too. */}
+              {form.isUrgent && form.urgentFeeNum > 0 ? ` ${t("pjm.urgent.reposted", { amount: formatPriceExact(form.urgentFeeNum) })}` : ""}
+            </p>
+          )}
+          {form.aiRepeats && form.isRecurring && (
+            <p data-testid="ai-repeat-line" className="rounded-[20px] liquid-glass p-card text-sm">
+              {form.recurrenceDays.length > 0
+                ? t("pjm.aiRepeats", { days: weekdayList(form.recurrenceDays), weeks: form.recurrenceWeeks === 1 ? t("pjm.rep.week") : t("pjm.rep.weeks", { n: form.recurrenceWeeks }) })
+                : t("pjm.aiRepeatsNoDay")}
             </p>
           )}
           {form.haulAwayItemIds && form.haulAwayItemIds.length > 0 && (
@@ -432,7 +450,8 @@ export function FormStep({ form }: FormStepProps) {
             <PriceModeChoice value={priceMode} onChange={setPriceMode} quotesComingSoon={!quotesOn} />
           )}
         {askingQuotes ? (
-          <QuoteRequestSection stepNumber={3} windowHours={form.quoteWindowHours} onWindowChange={form.setQuoteWindowHours} />
+          <QuoteRequestSection stepNumber={3} windowHours={form.quoteWindowHours} onWindowChange={form.setQuoteWindowHours}
+            days={quoteDays} onPickDay={(day) => { form.setDateNeeded(day); form.setDateWindowEnd?.(null); }} />
         ) : (
         <div>
           <BudgetSection
@@ -536,34 +555,7 @@ export function FormStep({ form }: FormStepProps) {
             disabled={submitDisabled}
             aria-disabled={submitDisabled}
           >
-            {/* On 320px phones the long contextual labels ("Add when &
-                where to continue") + the trailing budget can overflow.
-                Truncate the label and keep the budget chip un-shrunk so
-                it always stays readable. */}
-            <span className="inline-flex items-center gap-2 min-w-0 max-w-full">
-              <span className="truncate min-w-0">{blockerWords(submitLabel)}</span>
-              {/* The budget the poster typed, the same number as the field
-                  and the "Use $X" chip. Owner, 2026-10-01: "Use 65, 55 went
-                  in the box and like 61 was in the button. It all needs to be
-                  the same number" — they chose "Button shows budget only". This
-                  used to show totalCharge (budget + fees), which read as a
-                  third, unexplained number; the fee breakdown and the exact
-                  charge are on the review screen, which shows them before any
-                  payment. `formatPriceExact` so cents typed into the field
-                  show here exactly as typed. */}
-              {!askingQuotes && formReady && form.budgetNum > 0 && (
-                <span
-                  className="font-sans font-bold tabular-nums shrink-0 text-ds-16"
-                  style={{ letterSpacing: "-0.01em" }}
-                >
-                  {/* Design audit r2 #10: the gap-2 is the one space; a leading " " made it two. */}
-                  · ${formatPriceExact(form.budgetNum)}{form.isRecurring ? ` ${t("postJob.ctaPerVisit")}` : ""}
-                  {/* Audit 11-21 (G2): with an urgent bonus on, the button read $120 and Review's total $130. The
-                      typed price stays (owner 2026-10-01) and the bonus is named beside it, so the sum is Review's. */}
-                  {form.urgentFeeNum > 0 && <span data-testid="post-job-cta-urgent">{` ${t("postJob.ctaUrgent", { amount: formatPriceExact(form.urgentFeeNum) })}`}</span>}
-                </span>
-              )}
-            </span>
+            <SubmitLabel label={blockerWords(submitLabel)} price={!askingQuotes && formReady ? form.budgetNum : 0} isRecurring={form.isRecurring} urgentFee={form.urgentFeeNum} />
           </Button>
           )}
           {/* The floating bar rides `safe-nav` above the scroller's padding,

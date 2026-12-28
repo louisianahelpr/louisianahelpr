@@ -13,7 +13,9 @@
 let mirrored: { isReady: boolean; userId: string | null } = { isReady: false, userId: null };
 
 export function noteAuthUser(isReady: boolean, userId: string | null): void {
+  const changed = mirrored.isReady !== isReady || mirrored.userId !== userId;
   mirrored = { isReady, userId };
+  if (changed) listeners.forEach((l) => l());
 }
 
 /**
@@ -22,4 +24,16 @@ export function noteAuthUser(isReady: boolean, userId: string | null): void {
  */
 export function authUserChangedFrom(userId: string): boolean {
   return mirrored.isReady && mirrored.userId !== userId;
+}
+
+/** The signed-in member's id, null for a guest, undefined while auth is not known yet. */
+export function signedInUserId(): string | null | undefined {
+  return mirrored.isReady ? mirrored.userId : undefined;
+}
+
+const listeners = new Set<() => void>();
+/** Called whenever who is signed in becomes known or changes. Returns the unsubscribe. */
+export function onAuthUserKnown(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
 }

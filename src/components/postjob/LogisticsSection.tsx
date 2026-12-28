@@ -11,7 +11,7 @@ import { useEffect, useRef, useState } from "react";
 import { AddressBlock } from "@/components/postjob/AddressBlock";
 import { RecurringSchedulePicker } from "@/components/postjob/RecurringSchedulePicker";
 import { SectionCard } from "@/components/postjob/SectionCard";
-import { formatJobDate, todayLocalISO } from "@/lib/dateUtils";
+import { formatJobDate, formatJobDateYear, todayLocalISO } from "@/lib/dateUtils";
 import { jobStartTimeLabel, todayYmd } from "@/lib/jobDate";
 import { ChoicePill } from "@/components/ui/ChoicePill";
 import { ToggleChip } from "@/components/ui/ToggleChip";
@@ -34,6 +34,7 @@ import { jobTypeCols } from "@/components/postjob/jobTypeCols";
 import { MaterialsToggle } from "@/components/postjob/MaterialsToggle";
 import { weekWindowEnd } from "@/lib/jobDateWindow";
 import "@/lib/i18n/enPostJob";
+import "@/lib/i18n/enPostJobMore";
 import { useLanguage } from "@/lib/i18n/language";
 import { isLaborTaxable } from "@/lib/salesTax";
 
@@ -198,6 +199,9 @@ export function LogisticsSection({
   // F19: no start left today → today is closed everywhere here (button, strip card, calendar day).
   const todayClosed = !sameDayStart;
   const holdsClosedToday = todayClosed && dateNeeded === today;
+  // JPO-15: a saved draft's day that has gone by is a DAY problem, said under Day; Time said "pick a later start".
+  const dayPassed = !!scheduleInPast && !!dateNeeded && dateNeeded < today;
+  const dayError = holdsClosedToday ? todayClosedCopy() : dayPassed ? tr("pjm.dayPassed", { date: formatJobDateYear(dateNeeded) }) : undefined;
   // JA-44: today offers only the starts it allows (the earliest first); any other day, the board's chips.
   const timeChips = timeChipsFor(dateNeeded, today, sameDayStart);
   const chip = timeChipOf(startTime, timeChips);
@@ -236,7 +240,7 @@ export function LogisticsSection({
     // Need it today is its own choice (Q2615): the week then starts tomorrow (the effect below moves the end).
     if (isToday && strip[1]) pickDay(strip[1].iso);
   };
-  useWeekWindowFollowsDay(dateNeeded, dateWindowEnd, windowOk, setDateWindowEnd);
+  useWeekWindowFollowsDay(dateNeeded, dateWindowEnd, windowOk, setDateWindowEnd, !windowAllowed);
   const needItToday = () => {
     if (!sameDayStart) return;
     anyTimePicked.current = false;
@@ -344,7 +348,7 @@ export function LogisticsSection({
             )}
           </div>
         )}
-        <div id={showCalendar ? undefined : "date"} role="radiogroup" aria-labelledby="date-label" aria-describedby={holdsClosedToday ? "date-closed-error" : undefined} aria-required className="grid grid-cols-5 gap-1.5">
+        <div id={showCalendar ? undefined : "date"} role="radiogroup" aria-labelledby="date-label" aria-describedby={dayError ? "date-closed-error" : undefined} aria-required className="grid grid-cols-5 gap-1.5">
           {strip.map((d) => {
             const on = d.iso === dateNeeded;
             const closed = todayClosed && d.iso === today;
@@ -370,7 +374,7 @@ export function LogisticsSection({
           })}
         </div>
         {/* A held-over today: the error sits on the date, the field to change. */}
-        <FieldError id="date-closed-error">{holdsClosedToday ? todayClosedCopy() : undefined}</FieldError>
+        <FieldError id="date-closed-error">{dayError}</FieldError>
         {!showCalendar && (
           <Button type="button" variant="link" size="sm" onClick={() => setMoreDates(true)} className="self-start px-0 font-sans text-ds-13 font-semibold text-[hsl(var(--bark))]">
             {tr("postJob.f.moreDates")}
@@ -416,7 +420,7 @@ export function LogisticsSection({
           role="radiogroup"
           aria-labelledby="start-time-label"
           aria-required={!isFlexibleSchedule}
-          aria-describedby={scheduleInPast && !holdsClosedToday ? "start-time-error" : undefined}
+          aria-describedby={scheduleInPast && !dayError ? "start-time-error" : undefined}
           className="flex flex-wrap gap-2"
         >
           {timeChips.map((t) => (
@@ -438,7 +442,7 @@ export function LogisticsSection({
         {/* Live, not submit-only: this clears the moment the poster moves the
             date or the time, so fixing it visibly changes the screen. */}
         <FieldError id="start-time-error">
-          {scheduleInPast && !holdsClosedToday ? scheduleTooSoonCopy() : undefined}
+          {scheduleInPast && !dayError ? scheduleTooSoonCopy() : undefined}
         </FieldError>
       </div>
       </div>

@@ -5,6 +5,8 @@ import { DESCRIPTION_MAX } from "./detailsSectionConstants";
 import { FieldError } from "@/components/ui/FieldError";
 import { contactLeakFieldError } from "@/lib/contactLeakField";
 import "@/lib/i18n/enPostJob";
+import "@/lib/i18n/enPostJobMore";
+import { descriptionTips } from "@/data/descriptionTipsEs";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 
@@ -25,7 +27,7 @@ export function DescriptionField({
   category,
   placeholdersRefused = false,
 }: DescriptionFieldProps) {
-  const { t: tr } = useLanguage();
+  const { t: tr, lang } = useLanguage();
   // Checklist/placeholder helpers only — the inline "Use <category>
   // template" link that used to sit in the label row is gone. Templates are
   // offered from the post-a-job entry screen ("Use a template", see
@@ -64,11 +66,11 @@ export function DescriptionField({
           error (and Continue focuses the first one, focusFirstPlaceholder). */}
       {placeholderError ? (
         <FieldError id={PLACEHOLDERS_ID}>
-          Replace the [bracketed] placeholders with your own details — they can't be posted as-is.
+          {tr("pjm.desc.refused")}
         </FieldError>
       ) : placeholders ? (
         <p id={PLACEHOLDERS_ID} className="text-ds-13 text-muted-foreground" data-placeholder-hint="">
-          Fill in the [bracketed] parts with your own details.
+          {tr("pjm.desc.fill")}
         </p>
       ) : null}
       {/* A generic category prompt used to render here as a SECOND serif-italic
@@ -88,7 +90,7 @@ export function DescriptionField({
         if (!tpl || descTrimmed.length >= 100) return null;
         const descLower = description.toLowerCase();
         // Show up to 2 checklist items whose keywords aren't yet in the description.
-        const unmet = tpl.checklist.filter(
+        const unmet = descriptionTips(category, tpl.checklist, lang).filter(
           (item) => !item.split(" ").some((w) => w.length > 4 && descLower.includes(w.toLowerCase())),
         ).slice(0, 2);
         if (unmet.length === 0) return null;

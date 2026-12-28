@@ -28,7 +28,7 @@
  * @mutate src/components/quotes/PostJobQuoteChoice.tsx |         {quotesComingSoon ? tr("postJob.f.quotesSoonLine") : tr(PRICE_MODE_NEXT[value])}\n |         \n
  * @mutate src/lib/quotes/api.ts | export const DEFAULT_QUOTE_WINDOW: QuoteWindowHours = 48; | export const DEFAULT_QUOTE_WINDOW: QuoteWindowHours = 24;
  * @mutate src/pages/post-job/FormStep.tsx | helper={askingQuotes ? wordInLang("pjs.quoteWindow", "Choose how long Helprs near you can send quotes.") : | helper={askingQuotes ? "Choose how long Helprs near you can send quotes. You pay only when you book one." :
- * @mutate src/components/quotes/PostJobQuoteChoice.tsx | counter, or set your own price instead.\n | counter, or set your own price instead. Nothing is charged until you book.\n
+ * @mutate src/components/quotes/PostJobQuoteChoice.tsx | counter, or set your own price instead.") | counter, or set your own price instead. Nothing is charged until you book.")
  * @mutate src/components/quotes/PostJobQuoteChoice.tsx | Each quote comes with a note | Members near you send a note
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -65,6 +65,8 @@ vi.mock("@/hooks/useStripeSalesTax", () => ({ useStripeSalesTax: () => ({ salesT
 import { FormStep } from "@/pages/post-job/FormStep";
 import { CheckoutStepView } from "@/pages/post-job/CheckoutStepView";
 import { DEFAULT_QUOTE_WINDOW } from "@/lib/quotes/api";
+import { formatJobDate } from "@/lib/dateUtils";
+import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 
 const handleReview = vi.fn((e: { preventDefault: () => void }, _opts?: { quotes?: boolean }) => e.preventDefault());
 
@@ -91,8 +93,11 @@ function Paged({ f }: { f: Record<string, unknown> }) {
   const [quoteWindowHours, setQuoteWindowHours] = useState<number>(DEFAULT_QUOTE_WINDOW); // as usePostJobForm seeds it
   const [quoteReview, setQuoteReview] = useState(false);
   const [step, setStep] = useState("form");
+  // JPO-11: the day and the "any day this week" end, as usePostJobForm holds them.
+  const [dateNeeded, setDateNeeded] = useState(f.dateNeeded);
+  const [dateWindowEnd, setDateWindowEnd] = useState(f.dateWindowEnd ?? null);
   const all = {
-    ...f, formPage, setFormPage, priceMode, setPriceMode, quoteWindowHours, setQuoteWindowHours, quoteReview, setQuoteReview, setStep,
+    ...f, dateNeeded, setDateNeeded, dateWindowEnd, setDateWindowEnd, formPage, setFormPage, priceMode, setPriceMode, quoteWindowHours, setQuoteWindowHours, quoteReview, setQuoteReview, setStep,
     handleReview: (e: { preventDefault: () => void }, opts?: { quotes?: boolean }) => {
       handleReview(e, opts);
       if (opts?.quotes) setStep("checkout");
@@ -208,6 +213,27 @@ describe("Post a job: Set a price or Get quotes", () => {
       expect(screen.queryByRole("radio", { name: /Get quotes/ })).toBeNull();
       unmount();
     }
+  });
+
+  // JPO-11 (audit 12-27): "any day this week" plus Get quotes sent the first day alone, often tomorrow, with no word, and
+  // dropped the start time the poster picked because the week rides on "Flexible".
+  // @mutate src/pages/post-job/FormStep.tsx |     ? !(form.detailsComplete && form.logisticsComplete) \|\| underAge \|\| quoteDays.length > 0 |     ? !(form.detailsComplete && form.logisticsComplete) \|\| underAge
+  // @mutate src/components/quotes/PostJobQuoteChoice.tsx |         startTime: f.startTime \|\| null, |         startTime: f.isFlexibleSchedule ? null : f.startTime \|\| null,
+  it("an any-day-this-week job asks which one day, then sends that day and the picked start", async () => {
+    show(form({ dateNeeded: jobLocalDateISO(1), dateWindowEnd: jobLocalDateISO(7), isFlexibleSchedule: true }));
+    expect(screen.queryByText("Quotes need one day. Which day works best?")).toBeNull();
+    fireEvent.click(screen.getByRole("radio", { name: "Get quotes" }));
+    const ask = screen.getByRole("group", { name: "Quotes need one day. Which day works best?" });
+    expect(ask.querySelectorAll("button")).toHaveLength(7);
+    expect(screen.getByRole("button", { name: "Pick one day to continue" })).toBeDisabled();
+    const third = jobLocalDateISO(3);
+    fireEvent.click(ask.querySelectorAll("button")[2]);
+    expect(screen.queryByText("Quotes need one day. Which day works best?")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Review" }));
+    expect(screen.getByText(new RegExp(`^${formatJobDate(third)}`))).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Ask for quotes/ }));
+    await waitFor(() => expect(state.calls.some((c) => c.fn === "create_quote_request")).toBe(true));
+    expect(state.calls.find((c) => c.fn === "create_quote_request")?.args).toMatchObject({ p_date_needed: third, p_start_time: "09:00" });
   });
 
   // A2-C32 (lead option A): screen 6's button says "Review" (not "Ask for quotes", which skipped 7 of 7); Review

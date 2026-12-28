@@ -16,7 +16,7 @@
 // @mutate src/hooks/useDashboardFilters.ts |     onClearSavedOnly?.(); |
 // @mutate src/hooks/useDashboardFilters.ts |         const pay = Math.floor(displayedPayDollars(job, effectiveFee)); |         const pay = job.budget;
 // @mutate src/lib/browseSearch.ts | [job.title, job.description ?? "", | [job.title,
-// @mutate supabase/migrations/20261204004751_job_alerts_take_home_and_map_description.sql |         '/jobs?tab=browse', |         '/home',
+// @mutate supabase/migrations/20261228083918_finish_posting_link_works_a_week.sql |         '/jobs?tab=browse', |         '/home',
 // @mutate supabase/migrations/20261228061304_saved_searches_match_every_word.sql |       AND (s.min_budget IS NULL OR public.job_take_home_whole_dollars(NEW.budget, NEW.urgent_fee, NEW.is_group_job, NEW.helpers_needed, NEW.helper_fee_flat_cents, NEW.helper_fee_percent) >= s.min_budget) |       AND (s.min_budget IS NULL OR NEW.budget >= s.min_budget)
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";

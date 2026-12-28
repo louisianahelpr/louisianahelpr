@@ -132,7 +132,7 @@ describe("Q362: the urgent bonus goes wholly to the Helpr; the poster pays its c
 
   it("(5) the Post job copy promises the whole bonus and names no fee (owner 2026-10-25)", () => {
     // design audit r2 #32: the words moved to the dictionary (postJob.f.urgentHelp, drawn by BudgetSection.tsx).
-    expect(readFileSync(resolve(ROOT, "src/components/postjob/BudgetSection.tsx"), "utf8")).toContain('{tr("postJob.f.urgentHelp")}');
+    expect(readFileSync(resolve(ROOT, "src/components/postjob/BudgetSection.tsx"), "utf8")).toContain('{isGroupJob ? tr("pjm.urgent.crewHelp") : tr("postJob.f.urgentHelp")}'); // JPO-27: a crew shares it
     const copy = readFileSync(resolve(ROOT, "src/lib/i18n/enPostJob.ts"), "utf8");
     // JOB-067 (12-03): shorter words, same promise: the whole bonus, the total before paying.
     const urgent = copy.match(/"postJob\.f\.urgentHelp": "([^"]*)"/)?.[1] ?? "";

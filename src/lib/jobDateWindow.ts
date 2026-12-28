@@ -4,6 +4,7 @@
  * uses jobDayLabel so a window never shows as one specific day.
  */
 import { formatJobDate, formatJobDateShort } from "@/lib/dateUtils";
+import { getLang } from "@/lib/i18n/currentLang";
 import { todayYmd } from "@/lib/jobDate";
 
 /** The longest window: the first day plus 6 more (7 days in all). Mirrors jobs_date_window_end_in_a_week. */
@@ -42,6 +43,14 @@ export function jobDayLabel(job: JobDays): string {
   const a = monthDay(job.date_needed);
   const b = monthDay(job.date_window_end!);
   const sameMonth = a.split(" ")[0] === b.split(" ")[0];
+  // One day already reads in Spanish (formatJobDate); the week did not, on Review, the Posted card and Applicants.
+  if (getLang() === "es") {
+    const [from, to] = [job.date_needed, job.date_window_end!].map((ymd) => {
+      const [y, m, d] = ymd.split("-").map(Number);
+      return { d, m: new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("es-US", { month: "short", timeZone: "UTC" }).replace(/\.$/, "") };
+    });
+    return `Cualquier día del ${from.d}${sameMonth ? "" : ` ${from.m}`} al ${to.d} ${to.m}`;
+  }
   return `Any day ${a}-${sameMonth ? b.split(" ")[1] : b}`;
 }
 

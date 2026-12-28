@@ -20,7 +20,9 @@ const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG = new URL("../../../supabase/migrations/", import.meta.url).pathname;
 const FILE = readdirSync(MIG).find((f) => f.endsWith("_sweep_unpaid_job_drafts.sql"));
-const NEW = readFileSync(MIG + FILE, "utf8");
+// JPO-20: then the sweep that keeps a job whose "Finish posting" notice is under a week old.
+const WEEK = readdirSync(MIG).find((f) => f.endsWith("_finish_posting_link_works_a_week.sql"));
+const NEW = readFileSync(MIG + FILE, "utf8") + (process.env.NEW_MIGRATION === "no-week" ? "" : readFileSync(MIG + WEEK, "utf8"));
 const SKIP = process.env.NEW_MIGRATION === "skip";
 if (SKIP) console.log("NEW_MIGRATION=skip: before the migration (expect FAILs)");
 
@@ -47,6 +49,7 @@ await db.exec(`
   CREATE TABLE public.applications (id serial PRIMARY KEY, job_id uuid REFERENCES public.jobs (id) ON DELETE CASCADE);
   CREATE TABLE public.job_card_holds (id serial PRIMARY KEY, job_id uuid REFERENCES public.jobs (id) ON DELETE CASCADE);
   CREATE TABLE public.gift_cards (id serial PRIMARY KEY, job_id uuid REFERENCES public.jobs (id));
+  CREATE TABLE public.job_checkout_nudges (job_id uuid PRIMARY KEY, created_at timestamptz NOT NULL);
   CREATE TABLE public.protected_child (id serial PRIMARY KEY, job_id uuid REFERENCES public.jobs (id) ON DELETE RESTRICT);
 `);
 
@@ -79,6 +82,8 @@ const rows = [
   [19, "failed old, checkout session still stamped", "failed", null, OLD, OLD, null, null, null, null, "cs_failed"],
   [20, "abandoned old, expired session stamped", "abandoned", null, OLD, OLD, null, null, null, null, "cs_expired"],
   [21, "unpaid old, a gift card reserved for it", "unpaid", null, OLD, OLD],
+  [22, "unpaid old, told to finish posting 6 days ago", "abandoned", null, "2026-11-05T00:00:00Z", "2026-11-05T00:00:00Z"],
+  [23, "unpaid old, told to finish posting 8 days ago", "abandoned", null, "2026-11-02T00:00:00Z", "2026-11-02T00:00:00Z"],
 ];
 for (const [n, title, ps, pi, c, u, h = null, o = null, p = null, r = null, sess = null] of rows) {
   await db.query(
@@ -91,6 +96,8 @@ await db.query("INSERT INTO public.job_card_holds (job_id) VALUES ($1)", [id(12)
 await db.query("INSERT INTO public.protected_child (job_id) VALUES ($1)", [id(13)]);
 await db.query("INSERT INTO public.gift_cards (job_id) VALUES ($1)", [id(21)]);
 
+await db.query("INSERT INTO public.job_checkout_nudges VALUES ($1, '2026-11-05T18:30:00Z'), ($2, '2026-11-03T18:00:00Z')", [id(22), id(23)]);
+
 const exists = async (n) => (await db.query("SELECT 1 FROM public.jobs WHERE id = $1", [id(n)])).rows.length === 1;
 
 if (!SKIP) for (let i = 0; i < 3; i++) await db.exec(NEW);
@@ -100,9 +107,9 @@ check("the sweep function exists", hasFn);
 if (hasFn) {
   const res = (await db.query("SELECT public.sweep_unpaid_job_drafts($1::timestamptz) AS r", [NOW])).rows[0].r;
   // The gift-card job is excluded by the SELECT, not skipped per row: skipped stays 1 (only the RESTRICT child).
-  check("one run deletes 4 and skips only the FK-protected one", res.deleted === 4 && res.skipped === 1, JSON.stringify(res));
-  for (const n of [1, 2, 3, 20]) check(`deleted: ${rows[n - 1][1]}`, !(await exists(n)));
-  for (const n of [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21]) check(`kept: ${rows[n - 1][1]}`, await exists(n));
+  check("one run deletes 5 and skips only the FK-protected one", res.deleted === 5 && res.skipped === 1, JSON.stringify(res));
+  for (const n of [1, 2, 3, 20, 23]) check(`deleted: ${rows[n - 1][1]}`, !(await exists(n)));
+  for (const n of [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 21, 22]) check(`kept: ${rows[n - 1][1]}`, await exists(n));
   const again = (await db.query("SELECT public.sweep_unpaid_job_drafts($1::timestamptz) AS r", [NOW])).rows[0].r;
   check("a second run deletes nothing more", again.deleted === 0, JSON.stringify(again));
   const acl = (await db.query("SELECT proacl::text AS a FROM pg_proc WHERE proname = 'sweep_unpaid_job_drafts'")).rows[0].a ?? "";

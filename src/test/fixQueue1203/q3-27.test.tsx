@@ -194,7 +194,8 @@ describe("Q3-27 JOB-060 / FTU-0272: the Budget step says what the number buys", 
     expect(form).toMatch(/visitCount=\{form\.isRecurring \? recurringVisitDates\(form\.dateNeeded, form\.recurrenceDays, form\.recurrenceWeeks\)\.length : 0\}/);
     expect(form).toMatch(/helpersNeeded=\{parseInt\(form\.helpersNeeded\) \|\| 0\}/);
     // The button chip names the unit too ("· $40 a visit").
-    expect(form).toMatch(/form\.isRecurring \? ` \$\{t\("postJob\.ctaPerVisit"\)\}` : ""/);
+    expect(form).toContain("isRecurring={form.isRecurring} urgentFee=");
+    expect(src("src/pages/post-job/SubmitLabel.tsx")).toMatch(/isRecurring \? ` \$\{t\("postJob\.ctaPerVisit"\)\}` : ""/);
     expect(en["postJob.ctaPerVisit"]).toBe("a visit");
   });
 });

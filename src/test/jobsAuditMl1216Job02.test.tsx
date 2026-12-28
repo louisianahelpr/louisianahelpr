@@ -178,7 +178,7 @@ describe("JOB-059 (part): the address block reads the member's language", () => 
       expect(src, english).not.toContain(english);
     }
     const keys = Object.keys(en).filter((k) => k.startsWith("postJob.addr."));
-    expect(keys.length).toBe(16);
+    expect(keys.length).toBe(17);
     for (const k of keys) {
       expect(esAll[k as keyof typeof esAll], k).toBeTruthy();
       expect(src).toContain(`t("${k}")`);

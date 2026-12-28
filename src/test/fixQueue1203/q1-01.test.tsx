@@ -34,7 +34,7 @@
  * @mutate src/pages/post-job/useJobSubmit.ts |   usePageRestored(backFromCheckout); |
  * @mutate src/pages/post-job/useJobSubmit.ts |     setRedirecting(false);\n    setSaving(false);\n    submittingRef.current = false;\n    // JOB-096 review |     setSaving(false);\n    submittingRef.current = false;\n    // JOB-096 review
  * @mutate src/pages/post-job/useJobSubmit.ts |     if (handedOffRef.current) attemptRef.current = handedOffRef.current; |
- * @mutate src/pages/post-job/useJobSubmit.ts |     if (prior?.jobId && prior === handedOffRef.current && (await leftCheckoutOutcome(prior.jobId)) === "paid") { |     if (false) {
+ * @mutate src/pages/post-job/useJobSubmit.ts |     if (left === "paid" && prior?.jobId) { |     if (false) {
  * @mutate src/pages/post-job/useJobSubmit.ts |     if (how === "link") return; |
  * @mutate src/pages/post-job/checkoutCancelReturn.ts |   if (already) return already; |
  * @mutate src/pages/post-job/usePostJobForm.ts |       if (!window.location.pathname.startsWith("/post-job")) return; |

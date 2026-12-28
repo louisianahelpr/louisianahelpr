@@ -82,7 +82,8 @@ describe("Q1346: the $2 setup fee counts in Spent and the receipts", () => {
     expect(spent).toMatch(/readJobsAheadOfDb\(\s*"[^"]*\bonboarding_fee_amount\b[^"]*",\s*\(columns\) => supabase\.from\("jobs"\)\.select\(columns\)/);
     const history = blankComments(readFileSync(join(ROOT, "src/pages/profile/HomeHistory.tsx"), "utf8"));
     expect(history).toMatch(/readJobsAheadOfDb\(`\$\{JOB_READABLE_COLUMNS\}, onboarding_fee_amount`/);
-    expect(history).toContain("posterPaidDollars(");
+    // posterKeptPaidDollars is posterPaidDollars, or nothing once the payment went back (posterJobCost.ts).
+    expect(history).toContain("posterKeptPaidDollars(");
   });
 
   it("the column exists and is server-owned (cleared on a client INSERT, refused on a client UPDATE)", () => {

@@ -6,10 +6,11 @@
 // @mutate src/components/profile/ProfileTabFallback.tsx | export const NOTIFICATION_ROW_PX = 107; | export const NOTIFICATION_ROW_PX = 99;
 // @mutate src/components/profile/ProfileTabFallback.tsx |     { h: 104, media: 1 }, |     { h: 86, media: 1 },
 // @mutate src/components/profile/ProfileTabFallback.tsx |   receipts: [{ h: "fill" }], |   receipts: [{ h: 137 }],
-// @mutate src/components/profile/ProfileTabFallback.tsx | export const SMS_CARD_RESERVE_PX = 355; | export const SMS_CARD_RESERVE_PX = 155;
+// @mutate src/components/profile/ProfileTabFallback.tsx | export const SMS_CARD_RESERVE_PX = 643; | export const SMS_CARD_RESERVE_PX = 355;
+// @mutate src/components/profile/ProfileTabFallback.tsx |   const open = groupsStartOpen(); |   const open = true;
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { render, cleanup } from "@testing-library/react";
-import { ProfileTabBodyReserve, TAB_SHAPES, NOTIFICATION_ROWS, NOTIFICATION_ROW_PX, PUSH_CARD_RESERVE_PX, SMS_CARD_RESERVE_PX } from "@/components/profile/ProfileTabFallback";
+import { ProfileTabBodyReserve, TAB_SHAPES, NOTIFICATION_ROWS, NOTIFICATION_ROW_PX, PUSH_CARD_RESERVE_PX, SMS_CARD_RESERVE_PX, NOTIFICATION_SWITCHES_FOLDED_PX } from "@/components/profile/ProfileTabFallback";
 import { MEMBERSHIPS_HIDDEN_IN_THIS_APP } from "@/hooks/useMembershipsOn";
 
 vi.mock("@/components/help/HelpEntry", () => ({ HelpEntry: () => null })); // Its top bar's Help needs the app's providers.
@@ -74,19 +75,36 @@ describe("Q2773 refresh 11-07: profile tab placeholders match what replaces them
     expect(Math.abs(median(rows) - 241)).toBeLessThanOrEqual(ROW_BUDGET);
   });
 
-  // Refresh of 2026-11-17 (run 43990736717): push card first (M11, owner 11-16), "3 placeholder rows -> 4 real".
-  // @mutate src/components/profile/ProfileTabFallback.tsx |   <div aria-hidden data-push-card-reserve="" | <div hidden data-push-card-reserve=""
-  it("notifications: the Push card's box, the Text alerts card's box, then the switches card, 44 icons in all (11-17)", () => {
+  // Refresh of 2026-12-27 (run 52174023730, 375, both accounts): 7 rows, median 100px, 5 icons, 1927px in all. The
+  // groups start folded on a phone since V-358; the frame still drew every switch (5,236px, 44 icons).
+  // @mutate src/components/profile/ProfileTabFallback.tsx |       <div aria-hidden data-push-card-reserve="" |       <div hidden data-push-card-reserve=""
+  const px = (b: HTMLElement) => parseFloat(b.style.height);
+  const shown = (root: HTMLElement) => ([...root.children] as HTMLElement[]).filter((b) => !b.hidden);
+
+  it("notifications on a phone: five blocks, the switches folded, as tall as the tab that arrives", () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q === "(max-width: 767px)", media: q, addEventListener() {}, removeEventListener() {} }));
+    try {
+      const { container } = render(<ProfileTabBodyReserve tab="notifications" />);
+      const blocks = shown(container);
+      expect(blocks.map(px)).toEqual([38, PUSH_CARD_RESERVE_PX, SMS_CARD_RESERVE_PX, 100, NOTIFICATION_SWITCHES_FOLDED_PX]);
+      const INTRO = 57; // drawn beside the header, by the page or by ProfileTabFallback
+      const rows = [HEADER, INTRO, ...blocks.map(px)];
+      expect(rows.length).toBe(7);
+      expect(Math.abs(median(rows) - 100)).toBeLessThanOrEqual(ROW_BUDGET);
+      expect(circles(container)).toBe(5);
+      const gaps = 8 + 12 * 4;
+      expect(Math.abs(rows.reduce((sum, h) => sum + h, 0) + gaps - 1927)).toBeLessThanOrEqual(20);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("notifications on a wider screen: the same blocks, every switch drawn, since the groups start open there", () => {
     const { container } = render(<ProfileTabBodyReserve tab="notifications" />);
-    const blocks = ([...container.children] as HTMLElement[]).filter((b) => !b.hidden);
-    expect(blocks.length).toBe(3); // + the header = 4 rows, as loaded with no push device (both test accounts)
-    expect(blocks[0].style.height).toBe(`${PUSH_CARD_RESERVE_PX}px`);
-    expect(blocks[1].style.height).toBe(`${SMS_CARD_RESERVE_PX}px`);
-    expect(Math.abs(median([HEADER, PUSH_CARD_RESERVE_PX, SMS_CARD_RESERVE_PX, NOTIFICATION_ROWS * NOTIFICATION_ROW_PX]) - 355)).toBeLessThanOrEqual(ROW_BUDGET);
-    expect(circles(blocks[0])).toBe(0);
-    expect(circles(blocks[1])).toBe(1);
-    expect(circles(blocks[2])).toBe(NOTIFICATION_ROWS);
-    expect(Math.abs(circles(container) - 44)).toBeLessThanOrEqual(1);
+    const blocks = shown(container);
+    expect(blocks.length).toBe(5);
+    expect(blocks[4].dataset.switchesReserve).toBe("open");
+    expect(circles(blocks[4])).toBe(NOTIFICATION_ROWS);
     // The switches card's height is the measured one (4605.6px), within a row's budget.
     expect(Math.abs(NOTIFICATION_ROWS * NOTIFICATION_ROW_PX - 4606)).toBeLessThanOrEqual(NOTIFICATION_ROWS);
   });

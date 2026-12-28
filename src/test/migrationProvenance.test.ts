@@ -23,6 +23,8 @@
 // @mutate scripts/audit/migration-provenance.json |       { "version": "20261028160637", "run_id": "40738655133" } |       { "version": "20261028160637", "run_id": "40738655134" }
 // @mutate scripts/audit/migration-provenance.json |       { "version": "20261028160637", "run_id": "40738655133" } |       { "version": "20261028160637", "run_id": "40738655133" },\n      { "version": "20261030170443", "run_id": "41111832091" }
 // @mutate supabase/migrations/20260923103737_migration_deploy_ledger.sql | REVOKE ALL ON TABLE public.migration_deploy_ledger FROM PUBLIC, anon, authenticated; | REVOKE ALL ON TABLE public.migration_deploy_ledger FROM PUBLIC;
+// @mutate scripts/lib/migrationProvenance.mjs |       if (res.status < 500 \|\| i >= tries) return res; |       return res;
+// @mutate scripts/check-migration-provenance.mjs | const res = await retryTransient(() => fetch(`https://api.github.com | const res = await (async (f) => f())(() => fetch(`https://api.github.com
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -34,6 +36,7 @@ import {
   parseAppliedVersions,
   provenanceFindings,
   receiptInsertSql,
+  retryTransient,
 } from "../../scripts/lib/migrationProvenance.mjs";
 import { readdirSync } from "./helpers/trackedFiles";
 import { blankComments } from "./helpers/blankNonCode";
@@ -544,5 +547,49 @@ describe("the GitHub lookups run pooled (db-drift-detect 41709358659 timed out)"
     // Every lookup site is inside a mapPooled at LOOKUP_CONCURRENCY.
     const pooled = src.match(/mapPooled\(\w+, LOOKUP_CONCURRENCY,/g) ?? [];
     expect(pooled.length).toBe(3);
+  });
+});
+
+/**
+ * db-drift-detect 52152435592 (2026-12-27): one GitHub read of several hundred answered 502 and the night went red with
+ * nothing wrong. A 5xx or a dropped connection is asked again; anything that keeps failing still fails the check.
+ */
+describe("one GitHub hiccup does not fail the night, a real failure does", () => {
+  const sleep = async () => undefined;
+  const answers = (...list: (number | Error)[]) => {
+    let calls = 0;
+    const read = async () => {
+      const a = list[Math.min(calls++, list.length - 1)];
+      if (a instanceof Error) throw a;
+      return { status: a };
+    };
+    return { read, calls: () => calls };
+  };
+
+  it("asks again after a 502 or a dropped connection", async () => {
+    const blip = answers(502, new Error("fetch failed"), 200);
+    expect((await retryTransient(blip.read, { sleep })).status).toBe(200);
+    expect(blip.calls()).toBe(3);
+  });
+
+  it("answers 404 and 403 at once: a gone run and a refusal are answers", async () => {
+    for (const status of [404, 403]) {
+      const a = answers(status, 200);
+      expect((await retryTransient(a.read, { sleep })).status).toBe(status);
+      expect(a.calls()).toBe(1);
+    }
+  });
+
+  it("still fails when GitHub stays down", async () => {
+    const down = answers(502);
+    expect((await retryTransient(down.read, { sleep, tries: 4 })).status).toBe(502);
+    expect(down.calls()).toBe(4);
+    await expect(retryTransient(answers(new Error("fetch failed")).read, { sleep })).rejects.toThrow("fetch failed");
+  });
+
+  it("the check's GitHub reads go through it, and a bad answer still throws", () => {
+    const src = blankComments(readFileSync(join(__dirname, "../../scripts/check-migration-provenance.mjs"), "utf8"));
+    expect(src).toMatch(/await retryTransient\(\(\) => fetch\(`https:\/\/api\.github\.com/);
+    expect(src).toMatch(/if \(!res\.ok\) throw new Error\(`GitHub/);
   });
 });

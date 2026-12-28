@@ -5,6 +5,7 @@ import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enPublic";
 import { INFO_CARD_LIST, INFO_CARD_ROW, INFO_COLUMN, INFO_HEADER_COLUMN } from "./shortInfoCard";
+import { BUMP_PRICES } from "@/lib/declutter/bumpPrices";
 import { DECLUTTER_BUYER_FEE_FIXED_CENTS, DECLUTTER_BUYER_FEE_PERCENT, buyNowTotalCents } from "@/lib/declutter/money";
 
 /**
@@ -50,6 +51,8 @@ export default function Fees() {
         <li className={INFO_CARD_ROW} data-fees-declutter-example="">
           {t("fees.declutterExample", { price: "$20", total: `$${(buyNowTotalCents(2000) / 100).toFixed(2)}` })}
         </li>
+        {/* MON-02: the one thing a seller can choose to pay for. */}
+        <li className={INFO_CARD_ROW} data-fees-declutter-bump="">{t("fees.bump", BUMP_PRICES)}</li>
       </ul>
     </section>
   );

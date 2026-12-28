@@ -383,6 +383,25 @@ describe("Q1-01: admin refunds", () => {
     expect(screen.getByTestId("refund-payout-pending").textContent).toBe("Payout not sent yet. A full refund cancels it.");
     expect(screen.queryByText(/Money already paid out/)).toBeNull();
   });
+
+  // 2026-12-27: a finished first visit stays completed when refunded, so its series goes on.
+  // @mutate src/components/admin/adminJobs/RefundJobDialog.tsx | detailJob.parent_job_id \|\| detailJob.status === "completed" | detailJob.parent_job_id
+  // @mutate src/components/admin/adminJobs/RefundJobDialog.tsx | {!paidOut && detailJob && isSeriesJob(detailJob) && ( | {false && detailJob && (
+  it("a repeating job's refund says whether the later visits go on", () => {
+    const note = (over: Partial<Job>) => {
+      const { unmount } = render(
+        <RefundJobDialog open detailJob={adminJob(over)} refundReason="" refundAmount="" refunding={false} payoutMoved={false}
+          onOpenChange={vi.fn()} onReasonChange={vi.fn()} onAmountChange={vi.fn()} onCancel={vi.fn()} onConfirm={vi.fn()} />,
+      );
+      const text = screen.queryByTestId("refund-series-note")?.textContent ?? null;
+      unmount();
+      return text;
+    };
+    expect(note({})).toBeNull();
+    expect(note({ recurrence_days: [1] } as Partial<Job>)).toContain("later visits still get booked and charged");
+    expect(note({ parent_job_id: "job-0", status: "accepted" } as Partial<Job>)).toContain("later visits still get booked and charged");
+    expect(note({ recurrence_days: [1], status: "accepted" } as Partial<Job>)).toContain("ends the series");
+  });
 });
 
 // ── crew day-before reminders (newest definition of the sweep) ──────────────

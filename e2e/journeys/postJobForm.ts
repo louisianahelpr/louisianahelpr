@@ -169,3 +169,37 @@ export async function fillBudget(page: Page, dollars = "25") {
   await expect(review, "the submit button never became Review your post").toBeEnabled({ timeout: 20_000 });
   return review;
 }
+
+/**
+ * Press the review step's pay button and land on Stripe's OWN page, the one members pay on.
+ *
+ * Since JOB-109 (2026-12-24) a member the `embedded_checkout` switch covers, which is only the test accounts, gets
+ * Stripe's form inside a "Pay securely" sheet instead: create-payment answers a client secret and no url, and the
+ * journey failed on "posting did not reach a Stripe Checkout Session" (e2e-journeys 51782713182). This takes the way
+ * out the app itself offers when Stripe's form cannot load ("Pay on Stripe's page"), so the chain keeps paying through
+ * the page every real member sees. The sheet drawing its form is slow-network's pay-start.
+ *
+ * Returns create-payment's last answer and the Checkout address it named (empty when it named none).
+ */
+export async function pressToStripesPage(page: Page, allowReport: (message: RegExp, why: string) => void): Promise<string> {
+  const answered = () =>
+    page.waitForResponse((r) => r.url().includes("/functions/v1/create-payment") && r.request().method() === "POST", { timeout: 60_000 });
+  const read = async (r: Awaited<ReturnType<typeof answered>>) =>
+    ((await r.json().catch(() => ({}))) as { url?: string; client_secret?: string });
+  const STRIPE_JS = "https://js.stripe.com/**";
+  allowReport(/Stripe\.js/i, "deliberate: Stripe.js is held off so the sheet offers Stripe's own page");
+  await page.route(STRIPE_JS, (route) => route.abort());
+  let first: { url?: string; client_secret?: string };
+  try {
+    const [resp] = await Promise.all([answered(), page.getByRole("button", { name: /Continue to secure checkout|Post job/i }).click()]);
+    first = await read(resp);
+    if (!first.client_secret) return first.url ?? "";
+    await expect(page.locator("[data-embedded-checkout]"), "the server answered an in-site payment and no sheet opened").toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole("button", { name: "Pay on Stripe's page" }), "the sheet that could not load Stripe's form offers no other way to pay").toBeVisible({ timeout: 60_000 });
+  } finally {
+    // Stripe's own page needs Stripe.js.
+    await page.unroute(STRIPE_JS);
+  }
+  const [hosted] = await Promise.all([answered(), page.getByRole("button", { name: "Pay on Stripe's page" }).click()]);
+  return (await read(hosted)).url ?? "";
+}

@@ -43,3 +43,7 @@ export function expiredRunVerdict(
 
 export interface ShortRetention { until: string; minAgeDays: number; reason?: string }
 export function shortRetentionMinAge(receiptAt: number, minAgeDays: number, shortRetention: ShortRetention | undefined): number;
+export function retryTransient<T extends { status: number }>(
+  read: () => Promise<T>,
+  opts?: { tries?: number; waitMs?: number; sleep?: (ms: number) => Promise<unknown> },
+): Promise<T>;

@@ -401,10 +401,14 @@ export const NOTIFICATION_TEMPLATES: Record<string, NotificationTemplate> = {
   },
 };
 
-/** "Mon, Nov 9 at 3:42 PM" in America/Chicago (F203). */
+/**
+ * "Mon, Nov 9 at 3:42:07 PM" in America/Chicago (F203). With the seconds: the database drops a notice word for word the
+ * same as one from the last 10 minutes (suppress_exact_duplicate_notification), so a second "Send a test" in the same
+ * minute was dropped and answered "Failed to create notification", with no email or push tried.
+ */
 function selfTestSentAt(now: Date): string {
   const day = now.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "America/Chicago" });
-  const time = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" });
+  const time = now.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", second: "2-digit", timeZone: "America/Chicago" });
   return `${day} at ${time}`;
 }
 
@@ -412,7 +416,7 @@ function selfTestSentAt(now: Date): string {
 export function buildSelfTestNotification(now: Date): BuiltNotification {
   return {
     title: "Test from Helpr",
-    // F203 (Part 3 audit 11-09): the time in Louisiana, 12-hour, never UTC: "Sent Mon, Nov 9 at 3:42 PM."
+    // F203 (Part 3 audit 11-09): the time in Louisiana, 12-hour, never UTC: "Sent Mon, Nov 9 at 3:42:07 PM."
     message: `If you got this, notifications are working. Sent ${selfTestSentAt(now)}.`,
     type: "info",
     link: null,

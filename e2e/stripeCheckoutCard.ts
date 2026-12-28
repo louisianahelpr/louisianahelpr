@@ -61,6 +61,7 @@ export {
   STRIPE_CARD_METHOD_ITEM,
   STRIPE_EMBEDDED_FORM_FRAME,
   STRIPE_SAVED_INFO_CHANGE,
+  blurStripeForm,
   clickStripeSubmit,
   fillStripeCardFields,
   openCardFields,

@@ -1,4 +1,36 @@
-# App Store Review Submission — Build 18 (CFBundleVersion 2030)
+# App Store Review Submission
+
+**Releasing now? Follow "Releasing a version" below.** Everything after "Build 18" is a dated record of one 2026 submission.
+
+## Releasing a version
+
+Every step runs in GitHub Actions, because the App Store Connect key exists only as a repository secret.
+
+1. **Version.** An approved version is closed, so new store text, pictures or age rating need a new version, and Apple
+   takes a version only with a build of that same version. Set `marketing_version` in `fastlane/ios_app_metadata.yml`, run
+   `npm run sync:ios-metadata`, set the number in `scripts/verify-ios-metadata.sh`, and land it.
+2. **Pictures.** `bash scripts/appstore-shots.sh` makes all of them from today's app with sample data. Look at every one.
+3. **Listing.** `gh workflow run ios-metadata.yml` creates the version on App Store Connect and uploads the words,
+   pictures and review notes. It submits nothing.
+4. **Age rating.** `gh workflow run asc-iap.yml -f mode=release-age-rating` (dry run), then again with `-f apply=true`.
+5. **Build.** `node scripts/release-gate.mjs origin/main --dispatch`, wait for green, then `gh workflow run ios-beta.yml`.
+   The run's log says "Using build number N".
+6. **Submit.** `gh workflow run asc-iap.yml -f mode=release-submit -f build=N` (dry run: read it), then again with
+   `-f apply=true`. It refuses unless the rating is 18+ with every question answered and the uploaded pictures are the
+   ones in `fastlane/screenshots`. It sets `releaseType` to AFTER_APPROVAL: **the version goes live by itself when Apple
+   approves.** Set `frozen`, `version`, `build`, `buildSha` and `since` in `release/app-review-freeze.json` the same day,
+   and `frozen` back to false once Apple decides.
+
+`gh workflow run asc-iap.yml -f mode=release-status` shows where everything stands; it changes nothing.
+
+## Age rating
+
+**18+.** Members must be 18 or older, and Apple requires the override when an app's terms set a higher age than the
+questions work out to (they work out to 4+ here). The answers, and why each is true, are `AGE_RATING` in
+`scripts/asc/release-lib.mjs`. A new rating needs a version in preparation and shows when that version is released.
+In Australia, Brazil and Singapore Apple lets only confirmed adults download an 18+ app.
+
+# Build 18 (CFBundleVersion 2030), record
 
 Ready-to-paste copy for App Store Connect when submitting build 18 for App Store review. Submission gated on TestFlight smoke-test passing (Apple+Google native sign-in, push token registration, session survival across relaunch via the @capacitor/preferences mirror).
 
@@ -33,7 +65,7 @@ Notes for the reviewer:
 
 ## Age Rating
 
-4+ — confirmed. No mature content; user-generated content moderated by admin review pre-publish.
+18+ (owner, 2026-12-27). See "Age rating" above. This record used to say "4+ confirmed" and that posts are reviewed before they are published; neither is true: members must be 18 or older, and posts go live at once, with reports and automatic checks after.
 
 ## Screenshots
 

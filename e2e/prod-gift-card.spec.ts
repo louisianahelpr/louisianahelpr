@@ -8,8 +8,10 @@ import {
   cents,
   checkClaimed,
   checkConsumed,
+  checkHeldWithGift,
   checkMinted,
   checkPreRegistered,
+  checkReleased,
   checkReserved,
   checkRestored,
   checkSettled,
@@ -240,6 +242,8 @@ test.describe.serial("gift card journey against production", () => {
     g1Id?: string;
     jobA?: string;
     jobB?: string;
+    /** Job B's difference was put on hold (charged at the hire), not charged. */
+    jobBHeld?: boolean;
     faceCents?: number;
     /** The spend test stopped at a live Checkout Session (justified), so nothing was funded. */
     livePaySkipped?: boolean;
@@ -435,19 +439,30 @@ test.describe.serial("gift card journey against production", () => {
     }
 
     await payWithTestCard(page, diffUrl);
+    // Q2399: with card_hold_at_post the difference is HELD, and charged at the hire; a bank payment, or the switch
+    // off, still charges it now. Each has its own right answer for the gift.
     await expect
       .poll(async () => (await readJob(request, recipient, jobB)).payment_status, {
         timeout: 90_000,
-        message: "stripe-webhook never funded job B after the shortfall was paid",
+        message: "stripe-webhook never recorded job B's difference (neither held nor charged)",
       })
-      .toBe("escrow");
-    await expect
-      .poll(async () => (await oneGift(request, recipient, g1.id)).status, {
-        timeout: 30_000,
-        message: "the reserved leftover was never consumed",
-      })
-      .toBe("redeemed");
-    noViolations("consumed gift", checkConsumed(await oneGift(request, recipient, g1.id), await readJob(request, recipient, jobB)));
+      .toMatch(/^(held|escrow)$/);
+    state.jobBHeld = (await readJob(request, recipient, jobB)).payment_status === "held";
+    if (state.jobBHeld) {
+      noViolations("gift held beside the card", checkHeldWithGift(await oneGift(request, recipient, g1.id), await readJob(request, recipient, jobB)));
+      announceUncovered(
+        "Gift spent at the hire not driven here",
+        "The card is held until a Helpr is hired, so the leftover is not consumed on this run. The charge-and-consume step is proven in src/test/edge (heldGift), and the hire itself in e2e/prod-lifecycle.spec.ts.",
+      );
+    } else {
+      await expect
+        .poll(async () => (await oneGift(request, recipient, g1.id)).status, {
+          timeout: 30_000,
+          message: "the reserved leftover was never consumed",
+        })
+        .toBe("redeemed");
+      noViolations("consumed gift", checkConsumed(await oneGift(request, recipient, g1.id), await readJob(request, recipient, jobB)));
+    }
 
     // The donor's own view agrees: the gift they bought is spent, on the recipient's job.
     const donorView = (await mySentGifts(request, donor)).find((g) => g.id === g0.id);
@@ -462,7 +477,7 @@ test.describe.serial("gift card journey against production", () => {
   // it. Guard for the class: src/test/cancelPathsRestoreGift.test.ts.
   test("cancelling a gift-funded job gives the gift back", async ({ request }) => {
     test.setTimeout(3 * 60_000);
-    const { recipient, g0, g1Id, jobA, jobB, faceCents } = state;
+    const { recipient, g0, g1Id, jobA, jobB, jobBHeld, faceCents } = state;
     if (state.livePaySkipped) skipLivePay("gift card cancel→restore: the spend test's jobs were never funded (live Stripe)");
     test.skip(!recipient || !g0 || !g1Id || !jobA || !jobB || !faceCents, "the spend test did not get far enough to fund both jobs");
 
@@ -471,8 +486,9 @@ test.describe.serial("gift card journey against production", () => {
       expect(cancelled.status, `cancel_escrow on job ${leg}: ${JSON.stringify(cancelled.body)}`).toBe(200);
       const job = await readJob(request, recipient!, jobId);
       // Q86 (a): a job the gift covered in full has no card charge ('cancelled');
-      // one with a card shortfall had a capture refunded ('refunded').
-      expect(`${job.status}/${job.payment_status}`).toBe(job.stripe_session_id ? "cancelled/refunded" : "cancelled/cancelled");
+      // one with a card shortfall had a capture refunded ('refunded'); a card only HELD was never charged ('cancelled').
+      const charged = !!job.stripe_session_id && !(leg === "B" && jobBHeld);
+      expect(`${job.status}/${job.payment_status}`).toBe(charged ? "cancelled/refunded" : "cancelled/cancelled");
     }
 
     // Job A took $10 of G0 (the rest had already become G1); job B took all of G1.
@@ -486,6 +502,13 @@ test.describe.serial("gift card journey against production", () => {
         recipientId: recipient!.user.id,
       }),
     );
+    if (jobBHeld) {
+      const replaced = await gifts(request, recipient!, `restored_from_job_id=eq.${jobB}`);
+      noViolations("gift released by job B", checkReleased(g1, replaced, { amountCents: faceCents! - 1000, recipientId: recipient!.user.id }));
+      const back = await gifts(request, recipient!, `restored_from_job_id=eq.${jobA}`);
+      expect(back.reduce((sum, r) => sum + cents(r.amount), cents(g1.amount)), "what came back ≠ the gift's face value").toBe(faceCents);
+      return;
+    }
     noViolations(
       "gift restored from job B",
       checkRestored(await gifts(request, recipient!, `restored_from_job_id=eq.${jobB}`), {

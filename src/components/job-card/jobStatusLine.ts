@@ -1,3 +1,4 @@
+import { completedAndRefunded } from "@/lib/completedAndRefunded";
 import {
   BUCKET_LABEL,
   agreedJobStage,
@@ -504,14 +505,6 @@ function payoutNotSettled(job: { payment_status?: string | null }): boolean {
   return job.payment_status !== "released";
 }
 
-/**
- * Q757(2): a completed job whose payment went back to the card. Checked
- * before the status switch on both tabs, after the card-problem states, so
- * neither "payout pending" nor a loose-end line is drawn over a refund.
- */
-function completedAndRefunded(job: { status?: string | null; payment_status?: string | null }): boolean {
-  return job.status === "completed" && job.payment_status === "refunded";
-}
 
 /** The job, flagged when its dispute is decided but not yet executed. */
 export function withDisputeSettling<J extends { id: string }>(

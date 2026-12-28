@@ -7,6 +7,8 @@
  * a no-show says so, and a disputed job says the amount is "On hold while we review", with no setup-fee line.
  *
  * @mutate src/pages/jobs/jobPage/JobPageParts.tsx |   if (job.status !== "cancelled") return null; |   return null;
+ * @mutate src/pages/jobs/jobPage/JobPageParts.tsx |   if (completedAndRefunded(job)) return { |   if (false) return {
+ * @mutate src/pages/jobs/jobPage/JobPageParts.tsx |     firstPayoutFee > 0 && !disputed |     !disputed
  * @mutate src/pages/jobs/jobPage/JobPageParts.tsx |   if (noShow) return { title: "Not paid" | if (false) return { title: "Not paid"
  * @mutate src/pages/jobs/jobPage/JobPageParts.tsx |   const disputed = job.status === "disputed" \|\| !!job.has_active_dispute; |   const disputed = false;
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | <HelprPrice job={job} noShow={myApplication.data?.closed_reason === "no_show"} /> | <HelprPrice job={job} />
@@ -20,7 +22,9 @@ import { MemoryRouter } from "react-router-dom";
 import type { JobPageRow } from "@/pages/jobs/jobPage/useJobPage";
 import { blankComments } from "@/test/helpers/blankNonCode";
 
-vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 2, useJobTakeHomeFeeDollars: () => 2 }));
+/** What the platform takes from a first payout now (useFirstPayoutFee reads the live setting: $0 since 2026-10). */
+const fee = vi.hoisted(() => ({ dollars: 2 }));
+vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => fee.dollars, useJobTakeHomeFeeDollars: () => fee.dollars }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "h" }, profile: null }) }));
 vi.mock("@/hooks/useJobRescheduled", () => ({ useJobRescheduled: () => false }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false }));
@@ -42,7 +46,7 @@ const box = (job: JobPageRow, noShow = false) => {
   return container.textContent ?? "";
 };
 
-afterEach(cleanup);
+afterEach(() => { cleanup(); fee.dollars = 2; });
 
 describe("the Helpr's money box (JA-24, JA-29)", () => {
   it("a live job: the take-home and the setup-fee line (control)", () => {
@@ -56,6 +60,24 @@ describe("the Helpr's money box (JA-24, JA-29)", () => {
     expect(t).not.toContain("take home");
     expect(t).not.toMatch(/\$\d/);
     expect(t).toContain("Not paid");
+  });
+
+  it("a finished job an admin refunded (completed / refunded): not paid, no figure, no setup-fee line", () => {
+    const t = box(row({ status: "completed", payment_status: "refunded", payout_scheduled_at: "2099-01-01T00:00:00Z" }));
+    expect(t).toContain("Not paid");
+    expect(t).toContain("This job was refunded");
+    expect(t).not.toMatch(/\$\d|Your pay|setup/i);
+  });
+
+  it("a finished job still paying out keeps its figure (control)", () => {
+    expect(box(row({ status: "completed", payment_status: "payout_pending" }))).toMatch(/Your pay \$\d/);
+  });
+
+  it("the setup-fee line shows only while the platform takes one: with the fee at $0 it is gone", () => {
+    expect(box(row({}))).toMatch(/setup fee/i);
+    cleanup();
+    fee.dollars = 0;
+    expect(box(row({}))).not.toMatch(/setup/i);
   });
 
   it("the poster cancelled late (a fee was charged): they share the fee, still no take-home figure", () => {

@@ -23,7 +23,7 @@ export const enDeclVd2 = {
   "vd2.hiw.step2": "Meet the buyer, let them pick it up, or a local Helpr delivers it.",
   "vd2.hiw.step3Title": "Get paid",
   "vd2.hiw.step3": "You’re paid about a day after the buyer says they got it, or two days after the handover if they don’t answer.",
-  "vd2.hiw.sellerFee": "No seller fees. The seller pays $0 and keeps the whole item price.",
+  "vd2.hiw.sellerFee": "No seller fees. The seller pays $0 and keeps the whole item price. Bumping a listing to the top is optional and costs extra.",
   "vd2.hiw.buyerFee": "The buyer pays the item price plus a service fee of {pct}% of the item price plus {cents} cents, once per checkout. You see the total before you pay.",
   "vd2.hiw.protectTitle": "Buyer protection",
   "vd2.hiw.protect1": "You pay in the app. The seller is not paid at once.",

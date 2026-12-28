@@ -54,7 +54,7 @@
  * @mutate src/pages/posts/PostedJobCard.tsx | status={isExpanded ? null : (\n                <PosterStatusStrip | status={false ? null : (\n                <PosterStatusStrip
  * @mutate src/components/job-card/jobStatusLine.ts | return "done_both_open";\n      }\n      return payoutNotSettled(job) ? "done_payout_pending" : "done_paid"; | return "done_both_open";\n      }\n      return "done_paid";
  * @mutate src/pages/jobs/AppliedJobCard.tsx | reviewed={isFullyDone} tracking={initialTracking} progress={faceProgress} | reviewed={isFullyDone} progress={faceProgress}
- * @mutate src/components/job-card/jobStatusLine.ts | return job.status === "completed" && job.payment_status === "refunded"; | return false;
+ * @mutate src/lib/completedAndRefunded.ts | return job.status === "completed" && job.payment_status === "refunded"; | return false;
  */
 import { describe, it, expect, vi, beforeAll } from "vitest";
 import { render, screen } from "@testing-library/react";

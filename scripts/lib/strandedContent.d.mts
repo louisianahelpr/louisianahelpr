@@ -22,3 +22,5 @@ export function gitRunner(cwd: string): Git;
 export function makeContentJudge(repo: string, mainRef: string): (ref: string) => ContentResult;
 export function buildRefsContentIndex(git: Git, mainRef: string, refs: string[]): { added: Set<string>; removed: Set<string> };
 export function contentCoveredBy(r: ContentResult, idx: { added: Set<string>; removed: Set<string> }): boolean;
+export function withoutLandedLater(git: Git, streamGit: (args: string[], onLine: (line: string) => void) => void, mainRef: string, results: ContentResult[]): ContentResult[];
+export function gitLineStreamer(cwd: string): (args: string[], onLine: (line: string) => void) => void;

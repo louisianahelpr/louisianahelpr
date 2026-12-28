@@ -1,5 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
-import { test, expect, assertHealthy, getSession, newUserContext, sessionsAvailable, rest, SUPABASE_URL, E2E_TITLE_MARKER, type Session } from "./fixtures";
+import { test, expect, assertHealthy, getSession, newUserContext, openNotificationGroups, sessionsAvailable, rest, SUPABASE_URL, E2E_TITLE_MARKER, type Session } from "./fixtures";
 import { fitJobTitle } from "../../scripts/lib/jobTextBounds.mjs";
 import { COMPLETE_PROFILE_FORM, expectGateSendsToCompleteProfile } from "./incompleteAccount";
 import { clearJobPostDraft } from "./jobPostDraft";
@@ -217,7 +217,7 @@ test(authedTitle, async ({ browser, request, journey }) => {
       // Phone: Active/All live in the search row's "more" menu (Q2231);
       // desktop website: the strip is inline.
       const allTab = page.getByRole("tab", { name: /^Any status/ }).or(page.getByRole("button", { name: /^Any status/ })).first();
-      const more = page.getByRole("button", { name: "More conversation options" }).first();
+      const more = page.getByRole("button", { name: "Inbox views and options" }).first();
       await expect(allTab.or(more).first(), "the inbox never rendered its filter").toBeVisible({ timeout: 60_000 });
       if (await allTab.isVisible()) await allTab.click();
       else {
@@ -244,9 +244,10 @@ test(authedTitle, async ({ browser, request, journey }) => {
     // desktop-1440 rotation timed out waiting for it with the thread already open (e2e-journeys 42221289461, URL
     // /messages?chat=...&with=...).
     await expect(page).toHaveURL(/[?&]chat=/, { timeout: 30_000 });
-    // One pane: the chat with its back control. Two panes: the inbox (its search box) stays beside the chat.
+    // One pane: the chat with its back control. Two panes: the inbox stays beside the chat, with its search, which is an
+    // icon until it is tapped (owner 11-21, "just the icon"; the open field was the only shape this knew).
     await expect(
-      page.getByRole("button", { name: "Back to conversations" }).or(page.getByRole("searchbox", { name: "Search conversations" })).first(),
+      page.getByRole("button", { name: "Back to conversations" }).or(page.getByRole("button", { name: "Search conversations" })).first(),
     ).toBeVisible({ timeout: 30_000 });
     const markReadReq = await markRead;
     if (markReadReq) await markReadReq.response();
@@ -263,6 +264,8 @@ test(authedTitle, async ({ browser, request, journey }) => {
     await expect(switches.first()).toBeVisible({ timeout: 60_000 });
     // Wait for the real controls (the skeleton pills carry no role).
     await expect(page.getByRole("switch", { name: "Push notifications master toggle" })).toBeEnabled({ timeout: 30_000 });
+    // On a phone the groups start folded, and a hidden switch is not a role anyone can reach: count them all.
+    await openNotificationGroups(page);
     const saving = page.getByLabel("Saving");
     // One toggle = one prod round-trip; wait for its spinner, not a fixed sleep
     // (on the "slow" rotation every call is 3-8s, and there are ~24 switches).

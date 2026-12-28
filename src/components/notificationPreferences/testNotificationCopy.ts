@@ -23,6 +23,8 @@ type TestChannel = {
 
 export type TestSendResult = {
   success?: boolean;
+  /** Nothing was sent: the same test already went out moments ago. */
+  skipped?: boolean;
   notification_id?: string;
   channels?: { in_app?: TestChannel; email?: TestChannel; push?: TestChannel };
 };

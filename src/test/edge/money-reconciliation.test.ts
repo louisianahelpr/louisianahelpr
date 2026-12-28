@@ -652,6 +652,17 @@ describe("money-reconciliation edge function", () => {
       expect(names(b)).toContain("gift_not_returned_after_refund");
     });
 
+    // A finished job an admin refunds in full stays 'completed' (2026-12-27); its gift is owed all the same.
+    // @mutate supabase/functions/money-reconciliation/index.ts | && !(job.status === "completed" && job.payment_status === "refunded"))) return false; | )) return false;
+    it("flags it on a finished job that was refunded, never on one that is only finished", async () => {
+      const fn = await loadConfigured();
+      seedRefundedGiftJob();
+      Object.assign(scenario.reads.jobs!.rows![0], { status: "completed", payment_status: "refunded", cancelled_at: null });
+      expect(names(await body(await fn.fetch(cronRequest(fn))))).toContain("gift_not_returned_after_refund");
+      scenario.reads.jobs!.rows![0].payment_status = "payout_pending";
+      expect(names(await body(await fn.fetch(cronRequest(fn))))).not.toContain("gift_not_returned_after_refund");
+    });
+
     // @mutate supabase/functions/money-reconciliation/index.ts | if (restoredJobIds.has(g.job_id)) continue; |
     it("not when a replacement gift was minted for the job", async () => {
       const fn = await loadConfigured();

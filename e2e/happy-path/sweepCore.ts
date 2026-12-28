@@ -19,6 +19,7 @@ import { homedir } from "node:os";
 import type { TestInfo } from "@playwright/test";
 import { expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+import { SCRIPTLESS_FRAMES, untitledScriptlessFrames } from "../axeFrames";
 import { AXE_TAGS } from "./axeTags";
 import { measureLayout, settleAnimations, type LayoutReport } from "./auditRoutes";
 import { detectButtonGeometry, type ButtonGeometryReport } from "./buttonGeometry";
@@ -404,10 +405,12 @@ export async function captureScreen(
     result.layout = await measureLayout(page);
     result.layout.consoleIssues = [...new Set(consoleIssues)].slice(0, 5);
 
-    const axe = await new AxeBuilder({ page }).withTags(AXE_TAGS).analyze();
+    const axe = await new AxeBuilder({ page }).exclude(SCRIPTLESS_FRAMES).withTags(AXE_TAGS).analyze();
+    const untitledFrames = await untitledScriptlessFrames(page);
 
-    result.totalViolations = axe.violations.length;
+    result.totalViolations = axe.violations.length + untitledFrames;
     result.axeViolations = axe.violations.map((v) => ({ id: v.id, impact: v.impact ?? null }));
+    for (let n = 0; n < untitledFrames; n++) result.axeViolations.push({ id: "frame-title", impact: "serious" });
     const ranked = [...axe.violations].sort((a, b) => {
       const order = { critical: 0, serious: 1, moderate: 2, minor: 3 } as const;
       const ai = order[(a.impact ?? "minor") as keyof typeof order] ?? 4;

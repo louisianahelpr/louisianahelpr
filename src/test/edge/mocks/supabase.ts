@@ -11,6 +11,7 @@
  * from().update(...).eq()...select(), from().insert(...).select().
  */
 import { vi } from "vitest";
+import { refusedJobStatusMove } from "./jobStatusMoves";
 
 type Row = Record<string, unknown>;
 
@@ -619,6 +620,17 @@ class QueryBuilder implements PromiseLike<{ data: unknown; error: unknown }> {
     }
     const writeErr = scenario.writeErrors[this.table];
     if (writeErr) return { data: null, error: writeErr };
+    // A jobs status move the database refuses the server is refused here too. The status it moves FROM is the one the
+    // write pins, else the one seeded job's; unknown (no status seeded, several rows) is left alone.
+    if (this.table === "jobs" && this.op === "update") {
+      const pinned = this.filters.find((f) => f.op === "eq" && f.column === "status")?.value;
+      const seeded = scenario.reads.jobs?.rows;
+      const refused = refusedJobStatusMove(
+        pinned ?? (seeded?.length === 1 ? seeded[0].status : undefined),
+        (this.payload as Record<string, unknown> | null)?.status,
+      );
+      if (refused) return { data: null, error: refused };
+    }
     if (this.endsWithSelect) {
       // Default to "the write matched a row" unless a test explicitly opts
       // into the zero-row case via `scenario.writeSelectRows[table] = []`

@@ -5,6 +5,7 @@
  * real fee rule, or it is not shown (§1.5).
  */
 import { workIsBackWithHelper } from "@/components/job-card/activityFilters";
+import { completedAndRefunded } from "@/lib/completedAndRefunded";
 import { Link } from "react-router-dom";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobPoster";
@@ -210,12 +211,14 @@ export function PosterMoneyNotes({ job, total, loading }: { job: JobPageRow; tot
 
 /**
  * What a Helpr reads instead of a take-home when there is nothing to take home (audit 11-01 JA-24): a cancelled job,
- * or one where they were reported a no-show, pays them nothing (JOBS-3: a no-show member gets nothing), except a
+ * a finished job that was refunded, or one where they were reported a no-show, pays them nothing (JOBS-3: a no-show member gets nothing), except a
  * poster's late cancel, whose fee is shared with them (poster_cancel_job: cancellation_fee > 0). Null = the normal box.
  * Guard: src/test/helprMoneyNotOnACancelledJob.test.tsx.
  */
 function helprNoPayWords(job: JobPageRow, noShow = false): { title: string; line: string } | null {
   if (noShow) return { title: "Not paid", line: "You were reported as a no-show, so you aren't paid for this job." };
+  // An admin's full refund leaves a finished job 'completed' with its payment 'refunded': no pay is coming.
+  if (completedAndRefunded(job)) return { title: "Not paid", line: "This job was refunded, so there's nothing to pay out." };
   if (job.status !== "cancelled") return null;
   const fee = Number(job.cancellation_fee ?? 0);
   if (fee > 0 && !!job.cancelled_by && job.cancelled_by === job.customer_id) {

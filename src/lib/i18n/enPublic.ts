@@ -53,6 +53,7 @@ export const enPublic = {
   // and DECLUTTER_BUYER_FEE_FIXED_CENTS (money.ts), the numbers checkout charges, never retyped (owner 11-07: Declutter
   // shows its fee).
   "fees.declutter": "On Declutter, the buyer pays the item price plus a service fee of {pct}% of the item price and of any shipping or seller delivery charge, plus {cents} cents, once per checkout. If it's shipped, the buyer also pays the postage. The seller receives the whole item price.",
+  "fees.bump": "Listing and selling are free. If you want more people to see an item, you can bump it to the top of Browse and search on our website: {day} for 1 day or {week} for 7 days. It's optional. If the item sells or comes down early, the time left isn't refunded.",
   "fees.declutterExample": "For example, a {price} item costs the buyer {total}, and the seller gets {price}.",
 
   "safety.title": "Safety",

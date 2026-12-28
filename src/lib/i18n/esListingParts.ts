@@ -545,6 +545,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.sh.whoPays": "El comprador paga el envío al pagar.",
   "lp.bump.title": "Destacar arriba",
   "lp.bump.help": "Su artículo aparece primero en Explorar y en la búsqueda. $1 por 1 día, o $5 por 7 días.",
+  "lp.bump.terms": "Es opcional. El tiempo sigue corriendo si el artículo se vende, queda apartado o se quita. Lo que queda no se reembolsa ni se pasa a otro artículo.",
   "lp.bump.until": "Destacado hasta el {date}",
   "lp.bump.more": "Agregar más tiempo:",
   "lp.bump.day1": "1 día, $1",

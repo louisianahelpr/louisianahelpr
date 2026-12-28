@@ -30,15 +30,22 @@ describe("JOB-508: an early finisher is approved on their own", () => {
 
   // A job scheduled before the start date exists would approve crew jobs posted under the old wording.
   // @mutate supabase/migrations/20261222200206_early_crew_member_approved_alone.sql | PERFORM cron.schedule('approve-early-crew-members', | PERFORM cron.schedule('approve-early-crew-members-x',
-  // @mutate supabase/migrations/20261222200206_early_crew_member_approved_alone.sql | CREATE FUNCTION public.crew_auto_approval_since() | CREATE FUNCTION public.crew_auto_approval_since_x()
+  // @mutate supabase/migrations/20261222200206_early_crew_member_approved_alone.sql | CREATE OR REPLACE FUNCTION public.approve_early_crew_members() | CREATE OR REPLACE FUNCTION public.approve_early_crew_members_x()
   it("the start date and the approver exist before the timer is switched on", () => {
-    const sql = readFileSync("supabase/migrations/20261222200206_early_crew_member_approved_alone.sql", "utf8");
+    const sql = readFileSync(`supabase/migrations/${effectiveDefs("supabase/migrations").get("approve_early_crew_members")!.file.split("/").pop()}`, "utf8");
     const since = sql.indexOf("CREATE FUNCTION public.crew_auto_approval_since()");
     const approver = sql.indexOf("CREATE OR REPLACE FUNCTION public.approve_early_crew_members()");
     const timer = sql.indexOf("cron.schedule('approve-early-crew-members',");
     expect(since).toBeGreaterThan(-1);
     expect(approver).toBeGreaterThan(since);
     expect(timer).toBeGreaterThan(approver);
+  });
+
+  // Restated 2026-12-28 as prod's own moment: a start date that moved would change when crew members are paid.
+  // @mutate supabase/migrations/20261228041811_crew_auto_approval_since_restated.sql | SELECT '2026-12-24 21:21:24.796656+00'::timestamptz | SELECT now()
+  it("the start date is the fixed moment prod wrote, never a moving one", () => {
+    const stmt = effectiveDefs("supabase/migrations").get("crew_auto_approval_since")?.stmt ?? "";
+    expect(stmt).toContain("AS $fn$ SELECT '2026-12-24 21:21:24.796656+00'::timestamptz $fn$");
   });
 
   it("names the day and time, 24 hours after their own Done, in both languages", async () => {

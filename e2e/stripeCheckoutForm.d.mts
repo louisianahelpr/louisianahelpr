@@ -26,6 +26,7 @@ export interface StripeTestCard {
 }
 
 export declare function stripeForm(page: Page): Promise<{ root: StripeFormRoot; embedded: boolean }>;
+export declare function blurStripeForm(page: Page): Promise<void>;
 export declare function stripePaymentMethodControl(page: Page): Locator;
 export declare function stripeLayoutReport(page: Page): Promise<string>;
 export declare function waitForStripePaymentMethods(page: Page, timeout?: number): Promise<void>;

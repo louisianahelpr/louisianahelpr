@@ -38,6 +38,22 @@ export async function mapPooled(items, limit, fn) {
 }
 
 /**
+ * One HTTP read, asked again (`tries` in all, waiting longer each time) while the server answers 5xx or the connection
+ * drops. Any other answer comes back at once, and so does the LAST one, whatever it is: the caller still fails closed.
+ */
+export async function retryTransient(read, { tries = 4, waitMs = 2000, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) } = {}) {
+  for (let i = 1; ; i++) {
+    try {
+      const res = await read();
+      if (res.status < 500 || i >= tries) return res;
+    } catch (e) {
+      if (i >= tries) throw e;
+    }
+    await sleep(waitMs * i);
+  }
+}
+
+/**
  * Versions `supabase db push` says it applied. The CLI prints one
  * "Applying migration <version>_<name>.sql..." line per file. Only these are
  * receipts: a before/after diff of schema_migrations would credit db-deploy

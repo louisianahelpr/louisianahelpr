@@ -28,7 +28,7 @@ import { skipLivePay } from "../prod-audit/fundedOpenJob";
 import { ageJobPastEarlyAccess } from "../ageJobPastEarlyAccess";
 import { filteredOut, rotationFor, scenarioTitle } from "./scenarios";
 import { cardByTitle, findChip, findPageAction, openFaceName, openPostedCard } from "./cardChips";
-import { ZONE, fillJobDetails, fillLogistics, slotAhead, slotDeadWindow } from "./postJobForm";
+import { ZONE, fillJobDetails, fillLogistics, pressToStripesPage, slotAhead, slotDeadWindow } from "./postJobForm";
 import { clearJobPostDraft } from "./jobPostDraft";
 import { searchFeed } from "../feedSearch";
 
@@ -349,11 +349,7 @@ test.describe.serial("marketplace chain", () => {
 
     await test.step("continues to payment; the job exists with parish null", async () => {
       await page.getByRole("checkbox", { name: /checked the details above/i }).click();
-      const [resp] = await Promise.all([
-        page.waitForResponse((r) => r.url().includes("/functions/v1/create-payment") && r.request().method() === "POST", { timeout: 60_000 }),
-        page.getByRole("button", { name: /Continue to secure checkout|Post job/i }).click(),
-      ]);
-      const body = await resp.json().catch(() => ({}));
+      const answered = await pressToStripesPage(page, journey.allowReport);
       const jobs = await request.get(
         `${SUPABASE_URL}/rest/v1/jobs?customer_id=eq.${S.poster.user.id}&title=eq.${encodeURIComponent(TITLE)}&select=id`,
         { headers: rest(S.poster) },
@@ -367,7 +363,7 @@ test.describe.serial("marketplace chain", () => {
       expect(job.parish, "parish must stay null or the helper fan-out fires").toBeNull();
       expect(job.is_seed).toBe(true);
 
-      const url = String((body as { url?: string }).url ?? page.url());
+      const url = answered || page.url();
       const mode = stripeModeFromCheckoutUrl(url);
       expect(mode, `posting did not reach a Stripe Checkout Session: ${url}`).not.toBe("unknown");
       if (mode === "live") {
@@ -473,12 +469,13 @@ test.describe.serial("marketplace chain", () => {
     });
 
     await test.step("poster gets a notification for the application", async () => {
+      // The Inbox holds notifications since owner 11-15; the icon opens whichever tab was used last, so the tab is named.
       await pp.goto("/home");
-      await pp.getByRole("button", { name: "Notifications" }).first().click();
+      await expect(pp.getByTestId("top-bar-inbox").first(), "no Inbox on Home").toBeVisible({ timeout: 30_000 });
+      await pp.goto("/messages?tab=notifications");
       await expect(pp.getByText(new RegExp(`(applied|application).*${RUN}|${RUN}.*(applied|application)`, "i")).first(), "no notification about the application").toBeVisible({ timeout: 60_000 });
       await assertHealthy(pp, "notifications");
       await journey.milestone(pp, "poster-notification");
-      await pp.keyboard.press("Escape");
     });
 
     await test.step("poster sees the applicant with the note", async () => {

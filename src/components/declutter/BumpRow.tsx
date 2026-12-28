@@ -14,7 +14,8 @@ import { asksForEmbeddedCheckout } from "@/lib/payments/checkoutPage";
 import { boostPurchasePausedHere } from "@/lib/storePurchasePause";
 import { useFeature } from "@/hooks/useFeature";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
-import { BUMP_CHOICES, bumpUntilText, fetchBumpedUntil, isBumped, startBump, type BumpDays } from "@/lib/declutter/bump";
+import { bumpUntilText, fetchBumpedUntil, isBumped, startBump, type BumpDays } from "@/lib/declutter/bump";
+import { BUMP_CHOICES } from "@/lib/declutter/bumpPrices";
 import "@/lib/i18n/enListingParts";
 import { t, useLanguage } from "@/lib/i18n/language";
 
@@ -63,6 +64,8 @@ export function BumpRow({ item, rowClassName }: { item: { id: string; status: st
           ? <p className="text-ds-13 font-semibold" data-bump-until="">{t("lp.bump.until", { date: bumpUntilText(until!) })}</p>
           : null}
         <p className="text-ds-13 text-muted-foreground" data-bump-help="">{bumped ? t("lp.bump.more") : t("lp.bump.help")}</p>
+        {/* MON-02: what happens to the time they pay for, said before they pay. */}
+        <p className="text-ds-13 text-muted-foreground" data-bump-terms="">{t("lp.bump.terms")}</p>
         <div className="flex gap-2" role="group" aria-label={t("lp.bump.group")}>
           {BUMP_CHOICES.map((c) => (
             <Button key={c.days} type="button" size="sm" variant="outline" className="flex-1" disabled={busy}

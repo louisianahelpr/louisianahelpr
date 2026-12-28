@@ -23,7 +23,7 @@ import { NOTIFICATION_TEMPLATES } from "../../../supabase/functions/_shared/noti
 import { loadEdgeFunction, type EdgeHarness } from "./harness";
 import { setEnv, resetEnv } from "./mocks/deno-runtime";
 import { scenario, resetSupabaseMock } from "./mocks/supabase";
-import { resetSharedMocks, rateLimitState } from "./mocks/shared";
+import { rateLimitCalls, rateLimitRefusedBuckets, resetSharedMocks, rateLimitState } from "./mocks/shared";
 import { resetStripeMock } from "./mocks/stripe";
 
 async function load(): Promise<EdgeHarness> {
@@ -337,6 +337,67 @@ describe("create-notification — server-built copy only (Q223)", () => {
     expect(ins).toHaveLength(1);
     expect(ins[0].payload).toMatchObject({ user_id: POSTER, title: "Test from Helpr", type: "info" });
     expect(JSON.stringify(ins[0].payload)).not.toContain("IGNORED");
+  });
+
+  // Prod 2026-12-27: a second "Send a test" in one minute was dropped by the duplicate trigger and answered 500. But the
+  // seed-boundary trigger drops a row too when its own check throws, and that notice is lost, so it must stay an error.
+  // @mutate supabase/functions/create-notification/index.ts | if (!twinError && twin && twin.length > 0) { | if (true) {
+  // @mutate supabase/functions/create-notification/index.ts | if (!twinError && twin && twin.length > 0) { | if (false) {
+  // @mutate supabase/functions/create-notification/index.ts |         .eq("message", message)\n |
+  // @mutate supabase/functions/create-notification/index.ts | .eq("message", message)\n        .gte("created_at", new Date(Date.now() - 10 * 60_000).toISOString()) | .eq("message", message)
+  describe("a notice the database drops", () => {
+    const send = async () => {
+      scenario.authUser = { id: POSTER };
+      const fn = await load();
+      return fn.fetch(fn.request({ headers: { Authorization: "Bearer good" }, body: { user_id: POSTER, template: "test" } }));
+    };
+
+    it("dropped, with its twin there: a skip", async () => {
+      scenario.writeSelectRows["notifications:insert"] = [];
+      scenario.reads.notifications = { rows: [{ id: "twin" }] };
+      const res = await send();
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ success: true, skipped: true, reason: "duplicate" });
+      // The same person, the same words, the last 10 minutes.
+      const sent = notificationInserts()[0].payload as Record<string, unknown>;
+      const { filters } = scenario.readQueries.filter((q) => q.table === "notifications").slice(-1)[0]!;
+      const asked = Object.fromEntries(filters.map((f) => [f.column, f.value]));
+      expect(asked).toMatchObject({ user_id: POSTER, title: sent.title, message: sent.message });
+      const minutes = (Date.now() - Date.parse(String(asked.created_at))) / 60_000;
+      expect(minutes).toBeGreaterThan(9.9);
+      expect(minutes).toBeLessThan(10.1);
+    });
+
+    it("dropped, no twin, 500", async () => {
+      scenario.writeSelectRows["notifications:insert"] = [];
+      scenario.reads.notifications = { rows: [] };
+      expect((await send()).status).toBe(500);
+    });
+
+    it("dropped, and the twin cannot be looked up: 500", async () => {
+      scenario.writeSelectRows["notifications:insert"] = [];
+      scenario.reads.notifications = { rows: [{ id: "twin" }], error: { message: "down", code: "57014" } };
+      expect((await send()).status).toBe(500);
+    });
+
+    it("an insert that fails is still an error", async () => {
+      scenario.writeErrors.notifications = { message: "down", code: "57014" };
+      expect((await send()).status).toBe(500);
+    });
+  });
+
+  // @mutate supabase/functions/create-notification/index.ts | if (!testRl.allowed) return rateLimitResponse(testRl.retryAfter ?? 60, corsHeaders); |
+  // @mutate supabase/functions/create-notification/index.ts | maxRequests: 5, keyPrefix: "create-notification-self-test" | maxRequests: 20, keyPrefix: "create-notification-self-test"
+  it("the self test has its own small limit, and only the self test", async () => {
+    rateLimitRefusedBuckets.add("create-notification-self-test");
+    scenario.authUser = { id: POSTER };
+    const fn = await load();
+    const call = (body: Record<string, unknown>) => fn.fetch(fn.request({ headers: { Authorization: "Bearer good" }, body }));
+    expect((await call({ user_id: POSTER, template: "test" })).status).toBe(429);
+    expect(notificationInserts()).toHaveLength(0);
+    expect(rateLimitCalls[rateLimitCalls.length - 1]).toMatchObject({ keyPrefix: "create-notification-self-test", maxRequests: 5, windowMs: 60_000, subject: POSTER });
+    scenario.rpc.has_role = true;
+    expect((await call({ user_id: TARGET, title: "Hello", message: "An announcement", type: "info" })).status).toBe(200);
   });
 
   it("an admin still sends free text (announcements, ban notices)", async () => {

@@ -80,6 +80,30 @@ async function mintItem(api: APIRequestContext, seller: Session, marker: string,
   return { id, status };
 }
 
+/** Older than any run that could still be using them: a leg is stopped at 60 minutes, and two suites mint these. */
+export const LEFTOVER_HOURS = 6;
+
+/**
+ * Remove what an earlier run left behind. The undo below runs when its test ends, so a run that is CUT OFF (a leg
+ * stopped at its time limit, prod-audit most nights) never reaches it: 36 of these listings were for sale on prod on
+ * 2026-12-27, which also took the helper past 3 approved listings, so the "waiting for a review" one went live at once
+ * and the review card had nothing to show. Only the shared helper's own test rows with this fixture's titles.
+ */
+export async function sweepLeftovers(api: APIRequestContext, seller: Session, serviceKey: string, now = Date.now()): Promise<string> {
+  const mine =
+    `seller_id=eq.${seller.user.id}&is_seed=eq.true&title=like.${encodeURIComponent("Fixture *")}` +
+    `&created_at=lt.${encodeURIComponent(new Date(now - LEFTOVER_HOURS * 3_600_000).toISOString())}`;
+  const found = await srFetch(serviceKey, "GET", `${SUPABASE_URL}/rest/v1/declutter_items?${mine}&select=id,declutter_item_photos(storage_path)`);
+  if (!found.ok()) return `leftover fixture listings: NOT read (${found.status()})`;
+  const rows = (await found.json()) as { id: string; declutter_item_photos: { storage_path: string }[] | null }[];
+  if (!rows.length) return "leftover fixture listings: none";
+  const gone = await srFetch(serviceKey, "DELETE", `${SUPABASE_URL}/rest/v1/declutter_items?${mine}&id=in.(${rows.map((r) => r.id).join(",")})`);
+  // Rows first, then their photos: a photo still attached to a listing is refused (see undo).
+  const paths = rows.flatMap((r) => (r.declutter_item_photos ?? []).map((p) => p.storage_path));
+  if (gone.ok() && paths.length) await api.delete(`${SUPABASE_URL}/storage/v1/object/job-photos`, { headers: rest(seller), data: { prefixes: paths } });
+  return `leftover fixture listings: ${rows.length} ${gone.ok() ? "removed" : `NOT removed (${gone.status()})`}`;
+}
+
 export async function ensureDeclutterFixture(
   api: APIRequestContext,
   s: { helper: Session; admin: Session },
@@ -119,6 +143,7 @@ export async function ensureDeclutterFixture(
   };
   // Nothing is created that could not be removed.
   if (!serviceKey) return { liveId: null, pendingId: null, log: ["no service-role key: declutter fixture not minted"], undo };
+  log.push(await sweepLeftovers(api, s.helper, serviceKey));
   try {
     await rpc(api, s.helper, "declutter_set_pickup_windows", { p_windows: [{ weekday: 6, starts: "09:00", ends: "12:00" }] });
     windowsSet = true;

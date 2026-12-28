@@ -6,6 +6,7 @@ import { jobStatusLabel } from "@/lib/statusLabels";
 import { posterJobStatusLabel } from "@/lib/posterJobStatusLabel";
 import { StatusBadge } from "@/components/StatusBadge";
 import { JobCardShell } from "@/components/job-card/JobCardShell";
+import { completedAndRefunded } from "@/lib/completedAndRefunded";
 import { getCity } from "@/lib/locationUtils";
 import { formatPrice, formatPriceFloor } from "@/lib/format";
 import { helperTakeHomeDollars, isSettledForDisplay } from "@/lib/helperEarnings";
@@ -112,7 +113,8 @@ export const ScheduleCard = ({
   // above the payout — so it floors, as JobPrice, CompactJobCard, AppliedJobCard
   // and WorkRecord do (owner, 2026-08-19). Both branches shared `formatPrice`,
   // so an $83.60 take-home read "$84" here while My Jobs read "$83".
-  const amount = isPosted
+  // A past work day whose job was refunded paid nothing.
+  const amount = !isPosted && completedAndRefunded(job) ? "0" : isPosted
     ? formatPrice(job.budget)
     : formatPriceFloor(helperTakeHomeDollars(job, viewerFeePercent, isSettledForDisplay(job) ? 0 : firstPayoutFee));
   // FTU-0390 review: the poster's own word for the status ("Fix asked"); the Helpr keeps the canonical one.

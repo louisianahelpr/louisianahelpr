@@ -595,7 +595,7 @@ const INFO_PAGES = {
         "List it: Add photos, a title and a price. Listing is free.",
         "Hand it over: Meet the buyer, let them pick it up, or a local Helpr delivers it.",
         "Get paid: You’re paid about a day after the buyer says they got it, or two days after the handover if they don’t answer.",
-        "No seller fees. The seller pays $0 and keeps the whole item price.",
+        "No seller fees. The seller pays $0 and keeps the whole item price. Bumping a listing to the top is optional and costs extra.",
       ]],
       ["Buyer protection", ["You pay in the app. The seller is not paid at once.", "After the handover you have 24 hours to check the item."]],
     ],
@@ -617,7 +617,7 @@ const INFO_PAGES = {
   "/fees": {
     name: "Fees",
     h1: "Fees on Louisiana Helpr",
-    intro: "Posting a job on Louisiana Helpr is free, and any service fee is shown before you pay. Helprs see their pay before they apply. On Declutter, the seller keeps the whole item price and the buyer pays a service fee of 5% of the item price and of any shipping or seller delivery charge, plus 70 cents, once per checkout.",
+    intro: "Posting a job on Louisiana Helpr is free, and any service fee is shown before you pay. Helprs see their pay before they apply. On Declutter, the seller keeps the whole item price and the buyer pays a service fee of 5% of the item price and of any shipping or seller delivery charge, plus 70 cents, once per checkout. A seller can choose to pay $1 for 1 day or $5 for 7 days to bump a listing to the top.",
     links: [["/safety", "Safety"], ["/help", "Help center"]],
   },
   "/safety": {

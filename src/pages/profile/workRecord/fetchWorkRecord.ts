@@ -3,7 +3,7 @@ import { unwrap } from "@/lib/supabaseResult";
 import { hasIdBadge } from "@/lib/awardGate";
 import { readableJobRows, JOB_READABLE_COLUMNS, type ReadableJobRow } from "@/lib/jobColumns";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
-import { earnedDollarsWithLedger } from "@/components/profile/earningsTab/earningsTabHelpers";
+import { earnedDollarsWithLedger, isEarnedJob } from "@/components/profile/earningsTab/earningsTabHelpers";
 import { resolveWorkDayRange } from "@/lib/workRecordDocument";
 import { fetchRatingStats } from "@/lib/reviewStats";
 
@@ -90,7 +90,7 @@ export async function fetchWorkRecord(userId: string | undefined, firstPayoutFee
   // transfer (payout_transfers; Q1273: the one that bore the setup fee reads it lower); the rest resolve per
   // job (stamped fee, frozen %, tier rate; net urgent bonus; a group job's 1/N) and lose the fee once while owed.
   const ledger = unwrap(await supabase.from("payout_transfers").select("job_id, amount_cents, status, metadata").eq("helper_id", userId)) as Array<{ job_id: string; amount_cents: number; status: "pending" | "paid" | "failed" | "reversed"; metadata: unknown }>;
-  const totalEarnings = earnedDollarsWithLedger(completedJobs, feeFallbackPercent, firstPayoutFee, ledger);
+  const totalEarnings = earnedDollarsWithLedger(completedJobs.filter(isEarnedJob), feeFallbackPercent, firstPayoutFee, ledger);
 
   // Top categories by frequency
   const catCounts = new Map<string, number>();

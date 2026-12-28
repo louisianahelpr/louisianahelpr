@@ -5318,8 +5318,9 @@ serve(async (req) => {
     // chargeback prevention, customer support resolution).
     if (action === "admin_refund_general") {
       // Accepts an optional `amountCents` for partial refunds. When omitted,
-      // refunds the full captured amount and cancels the job (existing
-      // behavior). When provided + less than the total, issues a partial
+      // refunds the full captured amount and closes the job: cancelled, or, when
+      // the work was already finished, still completed with its payment refunded.
+      // When provided + less than the total, issues a partial
       // refund and leaves the job state untouched — useful for goodwill
       // adjustments, partial-completion settlements, etc.
       const { jobId, reason, amountCents } = body;
@@ -5816,7 +5817,7 @@ serve(async (req) => {
               kind: "custom",
               severity: "info",
               title: "Full refund sent nothing: only the kept fees were left",
-              message: `admin_refund_general on job ${jobId}: earlier refunds already returned everything but ${capturedCents - generalAlreadyRefundedCents > 0 ? `$${((capturedCents - generalAlreadyRefundedCents) / 100).toFixed(2)} (the kept card fee${generalKeptSetupCents > 0 ? " and setup fee" : ""})` : "nothing (the whole charge is already refunded)"}, so no Stripe refund was sent; the job is cancelled.`,
+              message: `admin_refund_general on job ${jobId}: earlier refunds already returned everything but ${capturedCents - generalAlreadyRefundedCents > 0 ? `$${((capturedCents - generalAlreadyRefundedCents) / 100).toFixed(2)} (the kept card fee${generalKeptSetupCents > 0 ? " and setup fee" : ""})` : "nothing (the whole charge is already refunded)"}, so no Stripe refund was sent; the job is ${job.status === "completed" ? "closed as refunded" : "cancelled"}.`,
               fields: { job_id: jobId, payment_intent: paymentIntentId, captured_cents: capturedCents, already_refunded_cents: generalAlreadyRefundedCents },
             });
           }
@@ -5940,12 +5941,24 @@ serve(async (req) => {
           "StripeAuthenticationError",
         ].includes(refundErrType);
         if (nothingMoved) await putGeneralClaimBack(`the refund stopped before any money moved: ${caughtMessage(e).slice(0, 200)}`);
+        // Said now, not only by the nightly cancelling_stranded check: nothing finishes this job on its own.
+        else if (generalClaimHeld) {
+          await postSlackOpsAlert({
+            kind: "money_at_risk",
+            severity: "critical",
+            title: "Admin refund: Stripe's answer is unknown and the job is stuck in 'cancelling'",
+            message: `A full admin refund of job ${jobId} was sent to Stripe and did not finish, so the money may or may not have gone back. The Helpr can't be paid meanwhile. ${GENERAL_REFUND_BY_HAND(job.status)}`,
+            fields: { job_id: jobId, payment_intent: paymentIntentId ?? "none", error: caughtMessage(e).slice(0, 200) },
+            seed: job.is_seed === true,
+          });
+        }
         throw e;
       }
 
       // Only cancel the job + flip payment_status on a FULL refund. Partial
       // refunds leave the job state intact — the customer still owes the
       // remaining work or the helper still earned the unrefunded portion.
+      const generalJobFinished = job.status === "completed";
       if (!isPartial) {
         // Conditional on the state this call READ (race-class audit 2026-09-14,
         // deferred here from fa107a92f). Matched on id alone, this flip wrote
@@ -5957,26 +5970,44 @@ serve(async (req) => {
         // copy of this same full refund (one Stripe key, one refund) is this
         // call's outcome too; anything else is money that moved while the job
         // moved, and pages.
-        let generalFlip = supabaseAdmin.from("jobs").update({
-          status: "cancelled",
-          payment_status: "refunded",
-          cancellation_reason: reason ? `[ADMIN REFUND] ${reason}` : "[ADMIN REFUND] Issued by support",
-          cancelled_at: new Date().toISOString(),
-          cancelled_by: user.id,
-        }).eq("id", jobId).eq("status", job.status);
-        // Q1290: the job was claimed to 'cancelling' before the ledger read, so
-        // the flip is pinned to that claim; 'refunded' is this refund's own
-        // charge.refunded landing first (it closes 'cancelling' too).
-        generalFlip = generalClaimHeld
-          ? generalFlip.in("payment_status", ["cancelling", "refunded"])
-          : job.payment_status == null
-          ? generalFlip.is("payment_status", null)
-          : generalFlip.eq("payment_status", job.payment_status);
-        let { data: generalRefundUpdated, error: generalRefundUpdateErr } = await generalFlip.select("id");
+        //
+        // A FINISHED job stays 'completed' and only its payment closes, as
+        // charge.refunded leaves it: enforce_job_status_transition refuses
+        // completed -> cancelled for a server call, so writing 'cancelled'
+        // failed after the money had gone back and stranded the job in
+        // 'cancelling'. No payout path takes payment_status 'refunded'.
+        const closeGeneralRefund = () => {
+          let generalFlip = supabaseAdmin.from("jobs").update({
+            payment_status: "refunded",
+            ...(generalJobFinished ? {} : {
+              status: "cancelled",
+              cancellation_reason: reason ? `[ADMIN REFUND] ${reason}` : "[ADMIN REFUND] Issued by support",
+              cancelled_at: new Date().toISOString(),
+              cancelled_by: user.id,
+            }),
+          }).eq("id", jobId).eq("status", job.status);
+          // Q1290: the job was claimed to 'cancelling' before the ledger read, so
+          // the flip is pinned to that claim; 'refunded' is this refund's own
+          // charge.refunded landing first (it closes 'cancelling' too).
+          generalFlip = generalClaimHeld
+            ? generalFlip.in("payment_status", ["cancelling", "refunded"])
+            : job.payment_status == null
+            ? generalFlip.is("payment_status", null)
+            : generalFlip.eq("payment_status", job.payment_status);
+          return generalFlip.select("id");
+        };
+        let { data: generalRefundUpdated, error: generalRefundUpdateErr } = await closeGeneralRefund();
+        // The money is back, so a write that ERRORED is tried again (the same
+        // pinned write; one that did land matches again as 'refunded').
+        for (let attempt = 1; generalRefundUpdateErr && attempt < 3; attempt++) {
+          console.error(`[create-payment] admin_refund_general: closing job ${jobId} failed (attempt ${attempt} of 3):`, generalRefundUpdateErr.message);
+          await new Promise((resolve) => setTimeout(resolve, 250 * attempt));
+          ({ data: generalRefundUpdated, error: generalRefundUpdateErr } = await closeGeneralRefund());
+        }
         if (!generalRefundUpdateErr && (!generalRefundUpdated || generalRefundUpdated.length === 0)) {
           const { data: nowJob } = await supabaseAdmin
             .from("jobs").select("id, status, payment_status").eq("id", jobId).maybeSingle();
-          if (nowJob?.status === "cancelled" && nowJob?.payment_status === "refunded") {
+          if (nowJob?.status === (generalJobFinished ? "completed" : "cancelled") && nowJob?.payment_status === "refunded") {
             generalRefundUpdated = [{ id: nowJob.id }];
           } else {
             await postSlackOpsAlert({
@@ -5993,6 +6024,17 @@ serve(async (req) => {
         }
         if (generalRefundUpdateErr || !generalRefundUpdated || generalRefundUpdated.length === 0) {
           console.error(`CRITICAL: general refund issued for job ${jobId} but jobs.update to refunded failed — manual reconciliation needed:`, generalRefundUpdateErr ?? "matched 0 rows (state moved)");
+          // Zero rows paged above; an error paged nobody until the nightly check.
+          if (generalRefundUpdateErr) {
+            await postSlackOpsAlert({
+              kind: "money_at_risk",
+              severity: "critical",
+              title: "Admin refund went out but its job could not be closed",
+              message: `The poster of job ${jobId} was refunded in full, but the job is stuck in 'cancelling' (3 tries). The Helpr can't be paid meanwhile, and neither person has been told yet. ${GENERAL_REFUND_BY_HAND(job.status)}`,
+              fields: { job_id: jobId, payment_intent: paymentIntentId ?? "none", db_error: generalRefundUpdateErr.message.slice(0, 200) },
+              seed: job.is_seed === true,
+            });
+          }
           // Q2170 (lh-money-escrow #2): the fault refund is out, so the Helpr is billed on this exit too.
           if (helprFault && helprFaultRefundRef) {
             await billHelprFaultCardFee(supabaseAdmin, jobId, helprFault.helperId, helprFaultCardFeeCents, helprFaultRefundRef);
@@ -6101,7 +6143,7 @@ serve(async (req) => {
           title: "Refund issued",
           // Worded from what actually stayed on the charge (keptFromMoney), so
           // it never claims a fee was kept that an earlier refund returned.
-          message: `"${job.title}" has been cancelled.${reason ? ` Reason: ${reason}` : ""} ${
+          message: `"${job.title}" ${generalJobFinished ? "is closed." : "has been cancelled."}${reason ? ` Reason: ${reason}` : ""} ${
             // Owner 2026-10-25: no card-fee name; only the one-time setup fee.
             generalKeptSetupCents > 0
               ? `The earlier refunds already sent back what comes back to you; the one-time $${(generalKeptSetupCents / 100).toFixed(2)} account setup fee is paid once and never refunded.`
@@ -6114,13 +6156,50 @@ serve(async (req) => {
         });
       }
 
-      // The Helpr is NOT told here (audit 12-25, MSG-09): the status write above fires notify_on_job_update, which
-      // tells them "was cancelled by our team", and record_backout_notice emails "Don't go." A second "Job cancelled"
-      // row here landed seconds later and repeated the reason the admin typed, which the admin screen never says the
-      // Helpr will read. A partial refund doesn't change the Helpr's stake, so it tells them nothing either.
+      // On a job this CANCELLED, the Helpr is NOT told here (audit 12-25, MSG-09): the status write above fires
+      // notify_on_job_update, which tells them "was cancelled by our team", and record_backout_notice emails "Don't go."
+      // A second "Job cancelled" row here landed seconds later and repeated the reason the admin typed, which the admin
+      // screen never says the Helpr will read. A partial refund doesn't change the Helpr's stake: nothing either.
+      // A FINISHED job's status doesn't move, so no trigger speaks: the Helpr (or every member of the crew) was waiting
+      // for this pay and is told here, never with the typed reason. Once: a job read already 'refunded' is a repeat.
+      if (!isPartial && generalJobFinished && job.payment_status !== "refunded") {
+        let untold: string | null = null;
+        let paidPeople: string[] = job.helper_id ? [job.helper_id] : [];
+        if (job.is_group_job === true) {
+          const { data: crew, error: crewReadErr } = await supabaseAdmin
+            .from("group_job_helpers").select("helper_id").eq("job_id", job.id);
+          if (crewReadErr) untold = `the crew could not be read: ${crewReadErr.message}`;
+          paidPeople = [...new Set(((crew ?? []) as Array<{ helper_id: string | null }>).map((m) => m.helper_id).filter((id): id is string => !!id))];
+        }
+        if (paidPeople.length > 0) {
+          const told = await insertNotifications(supabaseAdmin, paidPeople.map((userId) => ({
+            user_id: userId,
+            job_id: job.id,
+            title: "Job refunded",
+            message: `Our team refunded the person who posted "${job.title}", so you won't be paid for it. Questions? Contact support.`,
+            type: "payment",
+            link: `/jobs?job=${job.id}`,
+          })));
+          if (!told) untold = "the notice could not be written";
+        }
+        // Said out loud, as the poster's failed notice is (announceRefund): they were waiting for this pay.
+        if (untold) {
+          console.error(`[create-payment] admin_refund_general: job ${jobId}: ${untold}, so the Helpr was not told`);
+          await postSlackOpsAlert({
+            kind: "custom",
+            severity: "warning",
+            title: "A finished job was refunded and its Helpr was not told",
+            message: `admin_refund_general refunded finished job ${jobId}, but ${untold}. Tell ${job.is_group_job === true ? "every member of the crew" : "the Helpr"} by hand that the pay is not coming.`,
+            fields: { job_id: jobId },
+            seed: job.is_seed === true,
+          });
+        }
+      }
 
       return new Response(JSON.stringify({
         success: true, refunded: true, partial: isPartial,
+        // The status the job now has: the admin's list shows it as it is.
+        ...(isPartial ? {} : { jobStatus: generalJobFinished ? "completed" : "cancelled" }),
         ...(generalGift.failed ? { giftRestoreFailed: true } : {}),
         ...(helprFault ? { helprFault: { cardFeeBilledCents: helprFaultBilledCents, billFailed: helprFaultBillFailed, helprGone: helprFaultGone } } : {}),
       }), {
@@ -6452,6 +6531,14 @@ async function escrowAlreadyMovedTheOtherWay(
     { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 409 },
   );
 }
+
+/**
+ * What a person does with a job a full admin refund left in 'cancelling' (a finished job never becomes 'cancelled').
+ * Never "set payment_status back": on 'payout_pending' the hourly payout run could pay the Helpr before the refund is
+ * sent again, and a second refund from the app inside a day reuses the first one's Stripe key.
+ */
+const GENERAL_REFUND_BY_HAND = (status: string | null): string =>
+  `Leave payment_status 'cancelling' until the money is settled: nothing pays the Helpr while it says that. Look at the charge in Stripe. If the refund is not there, refund it in the Stripe Dashboard, less the card fee. Once the refund is there, set payment_status to 'refunded'${status === "completed" ? " and leave the status 'completed'" : " and the status to 'cancelled'"}, then make sure both people were told.`;
 
 /** What a successful claim hands back: the token that owns it. */
 type SettlementClaim = { token: string | null };

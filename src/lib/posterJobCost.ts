@@ -68,6 +68,11 @@ export function posterPaidDollars(job: PosterChargedJob): number {
   );
 }
 
+/** What a finished job still costs the poster in a total: nothing once its payment went back. */
+export function posterKeptPaidDollars(job: PosterChargedJob & { payment_status?: string | null }): number {
+  return job.payment_status === "refunded" || job.payment_status === "cancelling" ? 0 : posterPaidDollars(job);
+}
+
 /**
  * True when the total above is more than the bare budget — i.e. when the
  * charge columns are actually populated.

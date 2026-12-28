@@ -47,6 +47,12 @@ export function useSendTestPush(userId: string | null, setPushTokenCount: (n: nu
       );
       if (error) throw error;
 
+      // Nothing went out this time: the same test was sent moments ago.
+      if (data?.skipped) {
+        toast.warning(t("np.tr.justSent"));
+        return;
+      }
+
       const channels = data?.channels;
       // An older deploy of the edge function (no `channels` in the body) still
       // has to end in feedback rather than in silence — just without the

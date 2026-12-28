@@ -199,6 +199,25 @@ export function parseAppRoutes(appSrc = readFileSync(resolve(REPO, "src/App.tsx"
   return out;
 }
 
+/** Runs in the page: how far the window and each scrolling panel are scrolled, in document order. */
+export function SCROLL_POSITIONS() {
+  const panels = [...document.querySelectorAll("*")].filter((e) => e.scrollHeight > e.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(e).overflowY));
+  return [Math.round(window.scrollY), ...panels.map((e) => Math.round(e.scrollTop))];
+}
+
+/** Less than this is a settling layout, not a jump to a section. */
+export const SCROLL_JUMP_PX = 40;
+
+/**
+ * Did the press take the reader to another place on the same page ("How It Works" on /sponsor, "Your pickup addresses"
+ * on Declutter's settings)? The page is unchanged and only its position moves, so it read as a dead control
+ * (51303077494: 10 presses). Panels are compared only while there are the same number of them.
+ */
+export function scrollMoved(from, to) {
+  if (!Array.isArray(from) || !Array.isArray(to) || from.length !== to.length) return false;
+  return from.some((y, i) => Math.abs(y - to[i]) >= SCROLL_JUMP_PX);
+}
+
 /** The Profile `Tab` union, parsed from its source so a new tab is walked. */
 export function parseProfileTabs(src = readFileSync(resolve(REPO, "src/pages/profile/types.ts"), "utf8")) {
   const m = /export type Tab\s*=\s*([^;]+);/.exec(src);
@@ -254,7 +273,10 @@ export function deriveRouteSet({ seedJobId, helperId, customerId, adminViews, jo
       .replace(/\/\*$/, "/x");
     if (r.admin) {
       push(url, r, ["admin"]);
-      for (const v of adminViews) push(`${url}?view=${v}`, r, ["admin"]);
+      // ?view= belongs to /admin alone. The other admin pages (the previews, sponsors) never read it, so each was walked
+      // once more for every view: 132 of the rows run 51303077494 reached (measured 2026-12-27) were the same five pages
+      // again, while 316 rows of real screens were not reached at all.
+      if (url === "/admin") for (const v of adminViews) push(`${url}?view=${v}`, r, ["admin"]);
       continue;
     }
     const personas = r.protected ? PROTECTED : ["anon", "customer"];
@@ -2257,10 +2279,14 @@ async function main() {
           // Armed for the press and everything it sets off, up to the
           // classification below; a gated (mutating) press is not watched.
           if (!entry.mutating) netGate.arm();
+          // Where the page stood when the control was tapped (after it was brought into view), so a link to a place
+          // further down the same page can be told from a dead one.
+          let scrolledTo = null;
           try {
             await openEnclosingDetails(target);
             await revealIfScrolledAway(target);
             await target.scrollIntoViewIfNeeded({ timeout: 2500 }).catch(() => {});
+            scrolledTo = await page.evaluate(SCROLL_POSITIONS).catch(() => null);
             await target.click({ timeout: PRESS_TIMEOUT });
           } catch (e) {
             // Two retries: the layout may still have been settling under it.
@@ -2436,6 +2462,7 @@ async function main() {
             after.state !== before.state ? "changed a toggle/field" :
             after.hash !== before.hash ? `changed the DOM (${after.body - before.body >= 0 ? "+" : ""}${after.body - before.body} chars)` :
             acked && !entry.mutating ? "the control went busy and returned (a read over unchanged data)" :
+            scrolledTo && scrollMoved(scrolledTo, await page.evaluate(SCROLL_POSITIONS).catch(() => null)) ? "took the page to another place on it" :
             after.focused !== before.focused ? "moved focus only" :
             "";
           if (!alreadyActive && !blockedByValidation) {

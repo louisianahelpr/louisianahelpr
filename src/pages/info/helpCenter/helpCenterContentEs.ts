@@ -20,6 +20,7 @@ import {
   REVISION_AND_DISPUTE_WINDOW_HOURS,
   STANDARD_PAYOUT_DAYS_AFTER_APPROVAL,
 } from "../../../../supabase/functions/_shared/escrowTiming";
+import { BUMP_PRICE_WORDS_ES } from "@/lib/declutter/bumpPrices";
 import { STANDARD_PAYOUT_WINDOW_DAYS } from "@/lib/payoutTiming";
 import { CREDENTIAL_TIER_CATEGORIES } from "@/components/postjob/detailsSection/detailsSectionConstants";
 import { JOB_CATEGORY_LABELS, JOB_CATEGORY_VALUES } from "@/lib/jobCategories";
@@ -285,6 +286,11 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
         q: '¿Qué es una falta en Declutter, y qué significa "No aprobado"?',
         a: 'Una falta es una marca por romper una regla de Declutter, como no pagar a tiempo un artículo que estaba comprando, no recoger un artículo que compró, faltar a una entrega que acordó (recogida, encuentro o entrega a domicilio), o vender un artículo que no era como se describía. Toque ¿Por qué? junto a su número de faltas para ver cada una y el día que se borra. Cada falta se borra 1 año después de recibirla. Con 3 faltas no puede comprar ni vender en Declutter hasta que una se borre, y sus trabajos no se ven afectados. "En revisión" quiere decir que alguien de Louisiana Helpr está revisando una publicación antes de que los compradores la vean. "No aprobado" quiere decir que no puede publicarse, y "Retirado por Louisiana Helpr" quiere decir que una publicación activa se quitó. En los dos casos el motivo está en la publicación. Si cree que nos equivocamos, escriba a Soporte.',
       },
+      {
+        anchor: "bump",
+        q: "¿Qué es destacar un artículo y cuánto cuesta?",
+        a: `Vender en Declutter es gratis. Si quiere que más personas vean un artículo, abra Administrar anuncio en nuestro sitio web y destáquelo arriba en Explorar y en la búsqueda: ${BUMP_PRICE_WORDS_ES}. Dice "Anuncio" mientras está destacado, y si hay otros artículos destacados, comparten el primer lugar. Si compra más tiempo, se agrega al final.\n\nEl tiempo sigue corriendo si el artículo se vende, queda apartado o se quita. No reembolsamos lo que queda y no se puede pasar a otro artículo. Si el mismo artículo vuelve a publicarse antes de que termine, aparece arriba otra vez hasta esa fecha. Si el artículo se vende o se quita antes de que se complete su pago, no empieza a destacarse y le devolvemos el dinero.`,
+      },
     ],
   },
   {
@@ -369,7 +375,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Qué cobra Louisiana Helpr?",
-        a: `Cuando publica un trabajo, paga el precio del trabajo (incluido cualquier bono urgente que agregue), más el impuesto sobre las ventas de Luisiana sobre la mano de obra en los tipos de trabajo que pagan impuesto (reparar un objeto que se puede mover, como un electrodoméstico, un auto o un mueble, y limpiar o arreglar alfombras, tapetes, tapicería o ropa). Si decide destacar un trabajo para que más Helprs lo vean, el precio se muestra antes de pagar.\n\nEn Declutter, el comprador paga el precio del artículo más un cargo por servicio del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra, y el vendedor recibe el precio completo del artículo.\n\nCuando usted hace un trabajo, cada trabajo le muestra exactamente lo que va a recibir antes de postularse. Se le paga hasta el último centavo, y las propinas se pagan completas.\n\nSi se cancela un trabajo pagado, la pantalla de cancelación le muestra exactamente lo que se le va a devolver antes de confirmar. Si el error fue nuestro, se le devuelve todo.`,
+        a: `Cuando publica un trabajo, paga el precio del trabajo (incluido cualquier bono urgente que agregue), más el impuesto sobre las ventas de Luisiana sobre la mano de obra en los tipos de trabajo que pagan impuesto (reparar un objeto que se puede mover, como un electrodoméstico, un auto o un mueble, y limpiar o arreglar alfombras, tapetes, tapicería o ropa). Si decide destacar un trabajo para que más Helprs lo vean, el precio se muestra antes de pagar.\n\nEn Declutter, el comprador paga el precio del artículo más un cargo por servicio del ${DECLUTTER_BUYER_FEE_WORDS_ES}, una vez por compra, y el vendedor recibe el precio completo del artículo. El vendedor puede destacar un artículo arriba por ${BUMP_PRICE_WORDS_ES}, si quiere.\n\nCuando usted hace un trabajo, cada trabajo le muestra exactamente lo que va a recibir antes de postularse. Se le paga hasta el último centavo, y las propinas se pagan completas.\n\nSi se cancela un trabajo pagado, la pantalla de cancelación le muestra exactamente lo que se le va a devolver antes de confirmar. Si el error fue nuestro, se le devuelve todo.`,
       },
       {
         q: "¿Cómo uso una tarjeta de regalo?",

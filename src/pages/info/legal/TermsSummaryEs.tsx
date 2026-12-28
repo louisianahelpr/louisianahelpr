@@ -2,6 +2,7 @@ import { useContext } from "react";
 import { ChevronDown, Languages } from "lucide-react";
 import { PolicySearchContext } from "@/components/policy/CollapsedPolicy";
 import { SHARE_JOB_PHOTOS_LABEL } from "@/lib/jobPhotosConsent";
+import { BUMP_PRICE_WORDS_ES } from "@/lib/declutter/bumpPrices";
 import { DECLUTTER_BUYER_FEE_PERCENT, DECLUTTER_BUYER_FEE_FIXED_CENTS } from "@/lib/declutter/money";
 
 /**
@@ -32,7 +33,7 @@ function termsSummaryEsItems({ idOn, posterPaysNothing }: { idOn: boolean; poste
       ? "Contratar: publicar un trabajo no tiene cargo por trabajo. Si contrata, paga el precio del trabajo, cualquier bono de urgencia que decida agregar para un sí más rápido, y el impuesto sobre las ventas donde aplique. No se agrega nada más."
       : "Quien publica paga el precio del trabajo más la tarifa de servicio que se muestra al pagar, antes de pagar.",
     "Hacer trabajos: Louisiana Helpr se queda con una tarifa de servicio de cada pago a un Helpr; un Helpr siempre ve cuánto va a recibir antes de postularse.",
-    `En Declutter, el comprador paga una tarifa de servicio de ${buyerFeeEs}, una vez por compra; el vendedor recibe el precio completo del artículo.`,
+    `En Declutter, el comprador paga una tarifa de servicio de ${buyerFeeEs}, una vez por compra; el vendedor recibe el precio completo del artículo. Destacar un artículo arriba es opcional: ${BUMP_PRICE_WORDS_ES}.`,
     "Las cancelaciones, las disputas y las reglas de conducta están en la pestaña Community Rules (Reglas de la comunidad) y forman parte de este acuerdo.",
     "Los Helprs son contratistas independientes, no empleados.",
     "Usted usa Louisiana Helpr bajo su propio riesgo. No somos responsables de pérdidas, robos, daños ni lesiones.",

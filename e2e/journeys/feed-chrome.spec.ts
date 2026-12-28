@@ -162,43 +162,50 @@ for (const [i, variant] of [
       const tabsBox = (await tabs.boundingBox())!;
       expect(tabsBox.y, "the tabs sit under the top bar").toBeGreaterThanOrEqual(barBottom - 1);
 
-      // --- search + Filters at the END OF THE TABS ROW on every width, then the gear (owner 2026-10-28, desktop: "the
-      // search filter and map up onto the other line above to save space"; phone: "search and filter should be next to
-      // gear"). No separate "Search jobs" row: the search is an icon that opens in place. ---
+      // --- search + Filters. Desktop: at the END OF THE TABS ROW, then the gear (owner 2026-10-28: "the search filter
+      // and map up onto the other line above to save space", "move gear down with the other icons"). Phone (owner
+      // 11-08 and 11-21, "just the icon"): in the TOP BAR, between the title and the bell; Jobs settings is under the
+      // photo ("My Jobs"), so there is no gear. No separate "Search jobs" row on any width: an icon opens in place. ---
       const tabsRow = (await page.getByTestId("section-tabs").boundingBox())!;
       await expect(page.getByTestId("browse-compact-search"), `no search row @ ${variant.tag}`).toHaveCount(0);
-      const searchIcon = page.getByTestId("section-tabs").getByRole("button", { name: "Search jobs" });
-      await expect(searchIcon, `the search icon @ ${variant.tag}`).toBeVisible();
+      const row = isDesktopWeb ? page.getByTestId("section-tabs") : bar.getByTestId("app-top-bar-search");
+      const where = isDesktopWeb ? "tabs row" : "top bar";
+      const searchIcon = row.getByRole("button", { name: "Search jobs" });
+      await expect(searchIcon, `the search icon in the ${where} @ ${variant.tag}`).toBeVisible();
+      await expect(page.getByRole("button", { name: "Search jobs" }), `one search icon @ ${variant.tag}`).toHaveCount(1);
+      const rowBox = isDesktopWeb ? tabsRow : (await row.boundingBox())!;
       const order: number[] = [(await searchIcon.boundingBox())!.x];
       for (const name of ACTION_ICON_NAMES) {
-        const icon = page.getByRole("button", { name }).first();
-        await expect(icon, `action icon ${name} @ ${variant.tag}`).toBeVisible();
+        const icon = row.getByRole("button", { name }).first();
+        await expect(icon, `action icon ${name} in the ${where} @ ${variant.tag}`).toBeVisible();
         const box = (await icon.boundingBox())!;
-        expect(box.y, `action icon ${name} sits in the tabs row`).toBeGreaterThanOrEqual(tabsRow.y - 1);
-        expect(box.y + box.height, `action icon ${name} sits in the tabs row`).toBeLessThanOrEqual(tabsRow.y + tabsRow.height + 1);
-        expect(box.x, `action icon ${name} sits right of the tabs`).toBeGreaterThan(tabsBox.x);
+        expect(box.y, `action icon ${name} sits in the ${where}`).toBeGreaterThanOrEqual(rowBox.y - 1);
+        expect(box.y + box.height, `action icon ${name} sits in the ${where}`).toBeLessThanOrEqual(rowBox.y + rowBox.height + 1);
+        if (isDesktopWeb) expect(box.x, `action icon ${name} sits right of the tabs`).toBeGreaterThan(tabsBox.x);
         order.push(box.x);
       }
-      // The Jobs settings gear is the LAST control at the tabs row's right end, on every width, never in the top bar
-      // (owner 2026-10-28, desktop: "move gear down with the other icons").
       const gear = page.getByRole("button", { name: "Your job tools" });
-      await expect(gear, `one gear @ ${variant.tag}`).toHaveCount(1);
-      await expect(bar.getByRole("button", { name: "Your job tools" }), `no gear in the top bar @ ${variant.tag}`).toHaveCount(0);
-      const gearBox = (await gear.boundingBox())!;
-      expect(gearBox.y, `the gear sits in the tabs row @ ${variant.tag}`).toBeGreaterThanOrEqual(tabsRow.y - 1);
-      expect(gearBox.y + gearBox.height, `the gear sits in the tabs row @ ${variant.tag}`).toBeLessThanOrEqual(tabsRow.y + tabsRow.height + 1);
-      expect(gearBox.x + gearBox.width, `the gear ends the tabs row @ ${variant.tag}`).toBeGreaterThan(tabsRow.x + tabsRow.width - 2);
-      order.push(gearBox.x);
-      // Every tab fits beside them, none scrolled out of sight (375: 218px of tabs in a 191px track before the
-      // tighter phone gap, "Working" cut to "Work").
+      await expect(gear, `the gear is on desktop only @ ${variant.tag}`).toHaveCount(isDesktopWeb ? 1 : 0);
+      if (isDesktopWeb) {
+        // The gear is the LAST control at the tabs row's right end, never in the top bar.
+        await expect(bar.getByRole("button", { name: "Your job tools" }), `no gear in the top bar @ ${variant.tag}`).toHaveCount(0);
+        const gearBox = (await gear.boundingBox())!;
+        expect(gearBox.y, `the gear sits in the tabs row @ ${variant.tag}`).toBeGreaterThanOrEqual(tabsRow.y - 1);
+        expect(gearBox.y + gearBox.height, `the gear sits in the tabs row @ ${variant.tag}`).toBeLessThanOrEqual(tabsRow.y + tabsRow.height + 1);
+        expect(gearBox.x + gearBox.width, `the gear ends the tabs row @ ${variant.tag}`).toBeGreaterThan(tabsRow.x + tabsRow.width - 2);
+        order.push(gearBox.x);
+      } else {
+        order.push((await bar.getByTestId("top-bar-inbox").boundingBox())!.x);
+      }
+      // Every tab fits, none scrolled out of sight.
       expect(await tabs.evaluate((el) => el.scrollWidth - el.clientWidth), `every tab fits @ ${variant.tag}`).toBeLessThanOrEqual(0);
-      expect(order, `search, Filters, then the gear, left to right @ ${variant.tag}`).toEqual([...order].sort((x, y) => x - y));
-      // The search opens IN PLACE, in the tabs row (owner 2026-10-27: "search should just open where its at").
+      expect(order, `search, Filters, then the ${isDesktopWeb ? "gear" : "bell"}, left to right @ ${variant.tag}`).toEqual([...order].sort((x, y) => x - y));
+      // The search opens IN PLACE (owner 2026-10-27: "search should just open where its at").
       await searchIcon.click();
-      const field = page.getByTestId("section-tabs").locator('input[aria-label="Search jobs"]');
-      await expect(field, `the field opens in the tabs row @ ${variant.tag}`).toBeVisible();
+      const field = row.locator('input[aria-label="Search jobs"]');
+      await expect(field, `the field opens in the ${where} @ ${variant.tag}`).toBeVisible();
       const fieldBox = (await field.boundingBox())!;
-      expect(fieldBox.y + fieldBox.height, `the field stays in the tabs row @ ${variant.tag}`).toBeLessThanOrEqual(tabsRow.y + tabsRow.height + 1);
+      expect(fieldBox.y + fieldBox.height, `the field stays in the ${where} @ ${variant.tag}`).toBeLessThanOrEqual(rowBox.y + rowBox.height + 1);
       await page.keyboard.press("Escape");
       for (const name of MOVED_OUT_OF_ROW) {
         await expect(

@@ -176,13 +176,7 @@ Captions baked in; no audio narration required.
 - Secondary: **Business** (helpers running side hustles)
 
 ### Age Rating
-**4+** — no objectionable content, no UGC moderation gaps that could push us
-into 17+. Make sure the App Store Connect questionnaire matches:
-- No user-generated content visible to all users (job posts and helper
-  profiles are gated behind sign-up).
-- No unrestricted web access.
-- 18+ requirement is enforced in-app, but Apple still rates the listing on
-  what the average user can see.
+**18+**, because members must be 18 or older. How it is set: `docs/APP_STORE_REVIEW_SUBMISSION.md`, "Age rating".
 
 ### Privacy Nutrition Label
 Mirror what's in `/privacy`. Required disclosures:

@@ -1,16 +1,18 @@
 Louisiana Helpr is a local marketplace for Louisiana: members hire local help for in-person jobs, and buy, sell or give away used household items with people nearby. Every account can do both; there is no separate role or account switch.
 
+Age: members must be 18 or older (Terms, Eligibility), and everyone confirms it at sign-up. The age rating is set to 18+ for that reason, not because of the content. The app does not verify age and has no parental controls. Members can report a listing, a job, a message or a person, and block someone.
+
 Sign in with the demo email and password in Sign-In Information. Sign in with Apple and Google also work natively. Sign in with Apple never asks for your name or email: the app uses the name Apple shares, and if Apple shares none, the name stays optional.
 
 Declutter (in the bottom bar) shows live listings from members nearby. Browse the items, open one, save it, and start a purchase up to the payment sheet. The money is held until the handover is confirmed, and items are picked up in person or delivered locally.
 
 Jobs: tap Jobs in the bottom bar, then tap "Post a job" to use the guided form, and message the other party once someone applies. Louisiana Helpr is a new regional marketplace, so Jobs may show "No open jobs right now." when nobody has posted. That empty state is expected.
 
-Holiday gift guides (new in 1.0.5): signed in, tap your photo at the top right, then tap "Holiday gift guides"; signed out, they are in the top bar. The guides are lists of gift ideas for physical products. Tapping a gift opens the retailer's own website; nothing from the guides is sold or paid for in the app. The free printables (gift tags, coloring books, banners) cost nothing.
+Holiday gift guides: signed in, tap your photo at the top right, then tap "Holiday gift guides"; signed out, they are in the top bar. The guides are lists of gift ideas for physical products. Tapping a gift opens the retailer's own website; nothing from the guides is sold or paid for in the app. The free printables (gift tags, coloring books, banners) cost nothing.
 
 Payments go through Stripe, which is live: purchases and job payments are real money. You do not need to complete a payment to review the app; please stop at the payment sheet and do not enter a real card. Payments are only for real-world services and physical goods exchanged in person. Gift cards are bought through Stripe and are spent when paying for a job. This version sells no digital goods and contains no in-app purchases or memberships.
 
-Location is optional. While the app is open it is used to show nearby jobs and items. Background location (UIBackgroundModes: location) is used for one feature only: after a Helpr has been hired for a job and taps "I'm On My Way", the app shares their position with the job's poster, including while the screen is off, so the poster can see them approaching. Sharing stops automatically as soon as the Helpr marks themselves arrived. The app never uses location in the background at any other time.
+Location is optional. While the app is open it is used to show nearby jobs and items. Members can share where they are with each other in two ways: a member can send their location in a chat, and a hired Helpr shares their live position on the way to a job. Background location (UIBackgroundModes: location) is used for the second one only: after a Helpr has been hired for a job and taps "I'm On My Way", the app shares their position with the job's poster, including while the screen is off, so the poster can see them approaching. Sharing stops automatically as soon as the Helpr marks themselves arrived. The app never uses location in the background at any other time.
 
 Push notifications are optional and are requested with an explanation first.
 

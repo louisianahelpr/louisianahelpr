@@ -3,6 +3,7 @@ import "@/lib/i18n/enJobWorking";
 import { useLanguage } from "@/lib/i18n/language";
 import { memo, useRef, useState } from "react";
 import { BackoutBanner } from "@/components/job-card/BackoutBanner";
+import { completedAndRefunded } from "@/lib/completedAndRefunded";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useFirstPayoutFeeDollars } from "@/hooks/useFirstPayoutFee";
 import { tierFeePercent } from "@/lib/subscriptionTiers";
@@ -305,7 +306,7 @@ function AppliedJobCardInner({
             // hasFee (fee above 0 AND a status) and its waived case ("No payment"), so the word drops only when that
             // pill draws a line saying what is paid.
             moneyVoid={isCancelled ? (job.helper_id === userId && (job.cancellation_fee ?? 0) > 0 && !!job.cancellation_fee_status && job.cancellation_fee_status !== "waived" ? "" : wordInLang("jw.notPaid", "Not paid")) : null}
-            {...((isMinimalCard && !isCancelled ? { moneyVoid: wordInLang("jw.notPaid", "Not paid") } : {}) as { moneyVoid?: string })} /* FTU-0522: a "Not selected" card's price is struck through too, "Not paid" (typed optional: it overrides the line above only on that card, TS2783) */
+            {...(((isMinimalCard && !isCancelled) || completedAndRefunded(job) ? { moneyVoid: wordInLang("jw.notPaid", "Not paid") } : {}) as { moneyVoid?: string })} /* FTU-0522: a "Not selected" card's price is struck through too, "Not paid" (typed optional: it overrides the line above only on that card, TS2783) */
             status={
               !isMinimalCard && !isExpanded ? (
                 <HelperCollapsedStrip variant="line" app={lineApp} job={lineJob} userId={userId} isCrewLive={isCrewLive} unsettledDisputeJobIds={unsettledDisputeJobIds} showStartClock={isConfirmed} hideStatus={isOffered} reviewed={isFullyDone} tracking={initialTracking} progress={faceProgress} otherFirst={posterFirst} />

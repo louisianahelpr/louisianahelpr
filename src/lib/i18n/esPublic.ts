@@ -42,6 +42,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "fees.salesTax": "La mayoría de los trabajos no llevan impuesto sobre las ventas. Si el suyo lo lleva, lo verá antes de pagar.",
   "fees.boost": "Destacar un trabajo es opcional. Verá el precio antes de pagar.",
   "fees.declutter": "En Declutter, el comprador paga el precio del artículo más un cargo por servicio del {pct}% del precio del artículo y de cualquier envío o cargo de entrega del vendedor, más {cents} centavos, una vez por compra. Si se envía, el comprador también paga el envío. El vendedor recibe el precio completo del artículo.",
+  "fees.bump": "Publicar y vender es gratis. Si quiere que más personas vean un artículo, puede destacarlo arriba en Explorar y en la búsqueda desde nuestro sitio web: {day} por 1 día o {week} por 7 días. Es opcional. Si el artículo se vende o se quita antes, el tiempo que queda no se reembolsa.",
   "fees.declutterExample": "Por ejemplo, un artículo de {price} le cuesta {total} al comprador, y el vendedor recibe {price}.",
 
   "safety.title": "Seguridad",

@@ -28,6 +28,8 @@
 // @mutate scripts/stripe-tax-probe.mjs |     await fillStripeCardFields(page, { |     await page.locator("#cardNumber").fill(cardNumber); await fillStripeCardFields(page, {
 // @mutate e2e/stripeCheckoutForm.mjs |   if (card.email) { |   if (false) {
 // @mutate e2e/stripeCheckoutForm.mjs |       ? [root.locator(FIELDS.embedded.card), root.getByRole("button", { name: /^Card/ }), root.getByTestId("payment-form-submit-button")] |       ? pageControls
+// @mutate e2e/stripeCheckoutForm.mjs | .first().click({ timeout: 2_000 }).catch(() => undefined); | .first().click().catch(() => undefined);
+// @mutate e2e/prod-audit/fundedOpenJob.ts |       await blurStripeForm(page); |       await page.getByRole("heading", { name: /^Pay / }).first().click().catch(() => {});
 import { describe, expect, it } from "vitest";
 import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
@@ -36,6 +38,7 @@ import { readdirSync } from "./helpers/trackedFiles";
 import { blankComments } from "./helpers/blankNonCode";
 import {
   STRIPE_EMBEDDED_FORM_FRAME,
+  blurStripeForm,
   clickStripeSubmit,
   fillStripeCardFields,
   openCardFields,
@@ -288,5 +291,40 @@ describe("no standalone script builds a Stripe field, method or submit locator i
   it("none names a Stripe selector itself", () => {
     const offenders = files.flatMap((f) => STRIPE_SELECTORS.filter((sel) => f.code.includes(sel)).map((sel) => `${f.rel}: ${sel}`));
     expect(offenders, "use e2e/stripeCheckoutForm.mjs (fillStripeCardFields / clickStripeSubmit): Stripe can draw the form in an iframe").toEqual([]);
+  });
+});
+
+/**
+ * a11y-webkit-prod 51814910379 (2026-12-25): a job far enough ahead SAVES the card, so Stripe's page has no "Pay ..."
+ * heading. The driver clicked that heading first with no time limit, in a project with no action timeout, and sat on a
+ * fully filled form for 26 minutes without ever pressing Save.
+ */
+describe("a page with no Pay heading never holds up the submit", () => {
+  it("the heading click is bounded", async () => {
+    const asked: Array<{ timeout?: number } | undefined> = [];
+    const l = {
+      first: () => l,
+      click: async (o?: { timeout?: number }) => {
+        asked.push(o);
+        throw new Error("Timeout: no such heading");
+      },
+    };
+    await blurStripeForm({ getByRole: () => l } as unknown as Page);
+    expect(asked).toHaveLength(1);
+    expect(asked[0]?.timeout).toBeGreaterThan(0);
+    expect(asked[0]!.timeout!).toBeLessThanOrEqual(5_000);
+  });
+
+  it("no Stripe driver clicks that heading itself", () => {
+    const files = [
+      ...readdirSync(join(ROOT, "e2e"), { recursive: true }).map((f) => `e2e/${String(f)}`),
+      ...readdirSync(join(ROOT, "scripts"), { recursive: true }).map((f) => `scripts/${String(f)}`),
+    ].filter((f) => /\.(ts|mjs)$/.test(f) && f !== HELPER_MJS);
+    expect(files.length).toBeGreaterThan(100);
+    const own = files.filter((f) => {
+      if (!statSync(join(ROOT, f)).isFile()) return false;
+      return /getByRole\("heading",\s*\{\s*name:\s*\/\^Pay /.test(blankComments(readFileSync(join(ROOT, f), "utf8")));
+    });
+    expect(own, "press blurStripeForm (e2e/stripeCheckoutForm.mjs) instead: a saved card has no Pay heading").toEqual([]);
   });
 });

@@ -302,6 +302,16 @@ export async function clickStripeSubmit(page) {
 
 const STRIPE_CHECKOUT_HOST = "checkout.stripe.com";
 
+/**
+ * Take focus off the last field, so an address dropdown it opened closes: a click on the page's own heading.
+ * BOUNDED. A page that saves a card instead of charging it (a job far enough ahead: "Save", no "Pay ..." heading) has
+ * nothing to click, and in a project with no action timeout the click waited for it until the whole run was out of
+ * time, with the form filled and Save never pressed (a11y-webkit-prod 51814910379: 26 minutes).
+ */
+export async function blurStripeForm(page) {
+  await page.getByRole("heading", { name: /^Pay |^Set up|^Save/ }).first().click({ timeout: 2_000 }).catch(() => undefined);
+}
+
 /** The hosted page's submit: a POST to /v1/payment_pages/<cs>/confirm. */
 const STRIPE_CONFIRM_REQUEST = /api\.stripe\.com\/v1\/payment_pages\/[^/?]+\/confirm/;
 
@@ -341,12 +351,17 @@ export async function pressStripePay(page, presses = 3) {
       () => true,
       () => false,
     );
-    // Blur first, as journeys/fixtures.ts and prod-audit/fundedOpenJob.ts
-    // already do: a click on the "Pay <merchant>" heading closes the dropdown.
-    await page.getByRole("heading", { name: /^Pay / }).first().click().catch(() => undefined);
+    await blurStripeForm(page);
     await clickStripeSubmit(page);
     if (await confirm) return;
     if (new URL(page.url()).hostname !== STRIPE_CHECKOUT_HOST) return; // left Stripe: the press went through
-    console.log(`::warning title=Stripe Pay did not submit::press ${i}/${presses} sent no /confirm request; pressing again`);
+    // Which fields Stripe is refusing, by NAME only: its inline message sits inside the form's frame, where a
+    // page-level read never found it, so a run that never submitted said "no inline error text" (51978170775).
+    const { root } = await stripeForm(page);
+    const refused = await root
+      .locator('[aria-invalid="true"], input:invalid, select:invalid')
+      .evaluateAll((els) => els.map((e) => e.getAttribute("name") || e.id || e.tagName.toLowerCase()))
+      .catch(() => ["(unreadable)"]);
+    console.log(`::warning title=Stripe Pay did not submit::press ${i}/${presses} sent no /confirm request; fields refused: ${[...new Set(refused)].join(", ") || "none"}`);
   }
 }

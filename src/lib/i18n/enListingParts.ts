@@ -556,6 +556,7 @@ export const enListingParts = {
   "lp.sh.whoPays": "The buyer pays shipping at checkout.",
   "lp.bump.title": "Bump to the top",
   "lp.bump.help": "Your listing shows first in Browse and search. $1 for 1 day, or $5 for 7 days.",
+  "lp.bump.terms": "It's optional. The time keeps running if the item sells, goes on hold or comes down. What's left isn't refunded or moved to another item.",
   "lp.bump.until": "Bumped until {date}",
   "lp.bump.more": "Add more time:",
   "lp.bump.day1": "1 day, $1",

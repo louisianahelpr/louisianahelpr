@@ -1,7 +1,7 @@
 /**
  * Fix queue 12-03 Q3-49: App Store words, iOS permission prompts and the shared-link preview image.
  * Every check reads the real shipped file (fastlane metadata, Info.plist, i18n, index.html, the PNG).
- * @mutate fastlane/metadata/en-US/subtitle.txt | Hire help, find work, buy/sell | Find work, buy/sell
+ * @mutate fastlane/metadata/en-US/subtitle.txt | Hire local help, buy and sell | Buy and sell
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -76,7 +76,7 @@ describe("Q3-49", () => {
   it("FTU-1570: the App Store promotional text leads with what the app does, with no Black Friday or Declutter jargon", () => {
     const promo = read("fastlane/metadata/en-US/promotional_text.txt").trim();
     expect(promo).toBe(
-      "Hire local help, find work, and buy or sell used things with neighbors, all in one Louisiana app. Holiday gift guides and free printables are inside too.",
+      "Need a hand? Post a job and pick who does it. Clearing out? Sell it to someone nearby. Looking for work? Browse jobs close to home. Made for Louisiana.",
     );
     expect(promo).not.toMatch(/Black Friday|Declutter/);
     expect(promo.length).toBeLessThanOrEqual(170); // App Store Connect's promotional text limit
@@ -84,7 +84,7 @@ describe("Q3-49", () => {
 
   it("FTU-1568: the App Store subtitle says you can hire help, inside the 30-character limit", () => {
     const subtitle = read("fastlane/metadata/en-US/subtitle.txt").trim();
-    expect(subtitle).toBe("Hire help, find work, buy/sell");
+    expect(subtitle).toBe("Hire local help, buy and sell");
     expect(subtitle.length).toBeLessThanOrEqual(30);
   });
 

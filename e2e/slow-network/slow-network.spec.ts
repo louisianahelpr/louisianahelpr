@@ -82,6 +82,33 @@ async function loseNextResponse(page: Page, urlGlob: string, method = "POST") {
   return fired;
 }
 
+/**
+ * Tap away the error toasts, as a person reads and closes them. They are bottom-anchored (toastPlacement.test.tsx) and
+ * sit over the in-flow button once it is scrolled to the bottom edge; the harness's click retries keep the pointer over
+ * a toast, which pauses Sonner's timer, so unread they never leave (slow-network 44194371146 on Post, 51749233192 on Pay).
+ */
+async function closeErrorToasts(page: Page) {
+  const closeToast = page.getByRole("button", { name: "Close toast" });
+  // A toast may leave by itself while its X is being tapped (51001544987: "element was detached from the DOM", then no
+  // toast left). That is the state wanted, so a failed tap only counts when a toast is still there to tap.
+  for (let i = 0; i < 5 && (await closeToast.count()) > 0; i++) {
+    await closeToast.first().click({ timeout: 5_000 }).catch(async (e: unknown) => {
+      if ((await closeToast.count()) > 0) throw e;
+    });
+  }
+  await expect(page.locator("[data-sonner-toast][data-type=error]"), "the error toasts close when their X is tapped").toHaveCount(0, { timeout: 10_000 });
+}
+
+/**
+ * The payment form is really there: Stripe's own page, or (JOB-109, 2026-12-24: a member the embedded_checkout switch
+ * covers, which the test accounts are) Stripe's card fields drawn inside the "Pay securely" sheet. An open sheet with
+ * no card field in it does not count: on a slow phone that is exactly the hang this looks for.
+ */
+async function paymentFormShown(page: Page): Promise<boolean> {
+  if (new URL(page.url()).hostname === "checkout.stripe.com") return true;
+  return page.frameLocator("[data-embedded-checkout] iframe").first().getByRole("textbox", { name: "Card number" }).isVisible();
+}
+
 // ─── progress ─────────────────────────────────────────────────────────────────
 
 /** What on screen says "working on it", or null. Runs in the page. */
@@ -397,19 +424,7 @@ test(stepTitle("post", "drop"), async ({ browser, request, journey }) => {
     // trouble, never the browser's raw text.
     await expect(page.getByText(/Connection trouble/i).first(), "Q270: a dropped post showed no connection copy").toBeVisible({ timeout: 15_000 });
     await expect(page.getByText(/Failed to fetch|Load failed|NetworkError|TypeError/i), "Q270: raw fetch error shown to the user").toHaveCount(0);
-    // The two error toasts (offline, then connection trouble) are bottom-anchored (toastPlacement.test.tsx) and sit
-    // over the in-flow Post button once it is scrolled to the bottom edge; a person reads them and taps their X. The
-    // harness did not, and its click retries kept the pointer over a toast, which pauses Sonner's timer, so they never
-    // left: slow-network 44194371146 (2026-11-17) timed out 60 s on "Continue to payment" under two toasts.
-    const closeToast = page.getByRole("button", { name: "Close toast" });
-    // A toast may leave by itself while its X is being tapped (51001544987: "element was detached from the DOM", then no
-    // toast left). That is the state wanted, so a failed tap only counts when a toast is still there to tap.
-    for (let i = 0; i < 5 && (await closeToast.count()) > 0; i++) {
-      await closeToast.first().click({ timeout: 5_000 }).catch(async (e: unknown) => {
-        if ((await closeToast.count()) > 0) throw e;
-      });
-    }
-    await expect(page.locator("[data-sonner-toast][data-type=error]"), "the error toasts close when their X is tapped").toHaveCount(0, { timeout: 10_000 });
+    await closeErrorToasts(page);
     await submit.click();
     await expectExactlyOnce(request, poster, q, "jobs row");
   });
@@ -586,7 +601,7 @@ test(stepTitle("pay-start", "3g"), async ({ browser, request, journey }) => {
   const submit = await fillToCheckout(page, title, journey.allowReport);
   await throttle3g(ctx, page);
   // Stops at Stripe's door: pay START, nothing is charged.
-  await waitShowsProgress(page, "Continue to payment → Stripe Checkout", () => submit.click(), async () => new URL(page.url()).hostname === "checkout.stripe.com");
+  await waitShowsProgress(page, "Continue to payment → Stripe Checkout", () => submit.click(), () => paymentFormShown(page));
   await ctx.close();
 });
 
@@ -610,6 +625,7 @@ test(stepTitle("pay-start", "drop"), async ({ browser, request, journey }) => {
   journey.allowReport(/payment|checkout|fetch|network|failed|orphan/i, "deliberate: the create-payment response is dropped on the wire");
   const firstInsert = page.waitForResponse((r) => r.url().startsWith(`${SUPABASE_URL}/rest/v1/jobs`) && r.request().method() === "POST", { timeout: 60_000 });
   await loseNextResponse(page, `${SUPABASE_URL}/functions/v1/create-payment**`);
+  await closeErrorToasts(page);
   await submit.click();
   const firstJobId = ((await (await firstInsert).json().catch(() => ({}))) as { id?: string }).id;
   // A payment failure clears the "I've checked the details above" consent on purpose
@@ -622,7 +638,9 @@ test(stepTitle("pay-start", "drop"), async ({ browser, request, journey }) => {
   await expect(page.getByRole("button", { name: /Processing/i }), "the pay attempt never settled after a lost create-payment response (hang)").toHaveCount(0, { timeout: 60_000 });
   if (!(await consent.isChecked())) await consent.click();
   await expect(submit, "the pay button never came back after a lost create-payment response (hang)").toBeEnabled({ timeout: 60_000 });
-  await Promise.all([page.waitForURL(/^https:\/\/checkout\.stripe\.com\//, { timeout: 120_000 }), submit.click()]);
+  await closeErrorToasts(page);
+  await submit.click();
+  await expect.poll(() => paymentFormShown(page), { message: "the retry never reached Stripe's payment form", timeout: 120_000 }).toBe(true);
   // Idempotency: the retry must pay for the SAME job, not post a second one
   // whose first Checkout Session stays live for a job the client deleted.
   await expectExactlyOnce(request, poster, q, "jobs row behind the Checkout Session");

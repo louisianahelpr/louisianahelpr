@@ -127,7 +127,10 @@ describe("Q3-20", () => {
     expect(screen.getByText("What happens next")).toBeTruthy();
     expect(screen.getByText("We'll let you know as soon as someone applies.")).toBeTruthy();
     expect(screen.getByText(/profile and reviews, and chat before you hire/)).toBeTruthy();
-    expect(await screen.findByText("Sent to 7 Helprs near you.")).toBeTruthy();
+    // (Both counts answer 7 here; src/test/reachNearIsHonest.test.tsx holds the two apart.)
+    expect(await screen.findByText("Sent to 7 Helprs so far. Within 30 miles: 7.")).toBeTruthy();
+    // GRO-03: the alert goes out across the state (217 told about a New Orleans job, 1 of them within 30 miles).
+    expect(document.body.textContent).not.toMatch(/near you/i);
     // Zero applicants: the button says "See your job", not "View applicants".
     countAnswer = { count: 0, error: null };
     const { result } = renderHook(() => usePostedJobApplicants("j1", true));

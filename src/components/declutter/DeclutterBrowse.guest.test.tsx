@@ -34,7 +34,8 @@ const item = (n: number) => ({
   porch_ok: true, accepts_offers: true,
 });
 const reads: string[] = [];
-const state = { desktop: true, siteBar: false, items: [item(1), item(2)] };
+const NO_PLACE: Record<string, unknown> = { status: "none", zipOnFile: false };
+const state = { desktop: true, siteBar: false, items: [item(1), item(2)], origin: NO_PLACE };
 
 // Q2784: this file covers a guest page inside AppShell (what the native app draws). On the web a guest now gets the public frame
 // instead (useGuestPublicFrame), covered by src/test/guestPagesWearPublicFrame.test.tsx.
@@ -59,7 +60,7 @@ vi.mock("@/lib/declutter/bootPrefetch", async (orig) => ({
   readFirstScreenPreview: async () => null,
 }));
 vi.mock("./useDeclutterOrigin", () => ({
-  useDeclutterOrigin: () => ({ origin: { status: "none", zipOnFile: false }, askDevice: () => undefined, asked: false, asking: false, canAskAgain: false, deviceNote: null, zip: null }),
+  useDeclutterOrigin: () => ({ origin: state.origin, askDevice: () => undefined, asked: false, asking: false, canAskAgain: false, deviceNote: null, zip: null }),
 }));
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => state.desktop }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => false, useFeatureStatus: () => ({ on: false, settled: true }) }));
@@ -88,6 +89,39 @@ afterEach(() => {
   reads.length = 0;
   state.desktop = true;
   state.items = [item(1), item(2)];
+  state.origin = NO_PLACE;
+});
+
+/**
+ * GRO-17 (audit 2026-12-27): a shopper in Shreveport typed their ZIP and got 269 items about 200 miles away with no word that none are near.
+ * @mutate src/components/declutter/DeclutterBrowseWanted.tsx |   if (filtered \|\| closest === null \|\| closest === undefined \|\| closest <= NEAR_MILES) return null; |   return null;
+ */
+describe("GRO-17: with nothing near, Browse says so before the list", () => {
+  const at = (lat: number, lng: number) => { state.origin = { status: "ready", lat, lng, source: "zip", approximate: true }; };
+  const line = () => document.querySelector("[data-none-near]");
+
+  it("from Shreveport: the line, how far the closest is, and a way to ask for what they want; the list still shows", async () => {
+    at(32.5776, -93.8773);
+    show(<DeclutterHome />);
+    expect(await screen.findByText("Thing 1")).toBeInTheDocument();
+    expect(line()?.textContent).toContain("Nothing for sale within 50 miles of you yet");
+    const miles = Number(line()?.textContent?.match(/about (\d+) miles away/)?.[1]);
+    expect(miles).toBeGreaterThan(150);
+    expect(miles).toBeLessThan(250);
+    expect(document.querySelector("[data-none-near-ask]")?.getAttribute("href")).toMatch(/^\/signup\?redirect=.*wanted/);
+  });
+
+  it("nothing is said when an item is near, or when we do not know where the shopper is", async () => {
+    at(30.45, -91.15);
+    show(<DeclutterHome />);
+    expect(await screen.findByText("Thing 1")).toBeInTheDocument();
+    expect(line()).toBeNull();
+    cleanup();
+    state.origin = NO_PLACE;
+    show(<DeclutterHome />);
+    expect(await screen.findByText("Thing 1")).toBeInTheDocument();
+    expect(line()).toBeNull();
+  });
 });
 
 describe("BUY-16: guests browse Declutter", () => {

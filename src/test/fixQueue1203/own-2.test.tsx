@@ -6,7 +6,8 @@
  *
  * @mutate src/lib/declutter/delivery.ts | = { small: 500, large: 5000, xl: 5000 }; | = { small: 500, large: 5000, xl: 9000 };
  * @mutate src/components/declutter/DeliveryEstimateLine.tsx | deliveryPriceCents([size]) | deliveryPriceCents([])
- * @mutate src/components/declutter/DeclutterItemView.tsx | <DeliveryEstimateLine size={it.delivery_size} /> | <DeliveryEstimateLine size="small" />
+ * @mutate src/components/declutter/DeclutterItemView.tsx | <DeliveryEstimateLine size={it.delivery_size} miles={miles} /> | <DeliveryEstimateLine size="small" />
+ * @mutate src/components/declutter/DeliveryEstimateLine.tsx | miles !== null && miles > LONG_TRIP_MILES | false
  * @mutate src/components/declutter/DeliveryPriceList.tsx | formatPrice(quote.delivery_cents) | formatPrice(DELIVERY_PRICE_CENTS.small)
  * @mutate src/lib/i18n/enDeclBuy.ts | It's $5, or $50 if any item is large, at any distance. | The price is set by road miles and size.
  * @mutate src/lib/i18n/esDeclPanels.ts | Entrega con Helpr: $5 hasta su puerta ($50 si el artículo es grande) | Precio según el tamaño y las millas por carretera.
@@ -16,6 +17,7 @@ import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { cleanup, render } from "@testing-library/react";
 import { DeliveryEstimateLine } from "@/components/declutter/DeliveryEstimateLine";
+import { HANDOVER_WORDS } from "@/components/declutter/handoverCopy";
 import { DeliveryPriceList } from "@/components/declutter/DeliveryPriceList";
 import { DELIVERY_PRICE_CENTS, deliveryPriceCents, helprTakeHomeCents } from "@/lib/declutter/delivery";
 import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
@@ -81,9 +83,27 @@ describe("V-215: one line on the item page", () => {
       render(<DeliveryEstimateLine size={size} />);
       return line();
     };
-    expect(show("small")).toBe("Want it delivered? A local driver can bring it to you for $5.");
-    expect(show("large")).toBe("Want it delivered? A local driver can bring it to you for $50.");
-    expect(show("xl")).toBe("Want it delivered? A local driver can bring it to you for $50.");
+    expect(show("small")).toBe("Want it delivered? Ask for a local Helpr at checkout, $5.");
+    expect(show("large")).toBe("Want it delivered? Ask for a local Helpr at checkout, $50.");
+    expect(show("xl")).toBe("Want it delivered? Ask for a local Helpr at checkout, $50.");
+  });
+
+  it("GRO-08: past 60 miles the line says it is far, not what it costs; near, or not known, it stays the ask", () => {
+    const show = (miles: number | null) => {
+      cleanup();
+      render(<DeliveryEstimateLine size="small" miles={miles} />);
+      return line() ?? "";
+    };
+    expect(show(211)).toBe(enDeclutter["decl.item.deliveredFar"]);
+    expect(show(211)).not.toContain("$");
+    for (const near of [null, 0, 12, 60]) expect(show(near)).toMatch(/^Want it delivered\?/);
+    // No Declutter delivery has been made (2026-12-27), so no sentence says how long one usually takes.
+    for (const w of [HANDOVER_WORDS.delivery, enDeclPanels["ho.words.delivery"], esDeclPanels["ho.words.delivery"]]) {
+      expect(w).not.toMatch(/usually|por lo general|2 days|2 días/i);
+    }
+    // Members cannot ship yet, so the long-trip line at checkout does not offer it.
+    expect(enDeclBuy["dbuy.co.longTrip"]).not.toMatch(/shipping|rarely/i);
+    expect(esDeclPanels["dbuy.co.longTrip"]).not.toMatch(/envío/i);
   });
 
   it("V-215: the whole list is closed behind 'How delivery pricing works', this item's row marked", () => {
@@ -102,14 +122,14 @@ describe("V-215: one line on the item page", () => {
   });
 
   it("V-215: the item page passes the item's size", () => {
-    expect(code("src/components/declutter/DeclutterItemView.tsx")).toContain("<DeliveryEstimateLine size={it.delivery_size} />");
+    expect(code("src/components/declutter/DeclutterItemView.tsx")).toContain("<DeliveryEstimateLine size={it.delivery_size} miles={miles} />");
   });
 
   it("V-215: in Spanish", async () => {
     setLang("es");
     await ensureLangLoaded();
     render(<DeliveryEstimateLine size="small" />);
-    expect(line()).toBe("¿Lo quiere a domicilio? Un conductor de la zona se lo puede llevar por $5.");
+    expect(line()).toBe("¿Lo quiere a domicilio? Pida un Helpr local al pagar, $5.");
     expect(document.querySelector("summary")?.textContent).toBe("Cómo se calcula el precio de la entrega");
   });
 });

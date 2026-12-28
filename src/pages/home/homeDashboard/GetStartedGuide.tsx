@@ -30,6 +30,7 @@ import { useUnfinishedPost } from "@/hooks/useUnfinishedPost";
 import { GUEST_POST_RESUME_PATH } from "@/lib/guestPostDraft";
 import { ChecklistProgress } from "./ChecklistProgress";
 import { optInToEmails } from "./emailsOptIn";
+import { GuideZipForm } from "./GuideZipForm";
 import { toast } from "sonner";
 import { report } from "@/lib/errorLogger";
 import { JOB_ALERTS_PATH, SKILLS_FOCUS_PATH, useJobsNearYou } from "./FirstJobHome";
@@ -82,7 +83,8 @@ export function guideSteps(picks: StartPick[], declutterOpen: boolean, alertsOff
   out.push("photo");
   // FTU-1692 (review 12-03): sign-up never asks for a town, so with no town or ZIP on the profile the job lists can't
   // be "near you". Only for a member missing one, the same rule as alerts: never a step that is already done.
-  if (noTown) out.push("town");
+  // GRO-06: first after the tour, not eighth: 25 of the 29 newest members never got to it (2026-12-27).
+  if (noTown) out.unshift("town");
   // Job alerts help whoever came to find work (or picked nothing): they tell them about new jobs near them.
   // FTU-0073 (audit 12-03): alerts are on by default (20260911201653), so the step is only for a member who turned
   // them off. Listing it for everyone opened the card on a struck-through chore the member never did ("1 of 5").
@@ -211,7 +213,11 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
   // FTU-0107: after the tap the step stays and ticks, even once the refreshed profile says consent is on.
   const [optedIn, setOptedIn] = useState(false);
   const emails = emailsOff || optedIn;
-  const keys = useMemo(() => guideSteps(picks, declutterOpen, alertsOff, noTown, { tour, shop, fewJobs, emails, jobsOpen, noJobs }), [picks, declutterOpen, alertsOff, noTown, tour, shop, fewJobs, emails, jobsOpen, noJobs]);
+  // GRO-06: the same for the ZIP, asked right here in the step.
+  const [zipOpen, setZipOpen] = useState(false);
+  const [zipSaved, setZipSaved] = useState(false);
+  const askTown = noTown || zipSaved;
+  const keys = useMemo(() => guideSteps(picks, declutterOpen, alertsOff, askTown, { tour, shop, fewJobs, emails, jobsOpen, noJobs }), [picks, declutterOpen, alertsOff, askTown, tour, shop, fewJobs, emails, jobsOpen, noJobs]);
   // FTU-0095 (fix queue 12-03): an accidental Hide can be taken back on the spot.
   const [justHid, setJustHid] = useState(false);
 
@@ -238,7 +244,7 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
   }
   // A failed count read draws the checklist anyway, that step not done yet (FTU-0078): never a blank box with no words.
   const read = facts.data ?? { applied: false, posted: false, listed: false, saved: false, bought: false };
-  const f: GuideFacts = { ...read, tourSeen, photo: hasPhoto && (photoSrc === undefined || photoShows), town: !noTown, alertsOn: alertsOff !== true, skills: hasSkills, emailsOn: optedIn || !emailsOff };
+  const f: GuideFacts = { ...read, tourSeen, photo: hasPhoto && (photoSrc === undefined || photoShows), town: !noTown || zipSaved, alertsOn: alertsOff !== true, skills: hasSkills, emailsOn: optedIn || !emailsOff };
   const go: Record<GuideStepKey, () => void> = {
     tour: () => navigate("/home?tour=1"), // TourReplayHost opens the coach marks
     shop: () => navigate("/declutter"),
@@ -248,7 +254,7 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
     list: () => navigate(SELL_START_PATH),
     save: () => navigate("/declutter"),
     photo: () => navigate("/profile?tab=profile"),
-    town: () => navigate("/profile?tab=profile"),
+    town: () => setZipOpen((o) => !o && !zipSaved),
     alerts: () => navigate(JOB_ALERTS_PATH), // FTU-0487: opens at the New job alerts row
     emails: () => {
       if (optedIn) return;
@@ -291,6 +297,7 @@ export function GetStartedGuide({ userId, fresh, declutterOpen, hasPhoto, photoS
                   </span>
                   {!s.done && <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}
                 </ListRow>
+                {s.key === "town" && zipOpen && !s.done && <GuideZipForm userId={userId!} onSaved={() => { setZipSaved(true); setZipOpen(false); }} />}
               </li>
             ))}
           </ul>

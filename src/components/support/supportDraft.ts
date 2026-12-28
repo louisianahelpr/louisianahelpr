@@ -62,5 +62,23 @@ export function validate(draft: Draft, identified: boolean): Partial<Record<Fiel
   return errors;
 }
 
+/** GRO-12: the support form, aimed at someone who wants help posting a job (TellUsNeed.tsx). The words are not in it. */
+export const NEED_SUPPORT_PATH = "/support?topic=job&subject=Help%20me%20post%20a%20job";
+
+/**
+ * GRO-12: what "Tell us what you need" typed, for the form to show before anything is sent. It arrives in router state,
+ * never in the address (a link is no place for a phone number). An email also fills the guest's email box; a phone stays
+ * in the message, where the team reads it. Null when the state is not ours.
+ */
+export function needDraft(state: unknown): { message: string; email: string } | null {
+  const need = (state as { need?: Record<string, unknown> } | null)?.need;
+  if (!need || typeof need !== "object") return null;
+  const word = (k: string, max: number) => (typeof need[k] === "string" ? (need[k] as string).trim().slice(0, max) : "");
+  const what = word("what", 500);
+  const contact = word("contact", EMAIL_MAX);
+  if (!what) return null;
+  return { message: `${what}\n\nTown: ${word("town", 60)}\nReach me at: ${contact}`, email: EMAIL_RE.test(contact) ? contact : "" };
+}
+
 /** V-646: the support inbox, the same address the Terms name (TermsSection). Shown as text: mailto does nothing in the app. */
 export const SUPPORT_EMAIL = "admin@louisianahelpr.com";

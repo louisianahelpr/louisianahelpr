@@ -30,6 +30,7 @@ export function LandingBrowseShell({
   titleId,
   title,
   line,
+  ask,
   seeAll,
   children,
   sectionRef,
@@ -41,6 +42,8 @@ export function LandingBrowseShell({
   title: string;
   /** One quiet sentence under the heading (the two facts that used to sit in their own block above it). */
   line: string;
+  /** GRO-18: one more link under that sentence ("Need something done? Post a job" when no job is open). */
+  ask?: { to: string; label: string };
   seeAll: { to: string; label: string };
   children: ReactNode;
   sectionRef?: Ref<HTMLElement>;
@@ -74,6 +77,8 @@ export function LandingBrowseShell({
             <p className="text-ds-14 lg:text-ds-15" style={{ color: "var(--lp-body)" }} data-landing-browse-line="">
               {w(line)}
             </p>
+            {/* The placeholder holds the link's height, so the grid does not move when the items arrive. */}
+            {ask && (hidden ? <span className="block min-h-11" /> : <LandingSeeAll to={ask.to} label={w(ask.label)} className="self-start inline-flex" />)}
           </div>
           {hidden ? <span className="hidden sm:block min-h-11" /> : <LandingSeeAll to={seeAll.to} label={w(seeAll.label)} className="hidden sm:inline-flex" />}
         </div>
@@ -109,12 +114,15 @@ export const DECLUTTER_SHELL = {
 export const NO_JOBS_DECLUTTER_SHELL = {
   // HSU-13: not "New": the cute picks lead (owner 11-18), and the first one had been listed for two months.
   title: "On Declutter right now",
-  line: "No open jobs this minute. Here’s what neighbors are selling.",
+  // GRO-18: not "this minute" (no job had been open for three weeks on 2026-12-28), and the way to change that is here.
+  line: "No open jobs right now. Here’s what’s for sale.",
+  ask: { to: "/post-job", label: "Need something done? Post a job" },
   seeAll: { to: "/declutter", label: "Shop Declutter" },
 } as const;
 
-/** The words a browse section draws: heading, one line, its see-all link. */
-export type BrowseShellCopy = { readonly title: string; readonly line: string; readonly seeAll: { readonly to: string; readonly label: string } };
+type ShellLink = { readonly to: string; readonly label: string };
+/** The words a browse section draws: heading, one line, its see-all link (`ask`: one more link right under the line). */
+export type BrowseShellCopy = { readonly title: string; readonly line: string; readonly ask?: ShellLink; readonly seeAll: ShellLink };
 
 /**
  * F260q: the dictionary key for each English sentence the shell draws (enLanding.ts), so the shells above stay the one
@@ -127,7 +135,8 @@ const SHELL_WORD_KEYS: Record<string, string> = {
   "Finds on Declutter": "landing.shell.declutterTitle",
   "Used things from neighbors. Pick it up, meet up, or have a Helpr deliver it.": "landing.shell.declutterLine",
   "On Declutter right now": "landing.shell.noJobsTitle",
-  "No open jobs this minute. Here’s what neighbors are selling.": "landing.shell.noJobsLine",
+  "No open jobs right now. Here’s what’s for sale.": "landing.shell.noJobsLine",
+  "Need something done? Post a job": "landing.shell.noJobsAsk",
   "Browse jobs": "landing.browseJobs",
   "Shop Declutter": "landing.shopDeclutter",
 };

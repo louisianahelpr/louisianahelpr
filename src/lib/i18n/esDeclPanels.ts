@@ -65,7 +65,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "ho.words.porch": "El vendedor lo deja en su porche u otro lugar seguro, sin necesidad de verse. La dirección, después de pagar.",
   "ho.words.pickup_home": "Recójalo en la puerta del vendedor. La dirección, después de pagar.",
   "ho.words.seller_delivery": "El vendedor se lo lleva a la hora que usted elija.",
-  "ho.words.delivery": "Un Helpr local lo recoge y lo deja en su puerta con una foto. No tiene que estar en casa. Le avisamos el día cuando un Helpr la tome, por lo general en 2 días.",
+  "ho.words.delivery": "Un Helpr local lo recoge y lo deja en su puerta con una foto. No tiene que estar en casa. Le avisamos el día cuando un Helpr la tome.",
   "ho.words.meetup": "Encuéntrense en un lugar público: el lugar del vendedor o un punto de intercambio seguro de la policía que Louisiana Helpr verificó. No se comparte ninguna dirección de casa.",
   "ho.words.ship": "El vendedor lo envía por correo a su dirección en cualquier parte de EE. UU. Usted paga el envío indicado.",
 
@@ -273,7 +273,7 @@ export const esDeclPanels: Record<keyof typeof enDeclPanels | keyof typeof enSel
   "dbuy.co.getPrice": "Usar esta dirección",
   "dbuy.co.noHelprRefund": "Si ningún Helpr la toma en 2 días, se le devuelve lo que pagó por la entrega.",
   "dbuy.co.laOnly": "La entrega de Helpr es solo en Louisiana.",
-  "dbuy.co.longTrip": "Los Helprs casi nunca aceptan viajes tan largos. El envío o la recogida es más rápido.",
+  "dbuy.co.longTrip": "Es un viaje largo, así que puede que ningún Helpr lo acepte. Recogerlo usted es lo más seguro.",
   "dbuy.co.noPorch": "El vendedor pidió que los compradores lo recojan en su casa para este pedido, así que no se puede recoger en el porche.",
   "dbuy.co.sellerGets": "El vendedor recibe los {amount} completos.",
   "dbuy.co.sellerGetsSd": "El vendedor recibe los {amount} completos y los {rate} de la entrega.",

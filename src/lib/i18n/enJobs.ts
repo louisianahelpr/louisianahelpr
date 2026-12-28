@@ -106,6 +106,7 @@ export const enJobs = {
   "jobPage.noApplicants": "No applicants yet",
   "jobPage.sentToOne": "Sent to 1 Helpr so far.",
   "jobPage.sentToN": "Sent to {n} Helprs so far.",
+  "jobPage.sentToNear": "Sent to {n} Helprs so far. Within 30 miles: {near}.",
   "jobPage.outNear": "It's out to Helprs near {city}.",
   "jobPage.outNearby": "It's out to Helprs nearby.",
   "jobPage.tellYou": "We'll tell you when someone applies.",

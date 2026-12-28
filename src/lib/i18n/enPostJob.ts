@@ -377,8 +377,10 @@ export const enPostJob = {
   "postJob.ret.boughtDeclutter": "Something I bought (Declutter)",
   "postJob.ret.seeYourJob": "See your job",
   "postJob.ret.nextTitle": "What happens next",
-  "postJob.ret.nextReach": "Sent to {n} Helprs near you.",
-  "postJob.ret.nextReachOne": "Sent to 1 Helpr near you.",
+  // GRO-03: a new job is sent across the state, so never "near you" ("so far": the alerts go out over a minute or two).
+  "postJob.ret.nextReach": "Sent to {n} Helprs so far.",
+  "postJob.ret.nextReachOne": "Sent to 1 Helpr so far.",
+  "postJob.ret.nextReachNear": "Sent to {n} Helprs so far. Within 30 miles: {near}.",
   "postJob.ret.nextApply": "We'll let you know as soon as someone applies.",
   "postJob.ret.nextChoose": "Look at each person's profile and reviews, and chat before you hire.",
   "postJob.ret.nextHoldReleased": "Nobody hired? The hold is released and you pay nothing.",

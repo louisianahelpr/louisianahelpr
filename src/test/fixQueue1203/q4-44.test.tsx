@@ -233,7 +233,7 @@ describe("Q4-44", () => {
     // V-215 (2026-12-11): the line and its price are DeliveryEstimateLine's now.
     expect(view).toContain("<DeliveryEstimateLine ");
     expect(code("src/components/declutter/DeliveryEstimateLine.tsx")).toContain('"decl.item.deliveredAlone"');
-    expect(enDeclutter["decl.item.deliveredAlone"]).toBe("Want it delivered? A local driver can bring it to you for {price}.");
+    expect(enDeclutter["decl.item.deliveredAlone"]).toBe("Want it delivered? Ask for a local Helpr at checkout, {price}.");
     expect(esDeclutter["decl.item.deliveredAlone"]).toBeTruthy();
     expect(esDeclPanels["pb.deliveryPriced"]).toBeTruthy();
   });

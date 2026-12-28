@@ -58,6 +58,10 @@ export const SIGNUP_WORDS = {
     body: 'Thanks for joining Louisiana Helpr, where neighbors hire help, find work, and buy and sell. Tap the button below, then tap Confirm my email on the page that opens.',
     button: 'Confirm my email',
     // FTU-0027: the link as text, for when the button doesn't show or tap.
+    // GRO-04: the button opens another browser than the one they signed up in; the code finishes where they are.
+    // An app that has not updated yet has no box for it, so the words say "if"; the button works everywhere.
+    codeLead: 'If the page where you signed up has a box for a code, you can type this one instead:',
+    codeSafe: "Never share this code. Nobody from Louisiana Helpr will call or text you for it.",
     backup: "Button not working? Copy this link into your browser:",
     // FTU-0559: what a new member can do first, in every sign-up email.
     canDoTitle: 'What you can do',
@@ -73,6 +77,8 @@ export const SIGNUP_WORDS = {
     heading: 'Confirme su correo',
     body: 'Gracias por unirse a Louisiana Helpr, donde los vecinos contratan ayuda, encuentran trabajo y compran y venden. Toque el botón de abajo y luego toque Confirmar mi correo en la página que se abre.',
     button: 'Confirmar mi correo',
+    codeLead: 'Si la página donde se registró tiene un espacio para un código, también puede escribir este:',
+    codeSafe: 'Nunca comparta este código. Nadie de Louisiana Helpr le va a llamar ni escribir para pedírselo.',
     backup: '¿El botón no funciona? Copie este enlace en su navegador:',
     canDoTitle: 'Lo que puede hacer',
     canDoHire: '¿Necesita ayuda? Publique un trabajo y ponga su precio. Si paga con tarjeta, solo se le cobra cuando contrata.',

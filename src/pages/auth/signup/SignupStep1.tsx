@@ -31,6 +31,7 @@ import {
 } from "./signupHelpers";
 import { PasswordStrengthMeter } from "@/components/auth/PasswordStrengthMeter";
 import { PasswordRuleList } from "@/components/auth/PasswordRuleList";
+import { noteSignupStopped, type SignupStop } from "./signupStopped";
 import { ReferralCodeField } from "./ReferralCodeField";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enScreens"; // registers the screen words t() reads here
@@ -172,6 +173,12 @@ export function SignupStep1({
     // HSU-14: the box is named on the first tap, with every other missing field, not in a second round.
     const agreed = acceptedPolicies && ageConfirmed;
     if (!agreed) setNudgeKey((k) => k + 1);
+    // GRO-07: every field that stopped this tap, by name only.
+    const stops: (SignupStop | false)[] = [
+      !firstName.trim() && "firstName", !lastName.trim() && "lastName", !emailValid ? "email" : !!emailSuggestion && "emailTypo",
+      (!passwordValid || !!serverPasswordError) && "password", !agreed && "terms",
+    ];
+    noteSignupStopped(stops.filter((s): s is SignupStop => s !== false));
     if (!firstName.trim()) {
       firstNameRef.current?.focus();
       return;

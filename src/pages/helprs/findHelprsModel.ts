@@ -18,6 +18,11 @@ export interface DirectoryHelpr {
   handle?: string | null;
 }
 
+/** GRO-14: a member with no name on file read "A neighbor", which nobody can judge or hire: they are left out of the lists. */
+export function namedHelprs(list: DirectoryHelpr[]): DirectoryHelpr[] {
+  return list.filter((h) => !!h.full_name?.trim());
+}
+
 /** FTU-0231: straight to /u/<handle> (one read), else the /user/<id> forward as before. */
 export function directoryProfilePath(h: Pick<DirectoryHelpr, "user_id" | "handle">, fallback: (id: string) => string): string {
   return h.handle ? `/u/${encodeURIComponent(h.handle)}` : fallback(h.user_id);

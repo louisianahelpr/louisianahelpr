@@ -15,7 +15,7 @@
  * @mutate src/components/declutter/GoOnlineCard.tsx | { action: { label: tl("ddv.online.addZip"), onClick: openProfile } } | {}
  * @mutate src/lib/declutter/autoFree.ts |   if (days === null) return ""; |   if (days === null) return t("lp.afNever");
  * @mutate src/lib/i18n/enListingParts.ts |   "lp.ld.tradesOff": "Let buyers offer one of their listings as a swap instead of cash. Pickup only, and if you accept, your item is held for them.", |   "lp.ld.tradesOff": "Buyers can't offer a trade.",
- * @mutate src/pages/helprs/FindHelprs.tsx |         {q.data && q.data.helprs.length >= HELPRS_MAX && shownHelprs >= q.data.helprs.length && ( |         {false && (
+ * @mutate src/pages/helprs/FindHelprs.tsx |         {q.data && q.data.full && shownHelprs >= q.data.helprs.length && ( |         {false && (
  */
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -77,7 +77,9 @@ describe("Q5-138 Search and Find a Helpr", () => {
     const s = code("src/pages/helprs/FindHelprs.tsx");
     expect(s).toContain("const HELPRS_MAX = 30;");
     expect(s).toContain("p_limit: HELPRS_MAX");
-    expect(s).toMatch(/q\.data\.helprs\.length >= HELPRS_MAX && shownHelprs >= q\.data\.helprs\.length[\s\S]{0,200}pub\.helprs\.capped/);
+    // GRO-14: "full" is what the server sent, counted before nameless members are left out.
+    expect(s).toContain("full: (res.data ?? []).length >= HELPRS_MAX");
+    expect(s).toMatch(/q\.data\.full && shownHelprs >= q\.data\.helprs\.length[\s\S]{0,200}pub\.helprs\.capped/);
     expect(en["pub.helprs.capped"]).toBe("Showing 30. Add your town or a skill to narrow it down.");
     expect(es["pub.helprs.capped"]).toBeTruthy();
   });

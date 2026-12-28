@@ -171,6 +171,36 @@ describe("sign-up is one screen: Create account creates the account", () => {
     watcher.disconnect();
   });
 
+  // @mutate src/pages/auth/signup/SignupStep1.tsx |     noteSignupStopped(stops.filter((s): s is SignupStop => s !== false)); |
+  // @mutate src/pages/auth/Signup.tsx |         noteSignupStopped(["passwordLeaked"]); |
+  // @mutate src/pages/auth/Signup.tsx |       noteSignupStopped([isWeakPasswordError(err) ? "passwordRefused" : "server"]); |
+  it("GRO-07: every stop is recorded by field name only, never what was typed", async () => {
+    const stopped = () => h.events.filter((e) => e.name === "signup_step_validation_failed").map((e) => e.props.error_fields);
+    renderAt(["/signup"]);
+    fireEvent.click(createButton());
+    expect(stopped()).toEqual([["firstName", "lastName", "email", "password", "terms"]]);
+    fill("short");
+    fireEvent.click(createButton());
+    expect(stopped()[1]).toEqual(["password"]);
+    // Refused after the tap: a password known from a leak, then the server itself.
+    h.pwned.count = 12;
+    fireEvent.input(field("password"), { target: { value: BREACHED } });
+    fireEvent.click(createButton());
+    await waitFor(() => expect(stopped()[2]).toEqual(["passwordLeaked"]));
+    h.pwned.count = 0;
+    h.signUpError.message = "Database error saving new user";
+    fireEvent.input(field("password"), { target: { value: PASSWORD } });
+    fireEvent.click(createButton());
+    await waitFor(() => expect(stopped()[3]).toEqual(["server"]));
+    // Tapped again inside the minute: "please wait" stops it, and that is recorded too.
+    await waitFor(() => expect(createButton()).not.toBeDisabled());
+    fireEvent.click(createButton());
+    await waitFor(() => expect(stopped()[4]).toEqual(["wait"]));
+    const sent = JSON.stringify(h.events);
+    for (const typed of ["Kay", "Chain", "keychain.test", PASSWORD, BREACHED, "Database error"]) expect(sent).not.toContain(typed);
+    watcher.disconnect();
+  });
+
   it("reached by an in-app link with the swipe-back wrapper loaded: one tap, one signUp, Check your email", async () => {
     await loadAnimatedPageTransition(); // the state every visitor is in once the first page has settled (App.tsx)
     renderAt(["/login", "/signup"]);

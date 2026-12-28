@@ -405,6 +405,12 @@ export const enFrontDoor = {
   "fd.ban.replyByEmail": "Our reply comes by email to your account address.",
   // FTU-0002 (12-8): the confirm link opened in the app itself.
   "fd.pend.confirmedInApp": "Email confirmed. You’re logged in.",
+  // GRO-04 (12-28): the code from the same email, typed on Check your email (PendingCodeBox.tsx).
+  "fd.pend.codeLabel": "Or type the code from the email",
+  "fd.pend.codeButton": "Confirm",
+  "fd.pend.codeUsedLead": "Already tapped the link?",
+  "fd.pend.codeWrong": "That code didn’t work. Check the numbers. If you got more than one email, use the newest.",
+  "fd.pend.codeClosed": "That’s too many tries. Tap Resend below for a new email, then type its code.",
   "fd.sup.subjectPh": "A few words, like: My payout hasn’t arrived",
   "fd.sup.ai.region": "Suggested answer",
   "fd.sup.ai.notSent": "Your message hasn’t been sent yet.",

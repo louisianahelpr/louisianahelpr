@@ -3,6 +3,8 @@ import { boundedFetch } from "../_shared/boundedFetch.ts";
 import { verifyCronSecret } from '../_shared/cron-auth.ts'
 import { cronError, cronResult, defectTracker } from '../_shared/cron-result.ts'
 import { FROM_DEFAULT, htmlToPlainText, SEND_TIMEOUT_MS, sendWithResend } from '../_shared/resend.ts'
+import { getAppUrl } from '../_shared/appUrl.ts'
+import { markEmailLinks } from '../_shared/emailLinkSource.ts'
 import { isReservedRecipient } from '../_shared/reservedRecipient.ts'
 import { isTestRecipient, TEST_RECIPIENT_REASON } from '../_shared/testRecipient.ts'
 import { finalizeSendLog } from '../_shared/emailSendLog.ts'
@@ -298,10 +300,12 @@ serve(async (req) => {
             to: payload.to,
             from: payload.from ?? FROM_DEFAULT,
             subject: payload.subject,
-            html: payload.html,
-            text: typeof payload.text === 'string' && payload.text.trim()
+            // GRO-19: links back to our site say which email they were in (its name only, never the person).
+            // A notice (send-notification-email) carries its name as template_name; every other sender as label.
+            html: markEmailLinks(payload.html, payload.label ?? payload.template_name, getAppUrl(), 'html'),
+            text: markEmailLinks(typeof payload.text === 'string' && payload.text.trim()
               ? payload.text
-              : htmlToPlainText(payload.html ?? ''),
+              : htmlToPlainText(payload.html ?? ''), payload.label ?? payload.template_name, getAppUrl(), 'text'),
             // Forwarded verbatim from the enqueuing function. Marketing/lifecycle
             // sends set List-Unsubscribe so Gmail/Apple Mail render a native
             // one-click unsubscribe control; transactional sends omit it. The

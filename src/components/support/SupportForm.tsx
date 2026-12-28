@@ -1,6 +1,6 @@
 // The one support form, on /support and on the You tab. See SupportForm below.
 import { useEffect, useMemo, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 // Audit 11-30 High #1: /support stayed English in Spanish. English stays inline; wl() gives the Spanish (enFrontDoor.ts /
 // esFrontDoor.ts) and useLanguage() re-renders the form when that dictionary arrives or the language changes.
 import { wordInLang as wl } from "@/lib/i18n/inLang";
@@ -27,7 +27,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { functionErrorMessage } from "@/lib/supabaseResult";
 import { hapticError } from "@/lib/haptics";
 import { findSupportTopic, SUPPORT_REPLY_PROMISE, supportFallbackPayload, OLD_FUNCTION_TOPIC_REFUSAL, topicWords } from "@/lib/supportTopics";
-import { type Draft, EMAIL_MAX, EMAIL_RE, type FieldKey, MESSAGE_MAX, NAME_MAX, SUBJECT_MAX, SUPPORT_EMAIL, ticketSubject, validate } from "./supportDraft";
+import { type Draft, EMAIL_MAX, EMAIL_RE, type FieldKey, MESSAGE_MAX, NAME_MAX, SUBJECT_MAX, SUPPORT_EMAIL, needDraft, ticketSubject, validate } from "./supportDraft";
 import { useKeptSupportDraft } from "./useKeptSupportDraft";
 
 /** Shared squircle treatment used by every panel on the public pages. */
@@ -67,13 +67,16 @@ export function SupportForm({ variant = "page", onBack }: { variant?: "page" | "
   const [topicCollapsed, setTopicCollapsed] = useState(() => inTab && initialTopic === "report");
   const initialSubject = (searchParams.get("subject") ?? "").slice(0, SUBJECT_MAX);
 
-  const [draft, setDraft] = useState<Draft>({
+  // GRO-12: "Tell us what you need" hands its words over here; the person reads them and presses Send themselves.
+  const { state: arrivedWith } = useLocation();
+  const [draft, setDraft] = useState<Draft>(() => ({
     name: "",
     email: "",
     topic: initialTopic,
     subject: initialSubject,
     message: "",
-  });
+    ...needDraft(arrivedWith),
+  }));
   // Errors only appear once a field has been blurred (or submit attempted), so
   // the form doesn't shout at someone who has simply not typed yet.
   const [touched, setTouched] = useState<Partial<Record<FieldKey, boolean>>>({});

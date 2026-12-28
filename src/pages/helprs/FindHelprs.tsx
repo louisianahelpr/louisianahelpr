@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ChevronDown, MapPin, Search, Send, Star, X } from "lucide-react";
 import { SearchIconButton } from "@/components/ui/SearchIconButton";
 import AppPage from "@/components/AppPage";
+import TellUsNeed from "@/components/jobs/TellUsNeed";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import UserAvatar from "@/components/UserAvatar";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { JOB_CATEGORY_VALUES, skillChipLabel, skillWords } from "@/lib/jobCategories";
-import { directoryCardFacts, directoryProfilePath, type DirectoryHelpr, type DirectoryStats } from "./findHelprsModel";
+import { directoryCardFacts, directoryProfilePath, namedHelprs, type DirectoryHelpr, type DirectoryStats } from "./findHelprsModel";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import { wordInLang as w } from "@/lib/i18n/inLang";
 import { offerJobLabel } from "@/lib/offerJobLabel";
@@ -57,17 +58,18 @@ const HELPRS_PAGE = 12;
 /** FTU-0229: the most find_helprs sends back in one read. */
 const HELPRS_MAX = 30;
 
-async function fetchDirectory(skill: string, town: string): Promise<{ helprs: DirectoryHelpr[]; stats: Map<string, DirectoryStats>; notReady?: boolean }> {
+async function fetchDirectory(skill: string, town: string): Promise<{ helprs: DirectoryHelpr[]; stats: Map<string, DirectoryStats>; notReady?: boolean; full?: boolean }> {
   const res = await supabase.rpc("find_helprs", { p_skill: skill || undefined, p_town: town || undefined, p_limit: HELPRS_MAX });
   // A build ahead of its migration (PGRST202 until db-deploy runs) says so, not "something went wrong".
   if (isMissingRpcNamed(res.error, "find_helprs")) return { helprs: [], stats: new Map(), notReady: true };
-  const helprs = (unwrap(res) ?? []) as DirectoryHelpr[];
+  const helprs = namedHelprs((unwrap(res) ?? []) as DirectoryHelpr[]);
   const stats = new Map<string, DirectoryStats>();
   if (helprs.length > 0) {
     const rows = (unwrap(await supabase.rpc("get_public_profile_stats", { p_user_ids: helprs.map((h) => h.user_id) })) ?? []) as DirectoryStats[];
     for (const r of rows) stats.set(r.user_id, r);
   }
-  return { helprs, stats };
+  // A full read is told from what the server sent: leaving out a nameless row must not turn "30+" into "29".
+  return { helprs, stats, full: (res.data ?? []).length >= HELPRS_MAX };
 }
 
 /** V-166: "12 Helprs", "1 Helpr in Abbeville"; a full read (HELPRS_MAX) reads "30+". */
@@ -80,6 +82,13 @@ function helprsCountLine(n: number, town: string): string {
     : n === 1 ? w("pub.helprs.countOne", "1 Helpr", vars) : w("pub.helprs.count", "{n} Helprs", vars);
   return line.replace("{n}", shown).replace("{town}", town);
 }
+
+/** GRO-14: the count, "more" only when some are listed above it, and " in Lafayette" only when a town was typed. */
+const appliedVars = (n: number, town: string, someListed: boolean) => ({
+  n,
+  who: someListed ? w("pub.helprs.appliedMore", "more neighbors") : w("pub.helprs.appliedWho", "neighbors"),
+  where: town ? w("pub.helprs.appliedIn", " in {town}", { town }) : "",
+});
 
 export default function FindHelprs() {
   // The tab reads "Find a Helpr — Helpr": AppPage names it (F137, owner UI audit 11-09); a bare title here ran after
@@ -116,6 +125,17 @@ export default function FindHelprs() {
     queryKey: ["find-helprs", skill, town],
     queryFn: () => fetchDirectory(skill, town),
     staleTime: 60_000,
+  });
+  const category = SKILL_VALUES.find((v) => skillChipLabel(v) === skill);
+  const applied = useQuery({
+    queryKey: ["helprs-applied", category ?? "", town],
+    enabled: q.isSuccess,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const res = await supabase.rpc("helprs_applied_count", { p_category: category, p_town: town || undefined });
+      // An extra line: before its migration, or on a failed read, the page simply does not say it.
+      return res.error || typeof res.data !== "number" ? 0 : res.data;
+    },
   });
   // Q571: offline with nothing loaded is "You're offline", never "No Helprs match".
   const phase = useFeedPhase({ status: q.status, fetchStatus: q.fetchStatus });
@@ -245,7 +265,7 @@ export default function FindHelprs() {
         {/* V-166: how many Helprs the list holds, and in which town when one is picked. */}
         {q.data && q.data.helprs.length > 0 && (
           <p className="text-ds-13 text-muted-foreground" data-helprs-count="">
-            {helprsCountLine(q.data.helprs.length, town)}
+            {helprsCountLine(q.data.full ? HELPRS_MAX : q.data.helprs.length, town)}
           </p>
         )}
         {/* V-167 (visual audit 12-3): nothing said who checked the ID or what was checked. The pill's own one claim. */}
@@ -337,7 +357,7 @@ export default function FindHelprs() {
           </ul>
         )}
         {/* FTU-0229: the server sends at most HELPRS_MAX; once all of those show, say so instead of just stopping. */}
-        {q.data && q.data.helprs.length >= HELPRS_MAX && shownHelprs >= q.data.helprs.length && (
+        {q.data && q.data.full && shownHelprs >= q.data.helprs.length && (
           <p className="text-center text-ds-14 text-muted-foreground" data-helprs-capped="">
             {w("pub.helprs.capped", "Showing 30. Add your town or a skill to narrow it down.")}
           </p>
@@ -349,6 +369,14 @@ export default function FindHelprs() {
             </Button>
           </div>
         )}
+        {/* GRO-14: people who applied for this work but never asked to be listed are counted, never named. */}
+        {phase === "ready" && q.data && !q.data.notReady && !!applied.data && (
+          <p className="text-center text-ds-14 text-foreground" data-helprs-applied="">
+            {category ? w("pub.helprs.applied", "{n} {who}{where} have applied for this kind of work. Post the job and they can apply.", appliedVars(applied.data, town, q.data.helprs.length > 0))
+              : w("pub.helprs.appliedAny", "{n} {who}{where} have applied for jobs. Post yours and they can apply.", appliedVars(applied.data, town, q.data.helprs.length > 0))}
+          </p>
+        )}
+        {phase === "ready" && q.data && <TellUsNeed key={town} town={town} />}
         {meNoSkills && (
           <p className="text-center text-ds-13 text-muted-foreground" data-helprs-join="">
             {w("pub.helprs.joinLead", "Want to show up here?")}{" "}

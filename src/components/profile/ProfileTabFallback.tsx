@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { WorkRecordReserve } from "@/components/profile/WorkRecordReserve";
 import { groupsStartOpen } from "@/components/notificationPreferences/groupsStartOpen";
 import { Skeleton } from "@/components/ui/skeleton";
-import { SOCIAL_SIGN_IN_ENABLED } from "@/lib/socialAuth";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { WhoItsFor } from "@/components/profile/WhoItsFor";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
@@ -11,6 +10,12 @@ import { SCHEDULE_LAYOUT_CLASS } from "@/components/profile/scheduleLayout";
 import { queryClient } from "@/lib/queryClient";
 import { FEATURE_SWITCH_PREFIX } from "@/lib/featureSwitchQuery";
 import { MEMBERSHIPS_HIDDEN_IN_THIS_APP } from "@/hooks/useMembershipsOn";
+
+/**
+ * A copy of the switch in src/lib/socialAuth.ts, held equal by src/test/securitySkeletonFollowsSignInSwitch.test.ts.
+ * Imported, that one word brought the whole sign-in code to You's first screen (10 KB gz, 2026-12-28).
+ */
+const SOCIAL_SIGN_IN_ENABLED = true;
 
 /**
  * ProfileTabFallback — what a Profile tab looks like before its chunk lands.

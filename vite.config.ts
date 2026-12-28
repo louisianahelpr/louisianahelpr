@@ -309,7 +309,7 @@ const HOME_SHOP_READS = /[\\/]src[\\/]lib[\\/]shops[\\/](orders|rpcErrorCopy|err
 // DEC-606 (12-25): shared code Home's first screen runs, boot never does, and SHARED_DIR_RE does not name: the edge
 // functions' rule modules (cancellation fee, arrival, tip and Stripe fees...) and three constant files beside screens.
 const HOME_ONLY_ELSEWHERE = /[\\/](supabase[\\/]functions[\\/]_shared[\\/]\w+|src[\\/](components[\\/](reviewPanel[\\/]types|job-card[\\/]trackerMounts)|pages[\\/]posts[\\/]postedJobs[\\/]applicantBadge))\.ts$/;
-const HOME_DERIVE_LEAVES = /[\\/]src[\\/](pages[\\/]home[\\/]homeDashboard[\\/]useNeedsYouTodos|components[\\/]tracker[\\/]jobProgressSteps|components[\\/]job-card[\\/]helperStepRequest)\.ts$/;
+const HOME_DERIVE_LEAVES = /[\\/]src[\\/](pages[\\/]home[\\/]homeDashboard[\\/]useNeedsYouTodos|components[\\/]tracker[\\/]jobProgressSteps|components[\\/]job-card[\\/]helperStepRequest)\.ts$|[\\/]supabase[\\/]functions[\\/]_shared[\\/]stalledCompletion\.ts$/;
 // Builder 1, 11-11: and BrowseViewToggle (the filter sheet's List/Map control): Declutter's browse bar imports it, and in
 // browse-first-screen that one 0.4 KB module put the whole 20.6 KB gz guest-browse chunk on /declutter (481 -> 456 KB gz
 // with feedPhase.ts in feed-phase). It rides alone.
@@ -1430,7 +1430,7 @@ export default defineConfig(({ mode, command }) => ({
             // list (app-shared +2.6 KB raw, on every route's boot).
             {
               name: "i18n-notice-es",
-              test: /[\\/](supabase[\\/]functions[\\/]_shared|src[\\/]lib[\\/]i18n)[\\/]noticeEs(?:Shops)?\.ts$/,
+              test: /[\\/](supabase[\\/]functions[\\/]_shared|src[\\/]lib[\\/]i18n)[\\/]noticeEs(?:Shops|Sentences)?\.ts$/,
               priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
@@ -1556,18 +1556,20 @@ export default defineConfig(({ mode, command }) => ({
               includeDependenciesRecursively: false /* the two import nothing else */,
             },
             // Two sign-in helpers only the sign-in screens read (the last sign-in method, the Google account-choice retry):
-            // the same reason. authErrors, turnstile and useCaptcha stay: /profile reads them too.
+            // the same reason. And authErrors and splitName, the only two /profile runs of shared-late: it downloaded every
+            // public page's titles, the town list and the human check for them (7.7 KB gz, 2026-12-28).
             {
               name: "sign-in-helpers",
-              test: /[\\/]src[\\/]lib[\\/](accountChoiceRetry|lastAuthMethod)\.ts$/,
+              test: /[\\/]src[\\/]lib[\\/](accountChoiceRetry|lastAuthMethod|authErrors|splitName)\.ts$/,
               priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay with their readers */,
             },
-            // the Declutter sell form and the address lookup.
+            // the Declutter sell form and the address lookup. And two small rules the job page reads (through
+            // signed-in-pages): in shared-late they cost it every public page's titles (9 KB gz, 2026-12-28).
             {
               name: "address-match",
-              test: /[\\/]supabase[\\/]functions[\\/]_shared[\\/]addressMatch\.ts$/,
+              test: /[\\/]supabase[\\/]functions[\\/]_shared[\\/](addressMatch|addressWithoutUnit|listedPaymentStatus)\.ts$/,
               priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay with their readers */,
@@ -1822,8 +1824,6 @@ export default defineConfig(({ mode, command }) => ({
               "fee-words": /[\\/]src[\\/]lib[\\/]declutter[\\/](bumpPrices|money)\.ts$/,
               "page-bits": /[\\/]src[\\/](lib[\\/](payoutTiming|profileLink[\\/]memberProfilePath)|hooks[\\/]useFooterAfterContent)\.ts$/,
               "page-rules": /[\\/]src[\\/](lib[\\/](reportErrors|moneyLimits)|hooks[\\/]useOverlayFocus)\.ts$/,
-              // Alone: guest /browse draws with it, and page-rules cost it 0.8 KB gz it never runs.
-              "landing-check": /[\\/]src[\\/]lib[\\/]guestHasLandingPage\.ts$/,
               "town-words": /[\\/]src[\\/]lib[\\/](louisianaCities|matchmakerLink)\.ts$/,
               "profile-read": /[\\/]src[\\/]hooks[\\/]useProfile\.ts$/,
               // The job page's gallery, person card and boost: Declutter's item page and Browse use the same, and nothing more here.
@@ -1834,8 +1834,13 @@ export default defineConfig(({ mode, command }) => ({
               "store-pause": /[\\/]src[\\/]lib[\\/]storePurchasePause\.ts$/,
               // Declutter's Browse draws with one of each (its Filters sheet's Back, a saved search's words). In the Jobs
               // page's first screen they cost every Declutter visitor that whole screen again (+35 KB gz, 2026-12-28).
-              "filters-back": /[\\/]src[\\/]hooks[\\/]useFiltersSheetEntry\.ts$/,
-              "category-groups": /[\\/]src[\\/]lib[\\/]jobCategoryGroups\.ts$/,
+              "browse-bits": /[\\/]src[\\/](hooks[\\/]useFiltersSheetEntry|lib[\\/]jobCategoryGroups)\.ts$/,
+              // The hire rule YouCard draws with: in signed-in-late it cost /profile that whole chunk (6.2 KB gz).
+              "award-gate": /[\\/]src[\\/]lib[\\/]awardGate\.ts$/,
+              // Signing out, and what each screen keeps on the phone that it clears. In home-shared and home-shared-db every
+              // guest page downloaded it (about 5 KB gz on guest /browse, 2026-12-28). typedPlace and
+              // giftPlannerDevice stay: guests' Declutter and the gift guides read them, and this chunk brings the database client.
+              "sign-out": /[\\/]src[\\/](hooks[\\/]useSignOutAction|lib[\\/](authSignOut|sessionLoss|unexpectedSignOut|authDiagnostics|declutter[\\/](bunchSaved|setupLinkPending)|postDraftDevice|chatDevice|signupDraft|offerSessionKeys|proofPhotoSignCache|offerDaySaid))\.ts$/,
             }).map(([name, test]) => ({ name, test, priority: 18 /* above the Declutter groups (17.x) */, minSize: 0,includeDependenciesRecursively: false })),
             ...(["publicPages", "findPages", "jobLink", "jobPage"] as const).map((set) => ({
               name: { publicPages: "public-helpers", findPages: "find-helpers", jobLink: "job-link", jobPage: "job-page" }[set],
@@ -2385,9 +2390,10 @@ export default defineConfig(({ mode, command }) => ({
             // every public page's titles, the sign-in errors and the human check to set one title (2026-12-28).
             {
               name: "page-title",
-              test: /[\\/]src[\\/](hooks[\\/]usePageMeta\.ts|lib[\\/]browsePageMeta\.mjs)$/,
+              // guestHasLandingPage: its readers (/browse, the town pages, Page not found) all set a title too.
+              test: /[\\/]src[\\/](hooks[\\/]usePageMeta\.ts|lib[\\/](browsePageMeta\.mjs|guestHasLandingPage\.ts))$/,
               minShareCount: 2,
-              priority: 10.8,
+              priority: 18 /* above the signed-in groups, which would take guestHasLandingPage */,
               minSize: 0,
               includeDependenciesRecursively: false /* the two modules alone */,
             },

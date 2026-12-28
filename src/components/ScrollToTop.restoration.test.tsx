@@ -13,7 +13,7 @@
  * changed.
  */
 // @mutate src/components/ScrollToTop.tsx | window.history.scrollRestoration = "manual"; | window.history.scrollRestoration = "auto";
-// @mutate src/components/ScrollToTop.tsx | if (currentKeyRef.current !== key) return; | if (false) return;
+// @mutate src/components/ScrollToTop.tsx | if (at && !restoringRef.current && currentKeyRef.current === key) scrollPositions | if (at && !restoringRef.current) scrollPositions
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, render, waitFor } from "@testing-library/react";
 import { createMemoryRouter, RouterProvider, Outlet } from "react-router-dom";
@@ -45,8 +45,14 @@ function setup() {
   return router;
 }
 
+/** A window scroll as the browser hands it to a listener. */
+const windowScroll = () => Object.defineProperty(new Event("scroll"), "target", { value: document });
+
 describe("ScrollToTop restores each history entry's OWN offset (Q1312)", () => {
   beforeEach(() => {
+    // The pages are 3,000px tall (jsdom lays nothing out; the restore waits for room, src/lib/scrollRestore.ts).
+    Object.defineProperty(document.documentElement, "scrollHeight", { configurable: true, get: () => 3000 });
+    Object.defineProperty(document.documentElement, "clientHeight", { configurable: true, get: () => 800 });
     scrollY = 0;
     scrollToCalls.length = 0;
     listeners = [];
@@ -76,7 +82,7 @@ describe("ScrollToTop restores each history entry's OWN offset (Q1312)", () => {
     const router = setup();
     // Landing, scrolled down.
     scrollY = 1005;
-    for (const l of listeners) l.fn(new Event("scroll"));
+    for (const l of listeners) l.fn(windowScroll());
     // Footer "Jobs" -> /browse, opened at the top.
     await act(async () => { await router.navigate("/browse"); });
     await waitFor(() => expect(scrollY).toBe(0));
@@ -87,7 +93,7 @@ describe("ScrollToTop restores each history entry's OWN offset (Q1312)", () => {
     // The race WebKit loses: /browse's listener fires AFTER the route changed,
     // reading the landing's offset (clamped to /browse's height: 505).
     scrollY = 505;
-    browseListener.fn(new Event("scroll"));
+    browseListener.fn(windowScroll());
     scrollY = 1005;
     // Forward to /browse: it was left at the top, so it must open at the top.
     scrollToCalls.length = 0;

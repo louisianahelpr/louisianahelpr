@@ -167,31 +167,20 @@ const SYNONYM_GROUPS: readonly (readonly string[])[] = [
   ["pc", "computer", "desktop"],
 ];
 
+/** The other words for this one (SYNONYM_GROUPS). */
+const synonymsOf = (w: string): string[] => SYNONYM_GROUPS.filter((g) => g.includes(w)).flatMap((g) => g.filter((s) => s !== w));
+
 /**
- * FTUD-141: the forms one query word may take in a listing: itself, its synonyms, and for a "ves" plural the "f" and
+ * FTUD-141: the forms one query word may take in a listing: itself, and for a "ves" plural the "f" and
  * "fe" singular ("shelves" stems to "shelve", which is never inside "shelf"; "knives" -> "knife").
  */
 function wordVariants(w: string): string[] {
   const out = new Set<string>([w]);
-  for (const g of SYNONYM_GROUPS) if (g.includes(w)) g.forEach((s) => out.add(s));
   if (w.length >= 5 && w.endsWith("ve")) {
     out.add(`${w.slice(0, -2)}f`);
     out.add(`${w.slice(0, -2)}fe`);
   }
   return [...out];
-}
-
-/** FTUD-143: words that mean "free" in a search; they turn the Free filter on instead of being matched as text. */
-const FREE_WORDS: ReadonlySet<string> = new Set(["free", "gratis", "gratuito", "regalo"]);
-
-/**
- * FTUD-143: "free couch" means free couches, not listings that say "free". Splits the free words off the query:
- * `free` is true when one was there, `query` is the rest (empty when the search was only "free").
- */
-export function splitFreeWords(query: string): { query: string; free: boolean } {
-  const parts = query.trim().split(/\s+/).filter(Boolean);
-  const kept = parts.filter((p) => !FREE_WORDS.has(fold(p).replace(/[^a-z0-9]/g, "")));
-  return { query: kept.join(" "), free: kept.length !== parts.length };
 }
 
 /**
@@ -211,6 +200,8 @@ export function browseMatchStrength(
   let strong = true;
   for (const w of words) {
     const vs = wordVariants(w);
+    // Another word for it counts only at the start of a word: "carpet" is not in "drugstore" because "rug" is.
+    if (synonymsOf(w).some((v) => itemWords.some((iw) => iw.startsWith(v)))) continue;
     if (!vs.some((v) => text.includes(v))) return 0;
     if (w.length >= 3 && !vs.some((v) => itemWords.some((iw) => iw.startsWith(v)))) strong = false;
   }

@@ -12,6 +12,13 @@ export const esDeclVd2: Record<keyof typeof enDeclVd2, string> = {
   "vd2.ot.safety": "Mantenga los chats y los pagos en Helpr. Al vendedor se le paga 24 horas después de la entrega, y cualquiera de los dos puede reportar un problema desde el pedido.",
 
   "vd2.hiw.title": "Cómo funciona Declutter",
+  "vd2.hiw.buyTitle": "Comprar",
+  "vd2.hiw.buy1Title": "Encuéntrelo",
+  "vd2.hiw.buy1": "Páguelo en la app o haga una oferta.",
+  "vd2.hiw.buy2Title": "Recíbalo",
+  "vd2.hiw.buy2": "Elija una hora para recogerlo, o pida que un Helpr local se lo lleve.",
+  "vd2.hiw.buy3Title": "Revíselo",
+  "vd2.hiw.buy3": "Tiene 24 horas para revisarlo y avisarnos si algo está mal.",
   "vd2.hiw.sellTitle": "Vender",
   "vd2.hiw.step1Title": "Publíquelo",
   "vd2.hiw.step1": "Agregue fotos, un título y un precio. Publicar es gratis.",

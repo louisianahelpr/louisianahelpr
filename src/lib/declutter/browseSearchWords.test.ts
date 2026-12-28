@@ -1,6 +1,6 @@
 /**
  * FTUD-141/142/143 (Declutter first-time-user audit 12-11): Browse search finds everyday words.
- * @mutate src/lib/declutter/searchMatch.ts |   for (const g of SYNONYM_GROUPS) if (g.includes(w)) g.forEach((s) => out.add(s)); |
+ * @mutate src/lib/declutter/searchMatch.ts |     if (synonymsOf(w).some((v) => itemWords.some((iw) => iw.startsWith(v)))) continue; |
  * @mutate src/lib/declutter/searchMatch.ts |     out.add(`${w.slice(0, -2)}f`); |
  * @mutate src/lib/declutter/browseFilters.ts |   const freeOnly = f.freeOnly \|\| freeSplit.free; |   const freeOnly = f.freeOnly;
  * @mutate src/lib/declutter/browseFilters.ts |   const minStrength = rows.some(({ item }) => strength.get(item) === 2 && passesOther(item)) ? 2 : 1; |   const minStrength = 1;
@@ -8,7 +8,8 @@
  */
 import { describe, expect, it } from "vitest";
 import { NO_FILTERS, applyBrowseFilters } from "./browseFilters";
-import { closeSearch, splitFreeWords } from "./searchMatch";
+import { closeSearch } from "./searchMatch";
+import { splitFreeWords } from "./freeWords";
 
 const item = (id: string, title: string, over: Record<string, unknown> = {}) => ({
   id, title, description: null, status: "live", category: "furniture", condition_stars: 4, current_price_cents: 4000,

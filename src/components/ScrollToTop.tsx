@@ -8,6 +8,7 @@ import { dismissComingSoonToasts } from "@/components/mobileNav/useSectionTabs";
 import { prefersReducedMotion, useReducedMotion } from "@/lib/accessibility";
 import { hapticLight } from "@/lib/haptics";
 import { resetLargeTitles } from "@/lib/largeTitles";
+import { readScroll, restoreScroll, scrollFrom, type SavedScroll } from "@/lib/scrollRestore";
 
 // Reveal the affordance only after the user has scrolled well past the fold —
 // several screens down — so it never clutters short pages. iOS exposes a
@@ -100,7 +101,7 @@ function scrollToHash(hash: string, waitMs = HASH_WAIT_MS): () => void {
 // Per-history-entry scroll offsets, keyed by react-router's `location.key`.
 // Module-level so it survives the AppShell remounting between routes (but
 // resets on a full reload, which matches browser-native scroll restoration).
-const scrollPositions = new Map<string, number>();
+const scrollPositions = new Map<string, SavedScroll>();
 
 /**
  * Two jobs:
@@ -134,6 +135,9 @@ const ScrollToTop = () => {
   // The history entry on screen NOW. A scroll listener bound to an older entry
   // must not write its offset (Q1312, below).
   const currentKeyRef = useRef(key);
+  // While Back is putting the page back, the short page's own offsets are never saved over the entry's (DBR-01).
+  const restoringRef = useRef<(() => void) | null>(null);
+  useEffect(() => () => restoringRef.current?.(), []);
 
   // Q1312 (owner, 2026-10-05: Browse Jobs "opens mid-scroll", heading under
   // the top bar). This component restores scroll itself (POP branch below), so
@@ -173,17 +177,18 @@ const ScrollToTop = () => {
     const saved = scrollPositions.get(key);
 
     // POP = back/forward button. Restore the saved offset for this history
-    // entry. Content may not be fully laid out on the first frame (data still
-    // loading), so re-apply on the next animation frame to land accurately.
-    if (navigationType === "POP" && saved != null && saved > 0) {
-      const apply = () => {
-        const scroller = document.querySelector<HTMLElement>(".app-shell-scroll");
-        if (scroller) scroller.scrollTop = saved;
-        if (mainEl) mainEl.scrollTop = saved;
-        window.scrollTo(0, saved);
-      };
-      apply();
-      requestAnimationFrame(apply);
+    // entry, waiting for the list to be drawn again (src/lib/scrollRestore.ts). A query-only replace meanwhile (the list
+    // writing its filters into the address) is the same page, so it goes on.
+    const isBack = navigationType === "POP";
+    if (isBack || !samePathname) restoringRef.current?.();
+    if (isBack && saved && saved.top > 0) {
+      const over = { done: false };
+      const cancel = restoreScroll(saved, () => {
+        over.done = true;
+        restoringRef.current = null;
+        scrollPositions.set(currentKeyRef.current, readScroll());
+      });
+      if (!over.done) restoringRef.current = cancel;
       return;
     }
 
@@ -227,12 +232,22 @@ const ScrollToTop = () => {
       const pos = readPos();
       const viewport = scroller ? scroller.clientHeight : window.innerHeight;
       setVisible(pos > revealAfter(viewport) && !footerInView() && !onLanding(pathname) && !onHeartList(pathname));
-      scrollPositions.set(key, pos);
     };
+    // Every page scroller, whenever it is drawn (SectionScreen and AppPage scroll their own column): caught on the way
+    // down from the window, and only a page's own scroller counts.
+    const save = (at: SavedScroll | null) => {
+      if (at && !restoringRef.current && currentKeyRef.current === key) scrollPositions.set(key, at);
+    };
+    const onAnyScroll = (e: Event) => save(scrollFrom(e.target));
     onScroll();
+    save(readScroll());
+    window.addEventListener("scroll", onAnyScroll, { capture: true, passive: true });
     const target: HTMLElement | Window = scroller ?? window;
     target.addEventListener("scroll", onScroll, { passive: true });
-    return () => target.removeEventListener("scroll", onScroll);
+    return () => {
+      target.removeEventListener("scroll", onScroll);
+      window.removeEventListener("scroll", onAnyScroll, { capture: true });
+    };
   }, [pathname, hash, key]);
 
   const scrollToTop = () => {

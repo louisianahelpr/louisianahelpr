@@ -384,7 +384,9 @@ export const enDeclutter = {
   "decl.pay.needsBank": "Add your bank to get this payout",
   "decl.pay.after48": "Paid in about 48 hours if the buyer says nothing",
   // DEC-391 / FTU-1304 (Q3-37): the floating pill on the Free tab gives something away (DeclutterHomeView).
-  "decl.fv.giveAwayFab": "Give away",
+  "decl.neighbor": "A neighbor",
+  "decl.fv.giveAwayFab": "Give",
+  "decl.fv.giveAwayLabel": "Give something away",
   // DEC-052 (Q3-44): the group post for a priced item with offers turned off.
   "decl.share.postPaidNoOffers": "Selling my {what} for {price}{where}. Buy it here: {url}",
   // FTU-0471 (Q3-44): the visible word on the seller row's ask button (its full name stays decl.item.messageSeller).

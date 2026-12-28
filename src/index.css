@@ -4247,9 +4247,10 @@ html.senior-mode [data-card-title] {
 html.senior-mode [data-card-place] { flex-direction: column; }
 html.senior-mode [data-card-place] [data-card-sep] { display: none; }
 html.senior-mode [data-card-place] [data-card-condition] { white-space: normal; overflow: visible; text-overflow: clip; }
-/* UI-10 (audit 12-25): beside the map on a small laptop the condition and the distance do not fit one line either
-   ("Li... · About 1 mi"), so they take two there as well, and the condition is read whole. */
-@media (min-width: 900px) and (max-width: 1299.98px) {
+/* UI-10 (audit 12-25), DBR-21 (12-27): beside the map the condition and the distance do not fit one line either
+   ("Li... · About 1 mi"), so they take two there as well, and the condition is read whole. Every computer width: the
+   columns are 150 to 230px from 1300 up too, where "For parts or repair" still ended in dots. */
+@media (min-width: 900px) {
   [data-browse-split] [data-card-place] { flex-direction: column; }
   [data-browse-split] [data-card-place] [data-card-sep] { display: none; }
   [data-browse-split] [data-card-place] [data-card-condition] { white-space: normal; }

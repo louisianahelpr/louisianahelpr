@@ -22,7 +22,7 @@ import { nearestFirst } from "@/lib/declutter/distance";
 import { NO_FILTERS, applyBrowseFilters } from "@/lib/declutter/browseFilters";
 import { ItemCard, firstPhotos } from "./DeclutterItemCard";
 import { DeclutterMilesFrom } from "./DeclutterMilesFrom";
-import { useDeclutterOrigin } from "./useDeclutterOrigin";
+import { useShoppingOrigin } from "./useTypedPlace";
 import { DECLUTTER_GRID, DeclutterBrowseBones } from "./DeclutterSkeletons";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBrowse";
@@ -43,7 +43,7 @@ const freeRowKey = (r: { item: { id: string } }) => r.item.id;
 
 export function FreeView({ userId }: { userId: string }) {
   const { t } = useLanguage(); // FTU-0732
-  const { origin, askDevice, asked, asking, canAskAgain, deviceNote, zip } = useDeclutterOrigin();
+  const { origin, askDevice, asked, asking, canAskAgain, deviceNote, zip } = useShoppingOrigin();
   const lat = origin.status === "ready" ? origin.lat : null;
   const lng = origin.status === "ready" ? origin.lng : null;
   const items = useQuery({ queryKey: ["declutter", "live"], queryFn: fetchLiveItems });

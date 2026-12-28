@@ -6,17 +6,17 @@
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | item.delivery_size !== "small" && item.current_price_cents > 0 ? "delivery" | item.delivery_size !== "small" ? "delivery"
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | origin.status === "pending" \|\| (needWays && itemWays.isLoading); | origin.status === "pending";
  * @mutate src/components/declutter/DeclutterBrowseView.tsx |       shown={listLoading \|\| preview ? null : forSaleCount(rows)} |       shown={forSaleCount(rows)}
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |               {saveSearch(true)}\n            </div> |               {null}\n            </div>
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx | save={saveSearch(true)} /> | save={null} />
  * @mutate src/components/declutter/DeclutterBrowseView.tsx | <>{!phoneResults && <DeclutterNearYou | <>{true && <DeclutterNearYou
- * @mutate src/components/declutter/DeclutterSortMenu.tsx |           {t(`decl.sort.${sort}` as MsgKey)}\n        </Button> |           {t("decl.sheet.sort")}\n        </Button>
+ * @mutate src/components/declutter/DeclutterSortMenu.tsx |           <span className="truncate">{t(`decl.sort.${sort}` as MsgKey)}</span> |           <span className="truncate">{t("decl.sheet.sort")}</span>
  * @mutate src/components/savedSearches/SaveSearchButton.tsx |         {compact ? t("srch.saveShort") : t("srch.save")} |         {t("srch.save")}
  * @mutate src/components/declutter/DeclutterBrowseWanted.tsx |   if (!on && !guest) return null; |   if (!on) return null;
  * @mutate src/components/declutter/DeclutterBrowseWanted.tsx |         to={guest ? viaSignup( |         to={false ? viaSignup(
- * @mutate src/components/declutter/declutterZipOrigin.ts |   if (!place) return o; |   return o;
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |     setQuery("");\n  }; | \n  };
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |     if (!place) return void toast.error(t("decl.zipNotFound")); |     if (!place) return;
- * @mutate src/components/declutter/declutterZipOrigin.ts |   if (resolved.status === "lookup-failed") throw new ZipLookupFailedError(zip); |   if (resolved.status === "lookup-failed") return null;
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |     toast.error(t("decl.zipLookupFailed")); |     toast.error(t("decl.zipNotFound"));
+ * @mutate src/components/declutter/useTypedPlace.ts |   if (!place) return o; |   return o;
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx | setFilters((f) => ({ ...f, sort: "closest" })); setQuery(""); }); | setFilters((f) => ({ ...f, sort: "closest" })); });
+ * @mutate src/components/declutter/useBrowsePlace.ts |       if (!place) return void toast.error(t(typedZip(text) ? "decl.zipNotFound" : "decl.place.notFound")); |       if (!place) return;
+ * @mutate src/lib/louisianaPlace.ts |   if (error) throw new PlaceLookupFailedError(zip); |   if (error) return null;
+ * @mutate src/components/declutter/useBrowsePlace.ts | ? "decl.zipLookupFailed" : | ? "decl.zipNotFound" :
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -33,7 +33,8 @@ const state = {
   feature: true,
   desktop: false,
   origin: { status: "none", zipOnFile: false } as Origin,
-  zipLookup: { status: "unknown-zip", zip: "" } as import("@/lib/parishLookup").ParishResolution,
+  // louisiana_zip_parishes' answer for a ZIP the town list does not carry.
+  zipRow: { data: null, error: null } as { data: { latitude: number; longitude: number } | null; error: { message: string } | null },
 };
 const toastError = vi.fn();
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: (m: string) => toastError(m), success: vi.fn() }) }));
@@ -58,7 +59,11 @@ vi.mock("@/lib/declutter/bundle", async (orig) => ({ ...(await orig<typeof impor
 vi.mock("@/components/declutter/useDeclutterOrigin", () => ({
   useDeclutterOrigin: () => ({ origin: state.origin, askDevice: () => undefined, asked: false, asking: false, canAskAgain: false, deviceNote: null, zip: null, fromSavedSearch: false }),
 }));
-vi.mock("@/lib/parishLookup", async (orig) => ({ ...(await orig<typeof import("@/lib/parishLookup")>()), resolveParishByZip: async () => state.zipLookup }));
+vi.mock("@/integrations/supabase/client", async (orig) => {
+  const real = await orig<typeof import("@/integrations/supabase/client")>();
+  const zips = { select: () => zips, eq: () => zips, maybeSingle: async () => state.zipRow };
+  return { ...real, supabase: new Proxy(real.supabase, { get: (t, k) => (k === "from" ? (table: string) => (table === "louisiana_zip_parishes" ? zips : t.from(table as never)) : Reflect.get(t, k, t)) }) };
+});
 vi.mock("@/hooks/useIsWebDesktop", () => ({ useIsWebDesktop: () => state.desktop }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => state.feature, useFeatureStatus: () => ({ on: state.feature, settled: true }) }));
 vi.mock("@/components/sections/SectionScreen", () => ({ SectionScreen: ({ children }: { children: ReactNode }) => <main>{children}</main> }));
@@ -103,7 +108,8 @@ const card = (id: string) => document.querySelector(`[data-card="${id}"]`) as HT
 
 afterEach(() => {
   cleanup();
-  Object.assign(state, { live: [], liveWait: null, preview: null, ways: null, feature: true, desktop: false, origin: { status: "none", zipOnFile: false }, zipLookup: { status: "unknown-zip", zip: "" } });
+  Object.assign(state, { live: [], liveWait: null, preview: null, ways: null, feature: true, desktop: false, origin: { status: "none", zipOnFile: false }, zipRow: { data: null, error: null } });
+  sessionStorage.clear();
   toastError.mockClear();
 });
 
@@ -213,7 +219,7 @@ describe("Q4-93", () => {
 
   it("FTU-0717: Show items near 70560 measures from that ZIP, nearest first, and clears the search; an unknown ZIP says so", async () => {
     state.live = [item("a", { title: "Oak chair" })];
-    state.zipLookup = { status: "resolved", parish: "Iberia" };
+    state.zipRow = { data: { latitude: 29.94, longitude: -91.86 }, error: null };
     show("/declutter?q=70560");
     expect(await screen.findByText("Looking for items near 70560?")).toBeInTheDocument();
     expect(screen.getByText("Search looks at the words in a listing. Use this ZIP code to see items near it.")).toBeInTheDocument();
@@ -222,7 +228,8 @@ describe("Q4-93", () => {
     expect(screen.getByText("Miles from 70560")).toBeInTheDocument();
     expect(document.querySelector('[data-miles-origin="zip"]')).not.toBeNull();
     cleanup();
-    state.zipLookup = { status: "unknown-zip", zip: "99999" };
+    sessionStorage.clear();
+    state.zipRow = { data: null, error: null };
     show("/declutter?q=99999");
     fireEvent.click(await screen.findByTestId("declutter-zip-near"));
     await waitFor(() => expect(toastError).toHaveBeenCalledWith("Couldn’t find that ZIP code. Try another one."));
@@ -231,7 +238,7 @@ describe("Q4-93", () => {
 
   it("FTU-0717 review: when the ZIP lookup itself fails, the guest is told to try again, not that the ZIP is wrong", async () => {
     state.live = [item("a", { title: "Oak chair" })];
-    state.zipLookup = { status: "lookup-failed", zip: "70560" };
+    state.zipRow = { data: null, error: { message: "offline" } };
     show("/declutter?q=70560");
     fireEvent.click(await screen.findByTestId("declutter-zip-near"));
     await waitFor(() => expect(toastError).toHaveBeenCalledWith("Couldn’t look up that ZIP code just now. Try again in a minute."));

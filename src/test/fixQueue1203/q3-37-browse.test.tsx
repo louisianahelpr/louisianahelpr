@@ -3,7 +3,7 @@
  * "Check back soon, or give something away yourself", so it carries a "Give something away" button (Sell with Free
  * on), above "Show all items". Another filter or a search keeps the old way out only.
  *
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |                 {filters.freeOnly && filterCount === 1 && !q && !zipSearch && ( |                 {false && (
+ * @mutate src/components/declutter/DeclutterBrowseEmpty.tsx |             {only(filters.freeOnly) && !q && ( |             {false && (
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";

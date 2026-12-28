@@ -1,16 +1,16 @@
 /**
  * FTUD-31 (12-11): searching a town ("New Iberia") found nothing though every card says it; Browse now offers
- * "Show items near New Iberia" (declutterTownPlace.ts), measuring from that town, nearest first.
+ * "Show items near New Iberia" (louisianaPlace.ts), measuring from that town, nearest first.
  * FTUD-32 (12-11): a guest saw no way to say where they are; Browse now shows "Type a ZIP or town to see what's close"
  * with a ZIP or town box to everyone, and Filters > Distance has the same box.
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |                 {townSearch && ( |                 {false && (
+ * @mutate src/components/declutter/DeclutterBrowseEmpty.tsx |             {town && ( |             {false && (
  * @mutate src/components/declutter/DeclutterFilterPanel.tsx |           {onPlace && <DeclutterPlaceBox onPlace={onPlace} />} |
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { townForSearch } from "@/components/declutter/declutterTownPlace";
+import { findTown } from "@/lib/louisianaPlace";
 
 const item = (n: number, title: string, area: string, lat: number) => ({
   id: `i${n}`, seller_id: "s1", status: "live", title, description: "", category: "furniture", condition_stars: 4, delivery_size: "small",
@@ -51,24 +51,21 @@ function show(node: React.ReactNode, at = "/declutter") {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(<QueryClientProvider client={qc}><MemoryRouter initialEntries={[at]}>{node}</MemoryRouter></QueryClientProvider>);
 }
-afterEach(cleanup);
+afterEach(() => { cleanup(); sessionStorage.clear(); });
 
 describe("FTUD-31 a town in search", () => {
-  it("townForSearch reads the listings' own towns, the whole search only", () => {
-    const town = townForSearch("new iberia", ITEMS);
-    expect(town?.zip).toBe("New Iberia");
-    expect(town?.lat).toBeCloseTo(30.01, 5);
-    expect(town?.lng).toBeCloseTo(-91.8, 5);
-    expect(townForSearch("Baton Rouge, LA", ITEMS)?.zip).toBe("Baton Rouge");
-    expect(townForSearch("rouge", ITEMS)).toBeNull();
-    expect(townForSearch("Lafayette", ITEMS)).toBeNull(); // nothing listed there
-    expect(townForSearch("70560", ITEMS)).toBeNull();
-    expect(ITEMS.length).toBeGreaterThan(2);
+  it("findTown reads the whole search only, and knows a town with nothing listed in it", async () => {
+    expect((await findTown("new iberia"))?.name).toBe("New Iberia");
+    expect((await findTown("Baton Rouge, LA"))?.name).toBe("Baton Rouge");
+    expect(await findTown("rouge")).toBeNull();
+    expect(ITEMS.some((i) => i.area_label.includes("Lafayette"))).toBe(false);
+    expect((await findTown("Lafayette"))?.name).toBe("Lafayette");
+    expect(await findTown("70560")).toBeNull();
   });
 
   it("searching 'New Iberia' offers Show items near New Iberia, which lists the nearest first and clears the words", async () => {
     show(<DeclutterHome />, "/declutter?q=New%20Iberia");
-    const near = await screen.findByTestId("declutter-town-near");
+    const near = await screen.findByTestId("declutter-town-near", {}, { timeout: 10_000 });
     expect(near.textContent).toBe("Show items near New Iberia");
     fireEvent.click(near);
     await waitFor(() => expect(screen.getByText("Miles from New Iberia")).toBeInTheDocument());

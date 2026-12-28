@@ -71,6 +71,7 @@ export const esSearch: Record<keyof typeof enSearch, string> = {
   "srch.ss.emailBody": "Uno al día como máximo, cuando aparezca algo nuevo",
   "srch.ss.save": "Guardar búsqueda",
   "srch.ss.whichSection": "Qué sección",
+  "srch.ss.alreadyOff": "Sus avisos están apagados. Actívelos en Búsquedas guardadas.",
   "srch.ss.already": "Ya guardó esta búsqueda",
   "srch.ss.findIt": "La encuentra en Usted › Ajustes › Búsquedas guardadas.",
   "srch.ss.view": "Ver",

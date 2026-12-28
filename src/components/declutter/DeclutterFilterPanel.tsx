@@ -121,6 +121,11 @@ function priceRowValue(f: DeclutterFilters): string {
   return range ?? t("decl.sheet.anyPrice");
 }
 
+/** What was typed as whole dollars: the cents go ("12.50" and "12,50" are 12), a thousands comma does not ("1,250"). */
+export function wholeDollars(typed: string): string {
+  return typed.replace(/,(?=\d{3}(?!\d))/g, "").split(/[.,]/)[0].replace(/[^0-9]/g, "").slice(0, 5);
+}
+
 /** Whole dollars typed into a price box; "" = no bound. */
 function DollarBox({ label, value, onCommit }: { label: string; value: number | null; onCommit: (v: number | null) => void }) {
   const [text, setText] = useState(value === null ? "" : String(value));
@@ -134,7 +139,8 @@ function DollarBox({ label, value, onCommit }: { label: string; value: number | 
         placeholder={label === t("decl.sheet.lowest") ? t("decl.sheet.min") : t("decl.sheet.max")}
         value={text}
         onChange={(e) => {
-          const t = e.target.value.replace(/[^0-9]/g, "").slice(0, 5);
+          // DBR-15: "12.50" is 12 dollars, never 1250; "1,250" is still 1250.
+          const t = wholeDollars(e.target.value);
           setText(t);
           onCommit(t === "" ? null : Number(t));
         }}

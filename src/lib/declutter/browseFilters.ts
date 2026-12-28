@@ -12,7 +12,8 @@
  */
 import { nextPriceDrop, type PriceDropFields } from "@/lib/declutter/priceDrop";
 import { buyNowTotalCents } from "@/lib/declutter/money";
-import { browseMatchStrength, searchWordRank, searchWords, splitFreeWords } from "@/lib/declutter/searchMatch";
+import { browseMatchStrength, searchWordRank, searchWords } from "@/lib/declutter/searchMatch";
+import { splitFreeWords } from "@/lib/declutter/freeWords";
 
 export type DeclutterSort = "closest" | "newest" | "price_low" | "price_high";
 

@@ -17,9 +17,19 @@
  * Guarded by src/components/declutter/declutterGateAndLocation.test.tsx.
  */
 import { useEffect, useState } from "react";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import type { PermissionKind } from "@/hooks/usePermissionRationale";
 import { deriveFallbackLocation, getCachedUserLocation, useUserLocation, type GeoSource } from "@/hooks/useUserLocation";
+
+/** DBR-19: useUserLocation words why a read failed in English; the same reason in the reader's language. */
+const LOCATION_NOTES: Readonly<Record<string, string>> = {
+  "Location access is off. Turn it on in Settings to use your location.": "decl.loc.off",
+  "Couldn’t get your location": "decl.loc.failed",
+  "Location permission declined": "decl.loc.declined",
+  "Location not supported on this device": "decl.loc.unsupported",
+};
+const locationNote = (english: string): string => (LOCATION_NOTES[english] ? wordInLang(LOCATION_NOTES[english], english) : english);
 
 export type DeclutterOrigin =
   | { status: "pending" }
@@ -106,9 +116,9 @@ export function useDeclutterOrigin(savedNear?: { lat: number; lng: number } | nu
   // is `ready` but not from the device.
   const deviceNote =
     asked && device.status === "error"
-      ? device.message
+      ? locationNote(device.message)
       : asked && device.status === "ready" && device.source !== "device"
-        ? "We couldn't read your device's location."
+        ? wordInLang("decl.loc.notDevice", "We couldn't read your device's location.")
         : null;
   const asking = asked && device.status === "loading";
   const gotDeviceFix = device.status === "ready" && device.source === "device";

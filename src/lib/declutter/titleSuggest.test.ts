@@ -13,7 +13,7 @@ describe("titleSuggestions", () => {
   it("finishes a half-typed word from live titles, most-listed first", () => {
     const s = titleSuggestions("oak dre", TITLES);
     expect(s[0]).toBe("oak dresser");
-    expect(s).toContain("oak dresser with");
+    expect(s).not.toContain("oak dresser with"); // DBR-13: never half a phrase
     expect(s).toContain("oak dresser mirror");
     expect(s).not.toContain("oak desk");
   });

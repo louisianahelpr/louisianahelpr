@@ -3,7 +3,7 @@
  * BrowseEmptyState, and its place comes from the screen, never from what sits above it.
  *
  * @mutate src/components/dashboard/BrowseTasksFeed.tsx | <BrowseEmptyState | <EmptyState variant="bare"
- * @mutate src/components/declutter/DeclutterBrowseView.tsx | <BrowseEmptyState | <EmptyState variant="bare"
+ * @mutate src/components/declutter/DeclutterBrowseEmpty.tsx | <BrowseEmptyState | <EmptyState variant="bare"
  * @mutate src/components/declutter/DeclutterFreeView.tsx | <BrowseEmptyState | <EmptyState variant="bare"
  * @mutate src/components/shops/ShopsBrowseParts.tsx |     return <BrowseEmptyState icon={Store} title={t("shb.noGroup" |     return <EmptyState variant="bare" icon={Store} title={t("shb.noGroup"
  * @mutate src/components/rentals/listings/RentBrowse.tsx |         <BrowseEmptyState | <EmptyState variant="bare"
@@ -23,7 +23,7 @@ import { browseEmptyScreenMid, browseEmptyShift, SHIFTED_LAYER } from "@/compone
 const read = (p: string) => blankComments(readFileSync(resolve(__dirname, "../..", p), "utf8"));
 // Owner 11-01 (B107): Shops and Homes too ("Opens soon" sat mid-screen on /shops and near the top on /rentals).
 // Q2-03 (fix queue 12-03): Shops Browse's empty states live in ShopsBrowseParts (ShopsBrowseEmpty).
-const SCREENS = ["src/components/dashboard/BrowseTasksFeed.tsx", "src/components/declutter/DeclutterBrowseView.tsx", "src/components/declutter/DeclutterFreeView.tsx", "src/components/shops/ShopsBrowseParts.tsx", "src/components/rentals/listings/RentBrowse.tsx"];
+const SCREENS = ["src/components/dashboard/BrowseTasksFeed.tsx", "src/components/declutter/DeclutterBrowseEmpty.tsx", "src/components/declutter/DeclutterFreeView.tsx", "src/components/shops/ShopsBrowseParts.tsx", "src/components/rentals/listings/RentBrowse.tsx"];
 
 describe("Browse empty states share one spot", () => {
   // Audit SS-9: moved up, the layer's empty top lay over "Save this search" and took its press. The press itself is

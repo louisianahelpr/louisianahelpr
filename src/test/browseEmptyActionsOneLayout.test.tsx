@@ -15,7 +15,7 @@
  * @mutate src/components/declutter/DeclutterBrowseWanted.tsx |       <EmptyStateActions\n        primary={{ |       <BarkPillButtonList\n        primary={{
  * @mutate src/components/ui/EmptyStateActions.tsx |   const plus = <Plus className="w-4 h-4 mr-1 shrink-0" aria-hidden />; |   const plus = null;
  * @mutate src/components/ui/EmptyStateActions.tsx |   const quiet = <SecondaryIcon className="w-4 h-4 mr-1 shrink-0" aria-hidden />; |   const quiet = null;
- * @mutate src/components/declutter/DeclutterBrowseView.tsx | : others.length === 0 ? t("decl.emptyBody.none") | : others.length === 0 ? "Be the first to sell something."
+ * @mutate src/components/declutter/DeclutterBrowseEmpty.tsx | t("decl.emptyBody.none")] | "Be the first to sell something."]
  */
 import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -36,7 +36,7 @@ const src = (f: string) => blankComments(readFileSync(resolve(ROOT, f), "utf8"))
 /** The launched sections' Browse files and the component that draws each one's nothing-at-all actions. */
 const SECTIONS: Record<string, { actions: string; file: string; title: string; body: string }> = {
   jobs: { file: "src/components/dashboard/BrowseTasksFeed.tsx", actions: "src/components/dashboard/EmptyFeedActions.tsx", title: "No open jobs right now.", body: "New jobs show up here as people post them." },
-  declutter: { file: "src/components/declutter/DeclutterBrowseView.tsx", actions: "src/components/declutter/DeclutterBrowseWanted.tsx", title: "Nothing for sale near you yet.", body: "New items show up here as people list them." },
+  declutter: { file: "src/components/declutter/DeclutterBrowseEmpty.tsx", actions: "src/components/declutter/DeclutterBrowseWanted.tsx", title: "Nothing for sale near you yet.", body: "New items show up here as people list them." },
 };
 
 /** The body of the function that draws the actions (EmptyFeedActions / NothingForSaleActions). */
@@ -72,8 +72,8 @@ describe("the empty Browse screens share one layout (owner 11-02)", () => {
       expect(s, name).toContain(`"${body}"`);
       if (name === "declutter") {
         // FTU-0739 (12-03): "near you" only once a location is known.
-        expect(src(file)).toContain('others.length === 0 ? (origin.status === "ready" ? t("decl.empty.none") : t("decl.empty.noneAnywhere"))');
-        expect(src(file)).toContain('others.length === 0 ? t("decl.emptyBody.none")');
+        expect(src(file)).toContain('t(located ? "decl.empty.none" : "decl.empty.noneAnywhere")');
+        expect(src(file)).toContain('if (nothingListed) return [t(located');
       }
     }
   });

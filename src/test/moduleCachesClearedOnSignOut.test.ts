@@ -27,6 +27,7 @@ type Kind =
 
 const CLASSIFIED: Record<string, Kind> = {
   "src/lib/linkSecrets.ts:memory": { kind: "cleared-on-sign-out", reset: "forgetHeldLinks" },
+  "src/lib/declutter/browseKept.ts:keptByEntry": { kind: "not-user-data", why: "which row Declutter Browse drew above its grid, by history entry (DBR-01, 12-27), so Back finds the same page; device-kept category looks, read only by that entry's own random key" },
   "src/boot/pageImport.ts:waiting": { kind: "not-user-data", why: "the App.tsx import paths (\"./pages/...\") of pages whose files are still downloading before the page lists arrive (DEC-606, 2026-12-25); fixed strings from the build, each removed when its page loads, nothing about the account" },
   "src/components/payments/EmbeddedCheckoutSheet.tsx:stripeByKey": { kind: "not-user-data", why: "one Stripe.js loader per PUBLIC publishable key (test or live mode, phase W 11-27); the same for every member, holds no session, card or account data" },
   "src/components/QuietBoundary.tsx:reported": { kind: "not-user-data", why: "which piece crashed with which error message (source + message), so a quiet crash is reported to Sentry once per page load, not on every redraw; nothing about the account" },

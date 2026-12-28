@@ -30,6 +30,9 @@ import { categoryIcon } from "@/lib/declutter/categoryIcons";
 import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
 import { fetchPhotos, photoPublicUrl } from "@/lib/declutter/api";
 import { squarePhotoUrl, THUMB_PHOTO_PX } from "@/lib/declutter/photoSizes";
+import { fetchBumpedUntil, isBumped } from "@/lib/declutter/bump";
+import { report } from "@/lib/errorLogger";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { FallbackImg } from "@/components/declutter/FallbackImg";
 import { shopBrowsePhotoUrl } from "@/lib/shops/browsePhoto";
 import { matchesSearch, searchOrFilter, searchWordRank } from "@/lib/declutter/searchMatch";
@@ -81,7 +84,7 @@ function jobPlace(j: JobHit): string | null {
   const town = getCity(j.location ?? "");
   return town || (j.parish ? t("srch.parish", { parish: j.parish }) : null);
 }
-type ItemHit = { id: string; title: string; description: string | null; category: string | null; current_price_cents: number | null; price_cents: number | null; area_label: string | null; status?: string | null };
+type ItemHit = { id: string; title: string; description: string | null; category: string | null; current_price_cents: number | null; price_cents: number | null; area_label: string | null; status?: string | null; bumped_until?: string | null };
 
 function useJobHits(q: string, userId: string | null) {
   return useQuery({
@@ -127,28 +130,37 @@ function useItemHits(q: string, on: boolean, userId: string | null) {
       // searchMatch.ts). The database filter is a little wider than the rule, so the rows are re-checked here;
       // when every candidate came back the count is the re-checked count, else the database's.
       // DEC-028: Browse leaves your own listings out, so a search does too.
-      const read = (filter: string) => {
+      const read = (filter: string, ids?: string[]) => {
         let query = supabase
           .from("declutter_items")
           .select("id,title,description,category,current_price_cents,price_cents,area_label,status", { count: "exact" })
           .in("status", ["live", "reserved"])
           .or(filter);
         if (userId) query = query.neq("seller_id", userId);
+        if (ids) query = query.in("id", ids);
         return query.order("live_at", { ascending: false }).limit(MAX_ROWS);
       };
       // Audit 11-21 (P15): "clean" found 70 items and the newest 20 were mostly description hits (a duck lamp, zip
       // pouches), so the title-first sort below had few title hits to lift. A title-only read runs beside the wide
       // one, so the title hits lead even when they are older than the newest 20.
-      const [titled, res] = await Promise.all([read(searchOrFilter(q, ["title", "title", "title"]) ?? "title.ilike.*"), read(searchOrFilter(q) ?? "title.ilike.*")]);
+      // DBR-09 (audit 12-27): a paid bump is at the top of search, however old the listing is. An unread bump list
+      // leaves the results unbumped, never empty.
+      const bumped = fetchBumpedUntil().catch((err: unknown) => { report(err, { tags: { source: "SearchPage.bumps" } }); return new Map<string, string>(); });
+      const [titled, res, bumps] = await Promise.all([read(searchOrFilter(q, ["title", "title", "title"]) ?? "title.ilike.*"), read(searchOrFilter(q) ?? "title.ilike.*"), bumped]);
+      const paid = bumps.size > 0 ? await read(searchOrFilter(q) ?? "title.ilike.*", [...bumps.keys()]) : null;
+      if (paid?.error) report(paid.error, { tags: { source: "SearchPage.bumpedItems" } });
       const all = (unwrap(res) ?? []) as ItemHit[];
       // F222 (audit 11-10): "chair" led with a blanket whose long description said chair, so results read as random.
       // Items whose TITLE has every word come first (the title read, re-checked), then the rest; newest first in each.
       const byTitle = ((unwrap(titled) ?? []) as ItemHit[]).filter((it) => matchesSearch(q, { title: it.title }));
+      const first = ((paid?.data ?? []) as unknown as ItemHit[]).filter((it) => it.status !== "reserved" && matchesSearch(q, it)).map((it) => ({ ...it, bumped_until: bumps.get(it.id) }));
+      const lead = new Set(first.map((it) => it.id));
       const seen = new Set(byTitle.map((it) => it.id));
       // Audit 12-1 #50: whole-word title hits ("Side table") before piece-of-a-word ones ("Tablet holder"); stable.
       const titleRank = (it: ItemHit) => searchWordRank(q, it.title);
       const rest = all.filter((it) => !seen.has(it.id) && matchesSearch(q, it));
-      const rows = [...byTitle.sort((a, b) => titleRank(a) - titleRank(b)), ...rest.sort((a, b) => searchWordRank(q, `${a.title} ${a.description ?? ""}`) - searchWordRank(q, `${b.title} ${b.description ?? ""}`))].slice(0, MAX_ROWS);
+      const ranked = [...byTitle.sort((a, b) => titleRank(a) - titleRank(b)), ...rest.sort((a, b) => searchWordRank(q, `${a.title} ${a.description ?? ""}`) - searchWordRank(q, `${b.title} ${b.description ?? ""}`))];
+      const rows = [...first, ...ranked.filter((it) => !lead.has(it.id))].slice(0, MAX_ROWS);
       const total = res.count ?? 0;
       return { rows, count: total <= all.length ? rows.length : total };
     },
@@ -410,7 +422,7 @@ export default function SearchPage() {
         const cents = it.current_price_cents ?? it.price_cents;
         return (
           // DEC-007: an item on hold for another buyer says so on its row.
-          <Row key={it.id} to={`/declutter/item/${it.id}`} title={it.title} sub={[it.area_label, it.status === "reserved" ? t("srch.onHold") : null].filter(Boolean).join(" · ") || null} thumb={<Thumb photo={cover.get(it.id) ?? null} icon={categoryIcon(it.category)} seed={it.category} />} price={typeof cents === "number" ? buyerPriceLabel(cents) : null} />
+          <Row key={it.id} to={`/declutter/item/${it.id}`} title={it.title} sub={[isBumped(it) ? wordInLang("decl.card.ad", "Ad") : null, it.area_label, it.status === "reserved" ? t("srch.onHold") : null].filter(Boolean).join(" · ") || null} thumb={<Thumb photo={cover.get(it.id) ?? null} icon={categoryIcon(it.category)} seed={it.category} />} price={typeof cents === "number" ? buyerPriceLabel(cents) : null} />
         );
       })}
     </Group>

@@ -33,7 +33,7 @@ import { CONNECTION_TROUBLE_COPY } from "@/lib/networkFailure";
 import { formatPrice } from "@/lib/declutter/distance";
 // DEC-415 (owner 11-27, "One price, fee included"): the poster's card shows a seller's reply and a match at the buyer's
 // one fee-included figure, the same number Buying and the item page show. FTUD-17: the budget ("up to") too.
-import { buyerPriceLabel, oneItemTotalDollars } from "./BuyerPrice";
+import { oneItemTotalDollars } from "./BuyerPrice";
 import { DeclutterTabBones } from "./DeclutterSkeletons";
 import { NextStep } from "@/components/ui/NextStep";
 import { checkoutAmounts } from "@/lib/declutter/money";
@@ -41,8 +41,11 @@ import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { t, useLanguage } from "@/lib/i18n/language";
 import { useCloseOnBack } from "@/hooks/useCloseOnBack";
 import { useWantedKeepUp } from "./useWantedKeepUp";
+import { WantedMatchLinks } from "./WantedMatchLinks";
 import { byWords, dealWords, photoStateWords, postTimeLeft, unansweredMatches, wantedNextStep } from "./wantedCardWords";
+import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclSell";
+import "@/lib/i18n/enDeclutter";
 import { photoPublicUrl } from "@/lib/declutter/api";
 import { WANTED_CATEGORY_PARAM, WANTED_POST_PARAM, WANTED_WHAT_PARAM } from "@/lib/declutter/sellChooser";
 import {
@@ -71,7 +74,7 @@ import { TwoStepCategoryPicker } from "@/components/ui/TwoStepCategoryPicker";
 import { CATEGORY_PICKER_GROUPS } from "@/lib/declutter/categoryIcons";
 import { CATEGORY_LABEL, DeclutterNotice } from "./declutterUi";
 import { Chip } from "./DeclutterFilterPanel";
-import { useDeclutterOrigin } from "./useDeclutterOrigin";
+import { useShoppingOrigin } from "./useTypedPlace";
 import { DeclutterMilesFrom } from "./DeclutterMilesFrom";
 import { focusSheetItself } from "./focusSheetItself";
 import { Input } from "@/components/ui/input";
@@ -320,7 +323,7 @@ function WantedReplies({ replies, quietWhenEmpty = false }: { replies: WantedRep
             <span className="min-w-0 [overflow-wrap:anywhere]">
               <Link to={`/declutter/item/${r.item_id}`} className="link-standard flex min-h-11 items-center text-ds-15 font-semibold">{r.item_title}</Link>
               <span className="block text-ds-13 text-muted-foreground" data-wanted-reply-meta="">
-                {formatName(r.seller_name)}{" · "}{oneItemTotalDollars(r.amount_cents)}{" · "}{replyStatus(r)}
+                {formatName(r.seller_name === "A neighbor" ? null : r.seller_name, t("decl.neighbor"))}{" · "}{oneItemTotalDollars(r.amount_cents)}{" · "}{replyStatus(r)}
               </span>
             </span>
           </li>
@@ -435,14 +438,14 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
   // wantedNextStep's "answer the reply" step (not closed or expired, a reply waits on you) that WantedReplies words exactly.
   const replyStepBelow = post.status !== "closed" && post.status !== "expired" && !!firstReplyToAnswer(post.replies);
   return (
-    <li className="rounded-2xl border border-border bg-card p-4 space-y-2" data-wanted-post={post.id}>
+    <li className="min-w-0 rounded-2xl border border-border bg-card p-4 space-y-2" data-wanted-post={post.id}>
       <div className="flex items-start justify-between gap-3 min-w-0">
         <div className="min-w-0">
           <p className="font-semibold line-clamp-2 break-words" title={post.what}>{post.what}</p>
           <p className="text-ds-13 text-muted-foreground">
             {/* FTUD-17: the budget in the same fee-included figure the replies and matches below show ($30 -> "up to $32.20
                 with fee"), so a $32.20 reply never looks like it ignored a "$30" budget. */}
-            {CATEGORY_LABEL[post.category] ?? t("dsl.wv.other")} · {wantedBudgetLine(post.max_price_cents, post.radius_miles)}
+            {CATEGORY_LABEL[post.category] ? t(`decl.cat.${post.category}` as MsgKey) : t("dsl.wv.other")} · {wantedBudgetLine(post.max_price_cents, post.radius_miles)}
             {/* A3-62 / F349: the card said "Open", "Open until Dec 10" and "29 days left" at once; now one "29 days left" here. */}
             {post.status === "open" && post.expires_at && postTimeLeft(post.expires_at) && ` · ${postTimeLeft(post.expires_at)}`}
           </p>
@@ -464,18 +467,7 @@ function WantedRow({ post, userId, onEdit }: { post: WantedPost; userId: string 
           // FTU-1315: with no replies either, the step line above already says nothing has come yet.
           (post.replies ?? []).length > 0 ? <p className="text-ds-13 text-muted-foreground" data-wanted-no-matches="">{t("dsl.wv.noOtherMatch")}</p> : null
         ) : (
-          <div className="space-y-1">
-            <p className="text-ds-14 font-semibold">{t("dsl.wv.forSaleNow")}</p>
-            <ul className="space-y-1">
-              {matches.map((m) => (
-                <li key={m.id} className="min-w-0">
-                  <Link to={`/declutter/item/${m.id}`} className="link-standard flex min-h-11 items-center truncate text-ds-13" title={`${m.title}, ${buyerPriceLabel(m.price_cents, t("dsl.wv.free"))}`}>
-                    {m.title} · {buyerPriceLabel(m.price_cents, t("dsl.wv.free"))}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <WantedMatchLinks matches={matches} />
         )
       )}
       {payBy && (
@@ -514,7 +506,7 @@ export function WantedView() {
   useLanguage();
   const { underAge } = useAgeGate();
   const { user } = useCurrentUser();
-  const { origin, askDevice, asked, asking, canAskAgain, deviceNote, zip } = useDeclutterOrigin();
+  const { origin, askDevice, asked, asking, canAskAgain, deviceNote, zip, typed } = useShoppingOrigin();
   const mine = useQuery({ queryKey: ["declutter", "wanted"], queryFn: fetchMyWanted });
   // B67: a photo delete that failed on a bad connection is tried again on the next visit.
   const userId = user?.id;
@@ -587,14 +579,14 @@ export function WantedView() {
             {t("dsl.wh.mineNoneBody")} {t("dsl.wh.mineNoneExample")}
           </DeclutterEmptyCard>
         ) : (
-          <ul className="grid items-start gap-3 lg:grid-cols-2 xl:grid-cols-3" data-wanted-mine-list="">
+          <ul className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 lg:grid-cols-2 xl:grid-cols-3" data-wanted-mine-list="">
             {(mine.data ?? []).map((w) => <WantedRow key={w.id} post={w} userId={user?.id ?? null} onEdit={setEditing} />)}
           </ul>
         )}
       </section>
       {/* Q2267: other members' open posts near you that you can answer with one of your listings. */}
       {!noPostsYet && nearSection}
-      {user && (at || editing) && <WantedFormSheet key={editing?.id ?? "new"} open={posting || !!editing} editing={editing} at={at} userId={user.id} prefill={editing ? null : prefill} onClose={() => { setPosting(false); setEditing(null); }} where={wantedWhereWords(origin.status === "ready" ? origin.source : null)} />}
+      {user && (at || editing) && <WantedFormSheet key={editing?.id ?? "new"} open={posting || !!editing} editing={editing} at={at} userId={user.id} prefill={editing ? null : prefill} onClose={() => { setPosting(false); setEditing(null); }} where={typed ? t("dsl.wv.whereTyped", { place: zip ?? "" }) : wantedWhereWords(origin.status === "ready" ? origin.source : null)} />}
     </div>
   );
 }

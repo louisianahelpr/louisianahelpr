@@ -22,7 +22,7 @@ export function GuestFootRow({ at, to, label, pinned }: { at: "jobs" | "declutte
   const [asked, setAsked] = useState(false);
   const [open, setOpen] = useState(false);
   return (
-    <div data-guest-foot-row="" className={`flex shrink-0 items-center justify-between gap-4 border-t border-border/60 ${pinned ? "pt-1 pb-[max(0.5rem,var(--safe-area-bottom,0px))]" : "mt-6 pt-2"}`}>
+    <div data-guest-foot-row="" className={`flex shrink-0 flex-wrap items-center justify-between gap-x-4 border-t border-border/60 ${pinned ? "pt-1 pb-[max(0.5rem,var(--safe-area-bottom,0px))]" : "mt-6 pt-2"}`}>
       <Link to={to} data-guest-foot-add="" className={LINK}>{label}</Link>
       <InlineTextButton data-guest-foot-how="" aria-haspopup="dialog" aria-expanded={open} className={LINK}
         onPointerEnter={() => void loadSheet().catch(() => { /* the tap retries the load */ })}

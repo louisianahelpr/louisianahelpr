@@ -17,7 +17,7 @@
  * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |   const growsAlone = more && shown < AUTO_GROW_TO; |   const growsAlone = more;
  * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |       setShown(rows.length); |       setShown(GRID_PAGE);
  * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |       { root: scrollParent(el), rootMargin: `0px 0px ${GROW_AHEAD_PX}px 0px` }, |       { root: null },
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |           <DeclutterGrowingGrid className={fullGrid ? DECLUTTER_GRID_FULL : besideMap ? DECLUTTER_GRID_MAP : DECLUTTER_GRID} rows={gridRows} rowKey={(r) => r.item.id} |           <DeclutterGrowingGrid className={fullGrid ? DECLUTTER_GRID_FULL : besideMap ? DECLUTTER_GRID_MAP : DECLUTTER_GRID} rows={gridRows.slice(0, 0)} rowKey={(r) => r.item.id}
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx |           <DeclutterGrowingGrid className={gridClass} rows={gridRows} rowKey={(r) => r.item.id} |           <DeclutterGrowingGrid className={gridClass} rows={gridRows.slice(0, 0)} rowKey={(r) => r.item.id}
  * @mutate src/components/declutter/DeclutterFreeView.tsx |       {near.length > 0 && <DeclutterGrowingGrid className={DECLUTTER_GRID} testId="declutter-free-list" memoryKey="free-near" rows={near} | {near.length > 0 && <DeclutterGrowingGrid className={DECLUTTER_GRID} testId="declutter-free-list" memoryKey="free-near" rows={near.slice(0, 0)}
  * @mutate src/components/declutter/DeclutterFreeView.tsx | memoryKey="free-far" | memoryKey="free-near"
  * @mutate src/components/declutter/DeclutterGrowingGrid.tsx |   const address = `${pathname}${search}#${memoryKey}`; |   const address = `${pathname}${search}`;
@@ -120,7 +120,7 @@ describe("Declutter Browse grid grows a page at a time (owner 12-12, not a smoot
     expect(cards(container)).toBe(ROWS.length);
     expect(queryByText("That is everything")).not.toBeNull();
     const src = blankComments(readFileSync(resolve(ROOT, "src/components/declutter/DeclutterBrowseView.tsx"), "utf8"));
-    expect(src).toMatch(/whenAll=\{preview \? undefined : \(\s*<BrowseEndCard/);
+    expect(src).toMatch(/whenAll=\{preview \|\| restFailed \? undefined : \(\s*<BrowseEndCard/);
     expect(src.match(/<BrowseEndCard/g)).toHaveLength(1);
   });
 

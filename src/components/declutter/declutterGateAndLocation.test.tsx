@@ -292,7 +292,8 @@ describe("Declutter location ask", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Use my location" }));
     await screen.findByRole("alertdialog");
     act(() => __resolveRationale(false));
-    expect(await screen.findByText("Location permission declined")).toBeInTheDocument();
+    // In Filters, and over the items behind it (DBR-22: a phone said it nowhere but in Filters).
+    expect(await screen.findAllByText("Location permission declined")).toHaveLength(2);
     expect(screen.queryByRole("button", { name: "Use my location" })).toBeNull();
     // The notice must not still offer "Use your location" once that is gone.
     expect(screen.queryByText(/^Use your location/)).toBeNull();
@@ -470,7 +471,7 @@ describe("Declutter location ask", () => {
   };
 
   it("desktop website: Browse's count beside the tab, and search, Filters and the map toggle at the END of the tabs row; no search row, no Filters column; list | map", async () => {
-    // @mutate src/components/declutter/DeclutterBrowseView.tsx |         count: listLoading \|\| preview \|\| items.isError ? undefined : forSaleCount(rows), |         count: undefined,
+    // @mutate src/components/declutter/DeclutterBrowseView.tsx |         count: listLoading \|\| preview \|\| (items.isError && !restFailed) ? undefined : forSaleCount(rows), |         count: undefined,
     // @mutate src/components/declutter/DeclutterHomeView.tsx | end={<>{browse?.end}<SectionSettingsButton settings={DECLUTTER_SETTINGS} /></>} | end={<SectionSettingsButton settings={DECLUTTER_SETTINGS} />}
     // @mutate src/components/declutter/DeclutterBrowseView.tsx |     body = desktop && mapVisible ? ( |     body = false ? (
     // @mutate src/components/declutter/DeclutterBrowseView.tsx |       view={desktop \|\| !member ? undefined : { value: phoneView, set: setPhoneView }} |       view={{ value: phoneView, set: setPhoneView }}

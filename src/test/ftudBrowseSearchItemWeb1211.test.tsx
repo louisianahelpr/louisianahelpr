@@ -4,7 +4,7 @@
  * declutterItemPage, card alt (FTUD-284) in declutterUiAudit1109, the Wanted category filter (FTUD-246) in
  * declutterWantedReplies.
  *
- * @mutate src/components/declutter/DeclutterBrowseView.tsx |     const guestAlert = !member && q ? | const guestAlert = false && q ?
+ * @mutate src/components/declutter/DeclutterBrowseView.tsx |     const guestAlert = !member && q && canAlert ? | const guestAlert = false && canAlert ?
  * @mutate src/components/declutter/DeclutterHomeView.tsx | home={view === "free" ? "/declutter?free=1" : "/declutter"} | home="/declutter"
  * @mutate src/components/declutter/DeclutterBareIdRedirect.tsx |   if (LISTING_ID_RE.test(id)) return | if (false) return
  * @mutate vercel.json |       "source": "/declutter/item/:id([^/]+)", |       "source": "/declutter/item/:id([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})",
@@ -27,6 +27,8 @@ import { bareListingPath } from "@/components/declutter/DeclutterBareIdRedirect"
 import { FREE_SEARCH_PATH } from "@/components/declutter/DeclutterFreeView";
 import { browseStateFromParams, browseStateInParams } from "@/lib/declutter/browseFilters";
 
+import { guestAlertHref } from "@/lib/declutter/guestAlert";
+
 const read = (p: string) => readFileSync(resolve(p), "utf8");
 const ITEM = "3f2a1b0c-1111-4222-8333-444455556666";
 
@@ -39,15 +41,17 @@ describe("FTUD-244: search alerts say 'Alert me', and a guest gets the offer", (
   });
 
   it("a guest's alert link goes through sign-up and back to the same search", () => {
-    render(<MemoryRouter><GuestAlertLink to="/declutter?q=chair" /></MemoryRouter>);
+    render(<MemoryRouter><GuestAlertLink to={guestAlertHref(new URLSearchParams("q=chair"), null)} /></MemoryRouter>);
     const link = screen.getByRole("link", { name: "Get an alert when one is listed" });
-    expect(link.getAttribute("href")).toBe(`/signup?redirect=${encodeURIComponent("/declutter?q=chair")}`);
+    expect(link.getAttribute("href")).toBe(`/signup?reason=alert&redirect=${encodeURIComponent("/declutter?q=chair&alert=1")}`);
   });
 
   it("Browse shows it to guests under a search: in the empty state and in the end card", () => {
     const src = blankComments(read("src/components/declutter/DeclutterBrowseView.tsx"));
-    expect(src).toContain("const guestAlert = !member && q ? <GuestAlertLink");
-    expect(src.match(/\{guestAlert\}/g)?.length).toBeGreaterThan(1);
+    expect(src).toContain("const guestAlert = !member && q && canAlert ? <GuestAlertLink");
+    expect(src).toContain("guestAlert={guestAlert}"); // the empty state
+    expect(blankComments(read("src/components/declutter/DeclutterBrowseEmpty.tsx"))).toContain("{guestAlert}");
+    expect(src).toContain("{saveSearch(true)}{guestAlert}<WantedLink"); // the end card
   });
 });
 

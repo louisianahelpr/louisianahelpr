@@ -17,7 +17,7 @@ import AppPage from "@/components/AppPage";
 import { Button } from "@/components/ui/button";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
-import { useDeclutterOrigin } from "./useDeclutterOrigin";
+import { useShoppingOrigin } from "./useTypedPlace";
 import { seedItemFromBrowse, seedPhotosFromBrowse } from "./itemSeedFromBrowse";
 import { DeclutterItemSkeleton, DeclutterItemUnavailable, isItemId } from "./DeclutterSkeletons";
 import { fetchItem, fetchPhotos, fetchSoldItemCard, fetchWatching, photoPublicUrl } from "@/lib/declutter/api";
@@ -84,7 +84,7 @@ export default function ItemView({ itemId }: { itemId: string }) {
   // F260q (owner 11-11): the item page's own words from the dictionary (enDeclutter.ts / esDeclutter.ts).
   const { t } = useLanguage();
   // Miles from what we already know; this screen never asks for location.
-  const { origin: geo } = useDeclutterOrigin();
+  const { origin: geo } = useShoppingOrigin();
   // A link whose id is not an item id at all can never load one: say so at
   // once instead of asking the server (and showing a skeleton) first.
   const validId = isItemId(itemId);

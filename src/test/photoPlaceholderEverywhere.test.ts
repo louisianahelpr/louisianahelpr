@@ -11,7 +11,7 @@
  *
  * @mutate src/components/declutter/MovingSaleBanner.tsx | ) : (\n                  <PhotoPlaceholder icon={categoryIcon(it.category)} seed={it.category} className="h-full w-full" /> | ) : (\n                  null
  * DA-15: a photo shown only when there is one, in a tile with no placeholder under it, is the same blank box.
- * @mutate src/components/declutter/DeclutterMap.tsx |                 <PhotoPlaceholder icon={categoryIcon(selected.item.category)} seed={selected.item.category} className="absolute inset-0 h-full w-full" iconClassName="h-6 w-6" /> | <span />
+ * @mutate src/components/declutter/DeclutterMapItemLink.tsx |         <PhotoPlaceholder icon={categoryIcon(row.item.category)} seed={row.item.category} className="absolute inset-0 h-full w-full" iconClassName="h-6 w-6" /> | <span />
  * @mutate src/components/declutter/DeclutterManageListing.tsx |         <PhotoPlaceholder icon={categoryIcon(item.category)} seed={item.category} className="absolute inset-0 h-full w-full" iconClassName="h-6 w-6" /> | <span />
  * @mutate src/components/shops/ShopBrowseCard.tsx | <PhotoPlaceholder icon={shopGroupIcon(group)} seed={group} className="h-full w-full" /> | <span />
  * @mutate src/components/rentals/listings/RentBrowse.tsx | <PhotoPlaceholder icon={Home} seed={kind} className="h-full w-full" /> | <Home className="h-8 w-8" />

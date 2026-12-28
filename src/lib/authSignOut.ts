@@ -6,6 +6,7 @@ import { removePersistedClient } from "@/lib/queryPersister";
 import { clearSavedBunch, clearSavedSellOne } from "@/lib/declutter/bunchSaved";
 import { forgetHeldLinks } from "@/lib/linkSecrets";
 import { clearPlannerDevice } from "@/lib/giftPlannerDevice";
+import { setTypedPlace } from "@/lib/typedPlace";
 import { clearPendingSetupLink } from "@/lib/declutter/setupLinkPending";
 import { clearPersistedAuthToken } from "@/lib/persistedAuthToken";
 import { markIntentionalSignOut } from "@/lib/unexpectedSignOut";
@@ -311,6 +312,8 @@ export async function signOutWithPushCleanup(requested?: SignOutOptions) {
   // (security review of #4791). Synchronous, cannot throw.
   clearPlannerDevice();
   forgetHeldLinks(); // SEQ-01: a reset, confirm or unsubscribe link opened here. Cannot throw.
+  // The ZIP or town typed into Declutter this visit (DBR-04): never where the next person is. Cannot throw.
+  setTypedPlace(null);
   // In-memory first: synchronous, so it is done before anything can hang.
   try {
     queryClient.clear();

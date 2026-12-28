@@ -4,12 +4,13 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from "@/components/ui/sheet";
 import { Switch } from "@/components/ui/switch";
+import { useCloseOnBack } from "@/hooks/useCloseOnBack";
 import { report } from "@/lib/errorLogger";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enSearch";
 import "@/lib/i18n/enAccount";
-import { createSavedSearch, extrasAsColumns, fetchPaused, fetchSavedSearches, sameSearch, savedSearchSaveError, defaultName, filterWords, SECTION_LABEL, type SavedSearchSection, type SearchDraft } from "@/lib/savedSearches";
+import { alertDraft, createSavedSearch, extrasAsColumns, fetchPaused, fetchSavedSearches, sameSearch, savedSearchSaveError, defaultName, filterWords, SECTION_LABEL, type SavedSearchSection, type SearchDraft } from "@/lib/savedSearches";
 
 export const SAVED_SEARCHES_KEY = ["saved-searches"] as const;
 
@@ -41,6 +42,7 @@ export function SaveSearchSheet({
   const qc = useQueryClient();
   const { t } = useLanguage();
   const navigate = useNavigate();
+  useCloseOnBack(open, () => onOpenChange(false)); // DBR-07: Back closes the sheet, it never leaves the list
   const [section, setSection] = useState<SavedSearchSection>(draft.section);
   const [email, setEmail] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -54,7 +56,7 @@ export function SaveSearchSheet({
     }
   }, [open, draft.section]);
 
-  const d = { ...draft, section };
+  const d = alertDraft({ ...draft, section });
   const line = filterWords({ section, category: d.category, min_budget: d.minDollars, max_budget: d.maxDollars, radius_miles: d.radiusMiles, ...extrasAsColumns(section === "declutter" ? d.extras : null) }, !!d.query.trim());
   const choices = sections && sections.length > 1 ? sections : null;
 
@@ -66,9 +68,11 @@ export function SaveSearchSheet({
     // read (one cache). If it can't be read, the save goes ahead: a duplicate is better than a search never saved.
     const mine = await qc.fetchQuery({ queryKey: [...SAVED_SEARCHES_KEY, "list", userId], queryFn: () => fetchSavedSearches(userId) })
       .catch((err: unknown) => { report(err, { tags: { source: "SaveSearchSheet.sameSearch" } }); return null; });
-    if (mine?.some((s) => sameSearch(s, d))) {
+    const same = mine?.find((s) => sameSearch(s, d));
+    if (same) {
       setSaving(false);
-      toast(t("srch.ss.already"), { description: t("srch.ss.findIt"), action: toList });
+      // One saved with its alerts off is not an alert: say so, with the way to turn them on.
+      toast(t("srch.ss.already"), { description: t(same.notify_enabled ? "srch.ss.findIt" : "srch.ss.alreadyOff"), action: toList });
       onSaved?.(d);
       onOpenChange(false);
       return;

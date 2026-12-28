@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Bell, Check } from "lucide-react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { extrasAsColumns, fetchSavedSearches, sameSearch, updateSavedSearchFilters, type SavedSearchSection, type SearchDraft } from "@/lib/savedSearches";
+import { canAlertOn, extrasAsColumns, fetchSavedSearches, sameSearch, updateSavedSearchFilters, type SavedSearchSection, type SearchDraft } from "@/lib/savedSearches";
 import { mutationErrorMessage } from "@/lib/mutationResult";
 import { Button } from "@/components/ui/button";
 import { loadModule, untilReload } from "@/lib/loadModule";
@@ -21,12 +21,13 @@ const loadSheet = () => loadModule(() => import("./SaveSearchSheet"));
 const SaveSearchSheet = lazy(() => loadSheet().then((m) => (m ? { default: m.SaveSearchSheet } : untilReload())));
 
 /**
- * FTUD-244: a guest's search gets the alert offer too, through sign-up and back to this same search.
+ * FTUD-244: a guest's search gets the alert offer too, through sign-up and back to this same search. `to` is the
+ * sign-up address (guestAlertHref), which comes back with the alert to set (DBR-10).
  */
 export function GuestAlertLink({ to }: { to: string }) {
   const { t } = useLanguage();
   return (
-    <Link to={`/signup?redirect=${encodeURIComponent(to)}`} data-testid="guest-search-alert"
+    <Link to={to} data-testid="guest-search-alert"
       className="inline-flex items-center gap-1.5 rounded-full min-h-[44px] border border-border px-4 font-sans font-semibold text-ds-13"
       style={{ background: "hsl(var(--card))", color: "hsl(var(--ink-deep))" }}>
       <Bell className="w-4 h-4" aria-hidden />
@@ -79,7 +80,8 @@ export function SaveSearchButton({ draft, sections, userId, compact = false, edi
     },
     onError: (err) => toast.error(mutationErrorMessage(err, t("srch.updateFailed"))),
   });
-  if (!userId) return null;
+  // DBR-05: no alert that could never fire, or would fire for everything (a ZIP alone, an emoji).
+  if (!userId || !(sections ?? [draft.section]).some((section) => canAlertOn({ ...draft, section }))) return null;
   if (editing && !sameSearch(editing, { ...draft, section: (sections?.find((s) => s === editing.section) ?? draft.section) })) {
     return (
       <Button

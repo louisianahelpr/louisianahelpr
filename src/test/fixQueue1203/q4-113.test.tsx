@@ -188,7 +188,7 @@ describe("V-222: the empty Wanted lists are not dead ends", () => {
   it("V-222 an example in Your requests and a way to what is for sale under the neighbors' list", async () => {
     const { container } = open();
     const empty = await waitFor(() => { const e = container.querySelector("[data-wanted-mine-empty]"); if (!e) throw new Error("no empty"); return e; });
-    expect(empty.textContent).toContain("Like \"a kids' bike, under $40, Lafayette area\"");
+    expect(empty.textContent).toContain("Like \"kids bike\" or \"small desk\".");
     const link = await waitFor(() => { const l = container.querySelector("[data-wanted-browse-link]"); if (!l) throw new Error("no link"); return l; });
     expect(link.textContent).toBe("Meanwhile, browse what's for sale →");
     expect(link.getAttribute("href")).toBe("/declutter");

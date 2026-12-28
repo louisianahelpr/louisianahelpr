@@ -16,7 +16,8 @@
  *   notification logs) until the persisted entries expire.
  */
 import { MutationCache, QueryCache, QueryClient, onlineManager } from "@tanstack/react-query";
-import { ensureConnectivityStarted, isConfirmedOffline, subscribeConnectivity, getConnectivity } from "./connectivity";
+import { ensureConnectivityStarted, isConfirmedOffline, onReconnect, subscribeConnectivity, getConnectivity } from "./connectivity";
+import { askServerNow, onServerBack } from "./serverTrouble";
 import { isNativePlatform } from "./nativeInit";
 import { report } from "./errorLogger";
 import { currentScreen } from "./currentScreen";
@@ -245,6 +246,16 @@ export const queryClient = new QueryClient({
     },
   },
 });
+
+// BDQ-04: the server answers again after trouble. What failed on this screen is read once more by itself, spread over a
+// moment so every open phone does not ask in the same second.
+onServerBack(() => {
+  setTimeout(() => {
+    void queryClient.refetchQueries({ type: "active", predicate: (q) => q.state.status === "error" });
+  }, Math.random() * 1_500);
+});
+// The connection came back (connectivity.ts confirmed it): a wait begun while offline is over too.
+onReconnect(askServerNow);
 
 // Declutter order and money reads: read again on every open and return, never shown stale without a cue
 // (deep audit #17; src/lib/declutter/orderFreshness.ts).

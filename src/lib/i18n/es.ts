@@ -557,6 +557,8 @@ export const es: Record<MsgKey, string> = {
   "core.errStateTitle": "No pudimos cargar esto.",
   "core.errStateOffline": "Está sin conexión. Esto se vuelve a cargar en cuanto se conecte.",
   "core.errStateOfflineNoRetry": "Está sin conexión. Conéctese para cargar esto.",
+  "core.serverDownTitle": "No podemos conectar con el servidor",
+  "core.serverDownBody": "El problema es nuestro. Esta página se abre sola cuando volvamos, o puede intentar de nuevo ahora.",
   "core.photoTake": "Tomar una foto",
   "core.photoTakeAnother": "Tomar otra",
 

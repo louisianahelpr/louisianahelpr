@@ -7,7 +7,7 @@ import { useAuthReady } from "@/hooks/useAuthReady";
 import { sectionItems } from "@/components/mobileNav/mobileNavHelpers";
 import { useOpenToEveryoneAnswer } from "@/components/landing/useSectionsOpen";
 import { SECTIONS, type SectionKey } from "@/components/sections/sectionsConfig";
-import { featureSwitchSettled } from "@/lib/featureSwitchQuery";
+import { featureSwitchMissed, featureSwitchSettled } from "@/lib/featureSwitchQuery";
 import { launchedSections, rememberLaunchedSections } from "./launchedSections";
 import { hideUnopenedInApp, sectionListedHere } from "@/lib/hideUnopenedInApp";
 
@@ -39,10 +39,17 @@ export function useSectionTabs() {
   const live = { declutter, shops, rentals } as const;
   const mayBePreview = (Object.keys(live) as (keyof typeof live)[]).some((f) => live[f] && !OPEN_FOR_THOSE_WHO_HAVE_IT.has(f));
   const openToEveryone = useOpenToEveryoneAnswer(mayBePreview || guest);
-  // Declutter only: it is the one section with guest pages (BUY-16's DeclutterGuestGate).
-  const on = { declutter: declutter || (guest && !!openToEveryone?.has("declutter")), shops, rentals } as const;
   // SHO-005: a section this device saw launched is listed while its two answers are out, as Declutter always is.
   const qc = useContext(QueryClientContext);
+  // BDQ-03: a switch read that failed is not a "no". A section that was open stays open, and Declutter (open to everyone)
+  // is never called "opening soon" because the server did not answer: its page then says the server can't be reached.
+  const missed = (f: string) => (user && qc ? featureSwitchMissed(qc, f, user.id) : null);
+  // Declutter only: it is the one section with guest pages (BUY-16's DeclutterGuestGate).
+  const on = {
+    declutter: declutter || missed("declutter") !== null || (guest && !!openToEveryone?.has("declutter")),
+    shops: shops || missed("shops") === "was-on",
+    rentals: rentals || missed("rentals") === "was-on",
+  } as const;
   const remembered = launchedSections();
   const answered = (f: string) => !user || !qc || featureSwitchSettled(qc, f, user.id);
   const gone = [...remembered].filter((f) => answered(f) && !!user && !live[f as keyof typeof live]).join(",");
@@ -58,7 +65,8 @@ export function useSectionTabs() {
     // everyone, stays listed while its switch read is out, so its tab never pops in late.
     const unlaunched = !OPEN_FOR_THOSE_WHO_HAVE_IT.has(s.feature) && !(openToEveryone ?? remembered).has(s.feature);
     const standing = OPEN_FOR_THOSE_WHO_HAVE_IT.has(s.feature) || (!answered(s.feature) && remembered.has(s.feature));
-    return { ...s, on: on[s.feature], preview, listed: sectionListedHere({ on: on[s.feature] || standing, preview: unlaunched }) };
+    // `asked`: the switch has a real answer, so an off section may be called "opening soon" (BDQ-03).
+    return { ...s, on: on[s.feature], asked: answered(s.feature), preview, listed: sectionListedHere({ on: on[s.feature] || standing, preview: unlaunched }) };
   });
 }
 

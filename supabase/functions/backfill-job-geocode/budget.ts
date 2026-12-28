@@ -23,6 +23,37 @@ const RUN_OVERHEAD_MS = 10_000;
 /** Worst-case run length: the last lookup starts just inside the budget. */
 export const worstCaseRunMs = () => RUN_BUDGET_MS + NOMINATIM_ATTEMPT_MS + RUN_OVERHEAD_MS;
 
+/** A job posted this recently is looked up on every run; an older one, already tried many times, once every 4 hours
+ *  unless it is due soon. */
+const NEW_JOB_MS = 24 * 3_600_000;
+/** The run at :16 of every fourth hour (UTC) also takes the older ones; the cron runs at :16 and :46. */
+const isFullRun = (now: number) => new Date(now).getUTCHours() % 4 === 0 && new Date(now).getUTCMinutes() < 20;
+
+type WaitingJob = { created_at: string; date_needed?: string | null; start_time?: string | null };
+
+/** Louisiana's clock as "2026-12-28 14:05:00", the form a job's own date and time have, so the two compare as text. */
+const centralClock = (at: number) => new Date(at).toLocaleString("sv-SE", { timeZone: "America/Chicago" });
+
+/** Starts within 24 hours, or started in the last 24: its Helpr's arrival check needs the place now, whatever its age. */
+function isDueSoon(j: WaitingJob, now: number): boolean {
+  if (!j.date_needed) return false;
+  // No time given means some time that day.
+  return `${j.date_needed} ${j.start_time ?? "00:00:00"}` <= centralClock(now + NEW_JOB_MS)
+    && `${j.date_needed} ${j.start_time ?? "23:59:59"}` >= centralClock(now - NEW_JOB_MS);
+}
+
+/**
+ * Which of the waiting jobs this run looks up (BDQ-10): the ones due soon, then newest first. A new job is on the map
+ * within 30 minutes, and an address that can never be found is not asked for 48 times a day.
+ */
+export function jobsForThisRun<T extends WaitingJob>(jobs: T[], now: number): T[] {
+  const full = isFullRun(now);
+  const due = new Set(jobs.filter((j) => isDueSoon(j, now)));
+  return jobs
+    .filter((j) => full || due.has(j) || now - Date.parse(j.created_at) < NEW_JOB_MS)
+    .sort((a, b) => Number(due.has(b)) - Number(due.has(a)) || Date.parse(b.created_at) - Date.parse(a.created_at));
+}
+
 /** Whether another lookup (plus its fair-use sleep) may start at `now`. */
 export function mayStartLookup(startedAt: number, now: number): boolean {
   return now - startedAt < RUN_BUDGET_MS;

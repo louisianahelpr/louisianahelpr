@@ -125,7 +125,7 @@ export function useHomeSummary(user: SupaUser | null) {
   // Q2812: the LEAN posted core (only the posted jobs Home can act on), never every job the member ever posted.
   const posted = useActivityData(user, "posted", { lean: true });
   const applied = useActivityData(user, "applied", { lean: true });
-  const { on: declutterOn, settled: declutterSettled } = useFeatureStatus("declutter");
+  const { on: declutterOn, settled: declutterSettled, failed: declutterFailed } = useFeatureStatus("declutter");
   const homesOn = useFeature("rentals");
   const uid = user?.id ?? "";
   const declutter = useQuery({ queryKey: ["declutter", "mine", uid], queryFn: () => declutterApi().then((m) => (m ? m.fetchMyItems(uid) : untilReload())), enabled: !!uid && declutterOn });
@@ -193,7 +193,9 @@ export function useHomeSummary(user: SupaUser | null) {
     }, now);
     const thisWeek = upcoming.filter((c) => c.at < now + 7 * DAY).length;
     // A failed read is not "nothing booked" (spec v2 §1.5): Home says it could not load instead.
-    const upcomingFailed = offlineUnread || posted.loadError || applied.loadError || cart.isError || bookings.isError || orders.isError || shopOrders.isError;
+    const upcomingFailed = offlineUnread || posted.loadError || applied.loadError || cart.isError || bookings.isError || orders.isError || shopOrders.isError || !!declutterFailed;
+    // BDQ-03: a read still on its way is not "nothing scheduled yet" either.
+    const upcomingPending = !!(posted.loading || applied.loading || cart.isLoading || bookings.isLoading || orders.isLoading || shopOrders.isLoading);
 
     const items = declutter.data ?? [];
     const myOrders = (orders.data ?? []).filter((o) => o.status === "held" || o.status === "accepted");
@@ -230,6 +232,7 @@ export function useHomeSummary(user: SupaUser | null) {
       /** V-080: how many dated rows were left out of Coming up because Needs you lists them (empty line: "Nothing else"). */
       upcomingInNeedsYou: agenda.inNeedsYou,
       upcomingFailed,
+      upcomingPending,
       // JA-36 (audit 11-01): a booked job is live (on the way, under way) but not in Coming up: the empty line says
       // "Nothing else booked", never "Nothing booked yet" under that very job.
       hasBookedJob: hasBookedJob(pj, aa),
@@ -284,5 +287,5 @@ export function useHomeSummary(user: SupaUser | null) {
         homes: countLine([[props.length, wordInLang("home.c.property", "property"), wordInLang("home.c.properties", "properties")]]),
       },
     };
-  }, [posted.postedJobs, posted.pendingApplicantCounts, posted.helperNames, posted.loading, posted.loadError, applied.appliedApps, applied.loading, applied.loadError, declutter.data, declutter.isLoading, declutterSettled, orders.data, orders.isError, todos, todosLoading, homes.data, declutterOn, cart.data, cart.isError, bookings.data, bookings.isError, shopOrders.data, shopOrders.isError, jobsNear.data, jobsNear.isError, declutterNear.data, declutterNear.isError, continueDays, derive, wordsKey, offlineUnread]);
+  }, [posted.postedJobs, posted.pendingApplicantCounts, posted.helperNames, posted.loading, posted.loadError, applied.appliedApps, applied.loading, applied.loadError, declutter.data, declutter.isLoading, declutterSettled, declutterFailed, orders.data, orders.isError, orders.isLoading, todos, todosLoading, homes.data, declutterOn, cart.data, cart.isError, cart.isLoading, bookings.data, bookings.isError, bookings.isLoading, shopOrders.data, shopOrders.isError, shopOrders.isLoading, jobsNear.data, jobsNear.isError, declutterNear.data, declutterNear.isError, continueDays, derive, wordsKey, offlineUnread]);
 }

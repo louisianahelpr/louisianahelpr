@@ -274,6 +274,7 @@ const ALLOWED: Record<string, string> = {
   declutter_on_my_way: "logic: the \"and N more\" count of one order's own lines in one notice",
   sweep_cron_startup_failures: OPS,
   sweep_dead_crons: OPS,
+  sweep_server_restart: OPS, // BDQ-01 (20261228121439): when the database last ran a job, and how many restarts today
   sweep_no_show_alerts: SPOTS,
   sweep_quote_alerts: OPS,
   sweep_silent_cron_failures: OPS,

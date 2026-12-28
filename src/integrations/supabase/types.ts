@@ -22740,7 +22740,14 @@ export type Database = {
       }
       db_saturation_problems: { Args: { p: Json }; Returns: string[] }
       db_saturation_thresholds: { Args: never; Returns: Json }
+      declutter_outage_grace: { Args: never; Returns: number }
+      recent_outage: { Args: never; Returns: { back_at: string; down_from: string }[] }
+      sweep_server_restart: { Args: never; Returns: Json }
       decline_job_offer: { Args: { p_application_id: string }; Returns: Json }
+      defer_email: {
+        Args: { message_id: number; queue_name: string; refused: boolean }
+        Returns: number
+      }
       delete_email: {
         Args: { message_id: number; queue_name: string }
         Returns: boolean
@@ -22809,6 +22816,14 @@ export type Database = {
           p_user_id: string
         }
         Returns: Json
+      }
+      email_queue_rule: {
+        Args: { p_enqueued_at: string; p_message: Json; p_queue: string }
+        Returns: {
+          good_until: string
+          importance: number
+          lapse: string
+        }[]
       }
       enqueue_email: {
         Args: { payload: Json; queue_name: string }
@@ -24130,6 +24145,7 @@ export type Database = {
         Args: { p_user_ids: string[] }
         Returns: string[]
       }
+      note_email_queue_waiting: { Args: never; Returns: Json }
       note_failed_fee_transfer: {
         Args: { p_kind: string; p_reason: string; p_row: string; p_transfer: string }
         Returns: string
@@ -24524,6 +24540,9 @@ export type Database = {
       read_email_batch: {
         Args: { batch_size: number; queue_name: string; vt: number }
         Returns: {
+          enqueued_at: string
+          good_until: string
+          lapse: string
           message: Json
           msg_id: number
           read_ct: number
@@ -26852,6 +26871,7 @@ export type Database = {
         Args: { p_reason: string; p_reported_type: string }
         Returns: string
       }
+      wake_waiting_emails: { Args: never; Returns: number }
       win_back_recipients: {
         Args: { p_limit?: number }
         Returns: {

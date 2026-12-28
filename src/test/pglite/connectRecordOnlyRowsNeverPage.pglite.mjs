@@ -40,8 +40,11 @@ CREATE FUNCTION public.ops_alert_record(p_kind text, p_source text, p_title text
 const MIGRATION = "20261103203658_connect_record_only_rows_never_page.sql";
 // Q2794: the predicate's newest definition adds the money-history stale-clear branch.
 const PREDICATE_MIGRATION = "20261115040732_stale_clear_pages_only_with_money_history.sql";
-const fns = ["error_log_is_record_only", "notify_slack_on_error_log", "ops_alert_ledger_from_error_log"].map((n) => ({ n, ...newestFunction(n) }));
-for (const f of fns) check(`the newest ${f.n} is its migration's`, f.file === (f.n === "error_log_is_record_only" ? PREDICATE_MIGRATION : MIGRATION), f.file);
+// BDQ-09 (2026-12-28) restated the Slack trigger: test rows are left out of the hourly count too.
+const SLACK_MIGRATION = "20261228121441_test_alerts_never_mute_a_real_one.sql";
+const FILES = { error_log_is_record_only: PREDICATE_MIGRATION, notify_slack_on_error_log: SLACK_MIGRATION, ops_alert_ledger_from_error_log: MIGRATION };
+const fns = Object.keys(FILES).map((n) => ({ n, ...newestFunction(n) }));
+for (const f of fns) check(`the newest ${f.n} is its migration's`, f.file === FILES[f.n], f.file);
 for (let i = 0; i < 3; i++) {
   for (const f of fns) {
     let sql = f.stmt;

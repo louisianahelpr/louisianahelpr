@@ -74,6 +74,7 @@ CREATE FUNCTION public.log_cron_defect(text, text, text, jsonb) RETURNS void LAN
 for (const name of ["confirm_ask_waking_time", "confirm_ask_is_due"]) await db.exec(newestFunction(name).stmt);
 
 const SWEEPS = ["sweep_dayof_confirm_reminders", "sweep_no_show_alerts", "sweep_backout_notice_reminders", "sweep_release_last_chance", "sweep_confirm_reminders_and_repost"];
+await db.exec(newestFunction("recent_outage").stmt); // BDQ-06: no scheduler here, so it answers nothing
 for (const name of SWEEPS) {
   const { file, stmt } = newestFunction(name);
   const fixed = onFixedClock(stmt);

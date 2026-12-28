@@ -6,8 +6,9 @@
 // no RPC with side effects. The ONLY Stripe calls are
 // reads: `paymentIntents.retrieve` (docs/OPEN.md Q50: the DB's word that a
 // cancelled job's money went back is checked against Stripe's own), the fee
-// transfer reads, and for Shops (_shared/shopReconcile.ts, SHO-518) also
-// `transfers.retrieve` and `refunds.retrieve` — never a create,
+// transfer reads, and for Shops (_shared/shopReconcile.ts, SHO-518) and
+// Declutter (_shared/declutterReconcile.ts, BDQ-07) also `transfers.retrieve`,
+// `refunds.retrieve` and `checkout.sessions.retrieve` — never a create,
 // capture, cancel or refund. If a future edit adds a write to
 // this file, that edit is wrong: a reconciler that repairs its own findings
 // can no longer be trusted to report them, and an automated money-mutator is
@@ -64,6 +65,7 @@ import { setupFeeKeptCents } from "../_shared/posterFees.ts";
 import { checkoutChargeTaxCents, jobSiteTaxableCents, posterCancelKeptFeeCents, taxOnKeptCents } from "../_shared/refundAmount.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { reconcileShops } from "../_shared/shopReconcile.ts";
+import { reconcileDeclutter } from "../_shared/declutterReconcile.ts";
 import { checkIdentityHold, loadJobPayoutHolds, loadPayoutHolds } from "../_shared/payoutHold.ts";
 
 /** Offending ids reported per check. A bad day must not emit a 10MB payload. */
@@ -312,6 +314,14 @@ serve(async (req) => {
         "A Shops refund is marked sent, but its Stripe refund is missing, failed, or is for a different amount."),
       shopPayoutMissing: new Check("shop_handed_over_without_payout", "warning",
         "A Shops order was handed over more than 48 hours ago and has no payout row, so the shop will never be paid."),
+      declutterChargeMismatch: new Check("declutter_charge_disagrees_with_stripe", "warning",
+        "A Declutter order, raised delivery pay or Bump is recorded as paid, but Stripe has no succeeded charge for that amount."),
+      declutterPayoutMismatch: new Check("declutter_payout_disagrees_with_stripe", "warning",
+        "A Declutter payout (seller, manager's share or delivery Helpr) is marked sent, but its Stripe transfer is missing or is for a different amount."),
+      declutterRefundMismatch: new Check("declutter_refund_disagrees_with_stripe", "warning",
+        "A Declutter refund is marked sent, but its Stripe refund is missing, failed, or is for a different amount."),
+      declutterPayoutMissing: new Check("declutter_handed_over_without_payout", "warning",
+        "A Declutter sale was handed over more than 48 hours ago and has no payout row, so the seller will never be paid."),
       // Q2173: take_helpr_fault_fee books a deduction before the transfer, and
       // restore_helpr_fault_fee only runs on a payout's in-run exits. A Quick
       // Refund after an unclear Stripe failure, a stuck claim on a job later
@@ -2581,6 +2591,19 @@ serve(async (req) => {
     notes.push(...shops.notes);
     caps.push(...shops.caps);
 
+    // ── Declutter (BDQ-07) ───────────────────────────────────────────────────
+    const declutter = await reconcileDeclutter(
+      admin,
+      shopStripeKey ? new Stripe(shopStripeKey, { apiVersion: "2025-08-27.basil" }) : null,
+      { includeSeed, nowMs: Date.now() },
+    );
+    for (const h of declutter.chargeMismatch) checks.declutterChargeMismatch.add(h);
+    for (const h of declutter.payoutMismatch) checks.declutterPayoutMismatch.add(h);
+    for (const h of declutter.refundMismatch) checks.declutterRefundMismatch.add(h);
+    for (const h of declutter.payoutMissing) checks.declutterPayoutMissing.add(h);
+    notes.push(...declutter.notes);
+    caps.push(...declutter.caps);
+
     // ── Emit ─────────────────────────────────────────────────────────────────
     //
     // A NON-2xx STATUS FROM THIS FUNCTION IS BY DESIGN, NOT A CRASH.
@@ -2623,6 +2646,8 @@ serve(async (req) => {
       if ((hit as { shop_order_id?: unknown } | null)?.shop_order_id != null) {
         return (hit as { is_seed?: unknown }).is_seed === true;
       }
+      // A Declutter hit carries its own row's (BDQ-07).
+      if ((hit as { declutter_row_id?: unknown } | null)?.declutter_row_id != null) return (hit as { is_seed?: boolean }).is_seed === true;
       const id = (hit as { job_id?: unknown } | null)?.job_id;
       return typeof id === "string" && seedJobIds.has(id);
     };
@@ -2670,6 +2695,7 @@ serve(async (req) => {
         stripe_test_id_orphans: stripeTestIdOrphans,
         settled_jobs_with_payment_intent: settledWithPi.length,
         shops: shops.scanned,
+        declutter: declutter.scanned,
       },
       checks_run: Object.values(checks).map((c) => c.name),
       findings,

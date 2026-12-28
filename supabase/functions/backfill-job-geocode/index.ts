@@ -21,7 +21,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.99.0";
 import { cronError, cronResult, defectTracker } from "../_shared/cron-result.ts";
 import { serve } from "../_shared/buildStamp.ts";
 import { boundedFetch } from "../_shared/boundedFetch.ts";
-import { mayStartLookup, NOMINATIM_ATTEMPT_MS, NOMINATIM_DELAY_MS } from "./budget.ts";
+import { jobsForThisRun, mayStartLookup, NOMINATIM_ATTEMPT_MS, NOMINATIM_DELAY_MS } from "./budget.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -33,10 +33,8 @@ const corsHeaders = {
 const MAX_JOBS_PER_RUN = 30;
 // Open (the browse map) and booked (the Helpr's 500 ft arrival check, Q1499).
 const GEOCODE_STATUSES = ["open", "accepted", "in_progress"];
-// Pulled in full, shuffled, then trimmed to MAX_JOBS_PER_RUN — see the
-// shuffle comment below for why. Bounded well above MAX_JOBS_PER_RUN so
-// the shuffle has enough of the queue to draw from without turning this
-// into an unbounded select.
+// Read newest first, then trimmed to the jobs due this run. Bounded well
+// above MAX_JOBS_PER_RUN without turning this into an unbounded select.
 const CANDIDATE_POOL_SIZE = 200;
 // Lookup timeout, fair-use delay and the run's time budget: ./budget.ts.
 
@@ -102,28 +100,23 @@ serve(async (req) => {
 
     const { data: candidates, error: fetchError } = await supabase
       .from("jobs")
-      .select("id, location")
+      .select("id, location, created_at, date_needed, start_time")
       .in("status", GEOCODE_STATUSES)
+      // BDQ-10: never a test job. 116 of them, with made-up addresses, sat in this queue on 2026-12-28 and took every
+      // turn, so a real job would have waited about a day.
+      .eq("is_seed", false)
       .is("latitude", null)
       .is("longitude", null)
       .not("location", "is", null)
-      .order("created_at", { ascending: true })
+      .order("created_at", { ascending: false })
       .limit(CANDIDATE_POOL_SIZE);
 
     if (fetchError) throw fetchError;
 
-    // Shuffle before slicing to MAX_JOBS_PER_RUN. There's no attempt
-    // counter on `jobs`, so a permanently-ungeocodable address (typo, PO
-    // box) can't be told apart from one that just hasn't been tried yet —
-    // an oldest-first order would let a handful of bad addresses occupy
-    // every run's batch forever and starve the rest of the queue.
-    // Shuffling spreads that cost across runs instead of concentrating it.
+    // Jobs due soon, then newest first, and an address that keeps failing only every 4 hours (budget.ts jobsForThisRun): there is no
+    // attempt counter on `jobs`, so a job's age stands in for one, and a bad address can never hold up a new job.
     const pool = candidates || [];
-    for (let i = pool.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [pool[i], pool[j]] = [pool[j], pool[i]];
-    }
-    const batch = pool.slice(0, MAX_JOBS_PER_RUN);
+    const batch = jobsForThisRun(pool, startedAt).slice(0, MAX_JOBS_PER_RUN);
 
     const defects = defectTracker();
     let geocoded = 0;

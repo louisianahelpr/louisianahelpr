@@ -10,6 +10,7 @@ import { takeHomeOwnPagePrefetch } from "./homeDashboard/homePrefetchTake";
 import { TourReplayHost } from "@/components/tour/tourReplayOnDemand";
 import { useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { Search } from "lucide-react";
 import { SEARCH_ICON_BUTTON_CLASS } from "@/components/ui/SearchIconButton";
@@ -161,8 +162,8 @@ function HomeDashboardScreen() {
   const live = useSectionTabs();
   // Owner 2026-11-17: an unlaunched section (Shops, Homes for a tester) gets no chip either, the same `listed` answer.
   const isLive = (s: (typeof visible)[number]) => s.feature === null || (!!live.find((tab) => tab.path === s.path)?.on && live.find((tab) => tab.path === s.path)?.listed !== false);
-  // M8 (owner 11-16): a closed section is not listed, so it is not named in the "opening soon" line either.
-  const soonLine = openingSoonLine(visible.filter((s) => !isLive(s) && live.find((tab) => tab.path === s.path)?.listed !== false).map(sectionLabel), { and: t("home.and"), one: t("home.soonOne"), many: t("home.soonMany") });
+  // M8 (owner 11-16): a closed section is not listed, so it is not named in the "opening soon" line either; nor is one whose switch has no answer yet (BDQ-03).
+  const soonLine = openingSoonLine(visible.filter((s) => !isLive(s) && live.find((tab) => tab.path === s.path)?.listed !== false && live.find((tab) => tab.path === s.path)?.asked !== false).map(sectionLabel), { and: t("home.and"), one: t("home.soonOne"), many: t("home.soonMany") });
   const isWebDesktop = useIsWebDesktop();
   // Plain state, never stored: a remount (load, coming back) starts collapsed.
   const [todoOpen, setTodoOpen] = useState(false);
@@ -446,7 +447,7 @@ function HomeDashboardScreen() {
               </Suspense>
             ) : welcome && summary.upcoming.length === 0 ? null : (
             <GroupSection title={t("home.comingUp")}>
-              {summary.upcoming.length === 0 ? (
+              {summary.upcoming.length === 0 && summary.upcomingPending ? <div aria-hidden data-coming-up-wait="" className="px-4 py-4 min-h-28"><Skeleton className="h-5 w-48" /></div> : summary.upcoming.length === 0 ? (
                 // Owner polish 11-20: the empty agenda offers Post a job and Find work (ComingUpCta).
                 <div className="px-4 py-4 flex flex-col gap-3">
                   <p data-testid="coming-up-empty" className="text-ds-14 text-muted-foreground">{summary.hasBookedJob || summary.upcomingInNeedsYou > 0 ? t("home.nothingElse") : t("home.nothingYet")}</p>

@@ -138,7 +138,7 @@ describe("no test or seed recipient reaches Resend (Q840)", () => {
     const gate = code.search(/\bisTestRecipient\(/);
     expect(gate).toBeGreaterThan(0);
     expect(gate, "suppress check precedes the TTL branch").toBeLessThan(code.indexOf("ttlMinutes[queue] * 60"));
-    expect(gate, "suppress check precedes the max-retry branch").toBeLessThan(code.indexOf("msg.read_ct > MAX_RETRIES"));
+    expect(gate, "suppress check precedes the refusal branch").toBeLessThan(code.indexOf("(tries ?? msg.read_ct) < MAX_REFUSALS"));
     const catchAt = code.indexOf("} catch (error) {", code.search(/\bsendWithResend\(/));
     expect(code.indexOf("'TestRecipientRefusedError'", catchAt), "refusal handled as permanent").toBeGreaterThan(catchAt);
   });

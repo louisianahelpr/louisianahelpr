@@ -9,7 +9,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { definitelyGuest } from "@/lib/persistedAuthToken";
 import { useOnlineStatus } from "@/lib/useOnlineStatus";
-import { featureSwitchSettled } from "@/lib/featureSwitchQuery";
+import { FEATURE_SWITCH_PREFIX, featureSwitchMissed, featureSwitchSettled } from "@/lib/featureSwitchQuery";
 import { DeclutterGuestGate } from "./DeclutterGuest";
 import { fetchHasAgreedSales, type DeclutterStatus, type DeliverySize } from "@/lib/declutter/api";
 import { lazy, Suspense, type ReactNode } from "react";
@@ -22,6 +22,8 @@ import "@/lib/i18n/enDeclutter";
 // Drawn only when Declutter is not open to this member (rare since it opened to everyone, 10-30), so the Not found page
 // loads on its own and never rides every Declutter page's first load (/declutter/item's critical-path budget, 11-14).
 const NotFound = lazy(() => loadModule(() => import("@/pages/info/NotFound")).then((m) => m ?? untilReload()));
+// Drawn only while the server cannot be reached, so it loads on its own too.
+const DeclutterServerDown = lazy(() => loadModule(() => import("./DeclutterServerDown")).then((m) => m ?? untilReload()));
 
 /** The gate's own offline card: drawn only with no signal and nothing kept, so it loads on its own too. */
 const DeclutterOffline = lazy(() => loadModule(() => import("./DeclutterOffline")).then((m) => m ?? untilReload()));
@@ -116,20 +118,25 @@ export function DeclutterGate({ children, skeleton: bones, agreedSales }: { chil
   const { user, isReady } = useAuthReady();
   const qc = useQueryClient();
   const settled = isReady && (!user || featureSwitchSettled(qc, "declutter", user.id));
+  // BDQ-03: a switch read that failed is not a "no". It threw a member off the page they were on and onto "Page not found".
+  const missed = isReady && user ? featureSwitchMissed(qc, "declutter", user.id) : null;
   // Row 62 (B44): with the switch off, a member with a sale in flight still
   // gets `agreedSales` (the cart and their sales) to finish it.
   const agreed = useQuery({
     queryKey: ["declutter", "has-agreed-sales", user?.id ?? null],
-    enabled: !!agreedSales && settled && !enabled && !!user,
+    enabled: !!agreedSales && settled && !enabled && !!user && !missed,
     queryFn: fetchHasAgreedSales,
   });
-  if (enabled) return <>{children}</>;
+  if (enabled || missed === "was-on") return <>{children}</>;
   // Q2705: a provable guest (no stored session, readable storage) does not wait for auth to settle (the Supabase chunk
   // and its session read, ~2.3 s on Slow 4G): the guest gate starts at once, on the entry's own answer.
   if (!isReady && !definitelyGuest()) return <>{skeleton}</>;
   // BUY-16: a guest reads Declutter while it is open to everyone; otherwise the login wall, as before.
   if (!user) return <DeclutterGuestGate skeleton={skeleton}>{children}</DeclutterGuestGate>;
   if (!settled) return <>{skeleton}</>;
+  // With no signal the skeleton is the offline card (IPH-11): the phone is what is away, not the server.
+  if (missed && !online) return <>{skeleton}</>;
+  if (missed) return <Suspense fallback={skeleton}><DeclutterServerDown onRetry={() => void qc.refetchQueries({ queryKey: [FEATURE_SWITCH_PREFIX] })} /></Suspense>;
   if (agreedSales && user) {
     if (agreed.isLoading) return <>{skeleton}</>;
     if (agreed.data === true) return <>{agreedSales}</>;

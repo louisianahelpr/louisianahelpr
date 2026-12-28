@@ -12,9 +12,9 @@
  * a member with no money history); untagged, true, or client-written still pages.
  * Edge: src/test/edge/stripeConnectStaleClearMoneyHistory.test.ts.
  *
- * @mutate supabase/migrations/20261103203658_connect_record_only_rows_never_page.sql |   IF public.error_log_is_record_only(NEW.tags) THEN\n    RETURN NEW;\n  END IF; |
+ * @mutate supabase/migrations/20261228121441_test_alerts_never_mute_a_real_one.sql |   IF public.error_log_is_record_only(NEW.tags) THEN\n    RETURN NEW;\n  END IF; |
  * @mutate supabase/migrations/20261103203658_connect_record_only_rows_never_page.sql |   IF public.error_log_is_record_only(v_tags) THEN\n    RETURN NULL;\n  END IF; |
- * @mutate supabase/migrations/20261103203658_connect_record_only_rows_never_page.sql |     AND NOT public.error_log_is_record_only(e.tags)\n | \n
+ * @mutate supabase/migrations/20261228121441_test_alerts_never_mute_a_real_one.sql |     AND NOT public.error_log_is_record_only(e.tags)\n | \n
  * @mutate supabase/migrations/20261115040732_stale_clear_pages_only_with_money_history.sql |      AND coalesce(p_tags ->> 'origin', '') = 'server'\n | \n
  * @mutate supabase/migrations/20261115040732_stale_clear_pages_only_with_money_history.sql | IN ('connect-reset', 'connect-dead-account-close')); | IN ('connect-reset'));
  * @mutate supabase/migrations/20261115040732_stale_clear_pages_only_with_money_history.sql |        (coalesce(p_tags ->> 'kind', '') = 'stale-clear' AND coalesce(p_tags ->> 'money_history', '') = 'false') |        (coalesce(p_tags ->> 'kind', '') = 'stale-clear')
@@ -61,7 +61,7 @@ describe("Q2368: record-only connect rows never page and never open a ledger ite
 
   it("the newest Slack trigger returns before posting and leaves them out of its throttle", () => {
     const { file, sql } = body("notify_slack_on_error_log");
-    expect(file).toMatch(/20261103203658/);
+    expect(file).toMatch(/20261228121441/);
     const early = sql.indexOf("IF public.error_log_is_record_only(NEW.tags) THEN\n    RETURN NEW;");
     expect(early).toBeGreaterThan(0);
     expect(early).toBeLessThan(sql.indexOf("net.http_post"));
@@ -78,6 +78,6 @@ describe("Q2368: record-only connect rows never page and never open a ledger ite
 
   it("the PGlite proof drives the newest definitions", () => {
     const proof = readFileSync(join(ROOT, "src/test/pglite/connectRecordOnlyRowsNeverPage.pglite.mjs"), "utf8");
-    expect(proof).toContain('"notify_slack_on_error_log", "ops_alert_ledger_from_error_log"');
+    expect(proof).toContain("notify_slack_on_error_log: SLACK_MIGRATION, ops_alert_ledger_from_error_log: MIGRATION");
   });
 });

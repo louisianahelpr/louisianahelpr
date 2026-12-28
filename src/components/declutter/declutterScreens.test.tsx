@@ -5,7 +5,7 @@
  * the backend (the backend proof is src/test/pglite/declutterSlice2.pglite.mjs).
  *
  * @mutate src/components/declutter/SellOneScreen.tsx |   if (underAge) { |   if (false) {
- * @mutate src/components/declutter/declutterUi.tsx |   if (enabled) return <>{children}</>; |   return <>{children}</>;
+ * @mutate src/components/declutter/declutterUi.tsx |   if (enabled \|\| missed === "was-on") return <>{children}</>; |   return <>{children}</>;
  * @mutate src/components/declutter/listingStatusLine.ts |   pending_review: "decl.line.pending_review", |   pending_review: "decl.st.pending_review",
  * @mutate src/components/declutter/DeclutterQuestions.tsx |             <Button type="submit" variant="outline" className="h-auto shrink-0" disabled={ask.isPending \|\| text.length < 2}> |             <Button type="submit" className="h-auto shrink-0 btn-grad-primary" variant="ghost" disabled={ask.isPending \|\| text.length < 2}>
  * @mutate src/components/declutter/DeclutterQuestions.tsx | <p className="text-ds-15 font-semibold [overflow-wrap:anywhere]">{q.question}</p> | <p className="text-ds-15 font-semibold">{q.question}</p>

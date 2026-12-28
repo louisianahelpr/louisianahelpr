@@ -166,6 +166,12 @@ export interface SendEmailParams {
   headers?: Record<string, string>;
   /** Reply-To. Set it whenever the copy invites a reply — noreply@ does not accept one. */
   replyTo?: string;
+  /**
+   * The name of this one email (email_send_log.message_id). Resend keeps it for 24 hours and answers a second request
+   * with the same key with the first one's id instead of sending again, so a try whose answer we lost (a timeout, a
+   * crash before the 'sent' row was written) can be repeated safely (BDQ-05).
+   */
+  idempotencyKey?: string;
 }
 
 /** Error thrown by `sendWithResend`, carrying the HTTP status for the caller. */
@@ -282,7 +288,8 @@ export async function sendWithResend(
     const err: ResendSendError = new Error(
       'sendWithResend: `text` is required — render the template with renderEmail() so the plaintext part comes from the same component',
     )
-    err.status = 0
+    // 422: this message, not the sender (BDQ-05).
+    err.status = 422
     throw err
   }
   // Q840 last line: a fixture address never reaches the provider, whichever
@@ -322,7 +329,7 @@ export async function sendWithResend(
       text: params.text,
       ...(params.replyTo ? { replyTo: params.replyTo } : {}),
       ...(params.headers ? { headers: params.headers } : {}),
-    }),
+    }, params.idempotencyKey ? { idempotencyKey: params.idempotencyKey } : undefined),
     new Promise<never>((_, reject) =>
       setTimeout(() => {
         const err: ResendSendError = new Error(

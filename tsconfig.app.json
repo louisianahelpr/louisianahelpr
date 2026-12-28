@@ -290,6 +290,9 @@
     "supabase/functions/_shared/capturedEscrow.ts",
     "supabase/functions/_shared/unsettledDispute.ts",
     "supabase/functions/_shared/alertPolicy.ts",
+    // The email queue's two dependency-free helpers; emailLinkSource.test.ts and edge/processEmailQueueOutage.test.ts.
+    "supabase/functions/_shared/emailLinkSource.ts",
+    "supabase/functions/_shared/emailSendFailure.ts",
     // Storage removal for deleted jobs; src/test/storageDeletionPaths.test.ts
     // parity-tests it against scripts/lib/jobMediaRest.mjs.
     "supabase/functions/_shared/jobMedia.ts",

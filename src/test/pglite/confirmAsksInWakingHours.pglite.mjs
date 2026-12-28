@@ -40,6 +40,7 @@ if (process.env.OLD) {
   await db.exec(onFixedClock(old.slice(old.indexOf("CREATE OR REPLACE FUNCTION public.sweep_confirm_reminders_and_repost()")).split("$fn$;")[0] + "$fn$;"));
 } else {
   for (let i = 0; i < 3; i++) await db.exec(readMigration("20261222070104_confirm_asks_in_waking_hours.sql"));
+  await db.exec(newestFunction("recent_outage").stmt); // BDQ-06: no scheduler here, so it answers nothing
   await db.exec(onFixedClock(newestFunction("sweep_confirm_reminders_and_repost").stmt));
 }
 

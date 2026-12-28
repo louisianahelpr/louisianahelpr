@@ -16,6 +16,9 @@ vi.mock("@/lib/haptics", () => ({
   hapticImpactForce: hapticMock,
 }));
 
+const askServerNow = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/serverTrouble", () => ({ askServerNow }));
+
 import { usePullToRefresh } from "./usePullToRefresh";
 
 /** How far the gesture has moved the content: the translate3d Y the hook
@@ -131,6 +134,23 @@ describe("usePullToRefresh", () => {
     expect(onRefresh).toHaveBeenCalledOnce();
     expect(hapticMock).toHaveBeenCalledOnce();
     await waitFor(() => expect(el.getAttribute("data-pull-distance")).toBe("0"));
+  });
+
+  // BDQ-04: requests held back while the server is away must not swallow a pull; a drag fires no click.
+  // @mutate src/hooks/usePullToRefresh.ts |         askServerNow();\n |
+  it("a short pull asks nothing", async () => {
+    askServerNow.mockReset();
+    render(<Harness onRefresh={onRefresh} threshold={80} />);
+    await performTouchSequence(scroller(), 100, 130);
+    expect(askServerNow).not.toHaveBeenCalled();
+  });
+
+  it("a pull asks the server at once, before it refreshes", async () => {
+    askServerNow.mockReset();
+    render(<Harness onRefresh={onRefresh} threshold={80} />);
+    await performTouchSequence(scroller(), 100, 300);
+    expect(askServerNow).toHaveBeenCalledOnce();
+    expect(askServerNow.mock.invocationCallOrder[0]).toBeLessThan(onRefresh.mock.invocationCallOrder[0]);
   });
 
   it("clears refreshing flag after onRefresh resolves", async () => {

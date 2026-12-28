@@ -36,7 +36,7 @@
  * @mutate src/components/create/CreateSheet.tsx |                   {on && isPreview(s) && <PreviewPill data-create-preview={s.key} />} |                   {on && <PreviewPill data-create-preview={s.key} />}
  * @mutate src/components/profile/SettingsTab.tsx |           const preview = s.feature !== null && !!tab?.preview; |           const preview = s.feature !== null && !!tab?.on;
  * @mutate src/components/admin/settings/FeatureSwitchesCard.tsx |       await queryClient.invalidateQueries({ queryKey: SECTIONS_OPEN_QUERY_KEY }); |
- * @mutate src/components/mobileNav/useSectionTabs.ts |   const on = { declutter: declutter \|\| (guest && !!openToEveryone?.has("declutter")), shops, rentals } as const; |   const on = { declutter, shops, rentals } as const;
+ * @mutate src/components/mobileNav/useSectionTabs.ts | (guest && !!openToEveryone?.has("declutter")), | false,
  * @mutate src/components/mobileNav/useSectionTabs.ts |   const guest = isReady && !user; |   const guest = false;
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";

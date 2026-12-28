@@ -2,7 +2,7 @@
 // @mutate src/lib/reviewStats.ts | r.jobs.status !== "cancelled" | true
 // @mutate src/hooks/useProfileTabData.ts | reviewCount: publicRow ? publicRow.review_count ?? 0 : ratings.length, | reviewCount: ratings.length,
 // @mutate src/pages/user/ReviewsSection.tsx | count: Math.max(trueReviewCount, reviews.length), stars: 0 | count: reviews.length, stars: 0
-// @mutate src/pages/profile/HelprWrapped.tsx | .eq("status", "published")\n      .lte("feedback_visible_at", new Date().toISOString()) | .lte("feedback_visible_at", new Date().toISOString())
+// @mutate src/pages/profile/wrapped/fetchWrappedStats.ts | .eq("status", "published")\n      .lte("feedback_visible_at", new Date().toISOString()) | .lte("feedback_visible_at", new Date().toISOString())
 // @mutate supabase/migrations/20261030015205_test_data_never_counts.sql |       AND j.status <> 'cancelled'\n      AND j.is_seed IS NOT TRUE\n      AND NOT public.is_test_member(r.reviewer_id)\n  ),\n  stats AS ( |       AND j.is_seed IS NOT TRUE\n      AND NOT public.is_test_member(r.reviewer_id)\n  ),\n  stats AS (
 /*
  * Q321: a person's review count is ONE number, whoever is looking.
@@ -54,7 +54,7 @@ const RECEIVED: Record<string, Kind> = {
   "src/hooks/useProfileTabData.ts": "count",
   "src/components/admin/useAdminUserSummaries.ts": "count",
   "src/components/admin/adminusers/useOpenProfile.ts": "count",
-  "src/pages/profile/HelprWrapped.tsx": "count",
+  "src/pages/profile/wrapped/fetchWrappedStats.ts": "count",
   "src/components/profile/HelperStreakBadge.tsx": "rows",
   "src/components/CompletionPrompts.tsx": "own",
 };

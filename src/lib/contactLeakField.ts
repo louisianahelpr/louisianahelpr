@@ -12,14 +12,18 @@
 import { wordInLang } from "@/lib/i18n/inLang";
 import { scanMessage } from "./messageScanner";
 
-export type ContactLeakField = "job title" | "job description" | "bio" | "materials note" | "access and parking notes";
+export type ContactLeakField = "job title" | "job description" | "bio" | "materials note" | "access and parking notes" | "what you help with" | "area" | "business name" | "name";
+
+/** The fields on a member's own profile (PRO-13, audit 12-27): the same words the server uses for them. */
+const PROFILE_WHERE: Partial<Record<ContactLeakField, string>> = { bio: "your bio", "what you help with": "what you help with", area: "your area", "business name": "your business name", name: "your name" };
 
 /** Inline error for a public text field, or null when it is clean. */
 export function contactLeakFieldError(text: string, field: ContactLeakField): string | null {
-  const hits = scanMessage(text ?? "");
+  // A person can be called Zelle: in a name only a phone number or an email counts (the server's rule too, 20261228063354).
+  const hits = scanMessage(text ?? "").filter((h) => field !== "name" || h.type === "phone_number" || h.type === "email");
   if (hits.length === 0) return null;
-  const where = field === "bio" ? "your bio" : `the ${field}`;
-  const fix = field === "bio"
+  const where = PROFILE_WHERE[field] ?? `the ${field}`;
+  const fix = PROFILE_WHERE[field]
     ? "Keep contact details and payment off your profile; hiring and payment happen in the app."
     : "Keep contact details and payment off the post; hiring and payment happen in the app.";
   // JOB-059: the same sentence in Spanish; the label's words are keyed by the scanner's own type.
@@ -28,7 +32,7 @@ export function contactLeakFieldError(text: string, field: ContactLeakField): st
     label: wordInLang(label === "Asking to call" ? "pjs.leak.label.call" : `pjs.leak.label.${type}`, label),
     where: wordInLang(`pjs.leak.where.${field}`, where),
     match,
-    fix: wordInLang(field === "bio" ? "pjs.leak.fixBio" : "pjs.leak.fixPost", fix),
+    fix: wordInLang(PROFILE_WHERE[field] ? "pjs.leak.fixBio" : "pjs.leak.fixPost", fix),
   });
 }
 
@@ -44,6 +48,12 @@ export function notesContactLeak(notes: { includeMaterials?: boolean; materialsN
   return materials ? { id: "materials-note", message: materials } : null;
 }
 
+/** PRO-13: every public word on Edit profile. The first field carrying contact details, or null (the server refuses the same ones). */
+export function profileContactLeak(p: { bio: string; skills: string; location: string; name: string; savedName?: string | null }): string | null {
+  return contactLeakFieldError(p.bio, "bio") ?? contactLeakFieldError(p.skills, "what you help with") ?? contactLeakFieldError(p.location, "area")
+    ?? (p.name === p.savedName ? null : contactLeakFieldError(p.name, "name")); // a name they aren't changing never blocks the save
+}
+
 /**
  * The server's own rejection message when a write was refused by the
  * contact-leak trigger; null for any other error. `code` is PostgREST's
@@ -53,5 +63,5 @@ export function contactLeakRejectionMessage(err: unknown): string | null {
   const e = err as { code?: unknown; message?: unknown } | null | undefined;
   if (!e || e.code !== "23514" || typeof e.message !== "string") return null;
   // Q1461: the materials note and the access and parking notes are scanned too.
-  return /(detected|mentioned) in (the job|your bio|the materials note|the access and parking notes)/i.test(e.message) ? e.message : null;
+  return /(detected|mentioned) in (the job|your (bio|area|business name|name)|what you help with|the materials note|the access and parking notes)/i.test(e.message) ? e.message : null;
 }

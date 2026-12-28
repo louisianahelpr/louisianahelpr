@@ -853,6 +853,30 @@ export type Database = {
         }
         Relationships: []
       }
+      credential_expiry_sends: {
+        Row: {
+          credential: string
+          expires_on: string
+          sent_at: string
+          stage: string
+          user_id: string
+        }
+        Insert: {
+          credential: string
+          expires_on: string
+          sent_at?: string
+          stage: string
+          user_id: string
+        }
+        Update: {
+          credential?: string
+          expires_on?: string
+          sent_at?: string
+          stage?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       crew_block_fees: {
         Row: {
           created_at: string
@@ -9378,6 +9402,7 @@ export type Database = {
           is_seed: boolean
           is_urgent: boolean | null
           late_cancellation: boolean | null
+          card_charged_at: string | null
           job_photos_ok_at: string | null
           last_edit_notice_at: string | null
           latitude: number | null
@@ -9509,6 +9534,7 @@ export type Database = {
           is_seed?: boolean
           is_urgent?: boolean | null
           late_cancellation?: boolean | null
+          card_charged_at?: string | null
           job_photos_ok_at?: string | null
           last_edit_notice_at?: string | null
           latitude?: number | null
@@ -9640,6 +9666,7 @@ export type Database = {
           is_seed?: boolean
           is_urgent?: boolean | null
           late_cancellation?: boolean | null
+          card_charged_at?: string | null
           job_photos_ok_at?: string | null
           last_edit_notice_at?: string | null
           latitude?: number | null
@@ -20508,6 +20535,7 @@ export type Database = {
         Args: { p_now?: string }
         Returns: Json
       }
+      sweep_credential_expiry: { Args: never; Returns: number }
       sweep_deadline_reminders: { Args: { p_now?: string }; Returns: Json }
       sweep_declutter_free_asks: { Args: { p_now?: string }; Returns: number }
       sweep_declutter_talk_reminders: {
@@ -23021,6 +23049,7 @@ export type Database = {
           is_seed: boolean
           is_urgent: boolean | null
           late_cancellation: boolean | null
+          card_charged_at: string | null
           job_photos_ok_at: string | null
           last_edit_notice_at: string | null
           latitude: number | null
@@ -23184,6 +23213,7 @@ export type Database = {
           is_seed: boolean
           is_urgent: boolean | null
           late_cancellation: boolean | null
+          card_charged_at: string | null
           job_photos_ok_at: string | null
           last_edit_notice_at: string | null
           latitude: number | null

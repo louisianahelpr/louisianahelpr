@@ -142,7 +142,7 @@ export function PetForm({
     <div className="space-y-5">
       {/* FTU-0640 / FTU-1432: say who reads the vet, medical and contact details (get_job_pets: the hired Helpr only). */}
       <p className="text-ds-12 text-muted-foreground" data-pet-privacy-note="">
-        {wordInLang("acct.pets.whoSees", "Only the Helpr you hire for a job with this pet sees these details. Applicants and the public never do.")}
+        {wordInLang("acct.pets.whoSees", "People looking at the job see the kind of pet, breed and weight. Only the Helpr you hire sees the rest.")}
       </p>
       {/* Basic info */}
       <section>

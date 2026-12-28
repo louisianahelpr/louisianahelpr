@@ -54,6 +54,7 @@ export function useGiftClaimAndReturn({ authLoading, userId }: { authLoading: bo
       });
       void queryClient.invalidateQueries({ queryKey: ["gift-cards-sent"] });
       setWatchSent(true);
+      setJustPaid(true);
     }
     if (gift) {
       searchParams.delete("gift");
@@ -66,6 +67,8 @@ export function useGiftClaimAndReturn({ authLoading, userId }: { authLoading: bo
   // 20 s until its newest row reads paid; if none does, say it is still processing instead of leaving the toast's
   // "in a moment" unkept.
   const [watchSent, setWatchSent] = useState(false);
+  // PRO-08: only someone back from paying sees their gift as "Processing"; one who backed out sees no gift at all.
+  const [justPaid, setJustPaid] = useState(false);
   useEffect(() => {
     if (!watchSent) return;
     let tries = 0;
@@ -179,5 +182,5 @@ export function useGiftClaimAndReturn({ authLoading, userId }: { authLoading: bo
     })();
   }, [heldClaim, searchParams, setSearchParams, authLoading, user?.id, claimGift]);
 
-  return { claiming, claimGift, wrongEmail };
+  return { claiming, claimGift, wrongEmail, justPaid };
 }

@@ -9,7 +9,8 @@ import { readProfileAvatarUrl } from "@/lib/readProfileAvatarUrl";
 import { useAvatarCrop } from "@/components/profile/AvatarCropDialog";
 import AppShell from "@/components/AppShell";
 import { toast } from "sonner";
-import { contactLeakFieldError, contactLeakRejectionMessage } from "@/lib/contactLeakField";
+import { hasIdBadge } from "@/lib/awardGate";
+import { contactLeakRejectionMessage, profileContactLeak } from "@/lib/contactLeakField";
 import { setSimpleMode } from "@/lib/simpleMode";
 import { hapticSuccess, hapticError } from "@/lib/haptics";
 import type { User } from "@supabase/supabase-js";
@@ -203,10 +204,10 @@ const ProfilePage = () => {
     if (!requireOnline()) return;
     if (!user) return;
     const merged = joinName(firstName, lastName);
-    // Contact details in a bio are REJECTED by the database (23514); the
+    // Contact details anywhere on the public profile are REJECTED by the database (23514; PRO-13); the
     // field shows the same sentence inline, so block before the round-trip.
-    const bioLeak = contactLeakFieldError(bio, "bio");
-    if (bioLeak) { hapticError(); toast.error(bioLeak); return; }
+    const leak = profileContactLeak({ bio, skills, location, name: merged, savedName: profile?.full_name });
+    if (leak) { hapticError(); toast.error(leak); return; }
     setSaving(true);
     // The values as submitted, so the success path can tell whether a field
     // was edited again while the request was in flight.
@@ -218,7 +219,8 @@ const ProfilePage = () => {
       // `.select(...)` + unwrapMutation: a null `error` is not a write; the row is the new baseline.
       [saved] = unwrapMutation(
         await supabase.from("profiles").update({
-          full_name: merged, location: location.trim(), bio: bio.trim(), skills: skills.trim(),
+          // PRO-14: a verified name is locked in the database too, so it is never sent.
+          ...(hasIdBadge(profile?.idv_status) ? {} : { full_name: merged }), location: location.trim(), bio: bio.trim(), skills: skills.trim(),
           ...(dateOfBirth ? { date_of_birth: dateOfBirth } : {}), // never blank a saved birthday
           zip_code: zipCode.replace(/\D/g, "").slice(0, 5) || null,
           parish: parish,

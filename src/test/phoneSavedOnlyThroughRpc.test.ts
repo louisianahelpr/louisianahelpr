@@ -30,7 +30,7 @@
  *   node src/test/pglite/phoneSaveRpc.pglite.mjs                    (ALL PASS)
  *   NEW_MIGRATION=skip node src/test/pglite/phoneSaveRpc.pglite.mjs (FAILs)
  *
- * @mutate src/pages/profile/Profile.tsx |           full_name: merged, location: location.trim(), |           full_name: merged, phone: phone.trim(), location: location.trim(),
+ * @mutate src/pages/profile/Profile.tsx | { full_name: merged }), location: location.trim(), | { full_name: merged }), phone: phone.trim(), location: location.trim(),
  * @mutate src/pages/profile/Profile.tsx | = await savePhoneIfChanged(user.id, phone.trim(), profile?.phone ?? ""); | = null as null \| { ok: false; message: string }; void savePhoneIfChanged;
  * @mutate src/lib/phoneSaveIfChanged.ts |   return saveMyPhone(userId, next); |   return { ok: true }; void saveMyPhone;
  * @mutate supabase/migrations/20261102082018_phone_save_rpc_rate_limited.sql |   REVOKE UPDATE (phone) ON public.profiles FROM anon, authenticated; |   PERFORM 1;

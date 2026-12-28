@@ -15,7 +15,7 @@
  * @mutate src/hooks/useHelprTakesTips.ts |   return a.tipWaitsOnId !== null ? a.tipWaitsOnId : !a.idVerified; |   return !a.idVerified;
  * @mutate src/hooks/useHelprTakesTips.ts |           tipWaitsOnId: typeof row.tip_waits_on_id === "boolean" ? row.tip_waits_on_id : null, |           tipWaitsOnId: row.tip_waits_on_id === true ? true : null,
  * @mutate src/hooks/useHelprTakesTips.ts |   return !idCheckOn \|\| a.idVerified; |   return true;
- * @mutate supabase/migrations/20261103154905_tip_waits_on_id_in_safe_profiles.sql |     CASE WHEN auth.uid() IS NULL THEN NULL ELSE public.payout_waits_on_identity(p.user_id) END AS tip_waits_on_id |     CASE WHEN auth.uid() IS NULL THEN NULL ELSE NOT (p.idv_status IS NOT DISTINCT FROM 'verified') END AS tip_waits_on_id
+ * @mutate supabase/migrations/20261228063351_public_page_counts_crews_and_live_badges.sql |     CASE WHEN auth.uid() IS NULL THEN NULL ELSE public.payout_waits_on_identity(p.user_id) END AS tip_waits_on_id |     CASE WHEN auth.uid() IS NULL THEN NULL ELSE NOT (p.idv_status IS NOT DISTINCT FROM 'verified') END AS tip_waits_on_id
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";

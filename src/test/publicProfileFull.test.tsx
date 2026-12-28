@@ -18,7 +18,7 @@
  * @mutate src/pages/u/PublicProfilePage.tsx | const ctaReady = !user \|\| !meLoading; | const ctaReady = true;
  * @mutate supabase/migrations/20261105165059_public_profile_full.sql | GRANT UPDATE (show_in_search) ON public.profiles TO authenticated; | SELECT 1;
  * @mutate src/pages/u/PublicProfilePage.tsx | const PROFILE_WIDE = "min-[900px]:max-w-3xl"; | const PROFILE_WIDE = "";
- * @mutate supabase/migrations/20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql |      AND NOT public.profile_review_same_person(rt.reviewer_id, rt.reviewee_id); |      ;
+ * @mutate supabase/migrations/20261228063351_public_page_counts_crews_and_live_badges.sql |      AND NOT public.profile_review_same_person(rt.reviewer_id, rt.reviewee_id); |      ;
  * @mutate src/pages/u/PublicProfilePage.tsx | grid grid-cols-3 gap-0.5 lg:grid-cols-4 lg:gap-3 | grid grid-cols-3 gap-0.5 lg:gap-3
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -169,7 +169,7 @@ describe("the shareable profile shows everything (owner requests 11-05)", () => 
     expect(fn).toContain("'review_total', coalesce(v_review_total, 0)),");
     expect(fn).toMatch(/\|\| jsonb_build_object\('review_count', coalesce\(v_review_total, 0\), 'avg_rating', v_review_avg\)/);
     // The page reads the fields it renders.
-    const page = blankComments(readFileSync(resolve(ROOT, "src/pages/u/PublicProfilePage.tsx"), "utf8"));
+    const page = ["src/pages/u/PublicProfilePage.tsx", "src/components/profile/publicProfile/PublicCredentialBadges.tsx"].map((f) => blankComments(readFileSync(resolve(ROOT, f), "utf8"))).join("\n");
     for (const f of ["p.bio", "p.town", "p.skills", "p.portfolio_urls", "p.licensed", "p.business_name", "p.listing_count"]) expect(page).toContain(f);
   });
 });

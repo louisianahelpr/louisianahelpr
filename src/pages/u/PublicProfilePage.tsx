@@ -38,7 +38,6 @@ import "@/lib/i18n/enYourPage";
 import { t } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { signupUrlFor } from "@/lib/jobIntent";
-import { jobCategoryLabel, skillWords } from "@/lib/jobCategories";
 import { itemPriceLabel } from "@/lib/declutter/distance";
 import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
 import {
@@ -57,6 +56,7 @@ import { PublicProfileDeclutterReviews, declutterTrustPart } from "@/components/
 import { PublicProfileBlocked } from "@/components/profile/publicProfile/PublicProfileBlocked";
 import { useProfileJobPrice } from "@/components/profile/publicProfile/useProfileJobPrice";
 import { PublicProfileOwnerSteps } from "@/components/profile/publicProfile/PublicProfileOwnerSteps";
+import { PublicCredentialBadges } from "@/components/profile/publicProfile/PublicCredentialBadges";
 import { PublicProfileSkeleton } from "@/components/profile/publicProfile/PublicProfileSkeleton";
 import { PublicProfileMemberActions } from "@/components/profile/publicProfile/PublicProfileMemberActions";
 import { PublicProfileMovingSale, useMemberHasMovingSale } from "@/components/profile/publicProfile/PublicProfileMovingSale";
@@ -64,7 +64,7 @@ import { MyJobPhotosPicker, PublicJobPhotos } from "@/components/profile/publicP
 import { PublicProfileBio } from "@/components/profile/publicProfile/PublicProfileBio";
 import { ProfileGoneActions } from "@/components/profile/publicProfile/ProfileGoneActions";
 import { memberSinceLabel } from "@/lib/declutter/memberSince";
-import { BioReachLine, DeclutterSellerLine, JobsFeeNote, MessageSupportButton, Pane, SectionSub, bioInvitesContact, isUnnamedProfile, skillChips } from "@/components/profile/publicProfile/profileBits";
+import { BioReachLine, DeclutterSellerLine, JobsFeeNote, MessageSupportButton, Pane, SectionSub, bioInvitesContact, isUnnamedProfile, jobsDoneWords, kindWord, skillChips, skillWord } from "@/components/profile/publicProfile/profileBits";
 import { hireMeNote, paysLabel, postedJobsTitle, sectionSubtitle } from "@/components/profile/publicProfile/profileCopy";
 import { PublicProfileGuestIntro } from "@/components/profile/publicProfile/PublicProfileGuestIntro";
 import { PublicProfileEmptySections } from "@/components/profile/publicProfile/PublicProfileEmptySections";
@@ -85,7 +85,7 @@ function profileTrustLine(p: Pick<PublicProfile, "stats" | "helpr" | "declutter"
   if (dc) parts.push(dc);
   if ((p.declutter?.sold ?? 0) > 0) parts.push(wordInLang("pub.pp.dcSold", `${p.declutter!.sold} sold`, { n: p.declutter!.sold }));
   const done = p.helpr.jobs_done ?? 0;
-  if (done > 0) parts.push(`${done} job${done === 1 ? "" : "s"} done`);
+  if (done > 0) parts.push(jobsDoneWords(done));
   return parts.join(" · ");
 }
 
@@ -180,7 +180,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
   // Audit 11-21 (P3): a member with no public name comes back as "A neighbor" (public_profile_by_handle's
   // member_display_name fallback), and its first word made "Share A's profile" and "A hasn't posted anything yet".
   const unnamed = isUnnamedProfile(p.name);
-  const first = unnamed ? "this member" : p.name.trim().split(/\s+/)[0];
+  const first = unnamed ? wordInLang("pub.pp.thisMember", "this member") : p.name.trim().split(/\s+/)[0];
   const shareLabel = unnamed ? wordInLang("yp.pp.shareThis", "Share this profile") : wordInLang("yp.pp.shareOf", `Share ${first}'s profile`, { name: first });
   const skills = skillChips(p.skills);
   const work = p.portfolio_urls ?? [];
@@ -202,9 +202,10 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
   const hasMovingSale = useMemberHasMovingSale(p.handle, viewerId, isMe);
   const active = activeTab(tabs, chosen, preferredProfileTab(p, search.get("from"), hasMovingSale));
   const hide = (key: ProfileTabKey) => paneHiddenClass(tabs, active, key);
+  const reviewsTab = tabs.some((x) => x.key === "reviews");
   return (
     // M5 (audit 11-05): from 900px the column widens so the shop and work grids are 4 across, not ~100 rows of 2.
-    <div className={`${PUBLIC_LINK_COLUMN} ${PROFILE_WIDE} space-y-4 pb-8`} data-public-profile={p.handle}>
+    <div className={`${PUBLIC_LINK_COLUMN} ${PROFILE_WIDE} space-y-4 pb-8 max-lg:flex max-lg:flex-col`} data-public-profile={p.handle}>
       {/* F069 (owner UI audit 11-09): the name showed twice at the top (the page title and again in this card). It is
           the page title (the one h1, the shell's title row); the card names itself to a screen reader instead.
           Owner 11-14 (Depop review item 10): below lg this is a compact header, no card: a 64px photo beside the
@@ -230,26 +231,18 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
                   <ProfileBadge label={wordInLang("yp.badge.id", ID_VERIFIED_LABEL)} icon={<IdVerifiedShield />} description={wordInLang("yp.badge.idWhat", ID_VERIFIED_DESCRIPTION)} style={ID_VERIFIED_PILL_STYLE} />
                 </span>
               )}
-              {p.licensed && (
-                <span className="inline-flex" data-testid="pp-licensed">
-                  <ProfileBadge label={wordInLang("yp.badge.licensed", "Licensed")} icon={<BadgeCheck />} description={wordInLang("yp.badge.licensedWhat", "A trade licence is on file and has been checked by Helpr.")} />
-                </span>
-              )}
-              {p.insured && (
-                <span className="inline-flex" data-testid="pp-insured">
-                  <ProfileBadge label={wordInLang("yp.badge.insured", "Insured")} icon={<BadgeCheck />} description={wordInLang("yp.badge.insuredWhat", "A certificate of insurance is on file and has been checked by Helpr.")} />
-                </span>
-              )}
+              <PublicCredentialBadges p={p} />
             </div>
             {/* F067 (owner UI audit 11-09): the official support account says what it is, never "New on Helpr". */}
             {team ? (
               <p className="mt-2 inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-sm font-semibold max-lg:-order-2 max-lg:mt-0 max-lg:px-2" data-testid="pp-team"
                 style={{ color: "hsl(var(--bark))", backgroundColor: "hsl(var(--bark) / 0.1)" }}>
-                <BadgeCheck className="h-3.5 w-3.5" aria-hidden />Louisiana Helpr team
+                <BadgeCheck className="h-3.5 w-3.5" aria-hidden />{wordInLang("pub.pp.team", "Louisiana Helpr team")}
               </p>
             ) : trust || !since ? (
               <p className="mt-2 inline-flex items-center gap-1 text-sm font-medium text-foreground max-lg:-order-2 max-lg:mt-0" data-testid="pp-trust">
-                {trust ? (<><Star className="h-3.5 w-3.5" aria-hidden />{trust}</>) : "New on Helpr"}
+                {/* PRO-21: shrink-0, or a long line squeezed the star to a dot. */}
+                {trust ? (<><Star className="h-3.5 w-3.5 shrink-0" aria-hidden />{trust}</>) : wordInLang("pub.pp.newOnHelpr", "New on Helpr")}
               </p>
             ) : null /* Polish audit 11-27 #48: no rating yet, "Member since Oct 2026" already says it; "New on Helpr" beside it said it twice. */}
           </div>
@@ -261,9 +254,9 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
         {skills.length > 0 && (
           <div className="mt-3 flex flex-wrap items-center justify-center gap-1.5 max-lg:hidden" data-pp-skills-row="">
             <span className="text-ds-14 font-medium text-muted-foreground">{wordInLang("pub.pp.canHelpWith", "Can help with:")}</span>
-            <ul className="flex flex-wrap justify-center gap-1.5 max-lg:hidden" aria-label="Skills" data-testid="pp-skills">
+            <ul className="flex flex-wrap justify-center gap-1.5 max-lg:hidden" aria-label={wordInLang("yp.pp.skills", "Skills")} data-testid="pp-skills">
               {skills.map((s) => (
-                <li key={s} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-ds-14 text-foreground">{skillWords(s)}</li>
+                <li key={s} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-ds-14 text-foreground">{skillWord(s)}</li>
               ))}
             </ul>
           </div>
@@ -294,7 +287,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
           <p className="mb-1.5 text-ds-13 font-medium text-muted-foreground lg:hidden" aria-hidden="true">{wordInLang("yp.pp.skills", "Skills")}</p>
           <ul className="flex flex-wrap gap-1.5 lg:hidden" aria-label={wordInLang("yp.pp.skills", "Skills")} data-testid="pp-skills-phone">
             {skills.map((s) => (
-              <li key={s} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs">{skillWords(s)}</li>
+              <li key={s} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs">{skillWord(s)}</li>
             ))}
           </ul>
         </Pane>
@@ -307,11 +300,11 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
             <HelperWorkPhotos urls={work} title={wordInLang("yp.pp.workPhotos", "Work photos")} sectionHeading />
           </section>
         ) : isMe ? (
-          <section className="rounded-2xl border border-dashed border-border bg-card p-4 text-center" aria-label="Recent work" data-testid="pp-work-empty">
+          <section className="rounded-2xl border border-dashed border-border bg-card p-4 text-center" aria-label={wordInLang("yp.pp.workPhotos", "Work photos")} data-testid="pp-work-empty">
             <ImageIcon className="mx-auto h-6 w-6 text-muted-foreground" aria-hidden />
-            <p className="mt-2 text-ds-14 text-muted-foreground">Add photos of your work so people can see what you do.</p>
+            <p className="mt-2 text-ds-14 text-muted-foreground">{wordInLang("pub.pp.addPhotosBody", "Add photos of your work so people can see what you do.")}</p>
             <Button asChild variant="outline" size="sm" className="mt-3 rounded-full">
-              <Link to="/profile?tab=profile">Add work photos</Link>
+              <Link to="/profile?tab=profile">{wordInLang("pub.pp.addPhotos", "Add work photos")}</Link>
             </Button>
           </section>
         ) : null}
@@ -331,7 +324,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
           <Link to="/profile?tab=profile" className="font-semibold text-foreground underline">{wordInLang("pub.pp.addSkills", "add your skills")}</Link>.
         </p>
       ) : (
-        <p className={`text-center text-ds-14 text-muted-foreground${desktopEmpty ? " lg:hidden" : ""}`}>{unnamed ? "This member" : first} hasn&apos;t posted anything yet.</p>
+        <p className={`text-center text-ds-14 text-muted-foreground${desktopEmpty ? " lg:hidden" : ""}`}>{wordInLang("pub.pp.nothingYet", `${unnamed ? "This member" : first} hasn't posted anything yet.`, { First: first.charAt(0).toUpperCase() + first.slice(1) })}</p>
       ))}
 
       {/* Profile leftovers 11-05: "See the whole sale" lands here now; the same moving-sale banner /user draws. */}
@@ -371,7 +364,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
             </ul>
             {!allListings && p.listings.length > LISTINGS_FIRST && (
               <Button type="button" variant="outline" className="mt-3 w-full rounded-full" data-testid="pp-listings-all" onClick={() => setAllListings(true)}>
-                Show all {listingTotal}
+                {wordInLang("pub.pp.showAllN", `Show all ${listingTotal}`, { n: listingTotal })}
               </Button>
             )}
           </Section>
@@ -380,9 +373,10 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
 
       {/* FTU-0196: no live listings (so no For sale section), the Declutter buyer still sees how this member does as a seller. */}
       {p.listings.length === 0 && !isMe && search.get("from") === "declutter" && <Pane hidden={hide("reviews")}><DeclutterSellerLine d={p.declutter} /></Pane>}
+      {/* PRO-21: with job reviews too there is one reviews tab (Work and reviews), and these come last in it on a phone. */}
       {(p.declutter?.review_total ?? 0) > 0 && (
-        <Pane hidden={hide("reviews")}>
-          <PublicProfileDeclutterReviews d={p.declutter!} signedIn={signedIn} className={`rounded-2xl border border-border bg-card p-4 shadow-sm ${PHONE_PLAIN}`} />
+        <Pane hidden={reviewsTab ? hide("reviews") : `${hide("work")} max-lg:order-last`}>
+          <PublicProfileDeclutterReviews d={p.declutter!} signedIn={signedIn} headingOnPhone={!reviewsTab} className={`rounded-2xl border border-border bg-card p-4 shadow-sm ${PHONE_PLAIN}`} />
         </Pane>
       )}
 
@@ -400,11 +394,11 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
                     <p className="text-ds-13 text-muted-foreground">
                       {/* FTU-0199: the same price Search and Browse show for this job (searchJobPrice), never the raw budget. V-180: "Pays $40"
                           to anyone but its poster (customer_id comes back only to the poster). */}
-                      {[jobCategoryLabel(j.category), j.town, paysLabel(jobPrice(j), isMe || j.customer_id != null)].filter(Boolean).join(" · ")}
+                      {[kindWord(j.category), j.town, paysLabel(jobPrice(j), isMe || j.customer_id != null)].filter(Boolean).join(" · ")}
                     </p>
                   </div>
                   <Button asChild size="sm" className="rounded-full shrink-0">
-                    <Link to={guestAware(`/jobs?job=${j.id}`, signedIn)}>{signedIn ? "View" : "Apply"}</Link>
+                    <Link to={guestAware(`/jobs?job=${j.id}`, signedIn)}>{signedIn ? wordInLang("pub.pp.view", "View") : wordInLang("pub.pp.apply", "Apply")}</Link>
                   </Button>
                 </li>
               ))}
@@ -418,13 +412,11 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
         <Pane hidden={hide("work")}>
           <Section id="pp-helpr" title={wordInLang("yp.pp.jobsDone", "Jobs done")} icon={Star} headingOnPhone>
             {!isMe && <SectionSub text={sectionSubtitle("done", first)} />}
-            <p className="text-ds-14 text-foreground">
-              {(p.helpr.jobs_done ?? 0)} job{p.helpr.jobs_done === 1 ? "" : "s"} done
-            </p>
+            <p className="text-ds-14 text-foreground">{jobsDoneWords(p.helpr.jobs_done ?? 0)}</p>
             {p.helpr.categories.length > 0 && (
-              <ul className="mt-2 flex flex-wrap gap-1.5" aria-label="Kinds of work">
+              <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={wordInLang("pub.pp.kinds", "Kinds of work")}>
                 {p.helpr.categories.map((c) => (
-                  <li key={c} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs">{jobCategoryLabel(c)}</li>
+                  <li key={c} className="rounded-full border border-border bg-muted/60 px-2.5 py-1 text-xs">{kindWord(c)}</li>
                 ))}
               </ul>
             )}
@@ -452,7 +444,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
                 <li key={w.id} className="flex items-center gap-3 rounded-xl border border-border bg-background p-3">
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-ds-15 text-foreground">{w.what}</p>
-                    <p className="text-ds-13 text-muted-foreground">up to {itemPriceLabel(w.max_price_cents)}</p>
+                    <p className="text-ds-13 text-muted-foreground">{wordInLang("pub.pp.upTo", `up to ${itemPriceLabel(w.max_price_cents)}`, { price: itemPriceLabel(w.max_price_cents) })}</p>
                   </div>
                   {/* Audit L8 (11-05): "Sign up to reply" went to /declutter, not back to the post. Each post's own
                       reply (the Wanted quick-list, which answers THIS post once listed); a guest signs up first and
@@ -467,7 +459,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
                 </li>
               ))}
             </ul>
-            {!signedIn && !isMe && <p className="mt-2 text-ds-13 text-muted-foreground">Free to sign up. We bring you right back to this post.</p>}
+            {!signedIn && !isMe && <p className="mt-2 text-ds-13 text-muted-foreground">{wordInLang("pub.pp.wantedFree", "Free to sign up. We bring you right back to this post.")}</p>}
           </Section>
         </Pane>
       )}

@@ -55,6 +55,6 @@ export function isInLookAhead(checkoutDate: Date, now: Date, days = 7): boolean 
  * `checkoutDate` is UTC midnight of the calendar day (parseIcalDate), so it is
  * formatted in UTC: formatting in America/Chicago would show the day before.
  */
-export function checkoutDayLabel(checkoutDate: Date): string {
-  return checkoutDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
+export function checkoutDayLabel(checkoutDate: Date, locale: 'en-US' | 'es-US' = 'en-US'): string {
+  return checkoutDate.toLocaleDateString(locale, { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'UTC' });
 }

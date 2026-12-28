@@ -28,6 +28,8 @@ import { cronError, cronResult, defectTracker } from '../_shared/cron-result.ts'
 import { fetchIcalFeed } from './safeFetch.ts';
 import { sanitizeSyncError } from './syncError.ts';
 import { checkoutDayLabel, lookAheadWindow, parseIcalDate } from './dates.ts';
+import { compareCheckouts, EMPTY_CALENDAR_MESSAGE, emptyRead, isWholeCalendar, parseIcal } from './feed.ts';
+import { applyChanges, dayKey, type StoredCheckout } from './changes.ts';
 
 // SECRET_KEY first, matching every other cron-invoked function here
 // (auto-expire-jobs, cleanup-notifications, …). Reading only the legacy
@@ -38,38 +40,6 @@ const supabase = createClient(
   (Deno.env.get('SECRET_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'))!,
   { global: { fetch: boundedFetch() } },
 );
-
-// ---------------------------------------------------------------------------
-// Simple iCal parser — no external dependency needed for our use case.
-// Handles multi-line folded values (RFC 5545 §3.1) and the two date formats
-// Airbnb / VRBO emit: YYYYMMDD (date-only) and YYYYMMDDTHHmmssZ (UTC datetime).
-// ---------------------------------------------------------------------------
-interface IcalEvent {
-  uid: string;
-  summary: string;
-  dtstart: string;
-  dtend: string;
-}
-
-function parseIcal(icalText: string): IcalEvent[] {
-  // Unfold continuation lines (CRLF + whitespace → nothing)
-  const unfolded = icalText.replace(/\r?\n[ \t]/g, '');
-  const events: IcalEvent[] = [];
-  const eventBlocks = unfolded.split(/BEGIN:VEVENT/);
-
-  for (const block of eventBlocks.slice(1)) {
-    const uid = block.match(/\nUID:([^\r\n]+)/)?.[1]?.trim() ?? '';
-    const summary = block.match(/\nSUMMARY:([^\r\n]+)/)?.[1]?.trim() ?? '';
-    // DTSTART / DTEND may carry VALUE=DATE or TZID parameters before the colon
-    const dtstart = block.match(/\nDTSTART[^:]*:([^\r\n]+)/)?.[1]?.trim() ?? '';
-    const dtend   = block.match(/\nDTEND[^:]*:([^\r\n]+)/)?.[1]?.trim() ?? '';
-
-    if (uid && dtend) {
-      events.push({ uid, summary, dtstart, dtend });
-    }
-  }
-  return events;
-}
 
 // Map a sync failure to a message that is safe to store where the connection's
 // OWNER can read it: sanitizeSyncError in ./syncError.ts (FTU-0638).
@@ -148,7 +118,7 @@ serve(async (req) => {
   // Compare DAY to DAY, not day to instant — see ./dates.ts for why today's
   // turnover was dropped on every single run before this.
   const { from: today, to: oneWeekOut } = lookAheadWindow(new Date());
-  const results: Array<{ connection_id: string; turnovers_imported?: number; error?: string }> = [];
+  const results: Array<{ connection_id: string; turnovers_imported?: number; turnovers_changed?: number; error?: string }> = [];
 
   for (const conn of connections) {
     try {
@@ -159,28 +129,39 @@ serve(async (req) => {
       // `fetch(conn.ical_url)` this replaces could reach — loopback, ULA and
       // CGNAT space directly, and 169.254.169.254 via a 302 from a public host.
       const icalText = await fetchIcalFeed(conn.ical_url);
-      const events   = parseIcal(icalText);
+      if (!isWholeCalendar(icalText)) throw new Error('not a calendar: the file is empty or cut short');
+      const propName = conn.property_name ?? 'your property';
+
+      // PRO-11: every checkout we already stored from today on, compared with what the calendar says now. The sync used
+      // to skip any booking it had seen, so a changed or cancelled stay kept its old day and was still offered.
+      const { data: stored, error: storedError } = await supabase
+        .from('str_processed_events')
+        .select('id, event_uid, checkout_date, job_id, jobs(status, payment_status, date_needed)')
+        .eq('connection_id', conn.id)
+        .gte('checkout_date', dayKey(today));
+      if (storedError) throw new Error(`stored checkouts could not be read: ${storedError.message}`);
+      const known = (stored ?? []) as unknown as StoredCheckout[];
+      const events = parseIcal(icalText);
+      const changes = compareCheckouts(events, known, conn.platform, dayKey(today), dayKey(oneWeekOut));
+      const empty = emptyRead(events, changes.gone.length, conn, new Date());
+      if (empty !== 'act') {
+        // last_synced_at is when the FIRST empty read came, so the second look is measured from it.
+        if (empty === 'first') {
+          const { error: markError } = await supabase
+            .from('str_calendar_connections')
+            .update({ last_synced_at: new Date().toISOString(), last_sync_error: EMPTY_CALENDAR_MESSAGE })
+            .eq('id', conn.id);
+          if (markError) defects.record(`${conn.id}: empty calendar could not be marked: ${markError.message}`);
+        }
+        results.push({ connection_id: conn.id, error: EMPTY_CALENDAR_MESSAGE });
+        continue;
+      }
 
       let turnoversImported = 0;
+      const changed = await applyChanges(supabase, conn, propName, changes, known, defects);
 
-      for (const event of events) {
-        const checkoutDate = parseIcalDate(event.dtend);
-
-        // Only process checkouts in the 7-day look-ahead window, TODAY included.
-        if (checkoutDate < today || checkoutDate > oneWeekOut) continue;
-        // Skip Airbnb/VRBO "Blocked" / "Not available" pseudo-events
-        const lc = event.summary.toLowerCase();
-        if (lc.includes('blocked') || lc.includes('unavailable') || lc.includes('not available')) continue;
-
-        // Dedup check — skip if already processed
-        const { data: existing } = await supabase
-          .from('str_processed_events')
-          .select('id')
-          .eq('connection_id', conn.id)
-          .eq('event_uid', event.uid)
-          .maybeSingle();
-
-        if (existing) continue;
+      for (const event of changes.fresh) {
+        const checkoutDate = parseIcalDate(event.day.replace(/-/g, ''));
 
         // Import the turnover for the host to post (Q768, owner 2026-09-27:
         // "Import as drafts"). This used to INSERT a jobs row here, unpaid:
@@ -193,7 +174,7 @@ serve(async (req) => {
         // src/test/noJobRowBeforePayment.test.ts keeps every edge function
         // that inserts into jobs to an exact, reasoned list.
         if (conn.auto_create_cleaning) {
-          const checkoutDateStr = checkoutDate.toISOString().slice(0, 10);
+          const checkoutDateStr = event.day;
 
           // ST-007: claim the event first. The cron and the host's "Sync now"
           // can run one connection at once; both pass the read above, and only
@@ -218,7 +199,6 @@ serve(async (req) => {
             continue;
           }
 
-          const propName = conn.property_name ?? 'your property';
           const { error: notifyError } = await supabase.from('notifications').insert({
             user_id: conn.user_id,
             title:   'Cleaning job ready to post',
@@ -253,7 +233,7 @@ serve(async (req) => {
         .update({ last_synced_at: new Date().toISOString(), last_sync_error: null })
         .eq('id', conn.id);
 
-      results.push({ connection_id: conn.id, turnovers_imported: turnoversImported });
+      results.push({ connection_id: conn.id, turnovers_imported: turnoversImported, turnovers_changed: changed });
 
     } catch (err) {
       const errMsg = err instanceof Error ? err.message : String(err);

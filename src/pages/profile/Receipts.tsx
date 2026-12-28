@@ -31,7 +31,7 @@ import { usePosterSpendData, type SpentJobRow } from "@/components/profile/earni
 import type { PosterGiftRow } from "@/lib/posterSpend";
 import { posterPaidDollars } from "@/lib/posterJobCost";
 import { CAPTURED_PAYMENT_STATUSES } from "@/lib/capturedPayment";
-import { rowMs as spentRowMs } from "@/components/profile/earningsTab/SpentSection";
+import { rowDay as spentRowDay, rowMs as spentRowMs } from "@/components/profile/earningsTab/SpentSection";
 import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers";
 import { useFeesOwed } from "@/components/money/payoutProblems";
 import { fetchMyCart } from "@/lib/declutter/api";
@@ -73,6 +73,8 @@ interface Receipt {
   key: string;
   title: string;
   ms: number;
+  /** PRO-07: which day `ms` is; "Paid on" unless a job was paid before the charge day was stored. */
+  day?: ReturnType<typeof spentRowDay>;
   /** null: no figure (a refunded order). */
   cents: number | null;
   note: string;
@@ -95,7 +97,7 @@ interface Receipt {
 }
 
 /** FTU-1365: the opened receipt's own rows, in the reader's words, for its PDF (SaveReceiptButton). */
-function receiptDocInput(r: Receipt, t: (k: "mny.rc.paidOn" | "mny.rc.totalPaid" | "mny.rc.refunded" | "mny.rc.youPaid" | "mny.rc.total") => string): ReceiptDocumentInput {
+function receiptDocInput(r: Receipt, t: (k: "mny.rc.paidOn" | "mny.rc.finishedOn" | "mny.rc.cancelledOn" | "mny.rc.postedOn" | "mny.rc.totalPaid" | "mny.rc.refunded" | "mny.rc.youPaid" | "mny.rc.total") => string): ReceiptDocumentInput {
   const rows: ReceiptDocumentInput["rows"] = (r.lines ?? []).map((l) => ({ label: moneyWord(l.label), value: formatCents(l.cents) }));
   if (r.chargedCents != null) {
     rows.push({ label: t("mny.rc.totalPaid"), value: formatCents(r.chargedCents), strong: true });
@@ -109,6 +111,7 @@ function receiptDocInput(r: Receipt, t: (k: "mny.rc.paidOn" | "mny.rc.totalPaid"
   return {
     title: r.title,
     paidOn: r.ms > 0 ? formatLongDate(new Date(r.ms)) : null,
+    dayLabel: t(`mny.rc.${r.day ?? "paidOn"}`),
     rows,
     note: r.detailNote ? moneyWord(r.detailNote) : null,
     generatedOn: formatLongDate(new Date()),
@@ -236,10 +239,12 @@ export function giftPaidJobReceipts(
     if (gift <= 0 || have.has(key) || !GIFT_PAID_STATUSES.includes(job.payment_status ?? "")) continue;
     const giftCents = Math.min(Math.round(gift * 100), Math.round(posterPaidDollars(job) * 100));
     if (giftCents <= 0) continue;
+    const row = { job, tip: null, cents: 0, tipCents: 0, tipGivenCents: 0, refundedCents: 0, adminRefunded: false, refundedInFull: false };
     out.push({
       key,
       title: receiptTitle(job.title ?? tr("mny.s.job")),
-      ms: spentRowMs({ job, tip: null, cents: 0, tipCents: 0, tipGivenCents: 0, refundedCents: 0, adminRefunded: false, refundedInFull: false }),
+      ms: spentRowMs(row),
+      day: spentRowDay(row),
       cents: 0,
       note: "",
       lines: [{ label: "Paid with gift card", cents: giftCents }],
@@ -374,6 +379,7 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
         key: r.job ? `job-${r.job.id}` : `tip-${r.tip?.id}`,
         title: r.job ? receiptTitle(r.job.title ?? tr("mny.s.job")) : tr("mny.s.tip"),
         ms: spentRowMs(r),
+        day: spentRowDay(r),
         cents: r.cents,
         // F104 (owner UI audit 2026-11-09): a listing that expired with nobody hired is "Expired", never "Cancelled"
         // (owner 10-31: expired jobs are not cancellations), the word the poster's Jobs list and job page use.
@@ -460,7 +466,7 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
                     <div className="mt-2 space-y-1.5 text-ds-13" data-receipt-detail="">
                       <dl className="space-y-1">
                         {r.ms > 0 && (
-                          <div className="flex justify-between gap-3" data-receipt-paid-on=""><dt style={quiet}>{t("mny.rc.paidOn")}</dt><dd style={ink}>{formatLongDate(new Date(r.ms))}</dd></div>
+                          <div className="flex justify-between gap-3" data-receipt-paid-on=""><dt style={quiet}>{t(`mny.rc.${r.day ?? "paidOn"}`)}</dt><dd style={ink}>{formatLongDate(new Date(r.ms))}</dd></div>
                         )}
                         {r.lines.map((l) => (
                           <div key={l.label} className="flex justify-between gap-3"><dt style={quiet}>{moneyWord(l.label)}</dt><dd className="tabular-nums" style={ink}>{formatCents(l.cents)}</dd></div>

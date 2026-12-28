@@ -144,6 +144,13 @@ export function AddCalendarForm({
         </div>
       </div>
 
+      {/* PRO-12: Booking.com names every entry the same, so closed dates cannot be told from stays. */}
+      {form.platform === "booking_com" && (
+        <p className="font-sans text-ds-12 leading-snug text-foreground" data-booking-note="">
+          {wordInLang("jt.str.bookingNote", "Booking.com doesn't say which dates are guests and which ones you closed yourself, so a cleaning shows for both. Skip the ones you don't need.")}
+        </p>
+      )}
+
       {/* iCal URL */}
       <div>
         <div className="flex items-center justify-between mb-1">

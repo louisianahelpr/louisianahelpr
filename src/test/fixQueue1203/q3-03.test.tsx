@@ -198,7 +198,7 @@ describe("Q3-03 You, profiles, settings", () => {
       </MemoryRouter>,
     );
     expect((screen.getByLabelText("First name") as HTMLInputElement).readOnly).toBe(true);
-    expect(screen.getByRole("link", { name: enAccount["pef.nameLocked"] }).getAttribute("href")).toBe("/profile?tab=support");
+    expect(screen.getByRole("link", { name: enAccount["pef.nameLocked"] }).getAttribute("href")).toBe("/profile?tab=support&topic=message&subject=Change%20my%20verified%20name");
     cleanup();
 
     // The Save bar wakes for a name edit, and not for the same name.
@@ -416,12 +416,12 @@ describe("Q3-03 You, profiles, settings", () => {
     const past = new Date(Date.now() - 2 * day).toISOString();
     // License 10 days out shows; insurance 60 days out does not.
     const soon = render(<ExpiringSoonNotice licenseExpiresAt={in10} insuranceExpiresAt={in60} licVerified insVerified />);
-    expect(soon.container.textContent).toContain(`Your license expires ${formatShortDate(in10)}. Send the new one so you can keep applying to licensed jobs.`);
+    expect(soon.container.textContent).toContain(`Your license expires ${formatShortDate(in10)}. It counts until then. That day, send the new one here so you can keep applying to licensed jobs.`);
     expect(soon.container.textContent).not.toMatch(/Your insurance expires/);
     cleanup();
     // Insurance 10 days out shows; a license 60 days out does not.
     const ins = render(<ExpiringSoonNotice licenseExpiresAt={in60} insuranceExpiresAt={in10} licVerified insVerified />);
-    expect(ins.container.textContent).toContain(`Your insurance expires ${formatShortDate(in10)}. Send the new one so you can keep applying to licensed and insured jobs.`);
+    expect(ins.container.textContent).toContain(`Your insurance expires ${formatShortDate(in10)}. It counts until then. That day, send the new one here so you can keep applying to licensed and insured jobs.`);
     expect(ins.container.textContent).not.toMatch(/Your license expires/);
     cleanup();
     // 60 days out, already past, no date, or not verified: nothing.

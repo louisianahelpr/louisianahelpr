@@ -1,25 +1,25 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1463,
+    "calls": 1462,
     "files": 443,
-    "rendering": 1394,
-    "suppressedByPolicy": 69,
+    "rendering": 1392,
+    "suppressedByPolicy": 70,
     "byKind": {
-      "confirmConsequential": 66,
+      "confirmConsequential": 65,
       "errorToast": 13,
       "successToast": 8,
       "toast": 332,
-      "toast.error": 934,
+      "toast.error": 933,
       "toast.loading": 1,
       "toast.message": 1,
-      "toast.success": 78,
+      "toast.success": 79,
       "toast.warning": 30
     },
     "copyPiecesByForm": {
       "literal": 277,
       "template": 68,
-      "dynamic": 1179,
+      "dynamic": 1178,
       "jsx": 1
     }
   },
@@ -6578,28 +6578,8 @@
       "renders": true
     },
     {
-      "file": "src/components/auth/InAppBrowserHelp.tsx",
-      "line": 21,
-      "kind": "toast",
-      "title": {
-        "form": "dynamic",
-        "text": "t(\"auth.inAppCopied\")"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/components/auth/InAppBrowserHelp.tsx",
-      "line": 25,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "t(\"auth.inAppCopyFailed\")"
-      },
-      "renders": true
-    },
-    {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 115,
+      "line": 114,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6609,7 +6589,7 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 208,
+      "line": 207,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -6637,7 +6617,7 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 216,
+      "line": 215,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6647,11 +6627,31 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 218,
+      "line": 217,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
         "text": "userFacingError(result, t(\"auth.socialFailed\", { provider: providerName }))"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/auth/SocialAuthButtons.tsx",
+      "line": 274,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"auth.inAppCopied\")"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/auth/SocialAuthButtons.tsx",
+      "line": 278,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"auth.inAppCopyFailed\")"
       },
       "renders": true
     },
@@ -7069,7 +7069,7 @@
     },
     {
       "file": "src/components/declutter/BumpRow.tsx",
-      "line": 53,
+      "line": 52,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15543,6 +15543,16 @@
       "renders": true
     },
     {
+      "file": "src/components/jobs/JobPhotoAsk.tsx",
+      "line": 28,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "userFacingError(e, t(\"jw.photoAsk.failed\"))"
+      },
+      "renders": true
+    },
+    {
       "file": "src/components/jobs/MissedReturnSheet.tsx",
       "line": 52,
       "kind": "toast.error",
@@ -16655,7 +16665,7 @@
     },
     {
       "file": "src/components/profile/CredentialsTab.tsx",
-      "line": 153,
+      "line": 155,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16708,7 +16718,7 @@
     },
     {
       "file": "src/components/profile/CredentialsTab.tsx",
-      "line": 157,
+      "line": 159,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16761,7 +16771,7 @@
     },
     {
       "file": "src/components/profile/CredentialsTab.tsx",
-      "line": 266,
+      "line": 268,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16771,7 +16781,7 @@
     },
     {
       "file": "src/components/profile/CredentialsTab.tsx",
-      "line": 288,
+      "line": 290,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16824,7 +16834,7 @@
     },
     {
       "file": "src/components/profile/CredentialsTab.tsx",
-      "line": 294,
+      "line": 296,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16877,7 +16887,7 @@
     },
     {
       "file": "src/components/profile/CredentialsTab.tsx",
-      "line": 303,
+      "line": 305,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16930,7 +16940,7 @@
     },
     {
       "file": "src/components/profile/CredentialsTab.tsx",
-      "line": 310,
+      "line": 312,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16983,7 +16993,7 @@
     },
     {
       "file": "src/components/profile/CredentialsTab.tsx",
-      "line": 347,
+      "line": 349,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16993,11 +17003,11 @@
     },
     {
       "file": "src/components/profile/CredentialsTab.tsx",
-      "line": 407,
+      "line": 408,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "mutationErrorMessage(err, wordInLang(\"jt.cred.weCouldntSaveYourBusiness\", \"Couldn’t save your business name. Try again.\"))"
+        "text": "contactLeakRejectionMessage(err) ?? mutationErrorMessage(err, wordInLang(\"jt.cred.weCouldntSaveYourBusiness\", \"Couldn’t save your business name. Try again.\"))"
       },
       "renders": true
     },
@@ -17882,11 +17892,11 @@
     },
     {
       "file": "src/components/profile/publicProfile/PublicJobPhotos.tsx",
-      "line": 76,
+      "line": 83,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(e, \"Couldn’t change that photo on your page. Try again.\")"
+        "text": "userFacingError(e, t(\"yp.pick.failed\"))"
       },
       "renders": true
     },
@@ -23130,7 +23140,7 @@
     },
     {
       "file": "src/components/support/SupportForm.tsx",
-      "line": 203,
+      "line": 200,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24419,7 +24429,7 @@
     },
     {
       "file": "src/pages/auth/Login.tsx",
-      "line": 282,
+      "line": 280,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24429,7 +24439,7 @@
     },
     {
       "file": "src/pages/auth/Login.tsx",
-      "line": 318,
+      "line": 316,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24499,7 +24509,7 @@
     },
     {
       "file": "src/pages/auth/ResetPassword.tsx",
-      "line": 216,
+      "line": 201,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24508,88 +24518,8 @@
       "renders": true
     },
     {
-      "file": "src/pages/auth/ResetPassword.tsx",
-      "line": 228,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "authConnectionTrouble()",
-        "from": "src/lib/authErrors.ts",
-        "branches": [
-          {
-            "form": "dynamic",
-            "text": "wl(\"fd.auth.connection\", \"Connection trouble. Check your signal and try again.\")",
-            "from": "src/lib/i18n/inLang.ts",
-            "branches": [
-              {
-                "form": "dynamic",
-                "text": "fill(english, vars)",
-                "from": "src/lib/i18n/language.ts",
-                "branches": [
-                  {
-                    "form": "dynamic",
-                    "text": "s"
-                  },
-                  {
-                    "form": "dynamic",
-                    "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
-                  }
-                ]
-              },
-              {
-                "form": "dynamic",
-                "text": "w === key ? fill(english, vars) : w",
-                "branches": [
-                  {
-                    "form": "dynamic",
-                    "text": "fill(english, vars)",
-                    "from": "src/lib/i18n/language.ts",
-                    "branches": [
-                      {
-                        "form": "dynamic",
-                        "text": "s"
-                      },
-                      {
-                        "form": "dynamic",
-                        "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
-                      }
-                    ]
-                  },
-                  {
-                    "form": "dynamic",
-                    "text": "w"
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      "renders": true
-    },
-    {
       "file": "src/pages/auth/Signup.tsx",
-      "line": 297,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "saysAccountExists(why) ? why : `${why} ${t(\"signup.accountCreatedConfirm\")}`",
-        "branches": [
-          {
-            "form": "dynamic",
-            "text": "why"
-          },
-          {
-            "form": "template",
-            "text": "${why} ${t(\"signup.accountCreatedConfirm\")}"
-          }
-        ]
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/auth/Signup.tsx",
-      "line": 318,
+      "line": 310,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24599,7 +24529,7 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 242,
+      "line": 221,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24659,7 +24589,7 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 248,
+      "line": 227,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24669,7 +24599,7 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 256,
+      "line": 235,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24722,8 +24652,8 @@
     },
     {
       "file": "src/pages/auth/SignupPending.tsx",
-      "line": 322,
-      "kind": "confirmConsequential",
+      "line": 296,
+      "kind": "toast.success",
       "title": {
         "form": "dynamic",
         "text": "isInNativeApp() ? wl(\"fd.pend.confirmedInApp\", \"Email confirmed. You’re logged in.\") : wl(\"fd.pend.confirmedHere\", \"Email confirmed. You’re logged in here. Started in the Louisiana Helpr app or another window? Open it and tap Log in.\")",
@@ -24824,7 +24754,7 @@
           }
         ]
       },
-      "renders": true
+      "renders": false
     },
     {
       "file": "src/pages/auth/completeProfile/CompleteProfileAvatar.tsx",
@@ -25002,7 +24932,7 @@
     },
     {
       "file": "src/pages/home/homeDashboard/GetStartedGuide.tsx",
-      "line": 264,
+      "line": 256,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -30503,7 +30433,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 221,
+      "line": 222,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -30513,7 +30443,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 271,
+      "line": 272,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -30533,7 +30463,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 291,
+      "line": 292,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -30543,7 +30473,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 299,
+      "line": 300,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -30569,7 +30499,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 308,
+      "line": 309,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -30579,7 +30509,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 499,
+      "line": 503,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -31268,7 +31198,7 @@
     },
     {
       "file": "src/pages/profile/GiftCard.tsx",
-      "line": 233,
+      "line": 234,
       "kind": "errorToast",
       "title": {
         "form": "dynamic",
@@ -31325,7 +31255,7 @@
     },
     {
       "file": "src/pages/profile/HomeHistory.tsx",
-      "line": 264,
+      "line": 272,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -31541,7 +31471,7 @@
     },
     {
       "file": "src/pages/profile/Profile.tsx",
-      "line": 185,
+      "line": 186,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -31551,17 +31481,17 @@
     },
     {
       "file": "src/pages/profile/Profile.tsx",
-      "line": 209,
+      "line": 210,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "bioLeak"
+        "text": "leak"
       },
       "renders": true
     },
     {
       "file": "src/pages/profile/Profile.tsx",
-      "line": 217,
+      "line": 218,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -31574,7 +31504,7 @@
     },
     {
       "file": "src/pages/profile/Profile.tsx",
-      "line": 232,
+      "line": 234,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -31584,7 +31514,7 @@
     },
     {
       "file": "src/pages/profile/Profile.tsx",
-      "line": 310,
+      "line": 312,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -31604,7 +31534,7 @@
     },
     {
       "file": "src/pages/profile/Profile.tsx",
-      "line": 325,
+      "line": 327,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -32378,7 +32308,7 @@
     },
     {
       "file": "src/pages/profile/giftCards/useGiftClaimAndReturn.ts",
-      "line": 44,
+      "line": 42,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -32478,7 +32408,7 @@
     },
     {
       "file": "src/pages/profile/giftCards/useGiftClaimAndReturn.ts",
-      "line": 52,
+      "line": 50,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -32578,7 +32508,7 @@
     },
     {
       "file": "src/pages/profile/giftCards/useGiftClaimAndReturn.ts",
-      "line": 86,
+      "line": 87,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -32631,7 +32561,7 @@
     },
     {
       "file": "src/pages/profile/giftCards/useGiftClaimAndReturn.ts",
-      "line": 126,
+      "line": 127,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -32837,7 +32767,7 @@
     },
     {
       "file": "src/pages/profile/giftCards/useGiftClaimAndReturn.ts",
-      "line": 144,
+      "line": 145,
       "kind": "errorToast",
       "title": {
         "form": "dynamic",

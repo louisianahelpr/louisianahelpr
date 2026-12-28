@@ -37,7 +37,7 @@
 // @mutate src/lib/jobColumns.ts |   "helper_fee_flat_cents",\n  "helper_fee_percent", |   "helper_fee_percent",
 // @mutate src/hooks/useProfileTabData.ts | const jobsQuery = () => supabase.from("jobs").select(JOB_READABLE_COLUMNS).neq("status", "cancelled"); | const jobsQuery = supabase.from("jobs").select("id, budget, helper_fee_percent, status").neq("status", "cancelled");
 // @mutate src/components/profile/EarningsForecastCard.tsx | helper_fee_percent, helper_fee_flat_cents, urgent_fee | helper_fee_percent, urgent_fee
-// @mutate src/pages/profile/HelprWrapped.tsx | customer_id, helper_fee_percent, helper_fee_flat_cents, platform_fee_amount | customer_id, helper_fee_percent, platform_fee_amount
+// @mutate src/pages/profile/wrapped/fetchWrappedStats.ts | customer_id, helper_fee_percent, helper_fee_flat_cents, platform_fee_amount | customer_id, helper_fee_percent, platform_fee_amount
 // @mutate src/components/admin/AdminExport.tsx | platform_fee_percent, helper_fee_percent, helper_fee_flat_cents, is_group_job | platform_fee_percent, helper_fee_percent, is_group_job
 // @mutate src/components/admin/useAdminUserSummaries.ts | budget, helper_fee_percent, helper_fee_flat_cents, platform_fee_amount | budget, helper_fee_percent, platform_fee_amount
 // @mutate src/components/job-card/ActivityDialogs.tsx |           feeStamp={props.cancelDialogJob} |           feeStamp={null}
@@ -248,7 +248,7 @@ describe("payout paths read the jobs fee-model stamp (F3)", () => {
       "src/pages/jobs/JobDetail.tsx",
       "src/pages/jobs/jobPage/useJobPage.ts",
       "src/pages/jobs/jobPage/useJobPage.ts",
-      "src/pages/profile/HelprWrapped.tsx",
+      "src/pages/profile/wrapped/fetchWrappedStats.ts",
       // Q2642 (lead PASS 11-02): a Search job hit prices the browse card's take-home; the list names the stamp.
       "src/pages/search/SearchPage.tsx",
       "src/pages/tips/TipMoment.tsx",

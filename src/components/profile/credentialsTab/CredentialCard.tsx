@@ -62,6 +62,8 @@ export function CredentialCard({
           {/* FTU-0657 (fix queue 12-3 Q3-03): with no eyebrow, this line says where a SENT document stands. */}
           {on && !draft && url && state === "review"
             ? wordInLang("cred.inReview", `Sent. In review. We usually check it ${CREDENTIAL_REVIEW_WINDOW}.`, { sla: getLang() === "es" ? CREDENTIAL_REVIEW_WINDOW_ES : CREDENTIAL_REVIEW_WINDOW })
+            : on && !draft && url && state === "expired"
+              ? wordInLang("cred.expiredOn", `Expired ${formatShortDate(expiresAt)}, so the badge is off your profile. Send the new one and it goes back up once we've checked it.`, { date: formatShortDate(expiresAt, getLang() === "es" ? "es-US" : "en-US") })
             : on && !draft && url && state === "verified"
               ? expiresAt
                 ? kind === "insurance"
@@ -80,7 +82,7 @@ export function CredentialCard({
         </p>
         {/* V-343: show the badge being earned and what it gets you. The search has no licensed filter, so the line
             says only what is true: people hiring see it on your profile. */}
-        {state !== "verified" && (
+        {state !== "verified" && state !== "expired" && (
           <div className="mt-2 flex flex-wrap items-center gap-2" data-testid={`credential-badge-preview-${kind}`}>
             <CredentialBadge credentials={kind === "license" ? { is_licensed: true, license_status: "verified" } : { is_insured: true, insurance_status: "verified" }} />
             <span className="font-sans text-ds-12 text-muted-foreground">{wordInLang("cred.badgeBenefit", "People hiring see this badge on your profile.")}</span>
@@ -199,11 +201,11 @@ export function CredentialCard({
           {/* Attach / replace. A rejected document keeps its row above (so
               the user can see what we looked at) AND gets a fresh picker,
               rather than forcing a delete-then-upload dance. */}
-          {!draft && (!url || state === "rejected") && (
+          {!draft && (!url || state === "rejected" || state === "expired") && (
             <label className="glass-field flex items-center justify-center gap-2 rounded-ds-md border-2 border-dashed border-[hsl(var(--border)/0.6)] px-4 py-6 cursor-pointer hover:border-primary/40 transition-colors">
               <Upload className="w-5 h-5 text-muted-foreground" />
               <span className="text-ds-13 font-medium">
-                {state === "rejected"
+                {state === "rejected" || state === "expired"
                   ? wordInLang("jt.cred.attachANewImageOr", `Attach a new ${noun} (image or PDF)`, { noun })
                   : wordInLang("jt.cred.attachImageOrPdf", `Attach ${noun} (image or PDF)`, { noun })}
               </span>

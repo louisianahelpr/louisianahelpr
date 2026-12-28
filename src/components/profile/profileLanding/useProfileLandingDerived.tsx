@@ -1,3 +1,4 @@
+import { credentialLive } from "@/lib/credentialDates";
 import { ID_VERIFIED_LABEL } from "@/components/profile/IdVerifiedPill";
 import { holdsPaidPlan, mayStillBeBilled } from "@/lib/subscriptionTiers";
 import {
@@ -68,8 +69,8 @@ export function useProfileLandingDerived({
       label: ID_VERIFIED_LABEL,
       id: true,
     },
-    { ok: profile?.license_status === "verified", label: "Licensed" },
-    { ok: profile?.insurance_status === "verified", label: "Insured" },
+    { ok: credentialLive(profile?.license_status, profile?.license_expires_at), label: "Licensed" },
+    { ok: credentialLive(profile?.insurance_status, profile?.insurance_expires_at), label: "Insured" },
   ]).filter((b) => b.ok);
   // No payout badge is derived here on purpose: <PayoutStatusRow /> (fed
   // by useStripeConnectStatus in SettingsSection) is the single voice for

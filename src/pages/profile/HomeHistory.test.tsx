@@ -65,6 +65,7 @@ const JOBS: SeedJob[] = [
 ];
 
 let jobs: SeedJob[] = JOBS;
+let refunds: unknown[] = [];
 
 vi.mock("@/integrations/supabase/client", () => {
   function builder(pick: () => unknown) {
@@ -80,6 +81,7 @@ vi.mock("@/integrations/supabase/client", () => {
         builder(() => {
           if (table === "jobs") return jobs;
           // Only the FIRST job ever had an accepted application.
+          if (table === "payment_refunds") return refunds;
           if (table === "applications") return [{ job_id: "hh-app", helper_id: HELPER }];
           if (table === "group_job_helpers")
             return [
@@ -263,5 +265,41 @@ describe("FTU-0644: home work, by place, and each record opens its job", () => {
     renderPage();
     const title = await screen.findByText("Emergency water-heater swap");
     expect(title.closest("a")?.getAttribute("href")).toBe("/jobs/hh-instant");
+  });
+});
+
+// Profile audit 12-27.
+// @mutate src/pages/profile/homeHistoryDates.ts | if (/\d/.test(address)) return address; | 
+// @mutate src/pages/profile/HomeHistory.tsx | paid: posterKeptPaidDollars(j, j.refundedCents), | paid: posterKeptPaidDollars(j),
+describe("PRO-05 / PRO-06: which house, and what it really cost", () => {
+  const at = (id: string, location: string, title = id): SeedJob => ({ ...JOBS[0], id, title, location, parish: "Lafayette" });
+  beforeEach(() => {
+    refunds = [];
+    shareFileMock.mockReset().mockResolvedValue("downloaded");
+  });
+
+  it("two homes in one parish show their addresses and can be told apart", async () => {
+    jobs = [at("a", "101 Oak Ln, Lafayette, LA 70501", "Mow the lawn"), at("b", "909 Pine St, Lafayette, LA", "Fix the porch")];
+    renderPage();
+    await screen.findByText("Mow the lawn");
+    expect(screen.getAllByText("101 Oak Ln, Lafayette, LA").length).toBeGreaterThan(0);
+    expect(screen.queryByText("Lafayette")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "909 Pine St, Lafayette, LA" }));
+    expect(screen.queryByText("Mow the lawn")).toBeNull();
+    expect(screen.getByText("Fix the porch")).toBeTruthy();
+  });
+
+  it("one house typed with and without its ZIP is one place", async () => {
+    jobs = [at("a", "4412 Highland Rd, Baton Rouge, LA 70808", "Mow the lawn"), at("b", "4412 highland rd, Baton Rouge, LA", "Fix the porch")];
+    renderPage();
+    await screen.findByText("Mow the lawn");
+    expect(screen.queryByRole("group", { name: "Filter by place" })).toBeNull();
+  });
+
+  it("a half refund comes off the card and the record they hand an insurer", async () => {
+    jobs = [{ ...at("a", "101 Oak Ln, Lafayette, LA", "Mow the lawn"), budget: 100, customer_fee_amount: 0, stripe_payment_intent_id: "pi_a" } as SeedJob];
+    refunds = [{ job_id: "a", amount_cents: 5000, stripe_payment_intent_id: "pi_a" }, { job_id: "a", amount_cents: 300, stripe_payment_intent_id: "pi_tip" }];
+    renderPage();
+    expect((await screen.findByText("paid")).parentElement!.textContent).toBe("$50paid");
   });
 });

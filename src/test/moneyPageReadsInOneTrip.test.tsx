@@ -4,7 +4,7 @@
  * answered, so every member waited for two round trips in a row, though almost nobody has a crew job. The roster is
  * now read beside the jobs; only a member with a crew job their own read missed pays for one more.
  *
- * @mutate src/hooks/useProfileTabData.ts |       const [rosterRes, jobsRes, tipsRes] = await Promise.all([ |       await supabase.from("group_job_helpers").select("job_id").eq("helper_id", id); const [rosterRes, jobsRes, tipsRes] = await Promise.all([
+ * @mutate src/hooks/useProfileTabData.ts |       const [rosterIds, jobsRes, tipsRes] = await Promise.all([ |       await supabase.from("group_job_helpers").select("job_id").eq("helper_id", id); const [rosterIds, jobsRes, tipsRes] = await Promise.all([
  * @mutate src/hooks/useProfileTabData.ts | const crew = crewIds.length ? | const crew = false ?
  * @mutate src/hooks/useProfileTabData.ts | .filter((jobId) => !own.some((j) => j.id === jobId)); | ;
  */

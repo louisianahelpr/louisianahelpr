@@ -14,7 +14,7 @@
  * @mutate src/components/profile/SignInMethodsCard.tsx | hasEmail ? "on" : "unsure"} /> | hasEmail ? "on" : "off"} />
  * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx |     credsRow,\n  ]; |   ];
  * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx |           onClick: () => navigate("/profile?tab=credentials"), |           onClick: () => navigate("/profile?tab=earnings"),
- * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx |   const licVerified = !!profile?.is_licensed && profile.license_status === "verified"; |   const licVerified = !!profile?.is_licensed;
+ * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx |   const licVerified = !!profile?.is_licensed && credentialLive(profile.license_status, profile.license_expires_at); |   const licVerified = !!profile?.is_licensed;
  * @mutate src/components/profile/profileEditForm/TrustMarksCard.tsx | {wordInLang("pef.trustPrivate", "Only the Louisiana Helpr team sees your phone and payout bank. They're never on your public profile.")} | {null}
  * @mutate src/components/profile/profileEditForm/PhotoNameSection.tsx | <div data-photo-name-row="" className="flex flex-col items-center text-center gap-4 sm:flex-row sm:text-left"> | <div data-photo-name-row="" className="flex items-center gap-4">
  * @mutate src/components/profile/profileEditForm/RecentWorkSection.tsx | className="grid grid-cols-3 sm:grid-cols-[repeat(6,minmax(0,8.75rem))] gap-2" | className="grid grid-cols-3 gap-2"

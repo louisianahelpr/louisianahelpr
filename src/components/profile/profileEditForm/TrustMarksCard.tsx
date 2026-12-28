@@ -1,3 +1,4 @@
+import { credentialExpired, credentialLive } from "@/lib/credentialDates";
 import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
@@ -57,8 +58,9 @@ export function TrustMarksCard({ profile, phone }: { profile: Profile | null; ph
   const idOn = useIdentityCheckOnStore();
   // FTU-1407 (fix queue 12-3 Q4-09): Licensed and Insured ARE public marks (CredentialBadge, the public profile),
   // so the card names them too. Verified is the same test CredentialBadge uses (is_* AND status "verified").
-  const licVerified = !!profile?.is_licensed && profile.license_status === "verified";
-  const insVerified = !!profile?.is_insured && profile.insurance_status === "verified";
+  const licVerified = !!profile?.is_licensed && credentialLive(profile.license_status, profile.license_expires_at);
+  const insVerified = !!profile?.is_insured && credentialLive(profile.insurance_status, profile.insurance_expires_at);
+  const credsExpired = credentialExpired(profile?.license_status, profile?.license_expires_at) || credentialExpired(profile?.insurance_status, profile?.insurance_expires_at);
   const credsPending = profile?.license_status === "pending" || profile?.insurance_status === "pending";
   const credsLabel = wordInLang("pef.trustCreds", "Licensed / Insured");
   // V-375 (fix queue 12-3 Q3-28): "Payout bank" said nothing to a new member.
@@ -81,8 +83,8 @@ export function TrustMarksCard({ profile, phone }: { profile: Profile | null; ph
           key: "creds",
           label: credsLabel,
           done: false,
-          state: wordInLang("pef.trustCredsAdd", "Add"),
-          aria: wordInLang("pef.trustCredsAddAria", "Add a license or insurance"),
+          state: credsExpired ? wordInLang("pef.trustCredsExpired", "Expired") : wordInLang("pef.trustCredsAdd", "Add"),
+          aria: credsExpired ? wordInLang("pef.trustCredsExpiredAria", "Your license or insurance expired. Send the new one") : wordInLang("pef.trustCredsAddAria", "Add a license or insurance"),
           onClick: () => navigate("/profile?tab=credentials"),
         };
   const allRows: { key: string; label: string; done: boolean; state: ReactNode; aria?: string; onClick?: () => void }[] = [

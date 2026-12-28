@@ -15,7 +15,7 @@
 // @mutate src/lib/posterSpend.ts | const c = kept + tipCents; | const c = kept;
 // @mutate src/lib/posterSpend.ts | for (const o of orphanTips) rows.push({ job: null, tip: o.tip, cents: o.cents, tipCents: o.cents, tipGivenCents: o.given, refundedCents: 0, adminRefunded: false, refundedInFull: false }); | for (const o of orphanTips) void o;
 // @mutate src/lib/posterSpend.ts |     const given = Math.min(c, Math.max(0, cents(t.amount ?? 0))); |     const given = c;
-// @mutate src/lib/posterSpend.ts | if (pi && jobPi.get(r.job_id) && pi !== jobPi.get(r.job_id)) continue; | if (false) continue;
+// @mutate src/lib/posterSpend.ts | return !(r.stripe_payment_intent_id && own && r.stripe_payment_intent_id !== own); | return true;
 // @mutate src/lib/posterSpend.ts | return Math.min(chargedCents, Math.max(0, cents(job.cancellation_fee ?? 0)) + Math.max(0, Math.round(blockFeeCents) \|\| 0)); | return 0;
 // Q1736: the crew block fees captured with the cancellation fee count too.
 // @mutate src/lib/posterSpend.ts | return Math.min(chargedCents, Math.max(0, cents(job.cancellation_fee ?? 0)) + Math.max(0, Math.round(blockFeeCents) \|\| 0)); | return Math.min(chargedCents, Math.max(0, cents(job.cancellation_fee ?? 0)));

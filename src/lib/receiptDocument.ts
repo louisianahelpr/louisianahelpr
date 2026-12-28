@@ -9,6 +9,8 @@ export interface ReceiptDocumentInput {
   title: string;
   /** "Paid on" date, already formatted for the reader; null when the receipt has none. */
   paidOn: string | null;
+  /** PRO-07: what that date is, in the reader's words ("Finished on" for a job paid before the charge day was stored). */
+  dayLabel?: string;
   /** The receipt's rows in order, the total rows included, each already formatted ("$12.34"). */
   rows: { label: string; value: string; strong?: boolean }[];
   /** The receipt's own note under the lines, if any. */
@@ -41,7 +43,7 @@ export async function buildReceiptPdf(input: ReceiptDocumentInput): Promise<PdfF
   doc.text(titleLines, MARGIN, 189, { lineHeightFactor: 1.2 });
   let y = 189 + titleLines.length * 14 + 8;
   if (input.paidOn) {
-    label("Paid on", MARGIN, y);
+    label(asciiForPdf(input.dayLabel ?? "Paid on"), MARGIN, y);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(11);
     ink(INK);

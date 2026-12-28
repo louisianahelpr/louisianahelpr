@@ -48,7 +48,7 @@ const MASKED = ["location", "latitude", "longitude", "offered_to_helper_id"];
  */
 const APPLICANT_VISIBLE = [
   "accepted_at", "boost_auto_extended", "boost_expires_at", "boosted_at", "budget", "business_id",
-  "cancelled_at", "category", "completed_at", "created_at", "credential_tier",
+  "cancelled_at", "card_charged_at", "category", "completed_at", "created_at", "credential_tier",
   "customer_id", "date_needed", "date_window_end", "dayof_confirm_reminder_sent_at",
   "dayof_unanswered_poster_alert_sent_at", "department", "description", "direct_offer_expires_at",
   "direct_offer_status", "dispute_deadline", "estimated_hours", "expires_at", "expiring_final_notif_sent",

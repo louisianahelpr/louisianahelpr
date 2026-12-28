@@ -10,7 +10,7 @@
  * this red. The definer view open_jobs_browse is checked field by field. The PGlite proof
  * src/test/pglite/guestsReadMaskedJobText.pglite.mjs runs the masks themselves.
  *
- * @mutate supabase/migrations/20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql | 'title', CASE WHEN (SELECT auth.uid()) IS NULL THEN public.mask_guest_contact(j.title) ELSE j.title END, | 'title', j.title,
+ * @mutate supabase/migrations/20261228063351_public_page_counts_crews_and_live_badges.sql | 'title', CASE WHEN (SELECT auth.uid()) IS NULL THEN public.mask_guest_contact(j.title) ELSE j.title END, | 'title', j.title,
  * @mutate supabase/migrations/20261221211101_guests_read_no_job_photos.sql |     CASE WHEN customer_id = auth.uid() THEN materials_note ELSE public.mask_guest_contact(materials_note) END AS materials_note, |     materials_note,
  * @mutate supabase/migrations/20261221211101_guests_read_no_job_photos.sql |     CASE WHEN customer_id = auth.uid() THEN materials_note ELSE public.mask_guest_contact(materials_note) END AS materials_note, |     materials_note,
  * @mutate supabase/migrations/20261228061311_map_pins_say_when_only_the_area_is_known.sql |     public.mask_guest_contact(j.title) AS title, |     j.title AS title,

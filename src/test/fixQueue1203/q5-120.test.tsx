@@ -8,7 +8,7 @@
  * @mutate src/hooks/useHelperAnalytics.ts |     enabled: !!userId && on, |     enabled: !!userId,
  * @mutate src/pages/profile/useInstantBookTabRedirect.ts |     navigate("/jobs/settings", { replace: true }); |     navigate("/profile?tab=settings", { replace: true });
  * @mutate src/pages/profile/BlockedPeopleTab.tsx | <ul className="liquid-glass overflow-hidden flex flex-col [&>*+*]:border-t [&>*+*]:border-[hsl(var(--sand))]" data-blocked-list=""> | <ul className="rounded-2xl overflow-hidden" data-blocked-list="">
- * @mutate src/pages/profile/HelprWrapped.tsx |     incomplete: coreErrors.length > 0 \|\| !!ledgerRes.error, |     incomplete: coreErrors.length > 0,
+ * @mutate src/pages/profile/wrapped/fetchWrappedStats.ts |     incomplete: coreErrors.length > 0 \|\| !!ledgerRes.error \|\| |     incomplete: coreErrors.length > 0,
  * @mutate src/lib/i18n/inLang.ts | if (getLang() !== "es") return fill(english, vars); | if (getLang() !== "es") return english;
  */
 import { readFileSync } from "node:fs";
@@ -234,20 +234,21 @@ describe("Q5-117: You, profiles, settings", () => {
   });
 
   it("FTU-0646: a failed payout-ledger read is reported and marks the year incomplete instead of throwing", () => {
-    const src = code("src/pages/profile/HelprWrapped.tsx");
+    const src = code("src/pages/profile/wrapped/fetchWrappedStats.ts");
     expect(src).not.toMatch(/unwrap\(await supabase\.from\("payout_transfers"\)/);
     expect(src).toMatch(/const ledgerRes = await supabase\.from\("payout_transfers"\)/);
     expect(src).toMatch(/if \(ledgerRes\.error\) report\(ledgerRes\.error/);
     expect(src).toContain("const ledger = (ledgerRes.error ? [] : ledgerRes.data ?? [])");
-    expect(src).toContain("incomplete: coreErrors.length > 0 || !!ledgerRes.error,");
+    expect(src).toContain("incomplete: coreErrors.length > 0 || !!ledgerRes.error || ");
   });
 
   it("FTU-0647 (share text and people count): the shared words carry the site; cancelled jobs add no one", () => {
     const src = code("src/pages/profile/HelprWrapped.tsx");
-    expect(src).toContain("`I ${summary} on Louisiana Helpr this year! 🎉 louisianahelpr.com`, { summary }),");
+    expect(src).toContain("`I ${summary} on Louisiana Helpr this year! 🎉 louisianahelpr.com`, { summary })");
     expect(src).not.toContain("@LouisianaHelpr");
-    expect(src).toContain('const finished = postedRows.filter((j) => j.status === "completed" && inYear(serviceDate(j)));');
-    expect(src).toContain("...finished.map((j) => j.helper_id).filter(Boolean) as string[]");
+    const read = code("src/pages/profile/wrapped/fetchWrappedStats.ts");
+    expect(read).toContain('const finished = postedRows.filter((j) => j.status === "completed" && inYear(serviceDate(j)));');
+    expect(read).toContain("...finished.map((j) => j.helper_id).filter(Boolean) as string[]");
   });
 
   it("FTU-0642: removing a pet says its care sheet also leaves any job it's attached to", () => {

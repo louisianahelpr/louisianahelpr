@@ -182,4 +182,4 @@ describe("Q1674: a first job's $2 setup fee is kept on every refund", () => {
 // @mutate src/lib/posterSpend.ts |   const otherKeptCents = adminRefunded ? cardCostFeeCents(job) : job.dispute_status ? stripeCents : Math.max(cents(job.customer_fee_amount ?? 0), stripeCents); |   const otherKeptCents = 0;
 // @mutate src/lib/posterSpend.ts |   const otherKeptCents = adminRefunded ? cardCostFeeCents(job) : |   const otherKeptCents = adminRefunded ? 0 :
 // @mutate src/components/profile/earningsTab/usePosterSpendData.ts | customer_fee_amount, platform_fee_percent, urgent_fee, | customer_fee_amount, urgent_fee,
-// @mutate src/lib/posterSpend.ts |     if (r.source === "admin_refund_general") adminRefundedJobs.add(r.job_id); |
+// @mutate src/lib/posterSpend.ts |   for (const r of refunds) if (r.job_id && r.source === "admin_refund_general" && refundIsForJobCharge(r, jobPi)) adminRefundedJobs.add(r.job_id); |

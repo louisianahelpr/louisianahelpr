@@ -34,9 +34,10 @@ export interface Draft {
  *   attached  — a document is picked and sitting on this device, NOT sent
  *   review    — sent; `<kind>_status = 'pending'`; in the admin queue
  *   verified  — admin approved it; the badge is live
+ *   expired   — it was verified and its date has passed (PRO-10); the badge is off, a new copy is needed
  *   rejected  — admin looked and couldn't verify it; a new copy is needed
  */
-export type CredState = "off" | "empty" | "attached" | "review" | "verified" | "rejected";
+export type CredState = "off" | "empty" | "attached" | "review" | "verified" | "expired" | "rejected";
 
 // Sentence-position nouns ("Your license is attached."). FTU-1403 (fix queue 12-3 Q3-03): insurance is "insurance",
 // not the jargon "COI" (the card body keeps its one "Certificate of Insurance" expansion). The long form

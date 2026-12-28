@@ -5,7 +5,7 @@
  * @mutate supabase/migrations/20261228052849_refunded_jobs_bring_in_no_fee.sql |        WHERE j.status = 'completed' AND j.payment_status IS DISTINCT FROM 'refunded' AND j.updated_at |        WHERE j.status = 'completed' AND j.updated_at
  * @mutate supabase/migrations/20261228052849_refunded_jobs_bring_in_no_fee.sql | WHEN j.status = 'completed' AND j.payment_status IS DISTINCT FROM 'refunded' AND | WHEN j.status = 'completed' AND
  * @mutate src/components/admin/adminAnalytics/adminAnalyticsHelpers.ts | if (j.status === "completed" && j.payment_status !== "refunded") { | if (j.status === "completed") {
- * @mutate src/lib/posterJobCost.ts | return job.payment_status === "refunded" \|\| | return
+ * @mutate src/lib/posterJobCost.ts | if (job.payment_status === "refunded" \|\| | if (
  * @mutate src/pages/profile/workRecord/fetchWorkRecord.ts | earnedDollarsWithLedger(completedJobs.filter(isEarnedJob), | earnedDollarsWithLedger(completedJobs,
  */
 import { describe, expect, it } from "vitest";
@@ -34,7 +34,7 @@ describe("a refunded job brings in no money", () => {
 
   it.each([
     ["src/pages/profile/workRecord/fetchWorkRecord.ts", "earnedDollarsWithLedger(completedJobs.filter(isEarnedJob),"],
-    ["src/pages/profile/HelprWrapped.tsx", "earnedDollarsWithLedger(completed.filter(isEarnedJob),"],
+    ["src/pages/profile/wrapped/fetchWrappedStats.ts", "earnedDollarsWithLedger(completed.filter(isEarnedJob),"],
     ["src/components/analytics/EarningsFeePanel.tsx", 'finished.filter((j) => isEarnedJob({ status: "completed", payment_status: j.payment_status }))'],
     ["src/components/profile/schedule/ScheduleCard.tsx", '!isPosted && completedAndRefunded(job) ? "0"'],
     ["src/pages/jobs/AppliedJobCard.tsx", '|| completedAndRefunded(job) ? { moneyVoid: wordInLang("jw.notPaid", "Not paid") }'],

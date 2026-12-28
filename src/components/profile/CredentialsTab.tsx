@@ -1,3 +1,5 @@
+import { contactLeakRejectionMessage } from "@/lib/contactLeakField";
+import { credentialExpired, credentialLive } from "@/lib/credentialDates";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -129,15 +131,15 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
 
   const fieldsFor = (kind: Kind) =>
     kind === "license"
-      ? { on: licensedOn, url: data.license_url, status: data.license_status, reason: data.license_rejection_reason }
-      : { on: insuredOn, url: data.insurance_url, status: data.insurance_status, reason: data.insurance_rejection_reason };
+      ? { on: licensedOn, url: data.license_url, status: data.license_status, reason: data.license_rejection_reason, expires: data.license_expires_at }
+      : { on: insuredOn, url: data.insurance_url, status: data.insurance_status, reason: data.insurance_rejection_reason, expires: data.insurance_expires_at };
 
   const stateOf = (kind: Kind): CredState => {
-    const { on, url, status } = fieldsFor(kind);
+    const { on, url, status, expires } = fieldsFor(kind);
     if (!on) return "off";
     if (drafts[kind]) return "attached";
     if (!url) return "empty";
-    if (status === "verified") return "verified";
+    if (status === "verified") return credentialExpired(status, expires) ? "expired" : "verified";
     if (status === "rejected") return "rejected";
     // A document IS on the row, so "empty" is never true from here down. The
     // old fallthrough returned "empty" for any status the client hadn't seen
@@ -366,14 +368,13 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
   const pullBackState = pullBack ? stateOf(pullBack) : null;
   const pullBackNoun = pullBack ? kindNoun(pullBack) : "";
 
-  const licVerified = data.is_licensed && data.license_status === "verified";
-  const insVerified = data.is_insured && data.insurance_status === "verified";
+  const licVerified = data.is_licensed && credentialLive(data.license_status, data.license_expires_at);
+  const insVerified = data.is_insured && credentialLive(data.insurance_status, data.insurance_expires_at);
   const anyVerified = licVerified || insVerified;
 
   // ── Business name ──────────────────────────────────────────────────────
-  // Offered only to someone who has claimed a credential. A sole trader with
-  // no licence and no COI has no company to name, and asking anyway invents a
-  // field they'd have to think about and skip.
+  // Offered only to someone who has claimed a credential: a sole trader with no
+  // licence and no COI has no company to name.
   const savedName = data.business_name ?? "";
   const nameValue = nameDraft ?? savedName;
   const trimmedName = nameValue.trim();
@@ -404,13 +405,12 @@ export function CredentialsTab({ userId, onBack }: { userId: string; onBack: () 
     } catch (err) {
       setSavingName(false);
       hapticError();
-      toast.error(mutationErrorMessage(err, wordInLang("jt.cred.weCouldntSaveYourBusiness", "Couldn’t save your business name. Try again.")));
+      toast.error(contactLeakRejectionMessage(err) ?? mutationErrorMessage(err, wordInLang("jt.cred.weCouldntSaveYourBusiness", "Couldn’t save your business name. Try again.")));
       return;
     }
     setSavingName(false);
-    // Mirror the DB trigger locally so the badge doesn't sit there looking
-    // verified for a beat after the server already sent it back to review,
-    // then let the server row win.
+    // The server's own row, so the badge doesn't look verified for a beat
+    // after the trigger already sent it back to review.
     setFromRow(saved);
     setNameDraft(null);
     void qc.invalidateQueries({ queryKey: queryKeys.credentials.byUser(userId) });

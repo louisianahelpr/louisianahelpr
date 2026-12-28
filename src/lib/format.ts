@@ -163,11 +163,12 @@ export function formatRecurrenceInterval(interval: string | null | undefined): s
  * "Wrapped" frames the feature as a completed year-in-review, but it's shown
  * year-round — calling a half-finished year "Wrapped" in June reads as a bug.
  * Only call it "Wrapped" once the year is actually wrapping up (December);
- * the rest of the year it's "so far" — an in-progress tally.
+ * the rest of the year it's "so far" — an in-progress tally. In January and
+ * February it is still LAST year's review (PRO-02).
  *
  * @param now - injectable clock for tests; defaults to the current date.
- * @returns `{ year, isYearEnd, noun, title }` where `noun` is "year in review" in
- *   December else "so far", and `title` is `"${year} ${noun}"`.
+ * @returns `{ year, isYearEnd, noun, title }` where `noun` is "year in review" from
+ *   December through February else "so far", and `title` is `"${year} ${noun}"`.
  */
 export function wrappedSeasonLabel(now: Date = new Date()): {
   year: number;
@@ -175,8 +176,10 @@ export function wrappedSeasonLabel(now: Date = new Date()): {
   noun: string;
   title: string;
 } {
-  const year = now.getFullYear();
-  const isYearEnd = now.getMonth() === 11; // December
+  // PRO-02 (audit 12-27): last year's review stays through February. On January 1 it used to vanish under an empty new year.
+  const lastYear = now.getMonth() < 2;
+  const year = now.getFullYear() - (lastYear ? 1 : 0);
+  const isYearEnd = lastYear || now.getMonth() === 11; // December, January, February
   // Fix queue 1203 V-431: "year in review", not "Wrapped" (Spotify's word; next to the gift icon it read as gift wrap).
   const noun = isYearEnd ? "year in review" : "so far";
   return { year, isYearEnd, noun, title: `${year} ${noun}` };

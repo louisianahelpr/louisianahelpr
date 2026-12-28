@@ -6,7 +6,7 @@
  * says "Share this profile" and "This member hasn't posted anything yet".
  *
  * @mutate src/pages/u/PublicProfilePage.tsx |   const unnamed = isUnnamedProfile(p.name); |   const unnamed = false;
- * @mutate src/pages/u/PublicProfilePage.tsx | {unnamed ? "This member" : first} hasn&apos;t posted anything yet. | {first} hasn&apos;t posted anything yet.
+ * @mutate src/pages/u/PublicProfilePage.tsx | ${unnamed ? "This member" : first} hasn't posted anything yet. | ${p.name.trim().split(" ")[0]} hasn't posted anything yet.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";

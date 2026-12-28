@@ -6,6 +6,7 @@ import { tierFeePercent } from "@/lib/subscriptionTiers";
 import { earnedDollarsWithLedger, isEarnedJob } from "@/components/profile/earningsTab/earningsTabHelpers";
 import { resolveWorkDayRange } from "@/lib/workRecordDocument";
 import { fetchRatingStats } from "@/lib/reviewStats";
+import { fetchCrewJobIds } from "@/lib/crewJobs";
 
 // The Work Record tab's read, moved out of WorkRecord.tsx unchanged (Q806, componentSizeRatchet).
 
@@ -67,14 +68,14 @@ export async function fetchWorkRecord(userId: string | undefined, firstPayoutFee
     profileRow.subscription_expires_at,
   );
 
-  // Fetch completed jobs where this user was the helper
-  const jobsRes = await supabase
-    .from("jobs")
-    .select(JOB_READABLE_COLUMNS)
-    .eq("helper_id", userId)
-    .eq("status", "completed")
-    .order("created_at", { ascending: false });
-  const completedJobs = readableJobRows<Job>(unwrap(jobsRes));
+  // The completed jobs this member did: their own, and (PRO-04, audit 12-27) each crew job they were on. A crew job has
+  // no helper_id, so a landlord's copy of this record was missing work that Money counts.
+  const completedQuery = () => supabase.from("jobs").select(JOB_READABLE_COLUMNS).eq("status", "completed").order("created_at", { ascending: false });
+  const [ownRes, rosterIds] = await Promise.all([completedQuery().eq("helper_id", userId), fetchCrewJobIds(userId)]);
+  const ownJobs = readableJobRows<Job>(unwrap(ownRes));
+  const crewIds = rosterIds.filter((id) => !ownJobs.some((j) => j.id === id));
+  const crewJobs = crewIds.length ? readableJobRows<Job>(unwrap(await completedQuery().in("id", crewIds))) : [];
+  const completedJobs = [...ownJobs, ...crewJobs];
 
   // Reviews received, through the one aggregate every surface reads
   // (Q321: get_public_profile_stats via fetchRatingStats) — published, past

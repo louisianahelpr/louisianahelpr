@@ -19,7 +19,7 @@
  *        (c) stripe_identity_verified_at is read nowhere in src/ (only the
  *        Connect sync writes it).
  *
- * @mutate supabase/migrations/20261103154905_tip_waits_on_id_in_safe_profiles.sql |     (p.idv_status IS NOT DISTINCT FROM 'verified') AS is_id_verified, |     public.identity_is_verified(p.idv_status, p.stripe_identity_verified) AS is_id_verified,
+ * @mutate supabase/migrations/20261228063351_public_page_counts_crews_and_live_badges.sql |     (p.idv_status IS NOT DISTINCT FROM 'verified') AS is_id_verified, |     public.identity_is_verified(p.idv_status, p.stripe_identity_verified) AS is_id_verified,
  * @mutate supabase/migrations/20261217110740_profile_star_histogram.sql |     (t.idv_status IS NOT DISTINCT FROM 'verified'), |     (t.idv_status IS NOT DISTINCT FROM 'verified' OR t.stripe_identity_verified),
  * @mutate src/components/profile/profileLanding/YouCard.tsx |   const verified = hasIdBadge(profile?.idv_status); |   const verified = hasIdBadge(profile?.idv_status) \|\| profile?.stripe_identity_verified === true;
  * @mutate src/components/admin/adminusers/AdminUserRow.tsx |             const hasIdv = hasIdBadge(p.idv_status); |             const hasIdv = isIdentityVerified({ connectIdentityVerified: p.stripe_identity_verified, idvStatus: p.idv_status });

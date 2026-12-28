@@ -13,7 +13,7 @@ import { ToggleChip } from "@/components/ui/ToggleChip";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enYourPage";
-import { jobCategoryLabel } from "@/lib/jobCategories";
+import { kindWord } from "@/components/profile/publicProfile/profileBits";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { signProofPhotoUrls } from "@/lib/proofPhotoStorage";
 import { userFacingError } from "@/lib/userFacingError";
@@ -27,7 +27,7 @@ import {
   setJobPhotoShown,
 } from "@/lib/profileLink/jobPhotos";
 
-const caption = (category: string, month: string) => [jobCategoryLabel(category), jobPhotoMonth(month)].filter(Boolean).join(" · ");
+const caption = (category: string, month: string) => [kindWord(category), jobPhotoMonth(month)].filter(Boolean).join(" · ");
 
 /** What a visitor sees: nothing at all when there are none (or the read fails; the rest of the page stands). */
 export function PublicJobPhotos({ handle }: { handle: string }) {
@@ -48,7 +48,8 @@ export function PublicJobPhotos({ handle }: { handle: string }) {
             <PhotoTileButton onClick={() => setOpen(i)} aria-label={`Open job photo ${i + 1} of ${photos.length}: ${caption(ph.category, ph.month)}`} className="w-full">
               <img loading="lazy" decoding="async" src={jobPhotoUrl(ph.id, 320)} alt="" className="h-full w-full object-cover" />
             </PhotoTileButton>
-            <p className="mt-0.5 truncate text-ds-12 text-muted-foreground">{caption(ph.category, ph.month)}</p>
+            {/* PRO-21: a third of a phone cut "Yard work · Nov 2026" to "Nov 2…", a day in November. The kind of work is in the button's name. */}
+            <p className="mt-0.5 truncate text-ds-12 text-muted-foreground" data-pp-photo-month="">{jobPhotoMonth(ph.month)}</p>
           </li>
         ))}
       </ul>

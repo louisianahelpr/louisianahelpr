@@ -62,6 +62,13 @@ export function PetCard({
           className="border-t px-4 py-3 space-y-3"
           style={{ borderColor: "hsl(var(--olivewood) / 0.10)" }}
         >
+          {/* PRO-19 (audit 12-27): the weight and markings a member saved, as the desktop detail shows them. */}
+          {(pet.weight_lbs != null || pet.color_markings) && (
+            <p className="text-ds-13 text-foreground leading-snug" data-pet-looks="">
+              {[pet.weight_lbs != null ? wordInLang("jt.pets.lbsOnly", `${pet.weight_lbs} lbs`, { n: pet.weight_lbs }) : null, pet.color_markings].filter(Boolean).join(" · ")}
+            </p>
+          )}
+
           {/* Trust signals */}
           <div className="flex flex-wrap gap-2">
             {pet.microchip_id && (

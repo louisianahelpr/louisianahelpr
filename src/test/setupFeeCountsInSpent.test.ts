@@ -19,7 +19,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { posterPaidDollars } from "@/lib/posterJobCost";
+import { posterKeptPaidDollars, posterPaidDollars } from "@/lib/posterJobCost";
 import { posterSpentCents, spentRows, spentTotalCents, type PosterSpendJob } from "@/lib/posterSpend";
 import { JOB_COLUMNS_AHEAD_OF_DB, JOB_READABLE_COLUMN_LIST } from "@/lib/jobColumns";
 import { previewDisputeSplit } from "@/lib/disputeSplitPreview";
@@ -82,8 +82,9 @@ describe("Q1346: the $2 setup fee counts in Spent and the receipts", () => {
     expect(spent).toMatch(/readJobsAheadOfDb\(\s*"[^"]*\bonboarding_fee_amount\b[^"]*",\s*\(columns\) => supabase\.from\("jobs"\)\.select\(columns\)/);
     const history = blankComments(readFileSync(join(ROOT, "src/pages/profile/HomeHistory.tsx"), "utf8"));
     expect(history).toMatch(/readJobsAheadOfDb\(`\$\{JOB_READABLE_COLUMNS\}, onboarding_fee_amount`/);
-    // posterKeptPaidDollars is posterPaidDollars, or nothing once the payment went back (posterJobCost.ts).
+    // PRO-06 (12-27): what they paid less a part refund; posterKeptPaidDollars starts from posterPaidDollars.
     expect(history).toContain("posterKeptPaidDollars(");
+    expect(posterKeptPaidDollars({ budget: 100, customer_fee_amount: 12, onboarding_fee_amount: 2 }, 1400)).toBe(100);
   });
 
   it("the column exists and is server-owned (cleared on a client INSERT, refused on a client UPDATE)", () => {
@@ -99,7 +100,7 @@ describe("Q1346: the $2 setup fee counts in Spent and the receipts", () => {
 });
 
 // @mutate src/lib/posterJobCost.ts |     num(job.sales_tax_amount) +\n    num(job.onboarding_fee_amount) |     num(job.sales_tax_amount)
-// @mutate src/lib/jobColumns.ts | export const JOB_COLUMNS_AHEAD_OF_DB = ["job_photos_ok_at", "materials_note", "onboarding_fee_amount", "last_edit_notice_at", "poster_marked_done_at", "quote_unhireable_cancelled_at", "tax_kind", "date_window_end"] as const; | export const JOB_COLUMNS_AHEAD_OF_DB = ["job_photos_ok_at", "materials_note", "last_edit_notice_at", "poster_marked_done_at", "quote_unhireable_cancelled_at", "tax_kind", "date_window_end"] as const;
+// @mutate src/lib/jobColumns.ts | export const JOB_COLUMNS_AHEAD_OF_DB = ["card_charged_at", "job_photos_ok_at", "materials_note", "onboarding_fee_amount", "last_edit_notice_at", "poster_marked_done_at", "quote_unhireable_cancelled_at", "tax_kind", "date_window_end"] as const; | export const JOB_COLUMNS_AHEAD_OF_DB = ["card_charged_at", "job_photos_ok_at", "materials_note", "last_edit_notice_at", "poster_marked_done_at", "quote_unhireable_cancelled_at", "tax_kind", "date_window_end"] as const;
 // @mutate src/pages/profile/HomeHistory.tsx | readJobsAheadOfDb(`${JOB_READABLE_COLUMNS}, onboarding_fee_amount`, | readJobsAheadOfDb(`${JOB_READABLE_COLUMNS}`,
 // @mutate src/components/profile/earningsTab/usePosterSpendData.ts | sales_tax_amount, onboarding_fee_amount, poster_fee_flat_cents, dispute_status | sales_tax_amount, poster_fee_flat_cents, dispute_status
 // @mutate supabase/migrations/20261012171259_job_setup_fee_stamped.sql |     NEW.onboarding_fee_amount := NULL; |     NULL;

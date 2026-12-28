@@ -265,24 +265,35 @@ type CredentialFields = {
   insurance_status?: string | null;
 };
 
+const expiredCredentialSpec = (license: boolean, insurance: boolean): BadgeSpec => ({
+  key: "credential",
+  group: "account",
+  label: license && insurance ? wordInLang("yp.badge.bothExpired", "License and insurance expired") : license ? wordInLang("yp.badge.licenseExpired", "License expired") : wordInLang("yp.badge.insuranceExpired", "Insurance expired"),
+  icon: <Clock />,
+  description: wordInLang("yp.badge.expiredWhat", "We checked it, and its date has passed since. Ask them for the new one before you hire."),
+});
+
 function credentialSpec(credentials: CredentialFields): BadgeSpec | null {
   const licenseVerified = !!credentials.is_licensed && credentials.license_status === "verified";
   const insuranceVerified = !!credentials.is_insured && credentials.insurance_status === "verified";
   const licensePending = !!credentials.is_licensed && credentials.license_status === "pending";
   const insurancePending = !!credentials.is_insured && credentials.insurance_status === "pending";
+  // PRO-10 (audit 12-27): a checked document that ran out is said, never drawn as a badge (get_safe_profiles 'expired').
+  const licenseExpired = !!credentials.is_licensed && credentials.license_status === "expired";
+  const insuranceExpired = !!credentials.is_insured && credentials.insurance_status === "expired";
 
   if (licenseVerified && insuranceVerified) {
     return {
       key: "credential",
       group: "account",
-      label: "Licensed & Insured",
+      label: wordInLang("yp.badge.bothVerified", "Licensed & Insured"),
       icon: <ShieldCheck className="verified-gold" />,
       description:
         "Both a trade licence and a certificate of insurance are on file and have been checked by Helpr.",
     };
   }
   if (licenseVerified || insuranceVerified) {
-    const which = licenseVerified ? "Licensed" : "Insured";
+    const which = licenseVerified ? wordInLang("yp.badge.licensed", "Licensed") : wordInLang("yp.badge.insured", "Insured");
     const pendingOther = licenseVerified ? insurancePending : licensePending;
     return {
       key: "credential",
@@ -293,16 +304,18 @@ function credentialSpec(credentials: CredentialFields): BadgeSpec | null {
         (licenseVerified
           ? "A trade licence is on file and has been checked by Helpr."
           : "A certificate of insurance is on file and has been checked by Helpr.") +
-        (pendingOther ? ` ${licenseVerified ? "Insurance" : "Licence"} is still under review.` : ""),
+        (pendingOther ? ` ${licenseVerified ? "Insurance" : "Licence"} is still under review.` : "") +
+        (licenseVerified && insuranceExpired ? ` ${wordInLang("yp.badge.insuranceExpired", "Insurance expired")}.` : insuranceVerified && licenseExpired ? ` ${wordInLang("yp.badge.licenseExpired", "License expired")}.` : ""),
     };
   }
+  if ((licenseExpired && !licensePending) || (insuranceExpired && !insurancePending)) return expiredCredentialSpec(licenseExpired, insuranceExpired);
   if (licensePending || insurancePending) {
     const label =
       licensePending && insurancePending
-        ? "Verification pending"
+        ? wordInLang("yp.badge.bothPending", "Verification pending")
         : licensePending
-          ? "License pending"
-          : "Insurance pending";
+          ? wordInLang("yp.badge.licensePending", "License pending")
+          : wordInLang("yp.badge.insurancePending", "Insurance pending");
     return {
       key: "credential",
       group: "account",

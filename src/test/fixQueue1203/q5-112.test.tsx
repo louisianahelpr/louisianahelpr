@@ -104,7 +104,7 @@ describe("Q5-112 You, profiles, settings", () => {
 
   it("V-343 V-344: each card previews its badge and says who sees it; the privacy line is up top at body size", () => {
     const card = code("src/components/profile/credentialsTab/CredentialCard.tsx");
-    expect(card).toMatch(/state !== "verified" && \([\s\S]{0,200}<CredentialBadge credentials=\{kind === "license" \? \{ is_licensed: true, license_status: "verified" \} : \{ is_insured: true, insurance_status: "verified" \}\} \/>/);
+    expect(card).toMatch(/state !== "verified" && state !== "expired" && \([\s\S]{0,200}<CredentialBadge credentials=\{kind === "license" \? \{ is_licensed: true, license_status: "verified" \} : \{ is_insured: true, insurance_status: "verified" \}\} \/>/);
     expect(card).toContain('wordInLang("cred.badgeBenefit", "People hiring see this badge on your profile.")');
     const tab = code("src/components/profile/CredentialsTab.tsx");
     const privacy = tab.indexOf('data-testid="credentials-privacy"');

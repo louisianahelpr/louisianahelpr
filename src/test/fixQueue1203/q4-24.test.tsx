@@ -75,9 +75,10 @@ describe("Q4-24", () => {
     expect(page).not.toContain("Helprs know their needs");
     expect(page).not.toContain("Add your first pet to get started.");
     expect(read("src/pages/profile/petProfiles/PetForm.tsx")).toContain('wordInLang("acct.pets.whoSees"');
-    expect(enAccount["acct.pets.whoSees"]).toMatch(/^Only the Helpr you hire/);
+    // PRO-18 (12-27): the job page shows everyone signed in the kind, breed and weight, so the form says that too.
+    expect(enAccount["acct.pets.whoSees"]).toBe("People looking at the job see the kind of pet, breed and weight. Only the Helpr you hire sees the rest.");
     expect(enAccount["acct.pets.emptyBody"]).toContain("Only the Helpr you hire");
-    expect(esAccount["acct.pets.whoSees"]).toMatch(/^Solo el Helpr/);
+    expect(esAccount["acct.pets.whoSees"]).toMatch(/la raza y el peso\. Solo el Helpr que contrate ve lo demás\.$/);
     expect(esAccount["acct.pets.emptyBody"]).toContain("Solo el Helpr");
   });
 

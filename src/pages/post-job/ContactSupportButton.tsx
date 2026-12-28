@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { hapticLight } from "@/lib/haptics";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enChatParts";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * /payment-success's "Contact support" (moved out of PaymentSuccess.tsx unchanged to keep that file under the
@@ -23,7 +24,7 @@ export function ContactSupportButton() {
         }}
         className="w-full rounded-full"
       >
-        Contact support
+        {wordInLang("pd.b.support", "Contact support")}
       </Button>
       <p className="text-center font-sans text-ds-13" style={{ color: "hsl(var(--olivewood))" }} data-support-reply-promise="">
         {t("cp.sosReplyPromise")}

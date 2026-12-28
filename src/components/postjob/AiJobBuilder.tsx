@@ -38,6 +38,10 @@ export interface AiGeneratedJob {
   start_time?: string;
   /** JOB-064: true only when the poster named one price; the budget is then theirs, not the model's guess. */
   price_stated?: boolean;
+  /** JPO-26: the poster asked for it every week: the weekdays (0 = Sunday) and for how many weeks, when they said. */
+  repeats?: boolean;
+  repeat_days?: number[];
+  repeat_weeks?: number;
 }
 
 interface AiJobBuilderProps {

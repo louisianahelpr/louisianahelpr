@@ -16,7 +16,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { fetchMyJobQuotes, fetchMyQuoteRequests, type MyQuoteRequest } from "@/lib/quotes/api";
 import { ASK_FOR_QUOTES_PATH, QUOTE_HOMES } from "@/lib/quotes/homes";
-import { QuotesNotice, REQUEST_STATUS_LABEL, dayLabel, timeLeft } from "@/components/quotes/quotesUi";
+import { QuotesNotice, dayLabel, requestStatusLabel, timeLeft } from "@/components/quotes/quotesUi";
 import { MyQuoteCard } from "@/components/quotes/MyQuoteCard";
 import { BarkPillButton } from "@/components/ui/BarkPillButton";
 import { useAgeGate } from "@/hooks/useAgeGate";
@@ -33,15 +33,15 @@ function RequestRow({ r }: { r: MyQuoteRequest }) {
         to={`/quotes/request/${r.id}`}
         className="block rounded-2xl border border-border bg-card p-4 ctl-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Quote request</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{wordInLang("qt.ls.request", "Quote request")}</p>
         <p className="mt-1 font-semibold text-foreground break-words">{r.title}</p>
         <p className="mt-1 text-sm text-muted-foreground">
-          {REQUEST_STATUS_LABEL[r.status] ?? "Closed"}
+          {requestStatusLabel(r)}
           {" · "}
-          {r.quote_count === 1 ? "1 quote" : `${r.quote_count} quotes`}
+          {r.quote_count === 1 ? wordInLang("qt.ls.count1", "1 quote") : wordInLang("qt.ls.count", "{n} quotes", { n: r.quote_count })}
           {left ? ` · ${left}` : ""}
         </p>
-        <p className="mt-0.5 text-xs text-muted-foreground">Needed {dayLabel(r.date_needed)}</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">{wordInLang("qt.needed", "Needed {when}", { when: dayLabel(r.date_needed) })}</p>
       </Link>
     </li>
   );
@@ -71,8 +71,9 @@ function Section({ title, focus, className = "", children }: { title: string; fo
 
 function PosterRequests({ focus, className, postedEmpty = false }: { focus: boolean; className?: string; postedEmpty?: boolean }) {
   const q = useQuery({ queryKey: ["quotes", "my-requests"], queryFn: fetchMyQuoteRequests });
-  if (q.isPending) return focus ? <p role="status" className={`mb-4 ${className ?? ""} text-sm text-muted-foreground`}>Loading your quote requests…</p> : null;
-  if (q.isError) return <Section title="Your quote requests" focus={focus} className={className}><ErrorState variant="inline" onRetry={() => void q.refetch()} /></Section>;
+  const title = wordInLang("jw.quotesSectionTitle", "Your quote requests");
+  if (q.isPending) return focus ? <p role="status" className={`mb-4 ${className ?? ""} text-sm text-muted-foreground`}>{wordInLang("qt.ls.loadingRequests", "Loading your quote requests…")}</p> : null;
+  if (q.isError) return <Section title={title} focus={focus} className={className}><ErrorState variant="inline" onRetry={() => void q.refetch()} /></Section>;
   if (q.data.length === 0) {
     if (!focus) return null;
     // V-132 (audit 12-03): with nothing posted either, the page's one empty state says both (ActivityEmptyState);
@@ -81,7 +82,7 @@ function PosterRequests({ focus, className, postedEmpty = false }: { focus: bool
     return <NoRequestsYet focus={focus} className={className} />;
   }
   return (
-    <Section title="Your quote requests" focus={focus} className={className}>
+    <Section title={title} focus={focus} className={className}>
       <ul className="space-y-list">
         {q.data.map((r) => <RequestRow key={r.id} r={r} />)}
       </ul>
@@ -109,20 +110,22 @@ function NoRequestsYet({ focus, className }: { focus: boolean; className?: strin
 
 function SentQuotes({ focus, className }: { focus: boolean; className?: string }) {
   const q = useQuery({ queryKey: ["quotes", "mine"], queryFn: fetchMyJobQuotes });
-  if (q.isPending) return focus ? <p role="status" className={`mb-4 ${className ?? ""} text-sm text-muted-foreground`}>Loading your quotes…</p> : null;
-  if (q.isError) return <Section title="Your quotes" focus={focus} className={className}><ErrorState variant="inline" onRetry={() => void q.refetch()} /></Section>;
+  const title = wordInLang("qt.ls.mine", "Your quotes");
+  if (q.isPending) return focus ? <p role="status" className={`mb-4 ${className ?? ""} text-sm text-muted-foreground`}>{wordInLang("qt.ls.loadingMine", "Loading your quotes…")}</p> : null;
+  if (q.isError) return <Section title={title} focus={focus} className={className}><ErrorState variant="inline" onRetry={() => void q.refetch()} /></Section>;
   if (q.data.length === 0) {
     if (!focus) return null;
     return (
-      <Section title="Your quotes" focus={focus} className={className}>
-        <QuotesNotice title="You haven't sent any quotes yet">
-          <Link to={QUOTE_HOMES.openRequests} className="underline underline-offset-2">Jobs that want quotes</Link> are in Jobs.
+      <Section title={title} focus={focus} className={className}>
+        <QuotesNotice title={wordInLang("qt.ls.noneSent", "You haven't sent any quotes yet")}>
+          <Link to={QUOTE_HOMES.openRequests} className="underline underline-offset-2">{wordInLang("qt.ls.openLink", "Jobs that want quotes")}</Link>{" "}
+          {wordInLang("qt.ls.openAfter", "are in Jobs.")}
         </QuotesNotice>
       </Section>
     );
   }
   return (
-    <Section title="Your quotes" focus={focus} className={className}>
+    <Section title={title} focus={focus} className={className}>
       <ul className="space-y-list">
         {q.data.map((mq) => <MyQuoteCard key={mq.id} quote={mq} />)}
       </ul>

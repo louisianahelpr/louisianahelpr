@@ -1,4 +1,5 @@
 import { jobStartDateTime } from "@/lib/dateUtils";
+import { hasDateWindow, jobDaysLeft, jobLastDay } from "@/lib/jobDateWindow";
 
 /**
  * A hire offer's answer-by time — the client's copy of the SERVER rule in
@@ -33,6 +34,19 @@ export function jobOfferCutoff(dateNeeded: string | null | undefined, startTime?
   return jobStartDateTime(iso, null);
 }
 
+/**
+ * Review N4: nobody can be hired for this open job any more: the last day it can be done has reached its cutoff. "Has it
+ * started" is not that question: with no start time a day "starts" at midnight, so on the morning of an any-time job,
+ * and on the last day of an any-time week, the card said the start had passed and offered only a new date.
+ */
+export function hiringClosed(
+  job: { date_needed?: string | null; date_window_end?: string | null; start_time?: string | null } | null | undefined,
+  now: Date = new Date(),
+): boolean {
+  const cutoff = jobOfferCutoff(jobLastDay(job), job?.start_time);
+  return !!cutoff && cutoff.getTime() <= now.getTime();
+}
+
 export type OfferDeadline =
   | { ok: true; deadline: Date; cappedByStart: boolean; cutoff: Date | null }
   | { ok: false; reason: "job_starts_too_soon"; cutoff: Date };
@@ -50,6 +64,42 @@ export function offerResponseDeadline(
   const chosen = now.getTime() + hours * 3_600_000;
   const cappedByStart = !!cutoff && cutoff.getTime() < chosen;
   return { ok: true, deadline: new Date(cappedByStart ? cutoff!.getTime() : chosen), cappedByStart, cutoff };
+}
+
+/** job_day_can_be_booked's notice: a job moved to another day starts at least this far out. */
+const MOVE_NOTICE_MS = 2 * 3_600_000;
+
+/**
+ * JPO-09: the days of an "any day this week" job the poster can still book someone for, as the server decides them
+ * (accept_application_on_day): the first day by the hire's own 15 minutes, any other by 2 hours' notice.
+ */
+export function bookableDays(
+  job: { date_needed?: string | null; date_window_end?: string | null; start_time?: string | null } | null | undefined,
+  now: Date = new Date(),
+): string[] {
+  const first = job?.date_needed?.slice(0, 10);
+  return jobDaysLeft(job).filter((day) => {
+    if (day === first) return offerResponseDeadline(1, { date_needed: day, start_time: job?.start_time }, now).ok;
+    const start = jobOfferCutoff(day, job?.start_time);
+    return !!start && start.getTime() >= now.getTime() + MOVE_NOTICE_MS;
+  });
+}
+
+/**
+ * The day an "any day this week" job is booked for: the first one a full 24 hours away by the cancellation fee's clock
+ * (no start time = that day's midnight), so nobody is booked into a day they can only leave for a fee; else the last one
+ * still ahead. The twin of window_booked_day, which books it when a Helpr accepts a direct offer; the Hire sheet opens on
+ * it too. null on a one-day job, or when no day is left.
+ */
+export function windowBookedDay(
+  job: { date_needed?: string | null; date_window_end?: string | null; start_time?: string | null } | null | undefined,
+  now: Date = new Date(),
+): string | null {
+  if (!hasDateWindow(job)) return null;
+  const days = jobDaysLeft(job);
+  return days.find((day) => (jobStartDateTime(day, job?.start_time ?? null)?.getTime() ?? 0) - now.getTime() >= 24 * 3_600_000)
+    ?? days.filter((day) => (jobOfferCutoff(day, job?.start_time)?.getTime() ?? 0) > now.getTime()).pop()
+    ?? null;
 }
 
 /** What a poster reads when the hire is refused for `job_starts_too_soon`

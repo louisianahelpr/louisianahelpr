@@ -16,7 +16,7 @@ import { scanMessage, type DetectedViolation } from "@/lib/messageScanner";
 import { ViolationDialog } from "@/components/richMessageInput/ViolationDialog";
 import { MessageSquare, TriangleAlert } from "lucide-react";
 import { userFacingError } from "@/lib/userFacingError";
-import { offerResponseDeadline, jobOfferCutoff, OFFER_MAX_WINDOW_HOURS } from "@/lib/offerDeadline";
+import { bookableDays, offerResponseDeadline, jobOfferCutoff, OFFER_MAX_WINDOW_HOURS, windowBookedDay } from "@/lib/offerDeadline";
 import { UserAvatar } from "@/components/UserAvatar";
 import { formatJobDate } from "@/lib/dateUtils";
 import { jobStartTimeLabel } from "@/lib/jobDate";
@@ -24,7 +24,7 @@ import { formatPriceExact, seriesSummary } from "@/lib/format";
 import { STAR_ON_CLS } from "@/lib/starColor";
 import { Star } from "lucide-react";
 import { readCardHoldLine } from "@/lib/cardHoldRead";
-import { hasDateWindow, jobDayLabel } from "@/lib/jobDateWindow";
+import { hasDateWindow, jobDayLabel, jobLastDay } from "@/lib/jobDateWindow";
 import "@/lib/i18n/enJobPoster";
 import { useLanguage, type t as tFn } from "@/lib/i18n/language";
 import { clearOfferDraft, clearOfferResume, isPosterIdRefusalOrItsWords, noteOfferResume, openPosterIdCheckForRefusalOrWords, posterIdFirstLine, readOfferDraft, saveOfferDraft, usePosterIdComesFirst, whenPosterVerifiedAfterIdSheet } from "@/lib/posterIdAtOffer";
@@ -32,7 +32,8 @@ import { clearOfferDraft, clearOfferResume, isPosterIdRefusalOrItsWords, noteOff
 type Props = {
   open: boolean;
   helperName: string;
-  onConfirm: (deadlineHours: number, message?: string) => Promise<void> | void;
+  /** `day`: the one picked on an "any day this week" job (JPO-09); left out on every other job. */
+  onConfirm: (deadlineHours: number, message?: string, day?: string) => Promise<void> | void;
   onClose: () => void;
   /** The job being hired into. The answer-by time never runs past its start
    *  (server rule, accept_application 20261005184940), so the line under the
@@ -108,8 +109,8 @@ export function defaultDeadlineHours(options: { value: string }[], hoursLeft: nu
   return roomy.length ? String(Math.max(...roomy)) : options[options.length - 1].value;
 }
 
-/** The refusal already starts "Couldn't send" (JOBS3-49), in either language. */
-const SAYS_COULDNT_SEND = /^(couldn't send|no se pudo enviar)/i;
+/** The refusal already starts "Couldn't send" (JOBS3-49), in either language. JPO-28: with a straight or a curly mark. */
+const SAYS_COULDNT_SEND = /^(couldn['’]t send|no se pudo enviar)/i;
 /** "Tue 3:00 PM" in Louisiana time, as the Helpr's notice says the answer-by. */
 function louisianaTime(at: Date, lang: string): string {
   return at.toLocaleString(lang === "es" ? "es-US" : "en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" }).replace(",", "");
@@ -120,8 +121,18 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
   const posterIdFirst = usePosterIdComesFirst(open);
   // Hiring someone who suggested another day/time agrees to it, so everything below (the
   // "when" line, the answer-by clamp to the start) reads the job as it will be once hired.
+  // JPO-09: a hire books ONE day. On an "any day this week" job the poster picks it. It opens on the
+  // first day they could still cancel free (windowBookedDay), a nearer one being theirs to choose.
+  const [pickedDay, setPickedDay] = useState<string | null>(null);
+  const picksDay = !suggestedTime && hasDateWindow(postedJob);
+  const days = picksDay ? bookableDays(postedJob) : [];
+  const day = days.length === 0 ? null : pickedDay && days.includes(pickedDay) ? pickedDay : days.find((d) => d === windowBookedDay(postedJob)) ?? days[0];
   const job = postedJob && suggestedTime
     ? { ...postedJob, date_needed: suggestedTime.date, start_time: suggestedTime.time ?? postedJob.start_time ?? null }
+    : postedJob && day
+    ? { ...postedJob, date_needed: day, date_window_end: null }
+    : postedJob && picksDay
+    ? { ...postedJob, date_needed: jobLastDay(postedJob), date_window_end: null }
     : postedJob;
   // Built from the suggestion alone too, so the note never hides when the job row is missing.
   const suggestedLabel = suggestedTime
@@ -141,8 +152,6 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
   // Only a funded job can be hired into (trg_job_funded_before_award); the note claims payment only then.
   const funded = !job?.payment_status || ["escrow", "payout_pending", "released"].includes(job.payment_status);
   const them = first === "Helpr" ? t("jp.hire.yourHelpr") : first;
-  // JOBS-03: a hire books ONE day. On an "any day this week" job that is its first day, never the whole window.
-  const booksFirstDay = !suggestedTime && hasDateWindow(job);
   const when = job?.date_needed ? [hasDateWindow(job) ? formatJobDate(job.date_needed) : jobDayLabel(job), jobStartTimeLabel(job.start_time, job.is_flexible_schedule)].filter(Boolean).join(" · ") : null;
   // The job's start (or the end of its day), and the windows that end before it.
   const cutoff = job ? jobOfferCutoff(job.date_needed, job.start_time) : null;
@@ -223,7 +232,8 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
     setErrorMessage(null);
     setIdStep(null);
     try {
-      await onConfirm(parseInt(hours), message.trim() || undefined);
+      if (day) await onConfirm(parseInt(hours), message.trim() || undefined, day);
+      else await onConfirm(parseInt(hours), message.trim() || undefined);
       clearOfferDraft(draftKey);
       clearOfferResume();
     } catch (err) {
@@ -284,7 +294,22 @@ export const ResponseDeadlineDialog = ({ open, helperName, onConfirm, onClose, j
             <div className="rounded-ds-md border border-border bg-card p-3">
               {job?.title && <p className="font-sans text-ds-15 font-bold text-foreground">{job.title}</p>}
               {when && <p className="font-sans text-ds-13 text-muted-foreground">{when}</p>}
-              {booksFirstDay && <p data-hire-first-day="" className="font-sans text-ds-13 text-muted-foreground">{t("jp.hire.firstDay")}</p>}
+              {day && (
+                <div className="mt-2 space-y-1.5" data-hire-pick-day="">
+                  <p className="font-sans text-ds-13 text-foreground">{t("jp.hire.whichDay")}</p>
+                  <Select value={day} onValueChange={setPickedDay}>
+                    <SelectTrigger aria-label={t("jp.hire.whichDay")}>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {days.map((d) => (
+                        <SelectItem key={d} value={d}>{formatJobDate(d)}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  <p className="font-sans text-ds-13 text-muted-foreground">{t("jp.hire.otherDaysBack")}</p>
+                </div>
+              )}
               {seriesLine && <p className="font-sans text-ds-13 text-muted-foreground" data-hire-series="">{seriesLine}</p>}
               <div className="mt-3 flex items-center gap-3 border-t border-border pt-3">
                 <UserAvatar userId={helper?.userId} src={helper?.avatarUrl} name={helperName} pixelSize={40} aria-hidden className="h-10 w-10 shrink-0" />

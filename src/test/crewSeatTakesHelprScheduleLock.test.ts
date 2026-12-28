@@ -39,8 +39,8 @@ import { blankSqlComments } from "./helpers/blankNonCode";
 // @mutate supabase/migrations/20261103025348_crew_seat_takes_helpr_schedule_lock.sql | PERFORM pg_advisory_xact_lock(hashtext('helpr_schedule:' \|\| v_helper_id::text)); | PERFORM 1;
 // @mutate supabase/migrations/20261103025348_crew_seat_takes_helpr_schedule_lock.sql |   FROM public.applications a\n  WHERE a.id = p_application_id; |   FROM public.applications a\n  WHERE a.id = p_application_id\n  FOR UPDATE;
 // @mutate supabase/migrations/20261103032329_solo_hire_takes_helpr_schedule_lock.sql | PERFORM pg_advisory_xact_lock(hashtext('helpr_schedule:' \|\| v_helper_id::text)); | PERFORM 1;
-// @mutate supabase/migrations/20261103032329_solo_hire_takes_helpr_schedule_lock.sql | PERFORM pg_advisory_xact_lock(hashtext('helpr_schedule:' \|\| p_helper::text)); | PERFORM 1;
-// @mutate supabase/migrations/20261103032329_solo_hire_takes_helpr_schedule_lock.sql | FROM public.jobs j WHERE j.id = p_job_id FOR UPDATE;\n | FROM public.jobs j WHERE j.id = p_job_id FOR UPDATE;\n  PERFORM public.are_users_blocked(p_helper, v_customer);\n
+// @mutate supabase/migrations/20261228084542_hire_any_day_of_the_window_and_edit_notices.sql | PERFORM pg_advisory_xact_lock(hashtext('helpr_schedule:' \|\| p_helper::text)); | PERFORM 1;
+// @mutate supabase/migrations/20261228084542_hire_any_day_of_the_window_and_edit_notices.sql | FROM public.jobs j WHERE j.id = p_job_id FOR UPDATE;\n | FROM public.jobs j WHERE j.id = p_job_id FOR UPDATE;\n  PERFORM public.are_users_blocked(p_helper, v_customer);\n
 // @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |   BEGIN\n  PERFORM pg_advisory_xact_lock(hashtext('helpr_schedule:' \|\| NEW.user_id::text));\n  FOR r IN |   BEGIN\n  FOR r IN
 // @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |   EXCEPTION WHEN deadlock_detected THEN |   EXCEPTION WHEN unique_violation THEN
 // @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql | 'pending_count', (SELECT count(*) | 'pending_total', (SELECT count(*)
@@ -58,10 +58,13 @@ const SEAT_INSERT = /INSERT\s+INTO\s+(public\.)?group_job_helpers\b/i;
 /** Every function whose newest definition takes the per-Helpr schedule lock. */
 const EXPECTED_LOCK_TAKERS = [
   "accept_application",
+  // JPO-09: before the job row, then accept_application (the same key, the same transaction).
+  "accept_application_on_day",
   "accept_group_application",
   "claim_series_dates",
   "complete_direct_offer_accept",
   "complete_pending_accepts_on_setup",
+  "jobs_crew_offer_takes_a_spot",
   "respond_job_schedule_change",
 ];
 

@@ -372,6 +372,12 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["We couldn't read your last ID photos. Stripe will ask for a new photo of your ID and a selfie.", "No pudimos leer sus últimas fotos de identificación. Stripe le pedirá una foto nueva de su identificación y una selfie."],
   ["A warning from our team (no strike added)", "Una advertencia de nuestro equipo (sin penalización)"],
   ["{name} accepted your offer", "{name} aceptó su oferta"],
+  // 20261228084542: the day an "any day this week" direct offer became when it was accepted.
+  ["The day is set", "El día quedó fijado"],
+  ["The day changed", "El día cambió"],
+  ["The day you said yes to for \"{q}\" doesn't work anymore, so you're not booked. The offer is still yours: look at the new day and tap Accept again.", "El día que usted aceptó para \"{q}\" ya no funciona, así que no está reservado. La oferta sigue siendo suya: mire el nuevo día y toque Aceptar otra vez."],
+  ["\"{q}\" is booked for {date} at {time}.", "\"{q}\" quedó reservado para el {date} a las {time}."],
+  ["\"{q}\" is booked for {date}.", "\"{q}\" quedó reservado para el {date}."],
   ["{name} marked the job complete", "{name} marcó el trabajo como terminado"],
   ["Job complete", "Trabajo terminado"],
   ["Job completed!", "¡Trabajo terminado!"],

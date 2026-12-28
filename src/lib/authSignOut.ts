@@ -5,6 +5,7 @@ import { queryClient } from "@/lib/queryClient";
 import { removePersistedClient } from "@/lib/queryPersister";
 import { clearSavedBunch, clearSavedSellOne } from "@/lib/declutter/bunchSaved";
 import { forgetHeldLinks } from "@/lib/linkSecrets";
+import { forgetOfferDays } from "@/lib/offerDaySaid";
 import { clearPlannerDevice } from "@/lib/giftPlannerDevice";
 import { setTypedPlace } from "@/lib/typedPlace";
 import { clearPendingSetupLink } from "@/lib/declutter/setupLinkPending";
@@ -19,6 +20,7 @@ import { forceSignedOutSnapshot } from "@/hooks/useAuthReady";
 import { noteAuthState } from "@/lib/signedInRequestGuard";
 import { loadModule } from "@/lib/loadModule";
 import { clearSignupDraft } from "@/lib/signupDraft";
+import { clearPostDraftAtSignOut } from "@/lib/postDraftDevice";
 import { clearOfferSessionKeys } from "@/lib/offerSessionKeys";
 
 // Loaded alone, then called: work chained straight onto import() runs inside Vite's preload wrapper, where a
@@ -181,6 +183,8 @@ export async function signOutWithPushCleanup(requested?: SignOutOptions) {
   clearPendingSetupLink();
   // F259c: a sign-up draft (names, email) left in this tab is never the next person's.
   clearSignupDraft();
+  // JPO-01/02: a half-finished job post (street address, gate codes) is this account's; the account keeps its own copy.
+  clearPostDraftAtSignOut();
   // FTU-1701 review: an offer's saved message (may hold an address or a phone number) and its ID-check notes are this
   // account's; the next person in this tab never finds them.
   clearOfferSessionKeys();
@@ -312,6 +316,7 @@ export async function signOutWithPushCleanup(requested?: SignOutOptions) {
   // (security review of #4791). Synchronous, cannot throw.
   clearPlannerDevice();
   forgetHeldLinks(); // SEQ-01: a reset, confirm or unsubscribe link opened here. Cannot throw.
+  forgetOfferDays(); // review N2: an offer's day and clash, as the server told this member. Cannot throw.
   // The ZIP or town typed into Declutter this visit (DBR-04): never where the next person is. Cannot throw.
   setTypedPlace(null);
   // In-memory first: synchronous, so it is done before anything can hang.

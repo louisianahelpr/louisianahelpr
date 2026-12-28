@@ -452,13 +452,19 @@ describe("Q2408 Any day this week works", () => {
     expect(screen.queryByRole("button", { name: "Any day this week works" })).toBeNull();
   });
 
-  it("a quote job never offers it, and switching to quotes drops a window already picked", () => {
+  // JPO-11 (audit 12-27): the week was dropped here with no word, so a quote went out for the first day alone. It is kept
+  // until the poster picks the one day (on the strip, or on the quote step: src/components/quotes/postJobQuoteChoice.test.tsx).
+  it("a quote job never offers it; a window already picked is kept until one day is picked", () => {
     const day = strip()[2].iso;
     const { rerender } = render(<Host week start={{ date: day }} />);
     fireEvent.click(week());
     expect(seen.dateWindowEnd).toBe(weekWindowEnd(day));
     rerender(<Host week quotes start={{ date: day }} />);
     expect(screen.queryByRole("button", { name: "Any day this week works" })).toBeNull();
+    expect(seen.dateWindowEnd).toBe(weekWindowEnd(day));
+    const later = strip()[3];
+    fireEvent.click(within(screen.getByRole("radiogroup", { name: /date|day|starts/i })).getByRole("radio", { name: later.long }));
+    expect(seen.dateNeeded).toBe(later.iso);
     expect(seen.dateWindowEnd).toBeNull();
   });
 

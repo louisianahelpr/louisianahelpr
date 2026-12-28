@@ -20,6 +20,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.99.0";
 import { cronError, cronResult, defectTracker } from "../_shared/cron-result.ts";
 import { serve } from "../_shared/buildStamp.ts";
+import { addressWithoutUnit } from "../_shared/addressWithoutUnit.ts";
 import { boundedFetch } from "../_shared/boundedFetch.ts";
 import { jobsForThisRun, mayStartLookup, NOMINATIM_ATTEMPT_MS, NOMINATIM_DELAY_MS } from "./budget.ts";
 
@@ -129,7 +130,7 @@ serve(async (req) => {
       if (!mayStartLookup(startedAt, Date.now())) break;
       attempted++;
       const job = batch[i];
-      const coords = await geocodeAddress(job.location);
+      const coords = await geocodeAddress(addressWithoutUnit(job.location));
       if (coords) {
         // Conditional on still being live + still null, mirroring the other
         // cron write-guards — a job that got its own coords (or was closed)

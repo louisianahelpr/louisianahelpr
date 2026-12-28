@@ -441,6 +441,8 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   // JOB-178 / JOB-182 (fix queue 1203 Q4-58): the rest of the Post a job direct-offer banner (DirectOfferBanner.tsx).
   "pub.offerBanner.body": "Tiene {window} para aceptar antes de que el trabajo se abra para todos los Helprs.",
   "pub.offerBanner.bodyUntilStart": "Tiene hasta que empiece ({when}) para aceptar antes de que el trabajo se abra para todos los Helprs.",
+  "pub.offerBanner.bodyCrew": "Tiene {window} para aceptar un lugar en su equipo. Los demás lugares se abren para todos los Helprs de inmediato.",
+  "pub.offerBanner.bodyCrewUntilStart": "Tiene hasta que empiece ({when}) para aceptar un lugar en su equipo. Los demás lugares se abren para todos los Helprs de inmediato.",
   "pub.offerBanner.cancel": "Dejar de ofrecerle este trabajo a {name}",
   "pub.offerBanner.firstLook": "Tiempo para aceptar",
   // Jobs find audit 12-27 (JFI).

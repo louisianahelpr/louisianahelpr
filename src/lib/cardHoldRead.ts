@@ -7,7 +7,8 @@
 import { supabase } from "@/integrations/supabase/client";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { report } from "@/lib/errorLogger";
-import { CARD_HOLD_COPY } from "../../supabase/functions/_shared/cardHoldCopy";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { CARD_HOLD_COPY, holdDollars } from "../../supabase/functions/_shared/cardHoldCopy";
 import { reconfirmDue } from "../../supabase/functions/_shared/cardHoldPlan";
 
 type MyCardHold = { state: string; amount_cents: number; onboarding_fee_cents: number; capture_before: string | null } | null;
@@ -49,7 +50,12 @@ export function cardHoldSentence(line: CardHoldLine): string {
   if (line.amountCents == null) {
     // The hold could not be read (or has no row yet): never claim a hold that may not exist,
     // nor a hold on a far-out job whose card is only saved (Q2399 round 2, silent #10).
-    return "Your job is posted. You're only charged when you hire someone.";
+    return wordInLang("pd.holdUnknown", "Your job is posted. You're only charged when you hire someone.");
   }
-  return line.scheduled ? CARD_HOLD_COPY.scheduled(line.amountCents, line.feeCents ?? 0) : CARD_HOLD_COPY.held(line.amountCents, line.feeCents ?? 0);
+  // JPO-24: the same sentence in Spanish for a Spanish reader; the English stays CARD_HOLD_COPY's, shared with the server.
+  const fee = line.feeCents ?? 0;
+  const vars = { amount: holdDollars(line.amountCents), fee: holdDollars(fee) };
+  return line.scheduled
+    ? wordInLang(fee > 0 ? "pd.savedFee" : "pd.saved", CARD_HOLD_COPY.scheduled(line.amountCents, fee), vars)
+    : wordInLang(fee > 0 ? "pd.heldFee" : "pd.held", CARD_HOLD_COPY.held(line.amountCents, fee), vars);
 }

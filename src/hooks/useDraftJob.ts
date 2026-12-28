@@ -1,14 +1,15 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { safeStorage } from "@/lib/safeStorage";
+import { onAuthUserKnown } from "@/lib/authUserChanged";
+import { isAnothersPostDraft, postDraftOwnerNow, POST_DRAFT_CHECKOUT_KEY, POST_DRAFT_KEY as DRAFT_KEY } from "@/lib/postDraftDevice";
 import { clearDraftOnAccount, readDraftFromAccount, saveDraftToAccount } from "@/lib/jobPostDraftAccount";
 
-const DRAFT_KEY = "helpr_draft_job";
 /**
  * The job the kept draft was last sent to Checkout for (Q769). Post a Job
  * reads that job before offering "Load Draft": paid means the draft is spent,
  * a live Checkout Session means the poster may already have paid.
  */
-export const DRAFT_CHECKOUT_JOB_KEY = "helpr_draft_checkout_job";
+export const DRAFT_CHECKOUT_JOB_KEY = POST_DRAFT_CHECKOUT_KEY;
 
 /** The job was paid for (or the draft was discarded): forget the draft and the job it was sent to Checkout for. */
 export function dropSpentDraft(): void {
@@ -39,6 +40,8 @@ export interface JobDraft {
   description: string;
   category: string;
   location: string;
+  /** JPO-03: the four fields as typed; `location` is the same address in one string (older drafts have only that). */
+  address?: { streetAddress: string; city: string; addrState: string; zipCode: string };
   dateNeeded: string;
   startTime: string;
   estimatedHours: string;
@@ -83,7 +86,18 @@ export interface JobDraft {
   /** NEW-10 (audit 12-25): "Get quotes" and its window, so a guest's choice survives the sign-up. */
   priceMode?: string;
   quoteWindowHours?: number;
+  /** JPO-04: what the draft can't hold, so the poster is told to add it again. */
+  photoCount?: number;
+  hasVideo?: boolean;
   savedAt: number;
+  /** JPO-01/02: whose it is on this device (src/lib/postDraftDevice.ts). Never sent to the account's copy. */
+  owner?: string;
+}
+
+/** What the account keeps: the draft without this device's owner note. */
+function forAccount({ owner: _owner, ...rest }: JobDraft): Omit<JobDraft, "owner"> {
+  void _owner;
+  return rest;
 }
 
 /** This device's saved draft while it is live (7 days), else null. A plain read for pages outside the form. */
@@ -92,7 +106,7 @@ export function keptDraft(): Partial<JobDraft> | null {
     const saved = safeStorage.getItem(DRAFT_KEY);
     if (!saved) return null;
     const d = JSON.parse(saved) as Partial<JobDraft> | null;
-    return d && Date.now() - (d.savedAt ?? 0) < 7 * 24 * 60 * 60 * 1000 ? d : null;
+    return d && !isAnothersPostDraft(d) && Date.now() - (d.savedAt ?? 0) < DRAFT_MAX_AGE_MS ? d : null;
   } catch (err) {
     console.warn("[post-job] could not read the saved draft", err);
     return null;
@@ -132,14 +146,30 @@ export function useDraftJob() {
   // unload — after the first tab posted the job and cleared the draft.
   const dirty = useRef(false);
 
+  // JPO-01/02: read again once who is signed in is known or changes, so a draft another member left on this device is
+  // put away before it can be picked up. Never over something typed here.
+  const [authTurn, setAuthTurn] = useState(0);
+  useEffect(() => onAuthUserKnown(() => setAuthTurn((n) => n + 1)), []);
+
   useEffect(() => {
+    if (authTurn > 0) {
+      if (!dirty.current && isAnothersPostDraft(pendingDraft.current)) {
+        pendingDraft.current = emptyDraft;
+        setDraft(emptyDraft);
+        setHasDraft(false);
+      } else if (dirty.current || pendingDraft.current.savedAt !== 0) {
+        setDraftLoaded(true);
+        return;
+      }
+    }
     let found = false;
     try {
       const saved = safeStorage.getItem(DRAFT_KEY);
       if (saved) {
         const parsed = JSON.parse(saved) as JobDraft;
-        // Only restore if less than 7 days old
-        if (Date.now() - parsed.savedAt < DRAFT_MAX_AGE_MS) {
+        if (isAnothersPostDraft(parsed)) {
+          // Another member's: left where it is for them, never read here.
+        } else if (Date.now() - parsed.savedAt < DRAFT_MAX_AGE_MS) {
           setDraft(parsed);
           pendingDraft.current = parsed;
           setHasDraft(true);
@@ -168,7 +198,7 @@ export function useDraftJob() {
     return () => {
       gone = true;
     };
-  }, []);
+  }, [authTurn]);
 
   // Synchronously persist whatever's currently pending and cancel the
   // debounce. Safe to call when nothing is dirty (write is idempotent).
@@ -183,7 +213,7 @@ export function useDraftJob() {
     try {
       safeStorage.setItem(DRAFT_KEY, JSON.stringify(pendingDraft.current));
     } catch { /* ignore */ }
-    void saveDraftToAccount(pendingDraft.current);
+    void saveDraftToAccount(forAccount(pendingDraft.current));
   }, []);
 
   // Another tab cleared the draft (it posted the job): drop ours so a
@@ -223,7 +253,7 @@ export function useDraftJob() {
   const saveDraft = useCallback((data: Partial<JobDraft>) => {
     // Merge against the latest pending value (not the rendered state) so
     // rapid successive calls within the debounce window don't drop fields.
-    const updated = { ...pendingDraft.current, ...data, savedAt: Date.now() };
+    const updated = { ...pendingDraft.current, ...data, savedAt: Date.now(), owner: postDraftOwnerNow(pendingDraft.current.owner) };
     pendingDraft.current = updated;
     dirty.current = true;
     setDraft(updated);
@@ -238,7 +268,7 @@ export function useDraftJob() {
       try {
         safeStorage.setItem(DRAFT_KEY, JSON.stringify(pendingDraft.current));
       } catch { /* ignore */ }
-      void saveDraftToAccount(pendingDraft.current);
+      void saveDraftToAccount(forAccount(pendingDraft.current));
     }, SAVE_DEBOUNCE_MS);
   }, []);
 

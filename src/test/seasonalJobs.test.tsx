@@ -8,6 +8,7 @@
  * the price hint (PriceGuidance) reads no date, season or emergency.
  *
  * @mutate src/data/seasonalJobs.ts |   return seasonalJobs.filter((j) => j.seasons.some((s) => s.from <= md && md <= s.to)); |   return seasonalJobs;
+ * @mutate src/data/seasonalJobs.ts |     typical_duration_minutes: 90,\n    seasons: [{ from: "11-15", to: "12-24" }], |     typical_duration_minutes: 90,\n    seasons: [{ from: "11-15", to: "12-31" }],
  * @mutate src/data/seasonalJobs.ts |   const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", | const parts = new Intl.DateTimeFormat("en-US", { timeZone: "UTC",
  * @mutate src/pages/post-job/EntryChoice.tsx |   const allTemplates = [...inSeason, ...sampleJobs]; |   const allTemplates = [...sampleJobs, ...inSeason];
  * @mutate src/pages/post-job/EntryChoice.tsx |                   {seasonalIds.has(sample.id) && ( |                   {false && (
@@ -29,7 +30,9 @@ describe("Louisiana seasons (Q2016)", () => {
     expect(seasonalJobs.map((j) => j.id).sort()).toEqual(
       ["back-to-school-move", "crawfish-boil-help", "mardi-gras-festival-help", "storm-cleanup-debris", "storm-prep-yard",
         // Audit 11-21 (S39): the holidays.
-        "holiday-lights", "holiday-guest-clean", "holiday-furniture-move"].sort(),
+        "holiday-lights", "holiday-guest-clean", "holiday-furniture-move",
+        // JPO-30: taking it all down after.
+        "holiday-lights-down", "holiday-tree-haul"].sort(),
     );
   });
 
@@ -42,6 +45,12 @@ describe("Louisiana seasons (Q2016)", () => {
     expect(ids(la("2026-12-15"))).toEqual(["holiday-lights", "holiday-guest-clean", "holiday-furniture-move"]);
     expect(ids(la("2026-11-21"))).toEqual(["storm-prep-yard", "storm-cleanup-debris", "holiday-lights", "holiday-guest-clean", "holiday-furniture-move"]);
     expect(ids(la("2026-11-10"))).not.toContain("holiday-lights");
+    // JPO-30 (audit 12-27): two days after Christmas "Hang Christmas lights" still led the list.
+    expect(ids(la("2026-12-24"))).toEqual(["holiday-lights", "holiday-guest-clean", "holiday-furniture-move"]);
+    expect(ids(la("2026-12-25"))).toEqual([]);
+    for (const day of ["2026-12-26", "2026-12-31", "2027-01-01", "2027-01-05"]) expect(ids(la(day)), day).toEqual(["holiday-lights-down", "holiday-tree-haul"]);
+    expect(ids(la("2027-01-15"))).toEqual(["mardi-gras-festival-help", "holiday-lights-down", "holiday-tree-haul"]);
+    expect(ids(la("2027-01-16"))).toEqual(["mardi-gras-festival-help"]);
     // Hurricane season ends Nov 30 in Louisiana, even when it is already Dec 1 in UTC (11 PM CST = 05:00Z).
     expect(louisianaMonthDay(new Date("2026-12-01T05:00:00Z"))).toBe("11-30");
     expect(ids(new Date("2026-12-01T05:00:00Z"))).toContain("storm-prep-yard");

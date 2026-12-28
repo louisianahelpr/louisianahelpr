@@ -175,7 +175,7 @@ describe("FTU-0296: Review shows urgent and pets by name, and each row label ope
     expect(opens("Change Crew")).toBe("where");
     expect(opens("Change Pets")).toBe("where");
     expect(opens("Change Urgent")).toBe("price");
-    expect(opens("Change Notes")).toBe("where");
+    expect(opens("Change Access and parking (only your Helpr sees this)")).toBe("where");
   });
 
   it("without onEdit the labels stay plain text", () => {

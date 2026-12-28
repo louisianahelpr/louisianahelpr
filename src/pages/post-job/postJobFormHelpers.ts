@@ -59,38 +59,36 @@ export interface ParsedLocationFields {
   zipCode?: string;
 }
 
+/** "LA 70808", "LA", "Louisiana 70808-1234": the end of a stored address. */
+const STATE_ZIP = /^([A-Za-z]{2}|louisiana)(?:\s+(\d{5}(?:-\d{4})?))?$/i;
+/** A part that belongs to the street, never a town: "12 Main St", "Apt 12", "Unit B", "#4", "Bldg 2". */
+const STREET_PART = /^(?:\d|#|(?:apt|apartment|unit|suite|ste|lot|bldg|building|floor|fl|room|rm|trailer|spc|space)\b)/i;
+
+/**
+ * JPO-03: read from the RIGHT. It used to take parts 1, 2 and 3, so "955 Lee Dr, Apt 12, Baton Rouge, LA 70808" came
+ * back as the city "Apt 12", the state "Baton" and the ZIP "Rouge", and the job could post with the apartment gone.
+ * The last part is the state and ZIP, the one before it the town, and everything left is the street.
+ */
 export function parseLocationIntoFields(location: string | null | undefined): ParsedLocationFields {
-  const locParts = (location || "").split(", ");
-  if (locParts.length >= 3) {
-    const stateZip = locParts[2].split(" ");
-    return {
-      streetAddress: locParts[0],
-      city: locParts[1],
-      addrState: stateZip[0] || "",
-      zipCode: stateZip.slice(1).join(" ") || "",
-    };
-  }
-  // "City, ST" / "City, ST 70501" — no street component.
-  if (locParts.length === 2) {
-    const stateZip = locParts[1].trim().split(/\s+/);
-    if (/^[A-Za-z]{2}$/.test(stateZip[0] ?? "")) {
-      // "12 Main St, LA 70501" (a draft with a street but no city yet, from
-      // composeLocationString): a leading house number is a street, not a city.
-      if (/^\d/.test(locParts[0].trim())) {
-        return { streetAddress: locParts[0].trim(), city: "", addrState: stateZip[0].toUpperCase(), zipCode: stateZip.slice(1).join(" ") || "" };
-      }
-      return {
-        streetAddress: "",
-        city: locParts[0].trim(),
-        addrState: stateZip[0].toUpperCase(),
-        // Deliberately "" rather than leaving the previous value: we are
-        // loading ONE specific job's address, so a zip left over from a
-        // different address is worse than an empty required field.
-        zipCode: stateZip.slice(1).join(" ") || "",
-      };
-    }
-  }
-  return { streetAddress: location || "" };
+  const whole = { streetAddress: location || "" };
+  const parts = (location || "").split(",").map((p) => p.trim()).filter(Boolean);
+  if (/^(?:usa|united states)$/i.test(parts[parts.length - 1] ?? "")) parts.pop();
+  // "..., LA, 70501": the ZIP on its own.
+  const zipAlone = parts.length >= 2 && /^\d{5}(?:-\d{4})?$/.test(parts[parts.length - 1]) ? parts.pop() : undefined;
+  const end = parts.length >= 2 ? STATE_ZIP.exec(parts[parts.length - 1]) : null;
+  if (!end) return whole;
+  const state = end[1].toLowerCase() === "louisiana" ? "LA" : end[1].toUpperCase();
+  const before = parts.slice(0, -1);
+  // "12 Main St, LA 70501" or "12 Main St, Apt 4, LA 70501" (a draft with no town yet): no part of it is a town.
+  const hasTown = !STREET_PART.test(before[before.length - 1]);
+  return {
+    streetAddress: (hasTown ? before.slice(0, -1) : before).join(", "),
+    city: hasTown ? before[before.length - 1] : "",
+    addrState: state,
+    // Deliberately "" rather than leaving the previous value: we are loading ONE specific job's address, so a zip left
+    // over from a different address is worse than an empty required field.
+    zipCode: end[2] ?? zipAlone ?? "",
+  };
 }
 
 /**

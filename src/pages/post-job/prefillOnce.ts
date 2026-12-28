@@ -1,5 +1,6 @@
 import { MOVING_DAY_PARAM } from "@/lib/declutter/movingDayJob";
 import { MATCHMAKER_PARAM } from "@/lib/matchmakerLink";
+import { FINISH_POST_PARAM } from "./finishPostLink";
 
 /**
  * JOB-063 (deep audit 12-03): a Repost or any prefilled link keeps its param in the address, so a refresh ran the
@@ -15,7 +16,7 @@ import { MATCHMAKER_PARAM } from "@/lib/matchmakerLink";
  * also clear every mark.
  * Guard: src/test/fixQueue1203/q4-67.test.tsx, src/test/fixQueue1203/q4-67-form.test.tsx.
  */
-const PREFILL_PARAMS = ["rebook", "turnover", "maintenance", MATCHMAKER_PARAM, MOVING_DAY_PARAM] as const;
+const PREFILL_PARAMS = ["rebook", FINISH_POST_PARAM, "turnover", "maintenance", MATCHMAKER_PARAM, MOVING_DAY_PARAM] as const;
 const MARK_PREFIX = "pj-prefilled:";
 
 /** Set once the first Post a job screen since the page loaded has gone: later screens are SPA visits, not reloads. */

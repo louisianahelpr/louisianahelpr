@@ -269,6 +269,8 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.offer.directNamed": "{name} le ofreció este trabajo directamente. No tuvo que postularse.",
   "jh.offer.perVisit": "{amount} por visita",
   "jh.offer.booksEvery": "Si acepta, queda reservado para cada visita.",
+  "jh.offer.clash": "Usted ya tiene un trabajo a esa hora ({when}). Acepte solo si puede hacer los dos.",
+  "jh.offer.dayChanged": "El día cambió, mire la oferta otra vez.",
   "jh.offer.ifAccept": "Si acepta, queda reservado para {when}.",
   "jh.offer.ifAcceptSeries": "Si acepta, queda reservado para las {n} visitas, desde {when}.",
   "jh.offer.next": "Luego agrega su banco y verifica su identidad con Stripe, una sola vez. La dirección aparece aquí cuando quede reservado.",

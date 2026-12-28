@@ -1,4 +1,4 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { townNamedIn } from "@/lib/louisianaCities";
 import { track } from "@/lib/analytics";
 import type { AiGeneratedJob } from "@/components/postjob/AiJobBuilder";
@@ -6,7 +6,7 @@ import type { SampleJob } from "@/data/sampleJobs";
 import type { JobDraft } from "@/hooks/useDraftJob";
 import type { Step } from "./postJobFormTypes";
 import { parseLocationIntoFields } from "./postJobFormHelpers";
-import { aiDayToDate, aiStartTime } from "./aiJobDay";
+import { aiDayToDate, aiRepeat, aiStartTime } from "./aiJobDay";
 import { todayYmd } from "@/lib/jobDate";
 import { readDraftExtras, type PostTaxKind } from "./draftExtras";
 import type { QuoteWindowHours } from "@/lib/quotes/api";
@@ -55,6 +55,8 @@ export interface UseJobEntryParams {
   setMaterialsNote: (v: string) => void;
   /** Clears the form state this hook does not own (photos, video, pets, series days). */
   resetOtherFields?: () => void;
+  /** The town on the poster's profile, the form's own first guess for the city. */
+  homeTown?: string;
   /** JOB-047: the answers a draft used to lose (tax answer, pets, photo proof, repeat days, offer window). */
   setTaxKind?: (v: PostTaxKind | null) => void;
   setSelectedPetIds?: (v: string[]) => void;
@@ -119,16 +121,21 @@ export function useJobEntry(params: UseJobEntryParams) {
 
   // JOB-057: what filled the form from outside (a draft, a template, the AI builder). "Start fresh" clears those
   // fields; text the poster typed on a fresh start and backed up to change the category stays.
-  const prefilledFrom = useRef<"draft" | "template" | "ai" | null>(null);
+  // JPO-02: "link" is any address that fills the form: Repost, Book again, a turnover, a repair, a moving day.
+  const prefilledFrom = useRef<"draft" | "template" | "ai" | "link" | null>(null);
   // JOB-047: the offer a draft's name read is for. Cleared with the offer, so a name that lands after Start fresh
   // (or a template) never comes back on a form with no offer.
   const namingOffer = useRef<string | null>(null);
+  /** JPO-26: the AI builder turned Repeats on for this job. */
+  const [aiRepeats, setAiRepeats] = useState(false);
 
   // Apply AI-generated fields to the form. Pure assignment — caller
   // can revise anything before submit. Empty strings/zero values are
   // preserved so a generated "" doesn't blow away existing user input
   // unless the AI returned a real value.
   const applyAiJob = (data: AiGeneratedJob) => {
+    // JPO-02: a job described after a repost, a draft or a template is a new job: nothing of the other one stays.
+    if (prefilledFrom.current) resetJobFields();
     if (data.title) setTitle(data.title);
     if (data.description) setDescription(data.description);
     if (data.category) setCategory(data.category);
@@ -150,6 +157,16 @@ export function useJobEntry(params: UseJobEntryParams) {
       setStartTime(time);
       setIsFlexibleSchedule(false);
     }
+    // JPO-26: "every Tuesday for 6 weeks" turns Repeats on. FormStep says so on Details (aiRepeats), since the schedule sits folded under More options.
+    const repeat = aiRepeat(data, todayYmd());
+    if (repeat) {
+      setIsGroupJob(false);
+      setIsRecurring(true);
+      if (repeat.days.length > 0) setRecurrenceDays?.(repeat.days);
+      if (repeat.weeks) setRecurrenceWeeks?.(repeat.weeks);
+      if (repeat.firstDay) setDateNeeded(repeat.firstDay);
+    }
+    setAiRepeats(!!repeat);
     // JOB-092: "...in Broussard" names the place; When and where uses that town, not the last job's address.
     params.setAiTown?.(townNamedIn(`${data.title ?? ""} ${data.description ?? ""}`));
     prefilledFrom.current = "ai";
@@ -159,42 +176,42 @@ export function useJobEntry(params: UseJobEntryParams) {
   const loadDraft = () => {
     setTitle(draft.title); setDescription(draft.description);
     setCategory(draft.category);
-    const parsedLoc = parseLocationIntoFields(draft.location);
-    if (parsedLoc.city !== undefined) {
-      setStreetAddress(parsedLoc.streetAddress);
-      setCity(parsedLoc.city);
-      setAddrState(parsedLoc.addrState ?? "");
-      setZipCode(parsedLoc.zipCode ?? "");
-    } else {
-      setStreetAddress(draft.location);
-    }
+    // JPO-03: the fields as they were typed; an older draft has only the one string.
+    const place = { city: "", addrState: "LA", zipCode: "", ...(draft.address ?? parseLocationIntoFields(draft.location)) };
+    setStreetAddress(place.streetAddress);
+    setCity(place.city);
+    setAddrState(place.addrState);
+    setZipCode(place.zipCode);
     setDateNeeded(draft.dateNeeded); setStartTime(draft.startTime);
     setEstimatedHours(draft.estimatedHours); setBudget(draft.budget);
     setSpecialRequirements(draft.specialRequirements);
     setIsRecurring(draft.isRecurring); setRecurrenceInterval(draft.recurrenceInterval);
     setRecurrenceEndDate(draft.recurrenceEndDate);
-    if (draft.isFlexibleSchedule !== undefined) setIsFlexibleSchedule(draft.isFlexibleSchedule);
+    // JPO-01: a field an older draft does not carry goes back to its default, never to what the form held before.
+    setIsFlexibleSchedule(draft.isFlexibleSchedule ?? false);
     setDateWindowEnd?.(draft.dateWindowEnd ?? null);
-    if (draft.isUrgent !== undefined) setIsUrgent(draft.isUrgent);
-    if (draft.urgentFee !== undefined) setUrgentFee(draft.urgentFee);
-    if (draft.isGroupJob !== undefined) setIsGroupJob(draft.isGroupJob);
-    if (draft.helpersNeeded !== undefined) setHelpersNeeded(draft.helpersNeeded);
-    if (draft.credentialTier !== undefined) setCredentialTier(draft.credentialTier);
+    setIsUrgent(draft.isUrgent ?? false);
+    setUrgentFee(draft.urgentFee ?? "5");
+    setIsGroupJob(draft.isGroupJob ?? false);
+    setHelpersNeeded(draft.helpersNeeded ?? "2");
+    setCredentialTier(draft.credentialTier ?? 0);
     // A draft saved before bidding was removed may still carry pricingMode /
     // bidCeiling / bidDeadline / bidsSealed. They are read and discarded — the
     // job it restores into is a plain set-price job.
-    if (draft.includeMaterials !== undefined) setIncludeMaterials(draft.includeMaterials);
-    if (draft.materialsNote !== undefined) setMaterialsNote(draft.materialsNote);
-    if (draft.offerToHelperId !== undefined) setOfferToHelperId(draft.offerToHelperId);
+    setIncludeMaterials(draft.includeMaterials ?? false);
+    setMaterialsNote(draft.materialsNote ?? "");
+    setOfferToHelperId(draft.offerToHelperId ?? null);
+    if (!draft.offerToHelperId) setOfferToHelperName("");
     // JOB-047: every value is checked on read (readDraftExtras), and set after setIsRecurring, whose own seeding
     // reads a date that is not restored yet.
     const extras = readDraftExtras(draft, draft.category);
     setTaxKind?.(extras.taxKind);
-    if (extras.selectedPetIds) setSelectedPetIds?.(extras.selectedPetIds);
+    setSelectedPetIds?.(extras.selectedPetIds ?? []);
     if (extras.requirePhotoProof !== undefined) setRequirePhotoProof?.(extras.requirePhotoProof);
-    if (extras.recurrenceDays) setRecurrenceDays?.(extras.recurrenceDays);
-    if (extras.recurrenceWeeks !== undefined) setRecurrenceWeeks?.(extras.recurrenceWeeks);
-    if (extras.seriesSplitOk !== undefined) setSeriesSplitOk?.(extras.seriesSplitOk);
+    // No days saved on a repeating draft: the day it starts on stays seeded (setIsRecurring above).
+    if (extras.recurrenceDays || !draft.isRecurring) setRecurrenceDays?.(extras.recurrenceDays ?? []);
+    setRecurrenceWeeks?.(extras.recurrenceWeeks ?? 4);
+    setSeriesSplitOk?.(extras.seriesSplitOk ?? false);
     if (extras.offerResponseHours !== undefined) setOfferResponseHours?.(extras.offerResponseHours);
     if (extras.priceMode) setPriceMode?.(extras.priceMode);
     if (extras.quoteWindowHours) setQuoteWindowHours?.(extras.quoteWindowHours);
@@ -210,19 +227,35 @@ export function useJobEntry(params: UseJobEntryParams) {
   };
 
   /** Every field back to a new job's defaults, except the poster's address (and the category when kept). */
-  const resetJobFields = (keepCategory = false) => {
+  const resetJobFields = (keepCategory = false, keepOffer = false) => {
+    // JPO-02: a link's address (a repost's, a repair's) is that job's place, not the poster's usual one.
+    if (prefilledFrom.current === "link") clearAddress();
     setTitle(""); setDescription(""); if (!keepCategory) setCategory("");
     setDateNeeded(""); setStartTime(""); setEstimatedHours(""); setBudget("");
     setSpecialRequirements("");
     setIsRecurring(false); setRecurrenceInterval("weekly"); setRecurrenceEndDate("");
     setIsGroupJob(false); setHelpersNeeded("2");
-    setOfferToHelperId(null); setOfferToHelperName(""); namingOffer.current = null;
+    if (!keepOffer) { setOfferToHelperId(null); setOfferToHelperName(""); namingOffer.current = null; }
     setIsFlexibleSchedule(false); setDateWindowEnd?.(null); setIsUrgent(false); setUrgentFee("5");
     setCredentialTier(0); setIncludeMaterials(false); setMaterialsNote("");
     prefilledFrom.current = null;
     params.setAiTown?.(null);
+    setAiRepeats(false);
     resetOtherFields?.();
   };
+
+  /**
+   * JPO-01/JPO-02: an address (Repost, Book again, a turnover, ...) is about to fill the form with ANOTHER job. The
+   * fields it does not set used to keep the last job's: its gate code, materials note, price or urgent bonus, on a
+   * different house. Everything goes first, address and photos included. `offer` is the Helpr the same address names,
+   * whose offer was set a moment ago and stays.
+   */
+  const startFromLink = ({ keepsOffer = false }: { keepsOffer?: boolean } = {}) => {
+    resetJobFields(false, keepsOffer);
+    clearAddress();
+    prefilledFrom.current = "link";
+  };
+  const clearAddress = () => { setStreetAddress(""); setCity(params.homeTown ?? ""); setAddrState("LA"); setZipCode(""); };
 
   // ── Entry-landing choices ──────────────────────────────────────────────
   // The entry screen offers three ways into the form so the page no longer
@@ -251,6 +284,9 @@ export function useJobEntry(params: UseJobEntryParams) {
    * clobbering a named draft — not to re-add a confirmation on top of a choice
    * the user already made.
    */
+  /** Review N9: the form holds the kept draft, brought back: posting it replaces the job that draft was sent to pay for. */
+  const holdsKeptDraft = () => prefilledFrom.current === "draft";
+
   const startFresh = ({ keepCategory = true }: { keepCategory?: boolean } = {}) => {
     track("post_job_entry_choice", { choice: "start_fresh" });
     clearPrefillMarks(); // JOB-063: a reload after Start fresh never reopens an older draft for a link
@@ -313,12 +349,15 @@ export function useJobEntry(params: UseJobEntryParams) {
   };
 
   return {
+    aiRepeats,
     applyAiJob,
     loadDraft,
     startFresh,
     loadDraftAndContinue,
+    holdsKeptDraft,
     useTemplate,
     applyTemplateFields,
     clearOffer,
+    startFromLink,
   };
 }

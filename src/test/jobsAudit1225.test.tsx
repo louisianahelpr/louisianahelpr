@@ -211,7 +211,8 @@ describe("posting, hiring and browsing", () => {
   it("JOBS-03 / FTU-1717: the sheet offers one day, and says it is an offer", () => {
     const s = src("src/components/ResponseDeadlineDialog.tsx");
     expect(s).toMatch(/const when = job\?\.date_needed \? \[hasDateWindow\(job\) \? formatJobDate\(job\.date_needed\) : jobDayLabel\(job\)/);
-    expect(s).toContain("{booksFirstDay && <p data-hire-first-day");
+    // JPO-09 (audit 12-27): the one day is the poster's pick, any day of the window still ahead.
+    expect(s).toContain('data-hire-pick-day=""');
     expect(enJobPoster["jp.hire.title"]).toBe("Offer the job to {name}");
     expect(enJobPoster["jp.hire.send"]).toBe("Send offer");
   });

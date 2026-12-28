@@ -4,6 +4,7 @@
 // state stays in PaymentSuccess.tsx.
 import "@/lib/i18n/enPostJob";
 import { t } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { CARD_HOLD_COPY } from "../../../supabase/functions/_shared/cardHoldCopy";
 
 // bank_pending (fix queue 12-03 JOB-097, FTU-0267): a bank (ACH) Checkout finished and the job holds its
@@ -47,16 +48,16 @@ export function paymentPageTitle(state: ConfirmState, live: boolean, variant: Pa
 
 // JOB-123: headings carry no trailing period ("Your job is live" never did).
 export function paymentHeading(state: ConfirmState, live: boolean, variant: PaymentVariant = null): string {
-  if (state === "held" && variant === "offer") return "Your offer is sent";
-  if (state === "not_held" && variant === "released") return CARD_HOLD_COPY.releasedTitle;
+  if (state === "held" && variant === "offer") return wordInLang("pd.h.offer", "Your offer is sent");
+  if (state === "not_held" && variant === "released") return wordInLang("pd.h.released", CARD_HOLD_COPY.releasedTitle);
   return state === "held"
-    ? live ? "Your job is live" : "Payment confirmed"
+    ? live ? wordInLang("pd.h.live", "Your job is live") : wordInLang("pd.h.confirmed", "Payment confirmed")
     : state === "checking"
-      ? "Confirming your payment…"
+      ? wordInLang("pd.h.checking", "Confirming your payment…")
       : state === "not_held"
-        ? "Your payment didn't go through"
+        ? wordInLang("pd.h.notHeld", "Your payment didn't go through")
         : state === "not_yours"
-          ? "This payment belongs to a different account"
+          ? wordInLang("pd.h.notYours", "This payment belongs to a different account")
         : state === "bank_pending" ? t("postJob.ret.bankHeading")
           // V-292 (fix queue 12-03 Q3-20): not knowing is not a failure, so the heading is calm.
           : t("postJob.ret.unknownHeading");

@@ -24,7 +24,13 @@ const KEEPS_BARE: Record<string, string> = {
   "src/components/admin/adminusers/AdminUserRow.tsx::urgent bonus, tax and setup fee": "staff tooltip",
   "src/components/notificationPanel/notificationPanelHelpers.tsx::Setup fee coming back": "matches the stored notice title",
   "src/lib/i18n/enPostJob.ts::postJob.co.setupFee": "JOB-122: named like the Stripe line on the same payment (create-payment)",
-  "src/pages/post-job/PaidAmountLine.tsx::parts.push": "the same payment again, beside cardHoldCopy.ts's own 'setup fee' line",
+  "src/pages/post-job/PaidAmountLine.tsx::pd.inAllBoth": "the same payment again, beside cardHoldCopy.ts's own 'setup fee' line",
+  "src/pages/post-job/PaidAmountLine.tsx::pd.inAllFee": "the same payment again, beside cardHoldCopy.ts's own 'setup fee' line",
+  // JPO-24: the lookup rows the paid screen's Spanish is typed against; the English is the server's own line, word for word.
+  "src/lib/i18n/enQuotePages.ts::\"pd.heldFee\"": "cardHoldCopy.ts's held line",
+  "src/lib/i18n/enQuotePages.ts::\"pd.savedFee\"": "cardHoldCopy.ts's scheduled line",
+  "src/lib/i18n/enQuotePages.ts::\"pd.inAllFee\"": "PaidAmountLine.tsx's line",
+  "src/lib/i18n/enQuotePages.ts::\"pd.inAllBoth\"": "PaidAmountLine.tsx's line",
   "src/lib/i18n/enMoneyPages.ts::mny.x.plSetupFee": "the payout line's own label, as stripe-payouts/payoutDetail.ts sends it",
 };
 const BARE = /(?<!account )setup fee\b/i;

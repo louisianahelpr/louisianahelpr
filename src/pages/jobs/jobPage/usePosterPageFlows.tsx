@@ -34,6 +34,7 @@ import { ActivityDialogs, type TipDialogState, type TipTarget } from "@/componen
 import { PostedJobActions } from "@/pages/posts/postedJobCard/PostedJobActions";
 import { crewNobodyLeft } from "@/lib/crewLifecycle";
 import { hasJobStarted } from "@/lib/dateUtils";
+import { hiringClosed } from "@/lib/offerDeadline";
 import { boostPurchasePausedHere } from "@/lib/storePurchasePause";
 import type { GroupJobHelpers } from "@/components/GroupJobHelpers";
 import { JobStepMenuContext } from "@/components/job-card/jobStepMenu";
@@ -284,7 +285,7 @@ export function usePosterPageFlows({ jobId, enabled, trackingStatus, onChanged }
     edit: () => setEditJob(job),
     boost: () => setBoostJobId(job.id),
     canBoost: job.status === "open" && !(job.boost_expires_at && new Date(job.boost_expires_at) > new Date())
-      && !(!job.recurrence_days?.length && hasJobStarted(job.date_needed, job.start_time)) && !boostPurchasePausedHere() && boostIsDue(job, 0),
+      && !(!job.recurrence_days?.length && hiringClosed(job)) && !boostPurchasePausedHere() && boostIsDue(job, 0),
     moreCount,
     leadCount,
     loneSos,

@@ -3,7 +3,7 @@
  * ("Helpr should bring their own rake. Bags may need to be" cut) with no way to read the rest. It now sits under its
  * label like Details and shows every word.
  *
- * @mutate src/components/postjob/CheckoutGlanceCard.tsx | text-ds-13 text-foreground leading-relaxed text-left whitespace-pre-line | text-ds-13 text-foreground text-right line-clamp-2
+ * @mutate src/components/postjob/CheckoutGlanceCard.tsx | whitespace-pre-line" style={{ wordBreak: "break-word" }}>\n              {specialRequirements} | line-clamp-2" style={{ wordBreak: "break-word" }}>\n              {specialRequirements}
  */
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";

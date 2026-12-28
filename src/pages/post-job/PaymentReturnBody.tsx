@@ -5,6 +5,7 @@ import { CARD_HOLD_COPY } from "../../../supabase/functions/_shared/cardHoldCopy
 import { PaidAmountLine } from "./PaidAmountLine";
 import { bankPendingBody, notHeldBody, type ConfirmState } from "./paymentReturnCopy";
 import { UnknownBody } from "./UnknownBody";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * The sentence under PaymentSuccess's heading, one per confirmation state (split out of PaymentSuccess.tsx for the
@@ -33,17 +34,12 @@ export function PaymentReturnBody(props: {
       <PaidAmountLine amount={escrowAmount} paidInAll={chargedJob ? posterPaidDollars(chargedJob) : null} setupFee={chargedJob?.onboarding_fee_amount ?? null} salesTax={chargedJob?.sales_tax_amount ?? null} released={alreadyReleased} payingOut={payingOut} />
     );
   }
-  if (confirmState === "checking") return <>Hang tight — we're checking this payment against our records.</>;
+  if (confirmState === "checking") return <>{wordInLang("pd.checkingBody", "Hang tight. We're checking this payment against our records.")}</>;
   // JOB-104: a released card hold was never a failed payment.
-  if (confirmState === "not_held") return <>{releasedHoldTitle != null ? CARD_HOLD_COPY.released(releasedHoldTitle) : notHeldBody()}</>;
+  if (confirmState === "not_held") return <>{releasedHoldTitle != null ? wordInLang("pd.releasedBody", CARD_HOLD_COPY.released(releasedHoldTitle), { title: releasedHoldTitle }) : notHeldBody()}</>;
   if (confirmState === "bank_pending") return <>{bankPendingBody()}</>;
   if (confirmState === "not_yours") {
-    return (
-      <>
-        You're signed in to an account that didn't post this job, so its payment isn't shown
-        here. If you posted it, sign in to that account to see it.
-      </>
-    );
+    return <>{wordInLang("pd.notYoursBody", "You're signed in to an account that didn't post this job, so its payment isn't shown here. If you posted it, sign in to that account to see it.")}</>;
   }
   // V-296: "Please don't pay again." bold on its own line (UnknownBody).
   return <UnknownBody body={unknownBody} />;

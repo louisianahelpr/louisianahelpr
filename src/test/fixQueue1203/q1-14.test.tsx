@@ -15,8 +15,8 @@
  * @mutate src/pages/post-job/useJobFormEffects.ts |         setCredentialTier?.(extra.credentialTier); |
  * @mutate src/pages/post-job/useJobFormEffects.ts | materials_note, tax_kind`, (columns) => | materials_note`, (columns) =>
  * @mutate src/components/postjob/OptionalExtras.tsx |     if (filled) setOpen(true); |     if (filled) void 0;
- * @mutate src/pages/post-job/useJobFormEffects.ts | offerToHelperId, taxKind, selectedPetIds, requirePhotoProof, photoProofTouched, recurrenceDays, recurrenceWeeks, seriesSplitOk, offerResponseHours, priceMode, quoteWindowHours }); | offerToHelperId });
- * @mutate src/pages/post-job/useJobEntry.ts |     if (extras.recurrenceDays) setRecurrenceDays?.(extras.recurrenceDays); |
+ * @mutate src/pages/post-job/useJobFormEffects.ts | offerToHelperId, taxKind, selectedPetIds, requirePhotoProof, photoProofTouched, recurrenceDays, recurrenceWeeks, seriesSplitOk, offerResponseHours, priceMode, quoteWindowHours, photoCount, hasVideo }); | offerToHelperId });
+ * @mutate src/pages/post-job/useJobEntry.ts |     if (extras.recurrenceDays \|\| !draft.isRecurring) setRecurrenceDays?.(extras.recurrenceDays ?? []); |
  * @mutate src/pages/post-job/draftExtras.ts |   const ok = days.filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6); |   const ok = days as number[];
  * @mutate src/components/job-card/useTipReturn.ts |     const mine = !!job && isJobPoster(job.customer_id, viewerId); |     const mine = !!job;
  * @mutate src/lib/tipActivityCache.ts | [jobId]: { ...meta, tipped: true, crewTips } | [jobId]: { ...meta, crewTips }
@@ -211,7 +211,7 @@ describe("JOB-047: a draft keeps every answer", () => {
     expect(set.setSelectedPetIds).toHaveBeenCalledWith(["pet-1"]);
     expect(set.setRequirePhotoProof).toHaveBeenCalledWith(false);
     expect(set.setRecurrenceDays).toHaveBeenCalledWith([2, 5]);
-    expect(set.setRecurrenceWeeks).not.toHaveBeenCalled(); // 999 weeks is not a value the picker allows
+    expect(set.setRecurrenceWeeks).toHaveBeenLastCalledWith(4); // 999 weeks is not a value the picker allows: the default
     expect(set.setSeriesSplitOk).toHaveBeenCalledWith(true);
     expect(set.setOfferResponseHours).toHaveBeenCalledWith(8);
     await waitFor(() => expect(set.setOfferToHelperName).toHaveBeenCalledWith("Hallie Helper"));

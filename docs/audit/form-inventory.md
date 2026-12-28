@@ -390,7 +390,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/feedback/NpsPrompt.tsx` | textarea×1 |  | 500 | nps-comment |
 | `src/components/job-card/JobCardMetaRow.tsx` | date/calendar×1 |  |  |  |
 | `src/components/rentals/RentalVisitHelpr.tsx` | input×1, date/calendar×1 | datetime-local |  | Visit time · Visit time to offer |
-| `src/components/ResponseDeadlineDialog.tsx` | textarea×1, select×1 |  |  |  |
+| `src/components/ResponseDeadlineDialog.tsx` | textarea×1, select×2 |  |  |  |
 | `src/pages/jobs/appliedJobCard/ActiveJobSection.tsx` | textarea×1 |  | 1000 |  |
 | `src/pages/jobs/appliedJobCard/DisputedSection.tsx` | textarea×1 |  | 500 |  |
 | `src/pages/jobs/appliedJobCard/PendingApplicationSection.tsx` | textarea×1 |  |  | Remove attachment |
@@ -455,7 +455,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
 | `src/components/postjob/AccessNotesField.tsx` | textarea×1 |  | 500 | requirements · requirements-contact-leak |
-| `src/components/postjob/AddressBlock.tsx` | input×3 | text | 200, 10 | location-label · address-summary · streetAddress · city · state · zipCode |
+| `src/components/postjob/AddressBlock.tsx` | input×4 | text | 30, 200, 10 | location-label · address-summary · addressUnit · streetAddress · city · state · zipCode |
 | `src/components/postjob/AiJobBuilder.tsx` | textarea×1 |  |  | ai-job-photo |
 | `src/components/postjob/BudgetSection.tsx` | input×1, checkbox/switch/radio×1 | number |  | budget · urgent · urgent-same-day-hint · custom-urgent-fee |
 | `src/components/postjob/CheckoutGlanceCard.tsx` | date/calendar×1 |  |  |  |
@@ -465,7 +465,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/postjob/detailsSection/TitleField.tsx` | input×1 | text |  | title · title-too-long · title-contact-leak |
 | `src/components/postjob/GroupJobCard.tsx` | input×1 | number |  | helpers-needed |
 | `src/components/postjob/JobCategoryGroups.tsx` | input×1 | search |  | category-picker |
-| `src/components/postjob/MaterialsToggle.tsx` | textarea×1, checkbox/switch/radio×1 |  | 500 | include-materials · materials-note · e.g. 1 gallon of Sherwin-Williams  · materials-note-contact-leak |
+| `src/components/postjob/MaterialsToggle.tsx` | textarea×1, checkbox/switch/radio×1 |  | 500 | include-materials · materials-note · materials-note-contact-leak |
 | `src/components/postjob/SellForMeBlanks.tsx` | input×2 | text | 40, 120 |  |
 | `src/lib/offerResponseWindow.ts` | select×1 |  |  |  |
 | `src/pages/post-job/DirectOfferBanner.tsx` | select×1 |  |  | direct-offer-window |
@@ -531,13 +531,13 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/pages/quotes/QuoteRequestPage.tsx` | input×1 | text |  | Past work photos · own-price · Quotes, lowest price first |
+| `src/pages/quotes/QuoteRequestPage.tsx` | input×1 | text |  | own-price |
 
 ## /quotes/request/:id, /quotes/send/:id
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/components/quotes/QuoteAnswerControls.tsx` | input×1, textarea×1 | text | 500 | Offers so far |
+| `src/components/quotes/QuoteAnswerControls.tsx` | input×1, textarea×1 | text | 500 |  |
 
 ## /quotes/send/:id
 

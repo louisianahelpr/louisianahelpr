@@ -23,6 +23,9 @@ export function notificationActionLabel(link: string | null | undefined, title?:
   if (path.startsWith("/shops/orders")) return "See your order";
   if (path.startsWith("/shops/dashboard")) return "See your shop's orders";
   if (path.startsWith("/jobs") || path.startsWith("/posts")) return "See the job";
+  // MNO-19: the post they started, and a job to post again (the email's button read "Open Louisiana Helpr").
+  if (path.startsWith("/post-job") && /[?&](finish=|resume=draft)/.test(link ?? "")) return "Finish posting";
+  if (path.startsWith("/post-job") && /[?&]rebook=/.test(link ?? "")) return "Post it again";
   // FTU-0574: Home opening one job (a match's ?job=, a quick apply's ?quickApply=) is about that job.
   if (path.startsWith("/home") && /[?&](job|quickApply)=/.test(link ?? "")) return "See the job";
   if (path.startsWith("/profile") && /[?&]tab=earnings\b/.test(link ?? "")) return "See your earnings";
@@ -80,6 +83,8 @@ const ACTION_LABEL_ES: Record<string, string> = {
   "Open Declutter": "Abrir Declutter",
   "Read the message": "Leer el mensaje",
   "See your shop's orders": "Ver los pedidos de mi tienda",
+  "Finish posting": "Terminar de publicar",
+  "Post it again": "Publicarlo otra vez",
   "See the job": "Ver el trabajo",
   "See your earnings": "Ver mis ganancias",
   "See new jobs": "Ver trabajos nuevos",

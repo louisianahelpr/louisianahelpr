@@ -535,6 +535,11 @@ async function completePendingAccept(deps: Deps, job: HoldJob, defects: Defects)
     if (l.offered_to_helper_id !== helperId || l.direct_offer_status !== "pending") return false;
     const { data: why, error: whyErr } = await db.rpc("direct_accept_block_reason", { p_job_id: job.id, p_helper: helperId });
     if (whyErr) throw new Error(`direct_accept_block_reason failed for job ${job.id}: ${whyErr.message}`);
+    if (why === "offer_day_changed") {
+      // Review N2: their yes was for a day this offer no longer books. Nothing is charged; it ends and they are told.
+      const { error: endErr } = await db.rpc("end_accepts_whose_day_changed", { p_helper: helperId });
+      if (endErr) defects.record(`job ${job.id}: a pending accept's day changed and the Helpr was not told (${endErr.message})`);
+    }
     if (why != null) return false;
   } else if (l.status !== "accepted" || l.helper_id !== helperId || l.helper_confirmed_at != null ||
              (l.response_deadline != null && Date.parse(l.response_deadline) <= Date.now())) {

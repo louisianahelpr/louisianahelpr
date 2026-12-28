@@ -12,6 +12,8 @@
 // best-effort. Without coords the job still works, it just won't appear
 // on the map until an admin or future re-geocoding pass fills in.
 
+import { addressWithoutUnit } from "../../supabase/functions/_shared/addressWithoutUnit";
+
 export interface GeocodeResult {
   latitude: number;
   longitude: number;
@@ -28,7 +30,8 @@ export async function geocodeAddress(
   address: string | null | undefined,
 ): Promise<GeocodeResult | null> {
   if (!address) return null;
-  const cleaned = address.trim();
+  // Review N6: every lookup leaves the unit out (Edit job and quotes sent the whole address).
+  const cleaned = addressWithoutUnit(address);
   if (cleaned.length < 5) return null;
 
   const url = new URL("https://nominatim.openstreetmap.org/search");
@@ -94,9 +97,11 @@ export async function geocodeJobAddress(parts: {
   state?: string | null;
   zipCode?: string | null;
 }): Promise<GeocodeResult | null> {
-  const full = await geocodeAddress(composeJobAddress(parts));
+  // JPO-03: the map finds the building; "Apt 12" only makes the lookup miss.
+  const building = parts.streetAddress?.split(",")[0];
+  const full = await geocodeAddress(composeJobAddress({ ...parts, streetAddress: building }));
   if (full) return full;
-  const street = streetWithoutNumber(parts.streetAddress);
+  const street = streetWithoutNumber(building);
   if (!street || !parts.city?.trim()) return null;
   return geocodeAddress(composeJobAddress({ streetAddress: street, city: parts.city, state: parts.state }));
 }

@@ -8,7 +8,7 @@
  * only draws when a link asked for it (?quotes=1 / QUOTE_HOMES); with nothing to show and no such link, JobListQuotes
  * draws nothing (PosterRequests: `if (!focus) return null;`), which is the finding's own "hide when empty".
  *
- * @mutate src/pages/quotes/QuoteRequestPage.tsx | <Link to={QUOTE_HOMES.myRequests}>Go to your jobs</Link> | <span>Go to your jobs</span>
+ * @mutate src/pages/quotes/QuoteRequestPage.tsx | <Link to={QUOTE_HOMES.myRequests}>{wordInLang("qt.toJobs", "Go to your jobs")}</Link> | <span>Go to your jobs</span>
  * @mutate src/pages/quotes/SendQuotePage.tsx | onClick={() => navigate(QUOTE_HOMES.openRequests)}>\n          Browse jobs | onClick={() => navigate(QUOTE_HOMES.myQuotes)}>\n          Browse jobs
  */
 import { describe, expect, it } from "vitest";
@@ -21,7 +21,8 @@ const read = (p: string) => blankComments(readFileSync(join(ROOT, p), "utf8"));
 
 /** The JSX of one QuotesNotice, from its opening tag to its close. */
 const notice = (src: string, title: string) => {
-  const start = src.indexOf(`<QuotesNotice title="${title}"`);
+  // The title is a plain string, or (JPO-24) its words by key with the same English beside it.
+  const start = Math.max(src.indexOf(`<QuotesNotice title="${title}"`), src.search(new RegExp(`<QuotesNotice title=\\{wordInLang\\("[\\w.]+", "${title.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"\\)\\}`)));
   expect(start, `notice "${title}" exists`).toBeGreaterThan(0);
   const end = src.indexOf("</QuotesNotice>", start);
   return src.slice(start, end);
@@ -30,7 +31,7 @@ const notice = (src: string, title: string) => {
 describe("the quote dead-ends each carry one main button (F273a)", () => {
   it("request page: 'We can't find this quote request.' sends the poster to their jobs", () => {
     const block = notice(read("src/pages/quotes/QuoteRequestPage.tsx"), "We can't find this quote request.");
-    expect(block).toMatch(/<Button asChild[^>]*>\s*<Link to=\{QUOTE_HOMES\.myRequests\}>Go to your jobs<\/Link>/);
+    expect(block).toMatch(/<Button asChild[^>]*>\s*<Link to=\{QUOTE_HOMES\.myRequests\}>\{wordInLang\("qt\.toJobs", "Go to your jobs"\)\}<\/Link>/);
   });
 
   it("send page: 'This request isn't taking quotes anymore' sends the quoter to browse jobs", () => {

@@ -1,4 +1,4 @@
-import { MapPin, Calendar, BookOpen } from "lucide-react";
+import { MapPin, Calendar, BookOpen, Repeat } from "lucide-react";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { jobStartTimeLabel } from "@/lib/jobDate";
 import { formatJobDate } from "@/lib/dateUtils";
@@ -6,6 +6,7 @@ import { jobDayLabel } from "@/lib/jobDateWindow";
 import { CheckoutRepeatsRow } from "./CheckoutRepeatsRow";
 import { ReviewMediaRows } from "./ReviewMediaRows";
 import "@/lib/i18n/enPostJob";
+import "@/lib/i18n/enPostJobMore";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { composeJobAddress } from "@/lib/geocode";
@@ -18,8 +19,10 @@ export function CheckoutGlanceCard({
   title, category, categoryLabel, description, streetAddress, city, addrState, zipCode, dateNeeded, dateWindowEnd, startTime,
   isFlexibleSchedule, estimatedHours, isRecurring, whenDate, recurrenceDays, visitCount, seriesEndDate, imagePreviews,
   scopeVideoUrl, specialRequirements, credentialTier = 0, requirePhotoProof = false, crewSize = 1, petCount = 0, petNames,
-  isUrgent = false, onEdit, offerToHelperName = null, offerResponseHours = 24,
+  isUrgent = false, onEdit, offerToHelperName = null, offerResponseHours = 24, materials = null,
 }: {
+  /** JPO-08: the "Materials I'll provide" note, public on the post (materialsNoteForPost: null when off or empty). */
+  materials?: string | null;
   title: string; category?: string; categoryLabel: string; description: string; streetAddress: string; city: string; addrState: string;
   zipCode: string; dateNeeded: string; dateWindowEnd: string | null; startTime: string; isFlexibleSchedule: boolean;
   estimatedHours: string; isRecurring: boolean; whenDate: string; recurrenceDays: number[]; visitCount: number;
@@ -56,7 +59,7 @@ export function CheckoutGlanceCard({
     ...(offerToHelperName !== null
       ? [{
           key: "offer", screen: "details" as const, label: tr("postJob.f.row.offer"),
-          value: tr(offerResponseHours === 1 ? "postJob.f.offerValueOne" : "postJob.f.offerValue", { name: formatName(offerToHelperName, tr("postJob.f.offerThisHelpr")), hours: offerResponseHours }),
+          value: tr(crewSize > 1 ? (offerResponseHours === 1 ? "postJob.f.offerValueCrewOne" : "postJob.f.offerValueCrew") : offerResponseHours === 1 ? "postJob.f.offerValueOne" : "postJob.f.offerValue", { name: formatName(offerToHelperName, tr("postJob.f.offerThisHelpr")), hours: offerResponseHours }),
         }]
       : []),
     ...(credentialTier >= 3
@@ -104,7 +107,8 @@ export function CheckoutGlanceCard({
         <div className="px-4 py-3 flex items-start justify-between gap-3">
           {rowLabel("details", tr("postJob.f.row.job"), "text-ds-12 w-20 shrink-0 pt-0.5")}
           <div className="flex-1 min-w-0 text-right">
-            <p className="text-ds-13 font-semibold text-foreground truncate">{title}</p>
+            {/* The whole title: at 320 it was cut ("Mow the front and b…") on the screen meant for checking it. */}
+            <p className="text-ds-13 font-semibold text-foreground break-words">{title}</p>
           </div>
         </div>
 
@@ -178,7 +182,7 @@ export function CheckoutGlanceCard({
         )}
 
         {/* Recurring schedule: the days and the visit count (CheckoutRepeatsRow). */}
-        {isRecurring && <CheckoutRepeatsRow recurrenceDays={recurrenceDays} visitCount={visitCount} endDate={seriesEndDate} />}
+        {isRecurring && <CheckoutRepeatsRow label={rowLabel("where", tr("postJob.f.repeats"), "text-ds-12 w-20 shrink-0 pt-0.5", <Repeat className="w-3 h-3" aria-hidden />)} recurrenceDays={recurrenceDays} visitCount={visitCount} endDate={seriesEndDate} />}
 
         <ReviewMediaRows imagePreviews={imagePreviews} scopeVideoUrl={scopeVideoUrl} />
 
@@ -192,9 +196,18 @@ export function CheckoutGlanceCard({
         {/* Special requirements */}
         {/* FTU-1719 (audit 12-16): Notes was a right-aligned value clamped to 2 lines with no way to read the rest.
             Like Details it is a multi-line value, so it sits left-aligned under its label, and Review shows all of it. */}
+        {/* JPO-08: the materials note was posted for everyone to read and never shown here. The private one says who sees it. */}
+        {materials && (
+          <div data-glance-materials="" className="px-4 py-3 flex flex-col gap-1">
+            {rowLabel("where", tr("pjm.materials"), "text-ds-12 self-start")}
+            <p className="text-ds-13 text-foreground leading-relaxed text-left whitespace-pre-line" style={{ wordBreak: "break-word" }}>
+              {materials}
+            </p>
+          </div>
+        )}
         {specialRequirements && (
           <div data-glance-notes="" className="px-4 py-3 flex flex-col gap-1">
-            {rowLabel("where", tr("postJob.f.row.notes"), "text-ds-12 self-start")}
+            {rowLabel("where", tr("pjm.accessPrivate"), "text-ds-12 self-start")}
             <p className="text-ds-13 text-foreground leading-relaxed text-left whitespace-pre-line" style={{ wordBreak: "break-word" }}>
               {specialRequirements}
             </p>

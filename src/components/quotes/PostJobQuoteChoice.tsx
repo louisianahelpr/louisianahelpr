@@ -19,6 +19,9 @@ import { toast } from "sonner";
 import { CircleDollarSign } from "lucide-react";
 import { SectionCard } from "@/components/postjob/SectionCard";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
+import { Button } from "@/components/ui/button";
+import { formatJobDate } from "@/lib/dateUtils";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useQueryClient } from "@tanstack/react-query";
 import { composeJobAddress, geocodeAddress } from "@/lib/geocode";
 import { composeLocationString } from "@/pages/post-job/postJobFormHelpers";
@@ -118,35 +121,50 @@ export function PriceModeChoice({
 /** The quote window switch's label size: the price choice's own (Q2611). */
 const QUOTE_WINDOW_OPTION_TEXT = "text-ds-15";
 
-function QuoteWindowSection({
-  stepNumber,
-  windowHours,
-  onWindowChange,
-}: {
+/** The windows' words, by length (QUOTE_WINDOWS holds the English). */
+const WINDOW_KEY: Record<QuoteWindowHours, string> = { 24: "qt.ask.h24", 48: "qt.ask.h48", 72: "qt.ask.h72" };
+
+interface QuoteRequestSectionProps {
   stepNumber: number;
   windowHours: QuoteWindowHours;
   onWindowChange: (h: QuoteWindowHours) => void;
-}) {
+  /** JPO-11: the days of an "Any day this week works" job. A quote is for one day, so the poster picks it here. */
+  days?: string[];
+  onPickDay?: (day: string) => void;
+}
+
+function QuoteWindowSection({ stepNumber, windowHours, onWindowChange, days = [], onPickDay }: QuoteRequestSectionProps) {
+  const takeFor = wordInLang("qt.ask.window", "Take quotes for");
   return (
-    <SectionCard stepNumber={stepNumber} title="Quotes" icon={CircleDollarSign} complete>
+    <SectionCard stepNumber={stepNumber} title={wordInLang("qt.ask.section", "Quotes")} icon={CircleDollarSign} complete={days.length === 0}>
+      {days.length > 0 && (
+        <div className="mb-4 space-y-2" data-quote-one-day="">
+          <p className="text-sm font-semibold text-foreground" id="quote-day-label">{wordInLang("qt.ask.oneDay", "Quotes need one day. Which day works best?")}</p>
+          <div role="group" aria-labelledby="quote-day-label" className="flex flex-wrap gap-2">
+            {days.map((day) => (
+              <Button key={day} type="button" size="sm" variant="outline" onClick={() => onPickDay?.(day)}>{formatJobDate(day)}</Button>
+            ))}
+          </div>
+        </div>
+      )}
       <p className="text-sm text-muted-foreground">
-        Each quote comes with a note and when they can do it. You can pick one, counter, or set your own price instead.
+        {wordInLang("qt.ask.how", "Each quote comes with a note and when they can do it. You can pick one, counter, or set your own price instead.")}
       </p>
       <p className="mt-4 text-sm font-medium text-foreground" id="quote-window-label">
-        Take quotes for
+        {takeFor}
       </p>
       <div className="mt-2" aria-labelledby="quote-window-label">
         <SegmentedControl
-          ariaLabel="Take quotes for"
+          ariaLabel={takeFor}
           // Polish audit 11-27 #116: the same 15px labels as the Set a price / Get quotes switch above it (it was the
           // shared control's 11px). Guard: src/test/quoteWindowLabelsReadable1127.test.tsx.
           optionClassName={QUOTE_WINDOW_OPTION_TEXT}
           value={String(windowHours)}
           onChange={(v) => onWindowChange(Number(v) as QuoteWindowHours)}
-          options={QUOTE_WINDOWS.map((w) => ({ value: String(w.value), label: w.label }))}
+          options={QUOTE_WINDOWS.map((w) => ({ value: String(w.value), label: wordInLang(WINDOW_KEY[w.value], w.label) }))}
         />
       </div>
-      <p className="mt-2 text-xs text-muted-foreground">Quotes close earlier if the job starts sooner.</p>
+      <p className="mt-2 text-xs text-muted-foreground">{wordInLang("qt.ask.early", "Quotes close earlier if the job starts sooner.")}</p>
     </SectionCard>
   );
 }
@@ -219,7 +237,9 @@ export function useAskForQuotes(windowHours: QuoteWindowHours) {
         description: f.description.trim(),
         category: f.category,
         dateNeeded: f.dateNeeded,
-        startTime: f.isFlexibleSchedule ? null : f.startTime || null,
+        // JPO-11: a start the poster picked goes with the request even when they are flexible about it (Review shows
+        // "9:00 AM · Flexible"); it was dropped. "Any time that day" holds no start.
+        startTime: f.startTime || null,
         estimatedHours: Number.isFinite(hours) && hours > 0 ? hours : null,
         location,
         latitude: coords?.latitude ?? null,
@@ -236,7 +256,7 @@ export function useAskForQuotes(windowHours: QuoteWindowHours) {
       });
       if (photosFailed > 0) toast.error(t(photosFailed === 1 ? "postJob.m.quotePhotoFailedOne" : "postJob.m.quotePhotosFailed", { n: photosFailed }));
       void qc.invalidateQueries({ queryKey: ["quotes"] });
-      toast("Your request is up", { description: "We'll let you know when quotes come in." });
+      toast(wordInLang("qt.ask.up", "Your request is up"), { description: wordInLang("qt.ask.upBody", "We'll let you know when quotes come in.") });
       navigate(`/quotes/request/${id}`);
     } catch (err) {
       void removeQuotePhotos(uploaded);
@@ -253,6 +273,6 @@ export function useAskForQuotes(windowHours: QuoteWindowHours) {
  * The quote window section, mounted only while "Get quotes" is picked. The window lives in the form
  * (usePostJobForm) so Review reads it; the ask goes out from Review (useAskForQuotes).
  */
-export function QuoteRequestSection({ stepNumber, windowHours, onWindowChange }: { stepNumber: number; windowHours: QuoteWindowHours; onWindowChange: (h: QuoteWindowHours) => void }) {
-  return <QuoteWindowSection stepNumber={stepNumber} windowHours={windowHours} onWindowChange={onWindowChange} />;
+export function QuoteRequestSection(props: QuoteRequestSectionProps) {
+  return <QuoteWindowSection {...props} />;
 }

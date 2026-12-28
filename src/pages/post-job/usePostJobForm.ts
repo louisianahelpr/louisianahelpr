@@ -1,4 +1,8 @@
-import { FINISH_POST_PARAM, isFinishLink, useOpenReviewWhenFinishLoaded } from "./finishPostLink";
+import { FINISH_POST_PARAM, isFinishLink, prefillJobId, useOpenReviewWhenFinishLoaded } from "./finishPostLink";
+import { fetchOfferHelperName } from "./offerHelperName";
+import { readKeptMedia } from "./unpaidPost";
+import { loginUrlFor } from "@/lib/jobIntent";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { endPrefillFirstMount, wasPrefilled } from "./prefillOnce";
 import { zipBlocks, zipProblem, zipProblemWords } from "./zipCheck";
 import { useFeature } from "@/hooks/useFeature";
@@ -71,7 +75,7 @@ export function usePostJobForm() {
   // lander's merge review 2026-10-17). The seller books again from My
   // listings, the buyer from the order card.
   // Read once per mount (Q1963): tapping Post drops the link from the URL but not the form.
-  const { noDraft, declutterOrderId } = useDeclutterIntent(searchParams);
+  const { noDraft: linkNoDraft, declutterOrderId: linkOrderId } = useDeclutterIntent(searchParams);
   // JOB-063: this tab already filled the form from this link (read once per mount). Until the kept draft is known
   // the prefill waits; with one, the draft opens (the edits) instead; with none, the link fills the form again.
   const [prefilledBefore] = useState(() => wasPrefilled(searchParams));
@@ -80,6 +84,9 @@ export function usePostJobForm() {
   useEffect(() => endPrefillFirstMount, []);
   // FTU-0306: the step header says "Saved" once this visit's autosave has written the draft (nothing said it before).
   const [draftSavedThisVisit, setDraftSavedThisVisit] = useState(false);
+  /** JPO-19: the Declutter items or order of the kept post a finish link opened, tied to it on the server. */
+  const [keptLinks, setKeptLinks] = useState<{ jobId: string; itemIds: string[]; orderId: string | null } | null>(null);
+  const noDraft = linkNoDraft || !!keptLinks;
   const saveDraft = useCallback<typeof saveAnyDraft>((d) => { if (!noDraft) { saveAnyDraft(d); setDraftSavedThisVisit(true); } }, [noDraft, saveAnyDraft]);
   const flushDraft = useCallback(() => { if (!noDraft) flushAnyDraft(); }, [noDraft, flushAnyDraft]);
   const [saving, setSaving] = useState(false);
@@ -330,6 +337,11 @@ export function usePostJobForm() {
     reorderImages,
     uploadAndAttachPhotos,
     uploadAndAttachScopeVideo,
+    mediaRev,
+    mediaReady,
+    lostMedia,
+    setLostMedia,
+    restoreMedia,
   } = useJobMediaUpload();
 
   // Optional "Materials I'll provide" note for material-heavy categories.
@@ -366,12 +378,30 @@ export function usePostJobForm() {
     DEFAULT_OFFER_RESPONSE_HOURS,
   );
 
-  const [finishLoaded, setFinishLoaded] = useState(false);
+  /** How many finish links have filled this form (review N11: each one opens Review for its own job). */
+  const [finishLoads, setFinishLoads] = useState(0);
+  /** JPO-20: a repost or finish link whose job is gone, or could not be read. Said on the page. */
+  const [linkProblem, setLinkProblem] = useState<"gone" | "failed" | null>(null);
+  const [linkTry, setLinkTry] = useState(0);
+  // MNO-19: an emailed "Finish posting" or "Post it again" link names the member's own job. Signed out, it goes to Log
+  // in and comes back here; the link fills nothing until they are in.
+  const jobLink = prefillJobId(searchParams);
+  /** The unpaid job on the form that can still be paid for as it is. */
+  const keptPost = useRef<string | null>(null);
+  const forgetKeptRef = useRef<() => void>(() => {});
+  /** FTU-1707: they had ticked the box before they went to pay; the same post comes back ticked. */
+  const backTicked = useRef(false);
+  useEffect(() => {
+    if (jobLink && !authLoading && !user) navigate(loginUrlFor(`/post-job?${searchParams.toString()}`), { replace: true });
+  }, [jobLink, authLoading, user]);
   // Mount/reactive side effects (platform fee, open-job preflight, rebook
   // prefill, LA smart defaults, direct-offer targeting, parish lookup,
   // debounced autosave). Extracted into useJobFormEffects; every effect and
   // dependency array is unchanged.
+  // useJobEntry (below) owns the reset; the link effects reach it through this once it is there.
+  const startFromLinkRef = useRef<(opts?: { keepsOffer?: boolean }) => void>(() => {});
   const { saveDraftNow } = useJobFormEffects({
+    onStartFromLink: (opts) => startFromLinkRef.current(opts),
     searchParams,
     skipPrefill,
     profile,
@@ -399,7 +429,25 @@ export function usePostJobForm() {
     setStartTime,
     setIsFlexibleSchedule,
     setDateWindowEnd,
-    onFinishLoaded: () => setFinishLoaded(true),
+    onFinishLoaded: () => setFinishLoads((n) => n + 1),
+    waitForSignIn: !!jobLink && (!!authLoading || !user),
+    onJobLinkProblem: setLinkProblem,
+    linkTry,
+    onAlreadyPosted: (jobId) => {
+      toast(wordInLang("pjs.alreadyPosted", "That job is already posted. Here it is."));
+      navigate(`/posts?job=${encodeURIComponent(jobId)}`, { replace: true });
+    },
+    onUnpaidPost: (jobId, kept) => {
+      setOfferToHelperId(kept.offerTo);
+      setOfferToHelperName("");
+      if (kept.offerTo) void fetchOfferHelperName(kept.offerTo).then((name) => { if (name) setOfferToHelperName(name); });
+      if (kept.offerHours) setOfferResponseHours(kept.offerHours);
+      setSelectedPetIds(kept.petIds);
+      const linked = kept.itemIds.length > 0 || kept.orderId !== null;
+      setKeptLinks(linked ? { jobId, itemIds: kept.itemIds, orderId: kept.orderId } : null);
+      keptPost.current = kept.payable ? jobId : null;
+      void restoreMedia(kept);
+    },
     setParish,
     setZipNotFound,
     setOfferToHelperId,
@@ -453,12 +501,14 @@ export function usePostJobForm() {
     offerResponseHours,
     priceMode,
     quoteWindowHours,
+    photoCount: imageFiles.length + (lostMedia?.photos ?? 0),
+    hasVideo: !!scopeVideoPreviewUrl || lostMedia?.video === true,
   });
 
   // Declutter haul-away: the seller's unsold listing(s) pre-fill a moving job.
   // FTUD-25: a donation haul-away's charity, named on Details and kept at the top of the job on submit.
   const [haulAwayDonation, setDonationPartner] = useState<DonationPartner | null>(null);
-  const haulAwayItemIds = useHaulAwayPrefill(searchParams, {
+  const linkHaulIds = useHaulAwayPrefill(searchParams, {
     setCategory,
     setTitle,
     setDescription,
@@ -471,19 +521,25 @@ export function usePostJobForm() {
     addPrefillImages,
     setDonationPartner,
   });
+  const haulAwayItemIds = linkHaulIds ?? (keptLinks?.itemIds.length ? keptLinks.itemIds : null);
+  const declutterOrderId = linkOrderId ?? keptLinks?.orderId ?? null;
 
   // Form-population operations (AI apply, entry-landing choices, template
   // pre-fill, draft restore, direct-offer clear). Extracted into useJobEntry;
   // field setters + draft are passed through. Behavior is unchanged.
   const {
+    aiRepeats,
     applyAiJob,
-    loadDraft,
+    loadDraft: loadDraftFields,
     startFresh,
-    loadDraftAndContinue,
+    loadDraftAndContinue: loadDraftFieldsAndContinue,
+    holdsKeptDraft,
     useTemplate,
     applyTemplateFields,
     clearOffer,
+    startFromLink,
   } = useJobEntry({
+    homeTown: (profile?.location ?? "").split(",")[0].trim(),
     setAiTown,
     draft,
     hasDraft,
@@ -517,6 +573,9 @@ export function usePostJobForm() {
     setMaterialsNote,
     // A template starts a NEW job: the state useJobEntry does not own goes too (owner, 2026-10-21).
     resetOtherFields: () => {
+      setKeptLinks(null);
+      if (keptPost.current) forgetKeptRef.current();
+      keptPost.current = null;
       clearMedia();
       setSelectedPetIds([]);
       setRecurrenceDays([]);
@@ -539,6 +598,15 @@ export function usePostJobForm() {
     setPriceMode,
     setQuoteWindowHours,
   });
+  startFromLinkRef.current = startFromLink;
+  // JPO-04: photos and video are never in a draft. A draft that had them says so instead of posting without them.
+  const sayWhatADraftLost = () => {
+    if (imageFiles.length > 0 || scopeVideoPreviewUrl) return;
+    const lost = { photos: draft.photoCount ?? 0, video: draft.hasVideo === true };
+    if (lost.photos > 0 || lost.video) setLostMedia(lost);
+  };
+  const loadDraft = () => { loadDraftFields(); sayWhatADraftLost(); };
+  const loadDraftAndContinue = () => { const open = loadDraftFieldsAndContinue(); sayWhatADraftLost(); return open; };
 
   // Owner 11-20 (ease batch): a guest starts a post before signing up (src/lib/guestPostDraft.ts). The last step's
   // button keeps the draft on the device and goes to sign-up; the verified sign-up comes back to ?resume=draft,
@@ -586,8 +654,13 @@ export function usePostJobForm() {
       setCheckoutUnchecked(outcome === "unknown");
       // JOB-074: nothing was paid, so the 30-second "You recently submitted one" guard must not refuse paying now.
       safeStorage.removeItem(POST_JOB_COOLDOWN_KEY);
+      // IPH-01: in the app Review is still open under Stripe's page, photos and all: it is kept.
       if (stillOnReview) setConfirmed(true);
-      else if (hasDraft) {
+      // JPO-04 / JPO-19: else the job itself comes back, photos and Declutter items included, not a copy of its words.
+      else if (ret.jobId) {
+        openKeptPost(ret.jobId);
+        return;
+      } else if (hasDraft) {
         if (loadDraftAndContinue()) setStep("checkout");
         else setFormPage(1);
         setConfirmed(true); // FTU-1707: ticked before they went to pay; the same post comes back ticked.
@@ -599,6 +672,16 @@ export function usePostJobForm() {
       setSearchParams(next, { replace: true, state: { ...((location.state as object | null) ?? {}), [KEPT_POST]: true } });
     })();
   }, [user, draftLoaded, hasDraft, searchParams, loadDraftAndContinue]);
+
+  /** Opens the kept, unpaid job in place: the finish link's own way in (useJobFormEffects), then Review. */
+  const openKeptPost = (jobId: string) => {
+    const next = new URLSearchParams(searchParams);
+    for (const k of ["checkout", "left_job", "rebook", "resume"]) next.delete(k);
+    next.set(FINISH_POST_PARAM, jobId);
+    backTicked.current = true;
+    setLinkProblem(null);
+    setSearchParams(next, { replace: true, state: location.state });
+  };
 
   // FTU-1707: "X isn't posted yet" on the first screen goes straight back to Review, ready to pay, not to screen 1.
   // The old payment page is closed first, so the two can't both be paid; if it went through, that is what is shown.
@@ -615,6 +698,10 @@ export function usePostJobForm() {
       }
       if (closed === "expired") setCheckoutCancelled(true);
       safeStorage.removeItem(POST_JOB_COOLDOWN_KEY); // JOB-074
+      if (left) {
+        openKeptPost(left);
+        return;
+      }
       if (loadDraftAndContinue()) {
         setConfirmed(true);
         setStep("checkout");
@@ -630,6 +717,8 @@ export function usePostJobForm() {
     if (reloadDraftDone.current || !prefilledBefore || !draftLoaded || !hasDraft) return;
     reloadDraftDone.current = true;
     loadDraft();
+    // A finish link's photos are on its job, so a reload has them again.
+    if (jobLink && isFinishLink(searchParams)) void readKeptMedia(jobLink).then((kept) => { if (kept) void restoreMedia(kept); });
   }, [prefilledBefore, draftLoaded, hasDraft, loadDraft]);
 
   const resumeDone = useRef(false);
@@ -667,7 +756,7 @@ export function usePostJobForm() {
   // JOB-109: pay inside the site, for the people the embedded_checkout switch covers (the server decides again).
   const embeddedCheckoutOn = useFeature("embedded_checkout");
   const checkoutPage = useCheckoutPage();
-  const { handleReview, handleSubmit, paymentPageOpened } = useJobSubmit({
+  const { handleReview, handleSubmit, paymentPageOpened, adoptUnpaidJob, forgetUnpaidJob } = useJobSubmit({
     onLeftCheckout: (outcome) => {
       setCheckoutCancelled(outcome === "expired");
       setCheckoutUnchecked(outcome === "unknown");
@@ -733,7 +822,11 @@ export function usePostJobForm() {
     maintenanceRequestId: searchParams.get("maintenance"),
     uploadAndAttachPhotos,
     uploadAndAttachScopeVideo,
+    mediaRev,
+    mediaReady,
+    holdsKeptDraft,
   });
+  forgetKeptRef.current = forgetUnpaidJob;
 
   // Derived money math, completion flags, live pricing stats, liquidity
   // signal, and budget presets. Extracted into useJobDerived; every
@@ -842,10 +935,41 @@ export function usePostJobForm() {
 
   // FTU-0292: a finish link opens Review once its job loaded, through the form's own checks. It sits on When and where
   // (3) underneath, so a day that has passed stops there with its message; Back from Review is Budget as always.
-  useOpenReviewWhenFinishLoaded(finishLoaded, () => {
+  // One commit after the fields land: what the category sets for itself (photo proof, the tax answer) is in by then, so
+  // the kept job is compared with the form as it stands, not as it was half filled.
+  const [finishSettled, setFinishSettled] = useState(0);
+  useEffect(() => { setFinishSettled(finishLoads); }, [finishLoads]);
+  useOpenReviewWhenFinishLoaded(finishSettled, () => {
+    if (keptPost.current) {
+      adoptUnpaidJob(keptPost.current);
+      // Edited and posted fresh, or typed over after a reload: the next post retires this unpaid one (useJobSubmit).
+      if (!keptLinks) safeStorage.setItem(DRAFT_CHECKOUT_JOB_KEY, keptPost.current);
+    }
     setFormPage(3);
     handleReview({ preventDefault: () => {} } as React.FormEvent);
+    if (backTicked.current && keptPost.current && !lostMedia) setConfirmed(true);
+    backTicked.current = false;
   });
+  // Something of it is missing: they check it again.
+  useEffect(() => { if (lostMedia) setConfirmed(false); }, [lostMedia]);
+
+  // JPO-20: the link's job is gone. If the kept draft is that very post, it opens (its photos went with the job, and
+  // Review says so); else the first screen says what happened, with the draft card under it.
+  useEffect(() => {
+    if (linkProblem !== "gone" || !draftLoaded || !jobLink) return;
+    const itsDraft = hasDraft && safeStorage.getItem(DRAFT_CHECKOUT_JOB_KEY) === jobLink;
+    const next = new URLSearchParams(searchParams);
+    for (const k of ["rebook", FINISH_POST_PARAM]) next.delete(k);
+    setSearchParams(next, { replace: true, state: location.state });
+    if (itsDraft) {
+      setLinkProblem(null);
+      if (loadDraftAndContinue()) setStep("checkout");
+      else setFormPage(1);
+    } else {
+      setFormPage(1);
+      setStep("entry");
+    }
+  }, [linkProblem, draftLoaded, hasDraft, jobLink]);
 
   // F303: browser and Android Back walk the same screens (usePostStepHistory); the back arrow uses it too.
   const goBack = usePostStepHistory(postScreenDepth({ step, formPage, entryPanel, categoryGroup, skipEntry }), handlePostJobBack);
@@ -919,6 +1043,13 @@ export function usePostJobForm() {
       setSearchParams(next, { replace: true, state: location.state });
     },
     resumeMissing,
+    /** JPO-20: "gone" or "failed": the first screen (gone) or the form (failed) says so, with Try again. */
+    linkProblem,
+    retryJobLink: () => { setLinkProblem(null); setLinkTry((n) => n + 1); },
+    /** JPO-04: photos or a video of the kept post that are not on this page. */
+    lostMedia,
+    /** JPO-19: the Declutter items or order this kept post is tied to. */
+    keptLinks,
     /** JOB-050: what is wrong with the ZIP ("short" / "unknown"), or null. */
     zipIssue,
     /** JOB-050: the ZIP field's own warning line for that problem, or null (LogisticsSection's zipWarning). */
@@ -1047,6 +1178,8 @@ export function usePostJobForm() {
      *  Shown as a "Send to [name] first?" card at checkout. */
     // ai builder
     applyAiJob,
+    /** JPO-26: the builder turned Repeats on; Details says so while it stays on. */
+    aiRepeats,
     aiTown,
     // derived values
     budgetNum,

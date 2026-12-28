@@ -5,7 +5,7 @@
  * members see a new job at once while the page promised 20 minutes).
  *
  * @mutate src/components/postjob/PaymentLifecycleSteps.tsx |   const delayMinutes = earlyAccessDelayMs(null, useMembershipsOn()) / 60_000; |   const delayMinutes = 20;
- * @mutate src/components/postjob/PaymentLifecycleSteps.tsx | delayMinutes > 0 ? `Live now. Nearby Helprs see it within ${delayMinutes} min.` : "Live now. Nearby Helprs can see it." | `Live now. Nearby Helprs see it within ${delayMinutes} min.`
+ * @mutate src/components/postjob/PaymentLifecycleSteps.tsx |   return delayMinutes > 0\n |   return true\n
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";

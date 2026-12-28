@@ -163,7 +163,8 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   // JOB-178 / JOB-181 / FTU-0241 (fix queue 1203 Q4-58): the Hire sheet.
   "jp.hire.title": "Ofrecerle el trabajo a {name}",
   "jp.hire.send": "Enviar oferta",
-  "jp.hire.firstDay": "Esto reserva el primer día que usted escogió. Para reservar otro día, cambie primero la fecha del trabajo.",
+  "jp.hire.whichDay": "¿Qué día quiere que vaya?",
+  "jp.hire.otherDaysBack": "Esto reserva solo ese día. Si no acepta, sus otros días vuelven.",
   "jp.hire.yourHelpr": "su Helpr",
   "jp.hire.review1": "1 reseña",
   "jp.hire.reviewN": "{n} reseñas",

@@ -283,7 +283,7 @@ describe("useDraftJob — unmount flush", () => {
 // Shown able to fail:
 // Merge against the EMPTY draft rather than the pending one, so two saves inside the
 // debounce window drop every field the second one did not name.
-// @mutate src/hooks/useDraftJob.ts | { ...pendingDraft.current, ...data, savedAt: Date.now() } | { ...emptyDraft, ...data, savedAt: Date.now() }
+// @mutate src/hooks/useDraftJob.ts | { ...pendingDraft.current, ...data, savedAt: Date.now(), owner: postDraftOwnerNow(pendingDraft.current.owner) } | { ...emptyDraft, ...data, savedAt: Date.now() }
 
 describe("useDraftJob — a second tab never resurrects a posted draft (CC-002)", () => {
   beforeEach(() => {
@@ -322,8 +322,8 @@ describe("useDraftJob — a second tab never resurrects a posted draft (CC-002)"
 });
 
 // OPS-3: the draft is kept on the account too, and another device can pick it up.
-// @mutate src/hooks/useDraftJob.ts |       void saveDraftToAccount(pendingDraft.current);\n    }, SAVE_DEBOUNCE_MS); |     }, SAVE_DEBOUNCE_MS);
-// @mutate src/hooks/useDraftJob.ts |     void saveDraftToAccount(pendingDraft.current);\n  }, []);\n\n  // Another tab |   }, []);\n\n  // Another tab
+// @mutate src/hooks/useDraftJob.ts |       void saveDraftToAccount(forAccount(pendingDraft.current));\n    }, SAVE_DEBOUNCE_MS); |     }, SAVE_DEBOUNCE_MS);
+// @mutate src/hooks/useDraftJob.ts |     void saveDraftToAccount(forAccount(pendingDraft.current));\n  }, []);\n\n  // Another tab |   }, []);\n\n  // Another tab
 // @mutate src/hooks/useDraftJob.ts |   void clearDraftOnAccount();\n |
 // @mutate src/hooks/useDraftJob.ts |       if (fromAccount && pendingDraft.current.savedAt === 0) { |       if (fromAccount) {
 // @mutate src/hooks/useDraftJob.ts |     if (found) {\n      setDraftLoaded(true);\n      return;\n    } |     if (found) {\n      setDraftLoaded(true);\n    }

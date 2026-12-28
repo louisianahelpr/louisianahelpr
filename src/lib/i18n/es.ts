@@ -43,6 +43,8 @@ import { esHomeMore } from "./esHomeMore";
 import { esSuggest } from "./esSuggest";
 import { esEditJob } from "./esEditJob";
 import { esPostJobSubmit } from "./esPostJobSubmit";
+import { esPostJobMore } from "./esPostJobMore";
+import { esQuotePages } from "./esQuotePages";
 import { esItemPage } from "./esItemPage";
 import { esJobCats } from "./esJobCats";
 import { esGuest } from "./esGuest";
@@ -125,6 +127,8 @@ export const es: Record<MsgKey, string> = {
   ...esSuggest,
   ...esEditJob,
   ...esPostJobSubmit,
+  ...esPostJobMore,
+  ...esQuotePages,
   ...esItemPage,
   ...esJobCats,
   ...esGuest,
@@ -666,7 +670,7 @@ export const es: Record<MsgKey, string> = {
   "postJob.f.jobType": "Tipo de trabajo",
   "postJob.f.once": "Una vez",
   "postJob.f.repeats": "Se repite",
-  "postJob.f.group": "Equipo (2+ Helprs)",
+  "postJob.f.group": "Equipo (2+)",
   "postJob.f.anyWeek": "Cualquier día de esta semana sirve",
   "postJob.f.needToday": "Lo necesito hoy",
   "postJob.f.startDate": "Fecha de inicio",
@@ -679,7 +683,6 @@ export const es: Record<MsgKey, string> = {
   "postJob.f.row.details": "Detalles",
   "postJob.f.row.location": "Ubicación",
   "postJob.f.row.when": "Cuándo",
-  "postJob.f.row.notes": "Notas",
   "postJob.f.youPay": "Usted paga",
   "postJob.f.continuePay": "Continuar al pago seguro",
   "postJob.m.postPromise": "Solo se le cobra cuando contrata a un Helpr. El dinero se retiene hasta que usted apruebe el trabajo.",
@@ -791,6 +794,7 @@ export const es: Record<MsgKey, string> = {
   "postJob.addr.enterYourself": "Escribirla yo",
   "postJob.addr.searchInstead": "Buscarla mejor",
   "postJob.addr.street": "Calle y número",
+  "postJob.addr.unit": "Apartamento o unidad (opcional)",
   "postJob.addr.city": "Ciudad",
   "postJob.addr.state": "Estado",
   "postJob.addr.stateLa": "Estado (Luisiana)",
@@ -1232,7 +1236,23 @@ export const es: Record<MsgKey, string> = {
   "jobs.cap.working": "Trabajos a los que aplicó o que está haciendo",
   "inbox.unreadNotifs": "{name}, {n} notificaciones sin leer",
   // FTU-0292.
-  "postJob.finishLine": "Aquí está la publicación que empezó. Revísela, vuelva a agregar sus fotos si tenía, y luego siga al pago.",
+  "postJob.kept.gone": "Esa publicación ya no está guardada. Lo que no se paga se guarda solo por poco tiempo. Empiece una nueva aquí.",
+  "postJob.kept.goneDraft": "Esa publicación ya no está guardada. Lo que no se paga se guarda solo por poco tiempo. Su borrador está abajo.",
+  "postJob.kept.failed": "No pudimos abrir su trabajo. Revise su conexión e inténtelo de nuevo.",
+  "postJob.kept.retry": "Intentar de nuevo",
+  "postJob.kept.photoOne": "Su foto no volvió con esta publicación. Agréguela otra vez para que los Helprs vean el trabajo.",
+  "postJob.kept.photoMany": "{n} fotos no volvieron con esta publicación. Agréguelas otra vez para que los Helprs vean el trabajo.",
+  "postJob.kept.video": "Su video no volvió con esta publicación. Agréguelo otra vez si quiere que los Helprs lo vean.",
+  "postJob.kept.photosAndVideo": "Sus fotos y su video no volvieron con esta publicación. Agréguelos otra vez para que los Helprs vean el trabajo.",
+  "postJob.kept.add": "Agregar en Detalles",
+  "postJob.kept.haulOne": "Su artículo sigue fuera de venta. Continúe al pago para reservar la recogida, o vuelva a ponerlo en venta.",
+  "postJob.kept.haulMany": "Sus {n} artículos siguen fuera de venta. Continúe al pago para reservar la recogida, o vuelva a ponerlos en venta.",
+  "postJob.kept.putBack": "Volver a ponerlos en venta",
+  "postJob.kept.puttingBack": "Poniéndolos en venta…",
+  "postJob.kept.backOne": "Su artículo está en venta otra vez. No se le cobró nada.",
+  "postJob.kept.backMany": "Sus artículos están en venta otra vez. No se le cobró nada.",
+  "postJob.kept.backFailed": "No pudimos poner todo en venta otra vez. Inténtelo de nuevo, o hágalo desde sus anuncios.",
+  "postJob.finishLine": "Aquí está la publicación que empezó. Revísela y continúe al pago.",
   // FTU-0290.
   "postJob.pet.leaveTitle": "¿Agregar una mascota ahora?",
   "postJob.pet.leaveBody": "Lo que escribió queda guardado, pero tendrá que volver a agregar sus fotos. También puede poner los detalles en Notas de acceso y estacionamiento.",
@@ -1294,6 +1314,8 @@ export const es: Record<MsgKey, string> = {
   "postJob.f.row.offer": "Ofrecido a",
   "postJob.f.offerValueOne": "{name} · lo ve primero por 1 hora, luego se abre a todos los Helprs",
   "postJob.f.offerValue": "{name} · lo ve primero por {hours} horas, luego se abre a todos los Helprs",
+  "postJob.f.offerValueCrewOne": "{name} · 1 hora para tomar un lugar. Los demás lugares están abiertos a todos los Helprs.",
+  "postJob.f.offerValueCrew": "{name} · {hours} horas para tomar un lugar. Los demás lugares están abiertos a todos los Helprs.",
   "postJob.co.seriesSuffixOne": "por visita · {n} visita",
   "postJob.co.seriesSuffix": "por visita · {n} visitas",
   "postJob.co.seriesGift": "· ${gift} de regalo aplicado",

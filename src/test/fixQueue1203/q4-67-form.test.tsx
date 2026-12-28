@@ -11,7 +11,7 @@
  * @mutate src/pages/post-job/prefillOnce.ts |   if (!key \|\| firstMountEnded \|\| !reloadedThisLink(key)) return false; |   if (!key \|\| !reloadedThisLink(key)) return false;
  * @mutate src/pages/post-job/usePostJobForm.ts |   useEffect(() => endPrefillFirstMount, []); |   useEffect(() => undefined, []);
  * @mutate src/pages/post-job/useJobEntry.ts |     clearPrefillMarks(); // JOB-063 |     // cleared
- * @mutate src/pages/post-job/useJobFormEffects.ts |         markPrefilled(searchParams); // JOB-063\n        if (finishing) onFinishLoaded?.(); |         if (finishing) onFinishLoaded?.();
+ * @mutate src/pages/post-job/useJobFormEffects.ts |         if (!unpaid \|\| (unpaid.itemIds.length === 0 && !unpaid.orderId)) markPrefilled(searchParams); // JOB-063\n | \n
  * @mutate src/pages/post-job/usePostJobForm.ts |     if (resumed) setResumeOffersPhotos(true); |     if (false) setResumeOffersPhotos(true);
  * @mutate src/pages/post-job/usePostJobForm.ts |     zipBlocked: zipBlocks(zipProblem(zipCode, zipNotFound)), |     zipBlocked: false,
  */

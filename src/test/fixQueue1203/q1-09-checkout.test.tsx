@@ -10,7 +10,7 @@
  * kept "for your next checkout", which missed the card a hold keeps for the job with the switch off; it now says so.
  *
  * @mutate src/components/postjob/CheckoutStep.tsx |                 : tr("postJob.m.saveCardStripePay")} |                 : tr("postJob.m.saveCardStripe")}
- * @mutate src/components/postjob/CheckoutStep.tsx |                 ? tr("postJob.m.saveCardRepeatPay") |                 ? tr("postJob.m.saveCardRepeat")
+ * @mutate src/components/postjob/CheckoutStep.tsx | "pjm.saveCardByHand" : "postJob.m.saveCardRepeatPay" | "pjm.saveCardByHand" : "postJob.m.saveCardRepeat"
  * @mutate src/components/profile/PaymentMethods.tsx | {t("acct.paymentMethodsKept")} | {t("acct.paymentMethodsBody")}
  * @mutate src/components/postjob/CheckoutStep.tsx | {tr(holdSave ? "postJob.m.saveCardHoldLabel" : "postJob.m.saveCard")} | {tr("postJob.m.saveCard")}
  * @mutate src/components/postjob/CheckoutStep.tsx |               {holdSave\n                ? tr("postJob.m.saveCardHold")\n                : isRecurring |               {isRecurring

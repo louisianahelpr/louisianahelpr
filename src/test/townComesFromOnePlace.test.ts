@@ -77,7 +77,8 @@ describe("only the masking functions take an address apart to say where", () => 
     const files = ["supabase/functions", "api"].flatMap((d) => (readdirSync(d, { recursive: true }) as string[]).map((f) => `${d}/${f}`)).filter((f) => /\.(ts|tsx|mjs)$/.test(f) && !/\.test\./.test(f));
     expect(files.length).toBeGreaterThan(100);
     const cuts = files.filter((f) => /\b(location|address)\b[\w?.!)]*\s*\.(split|match|matchAll|slice|substring)\(/i.test(blankComments(readFileSync(f, "utf8"))));
-    expect(cuts).toEqual([]);
+    // The one that takes the unit OUT, for a map lookup; it writes no place.
+    expect(cuts).toEqual(["supabase/functions/_shared/addressWithoutUnit.ts"]);
   });
 
   it("a shared job never carries a house number, even when its address names no town", () => {

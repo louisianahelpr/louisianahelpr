@@ -10,6 +10,7 @@ import BrandConfirmDialog from "@/components/ui/BrandConfirmDialog";
 import { useAcceptPendingJobs } from "@/hooks/useAcceptPendingJobs";
 import { useAcceptGate } from "@/hooks/useAwardBlockReason";
 import { pendingAcceptStatus } from "@/lib/awardGate";
+import { useOfferDay } from "@/lib/offerDay";
 import { CountdownRows, jobStartTarget, type CountdownClock } from "@/components/job-card/CountdownRows";
 import type { Application, AppliedApp, Job } from "../../../components/job-card/activityConstants";
 import { DEFAULT_RESPONSE_WINDOW_HOURS, isDirectOffer, offerClock } from "../../../components/job-card/offerClock";
@@ -104,9 +105,11 @@ function GenericOfferedActions({ app, job, onHelperResponse, respondingHelperApp
   // it is NOT accepted yet, and what it waits on (the same profile mirror of
   // helper_accept_missing the pop-up's list comes from).
   const pendingStatus = pendingAcceptStatus(gate.missing);
+  const offerDay = useOfferDay(job);
   const startClock: CountdownClock = {
     id: "start",
-    at: jobStartTarget(job.date_needed, job.start_time),
+    // An "any day this week" offer starts on the day accepting it books, not on the week's first day.
+    at: jobStartTarget(offerDay ?? job.date_needed, job.start_time),
     text: "until the job starts",
     expiredText: wordInLang("jh.offer.startArrived", "It's start time"),
   };

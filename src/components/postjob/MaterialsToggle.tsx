@@ -4,6 +4,8 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { FieldError } from "@/components/ui/FieldError";
 import { contactLeakFieldError } from "@/lib/contactLeakField";
+import "@/lib/i18n/enPostJobMore";
+import { useLanguage } from "@/lib/i18n/language";
 
 /*
  * Moved out of LogisticsSection.tsx unchanged (Q2615, componentSizeRatchet).
@@ -21,6 +23,7 @@ export function MaterialsToggle({ includeMaterials, setIncludeMaterials, materia
   materialsNote?: string;
   setMaterialsNote?: (v: string) => void;
 }) {
+  const { t: tr } = useLanguage();
   // JOB-072: reject_contact_leak_in_job scans materials_note; say so here, not at Pay.
   const leak = includeMaterials ? contactLeakFieldError(materialsNote ?? "", "materials note") : null;
   return (
@@ -33,7 +36,7 @@ export function MaterialsToggle({ includeMaterials, setIncludeMaterials, materia
         <label htmlFor="include-materials" className="flex items-center gap-2 cursor-pointer">
           <Wrench className="w-4 h-4 text-primary" />
           <span className="text-ds-13 font-semibold text-foreground">
-            I'll provide materials
+            {tr("pjm.mat.toggle")}
           </span>
         </label>
         <Switch
@@ -45,13 +48,13 @@ export function MaterialsToggle({ includeMaterials, setIncludeMaterials, materia
       {includeMaterials && setMaterialsNote && (
         <div className="space-y-2">
           <Label htmlFor="materials-note" className="text-ds-11">
-            Materials I'll provide
+            {tr("pjm.mat.label")}
           </Label>
           <Textarea
             id="materials-note"
             value={materialsNote ?? ""}
             onChange={(e) => setMaterialsNote(e.target.value)}
-            placeholder="e.g. 1 gallon of Sherwin-Williams 'Cotton White', rollers, drop cloth — everything is staged by the door."
+            placeholder={tr("pjm.mat.ph")}
             rows={2}
             maxLength={500}
             autoCapitalize="sentences"
@@ -60,7 +63,7 @@ export function MaterialsToggle({ includeMaterials, setIncludeMaterials, materia
           />
           {leak && <FieldError id="materials-note-contact-leak">{leak}</FieldError>}
           <p className="text-ds-11 text-muted-foreground">
-            Listed on the job so applicants know what they don't need to bring.
+            {tr("pjm.mat.help")}
           </p>
         </div>
       )}

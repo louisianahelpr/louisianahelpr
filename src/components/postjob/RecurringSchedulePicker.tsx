@@ -5,9 +5,10 @@ import { seriesDateBack } from "@/lib/crewMoneyCopy";
 import { Label } from "@/components/ui/label";
 import { SegmentedControl, type SegmentedOption } from "@/components/ui/SegmentedControl";
 import { formatPriceExact } from "@/lib/format";
-import { formatJobDate } from "@/lib/dateUtils";
+import { formatJobDateYear, weekdayName } from "@/lib/dateUtils";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enPostJob";
+import "@/lib/i18n/enPostJobMore";
 import {
   MAX_RECURRENCE_WEEKS,
   WEEKDAY_LABELS,
@@ -36,11 +37,6 @@ interface RecurringSchedulePickerProps {
   taxed?: boolean;
 }
 
-const SPLIT_OPTIONS: SegmentedOption<"one" | "split">[] = [
-  { value: "one", label: "One Helpr for every visit" },
-  { value: "split", label: "OK to split the days" },
-];
-
 /**
  * Pick the weekdays a job repeats on, and for how many weeks.
  *
@@ -60,6 +56,10 @@ export function RecurringSchedulePicker({
   days, setDays, weeks, setWeeks, startDate, budget, splitOk, setSplitOk, taxed = false,
 }: RecurringSchedulePickerProps) {
   const { t: tr } = useLanguage();
+  const splitOptions: SegmentedOption<"one" | "split">[] = [
+    { value: "one", label: tr("pjm.rep.one") },
+    { value: "split", label: tr("pjm.rep.split") },
+  ];
   const toggle = (d: number) =>
     setDays(days.includes(d) ? days.filter((x) => x !== d) : [...days, d].sort((a, b) => a - b));
 
@@ -71,15 +71,15 @@ export function RecurringSchedulePicker({
     <div className="rounded-ds-md border border-border p-4 space-y-4">
       <div className="flex items-center gap-2">
         <Repeat className="w-4 h-4 text-primary" />
-        <span className="text-ds-13 font-semibold text-foreground">Repeats</span>
+        <span className="text-ds-13 font-semibold text-foreground">{tr("postJob.f.repeats")}</span>
       </div>
       {/* FTU-0285: turning Repeats on relabels the date at the top of the step "Start date", out of view here. */}
       {startDate && (
-        <p data-testid="series-starts" className="text-ds-12 text-muted-foreground leading-snug">{tr("postJob.rep.starts", { date: formatJobDate(startDate) })}</p>
+        <p data-testid="series-starts" className="text-ds-12 text-muted-foreground leading-snug">{tr("postJob.rep.starts", { date: formatJobDateYear(startDate) })}</p>
       )}
 
       <div className="space-y-2.5">
-        <Label>Which days?</Label>
+        <Label>{tr("pjm.rep.whichDays")}</Label>
         {/* Seven fixed columns, Sunday first — a calendar week, in the order
             people read one. A wrapping chip row would reflow Sun–Sat into
             ragged lines at narrow widths and stop reading as a week.
@@ -111,11 +111,11 @@ export function RecurringSchedulePicker({
             order.
 
             The label also shortens to two letters — unambiguous across Su/Sa
-            and Tu/Th where one letter is not, and DERIVED from WEEKDAY_LABELS
-            rather than being a second hand-typed list — with the full day name
+            and Tu/Th where one letter is not, and DERIVED from weekdayName (the
+            reader's language, JPO-07) rather than being a second hand-typed list — with the full day name
             moved to `aria-label`, so the accessible name gets better, not
             worse. */}
-        <div id="recurrence-days" role="group" aria-label="Days of the week" className="grid grid-cols-3 min-[330px]:grid-cols-4 min-[480px]:grid-cols-7 gap-1">
+        <div id="recurrence-days" role="group" aria-label={tr("pjm.rep.daysAria")} className="grid grid-cols-3 min-[330px]:grid-cols-4 min-[480px]:grid-cols-7 gap-1">
           {WEEKDAY_LABELS.map((label, d) => {
             const active = days.includes(d);
             return (
@@ -123,7 +123,7 @@ export function RecurringSchedulePicker({
                 key={label}
                 type="button"
                 aria-pressed={active}
-                aria-label={label}
+                aria-label={weekdayName(d)}
                 onClick={() => toggle(d)}
                 // A chosen day has to be unmistakable at a glance across a row
                 // of seven, from the far side of a phone. The translucent
@@ -158,7 +158,7 @@ export function RecurringSchedulePicker({
                     : "0.5px solid hsl(var(--olivewood) / 0.2)",
                 }}
               >
-                {label.slice(0, 2)}
+                <span className="capitalize">{weekdayName(d).slice(0, 2)}</span>
               </button>
             );
           })}
@@ -166,7 +166,7 @@ export function RecurringSchedulePicker({
       </div>
 
       <div className="space-y-2.5">
-        <Label htmlFor="recurrence-weeks">For how many weeks?</Label>
+        <Label htmlFor="recurrence-weeks">{tr("pjm.rep.howLong")}</Label>
         {/* A stepper, not a free-text number field: the value is bounded 1–52
             (the DB enforces the same range) and a poster typing 200 should be
             told by the control's shape, not by a rejected submit. */}
@@ -175,7 +175,7 @@ export function RecurringSchedulePicker({
             variant="outline"
             size="iconMd"
             type="button"
-            aria-label="One week fewer"
+            aria-label={tr("pjm.rep.weekFewer")}
             disabled={weeks <= 1}
             onClick={() => setWeeks(clampWeeks(weeks - 1))}
           >
@@ -185,13 +185,13 @@ export function RecurringSchedulePicker({
             id="recurrence-weeks"
             className="text-ds-15 font-semibold text-foreground tabular-nums min-w-[5.5rem] text-center"
           >
-            {weeks} week{weeks === 1 ? "" : "s"}
+            {weeks === 1 ? tr("pjm.rep.week") : tr("pjm.rep.weeks", { n: weeks })}
           </output>
           <Button
             variant="outline"
             size="iconMd"
             type="button"
-            aria-label="One week more"
+            aria-label={tr("pjm.rep.weekMore")}
             disabled={weeks >= MAX_RECURRENCE_WEEKS}
             onClick={() => setWeeks(clampWeeks(weeks + 1))}
           >
@@ -201,19 +201,19 @@ export function RecurringSchedulePicker({
       </div>
 
       <div className="space-y-2.5">
-        <Label id="series-split-label">Who does the visits?</Label>
+        <Label id="series-split-label">{tr("pjm.rep.who")}</Label>
         <SegmentedControl
-          ariaLabel="Who does the visits"
+          ariaLabel={tr("pjm.rep.who")}
           layout="grid"
           gridClassName="grid-cols-1 min-[420px]:grid-cols-2"
-          options={SPLIT_OPTIONS}
+          options={splitOptions}
           value={splitOk ? "split" : "one"}
           onChange={(next) => setSplitOk(next === "split")}
         />
         <p className="text-ds-11 text-muted-foreground leading-snug">
           {splitOk
-            ? `The first Helpr you hire picks the dates they want, and you offer the rest to the next Helpr you choose. ${seriesDateBack()}`
-            : "The Helpr you hire does every visit. If they give up a date, you can offer it to someone else."}
+            ? `${tr("pjm.rep.splitHelp")} ${seriesDateBack()}`
+            : tr("pjm.rep.oneHelp")}
         </p>
       </div>
 
@@ -229,7 +229,7 @@ export function RecurringSchedulePicker({
           step". It said "just below" from before the fold moved. */}
       {days.length === 0 ? (
         <p className="text-ds-11 text-muted-foreground">
-          Pick at least one day to see the schedule.
+          {tr("pjm.rep.pickDay")}
         </p>
       ) : dates.length === 0 ? (
         <p className="text-ds-11 text-muted-foreground">
@@ -238,16 +238,18 @@ export function RecurringSchedulePicker({
       ) : (
         <div className="rounded-ds-md bg-primary/5 border border-primary/15 px-3 py-2.5 space-y-1">
           <p className="text-ds-12 font-semibold text-foreground">
-            {dates.length} visit{dates.length === 1 ? "" : "s"}
+            {dates.length === 1 ? tr("pjm.rep.visit") : tr("pjm.rep.visits", { n: dates.length })}
             {budget > 0 && (
-              <> · <span className="text-primary">${formatPriceExact(total)}</span> in labor</>
+              <> · <span className="text-primary">${formatPriceExact(total)}</span> {tr("pjm.rep.inLabor")}</>
             )}
           </p>
           {/* A3-107 (audit 11-01): the series starts on the first CHOSEN day, which can be after the start date
               picked (Tue Nov 3 with Mon + Thu starts Thu Nov 5); say the first and last visit instead of moving it silently. */}
           <p data-series-first-last="" className="text-ds-11 text-muted-foreground">
-            {dates.length === 1 ? `One visit, ${formatJobDate(dates[0])}` : `First visit ${formatJobDate(dates[0])} · last ${formatJobDate(dates[dates.length - 1])}`}
-            {dates[0] !== startDate && startDate ? ` (${formatJobDate(startDate)} isn't one of the days)` : ""}
+            {dates.length === 1
+              ? tr("pjm.rep.onlyVisit", { date: formatJobDateYear(dates[0]) })
+              : tr("pjm.rep.firstLast", { first: formatJobDateYear(dates[0]), last: formatJobDateYear(dates[dates.length - 1]) })}
+            {dates[0] !== startDate && startDate ? ` ${tr("pjm.rep.notADay", { date: formatJobDateYear(startDate) })}` : ""}
           </p>
           {budget > 0 && (
             // Spelled out because the budget field says "$50" and the commitment
@@ -255,9 +257,10 @@ export function RecurringSchedulePicker({
             // on screen at the moment they decide.
             // MOQ-13: a poster pays the price and nothing on top (charge-recurring-visits sets the poster's fee to 0),
             // except sales tax on the few kinds of work that carry it.
+            // JPO-12: "you pay for each", never "charged": at $300 a visit and up nothing is charged on its own
+            // (seriesVisitPaidByHand), and Review said so while this line said the opposite.
             <p className="text-ds-11 text-muted-foreground leading-snug">
-              ${formatPriceExact(budget)} per visit{taxed ? ", plus sales tax" : ""}, charged a few days
-              before each one — not all at once.
+              {tr(taxed ? "pjm.rep.perVisitTax" : "pjm.rep.perVisit", { amount: formatPriceExact(budget) })}
             </p>
           )}
         </div>

@@ -480,7 +480,7 @@ const PaymentSuccess = () => {
               <PaymentLifecycleSteps current={lifecycleStep} directOffer={directOffer} />
               {lifecycleStep === 0 && !directOffer && <PaymentWhatsNext jobId={resolvedJobId} cardHold={cardHold} />}
               <p className="text-ds-11 font-sans leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-                Nothing is released until you approve the work. If you haven't answered within {APPROVAL_WINDOW_HOURS} hours of your Helpr marking it done, Helpr support will reach out.
+                {wordInLang("pd.approve", "Nothing is released until you approve the work. If you haven't answered within {hours} hours of your Helpr marking it done, Helpr support will reach out.", { hours: APPROVAL_WINDOW_HOURS })}
               </p>
             </div>
           </>
@@ -499,7 +499,7 @@ const PaymentSuccess = () => {
               >
                 {/* Q1788: applicants only matter while the job is still open. */}
                 {/* JOB-102: a direct offer has no applicants; it waits on one Helpr. */}
-                {lifecycleStep === 0 ? (directOffer ? "View offer" : applicants === 0 ? t("postJob.ret.seeYourJob") : "View applicants") : "View job"}
+                {lifecycleStep === 0 ? (directOffer ? wordInLang("pd.b.viewOffer", "View offer") : applicants === 0 ? t("postJob.ret.seeYourJob") : wordInLang("pd.b.applicants", "View applicants")) : wordInLang("pd.b.viewJob", "View job")}
               </Button>
               {/* Secondary CTA row — share + post-another-like-this. Side by
                   side only where both labels fit at full size (12rem a
@@ -516,7 +516,7 @@ const PaymentSuccess = () => {
                   disabled={sharing || !resolvedJobId}
                   className="w-full rounded-full"
                 >
-                  <Share2 className="w-4 h-4 mr-1" /> Share job
+                  <Share2 className="w-4 h-4 mr-1" /> {wordInLang("pd.b.share", "Share job")}
                 </Button>
                 <Button
                   type="button"
@@ -524,7 +524,7 @@ const PaymentSuccess = () => {
                   onClick={handlePostAnother}
                   className="w-full rounded-full"
                 >
-                  <RotateCcw className="w-4 h-4 mr-1" /> Post another
+                  <RotateCcw className="w-4 h-4 mr-1" /> {wordInLang("pd.b.another", "Post another")}
                 </Button>
               </div>
             </>
@@ -566,7 +566,7 @@ const PaymentSuccess = () => {
                   className="w-full rounded-full"
                 >
                   <RotateCcw className="w-4 h-4 mr-2" />
-                  {confirmState === "checking" ? "Checking…" : "Try again"}
+                  {confirmState === "checking" ? wordInLang("pd.b.checking", "Checking…") : wordInLang("pd.b.tryAgain", "Try again")}
                 </Button>
               )}
               {confirmState !== "checking" && confirmState !== "bank_pending" && <ContactSupportButton />}

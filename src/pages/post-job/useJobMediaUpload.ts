@@ -23,6 +23,37 @@ export const VIDEO_DIDNT_ATTACH = "Your job posted, but the video didn’t attac
 /** The photo types a job takes (a pick and a prefill alike). */
 const allowedImageTypes = new Set(["image/jpeg", "image/png", "image/webp", "image/gif"]);
 
+/** How much of a kept post's media is not on this page. */
+export interface LostMedia { photos: number; video: boolean }
+
+/** A stored photo or clip as a File, or null when it can't be read (reported: the poster is told how many). */
+async function fileFrom(url: string, fallbackType: string): Promise<File | null> {
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`kept media read answered HTTP ${res.status}`);
+    const blob = await res.blob();
+    return new File([blob], url.split("?")[0].split("/").pop() || "media", { type: blob.type || fallbackType });
+  } catch (err) {
+    report(err, { severity: "warning", tags: { source: "useJobMediaUpload.restore" } });
+    return null;
+  }
+}
+
+/** Takes media off a job the poster has not paid for yet. */
+async function clearJobMedia(jobId: string, which: "photos" | "video"): Promise<void> {
+  try {
+    unwrapMutation(
+      which === "photos"
+        ? await supabase.from("jobs").update({ photos: [] }).eq("id", jobId).select("id")
+        : await supabase.from("jobs").update({ scope_video_url: null }).eq("id", jobId).select("id"),
+      { action: "update the photos on the job" },
+    );
+  } catch (err) {
+    report(err, { tags: { source: "useJobMediaUpload.clearJobMedia" }, context: { job_id: jobId } });
+    toast.error("A photo or video you removed is still on the job. You can remove it from the job page.");
+  }
+}
+
 export function useJobMediaUpload() {
   // Image upload state
   const [imageFiles, setImageFiles] = useState<File[]>([]);
@@ -37,6 +68,19 @@ export function useJobMediaUpload() {
   // Stored as a blob URL locally for preview; uploaded to storage on submit.
   const [scopeVideoFile, setScopeVideoFile] = useState<File | null>(null);
   const [scopeVideoPreviewUrl, setScopeVideoPreviewUrl] = useState<string | null>(null);
+  const scopeVideoRef = useRef(scopeVideoFile);
+  scopeVideoRef.current = scopeVideoFile;
+
+  /**
+   * JPO-05: goes up whenever the POSTER changes the photos or the video (a pick, a removal, a new order). The submit
+   * remembers the number whose media its job already carries, so a photo added after a payment that did not go through
+   * is uploaded before the next try, and an untouched set is not uploaded twice.
+   */
+  const [mediaRev, setMediaRev] = useState(0);
+  const mediaRevRef = useRef(0);
+  const mediaChanged = () => { mediaRevRef.current += 1; setMediaRev(mediaRevRef.current); };
+  /** Photos or a video of the kept post that this page could not bring back, said on the form and on Review. */
+  const [lostMedia, setLostMedia] = useState<LostMedia | null>(null);
 
   // A clip the bucket would refuse is refused here, with the reason: the upload
   // runs after the job posts and is non-fatal, so a refusal there is silent.
@@ -56,9 +100,12 @@ export function useJobMediaUpload() {
     const url = URL.createObjectURL(clip);
     setScopeVideoFile(clip);
     setScopeVideoPreviewUrl(url);
+    mediaChanged();
+    setLostMedia((l) => (l && l.photos > 0 ? { ...l, video: false } : null));
   };
 
   const clearVideo = () => {
+    if (scopeVideoFile) mediaChanged();
     setScopeVideoFile(null);
     setScopeVideoPreviewUrl(null);
   };
@@ -68,6 +115,8 @@ export function useJobMediaUpload() {
     setImagePreviews([]);
     setUploadProgressByIndex({});
     clearVideo();
+    mediaChanged();
+    setLostMedia(null);
   };
   // Per-image progress 0..1 keyed by current index in `imageFiles`.
   // Combined view of compression progress (selection time) and upload
@@ -126,6 +175,8 @@ export function useJobMediaUpload() {
       return next;
     });
     const newFiles = [...imageFiles, ...compressed].slice(0, 5);
+    mediaChanged();
+    setLostMedia((l) => (l?.video ? { photos: 0, video: true } : null));
     setImageFiles(newFiles);
     const previews = newFiles.map((f) => URL.createObjectURL(f));
     setImagePreviews(previews);
@@ -142,12 +193,48 @@ export function useJobMediaUpload() {
     if (safe.length === 0) return;
     const next = [...imageFilesRef.current, ...safe].slice(0, 5);
     imageFilesRef.current = next;
+    mediaChanged();
     setImageFiles(next);
     setImagePreviews(next.map((f) => URL.createObjectURL(f)));
   };
 
+  // The media of a kept post on its way back. The submit waits for it, so a quick tap never posts without the photos.
+  const restoring = useRef<Promise<unknown>>(Promise.resolve());
+  /**
+   * JPO-04: a kept post's photos and video come back into the form as files, so an edited post carries them too. Not a
+   * change by the poster (mediaRev stays): the job they are on already has them. What can't be read is said, never lost
+   * in silence.
+   */
+  const restoreMedia = (kept: { photos: string[]; video: string | null }) => {
+    const asked = mediaRevRef.current;
+    const work = (async () => {
+      const [photos, video] = await Promise.all([
+        Promise.all(kept.photos.slice(0, 5).map((url) => fileFrom(url, "image/jpeg"))),
+        kept.video ? fileFrom(kept.video, "video/mp4") : Promise.resolve(null),
+      ]);
+      // The poster already picked something else: theirs stands.
+      if (mediaRevRef.current !== asked) return;
+      const files = photos.filter((f): f is File => !!f);
+      if (files.length > 0) {
+        imageFilesRef.current = files;
+        setImageFiles(files);
+        setImagePreviews(files.map((f) => URL.createObjectURL(f)));
+      }
+      if (video) {
+        scopeVideoRef.current = video;
+        setScopeVideoFile(video);
+        setScopeVideoPreviewUrl(URL.createObjectURL(video));
+      }
+      const gone = { photos: kept.photos.slice(0, 5).length - files.length, video: !!kept.video && !video };
+      setLostMedia(gone.photos > 0 || gone.video ? gone : null);
+    })();
+    restoring.current = work;
+    return work;
+  };
+
   const removeImage = (index: number) => {
     const newFiles = imageFiles.filter((_, i) => i !== index);
+    mediaChanged();
     setImageFiles(newFiles);
     setImagePreviews(newFiles.map((f) => URL.createObjectURL(f)));
     setUploadProgressByIndex({});
@@ -161,6 +248,7 @@ export function useJobMediaUpload() {
   const reorderImages = (nextOrder: number[]) => {
     if (nextOrder.length !== imageFiles.length) return;
     const reordered = nextOrder.map((i) => imageFiles[i]);
+    mediaChanged();
     setImageFiles(reordered);
     setImagePreviews(reordered.map((f) => URL.createObjectURL(f)));
     // Reset the progress map — the index→progress mapping is now stale.
@@ -173,6 +261,8 @@ export function useJobMediaUpload() {
 
   const uploadImages = async (jobId: string): Promise<string[]> => {
     const urls: string[] = [];
+    // The ref, not this render's list: a submit that waited for the kept photos still holds the list from before them.
+    const imageFiles = imageFilesRef.current;
     const total = imageFiles.length;
     if (total === 0) return urls;
     setUploadProgress({ done: 0, total });
@@ -215,8 +305,13 @@ export function useJobMediaUpload() {
    * Toggles the `uploading` flag around the work.
    * JOB-075: the scope video is uploadAndAttachScopeVideo's alone (it used to upload here too, then again there).
    */
-  const uploadAndAttachPhotos = async (jobId: string): Promise<number> => {
-    if (imageFiles.length === 0) return 0;
+  const uploadAndAttachPhotos = async (jobId: string, replace = false): Promise<number> => {
+    const imageFiles = imageFilesRef.current;
+    if (imageFiles.length === 0) {
+      // JPO-05: every photo was taken off since the last try, so the job drops them too.
+      if (replace) await clearJobMedia(jobId, "photos");
+      return 0;
+    }
     setUploading(true);
     const photoUrls = await uploadImages(jobId);
     // JOB-056: how many picked photos did not end up on the job (storage refusals included), for /payment-success.
@@ -242,8 +337,12 @@ export function useJobMediaUpload() {
    * patches the job row's scope_video_url column. No-op if no video.
    * PGRST202-safe: if the column doesn't exist yet the update silently fails.
    */
-  const uploadAndAttachScopeVideo = async (jobId: string) => {
-    if (!scopeVideoFile) return;
+  const uploadAndAttachScopeVideo = async (jobId: string, replace = false) => {
+    const scopeVideoFile = scopeVideoRef.current;
+    if (!scopeVideoFile) {
+      if (replace) await clearJobMedia(jobId, "video");
+      return;
+    }
     setUploading(true);
     try {
       await attachScopeVideo(jobId, scopeVideoFile);
@@ -296,6 +395,11 @@ export function useJobMediaUpload() {
   };
 
   return {
+    mediaRev,
+    lostMedia,
+    setLostMedia,
+    restoreMedia,
+    mediaReady: () => restoring.current,
     imageFiles,
     imagePreviews,
     uploading,

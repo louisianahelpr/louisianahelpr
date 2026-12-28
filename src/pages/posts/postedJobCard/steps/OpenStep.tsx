@@ -8,7 +8,7 @@ import DeadlineCountdown from "@/components/job-card/DeadlineCountdown";
 import { posterDeadline } from "@/components/job-card/jobStatusLine";
 import type { PosterStepCtx } from "./posterStepContract";
 import { boostPurchasePausedHere } from "@/lib/storePurchasePause";
-import { hasJobStarted } from "@/lib/dateUtils";
+import { hiringClosed } from "@/lib/offerDeadline";
 import { cardLocale, inLang } from "@/components/job-card/cardLineLang";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { pickNewDateLine } from "@/lib/pickNewDate";
@@ -54,7 +54,7 @@ export function OpenStep({ job, onBoost, onEdit, onCancel, crewBooked, applicant
   // JOBS-5: past the start nobody can be hired (job_starts_too_soon), which is where a no-show report leaves a job, and
   // auto-expire-jobs cancels it when the listing runs out. The two real moves are a new date (Edit) or cancelling. A
   // booked crew cannot be edited (Q707) and a series parent's date is not one visit's, so they keep the normal row.
-  const startPassed = !crewBooked && !job.recurrence_days?.length && hasJobStarted(job.date_needed, job.start_time);
+  const startPassed = !crewBooked && !job.recurrence_days?.length && hiringClosed(job);
   const applicantsPrimary = startPassed ? null : applicants;
   // JOB-417: after a no-show the poster has 24 hours to pick a new date; the card says until when.
   const newDateLine = startPassed ? pickNewDateLine(job as { no_show_reported_at?: string | null; parent_job_id?: string | null }) : null;

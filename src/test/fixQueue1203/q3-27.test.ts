@@ -10,9 +10,9 @@
  * @mutate src/pages/post-job/useJobFormEffects.ts |           setStartTime?.(when.startTime); |
  * @mutate src/pages/post-job/finishPostLink.ts |     startTime: row.start_time ? row.start_time.slice(0, 5) : "", |     startTime: row.start_time ?? "",
  * @mutate src/pages/post-job/finishPostLink.ts |   return !searchParams.get("rebook") && !!searchParams.get(FINISH_POST_PARAM); |   return false;
- * @mutate src/pages/post-job/finishPostLink.ts |     done.current = true; |
+ * @mutate src/pages/post-job/finishPostLink.ts |     done.current = loads; |
  * @mutate src/pages/post-job/usePostJobForm.ts |     handleReview({ preventDefault: () => {} } as React.FormEvent); |
- * @mutate src/pages/post-job/CheckoutStepView.tsx |       {form.isFinishing && ( |       {false && (
+ * @mutate src/pages/post-job/CheckoutStepView.tsx |       {form.isFinishing && !form.checkoutCancelled && ( |       {false && (
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -140,31 +140,33 @@ describe("Q3-27 FTU-0292: Finish posting your job opens the post they started", 
     });
   });
 
-  it("FTU-0292: Review opens once, only after the job loaded", () => {
+  it("FTU-0292: Review opens once for each job loaded, only after it did (review N11)", () => {
     const open = vi.fn();
-    const { rerender } = renderHook(({ loaded }) => useOpenReviewWhenFinishLoaded(loaded, open), { initialProps: { loaded: false } });
+    const { rerender } = renderHook(({ loaded }) => useOpenReviewWhenFinishLoaded(loaded, open), { initialProps: { loaded: 0 } });
     expect(open).not.toHaveBeenCalled();
-    rerender({ loaded: true });
-    rerender({ loaded: true });
+    rerender({ loaded: 1 });
+    rerender({ loaded: 1 });
     expect(open).toHaveBeenCalledTimes(1);
+    rerender({ loaded: 2 }); // a second link in the same open form
+    expect(open).toHaveBeenCalledTimes(2);
   });
 
   it("FTU-0292: the form opens Review through handleReview, and Review and When and where say it is the post they started", () => {
     const form = read("src/pages/post-job/usePostJobForm.ts");
-    const at = form.indexOf("useOpenReviewWhenFinishLoaded(finishLoaded, () => {");
+    const at = form.indexOf("useOpenReviewWhenFinishLoaded(finishSettled, () => {");
     expect(at).toBeGreaterThan(-1);
     const body = form.slice(at, form.indexOf("});", at));
     expect(body).toContain("setFormPage(3);");
     expect(body).toContain("handleReview({ preventDefault: () => {} } as React.FormEvent);");
-    expect(form).toContain("onFinishLoaded: () => setFinishLoaded(true),");
+    expect(form).toContain("onFinishLoaded: () => setFinishLoads((n) => n + 1),");
     expect(form).toContain("isFinishing: isFinishLink(searchParams),");
     expect(form).toMatch(/const skipEntry = !!\([^;]*searchParams\.get\(FINISH_POST_PARAM\)/);
-    expect(read("src/pages/post-job/CheckoutStepView.tsx")).toMatch(/\{form\.isFinishing && \(\s*<p[^>]*data-testid="finish-line">\{tr\("postJob\.finishLine"\)\}/);
+    expect(read("src/pages/post-job/CheckoutStepView.tsx")).toMatch(/\{form\.isFinishing && !form\.checkoutCancelled && \(\s*<p[^>]*data-testid="finish-line">\{tr\("postJob\.finishLine"\)\}/);
     expect(read("src/pages/post-job/FormStep.tsx")).toMatch(/\{form\.isFinishing && <p data-testid="finish-line"[^>]*>\{t\("postJob\.finishLine"\)\}/);
     // Plain words in both languages: no "last job", no em dash.
     const en = enPostJob["postJob.finishLine"];
     const sp = (es as Record<string, string>)["postJob.finishLine"];
-    expect(en).toBe("Here's the post you started. Check it, add any photos again, then continue to checkout.");
+    expect(en).toBe("Here's the post you started. Check it, then continue to checkout.");
     expect(sp).toMatch(/publicación que empezó/);
     for (const s of [en, sp]) {
       expect(s).not.toMatch(/last job|último trabajo|—/i);

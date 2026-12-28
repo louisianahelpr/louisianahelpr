@@ -61,7 +61,7 @@ describe("Post a job, Group job: the split and what a short crew means (A3-60)",
     render(<Host />);
     expect(document.querySelector("[data-crew-short]")).toBeNull();
     openMoreOptions();
-    const group = screen.getAllByRole("radio").find((r) => r.textContent === "Crew (2+ Helprs)");
+    const group = screen.getAllByRole("radio").find((r) => r.textContent === "Crew (2+)");
     expect(group).toBeTruthy();
     fireEvent.click(group!);
     // $100 over 3: shares 33.34 / 33.33 / 33.33, so the smallest is $33.33.

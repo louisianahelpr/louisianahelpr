@@ -195,7 +195,9 @@ export const enJobPoster = {
   // JOB-178 / JOB-181 / FTU-0241 (fix queue 1203 Q4-58): the Hire sheet (ResponseDeadlineDialog) in both languages.
   "jp.hire.title": "Offer the job to {name}",
   "jp.hire.send": "Send offer",
-  "jp.hire.firstDay": "This books the first day you picked. To book another day, change the job's date first.",
+  // JPO-09: an "any day this week" job, the day picked in the Hire sheet.
+  "jp.hire.whichDay": "Which day should they come?",
+  "jp.hire.otherDaysBack": "This books that one day. If they don't accept, your other days come back.",
   "jp.hire.yourHelpr": "your Helpr",
   "jp.hire.review1": "1 review",
   "jp.hire.reviewN": "{n} reviews",

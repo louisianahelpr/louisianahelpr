@@ -22,6 +22,9 @@ export interface DraftExtras {
   offerResponseHours?: number;
   priceMode?: string;
   quoteWindowHours?: number;
+  /** JPO-04: how many photos (and whether a video) the post had. The files themselves are never in a draft. */
+  photoCount?: number;
+  hasVideo?: boolean;
 }
 
 /** What a draft or a repost puts back. A field that is undefined is left as the form has it. */

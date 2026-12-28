@@ -18807,6 +18807,16 @@ export type Database = {
         }
         Returns: undefined
       }
+      accept_direct_offer_on_day: { Args: { p_day: string; p_job_id: string }; Returns: Json }
+      accept_application_on_day: {
+        Args: {
+          p_application_id: string
+          p_day: string
+          p_deadline: string
+          p_offer_message?: string
+        }
+        Returns: undefined
+      }
       accept_group_application: {
         Args: {
           p_application_id: string
@@ -25335,6 +25345,11 @@ export type Database = {
         Args: { p_accept: boolean; p_request_id: string }
         Returns: Json
       }
+      end_accepts_whose_day_changed: { Args: { p_helper: string }; Returns: number }
+      helpr_busy_at: { Args: { p_day: string; p_helper: string; p_hours: number; p_start: string }; Returns: boolean }
+      offer_day_still_right: { Args: { p_day: string; p_helper: string; p_job_id: string }; Returns: boolean }
+      window_booked_day: { Args: { p_first: string; p_helper: string; p_hours: number; p_last: string; p_start: string }; Returns: string }
+      my_direct_offer_day: { Args: { p_job_id: string }; Returns: Json }
       respond_to_direct_offer: {
         Args: { p_accept: boolean; p_job_id: string }
         Returns: Json

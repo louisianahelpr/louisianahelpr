@@ -271,13 +271,16 @@ describe("design audit r2 #50/#33/#34", () => {
 /**
  * #11: the review's Helpr line said "have worked jobs in X Parish — your job will reach an active community"; it says
  * "N Helprs work in X Parish." The step 3 tip is 13px and translated.
- * @mutate src/components/postjob/HelprActivityNote.tsx | <span className="text-muted-foreground">work in {activity.parish} Parish.</span> | <span className="text-muted-foreground">have worked jobs in {activity.parish} Parish — your job will reach an active community.</span>
+ * JPO-07: the words are in the dictionary now (pjm.workInParish), so a Spanish reader gets them too.
+ * @mutate src/lib/i18n/enPostJobMore.ts | "work in {parish} Parish." | "have worked jobs in {parish} Parish, your job will reach an active community."
  */
 describe("design audit r2 #11: plain copy on Post a job", () => {
   it("the Helpr activity line is the plain fact, and the tip is 13px", () => {
     const note = blankComments(readFileSync("src/components/postjob/HelprActivityNote.tsx", "utf8"));
-    expect(note).toContain("work in {activity.parish} Parish.");
-    expect(note).not.toMatch(/active community/);
+    expect(note).toContain('tr("pjm.workInParish", { parish: activity.parish })');
+    const words = readFileSync("src/lib/i18n/enPostJobMore.ts", "utf8");
+    expect(words).toContain('"pjm.workInParish": "work in {parish} Parish."');
+    expect(note + words).not.toMatch(/active community/);
     const desc = blankComments(readFileSync("src/components/postjob/detailsSection/DescriptionField.tsx", "utf8"));
     // Audit 11-21 (L28): each tip is its own sentence ("repair?; How many" read as broken).
     expect(desc).toContain("{tr(\"postJob.f.tip\", { tips: unmet.map((tip) => (/[.?!]$/.test(tip.trim()) ? tip.trim() : `${tip.trim()}.`)).join(\" \") })}");
@@ -455,7 +458,7 @@ describe("design audit r2 #32: the price and when steps in Spanish", () => {
 /**
  * #33 (rest): the Jobs feed card showed English category names and English dates to a Spanish reader. Category names
  * come from enJobCats/esJobCats (the English equal to JOB_CATEGORY_LABELS), and formatJobDate formats with es-US.
- * @mutate src/lib/dateUtils.ts | toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { | toLocaleDateString("en-US", {
+ * @mutate src/lib/dateUtils.ts | toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", {\n    weekday: "short",\n    month: "short",\n    day: "numeric",\n  }); | toLocaleDateString("en-US", {\n    weekday: "short",\n    month: "short",\n    day: "numeric",\n  });
  * @mutate src/components/job/JobCategoryTab.tsx |         {wordInLang(`jc.${category}`, categoryLabels[category] \|\| formatCategory(category))} |         {categoryLabels[category] \|\| formatCategory(category)}
  */
 describe("design audit r2 #33: Spanish job categories and dates", () => {

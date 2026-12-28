@@ -15,6 +15,8 @@ import { formatPriceExact } from "@/lib/format";
 import { CheckoutPlainYouPay } from "@/components/postjob/CheckoutPlainYouPay";
 import { CheckoutSummaryRow } from "./CheckoutSummaryRow";
 import { CheckoutBudgetLine } from "./CheckoutBudgetLine";
+import { seriesVisitPaidByHand } from "@/lib/seriesMoneyCopy";
+import "@/lib/i18n/enPostJobMore";
 import { CheckoutGiftNotices } from "./CheckoutGiftNotices";
 import { recurringVisitDates } from "@/lib/recurringSchedule";
 import { asksTaxKind, hasTaxableLine } from "@/lib/salesTax";
@@ -49,6 +51,7 @@ export function CheckoutStep({
   estimatedHours,
   isFlexibleSchedule,
   specialRequirements,
+  materials = null,
   isRecurring,
   isGroupJob = false,
   helpersNeeded = 1,
@@ -145,6 +148,8 @@ export function CheckoutStep({
   // the gift covers the job (redeem_gift_card 'tax_due') or as a "Sales tax" line on the shortfall. So the tax is
   // added on the gift path too; an untaxed gift job still pays exactly the shortfall (its salesTax is a known 0).
   const totalWithTax = totalCharge + (salesTax ?? 0);
+  // JPO-12: one visit's price, fee and tax. At $300 and up it is paid by hand, and every line on this screen says so.
+  const visitTotal = budgetNum + customerFeeAmount + (salesTax ?? 0);
   // JA-45: a plain job (nothing added or taken off) shows its Total alone; any fee, bonus, gift or tax line brings the budget row back.
   const budgetRowShown = hasGift || Math.round(totalWithTax * 100) !== Math.round(budgetNum * 100) || (taxableLine && salesTax === null);
   // `giftCoversEverything` is the $0 case: nothing left to collect. The CTA
@@ -166,7 +171,7 @@ export function CheckoutStep({
 
       <CheckoutGlanceCard {...{ title, category, categoryLabel, description, streetAddress, city, addrState, zipCode, dateNeeded, dateWindowEnd,
         startTime, isFlexibleSchedule, estimatedHours, isRecurring, whenDate, recurrenceDays, seriesEndDate, imagePreviews,
-        scopeVideoUrl, specialRequirements, credentialTier, requirePhotoProof, petCount, petNames, isUrgent }} visitCount={seriesDates.length}
+        scopeVideoUrl, specialRequirements, materials, credentialTier, requirePhotoProof, petCount, petNames, isUrgent }} visitCount={seriesDates.length}
         crewSize={isGroupJob ? helpersNeeded : 1} onEdit={onEditRow} offerToHelperName={offerToHelperName} offerResponseHours={offerResponseHours} />
 
       <HelprActivityNote activity={helprActivity} />
@@ -394,7 +399,7 @@ export function CheckoutStep({
               <CheckoutBudgetLine budgetNum={budgetNum} totalWithTax={budgetNum} hasGift={false} giftAppliedAmount={0}
                 isUrgent={false} urgentFeeNum={0} onboardingFeeAmount={0}
                 visitCount={isRecurring ? seriesDates.length : 1} crewSize={isGroupJob ? helpersNeeded : 1} taxable={taxableLine}
-                visitTotal={budgetNum + customerFeeAmount + (salesTax ?? 0)} />
+                crewBonus={taxedUrgent} visitTotal={visitTotal} />
             </div>
           )}
           {/* Escrow was explained FIVE times on this one screen: this pill and
@@ -453,7 +458,7 @@ export function CheckoutStep({
               {holdSave
                 ? tr("postJob.m.saveCardHold")
                 : isRecurring
-                ? tr("postJob.m.saveCardRepeatPay")
+                ? tr(seriesVisitPaidByHand(visitTotal) ? "pjm.saveCardByHand" : "postJob.m.saveCardRepeatPay")
                 : tr("postJob.m.saveCardStripePay")}
             </span>
           </span>
@@ -502,7 +507,8 @@ export function CheckoutStep({
       <div className="space-y-3">
         <Button
           variant="primary"
-          className="w-full"
+          // At 320 the words ran to both edges of the button ("Continue to secure checkout" is 276px of 280).
+          className="w-full max-[374px]:gap-0 max-[374px]:px-4 max-[374px]:text-ds-14"
           size="lg"
           onClick={onContinue}
           disabled={saving || uploading || giftLoading || underAge || giftTaxTooSmall}

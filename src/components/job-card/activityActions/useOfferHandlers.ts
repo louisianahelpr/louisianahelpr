@@ -12,6 +12,8 @@ import { fireSuccessMoment, SUCCESS_MOMENT_LIFETIME_MS } from "@/lib/successMome
 import type { useStripeConnectCheck } from "@/hooks/useStripeConnectCheck";
 import { awardBlockFromError, isUnfundedAwardRefusal, posterAwardBlockMessage, reasonFromMissing, UNFUNDED_AWARD_COPY, type AcceptMissing, type AwardBlockReason } from "@/lib/awardGate";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { rereadOfferDay, shownOfferDay } from "@/lib/offerDay";
 import { offerResponseDeadline, } from "@/lib/offerDeadline";
 import { postedActivityBucket } from "@/components/job-card/activityFilters";
 import type { Dispatch, MutableRefObject, SetStateAction } from "react";
@@ -199,7 +201,7 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
    * refusal looked like the button doing nothing (a poster tapped Send four
    * times against jobs_award_gate with zero visible response).
    */
-  const confirmAcceptWithDeadline = async (deadlineHours: number, initialMessage?: string) => {
+  const confirmAcceptWithDeadline = async (deadlineHours: number, initialMessage?: string, day?: string) => {
     if (!deadlineDialogApp || !selectedJob || !user) {
       // This used to `return` silently — the dialog stayed open and Send just
       // did nothing. Report the impossible state and tell the user something.
@@ -219,7 +221,8 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
     // whatever this sends. NEVER refused here: this device's clock can be
     // ahead of the server's, so "too soon" is the server's call alone
     // (job_starts_too_soon, worded by RPC_ERROR_COPY).
-    const planned = offerResponseDeadline(deadlineHours, selectedJob);
+    // JPO-09: `day` is the one the poster picked on an "any day this week" job.
+    const planned = offerResponseDeadline(deadlineHours, day ? { ...selectedJob, date_needed: day } : selectedJob);
     const deadline = (planned.ok ? planned.deadline : new Date(Date.now() + deadlineHours * 3_600_000)).toISOString();
     // Optimistic: move the posted job into the "Awaiting Response" bucket
     // (status accepted, no helper_confirmed_at) right away so the card jumps
@@ -254,6 +257,14 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
       : agreesToSuggestion
       ? await supabase.rpc("accept_application_at_suggested_time", {
           p_application_id: deadlineDialogApp.id,
+          p_deadline: deadline,
+          p_offer_message: initialMessage ?? undefined,
+        })
+      // The first day is the plain hire, so it works on a database that does not have the day hire yet.
+      : day && day !== selectedJob.date_needed
+      ? await supabase.rpc("accept_application_on_day", {
+          p_application_id: deadlineDialogApp.id,
+          p_day: day,
           p_deadline: deadline,
           p_offer_message: initialMessage ?? undefined,
         })
@@ -299,6 +310,8 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
           ? rpcErrorMessage("accept_group_application", error)
           : agreesToSuggestion
           ? rpcErrorMessage("accept_application_at_suggested_time", error)
+          : day && day !== selectedJob.date_needed
+          ? rpcErrorMessage("accept_application_on_day", error)
           : rpcErrorMessage("accept_application", error)) ??
           // Q1586(c): the database refused this Helpr (trg_*_refuse_under_18);
           // the poster is never told why (no age), and retrying cannot help.
@@ -352,7 +365,7 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
     // Q997 (owner, 2026-10-07): the poster is told the payment is held.
     // Opened once the "Applicant hired" moment has faded, so it never lands
     // under it (measured 2026-10-07: the check overlay covered the sentence).
-    setPaymentHeldWho({ name: deadlineDialogApp.profiles?.full_name ?? null, dateNeeded: selectedJob.date_needed ?? null, startTime: selectedJob.start_time ?? null, cardHeld: selectedJob.payment_status === "held" });
+    setPaymentHeldWho({ name: deadlineDialogApp.profiles?.full_name ?? null, dateNeeded: day ?? selectedJob.date_needed ?? null, startTime: selectedJob.start_time ?? null, cardHeld: selectedJob.payment_status === "held" });
     window.setTimeout(() => setPaymentHeldSide("poster"), SUCCESS_MOMENT_LIFETIME_MS + 250);
     await refresh();
     // The poster's OWN view after hiring. Same defect as the links above:
@@ -366,7 +379,7 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
         status: "accepted",
         helper_id: deadlineDialogApp.helper_id,
         helper_confirmed_at: null,
-        date_needed: selectedJob.date_needed,
+        date_needed: day ?? selectedJob.date_needed,
       }),
     );
   };
@@ -398,10 +411,16 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
 
     // Shipped by migration 20260820000000; the accept since 20261003214350.
     // Q2399: accepting a direct offer on a held card is the hire: the card is charged first.
-    const { data, error, holdMessage } = await withCardHoldCapture(app.job_id, () => supabase.rpc("respond_to_direct_offer", {
-      p_job_id: app.job_id,
-      p_accept: accept,
-    }), { knownHeld: accept && heldCard(app) });
+    // Review N2: an "any day this week" offer says which day a yes books. That day goes with the yes, and the server
+    // refuses a different one before anything is charged.
+    const shownDay = accept ? shownOfferDay((app as Application & { job?: Job | null }).job) : null;
+    const answerOffer = () => supabase.rpc("respond_to_direct_offer", { p_job_id: app.job_id, p_accept: accept });
+    const { data, error, holdMessage } = await withCardHoldCapture<{ data?: unknown; error: unknown }>(app.job_id, async () => {
+      if (!shownDay) return answerOffer();
+      const onDay = await supabase.rpc("accept_direct_offer_on_day", { p_job_id: app.job_id, p_day: shownDay });
+      // Merge landed, migration not yet: the plain yes, as before.
+      return onDay.error && isMissingRpcNamed(onDay.error, "accept_direct_offer_on_day") ? answerOffer() : onDay;
+    }, { knownHeld: accept && heldCard(app), offerDay: shownDay });
 
     if (error) {
       hapticError();
@@ -419,7 +438,13 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
       // The RPC's guards, in the helper's language. Each one means the offer
       // moved out from under this card, so re-read rather than leave the same
       // two buttons sitting there to fail again.
-      const guard = rpcErrorMessage("respond_to_direct_offer", error);
+      if (/offer_day_changed/.test(String((error as { message?: unknown }).message ?? ""))) {
+        toast.error(wordInLang("jh.offer.dayChanged", "The day changed, please look again."));
+        await rereadOfferDay(app.job_id);
+        await refresh();
+        return;
+      }
+      const guard = shownDay ? rpcErrorMessage("accept_direct_offer_on_day", error) : rpcErrorMessage("respond_to_direct_offer", error);
       if (guard) {
         toast.error(guard);
         await refresh();

@@ -14,6 +14,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { readdirSync, trackedFiles } from "@/test/helpers/trackedFiles";
 import { blankComments } from "@/test/helpers/blankNonCode";
+import { setLang } from "@/lib/i18n/language";
 import { jobDayLabel, jobLastDay, weekWindowEnd, hasDateWindow, DATE_WINDOW_EXTRA_DAYS } from "./jobDateWindow";
 
 describe("Q2408 job date window", () => {
@@ -23,6 +24,16 @@ describe("Q2408 job date window", () => {
     expect(jobDayLabel({ date_needed: "2037-11-04", date_window_end: "2037-11-10" })).toBe("Any day Nov 4-10");
     expect(jobDayLabel({ date_needed: "2037-10-30", date_window_end: "2037-11-05" })).toBe("Any day Oct 30-Nov 5");
     expect(jobDayLabel({ date_needed: null })).toBe("");
+  });
+
+  it("a week reads in Spanish for a Spanish reader, in the words the job rows use", () => {
+    setLang("es");
+    try {
+      expect(jobDayLabel({ date_needed: "2037-11-04", date_window_end: "2037-11-10" })).toBe("Cualquier día del 4 al 10 nov");
+      expect(jobDayLabel({ date_needed: "2037-10-30", date_window_end: "2037-11-05" })).toBe("Cualquier día del 30 oct al 5 nov");
+    } finally {
+      setLang("en");
+    }
   });
 
   it("an end not after the first day is not a window", () => {

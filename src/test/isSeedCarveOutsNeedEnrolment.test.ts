@@ -122,6 +122,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   admin_wish_link_requests: "hides", // Admin -> Wish list links (20261121221514): is_seed requests never show in the queue
   secret_santa_create: "tags", // gift guides Secret Santa (20261120062334): a group a test member draws is is_seed; gates no money
   giveaway_reminder_sweep: "hides", // 25 Days reminders (20261119200128): a seed or test account never gets a giveaway reminder; notifications only, gates no money
+  profiles_end_accepts_whose_day_changed: "alerts",
   complete_pending_accepts_on_setup: "alerts",
   create_quote_request: "tags",
   // Admin review card leaves out test sellers' listings (owner rule, 2026-10-28).
@@ -319,6 +320,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   job_not_open_yet: "hides", // 20261221205005 (FTU-1757): a seed job is never described as "not open yet" while seed jobs are hidden
   job_posted_by_seed: "safety-skip",
   jobs_address_in_louisiana: "safety-skip",
+  jobs_crew_offer_takes_a_spot: "alerts",
   jobs_seed_from_poster: "tags",
   list_open_quote_requests: "hides",
   // OPS-DEL (20261031205315): a deleted test account is never counted in the daily summary.

@@ -30,6 +30,8 @@ export interface CheckoutStepProps {
   estimatedHours: string;
   isFlexibleSchedule: boolean;
   specialRequirements: string;
+  /** JPO-08: the public "Materials I'll provide" note, or null when there is none. */
+  materials?: string | null;
   isRecurring: boolean;
   /** A crew job and its size (A2-C33: the Total row says how the budget splits). */
   isGroupJob?: boolean;

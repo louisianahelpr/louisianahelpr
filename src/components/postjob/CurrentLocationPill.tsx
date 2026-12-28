@@ -7,6 +7,8 @@ import { useMapKitJs } from "@/hooks/useMapKitJs";
 import { usePermissionRationale } from "@/hooks/usePermissionRationale";
 import { hapticLight } from "@/lib/haptics";
 import { settingsToastAction } from "@/lib/iphoneSettings";
+import "@/lib/i18n/enPostJobMore";
+import { useLanguage } from "@/lib/i18n/language";
 
 /** The fields of a MapKit reverse-geocode place this pill reads (Q806: no `any`). */
 interface MapKitPlaceLike {
@@ -88,6 +90,7 @@ function isLouisianaState(rawState: string | undefined | null): boolean | null {
  * we still render the button — it just shows a friendly toast on tap.
  */
 export function CurrentLocationPill({ onResolved }: CurrentLocationPillProps) {
+  const { t: tr } = useLanguage();
   const mapKitStatus = useMapKitJs();
   const { request: requestPermission } = usePermissionRationale();
   const [loading, setLoading] = useState(false);
@@ -220,7 +223,7 @@ export function CurrentLocationPill({ onResolved }: CurrentLocationPillProps) {
     void hapticLight();
     if (loading) return;
     if (!isNativePlatform && (typeof navigator === "undefined" || !navigator.geolocation)) {
-      toast.error("Location isn’t supported on this device.");
+      toast.error(tr("pjm.loc.unsupported"));
       return;
     }
 
@@ -254,8 +257,8 @@ export function CurrentLocationPill({ onResolved }: CurrentLocationPillProps) {
         code === 1 /* PERMISSION_DENIED */ || /denied|permission/i.test(msg);
       toast.error(
         denied
-          ? "Location access is off. Turn it on in Settings, or type the address instead."
-          : "Couldn’t get your location. Try again or type it in.",
+          ? tr("pjm.loc.off")
+          : tr("pjm.loc.failed"),
         denied ? settingsToastAction() : undefined,
       );
       return;
@@ -271,7 +274,7 @@ export function CurrentLocationPill({ onResolved }: CurrentLocationPillProps) {
     }
     setLoading(false);
     if (!picked) {
-      toast.error("Couldn’t resolve your address. Try typing it instead.");
+      toast.error(tr("pjm.loc.noAddress"));
       return;
     }
     // Louisiana-only: reject a geocode that clearly resolved out of state
@@ -279,7 +282,7 @@ export function CurrentLocationPill({ onResolved }: CurrentLocationPillProps) {
     // the state is undeterminable (null) we let it through — the form's
     // own validation still gates submission.
     if (isLouisianaState(picked.state) === false) {
-      toast.error("Louisiana Helpr is available in Louisiana only.");
+      toast.error(tr("pjm.loc.laOnly"));
       return;
     }
     onResolved(picked);
@@ -299,14 +302,14 @@ export function CurrentLocationPill({ onResolved }: CurrentLocationPillProps) {
           "inset 0 1px 1px 0 rgba(255, 255, 255, 0.55), " +
           "0 1px 2px hsl(var(--olivewood) / 0.06)",
       }}
-      aria-label="Use my current location"
+      aria-label={tr("pjm.loc.aria")}
     >
       {loading ? (
         <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden />
       ) : (
         <LocateFixed className="w-3.5 h-3.5" aria-hidden />
       )}
-      {loading ? "Locating…" : "Use my location"}
+      {loading ? tr("pjm.loc.finding") : tr("pjm.loc.use")}
     </button>
   );
 }

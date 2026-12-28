@@ -6,7 +6,7 @@
  *
  * @mutate supabase/functions/charge-recurring-visits/index.ts |             require_photo_proof: parent.require_photo_proof !== false,\n |
  * @mutate supabase/functions/charge-recurring-visits/index.ts | photos, scope_video_url, require_photo_proof, credential_tier, department, | photos, scope_video_url, credential_tier, department,
- * @mutate supabase/migrations/20261228054722_series_visits_keep_the_pets.sql |   INSERT INTO public.job_pets (job_id, pet_id) |   INSERT INTO public.job_pets_none (job_id, pet_id)
+ * @mutate supabase/migrations/20261228100813_series_keeps_its_visits_and_pets.sql |   INSERT INTO public.job_pets (job_id, pet_id) |   INSERT INTO public.job_pets_none (job_id, pet_id)
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

@@ -15,6 +15,7 @@ const defs = effectiveDefs("supabase/migrations");
 
 it("every function that matches a typed place matches the masked address", () => {
   const readers = [...defs].map(([n, d]) => [n, blankSqlComments(d.stmt)] as const).filter(([, b]) => /strpos\([^\n]*location_keyword/.test(b));
+  expect(readers.length).toBeGreaterThan(1);
   expect(readers.map(([n]) => n).sort()).toEqual(["notify_saved_searches_on_new_job", "saved_search_new_counts"]);
   for (const [name, body] of readers) {
     for (const line of body.split("\n").filter((l) => /strpos\([^\n]*location_keyword/.test(l))) expect(line, name).toMatch(/mask_job_location\((NEW|j)\.location\)/);

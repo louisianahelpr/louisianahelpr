@@ -110,6 +110,23 @@ export function priorityPlacementPoints(tier: string | null | undefined): number
     : PRIORITY_PLACEMENT_MAX_POINTS / 2;
 }
 
+/** JPO-17: what "Helpr Recommended" needs behind it: this many finished jobs, or this many reviews. */
+const RECOMMEND_MIN_EARNED = 3;
+/** ...and this many points over the next applicant, so it is never a coin toss between two who are about the same. */
+const RECOMMEND_LEAD_POINTS = 3;
+
+/**
+ * JPO-17 (audit 12-27): the one applicant the app may recommend, or null for nobody. The badge used to go to whoever
+ * scored highest, and 0 beat nothing, so the first of three people with no jobs and no reviews wore it: the app
+ * vouching for a stranger it knows nothing about. It takes something earned here, and being clearly ahead.
+ */
+export function recommendedApplicantId(rows: ReadonlyArray<{ id: string; score: number; completedJobs: number; reviewCount: number }>): string | null {
+  if (rows.length < 2) return null;
+  const [top, next] = [...rows].sort((a, b) => b.score - a.score);
+  const earned = top.completedJobs >= RECOMMEND_MIN_EARNED || top.reviewCount >= RECOMMEND_MIN_EARNED;
+  return earned && top.score - next.score >= RECOMMEND_LEAD_POINTS ? top.id : null;
+}
+
 export function scoreApplicant(a: ApplicantData): ApplicantScore {
   let score = 0;
   const signals: string[] = [];

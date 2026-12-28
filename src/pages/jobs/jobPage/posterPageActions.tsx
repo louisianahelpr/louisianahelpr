@@ -30,7 +30,7 @@ import { jobIsUnfundedDraft } from "@/components/job-card/activityFilters";
 import { useWithdrawOffer } from "./useWithdrawOffer";
 import type { JobPageRow } from "./useJobPage";
 import type { PosterPageFlows } from "./usePosterPageFlows";
-import { hasJobStarted } from "@/lib/dateUtils";
+import { hiringClosed } from "@/lib/offerDeadline";
 
 /** `plain`: the step leads but is drawn outlined, never olive (audit 11-21, G15: "Report no-show" is a negative action). */
 export type PagePrimary = { label: string; go: () => void; disabled?: boolean; plain?: boolean };
@@ -123,11 +123,11 @@ export function usePosterPageActions({
   const canEdit = !draft && status === "open" && !job.is_group_job && job.direct_offer_status !== "pending";
   // JOB-209: the Posted card's Boost (OpenStep) on the page too (flows.canBoost reads the card's own row).
   const canBoost = !draft && status === "open" && flows.canBoost && total === 0 && pending === 0;
-  const startPassed = status === "open" && hasJobStarted(job.date_needed, job.start_time ?? null);
+  const startPassed = status === "open" && hiringClosed(job);
   // FTU-0382: Pick a new date IS Edit job, so the row does not list Edit job a second time.
   // JOBS-12 / JOBS-13: with applicants back on the list too: none of them can be hired until the date moves. Not on an
   // "any day this week" job with days left (an applicant can still offer one of them).
-  const pickDateLeads = open && startPassed && canEdit && (pending === 0 || hasJobStarted(job.date_window_end ?? job.date_needed, job.start_time ?? null));
+  const pickDateLeads = open && startPassed && canEdit;
 
   // Q2594 (Jobs audit 1102b row 8): while a dispute is open the money stays held and Louisiana Helpr decides, so the
   // poster's lead is never Approve (its sheet does not know about the case); Message leads and "See the case" sits

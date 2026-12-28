@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { confirmOpensMs, isPastDue, jobDateMs, todayMs } from "@/lib/jobDate";
 import { jobStartDateTime } from "@/lib/dateUtils";
+import { hasDateWindow, jobLastDay } from "@/lib/jobDateWindow";
 import { noShowOpensAt } from "@/lib/noShowOpens";
 import { useExpiryClock } from "@/lib/useExpiryClock";
 import { isDirectOffer, offerClock } from "@/components/job-card/offerClock";
@@ -169,8 +170,11 @@ function jobMarkedDone(j: { status?: string | null; poster_marked_done_at?: stri
  */
 export const LATE_AFTER_START_HOURS = 3;
 
-export function jobIsOverdue(j: { status?: string | null; date_needed?: string | null; start_time?: string | null }): boolean {
+export function jobIsOverdue(j: { status?: string | null; date_needed?: string | null; start_time?: string | null; date_window_end?: string | null }): boolean {
   if (j.status === "completed" || j.status === "cancelled") return false;
+  // JPO-09: an "any day this week" job is past its day once its LAST day has gone. On its second day the card said
+  // "Day passed, nobody hired" over Cancel alone, so the people who had applied could not be reached, let alone hired.
+  if (hasDateWindow(j)) return jobIsOverdue({ ...j, date_needed: jobLastDay(j), date_window_end: null });
   if (!isPastDue(j.date_needed)) return false;
   // NIGHT-JOBSLO6-1: an 11 PM job was "Late" at midnight while the Helpr was on time. With a start time, the day
   // passing is not enough: LATE_AFTER_START_HOURS from the start must have passed too. No start time (or Flexible):

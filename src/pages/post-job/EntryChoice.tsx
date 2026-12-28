@@ -1,3 +1,4 @@
+import { LinkProblemNote } from "./KeptPostNotes";
 import { ListRow } from "@/components/ui/ListRow";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { compressImage } from "@/lib/imageCompression";
@@ -14,6 +15,8 @@ import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enPostJob";
 import { sampleJobs } from "@/data/sampleJobs";
 import { inSeasonJobs } from "@/data/seasonalJobs";
+import { templateInLang } from "@/data/templatesEs";
+import "@/lib/i18n/enPostJobMore";
 import { usePostedBefore, useRecentPostedJobs } from "@/hooks/useRecentPostedJobs";
 import { track } from "@/lib/analytics";
 import { CategoryIcon } from "@/components/job/CategoryIcon";
@@ -152,7 +155,7 @@ function shortRelativeDate(iso: string): string {
  */
 export function EntryChoice({ form }: EntryChoiceProps) {
   // Post a job in Spanish (A3-3): re-renders when the language or its words arrive.
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   /* NO UNPAID JOBS HERE (owner, 2026-09-27): "Finish paying should not even
      be a thing." A job exists for the poster only once it is paid; a checkout
      they back out of returns them to their own local draft (useJobSubmit keeps
@@ -365,7 +368,7 @@ export function EntryChoice({ form }: EntryChoiceProps) {
         {panel === "templates" && (
           <>
             <div className="grid grid-cols-2 gap-2.5">
-              {visibleTemplates.map((sample) => (
+              {visibleTemplates.map((english) => templateInLang(english, lang)).map((sample) => (
                 <button
                   key={sample.id}
                   type="button"
@@ -374,7 +377,7 @@ export function EntryChoice({ form }: EntryChoiceProps) {
                     form.useTemplate(() => form.applyTemplateFields(sample));
                     form.setFormPage(2);
                   }}
-                  aria-label={`Use template: ${sample.title}`}
+                  aria-label={t("pjm.useTemplate", { title: sample.title })}
                   className="w-full min-w-0 rounded-[20px] border border-border bg-card p-3 text-left transition-transform active:scale-[0.97]"
                 >
                   {/* No "typical $45 · ~1 hr": that was a number typed into
@@ -468,6 +471,7 @@ export function EntryChoice({ form }: EntryChoiceProps) {
     // jobs follow as the same card (counted by the skeleton above, so the column lands once).
     <div className={ENTRY_COLUMN}>
       {startHeader}
+      <LinkProblemNote form={form} />
       {/* FTU-0141: back from a verified sign-up in a browser that doesn't have the guest's post. */}
       {form.resumeMissing && (
         <p className="font-sans text-ds-13 text-foreground" role="status" data-testid="post-resume-not-here">{t("postJob.resumeNotHere")}</p>

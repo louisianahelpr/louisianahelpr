@@ -12,23 +12,35 @@ import NotFound from "@/pages/info/NotFound";
 import AppPage from "@/components/AppPage";
 import { jobStartTimeLabel } from "@/lib/jobDate";
 import type { MyQuoteRequest, RequestQuote } from "@/lib/quotes/api";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { getLang, type Lang } from "@/lib/i18n/language";
 
 /** What a quote's status reads as, from the reader's side. */
-export const QUOTE_STATUS_LABEL: Record<string, string> = {
-  pending: "Waiting for an answer",
-  accepted: "Accepted",
-  declined: "Declined",
-  withdrawn: "Withdrawn",
-  closed: "Closed",
-  expired: "Ran out of time",
-};
+export function quoteStatusLabel(status: string): string {
+  if (status === "pending") return wordInLang("qt.st.pending", "Waiting for an answer");
+  if (status === "accepted") return wordInLang("qt.st.accepted", "Accepted");
+  if (status === "declined") return wordInLang("qt.st.declined", "Declined");
+  if (status === "withdrawn") return wordInLang("qt.st.withdrawn", "Withdrawn");
+  if (status === "expired") return wordInLang("qt.st.expired", "Ran out of time");
+  return wordInLang("qt.st.closed", "Closed");
+}
 
-export const REQUEST_STATUS_LABEL: Record<string, string> = {
-  open: "Taking quotes",
-  agreed: "Price agreed",
-  closed: "Posted at your price",
-  cancelled: "Cancelled",
-};
+/**
+ * JPO-22: the time for quotes has run out. Nothing moves such a request out of 'open' in the database, so every screen
+ * that reads the status asks this too, or it keeps saying "Taking quotes" when no more can come.
+ */
+export function quotesOver(r: Pick<MyQuoteRequest, "status" | "quotes_close_at">, now = Date.now()): boolean {
+  return r.status === "open" && !!r.quotes_close_at && new Date(r.quotes_close_at).getTime() <= now;
+}
+
+export function requestStatusLabel(r: Pick<MyQuoteRequest, "status" | "quotes_close_at">): string {
+  if (quotesOver(r)) return wordInLang("qt.over", "Quotes are closed");
+  if (r.status === "open") return wordInLang("qt.rq.open", "Taking quotes");
+  if (r.status === "agreed") return wordInLang("qt.rq.agreed", "Price agreed");
+  if (r.status === "closed") return wordInLang("qt.rq.closed", "Posted at your price");
+  if (r.status === "cancelled") return wordInLang("qt.rq.cancelled", "Cancelled");
+  return wordInLang("qt.st.closed", "Closed");
+}
 
 /**
  * The gate's frame while the switch's answer loads: the screen's real AppPage
@@ -75,16 +87,22 @@ export function QuotesNotice({ title, children }: { title: string; children?: Re
 }
 
 /** "Sat, Oct 18" from a 'YYYY-MM-DD' date, read as a calendar day (no time zone shift). */
-export function dayLabel(date: string | null | undefined): string {
+export function dayLabel(date: string | null | undefined, lang: Lang = getLang()): string {
   if (!date) return "";
   const [y, m, d] = date.split("-").map(Number);
   if (!y || !m || !d) return date;
-  return new Date(y, m - 1, d).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+  return new Date(y, m - 1, d).toLocaleDateString(lang === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric" });
 }
 
-/** JOBS-19: "Sun, Dec 27 at 9:00 AM", or the day alone when the poster left the time open. `startLabel` is jobStartTimeLabel's answer. */
-export function dayTimeLabel(date: string | null | undefined, startLabel: string | null): string {
-  return [dayLabel(date), startLabel].filter(Boolean).join(" at ");
+/**
+ * JOBS-19: "Sun, Dec 27 at 9:00 AM", or the day alone when the poster left the time open. `startLabel` is
+ * jobStartTimeLabel's answer. In the reader's language; the note SAVED with a quote (SendQuotePage) passes "en", so what
+ * is stored never depends on who sent it (quoteBooks compares it).
+ */
+export function dayTimeLabel(date: string | null | undefined, startLabel: string | null, lang: Lang = getLang()): string {
+  const day = dayLabel(date, lang);
+  if (!day || !startLabel) return day || startLabel || "";
+  return lang === "es" ? wordInLang("qt.at", "{day} at {time}", { day, time: startLabel }) : `${day} at ${startLabel}`;
 }
 
 /**
@@ -96,9 +114,11 @@ export function quoteBooks(
   q: Pick<RequestQuote, "available_note" | "available_date" | "available_start_time">,
   request: Pick<MyQuoteRequest, "date_needed" | "start_time">,
 ): { when: string; words: string | null } {
-  const when = dayTimeLabel(q.available_date ?? request.date_needed, jobStartTimeLabel(q.available_start_time ?? request.start_time));
+  const date = q.available_date ?? request.date_needed;
+  const start = jobStartTimeLabel(q.available_start_time ?? request.start_time);
+  const when = dayTimeLabel(date, start);
   const note = (q.available_note ?? "").trim();
-  return { when, words: q.available_date || !note || note === when ? null : note };
+  return { when, words: q.available_date || !note || note === dayTimeLabel(date, start, "en") ? null : note };
 }
 
 /** "in 2 days" / "in 5 hours" / "less than an hour" until `iso`; "" once passed. */
@@ -107,7 +127,8 @@ export function timeLeft(iso: string | null | undefined, now = Date.now()): stri
   const ms = new Date(iso).getTime() - now;
   if (!(ms > 0)) return "";
   const hours = Math.floor(ms / 3_600_000);
-  if (hours >= 48) return `${Math.floor(hours / 24)} days left`;
-  if (hours >= 1) return `${hours} ${hours === 1 ? "hour" : "hours"} left`;
-  return "Less than an hour left";
+  if (hours >= 48) return wordInLang("qt.left.days", "{n} days left", { n: Math.floor(hours / 24) });
+  if (hours === 1) return wordInLang("qt.left.hour", "1 hour left");
+  if (hours > 1) return wordInLang("qt.left.hours", "{n} hours left", { n: hours });
+  return wordInLang("qt.left.less", "Less than an hour left");
 }

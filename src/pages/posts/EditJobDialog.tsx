@@ -30,7 +30,7 @@ import "@/lib/i18n/enEditJob";
 import { useLanguage } from "@/lib/i18n/language";
 import { AddressBlock } from "@/components/postjob/AddressBlock";
 import { composeLocationString } from "../post-job/postJobFormHelpers";
-import { SectionHeading, addressFieldsOf, useZipNotFound, type AddressFields } from "./editJobParts";
+import { SectionHeading, SeriesDatesLine, addressFieldsOf, applicantsToldLine, firstVisitDay, useZipNotFound, type AddressFields } from "./editJobParts";
 import { zipBlocks, zipProblem, zipProblemWords } from "../post-job/zipCheck";
 import { toast } from "sonner";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
@@ -64,13 +64,6 @@ export function editJobTextProblem(title: string, description: string): string |
   if (d === 0) return wordInLang("ej.needDescription", "Add a description.");
   if (d > EDIT_JOB_DESCRIPTION_MAX) return wordInLang("ej.longDescription", `Shorten the description to ${EDIT_JOB_DESCRIPTION_MAX} characters or fewer.`, { n: EDIT_JOB_DESCRIPTION_MAX });
   return null;
-}
-
-/** JOB-069: the confirm's one line, how many people applied and that they hear about it. */
-export function applicantsToldLine(n: number): string {
-  return n === 1
-    ? wordInLang("ej.toldOne", "1 person applied. We'll tell them what changed.")
-    : wordInLang("ej.toldMany", `${n} people applied. We'll tell them what changed.`, { n });
 }
 
 /** JOB-228: the access note was saved, then the job's other changes were refused. */
@@ -449,7 +442,7 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
               />
             )}
             <div className="space-y-1.5">
-              <Label htmlFor={dateId} className="text-ds-14 font-sans font-semibold text-foreground">{wordInLang("ej.dateNeeded", "Date needed")}</Label>
+              <Label htmlFor={dateId} className="text-ds-14 font-sans font-semibold text-foreground">{job.recurrence_days?.length ? wordInLang("ej.firstVisit", "First visit") : wordInLang("ej.dateNeeded", "Date needed")}</Label>
               {hasHelper ? (
                 // When a helpr is locked in, the field is read-only. Show a
                 // disabled Input mirroring the locked state of the other
@@ -460,10 +453,11 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
                 <DatePickerField
                   id={dateId}
                   value={dateNeeded}
-                  onChange={setDateNeeded}
+                  onChange={(v) => setDateNeeded(v ? firstVisitDay(v, job) : v)}
                   min={todayLocalISO()}
                 />
               )}
+              <SeriesDatesLine job={job} firstVisit={dateNeeded} />
               {hasDateWindow(job) && (
                 <p className="text-ds-12 text-muted-foreground" data-testid="edit-week-window">
                   {jobDayLabel(job)}. {wordInLang("ej.weekWindow", "Changing the day makes it a one-day job.")}
@@ -566,7 +560,7 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
           title={wordInLang("ej.saveTitle", "Save these changes?")}
         />
         <DialogBody>
-          <p className="text-ds-14 font-sans text-foreground">{applicantsToldLine(waitingApplicants)}</p>
+          <p className="text-ds-14 font-sans text-foreground">{applicantsToldLine(waitingApplicants, !addressChanged && dateNeeded === (job.date_needed || "") && startTime === (job.start_time || "") && isFlexible === (job.is_flexible_schedule ?? false))}</p>
         </DialogBody>
         <DialogFooter>
           <DialogSecondaryAction>{wordInLang("ej.cancel", "Cancel")}</DialogSecondaryAction>

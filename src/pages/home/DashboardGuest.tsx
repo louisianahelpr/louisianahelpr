@@ -45,7 +45,7 @@ import { loadModule, untilReload } from "@/lib/loadModule";
 import { optionalLazy } from "@/lib/optionalLazy";
 import { TIER_PERKS } from "@/lib/subscriptionTiers";
 import { usePageMeta } from "@/hooks/usePageMeta";
-import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
+import { BROWSE_PAGE_META } from "@/lib/browsePageMeta.mjs";
 import { usePullToRefresh } from "@/hooks/usePullToRefresh";
 import { signupUrlFor, NOTIFY_SIGNUP_URL } from "@/lib/jobIntent";
 import PullToRefreshWrapper from "@/components/PullToRefreshWrapper";
@@ -111,7 +111,7 @@ const DashboardGuest = () => {
   // Title/description/canonical/og come from the table api/share.ts also
   // serves pre-JS (src/lib/publicPageMeta.mjs), so the two cannot drift.
   usePageMeta({
-    ...PUBLIC_PAGE_META["/browse"],
+    ...BROWSE_PAGE_META,
     geoRegion: "US-LA",
     geoPlacename: "Louisiana",
   });

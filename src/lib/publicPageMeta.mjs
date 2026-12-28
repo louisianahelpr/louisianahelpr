@@ -21,6 +21,7 @@
  * public/sitemap.xml and exercises the handler for every URL in it.
  */
 
+import { BROWSE_PAGE_META } from "./browsePageMeta.mjs";
 import { townPageMetaFor } from "./townPages.mjs";
 
 export const SITE_ORIGIN = "https://www.louisianahelpr.com";
@@ -130,15 +131,7 @@ export const PUBLIC_PAGE_META = {
     // (api/share.ts uses ogDescription for both) say the same line as the description.
     ogDescription: "Three free Merry Christmas banners to print as a 12x18 poster at Walgreens, from about $13 with same-day pickup, or at any photo counter. No sign-up.",
   },
-  "/browse": {
-    title: "Browse local jobs — Helpr",
-    description:
-      "See what your Louisiana neighbors need help with right now. No account needed to look.",
-    canonical: `${SITE_ORIGIN}/browse`,
-    ogTitle: "Browse local jobs — Helpr",
-    ogDescription:
-      "Browse open jobs across Louisiana — cleaning, yard work, moving, errands, and more. No signup required to look.",
-  },
+  "/browse": BROWSE_PAGE_META, // its own file: the guest Jobs page reads only this one
   // BUY-16 (owner 10-30: guests see Declutter Browse): /declutter opens to a signed-out visitor while Declutter is open
   // to everyone, so it is a public page with a head of its own.
   "/declutter": {

@@ -668,14 +668,8 @@ export function itemIconFiles(root) {
   return new Set([...out].filter((i) => !taken.has(i)));
 }
 
-/**
- * The lucide icon files the guest first screens (/, /login, /signup, /browse and the guest chrome) draw, minus the
- * boot and Home icon chunks' (Q2707/Q2708, Builder 3 11-05): vite.config's `icons-guest` group. Left to the
- * entriesAware split, which icons ride with the guest pages depended on what OTHER pages import: the item page
- * dropping the times editor's Plus/X regrouped them and / grew 244 -> 251 KB gz, /signup 252 -> 266. Pinned, a
- * guest first load fetches the icons it draws.
- */
-export function guestIconFiles(root) {
+/** Every lucide icon file these modules and their static imports draw. */
+function drawnIcons(root, roots) {
   const index = fs.readFileSync(path.join(root, "node_modules/lucide-react/dist/esm/lucide-react.mjs"), "utf8");
   const fileOf = new Map();
   for (const m of index.matchAll(/export \{([^}]*)\} from '\.\/icons\/([^']+)\.mjs'/g)) {
@@ -683,7 +677,7 @@ export function guestIconFiles(root) {
   }
   if (fileOf.size < 1000) throw new Error(`bootReach: read ${fileOf.size} lucide icon names from lucide-react.mjs. Fix the scan.`);
   const out = new Set();
-  for (const f of staticReach(root, [...publicRoots(root), ...GUEST_CHROME_ROOTS.map((r) => toPosix(path.join(root, r)))])) {
+  for (const f of staticReach(root, roots)) {
     if (!/\.(tsx?|mjs)$/.test(f)) continue;
     const src = codeOf(f);
     for (const x of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*["']lucide-react["']/g)) {
@@ -693,8 +687,30 @@ export function guestIconFiles(root) {
       }
     }
   }
+  return out;
+}
+
+/**
+ * The lucide icon files the guest first screens (/, /login, /signup, /browse and the guest chrome) draw, minus the
+ * boot and Home icon chunks' (Q2707/Q2708, Builder 3 11-05): vite.config's `icons-guest` group. Left to the
+ * entriesAware split, which icons ride with the guest pages depended on what OTHER pages import: the item page
+ * dropping the times editor's Plus/X regrouped them and / grew 244 -> 251 KB gz, /signup 252 -> 266. Pinned, a
+ * guest first load fetches the icons it draws.
+ */
+export function guestIconFiles(root) {
   const taken = new Set([...bootIconFiles(root), ...homeIconFiles(root)]);
-  return new Set([...out].filter((i) => !taken.has(i)));
+  const roots = [...publicRoots(root), ...GUEST_CHROME_ROOTS.map((r) => toPosix(path.join(root, r)))];
+  return new Set([...drawnIcons(root, roots)].filter((i) => !taken.has(i)));
+}
+
+/**
+ * Home's icons that the guest Jobs page (/browse) draws too, mostly the job categories: vite.config's `icons-home-guest`
+ * group. In one chunk with the rest of Home's, /browse fetched about 35 icons to draw 12 and sat 36 bytes under its
+ * download limit (2026-12-28).
+ */
+export function homeGuestIconFiles(root) {
+  const browse = drawnIcons(root, [toPosix(path.join(root, BROWSE_GUEST_ROOT))]);
+  return new Set([...homeIconFiles(root)].filter((i) => browse.has(i)));
 }
 
 /** The Declutter first screen's roots: the page and its default (Browse) tab, which declutterRoute.ts starts together. */

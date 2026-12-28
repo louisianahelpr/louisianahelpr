@@ -55,7 +55,7 @@ const APPLICANT_VISIBLE = [
   "expiring_notif_sent", "helper_arrival_verified_at", "helper_arrived_at", "helper_completed_at",
   "helper_confirmed_at", "helper_dayof_confirmed_at", "helper_fee_flat_cents", "helper_fee_percent", "helper_id",
   "helper_on_the_way_at", "helpers_needed", "id", "instant_booked_at", "instant_decline_until", "is_auto_created",
-  "is_flexible_schedule", "is_group_job", "is_recurring", "is_seed", "is_urgent", "last_edit_notice_at",
+  "is_flexible_schedule", "is_group_job", "is_recurring", "is_seed", "is_urgent", "job_photos_ok_at", "last_edit_notice_at",
   "materials_note", "no_show_alert_sent_at", "no_show_reported_at", "parent_job_id", "parish",
   "payment_confirm_notif_sent", "payment_status", "photos",
   "poster_completed_at", "poster_confirmed_arrival_at", "poster_confirmed_at", "poster_confirmed_working_at",

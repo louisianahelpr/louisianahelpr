@@ -413,7 +413,7 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "gc.resendFailedBody": "No pudimos enviarlo ahora. Inténtelo de nuevo.",
   "sec.sendAgain": "Enviar de nuevo",
   "sect.err.aloneBodyNoTap": "Intente de nuevo para cargarlo.",
-  "profile.recentWork.public": "Cualquiera puede verlas. No muestre números de casa, caras ni papeles.",
+  "profile.recentWork.public": "Cualquiera puede verlas. No muestre números de casa, caras, letreros de calles, placas ni papeles.",
   "acct.pets.removeBody": "No se puede deshacer. La hoja de cuidados de {name} también se quita de cualquier trabajo al que la agregó.",
   "acct.pets.noCareDetails": "Todavía no hay datos de cuidado. Use el lápiz junto a {name} para agregar comida, notas médicas y un veterinario.",
   "str.addr.label": "Dirección de la propiedad",

@@ -127,6 +127,7 @@ vi.mock("./useJobPage", () => ({
     crewConfirmed: state.crewConfirmed,
   }),
 }));
+vi.mock("@/lib/jobPhotoChoice", async (orig) => ({ ...(await orig<typeof import("@/lib/jobPhotoChoice")>()), fetchMyJobPhotoChoice: async () => null }));
 vi.mock("@/hooks/useProofPhotoUrls", () => ({
   PENDING_PHOTO_SRC: "pending",
   useProofPhotoUrls: (values: readonly string[]) => values.map((v) => `https://signed.example/${v}`),

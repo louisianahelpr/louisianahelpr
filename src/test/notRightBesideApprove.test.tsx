@@ -20,6 +20,7 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
 
+vi.mock("@/components/jobs/JobPhotoAsk", () => ({ JobPhotoAsk: () => null })); // its own test: jobPhotosWaitForTheCustomer
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }),

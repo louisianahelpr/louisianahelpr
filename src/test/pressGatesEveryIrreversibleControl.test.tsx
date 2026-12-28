@@ -70,6 +70,7 @@ const NO_WRITE_COMMITS: Record<string, string> = {
   "src/pages/messages/Messages.tsx: Archive": "moves a thread to Archived for this member only (renamed from Hide, 2026-11-20); Restore brings it back",
   "src/components/postjob/PetPicker.tsx: Add a pet": "FTU-0290: leaves Post a job for /profile?tab=pets after saying the photos need adding again; navigation only, writes nothing",
   "src/pages/profile/petProfiles/PetForm.tsx: Discard": "throws away an unsaved form; writes nothing",
+  "src/components/profile/publicProfile/PublicJobPhotos.tsx: It's clear, use it": "ticks a job photo for your own page (PRO-01); it shows to nobody until that job's customer says yes, and one tap takes it off again. Gated at runtime by its data-commit marker",
 };
 
 function tsxFiles(dir: string, out: string[] = []): string[] {

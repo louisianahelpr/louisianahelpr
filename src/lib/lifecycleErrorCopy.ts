@@ -3049,4 +3049,10 @@ export const RPC_ERROR_COPY = {
     not_your_job: "Only the person who posted this job can withdraw its offer.",
     not_authenticated: "Sign in again to withdraw this offer.",
   },
+  // PRO-01 (20261228061016): the customer's yes to their job's photos. A restricted account can still take a yes back.
+  set_my_job_photo_choice: {
+    account_restricted: "Your account is restricted right now, so you can't share these photos. You can still turn this off.",
+    not_your_job: "Only the person who posted this job can choose this.",
+    not_signed_in: "Sign in again to change this.",
+  },
 } satisfies Record<string, Record<string, string>>;

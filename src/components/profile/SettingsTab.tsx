@@ -129,8 +129,8 @@ function Row({ label: englishLabel, badge, sub: englishSub, subLines, onClick, r
 
 /**
  * "Let Helpr share my job photos": profiles.share_job_photos (default on; the
- * member's own row). A job's photos are used only when the poster AND every
- * Helpr on it leave this on (job_photos_shareable, 20261021001940). The write is
+ * member's own row). Off hides every photo from this member's jobs. On is not a
+ * yes on its own: each job's customer is asked too (PRO-01, 20261228061016). The write is
  * checked (`.select` + unwrapMutation); a refused write puts the switch back.
  */
 function ShareJobPhotosRow({ profile }: { profile: Profile | null }) {
@@ -162,9 +162,9 @@ function ShareJobPhotosRow({ profile }: { profile: Profile | null }) {
     <Row
       testId="share-job-photos"
       label={SHARE_JOB_PHOTOS_LABEL}
-      // Fix queue 1203 V-321: says where the photos go (the Terms "Photos from jobs" clause: website, social media, ads).
+      // PRO-01 (audit 12-27): says what happens today. No job photo is used in our own posts or ads, and nothing is blurred for you.
       // The label stays SHARE_JOB_PHOTOS_LABEL: the Terms and Privacy policy name the switch by it.
-      sub="We may show them on our website, social media and ads to show off good work. We always hide faces, house numbers and street names."
+      sub="When this is on, photos from your jobs can show on a Helpr's page, but only after the person who posted that job says yes. When it's off, they never show."
       right={<Switch checked={on} disabled={saving} onCheckedChange={(v) => void change(v)} aria-label={word(SHARE_JOB_PHOTOS_LABEL)} />}
     />
   );

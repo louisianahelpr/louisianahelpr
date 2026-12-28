@@ -1,7 +1,7 @@
 /**
  * Job photos on the shareable profile (owner 11-05, share-profile H4). Visitors see the after photos a Helpr picked,
- * only while everyone on that job allows sharing (src/lib/profileLink/jobPhotos.ts). On your own page you pick them:
- * each completed job's after photo has a "Show on my page" toggle; nothing from a job shows until you tick it.
+ * only once that job's customer said yes to it and nobody on the job turned sharing off (PRO-01, 20261228061016). On
+ * your own page you pick them: "Show on my page" asks you to look the photo over first, and nothing shows until the yes.
  */
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -10,6 +10,9 @@ import { toast } from "sonner";
 import { PhotoLightbox } from "@/components/dashboard/PhotoLightbox";
 import { PhotoTileButton } from "@/components/ui/PhotoTileButton";
 import { ToggleChip } from "@/components/ui/ToggleChip";
+import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enYourPage";
 import { jobCategoryLabel } from "@/lib/jobCategories";
 import { signProofPhotoUrls } from "@/lib/proofPhotoStorage";
 import { userFacingError } from "@/lib/userFacingError";
@@ -56,6 +59,7 @@ export function PublicJobPhotos({ handle }: { handle: string }) {
 /** Your own page: pick which of your job photos show. Hidden when you have none. */
 export function MyJobPhotosPicker({ handle }: { handle: string }) {
   const qc = useQueryClient();
+  const { t } = useLanguage();
   const q = useQuery({
     queryKey: MY_JOB_PHOTOS_KEY,
     queryFn: async () => {
@@ -65,6 +69,8 @@ export function MyJobPhotosPicker({ handle }: { handle: string }) {
     },
   });
   const [busy, setBusy] = useState<string | null>(null);
+  // PRO-01: a photo is looked over (house number, faces, signs, plates) before it goes up.
+  const [checking, setChecking] = useState<{ job_id: string; photo_path: string; url: string | null } | null>(null);
   const rows = (q.data ?? []).filter((r) => !!r.url);
   if (rows.length === 0) return null;
   const toggle = async (jobId: string, path: string, next: boolean) => {
@@ -73,16 +79,16 @@ export function MyJobPhotosPicker({ handle }: { handle: string }) {
       await setJobPhotoShown(jobId, path, next);
       await Promise.all([qc.invalidateQueries({ queryKey: MY_JOB_PHOTOS_KEY }), qc.invalidateQueries({ queryKey: publicJobPhotosKey(handle) })]);
     } catch (e) {
-      toast.error(userFacingError(e, "Couldn’t change that photo on your page. Try again."));
+      toast.error(userFacingError(e, t("yp.pick.failed")));
     } finally {
       setBusy(null);
     }
   };
   return (
     <section className="rounded-2xl border border-dashed border-border bg-card p-4" aria-labelledby="pp-my-job-photos" data-testid="pp-my-job-photos">
-      <h2 id="pp-my-job-photos" className="text-ds-15 font-semibold text-foreground">Photos from your jobs</h2>
+      <h2 id="pp-my-job-photos" className="text-ds-15 font-semibold text-foreground">{t("yp.pick.title")}</h2>
       <p className="mt-1 text-ds-13 text-muted-foreground">
-        Only you see this. Pick the after photos to show on your page. A photo shows only while everyone on that job allows photo sharing.
+        {t("yp.pick.lead")}
       </p>
       <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 min-[900px]:grid-cols-4">
         {rows.map((r) => (
@@ -91,16 +97,27 @@ export function MyJobPhotosPicker({ handle }: { handle: string }) {
               <img loading="lazy" decoding="async" src={r.url ?? undefined} alt="" className="h-full w-full object-cover" />
             </div>
             <p className="truncate text-ds-12 text-muted-foreground">{caption(r.category, r.month)}</p>
-            <ToggleChip pressed={r.shown} disabled={busy === r.photo_path} onClick={() => void toggle(r.job_id, r.photo_path, !r.shown)}
-              aria-label={`Show on my page: ${caption(r.category, r.month)}`}>
-              Show on my page
+            <ToggleChip pressed={r.shown} disabled={busy === r.photo_path} onClick={() => (r.shown ? void toggle(r.job_id, r.photo_path, false) : setChecking({ job_id: r.job_id, photo_path: r.photo_path, url: r.url ?? null }))}
+              aria-label={t("yp.pick.showAria", { photo: caption(r.category, r.month) })}>
+              {t("yp.pick.show")}
             </ToggleChip>
             {r.shown && !r.consented && (
-              <p className="text-ds-12 text-muted-foreground" data-testid="pp-job-photo-waiting">Not showing yet: someone on this job turned off photo sharing.</p>
+              <p className="text-ds-12 text-muted-foreground" data-testid="pp-job-photo-waiting">{t("yp.pick.waiting")}</p>
             )}
           </li>
         ))}
       </ul>
+      <BrandConfirmDialog
+        open={!!checking}
+        onOpenChange={(o) => { if (!o) setChecking(null); }}
+        title={t("yp.pick.checkTitle")}
+        description={t("yp.pick.checkBody")}
+        primaryLabel={t("yp.pick.checkYes")}
+        onPrimary={() => { if (checking) void toggle(checking.job_id, checking.photo_path, true); }}
+        secondaryLabel={t("yp.pick.checkNo")}
+      >
+        {checking?.url && <img src={checking.url} alt="" className="max-h-[50vh] w-full rounded-ds-sm object-contain" />}
+      </BrandConfirmDialog>
     </section>
   );
 }

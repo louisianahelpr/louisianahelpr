@@ -128,11 +128,11 @@ describe("Fix queue 1203 Q4-07: You › Settings", () => {
     expect(onRequestDelete).toHaveBeenCalledTimes(1);
   });
 
-  it("V-321 (subtitle): the job-photo switch says where photos are shown and what is hidden", () => {
+  it("V-321 (subtitle): the job-photo switch says where photos are shown and that the customer is asked (PRO-01)", () => {
     const { container } = renderSettings();
     const row = container.querySelector('[data-settings-row="share-job-photos"]') as HTMLElement;
-    expect(row.textContent).toContain("website, social media and ads");
-    expect(row.textContent).toContain("We always hide faces, house numbers and street names.");
+    expect(row.textContent).toContain("can show on a Helpr's page, but only after the person who posted that job says yes");
+    expect(row.textContent).not.toMatch(/We always hide|ads/);
     expect(row.textContent).not.toContain("what Helprs do");
   });
 

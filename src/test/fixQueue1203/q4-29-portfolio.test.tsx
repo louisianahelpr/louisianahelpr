@@ -58,6 +58,6 @@ describe("FTU-1408: Recent work photos", () => {
     render(
       <RecentWorkSection portfolioUrls={[]} portfolioUploading={false} portfolioInputRef={{ current: null }} handlePortfolioPick={() => {}} removePortfolioAt={() => {}} />,
     );
-    expect(screen.getByText(/Anyone can see these\. Leave out house numbers, faces and paperwork\./)).toBeTruthy();
+    expect(screen.getByText(/Anyone can see these\. Leave out house numbers, faces, street signs, license plates and paperwork\./)).toBeTruthy();
   });
 });

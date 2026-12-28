@@ -193,6 +193,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/disputeTimeline/DisputeAnswerBox.tsx` | textarea×1 |  |  |  |
 | `src/components/guarantee/HelprGuaranteePanel.tsx` | textarea×2 |  |  | guarantee-note · guarantee-note-hint · guarantee-photos · guarantee-reject · guarantee-reject-hint |
 | `src/components/jobs/ContinueDaySheet.tsx` | textarea×1 |  | 300 | Day to finish |
+| `src/components/jobs/JobPhotoAsk.tsx` | checkbox/switch/radio×1 |  |  |  |
 | `src/components/jobs/jobVisits/VisitTimesSheet.tsx` | textarea×1 |  | 300 | Day for the visit · What you |
 | `src/components/jobs/MissedReturnSheet.tsx` | textarea×1 |  | 1000 |  |
 | `src/components/refund/RefundAnswerDialog.tsx` | input×2, date/calendar×2 | date, time |  |  |

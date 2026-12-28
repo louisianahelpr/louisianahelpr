@@ -9378,6 +9378,7 @@ export type Database = {
           is_seed: boolean
           is_urgent: boolean | null
           late_cancellation: boolean | null
+          job_photos_ok_at: string | null
           last_edit_notice_at: string | null
           latitude: number | null
           location: string | null
@@ -9508,6 +9509,7 @@ export type Database = {
           is_seed?: boolean
           is_urgent?: boolean | null
           late_cancellation?: boolean | null
+          job_photos_ok_at?: string | null
           last_edit_notice_at?: string | null
           latitude?: number | null
           location?: string | null
@@ -9638,6 +9640,7 @@ export type Database = {
           is_seed?: boolean
           is_urgent?: boolean | null
           late_cancellation?: boolean | null
+          job_photos_ok_at?: string | null
           last_edit_notice_at?: string | null
           latitude?: number | null
           location?: string | null
@@ -23000,6 +23003,7 @@ export type Database = {
           is_seed: boolean
           is_urgent: boolean | null
           late_cancellation: boolean | null
+          job_photos_ok_at: string | null
           last_edit_notice_at: string | null
           latitude: number | null
           location: string | null
@@ -23162,6 +23166,7 @@ export type Database = {
           is_seed: boolean
           is_urgent: boolean | null
           late_cancellation: boolean | null
+          job_photos_ok_at: string | null
           last_edit_notice_at: string | null
           latitude: number | null
           location: string | null
@@ -24290,6 +24295,7 @@ export type Database = {
           photo_path: string
         }[]
       }
+      my_job_photo_choice: { Args: { p_job_id: string }; Returns: boolean }
       my_job_photos: {
         Args: never
         Returns: {
@@ -24315,6 +24321,10 @@ export type Database = {
       }
       set_job_photo_shown: {
         Args: { p_job_id: string; p_photo_path: string; p_shown: boolean }
+        Returns: boolean
+      }
+      set_my_job_photo_choice: {
+        Args: { p_job_id: string; p_ok: boolean }
         Returns: boolean
       }
       profile_job_photo_visible: {

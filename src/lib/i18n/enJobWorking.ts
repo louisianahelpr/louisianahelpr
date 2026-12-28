@@ -613,6 +613,10 @@ export const enJobWorking = {
   "jw.crewRemovedPaid": "They're off the crew. ${amount} of their share is theirs for their time.",
   "jw.crewAllClosed": "Every spot is closed, so nobody can take this job now. Cancel it to get the rest of your money back.",
   "jw.crewAllClosedCancel": "Cancel this job",
+  // PRO-01 (audit 12-27): the customer is asked before a job's photos show on the Helpr's page (JobPhotoAsk).
+  "jw.photoAsk.title": "Can your Helpr show the photos from this job?",
+  "jw.photoAsk.body": "If you say yes, the after photos can show on their public page, where anyone can see them. We never put your address with them. You can change this any time.",
+  "jw.photoAsk.failed": "Couldn't save that. Try again.",
 } as const;
 
 addEnglish(enJobWorking);

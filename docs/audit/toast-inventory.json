@@ -1,9 +1,9 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1461,
+    "calls": 1462,
     "files": 442,
-    "rendering": 1391,
+    "rendering": 1392,
     "suppressedByPolicy": 70,
     "byKind": {
       "confirmConsequential": 65,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 277,
       "template": 68,
-      "dynamic": 1177,
+      "dynamic": 1178,
       "jsx": 1
     }
   },

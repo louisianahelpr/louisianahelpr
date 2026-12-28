@@ -82,12 +82,19 @@ export function detectButtonGeometry(scopeSelector?: string): ButtonGeometryRepo
     ((el as HTMLElement).innerText || "").trim().length > 0 &&
     el.getBoundingClientRect().width >= 80;
 
-  // Rendered text lines: distinct line boxes across the element's text.
+  // Rendered text lines: distinct line boxes across the element's TEXT nodes, one at a time. A range over the whole
+  // element also returns its icons and wrapper boxes: in the Settings list the 16px chevron of a one-line row sits
+  // between its title and its hint and counted as a line of its own, so a row with 2 lines and its neighbour with 3
+  // both read 3 and their honest 19px difference was a defect (a11y-webkit-prod 51814910379, 2026-12-25: 12 findings).
   const lines = (el: Element): number => {
-    const range = document.createRange();
-    range.selectNodeContents(el);
     const tops = new Set<number>();
-    for (const r of range.getClientRects()) if (r.width > 1 && r.height > 1) tops.add(Math.round(r.top / 4));
+    const texts = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = texts.nextNode(); n; n = texts.nextNode()) {
+      if (!n.textContent?.trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      for (const r of range.getClientRects()) if (r.width > 1 && r.height > 1) tops.add(Math.round(r.top / 4));
+    }
     return tops.size;
   };
 

@@ -173,7 +173,9 @@ describe("a nightly red is clearable by a dispatch", () => {
     // A broken derivation (a renamed action, a regex that matches nothing)
     // would otherwise report green while checking zero workflows.
     const syncing = wfs.filter((w) => stripComments(w.src).includes(SYNC)).map((w) => w.file);
-    for (const f of ["e2e-journeys.yml", "nightly-webkit.yml", "prod-audit.yml", "press-every-control.yml"]) {
+    const files = ["e2e-journeys.yml", "nightly-webkit.yml",
+      "prod-audit.yml", "press-every-control.yml"];
+    for (const f of files) {
       expect(syncing).toContain(f);
     }
     // And the job parser really finds the job that holds the step.

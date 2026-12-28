@@ -8,6 +8,7 @@ import { MemoryRouter } from "react-router-dom";
 import { ApplyConfirmDialog } from "./ApplyConfirmDialog";
 import type { EnrichedJob } from "@/components/dashboard/types";
 import { scanMessage } from "@/lib/messageScanner";
+import { ensureLangLoaded, setLang } from "@/lib/i18n/language";
 import { POPUP_DIALOG_CLS, POPUP_SHEET_CLS } from "@/components/ui/popupFooter";
 
 // `toast` is a thin stub. `dismiss` is real to these tests: ApplyBody takes
@@ -123,6 +124,22 @@ describe("ApplyConfirmDialog", () => {
       target: { value: "I have done this before." },
     });
     expect(props.setApplyMessage).toHaveBeenCalledWith("I have done this before.");
+  });
+
+  // In English both ways of writing the button read the same, so only another language tells an untranslated one apart.
+  it("the button is in the member's language on an ordinary job, not only on a crew job", async () => {
+    try {
+      setLang("es");
+      await ensureLangLoaded();
+      for (const crew of [false, true]) {
+        const { unmount } = render(<ApplyConfirmDialog {...makeProps({ confirmApplyJob: makeJob({ budget: 200, is_group_job: crew, helpers_needed: crew ? 4 : 1 }) })} />);
+        expect(screen.getByRole("button", { name: "Postularme ahora" }), `crew job: ${crew}`).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Apply now" })).toBeNull();
+        unmount();
+      }
+    } finally {
+      setLang("en");
+    }
   });
 
   it("submits via handleApplyConfirm when Apply now is clicked", () => {

@@ -33,7 +33,6 @@ import {
   dropStagedPhotos,
   stageListingPhoto,
   fetchItem,
-  fetchMyItemPrivate,
   fetchMyPickupWindows,
   fetchItemDropState,
   fetchPhotos,
@@ -56,6 +55,7 @@ import {
   type PickupWindow,
   setShipOptions,
 } from "@/lib/declutter/api";
+import { itemPrivateRow } from "@/lib/declutter/itemPrivateRow";
 import { SHIP_PICKUP_ONLY_CATEGORIES, type ShipPreset } from "@/lib/declutter/shipOptions";
 import { bootRead } from "@/lib/declutter/itemPrefetchTake";
 import { centsToDollars, dollarsToCents } from "@/lib/declutter/money";
@@ -201,7 +201,7 @@ export function useSellFlowState(urlItemId: string | null) {
   const { origin } = useDeclutterOrigin();
 
   const item = useQuery({ queryKey: ["declutter", "item", itemId], queryFn: (ctx) => fetchItem(itemId!, bootRead(ctx)), enabled: !!itemId });
-  const priv = useQuery({ queryKey: ["declutter", "private", itemId], queryFn: () => fetchMyItemPrivate(itemId!), enabled: !!itemId });
+  const priv = useQuery({ queryKey: ["declutter", "private", itemId], queryFn: () => itemPrivateRow(itemId!), enabled: !!itemId });
   const photos = useQuery({ queryKey: ["declutter", "item-photos", itemId], queryFn: (ctx) => fetchPhotos([itemId!], bootRead(ctx)), enabled: !!itemId });
   const savedWindows = useQuery({
     queryKey: ["declutter", "windows", user?.id],

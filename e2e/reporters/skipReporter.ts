@@ -2,7 +2,7 @@
  * A skipped test is not a passed test. This reporter makes every skip VISIBLE
  * and makes an unjustified one FAIL THE RUN (docs/OPEN.md Q52, owner
  * 2026-09-23: "nothing is a false positive or going green if it's not truly
- * green"). On 2026-09-23 the nightly prod-audit skipped 17 tests for missing
+ * green"). On 2026-09-23 prod-audit skipped 17 tests for missing
  * prod fixtures and reported green.
  *
  * It also prints each FAILURE's reason as it happens. The other reporter keeps them all for the end, so a leg killed by its step

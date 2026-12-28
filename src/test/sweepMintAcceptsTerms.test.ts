@@ -57,6 +57,8 @@ const NO_ACCEPT: Record<string, string> = {
   // REST/RPC calls as the test accounts to build state fixtures; it renders no
   // page, so no Terms dialog can stand in its way.
   "scripts/e2e/seedStateFixtures.mjs": "builds seed state fixtures over REST/RPC; renders no page",
+  // Opens helper-e2e's test shop through the Shops RPCs; its dry run must write nothing, a Terms row included.
+  "scripts/e2e/seedHelperShop.mjs": "opens a test shop over REST/RPC; renders no page",
   // Settles one funded test job forward over REST/RPC as its two test seats (Q2073);
   // it renders no page, so no Terms dialog can stand in its way.
   "scripts/e2e/settle-job-by-email.mjs": "settles one test job over REST/RPC (Q2073); renders no page",

@@ -19,7 +19,7 @@ import { sampleRetention, spaNavigate, type RetentionSample } from "../memory/re
  * the tester's own terms acceptance pass; every other write is refused), so a
  * walk over prod changes nothing.
  *
- * Runs in prod-audit.yml (nightly, and on demand: dispatch with grep "Q440").
+ * Runs in prod-audit.yml (Thursdays, and on demand: dispatch with grep "Q440").
  *
  * Shown able to fail: with SharedLayoutPill's release removed the retained
  * pages come back (see the numbers recorded beside the budgets).

@@ -607,6 +607,7 @@ export const E2E_COST = {
 
 /** Estimated minutes of ONE Playwright run of `guard` (a baseline or a mutation). */
 export function e2eRunMinutes(guard, isMutation = false) {
+  if (!isPlaywrightGuard(guard)) return isMutation ? UNIT_COST.mutationMinutes : UNIT_COST.baselineMinutes;
   const heavy = E2E_COST.heavySpecMinutes[guard];
   if (heavy) return heavy;
   return isMutation ? E2E_COST.mutationMinutes : E2E_COST.baselineMinutes;
@@ -617,11 +618,32 @@ export function e2eFileMinutes(guard, registrations) {
   return e2eRunMinutes(guard) + registrations * e2eRunMinutes(guard, true);
 }
 
+/**
+ * THE UNIT LEGS (ERR-09). The weekly full set ran every vitest registration in
+ * one job: run 52104096473 (2026-12-27, job 161111726454) spent 250 of its 300
+ * minutes on the unmutated baselines and was cancelled 1,044 mutations into
+ * 32,908, so twelve guards had gone vacuous unseen in the part it did reach and
+ * nobody knew about the rest. They hold no shared account, so vacuity.yml runs
+ * UNIT_LEGS legs at once, each `--shard k/UNIT_LEGS` with --budget-minutes: a leg
+ * that runs long stops itself red, with its verdicts, instead of being cancelled.
+ * src/test/vacuityUnitLegs.test.ts holds the estimate to the budget.
+ */
+export const UNIT_LEGS = 12;
+
+/** Measured on that job (2026-12-27): 5,751 baselines in 250 min; 1,044 mutated runs in 48 min. */
+export const UNIT_COST = { baselineMinutes: 0.044, mutationMinutes: 0.047 };
+
+/** Estimated minutes of one guard file: its baseline run plus one run per registration. */
+export function fileMinutes(guard, registrations) {
+  if (isPlaywrightGuard(guard)) return e2eFileMinutes(guard, registrations);
+  return UNIT_COST.baselineMinutes + registrations * UNIT_COST.mutationMinutes;
+}
+
 export function shardOf(mutations, n) {
   const byGuard = new Map();
   for (const m of mutations) byGuard.set(m.guard, (byGuard.get(m.guard) ?? 0) + 1);
   const files = [...byGuard.entries()]
-    .map(([guard, count]) => [guard, e2eFileMinutes(guard, count)])
+    .map(([guard, count]) => [guard, fileMinutes(guard, count)])
     .sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
   const load = Array.from({ length: n }, () => 0);
   const legOf = new Map();
@@ -640,7 +662,7 @@ export function legEstimates(mutations, n) {
   const byGuard = new Map();
   for (const m of mutations) byGuard.set(m.guard, (byGuard.get(m.guard) ?? 0) + 1);
   const out = Array.from({ length: n }, () => 0);
-  for (const [guard, count] of byGuard) out[legOf.get(guard) - 1] += e2eFileMinutes(guard, count);
+  for (const [guard, count] of byGuard) out[legOf.get(guard) - 1] += fileMinutes(guard, count);
   return out;
 }
 
@@ -760,8 +782,8 @@ export function runMutations(mutations, { onResult, allowDirty = false, deadline
    */
   const { fits, timeoutMs: pwTimeout } = legBudget(deadline);
   const budgetWhy = () =>
-    `not run: this e2e leg's --budget-minutes ran out before this run could fit (Q1426); the leg stops ` +
-    `before its job timeout so the shared accounts are released. Re-size the legs (run.mjs E2E_COST / E2E_LEGS).`;
+    `not run: this leg's --budget-minutes ran out before this run could fit (Q1426); the leg stops before its job ` +
+    `timeout so its verdicts are kept and the shared accounts released. Re-size the legs (run.mjs E2E_LEGS / UNIT_LEGS).`;
   const budgetOut = new Set();
 
   /*
@@ -801,6 +823,10 @@ export function runMutations(mutations, { onResult, allowDirty = false, deadline
   const pw = guards.filter(isPlaywrightGuard);
   const vt = guards.filter((g) => !isPlaywrightGuard(g));
   for (const g of vt) {
+    if (!fits(g, false)) {
+      budgetOut.add(g);
+      continue;
+    }
     const r = runVitest([g]);
     if (r.green) continue;
     baselineRed.add(g);
@@ -812,7 +838,7 @@ export function runMutations(mutations, { onResult, allowDirty = false, deadline
    * happened to load first. Name it, because it is invisible in a normal
    * `vitest run`.
    */
-  if (baselineRed.size && vt.length > 1) {
+  if (baselineRed.size && vt.length > 1 && !budgetOut.size) {
     const together = runVitest(vt);
     if (together.green) {
       process.stderr.write(
@@ -886,7 +912,7 @@ export function runMutations(mutations, { onResult, allowDirty = false, deadline
       onResult?.(results.at(-1));
       continue;
     }
-    if (budgetOut.has(m.guard) || (isPlaywrightGuard(m.guard) && !baselineRed.has(m.guard) && !fits(m.guard, true))) {
+    if (budgetOut.has(m.guard) || (!baselineRed.has(m.guard) && !fits(m.guard, true))) {
       results.push({ ...m, verdict: "inconclusive", why: budgetWhy() });
       onResult?.(results.at(-1));
       continue;

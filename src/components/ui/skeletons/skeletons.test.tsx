@@ -18,6 +18,8 @@
 // measured pitch; the measured pitch is checked at 375 on the built app.
 import { describe, it, expect } from "vitest";
 import { render } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import type { ReactElement } from "react";
 
 import { JobCardSkeleton, RecommendedJobCardSkeleton } from "./JobCardSkeleton";
@@ -118,7 +120,10 @@ describe("card-matching skeletons", () => {
     // Working "All" opens on Needs You / Scheduled: hired or offered cards, the street address on the face and the bar.
     expect(faces(<WorkingListBones filter={null} />)).toEqual(Array(4).fill("bar address"));
     expect(faces(<WorkingListBones filter="waiting" />)).toEqual(Array(4).fill("no-bar"));
-    expect(faces(<WorkingListBones filter="done" />)).toEqual(Array(4).fill("bar"));
+    // A finished card draws no bar (MineJobFace, stage 8), on either tab; an active one does.
+    expect(faces(<WorkingListBones filter="done" />)).toEqual(Array(4).fill("no-bar"));
+    expect(faces(<PostedListBones filter="done" />)).toEqual(Array(4).fill("no-bar"));
+    expect(readFileSync(resolve(process.cwd(), "src/components/job-card/MineJobFace.tsx"), "utf8")).toContain('progress.tone !== "cancelled" && progress.stage < 8 && (');
     // Posted cards never carry the address on the face; the bar is there until a job is cancelled.
     expect(faces(<PostedListBones filter={null} />)).toEqual(Array(4).fill("bar"));
     expect(faces(<PostedListBones filter="cancelled" />)).toEqual(Array(4).fill("no-bar"));
@@ -145,3 +150,4 @@ describe("card-matching skeletons", () => {
 // @mutate src/components/ui/skeletons/ApplicationCardSkeleton.tsx | return <MineFaceSkeleton tracker={tracker} address={address} title={title} />; | return <div className={JOB_CARD_SHELL_FRAME} aria-hidden />;
 // @mutate src/components/ui/skeletons/ApplicationCardSkeleton.tsx | return <FaceListBones side="posted" filter={filter} titles={titles} />; | return <FaceListBones side="applied" filter={filter} titles={titles} />;
 // @mutate src/components/ui/skeletons/ApplicationCardSkeleton.tsx | const address = side === "applied" && | const address = false &&
+// @mutate src/components/ui/skeletons/ApplicationCardSkeleton.tsx | f !== "waiting" && f !== "done" && | f !== "waiting" &&

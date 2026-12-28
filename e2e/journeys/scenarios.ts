@@ -66,7 +66,7 @@ export const OUTCOME_UNDRIVEN: Partial<Record<Outcome, { why: string; elsewhere?
   disputed: {
     why:
       "every rpc_open_dispute pages #ops-alerts (open_dispute_as -> notify_ops_dispute_filed) and freezes the escrow for " +
-      "an admin decision, so a nightly journey does not open a fresh one; prod-audit keeps ONE disputed fixture instead " +
+      "an admin decision, so a scheduled journey does not open a fresh one; prod-audit keeps ONE disputed fixture instead " +
       "and drives the disputed screens against it.",
     elsewhere: { file: "e2e/prod-audit/fundedOpenJob.ts", door: '"rpc_open_dispute"' },
   },

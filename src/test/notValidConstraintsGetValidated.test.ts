@@ -67,6 +67,7 @@ const files: Migration[] = readdirSync(DIR)
 
 describe("a constraint added NOT VALID is validated by a migration", () => {
   it("leaves only the ones the live check lists as deliberate, both ways", () => {
+    expect(files.length).toBeGreaterThan(2000);
     expect([...leftNotValid(files).keys()].sort()).toEqual(known().sort());
   });
 

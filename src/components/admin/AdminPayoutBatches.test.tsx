@@ -440,6 +440,8 @@ describe("AdminPayoutBatches: a test account's batch is not real money", () => {
     const label = await screen.findByText("Total queued");
     await waitFor(() => expect(screen.getAllByRole("checkbox", { name: /for bulk payout/i })).toHaveLength(2));
     expect(label.nextElementSibling?.textContent).toBe("$310.50");
+    // The one test batch that IS listed, so only here can it reach the job count.
+    expect(screen.getByText("Total jobs").nextElementSibling?.textContent).toBe("2");
     expect(screen.getByText("Helprs awaiting").nextElementSibling?.textContent).toBe("1");
   });
 

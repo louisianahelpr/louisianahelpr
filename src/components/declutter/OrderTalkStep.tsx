@@ -49,7 +49,8 @@ function SellerStep({ orderId }: { orderId: string }) {
   const delivers = order?.handover === "seller_delivery";
   const problems = useOpenProblems(order ? [orderId] : [], !!order);
   const bookings = useQuery({ queryKey: ["declutter", "bookings", orderId], queryFn: () => fetchMyBookings([orderId]), enabled: pickup });
-  const handover = useMyHandover(orderId);
+  // An ended chat's order (refunded, cancelled) has no handover to read: asked anyway, it answered 404 on every open.
+  const handover = useMyHandover(orderId, !!order);
   const sd = useQuery({ queryKey: ["declutter", "seller-delivery-booking", orderId], queryFn: () => fetchSellerDeliveryBooking(orderId), enabled: delivers });
   // The card's own words (lead 11-01): the chosen pickup time / "by" deadline and the buyer's name, the same reads
   // and keys DeclutterPorchHandover uses, so the chat never disagrees with the card.

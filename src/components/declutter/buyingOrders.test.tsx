@@ -249,6 +249,18 @@ describe("Buying tracker: every order card shows its steps and its ONE next acti
     expect(order().length).toBeGreaterThan(4);
   });
 
+  // Since 11-11 every order above that is still open is a "Needs you", so the seller's own order (open, then handed over,
+  // then refunded) gave the same list and the buckets proved nothing. Here an open order that only waits comes first.
+  it("DB-6: an open order that needs the buyer stands above one that only waits", async () => {
+    load([
+      { id: "driving", line: { handover: "delivery", delivery_task_id: "t-driving" }, task: { accepted_at: iso(-2), picked_up_at: iso(-1), helpr_first_name: "Hank" }, step: 2, bucket: "waiting", action: null },
+      CASES.find((c) => c.id === "porch0")!,
+    ]);
+    show();
+    const order = () => Array.from(document.querySelectorAll("article")).map((a) => /Item ([a-z0-9]+)/.exec(a.textContent ?? "")?.[1]);
+    await waitFor(() => expect(order()).toEqual(["porch0", "driving"]));
+  });
+
   // Q2630 (audit 1102c R5): a refunded order read as one still in progress: the step bar stopped at "Paid" and the line
   // gave no amount. It now has no step bar and says what came back and when.
   // @mutate src/components/declutter/BuyingOrders.tsx |       {!view.facts.cancelled && <OrderSteps facts={view.facts} refundOpen={refundOpen} refundOffered={refundOffered} />} |       {<OrderSteps facts={view.facts} refundOpen={refundOpen} refundOffered={refundOffered} />}

@@ -209,7 +209,7 @@ function PreviewControls({ stage, viewer, onStage, onViewer, onLeave }: {
       <div data-preview-controls="" data-preview-collapsed="" role="region" aria-label="Job page preview controls"
         // Audit 1102e: at the top it sat over the page title (375) and the account avatar (1440). Bottom corner, above
         // the phone's tab bar and Post button (AppShell's 96 px reserve).
-        className="preview-dock fixed right-2 bottom-safe-nav z-[60] pointer-events-auto lg:bottom-4 lg:right-4">
+        className="preview-dock mb-[var(--sticky-action-h,0px)] fixed right-2 bottom-safe-nav z-[60] pointer-events-auto lg:bottom-4 lg:right-4">
         <Button variant="outline" size="sm" className="rounded-full bg-card shadow-lg" onClick={() => setOpen(true)} aria-expanded={false}>
           <PreviewGlyph d={EYE_GLYPH} className="h-4 w-4 text-primary" />
           Preview
@@ -223,7 +223,7 @@ function PreviewControls({ stage, viewer, onStage, onViewer, onLeave }: {
       data-preview-controls=""
       role="region"
       aria-label="Job page preview controls"
-      className="preview-dock fixed inset-x-2 bottom-[calc(var(--safe-area-bottom,0px)+0.5rem)] z-[60] mx-auto max-w-2xl rounded-2xl border border-border bg-card p-3 shadow-lg pointer-events-auto lg:bottom-4 lg:left-[calc(var(--desktop-sidebar-w,0px)+1rem)] lg:right-auto lg:mx-0 lg:w-[34rem]"
+      className="preview-dock mb-[var(--sticky-action-h,0px)] fixed inset-x-2 bottom-[calc(var(--safe-area-bottom,0px)+0.5rem)] z-[60] mx-auto max-w-2xl rounded-2xl border border-border bg-card p-3 shadow-lg pointer-events-auto lg:bottom-4 lg:left-[calc(var(--desktop-sidebar-w,0px)+1rem)] lg:right-auto lg:mx-0 lg:w-[34rem]"
     >
       <div className="flex items-center gap-2">
         <PreviewGlyph d={EYE_GLYPH} className="h-4 w-4 shrink-0 text-primary" />

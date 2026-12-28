@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import { Search, X } from "lucide-react";
 import { t } from "@/lib/i18n/language";
 import { SearchIconButton } from "@/components/ui/SearchIconButton";
@@ -37,12 +37,16 @@ export function MessagesSearchRow({ value, onChange, moreMenu, inBar = false }: 
   // inBar (owner 11-14, the compact top): the row is the top bar's search, beside the bell and the photo, so it adds
   // no padding of its own under it.
   const wrap = inBar ? "shrink-0 min-w-0" : "shrink-0 pb-1.5";
+  // The same menu in both shapes of the row. Opening it takes the focus out of the empty field, which folds the row; the
+  // folded row used to draw a new button, so the menu that had just opened was thrown away and the tap did nothing.
+  // Guard: src/test/inboxMenuOpensWhileSearching.test.tsx.
+  const more = <Fragment key="more">{moreMenu}</Fragment>;
   if (!open) {
     return (
       <div data-testid="messages-search-row" className={wrap}>
         <div className="flex h-11 items-center justify-end gap-1">
           <SearchIconButton ref={iconRef} label={t("chat.search")} onClick={() => { focusOnOpen.current = true; setOpened(true); }} />
-          {moreMenu}
+          {more}
         </div>
       </div>
     );
@@ -85,7 +89,7 @@ export function MessagesSearchRow({ value, onChange, moreMenu, inBar = false }: 
         >
           <X className="h-4 w-4" aria-hidden />
         </button>
-        {moreMenu}
+        {more}
       </div>
     </div>
   );

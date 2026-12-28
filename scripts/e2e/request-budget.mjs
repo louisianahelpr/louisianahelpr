@@ -174,12 +174,16 @@ function main(argv) {
   let budgetsFile = "e2e/request-budgets.json";
   let allowEmpty = false;
   let ceilingOnly = false;
+  // --budget-key: judge the label against another entry. prod-audit is one project run in two halves on two days,
+  // and each half has its own requests per test (e2e/request-budgets.json prod-audit-specs).
+  let budgetKey = null;
   for (let i = 0; i < argv.length; i++) {
     if (argv[i] === "--label") labels.push(argv[++i]);
     else if (argv[i] === "--dir") dirs.push(argv[++i]);
     else if (argv[i] === "--budgets") budgetsFile = argv[++i];
     else if (argv[i] === "--allow-empty") allowEmpty = true;
     else if (argv[i] === "--ceiling-only") ceilingOnly = true;
+    else if (argv[i] === "--budget-key") budgetKey = argv[++i];
   }
   if (!dirs.length) dirs.push(process.env.REQUEST_BUDGET_DIR || "request-budget");
   const dir = dirs.join(" + ");
@@ -189,6 +193,7 @@ function main(argv) {
   const failures = [];
   const notes = [];
   const aggs = [];
+  if (budgetKey && !budgets[budgetKey]) failures.push(`--budget-key ${budgetKey} is not in ${budgetsFile}`);
   if (!wanted.length) failures.push(`no --label given and no samples in ${dir}: nothing to judge`);
   for (const label of wanted) {
     const a = by[label];
@@ -203,7 +208,7 @@ function main(argv) {
     }
     aggs.push(a);
     if (a.paceWaitMs > 0) notes.push(`${label}: paced by e2e/requestMeter.mjs, navigations held ${Math.round(a.paceWaitMs / 1000)}s in total to stay under the ceiling`);
-    const j = judge(a, budgetFor(budgets, label), { ceilingOnly });
+    const j = judge(a, budgetFor(budgets, budgetKey ?? label), { ceilingOnly });
     failures.push(...j.failures);
     notes.push(...j.notes);
   }

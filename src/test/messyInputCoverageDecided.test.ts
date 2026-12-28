@@ -2,7 +2,7 @@
  * EVERY FORM IN THE INVENTORY HAS ITS MESSY-INPUT COVERAGE DECIDED IN THE
  * COMMIT THAT ADDS IT (nightly-red #1754, prod-audit).
  *
- * The prod-audit nightly's last test is "coverage: every inventory file was
+ * Prod-audit's last test is "coverage: every inventory file was
  * swept, explored, or has a stated gap". Runs 36003051878 and 36069316906 both
  * went red on it with one file:
  *

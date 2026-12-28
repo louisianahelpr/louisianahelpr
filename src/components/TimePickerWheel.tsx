@@ -89,6 +89,8 @@ function Wheel({ options, value, onChange, ariaLabel, disabled }: WheelProps) {
     if (!el || value == null) return;
     const idx = options.findIndex((o) => String(o) === String(value));
     if (idx < 0) return;
+    // A value this wheel did not just scroll to itself (a tap, a chip, a draft): the scroll below is ours, not a pick.
+    if (lastEmitted.current !== String(value)) touched.current = false;
     el.scrollTo({ top: idx * ITEM_HEIGHT, behavior: "auto" });
     lastEmitted.current = String(value);
   }, [value, options]);
@@ -97,9 +99,13 @@ function Wheel({ options, value, onChange, ariaLabel, disabled }: WheelProps) {
     const el = ref.current;
     if (!el) return;
     if (!touched.current) return;
+    // Read NOW, not in the timer. Post a job keeps every screen mounted and only hides it, and a hidden list reads
+    // scrollTop 0, so a timer left running by a quick Continue set the FIRST row: 8:50 AM was posted as 8:00 AM
+    // (reproduced 2026-12-27, Chromium 390 and 1440; it stopped e2e-journeys at "Review your post").
+    const seenTop = el.scrollTop;
     if (debounceRef.current) clearTimeout(debounceRef.current);
     debounceRef.current = setTimeout(() => {
-      const idx = Math.round(el.scrollTop / ITEM_HEIGHT);
+      const idx = Math.round(seenTop / ITEM_HEIGHT);
       const clamped = Math.max(0, Math.min(options.length - 1, idx));
       const v = String(options[clamped]);
       if (v !== lastEmitted.current) {
@@ -138,6 +144,8 @@ function Wheel({ options, value, onChange, ariaLabel, disabled }: WheelProps) {
   const pick = (v: string) => {
     if (disabled) return;
     if (debounceRef.current) clearTimeout(debounceRef.current);
+    // The list now glides to the tapped row; the rows it passes are not picks.
+    touched.current = false;
     lastEmitted.current = v;
     onChange(v);
   };

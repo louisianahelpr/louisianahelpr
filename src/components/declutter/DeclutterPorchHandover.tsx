@@ -67,8 +67,9 @@ type Pickup = "porch" | "pickup_home" | "meetup";
 // FTU-0832: Central (orderWhen), like the booked line on the same card.
 const time = orderWhen;
 
-export function useMyHandover(orderId: string) {
-  return useQuery({ queryKey: ["declutter", "handover", orderId], queryFn: () => fetchMyHandover(orderId) });
+/** `enabled`: false until the order is known to be paid or handed over; the server answers no other (declutter_my_handover). */
+export function useMyHandover(orderId: string, enabled = true) {
+  return useQuery({ queryKey: ["declutter", "handover", orderId], queryFn: () => fetchMyHandover(orderId), enabled });
 }
 
 /**

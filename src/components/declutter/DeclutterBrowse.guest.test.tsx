@@ -72,6 +72,7 @@ vi.mock("./DeclutterMap", () => ({ default: () => <p>THE MAP</p> }));
 
 import DeclutterHome from "./DeclutterHomeEntry";
 import { DeclutterBrowse } from "./DeclutterBrowseView";
+import { DeclutterGuestBrowseJoin } from "./DeclutterGuest";
 
 function show(node: React.ReactNode) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -123,6 +124,18 @@ describe("BUY-16: guests browse Declutter", () => {
   // Owner 11-10 (replaces F073): at desktop width the guest top bar already has Log in / Sign up, so the sign-up card is
   // not repeated above Browse (owner 2026-11-27: nor on the phone, whose bar now has "Join / Log in" too).
   // @mutate src/components/declutter/DeclutterGuest.tsx |   if (!want) return null; |   if (!want && false) return null;
+  // Owner 2026-11-27 left the card for one visit only: a link to something of theirs. That is where the H lives now.
+  it("a link to their order: the card carries the H on a phone, and not at desktop, whose bar has the logo", () => {
+    for (const desktop of [false, true]) {
+      state.desktop = desktop;
+      const { unmount } = render(<MemoryRouter initialEntries={["/declutter?tab=buying&order=o1"]}><DeclutterGuestBrowseJoin /></MemoryRouter>);
+      const card = document.querySelector('[data-guest-join="browse"]');
+      expect(card, `desktop ${desktop}`).not.toBeNull();
+      expect(card!.querySelectorAll("[data-guest-brand]"), `desktop ${desktop}`).toHaveLength(desktop ? 0 : 1);
+      unmount();
+    }
+  });
+
   it("at desktop width there is no sign-up card above Browse (the top bar has Log in / Sign up)", async () => {
     show(<DeclutterHome />);
     expect(await screen.findByText("Thing 1")).toBeInTheDocument();

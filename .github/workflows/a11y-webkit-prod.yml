@@ -286,6 +286,8 @@ jobs:
       PLAYWRIGHT_INCOMPLETE_EMAIL: ${{ secrets.PLAYWRIGHT_INCOMPLETE_EMAIL }}
       PLAYWRIGHT_INCOMPLETE_PASSWORD: ${{ secrets.PLAYWRIGHT_INCOMPLETE_PASSWORD }}
       SWEEP_ROUTES: ${{ inputs.routes }}
+      # Each leg meters into its own folder; the budget job sums them (e2e/requestMeter.mjs).
+      REQUEST_BUDGET_DIR: request-budget/sweep
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -338,18 +340,23 @@ jobs:
 
       - name: Run the prod sweep (chromium)
         timeout-minutes: 52
-        # The serial describe ignores --workers; kept on one line for
-        # src/test/e2eSpecsReachableInCi.test.ts, which reads this file.
+        # One file, so ONE worker: the request meter gives each configured worker its share of the ceiling, and a second
+        # that never starts would halve this one's pace. The other two specs run in the `motion` leg (2026-12-27).
+        # Kept on one line for src/test/e2eSpecsReachableInCi.test.ts, which reads this file.
         # --output keeps each engine's test-results apart.
         env:
           SWEEP_OUTPUT_DIR: ${{ github.workspace }}/a11y-prod-out/chromium
-        run: npx playwright test --project=a11y-prod --output=test-results/chromium --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts
+        run: npx playwright test --project=a11y-prod --output=test-results/chromium --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts e2e/a11y-prod/a11y-prod.spec.ts
 
-      - name: Backend request budget, chromium (Q104)
-        # Sums this engine's metered backend requests (e2e/requestMeter.mjs) and
-        # fails over e2e/request-budgets.json. Not on cancel: nothing to judge.
-        if: ${{ !cancelled() }}
-        run: node scripts/e2e/request-budget.mjs --label a11y-prod
+      # Plain on purpose, for the budget job: request counts by endpoint (SEC-01).
+      - name: Upload the request counts the budget job judges
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: budget-sweep
+          path: request-budget/
+          retention-days: 14
+          if-no-files-found: warn
 
       - name: Surface a missing axe baseline (Q181)
         # assertSweepGate (sweepCore.ts) writes this file and fails the sweep
@@ -453,6 +460,8 @@ jobs:
       PLAYWRIGHT_INCOMPLETE_EMAIL: ${{ secrets.PLAYWRIGHT_INCOMPLETE_EMAIL }}
       PLAYWRIGHT_INCOMPLETE_PASSWORD: ${{ secrets.PLAYWRIGHT_INCOMPLETE_PASSWORD }}
       SWEEP_ROUTES: ${{ inputs.routes }}
+      # Each leg meters into its own folder; the budget job sums them (e2e/requestMeter.mjs).
+      REQUEST_BUDGET_DIR: request-budget/sweep-webkit
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -498,15 +507,22 @@ jobs:
         # this step 72 s (17:04:33 -> 17:05:45Z), every step after it 12 s, so
         # 55 leaves ~3.5 min under the job's 60-min lock cap for a slower
         # cold-cache setup. The lasting fix is giving the leg time back
-        # (docs/OPEN.md Q1816), not raising this again.
+        # (docs/OPEN.md Q1816), not raising this again: done 2026-12-27, the `motion`
+        # leg took 231 of its tests. Until then it reached 556, 566 and 641 of 694.
         timeout-minutes: 55
         env:
           SWEEP_OUTPUT_DIR: ${{ github.workspace }}/a11y-prod-out/webkit
-        run: npx playwright test --project=a11y-prod-webkit --output=test-results/webkit --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts
+        run: npx playwright test --project=a11y-prod-webkit --output=test-results/webkit --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts e2e/a11y-prod/a11y-prod.spec.ts
 
-      - name: Backend request budget, webkit (Q104)
-        if: ${{ !cancelled() }}
-        run: node scripts/e2e/request-budget.mjs --label a11y-prod-webkit
+      # Plain on purpose, for the budget job: request counts by endpoint (SEC-01).
+      - name: Upload the request counts the budget job judges
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: budget-sweep-webkit
+          path: request-budget/
+          retention-days: 14
+          if-no-files-found: warn
 
       - name: Surface a missing axe baseline (Q181)
         if: always()
@@ -543,6 +559,146 @@ jobs:
         uses: ./.github/actions/sign-out-test-sessions
         with:
           holds-shared-accounts: "true"
+
+  wait-accounts-motion:
+    name: Wait for the shared accounts (queue, motion leg)
+    # As wait-accounts-sweep-webkit: a leg after a leg queues again.
+    needs: [preflight, wait-accounts, sweep-webkit]
+    if: ${{ !cancelled() && needs.preflight.result == 'success' && needs.wait-accounts.result == 'success' }}
+    runs-on: ubuntu-latest
+    # Up to GitHub's 360-minute job limit: the queue ahead may hold several runs; a single holder takes at most 60 (sharedAccountLockJobsAreShort.test.ts; prod-audit was the 180-minute one until Q889).
+    timeout-minutes: 350
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/workflows
+            scripts/e2e/wait-shared-accounts.mjs
+          sparse-checkout-cone-mode: false
+      - name: Wait until joining the shared-accounts lock bumps no waiting job
+        run: node scripts/e2e/wait-shared-accounts.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  motion:
+    name: Reduce Motion and section tabs (both engines)
+    # The two short specs of e2e/a11y-prod. They shared each sweep's hour and its per-minute request ceiling, and the
+    # webkit sweep never finished: 48.4 of its 55 minutes at test 640 on run 51814910379, with 54 screens to go.
+    needs: [preflight, wait-accounts, sweep-webkit, wait-accounts-motion]
+    if: ${{ !cancelled() && needs.preflight.result == 'success' && needs.wait-accounts.result == 'success' && needs.wait-accounts-motion.result == 'success' }}
+    runs-on: ubuntu-latest
+    # Its own leg under the lock, <= 60 min (sharedAccountLockJobsAreShort).
+    timeout-minutes: 58
+    concurrency:
+      group: prod-lifecycle-shared-accounts
+      cancel-in-progress: false
+    env:
+      PLAYWRIGHT_BASE_URL: http://127.0.0.1:4173
+      PLAYWRIGHT_SUPABASE_URL: ${{ vars.E2E_SUPABASE_URL }}
+      PLAYWRIGHT_SUPABASE_ANON_KEY: ${{ vars.E2E_SUPABASE_ANON_KEY }}
+      PLAYWRIGHT_POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+      PLAYWRIGHT_POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+      PLAYWRIGHT_HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+      PLAYWRIGHT_HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
+      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
+      PLAYWRIGHT_INCOMPLETE_EMAIL: ${{ secrets.PLAYWRIGHT_INCOMPLETE_EMAIL }}
+      PLAYWRIGHT_INCOMPLETE_PASSWORD: ${{ secrets.PLAYWRIGHT_INCOMPLETE_PASSWORD }}
+      SWEEP_ROUTES: ${{ inputs.routes }}
+      # Each leg meters into its own folder; the budget job sums them (e2e/requestMeter.mjs).
+      REQUEST_BUDGET_DIR: request-budget/motion
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+      - name: Drop the Google Chrome apt source
+        run: sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
+      - run: npm install --no-audit --no-fund --legacy-peer-deps
+      - run: bash scripts/ci/playwright-install.sh chromium webkit
+      - name: Build and serve this commit locally (real backend, local frontend)
+        uses: ./.github/actions/local-preview
+        with:
+          supabase-url: ${{ vars.E2E_SUPABASE_URL || 'https://fncmgoasalhdgfwzhsqa.supabase.co' }}
+          supabase-publishable-key: ${{ vars.E2E_SUPABASE_ANON_KEY || 'sb_publishable_iYs06Xj5G6Q_ezqzrSncTw_J1EiENRP' }}
+      - name: Service-role key for the test sessions (Q1314)
+        # Every sign-in below is minted with it (scripts/lib/adminSession.mjs):
+        # an anon password grant is refused once Auth CAPTCHA is on. After the
+        # build, so it can never reach the bundle.
+        uses: ./.github/actions/service-role-key
+        with:
+          access-token: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          project-ref: ${{ vars.E2E_SUPABASE_PROJECT_REF || 'fncmgoasalhdgfwzhsqa' }}
+
+      - name: Run Reduce Motion and section tabs (chromium)
+        timeout-minutes: 24
+        run: npx playwright test --project=a11y-prod --output=test-results/motion-chromium --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts e2e/a11y-prod/reduced-motion.spec.ts e2e/a11y-prod/sectionTabsStayPut.spec.ts
+
+      - name: Run Reduce Motion and section tabs (webkit)
+        # Whatever chromium said: a red there never leaves webkit unproved.
+        if: ${{ !cancelled() }}
+        timeout-minutes: 28
+        run: npx playwright test --project=a11y-prod-webkit --output=test-results/motion-webkit --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts e2e/a11y-prod/reduced-motion.spec.ts e2e/a11y-prod/sectionTabsStayPut.spec.ts
+
+      # Plain on purpose, for the budget job: request counts by endpoint (SEC-01).
+      - name: Upload the request counts the budget job judges
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: budget-motion
+          path: request-budget/
+          retention-days: 14
+          if-no-files-found: warn
+
+      - name: Keep the failures (motion)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: a11y-motion
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/motion-chromium/
+            test-results/motion-webkit/
+            playwright-report/
+          retention-days: 14
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
+
+  budget:
+    # The whole run is judged, not a leg (as prod-audit, press-every-control and e2e-journeys): the legs run one after
+    # another, so their minutes never overlap.
+    name: Whole-run request budget
+    needs: [sweep, sweep-webkit, motion]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - name: Fetch every leg's request counts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: budget-*
+          merge-multiple: true
+          path: request-budget
+      - name: Backend request budget, chromium (Q104)
+        # Sums the legs' metered backend requests (e2e/requestMeter.mjs) and
+        # fails over e2e/request-budgets.json. Not on cancel: nothing to judge.
+        if: ${{ !cancelled() }}
+        run: node scripts/e2e/request-budget.mjs --label a11y-prod --dir request-budget/sweep --dir request-budget/motion
+      - name: Backend request budget, webkit (Q104)
+        if: ${{ !cancelled() }}
+        run: node scripts/e2e/request-budget.mjs --label a11y-prod-webkit --dir request-budget/sweep-webkit --dir request-budget/motion
 
   diff:
     # The name is what scripts/release-gate.mjs matches. Runs even when a
@@ -602,7 +758,7 @@ jobs:
 
   notify:
     name: Report nightly result
-    needs: [fixtures, sweep, sweep-webkit, diff]
+    needs: [fixtures, sweep, sweep-webkit, motion, budget, diff]
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -616,6 +772,6 @@ jobs:
       - uses: ./.github/actions/nightly-issue-sync
         with:
           workflow-name: a11y-webkit-prod
-          status: ${{ needs.fixtures.result == 'success' && needs.sweep.result == 'success' && needs.sweep-webkit.result == 'success' && needs.diff.result == 'success' && 'success' || 'failure' }}
+          status: ${{ needs.fixtures.result == 'success' && needs.sweep.result == 'success' && needs.sweep-webkit.result == 'success' && needs.motion.result == 'success' && needs.budget.result == 'success' && needs.diff.result == 'success' && 'success' || 'failure' }}
           run-url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}

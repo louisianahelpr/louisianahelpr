@@ -93,6 +93,7 @@ describe("CancellationDialog shows amounts, never fees", () => {
     expect(t).not.toMatch(/most of the rest/i);
     expect(t).not.toMatch(/Before a Helpr is selected/);
     expect(t).toContain("How strikes work");
+    expect(document.querySelector("[data-cancel-strike-rungs]"), "the strike box itself").not.toBeNull();
     expect(t).toContain("Keep the job");
     expect(t).not.toMatch(FEE_WORDS);
   });
@@ -118,6 +119,7 @@ describe("CancellationDialog shows amounts, never fees", () => {
     expect(screen.queryByText(/ before job · counts as a strike$/)).not.toBeInTheDocument();
     // Q2674: no strike box on a cancel that is no strike (the green line above says so).
     expect(screen.queryByText(/How strikes work/)).not.toBeInTheDocument();
+    expect(document.querySelector("[data-cancel-strike-rungs]")).toBeNull();
     expect(screen.queryByText(/Free cancellation/)).not.toBeInTheDocument();
     expect(shown()).not.toMatch(FEE_WORDS);
   });

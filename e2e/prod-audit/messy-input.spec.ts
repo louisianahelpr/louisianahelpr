@@ -113,30 +113,29 @@ const CREDITS = join("test-results", "messy-input-prod", "credits");
 const SCOPE = (process.env.MESSY_INPUT_SCOPE ?? "").trim();
 
 /**
- * `MESSY_INPUT_LEG=1|2` — which half of this file a prod-audit.yml leg runs
- * (Q889). The whole file takes ~58 minutes on prod, and a job that holds the
- * shared test accounts may hold them for at most an hour
- * (src/test/sharedAccountLockJobsAreShort.test.ts), so it runs as two locked
- * legs: leg 1 is the sweep, the post-job steps and every EVEN explore;
- * leg 2 is the targeted rules, every ODD explore and the coverage check, which reads
- * leg 1's credit files from MESSY_INPUT_PRIOR_CREDITS (the workflow hands them
- * over as an artifact). Unset (every local run, and the vacuity gate) declares
- * everything, exactly as before. A half's tests are not DECLARED in the other
- * leg, so they are neither run nor reported there.
+ * `MESSY_INPUT_LEG=1..4` — which part of this file a prod-audit.yml leg runs
+ * (Q889). A job that holds the shared test accounts may hold them for at most
+ * an hour (src/test/sharedAccountLockJobsAreShort.test.ts), so the file runs as
+ * four locked legs: 1 is the sweep, the post-job steps and the targeted rules;
+ * 2, 3 and 4 are the explores in thirds, and 4 is also the coverage check,
+ * which reads the other three's credit files from MESSY_INPUT_PRIOR_CREDITS
+ * (the workflow hands them over as artifacts, one folder a leg). Unset (every
+ * local run, and the vacuity gate) declares everything. A leg's tests are not
+ * DECLARED in the others, so they are neither run nor reported there.
+ *
+ * Two legs until 2026-12-28: run 52074226040 stopped both at 42 minutes, 66 of
+ * 90 and 35 of 45 tests in. The sweep takes 29 minutes and an explore 35 to 250
+ * seconds, a failure costing about 45 more for the fixtures a new worker rebuilds.
  */
-const MESSY_INPUT_LEGS: Record<"1" | "2", ReadonlySet<string>> = {
-  // The targeted rules (~3.7 test-minutes, 14 tests) moved to leg 2 on
-  // 2026-10-18: leg 1 timed out after test 90 of 100 on runs 39102037116 and
-  // 39030048100 alike (six failures, each a worker restart that rebuilt the
-  // beforeAll fixtures, ~76 s apiece), while leg 2 finished in 29.5 of its 42
-  // minutes on 39030048100. Declared before the coverage check, so their
-  // credits still count.
-  "1": new Set(["sweep", "explore-post-job", "explore-even"]),
-  "2": new Set(["targeted", "explore-odd", "coverage"]),
+const MESSY_INPUT_LEGS: Record<"1" | "2" | "3" | "4", ReadonlySet<string>> = {
+  "1": new Set(["sweep", "explore-post-job", "targeted"]),
+  "2": new Set(["explore-0"]),
+  "3": new Set(["explore-1"]),
+  "4": new Set(["explore-2", "coverage"]),
 };
 const LEG = (process.env.MESSY_INPUT_LEG ?? "").trim();
-if (LEG && LEG !== "1" && LEG !== "2") throw new Error(`MESSY_INPUT_LEG must be 1 or 2, got ${JSON.stringify(LEG)}`);
-const legHas = (part: string) => !LEG || MESSY_INPUT_LEGS[LEG as "1" | "2"].has(part);
+if (LEG && !(LEG in MESSY_INPUT_LEGS)) throw new Error(`MESSY_INPUT_LEG must be 1 to 4, got ${JSON.stringify(LEG)}`);
+const legHas = (part: string) => !LEG || MESSY_INPUT_LEGS[LEG as keyof typeof MESSY_INPUT_LEGS].has(part);
 const SCOPE_RE = SCOPE ? new RegExp(SCOPE) : null;
 const scoped: typeof test = ((...args: Parameters<typeof test>) =>
   !SCOPE_RE || SCOPE_RE.test(String(args[0])) ? test(...args) : test.skip(...args)) as typeof test;
@@ -713,7 +712,7 @@ test.describe("explore dialog-gated forms from real records", () => {
     expect(problems, problems.join("\n")).toEqual([]);
   });
 
-  for (const ex of EXPLORE.filter((_, i) => legHas(i % 2 === 0 ? "explore-even" : "explore-odd"))) {
+  for (const ex of EXPLORE.filter((_, i) => legHas(`explore-${i % 3}`))) {
     scoped(`explore: ${ex.name}`, async ({ browser }, info) => {
       if (ex.livePay) skipWhenUnfundedLive(fx[ex.livePay[0]], livePay[ex.livePay[1]], `explore ${ex.name} opens a funded fixture`);
       const why = ex.needs?.();
@@ -819,7 +818,9 @@ test.describe("explore dialog-gated forms from real records", () => {
         await sweepNewFields(trail);
         // A firewalled call shows the app's own failure copy; that is the
         // firewall, not a defect. Measured from the last LOAD, not this press.
-        const p = await health(page, `${ex.name} › ${trail}`, { layout: true, allow: firewallAllow(), settleMs: 0, baseline });
+        // A press that opens another page draws that page's loading rows first, so it gets the wait a page load gets.
+        // With none, 350 ms into the Inbox's Notifications tab was "still loading" (9 explores, run 52074226040).
+        const p = await health(page, `${ex.name} › ${trail}`, { layout: true, allow: firewallAllow(), baseline });
         if (p.length) {
           // NAME WHAT WAS REFUSED. Without this a firewall-caused screen reads
           // as a production defect in the CI log, which is exactly how seven
@@ -882,15 +883,16 @@ test.describe("explore dialog-gated forms from real records", () => {
 // ---------------------------------------------------------------------------
 
 if (legHas("coverage")) scoped("coverage: every inventory file was swept, explored, or has a stated gap", async () => {
-  // Leg 2 (Q889) also reads leg 1's credit files, handed over by the workflow.
+  // Leg 4 (Q889) also reads legs 1 to 3's credit files, handed over by the workflow in one folder a leg.
   const prior = (process.env.MESSY_INPUT_PRIOR_CREDITS ?? "").trim();
-  if (LEG === "2") {
+  const priorLegs = prior && existsSync(prior) ? readdirSync(prior).map((d) => join(prior, d)) : [];
+  if (LEG === "4") {
     const fetched = (process.env.MESSY_INPUT_PRIOR_FETCH ?? "").trim();
-    expect(fetched === "" || fetched === "success", `fetching leg 1's credit artifact answered "${fetched}"`).toBe(true);
-    expect(prior, "leg 2 needs MESSY_INPUT_PRIOR_CREDITS (leg 1's credit files)").not.toBe("");
-    expect(existsSync(prior) && readdirSync(prior).length > 0, `leg 1's credit files are missing from ${prior}: the coverage check would see only half the sweeps`).toBe(true);
+    expect(fetched === "" || fetched === "success", `fetching the other legs' credit artifacts answered "${fetched}"`).toBe(true);
+    expect(prior, "leg 4 needs MESSY_INPUT_PRIOR_CREDITS (legs 1 to 3's credit files)").not.toBe("");
+    expect(priorLegs.filter((d) => readdirSync(d).length > 0).length, `the credit files of legs 1 to 3 are not all in ${prior}: the coverage check would see only some of the presses`).toBe(3);
   }
-  const dirs = [CREDITS, ...(prior && existsSync(prior) ? [prior] : [])];
+  const dirs = [CREDITS, ...priorLegs];
   const files = dirs.flatMap((d) => readdirSync(d).map((f) => join(d, f)));
   const inventory = inventoryFiles();
   const covered = new Set(FORMS.flatMap((f) => f.covers));

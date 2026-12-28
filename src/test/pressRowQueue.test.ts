@@ -78,15 +78,20 @@ describe("press shards claim rows from one queue (#1582)", () => {
     expect(wave).toContain('export PRESS_QUEUE_DIR="${PRESS_QUEUE_DIR:-test-results/press-queue/$RUN_BASE}"');
 
     const wf = parse(read(".github/workflows/press-every-control.yml"));
-    const steps: Array<{ run?: string; env?: Record<string, string> }> = Object.values(
-      wf.jobs as Record<string, { steps?: Array<{ run?: string; env?: Record<string, string> }> }>,
-    ).flatMap((j) => j.steps ?? []);
-    const waves = steps.filter((s) => /scripts\/audit\/press-wave\.sh/.test(s.run ?? ""));
-    // Inventory floor: the run has more than one wave (else nothing is handed on).
-    expect(waves.length).toBeGreaterThan(1);
-    waves.forEach((s, i) => {
-      expect(s.env?.PRESS_LAST_WAVE, `wave ${i + 1}`).toBe(i === waves.length - 1 ? "1" : "0");
-    });
+    const FULL = "github.event_name == 'workflow_dispatch' && inputs.routes == ''";
+    const jobs = wf.jobs as Record<string, { if?: string; needs?: string[]; steps?: Array<{ run?: string; env?: Record<string, string> }> }>;
+    // A leg runs only when its own waiter did, and the waiter carries the condition.
+    const fullOnlyJob = (j: (typeof jobs)[string]) => String(j.if ?? "").includes("needs.wait-") && [j.needs ?? []].flat().some((n) => String(jobs[n]?.if ?? "").includes(FULL));
+    const waves = Object.values(jobs).flatMap((j) => (j.steps ?? []).filter((s) => /scripts\/audit\/press-wave\.sh/.test(s.run ?? ""))
+      .map((s) => ({ fullOnly: fullOnlyJob(j), last: s.env?.PRESS_LAST_WAVE })));
+    // A night has six legs, a full dispatch every leg: each kind of run ends on its own last wave, and only there.
+    for (const full of [false, true]) {
+      const ran = waves.filter((w) => full || !w.fullOnly);
+      // Inventory floor: the run has more than one wave (else nothing is handed on).
+      expect(ran.length, `full dispatch: ${full}`).toBeGreaterThan(full ? 6 : 1);
+      const last = ran.map((w) => (w.last === `\${{ ${FULL} && '0' || '1' }}` ? (full ? "0" : "1") : w.last));
+      expect(last, `full dispatch: ${full}`).toEqual(ran.map((_, i) => (i === ran.length - 1 ? "1" : "0")));
+    }
   });
 });
 

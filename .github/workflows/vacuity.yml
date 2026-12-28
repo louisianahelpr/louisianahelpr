@@ -212,6 +212,13 @@ jobs:
     # first credentialed full sweep mid-flight, which reports as `cancelled` -
     # and a cancelled run is a hidden red in this repo.
     timeout-minutes: 300
+    # ERR-09: the full set is about 30 hours of runs, so it goes to 12 legs at once (scripts/vacuity/run.mjs UNIT_LEGS),
+    # each about 2.5 hours; one job was cancelled 1,044 of 32,908 mutations in. A push, or --only, is one leg.
+    # Guard: src/test/vacuityUnitLegs.test.ts.
+    strategy:
+      fail-fast: false
+      matrix:
+        leg: ${{ fromJSON((github.event_name == 'schedule' || (inputs.full && inputs.only == '')) && '[1,2,3,4,5,6,7,8,9,10,11,12]' || '[1]') }}
 
     # NO SHARED-ACCOUNT CREDENTIALS HERE (Q551). Until 2026-10-04 this job held
     # the poster/helper secrets so a registered Playwright guard could sign in,
@@ -314,7 +321,7 @@ jobs:
           if [ -n "${ONLY}" ]; then
             npm run vacuity -- --no-e2e --only "${ONLY}"
           elif [ "${{ github.event_name }}" = "schedule" ] || [ "${{ inputs.full }}" = "true" ]; then
-            npm run vacuity:all -- --no-e2e
+            npm run vacuity:all -- --no-e2e --shard ${{ matrix.leg }}/12 --budget-minutes 280
           else
             npm run vacuity -- --no-e2e
           fi
@@ -327,7 +334,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: vacuity-report
+          name: vacuity-report-${{ matrix.leg }}
           path: docs/audit/vacuity-report.json
           if-no-files-found: warn
 

@@ -36,7 +36,7 @@
  * Polish audit 11-27 #117: the dock's count uses the shared 99+ cap (it said "9+" beside "Needs you · 17").
  * @mutate src/components/MobileNav.tsx |   return formatUnreadBadge(n); |   return n > 9 ? "9+" : String(n);
  */
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, afterAll, afterEach } from "vitest";
 // The account's Customize row (useSectionPrefs, Q2199) is data, not what this spec measures: answered locally
 // (no row yet, saves accepted); the device copy and the hook's own rules stay real.
 vi.mock("@/lib/sectionPrefsRow", () => ({
@@ -99,6 +99,8 @@ function renderDock(at = "/home") {
   );
 }
 afterEach(() => { cleanup(); unread.n = 0; todo.jobs = 0; desktop.on = false; });
+// A lazy piece still loading when the file ends failed a whole CI shard with every test green (PR #5396, 2026-12-28).
+afterAll(() => vi.dynamicImportSettled());
 
 describe("1. Home section cards never show a 0 (spec v2 §1.5/§5.5, board 19)", () => {
   it("one line of the NON-zero counts, singular/plural from the real number", () => {

@@ -42,6 +42,7 @@
     "e2e/visual-audit/offCanvas.ts",
     "e2e/a11y-prod/sectionTabScreens.ts",
     "e2e/a11y-prod/abortProdWrites.ts",
+    "e2e/a11y-prod/openJobToSweep.ts",
     "e2e/a11y-prod/readOnlyRpcs.ts",
     "e2e/readRpc.ts",
     "e2e/listedPayment.ts",

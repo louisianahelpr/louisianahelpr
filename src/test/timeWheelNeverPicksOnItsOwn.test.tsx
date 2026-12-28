@@ -100,3 +100,46 @@ describe("AM or PM is the poster's choice (Q1733)", () => {
     expect(value()).toBe("16:00");
   });
 });
+
+/**
+ * 2026-12-27: Post a job hides a finished screen instead of removing it, and a hidden list reads scrollTop 0. The
+ * wheel's late timer read that 0 and set the first row, so 8:50 AM became 8:00 AM (Chromium 390, guest, picked and
+ * then tapped Continue). With the marketplace journey's own slot (today, two hours out) at 1440 the old wheel turned 8:20
+ * into 8:00 in 11 of 12 runs and the last button into "Pick a later start to continue"; the fixed one in 0 of 12. That
+ * is where the Chromium leg of e2e-journeys stopped ("the submit button never became Review your post").
+ * @mutate src/components/TimePickerWheel.tsx |     const seenTop = el.scrollTop;\n    if (debounceRef.current) clearTimeout(debounceRef.current);\n    debounceRef.current = setTimeout(() => {\n      const idx = Math.round(seenTop / ITEM_HEIGHT); |     if (debounceRef.current) clearTimeout(debounceRef.current);\n    debounceRef.current = setTimeout(() => {\n      const idx = Math.round(el.scrollTop / ITEM_HEIGHT);
+ * @mutate src/components/TimePickerWheel.tsx |     touched.current = false;\n    lastEmitted.current = v; |     lastEmitted.current = v;
+ */
+describe("Continue tapped while a wheel is still settling keeps the picked time", () => {
+  beforeAll(() => { Element.prototype.scrollTo = () => {}; });
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+  const settle = () => act(() => { vi.advanceTimersByTime(300); });
+  const pickEightFifty = () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByRole("option", { name: "8" }));
+    fireEvent.click(screen.getByRole("radio", { name: "AM" }));
+    fireEvent.pointerDown(list("Minute"));
+    fireEvent.click(screen.getByRole("option", { name: "50" }));
+    expect(value()).toBe("08:50");
+  };
+
+  it("a tap's own glide to its row is not a second pick, wherever the glide is when the screen is hidden", () => {
+    pickEightFifty();
+    list("Minute").scrollTop = 4 * 44; // gliding past "20"
+    fireEvent.scroll(list("Minute"));
+    list("Minute").scrollTop = 0; // hidden: the browser reads 0
+    settle();
+    expect(value()).toBe("08:50");
+  });
+
+  it("a flick commits the row last seen, not the 0 a hidden list reads", () => {
+    pickEightFifty();
+    fireEvent.pointerDown(list("Minute"));
+    list("Minute").scrollTop = 7 * 44;
+    fireEvent.scroll(list("Minute"));
+    list("Minute").scrollTop = 0;
+    settle();
+    expect(value()).toBe("08:35");
+  });
+});

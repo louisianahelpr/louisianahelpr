@@ -3,6 +3,9 @@ import { describe, it, expect, vi } from "vitest";
 import { fireEvent, render, waitFor } from "@testing-library/react";
 
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
+// The page settling loads the layer too, a second or so later, so inside the wait below it did the touch's work and the
+// touch could do nothing. It never settles here.
+vi.mock("@/lib/routePrefetch", async (orig) => ({ ...(await orig<typeof import("@/lib/routePrefetch")>()), whenPageSettled: vi.fn() }));
 // The card's content: a node with identity and local state, standing in for JobCard's image and expand state.
 vi.mock("./JobCard", async () => {
   const { useState } = await import("react");

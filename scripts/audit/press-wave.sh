@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# One WAVE of press-every-control: the given shards (of 12) side by side on this
+# One WAVE of press-every-control: the given shards (of 36) side by side on this
 # runner, each in its own output and request-meter directory, prefixed logs.
 #
 # Why two shards per job: each press LEG job (press-every-control.yml, legs
-# 1-6) holds the job-level `prod-lifecycle-shared-accounts` lock for its own
+# 1-18) holds the job-level `prod-lifecycle-shared-accounts` lock for its own
 # two shards only, under an hour (src/test/sharedAccountLockJobsAreShort.test.ts),
 # with its own snapshot before and restore + sweep after (Q272), so other
 # suites can take the accounts between legs. Two at a time is the Q317 load
@@ -36,7 +36,7 @@ export PRESS_WAVE_WIDTH="$#"
 pids=()
 for n in "$@"; do
   (
-    export SHARD="$n/12"
+    export SHARD="$n/36"
     export RUN_ID="$RUN_BASE-$n"
     export OUT="test-results/press-every-control/shard-$n"
     export REQUEST_BUDGET_DIR="request-budget/shard-$n"

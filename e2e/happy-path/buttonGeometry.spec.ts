@@ -67,6 +67,36 @@ test.describe("detectButtonGeometry — sibling mismatch", () => {
     expect(r.siblingMismatch).toEqual([]);
   });
 
+  /**
+   * Settings list rows, each piece where WebKit drew it at 375 on 2026-12-27: title 12.5px down, hint lines at 35.8 and
+   * 54.6, and the 16px chevron centred, so at 34.3 beside a two-line row's first hint line but at 24.9, between title and
+   * hint, in a one-line row.
+   */
+  const settingsRow = (title: string, hints: string[], height: number) => {
+    const at = (top: number, text: string) => `<span style="position:absolute;left:16px;top:${top}px;line-height:15.8px;white-space:nowrap">${text}</span>`;
+    return `<button style="position:relative;display:block;width:343px;height:${height}px;border-radius:0">
+      ${at(12.5, title)}${hints.map((h, i) => at(35.8 + i * 18.8, h)).join("")}
+      <svg style="position:absolute;right:16px;top:${(height - 16) / 2}px" width="16" height="16"><path d="M6 3l5 5-5 5"/></svg></button>`;
+  };
+  const settingsList = (top: number, ...rows: string[]) => `<div class="stack" style="width:343px;gap:0;padding-top:${top}px">${rows.join("")}</div>`;
+
+  test("an icon is not a line of text: a one-line hint under a two-line hint is content (Settings)", async ({ page }) => {
+    // Padding, not margin: a small margin collapses into the body's own and moves nothing.
+    for (let top = 0; top < 4; top += 0.5) {
+      const r = await run(page, settingsList(top,
+        settingsRow("Getting paid", ["Where your earnings go. Bank account", "and payout history."], 84.7),
+        settingsRow("Account standing", ["See any warnings on your account"], 65.8)));
+      expect(r.siblingMismatch, `rows ${top}px down`).toEqual([]);
+    }
+  });
+
+  test("two such rows with the SAME text lines and unequal heights are still a defect", async ({ page }) => {
+    const r = await run(page, settingsList(0,
+      settingsRow("Account standing", ["See any warnings on your account"], 65.8),
+      settingsRow("Gift cards", ["Send one, or use one"], 84.7)));
+    expect(r.siblingMismatch).toHaveLength(1);
+  });
+
   test("a same-row pair still has to match even when text wraps (admin stat tiles)", async ({ page }) => {
     const r = await run(page, `<div class="row" style="align-items:flex-start">
       <button style="width:140px;height:151px;white-space:normal">1 New Users (last 7d) +0% vs prior</button>

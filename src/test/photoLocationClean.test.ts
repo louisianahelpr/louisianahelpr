@@ -50,6 +50,7 @@ describe("scan and clean", () => {
   });
 
   it("counts per bucket, and finds only the ones that name a place", async () => {
+    expect(GPS.length).toBeGreaterThan(1000);
     const r = await scanFiles({ files, download: io.download });
     expect(r.byBucket).toEqual({
       avatars: { public: true, files: 2, checked: 2, withLocation: 1, unreadable: 0 },

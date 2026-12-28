@@ -3,7 +3,7 @@
  *
  * Owner, 2026-09-23 (docs/OPEN.md Q52): "nothing is a false positive or going
  * green if it's not truly green." A skipped test reports green. On 2026-09-23
- * the nightly prod-audit skipped 17 tests (e.g. the double-apply race in
+ * prod-audit skipped 17 tests (e.g. the double-apply race in
  * e2e/prod-audit/interruptions.spec.ts) because a prod fixture was missing,
  * and the run was green.
  *

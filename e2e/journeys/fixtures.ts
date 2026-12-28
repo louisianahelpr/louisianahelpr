@@ -401,6 +401,8 @@ export async function newUserContext(
     });
   }
   if (opts.rotation?.network === "slow") {
+    // The request meter leaves these pages more room in a minute (e2e/requestMeter.mjs HELD CONTEXTS).
+    (ctx as unknown as { __requestMeterHeld?: boolean }).__requestMeterHeld = true;
     // 3-8s on every backend call, deterministic per URL so a re-run is the same run.
     await ctx.route(`${SUPABASE_URL}/**`, async (route) => {
       const u = route.request().url();

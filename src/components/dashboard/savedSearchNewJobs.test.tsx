@@ -21,9 +21,11 @@ import { NewSinceContext } from "./newSinceContext";
 import type { JobCardProps } from "./jobCardProps";
 import { useDashboardFilters } from "@/hooks/useDashboardFilters";
 import { ensureLangLoaded, setLang } from "@/lib/i18n/language";
+import { resultsPath, type SavedSearch } from "@/lib/savedSearches";
 
 const LAST_LOOK = "2026-10-30T12:00:00.000Z";
 const job = (over: Record<string, unknown>) => ({ id: "j1", customer_id: "poster", created_at: "2026-10-30T13:00:00.000Z", date_needed: null, ...over }) as unknown as JobCardProps["job"];
+const search = (over: Partial<SavedSearch>) => ({ id: "s1", section: "jobs", query: "lawn", category: null, min_budget: null, max_budget: null, radius_miles: null, created_at: "2026-10-01T00:00:00.000Z", last_seen_at: null, ...over }) as unknown as SavedSearch;
 const badge = (over: Record<string, unknown>, since: number | null = Date.parse(LAST_LOOK)) =>
   render(
     <NewSinceContext.Provider value={{ since, viewerId: "me" }}>
@@ -34,6 +36,14 @@ const badge = (over: Record<string, unknown>, since: number | null = Date.parse(
 afterEach(() => { act(() => setLang("en")); });
 
 describe("JOB-037: the jobs a saved search's \"N new\" counted say New", () => {
+  // The rest of this file opens Browse at an address it wrote itself; this is the address the saved search really gives.
+  it("a saved Jobs search opens Browse with the last look on it, or the day it was saved before a first look", () => {
+    const since = (s: SavedSearch) => new URL(resultsPath(s), "https://x.test").searchParams.get("new");
+    expect(resultsPath(search({}))).toMatch(/^\/jobs\?tab=browse&q=lawn/);
+    expect(since(search({ last_seen_at: LAST_LOOK }))).toBe(LAST_LOOK);
+    expect(since(search({}))).toBe("2026-10-01T00:00:00.000Z");
+  });
+
   it("a job posted after the last look, and only that one", () => {
     expect(badge({})).toBe("New");
     expect(badge({ created_at: "2026-10-30T11:00:00.000Z" })).toBe("");

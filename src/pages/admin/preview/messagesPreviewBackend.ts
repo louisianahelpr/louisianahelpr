@@ -52,6 +52,8 @@ const ACTION_ANSWERS: Record<string, unknown> = { block_user_and_settle: { settl
  * and not said, because nothing was pressed to cause them (audit 1102e: "this would update notifications").
  */
 const QUIET_WRITES = new Set(["PATCH notifications", "PATCH messages"]);
+/** The same for an order chat's own read mark, which is an RPC. */
+const QUIET_RPCS = new Set(["declutter_mark_talk_read"]);
 
 const OWN_ROW_TABLES = new Set(["profiles", "user_roles"]);
 // features_open_to_everyone: which sections are open to every member (the phone dock's section tabs read it since
@@ -126,6 +128,10 @@ function createMessagesPreviewFetch(o: MessagesPreviewFetchOptions): { fetch: ty
       if (PASS_THROUGH_RPC.has(name)) {
         note("passed");
         return o.realFetch(input, init);
+      }
+      if (QUIET_RPCS.has(name)) {
+        note("blocked");
+        return json(null);
       }
       if (Object.prototype.hasOwnProperty.call(ACTION_ANSWERS, name)) {
         note("blocked");

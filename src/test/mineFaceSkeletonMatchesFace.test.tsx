@@ -16,6 +16,7 @@
 // @mutate src/components/ui/skeletons/ApplicationCardSkeleton.tsx | <Skeleton className={`${B.button} h-11`} /> | <Skeleton className={`${B.button} h-14`} />
 // @mutate src/components/ui/skeletons/ApplicationCardSkeleton.tsx | <FaceLine type={B.title} width="60%" className="md:hidden" /> | {null}
 // @mutate src/components/ui/skeletons/ApplicationCardSkeleton.tsx |         {tracker && ( |         {false && (
+// @mutate src/components/ui/skeletons/ApplicationCardSkeleton.tsx | <span>{"\u00a0"}<span className="block md:hidden">{"\u00a0"}</span></span> | <span>{"\u00a0"}</span>
 // @mutate src/components/ui/skeletons/ApplicationCardSkeleton.tsx |   status: "font-sans text-ds-13 font-semibold", |   status: "font-sans text-ds-15 font-semibold",
 // @mutate src/components/ui/skeletons/ApplicationCardSkeleton.tsx |   metaLine: "h-7", |   metaLine: "h-4",
 // @mutate src/components/job-card/ActivityBucketGroups.tsx | <InlineTextButton onClick={() => toggle(b)} className="text-ds-13 | <button type="button" onClick={() => toggle(b)} className="text-ds-13
@@ -46,7 +47,9 @@ const tokens = (s: string) => s.split(/\s+/).filter(Boolean);
 const carried = (src: string, box: string) => classStrings(src).some((c) => tokens(box).every((t) => tokens(c).includes(t)));
 
 /** The measured real card at 375 (mocked harness and prod): with the 8-step bar, and a pending application's card without it. */
-const REAL_PHONE_PX = { bar: 197, noBar: 166, barAddress: 209 };
+// Re-measured 2026-12-28 in the mocked app at 375: 211-212 with the bar (46px: the step words wrap to two lines on a
+// phone), 222 with the street address too, 163 without a bar. It was 197 / 209 / 166 while a step word took one line.
+const REAL_PHONE_PX = { bar: 211, noBar: 166, barAddress: 223 };
 /** The press-to-map button's floor (index.css: every button is min-height 44px), which sets the meta line's height. */
 const BUTTON_FLOOR_PX = 44;
 /** JobCardShell's liquid-glass frame: a 1px border top and bottom. */
@@ -77,6 +80,15 @@ const pad = (box: string, side: "y" | "t" | "b") => {
 const height = (box: string) => tokens(box).map((t) => SPACING(t, "h")).find((v) => v !== null) ?? 0;
 const marginTop = (box: string) => tokens(box).map((t) => SPACING(t, "mt")).find((v) => v !== null) ?? 0;
 
+/** How many lines of step word the bones hold on a phone, read off the rendered skeleton. */
+const stepWordLines = () => {
+  const { container, unmount } = render(<MineFaceSkeleton />);
+  const word = container.querySelector(`[class="${MINE_FACE_BOXES.stepWord}"]`)!;
+  const n = 1 + word.querySelectorAll('[class="block md:hidden"]').length;
+  unmount();
+  return n;
+};
+
 /** The phone height MINE_FACE_BOXES reserve: frame padding, the face (thumb vs two title lines + date), the status
  *  line under it, the bar, the button. The same stack MineJobFace draws in its phone order. */
 function reservedPhonePx(bar: boolean, buttonBox: string, address = false) {
@@ -86,7 +98,7 @@ function reservedPhonePx(bar: boolean, buttonBox: string, address = false) {
   // `space-y-1` puts 4px between the meta line and the status line.
   const meta = address ? height(B.metaLine) + 4 : 0;
   const under = pad(B.under, "t") + meta + fontLine(B.status);
-  const progress = bar ? pad(B.progress, "t") + height(B.seg) + marginTop(B.stepWord) + fontLine(B.stepWord) : 0;
+  const progress = bar ? pad(B.progress, "t") + height(B.seg) + marginTop(B.stepWord) + stepWordLines() * fontLine(B.stepWord) : 0;
   const button = marginTop(B.button) + height(buttonBox);
   return pad(B.frame, "y") + face + under + progress + button + SHELL_BORDER_PX;
 }

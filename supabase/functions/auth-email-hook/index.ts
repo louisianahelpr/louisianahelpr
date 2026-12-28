@@ -8,6 +8,9 @@ import { MagicLinkEmail } from '../_shared/email-templates/magic-link.tsx'
 import { RecoveryEmail } from '../_shared/email-templates/recovery.tsx'
 import { EmailChangeEmail } from '../_shared/email-templates/email-change.tsx'
 import { ReauthenticationEmail } from '../_shared/email-templates/reauthentication.tsx'
+import { EmailChangeNotMadeEmail } from '../_shared/email-templates/email-changed.tsx'
+import { isEmailChange, planEmailChange } from '../_shared/emailChange.ts'
+import { isTestRecipient } from '../_shared/testRecipient.ts'
 import { getAppUrl } from '../_shared/appUrl.ts'
 import { FROM_DEFAULT, SENDER_DOMAIN, SUPPORT_EMAIL } from '../_shared/resend.ts'
 import { postSlackOpsAlert } from '../_shared/slack-alerts.ts'
@@ -197,8 +200,10 @@ async function handleWebhook(req: Request, startedAt: number): Promise<Response>
   //   { user: { id, email, ... }, email_data: { token, token_hash, redirect_to, email_action_type, ... } }
   const user = payload?.user
   const emailData = payload?.email_data
-  if (!user?.email || !emailData?.email_action_type) {
-    console.error('Webhook payload missing user.email or email_data.email_action_type', { payload })
+  // A login made with Apple, Google or a phone can have no email of its own; adding its first one is an email change.
+  if (!(user?.email || (user && isEmailChange(String(emailData?.email_action_type)))) || !emailData?.email_action_type) {
+    // Names of the fields only: the payload holds one-time tokens (SEQ-01).
+    console.error('Webhook payload missing user.email or email_data.email_action_type', { user: Object.keys(user ?? {}), emailData: Object.keys(emailData ?? {}) })
     await alertAuthEmail('payload shape', 'warning', 'Auth sent a payload with no user.email or email_action_type; that email was not sent.')
     return new Response(JSON.stringify({ error: 'Invalid webhook payload shape' }), {
       status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
@@ -256,8 +261,63 @@ async function handleWebhook(req: Request, startedAt: number): Promise<Response>
   )
 }
 
+/**
+ * SEQ-02: each email-change link goes to the address it belongs to (_shared/emailChange.ts), never to user.email by
+ * default, and a member's change needs the tap from BOTH addresses. When Supabase made no link for the current address
+ * the change is refused: the member is told on screen (Auth passes the refusal on) and in their own mailbox.
+ */
 // deno-lint-ignore no-explicit-any
 async function deliver(user: any, emailData: any, emailType: string, EmailTemplate: React.ComponentType<any>): Promise<Response> {
+  if (!isEmailChange(emailType)) return deliverTo(user, emailData, emailType, EmailTemplate, user.email)
+  const plan = planEmailChange(user, emailData)
+  if (plan.kind === 'refuse') {
+    console.error('[auth-email-hook] email change refused: no link for the current address (Secure email change is off)')
+    await noticeToCurrentAddress(user, emailData)
+    await alertAuthEmail('secure email change off', 'critical', 'A member asked to change their email and was refused: Supabase sent no link for their current address, so one tap from a mistyped address would have signed a stranger in. Turn on the Secure email change setting in the Supabase dashboard, Authentication, Sign In / Providers, Email. Email changes stay refused until then.')
+    return emailChangeRefused('Email change refused')
+  }
+  if (plan.kind === 'invalid') {
+    console.error('[auth-email-hook] email change without a new address or its token; nothing sent')
+    await alertAuthEmail('email change payload', 'critical', 'Auth asked for an email-change email but named no new address, or no link for it. Nothing was sent: the only other address is the old one.')
+    return emailChangeRefused('Invalid email change payload')
+  }
+  // The new address first. A failure is returned as it is: Auth then tells the member the change did not go through.
+  for (const { to, tokenHash } of plan.sends) {
+    const res = await deliverTo(user, { ...emailData, token_hash: tokenHash }, emailType, EmailTemplate, to,
+      to === user.email ? 'email_change_current' : emailType)
+    if (!res.ok) return res
+  }
+  return new Response(
+    JSON.stringify({ success: true, queued: true }),
+    { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+  )
+}
+
+const emailChangeRefused = (error: string): Response => new Response(JSON.stringify({ error }), {
+  status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+})
+
+/** "Someone asked, and nothing changed." It carries no link that could finish a change. Never throws. */
+// deno-lint-ignore no-explicit-any
+async function noticeToCurrentAddress(user: any, emailData: any): Promise<void> {
+  try {
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL')!,
+      (Deno.env.get('SECRET_KEY') ?? Deno.env.get('SUPABASE_SERVICE_ROLE_KEY'))!
+    )
+    // Q840: a test or seed account's old address is never mailed.
+    if (await isTestRecipient(supabase, user.email)) return
+    const res = await deliverTo(user, { new_email: emailData.new_email }, 'email_change_not_made', EmailChangeNotMadeEmail, user.email)
+    if (!res.ok) throw new Error(`queue answered ${res.status}`)
+  } catch (e) {
+    console.error('[auth-email-hook] notice to the current address failed', { message: caughtMessage(e) })
+    await alertAuthEmail('email change notice failed', 'critical', `An email change was refused, but the notice to the current address failed (${caughtMessage(e)}).`)
+  }
+}
+
+/** Render one email and queue it to one address. `subjectType`: the current address is asked, not told it is new. */
+// deno-lint-ignore no-explicit-any
+async function deliverTo(user: any, emailData: any, emailType: string, EmailTemplate: React.ComponentType<any>, to: string, subjectType = emailType): Promise<Response> {
   // Build the verification URL Supabase expects users to follow. Per docs,
   // the format is: <site_url>/auth/v1/verify?token=<token_hash>&type=<type>&redirect_to=<redirect_to>
   // We build it on our domain so links are branded.
@@ -327,10 +387,11 @@ async function deliver(user: any, emailData: any, emailType: string, EmailTempla
     lang,
     siteName: SITE_NAME,
     siteUrl: getAppUrl(),
-    recipient: user.email,
+    recipient: to,
     confirmationUrl,
     token: emailData.token,
     email: user.email,
+    oldEmail: user.email, // EmailChangeNotMadeEmail's name for it
     newEmail: user.new_email || emailData.new_email,
   }
 
@@ -352,7 +413,7 @@ async function deliver(user: any, emailData: any, emailType: string, EmailTempla
   const { error: pendingLogError } = await supabase.from('email_send_log').insert({
     message_id: messageId,
     template_name: emailType,
-    recipient_email: user.email,
+    recipient_email: to,
     status: 'pending',
   })
 
@@ -360,12 +421,12 @@ async function deliver(user: any, emailData: any, emailType: string, EmailTempla
     queue_name: 'auth_emails',
     payload: {
       message_id: messageId,
-      to: user.email,
+      to,
       from: FROM_DEFAULT,
       sender_domain: SENDER_DOMAIN,
       // FTU-0566: a reply reaches the support inbox, not noreply@.
       reply_to: SUPPORT_EMAIL,
-      subject: authEmailSubject(emailType, lang),
+      subject: authEmailSubject(subjectType, lang),
       html,
       text,
       purpose: 'transactional',
@@ -385,7 +446,7 @@ async function deliver(user: any, emailData: any, emailType: string, EmailTempla
     const { error: failedLogError } = await supabase.from('email_send_log').insert({
       message_id: messageId,
       template_name: emailType,
-      recipient_email: user.email,
+      recipient_email: to,
       status: 'failed',
       error_message: 'Failed to enqueue email',
     })
@@ -398,7 +459,7 @@ async function deliver(user: any, emailData: any, emailType: string, EmailTempla
     })
   }
 
-  console.log('Auth email enqueued', { emailType, email: user.email })
+  console.log('Auth email enqueued', { emailType })
   // Q258: someone is waiting on this email; drain now instead of on the next 5-minute cron tick.
   kickEmailQueue(`auth:${emailType}`)
 

@@ -16,7 +16,7 @@
  * @mutate src/components/landing/homeShell.ts |   dropJobsShell(doc);\n |\n
  * @mutate index.html | var page = { "/home": "home", "/jobs": "jobs", | var page = { "/home": "home",
  * @mutate src/index.css | [data-lh-app-shell="jobs"] #lh-jobs-shell {\n  display: block; | [data-lh-app-shell="jobs"] #lh-jobs-shell {\n  display: none;
- * @mutate src/main.tsx | if (document.documentElement.getAttribute("data-lh-app-shell") !== "jobs") document.getElementById("lh-jobs-shell")?.remove(); |
+ * @mutate src/main.tsx | for (const page of ["home", "jobs", "messages", "declutter"]) { | for (const page of ["home", "x", "messages", "declutter"]) {
  * @mutate scripts/inline-shell-css.mjs |   { id: "lh-jobs-shell", | //{ id: "lh-jobs-shell",
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -115,7 +115,8 @@ describe("a signed-in phone's /jobs paints the Jobs section's own skeleton from 
 
   it("main.tsx drops it when not shown; JobsSection takes it away once mounted, and the app off /jobs and on error cards", () => {
     const main = blankComments(readFileSync(join(ROOT, "src/main.tsx"), "utf8"));
-    expect(main).toContain('if (document.documentElement.getAttribute("data-lh-app-shell") !== "jobs") document.getElementById("lh-jobs-shell")?.remove();');
+    expect(main).toContain('for (const page of ["home", "jobs", "messages", "declutter"]) {');
+    expect(main).toContain('if (document.documentElement.getAttribute("data-lh-app-shell") !== page) document.getElementById(`lh-${page}-shell`)?.remove();');
     const section = blankComments(readFileSync(join(ROOT, "src/pages/jobs/JobsSection.tsx"), "utf8"));
     expect(section).toContain("useEffect(() => removeShellOncePainted(JOBS_SHELL_ID), []);");
     const leaves = blankComments(readFileSync(join(ROOT, "src/components/landing/HomeShellLeaves.tsx"), "utf8"));

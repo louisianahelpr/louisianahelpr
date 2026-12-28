@@ -8,10 +8,12 @@ import { backgroundImport } from "@/lib/chunkReload";
 // PostHog is dynamically imported to keep posthog-js out of the initial
 // bundle. identifyUser() runs after sign-in so the lazy import latency
 // is invisible to the user.
-async function identifyInPostHog(userId: string, props: Record<string, unknown>) {
+//
+// SEQ-07: the id and whether the email is confirmed, never the address (OBS-002, as main.tsx says).
+async function identifyInPostHog(userId: string, emailVerified: boolean) {
   try {
     const { identifyUser } = await backgroundImport(() => import("@/lib/posthog"), "posthog");
-    identifyUser(userId, props);
+    identifyUser(userId, { email_verified: emailVerified });
   } catch {
     /* analytics must never break auth */
   }
@@ -53,10 +55,7 @@ export const useLoginTracking = () => {
         tracked.current = true;
 
         // Identify user in PostHog so funnels stitch sessions to people
-        void identifyInPostHog(session.user.id, {
-          email: session.user.email,
-          email_verified: !!session.user.email_confirmed_at,
-        });
+        void identifyInPostHog(session.user.id, !!session.user.email_confirmed_at);
 
         // Funnel: fire EmailVerified once per user (the moment they first sign in
         // with a confirmed email). Persisted in safeStorage so we don't re-fire

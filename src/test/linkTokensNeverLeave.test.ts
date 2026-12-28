@@ -9,7 +9,9 @@
  * token going to 9 services and in the Referer of every request; after it, to none).
  *
  * @mutate src/main.tsx | cleanLandingAddress(); | void cleanLandingAddress;
- * @mutate src/lib/linkSecrets.ts |   if (clean !== address) window.history.replaceState(window.history.state, "", clean); |   void clean;
+ * @mutate src/lib/restInsert.ts | redactInviteToken(JSON.stringify(rowsFor(asUser))); | JSON.stringify(rowsFor(asUser));
+ * @mutate src/lib/authSignOut.ts |   forgetHeldLinks(); | 
+ * @mutate src/lib/linkSecrets.ts |     if (clean !== address) window.history.replaceState(window.history.state, "", clean); |     void clean;
  * @mutate src/lib/linkSecrets.ts |   gift: ["claim"], |   gift: ["claimx"],
  * @mutate src/lib/linkSecrets.ts |     params.set("redirect", clean!); |     void 0;
  * @mutate src/lib/deepLinkRouter.ts | navigate(holdLinkSecrets(internal)); | navigate(internal);
@@ -25,6 +27,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
 import { walkSource } from "./helpers/walkSource";
+import { postRows } from "@/lib/restInsert";
 import { cleanLandingAddress, forgetHeldLinks, heldLinkSecret, holdLinkSecrets, reloadLinkSecretsForTests, spendLinkSecret } from "@/lib/linkSecrets";
 import { bareAddress, carriesSecretToken } from "@/lib/redactInviteToken";
 import { redactInviteProps } from "@/lib/posthog";
@@ -142,6 +145,32 @@ describe("a link's token leaves the address bar before anything can read it", ()
     const router = blankComments(readFileSync("src/lib/deepLinkRouter.ts", "utf8"));
     expect(router.match(/navigate\(/g)?.length).toBe(1);
     expect(router).toContain("navigate(holdLinkSecrets(internal))");
+  });
+});
+
+describe("our own tables and this device keep no token either", () => {
+  it("every row sent to error_logs or analytics_events is redacted, whichever column holds it", async () => {
+    const sent: string[] = [];
+    vi.stubGlobal("fetch", async (_u: string, init: RequestInit) => { sent.push(String(init.body)); return new Response(null, { status: 201 }); });
+    try {
+      const rows = [{ message: `at "/rentals/invite/${TOKEN}"`, tags: { route: `/rentals/invite/${TOKEN}`, screen: `/gift-guides/secret-santa/abcdef0123/${TOKEN}` }, properties: { path: `/reset-password?token_hash=${TOKEN}`, note: 'he said "hi" \\ bye' } }];
+      expect(await postRows("error_logs", ["message", "tags", "properties"], () => rows, { waitForSession: false })).toBe(201);
+      expect(sent).toHaveLength(1);
+      expect(sent[0]).not.toContain(TOKEN);
+      expect(JSON.parse(sent[0])[0]).toMatchObject({ tags: { route: "/rentals/invite/[redacted]", screen: "/gift-guides/secret-santa/abcdef0123/[redacted]" }, properties: { note: 'he said "hi" \\ bye' } });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+  it("sign-out is what forgets them", () => {
+    expect(blankComments(readFileSync("src/lib/authSignOut.ts", "utf8"))).toMatch(/clearPlannerDevice\(\);\s*forgetHeldLinks\(\);/);
+  });
+  it("the server's patterns are the app's", () => {
+    const sql = readFileSync("supabase/migrations/20261228065000_no_link_tokens_in_our_logs.sql", "utf8");
+    const src = readFileSync("src/lib/redactInviteToken.ts", "utf8");
+    const param = /const SECRET_PARAM = \/(.*)\/gi;/.exec(src)![1].replace(/'/g, "''");
+    expect(sql).toContain(`'${param}'`);
+    expect(sql.match(/CREATE TRIGGER zz_redact_links BEFORE INSERT ON public\.(?:error_logs|analytics_events)/g)).toHaveLength(2);
   });
 });
 

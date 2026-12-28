@@ -27,6 +27,8 @@ export const AUTH_EMAIL_SUBJECTS: Record<EmailLang, Record<string, string>> = {
     email_change: 'Confirm your new email for Louisiana Helpr',
     email_change_current: 'Louisiana Helpr: email change requested',
     email_change_new: 'Confirm your new email for Louisiana Helpr',
+    // SEQ-02: to the current address, when a change was asked for and refused.
+    email_change_not_made: 'Louisiana Helpr: your email was not changed',
     reauthentication: 'Your confirmation code',
   },
   es: {
@@ -37,6 +39,7 @@ export const AUTH_EMAIL_SUBJECTS: Record<EmailLang, Record<string, string>> = {
     email_change: 'Confirme su nuevo correo de Louisiana Helpr',
     email_change_current: 'Louisiana Helpr: se pidió un cambio de correo',
     email_change_new: 'Confirme su nuevo correo de Louisiana Helpr',
+    email_change_not_made: 'Louisiana Helpr: su correo no se cambió',
     reauthentication: 'Su código de confirmación',
   },
 }
@@ -138,6 +141,7 @@ export const REAUTH_WORDS = {
 
 export const EMAIL_CHANGE_WORDS = {
   en: {
+    add: 'Tap below to use this email with your Louisiana Helpr account:',
     preheader: 'Confirm your email change on Louisiana Helpr',
     heading: 'Confirm your email change',
     from: 'You requested to change your email from',
@@ -147,6 +151,7 @@ export const EMAIL_CHANGE_WORDS = {
     reset: 'reset my password',
   },
   es: {
+    add: 'Toque abajo para usar este correo con su cuenta de Louisiana Helpr:',
     preheader: 'Confirme el cambio de correo en Louisiana Helpr',
     heading: 'Confirme el cambio de correo',
     from: 'Pidió cambiar su correo de',
@@ -154,6 +159,32 @@ export const EMAIL_CHANGE_WORDS = {
     button: 'Confirmar el cambio',
     notYou: '¿No lo pidió? No lo confirme y restablezca su contraseña para que nadie más pueda entrar:',
     reset: 'restablecer mi contraseña',
+  },
+} as const
+
+/** SEQ-02: someone asked to change the login email, and it stayed as it was. */
+export const EMAIL_CHANGE_NOT_MADE_WORDS = {
+  en: {
+    preheader: 'Someone asked to change your login email. Nothing changed.',
+    heading: 'Your email was not changed',
+    asked: 'Someone signed in to your account asked to change your login email from',
+    to: 'to',
+    kept: "We didn't make the change. You still sign in with this email.",
+    you: 'Was this you? Sorry about that. Our team has been told. Please try again in a day or two.',
+    notYou: 'Was this not you? Reset your password now so no one else can sign in.',
+    button: "This wasn't me: reset my password",
+    questions: 'Questions? Write to us at',
+  },
+  es: {
+    preheader: 'Alguien pidió cambiar su correo de acceso. Nada cambió.',
+    heading: 'Su correo no se cambió',
+    asked: 'Alguien que entró a su cuenta pidió cambiar su correo de acceso de',
+    to: 'a',
+    kept: 'No hicimos el cambio. Usted sigue entrando con este correo.',
+    you: '¿Fue usted? Lo sentimos. Ya avisamos a nuestro equipo. Inténtelo de nuevo en uno o dos días.',
+    notYou: '¿No fue usted? Restablezca su contraseña ahora para que nadie más pueda entrar.',
+    button: 'No fui yo: restablecer mi contraseña',
+    questions: '¿Preguntas? Escríbanos a',
   },
 } as const
 

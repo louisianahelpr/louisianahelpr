@@ -19,7 +19,8 @@ import { getAppUrl } from '../appUrl.ts'
 
 interface EmailChangeEmailProps {
   siteName: string
-  email: string
+  /** The address being left; none when this is the login's first one. */
+  email?: string | null
   newEmail: string
   confirmationUrl: string
   /** F260q: the recipient's language; English when omitted. */
@@ -39,11 +40,15 @@ export const EmailChangeEmail = ({
       {/* Owner's message review 11-09, F159: sentence case. */}
       <Heading className="e-h1" style={h1}>{w.heading}</Heading>
       <Text className="e-text" style={text}>
-        {w.from}{' '}
-        <Link href={`mailto:${email}`} className="e-accent" style={linkStyle}>
-          {email}
-        </Link>{' '}
-        {w.to}{' '}
+        {email ? (
+          <>
+            {w.from}{' '}
+            <Link href={`mailto:${email}`} className="e-accent" style={linkStyle}>
+              {email}
+            </Link>{' '}
+            {w.to}
+          </>
+        ) : w.add}{' '}
         <Link href={`mailto:${newEmail}`} className="e-accent" style={linkStyle}>
           {newEmail}
         </Link>

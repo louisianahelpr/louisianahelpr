@@ -115,6 +115,9 @@ function countBare(win: PixelWindow, path: string): void {
   });
   const fbp = /(?:^|;\s*)_fbp=([\w.-]+)/.exec(win.document.cookie)?.[1];
   if (fbp) q.set("fbp", fbp);
+  // An ad click whose address also holds a parameter of ours: Meta's click id in the shape its script gives it.
+  const click = new URLSearchParams(win.location.search).get("fbclid");
+  if (click) q.set("fbc", `fb.1.${Date.now()}.${click}`);
   new Image().src = `https://www.facebook.com/tr?${q.toString()}`;
 }
 

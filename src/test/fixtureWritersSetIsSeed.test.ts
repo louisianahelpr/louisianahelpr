@@ -68,6 +68,8 @@ const NOT_PROD_WRITERS: Record<string, RegExp> = {
   // Declutter slice 3 proofs: the SQL it hands out starts by CREATING auth.users,
   // which fails on any real Supabase database before a single row is written.
   "scripts/declutter/slice3Harness.mjs": /CREATE TABLE auth\.users \(id uuid PRIMARY KEY\);/,
+  // The weekly restore drill: its one sign-up runs on the restored copy and is rolled back.
+  "scripts/db-restore-drill.sh": /\*fncmgoasalhdgfwzhsqa\*\|\*supabase\.co\*\|\*pooler\.supabase\*\)/,
 };
 
 // ── migrations (newest state) ──────────────────────────────────────────────

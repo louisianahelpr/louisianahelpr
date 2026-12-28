@@ -755,6 +755,8 @@ export const EXEMPT: Record<string, { reason: string; stripped?: true }> = {
   "feature_switch_members.user_id": { reason: "platform enrolment on a testers switch (owner 2026-10-28), service role only; holds no member's data" },
   "store_review_accounts.user_id": { reason: "App Store review account marker (lead 2026-11-01), service role only; holds no member's data" },
   "apple_sign_in_tokens.user_id": { reason: "Q1791 (lead 2026-10-30): the Apple refresh token kept only so account deletion can call Apple /auth/revoke (App Store Review 5.1.1(v)), service role only; an Apple-issued credential, not member-entered data, and the row goes with the account (ON DELETE CASCADE)" },
+  "analytics_erasures.user_id": { reason: "SEQ-08 (20261228064000): the to-do list of deleted accounts PostHog must still erase; written as the login is deleted, so nobody it names can sign in to export, service role only" },
+  "stripe_email_updates.user_id": { reason: "SEQ-06 (20261228060000): a to-do row, the member id and a time, kept for minutes until Stripe has the confirmed new address; no address in it, service role only" },
   "stripe_customers.user_id": { reason: "one wallet (20261018090700): the member's Stripe Customer id per Stripe mode, service role only; a Stripe internal handle, not member-entered data, stripped from the export like declutter_buyer_cards.stripe_customer_id (the member's saved cards are exported via declutter_buyer_cards)" },
   // Q1575: a seen/unseen flag over a back-out the person was ALSO told by an
   // in-app notification and email (notifications are exported); no content of its own.

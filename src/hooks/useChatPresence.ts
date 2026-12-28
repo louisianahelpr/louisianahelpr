@@ -36,7 +36,9 @@ export function useChatPresence({ channelName, userId, otherUserId }: ChatPresen
         // presenceState() is called from inside this channel's own handler —
         // at which point the subscription object does not exist yet.
         const ch = supabase.channel(name, {
-          config: { presence: { key: userId } },
+          // SEQ-11: private, so the database decides who may join (only the two people in the chat). A public room lets
+          // in anyone who knows its name.
+          config: { private: true, presence: { key: userId } },
         });
         return ch
           .on("presence", { event: "sync" }, () => {

@@ -64,13 +64,18 @@ const DeliveryRow = ({ s, adminEmail }: { s: SponsorEmailSignup; adminEmail: str
   return <Detail label={label}>{line}</Detail>
 }
 
+/**
+ * SEQ-10 (security audit 12-27): none of the words typed into the form are in this email. Anyone can type any address
+ * there, and it used to mail that stranger up to 1,000 characters of the typist's own text from Louisiana Helpr. The
+ * admin email below has every word.
+ */
 export const SponsorConfirmationEmail = ({ s, adminEmail }: { s: SponsorEmailSignup; adminEmail: string }) => (
   <BaseLayout
     preheader={s.nextYear ? "Thanks! We'll reach out before next December's giveaways" : `We got your 25 Days sign-up: ${s.daysLabel}. We'll confirm your day.`}
     footer={
       <TransactionalFooter>
-        You're getting this because {s.brandName} signed up to sponsor a day of the 25 Days of Louisiana Giveaways
-        on louisianahelpr.com. Questions? Just reply, or email {adminEmail}.
+        You're getting this because this address was used to sign up as a sponsor of the 25 Days of Louisiana Giveaways
+        on louisianahelpr.com. Wasn't you? Ignore it, or email {adminEmail} and we'll take it off.
       </TransactionalFooter>
     }
   >
@@ -78,15 +83,17 @@ export const SponsorConfirmationEmail = ({ s, adminEmail }: { s: SponsorEmailSig
     <Heading className="e-h1" style={{ ...h1, fontFamily: 'Georgia, "Times New Roman", serif', color: XMAS.green }}>{s.nextYear ? 'Thanks!' : "You're in! 🎉"}</Heading>
     {/* FTU-1481: warm and thankful first (owner 12-02), not a receipt. */}
     <Text className="e-text" style={textStyle}>
-      Hi {s.contactName}, thank you so much for giving to Louisiana families this Christmas! It truly means a lot to
-      us, and we're so happy to have {s.brandName} in the 25 Days of Louisiana Giveaways.
+      Hi there, thank you so much for giving to Louisiana families this Christmas! It truly means a lot to us, and
+      we're so happy to have you in the 25 Days of Louisiana Giveaways.
     </Text>
     <Section style={{ width: '100%', margin: '0 0 16px' }}>
       {/* FTU-1096 (owner 11-17: a day is not final until we confirm it): the email says "asked for", like the page's "requested". */}
       {s.nextYear ? null : <Detail label="Day(s) you asked for">{s.daysLabel}</Detail>}
-      <Detail label="Your prize">{s.prizeDescription}</Detail>
       <DeliveryRow s={s} adminEmail={adminEmail} />
     </Section>
+    <Text className="e-text" style={textStyle}>
+      We saved everything you told us about your prize. Want to change something? Just reply.
+    </Text>
     <Heading as="h2" className="e-h1" style={{ ...h1, fontSize: '18px' }}>What happens next</Heading>
     <Text className="e-text" style={textStyle}>
       {/* FTU-1480 / FTU-1481: two short sentences; the day is shared by several brands, so it's "that day's post". */}

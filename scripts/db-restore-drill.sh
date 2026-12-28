@@ -184,6 +184,34 @@ else
   : > "$OUT/spol.err"
   FAIL=1
 fi
+# STEP 6 — our triggers on Supabase's own tables and the realtime policies
+# (platform-objects.sql, SEQ-05 2026-12-28; schema.sql is `public` only). After
+# the data, so no trigger runs on a restored row. Without them a new sign-up
+# gets no profile and a banned person can come back. Local venue only: the drill
+# starts Supabase without its realtime service, which is what creates
+# realtime.messages, so a stand-in table takes the policies.
+EXPECT_PLAT=0
+if [ -s "$DIR/platform-objects.sql" ]; then
+  EXPECT_PLAT=$( { grep -cE '^CREATE (TRIGGER|POLICY) ' "$DIR/platform-objects.sql" || [ $? -eq 1 ]; } )
+  PSQL=(psql "${TARGET/postgres:postgres@/supabase_admin:postgres@}" -X -q -v ON_ERROR_STOP=0)
+  step venue-rt <<'SQL'
+CREATE SCHEMA IF NOT EXISTS realtime;
+CREATE TABLE IF NOT EXISTS realtime.messages (topic text, extension text, payload jsonb, event text, private boolean);
+ALTER TABLE realtime.messages ENABLE ROW LEVEL SECURITY;
+DO $$ BEGIN
+  IF to_regprocedure('realtime.topic()') IS NULL THEN
+    CREATE FUNCTION realtime.topic() RETURNS text LANGUAGE sql STABLE AS $f$ SELECT nullif(current_setting('realtime.topic', true), '')::text $f$;
+  END IF;
+END $$;
+SQL
+  step plat -f "$DIR/platform-objects.sql"
+  PSQL=("${PSQL_TARGET_SAVED[@]}")
+else
+  echo "::error::backup has no platform-objects.sql — after a restore new sign-ups would get no profile and banned people could rejoin"
+  : > "$OUT/plat.err"
+  : > "$OUT/venue-rt.err"
+  FAIL=1
+fi
 T1=$(date +%s)
 RESTORE_SECS=$((T1 - T0))
 echo "restore wall time: ${RESTORE_SECS}s"
@@ -195,7 +223,7 @@ echo "restore wall time: ${RESTORE_SECS}s"
 # this exists to notice.
 : > "$OUT/errors-unexpected.txt"
 : > "$OUT/errors-known.txt"
-for f in roles acl schema pgmq evt venue data cron spol; do
+for f in roles acl schema pgmq evt venue data cron spol venue-rt plat; do
   # grep exits 1 on no match, which is a legitimate "no errors".
   { grep -E '(ERROR|FATAL):' "$OUT/$f.err" || [ $? -eq 1 ]; } | while IFS= read -r line; do
     matched=""
@@ -296,6 +324,29 @@ SPOL=$(gap "select count(*) from pg_policies where schemaname='storage'")
 echo "storage policies in the backup: $EXPECT_SPOL; on the restored copy: $SPOL"
 if [ "$SPOL" = "n/a" ] || [ "$SPOL" -lt "$EXPECT_SPOL" ] || [ "$EXPECT_SPOL" -eq 0 ]; then
   echo "::error::storage RLS policies did not restore ($SPOL of $EXPECT_SPOL) — private buckets would be unreadable"
+  FAIL=1
+fi
+
+PLAT=$(gap "select (select count(*) from pg_trigger t join pg_class c on c.oid=t.tgrelid join pg_namespace n on n.oid=c.relnamespace join pg_proc p on p.oid=t.tgfoid where not t.tgisinternal and p.pronamespace='public'::regnamespace and n.nspname in ('auth','storage','realtime')) + (select count(*) from pg_policies where schemaname='realtime')")
+echo "our triggers and realtime policies in the backup: $EXPECT_PLAT; on the restored copy: $PLAT"
+if [ "$PLAT" = "n/a" ] || [ "$PLAT" -ne "$EXPECT_PLAT" ] || [ "$EXPECT_PLAT" -lt 12 ]; then
+  echo "::error::our triggers on auth/storage and the realtime policies did not all restore ($PLAT of $EXPECT_PLAT; at least 12 expected)"
+  FAIL=1
+fi
+# The point of them: a sign-up on the restored copy gets a profile. Rolled back.
+# seed-policy: not prod — the throwaway local Postgres this drill restores into (a hosted address is refused above)
+SIGNUP=$(psql "${TARGET/postgres:postgres@/supabase_admin:postgres@}" -X -q -At -v ON_ERROR_STOP=1 2> "$OUT/signup.err" <<'SQL' || echo "n/a"
+BEGIN;
+INSERT INTO auth.users (instance_id, id, aud, role, email, raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
+VALUES ('00000000-0000-0000-0000-000000000000', '00000000-0000-4000-8000-00000000d911', 'authenticated', 'authenticated',
+        'restore-drill@example.com', '{"provider":"email"}', '{"full_name":"Restore Drill"}', now(), now());
+SELECT count(*) FROM public.profiles WHERE user_id = '00000000-0000-4000-8000-00000000d911';
+ROLLBACK;
+SQL
+)
+echo "profiles made by a test sign-up on the restored copy: $SIGNUP"
+if [ "$SIGNUP" != "1" ]; then
+  echo "::error::a sign-up on the restored copy got no profile: $(tail -n 2 "$OUT/signup.err" | tr '\n' ' ')"
   FAIL=1
 fi
 

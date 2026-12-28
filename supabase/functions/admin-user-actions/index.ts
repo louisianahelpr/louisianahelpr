@@ -754,11 +754,11 @@ serve(async (req) => {
       const { html, text } = await renderEmail(
         React.createElement(AdminActionEmail, {
           // F162/F159/F188 (owner's message review 11-09): "Tap" like every other email, sentence-case button.
-          preheader: 'Our team sent you a password reset link. It expires in 1 hour.',
+          preheader: 'Our team sent you a password reset link. It works once, for a short time.',
           title: 'Reset your password',
           greetingName,
           paragraphs: [
-            'Our team sent you a password reset link. Tap the button below to choose a new password. This link expires in 1 hour.',
+            'Our team sent you a password reset link. Tap the button below to choose a new password. The link works once, and only for a short time.',
             // F471 (audit 11-10): what to do when the email was not expected.
             'Didn\'t expect this? Reply and tell us. Your password stays the same until you choose a new one.',
           ],

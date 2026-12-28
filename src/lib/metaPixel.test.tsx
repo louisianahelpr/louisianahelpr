@@ -349,6 +349,16 @@ describe("Meta Pixel: never our own query", () => {
     expect(new URL(sent[1]).searchParams.get("dl")).toBe(`${HERE}/profile`);
   });
 
+  it("an ad click with a parameter of ours still tells Meta which click it was, and nothing else", () => {
+    go("/signup?ref=ABC123&fbclid=IwAR0abc");
+    runIdle();
+    expect(fbScripts()).toHaveLength(0);
+    const q = new URL(sent[0]).searchParams;
+    expect(q.get("fbc")).toMatch(/^fb\.1\.\d{13}\.IwAR0abc$/);
+    expect(q.get("dl")).toBe(`${HERE}/signup`);
+    expect(sent[0]).not.toContain("ABC123");
+  });
+
   it("a query that appears while fbevents.js loads is not sent either", () => {
     go("/gift-guides");
     runIdle();

@@ -10,71 +10,41 @@ import { MessageText } from "./MessageText";
 import { ReadReceipt } from "@/components/ChatPresence";
 import { useLongPress } from "@/hooks/useLongPress";
 import { hapticMedium } from "@/lib/haptics";
+import { chatPhoto, locationMapUrl } from "@/lib/chatSpecialMessages";
 import type { Conversation, Message } from "./types";
 import { REVEAL_WIDTH } from "./chatView/useTimestampReveal";
 import { REFUSAL_BUBBLE_LABEL } from "@/lib/messageSendRefusal";
 import { chatBubbleShape, chatBubbleStyle } from "./chatView/chatBubbleLook";
 
 /**
- * Message `content` is attacker-controlled free text, and both the photo and
- * location branches inject a URL from it straight into an `href`/`src`. React
- * does NOT strip `javascript:`/`data:` from runtime-computed URL props, so an
- * unvalidated href is a stored-XSS vector (tap "View location on map" runs the
- * sender's script in the recipient's authed session). Only render as an active
- * link/image when the URL is a real `https:` URL; legit senders always are
- * (location → `https://maps.google.com/…`, photos → Supabase storage https).
+ * Message `content` is free text its sender chose, so a link or a picture is only ever drawn for the app's own two
+ * special messages (src/lib/chatSpecialMessages.ts, SEQ-04). Everything else is text.
  */
-const isSafeHttpsUrl = (raw: string): boolean => {
-  try {
-    return new URL(raw).protocol === "https:";
-  } catch {
-    return false;
-  }
-};
-
 const renderMessageContent = (
   content: string,
   onImageClick: (url: string) => void,
 ) => {
-  // Photo message
-  if (content.startsWith("📷 ")) {
-    const parts = content.slice(2).trim().split("\n");
-    const url = parts[0].trim();
-    const caption = parts.slice(1).join("\n").trim();
-    // Untrusted scheme → never emit an <img src>; fall back to inert text.
-    if (!isSafeHttpsUrl(url)) return <p>{content}</p>;
+  const photo = chatPhoto(content);
+  if (photo) {
     return (
       <div className="space-y-1">
         <img
           loading="lazy"
           decoding="async"
-          src={url}
+          src={photo.url}
           alt={t("msg.sharedPhoto")}
           className="max-w-full max-h-64 object-contain rounded-ds-sm cursor-pointer hover:opacity-90 transition-opacity"
-          onClick={() => onImageClick(url)}
+          onClick={() => onImageClick(photo.url)}
         />
-        {caption && <p>{caption}</p>}
+        {photo.caption && <p>{photo.caption}</p>}
       </div>
     );
   }
-  // Location message
-  if (content.startsWith("📍 Location:")) {
-    const rest = content.replace("📍 Location: ", "").trim();
-    // Since docs/OPEN.md queue #1 residual (2026-09-15) RichMessageInput
-    // sends bare "lat,lng" — never a URL in the stored content, so a
-    // 3-digit-integer longitude's digit tail can no longer line up with the
-    // phone rule (LOCATION_SHARE_PATTERN, contactLeakRules.ts). The Maps
-    // link is built HERE, from two regex-validated numbers, which is safer
-    // than trusting a URL out of attacker-controlled content ever was.
-    // Older rows still carry the pre-fix "https://maps.google.com/?q=…"
-    // shape — rendered exactly as before.
-    const coords = rest.match(/^(-?[0-9]{1,3}\.[0-9]{1,6}),(-?[0-9]{1,3}\.[0-9]{1,6})$/);
-    const url = coords ? `https://maps.google.com/?q=${coords[1]},${coords[2]}` : rest;
-    // Untrusted scheme → never emit an <a href>; fall back to inert text.
-    if (!isSafeHttpsUrl(url)) return <p>{content}</p>;
+  const map = locationMapUrl(content);
+  if (map) {
     return (
       <a
-        href={url}
+        href={map}
         target="_blank"
         rel="noopener noreferrer"
         className="flex items-center gap-1.5 underline hover:no-underline tap-44"

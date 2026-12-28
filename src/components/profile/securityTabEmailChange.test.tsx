@@ -3,7 +3,7 @@
  * <same address> to confirm your new address."; after a real change only that toast said so, and once it went the row
  * kept the old address with nothing saying a change was waiting; the button read "Confirm Change" (Title Case).
  * Now: the same address (any case) is refused under the field ("That's already your email.") and nothing is sent;
- * the row says "Waiting for you to confirm <new address>." from the moment of the send, and on a later visit from
+ * the row says "To switch to <new address>, tap the link we sent to both emails, new and current." from the moment of the send, and on a later visit from
  * Supabase's own `new_email` on the auth user (the tab's one auth read, no second round trip); "Confirm change".
  *
  * @mutate src/components/profile/SecurityTab.tsx |     if (email && trimmed.toLowerCase() === email.trim().toLowerCase()) { |     if (email && trimmed === "never-the-same") {
@@ -129,7 +129,7 @@ describe("change email: the same address is refused, a waiting change is said on
     expect(screen.getByRole("button", { name: "Confirm change" })).toBeDisabled();
     fireEvent.change(field, { target: { value: "new@example.com" } });
     expect(screen.getByRole("button", { name: "Confirm change" })).toBeEnabled();
-    expect(document.querySelector("[data-email-help]")?.textContent).toBe("We'll email a link to the new address. Your email changes when you tap it.");
+    expect(document.querySelector("[data-email-help]")?.textContent).toBe("We'll email a link to your new address and your current one. Your email changes once you tap both.");
   });
 
   it("refuses the address already on the account (any case), under the field, and sends nothing", async () => {
@@ -145,14 +145,14 @@ describe("change email: the same address is refused, a waiting change is said on
     expect(document.querySelector("[data-email-waiting]")).toBeNull();
     await typeAndConfirm("new@example.com");
     await waitFor(() => expect(updateUser).toHaveBeenCalledTimes(1));
-    expect(await screen.findByText("Waiting for you to confirm new@example.com.")).toBeTruthy();
+    expect(await screen.findByText("To switch to new@example.com, tap the link we sent to both emails, new and current.")).toBeTruthy();
     expect(screen.getByText("helper@example.com")).toBeTruthy();
   });
 
   it("a change still waiting from before (Supabase's new_email) is said on the row, from the tab's one auth read", async () => {
     USER.new_email = "later@example.com";
     renderTab();
-    expect(await screen.findByText("Waiting for you to confirm later@example.com.")).toBeTruthy();
+    expect(await screen.findByText("To switch to later@example.com, tap the link we sent to both emails, new and current.")).toBeTruthy();
     await new Promise((r) => setTimeout(r, 30));
     expect(userReads).toBe(1);
   });

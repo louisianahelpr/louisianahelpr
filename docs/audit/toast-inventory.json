@@ -6552,7 +6552,7 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 114,
+      "line": 115,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6562,7 +6562,7 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 207,
+      "line": 208,
       "kind": "toast",
       "title": {
         "form": "template",
@@ -6590,7 +6590,7 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 215,
+      "line": 216,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6600,7 +6600,7 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 217,
+      "line": 218,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -6610,7 +6610,7 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 274,
+      "line": 286,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -6620,7 +6620,7 @@
     },
     {
       "file": "src/components/auth/SocialAuthButtons.tsx",
-      "line": 278,
+      "line": 290,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17033,7 +17033,7 @@
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
-        "text": "t(\"sec.checkInbox\", { email: waitingFor })",
+        "text": "t(email ? \"sec.checkInbox\" : \"sec.checkInboxFirst\", { email: waitingFor })",
         "from": "src/lib/i18n/language.ts",
         "branches": [
           {
@@ -17193,11 +17193,11 @@
     },
     {
       "file": "src/components/profile/SecurityTab.tsx",
-      "line": 154,
+      "line": 143,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
-        "text": "t(\"sec.checkInbox\", { email: trimmed })",
+        "text": "t(email ? \"sec.checkInbox\" : \"sec.checkInboxFirst\", { email: trimmed })",
         "from": "src/lib/i18n/language.ts",
         "branches": [
           {
@@ -26865,7 +26865,7 @@
     },
     {
       "file": "src/pages/messages/Messages.tsx",
-      "line": 350,
+      "line": 346,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -26919,7 +26919,7 @@
     },
     {
       "file": "src/pages/messages/Messages.tsx",
-      "line": 390,
+      "line": 386,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -26946,7 +26946,7 @@
     },
     {
       "file": "src/pages/messages/Messages.tsx",
-      "line": 400,
+      "line": 396,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

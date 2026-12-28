@@ -26,6 +26,7 @@ import { h1, text as textStyle } from './styles.ts'
 import { BaseLayout, BrandButton, TransactionalFooter } from './components.tsx'
 import { SUPPORT_EMAIL } from '../resend.ts'
 import { getAppUrl } from '../appUrl.ts'
+import { EMAIL_CHANGE_NOT_MADE_WORDS, wordsFor, type EmailLang } from './authEmailWords.ts'
 
 export interface EmailChangedProps {
   /** The address being notified — the current/previous login email. */
@@ -145,3 +146,33 @@ export const SelfEmailChangeNoticeEmail = ({ oldEmail, newEmail }: EmailChangedP
     <BrandButton href={`${getAppUrl()}/forgot-password`} label="This wasn't me: reset my password" widthPx={300} />
   </BaseLayout>
 )
+
+/** SEQ-02: auth-email-hook refused a change (no link existed for this address). No link here can finish one. */
+export const EmailChangeNotMadeEmail = ({ oldEmail, newEmail, lang }: EmailChangedProps & { lang?: EmailLang }) => {
+  const w = wordsFor(EMAIL_CHANGE_NOT_MADE_WORDS, lang)
+  return (
+    <BaseLayout
+      lang={lang}
+      preheader={w.preheader}
+      footer={
+        <TransactionalFooter>
+          {w.questions} <SupportAddress />.
+        </TransactionalFooter>
+      }
+    >
+      <Heading className="e-h1" style={h1}>
+        {w.heading}
+      </Heading>
+      <Text className="e-text" style={textStyle}>
+        {w.asked} <strong>{oldEmail}</strong> {w.to} <strong>{newEmail}</strong>. {w.kept}
+      </Text>
+      <Text className="e-text" style={textStyle}>
+        {w.you}
+      </Text>
+      <Text className="e-text" style={textStyle}>
+        {w.notYou}
+      </Text>
+      <BrandButton href={`${getAppUrl()}/forgot-password`} label={w.button} widthPx={300} />
+    </BaseLayout>
+  )
+}

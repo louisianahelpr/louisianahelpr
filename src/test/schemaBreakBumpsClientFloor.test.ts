@@ -202,6 +202,8 @@ describe("a migration that narrows authenticated privileges raises client_compat
       "Q2305: authenticated keeps SELECT and DELETE on user_roles, the only two the client runs (grep 2026-10-21: useCurrentUser, AdminExport, AdminAnalytics, useHealthData, AdminSettings .select; AdminSettings .delete); INSERT, UPDATE, TRUNCATE, REFERENCES and TRIGGER were never used by any client (granting admin is admin-user-actions as service_role)",
     "20261217110540_crew_roster_update_revoked_and_arrival_needs_on_the_way.sql":
       "JOB-526: revokes UPDATE on group_job_helpers only; every client call on the table is a .select (grep of src/ on origin/main outside tests and types.ts, 2026-12-17: GroupJobHelpers, useViewerIsJobParty, useJobDetailData, DealCard, useActivityData, useCrewSlot, useProfileTabData, HelperPhotoAsk, HomeHistory, useLifecycleHandlers, useAdminUserSummaries, useJobPage); crew writes go through SECURITY DEFINER RPCs",
+    "20261228063000_profiles_new_columns_start_closed.sql":
+      "SEQ-12: members lose UPDATE on one column of profiles, identity_sha256, which no client names (grep of src/ outside tests and types.ts, 2026-12-28: no hits); the other 94 stay granted, proved by src/test/pglite/audit1227Security.pglite.mjs. The REVOKE sits inside sync_profiles_update_grants(), as before",
     "20261103014109_crew_share_held_reason.sql":
       "Q2440: table SELECT on crew_cancellation_fee_shares becomes a column SELECT on the same 12 columns; no client selects this table (grep of src/ outside tests and types.ts, 2026-11-03: only a comment in src/lib/crewNobodyLeft.ts)",
   };

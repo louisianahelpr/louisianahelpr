@@ -147,6 +147,13 @@ export function identifyUser(userId: string, props: Record<string, unknown> = {}
   }
   try {
     posthog.identify(userId, props);
+    // SEQ-07: until 2026-12-28 the address went along with the id. Take it off the profile PostHog already has, once on
+    // each device (here, so it loads with PostHog and not with every page).
+    const done = `helpr_posthog_email_gone_${userId}`;
+    if (!localStorage.getItem(done)) {
+      posthog.unsetPersonProperties("email");
+      localStorage.setItem(done, "1");
+    }
   } catch { /* ignore */ }
 }
 

@@ -1,5 +1,5 @@
 /**
- * AUD31-70 (Account leftovers): an address change waits for the member to confirm it from the new inbox. Supabase
+ * AUD31-70 (Account leftovers): an address change waits for the member to confirm it from both inboxes. Supabase
  * keeps that address on the auth user as `new_email` until then; the Security tab's email row says so (the tab's own
  * auth read, same query key as the two-step card: no extra round trip). `sentTo` covers the moment between a send and
  * that read coming back. Moved out of SecurityTab.tsx to keep it under the 600-line component limit.
@@ -34,7 +34,7 @@ export function usePendingEmail(sentTo: string | null): string | null {
 export const EMAIL_RESEND_COOLDOWN_MS = 60_000;
 
 /**
- * "Waiting for you to confirm <new>." under the current address, while a different address waits.
+ * "To switch to <new>, tap the link we sent to both emails" under the current address, while a different address waits.
  * FTU-0623 / FTU-1425: a "Send again" link under it repeats the change request for the same address (the card's
  * Change link already covers a different one), then rests for EMAIL_RESEND_COOLDOWN_MS.
  */
@@ -57,12 +57,12 @@ export function EmailWaitingLine({ waitingFor, email }: { waitingFor: string | n
       return;
     }
     setResting(true);
-    confirmConsequential(t("sec.checkInbox", { email: waitingFor }));
+    confirmConsequential(t(email ? "sec.checkInbox" : "sec.checkInboxFirst", { email: waitingFor }));
   };
   return (
     <>
       <p data-email-waiting="" className="text-ds-11 font-sans mt-0.5 [overflow-wrap:anywhere]" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-        {t("sec.waiting", { email: waitingFor })}
+        {t(email ? "sec.waiting" : "sec.waitingFirst", { email: waitingFor })}
       </p>
       <Button
         size="sm"

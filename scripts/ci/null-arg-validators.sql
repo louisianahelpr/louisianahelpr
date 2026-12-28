@@ -38,6 +38,7 @@ CREATE TEMP TABLE q140_out (fn text, shape text, detail text) ON COMMIT DROP;
 
 CREATE TEMP TABLE q140_class (fn text PRIMARY KEY, kind text NOT NULL, why text NOT NULL) ON COMMIT DROP;
 INSERT INTO q140_class (fn, kind, why) VALUES
+  ('is_fake_special_message',       'deny',     'chat text (20261228061000): TRUE refuses a message posing as the app''s own place or photo message; NULL text (an attachment alone) is not one'),
   ('can_message_in_job',            'allow',    'may this sender post in this job'),
   ('can_read_job_access_notes',     'allow',    'may the caller read this job''s access and parking notes (Q1461)'),
   ('can_read_job_detail_change',    'allow',    'may the caller read this detail-change request and its answers (Q1254)'),

@@ -10,6 +10,7 @@ const captureExceptionMock = vi.fn();
 const identifyMock = vi.fn();
 const resetMock = vi.fn();
 const debugMock = vi.fn();
+const unsetMock = vi.fn();
 
 vi.mock("posthog-js", () => ({
   default: {
@@ -19,6 +20,7 @@ vi.mock("posthog-js", () => ({
     identify: (...args: unknown[]) => identifyMock(...args),
     reset: (...args: unknown[]) => resetMock(...args),
     debug: (...args: unknown[]) => debugMock(...args),
+    unsetPersonProperties: (...args: unknown[]) => unsetMock(...args),
   },
 }));
 
@@ -43,6 +45,8 @@ beforeEach(() => {
   identifyMock.mockReset();
   resetMock.mockReset();
   debugMock.mockReset();
+  unsetMock.mockReset();
+  localStorage.clear();
 });
 
 async function loadFresh() {
@@ -191,5 +195,19 @@ describe("initPostHog skips robots and local dev pages (Q2112)", () => {
     const { initPostHog } = await loadFresh();
     initPostHog();
     expect(initMock).not.toHaveBeenCalled();
+  });
+});
+
+describe("SEQ-07: the address PostHog was given until 2026-12-28", () => {
+  // @mutate src/lib/posthog.ts |       posthog.unsetPersonProperties("email"); |
+  it("is taken off the member's profile once on each device", async () => {
+    const { initPostHog, identifyUser } = await loadFresh();
+    initPostHog();
+    identifyUser("u1");
+    identifyUser("u1", { email_verified: true });
+    expect(unsetMock.mock.calls).toEqual([["email"]]);
+    identifyUser("u2");
+    expect(unsetMock).toHaveBeenCalledTimes(2);
+    expect(identifyMock).toHaveBeenCalledTimes(3);
   });
 });

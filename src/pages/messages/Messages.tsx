@@ -11,6 +11,7 @@ import { DeleteMessageConfirm } from "./DeleteMessageConfirm";
 import { toast } from "sonner";
 import ReportDialog from "@/components/ReportDialog";
 import { useChatPresence } from "@/hooks/useChatPresence";
+import { chatRoomName } from "./chatRoomName";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { withInbox } from "@/components/inbox/withInbox";
@@ -209,12 +210,7 @@ const Messages = () => {
 
   // Chat presence
   const { isOtherOnline, isOtherTyping, broadcastTyping } = useChatPresence({
-    // A team thread is one room whichever staff member has it open (review #6).
-    channelName: !activeConvo
-      ? "none"
-      : activeConvo.teamThread
-        ? `chat-${activeConvo.jobId}`
-        : `chat-${activeConvo.jobId}-${[userId, activeConvo.otherUserId].sort().join("-")}`,
+    channelName: chatRoomName(activeConvo, userId),
     userId: userId || "",
     otherUserId: activeConvo?.otherUserId || "",
   });

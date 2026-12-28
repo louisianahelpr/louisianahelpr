@@ -165,9 +165,9 @@ const CLASSIFIED: Record<string, string> = {
   // openableDocumentUrl (https or a blob: of a raster data: image); downloadUrl only adds a query parameter.
   "components/documents/DocumentViewer.tsx::url": STORAGE_SIGNED + ", or openableDocumentUrl() output (documentsOpenInApp.test.tsx)",
   "lib/rentals/rentReceipt.ts::url": OBJECT_URL + " (the rent receipt text, revoked after 1 s)",
-  "components/messages/MessageBubble.tsx::url": "isSafeHttpsUrl(url) (new URL(url).protocol === 'https:') returns inert text first",
   // --- app-built URLs, no stored value in the scheme position ---
   "components/job-card/JobCardMetaRow.tsx::mapHref": MAPS,
+  "components/messages/MessageBubble.tsx::map": "locationMapUrl (lib/chatSpecialMessages.ts): https://maps.google.com/?q= and two numbers read by regex, never the message's own address (SEQ-04)",
   // Q2425: a fixed https://maps.apple.com/?ll=<number>,<number>&q=<encodeURIComponent(name)> for an admin-curated public spot.
   "components/declutter/DeclutterMeetup.tsx::meetupMapUrl(m)": "meetupMapUrl(): a fixed https://maps.apple.com prefix + Number() coordinates + encodeURIComponent(spot name)",
   "components/declutter/DeclutterRefundReturn.tsx::meetupMapUrl({ spot_lat: r.return_lat, spot_lng: r.return_lng, spot_name: r.return_address })": "meetupMapUrl(): a fixed https://maps.apple.com prefix + Number() coordinates + encodeURIComponent(return address) (returns, Q2486)",

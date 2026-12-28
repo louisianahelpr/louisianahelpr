@@ -16,7 +16,7 @@
 // @mutate src/content/sponsorPage.ts | we send you their name and shipping address within 24 hours of picking the winner | we send you their name and shipping address within 3 days of picking the winner
 // @mutate supabase/functions/_shared/email-templates/sponsor-25days.tsx |       <DeliveryRow s={s} adminEmail={adminEmail} /> |       <Detail label="Ship your prize to">Louisiana Helpr, 314 Lynn Street, Delcambre, LA 70528</Detail>
 // @mutate supabase/functions/_shared/sponsorSignup.ts |     // Not given: stays null (sponsor_signups.prize_value is nullable since 20261110171648). |     errors.prizeValue = "required";
-// @mutate supabase/functions/_shared/email-templates/sponsor-25days.tsx |       <Detail label="Your prize">{s.prizeDescription}</Detail> |       <Detail label="Your prize">{s.prizeDescription} (about ${s.prizeValue})</Detail>
+// @mutate supabase/functions/_shared/email-templates/sponsor-25days.tsx |       We saved everything you told us about your prize. |       We saved everything you told us about your prize ({s.prizeDescription}).
 // @mutate supabase/functions/_shared/email-templates/sponsor-25days.tsx |       {s.prizeValue != null ? <Detail label="Prize value">${s.prizeValue}</Detail> : null} |       <Detail label="Prize value">${s.prizeValue}</Detail>
 // @mutate src/pages/admin/sponsors/AdminSponsorsPage.tsx | (v == null ? "—" : `$${v}`) | `$${v}`
 /**
@@ -271,10 +271,15 @@ describe("no prize value question (owner 11-10: \"I don't like asking the approx
     expect("prizeValue" in EMPTY_SIGNUP).toBe(false);
     expect(JSON.stringify(sponsorPage)).not.toMatch(/prize value|dollar amount/i);
   });
-  it("the confirmation email names the prize without a value; the admin email shows one only when given", () => {
+  it("the confirmation email repeats nothing typed into the form; the admin email shows one only when given", () => {
     const src = fs.readFileSync(path.resolve(__dirname, "../../supabase/functions/_shared/email-templates/sponsor-25days.tsx"), "utf8");
     const conf = src.slice(src.indexOf("export const SponsorConfirmationEmail"), src.indexOf("export const SponsorAdminEmail"));
-    expect(conf).toContain('<Detail label="Your prize">{s.prizeDescription}</Detail>');
+    // SEQ-10: anyone can type any address into the form, so the email it sends holds none of the words typed there.
+    // @mutate supabase/functions/_shared/email-templates/sponsor-25days.tsx |       Hi there, thank you |       Hi {s.contactName}, thank you
+    const used = [...conf.matchAll(/\bs\.(\w+)/g)].map((m) => m[1]);
+    expect(used.length).toBeGreaterThan(3);
+    expect([...new Set(used)].sort()).toEqual(["daysLabel", "nextYear"]);
+    expect(conf).toContain("We saved everything you told us about your prize.");
     expect(conf).not.toContain("prizeValue");
     const adm = src.slice(src.indexOf("export const SponsorAdminEmail"));
     expect(adm).toMatch(/\{s\.prizeValue != null \? <Detail label="Prize value">/);

@@ -730,6 +730,17 @@ export default defineConfig(({ mode, command }) => ({
               networkTimeoutSeconds: 3,
               expiration: { maxEntries: 10, maxAgeSeconds: 60 * 60 * 24 },
               cacheableResponse: { statuses: [0, 200] },
+              // SEQ-01: the key is the page's path alone. By default it is the whole address, so a reset, claim or
+              // unsubscribe token (or, for the two links that keep theirs in the path, that path) sat on the device for
+              // a day. Workbox writes this function into sw.js as text: it may use nothing from outside itself.
+              plugins: [
+                {
+                  cacheKeyWillBeUsed: async ({ request }: { request: Request }) => {
+                    const url = new URL(request.url);
+                    return url.origin + url.pathname.replace(/^(\/(?:rentals\/invite|gift-guides\/secret-santa))\/.*/, "$1/link");
+                  },
+                },
+              ],
               // Last resort when BOTH the network and the html-pages cache
               // miss — a first visit while offline, or an evicted entry.
               // Previously that fell through to the browser's own error page,

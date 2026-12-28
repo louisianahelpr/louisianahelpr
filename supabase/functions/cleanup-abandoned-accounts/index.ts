@@ -36,6 +36,7 @@ import {
   type LandlordIdOrphanClient,
   type LandlordIdSweepClient,
 } from "../_shared/landlordIdRetention.ts";
+import { drainAnalyticsErasures, type ErasureClient } from "../_shared/analyticsErasure.ts";
 import { serve } from "../_shared/buildStamp.ts";
 
 /**
@@ -302,6 +303,12 @@ serve(async (req) => {
     const landlordIdOrphans = await sweepOrphanLandlordIdImages(supabase as unknown as LandlordIdOrphanClient, { dryRun });
     for (const f of landlordIdOrphans.failures) defects.record(`landlord ID orphan photos: ${f}`);
 
+    // SEQ-08: whoever deleted their account is erased at PostHog too (_shared/analyticsErasure.ts).
+    const analytics = await drainAnalyticsErasures(supabase as unknown as ErasureClient, {
+      key: Deno.env.get("POSTHOG_PERSONAL_API_KEY"), projectId: Deno.env.get("POSTHOG_PROJECT_ID"), dryRun,
+    });
+    for (const f of analytics.failures) defects.record(`analytics erasure: ${f}`);
+
     return cronResult(
       "cleanup-abandoned-accounts",
       {
@@ -309,6 +316,7 @@ serve(async (req) => {
         preVerificationWipes: { pending: takeover.wipes, objectsRemoved: takeover.removed, done: takeover.done, failed: takeover.failedWipes },
         landlordIdRetention: { days: LANDLORD_ID_RETENTION_DAYS, due: landlordId.due, objectsRemoved: landlordId.removed, stamped: landlordId.stamped },
         landlordIdOrphans: { found: landlordIdOrphans.found, objectsRemoved: landlordIdOrphans.removed },
+        analyticsErasures: { waiting: analytics.waiting, erased: analytics.erased },
         cutoff,
         scanned: candidates.length,
         // In dryRun this is the WOULD-DELETE count; nothing was touched.

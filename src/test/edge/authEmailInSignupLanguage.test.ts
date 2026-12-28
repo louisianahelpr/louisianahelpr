@@ -13,7 +13,7 @@
  * @mutate supabase/functions/auth-email-hook/index.ts |   const metaLang = user?.user_metadata?.lang | const metaLang = undefined
  * @mutate supabase/functions/auth-email-hook/index.ts |       else if (langRow) lang = authEmailLang(langRow.language) |       else void langRow
  * @mutate supabase/functions/auth-email-hook/index.ts |   if (emailType !== 'signup' && user?.id) { |   if (metaLang !== 'es' && metaLang !== 'en' && user?.id) {
- * @mutate supabase/functions/auth-email-hook/index.ts |       subject: authEmailSubject(emailType, lang), |       subject: authEmailSubject(emailType, 'en'),
+ * @mutate supabase/functions/auth-email-hook/index.ts |       subject: authEmailSubject(subjectType, lang), |       subject: authEmailSubject(subjectType, 'en'),
  * @mutate supabase/functions/auth-email-hook/index.ts |   const templateProps = {\n    lang, |   const templateProps = {
  * @mutate supabase/functions/_shared/email-templates/authEmailWords.ts |   if (metaLang === 'es' \|\| metaLang === 'en') return metaLang | if (metaLang === 'en') return metaLang
  * @mutate supabase/functions/_shared/email-templates/authEmailWords.ts |   return (lang === 'es' ? words.es : words.en) as T['en'] |   return words.en as T['en']
@@ -106,7 +106,7 @@ describe("the account emails follow the sign-up language (F260q)", () => {
     expect(hook).toContain("if (emailType !== 'signup' && user?.id) {");
     expect(hook).toContain("else if (langRow) lang = authEmailLang(langRow.language)");
     expect(hook).toMatch(/const templateProps = \{\s*lang,/);
-    expect(hook).toContain("subject: authEmailSubject(emailType, lang),");
+    expect(hook).toContain("subject: authEmailSubject(subjectType, lang),");
   });
 
   it("the sign-up form sends the visitor's language, and the newest handle_new_user saves it", () => {

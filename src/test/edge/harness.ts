@@ -212,6 +212,12 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/salesTaxAdjustment.ts";`,
   );
 
+  // 12-27: `_shared/stripeCustomerEmail.ts` imports only caughtMessage and the pure
+  // stripeRefusal; the database and Stripe are passed in, so the REAL module runs.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/stripeCustomerEmail\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/stripeCustomerEmail.ts";`,
+  );
   // Q2089: `_shared/signupRepeat.ts` imports only `./caughtMessage.ts` (no
   // network at import), so the REAL repeat reads run against the mocked client.
   out = out.replace(

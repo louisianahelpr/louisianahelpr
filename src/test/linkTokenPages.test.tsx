@@ -7,6 +7,7 @@
  * @mutate src/pages/auth/ResetPassword.tsx |   return <ResetPasswordForm key={tokenHash ?? "none"} linkToken={tokenHash} />; |   return <ResetPasswordForm linkToken={tokenHash} />;
  * @mutate src/pages/auth/ResetPassword.tsx |   const tokenHash = recoveryTokenHash(link ?? window.location.search); |   const tokenHash = recoveryTokenHash(window.location.search);
  * @mutate src/pages/auth/ResetPassword.tsx |     if (error && isAuthNetworkFailure(error)) { |     if (false) {
+ * @mutate src/pages/auth/Unsubscribe.tsx |       spendLinkSecret("unsub"); | 
  */
 import { act, fireEvent, render, renderHook, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -118,5 +119,17 @@ describe("unsubscribe", () => {
     reloadLinkSecretsForTests();
     render(page);
     expect((await screen.findAllByText(/nobody@example\.com/)).length).toBeGreaterThan(0);
+  });
+  it("forgets the signed link once a choice is made, and still offers Undo", async () => {
+    vi.stubGlobal("fetch", async () => new Response(JSON.stringify({ status: "unsubscribed" }), { status: 200 }));
+    try {
+      land(`/unsubscribe?e=${e}&sig=tok-sig-1&list=job_matches`);
+      render(<MemoryRouter initialEntries={["/unsubscribe"]}><Unsubscribe /></MemoryRouter>);
+      fireEvent.click(await screen.findByRole("button", { name: "Turn off new-job emails" }));
+      await waitFor(() => expect(heldLinkSecret("unsub")).toBeFalsy());
+      expect((await screen.findAllByText(/nobody@example\.com/)).length).toBeGreaterThan(0);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

@@ -14,6 +14,7 @@
  * @mutate src/components/landing/LandingProof.tsx | "Mowed 2 yards in New Iberia") | "2 yards in New Iberia")
  */
 import { readFileSync } from "node:fs";
+import { cleanLandingAddress } from "@/lib/linkSecrets";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -202,6 +203,15 @@ describe("Q3-04 sign-up", () => {
     expect(enScreens["auth.inAppWayOut"]).toContain("Open in external browser");
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Copy link" })); });
     expect(writeText).toHaveBeenCalledWith(window.location.href);
+    // SEQ-01: a gift's claim token left the address when the page opened; the copied link carries it again.
+    // @mutate src/components/auth/SocialAuthButtons.tsx |   if (redirect) url.searchParams.set("redirect", redirect); |
+    window.history.replaceState(null, "", `/login?redirect=${encodeURIComponent("/profile?tab=gift_card&claim=tok-gift-1")}`);
+    cleanLandingAddress();
+    expect(window.location.href).not.toContain("tok-gift-1");
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Copy link" })); });
+    const copied = new URL((writeText.mock.calls as unknown as string[][])[1][0]);
+    expect(copied.searchParams.get("redirect")).toBe("/profile?tab=gift_card&claim=tok-gift-1");
+    window.history.replaceState(null, "", "/");
     expect(toasts.toast).toHaveBeenCalledWith("Link copied", expect.anything());
   });
 });

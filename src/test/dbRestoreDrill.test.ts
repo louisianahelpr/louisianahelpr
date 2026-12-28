@@ -15,6 +15,9 @@
  */
 // @mutate .github/workflows/db-restore-drill.yml | bash scripts/db-restore-drill.sh | echo skipped
 // @mutate scripts/db-restore-drill.sh | table did not restore"; FAIL=1 | table did not restore"; FAIL=0
+// @mutate scripts/db-restore-drill.sh | if [ "$SIGNUP" != "1" ]; then | if false; then
+// @mutate scripts/db-restore-drill.sh |   step plat -f "$DIR/platform-objects.sql" |   step plat -c 'select 1'
+// @mutate .github/workflows/db-backup.yml | storage-policies.sql platform-objects.sql storage | storage-policies.sql storage
 // @mutate .github/workflows/db-restore-drill.yml | select(.conclusion == "success") | select(.conclusion != "success")
 
 import { describe, it, expect } from "vitest";
@@ -99,6 +102,22 @@ describe("the backup restore drill exists and has teeth", () => {
     // Drill 2026-09-23: storage RLS policies are in no CLI dump (36 on prod).
     expect(script).toMatch(/storage RLS policies did not restore[^\n]*\n\s+FAIL=1/);
     expect(read(".github/workflows/db-backup.yml")).toMatch(/cron\.sql storage-policies\.sql/);
+  });
+
+  it("SEQ-05: our triggers on Supabase's tables and the realtime rules are backed up, restored and proven by a sign-up", () => {
+    const backup = read(".github/workflows/db-backup.yml");
+    expect(backup).toMatch(/pn\.nspname = 'public' and n\.nspname in \('auth', 'storage', 'realtime'\)/);
+    expect(backup).toMatch(/storage-policies\.sql platform-objects\.sql storage$/m);
+    expect(backup).toMatch(/grep -qx "platform-objects\.sql" listing\.txt/);
+    expect(script).toMatch(/step plat -f "\$DIR\/platform-objects\.sql"/);
+    // After the data: a trigger must not run on a restored row.
+    expect(script.indexOf('step plat -f')).toBeGreaterThan(script.indexOf("step data -c"));
+    // Missing, short, or a sign-up with no profile: each fails the drill.
+    expect(script).toMatch(/backup has no platform-objects\.sql[^\n]*\n[^\n]*\n[^\n]*\n\s+FAIL=1/);
+    expect(script).toMatch(/"\$PLAT" -ne "\$EXPECT_PLAT"[\s\S]{0,260}FAIL=1/);
+    expect(script).toMatch(/"\$SIGNUP" != "1"[\s\S]{0,200}FAIL=1/);
+    expect(script).toMatch(/for f in [^;]*\bplat; do/);
+    expect(read("docs/runbooks/restore-from-backup.md")).toMatch(/9\. `psql "\$TARGET" -f sql\/platform-objects\.sql`/);
   });
 
   it("every known-benign restore error carries a reason", () => {

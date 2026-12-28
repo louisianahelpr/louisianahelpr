@@ -209,6 +209,7 @@ KNOWN_CI_FLAKY=(
   "20260505220000|must be owner of table objects|permission denied for table objects|permission denied for schema storage"   # creates storage.objects policies (perms vary by image)
   "20260505224500|must be owner of table objects|permission denied for table objects|permission denied for schema storage"   # drops storage.objects policies
   "20260506001000|permission denied for schema realtime|must be owner of relation messages|relation \"realtime\.messages\" does not exist"   # ALTER POLICY on realtime.messages
+  "20261228062000|permission denied for schema realtime|must be owner of relation messages|relation \"realtime\.messages\" does not exist"   # SEQ-11: policies on realtime.messages. Prod has the table and lets postgres write policies on it (supautils.policy_grants, read 2026-12-28); the rules themselves run in src/test/pglite/audit1227Security.pglite.mjs
   "20260506030000|must be owner of table objects|permission denied for table objects|permission denied for schema storage"   # message-attachments storage.objects policies
   "20260506162229|function .* does not exist"                                             # REVOKE on auto_escalate_reports/set_broadcast_pending_fan_out/fan_out_broadcast — these exist in prod from earlier history but are first CREATEd in CI by later migrations (175324 / 210000), so the REVOKE runs before the function exists
 )

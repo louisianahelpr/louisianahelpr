@@ -52,7 +52,9 @@ export function shareTakeHomeDollars(job: ShareableJob): number | null {
  * so the two never word a job differently. The URL is the public /jobs/:id preview with ?ref=share for attribution.
  */
 export function jobShareContent(job: ShareableJob): ShareContent & { clipboardText: string } {
-  const location = job.city || (job.location ? getCity(job.location) : "") || "Louisiana";
+  const town = job.city || (job.location ? getCity(job.location) : "");
+  // The poster shares from their own full address: with no town in it, what is left is the street.
+  const location = !town || /\d/.test(town) ? "Louisiana" : town;
   const url = `https://www.louisianahelpr.com/jobs/${job.id}?ref=share`;
   const title = `${job.title} — Need help in ${location}`;
   // JOB-150: the take-home the link preview and the job page show, never the poster's budget; no price when none.

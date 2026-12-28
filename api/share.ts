@@ -1005,7 +1005,8 @@ async function metaForBook(id: string, url: string): Promise<Meta | null> {
   if (lookup.state === "absent") return unavailableBookMeta(url);
   const name = clean(lookup.profile.full_name, 40) || "a Helpr";
   const first = name.split(" ")[0] || name;
-  const town = clean(lookup.profile.location, 60);
+  // A member types their own place: one with a number in it is an address, and this page is public.
+  const town = /\d/.test(lookup.profile.location ?? "") ? "" : clean(lookup.profile.location, 60);
   const trust = bookTrust(lookup.stats);
   const lead = `${first} is a Helpr${town ? ` in ${town}` : ""} on Louisiana Helpr.`;
   return {

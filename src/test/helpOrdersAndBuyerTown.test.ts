@@ -7,8 +7,8 @@
  * @mutate src/pages/info/helpCenter/HelpRecentOrders.tsx | &report=1`; | `;
  * @mutate src/pages/info/HelpCenter.tsx |           {!searching && user && <Suspense | {false && <Suspense
  * @mutate src/components/declutter/useLinkedOrder.ts |     const reportId = sp.get("report") === "1" ? sp.get("order") : null; |     const reportId = null as string \| null;
- * @mutate supabase/migrations/20261212054844_declutter_seller_checks_and_buyer_town.sql | r.status IS DISTINCT FROM 'failed') | r.status IS NULL)
- * @mutate supabase/migrations/20261212054844_declutter_seller_checks_and_buyer_town.sql | h.failed_at IS NULL) THEN | h.failed_at IS NOT NULL) THEN
+ * @mutate supabase/migrations/20261228140800_alerts_say_the_town_never_the_street.sql | r.status IS DISTINCT FROM 'failed') | r.status IS NULL)
+ * @mutate supabase/migrations/20261228140800_alerts_say_the_town_never_the_street.sql | h.failed_at IS NULL) THEN | h.failed_at IS NOT NULL) THEN
  * @mutate src/components/declutter/DeclutterOrderTalk.tsx |             {t.side === "seller" && <OrderTalkBuyerTown | {t.side !== "seller" && <OrderTalkBuyerTown
  */
 import { readFileSync } from "node:fs";

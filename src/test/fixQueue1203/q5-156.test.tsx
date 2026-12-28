@@ -277,7 +277,7 @@ describe("Q5-156", () => {
   });
 
   it("FTU-1672: the audience line names the real filter, and the composer writes plain text with a live preview", () => {
-    render(<AdminMarketing />);
+    render(<QueryClientProvider client={new QueryClient()}><AdminMarketing /></QueryClientProvider>);
     expect(screen.getByText("Goes to members who confirmed their email, said yes to promotional email and haven't turned it off.")).toBeInTheDocument();
     expect(screen.queryByText(/approved users/)).not.toBeInTheDocument();
     expect(screen.queryByText("HTML body")).not.toBeInTheDocument();

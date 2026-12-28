@@ -57,6 +57,7 @@ const CRON_SECRET = "cron-secret";
 
 /** Every run reads the owner's daily summary counts (OPS-1); a quiet day answers zeros, as the server would. */
 function seedQuietDay() {
+  scenario.rpc.owner_waiting_counts = Object.fromEntries(["disputes", "payouts", "stalled", "declutter_problems", "declutter_flagged", "declutter_held", "declutter_ship_claims", "shops", "reports", "support", "fraud", "banreview", "idvreview", "credentials", "exceptions", "jobs"].map((k) => [k, 0]));
   scenario.rpc.owner_daily_summary_stats = {
     new_users: 0, jobs_posted: 0, items_posted: 0, jobs_completed: 0, items_sold: 0, sales_cents: 0,
     open_reports: 0, failed_payouts: 0, member_errors: 0, members_with_errors: 0, top_sources: [],
@@ -717,6 +718,32 @@ describe("engagement-automations edge function", () => {
       top_sources: [{ source: "facebook", signups: 2 }, { source: "direct", signups: 1 }],
     };
 
+    const WAITING: Record<string, number | null> = {
+      disputes: 0, payouts: 1, stalled: 0, declutter_problems: 0, declutter_flagged: 0, declutter_held: 0, declutter_ship_claims: 0,
+      shops: 0, reports: 2, support: 0, fraud: 0, banreview: 0, idvreview: 0, credentials: 0, exceptions: 0, jobs: 0,
+    };
+
+    // @mutate supabase/functions/engagement-automations/index.ts | const waiting = waitErr ? null : ownerWaiting( | const waiting = ownerWaiting(waitErr ? {} : 
+    // @mutate supabase/functions/engagement-automations/index.ts |         if (!waiting \|\| waiting.incomplete) { |         if (false) {
+    it("ADM-06: when what is waiting can't be read, the email still goes and says so", async () => {
+      const fn = await loadConfigured();
+      seedOwner();
+      scenario.rpcErrors = { owner_waiting_counts: { message: "timeout" } };
+      const b = await body(await fn.fetch(cronRequest(fn)));
+      expect(b.ownerDaily).toBe(1);
+      expect(dailyStats()?.waiting).toBeNull();
+      expect(String(b.defectReasons)).toContain("what is waiting was not read");
+    });
+
+    it("ADM-06: one queue with no number is said, never shown as zero", async () => {
+      const fn = await loadConfigured();
+      seedOwner();
+      scenario.rpc.owner_waiting_counts = { ...WAITING, fraud: null };
+      const b = await body(await fn.fetch(cronRequest(fn)));
+      expect(dailyStats()?.waiting).toMatchObject({ total: 3, incomplete: true });
+      expect(String(b.defectReasons)).toContain("only partly read");
+    });
+
     beforeEach(() => {
       vi.useFakeTimers();
       vi.setSystemTime(A_TUESDAY);
@@ -735,6 +762,7 @@ describe("engagement-automations edge function", () => {
       scenario.reads.email_send_log = { rows: [] };
       scenario.rpc.is_test_subject = false;
       scenario.rpc.owner_daily_summary_stats = { ...STATS };
+      scenario.rpc.owner_waiting_counts = { ...WAITING };
     }
 
     const dailySends = () =>
@@ -759,7 +787,15 @@ describe("engagement-automations edge function", () => {
       });
       expect(dailyStats()).toEqual({
         newUsers: 4, jobsPosted: 3, itemsPosted: 5, jobsCompleted: 2, itemsSold: 2, salesCents: 3750,
-        openReports: 1, failedPayouts: 0, memberErrors: 2, membersWithErrors: 1,
+        memberErrors: 2, membersWithErrors: 1,
+        // ADM-06: a payout that gave up is on hold, and it is on the email; the old line counted only ones still retrying.
+        waiting: {
+          total: 3, incomplete: false,
+          lines: [
+            { text: "1 payment on hold", url: expect.stringMatching(/\/admin\?view=payouts$/) },
+            { text: "2 reports from members", url: expect.stringMatching(/\/admin\?view=reports$/) },
+          ],
+        },
         topSources: [{ source: "facebook", signups: 2 }, { source: "direct", signups: 1 }],
       });
     });
@@ -863,15 +899,15 @@ describe("engagement-automations edge function", () => {
     it("does NOT mail a zero for a count missing from the answer", async () => {
       const fn = await loadConfigured();
       seedOwner();
-      const partial: Record<string, unknown> = { ...STATS, failed_payouts: "x" };
-      delete partial.open_reports;
+      const partial: Record<string, unknown> = { ...STATS, items_sold: "x" };
+      delete partial.member_errors;
       scenario.rpc.owner_daily_summary_stats = partial;
 
       const b = await body(await fn.fetch(cronRequest(fn)));
 
       expect(b.ownerDaily).toBe(0);
       expect(dailySends()).toHaveLength(0);
-      expect(String(b.defectReasons)).toContain("unreadable: open_reports, failed_payouts");
+      expect(String(b.defectReasons)).toContain("unreadable: items_sold, member_errors");
     });
 
     it("a missing sources list is recorded, and the summary still goes", async () => {

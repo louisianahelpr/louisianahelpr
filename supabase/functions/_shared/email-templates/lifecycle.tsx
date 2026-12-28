@@ -15,7 +15,7 @@
 // that also lived here was deleted with the approval step, Q205b.)
 
 import * as React from 'npm:react@18.3.1'
-import { Column, Heading, Row, Section, Text } from 'npm:@react-email/components@0.0.22'
+import { Column, Heading, Link, Row, Section, Text } from 'npm:@react-email/components@0.0.22'
 import { brand, h1, text as textStyle } from './styles.ts'
 import { BaseLayout, BrandButton, TransactionalFooter } from './components.tsx'
 
@@ -127,8 +127,8 @@ export interface OwnerDailyStats {
   jobsCompleted: number
   itemsSold: number
   salesCents: number
-  openReports: number
-  failedPayouts: number
+  /** ADM-06: the admin home's own queue numbers, one line each with its link; null when they could not be read. */
+  waiting: { lines: Array<{ text: string; url: string }>; total: number; incomplete: boolean } | null
   memberErrors: number
   membersWithErrors: number
   /** OPS-5: top sign-up sources in the window, real members only; null when unknown (left out). */
@@ -166,6 +166,26 @@ export const OwnerDailySummaryEmail = ({
     <Text className="e-text" style={textStyle}>
       The last 24 hours, up to {dayOf}. Real members only; test accounts are left out.
     </Text>
+    <Text className="e-text" style={{ ...textStyle, fontWeight: 'bold' as const }}>
+      Needs a look
+    </Text>
+    {stats.waiting?.lines.map((l) => (
+      <Text key={l.text} className="e-text" style={textStyle}>
+        <Link href={l.url}>{l.text}</Link>
+      </Text>
+    ))}
+    {(!stats.waiting || stats.waiting.lines.length === 0 || stats.waiting.incomplete) && (
+      <Text className="e-text" style={textStyle}>
+        {!stats.waiting
+          ? "We couldn't check what is waiting on you today. Open the admin dashboard to see."
+          : stats.waiting.incomplete
+            ? "We couldn't check everything today. Open the admin dashboard to see the rest."
+            : 'Nothing is waiting on you.'}
+      </Text>
+    )}
+    <Text className="e-text" style={{ ...textStyle, fontWeight: 'bold' as const }}>
+      The last 24 hours
+    </Text>
     <Section style={{ margin: '0 0 20px' }}>
       <Stat label="New sign-ups" value={stats.newUsers} />
       <Stat label="Jobs posted" value={stats.jobsPosted} />
@@ -173,6 +193,11 @@ export const OwnerDailySummaryEmail = ({
       <Stat label="Jobs completed" value={stats.jobsCompleted} />
       <Stat label="Declutter items sold" value={stats.itemsSold} />
       <Stat label="Declutter sales" value={`$${(stats.salesCents / 100).toFixed(2)}`} />
+      <Stat
+        // F187 (owner's message review 11-09): "App errors members hit · 1 (1 member)" said "member" twice.
+        label="App errors"
+        value={stats.memberErrors === 0 ? 0 : `${stats.memberErrors} (hit ${stats.membersWithErrors} ${stats.membersWithErrors === 1 ? 'member' : 'members'})`}
+      />
     </Section>
     {stats.topSources && stats.topSources.length > 0 && (
       <>
@@ -186,18 +211,6 @@ export const OwnerDailySummaryEmail = ({
         </Section>
       </>
     )}
-    <Text className="e-text" style={{ ...textStyle, fontWeight: 'bold' as const }}>
-      Needs a look
-    </Text>
-    <Section style={{ margin: '0 0 20px' }}>
-      <Stat label="Open reports" value={stats.openReports} />
-      <Stat label="Declutter payouts that failed" value={stats.failedPayouts} />
-      <Stat
-        // F187 (owner's message review 11-09): "App errors members hit · 1 (1 member)" said "member" twice.
-        label="App errors"
-        value={stats.memberErrors === 0 ? 0 : `${stats.memberErrors} (hit ${stats.membersWithErrors} ${stats.membersWithErrors === 1 ? 'member' : 'members'})`}
-      />
-    </Section>
     <BrandButton href={adminUrl} label="Open Admin Dashboard" widthPx={250} />
   </BaseLayout>
 )

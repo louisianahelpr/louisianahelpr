@@ -50,7 +50,7 @@ const NO_TEST_ROWS: Record<string, string> = {
   [`${A}adminHealth/useFillRate.ts`]: "get_fill_rate_stats leaves test jobs out on the server (20261012201528_fill_rate_leaves_test_jobs_out)",
   [`${A}StalledMissedReturn.tsx`]: "reads the one missed-return report of a Stuck jobs row by its job id; AdminStalledJobs already dropped test rows (withoutTestRows) before mounting it, and report_continue_day_missed never alerts an admin about a test job (owner #4, 20261108214605)",
   [`${A}AdminGrowthLinks.tsx`]: "admin_booking_sources drops every test Helpr and poster on the server (20261030013347)",
-  [`${A}AdminExport.tsx`]: "CSV downloads, not a screen: each row carries a Test column (adminSeedEveryView.test.ts 'export')",
+  [`${A}declutterMoney.ts`]: "admin_declutter_money leaves test sales, sellers and buyers out on the server (20261228101748)",
   [`${A}adminDisputes/settlementEscapes.ts`]: "writes only (settle / escape RPCs on a dispute already on screen)",
   [`${A}adminJobs/adminCancelJob.ts`]: "writes only (admin_cancel_job on the one job already on screen, JOB-562)",
   [`${A}adminJobs/EndSeriesSection.tsx`]: "acts on the one series of a job already on screen (rpc_admin_end_recurring_series)",
@@ -91,6 +91,9 @@ const NO_TEST_ROWS: Record<string, string> = {
   [`${A}adminReports/reportedJobWords.ts`]: "hydrates the reviews and messages of the reports fetchReports.ts already lists; fetchReports drops a report whose writer/sender or job is a test account (seedIds)",
   [`${A}adminReports/HomeReportPanel.tsx`]: "takes down the one reported listing already on screen (rentals_admin_remove_listing)",
   [`${A}adminHealth/useCronHealth.ts`]: "scheduled-job runs and system errors; no member rows",
+  [`${A}adminHealth/ownerAlerts.ts`]: "the ops alert ledger, as useOpenAlerts.ts; member error screens are real people's only (user_error_screen_is_real)",
+  [`${A}adminHealth/OwnerAlertsCard.tsx`]: "writes only (admin_alert_handled on an alert already on screen)",
+  [`${A}adminJobs/JobRefunds.tsx`]: "the refunds of the one job already on screen; AdminJobs' own read leaves test jobs out",
   [`${A}adminHealth/useOpenAlerts.ts`]: "the ops alert ledger; each detector declares its own test-data policy (alertingDetectorsDeclareSeedPolicy.test.ts)",
   [`${A}useViewerIsJobParty.ts`]: "asks only whether the signed-in admin is on the crew of the one job already on screen (JOB-564); never rendered as a list",
 };

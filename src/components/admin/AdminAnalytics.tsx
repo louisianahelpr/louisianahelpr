@@ -7,28 +7,26 @@ import { JOB_READABLE_COLUMNS, readJobsAheadOfDb, readableJobRows } from "@/lib/
 import { CAPTURED_PAYMENT_STATUSES, isCapturedPayment, withGiftCardPaid } from "@/lib/capturedPayment";
 import { loadGiftCardPaidJobIds } from "./giftCardPaidJobIds";
 import { PAYOUT_TRANSFER_ANALYTICS_COLUMNS, realPayoutTransfers } from "./adminAnalytics/realPayoutTransfers";
-import { Badge } from "@/components/ui/badge";
-import { Activity, AlertTriangle, BarChart3, Briefcase, CheckCircle, Clock, CreditCard, Crown, DollarSign, PieChart, Sparkles, Star, TrendingUp, Users, XCircle } from "lucide-react";
-import { TIER_PERKS, TIER_ORDER } from "@/lib/subscriptionTiers";
+import { readEveryRow } from "./readEveryRow";
+import { fetchDeclutterMoney } from "./declutterMoney";
+import { Activity, AlertTriangle, BarChart3, Briefcase, CheckCircle, Clock, CreditCard, DollarSign, PieChart, Star, TrendingUp, Users, XCircle } from "lucide-react";
 import { HelprSpinner } from "@/components/ui/HelprSpinner";
-import { MetricCard, StatusRow, MRRRow, CohortRetentionCard, FunnelCard } from "./AdminAnalyticsCards";
+import { MetricCard, StatusRow, CohortRetentionCard, FunnelCard } from "./AdminAnalyticsCards";
 import { DrillDownView } from "./AdminAnalyticsDrilldowns";
-import { PIE_COLORS, TIER_CHIP_CLASSES } from "./adminAnalyticsConstants";
-import { SUB_PRICE, ANALYTICS_PROFILE_COLUMNS, DRILL_PROFILE_COLUMNS, type Profile, type DrillProfile, type Job, type DrillDown, type AnalyticsLoad } from "./adminAnalytics/types";
+import { PIE_COLORS } from "./adminAnalyticsConstants";
+import { ANALYTICS_PROFILE_COLUMNS, DRILL_PROFILE_COLUMNS, type Profile, type DrillProfile, type Job, type DrillDown, type AnalyticsLoad } from "./adminAnalytics/types";
 import { computeMetrics, mostPrivilegedRoleByUser } from "./adminAnalytics/adminAnalyticsHelpers";
 import { toneTextClasses } from "@/components/admin/tones";
 import { cn } from "@/lib/utils";
 import { formatPrice, formatPriceExact } from "@/lib/format";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { AnalyticsUnavailable } from "@/components/admin/adminAnalytics/AnalyticsUnavailable";
 import { useFeedPhase } from "@/hooks/useFeedPhase";
 import { AdminViewShell, AdminCard } from "@/components/admin/AdminViewShell";
-import { NESTED_EMPTY_SURFACE } from "@/components/admin/adminEmptyState";
 import { SignupLeadsCard } from "./adminAnalytics/SignupLeadsCard";
 import { SectionFunnel } from "./adminAnalytics/SectionFunnel";
 import { SignupSources } from "@/components/admin/adminAnalytics/SignupSources";
 import { EmailVisits } from "./adminAnalytics/EmailVisits";
-import { SectionLabel, SubscriberPieChart, RevenueLineChart, MonthlyJobsBarChart, ChartFallback } from "./adminAnalytics/analyticsLazy";
+import { SectionLabel, RevenueLineChart, MonthlyJobsBarChart, ChartFallback } from "./adminAnalytics/analyticsLazy";
 
 /** Reads every non-seed profile, `PAGE_SIZE` rows at a time. An unbounded
  *  `profiles` read stops at PostgREST's 1000-row cap without an error, and
@@ -68,7 +66,10 @@ async function loadAnalytics(): Promise<AnalyticsLoad> {
     page++;
   }
 
-  const [profilesRes, tipsRes, rolesRes, transfersRes, giftCardPaidRes] = await Promise.all([
+  const [refunds, declutter, profilesRes, tipsRes, rolesRes, transfersRes, giftCardPaidRes] = await Promise.all([
+    // ADM-21: what really went back, from the refund records. Both throw: a missing part would read as a smaller number.
+    readEveryRow((from, to) => supabase.from("payment_refunds").select("amount_cents, jobs!inner(is_seed)").eq("jobs.is_seed", false).order("id").range(from, to)),
+    fetchDeclutterMoney(),
     readAllProfiles<Profile>(ANALYTICS_PROFILE_COLUMNS),
     // Seed-filtered like every other source in this loader. `tips` has no
     // `is_seed` column of its own, so we constrain through the job it
@@ -102,6 +103,8 @@ async function loadAnalytics(): Promise<AnalyticsLoad> {
     transfers,
     tips: tipsRes.data || [],
     roleByUser: mostPrivilegedRoleByUser(rolesRes.data ?? []),
+    refunds,
+    declutter,
   };
 }
 
@@ -157,7 +160,6 @@ const AdminAnalyticsBody = () => {
     cohortRetention,
     completedJobs,
     capturedJobs,
-    refundedJobs,
     openJobs,
     activeJobs,
     cancelledJobs,
@@ -172,9 +174,8 @@ const AdminAnalyticsBody = () => {
     completionRate,
     cancellationRate,
     totalRefunded,
-    subCount,
-    subFree,
-    totalSubRevenue,
+    refundCount,
+    declutter,
     categoryData,
     monthlyData,
     escrowJobs,
@@ -182,14 +183,13 @@ const AdminAnalyticsBody = () => {
     releasedPayouts,
     escrowTotal,
     pendingPayoutTotal,
-    subPieData,
     verifiedUsers,
     totalFeesKnown,
     capturedJobsMissingFee,
     payoutLedgerUnavailable,
     settledTransferCount,
     releasedPayoutTotal,
-  } = computeMetrics(profiles, allJobs, tips, transfers);
+  } = computeMetrics(profiles, allJobs, tips, transfers, data?.refunds, data?.declutter);
 
   // ─── Money-tile honesty ───
   // Three tiles on this row quote figures an operator reconciles against
@@ -202,7 +202,7 @@ const AdminAnalyticsBody = () => {
     ? "No fee recorded on any captured job"
     : capturedJobsMissingFee > 0
     ? `At least — ${capturedJobsMissingFee} of ${capturedJobs.length} jobs have no recorded fee`
-    : `${totalRevenue > 0 ? ((totalFees / totalRevenue) * 100).toFixed(1) : 0}% of collected revenue`;
+    : `Before Stripe's card costs · ${totalRevenue > 0 ? ((totalFees / totalRevenue) * 100).toFixed(1) : 0}% of payments`;
 
   // A released job with no settled transfer row is a reconciliation gap worth
   // naming — it is the difference between "nobody has been paid yet" and
@@ -247,10 +247,6 @@ const AdminAnalyticsBody = () => {
       const giftCardPaid = type === "jobs" ? null : await loadGiftCardPaidJobIds();
       if (giftCardPaid?.error) report(giftCardPaid.error, { tags: { source: "AdminAnalytics.drillDownGiftCardPaid" } });
       setDrillJobs(giftCardPaid ? withGiftCardPaid(readableJobRows<Job>(data), giftCardPaid.ids).filter(isCapturedPayment) : readableJobRows<Job>(data));
-    } else if (type === "subscriptions") {
-      const { rows, error } = await readAllProfiles<DrillProfile>(DRILL_PROFILE_COLUMNS, (q) => q.not("subscription_tier", "is", null).order("subscription_tier").order("id"));
-      if (error) report(error, { tags: { source: "AdminAnalytics.drillDownSubscriptions" } });
-      setDrillUsers(rows);
     }
     setDrillLoading(false);
   };
@@ -290,12 +286,12 @@ const AdminAnalyticsBody = () => {
         <MetricCard
           label="Payments Collected"
           value={`$${totalRevenue.toFixed(2)}`}
-          sub={`${capturedJobs.length} captured payments · gross, before payouts`}
+          sub={`${capturedJobs.length + declutter.sales + declutter.bumps} payments · before payouts`}
           icon={DollarSign}
           onClick={() => openDrillDown("revenue")}
         />
         <MetricCard
-          label="Platform Profit"
+          label="Fees Collected"
           value={platformProfitValue}
           sub={platformProfitSub}
           subTone={capturedJobsMissingFee > 0 ? "warning" : "muted"}
@@ -324,7 +320,7 @@ const AdminAnalyticsBody = () => {
         <MetricCard
           label="Refunded"
           value={`$${totalRefunded.toFixed(2)}`}
-          sub={`${refundedJobs.length} refunded ${refundedJobs.length === 1 ? "job" : "jobs"}`}
+          sub={`${refundCount} ${refundCount === 1 ? "refund" : "refunds"} sent back, card fees kept`}
           icon={XCircle}
         />
       </div>
@@ -358,71 +354,6 @@ const AdminAnalyticsBody = () => {
           </div>
         </AdminCard>
       )}
-
-      {/* ── Subscriptions ── */}
-      <SectionLabel>Subscriptions</SectionLabel>
-      <div className="grid sm:grid-cols-2 gap-4">
-        <button onClick={() => openDrillDown("subscriptions")} className="rounded-ds-md liquid-glass p-card text-left hover:border-primary/30 transition-all group">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-ds-13 font-semibold text-foreground flex items-center gap-2">
-              <Sparkles className="w-4 h-4 text-primary" /> Subscription Revenue
-            </h2>
-            <span className="text-ds-11 text-primary opacity-0 group-hover:opacity-100 transition-opacity">Details →</span>
-          </div>
-          <p className="text-ds-24 font-bold text-foreground">${totalSubRevenue.toFixed(2)}<span className="text-ds-13 font-normal text-muted-foreground">/mo</span></p>
-          {/* Four tiers. grid-cols-4 keeps them on one row at the admin
-              card's width rather than orphaning Free. */}
-          <div className="grid grid-cols-4 gap-2 mt-4">
-            {/* `text-accent` is --burnt-sienna, which is the ACCENT value, not
-                the accent-as-text value: on its own 20% tint in dark mode the
-                Elite label measured 3.9:1. --accent-ink exists for exactly
-                this and is byte-identical in light mode, so only dark moves.
-
-                The Basic and Free rows also had `Bg-secondary` and `Bg-muted`
-                with a capital B — not Tailwind classes, so they compiled to
-                NOTHING and those two chips have been rendering unstyled. Same
-                family as the `data-[state=checked]:btn-grad-primary` trap in
-                CLAUDE.md: the class list reads correct and produces no CSS. */}
-            {[...TIER_ORDER].reverse().map(t => ({
-              label: TIER_PERKS[t].name,
-              count: subCount[t],
-              color: TIER_CHIP_CLASSES[t],
-            }))
-              .map(t => (
-              <div key={t.label} className="text-center">
-                <p className="text-ds-17 font-bold text-foreground">{t.count}</p>
-                <Badge className={`text-ds-10 ${t.color}`}>{t.label}</Badge>
-              </div>
-            ))}
-          </div>
-          {helpers.length > 0 && (
-            <p className="text-ds-11 text-muted-foreground mt-3">
-              {((helpers.length - subFree) / helpers.length * 100).toFixed(0)}% of Helprs subscribed
-            </p>
-          )}
-        </button>
-
-        {/* Subscription pie chart */}
-        <AdminCard title={<span className="flex items-center gap-2"><PieChart className="w-4 h-4 text-primary" /> Subscriber distribution</span>}>
-          {subPieData.length > 0 ? (
-            <div className="h-[180px]">
-              <Suspense fallback={<ChartFallback />}>
-                <SubscriberPieChart data={subPieData} />
-              </Suspense>
-            </div>
-          ) : (
-            <EmptyState
-              variant="inline"
-              icon={Crown}
-              title="No subscribers yet"
-              body="Paid plans will appear here once someone upgrades."
-              // Inside an AdminCard: flatten, or it is a white tile inside a
-              // white tile (measured 1 nested pair on /admin?view=analytics).
-              surfaceStyle={NESTED_EMPTY_SURFACE}
-            />
-          )}
-        </AdminCard>
-      </div>
 
       {/* ── Jobs & users ── */}
       <SectionLabel>Jobs &amp; Users</SectionLabel>
@@ -555,16 +486,13 @@ const AdminAnalyticsBody = () => {
           <StatusRow icon={AlertTriangle} label="Disputed" count={disputedJobs.length} color={toneTextClasses.warning} />
         </AdminCard>
 
-        <AdminCard title="Monthly recurring revenue">
-          <p className="text-ds-28 font-bold text-foreground tabular-nums leading-none">${totalSubRevenue.toFixed(2)}</p>
-          <p className="text-ds-11 text-muted-foreground mt-1">Projected annual: ${(totalSubRevenue * 12).toFixed(2)}</p>
-          <div className="mt-4 space-y-1.5">
-            {/* Every PAID rung, highest first — derived, so a new tier can
-                never be silently absent from MRR (CC-019: Plus was). */}
-            {[...TIER_ORDER].reverse().filter(t => t !== "free").map(t => (
-              <MRRRow key={t} tier={TIER_PERKS[t].name} count={subCount[t]} amount={subCount[t] * SUB_PRICE[t]} />
-            ))}
-          </div>
+        {/* ADM-21: the membership cards that stood here are gone; memberships ended Nov 4, 2026. */}
+        <AdminCard title="Declutter money" contentClassName="space-y-2">
+          <StatusRow icon={CheckCircle} label="Paid sales" count={declutter.sales} color="text-primary" />
+          <StatusRow icon={TrendingUp} label="Bumps" count={declutter.bumps} color="text-primary" />
+          <p className="text-ds-11 text-muted-foreground">
+            ${declutter.collected.toFixed(2)} paid in, ${declutter.fees.toFixed(2)} of it our fees, ${declutter.refunded.toFixed(2)} sent back. All of it is in the tiles at the top. Not counted: extra a buyer added later to raise a Helpr&apos;s delivery pay.
+          </p>
         </AdminCard>
       </div>
 

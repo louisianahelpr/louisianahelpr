@@ -14,6 +14,9 @@ import type { Job } from "./types";
 // The access-notes read (Q1461) is not under test here.
 vi.mock("@/hooks/useJobAccessNote", () => ({ useJobAccessNote: () => null, fetchJobAccessNote: async () => null }));
 
+// Nor the job's past refunds (ADM-02, covered in AdminJobs.test.tsx).
+vi.mock("./JobRefunds", () => ({ JobRefunds: () => null }));
+
 const job = (over: Partial<Job> = {}) =>
   ({
     id: "job-1", title: "Fence repair", description: "d", category: "handyman", status: "in_progress",

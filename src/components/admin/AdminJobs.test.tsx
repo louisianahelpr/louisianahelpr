@@ -55,6 +55,7 @@ const job = {
 
 const invokeMock = vi.fn();
 /** The jobs read's rows (the refund cases read the one job above). */
+const refundRows = vi.hoisted(() => ({ list: [] as Record<string, unknown>[] }));
 const jobRows = vi.hoisted(() => ({ list: [] as Record<string, unknown>[] }));
 /** JOB-572: the server's reviewed flags, and every rpc the screen called. */
 const flagReviews = vi.hoisted(() => ({ rows: [] as { job_id: string }[] }));
@@ -109,11 +110,15 @@ vi.mock("@/integrations/supabase/client", () => ({
       if (table === "notifications") {
         return { insert: () => ({ select: async () => ({ data: [{ id: "n1" }], error: null }) }) };
       }
+      if (table === "payment_refunds") {
+        return { select: () => ({ eq: () => ({ order: () => ({ limit: async () => ({ data: refundRows.list, error: null }) }) }) }) };
+      }
       throw new Error(`unexpected table ${table}`);
     },
   },
 }));
 
+const toastShown = vi.fn();
 const toastError = vi.fn();
 const toastSuccess = vi.fn();
 vi.mock("sonner", () => ({
@@ -124,6 +129,9 @@ vi.mock("sonner", () => ({
     message: vi.fn(),
   }),
 }));
+
+// toast.success shows nothing in this app; confirmConsequential is what an admin sees.
+vi.mock("@/lib/toastPolicy", () => ({ confirmConsequential: (...a: unknown[]) => toastShown(...a) }));
 
 const reportMock = vi.fn();
 vi.mock("@/lib/errorLogger", () => ({ report: (...a: unknown[]) => reportMock(...a) }));
@@ -137,7 +145,12 @@ const refundCalls = () =>
       (opts as { body?: { action?: string } } | undefined)?.body?.action === "admin_refund_general",
   );
 
-/** Deep-link straight to the job, open Refund Poster, land on Issue Refund. */
+/** What Stripe's charge has left, as create-payment's admin_refund_quote answers it. */
+const quote = { chargedCents: 24000, refundableCents: 23274, alreadyRefundedCents: 0, refunds: [] as { amountCents: number; at: string | null }[] };
+/** The refund's own answer; the quote always answers as above. */
+let refundAnswer: { data: unknown; error: unknown };
+
+/** Deep-link straight to the job, open Refund Poster, land on the button that names everything left. */
 async function openRefundDialog() {
   render(
     withClient(<MemoryRouter initialEntries={[`/admin?view=jobs&job=${JOB_ID}`]}>
@@ -145,7 +158,7 @@ async function openRefundDialog() {
     </MemoryRouter>),
   );
   fireEvent.click(await screen.findByRole("button", { name: /Refund Poster/i }));
-  return await screen.findByRole("button", { name: /Issue Refund/i });
+  return await screen.findByRole("button", { name: "Refund all $232.74" });
 }
 
 beforeEach(() => {
@@ -155,7 +168,11 @@ beforeEach(() => {
   rpcCalls.length = 0;
   jobsReadState.fail = false;
   invokeMock.mockReset();
-  invokeMock.mockResolvedValue({ data: { ok: true }, error: null });
+  Object.assign(quote, { refundableCents: 23274, alreadyRefundedCents: 0, refunds: [] });
+  refundAnswer = { data: { ok: true }, error: null };
+  invokeMock.mockImplementation(async (_fn: string, opts: { body: { action: string } }) =>
+    opts.body.action === "admin_refund_quote" ? { data: { ...quote }, error: null } : refundAnswer);
+  toastShown.mockReset();
   toastError.mockReset();
   toastSuccess.mockReset();
   reportMock.mockReset();
@@ -180,7 +197,65 @@ describe("AdminJobs — the refund confirmation", () => {
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
-    expect(screen.queryByRole("button", { name: /Issue Refund/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /^Refund all/ })).not.toBeInTheDocument();
+    // ADM-01: everything is asked for in so many words, at the amount the button named.
+    expect(refundCalls()[0][1]).toMatchObject({ body: { everything: true, expectedCents: 23274 } });
+    expect(toastShown.mock.calls[0][0]).toBe("Refunded $232.74 to the poster.");
+  });
+
+  // ADM-01 (audit 2026-12-27): each of these sent a refund with no amount, which was the whole payment.
+  // @mutate src/components/admin/adminJobs/refundPlan.ts |   if (cents === null) return { kind: "none", why: "Enter an amount above $0.00, like 20 or 20.50." }; |   if (cents === null) return { kind: "all", cents: quote.refundableCents };
+  // @mutate src/components/admin/adminJobs/refundPlan.ts |   if (cents > quote.refundableCents) return |   if (false) return
+  it.each(["0", "0.00", "-20", "1e", ".", "20..5", "20.555", "$", "twenty", "233", "232.74"])("typing %s refunds nothing: the button is off and says why", async (typed) => {
+    await openRefundDialog();
+    fireEvent.change(screen.getByLabelText("Refund amount"), { target: { value: typed } });
+    const button = screen.getByRole("button", { name: "Refund" }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    expect(screen.getByTestId("refund-says").textContent).toMatch(/Enter an amount|The most you can|leave the box empty/);
+    fireEvent.click(button);
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+    expect(refundCalls()).toHaveLength(0);
+    expect(requireBiometricMock).not.toHaveBeenCalled();
+  });
+
+  it("a part refund names its amount on the button, sends it with what was shown, and says it went", async () => {
+    await openRefundDialog();
+    fireEvent.change(screen.getByLabelText("Refund amount"), { target: { value: "20" } });
+    fireEvent.click(screen.getByRole("button", { name: "Refund $20.00" }));
+    await waitFor(() => expect(toastShown.mock.calls[0]?.[0]).toBe("Refunded $20.00 to the poster."));
+    expect(refundCalls()).toHaveLength(1);
+    expect((refundCalls()[0][1] as { body: unknown }).body).toMatchObject({ amountCents: 2000, alreadyRefundedCents: 0 });
+    expect((refundCalls()[0][1] as { body: unknown }).body).not.toHaveProperty("everything");
+  });
+
+  // ADM-02: the second $20 looked exactly like the first.
+  // @mutate src/components/admin/adminJobs/RefundJobDialog.tsx | (againKey !== null && !again) | false
+  it("earlier refunds are listed, and the same amount again needs a tick", async () => {
+    Object.assign(quote, { refundableCents: 21274, alreadyRefundedCents: 2000, refunds: [{ amountCents: 2000, at: "2026-12-27T18:00:00Z" }] });
+    render(withClient(<MemoryRouter initialEntries={[`/admin?view=jobs&job=${JOB_ID}`]}><AdminJobs /></MemoryRouter>));
+    fireEvent.click(await screen.findByRole("button", { name: /Refund Poster/i }));
+    expect((await screen.findByTestId("refund-already")).textContent).toContain("$20.00 on Dec 27, 2026");
+    fireEvent.change(screen.getByLabelText("Refund amount"), { target: { value: "20" } });
+    const button = screen.getByRole("button", { name: "Refund $20.00" }) as HTMLButtonElement;
+    expect(button.disabled).toBe(true);
+    fireEvent.click(screen.getByLabelText(/send another \$20\.00/));
+    expect(button.disabled).toBe(false);
+    fireEvent.click(button);
+    await waitFor(() => expect(refundCalls()).toHaveLength(1));
+    expect((refundCalls()[0][1] as { body: unknown }).body).toMatchObject({ amountCents: 2000, alreadyRefundedCents: 2000, sameAgain: true });
+  });
+
+  it("while what is left can't be read, nothing can be sent, and a failed refund reads it again", async () => {
+    await openRefundDialog();
+    refundAnswer = { data: { error: "The answer was lost." }, error: null };
+    const asked = () => invokeMock.mock.calls.filter(([, o]) => (o as { body: { action: string } }).body.action === "admin_refund_quote").length;
+    const before = asked();
+    invokeMock.mockImplementation(async (_fn: string, opts: { body: { action: string } }) =>
+      opts.body.action === "admin_refund_quote" ? { data: null, error: { message: "down" } } : refundAnswer);
+    fireEvent.click(screen.getByRole("button", { name: "Refund all $232.74" }));
+    await waitFor(() => expect(asked()).toBe(before + 1));
+    expect(await screen.findByRole("button", { name: "Try again" })).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Refund" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
   it("a refused Face ID prompt refunds nothing — no create-payment call, dialog stays open", async () => {
@@ -198,24 +273,22 @@ describe("AdminJobs — the refund confirmation", () => {
 
     // THE ACTION DID NOT HAPPEN.
     expect(refundCalls()).toHaveLength(0);
-    expect(invokeMock).not.toHaveBeenCalled();
     expect(toastSuccess).not.toHaveBeenCalled();
     // …and the refund dialog is still standing, not stuck on "Refunding…", so
     // the admin can see the refund did not go through and retry deliberately.
-    expect(screen.getByRole("button", { name: /Issue Refund/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Refund all $232.74" })).toBeInTheDocument();
     expect(screen.queryByText(/Refunding…/)).not.toBeInTheDocument();
   });
+});
 
-  it("the amount check runs BEFORE the prompt — a rejected form never raises an OS sheet", async () => {
-    // Prompting for a refund that validation is about to refuse trains admins
-    // to approve sheets that mean nothing.
-    await openRefundDialog();
-    fireEvent.change(screen.getByLabelText(/Refund amount/i), { target: { value: "9999" } });
-    fireEvent.click(screen.getByRole("button", { name: /Issue Refund/i }));
-
-    await waitFor(() => expect(toastError).toHaveBeenCalled());
-    expect(requireBiometricMock).not.toHaveBeenCalled();
-    expect(refundCalls()).toHaveLength(0);
+// ADM-02: the job itself says what already went back.
+// @mutate src/components/admin/adminJobs/JobDetailDialog.tsx | detailJob.payment_status !== "unpaid" && <JobRefunds | false && <JobRefunds
+describe("AdminJobs — past refunds on the job", () => {
+  it("lists the amount, the day and the reason", async () => {
+    refundRows.list = [{ id: "r1", amount_cents: 2000, created_at: "2026-12-27T18:00:00Z", reason: "Late start" }];
+    render(withClient(<MemoryRouter initialEntries={[`/admin?view=jobs&job=${JOB_ID}`]}><AdminJobs /></MemoryRouter>));
+    expect((await screen.findByTestId("job-refunds")).textContent).toContain("$20.00 on Dec 27, 2026: Late start");
+    refundRows.list = [];
   });
 });
 

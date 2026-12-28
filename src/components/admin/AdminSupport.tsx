@@ -254,7 +254,8 @@ export async function fetchSupportTickets(filter: QueueFilter): Promise<Ticket[]
     // where a silent empty list is indistinguishable from a healthy one.
     // Throwing flips React Query's isError, which the ErrorState branch
     // below renders.
-    const rows = (unwrap(rpc) ?? []).filter(row => !dismissedOnly || row.status === "dismissed");
+    // ADM-22: the RPC's "resolved" is every closed ticket; each tab keeps its own status, so the counts add up.
+    const rows = (unwrap(rpc) ?? []).filter(row => (filter !== "resolved" && !dismissedOnly) || row.status === filter);
     const seedIds = await fetchSeedUserIds(rows.map(row => row.reporter_id));
     return withoutTestRows(rows.map(row => ({
       id: row.id,
@@ -285,8 +286,7 @@ export async function fetchSupportTickets(filter: QueueFilter): Promise<Ticket[]
     .eq("reported_type", "support")
     .order("created_at", { ascending: false });
   if (filter === "pending") query = query.eq("status", "pending");
-  if (filter === "resolved") query = query.neq("status", "pending");
-  if (dismissedOnly) query = query.eq("status", "dismissed");
+  if (filter === "resolved" || dismissedOnly) query = query.eq("status", filter);
   const data = unwrap(await query) ?? [];
 
   // `reporter_id` is nullable since 20260902051631 (purge_user_data() nulls
@@ -483,10 +483,7 @@ const AdminSupport = () => {
                       </p>
                     </div>
                   </div>
-                  {/* Calm "sienna" accent badge, not destructive: a pending
-                      support ticket isn't a danger/delete action — the mauve
-                      destructive color is reserved for genuinely destructive
-                      controls. */}
+                  {/* Sienna, not destructive: a waiting ticket is not a danger. */}
                   <Badge variant={ticket.status === "pending" ? "sienna" : "secondary"} className="shrink-0 capitalize">
                     {ticket.status}
                   </Badge>
@@ -548,6 +545,9 @@ const AdminSupport = () => {
                       <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> {closeLabel(ticket.id, "resolved")}
                     </Button>
                   </div>
+                )}
+                {ticket.status !== "pending" && (
+                  <Button size="sm" variant="outline" onClick={() => void updateStatus(ticket.id, "pending")} disabled={updating === ticket.id}>Reopen</Button>
                 )}
               </div>
             );

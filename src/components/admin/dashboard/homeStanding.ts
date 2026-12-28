@@ -51,7 +51,7 @@ const QUEUE_NAME: Record<(typeof ADMIN_QUEUE_IDS)[number], string> = {
  */
 export function attentionLine(queues: PendingCounts, seriousAlerts: number | undefined): string | null {
   const parts: string[] = [];
-  if ((seriousAlerts ?? 0) > 0) parts.push(`${seriousAlerts} health ${seriousAlerts === 1 ? "alert" : "alerts"}`);
+  if ((seriousAlerts ?? 0) > 0) parts.push(`${seriousAlerts} app ${seriousAlerts === 1 ? "problem" : "problems"}`);
   for (const id of ADMIN_QUEUE_IDS) {
     const n = queues[id] ?? 0;
     if (n > 0) parts.push(`${n} in ${QUEUE_NAME[id]}`);

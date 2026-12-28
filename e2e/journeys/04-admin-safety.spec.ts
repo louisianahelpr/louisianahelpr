@@ -191,7 +191,7 @@ test.describe.serial("admin and safety journeys", () => {
     // need a captured charge, which only a hire makes.
     if ((await readJob(request, poster, jobId)).payment_status === "held") {
       const held = await request.post(`${SUPABASE_URL}/functions/v1/create-payment`, {
-        headers: rest(admin), data: { action: "admin_refund_general", jobId, reason: `E2E held ${RUN}` },
+        headers: rest(admin), data: { action: "admin_refund_general", jobId, everything: true, reason: `E2E held ${RUN}` },
       });
       expect(held.status(), `admin_refund_general on a held card answered ${held.status()} ${await held.text()}`).toBe(409);
       expect(((await held.json()) as { cardHold?: boolean }).cardHold, "the refusal does not say the card is only held").toBe(true);
@@ -203,7 +203,7 @@ test.describe.serial("admin and safety journeys", () => {
         const j = await readJob(request, poster, jobId);
         if (j.status !== "cancelled" && j.payment_status === "escrow" && j.helper_id) {
           const r = await request.post(`${SUPABASE_URL}/functions/v1/create-payment`, {
-            headers: rest(admin), data: { action: "admin_refund_general", jobId, reason: `E2E cleanup ${RUN}` },
+            headers: rest(admin), data: { action: "admin_refund_general", jobId, everything: true, reason: `E2E cleanup ${RUN}` },
           });
           test.info().annotations.push({ type: "cleanup", description: `admin_refund_general on the hired job: ${r.status()}` });
         }
@@ -224,14 +224,16 @@ test.describe.serial("admin and safety journeys", () => {
       const detail = page.getByRole("dialog").filter({ hasText: JOB_TITLE }).first();
       await expect(detail, "the job detail never opened from ?job=").toBeVisible({ timeout: 60_000 });
       await detail.getByRole("button", { name: "Refund Poster" }).click();
-      const dlg = page.getByRole("dialog").filter({ has: page.getByRole("button", { name: "Issue Refund" }) }).first();
+      // The button names what goes back ("Refund $5.00", "Refund all $18.97"), once the window has read the charge.
+      const send = page.getByRole("button", { name: amount ? /^Refund \$/ : /^Refund all \$/ });
+      const dlg = page.getByRole("dialog").filter({ has: page.getByLabel("Refund amount") }).first();
       await expect(dlg).toBeVisible({ timeout: 20_000 });
       if (amount) await dlg.getByLabel("Refund amount").fill(amount);
       await dlg.getByLabel("Refund reason (optional)").fill(reason);
       await journey.milestone(page, amount ? "refund-dialog-partial" : "refund-dialog-full");
       const [resp] = await Promise.all([
-        page.waitForResponse((r) => r.url().includes("/functions/v1/create-payment") && r.request().method() === "POST", { timeout: 90_000 }),
-        dlg.getByRole("button", { name: "Issue Refund" }).click(),
+        page.waitForResponse((r) => r.url().includes("/functions/v1/create-payment") && r.request().method() === "POST" && (r.request().postData() ?? "").includes("admin_refund_general"), { timeout: 90_000 }),
+        send.click({ timeout: 60_000 }),
       ]);
       expect(resp.status(), `admin_refund_general answered ${resp.status()} ${await resp.text().catch(() => "")}`).toBe(200);
       await expect(dlg, "the refund dialog stayed open after a 200").toBeHidden({ timeout: 20_000 });

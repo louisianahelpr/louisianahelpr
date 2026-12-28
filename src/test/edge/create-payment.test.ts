@@ -5807,7 +5807,7 @@ describe("create-payment edge function", () => {
           };
           const fn = await load();
           const res = await fn.fetch(
-            fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", reason: "goodwill" } }),
+            fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", everything: true, reason: "goodwill" } }),
           );
           expect(res.status).toBe(409);
           expect(stripeMock.refunds.create).not.toHaveBeenCalled();
@@ -5926,7 +5926,7 @@ describe("create-payment edge function", () => {
           scenario.reads.disputes = { rows: [{ id: "d-1", execution_status: "pending", payout_split: { poster: 0.5, helper: 0.5 } }] };
           const fn = await load();
           const res = await fn.fetch(
-            fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", reason: "goodwill" } }),
+            fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", everything: true, reason: "goodwill" } }),
           );
           expect(res.status).toBe(409);
           expect(stripeMock.refunds.create).not.toHaveBeenCalled();
@@ -6121,7 +6121,7 @@ describe("create-payment edge function", () => {
         stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_g", status: "succeeded", amount: 10000, amount_received: 10000 });
         stripeMock.refunds.list.mockResolvedValue({ data: [{ id: "re_full", amount: 10000, status: "succeeded", metadata: { source: "admin_refund_general", partial: "false" } }] });
         const fn = await load();
-        const res = await fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", reason: "goodwill" } }));
+        const res = await fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", everything: true, reason: "goodwill" } }));
         expect(res.status).toBe(200);
         expect(stripeMock.refunds.create).not.toHaveBeenCalled();
         expect(scenario.writes.find((w) => w.table === "payment_refunds")?.payload).toMatchObject({ stripe_refund_id: "re_full" });
@@ -6203,7 +6203,7 @@ describe("create-payment edge function", () => {
         stripeMock.refunds.list.mockResolvedValue({ data: [{ id: "re_part", amount: 2000, status: "succeeded" }] });
         stripeMock.refunds.create.mockResolvedValue({ id: "re_rest", amount: 8000 });
         const fn = await load();
-        const res = await fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", reason: "goodwill" } }));
+        const res = await fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", everything: true, reason: "goodwill" } }));
         expect(res.status).toBe(200);
         expect(stripeMock.refunds.create).toHaveBeenCalledTimes(1);
       });
@@ -6228,7 +6228,7 @@ describe("create-payment edge function", () => {
       };
       const call = async () => {
         const fn = await load();
-        return fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", reason: "goodwill" } }));
+        return fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", everything: true, reason: "goodwill" } }));
       };
 
       // @mutate supabase/functions/create-payment/index.ts | if (liveTransferId) { | if (false) {
@@ -6271,7 +6271,7 @@ describe("create-payment edge function", () => {
       };
       const call = async () => {
         const fn = await load();
-        return fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", reason: "goodwill" } }));
+        return fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", everything: true, reason: "goodwill" } }));
       };
 
       const claimWrite = () => scenario.writes.find((w) => w.table === "jobs" && w.op === "update" && (w.payload as Record<string, unknown>).payment_status === "cancelling");
@@ -7087,7 +7087,9 @@ describe("create-payment edge function", () => {
         stripeMock.refunds.list.mockResolvedValue({ data: prior });
         stripeMock.refunds.create.mockResolvedValue({ id: "re_q1320" });
         const fn = await load();
-        return fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", amountCents } }));
+        // What the refund window sends: the total it showed as already refunded (ADM-02).
+        const alreadyRefundedCents = prior.filter((r) => r.status === "succeeded").reduce((n, r) => n + r.amount, 0);
+        return fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", amountCents, alreadyRefundedCents } }));
       }
 
       it("refuses a partial equal to the capture on an unpaid-out job, moving nothing", async () => {
@@ -7108,6 +7110,107 @@ describe("create-payment edge function", () => {
         const res = await partial(6200, [{ id: "re_failed", amount: 5000, status: "failed" }]);
         expect(res.status).toBe(200);
         expect(stripeMock.refunds.create.mock.calls[0][0].amount).toBe(6200);
+      });
+    });
+
+    // ADM-01 (audit 2026-12-27): 0, a minus amount and a typo reached this function as "no amount", which WAS the full
+    // refund. ADM-02: every later part refund gets its own Stripe key, so the same press twice sent the money twice.
+    // @mutate supabase/functions/create-payment/index.ts |       if (!ask.ok) { |       if (false) {
+    // @mutate supabase/functions/create-payment/index.ts |           if (repeatRefused) { |           if (false) {
+    // @mutate supabase/functions/create-payment/index.ts |           if (amountChanged) { |           if (false) {
+    // @mutate supabase/functions/_shared/adminRefundRequest.ts |   if (everything !== true && !helprFault) { |   if (false) {
+    // @mutate supabase/functions/_shared/adminRefundRequest.ts |     if (!wholeCents(amountCents) \|\| amountCents === 0) { |     if (typeof amountCents !== "number") {
+    // @mutate supabase/functions/_shared/adminRefundRequest.ts |   if (ask.seenRefundedCents !== total) { |   if (false) {
+    // @mutate supabase/functions/_shared/adminRefundRequest.ts |   if (sent.includes(ask.cents) && !ask.sameAgain) { |   if (false) {
+    describe("an admin's typed refund amount (ADM-01, ADM-02)", () => {
+      const TWENTY = { id: "re_1", amount: 2000, status: "succeeded", created: 1798400000 };
+      async function ask(body: Record<string, unknown>, prior: Array<Record<string, unknown>> = [], action = "admin_refund_general", admin = true) {
+        seedAuth(scenario, ADMIN);
+        scenario.rpc.has_role = admin;
+        scenario.reads.jobs = {
+          rows: [{ id: "job-1", customer_id: POSTER.id, helper_id: HELPER.id, budget: 180, title: "Mow", status: "accepted", payment_status: "escrow", stripe_payment_intent_id: "pi_adm" }],
+        };
+        scenario.reads.payout_transfers = { rows: [] };
+        stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_adm", status: "succeeded", amount: 18000, amount_received: 18000 });
+        stripeMock.refunds.list.mockResolvedValue({ data: prior });
+        stripeMock.refunds.create.mockImplementation(async (a: { amount?: number }) => ({ id: "re_new", status: "succeeded", amount: a.amount }));
+        const fn = await load();
+        const res = await fn.fetch(fn.request({ headers: AUTH, body: { action, jobId: "job-1", ...body } }));
+        return { status: res.status, out: await json(res) };
+      }
+      const nothingMoved = () => {
+        expect(stripeMock.refunds.create).not.toHaveBeenCalled();
+        expect(scenario.writes.filter((w) => w.table === "jobs" && (w.payload as { status?: string }).status === "cancelled")).toEqual([]);
+      };
+
+      it.each([
+        ["nothing at all (what 0, -20 and 1e used to send)", {}],
+        ["zero", { amountCents: 0 }],
+        ["a minus amount", { amountCents: -2000 }],
+        ["a number that could not be read (NaN travels as null)", { amountCents: null }],
+        ["words", { amountCents: "20" }],
+        ["part of a cent", { amountCents: 20.5 }],
+        ["an amount and everything together", { amountCents: 2000, everything: true }],
+        ["everything, but not said as true", { everything: "true" }],
+        ["everything, naming an unreadable amount", { everything: true, expectedCents: null }],
+      ])("refuses %s, and nothing moves", async (_name, body) => {
+        const r = await ask(body);
+        expect(r.status).toBe(400);
+        expect(r.out.error).toMatch(/No money was moved/);
+        nothingMoved();
+      });
+
+      it("refuses more than was charged", async () => {
+        const r = await ask({ amountCents: 18001 });
+        expect(r.status).toBeGreaterThanOrEqual(400);
+        nothingMoved();
+      });
+
+      it("the window's own quote, then everything at that amount, sends exactly that", async () => {
+        const q = await ask({}, [TWENTY], "admin_refund_quote");
+        expect(q.status).toBe(200);
+        expect(q.out).toMatchObject({ chargedCents: 18000, alreadyRefundedCents: 2000, refunds: [{ amountCents: 2000 }] });
+        nothingMoved();
+        const left = q.out.refundableCents as number;
+        expect(left).toBeGreaterThan(0);
+        expect(left).toBeLessThan(16000);
+        const r = await ask({ everything: true, expectedCents: left }, [TWENTY]);
+        expect(r.status).toBe(200);
+        expect(stripeMock.refunds.create.mock.calls[0][0].amount).toBe(left);
+      });
+
+      it("everything, when the amount on the button is out of date, sends nothing and frees the job", async () => {
+        const r = await ask({ everything: true, expectedCents: 18000 });
+        expect(r.status).toBe(409);
+        expect(r.out.error).toMatch(/changed/);
+        nothingMoved();
+        const claims = scenario.writes.filter((w) => w.table === "jobs" && w.op === "update").map((w) => (w.payload as { payment_status?: string }).payment_status);
+        expect(claims).toEqual(["cancelling", "escrow"]);
+      });
+
+      it("the same part refund again, from a window that never saw the first, is refused", async () => {
+        const r = await ask({ amountCents: 2000 }, [TWENTY]);
+        expect(r.status).toBe(409);
+        expect(r.out).toMatchObject({ repeat: true, alreadyRefundedCents: 2000 });
+        expect((await ask({ amountCents: 2000, alreadyRefundedCents: 0 }, [TWENTY])).status).toBe(409);
+        nothingMoved();
+      });
+
+      it("the same amount again needs a clear yes, and then goes out once with its own key", async () => {
+        expect((await ask({ amountCents: 2000, alreadyRefundedCents: 2000 }, [TWENTY])).status).toBe(409);
+        nothingMoved();
+        const r = await ask({ amountCents: 2000, alreadyRefundedCents: 2000, sameAgain: true }, [TWENTY]);
+        expect(r.status).toBe(200);
+        expect(stripeMock.refunds.create).toHaveBeenCalledTimes(1);
+        // The answer was lost and the same press comes again: Stripe now lists two.
+        expect((await ask({ amountCents: 2000, alreadyRefundedCents: 2000, sameAgain: true }, [TWENTY, { ...TWENTY, id: "re_2" }])).status).toBe(409);
+        expect(stripeMock.refunds.create).toHaveBeenCalledTimes(1);
+      });
+
+      it("the quote is for admins only", async () => {
+        const r = await ask({}, [], "admin_refund_quote", false);
+        expect(r.status).toBeGreaterThanOrEqual(400);
+        expect(r.out.chargedCents).toBeUndefined();
       });
     });
 
@@ -7533,7 +7636,7 @@ describe("create-payment: the admin refunds give the gift card back (Q454)", () 
       return { outcome: "restored", credit_id: "gc-new", restore_cents: 6000, payment_status: "paid" };
     };
     const fn = await load();
-    const res = await fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", reason: "goodwill" } }));
+    const res = await fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", everything: true, reason: "goodwill" } }));
     expect(res.status).toBe(200);
     expect(restoreCalls()).toHaveLength(1);
     expect(restoreCalls()[0].args).toEqual({ p_job_id: "job-1" });
@@ -7549,7 +7652,7 @@ describe("create-payment: the admin refunds give the gift card back (Q454)", () 
     stripeMock.refunds.create.mockResolvedValue({ id: "re_full", amount: 4000 });
     scenario.rpc.restore_gift_card_for_job = { outcome: "something_new" };
     const fn = await load();
-    const res = await fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", reason: "goodwill" } }));
+    const res = await fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", everything: true, reason: "goodwill" } }));
     expect(res.status).toBe(200);
     expect((await json(res)).giftRestoreFailed).toBe(true);
     expect(jobFlip()?.payload).toMatchObject({ status: "cancelled", payment_status: "refunded" });
@@ -7569,7 +7672,7 @@ describe("create-payment: the admin refunds give the gift card back (Q454)", () 
     stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_short", status: "succeeded", amount: 4000, amount_received: 4000 });
     stripeMock.refunds.create.mockResolvedValue({ id: "re_full", amount: 4000 });
     const fn = await load();
-    const res = await fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", reason: "goodwill" } }));
+    const res = await fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", everything: true, reason: "goodwill" } }));
     expect(res.status).toBe(200);
     expect((await json(res)).giftRestoreFailed).toBe(true);
     expect(restoreCalls()).toHaveLength(0);
@@ -7598,7 +7701,7 @@ describe("create-payment: the admin refunds give the gift card back (Q454)", () 
     stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_short", status: "succeeded", amount: 4000, amount_received: 4000 });
     stripeMock.refunds.create.mockResolvedValue({ id: "re_full", amount: 4000 });
     const fn = await load();
-    const res = await fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", reason: "goodwill" } }));
+    const res = await fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", everything: true, reason: "goodwill" } }));
     expect(res.status).toBe(200);
     const page = slackAlerts.find((a) => (a as { title?: string }).title === "Admin refund refunded a job whose payout already moved") as
       | { severity?: string; message?: string } | undefined;
@@ -7617,7 +7720,7 @@ describe("create-payment: the admin refunds give the gift card back (Q454)", () 
     stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_short", status: "succeeded", amount: 4000, amount_received: 4000 });
     stripeMock.refunds.create.mockResolvedValue({ id: "re_full", amount: 4000 });
     const fn = await load();
-    const res = await fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", reason: "goodwill" } }));
+    const res = await fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", everything: true, reason: "goodwill" } }));
     expect(res.status).toBe(200);
     expect((await json(res)).giftRestoreFailed).toBeUndefined();
     expect(slackAlerts.some((a) => /gift card/.test(String((a as { title?: string }).title)))).toBe(false);
@@ -7633,7 +7736,7 @@ describe("create-payment: the admin refunds give the gift card back (Q454)", () 
     stripeMock.paymentIntents.retrieve.mockResolvedValue({ id: "pi_short", status: "succeeded", amount: 4000, amount_received: 4000 });
     stripeMock.refunds.create.mockResolvedValue({ id: "re_full", amount: 4000 });
     const fn = await load();
-    const res = await fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", reason: "goodwill" } }));
+    const res = await fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: "job-1", everything: true, reason: "goodwill" } }));
     expect(res.status).toBe(500);
     expect(restoreCalls()).toHaveLength(0);
   });

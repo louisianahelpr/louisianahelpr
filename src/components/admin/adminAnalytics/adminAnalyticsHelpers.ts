@@ -1,9 +1,7 @@
-import { TIER_PERKS } from "@/lib/subscriptionTiers";
-import { TIER_COLORS } from "../adminAnalyticsConstants";
 import { HELPER_FEE_LEGACY_FALLBACK_PERCENT, helperFeePercentOrLegacy } from "@/lib/legacyFeeFallback";
 import { helperTakeHomeDollars } from "@/lib/helperEarnings";
-import { SUB_PRICE, type Job, type Profile, type Tip } from "./types";
-import { TIER_ORDER, normalizeTier, type TierId } from "@/lib/subscriptionTiers";
+import type { Job, Profile, Tip } from "./types";
+import { declutterTotals, type DeclutterMoney } from "../declutterMoney";
 import { formatCategory } from "@/lib/format";
 import { isCapturedPayment } from "@/lib/capturedPayment";
 
@@ -33,7 +31,12 @@ export const computeMetrics = (
    *  Pass `null` when the query FAILED — that is not the same fact as "the
    *  ledger is empty", and the tiles render differently for each. */
   payoutTransfers?: { amount_cents: number | string; status: string; job_id?: string | null }[] | null,
+  /** `payment_refunds` of real jobs: what really went back (ADM-21). */
+  refunds: readonly { amount_cents: number }[] = [],
+  /** Paid Declutter sales and bumps, and who used Declutter lately (ADM-09, ADM-21). */
+  declutterMoney: DeclutterMoney = { lines: [], active: [] },
 ) => {
+  const declutter = declutterTotals(declutterMoney.lines);
   // ─── Computed metrics ───
   // Unified user model: there's no helper-vs-customer distinction at the
   // user level. Define cohorts by behavior instead — anyone who's applied
@@ -80,9 +83,12 @@ export const computeMetrics = (
   // "Got first accept" — the previous denominator was firstAccepted (4)
   // while repeat-poster count is 9, rendering as 225%. Chrome-drove
   // /admin?view=analytics 2026-07-08 with 9 repeats and 4 accepts.
+  // ADM-21 (audit 2026-12-27): "Signed up" is every account. It counted only people who had already posted, so both
+  // funnels opened at 100% and hid everyone who signed up and did nothing.
+  const signedUp = profiles.length;
   const customerFunnel = [
-    { label: "Signed up", count: customers.length, of: customers.length },
-    { label: "Posted first job", count: customersWithFirstPost.size, of: customers.length },
+    { label: "Signed up", count: signedUp, of: signedUp },
+    { label: "Posted first job", count: customersWithFirstPost.size, of: signedUp },
     { label: "Got first accept", count: customersWithFirstAccepted.size, of: customersWithFirstPost.size || 1 },
     { label: "Repeat poster (2+)", count: customersWithRepeat.size, of: customersWithFirstPost.size || 1 },
   ];
@@ -95,7 +101,7 @@ export const computeMetrics = (
   }
   // The can-work milestone is a confirmed email: the only entry gate
   // (Q205b; this was approval_status === "approved").
-  const helpersVerified = helpers.filter(p => p.email_verified);
+  const helpersVerified = profiles.filter(p => p.email_verified);
   const helpersConnectOnboarded = helpersVerified.filter(p => !!(p as { stripe_account_id?: string }).stripe_account_id);
   const helpersWithFirstJob = new Set(
     allJobs.filter(j => j.helper_id && j.status === "completed").map(j => j.helper_id).filter((x): x is string => !!x),
@@ -105,8 +111,8 @@ export const computeMetrics = (
   // Denominate "Completed first job" against Email verified (the actual
   // can-work milestone), not Connect onboarded. Was rendering 4/0 → 400%.
   const helperFunnel = [
-    { label: "Signed up", count: helpers.length, of: helpers.length },
-    { label: "Email verified", count: helpersVerified.length, of: helpers.length },
+    { label: "Signed up", count: signedUp, of: signedUp },
+    { label: "Email verified", count: helpersVerified.length, of: signedUp },
     { label: "Connect onboarded", count: helpersConnectOnboarded.length, of: helpersVerified.length || 1 },
     { label: "Completed first job", count: helpersWithFirstJob.size, of: helpersVerified.length || 1 },
   ];
@@ -123,8 +129,8 @@ export const computeMetrics = (
   const sixMonthsAgo = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - 5, 1));
   const thirtyDaysAgoMs = now.getTime() - 30 * 24 * 60 * 60 * 1000;
 
-  // Active = appeared as customer_id or helper_id on any job updated in the last 30 days.
-  const activeUserIds = new Set<string>();
+  // Active = on any job updated in the last 30 days, or listed, offered, bought or sold on Declutter in them.
+  const activeUserIds = new Set<string>(declutterMoney.active);
   for (const j of allJobs) {
     const updatedAt = (j.updated_at ?? j.created_at) as string | null;
     if (!updatedAt) continue;
@@ -155,8 +161,6 @@ export const computeMetrics = (
   // Jobs where money is actually held or paid out (NOT refunded/cancelled),
   // AND a Stripe PaymentIntent proves it was charged (Q233: see capturedPayment.ts).
   const capturedJobs = allJobs.filter(isCapturedPayment);
-  // Refunded jobs — money was returned, platform does NOT keep fees
-  const refundedJobs = allJobs.filter(j => ["refunded"].includes(j.payment_status || ""));
   const openJobs = allJobs.filter(j => j.status === "open");
   const activeJobs = allJobs.filter(j => ["accepted", "in_progress"].includes(j.status));
   const cancelledJobs = allJobs.filter(j => j.status === "cancelled");
@@ -165,10 +169,12 @@ export const computeMetrics = (
   const lateCancelledPaidJobs = allJobs.filter(j => j.status === "cancelled" && j.late_cancellation && isCapturedPayment(j));
 
   // Gross Revenue = total amount collected via Stripe (budget + customer fee) for jobs with captured payments
-  const totalRevenue = capturedJobs.reduce((s, j) => s + Number(j.budget || 0) + Number(j.customer_fee_amount || 0), 0);
-  // Platform Profit = only fees from jobs where payment is still held (escrow/payout_pending/released)
-  // Does NOT include refunded or cancelled-payment jobs since those fees were returned
-  const totalFees = capturedJobs.reduce((s, j) => s + Number(j.customer_fee_amount || 0) + Number(j.platform_fee_amount || 0), 0);
+  // plus Declutter sales and bumps, less what went back on them (ADM-09): the same sum the home tile makes.
+  const jobRevenue = capturedJobs.reduce((s, j) => s + Number(j.budget || 0) + Number(j.customer_fee_amount || 0), 0);
+  const totalRevenue = jobRevenue + declutter.collected - declutter.refunded;
+  // Fees Collected = only fees from jobs where payment is still held (escrow/payout_pending/released), plus Declutter's.
+  // Does NOT include refunded or cancelled-payment jobs since those fees were returned. Stripe's card cost is still in it.
+  const totalFees = capturedJobs.reduce((s, j) => s + Number(j.customer_fee_amount || 0) + Number(j.platform_fee_amount || 0), 0) + declutter.fees;
   //
   // …but a SUM OF NULLS IS NOT ZERO PROFIT. `jobs.platform_fee_amount` is
   // nullable and is only written by the payment path; on a row it never wrote
@@ -240,28 +246,13 @@ export const computeMetrics = (
    *  non-empty released bucket is a reconciliation gap, not a quiet month. */
   const settledTransferCount = settledTransfers ? settledTransfers.length : 0;
   const totalTips = tips.filter(t => t.payment_status === "paid" || t.payment_status === "completed").reduce((s, t) => s + Number(t.amount), 0);
-  const avgJobValue = capturedJobs.length > 0 ? totalRevenue / capturedJobs.length : 0;
+  const avgJobValue = capturedJobs.length > 0 ? jobRevenue / capturedJobs.length : 0;
   const completionRate = allJobs.length > 0 ? (completedJobs.length / allJobs.length) * 100 : 0;
   const cancellationRate = allJobs.length > 0 ? (cancelledJobs.length / allJobs.length) * 100 : 0;
-  const totalRefunded = refundedJobs.reduce((s, j) => s + Number(j.budget || 0) + Number(j.customer_fee_amount || 0), 0);
-
-  // Subscription breakdown — one count PER TIER ON THE LADDER, not three
-  // named constants. `subBasic/subPro/subElite` and a three-term revenue sum
-  // meant every Plus subscriber counted as $0 of MRR and appeared in no chip
-  // (CC-019): the admin dashboard under-reported revenue by exactly the tier
-  // the owner had just launched, and would do it again for the next one.
-  // `normalizeTier` also folds a legacy/miscased value into free rather than
-  // dropping it from every bucket, so the counts always sum to helpers.length.
-  const subCount = Object.fromEntries(
-    TIER_ORDER.map(t => [t, helpers.filter(h => normalizeTier(h.subscription_tier) === t).length]),
-  ) as Record<TierId, number>;
-  const subFree = subCount.free;
-  // Monthly subscription revenue estimate (matches live Stripe pricing — see
-  // SubscriptionTab tier list, the single source of truth for these numbers).
-  const totalSubRevenue = TIER_ORDER.reduce(
-    (sum, t) => sum + subCount[t] * (t === "free" ? 0 : SUB_PRICE[t]),
-    0,
-  );
+  // ADM-21: from the refund records, cents that really went back. It added up whole jobs, so the card fee we keep on a
+  // refund was in it ($665.60 shown against $639.94 sent, production 2026-12-28).
+  const totalRefunded = refunds.reduce((s, r) => s + Number(r.amount_cents || 0), 0) / 100 + declutter.refunded;
+  const refundCount = refunds.length + declutterMoney.lines.filter((l) => l.refunded_cents > 0).length;
 
   // Category breakdown
   const categoryMap: Record<string, number> = {};
@@ -300,10 +291,11 @@ export const computeMetrics = (
       return pd.getFullYear() === year && pd.getMonth() === month;
     });
 
+    const sold = declutterTotals(declutterMoney.lines, new Date(year, month, 1).toISOString(), new Date(year, month + 1, 1).toISOString());
     monthlyData.push({
       month: label,
-      revenue: monthCaptured.reduce((s, j) => s + (j.budget || 0) + (j.customer_fee_amount || 0), 0),
-      fees: monthCaptured.reduce((s, j) => s + (j.customer_fee_amount || 0) + (j.platform_fee_amount || 0), 0),
+      revenue: monthCaptured.reduce((s, j) => s + (j.budget || 0) + (j.customer_fee_amount || 0), 0) + sold.collected - sold.refunded,
+      fees: monthCaptured.reduce((s, j) => s + (j.customer_fee_amount || 0) + (j.platform_fee_amount || 0), 0) + sold.fees,
       jobs: monthCompleted.length,
       signups: monthSignups.length,
     });
@@ -335,14 +327,6 @@ export const computeMetrics = (
     ? releasedLedgerRows.reduce((s, t) => s + Number(t.amount_cents || 0) / 100, 0)
     : null;
 
-  // Subscription pie data
-  // Highest tier first, derived from TIER_ORDER so a new rung appears in the
-  // pie the day it exists rather than silently vanishing.
-  const subPieData = [...TIER_ORDER]
-    .reverse()
-    .map(t => ({ name: TIER_PERKS[t].name, value: subCount[t], color: TIER_COLORS[t] }))
-    .filter(d => d.value > 0);
-
   // Top helpers (by completed jobs)
   const helperJobCount: Record<string, number> = {};
   completedJobs.forEach(j => {
@@ -368,7 +352,6 @@ export const computeMetrics = (
     cohortRetention,
     completedJobs,
     capturedJobs,
-    refundedJobs,
     openJobs,
     activeJobs,
     cancelledJobs,
@@ -383,9 +366,8 @@ export const computeMetrics = (
     completionRate,
     cancellationRate,
     totalRefunded,
-    subCount,
-    subFree,
-    totalSubRevenue,
+    refundCount,
+    declutter,
     categoryData,
     monthlyData,
     escrowJobs,
@@ -393,7 +375,6 @@ export const computeMetrics = (
     releasedPayouts,
     escrowTotal,
     pendingPayoutTotal,
-    subPieData,
     helperJobCount,
     verifiedUsers,
   };

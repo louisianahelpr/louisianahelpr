@@ -124,9 +124,6 @@ export {
   monthlyFreeBoostsRemaining,
   profileHasPerk,
   tierRank,
-  
-  
-  normalizeTier,
   type TierId,
   
 } from "../../supabase/functions/_shared/tierPerks";

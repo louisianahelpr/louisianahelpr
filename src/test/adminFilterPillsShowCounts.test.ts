@@ -24,7 +24,7 @@
  * @mutate src/components/admin/AdminStalledJobs.tsx | label: pillLabel("Needs you", counts.get(false)) | label: "Needs you"
  * @mutate src/components/admin/adminDisputes/DisputeFilters.tsx | ].map((o) => ({ ...o, label: pillLabel(o.label, p.partyCount(o.id as PartyFilter)) }))} | ]}
  * @mutate src/components/admin/AdminSupport.tsx | useFilterCounts(SUPPORT_FILTERS, supportQueueKey, fetchSupportTickets | useFilterCounts(SUPPORT_FILTERS, (f) => ["admin-support-count", f], fetchSupportTickets
- * @mutate src/components/admin/AdminAuditLog.tsx |                 {pillLabel(label, entries.filter((e) => auditWhoMatches(value, e)).length)} |                 {label}
+ * @mutate src/components/admin/AdminAuditLog.tsx |                 {pillLabel(label, counts?.[value])} |                 {label}
  * @mutate src/components/admin/useFilterCounts.ts |   count === undefined ? label : `${label} (${count})`; |   `${label} (${count ?? 0})`;
  */
 import { describe, it, expect } from "vitest";
@@ -67,10 +67,10 @@ const COUNTED: Record<string, RegExp[]> = {
   "src/components/admin/AdminHelperTiers.tsx": [/All \(\{helpers\.length\}\)/, /\{t\} \(\{counts\[t\] \|\| 0\}\)/],
   "src/components/admin/AdminReferrals.tsx": [/`Codes \(\$\{codes\.length\}\)`/, /`Referrals \(\$\{referrals\.length\}\)`/, /`Credits \(\$\{credits\.length\}\)`/],
   "src/components/admin/AdminUsers.tsx": [/count: t\.count,/],
-  "src/components/admin/AdminAnalyticsDrilldowns.tsx": [/`All \(\$\{users\.length\}\)`|\(\$\{users\.filter/, /`All \(\$\{jobs\.length\}\)`/],
+  "src/components/admin/AdminAnalyticsDrilldowns.tsx": [/`All \(\$\{jobs\.length\}\)`/, /\(\$\{jobs\.filter\(j => j\.payment_status === s\)\.length\}\)/, /\(\$\{jobs\.filter\(j => j\.status === s\)\.length\}\)/],
   "src/components/admin/marketing/MarketingQueue.tsx": [/` \(\$\{counts\[f\.id\]\}\)`/],
-  // NOID-23: the audit log's All / By an admin / Automatic, each counted from the very entries the list shows.
-  "src/components/admin/AdminAuditLog.tsx": [/\{pillLabel\(label, entries\.filter\(\(e\) => auditWhoMatches\(value, e\)\)\.length\)\}/],
+  // NOID-23 / ADM-04: the audit log's All / By an admin / Automatic, counted by the server over the whole log.
+  "src/components/admin/AdminAuditLog.tsx": [/\{pillLabel\(label, counts\?\.\[value\]\)\}/],
 };
 
 /** Pill/tab controls that do not filter a list of items. EXACT. */

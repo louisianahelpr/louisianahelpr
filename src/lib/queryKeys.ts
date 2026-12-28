@@ -246,7 +246,7 @@ export const queryKeys = {
       ["admin-payout-ledger", adminId] as const,
     notificationLogs: (
       adminId: string | undefined | null,
-      filters: { category: string; status: string; channel: string; page: number },
+      filters: { search: string; category: string; status: string; channel: string; page: number },
     ) => ["admin-notification-logs", adminId, filters] as const,
     notificationLogsAll: ["admin-notification-logs"] as const,
     helperVerifications: (userId: string) => ["helper-verifications", userId] as const,

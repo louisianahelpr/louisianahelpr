@@ -105,12 +105,12 @@ describe("stored error text is marked data-quoted-log where it renders (Q101)", 
       }
       for (const hook of hooks) {
         // Returns a number from a head-only count: no stored text reaches a render.
-        if (hook === "useSeriousOpenAlertCount") continue;
+        if (hook === "useOwnerAlertCount") continue;
         const consumers = files.filter((f) => f !== reader && f.endsWith(".tsx") && new RegExp(`\\b${hook}\\(`).test(code.get(f)!));
         if (!consumers.length) problems.push(`${hook} (${rel(reader)}) has no .tsx consumer; nothing to check`);
         for (const c of consumers) {
           const src = code.get(c)!;
-          const bind = new RegExp(`const\\s+\\{\\s*data\\s*:\\s*(\\w+)\\s*\\}\\s*=\\s*${hook}\\(`).exec(src);
+          const bind = new RegExp(`const\\s+\\{\\s*data\\s*:\\s*(\\w+)[^{}]*\\}\\s*=\\s*${hook}\\(`).exec(src);
           if (!bind) {
             problems.push(`${rel(c)} calls ${hook}() without \`const { data: x } = ${hook}()\`; extend this guard to follow it`);
             continue;

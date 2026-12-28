@@ -106,6 +106,55 @@ describe("send-sms-notification", () => {
       expect(new URLSearchParams(String(fetchCalls[0].init?.body)).get("Body")).toBe(`New Helpr support message https://www.louisianahelpr.com/messages?teamThread=${NOTIF}`);
     });
 
+    // ADM-05: a member report and a new dispute reach her the same way.
+    // @mutate supabase/functions/send-sms-notification/index.ts | ownerAlertText(getAppUrl(), overnight !== null ? 'overnight' : payload.owner_alert) ?? |
+    it.each([
+      ["report", "Helpr: A member sent a report. Look here: https://www.louisianahelpr.com/admin?view=reports"],
+      ["safety", "Helpr: A member reported a safety problem. Look here: https://www.louisianahelpr.com/admin?view=reports"],
+      ["dispute", "Helpr: New job dispute. Look here: https://www.louisianahelpr.com/admin?view=disputes"],
+      ["anything typed", "New Helpr support message https://www.louisianahelpr.com/admin?view=support"],
+    ])("owner_alert %s sends its own fixed words", async (kind, words) => {
+      scenario.rpc.sms_claim_owner_support = { action: "send", sms_id: "sms-9", phone: "+12255550142" };
+      scenario.rpc.sms_record_result = true;
+      const fn = await loadSend(TWILIO_ENV);
+      await fn.fetch(fn.request({ headers: { Authorization: "Bearer service-key" }, body: { ...OWNER, owner_alert: kind } }));
+      expect(new URLSearchParams(String(fetchCalls[0].init?.body)).get("Body")).toBe(words);
+      expect(words.length).toBeLessThan(160);
+    });
+
+    // The 8 AM text for the reports that waited: off the list only once Twilio took it.
+    // @mutate supabase/functions/send-sms-notification/index.ts | if (sid && overnight !== null) { | if (overnight !== null) {
+    // @mutate supabase/functions/send-sms-notification/index.ts | if (cleared.error) cleared = await supabase.rpc('owner_texts_sent', { p_through: overnight }) |
+    describe("the 8 AM text", () => {
+      const morning = async () => {
+        scenario.rpc.sms_claim_owner_support = { action: "send", sms_id: "sms-9", phone: "+12255550142" };
+        scenario.rpc.sms_record_result = true;
+        scenario.rpc.owner_texts_sent = 3;
+        const fn = await loadSend(TWILIO_ENV);
+        return fn.fetch(fn.request({ headers: { Authorization: "Bearer service-key" }, body: { owner_overnight: 41 } }));
+      };
+      const clears = () => (scenario.rpcCalls ?? []).filter((c) => c.name === "owner_texts_sent").map((c) => c.args);
+
+      it("goes out in its own words, and clears what it stood for", async () => {
+        expect((await morning()).status).toBe(200);
+        expect(new URLSearchParams(String(fetchCalls[0].init?.body)).get("Body")).toBe("Helpr: New reports came in overnight. Look here: https://www.louisianahelpr.com/admin?view=reports");
+        expect(clears()).toEqual([{ p_through: 41 }]);
+      });
+
+      it("refused by Twilio, clears nothing: the next run asks again", async () => {
+        stubTwilio({ status: 500, body: { code: 20500 } });
+        expect((await morning()).status).toBe(502);
+        expect(clears()).toEqual([]);
+      });
+
+      it("a clear that fails is tried once more", async () => {
+        scenario.rpcErrors = { owner_texts_sent: { message: "timeout" } };
+        expect((await morning()).status).toBe(200);
+        expect(clears()).toHaveLength(2);
+        expect(fetchCalls).toHaveLength(1);
+      });
+    });
+
     it("passes the OWNER_ALERT_PHONE secret to the claim", async () => {
       scenario.rpc.sms_claim_owner_support = { action: "skip", reason: "no_owner_phone" };
       await send({ ...TWILIO_ENV, OWNER_ALERT_PHONE: " +12255557777 " });

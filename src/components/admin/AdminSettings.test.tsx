@@ -42,7 +42,6 @@ const SETTINGS_ROW = {
   id: "settings-1",
   customer_fee_percent: 10,
   helper_fee_percent: 10,
-  social_webhook_url: "",
   min_supported_build: 0,
 };
 
@@ -137,6 +136,8 @@ async function reachTheAddButton() {
   fireEvent.change(await screen.findByLabelText(/Search users by name or email/i), {
     target: { value: "thibodeaux" },
   });
+  // ADM-25: nothing has been searched yet, so nothing is "not found" yet.
+  expect(screen.queryByText(/No users found/)).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: /Search users/i }));
   return await screen.findByRole("button", { name: /^Add$/ });
 }
@@ -165,10 +166,25 @@ beforeEach(() => {
   requireBiometricMock.mockResolvedValue(true);
 });
 
+/** ADM-11: Add asks first, naming who it is; "Make Admin" is the tap that grants. */
+const sayYes = async () => fireEvent.click(await screen.findByRole("button", { name: "Make Admin" }));
+
+// @mutate src/components/admin/AdminSettings.tsx | onClick={() => setConfirmAdd(profile)} | onClick={() => addAdmin(profile)}
+// @mutate src/components/admin/AdminSettings.tsx | searchedFor !== null && searchedFor === searchQuery.trim() && ( | searchQuery.trim() && (
 describe("AdminSettings — granting admin", () => {
+  it("one tap on Add grants nobody: it asks, with the full name, the email and what an admin can do", async () => {
+    fireEvent.click(await reachTheAddButton());
+    expect(await screen.findByText(/Thibodeaux Landry \(tl@example\.com\) will see every member's/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+    expect(requireBiometricMock).not.toHaveBeenCalled();
+    expect(grantCalls()).toHaveLength(0);
+  });
+
   it("a passed confirmation grants the role once", async () => {
     const add = await reachTheAddButton();
     fireEvent.click(add);
+    await sayYes();
 
     await waitFor(() => expect(grantCalls()).toHaveLength(1));
     expect(requireBiometricMock).toHaveBeenCalledTimes(1);
@@ -179,6 +195,7 @@ describe("AdminSettings — granting admin", () => {
     requireBiometricMock.mockResolvedValue(false);
     const add = await reachTheAddButton();
     fireEvent.click(add);
+    await sayYes();
 
     await waitFor(() => expect(requireBiometricMock).toHaveBeenCalledTimes(1));
     // Drain whatever the handler could still have queued — "not called" the

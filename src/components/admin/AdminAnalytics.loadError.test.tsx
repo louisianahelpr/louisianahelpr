@@ -27,6 +27,7 @@ function builder(result: { data: unknown; error: unknown }) {
   return self;
 }
 
+vi.mock("./declutterMoney", async (orig) => ({ ...(await orig<typeof import("./declutterMoney")>()), fetchDeclutterMoney: async () => ({ lines: [], active: [] }) }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: (table: string) =>

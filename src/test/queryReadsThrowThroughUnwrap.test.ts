@@ -22,7 +22,7 @@
  * @mutate src/hooks/useDashboardJobsCount.ts |   unwrap(result);\n  return result.count ?? 0; |   if (result.error) throw result.error;\n  return result.count ?? 0;
  * @mutate src/lib/seriesDates.ts |     unwrap(r); |     if (r.error) throw r.error;
  * @mutate src/hooks/useCurrentUser.ts |     (result) => unwrap(result) ?? null, |     ({ data, error }) => { if (error) throw error; return data ?? null; },
- * @mutate src/components/admin/adminHealth/useHealthData.ts |       unwrap(fraudRes); |       const { error: fcErr } = fraudRes; if (fcErr) throw fcErr;
+ * @mutate src/components/admin/adminHealth/useHealthData.ts |       unwrap(pushLatestRes); |       const { error: plErr } = pushLatestRes; if (plErr) throw plErr;
  * @mutate src/pages/profile/wrapped/fetchWrappedStats.ts | if (coreErrors.length === 4) unwrap(postedRes); |     throw new Error(coreErrors[0].message \|\| "Couldn't load your Helpr year.");
  * @mutate src/lib/userBlocks.ts |       .or(`blocker_id.eq.${currentUserId},blocked_id.eq.${currentUserId}`)\n      .then(({ data, error, status }) => ({ data, error, status })), |       .or(`blocker_id.eq.${currentUserId},blocked_id.eq.${currentUserId}`)\n      .then(({ data, error }) => ({ data, error }) as never),
  * @mutate src/hooks/useActivityData.ts |   unwrap(appsRes);\n  unwrap(directOffersRes); |   const primaryError = appsRes.error \|\| directOffersRes.error;\n  if (primaryError) throw primaryError;

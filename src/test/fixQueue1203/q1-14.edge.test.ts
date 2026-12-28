@@ -64,7 +64,7 @@ beforeEach(() => {
 });
 
 describe("JOB-564: an admin on the job never moves its money", () => {
-  const ACTIONS = ["admin_release_dispute", "admin_refund_dispute", "admin_refund_general", "admin_bill_helpr_fault"] as const;
+  const ACTIONS = ["admin_release_dispute", "admin_refund_dispute", "admin_refund_general", "admin_refund_quote", "admin_bill_helpr_fault"] as const;
   const disputed = (over: Record<string, unknown>) => {
     scenario.rpc.has_role = true;
     scenario.reads.jobs = { rows: [{ id: "job-1", customer_id: POSTER.id, helper_id: HELPER.id, status: "disputed", payment_status: "escrow",
@@ -79,11 +79,11 @@ describe("JOB-564: an admin on the job never moves its money", () => {
   for (const action of ACTIONS) {
     it(`JOB-564: ${action} refuses the admin who is the job's Helpr, then its poster, with no Stripe call`, async () => {
       disputed({ helper_id: ADMIN.id });
-      const asHelpr = await call(ADMIN, { action, jobId: "job-1" });
+      const asHelpr = await call(ADMIN, { action, jobId: "job-1", everything: true });
       expect(asHelpr.status).toBe(403);
       expect(asHelpr.body.error).toBe(ADMIN_PARTY_MESSAGE);
       disputed({ customer_id: ADMIN.id });
-      const asPoster = await call(ADMIN, { action, jobId: "job-1" });
+      const asPoster = await call(ADMIN, { action, jobId: "job-1", everything: true });
       expect(asPoster.body.error).toBe(ADMIN_PARTY_MESSAGE);
       expect(stripeCalls()).toBe(0);
       expect(scenario.writes.filter((w) => w.table === "jobs")).toEqual([]);
@@ -93,7 +93,7 @@ describe("JOB-564: an admin on the job never moves its money", () => {
   it("JOB-564: a crew member who is an admin is refused too; an unreadable roster refuses", async () => {
     disputed({ helper_id: null, is_group_job: true, helpers_needed: 3 });
     scenario.reads.group_job_helpers = { rows: [{ helper_id: ADMIN.id }] };
-    expect((await call(ADMIN, { action: "admin_refund_general", jobId: "job-1" })).body.error).toBe(ADMIN_PARTY_MESSAGE);
+    expect((await call(ADMIN, { action: "admin_refund_general", jobId: "job-1", everything: true })).body.error).toBe(ADMIN_PARTY_MESSAGE);
     // Only the party check's own read fails (the Stripe-mode read, "job_id, helper_id", still answers).
     scenario.reads.group_job_helpers = { error: { message: "connection reset" }, selectOverrides: [{ includes: "job_id", result: { rows: [] } }] };
     expect((await call(ADMIN, { action: "admin_refund_dispute", jobId: "job-1" })).body.error).toMatch(/Helpr roster/);

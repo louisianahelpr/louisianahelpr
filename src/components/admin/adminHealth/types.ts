@@ -3,8 +3,6 @@ export type ParishStat = { parish: string; openJobs: number; activeHelpers: numb
 export type HealthData = {
   emailStats: { total: number; sent: number; failed: number; suppressed: number };
   pushStats: { total: number; ios: number; android: number; latestAt: string | null };
-  fraudCount: number;
-  adminPushTokenCount: number;
   recentJobs: { open: number; completed: number; disputed: number; cancelled: number };
   healthStatus: "ok" | "degraded" | "unknown";
   parishStats: ParishStat[];

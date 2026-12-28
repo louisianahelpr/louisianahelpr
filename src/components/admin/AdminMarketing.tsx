@@ -12,6 +12,9 @@ import { Loader2, Send, Users, AlertTriangle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { userFacingError } from "@/lib/userFacingError";
 import { functionInvokeError } from "@/lib/supabaseResult";
+import { useQuery } from "@tanstack/react-query";
+import { PARISHES, parishLabel } from "@/lib/parishes";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
 
 type Segment = "all" | "helpers" | "posters" | "by_parish";
 type BodyMode = "text" | "html";
@@ -29,11 +32,22 @@ function plainTextToHtml(text: string): string {
     .join("\n");
 }
 
-const PARISHES = [
-  "Orleans", "Jefferson", "East Baton Rouge", "Caddo", "St. Tammany",
-  "Lafayette", "Calcasieu", "Ouachita", "Rapides", "Bossier", "Livingston",
-  "Tangipahoa", "Ascension", "St. Bernard", "Iberia", "Terrebonne",
-];
+/**
+ * ADM-13 (audit 2026-12-27): how many people a send would reach, counted by the function that sends, so the number and the
+ * send can't disagree. The empty subject is on purpose: a copy of the function that does not know `count_only` yet refuses
+ * a message with no subject, so asking for a count can never send one.
+ */
+async function countAudience(segment: Segment): Promise<{ count: number; byParish: Record<string, number> }> {
+  const { data, error } = await supabase.functions.invoke("send-marketing-blast", {
+    body: { count_only: true, subject: "", html: "", segment },
+  });
+  if (error) throw await functionInvokeError(error);
+  if (typeof data?.count !== "number") throw new Error("No count came back.");
+  return { count: data.count, byParish: data.by_parish ?? {} };
+}
+
+const PARISHES_A_TO_Z = [...PARISHES].sort((a, b) => a.name.localeCompare(b.name));
+const people = (n: number) => `${n.toLocaleString("en-US")} ${n === 1 ? "person" : "people"}`;
 
 const AdminMarketing = () => {
   const [subject, setSubject] = useState("");
@@ -56,6 +70,10 @@ const AdminMarketing = () => {
   // branded confirm dialog (native confirm() is off-brand in the
   // Capacitor iOS WebView). The test send stays unguarded.
   const [confirmSendOpen, setConfirmSendOpen] = useState(false);
+  const audience = useQuery({ queryKey: ["marketing-audience", segment], queryFn: () => countAudience(segment), staleTime: 60_000, retry: false });
+  const needsParish = segment === "by_parish" && !parish;
+  const reach = !audience.data || needsParish ? null : segment === "by_parish" ? audience.data.byParish[parish] ?? 0 : audience.data.count;
+  const who = segment === "by_parish" ? ` in ${parish} Parish` : segment === "helpers" ? " who applied to a job" : segment === "posters" ? " who posted a job" : "";
 
   // Shared validation for both test and full sends. Returns false (with
   // a toast) when the form isn't ready.
@@ -208,12 +226,24 @@ const AdminMarketing = () => {
                 <Select value={parish} onValueChange={setParish}>
                   <SelectTrigger aria-label="Parish"><SelectValue placeholder="Pick a parish" /></SelectTrigger>
                   <SelectContent>
-                    {PARISHES.map(p => <SelectItem key={p} value={p}>{p} Parish</SelectItem>)}
+                    {PARISHES_A_TO_Z.map((p) => (
+                      <SelectItem key={p.slug} value={p.name}>
+                        {parishLabel(p)}{audience.data ? ` (${audience.data.byParish[p.name] ?? 0})` : ""}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
             )}
           </div>
+          <p className="text-ds-13 text-foreground" role="status" data-testid="marketing-reach">
+            {audience.isError
+              ? <>Couldn’t count who gets this. <InlineTextButton onClick={() => void audience.refetch()}>Try again</InlineTextButton></>
+              : needsParish ? "Pick a parish to see how many people get this."
+              : reach === null ? "Counting…"
+              : reach === 0 ? `No one${who} gets promotional email yet.`
+              : `This goes to ${people(reach)}${who}.`}
+          </p>
       </AdminCard>
 
       <AdminCard
@@ -238,7 +268,8 @@ const AdminMarketing = () => {
           <Button
             className="w-full"
             size="lg"
-            disabled={sending}
+            // Never sent to an audience nobody has counted. A parish not picked yet stays pressable: it says what is missing.
+            disabled={sending || (!needsParish && !reach)}
             onClick={requestSend}
           >
             {sending ? (
@@ -251,8 +282,8 @@ const AdminMarketing = () => {
           <BrandConfirmDialog
             open={confirmSendOpen}
             onOpenChange={setConfirmSendOpen}
-            title="Send to the full segment?"
-            description={`This sends the campaign to all matching ${segment === "all" ? "users" : segment}. It can't be undone.`}
+            title={`Send to ${people(reach ?? 0)}?`}
+            description={`This emails ${people(reach ?? 0)}${who} right away. It can't be undone.`}
             callout={{ text: "Did you send a test first? This goes straight to real inboxes." }}
             primaryLabel="Send Campaign"
             primaryTone="sienna"

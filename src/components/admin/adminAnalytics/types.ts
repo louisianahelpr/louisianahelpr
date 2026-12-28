@@ -1,6 +1,7 @@
 import type { Database } from "@/integrations/supabase/types";
 import type { ReadableJobRow } from "@/lib/jobColumns";
 import type { PayoutTransferRow } from "./realPayoutTransfers";
+import type { DeclutterMoney } from "../declutterMoney";
 
 type ProfileRow = Database["public"]["Tables"]["profiles"]["Row"];
 
@@ -20,15 +21,7 @@ export type DrillProfile = Pick<ProfileRow, "id" | "user_id" | "full_name" | "em
 export type Job = ReadableJobRow & { gift_card_paid?: boolean | null };
 export type Tip = Database["public"]["Tables"]["tips"]["Row"];
 
-export type DrillDown = "users" | "jobs" | "revenue" | "fees" | "subscriptions" | "categories" | "payouts" | null;
-
-// Monthly subscription price per tier, in dollars. Single source of truth for
-// both the headline MRR and the per-tier breakdown (kept in sync with the
-// SubscriptionTab tier list — basic $5 / pro $10 / elite $20).
-// Plus added 2026-09-05. A tier missing here is not a cosmetic gap: every Plus
-// subscriber would count as $0 of MRR, so the revenue chart under-reports by
-// exactly the tier the owner just launched.
-export const SUB_PRICE = { basic: 5, pro: 10, plus: 15, elite: 20 } as const;
+export type DrillDown = "users" | "jobs" | "revenue" | "fees" | "categories" | "payouts" | null;
 
 /** What the Analytics page's one load returns (loadAnalytics in AdminAnalytics.tsx). */
 export type AnalyticsLoad = {
@@ -37,4 +30,7 @@ export type AnalyticsLoad = {
   transfers: PayoutTransferRow[] | null;
   tips: Tip[];
   roleByUser: Map<string, string>;
+  /** payment_refunds of real jobs: what really went back to posters. */
+  refunds: { amount_cents: number }[];
+  declutter: DeclutterMoney;
 };

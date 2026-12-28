@@ -10,7 +10,6 @@
  * The other nightly_red labels (prod-down, prod-errors, supabase-usage, schedule-stalled, migration-drift) are real
  * ops alerts and stay counted.
  *
- * @mutate src/components/admin/adminHealth/useOpenAlerts.ts | .neq("source", CI_SOURCE) | .neq("source", "__none__")
  * @mutate src/components/admin/adminHealth/useOpenAlerts.ts |   const rank = (r: LedgerRow) => (r.source === CI_SOURCE ? 2 : SEVERITY_GROUP[r.severity] ?? 1); |   const rank = (_r: LedgerRow) => 1;
  * @mutate src/components/admin/adminHealth/useOpenAlerts.ts |     .limit(OPEN_ALERT_LIMIT); |     .limit(50);
  */
@@ -29,7 +28,7 @@ vi.mock("@/integrations/supabase/client", () => {
   return { supabase: { from: (t: string) => builder(t) } };
 });
 
-import { CI_SOURCE, OPEN_ALERT_LIMIT, fetchOpenAlerts, openAlertChecks, seriousOpenAlertCount, type LedgerRow } from "./useOpenAlerts";
+import { CI_SOURCE, OPEN_ALERT_LIMIT, fetchOpenAlerts, openAlertChecks, type LedgerRow } from "./useOpenAlerts";
 
 const row = (id: string, severity: string, last: string, over: Partial<LedgerRow> = {}): LedgerRow => ({
   id, severity, status: "open", source_kind: "error_logs", source: "app", title: `t-${id}`, count: 1, last_seen: last,
@@ -65,19 +64,14 @@ describe("NOID-24 M7: Open Alerts grouped, critical first, CI rows apart and not
     ]);
   });
 
-  it("reads past the old 50-row cap, and the home's serious count leaves CI rows out", async () => {
+  it("reads past the old 50-row cap, CI rows and all", async () => {
     expect(OPEN_ALERT_LIMIT).toBeGreaterThanOrEqual(200);
-    calls.length = 0;
-    await seriousOpenAlertCount();
-    const ops = calls.filter((c) => c.table === "ops_alert_ledger").map((c) => [c.op, ...c.args]);
-    expect(ops).toContainEqual(["neq", "status", "closed"]);
-    expect(ops).toContainEqual(["in", "severity", ["fatal", "critical", "error"]]);
-    expect(ops).toContainEqual(["neq", "source", "nightly-red"]);
     calls.length = 0;
     await fetchOpenAlerts();
     const list = calls.filter((c) => c.table === "ops_alert_ledger").map((c) => [c.op, ...c.args]);
+    expect(list).toContainEqual(["neq", "status", "closed"]);
     expect(list).toContainEqual(["limit", OPEN_ALERT_LIMIT]);
-    // The Health list keeps CI rows (in their own group): only the home's count leaves them out.
+    // This list keeps CI rows (in their own group). What the home counts is ownerAlerts.ts (src/test/audit1227/ownerAlerts.test.tsx).
     expect(list).not.toContainEqual(["neq", "source", "nightly-red"]);
   });
 });

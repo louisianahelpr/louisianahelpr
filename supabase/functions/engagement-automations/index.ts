@@ -6,6 +6,7 @@ import { getAppUrl } from '../_shared/appUrl.ts'
 import { FROM_DEFAULT } from '../_shared/resend.ts'
 import { buildUnsubscribeUrl, unsubscribeHeaders } from '../_shared/unsubscribe.ts'
 import { scanAll, scanDefect } from '../_shared/paginate.ts'
+import { ownerWaiting } from '../_shared/ownerWaiting.ts'
 import { AdminDigestEmail, OwnerDailySummaryEmail, type OwnerDailyStats } from '../_shared/email-templates/lifecycle.tsx'
 import {
   ReEngagementEmail,
@@ -165,7 +166,8 @@ async function opsMailRecipients(
 
 async function ownerDailyEmail(stats: OwnerDailyStats): Promise<RenderedEmail> {
   const dayOf = new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', timeZone: 'America/Chicago' })
-  const subject = `Louisiana Helpr daily summary: ${stats.newUsers} sign-ups, ${stats.itemsSold} items sold`
+  const needs = stats.waiting && stats.waiting.total > 0 ? `${stats.waiting.total} waiting on you, ` : ''
+  const subject = `Louisiana Helpr daily summary: ${needs}${stats.newUsers} sign-ups, ${stats.itemsSold} items sold`
   const { html, text } = await renderEmail(
     React.createElement(OwnerDailySummaryEmail, { stats, adminUrl: `${getAppUrl()}/admin`, dayOf }),
   )
@@ -1082,7 +1084,7 @@ serve(async (_req) => {
       const raw = (statsData && typeof statsData === 'object' && !Array.isArray(statsData) ? statsData : null) as Record<string, unknown> | null
       const COUNT_KEYS = [
         'new_users', 'jobs_posted', 'items_posted', 'jobs_completed', 'items_sold', 'sales_cents',
-        'open_reports', 'failed_payouts', 'member_errors', 'members_with_errors',
+        'member_errors', 'members_with_errors',
       ] as const
       const num = (k: string) => {
         const v = raw?.[k]
@@ -1113,6 +1115,13 @@ serve(async (_req) => {
           `owner daily summary NOT sent — these stats could not be read: ${dailyFailures.join(', ')}. A zero from a failed read tells the owner nothing is wrong.`,
         )
       } else {
+        // ADM-06: "Needs a look" is the admin home's own numbers (owner_waiting_counts), not a second set. When it can't
+        // be read the email says so; it never says that nothing is waiting.
+        const { data: waitData, error: waitErr } = await supabase.rpc('owner_waiting_counts')
+        const waiting = waitErr ? null : ownerWaiting(waitData, `${getAppUrl()}/admin`)
+        if (!waiting || waiting.incomplete) {
+          results.errors.push(`owner daily summary: what is waiting ${waiting ? 'was only partly' : 'was not'} read (${waitErr?.message ?? 'a queue had no number'})`)
+        }
         const dailyStats: OwnerDailyStats = {
           newUsers: num('new_users')!,
           jobsPosted: num('jobs_posted')!,
@@ -1120,10 +1129,9 @@ serve(async (_req) => {
           jobsCompleted: num('jobs_completed')!,
           itemsSold: num('items_sold')!,
           salesCents: num('sales_cents')!,
-          openReports: num('open_reports')!,
-          failedPayouts: num('failed_payouts')!,
           memberErrors: num('member_errors')!,
           membersWithErrors: num('members_with_errors')!,
+          waiting,
           topSources,
         }
         const dailyTo = await opsMailRecipients(supabase, suppressedSet, results, 'owner daily summary')

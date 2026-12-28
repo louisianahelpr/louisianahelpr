@@ -1,7 +1,5 @@
 import { FieldClearButton } from "@/components/ui/FieldClearButton";
-import { useEffect, useMemo, useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { unwrap } from "@/lib/supabaseResult";
+import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -18,23 +16,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import { toneTextClasses } from "@/components/admin/tones";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { AdminViewShell, AdminCard } from "@/components/admin/AdminViewShell";
-import { fetchSeedUserIds, withoutTestRows } from "@/components/admin/seedRows";
-
-interface LogRow {
-  id: string;
-  user_id: string;
-  recipient_email: string | null;
-  category: string;
-  channel: string;
-  status: string;
-  subject: string | null;
-  job_id: string | null;
-  error_message: string | null;
-  message_id: string | null;
-  created_at: string;
-  /** Q233: the recipient is a seed account (resolved client-side). */
-  is_seed?: boolean;
-}
+import { NOTIFICATION_PAGE as PAGE_SIZE, fetchNotificationLog, type LogPage, type NotificationLogRow } from "@/components/admin/adminLogReads";
 
 // One label per category the senders log under. Push and email read ONE table
 // (supabase/functions/_shared/notificationTypes.ts, audit E2-12), and
@@ -118,8 +100,6 @@ const STATUS_LABEL: Record<string, string> = {
   token_deleted: "Token deleted",
 };
 
-const PAGE_SIZE = 50;
-
 interface AdminNotificationLogsProps {
   initialSearch?: string;
 }
@@ -180,6 +160,7 @@ const AdminNotificationLogs = ({ initialSearch = "" }: AdminNotificationLogsProp
   const { user } = useAuthReady();
   const adminId = user?.id;
   const [search, setSearch] = useState(initialSearch);
+  const [asked, setAsked] = useState(initialSearch);
   const [category, setCategory] = useState<string>("all");
   const [status, setStatus] = useState<string>("all");
   const [channel, setChannel] = useState<string>("all");
@@ -187,39 +168,36 @@ const AdminNotificationLogs = ({ initialSearch = "" }: AdminNotificationLogsProp
 
   // Sync external initialSearch changes (e.g. when admin clicks "View History" again)
   useEffect(() => {
-    if (initialSearch) setSearch(initialSearch);
+    if (initialSearch) { setSearch(initialSearch); setAsked(initialSearch); setPage(0); }
   }, [initialSearch]);
+
+  // The server searches every row (ADM-03), so it is asked once the typing stops, not on each letter.
+  useEffect(() => {
+    if (search.trim() === asked.trim()) return;
+    const wait = setTimeout(() => { setAsked(search); setPage(0); }, 350);
+    return () => clearTimeout(wait);
+  }, [search, asked]);
+  /** A new filter starts at its first page; page 4 of the old one may not exist in it. */
+  const filterBy = (set: (v: string) => void) => (v: string) => { set(v); setPage(0); };
 
   // Admin-scoped + filter-scoped. Includes adminId so cached logs from one
   // admin don't surface to another on the same device (or to a non-admin
   // who logs in after — the persister has 24h maxAge). Belt + suspenders:
   // also marked `meta: { persist: false }` below so notification-log
   // recipient emails never land in IDB.
-  const queryKey = queryKeys.admin.notificationLogs(adminId, { category, status, channel, page });
+  const queryKey = queryKeys.admin.notificationLogs(adminId, { search: asked, category, status, channel, page });
 
-  const { data: rows, isFetching, isInitialLoading, isError, refetch } = useInstantQuery<LogRow[]>({
+  // A failed read throws, so the page shows a retry instead of an empty table.
+  const { data: { rows, total }, isFetching, isInitialLoading, isError, refetch } = useInstantQuery<LogPage<NotificationLogRow>>({
     key: queryKey,
-    fallback: [],
+    fallback: { rows: [], total: 0 },
     enabled: !!adminId,
     meta: { persist: false },
-    fetcher: async () => {
-      let q = supabase
-        .from("notification_logs")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .range(page * PAGE_SIZE, (page + 1) * PAGE_SIZE - 1);
-
-      if (category !== "all") q = q.eq("category", category);
-      if (status !== "all") q = q.eq("status", status);
-      if (channel !== "all") q = q.eq("channel", channel);
-
-      // unwrap() surfaces a failed select as isError so the page shows a
-      // recoverable retry instead of silently rendering an empty table.
-      const logRows = (unwrap(await q) as LogRow[]) ?? [];
-      const seedIds = await fetchSeedUserIds(logRows.map((r) => r.user_id));
-      return withoutTestRows(logRows.map((r) => ({ ...r, is_seed: seedIds.has(r.user_id) })));
-    },
+    fetcher: () => fetchNotificationLog({ search: asked, category, status, channel, page }),
   });
+  // Next goes by what the server has, never by what is left on screen. The old read (total null) can't know: it stays on.
+  const hasNext = total === null || (page + 1) * PAGE_SIZE < total;
+  const isFiltered = !!asked.trim() || category !== "all" || status !== "all" || channel !== "all";
 
   // There is deliberately NO realtime subscription here.
   //
@@ -236,16 +214,6 @@ const AdminNotificationLogs = ({ initialSearch = "" }: AdminNotificationLogsProp
   //   ALTER PUBLICATION supabase_realtime ADD TABLE public.notification_logs;
   // in a guarded migration — and only after deciding that streaming every
   // notification the platform sends to every admin browser is acceptable.
-
-  const filtered = useMemo(() => {
-    if (!search.trim()) return rows;
-    const s = search.toLowerCase();
-    return rows.filter(r =>
-      (r.recipient_email ?? "").toLowerCase().includes(s) ||
-      (r.subject ?? "").toLowerCase().includes(s) ||
-      (r.user_id ?? "").toLowerCase().includes(s)
-    );
-  }, [rows, search]);
 
   const failureCount = rows.filter(r => r.status === "failed").length;
 
@@ -285,14 +253,14 @@ const AdminNotificationLogs = ({ initialSearch = "" }: AdminNotificationLogsProp
         />
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-2">
+      <div className="grid grid-cols-1 md:grid-cols-5 gap-2">
         <div className="relative md:col-span-2">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
           <Input
             aria-label="Search notifications"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by email, subject, or user id"
+            placeholder="Name, email or subject"
             className="pl-9 pr-10"
           />
           {search && (
@@ -314,7 +282,7 @@ const AdminNotificationLogs = ({ initialSearch = "" }: AdminNotificationLogsProp
             </FieldClearButton>
           )}
         </div>
-        <Select value={category} onValueChange={setCategory}>
+        <Select value={category} onValueChange={filterBy(setCategory)}>
           <SelectTrigger aria-label="Category filter"><SelectValue placeholder="Category" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All categories</SelectItem>
@@ -323,8 +291,9 @@ const AdminNotificationLogs = ({ initialSearch = "" }: AdminNotificationLogsProp
             ))}
           </SelectContent>
         </Select>
-        <div className="grid grid-cols-2 gap-2">
-          <Select value={status} onValueChange={setStatus}>
+        {/* ADM-25: two columns of the five, or both read only "All..." at 1440. */}
+        <div className="grid grid-cols-2 gap-2 md:col-span-2">
+          <Select value={status} onValueChange={filterBy(setStatus)}>
             <SelectTrigger aria-label="Status filter"><SelectValue placeholder="Status" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="all">All statuses</SelectItem>
@@ -338,7 +307,7 @@ const AdminNotificationLogs = ({ initialSearch = "" }: AdminNotificationLogsProp
               <SelectItem value="token_deleted">Token deleted</SelectItem>
             </SelectContent>
           </Select>
-          <Select value={channel} onValueChange={setChannel}>
+          <Select value={channel} onValueChange={filterBy(setChannel)}>
             <SelectTrigger aria-label="Channel filter"><SelectValue placeholder="Channel" /></SelectTrigger>
             <SelectContent>
               {/* Design audit area 10 #34: the third select said only "All". */}
@@ -366,12 +335,12 @@ const AdminNotificationLogs = ({ initialSearch = "" }: AdminNotificationLogsProp
               </tr>
             </thead>
             <tbody>
-              {filtered.length === 0 && (
+              {rows.length === 0 && (
                 <tr><td colSpan={6} className="px-4 py-6">
-                  <LogsPlaceholder isInitialLoading={isInitialLoading} isError={isError} filtered={!!search.trim() || category !== "all" || status !== "all" || channel !== "all"} />
+                  <LogsPlaceholder isInitialLoading={isInitialLoading} isError={isError} filtered={isFiltered} />
                 </td></tr>
               )}
-              {filtered.map((row) => (
+              {rows.map((row) => (
                 <tr
                   key={row.id}
                   className={cn(
@@ -425,13 +394,13 @@ const AdminNotificationLogs = ({ initialSearch = "" }: AdminNotificationLogsProp
 
         {/* Mobile stacked cards — shown below md breakpoint */}
         <div className="md:hidden">
-          {filtered.length === 0 ? (
+          {rows.length === 0 ? (
             <div className="px-4 py-6">
-              <LogsPlaceholder isInitialLoading={isInitialLoading} isError={isError} filtered={!!search.trim() || category !== "all" || status !== "all" || channel !== "all"} />
+              <LogsPlaceholder isInitialLoading={isInitialLoading} isError={isError} filtered={isFiltered} />
             </div>
           ) : (
             <div className="divide-y divide-border">
-              {filtered.map((row) => (
+              {rows.map((row) => (
                 <div
                   key={row.id}
                   className={cn(
@@ -490,13 +459,15 @@ const AdminNotificationLogs = ({ initialSearch = "" }: AdminNotificationLogsProp
           375, and uses the same "·" separator the rest of the app does. */}
       <div className="flex flex-wrap items-center justify-between gap-3 text-ds-13">
         <span className="text-muted-foreground">
-          Page {page + 1} · Showing {filtered.length} of {rows.length} loaded
+          {total === null ? `Page ${page + 1}`
+            : total === 0 ? "None"
+              : `${(page * PAGE_SIZE + 1).toLocaleString()} to ${(page * PAGE_SIZE + rows.length).toLocaleString()} of ${total.toLocaleString()}`}
         </span>
         <div className="flex gap-2 shrink-0">
           <Button variant="outline" size="sm" disabled={page === 0 || isFetching} onClick={() => setPage(p => Math.max(0, p - 1))}>
             Previous
           </Button>
-          <Button variant="outline" size="sm" disabled={rows.length < PAGE_SIZE || isFetching} onClick={() => setPage(p => p + 1)}>
+          <Button variant="outline" size="sm" disabled={!hasNext || isFetching} onClick={() => setPage(p => p + 1)}>
             Next
           </Button>
         </div>

@@ -18,7 +18,7 @@ import {
   DialogSecondaryAction,
 } from "@/components/ui/dialog";
 import { formatShortDate } from "@/lib/format";
-import { AlertTriangle, CheckCircle2, User, Send, Search } from "lucide-react";
+import { AlertTriangle, CheckCircle2, RotateCcw, User, Send, Search } from "lucide-react";
 import { toast } from "sonner";
 import { useInstantQuery } from "@/hooks/useInstantQuery";
 import { toneBadgeClasses, type Tone } from "@/components/admin/tones";
@@ -60,6 +60,10 @@ type ReportFilter = ReportQueueFilter;
 const REPORTER_READS_PREFIX = "The reporter is told: ";
 const REPORTER_READS_RESOLVED = "We looked into it and took action.";
 const REPORTER_READS_DISMISSED = "We looked into it and didn't find a rule broken. If it keeps happening, report it again or contact support.";
+/** ADM-17: what the audit log calls each status; "Investigating" used to be logged as "dismissed". */
+const REPORT_LOG_ACTION: Record<string, string> = {
+  resolved: "report_resolved", dismissed: "report_dismissed", investigating: "report_investigating", pending: "report_reopened",
+};
 const REPORT_FILTER_VALUES = REPORT_FILTERS.map((f) => f.value);
 
 const AdminReports = () => {
@@ -75,7 +79,9 @@ const AdminReports = () => {
   const [messageTarget, setMessageTarget] = useState<{ user_id: string; full_name: string | null; opener: string } | null>(null);
   const [deleteReviewTarget, setDeleteReviewTarget] = useState<Report | null>(null);
   const [deletingReview, setDeletingReview] = useState(false);
-  const [dismissTarget, setDismissTarget] = useState<Report | null>(null);
+  const [closing, setClosing] = useState<{ report: Report; status: "resolved" | "dismissed" } | null>(null);
+
+  const resolving = closing?.status === "resolved";
 
   const queryKey = reportsQueueKey(filter);
   // Owner 2026-10-27: each pill carries the number of reports it lists.
@@ -129,9 +135,14 @@ const AdminReports = () => {
           );
         } catch (fallbackErr) {
           toast.error(mutationErrorMessage(fallbackErr, "Couldn’t assign that report. Try again."));
+          setUpdating(null);
+          return;
         }
       } else {
+        // ADM-17: a failed save was still logged as "assigned".
         toast.error(userFacingError(error, "Couldn’t update that report. Try again."));
+        setUpdating(null);
+        return;
       }
     } else if (!rows || rows.length === 0) {
       // Zero rows on the primary path — same treatment as the fallback: report
@@ -204,7 +215,7 @@ const AdminReports = () => {
       const ageHours = report ? Math.round((Date.now() - new Date(report.created_at).getTime()) / 3600_000) : null;
       // Same dead-`void` bug as the assign path above.
       await logAdminAction(
-        status === "resolved" ? "report_resolved" : "report_dismissed",
+        REPORT_LOG_ACTION[status] ?? "report_updated",
         "report",
         id,
         {
@@ -447,24 +458,28 @@ const AdminReports = () => {
                       <DeclutterStopSale itemId={report.reported_id} reportId={report.id} title={report.reported_name ?? "This listing"} onDone={loadReports} />
                     )}
                     {/* JOB-568: each button says what the reporter will read (notify_reporter_report_outcome), and
-                        Dismiss asks first, quoting it: one tap told the reporter no rule was broken. */}
+                        each asks first, quoting it: one tap told the reporter (ADM-18: a phone never shows a hover title). */}
                     <Button
                       size="sm"
-                      onClick={() => updateStatus(report.id, "resolved")}
+                      onClick={() => setClosing({ report, status: "resolved" })}
                       disabled={updating === report.id}
-                      title={report.reporter_id ? `${REPORTER_READS_PREFIX}${REPORTER_READS_RESOLVED}` : undefined}
                     >
                       <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Resolve: Action Taken
                     </Button>
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => setDismissTarget(report)}
+                      onClick={() => setClosing({ report, status: "dismissed" })}
                       disabled={updating === report.id}
                     >
                       Dismiss: No Rule Broken
                     </Button>
                   </>
+                )}
+                {(report.status === "resolved" || report.status === "dismissed") && (
+                  <Button size="sm" variant="outline" onClick={() => updateStatus(report.id, "pending")} disabled={updating === report.id}>
+                    <RotateCcw className="w-3.5 h-3.5 mr-1" /> Reopen
+                  </Button>
                 )}
               </div>
             </div>
@@ -473,18 +488,18 @@ const AdminReports = () => {
       )}
 
       <BrandConfirmDialog
-        open={!!dismissTarget}
-        onOpenChange={(open) => { if (!open) setDismissTarget(null); }}
-        title="Dismiss this report?"
-        description={dismissTarget?.reporter_id
-          ? `${REPORTER_READS_PREFIX}"${REPORTER_READS_DISMISSED}"`
-          : "It moves to Dismissed. Nobody is notified: there is no reporter to tell."}
-        primaryLabel="Dismiss Report"
-        primaryTone="sienna"
+        open={!!closing}
+        onOpenChange={(open) => { if (!open) setClosing(null); }}
+        title={resolving ? "Close this report as handled?" : "Dismiss this report?"}
+        description={closing?.report.reporter_id
+          ? `${REPORTER_READS_PREFIX}"${resolving ? REPORTER_READS_RESOLVED : REPORTER_READS_DISMISSED}"`
+          : `It moves to ${resolving ? "Resolved" : "Dismissed"}. Nobody is notified: there is no reporter to tell.`}
+        primaryLabel={resolving ? "Close Report" : "Dismiss Report"}
+        primaryTone={resolving ? "bark" : "sienna"}
         onPrimary={() => {
-          const target = dismissTarget;
-          setDismissTarget(null);
-          if (target) void updateStatus(target.id, "dismissed");
+          const target = closing;
+          setClosing(null);
+          if (target) void updateStatus(target.report.id, target.status);
         }}
         secondaryLabel="Cancel"
       />

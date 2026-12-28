@@ -153,7 +153,7 @@ describe("queryKeys", () => {
     });
 
     it("notificationLogs encodes admin id + filters", () => {
-      const filters = { category: "all", status: "all", channel: "all", page: 0 };
+      const filters = { search: "", category: "all", status: "all", channel: "all", page: 0 };
       expect(queryKeys.admin.notificationLogs("admin-1", filters)).toEqual([
         "admin-notification-logs",
         "admin-1",
@@ -162,7 +162,7 @@ describe("queryKeys", () => {
     });
 
     it("notificationLogsAll is the prefix every filter variant shares", () => {
-      const filters = { category: "all", status: "all", channel: "all", page: 0 };
+      const filters = { search: "", category: "all", status: "all", channel: "all", page: 0 };
       expect(queryKeys.admin.notificationLogsAll).toEqual(["admin-notification-logs"]);
       expect(queryKeys.admin.notificationLogs("admin-1", filters)[0]).toBe(
         queryKeys.admin.notificationLogsAll[0],

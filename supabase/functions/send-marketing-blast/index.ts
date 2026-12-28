@@ -46,6 +46,8 @@ interface BlastBody {
   segment: "all" | "helpers" | "posters" | "by_parish";
   parish?: string;
   test_email?: string; // if present, only send to this address (preview)
+  /** ADM-13: answer how many people this would reach, by parish, and send nothing. */
+  count_only?: boolean;
 }
 
 /** `email_send_log` rows buffered during a campaign, flushed in chunks. */
@@ -129,11 +131,27 @@ serve(async (req) => {
     }
 
     const body = (await req.json()) as BlastBody;
-    if (!body.subject?.trim() || !body.html?.trim() || !body.segment) {
+    const countOnly = body.count_only === true;
+    if (!body.segment || (!countOnly && (!body.subject?.trim() || !body.html?.trim()))) {
       return new Response(JSON.stringify({ error: "subject, html, and segment are required" }), {
         status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
+    // Only the four groups below: any other word matched no filter, so it went to everyone.
+    if (!["all", "helpers", "posters", "by_parish"].includes(body.segment)) {
+      return new Response(JSON.stringify({ error: "Unknown group. No email was sent." }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    // ADM-13: a parish send with no parish named went to everyone.
+    if (!countOnly && !body.test_email && body.segment === "by_parish" && !body.parish) {
+      return new Response(JSON.stringify({ error: "Pick a parish. No email was sent." }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    body.html = body.html ?? "";
+    body.subject = body.subject ?? "";
+    if (countOnly) body.test_email = undefined;
 
     // Only {{name}} is substituted. Any other token the admin types would ship
     // verbatim to up to 5000 inboxes, so refuse the send and name the offender
@@ -204,7 +222,7 @@ serve(async (req) => {
     );
 
     // Resolve recipient list
-    let recipients: { email: string; full_name: string | null }[] = [];
+    let recipients: { email: string; full_name: string | null; parish?: string | null }[] = [];
 
     if (body.test_email) {
       recipients = [{ email: body.test_email, full_name: "Test" }];
@@ -269,7 +287,7 @@ serve(async (req) => {
         }
         segmentIds = [...new Set(applicantScan.rows.map((a) => a.helper_id).filter((id): id is string => !!id))];
         if (segmentIds.length === 0) {
-          return new Response(JSON.stringify({ sent: 0, message: "No users have applied to a job yet" }), {
+          return new Response(JSON.stringify({ sent: 0, count: 0, message: "No users have applied to a job yet" }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });
         }
@@ -296,7 +314,7 @@ serve(async (req) => {
         }
         segmentIds = [...new Set(posterScan.rows.map((j) => j.customer_id).filter((id): id is string => !!id))];
         if (segmentIds.length === 0) {
-          return new Response(JSON.stringify({ sent: 0, message: "No users have posted a job yet" }), {
+          return new Response(JSON.stringify({ sent: 0, count: 0, message: "No users have posted a job yet" }), {
             headers: { ...corsHeaders, "Content-Type": "application/json" },
           });
         }
@@ -445,7 +463,7 @@ serve(async (req) => {
           !testAccountIds.has(p.user_id) &&
           !!p.email
         )
-        .map((p) => ({ email: p.email!, full_name: p.full_name }));
+        .map((p) => ({ email: p.email!, full_name: p.full_name, parish: p.parish }));
     }
 
     // Applies to both branches, including the `test_email` preview.
@@ -458,7 +476,7 @@ serve(async (req) => {
     }
 
     if (recipients.length === 0) {
-      return new Response(JSON.stringify({ sent: 0, failed: 0, message: "No recipients" }), {
+      return new Response(JSON.stringify({ sent: 0, failed: 0, count: 0, message: "No recipients" }), {
         status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
@@ -574,6 +592,16 @@ serve(async (req) => {
         }),
         { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } },
       );
+    }
+
+    // ADM-13: the same list a send would use, counted. Nothing below this line runs, so no email leaves.
+    if (countOnly) {
+      const reached = recipients.filter((r) => !isTestRecipientIn(seedAddresses, r.email));
+      const byParish: Record<string, number> = {};
+      for (const r of reached) if (r.parish) byParish[r.parish] = (byParish[r.parish] ?? 0) + 1;
+      return new Response(JSON.stringify({ count: reached.length, by_parish: byParish }), {
+        status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     for (let i = 0; i < recipients.length; i += 10) {

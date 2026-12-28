@@ -1,3 +1,4 @@
+import { useId, useState } from "react";
 import { formatPrice } from "@/lib/format";
 import { paymentStatusLabel } from "@/lib/statusLabels";
 import {
@@ -15,6 +16,12 @@ import { isSeriesJob } from "./EndSeriesSection";
 import { HelprFaultFields } from "../helprFault/HelprFaultFields";
 import type { HelprFaultKind } from "../helprFault/helprFault";
 import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { InlineTextButton } from "@/components/ui/InlineTextButton";
+import { formatTimestamp } from "@/lib/format";
+import { refundPlan, refundRequest, usd } from "./refundPlan";
+import type { RefundQuoteState } from "./useRefundQuote";
 
 /** Q2082 (b): the "Helpr at fault" option of the refund (always a full refund). */
 export interface RefundHelprFaultState {
@@ -37,11 +44,14 @@ interface RefundJobDialogProps {
   refunding: boolean;
   /** A pending or paid payout_transfers row exists (the server's own test). undefined = unknown. */
   payoutMoved?: boolean;
+  /** What can still go back and what already did (create-payment admin_refund_quote). */
+  refundQuote: RefundQuoteState;
   onOpenChange: (open: boolean) => void;
   onReasonChange: (value: string) => void;
   onAmountChange: (value: string) => void;
   onCancel: () => void;
-  onConfirm: () => void;
+  /** What to ask create-payment for (null = a Helpr-at-fault refund, always everything), and its amount in cents. */
+  onConfirm: (request: Record<string, unknown> | null, cents: number | null) => void;
   helprFault?: RefundHelprFaultState;
 }
 
@@ -52,6 +62,7 @@ export const RefundJobDialog = ({
   refundAmount,
   refunding,
   payoutMoved,
+  refundQuote,
   onOpenChange,
   onReasonChange,
   onAmountChange,
@@ -59,13 +70,20 @@ export const RefundJobDialog = ({
   onConfirm,
   helprFault,
 }: RefundJobDialogProps) => {
+  const ids = useId();
   // create-payment refuses a FULL refund once a pending or paid
   // payout_transfers row exists; only a partial goodwill refund is allowed.
   // So such a job needs an amount before the refund can be issued. The
   // ledger answer wins; payment_status is only the fallback while unknown.
   const paidOut = payoutMoved ?? detailJob?.payment_status === "released";
   const faultOn = !!helprFault?.on && !paidOut;
-  const needsAmount = !faultOn && paidOut && !(refundAmount.trim() && Number(refundAmount) > 0);
+  const { quote } = refundQuote;
+  const plan = refundPlan(refundAmount, quote, paidOut);
+  // "Send the same amount again" is ticked for one amount on top of one total: a newer refund, or another amount, unticks it.
+  const againKey = plan.kind === "part" && plan.repeats ? `${plan.cents}+${quote?.alreadyRefundedCents}` : null;
+  const [againFor, setAgainFor] = useState<string | null>(null);
+  const again = againKey !== null && againFor === againKey;
+  const needsAmount = !faultOn && (plan.kind === "none" || (againKey !== null && !again));
   // A Helpr-at-fault refund needs the Helpr and a note before it can be sent.
   const faultIncomplete = faultOn && (!helprFault?.helperId || !helprFault.note.trim());
   return (
@@ -77,13 +95,10 @@ export const RefundJobDialog = ({
         <div className="space-y-3">
           <DialogBody>
             <p>
-              Issues a Stripe refund for the captured payment. Leave the
-              amount field blank for a full refund (cancels the job, or closes
-              a finished one as refunded, and notifies both parties); enter a smaller dollar amount to issue
-              a partial refund (job state stays intact). Every refund keeps the
-              card processing fee Stripe charged (it can&apos;t be returned);
-              a partial can be at most what is left after that. Logged to
-              the admin log.
+              Leave the amount empty to send back everything that is left. That
+              closes the job and tells both people. Type a smaller amount to
+              send back part of it and keep the job going. The card fee Stripe
+              charged can&apos;t be returned.
             </p>
           </DialogBody>
           {detailJob && (
@@ -124,29 +139,48 @@ export const RefundJobDialog = ({
           )}
           {!faultOn && (
           <div className="space-y-1.5">
-            <label className="text-ds-11 font-medium text-foreground">
-              Refund amount <span className="text-muted-foreground font-normal">{paidOut ? "(required: already paid out, partial only)" : "(blank = full refund)"}</span>
-            </label>
+            <Label htmlFor={`${ids}-amount`}>
+              Refund amount <span className="text-muted-foreground font-normal">{paidOut ? "(the Helpr was paid, so only part of it)" : "(empty = everything)"}</span>
+            </Label>
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-ds-13 text-muted-foreground pointer-events-none">$</span>
+              {/* Text, not type="number": a number box hands back "" for a typo, which read as "everything" (ADM-01). */}
               <Input
-                type="number"
+                id={`${ids}-amount`}
                 aria-label="Refund amount"
                 inputMode="decimal"
-                step="0.01"
-                min="0"
-                max={detailJob?.budget || undefined}
-                placeholder={detailJob ? `${Number(detailJob.budget).toFixed(2)}` : "0.00"}
+                autoComplete="off"
+                aria-invalid={plan.kind === "none" && !!plan.why}
+                aria-describedby={`${ids}-says`}
                 value={refundAmount}
                 onChange={(e) => onAmountChange(e.target.value)}
                 className="w-full pl-7"
               />
             </div>
-            {refundAmount.trim() && Number(refundAmount) > 0 && detailJob && Number(refundAmount) < Number(detailJob.budget) && (
-              <p className="text-ds-11 text-muted-foreground">
-                Partial refund of ${Number(refundAmount).toFixed(2)} of ${Number(detailJob.budget).toFixed(2)} —
-                job stays open, Helpr not notified.
-              </p>
+            <p id={`${ids}-says`} role="status" className={`text-ds-13 ${plan.kind === "none" && plan.why ? "text-destructive-ink" : "text-foreground"}`} data-testid="refund-says">
+              {refundQuote.error ? refundQuote.error
+                : !quote ? "Checking what can be refunded…"
+                  : plan.kind === "none" ? plan.why ?? `You can send back less than ${usd(quote.refundableCents)}.`
+                    : plan.kind === "part" ? `${usd(plan.cents)} goes back to the poster. The job stays as it is.`
+                      : plan.cents === 0 ? "Nothing is left to send back. This only closes the job."
+                        : `All that is left, ${usd(plan.cents)}, goes back to the poster and the job is closed.`}
+            </p>
+            {refundQuote.error && <InlineTextButton onClick={refundQuote.reload}>Try again</InlineTextButton>}
+            {quote && quote.refunds.length > 0 && (
+              <div className="rounded-ds-sm bg-secondary/30 p-3" data-testid="refund-already">
+                <p className="text-ds-11 text-muted-foreground">Already refunded on this job: {usd(quote.alreadyRefundedCents)}</p>
+                <ul>
+                  {quote.refunds.map((r, i) => (
+                    <li key={i} className="text-ds-13 text-foreground">{usd(r.amountCents)}{r.at ? ` on ${formatTimestamp(r.at)}` : ""}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {againKey !== null && plan.kind === "part" && (
+              <Label htmlFor={`${ids}-again`} className="flex min-h-11 items-center gap-2">
+                <Checkbox id={`${ids}-again`} checked={again} onCheckedChange={(v) => setAgainFor(v === true ? againKey : null)} />
+                Yes, send another {usd(plan.cents)} on top of that
+              </Label>
             )}
           </div>
           )}
@@ -192,10 +226,10 @@ export const RefundJobDialog = ({
             Cancel
           </DialogSecondaryAction>
           <DialogDestructiveAction
-            onClick={onConfirm}
+            onClick={() => onConfirm(faultOn ? null : refundRequest(plan, quote, again), faultOn || plan.kind === "none" ? null : plan.cents)}
             disabled={refunding || needsAmount || faultIncomplete}
           >
-            {refunding ? "Refunding…" : faultOn ? "Refund (Helpr at fault)" : "Issue Refund"}
+            {refunding ? "Refunding…" : faultOn ? "Refund (Helpr at fault)" : plan.kind === "part" ? `Refund ${usd(plan.cents)}` : plan.kind === "all" ? (plan.cents === 0 ? "Close the job" : `Refund all ${usd(plan.cents)}`) : "Refund"}
           </DialogDestructiveAction>
         </DialogFooter>
       </DialogContent>

@@ -1,63 +1,114 @@
 /**
- * NOID-23 (admin audit: "no filters"): the audit log can be read by who acted. "By an admin" shows only rows with an
- * admin; "Automatic" only rows with none (cron, service-role, migrations). Each chip states its count.
+ * NOID-23 (admin audit: "no filters"): the audit log can be read by who acted, and each chip states its count.
+ * ADM-04 (audit 2026-12-27): it showed 1 entry of 2,123, because it read the newest 200 rows and then dropped the test
+ * ones, with no way to an older one. The server leaves tests out, counts and pages (admin_audit_entries; proof in
+ * src/test/pglite/adminAudit1227.pglite.mjs), and the CSV holds every entry, not the page on screen.
  *
- * @mutate src/components/admin/AdminAuditLog.tsx |   who === "all" \|\| (who === "people" ? !!e.admin_id : !e.admin_id); |   true;
- * @mutate src/components/admin/AdminAuditLog.tsx |           {entries.filter((e) => auditWhoMatches(who, e)).map(entry => { |           {entries.map(entry => {
- * Test churn (owner 2026-10-27: never show test stuff in admin): a test admin's row and a row about a test account go.
- * @mutate src/components/admin/AdminAuditLog.tsx |       return withoutTestRows(data.map((e) => ({ |       return (data.map((e) => ({
- * @mutate src/components/admin/AdminAuditLog.tsx |  \|\| (aboutUser(e) && seedIds.has(e.target_id!)), | ,
+ * @mutate src/components/admin/AdminAuditLog.tsx | onClick={() => { setWho(value); setPage(0); }} | onClick={() => setWho(value)}
+ * @mutate src/components/admin/AdminAuditLog.tsx | fetchAuditLog({ who, includeTest: showTest, page }) | fetchAuditLog({ who, includeTest: showTest, page: 0 })
+ * @mutate src/components/admin/AdminAuditLog.tsx | total === null \|\| (page + 1) * AUDIT_PAGE < total | false
+ * @mutate src/components/admin/adminLogReads.ts | if (counts && out.length >= counts[who]) return out; | return out;
+ * @mutate src/components/admin/adminLogReads.ts | if (!counts \|\| rows.length === 0) throw new Error("The whole log could not be read."); | if (!counts \|\| rows.length === 0) return out;
+ * @mutate src/components/admin/AdminAuditLog.tsx | meta: { persist: false }, | meta: {},
  */
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
 const ADMIN = "11111111-0000-0000-0000-000000000001";
-const TESTER = "11111111-0000-0000-0000-000000000009";
-const rows = [
-  { id: "a1", admin_id: ADMIN, action: "ban_user", target_type: "user", target_id: "u1", details: null, created_at: "2026-10-30T10:00:00Z" },
-  { id: "a2", admin_id: null, action: "UPDATE", target_type: "payment_refunds", target_id: "r1", details: null, created_at: "2026-10-30T09:00:00Z" },
-  { id: "a3", admin_id: null, action: "set_feature_switch", target_type: "feature_switch", target_id: "x", details: null, created_at: "2026-10-30T08:00:00Z" },
-  // Test churn: a test admin's action, and an action about a test account. Both left out.
-  { id: "a4", admin_id: TESTER, action: "role_granted", target_type: "user_role", target_id: "r9", details: null, created_at: "2026-10-30T07:00:00Z" },
-  { id: "a5", admin_id: ADMIN, action: "set_ban_status", target_type: "user", target_id: TESTER, details: null, created_at: "2026-10-30T06:00:00Z" },
-];
-vi.mock("@/integrations/supabase/client", () => {
-  const builder = (table: string) => {
-    const b: Record<string, unknown> = {};
-    let seedRead = false;
-    for (const op of ["select", "order", "limit", "in"]) b[op] = () => b;
-    b.eq = (col: string) => { if (col === "is_seed") seedRead = true; return b; };
-    b.then = (resolve: (v: unknown) => unknown) =>
-      Promise.resolve({
-        data: table !== "profiles" ? rows : seedRead ? [{ user_id: TESTER }] : [{ user_id: ADMIN, full_name: "Lexi Lombas" }, { user_id: TESTER, full_name: "Test Admin" }],
-        error: null,
-      }).then(resolve);
-    return b;
-  };
-  // DEC-586: the test-account read asks admin_test_user_ids (fetchSeedUserIds); it answers the same test admin.
-  const rpc = async (fn: string) => (fn === "admin_test_user_ids" ? { data: [TESTER], error: null } : { data: null, error: { message: `unexpected ${fn}` } });
-  return { supabase: { from: (t: string) => builder(t), rpc } };
-});
+type Row = { id: string; admin_id: string | null; action: string; target_type: string; target_id: string; details: null; created_at: string; admin_full_name: string | null };
+/** lost: rows the server counts but can't hand over. old: the database before admin_audit_entries. */
+const server = vi.hoisted(() => ({ rows: [] as Record<string, unknown>[], calls: [] as Record<string, unknown>[], lost: 0, old: false }));
+const saved = vi.hoisted(() => vi.fn());
+vi.mock("@/integrations/supabase/client", () => ({
+  supabase: {
+    rpc: async (fn: string, args: { p_who: string; p_offset: number; p_limit: number; p_include_test: boolean }) => {
+      if (fn === "admin_test_user_ids") return { data: [], error: null };
+      if (server.old) return { data: null, error: { code: "PGRST202", message: "Could not find the function public.admin_audit_entries", hint: null } };
+      if (fn !== "admin_audit_entries") return { data: null, error: { message: `unexpected ${fn}` } };
+      server.calls.push(args);
+      const people = server.rows.filter((r) => r.admin_id);
+      const automatic = server.rows.filter((r) => !r.admin_id);
+      const fit = args.p_who === "people" ? people : args.p_who === "automatic" ? automatic : server.rows;
+      return { data: { all: server.rows.length + server.lost, people: people.length, automatic: automatic.length, rows: fit.slice(args.p_offset, args.p_offset + args.p_limit) }, error: null };
+    },
+    from: (table: string) => {
+      const q: Record<string, unknown> = {};
+      for (const k of ["select", "order", "in", "eq"]) q[k] = () => q;
+      q.range = async (from: number, to: number) => ({ data: server.rows.slice(from, to + 1), error: null });
+      q.then = (ok: (v: unknown) => unknown) => Promise.resolve({ data: table === "profiles" ? [] : server.rows, error: null }).then(ok);
+      return q;
+    },
+  },
+}));
+vi.mock("@/lib/fileExport", () => ({ saveOrShareFile: (...a: unknown[]) => saved(...a) }));
+vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 
 import AdminAuditLog from "./AdminAuditLog";
+import { fetchWholeAuditLog } from "./adminLogReads";
 
-const badges = () => screen.queryAllByText(/^(Ban User|UPDATE|Update|Set Feature Switch)$/i).map((n) => n.textContent);
+const row = (n: number, byAdmin: boolean): Row => ({
+  id: `r${n}`, admin_id: byAdmin ? ADMIN : null, action: byAdmin ? "ban_user" : "set_feature_switch", target_type: "x", target_id: `t${n}`,
+  details: null, created_at: "2026-10-30T10:00:00Z", admin_full_name: byAdmin ? "Camille Boudreaux" : null,
+});
+const show = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><AdminAuditLog /></QueryClientProvider>);
+const shown = () => screen.queryAllByText(/^(Ban User|Set Feature Switch)$/i).length;
+beforeEach(() => { server.calls = []; server.lost = 0; server.old = false; saved.mockReset(); });
 
 describe("NOID-23: the audit log filters by who acted", () => {
-  it("All, By an admin, Automatic: each with its count, each showing only its rows; test rows never show", async () => {
-    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><AdminAuditLog /></QueryClientProvider>);
+  it("All, By an admin, Automatic: each with its count, each showing only its rows", async () => {
+    server.rows = [row(1, true), row(2, false), row(3, false)];
+    show();
     await waitFor(() => expect(screen.getByRole("button", { name: "All (3)" })).toBeTruthy());
-    expect(screen.getByRole("button", { name: "By an admin (1)" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Automatic (2)" })).toBeTruthy();
-    expect(badges()).toHaveLength(3);
-    expect(screen.queryByText("Test Admin")).toBeNull();
-    expect(screen.queryByText(/Role Granted|Set Ban Status/i)).toBeNull();
+    expect(shown()).toBe(3);
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "By an admin (1)" })); });
-    expect(badges()).toHaveLength(1);
+    await waitFor(() => expect(shown()).toBe(1));
     expect(screen.getByRole("button", { name: "By an admin (1)" }).getAttribute("aria-pressed")).toBe("true");
     await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Automatic (2)" })); });
-    expect(badges()).toHaveLength(2);
-    expect(screen.queryByText("Lexi Lombas")).toBeNull();
+    await waitFor(() => expect(shown()).toBe(2));
+  });
+});
+
+describe("ADM-04: the whole log can be read", () => {
+  beforeEach(() => { server.rows = Array.from({ length: 2123 }, (_, i) => row(i, i % 2 === 0)); });
+
+  it("says how many there are, and Older reaches the next page; a new filter starts at its first", async () => {
+    show();
+    expect(await screen.findByText("1 to 200 of 2,123, newest first.")).toBeTruthy();
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Older" })); });
+    expect(await screen.findByText("201 to 400 of 2,123, newest first.")).toBeTruthy();
+    expect(server.calls[server.calls.length - 1]).toMatchObject({ p_offset: 200, p_include_test: false });
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: /^By an admin/ })); });
+    expect(await screen.findByText("1 to 200 of 1,062, newest first.")).toBeTruthy();
+  }, 20000);
+
+  it("Export CSV holds every entry", async () => {
+    show();
+    await screen.findByText("1 to 200 of 2,123, newest first.");
+    await act(async () => { fireEvent.click(screen.getByRole("button", { name: "Export CSV" })); });
+    await waitFor(() => expect(saved).toHaveBeenCalledTimes(1));
+    const text = await new Promise<string>((done) => {
+      const reader = new FileReader();
+      reader.onload = () => done(String(reader.result));
+      reader.readAsText((saved.mock.calls[0][0] as { blob: Blob }).blob);
+    });
+    expect(text.split("\n")).toHaveLength(2124);
+  }, 20000);
+
+  it("a log that can't be read to its end throws: never a short file that looks whole", async () => {
+    server.lost = 40;
+    await expect(fetchWholeAuditLog("all", false)).rejects.toThrow(/whole log/);
+    server.lost = 0;
+    server.old = true;
+    await expect(fetchWholeAuditLog("all", false)).rejects.toThrow(/whole log/);
+    server.rows = server.rows.slice(0, 12);
+    expect(await fetchWholeAuditLog("all", false)).toHaveLength(12);
+  });
+
+  it("is never kept on the device", async () => {
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(<QueryClientProvider client={qc}><AdminAuditLog /></QueryClientProvider>);
+    await screen.findByText("1 to 200 of 2,123, newest first.");
+    expect(qc.getQueryCache().getAll().filter((q) => q.queryKey[0] === "admin-audit-log").map((q) => q.meta?.persist)).toEqual([false]);
   });
 });

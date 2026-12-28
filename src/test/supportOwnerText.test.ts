@@ -4,8 +4,8 @@
  * src/test/edge/sms-alerts.test.ts. This reads the NEWEST definition, so a later restatement can't quietly drop the
  * test skip or the throttle, or put anything typed into the text.
  *
- * @mutate supabase/migrations/20261031012518_support_ticket_owner_text.sql |          public.is_test_subject(v_sender)\n         OR EXISTS | EXISTS
- * @mutate supabase/migrations/20261031012518_support_ticket_owner_text.sql |       WHERE t.last_sent_at <= now() - interval '15 minutes'\n |
+ * @mutate supabase/migrations/20261228093309_owner_hears_reports_and_disputes.sql |          public.is_test_subject(v_sender)\n         OR EXISTS | EXISTS
+ * @mutate supabase/migrations/20261228093309_owner_hears_reports_and_disputes.sql |       WHERE t.last_sent_at <= now() - interval '15 minutes'\n |
  * @mutate supabase/migrations/20261031012518_support_ticket_owner_text.sql |   WHEN (NEW.team_thread_user_id IS NOT NULL AND NEW.sender_id = NEW.team_thread_user_id) |   WHEN (NEW.team_thread_user_id IS NOT NULL)
  * @mutate supabase/functions/_shared/smsPolicy.ts |     : "/admin?view=support"; |     : "/support";
  * @mutate supabase/functions/_shared/smsPolicy.ts |   const path = typeof teamThreadUserId === "string" && UUID_RE.test(teamThreadUserId) |   const path = typeof teamThreadUserId === "string"
@@ -22,6 +22,8 @@ const sql = blankSqlComments(readFileSync(MIGRATION, "utf8"));
 
 describe("the owner's support text", () => {
   it("skips a test, seed or admin sender and a fixture guest before it claims or sends", () => {
+    // At any hour: a support message never waits for the morning (20261228093309 holds ordinary reports only).
+    expect(body).not.toMatch(/owner_text_send|sms_quiet_release/);
     const send = body.indexOf("public.sms_post_to_edge");
     const claim = body.indexOf("INSERT INTO private.support_text_throttle");
     expect(send).toBeGreaterThan(0);

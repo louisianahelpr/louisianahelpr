@@ -19,6 +19,7 @@ import { RestrictApplicationsDialog } from "../RestrictApplicationsDialog";
 import { ActiveRestriction } from "./ActiveRestriction";
 import { AdminMessageUserDialog } from "../AdminMessageUserDialog";
 import { hasIdBadge } from "@/lib/awardGate";
+import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 
 
 interface ActionsTabProps {
@@ -26,7 +27,7 @@ interface ActionsTabProps {
   viewBanStatus: string;
   /** null = not known (loading or the read failed). */
   lastLoginSummary: Record<string, string> | null;
-  unbanUser: (profile: Profile) => void;
+  unbanUser: (profile: Profile) => Promise<void> | void;
   viewHistoryFor: (profile: Profile) => void;
   setBanProfile: (profile: Profile | null) => void;
   setDeleteProfile: (profile: Profile | null) => void;
@@ -61,6 +62,14 @@ export function ActionsTab({
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => setCurrentAdminId(data.user?.id ?? null));
   }, []);
+  // ADM-16: Lift Ban ran on one tap, told the member at once, and a second tap ran it all again.
+  const [askLift, setAskLift] = useState(false);
+  const [lifting, setLifting] = useState(false);
+  const liftBan = async () => {
+    setAskLift(false);
+    setLifting(true);
+    try { await unbanUser(viewProfile); } finally { setLifting(false); }
+  };
   const isSelf = !!currentAdminId && currentAdminId === viewProfile.user_id;
   const [restrictProfile, setRestrictProfile] = useState<Profile | null>(null);
   const [messageProfile, setMessageProfile] = useState<Profile | null>(null);
@@ -212,8 +221,8 @@ export function ActionsTab({
               <ShieldAlert className="w-4 h-4 mr-1.5" /> Suspend / Ban
             </Button>
           ) : (
-            <Button variant="outline" size="sm" className="h-11 justify-start" onClick={() => unbanUser(viewProfile)}>
-              <CheckCircle2 className="w-4 h-4 mr-1.5 text-primary" /> Lift Ban
+            <Button variant="outline" size="sm" className="h-11 justify-start" disabled={lifting} onClick={() => setAskLift(true)}>
+              <CheckCircle2 className="w-4 h-4 mr-1.5 text-primary" /> {lifting ? "Lifting…" : "Lift Ban"}
             </Button>
           )}
           <Button variant="outline" size="sm" className="h-11 justify-center text-destructive-ink border-destructive/30 hover:bg-destructive/10 col-span-1"
@@ -225,6 +234,16 @@ export function ActionsTab({
           </Button>
         </div>
       </div>
+
+      <BrandConfirmDialog
+        open={askLift}
+        onOpenChange={setAskLift}
+        title="Let this member back in?"
+        description={`${viewProfile.full_name?.trim() || "This member"} can use their account again right away, and we tell them it is open.`}
+        primaryLabel="Lift Ban"
+        onPrimary={() => void liftBan()}
+        secondaryLabel="Cancel"
+      />
 
       {/* JOB-579: an active application restriction, with Lift. */}
       <ActiveRestriction key={restrictRead} userId={viewProfile.user_id} name={viewProfile.full_name?.trim() || "This member"} />

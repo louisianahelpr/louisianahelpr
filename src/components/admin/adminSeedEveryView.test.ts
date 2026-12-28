@@ -1,5 +1,5 @@
 // @mutate src/components/admin/AdminHelperTiers.tsx | const seed = await fetchSeedUserIds(rows.map((r) => r.user_id)); | const seed = new Set<string>();
-// @mutate src/components/admin/AdminNotificationLogs.tsx | const seedIds = await fetchSeedUserIds(logRows.map((r) => r.user_id)); | const seedIds = new Set<string>();
+// @mutate src/components/admin/adminLogReads.ts | const seedIds = await fetchSeedUserIds(logRows.map((r) => r.user_id)); | const seedIds = new Set<string>();
 // @mutate src/components/admin/AdminAnalytics.tsx | .select(columns).eq("is_seed", false).order("created_at", { ascending: false }); | .select(columns).order("created_at", { ascending: false });
 // @mutate src/lib/capturedPayment.ts | (!!job.stripe_payment_intent_id \|\| job.gift_card_paid === true) | true
 // @mutate src/lib/capturedPayment.ts | (!!job.stripe_payment_intent_id \|\| job.gift_card_paid === true) | (!!job.stripe_payment_intent_id)
@@ -44,7 +44,7 @@ type Rule =
   | { kind: "tags"; render: string[]; resolve: string[]; drop?: string[] }
   /** Aggregates only: every query in `file` excludes seed rows. */
   | { kind: "filters"; file: string }
-  /** Exports: each CSV carries a Test column. */
+  /** Exports: every file is all the real rows and none of the test ones (ADM-14, 2026-12-28). */
   | { kind: "export"; file: string }
   /** Shows no row that belongs to a member account. */
   | { kind: "none"; why: string };
@@ -58,7 +58,7 @@ const VIEWS: Record<string, Rule> = {
   settings: { kind: "none", why: "platform_settings and the admin role list; no member rows" },
   disputes: { kind: "tags", render: [`${A}adminDisputes/DisputeCard.tsx`], resolve: [`${A}AdminDisputes.tsx`] },
   notifications: { kind: "none", why: "the signed-in admin's own notification preferences" },
-  notiflogs: { kind: "tags", render: [`${A}AdminNotificationLogs.tsx`], resolve: [`${A}AdminNotificationLogs.tsx`] },
+  notiflogs: { kind: "tags", render: [`${A}AdminNotificationLogs.tsx`], resolve: [`${A}adminLogReads.ts`] },
   reports: { kind: "tags", render: [`${A}AdminReports.tsx`], resolve: [`${A}adminReports/fetchReports.ts`] },
   support: { kind: "tags", render: [`${A}AdminSupport.tsx`], resolve: [`${A}AdminSupport.tsx`] },
   referrals: { kind: "tags", render: [`${A}AdminReferrals.tsx`], resolve: [`${A}AdminReferrals.tsx`] },
@@ -136,12 +136,14 @@ describe("Q233: every admin view filters or hides seed rows", () => {
         for (const r of reads) expect(r, r.slice(0, 120)).toMatch(/\.eq\("is_seed", false\)/);
       });
     } else if (rule.kind === "export") {
-      it(`${view}: each CSV names its seed rows`, () => {
+      it(`${view}: each CSV leaves test rows out and reads every page`, () => {
         const src = code(rule.file);
-        const headers = [...src.matchAll(/const header\s*=\s*\n?\s*"([^"]+)"/g)].map((m) => m[1]);
-        expect(headers.length).toBe(3);
-        for (const h of headers) expect(h.split(",").pop(), h).toBe("Test");
-        expect(src.match(/is_seed \? "yes" : "no"/g)?.length).toBe(3);
+        const reads = src.split("readEveryRow((from, to) =>").slice(1).map((r) => r.slice(0, r.indexOf(".range(from, to)")));
+        const members = reads.filter((r) => /from\("(profiles|jobs)"\)/.test(r));
+        expect(members.length).toBe(3);
+        for (const r of members) expect(r, r.slice(0, 120)).toMatch(/\.eq\("is_seed", false\)/);
+        // No table is read in one go: the database cuts a long read short without saying so.
+        expect(src.match(/supabase\s*\.from\(/g)?.length).toBe(reads.length);
       });
     }
   }

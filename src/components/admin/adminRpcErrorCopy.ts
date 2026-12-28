@@ -29,6 +29,10 @@ const SPONSOR_NA = "Only an admin can manage 25 Days sponsors.";
 const SPONSOR_FD = "The 25 Days page is switched off. Turn on sponsor_25days in Admin, Settings, Hidden Feature Switches (Testers is enough to set up).";
 
 export const ADMIN_RPC_ERROR_COPY = {
+  // OwnerAlertsCard: Mark Handled on an app problem (ADM-07, 20261228093311).
+  admin_alert_handled: {
+    admin_only: "Only admins can clear an app problem.",
+  },
   // UserAuditLog (admin).
   admin_reverse_violation: {
     not_authorized: "You don't have permission to reverse this.",
@@ -649,6 +653,7 @@ export const ADMIN_RPC_ERROR_COPY = {
     not_held_for_review: "This row isn't held for review any more. Another admin may have handled it. Refresh the list.",
     ref_already_used: "That Stripe id is already recorded on another payout or refund. Check you have the right one.",
     settle_amount_short: "That's less than this refund owes. Refund the rest in Stripe first, then record the full amount.",
+    settle_gift_part_owed: "Part of this was a gift card and hasn't gone back yet. Settle the whole amount with \"other: ...\" and say how both parts were paid.",
     settle_amount_differs: "This refund is settled only for its whole amount. Enter the full amount shown.",
     stripe_refund_required: "A pay-raise refund goes back to the buyer's card. Refund it in Stripe, then paste the re_... id.",
     stripe_check_required: "A Shops refund settled with a Stripe refund id is checked with Stripe first. Paste the re_... id in the Stripe id box, or use \"other:\".",

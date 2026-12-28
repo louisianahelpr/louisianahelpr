@@ -88,7 +88,7 @@ const titleFor = (journey: string, outcome: "cancelled" | "refunded" | "smooth")
  */
 
 /** Every admin-only create-payment action a NON-admin must be refused. */
-const NON_ADMIN_REFUSED = ["admin_refund_general", "admin_refund_dispute", "admin_release_dispute", "admin_bill_helpr_fault"] as const;
+const NON_ADMIN_REFUSED = ["admin_refund_general", "admin_refund_quote", "admin_refund_dispute", "admin_release_dispute", "admin_bill_helpr_fault"] as const;
 
 async function readJson<T>(r: { ok(): boolean; status(): number; text(): Promise<string> }, what: string): Promise<T> {
   const body = await r.text();
@@ -343,7 +343,7 @@ test.describe("money outcomes", () => {
     }
     const admin = await getSession(request, "admin");
     const since = new Date(Date.now() - 5_000).toISOString();
-    let refund = await invoke(request, admin, "create-payment", { action: "admin_refund_general", jobId, reason: `E2E journey Quick Refund ${RUN}` });
+    let refund = await invoke(request, admin, "create-payment", { action: "admin_refund_general", jobId, reason: `E2E journey Quick Refund ${RUN}`, everything: true });
     if (untouched.payment_status === "held") {
       // Q2399: nothing was charged, so there is nothing to refund: refused, and
       // the hold stays as it was.
@@ -356,7 +356,7 @@ test.describe("money outcomes", () => {
       await hireOnHeldCard(request, poster, helper, jobId);
       const hired = await readRow(request, poster, jobId);
       expect(hired.payment_status, "the Helpr's Accept did not charge the held card").toBe("escrow");
-      refund = await invoke(request, admin, "create-payment", { jobId, action: "admin_refund_general", reason: `E2E journey Quick Refund on a hire ${RUN}` });
+      refund = await invoke(request, admin, "create-payment", { jobId, action: "admin_refund_general", reason: `E2E journey Quick Refund on a hire ${RUN}`, everything: true });
     }
     expect(refund.status, `admin_refund_general answered ${refund.status} ${refund.text.slice(0, 300)}`).toBe(200);
     const after = await readRow(request, poster, jobId);

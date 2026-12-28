@@ -17,9 +17,6 @@ export const SectionLabel = ({ children }: { children: React.ReactNode }) => (
 // Lazy-load charts so recharts (~250 KB pre-gzip) lands in its own chunk
 // instead of inflating the AdminAnalytics initial bundle. Funnel cards +
 // metric tiles paint immediately while charts hydrate in the background.
-export const SubscriberPieChart = lazy(() =>
-  import("../AdminAnalyticsCharts").then((m) => ({ default: m.SubscriberPieChart }))
-);
 export const RevenueLineChart = lazy(() =>
   import("../AdminAnalyticsCharts").then((m) => ({ default: m.RevenueLineChart }))
 );

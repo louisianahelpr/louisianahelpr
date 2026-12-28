@@ -1,9 +1,11 @@
-import type { Dispatch, SetStateAction } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import { Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { AdminCard } from "../AdminViewShell";
+import { minBuildProblem } from "./minBuildProblem";
 
 /** Admin -> Settings: the Minimum Supported Build card (moved verbatim out of AdminSettings.tsx, Q806).
  *  The value and saveMinBuild (validation, write, audit log) stay in AdminSettings; this is only the markup. */
@@ -12,12 +14,21 @@ export function MinSupportedBuildCard({
   setMinBuild,
   saveMinBuild,
   savingMinBuild,
+  storeBuild,
+  savedMinBuild,
 }: {
   minBuild: string;
   setMinBuild: Dispatch<SetStateAction<string>>;
   saveMinBuild: () => void;
   savingMinBuild: boolean;
+  /** platform_settings.app_store_build: the newest build people can download. null = not known. */
+  storeBuild: number | null;
+  savedMinBuild: number;
 }) {
+  const [asking, setAsking] = useState(false);
+  const problem = minBuildProblem(minBuild, storeBuild, savedMinBuild);
+  const unchanged = !problem && Number(minBuild) === savedMinBuild;
+  const turnsOff = !problem && Number(minBuild) === 0;
   return (
     <AdminCard
       title={<span className="flex items-center gap-2"><Smartphone className="w-4 h-4 text-primary" /> Minimum supported build</span>}
@@ -49,18 +60,10 @@ export function MinSupportedBuildCard({
                 · Takes about a minute to reach a running app (60s cache),
                   and lands on a backgrounded install when it next comes to
                   the foreground — not only on a cold start. */}
-          Blocks native installs older than this build with an{" "}
-          <strong className="text-foreground">“Update Louisiana Helpr to continue”</strong> screen —
-          the one lever that works while a bad build is stuck in App Review. Takes
-          effect within a minute on running apps.{" "}
-          <code className="text-foreground">0</code> is the off value.
-          <br />
-          <span className="text-ds-11">
-            iOS/Android only — the website has no build number and is never blocked.
-            The gate fails open, so a settings-read failure never locks anyone out.
-            Use the build number from App Store Connect (CFBundleVersion), and set it{" "}
-            <em>above</em> the build you are turning away, not equal to it.
-          </span>
+          iPhones with an older build than this see{" "}
+          <strong className="text-foreground">“Update Louisiana Helpr to continue”</strong> and can&apos;t use the app
+          until they update. It takes about a minute. <strong className="text-foreground">0</strong> means nobody is
+          blocked. The website is never blocked.
           <br />
           {/* Not a hypothetical caveat (audit NL-05, 2026-11-23). Build 8502
               (1.0.4, on the App Store since 2026-11-19) was built while the
@@ -82,22 +85,35 @@ export function MinSupportedBuildCard({
     >
       <div className="flex items-end gap-2">
         <div className="flex-1 space-y-1.5">
-          <Label htmlFor="minBuild">Build code</Label>
+          <Label htmlFor="minBuild">Oldest build allowed</Label>
           <Input
             id="minBuild"
-            type="number"
-            min={0}
-            max={999_999}
-            step={1}
+            inputMode="numeric"
+            autoComplete="off"
             value={minBuild}
+            aria-invalid={!!problem}
+            aria-describedby="minBuild-says"
             onChange={(e) => setMinBuild(e.target.value)}
             className="max-w-[160px] font-mono tabular-nums"
           />
         </div>
-        <Button onClick={saveMinBuild} disabled={savingMinBuild}>
+        <Button onClick={() => (turnsOff ? saveMinBuild() : setAsking(true))} disabled={savingMinBuild || !!problem || unchanged}>
           {savingMinBuild ? "Saving…" : "Save"}
         </Button>
       </div>
+      <p id="minBuild-says" role="status" className={`mt-2 text-ds-13 ${problem ? "text-destructive-ink" : "text-muted-foreground"}`}>
+        {problem ?? (storeBuild === null ? "" : `The newest build in the App Store is ${storeBuild}.`)}
+      </p>
+      <BrandConfirmDialog
+        open={asking}
+        onOpenChange={setAsking}
+        title={`Block iPhones older than build ${minBuild.trim()}?`}
+        description={`Anyone whose app is older than build ${minBuild.trim()} can't use it until they update from the App Store. That can be a lot of members. To undo it, set this back to 0.`}
+        primaryLabel="Block Older Apps"
+        primaryTone="sienna"
+        onPrimary={() => { setAsking(false); saveMinBuild(); }}
+        secondaryLabel="Cancel"
+      />
     </AdminCard>
   );
 }

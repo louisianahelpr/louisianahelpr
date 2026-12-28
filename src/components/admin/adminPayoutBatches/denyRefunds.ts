@@ -46,7 +46,7 @@ export async function refundDeniedJob(jobId: string): Promise<string | null> {
       return "This job changed, so it was not refunded here. Check it in Admin, Jobs.";
     }
     const { data, error } = await supabase.functions.invoke("create-payment", {
-      body: { action: "admin_refund_general", jobId, reason: DENY_REFUND_REASON },
+      body: { action: "admin_refund_general", jobId, everything: true, reason: DENY_REFUND_REASON },
     });
     if (error) throw new Error(await functionErrorMessage(error, "Couldn’t refund this job. Try again."));
     const answer = data as { error?: string; refunded?: boolean } | null;

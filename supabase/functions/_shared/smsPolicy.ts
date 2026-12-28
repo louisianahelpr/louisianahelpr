@@ -140,6 +140,19 @@ export function ownerSupportText(appUrl: string, teamThreadUserId?: unknown): st
   return `New Helpr support message ${appUrl.replace(/\/+$/, "")}${path}`;
 }
 
+/**
+ * ADM-05 (audit 2026-12-27): the owner's text for a member report or a new dispute. The same rules as the support text:
+ * fixed words and a link to the screen that lists it, one segment. null = not one of these (a support message).
+ */
+export function ownerAlertText(appUrl: string, kind: unknown): string | null {
+  const [words, view] = kind === "report" ? ["A member sent a report", "?view=reports"]
+    : kind === "safety" ? ["A member reported a safety problem", "?view=reports"]
+    : kind === "dispute" ? ["New job dispute", "?view=disputes"]
+    // The ordinary reports that came in between 9 PM and 8 AM, in one text at 8 AM (owner_texts_flush).
+    : kind === "overnight" ? ["New reports came in overnight", "?view=reports"] : [null, null];
+  return words ? `Helpr: ${words}. Look here: ${appUrl.replace(/\/+$/, "")}/admin${view}` : null;
+}
+
 /** The reply to HELP (sent as TwiML by twilio-inbound). */
 export const SMS_HELP_REPLY =
   "Louisiana Helpr alerts: help at louisianahelpr.com/support or admin@louisianahelpr.com. Msg & data rates may apply. Reply STOP to opt out.";

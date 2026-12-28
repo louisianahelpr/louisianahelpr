@@ -11,7 +11,6 @@
  * @mutate src/components/admin/dashboard/DashboardHome.tsx |               {standingLine} |               {hasAlerts ? HOME_STANDING_LINE.attention : HOME_STANDING_LINE.calm}
  * @mutate src/components/admin/dashboard/DashboardHome.tsx | {healthAlerts > 0 && ( | {false && (
  * @mutate src/pages/admin/Admin.tsx | seriousAlerts: seriousAlertCount,\n            dataError: | seriousAlerts: 0,\n            dataError:
- * @mutate src/components/admin/adminHealth/useOpenAlerts.ts | .in("severity", ["fatal", "critical", "error"]) | .in("severity", ["fatal"])
  */
 import { describe, it, expect, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -95,7 +94,7 @@ describe("the admin home's greeting and alert row", () => {
     renderHome("attention", 88, onNavigate);
     expect(screen.getByText(HOME_STANDING_LINE.attention)).toBeInTheDocument();
     expect(screen.queryByText(HOME_STANDING_LINE.calm)).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /88\s*Health alerts/ }));
+    fireEvent.click(screen.getByRole("button", { name: /88\s*App problems to look at/ }));
     expect(onNavigate).toHaveBeenCalledWith("health");
   });
 
@@ -103,13 +102,13 @@ describe("the admin home's greeting and alert row", () => {
     renderHome("unknown", undefined);
     expect(screen.getByText(HOME_STANDING_LINE.unknown)).toBeInTheDocument();
     expect(screen.queryByText(HOME_STANDING_LINE.calm)).toBeNull();
-    expect(screen.queryByText("Health alerts")).toBeNull();
+    expect(screen.queryByText("App problems to look at")).toBeNull();
   });
 
   it("calm: the line shows and no alert row", () => {
     renderHome("calm", 0);
     expect(screen.getByText(HOME_STANDING_LINE.calm)).toBeInTheDocument();
-    expect(screen.queryByText("Health alerts")).toBeNull();
+    expect(screen.queryByText("App problems to look at")).toBeNull();
   });
 });
 
@@ -118,9 +117,5 @@ describe("the wiring", () => {
 
   it("Admin hands the ledger count to homeStanding", () => {
     expect(code("src/pages/admin/Admin.tsx")).toMatch(/homeStanding\(\{\s*queues: openQueues,\s*seriousAlerts: seriousAlertCount,/);
-  });
-
-  it("the count asks the ledger for every serious severity", () => {
-    expect(code("src/components/admin/adminHealth/useOpenAlerts.ts")).toContain(`.in("severity", ["fatal", "critical", "error"])`);
   });
 });

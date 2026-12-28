@@ -68,7 +68,7 @@ describe("You › Money: every loading frame is the height of what arrives (Q270
     expect(words).toContain('"mny.w.title": "Your payout balance",');
     expect(wallet).toMatch(/>\s*\{t\("mny\.w\.clearing"\)\}\s*</);
     expect(words).toContain('"mny.w.clearing": "clearing · then ready for your bank",');
-    expect(wallet).toContain('if (onWay) return tr("mny.w.onWay", { day: dayWords(');
+    expect(wallet).toContain('if (onWay) return tr("mny.w.onWay", { day: bankDayLabel(');
     expect(words).toContain('"mny.w.onWay": "sent to your bank · arrives {day}",');
     expect(ghosts.some((g) => /^sent to your bank · arrives [A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2}$/.test(g))).toBe(true);
   });

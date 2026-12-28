@@ -1,3 +1,4 @@
+import { payoutDayLabel } from "../../../../supabase/functions/_shared/escrowTiming";
 import type { PayoutLedgerRow } from "./types";
 import { helperTakeHomeDollars, sumHelperTakeHomeDollars, type HelperEarningsJob } from "@/lib/helperEarnings";
 import { type FlatFeeStamp, isGiveawayFixedPayJob } from "@/lib/helprFlatFee";
@@ -15,13 +16,8 @@ export const formatCents = (cents: number, currency = "usd") =>
 // does not range anything is worse than no control: it states a scope the
 // numbers beneath it do not honour.
 //
-// These two helpers are what make the toggle honest. The bucketing rule is
-// copied deliberately from PaymentTab's poster-spend toggle (removed with
-// the one-page Earnings tab, Q1177) (completion
-// timestamp, poster's confirmation first, helper's next, `created_at` for
-// legacy rows that predate both) so the earned side and the spent side slice
-// time the same way — otherwise "This Week" would mean two different weeks on
-// one screen.
+// These two helpers are what make the toggle honest: when a range starts (the
+// same Monday, month and year as the Spent half), and which jobs were paid in it.
 
 /** Inclusive lower bound (ms) for a range, or null for "everything". */
 export const rangeStartMs = (
@@ -42,24 +38,44 @@ export const rangeStartMs = (
   return new Date(now.getFullYear(), 0, 1).getTime();
 };
 
-/** When a completed job actually completed. Poster confirmation is the
- *  terminal step, so it wins; the helper's mark is the fallback; `created_at`
- *  covers rows written before either column existed. */
-const completedAtMs = (job: {
+/**
+ * Payouts the Helpr has nothing from: never sent (failed, canceled), or taken back and cleared by our team so the pay
+ * can be sent again (reversal_cleared). The new payout is its own row, so counting these too counted the pay twice.
+ */
+const NEVER_KEPT: readonly string[] = ["failed", "canceled", "reversal_cleared"];
+
+/** The day a job's pay goes out when no payout has been sent: the day it is due, then the approval, then the older
+ *  columns (get_helper_earnings_export's own order). Pay still waiting past that day (no bank yet) goes out today at
+ *  the earliest, so it never falls out of the week, month or year it will be paid in. */
+const payDueMs = (job: {
+  payment_status?: string | null;
+  payout_scheduled_at?: string | null;
   poster_completed_at?: string | null;
   helper_completed_at?: string | null;
   created_at: string;
-}): number =>
-  new Date(job.poster_completed_at ?? job.helper_completed_at ?? job.created_at).getTime();
+}, nowMs: number): number => {
+  const due = new Date(job.payout_scheduled_at ?? job.poster_completed_at ?? job.helper_completed_at ?? job.created_at).getTime();
+  return job.payment_status === "payout_pending" ? Math.max(due, nowMs) : due;
+};
 
-/** Filter completed jobs down to a range. `null` (lifetime) passes everything
- *  through untouched rather than re-deriving a timestamp per row. */
-export const completedWithin = <
-  T extends { poster_completed_at?: string | null; helper_completed_at?: string | null; created_at: string },
->(
-  rows: T[],
-  sinceMs: number | null,
-): T[] => (sinceMs === null ? rows : rows.filter((j) => completedAtMs(j) >= sinceMs));
+/**
+ * Earned jobs whose pay falls in a range, with the payouts sent in it (MOQ-09, 12-28): by the day the pay was SENT, as
+ * the earnings file dates it, so "This year" and the file agree. A job paid on two days (taken back, then sent again)
+ * counts only what was kept of the payouts in the range. `null` (lifetime) passes everything through untouched.
+ */
+export function paidWithin<
+  T extends { id: string; payment_status?: string | null; payout_scheduled_at?: string | null; poster_completed_at?: string | null; helper_completed_at?: string | null; created_at: string },
+>(jobs: T[], ledger: readonly PayoutLedgerRow[], sinceMs: number | null, nowMs: number = Date.now()): { jobs: T[]; ledger: readonly PayoutLedgerRow[] } {
+  if (sinceMs === null) return { jobs, ledger };
+  const sent = ledger.filter((t) => !NEVER_KEPT.includes(t.status));
+  const inRange = sent.filter((t) => new Date(t.paid_at ?? t.created_at).getTime() >= sinceMs);
+  const hasPayout = new Set(sent.map((t) => t.job_id));
+  const keptInRange = transferredByJob(inRange).transferred;
+  return {
+    jobs: jobs.filter((j) => (hasPayout.has(j.id) ? (keptInRange.get(j.id) ?? 0) > 0 : payDueMs(j, nowMs) >= sinceMs)),
+    ledger: inRange,
+  };
+}
 
 // ─── WHAT COUNTS AS THE HELPER'S MONEY ──────────────────────────────────────
 //
@@ -155,7 +171,9 @@ export const isAwaitingTransfer = (job: MoneyJob): boolean =>
  *    (status 'disputed', or an active dispute not resolved yet: reviewWindow.ts's rule).
  *  - Waiting for approval: still held, not in a dispute, the Helpr marked it done (helper_completed_at) and the
  *    poster has not approved it (no poster_completed_at), on a job still under way (in_progress / pending_approval /
- *    accepted). A job sent back for changes (revision_requested) is the Helpr's move, so it is not counted.
+ *    accepted). A job sent back for changes (revision_requested) is the Helpr's move until they mark the fix done
+ *    (revision_completed_at, create-payment resolve_revision): held in progress until then, waiting for approval after
+ *    (MOQ-02, audit 12-27: it was in no line, so the pay vanished from the page).
  * The one-time setup fee comes off "On its way" (comingToYou); these two show the full take-home.
  */
 type StackJob = MoneyJob & {
@@ -163,23 +181,28 @@ type StackJob = MoneyJob & {
   poster_completed_at?: string | null;
   has_active_dispute?: boolean | null;
   dispute_resolved_at?: string | null;
+  revision_requested_at?: string | null;
+  revision_completed_at?: string | null;
 };
+/** The Helpr marked the fix done after the latest ask for it (activityFilters.workIsBackWithHelper's rule). */
+const fixIsSent = (j: StackJob): boolean =>
+  !!j.revision_completed_at && !(Date.parse(j.revision_requested_at ?? "") > Date.parse(j.revision_completed_at));
 export const isHeldInDispute = (j: StackJob): boolean =>
   j.payment_status === "escrow" && (j.status === "disputed" || (j.has_active_dispute === true && !j.dispute_resolved_at));
 const AWAITING_SIGN_OFF_JOB_STATUSES: readonly string[] = ["in_progress", "pending_approval", "accepted"];
 export const isWaitingForApproval = (j: StackJob): boolean =>
   j.payment_status === "escrow" &&
   !isHeldInDispute(j) &&
-  !!j.helper_completed_at &&
   !j.poster_completed_at &&
-  AWAITING_SIGN_OFF_JOB_STATUSES.includes(j.status);
+  (j.status === "revision_requested" ? fixIsSent(j) : !!j.helper_completed_at && AWAITING_SIGN_OFF_JOB_STATUSES.includes(j.status));
 /**
  * FTU-1736 (audit 12-16): a Helpr hired and working saw "$0.00 · Nothing on its way yet" while the job card said their
  * pay was held. Held for a job in progress: the poster's payment is held, the Helpr is booked or at work and has not
- * marked it done yet (that is Waiting for approval), and there is no dispute. Display only; no money moves on it.
+ * marked it done yet (that is Waiting for approval), or is doing the change the poster asked for, and there is no dispute. Display only; no money moves on it.
  */
 export const isHeldInProgress = (j: StackJob): boolean => j.payment_status === "escrow" && !isHeldInDispute(j)
-  && !j.helper_completed_at && !j.poster_completed_at && AWAITING_SIGN_OFF_JOB_STATUSES.includes(j.status);
+  && !j.poster_completed_at
+  && (j.status === "revision_requested" ? !fixIsSent(j) : !j.helper_completed_at && AWAITING_SIGN_OFF_JOB_STATUSES.includes(j.status));
 export function moneyStack(
   jobs: readonly (HelperEarningsJob & StackJob)[],
   feeFallbackPercent: number,
@@ -259,7 +282,7 @@ export function earnedByJob(
 function transferredByJob(ledger: LedgerRows): { transferred: Map<string, number> } {
   const transferred = new Map<string, number>();
   for (const t of ledger ?? []) {
-    if (!t.job_id || t.status === "failed") continue;
+    if (!t.job_id || NEVER_KEPT.includes(t.status)) continue;
     // A REVERSED row keeps what was not taken back: transferReversed stamps the
     // cumulative metadata.amount_reversed_cents (a crew pro-rata clawback is
     // partial). A won dispute's re-pay is its own paid row. (Second
@@ -301,6 +324,6 @@ export function comingToYou(
   );
   const dated = releasing.map((j) => j.payout_scheduled_at).filter((d): d is string => !!d && Number.isFinite(Date.parse(d)));
   const ahead = dated.filter((d) => Date.parse(d) > now).sort((x, y) => Date.parse(x) - Date.parse(y));
-  const days = new Set(dated.map((d) => new Date(d).toDateString()));
+  const days = new Set(dated.map((d) => payoutDayLabel(d)));
   return { cents, at: ahead[0] ?? null, overdue: dated.length > ahead.length, severalDates: days.size > 1 || (dated.length > 0 && dated.length < releasing.length) };
 }

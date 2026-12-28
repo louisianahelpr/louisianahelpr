@@ -28,7 +28,7 @@ export function soldPayoutWords(
   saleCents: number | undefined,
   payout: Pick<MyPayout, "status" | "executed_at" | "attempts"> | null | undefined,
   // "Oct 29" never breaks across lines (a no-break space).
-  formatDay: (iso: string) => string = (iso) => new Date(iso).toLocaleDateString(getLang() === "es" ? "es-US" : [], { month: "short", day: "numeric" }).replace(/ /g, "\u00a0"),
+  formatDay: (iso: string) => string = (iso) => new Date(iso).toLocaleDateString(getLang() === "es" ? "es-US" : [], { timeZone: "America/Chicago", month: "short", day: "numeric" }).replace(/ /g, "\u00a0"),
   /** Audit 1b D2-2: the order has an open problem, so the money is held until Louisiana Helpr decides. */
   problemOpen = false,
   wait: SoldPayoutWait = {},

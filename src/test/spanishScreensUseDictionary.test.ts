@@ -470,6 +470,8 @@ const ALLOWED: Record<string, string[]> = {
   "src/components/shops/PublicShopGuestSoon.tsx": ["Louisiana Helpr"],
   // The time zone the refund date is read in (Intl), not words.
   "src/components/shops/ShopOrderRefundLine.tsx": ["America/Chicago"],
+  // The pay day on Home's money tile is Louisiana's day (MOQ-01): a time zone name, not words.
+  "src/pages/home/homeDashboard/HomeMoneyTiles.tsx": ["America/Chicago"],
   // SHO-511: WEEKDAYS are list keys and indexes (each day shows as t("shb.day.N")); SHOPS_OPENS_SOON_BODY is the English
   // the tests compare (the screen shows t("shb.soonBody")).
   // Q4-71 review: the error reports' source tags, never shown.

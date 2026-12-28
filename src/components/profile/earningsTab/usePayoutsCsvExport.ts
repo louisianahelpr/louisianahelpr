@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { saveOrShareFile } from "@/lib/fileExport";
 import { buildPayoutsCsv } from "@/components/profile/earningsTab/payoutsCsv";
 import { fetchPayoutsForYear, pageCoversYear } from "@/components/profile/earningsTab/payoutsForYear";
+import { bankDayYear } from "@/lib/bankDays";
 import { report } from "@/lib/errorLogger";
 import type { StripePayout } from "@/components/profile/earningsTab/types";
 
@@ -19,7 +20,7 @@ export function usePayoutsCsvExport(payouts: StripePayout[] | undefined, hasMore
   const payoutYears = useMemo(() => {
     const now = new Date().getFullYear();
     const years = new Set<number>([now, now - 1]);
-    (payouts ?? []).forEach((p) => years.add(new Date(p.arrival_date * 1000).getFullYear()));
+    (payouts ?? []).forEach((p) => years.add(bankDayYear(p.arrival_date)));
     return Array.from(years).sort((a, b) => b - a);
   }, [payouts]);
 

@@ -11,7 +11,7 @@ import { isCrewPairThread } from "@/lib/crewPairThread";
 import { queryKeys } from "@/lib/queryKeys";
 import { youCardFacts } from "@/components/profile/profileLanding/YouCard";
 import { getCategoryIcon } from "@/lib/categoryIcons";
-import { formatPrice, formatPriceFloor } from "@/lib/format";
+import { formatPriceFloor, formatPriceExact } from "@/lib/format";
 import { useHelprTakeHome, type TakeHomeJob } from "@/components/dashboard/helprTakeHome";
 import type { Conversation } from "../types";
 import { useJobRescheduled } from "@/hooks/useJobRescheduled";
@@ -330,7 +330,7 @@ export function DealCard({ convo, userId, hasMessages = false, keyboardOpen = fa
       >
         <p className="min-w-0 flex-1 truncate font-sans font-semibold text-ds-14" style={{ color: "hsl(var(--ink-deep))" }}>{job.title}</p>
         {typeof job.budget === "number" && job.budget > 0 && (viewerIsPoster ? (
-          <p className="shrink-0 font-sans font-bold text-ds-14 tabular-nums" style={{ color: "hsl(var(--ink-deep))" }}>${formatPrice(job.budget)}</p>
+          <p className="shrink-0 font-sans font-bold text-ds-14 tabular-nums" style={{ color: "hsl(var(--ink-deep))" }}>${formatPriceExact(job.budget)}</p>
         ) : <HelprDealPrice job={{ ...job, budget: job.budget }} />)}
         <Button type="button" variant="ghost" size="sm" className="shrink-0 -mr-3" aria-expanded={false} onClick={() => setShownOverKeyboard(true)}>
           {t("msg.dc.show")}
@@ -359,7 +359,7 @@ export function DealCard({ convo, userId, hasMessages = false, keyboardOpen = fa
         {typeof job.budget === "number" && job.budget > 0 && viewerIsPoster && (
           // Owner 11-01 (A3-87): no "held safely" line under a paid job's price, as on the job page.
           <div className="shrink-0 text-right" data-deal-paid="">
-            <p className="font-sans font-bold text-ds-16 tabular-nums" style={{ color: "hsl(var(--ink-deep))" }}>${formatPrice(job.budget)}</p>
+            <p className="font-sans font-bold text-ds-16 tabular-nums" style={{ color: "hsl(var(--ink-deep))" }}>${formatPriceExact(job.budget)}</p>
           </div>
         )}
       </div>

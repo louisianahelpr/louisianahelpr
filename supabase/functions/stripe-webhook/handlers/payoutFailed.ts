@@ -32,7 +32,7 @@ const PAYOUT_FAILED_TITLE = "Your payout didn't go through";
 
 function payoutFailedMessage(amountCents: number): string {
   const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(amountCents / 100);
-  return `Your payout of ${usd} didn't go through. Update your bank or card in You → Money.`;
+  return `Your payout of ${usd} didn't go through. Update your bank account in You → Money.`;
 }
 
 /**

@@ -80,6 +80,8 @@ interface BudgetSectionProps {
   helpersNeeded?: number;
   /** FTU-0283 / FTU-1712: the job is for today ("Need it today"), so the bonus row says why it helps. */
   sameDay?: boolean;
+  /** The work carries sales tax, so a repeating job's total says so (MOQ-13). */
+  taxed?: boolean;
 }
 
 
@@ -101,6 +103,7 @@ export function BudgetSection({
   isGroupJob = false,
   helpersNeeded = 0,
   sameDay = false,
+  taxed = false,
 }: BudgetSectionProps) {
   // Design audit r2 #32: the price step's lines in the member's language (CARD_HOLD_COPY, the money promise shared with
   // the edge functions, stays as written).
@@ -187,7 +190,7 @@ export function BudgetSection({
             </Button>
           </div>
           {/* JOB-060: what the number buys, right under it (per visit, the whole crew, or the whole job). */}
-          <BudgetUnitLine budget={budgetNum} isRecurring={isRecurring} visitCount={visitCount} isGroupJob={isGroupJob} helpersNeeded={helpersNeeded} />
+          <BudgetUnitLine budget={budgetNum} isRecurring={isRecurring} visitCount={visitCount} isGroupJob={isGroupJob} helpersNeeded={helpersNeeded} taxed={taxed} />
           {/* Gift note — the answer to "where did my gift card go?".
               Deliberately phrased as a DEDUCTION off whatever they choose,
               not as a budget suggestion: the field above stays the poster's

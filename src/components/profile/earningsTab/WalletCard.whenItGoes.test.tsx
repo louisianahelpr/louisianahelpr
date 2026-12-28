@@ -7,12 +7,13 @@
  *
  * @mutate src/components/profile/earningsTab/WalletCard.tsx | export function availableLine(stripeData: StripePayoutData, now: Date = new Date(), openFailure = false, bankTransfers = false): string { | export function availableLine(stripeData: StripePayoutData, now: Date = new Date(), openFailure = false, bankTransfers = false): string { return tr("mny.w.ready");
  * @mutate src/components/profile/earningsTab/WalletCard.tsx |   if (onWay) return | if (false) return
- * @mutate src/components/profile/earningsTab/WalletCard.tsx |     if (d.getDay() !== 0 && d.getDay() !== 6) left--; |     left--;
+ * @mutate src/lib/bankDays.ts |     if (isBankDay(d)) left--; |     left--;
  * @mutate src/components/profile/earningsTab/WalletCard.tsx |   if (!stripeData.payouts_enabled) return tr("mny.w.afterSetup"); |
  */
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
-import { WalletCard, availableLine, twoBusinessDaysFrom } from "./WalletCard";
+import { WalletCard, availableLine } from "./WalletCard";
+import { twoBusinessDaysFrom } from "@/lib/bankDays";
 import type { StripePayoutData } from "./types";
 
 const base: StripePayoutData = {
@@ -39,7 +40,7 @@ describe("WalletCard says when the money reaches the bank (A3-89)", () => {
 
   it("two business days skips the weekend: Friday -> Tuesday, Monday -> Wednesday", () => {
     expect(twoBusinessDaysFrom(new Date(2026, 10, 6)).getDate()).toBe(10); // Fri Nov 6 -> Tue Nov 10
-    expect(twoBusinessDaysFrom(new Date(2026, 10, 9)).getDate()).toBe(11); // Mon Nov 9 -> Wed Nov 11
+    expect(twoBusinessDaysFrom(new Date(2026, 10, 2)).getDate()).toBe(4); // Mon Nov 2 -> Wed Nov 4
   });
 
   it("payouts not enabled: says setup comes first, never 'on its own'", () => {

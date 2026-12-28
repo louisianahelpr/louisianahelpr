@@ -289,7 +289,7 @@ describe("JOB-345 (Q4-71 review): the tax export's files read in the member's la
     const f = await exportAs(new RegExp(esMoneyPages["mny.x.exCsv"]));
     const lines = (await f.blob.text()).split("\n");
     expect(lines[0]).toBe(csvWords.map((k) => esMoneyPages[k]).join(","));
-    expect(lines[0]).toBe("Fecha,Título del trabajo,Categoría,Parroquia,Impuesto,Ganancias brutas (USD),Impuesto de la parroquia cobrado (USD),Pago neto (USD),Propina (USD)");
+    expect(lines[0]).toBe("Fecha de pago,Título del trabajo,Categoría,Parroquia,Impuesto,Ganancias brutas (USD),Impuesto de la parroquia cobrado (USD),Pago neto (USD),Propina (USD)");
     const text = lines.join("\n");
     expect(text).toContain("Miembro,Pat Helpr");
     expect(text).toContain("Período,2026");
@@ -306,7 +306,7 @@ describe("JOB-345 (Q4-71 review): the tax export's files read in the member's la
     expect(pdfText.lines).toContain("Miembro: Pat Helpr");
     expect(pdfText.lines).toContain("Período: 2026");
     expect(pdfText.lines).toContain("Generado: 10 de febrero de 2027");
-    expect(pdfText.head[0]).toEqual(["Fecha", "Trabajo", "Categoría", "Parroquia", "Impuesto", "Bruto", "Impuesto de la parroquia", "Pago neto", "Propina"]);
+    expect(pdfText.head[0]).toEqual(["Fecha de pago", "Trabajo", "Categoría", "Parroquia", "Impuesto", "Bruto", "Impuesto de la parroquia", "Pago neto", "Propina"]);
     expect(pdfText.lines.slice(-1)[0]).toContain(esMoneyPages["mny.x.pdfKeepAll"]);
     expect(pdfText.lines.join("\n")).not.toMatch(/earnings statement|Member:|Period:|Generated:|Keep this statement/);
   });
@@ -314,7 +314,7 @@ describe("JOB-345 (Q4-71 review): the tax export's files read in the member's la
   it("JOB-345: an English member's files keep their English words", async () => {
     const f = await exportAs(/Download CSV/);
     const text = await f.blob.text();
-    expect(text.split("\n")[0]).toBe("Date,Job Title,Category,Parish,Tax Status,Gross Earnings (USD),Parish Tax Collected (USD),Net Payout (USD),Tip (USD)");
+    expect(text.split("\n")[0]).toBe("Date paid,Job Title,Category,Parish,Tax Status,Gross Earnings (USD),Parish Tax Collected (USD),Net Payout (USD),Tip (USD)");
     expect(text).toContain("\nTOTAL,,,,,50.00,0.00,45.00,0.00");
     expect(text).toContain("Member,Pat Helpr");
     expect(text).toContain("Period,2026");

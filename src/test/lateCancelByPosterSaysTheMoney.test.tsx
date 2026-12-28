@@ -7,7 +7,8 @@
  *    was cancelled and the dollars they get: the server's own share (cancellationHelperShare, the cancel dialog's quote:
  *    the fee less the flat 5% + 70c, rounded down to the whole dollar, as void-cancelled-payments sends it).
  *
- * @mutate src/components/tracker/jobProgressState.ts |   const kept = poster && posterDid && fee > 0 ? t("jl.cx.kept", { amount: formatPrice(fee), name: other }) : null; |   const kept = null;
+ * @mutate src/components/tracker/jobProgressState.ts |   const kept = poster && posterDid && fee > 0 ? t("jl.cx.kept", { amount: formatPriceExact(fee), name: other }) : null; |   const kept = null;
+ * @mutate src/components/tracker/jobProgressState.ts | { amount: formatPriceExact(fee), name: other } | { amount: String(Math.round(fee)), name: other }
  * @mutate src/pages/jobs/jobPage/JobPageParts.tsx |     const share = cancellationHelperShare(fee, job); |     const share = { helperPayout: fee, noFee: true };
  * @mutate src/pages/jobs/jobPage/JobPageParts.tsx | `${lateBy(job)}, so you get ${share.noFee \|\| isFlatFeeJob(job) ? "" : "at least "}$${formatPriceFloor(share.helperPayout)} for your time.` | `${lateBy(job)}, so you get a share of the late-cancel fee.`
  */
@@ -50,6 +51,8 @@ describe("a poster's late cancel says the money on both sides (Q2701, Q2696)", (
     const p = jobProgress(job, { viewer: "poster", otherFirst: "Eli", now: NOW });
     expect(p.next).toBe("You cancelled Tue 6:03 AM · Plans changed · $30 was kept for Eli's time · The rest was refunded");
     expect(p.next).not.toContain("Your payment was refunded");
+    // MOQ-08 (audit 12-27): to the cent, as the cancel sheet said it ($12.50 read "$13").
+    expect(jobProgress({ ...job, cancellation_fee: 12.5 }, { viewer: "poster", otherFirst: "Eli", now: NOW }).next).toContain("$12.50 was kept for Eli's time");
     // An early cancel (no fee) with no ledger figure: a refund was sent (F105: never "Your payment was refunded").
     expect(jobProgress({ ...job, cancellation_fee: 0 }, { viewer: "poster", otherFirst: "Eli", now: NOW }).next).toContain("Refund sent to your card");
   });

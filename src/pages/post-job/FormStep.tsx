@@ -39,6 +39,7 @@ import { bankPayAllowed, bankPayShown } from "../../../supabase/functions/_share
 import { giftRestInLang, postPromiseInLang } from "@/lib/postPromiseInLang";
 import { todayYmd } from "@/lib/jobDate";
 import type { MsgKey } from "@/lib/i18n/en";
+import { isLaborTaxable } from "@/lib/salesTax";
 import { PriceModeChoice, QuoteRequestSection, type PriceMode } from "@/components/quotes/PostJobQuoteChoice";
 
 /**
@@ -405,6 +406,7 @@ export function FormStep({ form }: FormStepProps) {
             logisticsComplete={form.logisticsComplete}
             zipWarning={form.zipWarning}
             category={form.category}
+            taxKind={form.taxKind}
             selectedPetIds={form.selectedPetIds}
             onTogglePet={form.togglePet}
             includeMaterials={form.includeMaterials}
@@ -450,6 +452,7 @@ export function FormStep({ form }: FormStepProps) {
             isGroupJob={form.isGroupJob}
             helpersNeeded={parseInt(form.helpersNeeded) || 0}
             sameDay={!form.isRecurring && form.dateNeeded === todayYmd()}
+            taxed={isLaborTaxable(form.category, form.taxKind)}
             guidance={form.category ? (
               <>
                 {/* POST-H2 (owner 10-31): a Have-a-Helpr-list-it job suggests a range from its item count; still editable. */}

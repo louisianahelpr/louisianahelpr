@@ -19,7 +19,7 @@
  * @mutate src/components/money/FeesOwedLine.tsx |     d.kind === "fault" && d.jobTitle ? t("mny.rc.owedFaultJob", { title: d.jobTitle }) |     false ? ""
  * @mutate src/components/profile/EarningsTab.tsx | import { useMembershipsOn } from "@/hooks/useMembershipsOn"; | import { useMembershipsOn } from "@/hooks/useMembershipsOn"; import InstantPayoutDialog from "@/components/InstantPayoutDialog";
  * @mutate src/components/profile/earningsTab/WalletCard.tsx |   onRefresh: () => void; |   onRefresh: () => void; canUseInstantPayout: boolean;
- * @mutate src/components/profile/earningsTab/SpentSection.tsx | to={`/declutter?tab=buying&order=${encodeURIComponent(p.id)}`} | to="/declutter?view=cart"
+ * @mutate src/components/profile/earningsTab/SpentSection.tsx | to={p.to ?? `/declutter?tab=buying&order=${encodeURIComponent(p.id)}`} | to="/declutter?view=cart"
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
@@ -326,7 +326,7 @@ describe("Q5-144", () => {
   });
 
   it("FTU-0699: Declutter purchase rows and receipts open that order on Buying", () => {
-    expect(src("src/components/profile/earningsTab/SpentSection.tsx")).toContain("to={`/declutter?tab=buying&order=${encodeURIComponent(p.id)}`}");
+    expect(src("src/components/profile/earningsTab/SpentSection.tsx")).toContain("to={p.to ?? `/declutter?tab=buying&order=${encodeURIComponent(p.id)}`}");
     const receipts = src("src/pages/profile/Receipts.tsx");
     expect(receipts).toContain("detailLink: { to: `/declutter?tab=buying&order=${encodeURIComponent(o.id)}`, label: \"See the order\" }");
     expect(receipts).not.toContain('"/declutter?view=buying"');

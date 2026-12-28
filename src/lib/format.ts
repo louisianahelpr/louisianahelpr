@@ -117,8 +117,9 @@ export function formatPrice(amount: number): string {
   // time, so "You earn $84" was quoting an $83.60 payout while the apply
   // sheet's breakdown (exact, because it must add up) quoted $83.60 — the same
   // job answering "what do I get paid" twice. Take-home surfaces use
-  // `formatPriceExact`; see the note in `JobPrice`. This stays the formatter
-  // for gross budgets — a number the poster typed, not a payout.
+  // `formatPriceExact`; see the note in `JobPrice`. Neither for a
+  // price the poster typed (MOQ-08: the budget box takes cents, so $45.50 read "$46"), nor for a fee kept back: those
+  // are formatPriceExact too, which prints whole dollars as whole dollars.
   return Math.round(amount).toLocaleString("en-US", {
     minimumFractionDigits: 0,
     maximumFractionDigits: 0,

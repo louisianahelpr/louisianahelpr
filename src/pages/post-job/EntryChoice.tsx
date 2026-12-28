@@ -24,7 +24,7 @@ import { OfferToSavedHelpr, useSavedHelpersLite } from "./OfferToSavedHelpr";
 import { OpenJobLimitNotice } from "./OpenJobLimitNotice";
 import GiftCardTeaser from "./GiftCardTeaser";
 import { useSpendableGiftCards } from "@/hooks/useSpendableGiftCards";
-import { formatPrice, formatShortDate } from "@/lib/format";
+import { formatShortDate, formatPriceExact } from "@/lib/format";
 import type { usePostJobForm } from "./usePostJobForm";
 import { useArrivalGate } from "@/hooks/useArrivalGate";
 import { useDraftCheckout } from "./useDraftCheckoutState";
@@ -78,7 +78,7 @@ export function draftCardLine(draft: { title: string; budget: string }, line: st
   const title = draft.title.trim();
   if (!title) return line;
   const budget = Number(draft.budget);
-  const price = draft.budget.trim() && Number.isFinite(budget) && budget > 0 ? ` · $${formatPrice(budget)}` : "";
+  const price = draft.budget.trim() && Number.isFinite(budget) && budget > 0 ? ` · $${formatPriceExact(budget)}` : "";
   return `${title}${price}. ${line}`;
 }
 
@@ -422,7 +422,7 @@ export function EntryChoice({ form }: EntryChoiceProps) {
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-sans text-ds-14 font-semibold leading-tight text-foreground">{job.title}</span>
                     <span className="mt-0.5 block font-sans text-ds-12 tabular-nums text-muted-foreground">
-                      {shortRelativeDate(job.created_at)} · <span className="font-semibold text-[hsl(var(--accent-ink))]">${formatPrice(job.budget)}</span>
+                      {shortRelativeDate(job.created_at)} · <span className="font-semibold text-[hsl(var(--accent-ink))]">${formatPriceExact(job.budget)}</span>
                     </span>
                   </span>
                   <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />

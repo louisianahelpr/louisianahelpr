@@ -48,6 +48,7 @@ interface EarningsExportProps {
 
 interface ExportRow {
   job_id: string;
+  /** The Louisiana day the pay was sent (MOQ-09, 20261228054724). The column kept its old name for installed apps. */
   date_completed: string;
   job_title: string;
   category: string;
@@ -67,8 +68,11 @@ function defaultRangeMode(now: Date = new Date()): RangeMode {
   return m < 3 || (m === 3 && now.getDate() <= 15) ? "lastYear" : "ytd";
 }
 
+/** MOQ-09: a job paid on two days has two rows; its tip shows on the first one only. */
+const tipOf = (rows: ExportRow[], i: number, tips: Map<string, number>) =>
+  rows.findIndex((x) => x.job_id === rows[i].job_id) === i ? tips.get(rows[i].job_id) ?? 0 : 0;
 /** JOB-394: the Tip column's total. Never added to "All paid", which already counts each tip on its own line. */
-const tipTotal = (rows: ExportRow[], tips: Map<string, number>) => sumDollars(rows.map((x) => tips.get(x.job_id) ?? 0));
+const tipTotal = (rows: ExportRow[], tips: Map<string, number>) => sumDollars(rows.map((_, i) => tipOf(rows, i, tips)));
 
 type CSVValue = string | number | null | undefined;
 type JsPDFWithAutoTable = jsPDFType & { lastAutoTable?: { finalY?: number } };
@@ -203,7 +207,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     ].map(escape);
     const lines = rows.length ? [headers.join(",")] : [];
     let totGross = 0, totTax = 0, totNet = 0;
-    for (const r of rows) {
+    for (const [i, r] of rows.entries()) {
       totGross += Number(r.gross_budget);
       totTax += Number(r.parish_tax_collected);
       totNet += Number(r.net_payout);
@@ -216,7 +220,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
         Number(r.gross_budget).toFixed(2),
         Number(r.parish_tax_collected).toFixed(2),
         Number(r.net_payout).toFixed(2),
-        (tips.get(r.job_id) ?? 0).toFixed(2),
+        tipOf(rows, i, tips).toFixed(2),
       ].join(","));
     }
     if (rows.length) {
@@ -290,7 +294,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
     if (rows.length) autoTable(doc, {
       startY: 120,
       head: [[t("mny.x.csvDate"), t("mny.x.pdfColJob"), t("mny.x.csvCategory"), t("mny.x.csvParish"), t("mny.x.pdfColTax"), t("mny.x.pdfColGross"), t("mny.x.pdfColParishTax"), t("mny.x.pdfColNet"), t("mny.x.pdfColTip")]],
-      body: rows.map((r) => [
+      body: rows.map((r, i) => [
         r.date_completed,
         r.job_title.length > 28 ? r.job_title.slice(0, 26) + "…" : r.job_title,
         formatCategory(r.category),
@@ -299,7 +303,7 @@ export const EarningsExport = ({ helperId, helperName, open: controlledOpen, onO
         `$${Number(r.gross_budget).toFixed(2)}`,
         `$${Number(r.parish_tax_collected).toFixed(2)}`,
         `$${Number(r.net_payout).toFixed(2)}`,
-        `$${(tips.get(r.job_id) ?? 0).toFixed(2)}`,
+        `$${tipOf(rows, i, tips).toFixed(2)}`,
       ]),
       foot: [[
         "", "", "", "", t("mny.x.csvTotal"),

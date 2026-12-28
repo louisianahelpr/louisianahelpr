@@ -1,5 +1,5 @@
 import { computeNet } from "@/components/dashboard/JobPrice";
-import { formatPrice, formatPriceFloor } from "@/lib/format";
+import { formatPriceFloor, formatPriceExact } from "@/lib/format";
 import { type FlatFeeStamp } from "@/lib/helprFlatFee";
 
 /** The columns a Search job hit needs to be priced like the Jobs browse card. */
@@ -29,7 +29,7 @@ export function searchJobPrice(
 ): string | null {
   if (job.pricing_mode === "quote") return "Quote";
   if (typeof job.budget !== "number" || job.budget <= 0) return null;
-  if (viewerId && job.customer_id === viewerId) return `$${formatPrice(job.budget)}`;
+  if (viewerId && job.customer_id === viewerId) return `$${formatPriceExact(job.budget)}`;
   const helpers = job.is_group_job && job.helpers_needed ? job.helpers_needed : 1;
   const { netEarnings } = computeNet(job.budget, effectiveFee, job.urgent_fee ?? 0, helpers, firstPayoutFeeDollars, job);
   return `$${formatPriceFloor(netEarnings)}`;

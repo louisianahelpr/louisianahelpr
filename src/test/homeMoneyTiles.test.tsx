@@ -185,6 +185,23 @@ describe("the tiles (boards 7, 11)", () => {
     expect(src("pages/home/homeDashboard/HomeMoneyTiles.tsx")).toContain('navigate(!money.coming || money.coming.hasPayoutAccount || setupPaused ? "/profile?tab=earnings" : "/profile?tab=payment")');
   });
 
+  // @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |       if (later >= c.sales.cents) return t(one ? "mt.bankThenSale" : "mt.bankThenSales", { items }); |
+  // @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |     const bankThenHandover = later > 0 ? |     const bankThenHandover = false ?
+  // @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx | placement === "money" && !waitsOnHandover ? | placement === "money" ?
+  it("MOQ-07: with no bank, money waiting on a handover says both, and is not 'Heading to your bank'", () => {
+    const at = (cents: number, afterHandoverCents: number, over = {}) => {
+      document.body.innerHTML = "";
+      const sales = { cents: 23028, count: 14, titles: [], afterHandoverCents };
+      render(<MemoryRouter><HomeMoneyTiles money={{ coming: coming({ cents, at: null, hasPayoutAccount: false, sales, ...over }), held: null }} placement="money" /></MemoryRouter>);
+      return screen.getAllByRole("button")[0].textContent ?? "";
+    };
+    expect(at(23028, 19000)).toMatch(/^Coming to you.*From 14 Declutter sales\. Add your bank now\. \$190\.00 of it goes out after the handover\.$/);
+    expect(at(23028, 23028)).toContain("From 14 Declutter sales. Add your bank now. Each one goes out after its handover.");
+    expect(at(30000, 19000)).toContain("Add your bank now. $190.00 of it goes out after the handover.");
+    expect(at(23028, 0)).toMatch(/^Heading to your bank.*From 14 Declutter sales\. Kept for you until you add your bank\.$/);
+    expect(at(23028, 23028, { hasPayoutAccount: true })).toMatch(/^Coming to you.*Each one goes out after its handover\.$/);
+  });
+
   it("a tile with nothing is not drawn, and with nothing at all there is no strip", () => {
     show({ coming: null, held: { cents: 4000, jobs: 1, only: null } });
     expect(screen.queryByRole("button", { name: /Coming to you/ })).toBeNull();

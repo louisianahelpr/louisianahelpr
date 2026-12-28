@@ -24006,6 +24006,18 @@ export type Database = {
         }
         Returns: number
       }
+      my_card_extras: {
+        Args: never
+        Returns: {
+          charged_cents: number
+          id: string
+          kind: string
+          order_id: string
+          paid_at: string
+          refunded_cents: number
+          title: string
+        }[]
+      }
       my_closed_chat_partners: { Args: never; Returns: string[] }
       my_credential_tier: { Args: never; Returns: number }
       my_applications_paused_until: { Args: never; Returns: string }
@@ -24509,6 +24521,7 @@ export type Database = {
         Args: { p_dispute_id: string; p_status: string }
         Returns: boolean
       }
+      refund_request_part_limit: { Args: { p_job_id: string }; Returns: Json }
       refund_request_rush_back_cents: {
         Args: { p_asked_cents: number; p_price_cents: number; p_rush_cents: number }
         Returns: number

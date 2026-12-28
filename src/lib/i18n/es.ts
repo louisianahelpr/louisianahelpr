@@ -1190,13 +1190,14 @@ export const es: Record<MsgKey, string> = {
   // Q3-27 (JOB-060 / FTU-0272)
   "postJob.priceQVisit": "¿Cuánto va a pagar por cada visita?",
   "postJob.priceQCrew": "¿Cuánto va a pagar por todo el equipo?",
-  "postJob.f.unitVisits": "{n} visitas × ${price} = ${total} de mano de obra, antes de cargos. Cada visita se cobra unos días antes, no todo a la vez.",
+  "postJob.f.unitVisits": "{n} visitas × ${price} = ${total} de mano de obra. Cada visita se cobra unos días antes, no todo a la vez.",
   "postJob.f.unitVisitsEmpty": "Este es el precio de cada visita, no de toda la serie.",
   "postJob.f.unitCrew": "Dividido entre {n}: al menos ${share} cada uno.",
   "postJob.f.unitCrewEmpty": "Este es el precio para todo el equipo. Se divide entre ellos.",
   "postJob.f.unitOnce": "Por todo el trabajo, no por hora.",
   "postJob.ctaPerVisit": "por visita",
-  "postJob.f.unitVisitsPaidEach": "{n} visitas × ${price} = ${total} de mano de obra, antes de cargos. Paga una visita a la vez, no todo junto.",
+  "postJob.f.unitVisitsPaidEach": "{n} visitas × ${price} = ${total} de mano de obra. Paga una visita a la vez, no todo junto.",
+  "postJob.f.unitVisitsPaidEachTax": "{n} visitas × ${price} = ${total} de mano de obra, más el impuesto sobre las ventas. Paga una visita a la vez, no todo junto.",
   // FTU-0111 (audit 12-3).
   "profileGate.settingUp": "Preparando su cuenta",
   "profileGate.settingUpBody": "Esto toma unos segundos.",

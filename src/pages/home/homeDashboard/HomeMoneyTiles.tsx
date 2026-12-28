@@ -9,8 +9,8 @@ import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { GlassTileButton } from "@/components/ui/GlassTileButton";
 import { MoneyTilesLoading } from "./MoneyTilesLoading";
 
-/** "Fri, Oct 23": the day the approved money reaches the member's wallet. */
-const walletDay = (iso: string) => new Date(iso).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric" });
+/** "Fri, Oct 23": the day the approved money reaches the member's wallet, in Louisiana time like every other pay day. */
+const walletDay = (iso: string) => new Date(iso).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric" });
 
 /** One sale's name: its item, "Desk and 2 more" in the member's language, or "your Declutter sale" when unnamed. */
 function oneSaleName(titles: string[]): string {
@@ -34,9 +34,16 @@ function comingCaption(c: NonNullable<HomeMoney["coming"]>, setupPaused: boolean
     // Q4-31 review: counted in sales (one per payout row or order), not items; the item titles only name a single sale.
     const one = c.sales.count <= 1;
     const items = one ? oneSaleName(c.sales.titles) : t("mt.salesN", { n: c.sales.count });
-    if (c.sales.cents < c.cents) return c.hasPayoutAccount ? t("mt.jobsAndSales") : t("mt.addPayout");
+    const later = Math.min(c.sales.afterHandoverCents ?? 0, c.sales.cents);
+    // MOQ-07 (audit 12-27): with no bank yet, money from a sale not handed over waits on the handover too, and the buyer
+    // can still cancel, so it is never only "Kept for you until you add your bank".
+    const bankThenHandover = later > 0 ? t("mt.bankThenSome", { amount: formatCents(later) }) : null;
+    if (c.sales.cents < c.cents) return c.hasPayoutAccount ? t("mt.jobsAndSales") : bankThenHandover ?? t("mt.addPayout");
     // DEC-293 nit: several sales read "once each sale is final", not "the sale".
-    if (!c.hasPayoutAccount) return t("mt.saleKept", { items });
+    if (!c.hasPayoutAccount) {
+      if (later >= c.sales.cents) return t(one ? "mt.bankThenSale" : "mt.bankThenSales", { items });
+      return bankThenHandover ? `${t("mt.fromItems", { items })} ${bankThenHandover}` : t("mt.saleKept", { items });
+    }
     // DEC-293 review: a paid sale not handed over yet has no payout to send until the handover.
     if ((c.sales.afterHandoverCents ?? 0) >= c.sales.cents) return t(one ? "mt.saleAfterHandover" : "mt.salesAfterHandover", { items });
     return t(one ? "mt.saleSoon" : "mt.salesSoon", { items });
@@ -102,7 +109,9 @@ export function HomeMoneyTiles({
   // money. Home's strip keeps "Coming to you" alone.
   const stack = placement === "money" && money.stack && (money.stack.waitingCents > 0 || money.stack.disputeCents > 0 || (money.stack.inProgressCents ?? 0) > 0) ? money.stack : null;
   // Q3-24 (V-309): on You > Money the tile says what is coming and where to ("On its way" left both open).
-  const comingLabel = placement === "money" ? t("mt.headingToBank") : t("mt.comingToYou");
+  // MOQ-07: money still waiting on a handover isn't heading to a bank yet; the buyer can still cancel.
+  const waitsOnHandover = (money.coming?.sales?.afterHandoverCents ?? 0) > 0;
+  const comingLabel = placement === "money" && !waitsOnHandover ? t("mt.headingToBank") : t("mt.comingToYou");
   const nothingCaption = placement === "money" ? t("mt.nothingHeading") : t("mt.nothingYet");
   // V-309 review: on You > Money a tile of job pay with a payout account says what the money is. Sales captions already
   // name the sale, and with no payout account the caption says it is kept, so neither gets this line.

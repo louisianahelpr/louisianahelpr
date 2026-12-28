@@ -7,9 +7,10 @@
  * @mutate src/components/profile/earningsTab/earningsTabHelpers.ts |   j.payment_status === "escrow" && (j.status === "disputed" \|\| (j.has_active_dispute === true && !j.dispute_resolved_at)); |   j.payment_status === "escrow" && j.status === "disputed";
  * @mutate src/components/profile/earningsTab/earningsTabHelpers.ts |   !isHeldInDispute(j) &&\n | \n
  * @mutate src/components/profile/earningsTab/earningsTabHelpers.ts |   !j.poster_completed_at &&\n | \n
- * @mutate src/components/profile/earningsTab/earningsTabHelpers.ts | const AWAITING_SIGN_OFF_JOB_STATUSES: readonly string[] = ["in_progress", "pending_approval", "accepted"]; | const AWAITING_SIGN_OFF_JOB_STATUSES: readonly string[] = ["in_progress", "pending_approval", "accepted", "revision_requested"];
+ * @mutate src/components/profile/earningsTab/earningsTabHelpers.ts |   (j.status === "revision_requested" ? fixIsSent(j) : | (j.status === "revision_requested" ? true :
+ * @mutate src/components/profile/earningsTab/earningsTabHelpers.ts |   && (j.status === "revision_requested" ? !fixIsSent(j) : | && (j.status === "revision_requested" ? false :
  * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |       {stack && stack.disputeCents > 0 && ( |       {false && (
- * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |   const comingLabel = placement === "money" ? t("mt.headingToBank") : t("mt.comingToYou"); |   const comingLabel = t("mt.comingToYou");
+ * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |   const comingLabel = placement === "money" && !waitsOnHandover ? t("mt.headingToBank") : t("mt.comingToYou"); |   const comingLabel = t("mt.comingToYou");
  */
 import { describe, expect, it, vi } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
@@ -50,7 +51,7 @@ describe("F266a: what each row of the stack counts", () => {
 });
 
 // FTU-1736 (audit 12-16): mid-job, Money read "$0.00 · Nothing on its way yet" while the card said the $35 was held.
-// @mutate src/components/profile/earningsTab/earningsTabHelpers.ts |   && !j.helper_completed_at && !j.poster_completed_at && AWAITING |   && !j.poster_completed_at && AWAITING
+// @mutate src/components/profile/earningsTab/earningsTabHelpers.ts | : !j.helper_completed_at && AWAITING | : AWAITING
 describe("FTU-1736: pay held for a job in progress", () => {
   it("counts a booked or working job before Mark done, never one marked done, disputed, approved or refunded", () => {
     expect(isHeldInProgress(job({ helper_completed_at: null }))).toBe(true);
@@ -59,6 +60,28 @@ describe("FTU-1736: pay held for a job in progress", () => {
     expect(isHeldInProgress(job({ helper_completed_at: null, status: "disputed" }))).toBe(false);
     expect(isHeldInProgress(job({ helper_completed_at: null, payment_status: "refunded" }))).toBe(false);
     expect(isHeldInProgress(job({ helper_completed_at: null, status: "completed", payment_status: "payout_pending" }))).toBe(false);
+  });
+
+  it("MOQ-02: a change the poster asked for keeps the pay on the page: in progress, then waiting once the fix is sent", () => {
+    const asked = { status: "revision_requested", revision_requested_at: "2026-11-10T20:00:00Z", revision_completed_at: null };
+    expect(moneyStack([job(asked)] as never, 10)).toEqual({ waitingCents: 0, disputeCents: 0, inProgressCents: 9000 });
+    expect(moneyStack([job({ ...asked, revision_completed_at: "2026-11-11T09:00:00Z" })] as never, 10)).toEqual({ waitingCents: 9000, disputeCents: 0, inProgressCents: 0 });
+    // Asked again after the first fix: back with the Helpr.
+    expect(isHeldInProgress(job({ ...asked, revision_requested_at: "2026-11-12T00:00:00Z", revision_completed_at: "2026-11-11T09:00:00Z" }))).toBe(true);
+    expect(isHeldInProgress(job({ ...asked, payment_status: "refunded" }))).toBe(false);
+  });
+
+  it("MOQ-02: every held job a Helpr is on sits in exactly one line", () => {
+    let n = 0;
+    for (const status of ["accepted", "in_progress", "pending_approval", "revision_requested", "disputed"])
+      for (const helper_completed_at of [null, "2026-11-10T18:00:00Z"])
+        for (const revision_completed_at of [null, "2026-11-11T18:00:00Z"])
+          for (const has_active_dispute of [false, true]) {
+            const j = job({ status, helper_completed_at, revision_completed_at, revision_requested_at: "2026-11-10T20:00:00Z", has_active_dispute });
+            expect([isWaitingForApproval(j), isHeldInProgress(j), isHeldInDispute(j)].filter(Boolean), JSON.stringify(j)).toHaveLength(1);
+            n++;
+          }
+    expect(n).toBeGreaterThan(30);
   });
 
   it("You > Money draws it as its own row, so the tile never reads only $0.00 mid-job", () => {

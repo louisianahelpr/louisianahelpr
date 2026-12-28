@@ -6,6 +6,7 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { functionInvokeError } from "@/lib/supabaseResult";
+import { bankDayYear } from "@/lib/bankDays";
 import type { StripePayout } from "@/components/profile/earningsTab/types";
 
 export interface PayoutYear { year: number; payouts: StripePayout[]; complete: boolean }
@@ -26,5 +27,5 @@ export function pageCoversYear(payouts: { arrival_date: number }[] | undefined, 
   const list = payouts ?? [];
   if (list.length === 0) return false;
   const oldest = Math.min(...list.map((p) => p.arrival_date));
-  return new Date(oldest * 1000).getFullYear() < year;
+  return bankDayYear(oldest) < year;
 }

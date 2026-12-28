@@ -7,7 +7,7 @@
  *
  * @mutate src/components/tracker/jobProgressState.ts | (youDid ? (stamp ? t("jl.cx.youAt", { when: stamp }) : t("jl.cx.you")) | (youDid ? (stamp ? `You cancelled ${stamp}` : t("jl.cx.you"))
  * @mutate src/components/tracker/jobProgressState.ts | : t("jl.cx.job"); | : "This job was cancelled";
- * @mutate src/components/tracker/jobProgressState.ts | t("jl.cx.kept", { amount: formatPrice(fee), name: other }) | `$${formatPrice(fee)} was kept for ${other}'s time`
+ * @mutate src/components/tracker/jobProgressState.ts | t("jl.cx.kept", { amount: formatPriceExact(fee), name: other }) | `$${formatPriceExact(fee)} was kept for ${other}'s time`
  * @mutate src/components/tracker/jobProgressState.ts | t("jl.cx.back", { amount: formatPriceExact(refundedCents / 100) }) | `$${formatPriceExact(refundedCents / 100)} was refunded`
  * @mutate src/components/tracker/jobProgressState.ts | poster ? t("jl.expiredDetail") : t("jl.noLongerOpen") | poster ? "No Helpr was hired in time" : t("jl.noLongerOpen")
  */

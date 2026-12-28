@@ -26,7 +26,7 @@ import { walkSource } from "./helpers/walkSource";
 // @mutate src/components/dashboard/JobPrice.tsx |   const { netEarnings } = computeNet(budget, effectiveFee, urgentFee, helpersNeeded, firstPayoutFee, feeStamp); |   const { netEarnings } = computeNet(budget, effectiveFee, urgentFee, helpersNeeded, 0, feeStamp);
 // @mutate src/pages/jobs/appliedJobCard/appliedJobCardHelpers.ts | isSettledForDisplay(job) ? 0 : firstPayoutFeeDollars, | 0,
 // @mutate src/components/profile/schedule/ScheduleCard.tsx | isSettledForDisplay(job) ? 0 : firstPayoutFee | 0
-// @mutate src/components/profile/EarningsTab.tsx | earnedDollarsWithLedger(rangeJobs, helperFeeFallbackPct, firstPayoutFee, payoutLedger) | earnedDollarsWithLedger(rangeJobs, helperFeeFallbackPct, 0, payoutLedger)
+// @mutate src/components/profile/EarningsTab.tsx | earnedDollarsWithLedger(rangeJobs, helperFeeFallbackPct, firstPayoutFee, rangeLedger) | earnedDollarsWithLedger(rangeJobs, helperFeeFallbackPct, 0, rangeLedger)
 // @mutate src/pages/profile/Profile.tsx | helperFeeFallbackPct, firstPayoutFee); | helperFeeFallbackPct);
 // @mutate src/pages/home/homeDashboard/homeMoney.ts | comingToYou(earnings.data.jobs, pct, firstPayoutFee) | comingToYou(earnings.data.jobs, pct, 0)
 

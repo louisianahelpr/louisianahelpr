@@ -336,6 +336,9 @@ const UNREACHABLE: Allowlist = {
   },
   // JOB-454 (20261209043205): a display read behind the chip; it runs only inside the refunds switch provider's on
   // branch, and any error leaves the chip hidden with no words (never a form the server may then refuse).
+  refund_request_part_limit: {
+    feature_disabled: { reason: "no message exists at this site: the refund sheet opens only while refund_requests is on, and with no limit read the server's own check answers." },
+  },
   refund_request_helpr_can_receive: {
     feature_disabled: { reason: "no message exists at this site: RefundAskChip renders only while refund_requests is on for the poster, and any error leaves the chip hidden." },
   },

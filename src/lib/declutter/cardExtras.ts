@@ -1,0 +1,62 @@
+/**
+ * MOQ-11 (audit 12-27): what a member's card paid for in Declutter besides the orders themselves (listing bumps, raises
+ * on a delivery, delivery tips), and the part of an order a gift card paid. Receipts and Spent both read it, so the two
+ * list the same purchases. my_card_extras (20261228060009) answers for the caller's own rows only.
+ * Empty before the function is on the server; any other failure throws (a failed load, never a list missing a charge).
+ */
+import { supabase } from "@/integrations/supabase/client";
+import { unwrap } from "@/lib/supabaseResult";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { netOfRefund } from "@/lib/declutter/refundedCents";
+
+type ExtraKind = "bump" | "delivery_raise" | "delivery_tip";
+interface CardExtraRow { kind: string; id: string; order_id: string | null; title: string | null; paid_at: string; charged_cents: number; refunded_cents: number }
+export interface OrderGift { giftCents: number; giftBackCents: number }
+export interface CardExtras { rows: CardExtraRow[]; gifts: Map<string, OrderGift> }
+
+export async function fetchCardExtras(): Promise<CardExtras> {
+  const res = await supabase.rpc("my_card_extras");
+  if (res.error && isMissingRpcNamed(res.error, "my_card_extras")) return { rows: [], gifts: new Map() };
+  const all = (unwrap(res) ?? []) as CardExtraRow[];
+  return {
+    rows: all.filter((r) => r.kind !== "order_gift"),
+    gifts: new Map(all.filter((r) => r.kind === "order_gift").map((r) => [r.id, { giftCents: Number(r.charged_cents), giftBackCents: Number(r.refunded_cents) }])),
+  };
+}
+export const cardExtrasKey = (userId: string | undefined) => ["declutter", "card-extras", userId ?? ""] as const;
+
+/**
+ * What the CARD paid for an order, and what came back to the card, once the gift card's part is taken out.
+ * `charged` and `refunded` are the order's whole figures (declutter_my_paid_cents, declutter_my_refunded_cents).
+ */
+export function cardPartOf(charged: number, refunded: number | undefined, gift: OrderGift | undefined): { charged: number; refunded: number | undefined } {
+  if (!gift || gift.giftCents <= 0) return { charged, refunded };
+  return { charged: Math.max(0, charged - gift.giftCents), refunded: Math.max(0, (refunded ?? 0) - gift.giftBackCents) };
+}
+
+export interface ExtraPurchase { key: string; kind: ExtraKind; title: string; ms: number; chargedCents: number; refundedCents: number; cents: number; note: string; to: string }
+
+/** The bumps, raises and delivery tips as one row each: what it was for, what the card paid, what came back. */
+export function extraPurchases(rows: readonly CardExtraRow[]): ExtraPurchase[] {
+  const words: Record<ExtraKind, (title: string) => string> = {
+    bump: (title) => wordInLang("mny.x2.bump", "Bump for {title}", { title }),
+    delivery_raise: (title) => wordInLang("mny.x2.raise", "Extra delivery pay for {title}", { title }),
+    delivery_tip: (title) => wordInLang("mny.x2.tip", "Delivery tip for {title}", { title }),
+  };
+  return rows.filter((r): r is CardExtraRow & { kind: ExtraKind } => r.kind in words).map((r) => {
+    const charged = Number(r.charged_cents), back = Math.min(charged, Math.max(0, Number(r.refunded_cents)));
+    const net = netOfRefund(charged, back);
+    return {
+      key: `${r.kind}-${r.id}`,
+      kind: r.kind,
+      title: words[r.kind](r.title?.trim() || wordInLang("mny.x2.item", "a Declutter item")),
+      ms: Date.parse(r.paid_at) || 0,
+      chargedCents: charged,
+      refundedCents: back,
+      cents: net.cents,
+      note: back > 0 && back === charged ? " · Refunded" : net.note,
+      to: r.kind === "bump" ? "/declutter?tab=selling" : r.order_id ? `/declutter?tab=buying&order=${encodeURIComponent(r.order_id)}` : "/declutter?tab=buying",
+    };
+  });
+}

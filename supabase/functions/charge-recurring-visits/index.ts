@@ -720,7 +720,7 @@ serve(async (req) => {
     const q = supabase
       .from("jobs")
       .select(
-        "id, customer_id, business_id, title, description, category, tax_kind, budget, start_time, location, parish, zip_code, latitude, longitude, estimated_hours, special_requirements, photos, is_flexible_schedule, date_needed, recurrence_days, recurrence_weeks, recurring_helper_id, helper_id, status, series_ended_on, payment_status, dispute_status, stripe_payment_intent_id, helper_fee_percent, helper_fee_flat_cents, poster_fee_flat_cents, platform_fee_percent",
+        "id, customer_id, business_id, title, description, category, tax_kind, budget, start_time, location, parish, zip_code, latitude, longitude, estimated_hours, special_requirements, photos, scope_video_url, require_photo_proof, credential_tier, department, is_flexible_schedule, date_needed, recurrence_days, recurrence_weeks, recurring_helper_id, helper_id, status, series_ended_on, payment_status, dispute_status, stripe_payment_intent_id, helper_fee_percent, helper_fee_flat_cents, poster_fee_flat_cents, platform_fee_percent",
         countOpt,
       )
       // Offset paging over an unordered result is sampling, not paging.
@@ -2494,6 +2494,13 @@ serve(async (req) => {
             estimated_hours: parent.estimated_hours,
             special_requirements: parent.special_requirements,
             photos: parent.photos,
+            // MOQ-03: every choice the poster made for the series holds on each visit. Photos were required again from
+            // visit two on, because the column's default is true. The materials note, the access note and the pets
+            // are copied by triggers. Guard: src/test/seriesVisitKeepsPosterChoices.test.ts.
+            require_photo_proof: parent.require_photo_proof !== false,
+            scope_video_url: parent.scope_video_url ?? null,
+            credential_tier: parent.credential_tier ?? 0,
+            department: parent.department ?? null,
             is_flexible_schedule: parent.is_flexible_schedule,
             parent_job_id: parent.id,
             // The date's HOLDER (trg_series_visit_within_end refuses anyone

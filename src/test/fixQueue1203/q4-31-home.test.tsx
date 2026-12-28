@@ -166,7 +166,8 @@ describe("fix queue 12-03 Q4-31 (Home)", () => {
       expect(money.coming?.cents).toBe(6000);
       const r = render(<HomeMoneyTiles money={a.result.current} placement="main" />, { wrapper });
       expect(screen.getByText("$60.00")).toBeTruthy();
-      expect(screen.getByText("From Pine dresser. Kept for you until you add your bank.")).toBeTruthy();
+      // MOQ-07 (audit 12-27): no bank AND no handover yet: both, never only "until you add your bank".
+      expect(screen.getByText("From Pine dresser. Add your bank now. It goes out after the handover.")).toBeTruthy();
       r.unmount();
       a.unmount();
       // Less an open $5 card-fee debt and a manager's 10% share, as the handover pays it.

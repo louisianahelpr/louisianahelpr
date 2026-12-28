@@ -22,6 +22,7 @@ import type { StripePayout } from "@/components/profile/earningsTab/types";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { Button } from "@/components/ui/button";
 import { getLang } from "@/lib/i18n/currentLang";
+import { bankDayLabel } from "@/lib/bankDays";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enMoneyPages";
 import { moneyWord, payoutLineWord } from "@/components/profile/earningsTab/moneyWords";
@@ -54,10 +55,8 @@ interface PayoutDetail {
   lines: PayoutLine[];
 }
 
-/** "Fri, Oct 23" — the payout's arrival day, in the viewer's zone. */
-function payoutDay(unixSeconds: number): string {
-  return new Date(unixSeconds * 1000).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric" });
-}
+/** "Fri, Oct 23": the payout's arrival day, the same in every zone (bankDays.ts, MOQ-01). */
+const payoutDay = (unixSeconds: number): string => bankDayLabel(unixSeconds, getLang() === "es" ? "es" : "en");
 
 /** Stripe's payout status in the board's words. */
 function payoutStatusLabel(status: string): string {

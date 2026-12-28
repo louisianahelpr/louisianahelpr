@@ -25,7 +25,7 @@ import { useHelperMilestones } from "@/hooks/useHelperMilestones";
 import { HelprSpinner } from "@/components/ui/HelprSpinner";
 import type { EarningsTabProps } from "@/components/profile/earningsTab/types";
 import {
-  completedWithin,
+  paidWithin,
   firstPayoutFeeDueFrom,
   formatCents,
   earnedDollarsWithLedger,
@@ -225,15 +225,15 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   const [range, setRange] = useState<EarningsRange>("lifetime");
 
   /* THE FIGURES <EarningsSummaryCard /> PRINTS, scoped to `range` (until 2026-08-31 every option showed lifetime
-     figures). `rangeStartMs` buckets by completion time. The milestone hook reads paidOutDollars (JOBS2-40), a
-     lifetime fact that must not follow the toggle. */
+     figures). `paidWithin` counts a job on the day its pay was sent, as the earnings file does. The milestone hook reads
+     paidOutDollars (JOBS2-40), a lifetime fact that must not follow the toggle. */
   const rangeSince = rangeStartMs(range);
-  const rangeJobs = completedWithin(completedJobs, rangeSince);
+  const { jobs: rangeJobs, ledger: rangeLedger } = paidWithin(completedJobs, payoutLedger ?? [], rangeSince);
   const rangeTipRows =
     rangeSince === null
       ? tips
       : tips.filter((tip) => new Date(tip.created_at).getTime() >= rangeSince);
-  const rangeEarnings = earnedDollarsWithLedger(rangeJobs, helperFeeFallbackPct, firstPayoutFee, payoutLedger);
+  const rangeEarnings = earnedDollarsWithLedger(rangeJobs, helperFeeFallbackPct, firstPayoutFee, rangeLedger);
   // A3-56: Declutter sales count in Earned too (a sale counts once its payout is sent), with their own rows.
   const rangeSales = salesEarnedIn(salePayouts ?? [], rangeSince);
   // Tips land in full: the poster pays the card fee on top (ME-006).

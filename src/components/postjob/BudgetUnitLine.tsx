@@ -17,18 +17,21 @@ export function BudgetUnitLine({
   visitCount = 0,
   isGroupJob = false,
   helpersNeeded = 0,
+  taxed = false,
 }: {
   budget: number;
   isRecurring?: boolean;
   visitCount?: number;
   isGroupJob?: boolean;
   helpersNeeded?: number;
+  /** The work carries sales tax (isLaborTaxable): the one thing a visit is charged on top of its price (MOQ-13). */
+  taxed?: boolean;
 }) {
   const { t } = useLanguage();
   let line: string;
   if (isRecurring) {
     line = budget > 0 && visitCount >= 2
-      ? t("postJob.f.unitVisitsPaidEach", { n: visitCount, price: formatPriceExact(budget), total: formatPriceExact(budget * visitCount) })
+      ? t(taxed ? "postJob.f.unitVisitsPaidEachTax" : "postJob.f.unitVisitsPaidEach", { n: visitCount, price: formatPriceExact(budget), total: formatPriceExact(budget * visitCount) })
       : t("postJob.f.unitVisitsEmpty");
   } else if (isGroupJob) {
     const n = helpersNeeded >= 2 ? helpersNeeded : 2;

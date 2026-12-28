@@ -12,6 +12,9 @@
  *     stands to each side.
  *
  * @mutate src/lib/refundRequests/index.ts |     p_amount_cents: (scope === "all" ? null : amountCents) as number, |     p_amount_cents: amountCents as number,
+ * MOQ-05 (audit 12-27): an amount the payment can't give back is refused on the sheet, with the most it can.
+ * @mutate src/components/refund/RefundRequestDialog.tsx | amountCents >= 100 && amountCents <= mostCents; | amountCents >= 100;
+ * @mutate src/components/refund/RefundRequestDialog.tsx | (limit.giftCard \|\| limit.mostCents < 100) | limit.mostCents < -1
  * @mutate src/components/refund/RefundAnswerDialog.tsx |     ...(finishOffered |     ...(true
  * @mutate src/components/refund/RefundsSwitch.tsx | const RefundsOnContext = createContext(false); | const RefundsOnContext = createContext(true);
  *
@@ -43,6 +46,7 @@ import { RefundRequestDialog } from "./RefundRequestDialog";
 import { RefundAnswerDialog } from "./RefundAnswerDialog";
 import { RefundRequestPanel } from "./RefundRequestPanel";
 import { RefundsOnContext, RefundsSwitchProvider } from "./RefundsSwitch";
+import { ensureLangLoaded, setLang } from "@/lib/i18n/language";
 import type { RefundRequest } from "@/lib/refundRequests";
 import { jobLocalDateISO } from "@/test/helpers/jobLocalDate";
 
@@ -104,6 +108,63 @@ describe("Ask for a refund (the poster)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Send to Jolie" }));
     await waitFor(() => expect(rpc).toHaveBeenCalled());
     expect(rpc).toHaveBeenCalledWith("rpc_open_refund_request", expect.objectContaining({ p_scope: "all", p_amount_cents: null }));
+  });
+
+  const WHY = "Two shelves are still missing their back panel.";
+  const askPart = async (value: string, limit: { most_cents: number; gift_card: boolean }) => {
+    rpc.mockImplementation((name: string) => Promise.resolve(name === "refund_request_part_limit" ? { data: limit, error: null } : { data: REQUEST.id, error: null }));
+    open();
+    fireEvent.click(screen.getByRole("radio", { name: /Part of it/ }));
+    fireEvent.change(screen.getByLabelText("What happened"), { target: { value: WHY } });
+    if (limit.gift_card) return;
+    await screen.findByText(/The most you can ask for in part is/);
+    fireEvent.change(screen.getByLabelText("How much back?"), { target: { value } });
+  };
+
+  it("MOQ-05: more than the payment can give back is not sendable, and the sheet says the most; that much is", async () => {
+    await askPart("37.31", { most_cents: 3730, gift_card: false });
+    expect(screen.getByText("The most you can ask for in part is $37.30. For more than that, pick All of it.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Send to Jolie" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("How much back?"), { target: { value: "37.30" } });
+    expect(screen.getByRole("button", { name: "Send to Jolie" })).not.toBeDisabled();
+  });
+
+  it("MOQ-05: a job a gift card helped pay for takes no part, and says who sorts it out; All of it still sends", async () => {
+    await askPart("", { most_cents: 0, gift_card: true });
+    expect(await screen.findByText(/A gift card helped pay for this job, so a part refund has to go through our team/)).toBeInTheDocument();
+    expect(screen.queryByLabelText("How much back?")).toBeNull();
+    expect(screen.getByRole("button", { name: "Send to Jolie" })).toBeDisabled();
+    // Nothing in part can be sent, so no amount is promised back.
+    expect(document.body.textContent).not.toMatch(/goes back to how you paid/);
+    fireEvent.click(screen.getByRole("radio", { name: /All of it/ }));
+    expect(screen.getByRole("button", { name: "Send to Jolie" })).not.toBeDisabled();
+  });
+
+  it("a refund is on the job already, so no part can be sent: it says so, never 'the most is $0.00'", async () => {
+    rpc.mockResolvedValue({ data: { most_cents: 0, gift_card: false }, error: null });
+    open();
+    fireEvent.click(screen.getByRole("radio", { name: /Part of it/ }));
+    expect(await screen.findByText(/Some of this payment already went back to you, so a part refund has to go through our team/)).toBeInTheDocument();
+    expect(document.body.textContent).not.toMatch(/\$0\.00|\$0\b|goes back to how you paid/);
+    expect(screen.queryByLabelText("How much back?")).toBeNull();
+  });
+
+  // @mutate src/components/refund/RefundRequestDialog.tsx | <DialogHero title={wordInLang("jw.refund.title", "Ask for a refund")} /> | <DialogHero title="Ask for a refund" />
+  // @mutate src/components/refund/RefundRequestDialog.tsx | label: wordInLang("jw.refund.all", "All of it") | label: "All of it"
+  it("the whole sheet is in the member's language: the words it points to are the words on its buttons", async () => {
+    setLang("es");
+    await ensureLangLoaded();
+    try {
+      rpc.mockResolvedValue({ data: { most_cents: 3730, gift_card: false }, error: null });
+      open();
+      fireEvent.click(screen.getByRole("radio", { name: /Una parte/ }));
+      expect(await screen.findByText("Lo más que puede pedir como parte es $37.30. Si quiere más, elija Todo.")).toBeInTheDocument();
+      expect(screen.getByRole("radio", { name: /^Todo/ })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Enviar a Jolie" })).toBeDisabled();
+      expect(document.body.textContent).not.toMatch(/Ask for|Part of it|All of it|How much|What happened|can agree|Cancel(?!ar)|Send to/);
+    } finally {
+      setLang("en");
+    }
   });
 
   it("a part as big as the price is not sendable", () => {

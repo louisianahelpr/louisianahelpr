@@ -129,6 +129,22 @@ describe("an agreed refund, from the cron's hand-out to the money and the notice
     expect(JSON.stringify(noticesTo(POSTER))).toContain("$25");
   });
 
+  // MOQ-05 (12-28): why refund_request_part_limit answers 0 once any refund is on the job. If the split ever learns to
+  // settle beside an earlier refund, this goes red and that limit can offer what is left.
+  it.each([
+    ["an admin's part refund of the job", { source: "admin_refund_general", stripe_payment_intent_id: "pi_1", amount_cents: 700 }],
+    ["a refund of only the job's tip", { source: "charge.refunded", stripe_payment_intent_id: "pi_tip", amount_cents: 300 }],
+  ])("%s is already recorded: the split refuses the agreed part, and nothing moves", async (_name, row) => {
+    world({ amountCents: 2000, posterShare: 0.5 });
+    scenario.reads.payment_refunds = { rows: [{ id: "pr-0", job_id: JOB, stripe_refund_id: "re_before", metadata: {}, ...row }] };
+    const run = await runSweep();
+    expect(run.splitAnswers).toEqual([409]);
+    expect(run.body).toMatchObject({ settled: 0 });
+    expect(refunds()).toHaveLength(0);
+    expect(transfers()).toHaveLength(0);
+    expect(JSON.stringify(scenario.writes)).toContain("money already moved by another path: refund re_before");
+  });
+
   it("the next run finds nothing due: the money moves once", async () => {
     world({ amountCents: 2000, posterShare: 0.5 });
     await runSweep();

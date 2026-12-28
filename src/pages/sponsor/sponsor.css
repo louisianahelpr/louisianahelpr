@@ -117,6 +117,7 @@ div.lh25.lh25 {
 .lh25-hosted { margin: 0 auto 14px; max-width: 560px; font-size: 15px; color: var(--on-green); }
 .lh25 .lh25-hosted a { color: var(--on-green); text-decoration: underline; white-space: nowrap; display: inline-flex; align-items: center; min-height: 44px; }
 .lh25-subhead { font-size: 17px; font-style: italic; color: var(--on-green); margin: 0 auto 28px; max-width: 560px; }
+.lh25-h1 + .lh25-subhead { margin-top: 14px; } /* PUB-10: the thank-you has no date line between its title and this */
 .lh25-hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 30px; }
 /* FTU-1099, V-583 (audit 12-3): the sponsor count under the subhead and the cost under the buttons. */
 .lh25-partner-count { font-size: 16px; font-weight: 600; color: var(--on-green); margin: -14px auto 24px; max-width: 560px; }
@@ -413,6 +414,8 @@ a.lh25-lineup-brand::after { content: "↗" / ""; margin-left: .35em; font-weigh
 @media (min-width: 960px) {
   .lh25-hero { padding: 72px 24px 72px; }
   .lh25-grid3 { grid-template-columns: repeat(3, 1fr); }
+  /* PUB-19 (audit 12-27): two boxes are two centred columns of the same width, never two of three with a gap. */
+  .lh25-grid3:not(:has(> :nth-child(3))) { grid-template-columns: repeat(2, calc((100% - 32px) / 3)); justify-content: center; }
   .lh25-steps { grid-template-columns: repeat(4, 1fr); }
   .lh25-lineup { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* Flex so a short last row (a card hidden until its placeholder is filled) stays centred. */

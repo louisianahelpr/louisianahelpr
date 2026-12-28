@@ -15,6 +15,7 @@ import {
 import { SantaSaveError, cancelSecretSanta, createSecretSanta } from "@/lib/giftGuideFunApi";
 import { clearSantaLast, readSantaLast, saveSantaLast, santaExpiry, type SantaLastDraw } from "./santaLastDraw";
 import { FunBody, funHeader } from "./FunPage";
+import { useGuideWords } from "../useGuideWords";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 
 /**
@@ -33,6 +34,7 @@ const linkFor = (code: string, token: string) => `${getPublicOrigin()}${revealPa
 const drawnOn = (iso: string) => new Date(iso).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "short", day: "numeric", timeZone: "America/Chicago" });
 
 export default function SecretSanta() {
+  useGuideWords(); // PUB-15: see SwipeGifts
   const [names, setNames] = useState<string[]>(["", "", ""]);
   const [budget, setBudget] = useState("");
   const [day, setDay] = useState("");
@@ -208,7 +210,9 @@ export default function SecretSanta() {
               grey tip box ("we never ask for emails or phone numbers") under the lead; the lead already says it. */}
           <p className="gg-fun-lead">{W.santaLead}</p>
           {/* V-529 (audit 12-3): the privacy line sits with the lead, not small under the button. */}
-          <p className="gg-fun-note" data-santa-keep-note="">{W.santaKeepNote}</p>
+          {/* PUB-11 (audit 12-27): the real last day for a draw made now (santaExpiry, the server's rule), not a fixed
+              "Jan 15" that was wrong from January 16 on. It follows the exchange day as it is picked. */}
+          <p className="gg-fun-note" data-santa-keep-note="">{W.santaKeepUntil(drawnOn(santaExpiry(new Date(), day || undefined).toISOString()))}</p>
           <div className="gg-fun-card">
             <fieldset>
               <legend className="text-sm font-semibold">{W.santaNames}</legend>

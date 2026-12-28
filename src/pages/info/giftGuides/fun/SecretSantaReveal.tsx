@@ -13,6 +13,7 @@ import { track } from "@/lib/analytics";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { useSantaIdeas, type SantaFor } from "./santaIdeas";
 import { GiftOut } from "../GiftOut";
+import { useGuideWords } from "../useGuideWords";
 
 /**
  * /gift-guides/secret-santa/<code>/<token> (owner 2026-11-20): one person's private reveal. It shows ONLY their match,
@@ -25,6 +26,7 @@ type State = { kind: "loading" } | { kind: "missing" } | { kind: "error" } | { k
 const niceDay = (ymd: string) => new Date(`${ymd}T12:00:00Z`).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 
 export default function SecretSantaReveal() {
+  useGuideWords(); // PUB-15: see SwipeGifts
   const { code = "", token = "" } = useParams<{ code: string; token: string }>();
   const [state, setState] = useState<State>({ kind: "loading" });
   const { pathname } = useLocation();

@@ -30,6 +30,8 @@ interface HolidayItemBase {
   source?: string | null;
   /** No 2026 date confirmed: shown "Dates TBA". */
   tba: boolean;
+  /** PUB-03 (audit 12-27): the last day an undated item may stay on the list (YYYY-MM-DD). */
+  listedThrough?: string;
   note: string | null;
 }
 export interface HolidayLight extends HolidayItemBase { format: HolidayLightFormat | null }
@@ -65,7 +67,8 @@ export declare const HOLIDAY_HUB_LAST_DAY: string;
 /** True once the hub's last listed day has passed: the page says "See you next Christmas". */
 export function hubSeasonOver(today: string): boolean;
 export function isOpenEnded(item: HubDated): boolean;
-export function isOver(item: HubDated, today: string): boolean;
+export function isOver(item: HubDated & { cost?: HolidayCost | null; listedThrough?: string }, today: string): boolean;
+export function undatedLightsMayBeOver(today: string): boolean;
 export function runsBetween(item: HubDated, from: string, to: string): boolean;
 export function costMatches(itemCost: HolidayCost | null, cost: HolidayCostFilter | null | undefined): boolean;
 export function holidayPriceLabel(price: string | null | undefined): string | null;
@@ -96,11 +99,11 @@ export const HOLIDAY_WORDS: {
   stripTitle: string; stripLine: string; stripCta: string;
   hireTitle: string; hireIntro: string;
   lightsTba: string;
-  lightsTbaNote: string;
   undated: string;
   undatedNote: string;
   undatedLights: string;
   undatedLightsNote: string;
+  undatedLightsNoteLate: string;
   dayMore: string;
   overTitle: string; overBody: string; overJobs: string; overDeclutter: string;
   checkFirst: string;

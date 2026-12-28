@@ -45,10 +45,10 @@ const READ: [string, string, number, string][] = [
 ];
 
 describe("12-01 sweep: changed prices", () => {
-  it("lists every 12-01 price on a live guide (1418 links: 205 round 1 + 105 round 2 (the Anoumcy joggers moved to SWAPS_1201) + 5 Walmart size swaps + guides audit A1: 304 reads under the sweep's line and 811 same-price re-dates = 1430, less the owner's 12-01 ~3:10 PM answers: 9 reseller-only picks hidden (X1) and 3 dropped cards (H1 Dermaplaners, T1 JCPenney set, T5 Macy's tonies); each a real price)", () => {
+  it("lists every 12-01 price on a live guide (1416 links: 205 round 1 + 105 round 2 (the Anoumcy joggers moved to SWAPS_1201) + 5 Walmart size swaps + guides audit A1: 304 reads under the sweep's line and 811 same-price re-dates = 1430, less the owner's 12-01 ~3:10 PM answers: 9 reseller-only picks hidden (X1) and 3 dropped cards (H1 Dermaplaners, T1 JCPenney set, T5 Macy's tonies), less the 2 finished Strand shows (PUB-13); each a real price)", () => {
     const n = Object.keys(PRICES_1201).length;
     expect(n).toBeGreaterThan(200);
-    expect(n).toBe(1418);
+    expect(n).toBe(1416);
     for (const p of Object.values(PRICES_1201)) expect(p > 0 && p < 100000 && Math.abs(Math.round(p * 100) - p * 100) < 1e-6).toBe(true);
   });
 

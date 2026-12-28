@@ -37,7 +37,7 @@ import { HOLIDAY_EVENTS } from "@/content/holidayHub/events.mjs";
 import {
   HOLIDAY_CHECKED_DAY, HOLIDAY_REGIONS, HOLIDAY_WHAT,
   endedEarlierToday, filterHolidayItems, holidayDayChoices, holidayWhereLabel, holidayItemsByDay, holidayItemsOn, hubSeasonOver, isHolidayLight, louisianaMinutes, louisianaToday,
-  resolveHolidayWhat, type HolidayCostFilter, type HolidayItem, type HolidayRegion, type HolidayWhen,
+  resolveHolidayWhat, undatedLightsMayBeOver, type HolidayCostFilter, type HolidayItem, type HolidayRegion, type HolidayWhen,
 } from "@/content/holidayHub/holidayHub.mjs";
 import { HUB_WORDS as W } from "@/content/holidayHub/holidayHubWords";
 import { HolidayCard, HolidayNothing, HolidaySeasonOver, HolidaySection, HolidayUndatedRow, hubWhere, useHolidayPageView } from "./holidayParts";
@@ -191,7 +191,7 @@ function HolidayHubList() {
   ];
   const section = (g: (typeof groups)[number]) => g.key === "undated" || g.key === "undated-lights" ? (
     <HolidaySection key={g.key} id={`holidays-${g.key}`} title={g.key === "undated" ? W.undated : W.undatedLights} count={g.items.length}
-      note={g.key === "undated" ? W.undatedNote : W.undatedLightsNote} rows data={{ "data-holiday-undated-section": g.key === "undated" ? "events" : "lights" }}>
+      note={g.key === "undated" ? W.undatedNote : undatedLightsMayBeOver(today) ? W.undatedLightsNoteLate : W.undatedLightsNote} rows data={{ "data-holiday-undated-section": g.key === "undated" ? "events" : "lights" }}>
       {g.items.map((i) => <HolidayUndatedRow key={i.id} item={i} kind={isHolidayLight(i) ? "light" : "event"} />)}
     </HolidaySection>
   ) : (

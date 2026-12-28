@@ -172,16 +172,20 @@ describe("gift-guide prices: the page", () => {
     expect(checkedDays("2026-11-21", "2026-11-29", "es-US")).toBe("21–29 nov");
     expect(checkedDays("2026-11-29", "2026-12-01", "es-US")).toBe("29 nov–1 dic");
   });
-  it("a price older than 30 days on the day the page opens is hidden; one note per list, the span of its days", () => {
-    expect(showsPrice({ ...walmart, priceAt: ago(31) })).toBe(false);
+  it("a price older than 30 days still shows (with its day: audit1227/pubPrices.test.tsx); one note per list, the span of its days", () => {
+    expect(showsPrice({ ...walmart, priceAt: ago(31) })).toBe(true);
+    expect(row({ ...walmart, priceAt: ago(31) }).querySelector("[data-gift-price-day]")).not.toBeNull();
+    cleanup();
+    expect(row({ ...walmart, priceAt: ago(29) }).querySelector("[data-gift-price-day]")).toBeNull();
+    cleanup();
     expect(showsPrice({ ...walmart, priceAt: ago(29) })).toBe(true);
     expect(showsPrice({ ...walmart, priceAt: ago(4) })).toBe(true);
     const { container } = render(<PricesAsOf picks={[walmart, { ...walmart, name: "b", priceAt: ago(1) }, amazon, { ...walmart, name: "c", priceAt: ago(40) }]} />);
     expect(container.querySelectorAll("[data-gift-prices-as-of]").length).toBe(1);
-    // Audit 11-30 #106: the span of the shown prices' check days (the 40-day-old one is hidden), not only the oldest.
-    expect(container.textContent).toBe(`Prices checked ${checkedDays(ago(1), today, "en-US")}, may change`);
+    // Audit 11-30 #106: the span of the shown prices' check days, not only the oldest.
+    expect(container.textContent).toBe(`Prices checked ${checkedDays(ago(40), today, "en-US")}, may change`);
     cleanup();
-    expect(render(<PricesAsOf picks={[{ ...amazon, priceAt: ago(35) }]} />).container.textContent).toBe("");
+    expect(render(<PricesAsOf picks={[{ ...amazon, price: undefined }]} />).container.textContent).toBe("");
   });
 });
 
@@ -214,7 +218,9 @@ describe("gift-guide prices: Black Friday week (holiday audit 1121, High)", () =
       return has;
     };
     expect(at("2026-11-21T18:00:00Z")).toBe(true);
-    expect(at("2027-03-01T18:00:00Z")).toBe(false);
+    // Audit 12-27 PUB-01: older prices stay, dated, and so does the sort; before the first check nothing shows a price.
+    expect(at("2027-03-01T18:00:00Z")).toBe(true);
+    expect(at("2026-10-01T18:00:00Z")).toBe(false);
     vi.useRealTimers();
   });
 });

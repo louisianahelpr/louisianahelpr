@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { giftGuides as G } from "@/content/giftGuides";
+import { hubLinkOver } from "@/lib/guideSeason.mjs";
 import { guideBySlug, type CatalogGuide } from "@/content/giftGuideCatalog";
 import { FUN_TOOLS, FUN_WORDS } from "@/content/giftGuideFun1120";
 import { EXTRAS_WORDS, FINDER_ANCHOR as FINDER_ID } from "@/content/giftGuideExtras1120";
@@ -127,6 +128,7 @@ export function GiftGuidesMenu({ active, myList = false, mine = myList, page, id
   const guides = sideGuides();
   const printables = PRINTABLE_PAGES.map((p) => ({ ...p, n: printablesCount(p.key) })).filter((p) => p.n > 0);
   const n = useLiveCounts();
+  const hubOver = hubLinkOver(); // PUB-11: after January 6 the Hub's page only says goodbye, so its two rows go.
   // The themed guides are Kids' subsections (owner 11-24 ~7:50 PM: "They can show as subsections of kids in the left,
   // like when you click Kids they expand down"): a native disclosure (details/summary: the summary is announced as a
   // button with its expanded state) right after the Kids row, its + / - drawn at that row's right (UI-19, audit 12-25: the
@@ -187,9 +189,9 @@ export function GiftGuidesMenu({ active, myList = false, mine = myList, page, id
       <p className="gg-side-h" id={`${idPrefix}-la`}>{G.sideHeads.louisiana}</p>
       <ul data-gift-side-more="" aria-labelledby={`${idPrefix}-la`}>
         {/* Guide consistency audit 1122 #2: the Hub is marked open on its own page, as every other entry is. */}
-        <li><Link to="/holidays" {...current("/holidays")} data-gift-side-holiday-hub="">{G.sideHolidayHub}<N n={n["/holidays"]} /></Link><span className="gg-side-sub" data-gift-side-holiday-hub-sub="">{G.sideHolidayHubSub}</span></li>
+        {!hubOver && <li><Link to="/holidays" {...current("/holidays")} data-gift-side-holiday-hub="">{G.sideHolidayHub}<N n={n["/holidays"]} /></Link><span className="gg-side-sub" data-gift-side-holiday-hub-sub="">{G.sideHolidayHubSub}</span></li>}
         {/* FTU-1506 (Q4-50): the holiday jobs page had no menu entry (owner 11-21 took it off the Hub's own list). */}
-        <li><Link to={HOLIDAY_HIRE} {...current(HOLIDAY_HIRE)} data-gift-side-holiday-hire="">{G.sideHolidayHire}</Link></li>
+        {!hubOver && <li><Link to={HOLIDAY_HIRE} {...current(HOLIDAY_HIRE)} data-gift-side-holiday-hire="">{G.sideHolidayHire}</Link></li>}
         <li><Link to={`/gift-guides/${SPONSORS_SLUG}`} {...current(SPONSORS_SLUG)} data-gift-side-sponsors="">{G.sideSponsorsLabel}<N n={CHUNK_PICK_COUNTS[SPONSORS_SLUG]} noun="gifts" /></Link></li>
       </ul>
     </>

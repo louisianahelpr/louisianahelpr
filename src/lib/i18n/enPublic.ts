@@ -187,8 +187,12 @@ export const enPublic = {
   "pub.town.moreNear": "More near you",
   // Walk 12-1 #44/#51: the /hire/<service>/<town> page body (HireTownPage). Steps reuse landing.how.hire*.
   "pub.town.svcIn": "{service} in {town}",
-  "pub.town.intro": "Need {phrase} in {town}? Post the job on Louisiana Helpr and a local Helpr can take it.",
+  "pub.town.intro": "Need {phrase} in {town}? Post the job on Louisiana Helpr, and Helprs can see it and apply.",
   "pub.town.seeHelprs": "See Helprs in {town}",
+  // PUB-06 (audit 12-27): a town with nobody listed for the work.
+  "pub.town.noneTitle": "No Helprs in {town} list this work yet",
+  "pub.town.noneBody": "You can still post the job. Helprs from other towns can see it and apply.",
+  "pub.town.noneFirst": "Do this work? Be the first Helpr here.",
   "pub.town.how": "How it works",
   // Walk 12-1 #58: /holidays/hire-a-helpr (HolidayHire). pub.hol.help<i> follow HOLIDAY_HELP's order.
   "pub.hol.title": "Holiday help from a local Helpr",

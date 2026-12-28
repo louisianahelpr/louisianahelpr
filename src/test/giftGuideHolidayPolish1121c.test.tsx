@@ -15,7 +15,7 @@
  * @mutate src/content/giftGuidePicks/her.json | 814X2uIfEUL | 51F+lcxZoPL
  * @mutate src/content/giftGuideCatalog.ts |     if (budget !== null && !(pickPriceShown(price, priceAt, today) && (price as number) <= budget)) return false; |     if (budget !== null && !pickPriceShown(price, priceAt, today)) return false;
  * @mutate src/content/giftGuideCatalog.ts |   { words: ["nurse", "nurses", "rn", "rns", "lpn", "lpns"], slugs: ["her", "him"] }, |
- * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |               const dollars = searchItemDollars(item); |               const dollars = null as number \| null;
+ * @mutate src/pages/info/giftGuides/GiftGuideShare.tsx |     const price = searchItemPrice(item); |     const price = null as string \| null;
  * @mutate src/content/giftGuideDealCounts.ts | const CLEAN_SALES = cleanSales(SALES); | const CLEAN_SALES = SALES;
  * @mutate src/content/giftGuideDealCounts.ts | const CLEAN_CODES = cleanCodes(DEAL_CODES); | const CLEAN_CODES = DEAL_CODES;
  * @mutate src/lib/giftGuideOfferCopy.mjs |   if (DANGLING.test(s)) return null; |
@@ -105,8 +105,9 @@ describe("holiday audit 1121 #7: a budget search lists the gifts under it", () =
       const prices = found.map((r) => r[2] as number);
       expect(prices, q).toEqual([...prices].sort((a, b) => a - b));
     }
-    // A price past PRICE_MAX_AGE_DAYS never answers a budget.
-    expect(searchItems([["Old Price Thing", "her", 5, "2026-01-01"]], "under $25", 6, today)).toEqual([]);
+    // An unpriced gift never answers a budget; an older price does, and its row carries the day (audit 12-27 PUB-01).
+    expect(searchItems([["No Price Thing", "her", undefined, undefined] as unknown as SearchItem], "under $25", 6, today)).toEqual([]);
+    expect(searchItems([["Old Price Thing", "her", 5, "2026-01-01"]], "under $25", 6, today)).toHaveLength(1);
   });
 
   it("'nurse' opens a live guide", () => {
@@ -122,7 +123,7 @@ describe("holiday audit 1121 #7: a budget search lists the gifts under it", () =
     await screen.findAllByText((_, el) => el?.hasAttribute("data-gift-found-item") ?? false);
     const prices = [...document.querySelectorAll("[data-gift-found-price]")].map((e) => e.textContent);
     expect(prices.length).toBeGreaterThan(0);
-    for (const p of prices) expect(p).toMatch(/^ · ~\$\d+$/);
+    for (const p of prices) expect(p).toMatch(/^ · ~\$\d+( on [A-Z][a-z]{2} \d+(, \d{4})?)?$/);
   });
 });
 

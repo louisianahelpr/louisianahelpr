@@ -336,7 +336,7 @@ describe("/help Declutter shipping answers follow the switch", () => {
 // F411 (audit 11-10, High): someone with a problem in hand had to guess which of seven topics held the answer, no
 // answer was called "How do I cancel a job?" or covered a no-show, and "What is the cancellation rate?" did not say
 // where it shows. A "Common problems" card row at the top opens three steps per problem.
-// @mutate src/pages/info/HelpCenter.tsx | {!searching && <CommonProblems setupFeeLabel={setupFeeLabel} es={es} />} | {false && <CommonProblems setupFeeLabel={setupFeeLabel} es={es} />}
+// @mutate src/pages/info/HelpCenter.tsx | {!searching && <CommonProblems problems={problems} | {false && <CommonProblems problems={problems}
 // @mutate src/pages/info/HelpCenter.tsx | onClick={() => setOpenId(open ? null : problem.id)} | onClick={() => setOpenId(null)}
 // @mutate src/pages/info/helpCenter/helpCenterContent.ts | q: "What does the cancellation rate on a profile mean?", | q: "What is the cancellation rate?",
 describe("/help Common problems (F411)", () => {
@@ -355,7 +355,7 @@ describe("/help Common problems (F411)", () => {
     expect(steps["Where's my pay?"]).toContain("Jobs › Working");
   });
 
-  it("the row sits above the topics; a card opens its three steps, one card at a time; a search hides the row", () => {
+  it("the row sits above the topics; a card opens its three steps, one card at a time; a search keeps only the cards that match", () => {
     const { container } = renderHelp();
     const row = container.querySelector("[data-help-common-problems]") as HTMLElement;
     expect(row).not.toBeNull();
@@ -383,7 +383,11 @@ describe("/help Common problems (F411)", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Search help" }));
     fireEvent.change(screen.getByRole("searchbox", { name: "Search help" }), { target: { value: "refund" } });
-    expect(container.querySelector("[data-help-common-problems]")).toBeNull();
+    // PUB-05 (audit 12-27): only the cards that say "refund" stay, under the matching questions.
+    const left = [...container.querySelectorAll("[data-help-problem]")].map((c) => c.getAttribute("data-help-problem"));
+    expect(left).toContain("cancel-a-job");
+    expect(left).not.toContain("wheres-my-pay");
+    expect(container.querySelector("[data-help-topic-count]")!.compareDocumentPosition(container.querySelector("[data-help-common-problems]")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("the charged-too-much steps name no setup fee: it is retired (owner 2026-12-15, audit V-006)", () => {

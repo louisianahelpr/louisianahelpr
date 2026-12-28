@@ -80,12 +80,17 @@
 {"name":"Jubilant Soapsetions","slug":"jubilant-soapsetions","group":"la","logo":"/gift-guides/sponsors/jubilant-soapsetions.webp","href":"https://www.facebook.com/jubilantsoapsetions","external":true},
 {"name":"Miss Claudia's Vintage Clothing & Costumes","slug":"miss-claudias-vintage-clothing-and-costumes","group":"la","logo":"/gift-guides/sponsors/miss-claudias-vintage-clothing-and-costumes.webp","href":"https://www.facebook.com/missclaudiasvintage","external":true},
 {"name":"Accesorios Para Niñas","slug":"accesorios-para-ni-as","group":"la","logo":"/gift-guides/sponsors/accesorios-para-ni-as.webp","href":"/gift-guides/25-days-sponsors"},
+{"name":"Barclell Photography","slug":"barclell-photography","group":"la","href":"/gift-guides/25-days-sponsors"},
 {"name":"Birdwell's","slug":"birdwells","group":"la","logo":"/gift-guides/sponsors/birdwells.webp","href":"/gift-guides/25-days-sponsors"},
 {"name":"CHIC by dmo","slug":"chic-by-dmo","group":"la","logo":"/gift-guides/sponsors/chic-by-dmo.webp","href":"/gift-guides/25-days-sponsors"},
 {"name":"GoodWolf Power Yoga","slug":"goodwolf-power-yoga","group":"la","logo":"/gift-guides/sponsors/goodwolf-power-yoga.webp","href":"/gift-guides/25-days-sponsors"},
+{"name":"Haylie Rudisill","slug":"haylie-rudisill","group":"la","href":"/gift-guides/25-days-sponsors"},
 {"name":"Jaboom Baits","slug":"jaboom-baits","group":"la","logo":"/gift-guides/sponsors/jaboom-baits.webp","href":"/gift-guides/25-days-sponsors"},
+{"name":"Megan Benoit's Closet","slug":"megan-benoits-closet","group":"la","href":"https://www.facebook.com/profile.php?id=100095652008390","external":true},
+{"name":"Sara Cormier Photography","slug":"sara-cormier-photography","group":"la","href":"/gift-guides/25-days-sponsors"},
 {"name":"Tree Frogs Adventure Park","slug":"tree-frogs-adventure-park","group":"la","logo":"/gift-guides/sponsors/tree-frogs-adventure-park.webp","href":"/gift-guides/25-days-sponsors"},
 {"name":"Wanderlust by Abby","slug":"wanderlust-by-abby","group":"la","logo":"/gift-guides/sponsors/wanderlust-by-abby.webp","href":"https://www.facebook.com/wanderlustbyabby","external":true},
+{"name":"Written on the River","slug":"written-on-the-river","group":"la","href":"https://www.facebook.com/writtenontheriver","external":true},
 {"name":"RYSE","slug":"ryse","group":"us","logo":"/gift-guides/sponsors/ryse.webp","href":"https://www.facebook.com/RYSESupps","external":true},
 {"name":"SRI Labs","slug":"sri-labs","group":"us","logo":"/gift-guides/sponsors/sri-labs.webp","href":"https://www.facebook.com/SRIBeautyLabs","external":true},
 {"name":"Grand Kyiv Ballet","slug":"grand-kyiv-ballet","group":"us","logo":"/gift-guides/sponsors/grand-kyiv-ballet.webp","href":"https://www.facebook.com/grandkyivballet","external":true},
@@ -133,6 +138,8 @@
 {"name":"Aeva Beauty","slug":"aeva-beauty","group":"us","logo":"/gift-guides/sponsors/aeva-beauty.webp","href":"https://www.facebook.com/Aevabeautyllc","external":true},
 {"name":"Forgiven Hearts","slug":"forgiven-hearts","group":"us","logo":"/gift-guides/sponsors/forgiven-hearts.webp","href":"https://www.facebook.com/forgivenheartsllc","external":true},
 {"name":"GentleStyle Brush","slug":"gentlestyle-brush","group":"us","logo":"/gift-guides/sponsors/gentlestyle-brush.webp","href":"https://www.facebook.com/gentlestylebrush","external":true},
+{"name":"BonWellness","slug":"bonwellness","group":"us","href":"https://www.instagram.com/bonwellnessofficial/","external":true},
 {"name":"Cure Hydration","slug":"cure-hydration","group":"us","logo":"/gift-guides/sponsors/cure-hydration.webp","href":"https://www.facebook.com/curehydration/","external":true},
-{"name":"Dansko","slug":"dansko","group":"us","logo":"/gift-guides/sponsors/dansko.webp","href":"https://www.facebook.com/Dansko","external":true}
+{"name":"Dansko","slug":"dansko","group":"us","logo":"/gift-guides/sponsors/dansko.webp","href":"https://www.facebook.com/Dansko","external":true},
+{"name":"Xlear","slug":"xlear","group":"us","href":"https://www.instagram.com/xlear/","external":true}
 ]

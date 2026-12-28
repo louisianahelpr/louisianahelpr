@@ -14,7 +14,7 @@
  * chunk (the /gift-guides/:slug budget). Types: guideQa.d.mts. Guard: src/test/guideAiSearch1122.test.tsx.
  */
 
-import { checkedDays, pickPriceShown, priceSectionId, shownDollars } from "./pickPriceShown.mjs";
+import { checkedDays, pickPriceCurrent, pickPriceShown, priceDay, priceSectionId, shownDollars } from "./pickPriceShown.mjs";
 import { TWENTY_FIVE_DAYS } from "./seoBodies.mjs";
 import { DEAL_EVENTS, RETITLE_AFTER, dealEnds, dealsIn, isSteal, liveDeals } from "../content/giftGuideDeals.mjs";
 import { filterEvents, filterLights } from "../content/holidayHub/holidayHub.mjs";
@@ -81,11 +81,12 @@ function list(items) {
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 
-/** The price a card shows ("~$24" or "from $41"), or "" when it shows none today. */
+/** The price a card shows ("~$24", "from $41", or "~$24 on Nov 24" for an older check), or "" when it shows none. */
 function priceText(p, today) {
   if (!pickPriceShown(p.price, p.priceAt, today)) return "";
   const d = shownDollars(p.price);
-  return p.priceFrom ? `from $${d}` : `~$${d}`;
+  const on = pickPriceCurrent(p.price, p.priceAt, today) ? "" : ` on ${priceDay(p.priceAt, today, "en-US")}`;
+  return `${p.priceFrom ? "from " : "~"}$${d}${on}`;
 }
 
 /**

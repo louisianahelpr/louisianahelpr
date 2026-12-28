@@ -25,9 +25,10 @@
  * @mutate src/pages/info/HireTownPage.tsx |   return TOWN_PAGE_TOWNS.filter((t) => t.slug !== town.slug && ACADIANA_TOWNS.includes(t.slug) === inAcadiana); |   return TOWN_PAGE_TOWNS.filter((t) => t.slug !== town.slug);
  * @mutate src/pages/info/SmsOptInBody.tsx |         Text alerts are optional. Turn them on in You › Notifications › Text alerts. |         Text alerts are optional. Turn them on in Profile, Notifications, Text alerts.
  * @mutate src/pages/info/SmsOptInBody.tsx |               <Link to={SMS_OPT_IN_JOIN_HREF} | <Link to="/login"
- * @mutate src/pages/info/HireTownPage.tsx |           <TownHelprs skill={skillChipLabel(service.category as JobCategory)} town={town.name} /> |
- * @mutate src/pages/info/hireTown/TownHelprs.tsx |   if (helprs.length === 0) return null; |   if (helprs.length < 0) return null;
- * @mutate src/pages/info/HireTownPage.tsx |         <TownPhoto /> |
+ * @mutate src/pages/info/HireTownPage.tsx |           <TownHelprs skill={skillChipLabel(service.category as JobCategory)} town={town.name} onListed={setListed} /> |
+ * @mutate src/pages/info/hireTown/TownHelprs.tsx |   if (helprs.length === 0) { |   if (helprs.length < 0) {
+ * @mutate src/pages/info/hireTown/TownHelprs.tsx | onListed?.(d.helprs.length); |
+ * @mutate src/pages/info/HireTownPage.tsx |         {service.category === "yard_work" && <TownPhoto />} |         <TownPhoto />
  * @mutate src/pages/info/hireTown/TownPhoto.tsx |         loading="lazy" |
  * @mutate src/pages/info/Index.tsx |         <LandingQuestions /> |
  * @mutate src/pages/info/Index.tsx |   mainEntity: LANDING_FAQ.map( |   mainEntity: [].map(
@@ -468,20 +469,29 @@ describe("Q3-17: the town pages show real Helprs", () => {
     bothLanguages(["pub.town.helprsCount", "pub.town.helprsOne", "pub.town.helprsAll", "pub.town.helprNew"]);
   });
 
-  it("V-154: nothing at zero (no Helprs listed yet, or a failed read): the block is not drawn", async () => {
+  it("PUB-06 (audit 12-27): with nobody listed for the work, it says so in words (never a 0), and no button opens an empty list", async () => {
     state.helprs = [];
     mountTown("/hire/cleaning/delcambre");
-    await waitFor(() => expect(state.rpcs.map((r) => r.name)).toContain("find_helprs"));
-    await act(() => new Promise((r) => setTimeout(r, 20)));
+    const none = (await screen.findByRole("heading", { name: "No Helprs in Delcambre list this work yet" })).closest("[data-town-no-helprs]") as HTMLElement;
+    expect(none.textContent).toContain("You can still post the job. Helprs from other towns can see it and apply.");
+    expect(within(none).getByRole("link", { name: "Add your skills" }).getAttribute("href")).toBe("/profile?tab=profile&focus=skills");
+    expect(none.textContent).not.toMatch(/\b0\b/);
+    expect(screen.queryByRole("link", { name: "See Helprs in Delcambre" })).toBeNull();
+    expect(document.querySelector("[data-town-helprs]")!.getAttribute("href")).toBe("/helprs");
+    bothLanguages(["pub.town.noneTitle", "pub.town.noneBody", "pub.town.noneFirst", "pub.town.intro"]);
     expect(document.querySelector("[data-town-helprs-list]")).toBeNull();
     expect(screen.getByRole("heading", { name: "Other help in Delcambre" })).toBeTruthy();
   });
 });
 
 describe("Q3-17: the town pages show a real photo", () => {
-  it("V-154: one real photo at the top (the landing's finished job), lazy with its size set, alt text in both languages, even at zero Helprs", async () => {
+  it("V-154: one real photo at the top (the landing's finished job), lazy with its size set, alt text in both languages, even at zero Helprs; PUB-20: on the yard work pages only", async () => {
     state.helprs = [];
-    mountTown("/hire/handyman/abbeville");
+    mountTown("/hire/pet-care/baton-rouge");
+    expect(document.querySelector("[data-town-page]")).toBeTruthy();
+    expect(document.querySelector("[data-town-photo]")).toBeNull();
+    cleanup();
+    mountTown("/hire/yard-work/abbeville");
     const fig = document.querySelector("[data-town-photo]") as HTMLElement;
     expect(fig).toBeTruthy();
     // At the top of the page column, before the intro and the buttons.

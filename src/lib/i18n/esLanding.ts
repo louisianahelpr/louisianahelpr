@@ -67,6 +67,7 @@ export const esLanding: Record<keyof typeof enLanding, string> = {
   "landing.proof.tip": "$20 de propina",
   "landing.proof.photoAlt": "Un patio recién cortado en New Iberia",
   "landing.giftGuides.title": "Guías de regalos navideños",
+  "landing.giftGuides.titleAfter": "Guías de regalos",
   "landing.giftGuides.body": "Ideas de regalos para ella, para él y para los niños.",
   "landing.giftGuides.cta": "Ver las guías de regalos",
   "landing.card.postJob": "Publicar un trabajo",

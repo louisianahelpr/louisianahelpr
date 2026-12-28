@@ -8,6 +8,7 @@
 import { Link } from "react-router-dom";
 import { sponsorPage as C } from "@/content/sponsorPage";
 import { StarRule } from "./Decor";
+import { HeadlineMain } from "./Sections";
 
 export function EntrantAbout() {
   const A = C.entrant.about;
@@ -43,7 +44,12 @@ export function EntrantThanks() {
         <Link to="/" className="mx-auto block w-fit" data-lh25-logo-home="">
           <img className="lh25-logo" src="/helpr-logo-transparent-192.png" width={84} height={84} alt="Louisiana Helpr" />
         </Link>
-        <h1 className="lh25-h1"><span className="lh25-h1-lead">{O.title}</span></h1>
+        {/* PUB-10 (audit 12-27): the page never said which giveaway is over; the big title is the /sponsor hero's. */}
+        <h1 className="lh25-h1">
+          <span className="lh25-h1-lead">{O.title}</span>
+          <StarRule className="lh25-h1-rule" />
+          <HeadlineMain text={C.hero.headline} />
+        </h1>
         <p className="lh25-subhead">{O.body}</p>
         <div className="lh25-hero-ctas">
           <a className="lh25-btn lh25-btn-primary" href={C.links.facebookPage} target="_blank" rel="noopener noreferrer" data-testid="giveaway-winners">{O.winners}</a>

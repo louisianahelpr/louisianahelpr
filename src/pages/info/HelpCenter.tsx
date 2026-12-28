@@ -274,12 +274,11 @@ const TopicSection = ({
 
 /**
  * F411 (audit 11-10, High): a card row at the top of /help for the four problems people arrive with. One card open
- * at a time; its three steps show in a panel under the row. Hidden while a search is on, so the results stay the
- * only thing under the box.
+ * at a time; its three steps show in a panel under the row. While a search is on, only the ones that match are drawn
+ * (PUB-05, audit 12-27: "receipt" found nothing while a card here said where receipts are).
  */
-const CommonProblems = ({ setupFeeLabel, es = null }: { setupFeeLabel: string | null; es?: HelpEs | null }) => {
+const CommonProblems = ({ problems, setupFeeLabel, es = null }: { problems: readonly CommonProblem[]; setupFeeLabel: string | null; es?: HelpEs | null }) => {
   const [openId, setOpenId] = useState<string | null>(null);
-  const problems: readonly CommonProblem[] = es?.COMMON_PROBLEMS_ES ?? COMMON_PROBLEMS;
   const fill = es ? es.fillSetupFeeAmountEs : fillSetupFeeAmount;
   const openProblem = problems.find((p) => p.id === openId) ?? null;
   // FTU-0958: the steps panel draws under the whole grid (three rows at 375), so a tap on a top-row tile changed
@@ -359,6 +358,13 @@ export function filterFaqSections(sections: readonly FaqSection[], query: string
     .filter((s) => s.items.length > 0);
 }
 
+/** PUB-05: the Common problems cards the same words match (title and steps), by filterFaqSections' own rule. */
+const filterProblems = (problems: readonly CommonProblem[], query: string): readonly CommonProblem[] => {
+  const hits = filterFaqSections([{ topic: "", items: problems.map((p) => ({ q: p.title, a: p.steps.join(" ") })) }], query);
+  const titles = new Set(hits.flatMap((s) => s.items.map((i) => i.q)));
+  return problems.filter((p) => titles.has(p.title));
+};
+
 // ─── HelpCenter ───────────────────────────────────────────────────────────────
 
 /** FTU-0939: the public pages the Help center links at its foot, above Contact support. */
@@ -411,6 +417,7 @@ const HelpCenter = () => {
     : withSetupFeeAmount(shippingOn ? withDeclutterShipping(FAQ_SECTIONS) : FAQ_SECTIONS, setupFeeLabel);
   const searching = query.trim().length > 0;
   const sections = filterFaqSections(allSections, query);
+  const problems = filterProblems(es?.COMMON_PROBLEMS_ES ?? COMMON_PROBLEMS, query);
   // V-640: a visitor who is not signed in. A browser that has held a session waits for auth to answer, so a member's
   // Getting started never flashes open on a cold load.
   const { user, isReady } = useAuthReady();
@@ -486,10 +493,11 @@ const HelpCenter = () => {
           {!searching && user && <Suspense fallback={null}><HelpRecentOrders userId={user.id} /></Suspense>}
           {!searching && <p data-help-intro="" className="font-sans text-ds-15 leading-relaxed text-foreground">{wl("fd.help.intro", HELP_INTRO)}</p>}
           {!searching && sections.slice(0, 1).map((s) => renderTopic(s, guest))}
-          {!searching && <CommonProblems setupFeeLabel={setupFeeLabel} es={es} />}
+          {!searching && <CommonProblems problems={problems} setupFeeLabel={setupFeeLabel} es={es} />}
           <div className="space-y-3 sm:space-y-4">
             {(searching ? sections : sections.slice(1)).map((s) => renderTopic(s))}
-            {searching && sections.length === 0 && (
+            {searching && problems.length > 0 && <CommonProblems problems={problems} setupFeeLabel={setupFeeLabel} es={es} />}
+            {searching && sections.length === 0 && problems.length === 0 && (
               <p role="status" data-help-no-match="" className="rounded-[20px] border border-border bg-card px-5 py-4 text-ds-15 font-sans text-muted-foreground">
                 {/* Design audit areas 11-18 #21: curly quotes. */}
                 {es ? wl("fd.help.noMatch", `No answers match “${query.trim()}”. Try other words, or contact support below.`, { q: query.trim() }) : <>No answers match &ldquo;{query.trim()}&rdquo;. Try other words, or contact support below.</>}

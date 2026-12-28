@@ -12,6 +12,8 @@ export const GIFT_GUIDES_CSS = `
 .gg{--gg-olive:hsl(var(--bark));--gg-soft:hsl(var(--bark) / .14);--gg-line:hsl(var(--card-hairline));--gg-muted:hsl(var(--muted-foreground));
 --gg-ink:hsl(var(--ink-deep));
 color:var(--gg-ink)}
+/* PUB-17 (audit 12-27): --card-hairline has no dark value, so every card and row had a near-white line in dark mode. */
+[data-theme="dark"] .gg{--gg-line:hsl(var(--border) / .6)}
 .gg-layout{display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-rows:auto 1fr}
 .gg-layout>.gg-side{grid-column:1;grid-row:1/span 2}
 .gg-layout>.gg-main{grid-column:2;grid-row:1}
@@ -33,7 +35,8 @@ color:var(--gg-ink)}
 .gg summary{list-style:none;cursor:pointer;display:flex;align-items:center;border-radius:8px}
 .gg-side-n{margin-left:auto;padding-left:8px;min-width:32px;text-align:right;font-size:12px;font-weight:400;color:var(--gg-muted);font-variant-numeric:tabular-nums}
 .gg .gg-fold{position:relative}.gg-fold>details>summary{position:absolute;top:0;right:26px;width:44px;height:44px;justify-content:center}.gg-fold>details>summary::after{padding:0}
-.gg-side-sub{display:block;margin:-12px 10px 6px 10px;font-size:12px;line-height:1.4;color:var(--gg-muted)}
+/* PUB-14 (audit 12-27): at -12px this line was drawn over the row's second line once the selected row's bold words wrapped. */
+.gg-side-sub{display:block;margin:-4px 10px 6px 10px;font-size:12px;line-height:1.4;color:var(--gg-muted)}
 .gg-side-h{margin:14px 10px 4px;padding-top:12px;border-top:1px solid var(--gg-line);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gg-muted)}
 .gg summary::-webkit-details-marker{display:none}
 .gg summary::after{content:"+";padding:0 17px;font-size:15px}
@@ -271,7 +274,10 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 .gg-list .gg-nm{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;align-items:start}
 .gg-list .gg-nm-name{grid-column:1;grid-row:1}
 .gg-list .gg-nm .gg-nm-meta{grid-column:2;grid-row:1;margin-top:0;justify-content:flex-end;min-width:44px}
-/* A 25 Days sponsor logo card: its gift sits under the name, never in the narrow price column (owner 11-22). */
+/* A 25 Days sponsor logo card: its gift sits under the name, never in the narrow price column (owner 11-22). Audit 12-27
+   PUB-09: the prize line and every note (no website yet, adult size) were placed in that column anyway, on top of the
+   price, so on a phone the prize ran one letter to a line over the name. Each now has its own full line. */
+.gg-list .gg-nm .gg-nm-meta:has(.gg-price-day),.gg-list .gg-nm .gg-nm-meta.gg-nm-note,.gg-list .gg-nm .gg-nm-meta[data-gift-prize]{grid-column:1/-1;grid-row:auto;justify-content:flex-start;flex-wrap:wrap;gap:0 6px;margin-top:2px;min-width:0}
 .gg-list .gg-badges{grid-column:1/-1;grid-row:2}
 /* V-517: what a gift needs to work, on its own line under the name; badges then drop a row. */
 .gg-nm-needs{display:block;margin-top:2px;font-size:13px;line-height:1.35;color:var(--gg-muted)}
@@ -390,6 +396,10 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 .gg-item:hover .gg-nm-name,.gg-item:focus-visible .gg-nm-name{text-decoration:underline;text-underline-offset:3px}
 .gg-item-plain:hover .gg-nm-name{text-decoration:none}
 .gg-price{font-size:13px;font-weight:700;color:var(--gg-ink);white-space:nowrap;font-variant-numeric:tabular-nums}
+/* PUB-01: "~$24 on Nov 24, 2026" has its own line under the name in a row (above), and in a Top 10 card the day goes under
+   the price: from January 1 it ran over the hearts and the next card on a phone. */
+.gg-top10 .gg-price-day{display:block}
+.gg-price-day{font-size:12px;font-weight:500;color:var(--gg-muted)}
 .gg-price-note{margin:8px 0 0;font-size:12px;color:var(--gg-muted)}
 /* Guide visual audit 1123b #15: the Prime line's tap was 42px tall; 44px now (min-height, the text centred). */
 .gg-prime-trial{display:inline-flex;align-items:center;min-height:44px;padding:12px 0;color:inherit;text-decoration:underline;text-underline-offset:2px}

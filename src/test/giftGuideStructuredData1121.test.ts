@@ -5,9 +5,9 @@
  * the one rule both read); every other pick is a plain ListItem (a Product with no offers, review or rating is an error
  * in Google's Product rules). Never availability, rating or review: we show none of them.
  *
- * @mutate src/lib/seoBodies.mjs |       if (!pickPriceShown(x.price, x.priceAt, today)) return { "@type": "ListItem", position: i + 1, name, url: href, ...(image ? { image } : {}) }; |       if (!x.price) return { "@type": "ListItem", position: i + 1, name, url: href, ...(image ? { image } : {}) };
+ * @mutate src/lib/seoBodies.mjs |       if (!pickPriceCurrent(x.price, x.priceAt, today)) return { "@type": "ListItem", position: i + 1, name, url: href, ...(image ? { image } : {}) }; |       if (!x.price) return { "@type": "ListItem", position: i + 1, name, url: href, ...(image ? { image } : {}) };
  * @mutate src/lib/seoBodies.mjs |           offers: { "@type": "Offer", price: shownDollars(x.price), priceCurrency: "USD", url: href }, |           offers: { "@type": "Offer", price: x.price, priceCurrency: "USD", url: href },
- * @mutate api/share.ts | const list = lists ? dealsItemListLd(day.pageTitle, seoData()?.deals ?? [], today, day.id, lists) : null; | const list = null;
+ * @mutate api/share.ts | const list = lists ? dealsItemListLd(dayTitle, seoData()?.deals ?? [], today, day.id, lists) : null; | const list = null;
  * @mutate src/prerender/seoData.ts |       const extra = { ...(p.image ? { image: p.image } : {}), ...(p.price && p.priceAt ? { price: p.price, priceAt: p.priceAt } : {}) }; |       const extra = {};
  * @mutate src/components/giftGuides/PickPrice.tsx | G.priceApprox(shownDollars(pick.price)) | G.priceApprox(Math.ceil(pick.price ?? 0))
  */
@@ -18,7 +18,7 @@ import { ensureOgShellSnapshot } from "./helpers/ogShellSnapshot";
 import { buildSeoData } from "@/prerender/seoData";
 import { giftGuideItemListLd, dealsItemListLd } from "@/lib/seoBodies.mjs";
 import type { SeoData, SeoGuide } from "@/lib/seoBodies.mjs";
-import { pickPriceShown, shownDollars } from "@/lib/pickPriceShown.mjs";
+import { pickPriceCurrent, shownDollars } from "@/lib/pickPriceShown.mjs";
 import { blankComments } from "./helpers/blankNonCode";
 
 const ROOT = resolve(__dirname, "..", "..");
@@ -104,7 +104,7 @@ describe("api/share's raw HTML for the live guides", () => {
       const list = await itemList(`gift-guides/${slug}`);
       expect(list, slug).toBeDefined();
       const g = data.guides[slug];
-      const shown = g.picks.filter((p) => pickPriceShown(p[3]?.price, p[3]?.priceAt, today));
+      const shown = g.picks.filter((p) => pickPriceCurrent(p[3]?.price, p[3]?.priceAt, today));
       const ps = products(list);
       expect(ps.length, `${slug}: one Product per pick showing a price`).toBe(shown.length);
       for (const [i, p] of shown.entries()) {

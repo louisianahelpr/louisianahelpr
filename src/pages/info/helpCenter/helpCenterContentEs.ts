@@ -15,6 +15,7 @@
 import { helpIdOn } from "./helpIdViewer";
 import { ON_MY_WAY_LEAD_MS } from "@/lib/onMyWayWindow";
 import { REVIEW_WINDOW_DAYS } from "@/lib/reviewWindow";
+import { FORM_1099K_TRANSACTION_THRESHOLD, form1099kGrossLabel } from "@/lib/moneyLimits";
 import {
   APPROVAL_WINDOW_HOURS,
   REVISION_AND_DISPUTE_WINDOW_HOURS,
@@ -237,6 +238,11 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
         q: "¿Puedo publicar trabajos y también hacerlos?",
         a: "Sí, todas las cuentas pueden hacer las dos cosas. No hay un modo aparte de \"quien publica\" o de \"Helpr\".",
       },
+      {
+        anchor: "android",
+        q: "¿Hay una app para iPhone o Android?",
+        a: "Hay una app para iPhone en la App Store. Todavía no hay una app para Android. En un teléfono Android o una computadora, use louisianahelpr.com en su navegador.",
+      },
     ],
   },
   {
@@ -321,6 +327,11 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
         q: "¿Puedo cancelar después de que alguien se postule?",
         a: `Sí. ${NO_HIRE_REFUND_ES} Después de aceptar a un Helpr, cancelar funciona igual hasta 24 horas antes de la hora de inicio, sin falta. Con menos tiempo, el Helpr también recibe parte del precio por haber apartado ese tiempo, y cuenta como una falta. Primero verá la cantidad exacta.`,
       },
+      {
+        anchor: "repeat-or-crew",
+        q: "¿Un trabajo se puede repetir, o necesitar más de un Helpr?",
+        a: "Sí. Al publicar, abra Más opciones. Escoja Se repite para un trabajo que vuelve, como cortar el césped cada semana: paga una visita a la vez. Escoja Equipo (2+ Helprs) cuando una persona no basta, y el precio se divide entre ellos.",
+      },
     ],
   },
   {
@@ -381,6 +392,16 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
         q: "¿Cómo uso una tarjeta de regalo?",
         a: "Abra el enlace del correo de la tarjeta de regalo que le enviamos e inicie sesión, o regístrese gratis si es nuevo. El crédito sirve para cualquier trabajo que publique o cualquier artículo de Declutter que compre, y nunca vence. Si algo que pagó con ella se cancela o se reembolsa por completo, esa parte vuelve como crédito de tarjeta de regalo.",
       },
+      {
+        anchor: "receipts",
+        q: "¿Dónde están mis recibos?",
+        a: "Abra Perfil › Dinero › Recibos. Ahí aparecen sus cargos y reembolsos.",
+      },
+      {
+        anchor: "tax-form",
+        q: "¿Me llega un formulario de impuestos, como el 1099?",
+        a: `Stripe, nuestra compañía de pagos, le envía el formulario 1099-K si le pagan más de ${form1099kGrossLabel()} y recibe más de ${FORM_1099K_TRANSACTION_THRESHOLD} pagos en un año. Aunque no le llegue un formulario, puede deber impuestos por lo que gana.`,
+      },
     ],
   },
   {
@@ -421,6 +442,11 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
         q: "¿Qué es la Garantía Helpr?",
         a: `Si un trabajo de un solo Helpr no quedó bien, abra el trabajo y toque ${NOT_DONE_RIGHT_ES} dentro de las ${GUARANTEE_RULES.claimWindowHours} horas después de terminado, antes de que se le pague al Helpr. Agregue una nota y hasta ${GUARANTEE_RULES.maxPhotos} fotos. Su Helpr tiene 48 horas para escoger un día para arreglarlo (dentro de ${GUARANTEE_RULES.fixWithinDays} días), y su pago espera mientras tanto. Si no lo puede arreglar, o el arreglo no lo resuelve, nuestro equipo decide y puede reembolsar el precio del trabajo. Se puede usar una vez por trabajo.`,
       },
+      {
+        anchor: "background-checks",
+        q: "¿Revisan los antecedentes de las personas?",
+        a: "No. No revisamos antecedentes. Lea las reseñas y los trabajos terminados de un Helpr antes de contratarlo, y mantenga sus mensajes y su pago en la app. En una emergencia, primero llame al 911.",
+      },
     ],
   },
   {
@@ -446,6 +472,11 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       {
         q: "Olvidé mi contraseña",
         a: "En Iniciar sesión, toque ¿Olvidó su contraseña? y le enviamos por correo un enlace para poner una nueva.",
+      },
+      {
+        anchor: "notifications",
+        q: "¿Cómo activo o apago los avisos, los correos o los mensajes de texto?",
+        a: "Vaya a Perfil › Notificaciones. Cada tipo tiene su propio interruptor. Los mensajes de texto están apagados hasta que active Alertas por texto ahí.",
       },
       {
         q: "¿Cómo cambio mi nombre o mi número de teléfono?",

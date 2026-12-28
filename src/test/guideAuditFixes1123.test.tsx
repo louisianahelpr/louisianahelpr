@@ -146,7 +146,7 @@ describe("2b. the sponsor website links survive a regeneration (lead 11-23)", ()
   const map = (JSON.parse(readFileSync(resolve(ROOT, "scripts/gift-guide-sponsor-sites-1123.json"), "utf8")) as { sites: Record<string, string> }).sites;
   it("every brand in the generator's site map has that link on its card, and it is the Small Business Saturday website", () => {
     const entries = Object.entries(map);
-    expect(entries.length).toBe(10);
+    expect(entries.length).toBe(9); // 10 until 2026-12-28 (audit 12-27 PUB-07: Britt Creates is off the sponsors page)
     const sbs = smallBiz as { name: string; website?: string }[];
     for (const [brand, site] of entries) {
       const card = (sponsors.picks as { brand?: string; href: string }[]).find((p) => p.brand === brand);

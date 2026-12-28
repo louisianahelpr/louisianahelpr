@@ -2,6 +2,8 @@ import { Navigate, useLocation, useParams, useSearchParams } from "react-router-
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
+import { seasonPageMetaFor } from "@/lib/seasonPageMeta.mjs";
+import { dealsPageName, guideSeasonOver } from "@/lib/guideSeason.mjs";
 import { giftGuidePageMeta } from "@/lib/giftGuidePageMeta.mjs";
 import { giftGuides as G } from "@/content/giftGuides";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
@@ -421,7 +423,7 @@ export default function GiftGuides() {
   const page = useRef<HTMLDivElement>(null);
   usePageMeta(
     shared || myListPage ? { title: `${shared ? WISH.sharedLead : WISH.title} | Louisiana Helpr` /* FTU-1523: GUIDE_TITLE_SUFFIX */, description: PUBLIC_PAGE_META["/gift-guides"].description, robots: "noindex" }
-    : deals ? giftGuidePageMeta(deals.id) : sm && search ? sm.searchPageMeta(search) : guide ? guideHead(guide) : PUBLIC_PAGE_META["/gift-guides"],
+    : deals ? { ...giftGuidePageMeta(deals.id), ...seasonPageMetaFor(`/gift-guides/${deals.id}`, { guidesOver: guideSeasonOver() }) } : sm && search ? sm.searchPageMeta(search) : guide ? guideHead(guide) : { ...PUBLIC_PAGE_META["/gift-guides"], ...seasonPageMetaFor("/gift-guides", { guidesOver: guideSeasonOver() }) },
   );
   const groupParam = params.get("group");
   // The old My list address (?list=mine) opens My Wish List's own page.
@@ -464,7 +466,7 @@ export default function GiftGuides() {
   const footer = <GuidesDisclosure scope={page} />;
 
   // The search, My list heart and Share for this page (one set, on the row under the header).
-  const tools = deals ? <GiftGuideTools path={`/gift-guides/${deals.id}`} title={DEAL_NAMES.name(deals.pageTitle)} image={deals.kind === "deals" ? DEALS_COVER : undefined} />
+  const tools = deals ? <GiftGuideTools path={`/gift-guides/${deals.id}`} title={DEAL_NAMES.name(dealsPageName(deals.pageTitle))} image={deals.kind === "deals" ? DEALS_COVER : undefined} />
     // Holiday audit 1121: shared text opens with a capital ("Gifts for Her", not "gifts for Her https://...").
     : guide ? <GiftGuideTools path={`/gift-guides/${guide.slug}`} title={capitalFirst(`${guide.lead} ${guide.title}`)} image={guide.cover} sort={kidsTools ? undefined : sort} filter={toolsFilter} />
     : <GiftGuideTools path="/gift-guides" title={G.title} many myList={myList} share={!(myList || shared)} />;
@@ -472,7 +474,7 @@ export default function GiftGuides() {
   const sidePage = deals ? deals.id : landing && finderAsked(params.toString() ? `?${params.toString()}` : "", hash) ? "finder" : undefined;
   // Every page but the landing opens on its gingham banner (its own h1; owner 11-22 #13: the wish lists and Find a gift
   // too, as the guides and the deals days); the landing's h1 is the head row's title.
-  const banner: GuidesBanner | null = deals ? { lead: DEAL_NAMES.name(deals.lead), title: DEAL_NAMES.name(deals.pageTitle), tint: deals.kind === "small-biz" ? "green" : DEALS_TINT, sub: false }
+  const banner: GuidesBanner | null = deals ? { lead: DEAL_NAMES.name(deals.lead), title: DEAL_NAMES.name(dealsPageName(deals.pageTitle)), tint: deals.kind === "small-biz" ? "green" : DEALS_TINT, sub: false }
     : guide ? { lead: guide.age ? `${G.guideLead(guide.lead)}, ${guide.age}` : G.guideLead(guide.lead), title: G.guideTitle(guide.title), tint: guide.tint, sub: false }
     : myList ? G.pageBanners.myList
     : shared ? G.pageBanners.shared

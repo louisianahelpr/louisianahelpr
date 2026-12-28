@@ -53,16 +53,15 @@ export function storeNames(picksTs, catalogTs) {
 
 /**
  * A themed kids guide's head from its picks chunk (owner 2026-11-25, search: src/content/themeGuideSearch.mjs), as the
- * page and api/share.ts build it. "Today" is the chunk's newest price check, so the line never changes with the date
- * the generator runs (check-generated-current compares the bytes).
+ * page and api/share.ts build it. "Today" is a day no check is current on, so this file, read on any day, never says an
+ * undated price range (audit 12-27 PUB-01), and never changes with the date the generator runs.
  */
 export function themeGuideMeta(slug, chunk, stores) {
   const seen = new Set();
   const picks = (chunk?.picks ?? []).filter((p) => p?.name && p?.href && !seen.has(`${p.href} ${p.name}`) && seen.add(`${p.href} ${p.name}`));
-  const today = picks.map((p) => p.priceAt).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d ?? "")).sort().at(-1);
-  if (!picks.length || !today) return null;
+  if (!picks.length) return null;
   const rows = picks.map((p) => ({ name: p.name, price: p.price, priceAt: p.priceAt, priceFrom: p.priceFrom, store: stores[p.store] ?? "" }));
-  return giftGuidePageMeta(slug, "", [], picks.length, rows, today);
+  return giftGuidePageMeta(slug, "", [], picks.length, rows, "9999-12-31");
 }
 
 let STORE_NAMES = null;
@@ -99,7 +98,7 @@ export function buildLlmsTxt(xml) {
     "",
     `> Louisiana Helpr is a website and app for Louisiana: people hire local help for everyday jobs, find work, and buy and sell used things (Declutter). For the 2026 holidays it also publishes gift guides (for her, for him, for kids), a Holiday Deals page, a Holiday Hub of Christmas lights and events across Louisiana, and 25 Days of Louisiana Giveaways (December 1 to 25, 2026).`,
     "",
-    "Every gift guide pick links to the store that sells it and shows a recently checked price, rounded to the dollar. The Louisiana Helpr team picks every gift. Each guide page ends with common questions answered from its own list and the day it was last updated.",
+    "Every gift guide pick links to the store that sells it and shows the price we last checked, rounded to the dollar; a price more than 30 days old shows the day it was checked. The Louisiana Helpr team picks every gift. Each guide page ends with common questions answered from its own list and the day it was last updated.",
     "",
     "## Holiday gift guides",
     "",

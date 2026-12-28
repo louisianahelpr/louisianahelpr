@@ -5,10 +5,13 @@ import { wordInLang as w } from "@/lib/i18n/inLang";
 import { getLang } from "@/lib/i18n/language";
 import { NARROW_COLUMN } from "@/lib/publicContainer";
 
-/** V-652 (first-time audit 12-3): a corner tag, so a screenshot never reads as a form to type in. */
+/**
+ * V-652 (first-time audit 12-3): a tag, so a screenshot never reads as a form to type in. PUB-18 (audit 12-27): it sits
+ * above the picture; in its corner it covered the word "Text" of the box's own title.
+ */
 function ExampleTag() {
   return (
-    <span className="absolute top-3 left-3 rounded-full bg-background/90 border border-border px-2.5 py-0.5 text-ds-12 font-semibold text-muted-foreground" data-sms-example-tag="">
+    <span className="mb-2 inline-block rounded-full bg-background/90 border border-border px-2.5 py-0.5 text-ds-12 font-semibold text-muted-foreground" data-sms-example-tag="">
       {w("pub.sms.exampleTag", "Example")}
     </span>
   );

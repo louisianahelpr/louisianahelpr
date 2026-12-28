@@ -42,7 +42,7 @@ function listEs(s: string): string {
 }
 
 /** A list of gifts with their prices. */
-const giftsEs = (s: string) => listEs(s).replace(/\(from \$/g, "(desde $");
+const giftsEs = (s: string) => listEs(s).replace(/\(from \$/g, "(desde $").replace(/(\$\d+) on ([A-Z][a-z]{2} \d{1,2}(?:, \d{4})?)\)/g, (_a, price: string, on: string) => `${price} el ${datesEs(on)})`);
 
 const n = (count: string, one: string, many: string) => `${count} ${count === "1" ? one : many}`;
 const WHO: Record<string, string> = { her: "ella", him: "él", kids: "niños" };
@@ -170,7 +170,7 @@ const KINDS: Record<string, string> = {
 };
 const EVERY: Record<string, string> = {
   "Every deal shows its Black Friday price, and each one links straight to the store's page.": "Cada oferta muestra su precio de Black Friday y lleva directo a la página de la tienda.",
-  "Every gift shows its price, and each one links straight to the store that sells it.": "Cada regalo muestra su precio y lleva directo a la tienda que lo vende.",
+  "Each gift shows the price we last checked and links straight to the store that sells it.": "Cada regalo muestra el último precio que revisamos y lleva directo a la tienda que lo vende.",
   "Each gift links straight to the store that sells it.": "Cada regalo lleva directo a la tienda que lo vende.",
 };
 const INTROS: readonly Rule[] = [

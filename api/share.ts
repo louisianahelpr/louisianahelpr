@@ -99,6 +99,7 @@ import { SEARCH_GUIDE_NAMES, searchPageBySlug, searchPageMeta, searchPageParent 
 import { holidayHubBody, holidayHubLd } from "../src/lib/holidayHubSeo.mjs";
 import { giveawayOver } from "../src/lib/giveawayOver.mjs";
 import { seasonPageMetaFor } from "../src/lib/seasonPageMeta.mjs";
+import { dealsPageName, guideSeasonOver } from "../src/lib/guideSeason.mjs";
 import { HUB_SHELL_KEY, hubShellOn, withGuideShell } from "../src/lib/guideShell.mjs";
 import { QA_BYLINE, catalogGuideQa, dealPartsOn, dealsDayQa, faqPageLd, holidayHubQa, newestPriceDay, qaSectionHtml, seoRowsToQaPicks, smallBizQa, withQaSection, type QaItem } from "../src/lib/guideQa.mjs";
 import { GUIDE_UPDATED } from "../src/content/guideUpdated.mjs";
@@ -745,9 +746,10 @@ function itemCardDescription(town: string, priceCents: number, pickup: boolean):
       ? `Free from a neighbor${from} on Louisiana Helpr. Ask for it, then pick it up.`
       : `Free from a neighbor${from} on Louisiana Helpr. Ask for it and get it delivered.`;
   }
-  // FTUD-201: a paid item can be picked up OR brought by a Helpr (flat $5 small, owner 12-11), so the card says both.
+  // FTUD-201: a paid item can be picked up OR brought by a Helpr, so the card says both. PUB-08 (audit 12-27): no amount
+  // ("from $5" stood on a bench whose delivery costs $50); the card read has no size, and the item page says the price.
   return pickup
-    ? `From a neighbor${from}. Pick up, or get it delivered from $5. Pay safely on Louisiana Helpr.`
+    ? `From a neighbor${from}. Pick up, or get it delivered. Pay safely on Louisiana Helpr.`
     : `From a neighbor${from}. Pay safely on Louisiana Helpr and get it delivered.`;
 }
 
@@ -1275,7 +1277,7 @@ function metaForPublicPage(id: string, tab: string | null, finder = false): Meta
   if (!own) return null;
   // SEO-03 / NEW-09 (audit 12-25): a page whose season is over says so in its head too.
   const today = louisianaToday(new Date());
-  const page = { ...own, ...seasonPageMetaFor(`/${id}`, { hubOver: hubSeasonOver(today), helpSeason: holidayHelpSeason(today) }) };
+  const page = { ...own, ...seasonPageMetaFor(`/${id}`, { hubOver: hubSeasonOver(today), helpSeason: holidayHelpSeason(today), guidesOver: guideSeasonOver() }) };
   const card = id === "25days" && giveawayOver() ? THANKS_CARD : SECTION_CARDS[id];
   // A shared gift finder link (/gift-guides?who=her&budget=50, GiftGuideLanding finderAsked) previews as Find a gift.
   const cover = (finder && id === "gift-guides" ? wideCard("find-a-gift", "Find a gift from the Louisiana Helpr holiday gift guides") : undefined) ?? giftGuideCover(id, page.ogTitle);
@@ -1408,7 +1410,7 @@ function dealDayQa(slug: string, kind: string, today: string): QaItem[] {
 }
 
 const HOME_CRUMB = { name: "Louisiana Helpr", path: "/" };
-const GUIDES_CRUMB = { name: "Holiday gift guides", path: "/gift-guides" };
+const GUIDES_CRUMB = { get name(): string { return guideSeasonOver() ? "Gift guides" : "Holiday gift guides"; }, path: "/gift-guides" };
 
 /**
  * What a public page carries beyond its head: its body inside #root and its JSON-LD; or a 404 (an unknown guide, an
@@ -1443,10 +1445,13 @@ function seoFor(url: URL): SeoOutcome {
       // body lists the day's sections (Top deals, Discount codes, Sales; or Small Business Saturday's businesses) and the
       // ItemList names the same cards.
       const lists = day.kind === "deals" ? dealsDayOn(seoData(), day.id, today) : null;
-      const list = lists ? dealsItemListLd(day.pageTitle, seoData()?.deals ?? [], today, day.id, lists) : null;
+      // PUB-11: "Holiday Deals" through December 31, then "Deals", as the page's own banner says.
+      const dayTitle = dealsPageName(day.pageTitle);
+      const dayLine = seasonPageMetaFor(`/gift-guides/${day.id}`, { guidesOver: guideSeasonOver() })?.description ?? day.description;
+      const list = lists ? dealsItemListLd(dayTitle, seoData()?.deals ?? [], today, day.id, lists) : null;
       const shops = day.kind === "small-biz" ? seoData()?.smallBiz : undefined;
       const qa = withQa(day.id, dealDayQa(day.id, day.kind, today), QA_BYLINE.other);
-      return { kind: "page", body: withQaSection(dealsGuideBody(day.id, day.pageTitle, day.description, line, lists, shops), qa.section), jsonLd: [breadcrumbLd([HOME_CRUMB, GUIDES_CRUMB, { name: day.pageTitle, path: `/gift-guides/${day.id}` }]), ...(list ? [list] : []), ...qa.ld, ...pageLd(day.pageTitle, `/gift-guides/${day.id}`, qa.shownDay)] };
+      return { kind: "page", body: withQaSection(dealsGuideBody(day.id, dayTitle, dayLine, line, lists, shops), qa.section), jsonLd: [breadcrumbLd([HOME_CRUMB, GUIDES_CRUMB, { name: dayTitle, path: `/gift-guides/${day.id}` }]), ...(list ? [list] : []), ...qa.ld, ...pageLd(dayTitle, `/gift-guides/${day.id}`, qa.shownDay)] };
     }
     const d = seoData();
     if (!d) return null;

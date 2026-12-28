@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import type { JobCategory } from "@/lib/jobCategories";
 import { giftGuides as G } from "@/content/giftGuides";
+import { guideSeasonOver } from "@/lib/guideSeason.mjs";
 
 /** The gift-wrapping job (owner 2026-11-18): an existing category (no new one), titled "Gift wrapping". */
 const GIFT_WRAP_CATEGORY: JobCategory = "errands";
@@ -32,7 +33,7 @@ export function GiftGuideHelpr() {
         <b>{G.helpr.title}</b>
         <span>{G.helpr.body}</span>
         {/* FTU-1505 (fix queue 1203 Q3-11): a quiet second way in, to the Holiday Hub's list of holiday jobs. */}
-        <Link to="/holidays/hire-a-helpr" className="gg-helpr-link gg-helpr-sub" data-gift-helpr-jobs="">{G.helprJobs} ›</Link>
+        {!guideSeasonOver() && <Link to="/holidays/hire-a-helpr" className="gg-helpr-link gg-helpr-sub" data-gift-helpr-jobs="">{G.helprJobs} ›</Link>}
       </div>
       <Link to={GIFT_WRAP_JOB_PATH} className="gg-helpr-btn" data-gift-helpr-post="">{G.helpr.cta}</Link>
     </aside>

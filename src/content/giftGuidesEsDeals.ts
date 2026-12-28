@@ -61,6 +61,7 @@ export const dealCardsEs: Twin<CardWords> = {
 const NAMES: Record<string, string> = {
   "Black Friday Deals": "Ofertas de Black Friday",
   "Holiday Deals": "Ofertas de las fiestas",
+  "Deals": "Ofertas",
   "Black Friday & Cyber Monday Deals": "Ofertas de Black Friday y Cyber Monday",
   "the best": "las mejores",
   "shop small": "compre en pequeños negocios",

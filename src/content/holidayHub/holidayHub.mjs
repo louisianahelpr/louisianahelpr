@@ -171,6 +171,9 @@ const HOLIDAY_CHRISTMAS_DAY = "2026-12-25";
 /** Whether an item's date words say it keeps running after its start ("Opens Nov 21", "(season run)"). */
 export const isOpenEnded = (item) => !item.tba && Boolean(item.start) && !item.end && /\bopens\b|\bseason\b/i.test(item.dates ?? "");
 
+/** After Christmas Day the undated displays' note says some may be over (PUB-03, audit 12-27). */
+export const undatedLightsMayBeOver = (today) => today > HOLIDAY_CHRISTMAS_DAY;
+
 /** The last day an item runs (its end; an open-ended item, the season's end; else its start), or null with no date. */
 function lastDay(item) {
   if (item.tba) return null;
@@ -181,10 +184,12 @@ function lastDay(item) {
 /**
  * Over: a confirmed item whose last day is before today. NEW-09 (audit 12-25): an item with no 2026 date is over with the
  * season it belongs to, a light display after December 31 ("lit most evenings in December") and an event after Christmas
- * Day; before, neither ever ended, so January still listed 58 displays.
+ * Day; before, neither ever ended, so January still listed 58 displays. PUB-03 (audit 12-27): a ticketed display with no
+ * date, or one whose row says how long it may stay (`listedThrough`: a one-night festival, a parade route), is over after
+ * Christmas Day too, so nobody drives to a gate that has closed. The free house displays stay through December 31.
  */
 export function isOver(item, today) {
-  if (item.tba) return today > ("category" in item ? HOLIDAY_CHRISTMAS_DAY : HOLIDAY_SEASON_END);
+  if (item.tba) return today > ("category" in item || item.cost === "paid" ? HOLIDAY_CHRISTMAS_DAY : item.listedThrough ?? HOLIDAY_SEASON_END);
   const last = lastDay(item);
   return last !== null && last < today;
 }
@@ -488,7 +493,6 @@ export const HOLIDAY_WORDS = {
   hireTitle: "Holiday help from a local Helpr",
   hireIntro: "Hire a local Helpr for the holidays: hang the lights, decorate, clean before family comes, set up and clean up the party, wrap gifts, haul things away and get the yard ready for guests. Post the job and name your price.",
   lightsTba: "Light displays, dates not announced",
-  lightsTbaNote: "Dates TBA means the 2026 dates are not announced yet. Most house displays are lit most evenings in December.",
   // Polish audit 11-27 #15: the one section for every item with no 2026 date yet (light displays and events).
   // V-554 (audit 12-3): this band now holds only parades and events; the light displays have their own (undatedLights).
   undated: "Parades and events, date not posted yet",
@@ -497,6 +501,7 @@ export const HOLIDAY_WORDS = {
   undatedNote: "We don't have 2026 dates for these yet. Check with the organizer before you go.",
   undatedLights: "Light displays with no set schedule",
   undatedLightsNote: "Most house displays are lit most evenings in December. Check with the organizer before you go.",
+  undatedLightsNoteLate: "Christmas has passed, so some of these may already be over. Check before you go.",
   checkFirst: "Dates and times can change, so check with the organizer before you go.",
   // V-556 (audit 12-3): said at the top, under the count; {date} is HOLIDAY_CHECKED_DAY (the day someone last opened
   // every dated card's link), not the content hash's day. Not "tap Website": some cards carry a listing link and many

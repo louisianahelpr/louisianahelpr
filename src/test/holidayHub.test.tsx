@@ -103,10 +103,11 @@ afterEach(() => vi.useRealTimers());
 describe("Holiday Hub data: public fields only, the dates_tbc rule", () => {
   // V-556 (review 12-7): 21 events and Land of Lights (L077) had no page showing a 2026 date, so they moved to the
   // undated list (tba) and keep no date. FTU-0910 (12-21): with the season over, the undated events were dated or dropped.
-  it("holds every display and event the research found (82 lights, 111 events; 58 and 1 TBA)", () => {
+  // PUB-03 (audit 12-27): Slidell, Covington and Madisonville (L050-L052) got the dates the Northshore's tourism office posted.
+  it("holds every display and event the research found (82 lights, 111 events; 55 and 1 TBA)", () => {
     expect(HOLIDAY_LIGHTS.length).toBe(82);
     expect(HOLIDAY_EVENTS.length).toBe(111);
-    expect(HOLIDAY_LIGHTS.filter((l) => l.tba).length).toBe(58);
+    expect(HOLIDAY_LIGHTS.filter((l) => l.tba).length).toBe(55);
     expect(HOLIDAY_EVENTS.filter((e) => e.tba).length).toBe(1);
   });
 
@@ -782,7 +783,7 @@ describe("Holiday Hub When: Today and Next 7 days", () => {
  * @mutate src/pages/info/holidays/HolidayHub.tsx |     ...(undatedLights.length ? [{ key: "undated-lights", day: null, items: undatedLights }] : []), |     ...(undatedLights.length ? [{ key: "undated", day: null, items: undatedLights }] : []),
  * @mutate src/pages/info/holidays/HolidayHub.tsx |       {g.items.map((i) => <HolidayUndatedRow key={i.id} | {g.items.map((i) => <HolidayCard tag={null} key={i.id}
  * @mutate src/pages/info/holidays/HolidayHub.tsx |             {undated.map(section)} |             {null}
- * @mutate src/pages/info/holidays/HolidayHub.tsx | note={g.key === "undated" ? W.undatedNote : W.undatedLightsNote} rows data= | note={g.key === "undated" ? W.undatedNote : W.undatedLightsNote} data=
+ * @mutate src/pages/info/holidays/HolidayHub.tsx | W.undatedLightsNote} rows data= | W.undatedLightsNote} data=
  */
 describe("Holiday Hub: undated bands of two-line rows (polish audit 11-27 #15; V-554 lights and events apart)", () => {
   it("two open bands with counts right after the day's list (lights, then events); rows, not cards; no 'Dates TBA' anywhere", () => {

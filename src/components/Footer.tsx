@@ -8,6 +8,7 @@ import { prefetchRoutesWhenIdle } from "@/lib/routePrefetch";
 import { APP_STORE_URL, APP_STORE_LISTING_LIVE } from "@/lib/appStore";
 import { ICON_STROKE_PX } from "@/lib/iconWeight";
 import { optionalLazy } from "@/lib/optionalLazy";
+import { hubLinkOver } from "@/lib/guideSeason.mjs";
 import { useGuestSpanish } from "@/components/landing/useGuestSpanish";
 
 // F260q (owner 11-11): the English / Español switch for signed-out visitors, in its own chunk so the landing's first
@@ -260,13 +261,13 @@ const Footer = (_props: { landing?: boolean } = {}) => {
                 {w("footer.hireLocal", "Hire local help")}
               </Link>
             </li>
-            <li>
+            {!hubLinkOver() && <li>
               {/* Louisiana Holiday Hub (owner-approved 2026-11-20): lights, events and holiday help. Footer only, not the
-                  phone top nav. */}
+                  phone top nav. PUB-11 (audit 12-27): gone after January 6, when the page only says goodbye. */}
               <Link to="/holidays" className={FOOTER_LINK}>
                 {w("footer.holidays", "Holiday lights & events")}
               </Link>
-            </li>
+            </li>}
             <li>
               <Link to="/help" className={FOOTER_LINK}>
                 {w("footer.help", "Help center")}

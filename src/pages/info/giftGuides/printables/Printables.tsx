@@ -8,6 +8,7 @@ import { PRINTABLES_WORDS as W } from "@/content/printablesMaker";
 import { giftGuides as G } from "@/content/giftGuides";
 import { PRINTABLE_PAGES, PRINTABLE_TEXT, booksOf, printablesOnPage, printablesRedirect, type DownloadProduct, type OverlayProduct, type PrintablePageKey } from "@/content/printables";
 import { FunBody, funHeader } from "../fun/FunPage";
+import { useGuideWords } from "../useGuideWords";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
 
@@ -122,6 +123,7 @@ function OldPrintables({ hash }: { hash: string }) {
 }
 
 export default function Printables() {
+  useGuideWords(); // PUB-15: see SwipeGifts
   const { pathname, hash } = useLocation();
   const page = PRINTABLE_PAGES.find((x) => x.path === pathname.replace(/\/+$/, ""));
   // The old one-page address (and any unknown printables path): its #anchor's page, else Gift tags.

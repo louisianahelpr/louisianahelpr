@@ -416,8 +416,7 @@ const FUN_WORDS_EN = {
   santaCopy: "Copy link",
   santaCopied: "Copied",
   santaShareText: (name: string) => `${name}, here's your Secret Santa match. Open it when no one's looking!`,
-  // FTU-1041/FTU-1516: links last until Jan 15 or the exchange day + 31, whichever is later (santaExpiry).
-  santaKeepNote: "Links stop working Jan 15, or a month after your exchange day if that's later. We don't save emails or phone numbers.",
+  // FTU-1041/FTU-1516: the day the server deletes the group (santaExpiry), before the draw and after it (PUB-11).
   santaKeepUntil: (day: string) => `Links stop working on ${day}. We don't save emails or phone numbers.`,
   santaPlayingToo: "Playing too? Open your own link (only yours) to see who you got.",
   santaStartOver: "Start a new group",

@@ -19,7 +19,7 @@
  * @mutate api/share.ts | return { kind: "page", body: withQaSection(giftGuideBody(slug, g, today), qa.section), | return { kind: "page", body: giftGuideBody(slug, g, today),
  * @mutate api/share.ts | section: qaSectionHtml(qa, day, byline), ld: ld ? [ld] : [], | section: qaSectionHtml(qa, day, byline), ld: [],
  * @mutate src/lib/guideQa.mjs |   if (!section) return body; |   return body;
- * @mutate src/lib/guideQa.mjs |   return p.priceFrom ? `from $${d}` : `~$${d}`; |   return p.priceFrom ? `from $${p.price}` : `~$${p.price}`;
+ * @mutate src/lib/guideQa.mjs | "from " : "~"}$${d}${on}`; | "from " : "~"}$${p.price}${on}`;
  * @mutate src/lib/guideQa.mjs |   const to50 = band("25-to-50"); |   const to50 = priced;
  * @mutate src/lib/guideQa.mjs |   other: "We put this list together.", |   other: "Put together by our founder, a Louisiana nurse.",
  * @mutate src/pages/info/giftGuides/GiftGuideView.tsx | (QA_CATALOG_GUIDES.includes(guide.slug) \|\| isThemeGuide(guide.slug) \|\| guide.view?.rel === "search") && ( | false && (
@@ -141,7 +141,7 @@ describe("guide Q&A in the HTML a crawler reads", () => {
         // "Stocking stuffers under $10" (owner 11-23) = shown dollars below 10; with it, the under-$25 answer names $10 to $24.
         const band = /under \$10/.test(q) ? [0, 10] : /under \$25/.test(q) ? [/stocking stuffers under/.test(a) ? 10 : 0, 25] : /under \$50/.test(q) ? [25, 50] : null;
         // Each named pick: "Name (~$N)". The name is the text before " (~$" back to the list separator.
-        for (const m of a.matchAll(/(?:: |, | and )([^,:]+?) \((~|from )\$(\d+(?:\.\d+)?)\)/g)) {
+        for (const m of a.matchAll(/(?:: |, | and )([^,:]+?) \((~|from )\$(\d+(?:\.\d+)?)(?: on [A-Z][a-z]{2} \d+(?:, \d{4})?)?\)/g)) {
           const [, name, , dollars] = m;
           expect(dollars, `${slug}: "${name}" price is not whole dollars`).toMatch(/^\d+$/);
           // A name with a comma ("Meat Claws, Black") is matched by its whole name in the answer, not its last part alone.

@@ -213,6 +213,9 @@ const FUN_CSS = `
 .gg-plan-add input{height:44px;min-height:44px}
 .gg-plan-add .gg-plan-add-btn{flex:none;height:44px;min-height:44px;padding:0 18px;font-size:14px}
 .gg-plan-add .gg-plan-budget{width:96px}
+/* PUB-16 (audit 12-27): on a phone the name shared its line with the budget and the button, 91px wide at 375 and 36px at
+   320, so a name like Grandma Josephine read Grandm. It has its own line there. */
+@media (max-width:479px){.gg-plan-add{flex-wrap:wrap}.gg-plan-add>input{flex:1 1 100%}.gg-plan-add>.gg-plan-budget{flex:1 1 96px}.gg-plan-add>.gg-plan-add-btn{padding:0 12px}}
 .gg-plan-steps{margin:8px 0 0;padding-left:22px;font-size:14px;line-height:1.5;color:var(--gg-ink)}
 .gg-plan-example{margin:10px 0 0;padding:10px 12px;border:1px dashed var(--gg-line);border-radius:10px;font-size:14px;color:var(--gg-muted)}
 .gg-plan-example span{margin-right:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}

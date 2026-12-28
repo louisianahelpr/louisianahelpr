@@ -2,7 +2,7 @@
  * Fix queue 1203, packets Q5-124 + Q5-132 + Q5-121 (Low/polish findings, audit 12-3). One test per finding, named by id;
  * copy-only findings that share a file share one test.
  *
- * @mutate src/pages/info/giftGuides/fun/SecretSanta.tsx | {W.santaKeepUntil(drawnOn(done.expiresAt))} | {W.santaKeepNote}
+ * @mutate src/pages/info/giftGuides/fun/SecretSanta.tsx | {W.santaKeepUntil(drawnOn(done.expiresAt))} | {W.santaKeepUntil("Jan 15")}
  * @mutate src/content/giftGuideFun1120.ts | yours too if you're playing. | and that's it.
  * @mutate src/components/sponsor/ClaimSection.tsx |         const started = closedGiveawayDays(res.fullDays, Date.now()); |         const started: number[] = [];
  * @mutate src/components/sponsor/ClaimSection.tsx |         setBanner(E.fixField); |         setBanner(E.generic);
@@ -93,7 +93,6 @@ describe("Q5-124 gift guides + 25 Days", () => {
 
   it("FTU-1041 FTU-1516 FTU-1042: Secret Santa says to include yourself, and the done screen names the real link end date", () => {
     expect(FUN_WORDS.santaLead).toContain("yours too if you're playing");
-    expect(FUN_WORDS.santaKeepNote).toContain("or a month after your exchange day if that's later");
     // A Jan 20 exchange keeps its links until Feb 20 (santaExpiry): the done screen says that date, not "Jan 15".
     saveSantaLast({ code: "abcdef0123", names: ["Ann", "Ben", "Cal"], tokens: ["a", "b", "c"].map((c) => c.repeat(64)), createdAt: "2026-12-04T15:00:00Z", expiresAt: "2027-02-20T18:00:00Z", sent: [] });
     const { container } = render(<MemoryRouter><SecretSanta /></MemoryRouter>);

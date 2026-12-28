@@ -367,7 +367,7 @@ describe("holiday audit 1121 #66 / #63: the 25 Days sponsors page's photos and p
     // 2026-12-14 (lineup-sync-1214): four new sponsors with no logo on file yet (tracker: take it from their page).
     // 2026-12-14: Lost Bayou Ramblers too: the only image on file is a band photo (their FB profile picture), and the owner
     // rejects people photos as logos (Victoria Nicole), so initials.
-    expect(picks.filter((p) => !p.image).map((p) => p.name).sort()).toEqual(["Bake & Brush", "Bellyfire Studios", "Dream Pairs", "Game On Social Hub", "Jarrell Brothers Dairy", "Lost Bayou Ramblers", "Summar T. Photography", "TABASCO", "Victoria Nicole Fine Art Portraits"]);
+    expect(picks.filter((p) => !p.image).map((p) => p.name).sort()).toEqual(["Bake & Brush", "Barclell Photography", "Bellyfire Studios", "BonWellness", "Dream Pairs", "Game On Social Hub", "Haylie Rudisill", "Jarrell Brothers Dairy", "Lost Bayou Ramblers", "Megan Benoit's Closet", "Sara Cormier Photography", "Summar T. Photography", "TABASCO", "Victoria Nicole Fine Art Portraits", "Written on the River", "Xlear"]);
     for (const p of picks.filter((x) => !x.image)) expect(p.gift, p.name).toBeTruthy();
     for (const p of picks.filter((x) => x.image)) {
       expect(p.image, p.name).toMatch(p.gift ? /^https:\/\/www\.louisianahelpr\.com\/gift-guides\/(sponsors|sponsor-picks)\/[a-z0-9-]+\.webp$/ : /^https:\/\/www\.louisianahelpr\.com\/gift-guides\/sponsor-picks\/[a-z0-9-]+\.webp$/);
@@ -381,13 +381,15 @@ describe("holiday audit 1121 #66 / #63: the 25 Days sponsors page's photos and p
     // Measured 2026-11-21: 33 of 39 priced (31 read from the brands' pages, K18 and SRI the sum of their two products);
     // Le Petit, the AllWays tote, Dupuy's, Rock Bottom Golf and Timeless show none (no readable price, never guessed), and
     // Felco none (its link is Amazon's: an Amazon price shows only on the owner's saved Her, Him and Kids picks).
-    expect(priced.length).toBeGreaterThanOrEqual(33);
+    // 2026-12-28: 31. The two Strand Theatre shows are over, so their ticket prices came down (PUB-13).
+    expect(priced.length).toBeGreaterThanOrEqual(31);
     for (const p of priced) expect(p.priceAt, p.name).toMatch(/^2026-\d{2}-\d{2}$/);
     const from = picks.find((p) => p.priceFrom)!;
     expect(from).toBeTruthy();
     const pick = { name: from.name, href: "https://x.test/", store: "other", price: from.price, priceAt: from.priceAt, priceFrom: true } as never;
     const { container } = render(<PickPrice pick={pick} />);
-    expect(container.textContent).toMatch(/^from \$\d+$/);
+    // PUB-01: a price not checked lately says the day it was ("from $49 on Nov 21", with the year once it is another one).
+    expect(container.textContent).toMatch(/^from \$\d+(?: on [A-Z][a-z]{2} \d{1,2}(?:, \d{4})?)?$/);
   });
   it("a day's sales never name the other deal day, and the end date sits on its own line (guides audit 1122 #15)", () => {
     const cm = dealDay("cyber-monday")!.day;

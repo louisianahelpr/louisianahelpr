@@ -9,6 +9,7 @@ import { track } from "@/lib/analytics";
 import { FUN_WORDS as W, dollars, parseDollars, personMoney, planMoney, type PlanIdea, type PlanPerson } from "@/content/giftGuideFun1120";
 import { successToast } from "@/lib/toast";
 import { useGiftList } from "../giftList";
+import { useGuideWords } from "../useGuideWords";
 import { FunBody, funHeader } from "./FunPage";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 import { planActions as A, usePlan } from "./plannerStore";
@@ -213,6 +214,7 @@ function Person({ p, index }: { p: PlanPerson; index: number }) {
 }
 
 export default function GiftPlanner() {
+  useGuideWords(); // PUB-15: see SwipeGifts
   const plan = usePlan();
   const { user, isReady } = useAuthReady();
   const { state: sync, retry } = useAccountSyncRetry(user?.id ?? null, isReady);

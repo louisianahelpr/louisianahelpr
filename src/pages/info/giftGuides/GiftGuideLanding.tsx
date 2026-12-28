@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useState, type ComponentType } from "react"
 import { Link, useLocation } from "react-router-dom";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { report } from "@/lib/errorLogger";
+import { GUIDE_SEASON_LAST_DAY } from "@/lib/guideSeason.mjs";
 import { giftGuides as G } from "@/content/giftGuides";
 import { GUIDES, type CatalogGuide } from "@/content/giftGuideCatalog";
 import { LIVE_GUIDES_1121, isThemeGuide } from "@/content/giftGuideLive.mjs";
@@ -138,7 +139,7 @@ function FinderView() {
 }
 
 /** NEW-09: the last day (Louisiana) the holiday greeting shows, here and in the hub's drawn first screen (HUB_GREET_AFTER). */
-export const LAST_GREETING_DAY = "2026-12-31";
+export const LAST_GREETING_DAY = GUIDE_SEASON_LAST_DAY;
 
 export function GiftGuideLanding() {
   const { search, hash } = useLocation();

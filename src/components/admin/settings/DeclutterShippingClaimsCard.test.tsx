@@ -39,7 +39,7 @@ const state = {
   orders: [] as unknown[],
 };
 // The test-account filter (withoutTestPeople) has its own test: src/components/admin/seedRows.test.ts.
-vi.mock("@/components/admin/seedRows", async (orig) => ({ ...(await orig<typeof import("@/components/admin/seedRows")>()), withoutTestPeople: async <T,>(rows: T[]) => rows }));
+vi.mock("@/components/admin/seedRows", async (orig) => ({ ...(await orig<typeof import("@/components/admin/seedRows")>()), withoutTestPeople: async <T,>(rows: T[], ids: (r: T) => unknown[]) => rows.filter((r) => !ids(r).includes("seed-seller")) }));
 vi.mock("@/hooks/useFeature", () => ({ useFeature: () => state.on }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
@@ -60,10 +60,10 @@ vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 import { DeclutterShippingClaimsCard } from "./DeclutterShippingClaimsCard";
 
 const ORDER = "aaaaaaaa-0000-4000-8000-0000000000aa";
-const renderIt = () =>
+const renderIt = (includeTest?: boolean) =>
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
-      <DeclutterShippingClaimsCard />
+      <DeclutterShippingClaimsCard includeTest={includeTest} />
     </QueryClientProvider>,
   );
 
@@ -97,6 +97,18 @@ describe("DeclutterShippingClaimsCard", () => {
     await waitFor(() => expect(state.rpc).toContainEqual(["declutter_admin_mark_ship_claim_sent", { p_claim_id: "c1", p_sent_ref: "tr_123" }]));
     await waitFor(() => expect(toast).toHaveBeenCalledWith("Marked sent. The seller was told."));
     expect(await screen.findByText(/Nothing to send/)).toBeTruthy();
+  });
+
+  it("a test seller's claim is left out, and shown when the page shows test accounts", async () => {
+    const claim = (id: string, seller: string, ref: string) => ({ claim_id: id, order_id: ORDER, seller_id: seller, claim_ref: ref, seller_due_cents: 1850, created_at: "2026-11-03T12:00:00Z" });
+    state.due = [claim("c1", "s1", "CLM-77"), claim("c2", "seed-seller", "CLM-TEST")];
+    const { unmount } = renderIt();
+    expect(await screen.findByText(/Claim CLM-77/)).toBeTruthy();
+    expect(screen.queryByText(/Claim CLM-TEST/)).toBeNull();
+    unmount();
+    renderIt(true);
+    expect(await screen.findByText(/Claim CLM-TEST/)).toBeTruthy();
+    expect(screen.getByText(/Claim CLM-77/)).toBeTruthy();
   });
 
   it("a refused Mark sent reads in words", async () => {

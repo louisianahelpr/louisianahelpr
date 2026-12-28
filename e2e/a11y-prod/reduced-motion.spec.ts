@@ -41,8 +41,9 @@
 import { test, expect, type Browser, type BrowserContext, type Page } from "../prodTest";
 import { ANON_SCREENS, AUTHED_SCREENS, type ScreenSpec } from "../happy-path/auditRoutes";
 import { OUTPUT_DIR, inScope } from "../happy-path/sweepCore";
-import { ANON, AUTH_STORAGE_KEY, SUPABASE_URL, getSession, sessionAvailable, type Session } from "../journeys/fixtures";
+import { ANON, AUTH_STORAGE_KEY, SUPABASE_URL, getSession, rest, sessionAvailable, type Session } from "../journeys/fixtures";
 import { abortProdWrites } from "./abortProdWrites";
+import { openJobToSweep } from "./openJobToSweep";
 
 /** A finite animation shorter than this is "~0" (the catch-all sets 0.01ms). */
 const MAX_MS = 20;
@@ -302,10 +303,7 @@ test.describe("Reduce Motion: nothing moves (Q254)", () => {
     if (!signedInScreens.length || !sessionAvailable("poster")) return;
     poster = await getSession(request, "poster");
     if (sessionAvailable("helper")) otherUserId = (await getSession(request, "helper")).user.id;
-    const jobs = await request.get(`${SUPABASE_URL}/rest/v1/open_jobs_browse?select=id&limit=1`, {
-      headers: { apikey: ANON, Authorization: `Bearer ${ANON}` },
-    });
-    if (jobs.ok()) realJobId = ((await jobs.json()) as { id: string }[])[0]?.id ?? null;
+    realJobId = await openJobToSweep(request, { url: SUPABASE_URL, publicHeaders: { apikey: ANON, Authorization: `Bearer ${ANON}` }, accountHeaders: rest(poster) });
   });
 
   for (const v of VIEWPORTS) {

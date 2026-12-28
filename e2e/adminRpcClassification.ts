@@ -1,4 +1,4 @@
-// Admin RPC read/write classification, shared by the nightly prod-audit spec
+// Admin RPC read/write classification, shared by the prod-audit spec
 // (e2e/prod-audit/admin-views.spec.ts, which uses READ_RPC as its firewall)
 // and the PR-time guard src/test/adminRpcsClassified.test.ts. Moved here
 // 2026-10-04: the check is static, yet it ran only in the nightly suite, so

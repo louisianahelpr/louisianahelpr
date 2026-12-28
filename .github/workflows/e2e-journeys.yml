@@ -18,11 +18,11 @@ permissions:
 
 on:
   schedule:
-    # Tue, Fri 05:17 and Thu 09:17 UTC (worst case 119 min since 2026-10-12, Q1721:
-    # it ends before the next :17 slot, which open-done-when takes on Tue/Fri). Tue/Fri was 03:17,
+    # Tue, Fri 05:17 and Thu 07:17 UTC (worst case 240 min since 2026-12-27, two :17 slots: five legs instead of two).
+    # Never an evening slot: Post a job closes today at 6:50 PM CT, and the marketplace chain needs a job for today. Tue/Fri was 03:17,
     # under 01:17 slow-network's worst case (127). Q318 (2026-09-23): moved so no prod-load run is due while another's worst case (timeout x waves) still holds the group; src/test/prodWorkflowSpacing.test.ts rule 5.
     - cron: "17 5 * * 2,5"
-    - cron: "17 9 * * 4"
+    - cron: "17 7 * * 4"
   workflow_dispatch:
     inputs:
       scenario:
@@ -150,12 +150,11 @@ jobs:
     if: needs.preflight.outputs.have_accounts == 'true'
     runs-on: ubuntu-latest
     # Locked jobs hold the shared accounts <= 60 min (sharedAccountLockJobsAreShort.test.ts).
-    # Measured 2026-09-30: journeys max 30.3 min over 44 runs, journeys-webkit max
-    # 24.3 min among completed runs. 2026-10-12 (60 runs, 09-28..10-12): journeys
-    # max 16.5 min, journeys-webkit max 43.1 (run 37818197264). 56, not 60, so the
-    # run's worst case (2 + 56 + 56 + 5 = 119) ends inside one 120-min :17 slot and
-    # open-done-when can take Tue/Fri 07:17 (Q1721, prodWorkflowSpacing rule 5).
-    timeout-minutes: 56 # journeys leg (chromium)
+    # Split 2026-12-27: chromium met its 48-minute step limit at test 106 of 171 (run 51782713182) and webkit would
+    # have, once its marketplace chain ran on. Specs per leg are named in the run step and held by
+    # src/test/journeyLegs.test.ts; the three waits on a 10-minute cron (card hold, shop refund, shop payout) are kept
+    # apart. 50 x 3 + 39 x 2, with preflight, budget and notify, is 240 minutes: two :17 slots exactly.
+    timeout-minutes: 50 # journeys leg (chromium)
     # Workflow-level group is prod-load now; this job-level lock keeps the
     # shared-account serialisation with e2e-real-backend's push-triggered
     # prod-lifecycle job, which holds the same group.
@@ -185,6 +184,8 @@ jobs:
       # sweep settles those forward whatever their age, so a run cancelled
       # mid-chain leaves nothing in escrow (scripts/e2e/ownRunJobs.mjs).
       SWEEP_OWN_JOB_IDS_FILE: journey-own-jobs.txt
+      # Each leg meters into its own folder; the budget job sums them (e2e/requestMeter.mjs).
+      REQUEST_BUDGET_DIR: request-budget/journeys
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -254,22 +255,367 @@ jobs:
           SUPABASE_URL: ${{ vars.E2E_SUPABASE_URL || 'https://fncmgoasalhdgfwzhsqa.supabase.co' }}
         run: node scripts/stripe-test-detach-cards.mjs
       - name: Run the journeys
-        timeout-minutes: 48
-        run: npx playwright test --project=journeys --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts
+        timeout-minutes: 43
+        run: npx playwright test --project=journeys --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts e2e/journeys/01-browse.spec.ts e2e/journeys/02-marketplace.spec.ts e2e/journeys/03-account.spec.ts e2e/journeys/04-admin-safety.spec.ts e2e/journeys/04-money-outcomes.spec.ts e2e/journeys/stale-deploy.spec.ts
 
-      - name: Backend request budget (Q104)
-        # Sums this job's metered backend requests (e2e/requestMeter.mjs) and
-        # fails over e2e/request-budgets.json. Not on cancel: nothing to judge.
-        # A `scenario` dispatch runs one journey (SCENARIO, job env): its
-        # per-test number is not the suite's and the pinned journey may meter
-        # nothing, so only the load ceiling is judged (Q702).
-        if: ${{ !cancelled() }}
-        run: node scripts/e2e/request-budget.mjs --label journeys ${SCENARIO:+--ceiling-only --allow-empty}
+      # Plain on purpose, for the budget job: request counts by endpoint (SEC-01).
+      - name: Upload the request counts the budget job judges
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: journeys-budget-journeys
+          path: request-budget/
+          retention-days: 14
+          if-no-files-found: warn
       - name: Keep milestones, failure screenshots and traces
         if: always()
         uses: ./.github/actions/safe-evidence
         with:
           name: journeys-results
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 14
+
+      - name: Unwind this run's rows even on failure
+        if: always()
+        env:
+          SUPABASE_URL: ${{ vars.E2E_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.E2E_SUPABASE_ANON_KEY }}
+          POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+          POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+          HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+          HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+          SWEEP_PHASE: teardown
+          E2E_STRIPE_MODE: ${{ vars.E2E_STRIPE_MODE }}
+          PLAYWRIGHT_LIFECYCLE_JOB_ID: ${{ secrets.PLAYWRIGHT_LIFECYCLE_JOB_ID }}
+        run: |
+          set -euo pipefail
+          URL="${SUPABASE_URL:-https://fncmgoasalhdgfwzhsqa.supabase.co}"
+          KEY="${SUPABASE_ANON_KEY:-sb_publishable_iYs06Xj5G6Q_ezqzrSncTw_J1EiENRP}"
+          TOKEN=$(bash scripts/e2e/mint-poster-token.sh) || { echo "::error::could not mint a token for teardown (Q52: an unwind that did not run is not green)"; exit 1; }
+          SUPABASE_URL="$URL" SUPABASE_ANON_KEY="$KEY" POSTER_ACCESS_TOKEN="$TOKEN" \
+            bash scripts/e2e/sweep-both-seats.sh
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
+
+  wait-accounts-2:
+    name: Wait for the shared accounts (queue, chromium 2 leg)
+    # As wait-accounts-webkit: a leg after a leg queues again.
+    needs: [preflight, journeys, wait-accounts]
+    if: ${{ !cancelled() && needs.wait-accounts.result == 'success' && needs.preflight.outputs.have_accounts == 'true' }}
+    runs-on: ubuntu-latest
+    # Up to GitHub's 360-minute job limit: the queue ahead may hold several runs; a single holder takes at most 60 (sharedAccountLockJobsAreShort.test.ts; prod-audit was the 180-minute one until Q889).
+    timeout-minutes: 350
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/workflows
+            scripts/e2e/wait-shared-accounts.mjs
+          sparse-checkout-cone-mode: false
+      - name: Wait until joining the shared-accounts lock bumps no waiting job
+        run: node scripts/e2e/wait-shared-accounts.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  journeys-2:
+    name: Journeys (journeys-2)
+    needs: [preflight, journeys, wait-accounts, wait-accounts-2]
+    if: always() && needs.wait-accounts-2.result == 'success' && needs.wait-accounts.result == 'success' && needs.preflight.outputs.have_accounts == 'true'
+    runs-on: ubuntu-latest
+    # Locked jobs hold the shared accounts <= 60 min (sharedAccountLockJobsAreShort.test.ts).
+    # Split 2026-12-27: chromium met its 48-minute step limit at test 106 of 171 (run 51782713182) and webkit would
+    # have, once its marketplace chain ran on. Specs per leg are named in the run step and held by
+    # src/test/journeyLegs.test.ts; the three waits on a 10-minute cron (card hold, shop refund, shop payout) are kept
+    # apart. 50 x 3 + 39 x 2, with preflight, budget and notify, is 240 minutes: two :17 slots exactly.
+    timeout-minutes: 50 # journeys leg (chromium 2)
+    # Workflow-level group is prod-load now; this job-level lock keeps the
+    # shared-account serialisation with e2e-real-backend's push-triggered
+    # prod-lifecycle job, which holds the same group.
+    concurrency:
+      group: prod-lifecycle-shared-accounts
+      cancel-in-progress: false
+    env:
+      PLAYWRIGHT_BASE_URL: http://127.0.0.1:4173
+      PLAYWRIGHT_SUPABASE_URL: ${{ vars.E2E_SUPABASE_URL }}
+      PLAYWRIGHT_SUPABASE_ANON_KEY: ${{ vars.E2E_SUPABASE_ANON_KEY }}
+      PLAYWRIGHT_POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+      PLAYWRIGHT_POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+      PLAYWRIGHT_HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+      PLAYWRIGHT_HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
+      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
+      # As leg 1 (#1719).
+      PLAYWRIGHT_INCOMPLETE_EMAIL: ${{ secrets.PLAYWRIGHT_INCOMPLETE_EMAIL }}
+      PLAYWRIGHT_INCOMPLETE_PASSWORD: ${{ secrets.PLAYWRIGHT_INCOMPLETE_PASSWORD }}
+      SCENARIO: ${{ inputs.scenario }}
+      # J8 presses Log Out, which today signs the account out on every device
+      # (docs/OPEN.md). Allowed here only: this job holds the shared-accounts
+      # concurrency group, and each run mints fresh sessions by password.
+      JOURNEY_GLOBAL_SIGNOUT_OK: "1"
+      # As leg 1: own-run job ids for the teardown sweep (scripts/e2e/ownRunJobs.mjs), journeys-2.
+      SWEEP_OWN_JOB_IDS_FILE: journey-own-jobs.txt
+      # Each leg meters into its own folder; the budget job sums them (e2e/requestMeter.mjs).
+      REQUEST_BUDGET_DIR: request-budget/journeys-2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+      - name: Drop the Google Chrome apt source
+        run: sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
+      - run: npm install --no-audit --no-fund --legacy-peer-deps
+      - run: bash scripts/ci/playwright-install.sh chromium
+      - name: Build and serve this commit locally (real backend, local frontend)
+        uses: ./.github/actions/local-preview
+        with:
+          supabase-url: ${{ vars.E2E_SUPABASE_URL || 'https://fncmgoasalhdgfwzhsqa.supabase.co' }}
+          supabase-publishable-key: ${{ vars.E2E_SUPABASE_ANON_KEY || 'sb_publishable_iYs06Xj5G6Q_ezqzrSncTw_J1EiENRP' }}
+
+      - name: Provide the service-role key to the journeys (throwaway accounts, Q226/Q253)
+        # 04-admin-safety.spec.ts bans a THROWAWAY account and hires one for the
+        # no-show journey, so it creates and deletes per-run @mailinator users
+        # with the service role, as privacy-journey.yml does. Set AFTER the
+        # build above, so it can never reach the bundle.
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROJECT_REF: ${{ vars.E2E_SUPABASE_PROJECT_REF || 'fncmgoasalhdgfwzhsqa' }}
+        run: |
+          set -euo pipefail
+          KEY=$(npx --yes supabase@2 projects api-keys --project-ref "$PROJECT_REF" --reveal -o json \
+            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const k=JSON.parse(s).find(x=>x.name==="service_role");if(!k){process.exit(3)}process.stdout.write(k.api_key)})')
+          echo "::add-mask::$KEY"
+          test -n "$KEY"
+          # An env var, NOT a .env file: a .env in the checkout switches other
+          # journeys (trailing-icon's incomplete-e2e mint) into local mode.
+          echo "SUPABASE_SERVICE_ROLE_KEY=$KEY" >> "$GITHUB_ENV"
+      - name: Sweep anything a previous run stranded
+        env:
+          SUPABASE_URL: ${{ vars.E2E_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.E2E_SUPABASE_ANON_KEY }}
+          POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+          POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+          HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+          HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+          SWEEP_PHASE: pre
+          E2E_STRIPE_MODE: ${{ vars.E2E_STRIPE_MODE }}
+          PLAYWRIGHT_LIFECYCLE_JOB_ID: ${{ secrets.PLAYWRIGHT_LIFECYCLE_JOB_ID }}
+        run: |
+          set -euo pipefail
+          URL="${SUPABASE_URL:-https://fncmgoasalhdgfwzhsqa.supabase.co}"
+          KEY="${SUPABASE_ANON_KEY:-sb_publishable_iYs06Xj5G6Q_ezqzrSncTw_J1EiENRP}"
+          TOKEN=$(bash scripts/e2e/mint-poster-token.sh) || { echo "::error::could not mint a poster token"; exit 1; }
+          SUPABASE_URL="$URL" SUPABASE_ANON_KEY="$KEY" POSTER_ACCESS_TOKEN="$TOKEN" \
+            bash scripts/e2e/sweep-both-seats.sh
+
+      - name: Detach the test accounts' piled-up TEST saved cards (Q1816, #4151)
+        # "Customer has maximum number of payment methods attached" turns every
+        # money journey's checkout red. TEST key only (sk_test_, refused
+        # otherwise); customers read from stripe_customers for test/is_seed accounts.
+        env:
+          STRIPE_TEST_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
+          SUPABASE_URL: ${{ vars.E2E_SUPABASE_URL || 'https://fncmgoasalhdgfwzhsqa.supabase.co' }}
+        run: node scripts/stripe-test-detach-cards.mjs
+      - name: Run the journeys
+        timeout-minutes: 43
+        run: npx playwright test --project=journeys --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts e2e/journeys/05-shops-notices.spec.ts e2e/journeys/06-declutter-notices.spec.ts e2e/journeys/06-shops-money.spec.ts e2e/journeys/abuse/contact-smuggling.spec.ts e2e/journeys/abuse/idor-and-authz.spec.ts e2e/journeys/notifications/notifications.spec.ts
+
+      # Plain on purpose, for the budget job: request counts by endpoint (SEC-01).
+      - name: Upload the request counts the budget job judges
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: journeys-budget-journeys-2
+          path: request-budget/
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Keep milestones, failure screenshots and traces
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: journeys-2-results
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 14
+
+      - name: Unwind this run's rows even on failure
+        if: always()
+        env:
+          SUPABASE_URL: ${{ vars.E2E_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.E2E_SUPABASE_ANON_KEY }}
+          POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+          POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+          HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+          HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+          SWEEP_PHASE: teardown
+          E2E_STRIPE_MODE: ${{ vars.E2E_STRIPE_MODE }}
+          PLAYWRIGHT_LIFECYCLE_JOB_ID: ${{ secrets.PLAYWRIGHT_LIFECYCLE_JOB_ID }}
+        run: |
+          set -euo pipefail
+          URL="${SUPABASE_URL:-https://fncmgoasalhdgfwzhsqa.supabase.co}"
+          KEY="${SUPABASE_ANON_KEY:-sb_publishable_iYs06Xj5G6Q_ezqzrSncTw_J1EiENRP}"
+          TOKEN=$(bash scripts/e2e/mint-poster-token.sh) || { echo "::error::could not mint a token for teardown (Q52: an unwind that did not run is not green)"; exit 1; }
+          SUPABASE_URL="$URL" SUPABASE_ANON_KEY="$KEY" POSTER_ACCESS_TOKEN="$TOKEN" \
+            bash scripts/e2e/sweep-both-seats.sh
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
+
+  wait-accounts-3:
+    name: Wait for the shared accounts (queue, chromium 3 leg)
+    # As wait-accounts-webkit: a leg after a leg queues again.
+    needs: [preflight, journeys-2, wait-accounts]
+    if: ${{ !cancelled() && needs.wait-accounts.result == 'success' && needs.preflight.outputs.have_accounts == 'true' }}
+    runs-on: ubuntu-latest
+    # Up to GitHub's 360-minute job limit: the queue ahead may hold several runs; a single holder takes at most 60 (sharedAccountLockJobsAreShort.test.ts; prod-audit was the 180-minute one until Q889).
+    timeout-minutes: 350
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/workflows
+            scripts/e2e/wait-shared-accounts.mjs
+          sparse-checkout-cone-mode: false
+      - name: Wait until joining the shared-accounts lock bumps no waiting job
+        run: node scripts/e2e/wait-shared-accounts.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  journeys-3:
+    name: Journeys (journeys-3)
+    needs: [preflight, journeys-2, wait-accounts, wait-accounts-3]
+    if: always() && needs.wait-accounts-3.result == 'success' && needs.wait-accounts.result == 'success' && needs.preflight.outputs.have_accounts == 'true'
+    runs-on: ubuntu-latest
+    # Locked jobs hold the shared accounts <= 60 min (sharedAccountLockJobsAreShort.test.ts).
+    # Split 2026-12-27: chromium met its 48-minute step limit at test 106 of 171 (run 51782713182) and webkit would
+    # have, once its marketplace chain ran on. Specs per leg are named in the run step and held by
+    # src/test/journeyLegs.test.ts; the three waits on a 10-minute cron (card hold, shop refund, shop payout) are kept
+    # apart. 50 x 3 + 39 x 2, with preflight, budget and notify, is 240 minutes: two :17 slots exactly.
+    timeout-minutes: 50 # journeys leg (chromium 3)
+    # Workflow-level group is prod-load now; this job-level lock keeps the
+    # shared-account serialisation with e2e-real-backend's push-triggered
+    # prod-lifecycle job, which holds the same group.
+    concurrency:
+      group: prod-lifecycle-shared-accounts
+      cancel-in-progress: false
+    env:
+      PLAYWRIGHT_BASE_URL: http://127.0.0.1:4173
+      PLAYWRIGHT_SUPABASE_URL: ${{ vars.E2E_SUPABASE_URL }}
+      PLAYWRIGHT_SUPABASE_ANON_KEY: ${{ vars.E2E_SUPABASE_ANON_KEY }}
+      PLAYWRIGHT_POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+      PLAYWRIGHT_POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+      PLAYWRIGHT_HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+      PLAYWRIGHT_HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
+      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
+      # As leg 1 (#1719).
+      PLAYWRIGHT_INCOMPLETE_EMAIL: ${{ secrets.PLAYWRIGHT_INCOMPLETE_EMAIL }}
+      PLAYWRIGHT_INCOMPLETE_PASSWORD: ${{ secrets.PLAYWRIGHT_INCOMPLETE_PASSWORD }}
+      SCENARIO: ${{ inputs.scenario }}
+      # J8 presses Log Out, which today signs the account out on every device
+      # (docs/OPEN.md). Allowed here only: this job holds the shared-accounts
+      # concurrency group, and each run mints fresh sessions by password.
+      JOURNEY_GLOBAL_SIGNOUT_OK: "1"
+      # As leg 1: own-run job ids for the teardown sweep (scripts/e2e/ownRunJobs.mjs), journeys-3.
+      SWEEP_OWN_JOB_IDS_FILE: journey-own-jobs.txt
+      # Each leg meters into its own folder; the budget job sums them (e2e/requestMeter.mjs).
+      REQUEST_BUDGET_DIR: request-budget/journeys-3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+      - name: Drop the Google Chrome apt source
+        run: sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
+      - run: npm install --no-audit --no-fund --legacy-peer-deps
+      - run: bash scripts/ci/playwright-install.sh chromium
+      - name: Build and serve this commit locally (real backend, local frontend)
+        uses: ./.github/actions/local-preview
+        with:
+          supabase-url: ${{ vars.E2E_SUPABASE_URL || 'https://fncmgoasalhdgfwzhsqa.supabase.co' }}
+          supabase-publishable-key: ${{ vars.E2E_SUPABASE_ANON_KEY || 'sb_publishable_iYs06Xj5G6Q_ezqzrSncTw_J1EiENRP' }}
+
+      - name: Provide the service-role key to the journeys (throwaway accounts, Q226/Q253)
+        # 04-admin-safety.spec.ts bans a THROWAWAY account and hires one for the
+        # no-show journey, so it creates and deletes per-run @mailinator users
+        # with the service role, as privacy-journey.yml does. Set AFTER the
+        # build above, so it can never reach the bundle.
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROJECT_REF: ${{ vars.E2E_SUPABASE_PROJECT_REF || 'fncmgoasalhdgfwzhsqa' }}
+        run: |
+          set -euo pipefail
+          KEY=$(npx --yes supabase@2 projects api-keys --project-ref "$PROJECT_REF" --reveal -o json \
+            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const k=JSON.parse(s).find(x=>x.name==="service_role");if(!k){process.exit(3)}process.stdout.write(k.api_key)})')
+          echo "::add-mask::$KEY"
+          test -n "$KEY"
+          # An env var, NOT a .env file: a .env in the checkout switches other
+          # journeys (trailing-icon's incomplete-e2e mint) into local mode.
+          echo "SUPABASE_SERVICE_ROLE_KEY=$KEY" >> "$GITHUB_ENV"
+      - name: Sweep anything a previous run stranded
+        env:
+          SUPABASE_URL: ${{ vars.E2E_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.E2E_SUPABASE_ANON_KEY }}
+          POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+          POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+          HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+          HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+          SWEEP_PHASE: pre
+          E2E_STRIPE_MODE: ${{ vars.E2E_STRIPE_MODE }}
+          PLAYWRIGHT_LIFECYCLE_JOB_ID: ${{ secrets.PLAYWRIGHT_LIFECYCLE_JOB_ID }}
+        run: |
+          set -euo pipefail
+          URL="${SUPABASE_URL:-https://fncmgoasalhdgfwzhsqa.supabase.co}"
+          KEY="${SUPABASE_ANON_KEY:-sb_publishable_iYs06Xj5G6Q_ezqzrSncTw_J1EiENRP}"
+          TOKEN=$(bash scripts/e2e/mint-poster-token.sh) || { echo "::error::could not mint a poster token"; exit 1; }
+          SUPABASE_URL="$URL" SUPABASE_ANON_KEY="$KEY" POSTER_ACCESS_TOKEN="$TOKEN" \
+            bash scripts/e2e/sweep-both-seats.sh
+
+      - name: Detach the test accounts' piled-up TEST saved cards (Q1816, #4151)
+        # "Customer has maximum number of payment methods attached" turns every
+        # money journey's checkout red. TEST key only (sk_test_, refused
+        # otherwise); customers read from stripe_customers for test/is_seed accounts.
+        env:
+          STRIPE_TEST_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
+          SUPABASE_URL: ${{ vars.E2E_SUPABASE_URL || 'https://fncmgoasalhdgfwzhsqa.supabase.co' }}
+        run: node scripts/stripe-test-detach-cards.mjs
+      - name: Run the journeys
+        timeout-minutes: 43
+        run: npx playwright test --project=journeys --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts e2e/journeys/05-card-hold.spec.ts e2e/journeys/apply-sheet.spec.ts e2e/journeys/feed-chrome.spec.ts e2e/journeys/ipad-render.spec.ts e2e/journeys/keyboard-focus.spec.ts e2e/journeys/messages-thread.spec.ts e2e/journeys/money-tab.spec.ts e2e/journeys/nav-hide-on-scroll.spec.ts e2e/journeys/post-job-day-tap.spec.ts e2e/journeys/profile-tab-shell-parity.spec.ts e2e/journeys/recurring-picker.spec.ts e2e/journeys/replaceState-churn.spec.ts e2e/journeys/stat-tile-heights.spec.ts e2e/journeys/time-travel.spec.ts e2e/journeys/trailing-icon-fields.spec.ts e2e/journeys/visual-desktop-fill.spec.ts e2e/journeys/visual-responsive.spec.ts
+
+      # Plain on purpose, for the budget job: request counts by endpoint (SEC-01).
+      - name: Upload the request counts the budget job judges
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: journeys-budget-journeys-3
+          path: request-budget/
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Keep milestones, failure screenshots and traces
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: journeys-3-results
           passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
           path: |
             test-results/
@@ -313,7 +659,7 @@ jobs:
     # (every locked leg's waiter runs after every locked leg it follows).
     # Runs whatever chromium's result was (a red leg never leaves webkit
     # unproved), unless the run was cancelled or the first waiter failed.
-    needs: [preflight, journeys, wait-accounts]
+    needs: [preflight, journeys-3, wait-accounts]
     if: ${{ !cancelled() && needs.wait-accounts.result == 'success' && needs.preflight.outputs.have_accounts == 'true' }}
     runs-on: ubuntu-latest
     # Up to GitHub's 360-minute job limit: the queue ahead may hold several runs; a single holder takes at most 60 (sharedAccountLockJobsAreShort.test.ts; prod-audit was the 180-minute one until Q889).
@@ -342,12 +688,11 @@ jobs:
     if: always() && needs.wait-accounts-webkit.result == 'success' && needs.wait-accounts.result == 'success' && needs.preflight.outputs.have_accounts == 'true'
     runs-on: ubuntu-latest
     # Locked jobs hold the shared accounts <= 60 min (sharedAccountLockJobsAreShort.test.ts).
-    # Measured 2026-09-30: journeys max 30.3 min over 44 runs, journeys-webkit max
-    # 24.3 min among completed runs. 2026-10-12 (60 runs, 09-28..10-12): journeys
-    # max 16.5 min, journeys-webkit max 43.1 (run 37818197264). 56, not 60, so the
-    # run's worst case (2 + 56 + 56 + 5 = 119) ends inside one 120-min :17 slot and
-    # open-done-when can take Tue/Fri 07:17 (Q1721, prodWorkflowSpacing rule 5).
-    timeout-minutes: 56 # journeys leg (webkit)
+    # Split 2026-12-27: chromium met its 48-minute step limit at test 106 of 171 (run 51782713182) and webkit would
+    # have, once its marketplace chain ran on. Specs per leg are named in the run step and held by
+    # src/test/journeyLegs.test.ts; the three waits on a 10-minute cron (card hold, shop refund, shop payout) are kept
+    # apart. 50 x 3 + 39 x 2, with preflight, budget and notify, is 240 minutes: two :17 slots exactly.
+    timeout-minutes: 39 # journeys leg (webkit)
     # Workflow-level group is prod-load now; this job-level lock keeps the
     # shared-account serialisation with e2e-real-backend's push-triggered
     # prod-lifecycle job, which holds the same group.
@@ -374,6 +719,8 @@ jobs:
       JOURNEY_GLOBAL_SIGNOUT_OK: "1"
       # Same as the chromium leg: own-run job ids for the teardown sweep, see scripts/e2e/ownRunJobs.mjs
       SWEEP_OWN_JOB_IDS_FILE: journey-own-jobs.txt
+      # Each leg meters into its own folder; the budget job sums them (e2e/requestMeter.mjs).
+      REQUEST_BUDGET_DIR: request-budget/journeys-webkit
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -437,17 +784,18 @@ jobs:
           SUPABASE_URL: ${{ vars.E2E_SUPABASE_URL || 'https://fncmgoasalhdgfwzhsqa.supabase.co' }}
         run: node scripts/stripe-test-detach-cards.mjs
       - name: Run the journeys
-        timeout-minutes: 48
-        run: npx playwright test --project=journeys-webkit --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts
+        timeout-minutes: 32
+        run: npx playwright test --project=journeys-webkit --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts e2e/journeys/01-browse.spec.ts e2e/journeys/02-marketplace.spec.ts e2e/journeys/03-account.spec.ts e2e/journeys/04-admin-safety.spec.ts e2e/journeys/04-money-outcomes.spec.ts
 
-      - name: Backend request budget (Q104)
-        # Sums this job's metered backend requests (e2e/requestMeter.mjs) and
-        # fails over e2e/request-budgets.json. Not on cancel: nothing to judge.
-        # A `scenario` dispatch runs one journey (SCENARIO, job env): its
-        # per-test number is not the suite's and the pinned journey may meter
-        # nothing, so only the load ceiling is judged (Q702).
-        if: ${{ !cancelled() }}
-        run: node scripts/e2e/request-budget.mjs --label journeys-webkit ${SCENARIO:+--ceiling-only --allow-empty}
+      # Plain on purpose, for the budget job: request counts by endpoint (SEC-01).
+      - name: Upload the request counts the budget job judges
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: journeys-budget-journeys-webkit
+          path: request-budget/
+          retention-days: 14
+          if-no-files-found: warn
       - name: Keep milestones, failure screenshots and traces
         if: always()
         uses: ./.github/actions/safe-evidence
@@ -485,11 +833,218 @@ jobs:
         with:
           holds-shared-accounts: "true"
 
+  wait-accounts-webkit-2:
+    name: Wait for the shared accounts (queue, webkit 2 leg)
+    # As wait-accounts-webkit: a leg after a leg queues again.
+    needs: [preflight, journeys-webkit, wait-accounts]
+    if: ${{ !cancelled() && needs.wait-accounts.result == 'success' && needs.preflight.outputs.have_accounts == 'true' }}
+    runs-on: ubuntu-latest
+    # Up to GitHub's 360-minute job limit: the queue ahead may hold several runs; a single holder takes at most 60 (sharedAccountLockJobsAreShort.test.ts; prod-audit was the 180-minute one until Q889).
+    timeout-minutes: 350
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/workflows
+            scripts/e2e/wait-shared-accounts.mjs
+          sparse-checkout-cone-mode: false
+      - name: Wait until joining the shared-accounts lock bumps no waiting job
+        run: node scripts/e2e/wait-shared-accounts.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  journeys-webkit-2:
+    name: Journeys (journeys-webkit-2)
+    needs: [preflight, journeys-webkit, wait-accounts, wait-accounts-webkit-2]
+    if: always() && needs.wait-accounts-webkit-2.result == 'success' && needs.wait-accounts.result == 'success' && needs.preflight.outputs.have_accounts == 'true'
+    runs-on: ubuntu-latest
+    # Locked jobs hold the shared accounts <= 60 min (sharedAccountLockJobsAreShort.test.ts).
+    # Split 2026-12-27: chromium met its 48-minute step limit at test 106 of 171 (run 51782713182) and webkit would
+    # have, once its marketplace chain ran on. Specs per leg are named in the run step and held by
+    # src/test/journeyLegs.test.ts; the three waits on a 10-minute cron (card hold, shop refund, shop payout) are kept
+    # apart. 50 x 3 + 39 x 2, with preflight, budget and notify, is 240 minutes: two :17 slots exactly.
+    timeout-minutes: 39 # journeys leg (webkit 2)
+    # Workflow-level group is prod-load now; this job-level lock keeps the
+    # shared-account serialisation with e2e-real-backend's push-triggered
+    # prod-lifecycle job, which holds the same group.
+    concurrency:
+      group: prod-lifecycle-shared-accounts
+      cancel-in-progress: false
+    env:
+      PLAYWRIGHT_BASE_URL: http://127.0.0.1:4173
+      PLAYWRIGHT_SUPABASE_URL: ${{ vars.E2E_SUPABASE_URL }}
+      PLAYWRIGHT_SUPABASE_ANON_KEY: ${{ vars.E2E_SUPABASE_ANON_KEY }}
+      PLAYWRIGHT_POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+      PLAYWRIGHT_POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+      PLAYWRIGHT_HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+      PLAYWRIGHT_HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
+      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
+      # As leg 1 (#1719).
+      PLAYWRIGHT_INCOMPLETE_EMAIL: ${{ secrets.PLAYWRIGHT_INCOMPLETE_EMAIL }}
+      PLAYWRIGHT_INCOMPLETE_PASSWORD: ${{ secrets.PLAYWRIGHT_INCOMPLETE_PASSWORD }}
+      SCENARIO: ${{ inputs.scenario }}
+      # J8 presses Log Out, which today signs the account out on every device
+      # (docs/OPEN.md). Allowed here only: this job holds the shared-accounts
+      # concurrency group, and each run mints fresh sessions by password.
+      JOURNEY_GLOBAL_SIGNOUT_OK: "1"
+      # As leg 1: own-run job ids for the teardown sweep, see scripts/e2e/ownRunJobs.mjs
+      SWEEP_OWN_JOB_IDS_FILE: journey-own-jobs.txt
+      # Each leg meters into its own folder; the budget job sums them (e2e/requestMeter.mjs).
+      REQUEST_BUDGET_DIR: request-budget/journeys-webkit-2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+      - name: Drop the Google Chrome apt source
+        run: sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
+      - run: npm install --no-audit --no-fund --legacy-peer-deps
+      # chromium too: payCheckoutSession pays Stripe's hosted page in Chromium
+      # (e2e/journeys/fixtures.ts). The app never shows Stripe in its WKWebView.
+      - run: bash scripts/ci/playwright-install.sh chromium webkit
+      - name: Build and serve this commit locally (real backend, local frontend)
+        uses: ./.github/actions/local-preview
+        with:
+          supabase-url: ${{ vars.E2E_SUPABASE_URL || 'https://fncmgoasalhdgfwzhsqa.supabase.co' }}
+          supabase-publishable-key: ${{ vars.E2E_SUPABASE_ANON_KEY || 'sb_publishable_iYs06Xj5G6Q_ezqzrSncTw_J1EiENRP' }}
+
+      - name: Provide the service-role key to the journeys (throwaway accounts, Q226/Q253)
+        # 04-admin-safety.spec.ts bans a THROWAWAY account and hires one for the
+        # no-show journey, so it creates and deletes per-run @mailinator users
+        # with the service role, as privacy-journey.yml does. Set AFTER the
+        # build above, so it can never reach the bundle.
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          PROJECT_REF: ${{ vars.E2E_SUPABASE_PROJECT_REF || 'fncmgoasalhdgfwzhsqa' }}
+        run: |
+          set -euo pipefail
+          KEY=$(npx --yes supabase@2 projects api-keys --project-ref "$PROJECT_REF" --reveal -o json \
+            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const k=JSON.parse(s).find(x=>x.name==="service_role");if(!k){process.exit(3)}process.stdout.write(k.api_key)})')
+          echo "::add-mask::$KEY"
+          test -n "$KEY"
+          # An env var, NOT a .env file: a .env in the checkout switches other
+          # journeys (trailing-icon's incomplete-e2e mint) into local mode.
+          echo "SUPABASE_SERVICE_ROLE_KEY=$KEY" >> "$GITHUB_ENV"
+      - name: Sweep anything a previous run stranded
+        env:
+          SUPABASE_URL: ${{ vars.E2E_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.E2E_SUPABASE_ANON_KEY }}
+          POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+          POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+          HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+          HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+          SWEEP_PHASE: pre
+          E2E_STRIPE_MODE: ${{ vars.E2E_STRIPE_MODE }}
+          PLAYWRIGHT_LIFECYCLE_JOB_ID: ${{ secrets.PLAYWRIGHT_LIFECYCLE_JOB_ID }}
+        run: |
+          set -euo pipefail
+          URL="${SUPABASE_URL:-https://fncmgoasalhdgfwzhsqa.supabase.co}"
+          KEY="${SUPABASE_ANON_KEY:-sb_publishable_iYs06Xj5G6Q_ezqzrSncTw_J1EiENRP}"
+          TOKEN=$(bash scripts/e2e/mint-poster-token.sh) || { echo "::error::could not mint a poster token"; exit 1; }
+          SUPABASE_URL="$URL" SUPABASE_ANON_KEY="$KEY" POSTER_ACCESS_TOKEN="$TOKEN" \
+            bash scripts/e2e/sweep-both-seats.sh
+
+      - name: Detach the test accounts' piled-up TEST saved cards (Q1816, #4151)
+        # "Customer has maximum number of payment methods attached" turns every
+        # money journey's checkout red. TEST key only (sk_test_, refused
+        # otherwise); customers read from stripe_customers for test/is_seed accounts.
+        env:
+          STRIPE_TEST_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
+          SUPABASE_URL: ${{ vars.E2E_SUPABASE_URL || 'https://fncmgoasalhdgfwzhsqa.supabase.co' }}
+        run: node scripts/stripe-test-detach-cards.mjs
+      - name: Run the journeys
+        timeout-minutes: 32
+        run: npx playwright test --project=journeys-webkit --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts e2e/journeys/05-card-hold.spec.ts e2e/journeys/05-shops-notices.spec.ts e2e/journeys/06-declutter-notices.spec.ts e2e/journeys/06-shops-money.spec.ts e2e/journeys/abuse/contact-smuggling.spec.ts e2e/journeys/abuse/idor-and-authz.spec.ts e2e/journeys/apply-sheet.spec.ts e2e/journeys/feed-chrome.spec.ts e2e/journeys/ipad-render.spec.ts e2e/journeys/keyboard-focus.spec.ts e2e/journeys/messages-thread.spec.ts e2e/journeys/money-tab.spec.ts e2e/journeys/nav-hide-on-scroll.spec.ts e2e/journeys/notifications/notifications.spec.ts e2e/journeys/post-job-day-tap.spec.ts e2e/journeys/profile-tab-shell-parity.spec.ts e2e/journeys/recurring-picker.spec.ts e2e/journeys/replaceState-churn.spec.ts e2e/journeys/stale-deploy.spec.ts e2e/journeys/stat-tile-heights.spec.ts e2e/journeys/time-travel.spec.ts e2e/journeys/trailing-icon-fields.spec.ts e2e/journeys/visual-desktop-fill.spec.ts e2e/journeys/visual-responsive.spec.ts
+
+      # Plain on purpose, for the budget job: request counts by endpoint (SEC-01).
+      - name: Upload the request counts the budget job judges
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: journeys-budget-journeys-webkit-2
+          path: request-budget/
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Keep milestones, failure screenshots and traces
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: journeys-webkit-2-results
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/
+            playwright-report/
+          retention-days: 14
+
+      - name: Unwind this run's rows even on failure
+        if: always()
+        env:
+          SUPABASE_URL: ${{ vars.E2E_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.E2E_SUPABASE_ANON_KEY }}
+          POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+          POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+          HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+          HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+          SWEEP_PHASE: teardown
+          E2E_STRIPE_MODE: ${{ vars.E2E_STRIPE_MODE }}
+          PLAYWRIGHT_LIFECYCLE_JOB_ID: ${{ secrets.PLAYWRIGHT_LIFECYCLE_JOB_ID }}
+        run: |
+          set -euo pipefail
+          URL="${SUPABASE_URL:-https://fncmgoasalhdgfwzhsqa.supabase.co}"
+          KEY="${SUPABASE_ANON_KEY:-sb_publishable_iYs06Xj5G6Q_ezqzrSncTw_J1EiENRP}"
+          TOKEN=$(bash scripts/e2e/mint-poster-token.sh) || { echo "::error::could not mint a token for teardown (Q52: an unwind that did not run is not green)"; exit 1; }
+          SUPABASE_URL="$URL" SUPABASE_ANON_KEY="$KEY" POSTER_ACCESS_TOKEN="$TOKEN" \
+            bash scripts/e2e/sweep-both-seats.sh
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
+
+  budget:
+    # The whole run is judged, not a leg: the split moves specs between legs, so a leg's own per-test number means
+    # nothing (as prod-audit and press-every-control). The legs run one after another, so their minutes never overlap.
+    name: Whole-run request budget
+    needs: [preflight, journeys, journeys-2, journeys-3, journeys-webkit, journeys-webkit-2]
+    if: ${{ !cancelled() && needs.preflight.outputs.have_accounts == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SCENARIO: ${{ inputs.scenario }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - name: Fetch every leg's request counts
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: journeys-budget-*
+          merge-multiple: true
+          path: request-budget
+      - name: Backend request budget (Q104)
+        # Sums the legs' metered backend requests (e2e/requestMeter.mjs) and
+        # fails over e2e/request-budgets.json. Not on cancel: nothing to judge.
+        # A `scenario` dispatch runs one journey (SCENARIO, job env): its
+        # per-test number is not the suite's and the pinned journey may meter
+        # nothing, so only the load ceiling is judged (Q702).
+        if: ${{ !cancelled() }}
+        run: node scripts/e2e/request-budget.mjs --label journeys --dir request-budget/journeys --dir request-budget/journeys-2 --dir request-budget/journeys-3 ${SCENARIO:+--ceiling-only --allow-empty}
+      - name: Backend request budget, webkit (Q104)
+        if: ${{ !cancelled() }}
+        run: node scripts/e2e/request-budget.mjs --label journeys-webkit --dir request-budget/journeys-webkit --dir request-budget/journeys-webkit-2 ${SCENARIO:+--ceiling-only --allow-empty}
+
   # A red nightly used to land nowhere; this opens/updates ONE nightly-red issue
   # and closes it on the next green run (.github/actions/nightly-issue-sync).
   notify:
     name: Report nightly result
-    needs: [preflight, journeys, journeys-webkit]
+    needs: [preflight, journeys, journeys-2, journeys-3, journeys-webkit, journeys-webkit-2, budget]
     # A FULL run reports, whoever started it (2026-09-21, issue #1595).
     #
     # This used to be `github.event_name == 'schedule'` alone, which made the
@@ -533,6 +1088,6 @@ jobs:
       - uses: ./.github/actions/nightly-issue-sync
         with:
           workflow-name: e2e-journeys
-          status: ${{ (needs.journeys.result == 'success' && needs.journeys-webkit.result == 'success') && 'success' || 'failure' }}
+          status: ${{ (needs.journeys.result == 'success' && needs.journeys-2.result == 'success' && needs.journeys-3.result == 'success' && needs.journeys-webkit.result == 'success' && needs.journeys-webkit-2.result == 'success' && needs.budget.result == 'success') && 'success' || 'failure' }}
           run-url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}

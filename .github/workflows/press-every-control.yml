@@ -368,7 +368,7 @@ jobs:
           name: press-queue-leg-1
           path: test-results/press-queue-leg-1.tar
           if-no-files-found: ignore
-          retention-days: 1
+          retention-days: 2 # a full dispatch can outlast a day while it waits its turn
 
       # Plain on purpose, for the lock-free summary job: numbers per route and
       # request counts by endpoint, never a control's label (SEC-01).
@@ -664,7 +664,7 @@ jobs:
           name: press-queue-leg-2
           path: test-results/press-queue-leg-2.tar
           if-no-files-found: ignore
-          retention-days: 1
+          retention-days: 2 # a full dispatch can outlast a day while it waits its turn
 
       # Plain on purpose, for the lock-free summary job: numbers per route and
       # request counts by endpoint, never a control's label (SEC-01).
@@ -960,7 +960,7 @@ jobs:
           name: press-queue-leg-3
           path: test-results/press-queue-leg-3.tar
           if-no-files-found: ignore
-          retention-days: 1
+          retention-days: 2 # a full dispatch can outlast a day while it waits its turn
 
       # Plain on purpose, for the lock-free summary job: numbers per route and
       # request counts by endpoint, never a control's label (SEC-01).
@@ -1256,7 +1256,7 @@ jobs:
           name: press-queue-leg-4
           path: test-results/press-queue-leg-4.tar
           if-no-files-found: ignore
-          retention-days: 1
+          retention-days: 2 # a full dispatch can outlast a day while it waits its turn
 
       # Plain on purpose, for the lock-free summary job: numbers per route and
       # request counts by endpoint, never a control's label (SEC-01).
@@ -1552,7 +1552,7 @@ jobs:
           name: press-queue-leg-5
           path: test-results/press-queue-leg-5.tar
           if-no-files-found: ignore
-          retention-days: 1
+          retention-days: 2 # a full dispatch can outlast a day while it waits its turn
 
       # Plain on purpose, for the lock-free summary job: numbers per route and
       # request counts by endpoint, never a control's label (SEC-01).
@@ -1743,9 +1743,9 @@ jobs:
         timeout-minutes: 50
         if: ${{ !cancelled() && steps.snapshot.outcome == 'success' }}
         # #1582: shards claim rows from one queue; the last leg reports every
-        # row nobody reached.
+        # row nobody reached. On a full dispatch the release legs follow.
         env:
-          PRESS_LAST_WAVE: "1"
+          PRESS_LAST_WAVE: ${{ github.event_name == 'workflow_dispatch' && inputs.routes == '' && '0' || '1' }}
         run: bash scripts/audit/press-wave.sh 11 12
 
       # Whatever a shard created and could not remove itself (a shard that
@@ -1834,6 +1834,22 @@ jobs:
         if: always()
         run: rm -f .env
 
+      # upload-artifact drops empty directories and a claimed row IS an empty
+      # directory (claimRow's mkdir), so the queue travels as a tar.
+      - name: Pack the row queue for the next leg (leg 6)
+        if: always()
+        run: |
+          mkdir -p test-results/press-queue
+          tar -C test-results -cf test-results/press-queue-leg-6.tar press-queue
+      - name: Upload the row queue (leg 6)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-queue-leg-6
+          path: test-results/press-queue-leg-6.tar
+          if-no-files-found: ignore
+          retention-days: 2 # a full dispatch can outlast a day while it waits its turn
+
       # Plain on purpose, for the lock-free summary job: numbers per route and
       # request counts by endpoint, never a control's label (SEC-01).
       - name: Upload the counts the summary job judges (leg 6)
@@ -1858,11 +1874,3553 @@ jobs:
             test-results/press-every-control-cleanup/
             test-results/press-snapshot-leg-6.json
           retention-days: 14
+  # RELEASE LEGS (2026-12-27). A night's six legs are 540 shard-minutes and the rows need more: on run 51303077494 the 55
+  # rows that were not repeats took 305 minutes, 385 rows exist, and 316 were never reached, so no scheduled run could
+  # press everything and none could be green. Nothing here can be made wider (two shards at once is the database's
+  # connection limit, pressMaxParallel.test.ts) or longer (an hour is the most a leg may hold the accounts). So a FULL
+  # DISPATCH, which is what scripts/release-gate.mjs asks for on the exact commit being shipped, goes on taking rows from
+  # the same queue for as many legs as it needs; a leg that finds the queue empty ends at once. A scheduled run stops at
+  # leg 6, inside its slots, and still reports every row it did not reach.
+  wait-7:
+    # Queues for leg 7 only after leg 6 has let go of the lock, so other
+    # prod suites can take it between legs (YIELDS_BETWEEN_LEGS in
+    # scripts/e2e/wait-shared-accounts.mjs). Runs whatever leg 6's result:
+    # a red leg must not leave these shards unpressed.
+    name: Wait for the shared accounts (queue, leg 7)
+    needs: [press-6]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.routes == '' }}
+    runs-on: ubuntu-latest
+    # Up to GitHub's 360-minute job limit: the queue ahead may hold several runs; a single holder takes at most 60 (sharedAccountLockJobsAreShort.test.ts; prod-audit was the 180-minute one until Q889).
+    timeout-minutes: 350 # waiter, leg 7
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/workflows
+            scripts/e2e/wait-shared-accounts.mjs
+          sparse-checkout-cone-mode: false
+      - name: Wait until joining the shared-accounts lock bumps no waiting job
+        run: node scripts/e2e/wait-shared-accounts.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  press-7:
+    name: Press every control (release leg 7, shards 13 and 14, 375, prod)
+    needs: [wait-7]
+    if: ${{ !cancelled() && needs.wait-7.result == 'success' }}
+    runs-on: ubuntu-latest
+    # Same shape as press-1 (see there): own snapshot, two shards, own restore.
+    timeout-minutes: 57 # press leg 7
+    concurrency:
+      group: prod-lifecycle-shared-accounts
+      cancel-in-progress: false
+    env:
+      BASE: http://127.0.0.1:4173
+      WIDTH: "375"
+      ROUTES: ${{ github.event.inputs.routes }}
+      PERSONAS: ${{ github.event.inputs.personas || 'anon,customer,helper,admin,incomplete' }}
+      RUN_BASE: ${{ github.run_id }}
+      # Backstop: the claim queue starts at a different row each run (rotatedRowOrder).
+      PRESS_ROTATE: ${{ github.run_number }}
+      # This leg's "before" of every shared account (Q272/Q325): taken before
+      # its first shard; the only thing its restore reads.
+      SNAPSHOT_IN: test-results/press-snapshot-leg-7.json
+      # Q128: each shard stops itself inside the wave and reports (or hands on)
+      # the rows it did not reach, instead of being cancelled with no report.
+      TIME_BUDGET_MIN: "45" # leg 7
+      PLAYWRIGHT_POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+      PLAYWRIGHT_POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+      PLAYWRIGHT_HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+      PLAYWRIGHT_HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
+      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
+      # The restore signs in as every persona the presses used, so the job
+      # carries every persona's credentials (src/test/pressCleanupPersonas.test.ts).
+      PLAYWRIGHT_INCOMPLETE_EMAIL: ${{ secrets.PLAYWRIGHT_INCOMPLETE_EMAIL }} # swept persona, leg 7
+      PLAYWRIGHT_INCOMPLETE_PASSWORD: ${{ secrets.PLAYWRIGHT_INCOMPLETE_PASSWORD }} # swept persona, leg 7
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Drop the Google Chrome apt source
+        # See e2e-happy-path.yml — dl.google.com's index breaks apt-get update.
+        run: sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
+
+      - name: Install Playwright Chromium browser
+        run: bash scripts/ci/playwright-install.sh chromium
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@d239d1052f6f024a8d746d7e5aeddead63b9cb53 # v3.1.0
+        with:
+          version: latest
+
+      - name: Write .env (service-role key for session minting; never printed)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_PUBLISHABLE_KEY=%s\n' "$VITE_SUPABASE_URL" "$VITE_SUPABASE_PUBLISHABLE_KEY" > .env
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): personas that cannot be minted go UNCOVERED,
+            # and a run that did not press them is not a green run.
+            echo "::error title=No SUPABASE_ACCESS_TOKEN::accounts without a PLAYWRIGHT_*_PASSWORD secret cannot be minted and would be UNCOVERED"
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=service_role key not returned::the CLI listed no service_role key; magic-link minting is off, so personas would be UNCOVERED"
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$KEY" >> .env
+          echo ".env written ($(wc -l < .env) lines)"
+
+      # Real backend, LOCAL frontend: the shared action every frontend suite
+      # uses (src/test/noTestTrafficOnVercel.test.ts), same build as before.
+      - name: Build and serve this commit locally (prod VITE_* env)
+        uses: ./.github/actions/local-preview
+        with:
+          supabase-publishable-key: ${{ env.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      # #1582: the rows earlier legs claimed, so these shards take the rest.
+      # Missing (an earlier leg died before uploading) = those rows are pressed
+      # again, never skipped.
+      - name: Fetch the row queue the earlier legs claimed (leg 7)
+        id: queue_in
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          pattern: press-queue-leg-*
+          merge-multiple: true
+          path: test-results/press-queue-in
+      - name: Unpack the row queue (leg 7)
+        env:
+          QUEUE_IN: ${{ steps.queue_in.outcome }}
+        run: |
+          set -euo pipefail
+          if [ "$QUEUE_IN" != "success" ]; then echo "::warning::leg 7: no row queue from the earlier legs ($QUEUE_IN); their rows are pressed again"; fi
+          mkdir -p test-results
+          for t in test-results/press-queue-in/press-queue-leg-*.tar; do
+            if [ -f "$t" ]; then tar -C test-results -xf "$t"; fi
+          done
+          echo "rows already claimed: $(find test-results/press-queue -mindepth 2 -maxdepth 2 -type d 2>/dev/null | wc -l)"
+
+      - name: Snapshot the shared accounts (leg 7, before its shards)
+        id: snapshot
+        # Records the clean-up window's start too: everything created after
+        # this moment is this leg's own, whichever shard made it.
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          echo "PRESS_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV" # leg 7
+          SNAPSHOT_OUT="$SNAPSHOT_IN" node scripts/audit/press-every-control.mjs
+
+      - name: Press every control (leg 7, shards 13 and 14)
+        timeout-minutes: 50
+        if: ${{ !cancelled() && steps.snapshot.outcome == 'success' }}
+        # #1582: shards claim rows from one queue; an earlier leg hands the rows
+        # it could not reach to the next leg instead of reporting them.
+        env:
+          PRESS_LAST_WAVE: "0"
+        run: bash scripts/audit/press-wave.sh 13 14
+
+      # Whatever a shard created and could not remove itself (a shard that
+      # stopped mid-press) is swept here, on every outcome, and THIS is the
+      # leg's restore (Q272): profiles and the weekly availability grid go back
+      # to the leg's snapshot (Q325). Same RLS-scoped clean-up the script runs
+      # at each shard's end.
+      - name: Restore the shared accounts and sweep what leg 7 created
+        id: restore
+        if: always()
+        env:
+          OUT: test-results/press-every-control-cleanup/leg-7
+        run: |
+          set -euo pipefail
+          if [ ! -f "$SNAPSHOT_IN" ]; then
+            echo "::error title=press restore::no leg snapshot ($SNAPSHOT_IN); nothing to restore from"
+            exit 1
+          fi
+          mkdir -p "$OUT"
+          # The snapshot step wrote PRESS_STARTED_AT before any shard began.
+          # If it never ran there is no snapshot either, and the line above failed.
+          echo "leg 7: CLEANUP_SINCE=$PRESS_STARTED_AT"
+          CLEANUP_SINCE="$PRESS_STARTED_AT" node scripts/audit/press-every-control.mjs
+
+      # The poster's own teardown CANNOT remove a fixture job it had to cancel:
+      # `cancelled` is terminal in enforce_job_status_transition (never a SOURCE
+      # in the allowed matrix) and the DELETE policy requires `status = 'open'`.
+      # 26 such rows had accumulated by 2026-09-19, one per shard per night.
+      # This is the service-role pass that can remove them, scoped to the
+      # "PRESS DO NOT ACCEPT" title marker + the shared test accounts +
+      # is_seed=true, with a 50-row cap (scripts/e2e/prod-audit-sweeper.mjs).
+      - name: Remove the cancelled fixture jobs, then check every proof-photo reference resolves
+        id: residue
+        if: always()
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): this step also runs the proof-photo reference
+            # CHECK; skipping it green meant the check silently never ran.
+            echo "::error title=press residue NOT swept::no SUPABASE_ACCESS_TOKEN, so no service-role key; the cancelled fixture jobs stay on prod and the proof-photo check did not run."
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=press residue NOT swept::the CLI listed no service_role key; the proof-photo check did not run."
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          # Exit 1 = a real problem (over the cap, or a delete failed): red, loudly.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/e2e/prod-audit-sweeper.mjs
+          # CLASS CHECK for the 400 POST /object/sign/proof-photos/… stream this
+          # workflow's own run 35768341847 produced: a jobs row naming an object
+          # storage does not have. READ-ONLY, and it belongs here because this is
+          # the workflow that surfaces it — it presses the screens that sign those
+          # paths. Exit 1 = a dangling reference; the nightly-red job below files
+          # it. Same $KEY, same masked shell, shredded in the next step.
+          # --repair-seed-before (#1582, Q389(a)): clears the residue of the
+          # teardown bug a8d75d3b3 fixed, on is_seed jobs made before that fix
+          # ONLY; a real job, or a seed job made since, still fails here.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/proof-photo-reference-check.mjs --repair-seed-before 2026-09-25T05:42:00Z # leg 7
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
+
+      - name: Shred the key
+        if: always()
+        run: rm -f .env
+
+      # upload-artifact drops empty directories and a claimed row IS an empty
+      # directory (claimRow's mkdir), so the queue travels as a tar.
+      - name: Pack the row queue for the next leg (leg 7)
+        if: always()
+        run: |
+          mkdir -p test-results/press-queue
+          tar -C test-results -cf test-results/press-queue-leg-7.tar press-queue
+      - name: Upload the row queue (leg 7)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-queue-leg-7
+          path: test-results/press-queue-leg-7.tar
+          if-no-files-found: ignore
+          retention-days: 2 # a full dispatch can outlast a day while it waits its turn
+
+      # Plain on purpose, for the lock-free summary job: numbers per route and
+      # request counts by endpoint, never a control's label (SEC-01).
+      - name: Upload the counts the summary job judges (leg 7)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-counts-leg-7
+          path: |
+            test-results/press-every-control/shard-*/coverage-counts.md
+            request-budget/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Keep coverage reports, screenshots, snapshot and clean-up log (leg 7)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: press-every-control-leg-7
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/press-every-control/
+            test-results/press-every-control-cleanup/
+            test-results/press-snapshot-leg-7.json
+          retention-days: 14
+
+  wait-8:
+    # Queues for leg 8 only after leg 7 has let go of the lock, so other
+    # prod suites can take it between legs (YIELDS_BETWEEN_LEGS in
+    # scripts/e2e/wait-shared-accounts.mjs). Runs whatever leg 7's result:
+    # a red leg must not leave these shards unpressed.
+    name: Wait for the shared accounts (queue, leg 8)
+    needs: [press-7]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.routes == '' }}
+    runs-on: ubuntu-latest
+    # Up to GitHub's 360-minute job limit: the queue ahead may hold several runs; a single holder takes at most 60 (sharedAccountLockJobsAreShort.test.ts; prod-audit was the 180-minute one until Q889).
+    timeout-minutes: 350 # waiter, leg 8
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/workflows
+            scripts/e2e/wait-shared-accounts.mjs
+          sparse-checkout-cone-mode: false
+      - name: Wait until joining the shared-accounts lock bumps no waiting job
+        run: node scripts/e2e/wait-shared-accounts.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  press-8:
+    name: Press every control (release leg 8, shards 15 and 16, 375, prod)
+    needs: [wait-8]
+    if: ${{ !cancelled() && needs.wait-8.result == 'success' }}
+    runs-on: ubuntu-latest
+    # Same shape as press-1 (see there): own snapshot, two shards, own restore.
+    timeout-minutes: 57 # press leg 8
+    concurrency:
+      group: prod-lifecycle-shared-accounts
+      cancel-in-progress: false
+    env:
+      BASE: http://127.0.0.1:4173
+      WIDTH: "375"
+      ROUTES: ${{ github.event.inputs.routes }}
+      PERSONAS: ${{ github.event.inputs.personas || 'anon,customer,helper,admin,incomplete' }}
+      RUN_BASE: ${{ github.run_id }}
+      # Backstop: the claim queue starts at a different row each run (rotatedRowOrder).
+      PRESS_ROTATE: ${{ github.run_number }}
+      # This leg's "before" of every shared account (Q272/Q325): taken before
+      # its first shard; the only thing its restore reads.
+      SNAPSHOT_IN: test-results/press-snapshot-leg-8.json
+      # Q128: each shard stops itself inside the wave and reports (or hands on)
+      # the rows it did not reach, instead of being cancelled with no report.
+      TIME_BUDGET_MIN: "45" # leg 8
+      PLAYWRIGHT_POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+      PLAYWRIGHT_POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+      PLAYWRIGHT_HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+      PLAYWRIGHT_HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
+      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
+      # The restore signs in as every persona the presses used, so the job
+      # carries every persona's credentials (src/test/pressCleanupPersonas.test.ts).
+      PLAYWRIGHT_INCOMPLETE_EMAIL: ${{ secrets.PLAYWRIGHT_INCOMPLETE_EMAIL }} # swept persona, leg 8
+      PLAYWRIGHT_INCOMPLETE_PASSWORD: ${{ secrets.PLAYWRIGHT_INCOMPLETE_PASSWORD }} # swept persona, leg 8
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Drop the Google Chrome apt source
+        # See e2e-happy-path.yml — dl.google.com's index breaks apt-get update.
+        run: sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
+
+      - name: Install Playwright Chromium browser
+        run: bash scripts/ci/playwright-install.sh chromium
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@d239d1052f6f024a8d746d7e5aeddead63b9cb53 # v3.1.0
+        with:
+          version: latest
+
+      - name: Write .env (service-role key for session minting; never printed)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_PUBLISHABLE_KEY=%s\n' "$VITE_SUPABASE_URL" "$VITE_SUPABASE_PUBLISHABLE_KEY" > .env
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): personas that cannot be minted go UNCOVERED,
+            # and a run that did not press them is not a green run.
+            echo "::error title=No SUPABASE_ACCESS_TOKEN::accounts without a PLAYWRIGHT_*_PASSWORD secret cannot be minted and would be UNCOVERED"
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=service_role key not returned::the CLI listed no service_role key; magic-link minting is off, so personas would be UNCOVERED"
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$KEY" >> .env
+          echo ".env written ($(wc -l < .env) lines)"
+
+      # Real backend, LOCAL frontend: the shared action every frontend suite
+      # uses (src/test/noTestTrafficOnVercel.test.ts), same build as before.
+      - name: Build and serve this commit locally (prod VITE_* env)
+        uses: ./.github/actions/local-preview
+        with:
+          supabase-publishable-key: ${{ env.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      # #1582: the rows earlier legs claimed, so these shards take the rest.
+      # Missing (an earlier leg died before uploading) = those rows are pressed
+      # again, never skipped.
+      - name: Fetch the row queue the earlier legs claimed (leg 8)
+        id: queue_in
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          pattern: press-queue-leg-*
+          merge-multiple: true
+          path: test-results/press-queue-in
+      - name: Unpack the row queue (leg 8)
+        env:
+          QUEUE_IN: ${{ steps.queue_in.outcome }}
+        run: |
+          set -euo pipefail
+          if [ "$QUEUE_IN" != "success" ]; then echo "::warning::leg 8: no row queue from the earlier legs ($QUEUE_IN); their rows are pressed again"; fi
+          mkdir -p test-results
+          for t in test-results/press-queue-in/press-queue-leg-*.tar; do
+            if [ -f "$t" ]; then tar -C test-results -xf "$t"; fi
+          done
+          echo "rows already claimed: $(find test-results/press-queue -mindepth 2 -maxdepth 2 -type d 2>/dev/null | wc -l)"
+
+      - name: Snapshot the shared accounts (leg 8, before its shards)
+        id: snapshot
+        # Records the clean-up window's start too: everything created after
+        # this moment is this leg's own, whichever shard made it.
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          echo "PRESS_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV" # leg 8
+          SNAPSHOT_OUT="$SNAPSHOT_IN" node scripts/audit/press-every-control.mjs
+
+      - name: Press every control (leg 8, shards 15 and 16)
+        timeout-minutes: 50
+        if: ${{ !cancelled() && steps.snapshot.outcome == 'success' }}
+        # #1582: shards claim rows from one queue; an earlier leg hands the rows
+        # it could not reach to the next leg instead of reporting them.
+        env:
+          PRESS_LAST_WAVE: "0"
+        run: bash scripts/audit/press-wave.sh 15 16
+
+      # Whatever a shard created and could not remove itself (a shard that
+      # stopped mid-press) is swept here, on every outcome, and THIS is the
+      # leg's restore (Q272): profiles and the weekly availability grid go back
+      # to the leg's snapshot (Q325). Same RLS-scoped clean-up the script runs
+      # at each shard's end.
+      - name: Restore the shared accounts and sweep what leg 8 created
+        id: restore
+        if: always()
+        env:
+          OUT: test-results/press-every-control-cleanup/leg-8
+        run: |
+          set -euo pipefail
+          if [ ! -f "$SNAPSHOT_IN" ]; then
+            echo "::error title=press restore::no leg snapshot ($SNAPSHOT_IN); nothing to restore from"
+            exit 1
+          fi
+          mkdir -p "$OUT"
+          # The snapshot step wrote PRESS_STARTED_AT before any shard began.
+          # If it never ran there is no snapshot either, and the line above failed.
+          echo "leg 8: CLEANUP_SINCE=$PRESS_STARTED_AT"
+          CLEANUP_SINCE="$PRESS_STARTED_AT" node scripts/audit/press-every-control.mjs
+
+      # The poster's own teardown CANNOT remove a fixture job it had to cancel:
+      # `cancelled` is terminal in enforce_job_status_transition (never a SOURCE
+      # in the allowed matrix) and the DELETE policy requires `status = 'open'`.
+      # 26 such rows had accumulated by 2026-09-19, one per shard per night.
+      # This is the service-role pass that can remove them, scoped to the
+      # "PRESS DO NOT ACCEPT" title marker + the shared test accounts +
+      # is_seed=true, with a 50-row cap (scripts/e2e/prod-audit-sweeper.mjs).
+      - name: Remove the cancelled fixture jobs, then check every proof-photo reference resolves
+        id: residue
+        if: always()
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): this step also runs the proof-photo reference
+            # CHECK; skipping it green meant the check silently never ran.
+            echo "::error title=press residue NOT swept::no SUPABASE_ACCESS_TOKEN, so no service-role key; the cancelled fixture jobs stay on prod and the proof-photo check did not run."
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=press residue NOT swept::the CLI listed no service_role key; the proof-photo check did not run."
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          # Exit 1 = a real problem (over the cap, or a delete failed): red, loudly.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/e2e/prod-audit-sweeper.mjs
+          # CLASS CHECK for the 400 POST /object/sign/proof-photos/… stream this
+          # workflow's own run 35768341847 produced: a jobs row naming an object
+          # storage does not have. READ-ONLY, and it belongs here because this is
+          # the workflow that surfaces it — it presses the screens that sign those
+          # paths. Exit 1 = a dangling reference; the nightly-red job below files
+          # it. Same $KEY, same masked shell, shredded in the next step.
+          # --repair-seed-before (#1582, Q389(a)): clears the residue of the
+          # teardown bug a8d75d3b3 fixed, on is_seed jobs made before that fix
+          # ONLY; a real job, or a seed job made since, still fails here.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/proof-photo-reference-check.mjs --repair-seed-before 2026-09-25T05:42:00Z # leg 8
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
+
+      - name: Shred the key
+        if: always()
+        run: rm -f .env
+
+      # upload-artifact drops empty directories and a claimed row IS an empty
+      # directory (claimRow's mkdir), so the queue travels as a tar.
+      - name: Pack the row queue for the next leg (leg 8)
+        if: always()
+        run: |
+          mkdir -p test-results/press-queue
+          tar -C test-results -cf test-results/press-queue-leg-8.tar press-queue
+      - name: Upload the row queue (leg 8)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-queue-leg-8
+          path: test-results/press-queue-leg-8.tar
+          if-no-files-found: ignore
+          retention-days: 2 # a full dispatch can outlast a day while it waits its turn
+
+      # Plain on purpose, for the lock-free summary job: numbers per route and
+      # request counts by endpoint, never a control's label (SEC-01).
+      - name: Upload the counts the summary job judges (leg 8)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-counts-leg-8
+          path: |
+            test-results/press-every-control/shard-*/coverage-counts.md
+            request-budget/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Keep coverage reports, screenshots, snapshot and clean-up log (leg 8)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: press-every-control-leg-8
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/press-every-control/
+            test-results/press-every-control-cleanup/
+            test-results/press-snapshot-leg-8.json
+          retention-days: 14
+
+  wait-9:
+    # Queues for leg 9 only after leg 8 has let go of the lock, so other
+    # prod suites can take it between legs (YIELDS_BETWEEN_LEGS in
+    # scripts/e2e/wait-shared-accounts.mjs). Runs whatever leg 8's result:
+    # a red leg must not leave these shards unpressed.
+    name: Wait for the shared accounts (queue, leg 9)
+    needs: [press-8]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.routes == '' }}
+    runs-on: ubuntu-latest
+    # Up to GitHub's 360-minute job limit: the queue ahead may hold several runs; a single holder takes at most 60 (sharedAccountLockJobsAreShort.test.ts; prod-audit was the 180-minute one until Q889).
+    timeout-minutes: 350 # waiter, leg 9
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/workflows
+            scripts/e2e/wait-shared-accounts.mjs
+          sparse-checkout-cone-mode: false
+      - name: Wait until joining the shared-accounts lock bumps no waiting job
+        run: node scripts/e2e/wait-shared-accounts.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  press-9:
+    name: Press every control (release leg 9, shards 17 and 18, 375, prod)
+    needs: [wait-9]
+    if: ${{ !cancelled() && needs.wait-9.result == 'success' }}
+    runs-on: ubuntu-latest
+    # Same shape as press-1 (see there): own snapshot, two shards, own restore.
+    timeout-minutes: 57 # press leg 9
+    concurrency:
+      group: prod-lifecycle-shared-accounts
+      cancel-in-progress: false
+    env:
+      BASE: http://127.0.0.1:4173
+      WIDTH: "375"
+      ROUTES: ${{ github.event.inputs.routes }}
+      PERSONAS: ${{ github.event.inputs.personas || 'anon,customer,helper,admin,incomplete' }}
+      RUN_BASE: ${{ github.run_id }}
+      # Backstop: the claim queue starts at a different row each run (rotatedRowOrder).
+      PRESS_ROTATE: ${{ github.run_number }}
+      # This leg's "before" of every shared account (Q272/Q325): taken before
+      # its first shard; the only thing its restore reads.
+      SNAPSHOT_IN: test-results/press-snapshot-leg-9.json
+      # Q128: each shard stops itself inside the wave and reports (or hands on)
+      # the rows it did not reach, instead of being cancelled with no report.
+      TIME_BUDGET_MIN: "45" # leg 9
+      PLAYWRIGHT_POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+      PLAYWRIGHT_POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+      PLAYWRIGHT_HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+      PLAYWRIGHT_HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
+      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
+      # The restore signs in as every persona the presses used, so the job
+      # carries every persona's credentials (src/test/pressCleanupPersonas.test.ts).
+      PLAYWRIGHT_INCOMPLETE_EMAIL: ${{ secrets.PLAYWRIGHT_INCOMPLETE_EMAIL }} # swept persona, leg 9
+      PLAYWRIGHT_INCOMPLETE_PASSWORD: ${{ secrets.PLAYWRIGHT_INCOMPLETE_PASSWORD }} # swept persona, leg 9
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Drop the Google Chrome apt source
+        # See e2e-happy-path.yml — dl.google.com's index breaks apt-get update.
+        run: sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
+
+      - name: Install Playwright Chromium browser
+        run: bash scripts/ci/playwright-install.sh chromium
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@d239d1052f6f024a8d746d7e5aeddead63b9cb53 # v3.1.0
+        with:
+          version: latest
+
+      - name: Write .env (service-role key for session minting; never printed)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_PUBLISHABLE_KEY=%s\n' "$VITE_SUPABASE_URL" "$VITE_SUPABASE_PUBLISHABLE_KEY" > .env
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): personas that cannot be minted go UNCOVERED,
+            # and a run that did not press them is not a green run.
+            echo "::error title=No SUPABASE_ACCESS_TOKEN::accounts without a PLAYWRIGHT_*_PASSWORD secret cannot be minted and would be UNCOVERED"
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=service_role key not returned::the CLI listed no service_role key; magic-link minting is off, so personas would be UNCOVERED"
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$KEY" >> .env
+          echo ".env written ($(wc -l < .env) lines)"
+
+      # Real backend, LOCAL frontend: the shared action every frontend suite
+      # uses (src/test/noTestTrafficOnVercel.test.ts), same build as before.
+      - name: Build and serve this commit locally (prod VITE_* env)
+        uses: ./.github/actions/local-preview
+        with:
+          supabase-publishable-key: ${{ env.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      # #1582: the rows earlier legs claimed, so these shards take the rest.
+      # Missing (an earlier leg died before uploading) = those rows are pressed
+      # again, never skipped.
+      - name: Fetch the row queue the earlier legs claimed (leg 9)
+        id: queue_in
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          pattern: press-queue-leg-*
+          merge-multiple: true
+          path: test-results/press-queue-in
+      - name: Unpack the row queue (leg 9)
+        env:
+          QUEUE_IN: ${{ steps.queue_in.outcome }}
+        run: |
+          set -euo pipefail
+          if [ "$QUEUE_IN" != "success" ]; then echo "::warning::leg 9: no row queue from the earlier legs ($QUEUE_IN); their rows are pressed again"; fi
+          mkdir -p test-results
+          for t in test-results/press-queue-in/press-queue-leg-*.tar; do
+            if [ -f "$t" ]; then tar -C test-results -xf "$t"; fi
+          done
+          echo "rows already claimed: $(find test-results/press-queue -mindepth 2 -maxdepth 2 -type d 2>/dev/null | wc -l)"
+
+      - name: Snapshot the shared accounts (leg 9, before its shards)
+        id: snapshot
+        # Records the clean-up window's start too: everything created after
+        # this moment is this leg's own, whichever shard made it.
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          echo "PRESS_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV" # leg 9
+          SNAPSHOT_OUT="$SNAPSHOT_IN" node scripts/audit/press-every-control.mjs
+
+      - name: Press every control (leg 9, shards 17 and 18)
+        timeout-minutes: 50
+        if: ${{ !cancelled() && steps.snapshot.outcome == 'success' }}
+        # #1582: shards claim rows from one queue; an earlier leg hands the rows
+        # it could not reach to the next leg instead of reporting them.
+        env:
+          PRESS_LAST_WAVE: "0"
+        run: bash scripts/audit/press-wave.sh 17 18
+
+      # Whatever a shard created and could not remove itself (a shard that
+      # stopped mid-press) is swept here, on every outcome, and THIS is the
+      # leg's restore (Q272): profiles and the weekly availability grid go back
+      # to the leg's snapshot (Q325). Same RLS-scoped clean-up the script runs
+      # at each shard's end.
+      - name: Restore the shared accounts and sweep what leg 9 created
+        id: restore
+        if: always()
+        env:
+          OUT: test-results/press-every-control-cleanup/leg-9
+        run: |
+          set -euo pipefail
+          if [ ! -f "$SNAPSHOT_IN" ]; then
+            echo "::error title=press restore::no leg snapshot ($SNAPSHOT_IN); nothing to restore from"
+            exit 1
+          fi
+          mkdir -p "$OUT"
+          # The snapshot step wrote PRESS_STARTED_AT before any shard began.
+          # If it never ran there is no snapshot either, and the line above failed.
+          echo "leg 9: CLEANUP_SINCE=$PRESS_STARTED_AT"
+          CLEANUP_SINCE="$PRESS_STARTED_AT" node scripts/audit/press-every-control.mjs
+
+      # The poster's own teardown CANNOT remove a fixture job it had to cancel:
+      # `cancelled` is terminal in enforce_job_status_transition (never a SOURCE
+      # in the allowed matrix) and the DELETE policy requires `status = 'open'`.
+      # 26 such rows had accumulated by 2026-09-19, one per shard per night.
+      # This is the service-role pass that can remove them, scoped to the
+      # "PRESS DO NOT ACCEPT" title marker + the shared test accounts +
+      # is_seed=true, with a 50-row cap (scripts/e2e/prod-audit-sweeper.mjs).
+      - name: Remove the cancelled fixture jobs, then check every proof-photo reference resolves
+        id: residue
+        if: always()
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): this step also runs the proof-photo reference
+            # CHECK; skipping it green meant the check silently never ran.
+            echo "::error title=press residue NOT swept::no SUPABASE_ACCESS_TOKEN, so no service-role key; the cancelled fixture jobs stay on prod and the proof-photo check did not run."
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=press residue NOT swept::the CLI listed no service_role key; the proof-photo check did not run."
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          # Exit 1 = a real problem (over the cap, or a delete failed): red, loudly.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/e2e/prod-audit-sweeper.mjs
+          # CLASS CHECK for the 400 POST /object/sign/proof-photos/… stream this
+          # workflow's own run 35768341847 produced: a jobs row naming an object
+          # storage does not have. READ-ONLY, and it belongs here because this is
+          # the workflow that surfaces it — it presses the screens that sign those
+          # paths. Exit 1 = a dangling reference; the nightly-red job below files
+          # it. Same $KEY, same masked shell, shredded in the next step.
+          # --repair-seed-before (#1582, Q389(a)): clears the residue of the
+          # teardown bug a8d75d3b3 fixed, on is_seed jobs made before that fix
+          # ONLY; a real job, or a seed job made since, still fails here.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/proof-photo-reference-check.mjs --repair-seed-before 2026-09-25T05:42:00Z # leg 9
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
+
+      - name: Shred the key
+        if: always()
+        run: rm -f .env
+
+      # upload-artifact drops empty directories and a claimed row IS an empty
+      # directory (claimRow's mkdir), so the queue travels as a tar.
+      - name: Pack the row queue for the next leg (leg 9)
+        if: always()
+        run: |
+          mkdir -p test-results/press-queue
+          tar -C test-results -cf test-results/press-queue-leg-9.tar press-queue
+      - name: Upload the row queue (leg 9)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-queue-leg-9
+          path: test-results/press-queue-leg-9.tar
+          if-no-files-found: ignore
+          retention-days: 2 # a full dispatch can outlast a day while it waits its turn
+
+      # Plain on purpose, for the lock-free summary job: numbers per route and
+      # request counts by endpoint, never a control's label (SEC-01).
+      - name: Upload the counts the summary job judges (leg 9)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-counts-leg-9
+          path: |
+            test-results/press-every-control/shard-*/coverage-counts.md
+            request-budget/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Keep coverage reports, screenshots, snapshot and clean-up log (leg 9)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: press-every-control-leg-9
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/press-every-control/
+            test-results/press-every-control-cleanup/
+            test-results/press-snapshot-leg-9.json
+          retention-days: 14
+
+  wait-10:
+    # Queues for leg 10 only after leg 9 has let go of the lock, so other
+    # prod suites can take it between legs (YIELDS_BETWEEN_LEGS in
+    # scripts/e2e/wait-shared-accounts.mjs). Runs whatever leg 9's result:
+    # a red leg must not leave these shards unpressed.
+    name: Wait for the shared accounts (queue, leg 10)
+    needs: [press-9]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.routes == '' }}
+    runs-on: ubuntu-latest
+    # Up to GitHub's 360-minute job limit: the queue ahead may hold several runs; a single holder takes at most 60 (sharedAccountLockJobsAreShort.test.ts; prod-audit was the 180-minute one until Q889).
+    timeout-minutes: 350 # waiter, leg 10
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/workflows
+            scripts/e2e/wait-shared-accounts.mjs
+          sparse-checkout-cone-mode: false
+      - name: Wait until joining the shared-accounts lock bumps no waiting job
+        run: node scripts/e2e/wait-shared-accounts.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  press-10:
+    name: Press every control (release leg 10, shards 19 and 20, 375, prod)
+    needs: [wait-10]
+    if: ${{ !cancelled() && needs.wait-10.result == 'success' }}
+    runs-on: ubuntu-latest
+    # Same shape as press-1 (see there): own snapshot, two shards, own restore.
+    timeout-minutes: 57 # press leg 10
+    concurrency:
+      group: prod-lifecycle-shared-accounts
+      cancel-in-progress: false
+    env:
+      BASE: http://127.0.0.1:4173
+      WIDTH: "375"
+      ROUTES: ${{ github.event.inputs.routes }}
+      PERSONAS: ${{ github.event.inputs.personas || 'anon,customer,helper,admin,incomplete' }}
+      RUN_BASE: ${{ github.run_id }}
+      # Backstop: the claim queue starts at a different row each run (rotatedRowOrder).
+      PRESS_ROTATE: ${{ github.run_number }}
+      # This leg's "before" of every shared account (Q272/Q325): taken before
+      # its first shard; the only thing its restore reads.
+      SNAPSHOT_IN: test-results/press-snapshot-leg-10.json
+      # Q128: each shard stops itself inside the wave and reports (or hands on)
+      # the rows it did not reach, instead of being cancelled with no report.
+      TIME_BUDGET_MIN: "45" # leg 10
+      PLAYWRIGHT_POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+      PLAYWRIGHT_POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+      PLAYWRIGHT_HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+      PLAYWRIGHT_HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
+      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
+      # The restore signs in as every persona the presses used, so the job
+      # carries every persona's credentials (src/test/pressCleanupPersonas.test.ts).
+      PLAYWRIGHT_INCOMPLETE_EMAIL: ${{ secrets.PLAYWRIGHT_INCOMPLETE_EMAIL }} # swept persona, leg 10
+      PLAYWRIGHT_INCOMPLETE_PASSWORD: ${{ secrets.PLAYWRIGHT_INCOMPLETE_PASSWORD }} # swept persona, leg 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Drop the Google Chrome apt source
+        # See e2e-happy-path.yml — dl.google.com's index breaks apt-get update.
+        run: sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
+
+      - name: Install Playwright Chromium browser
+        run: bash scripts/ci/playwright-install.sh chromium
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@d239d1052f6f024a8d746d7e5aeddead63b9cb53 # v3.1.0
+        with:
+          version: latest
+
+      - name: Write .env (service-role key for session minting; never printed)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_PUBLISHABLE_KEY=%s\n' "$VITE_SUPABASE_URL" "$VITE_SUPABASE_PUBLISHABLE_KEY" > .env
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): personas that cannot be minted go UNCOVERED,
+            # and a run that did not press them is not a green run.
+            echo "::error title=No SUPABASE_ACCESS_TOKEN::accounts without a PLAYWRIGHT_*_PASSWORD secret cannot be minted and would be UNCOVERED"
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=service_role key not returned::the CLI listed no service_role key; magic-link minting is off, so personas would be UNCOVERED"
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$KEY" >> .env
+          echo ".env written ($(wc -l < .env) lines)"
+
+      # Real backend, LOCAL frontend: the shared action every frontend suite
+      # uses (src/test/noTestTrafficOnVercel.test.ts), same build as before.
+      - name: Build and serve this commit locally (prod VITE_* env)
+        uses: ./.github/actions/local-preview
+        with:
+          supabase-publishable-key: ${{ env.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      # #1582: the rows earlier legs claimed, so these shards take the rest.
+      # Missing (an earlier leg died before uploading) = those rows are pressed
+      # again, never skipped.
+      - name: Fetch the row queue the earlier legs claimed (leg 10)
+        id: queue_in
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          pattern: press-queue-leg-*
+          merge-multiple: true
+          path: test-results/press-queue-in
+      - name: Unpack the row queue (leg 10)
+        env:
+          QUEUE_IN: ${{ steps.queue_in.outcome }}
+        run: |
+          set -euo pipefail
+          if [ "$QUEUE_IN" != "success" ]; then echo "::warning::leg 10: no row queue from the earlier legs ($QUEUE_IN); their rows are pressed again"; fi
+          mkdir -p test-results
+          for t in test-results/press-queue-in/press-queue-leg-*.tar; do
+            if [ -f "$t" ]; then tar -C test-results -xf "$t"; fi
+          done
+          echo "rows already claimed: $(find test-results/press-queue -mindepth 2 -maxdepth 2 -type d 2>/dev/null | wc -l)"
+
+      - name: Snapshot the shared accounts (leg 10, before its shards)
+        id: snapshot
+        # Records the clean-up window's start too: everything created after
+        # this moment is this leg's own, whichever shard made it.
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          echo "PRESS_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV" # leg 10
+          SNAPSHOT_OUT="$SNAPSHOT_IN" node scripts/audit/press-every-control.mjs
+
+      - name: Press every control (leg 10, shards 19 and 20)
+        timeout-minutes: 50
+        if: ${{ !cancelled() && steps.snapshot.outcome == 'success' }}
+        # #1582: shards claim rows from one queue; an earlier leg hands the rows
+        # it could not reach to the next leg instead of reporting them.
+        env:
+          PRESS_LAST_WAVE: "0"
+        run: bash scripts/audit/press-wave.sh 19 20
+
+      # Whatever a shard created and could not remove itself (a shard that
+      # stopped mid-press) is swept here, on every outcome, and THIS is the
+      # leg's restore (Q272): profiles and the weekly availability grid go back
+      # to the leg's snapshot (Q325). Same RLS-scoped clean-up the script runs
+      # at each shard's end.
+      - name: Restore the shared accounts and sweep what leg 10 created
+        id: restore
+        if: always()
+        env:
+          OUT: test-results/press-every-control-cleanup/leg-10
+        run: |
+          set -euo pipefail
+          if [ ! -f "$SNAPSHOT_IN" ]; then
+            echo "::error title=press restore::no leg snapshot ($SNAPSHOT_IN); nothing to restore from"
+            exit 1
+          fi
+          mkdir -p "$OUT"
+          # The snapshot step wrote PRESS_STARTED_AT before any shard began.
+          # If it never ran there is no snapshot either, and the line above failed.
+          echo "leg 10: CLEANUP_SINCE=$PRESS_STARTED_AT"
+          CLEANUP_SINCE="$PRESS_STARTED_AT" node scripts/audit/press-every-control.mjs
+
+      # The poster's own teardown CANNOT remove a fixture job it had to cancel:
+      # `cancelled` is terminal in enforce_job_status_transition (never a SOURCE
+      # in the allowed matrix) and the DELETE policy requires `status = 'open'`.
+      # 26 such rows had accumulated by 2026-09-19, one per shard per night.
+      # This is the service-role pass that can remove them, scoped to the
+      # "PRESS DO NOT ACCEPT" title marker + the shared test accounts +
+      # is_seed=true, with a 50-row cap (scripts/e2e/prod-audit-sweeper.mjs).
+      - name: Remove the cancelled fixture jobs, then check every proof-photo reference resolves
+        id: residue
+        if: always()
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): this step also runs the proof-photo reference
+            # CHECK; skipping it green meant the check silently never ran.
+            echo "::error title=press residue NOT swept::no SUPABASE_ACCESS_TOKEN, so no service-role key; the cancelled fixture jobs stay on prod and the proof-photo check did not run."
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=press residue NOT swept::the CLI listed no service_role key; the proof-photo check did not run."
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          # Exit 1 = a real problem (over the cap, or a delete failed): red, loudly.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/e2e/prod-audit-sweeper.mjs
+          # CLASS CHECK for the 400 POST /object/sign/proof-photos/… stream this
+          # workflow's own run 35768341847 produced: a jobs row naming an object
+          # storage does not have. READ-ONLY, and it belongs here because this is
+          # the workflow that surfaces it — it presses the screens that sign those
+          # paths. Exit 1 = a dangling reference; the nightly-red job below files
+          # it. Same $KEY, same masked shell, shredded in the next step.
+          # --repair-seed-before (#1582, Q389(a)): clears the residue of the
+          # teardown bug a8d75d3b3 fixed, on is_seed jobs made before that fix
+          # ONLY; a real job, or a seed job made since, still fails here.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/proof-photo-reference-check.mjs --repair-seed-before 2026-09-25T05:42:00Z # leg 10
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
+
+      - name: Shred the key
+        if: always()
+        run: rm -f .env
+
+      # upload-artifact drops empty directories and a claimed row IS an empty
+      # directory (claimRow's mkdir), so the queue travels as a tar.
+      - name: Pack the row queue for the next leg (leg 10)
+        if: always()
+        run: |
+          mkdir -p test-results/press-queue
+          tar -C test-results -cf test-results/press-queue-leg-10.tar press-queue
+      - name: Upload the row queue (leg 10)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-queue-leg-10
+          path: test-results/press-queue-leg-10.tar
+          if-no-files-found: ignore
+          retention-days: 2 # a full dispatch can outlast a day while it waits its turn
+
+      # Plain on purpose, for the lock-free summary job: numbers per route and
+      # request counts by endpoint, never a control's label (SEC-01).
+      - name: Upload the counts the summary job judges (leg 10)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-counts-leg-10
+          path: |
+            test-results/press-every-control/shard-*/coverage-counts.md
+            request-budget/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Keep coverage reports, screenshots, snapshot and clean-up log (leg 10)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: press-every-control-leg-10
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/press-every-control/
+            test-results/press-every-control-cleanup/
+            test-results/press-snapshot-leg-10.json
+          retention-days: 14
+
+  wait-11:
+    # Queues for leg 11 only after leg 10 has let go of the lock, so other
+    # prod suites can take it between legs (YIELDS_BETWEEN_LEGS in
+    # scripts/e2e/wait-shared-accounts.mjs). Runs whatever leg 10's result:
+    # a red leg must not leave these shards unpressed.
+    name: Wait for the shared accounts (queue, leg 11)
+    needs: [press-10]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.routes == '' }}
+    runs-on: ubuntu-latest
+    # Up to GitHub's 360-minute job limit: the queue ahead may hold several runs; a single holder takes at most 60 (sharedAccountLockJobsAreShort.test.ts; prod-audit was the 180-minute one until Q889).
+    timeout-minutes: 350 # waiter, leg 11
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/workflows
+            scripts/e2e/wait-shared-accounts.mjs
+          sparse-checkout-cone-mode: false
+      - name: Wait until joining the shared-accounts lock bumps no waiting job
+        run: node scripts/e2e/wait-shared-accounts.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  press-11:
+    name: Press every control (release leg 11, shards 21 and 22, 375, prod)
+    needs: [wait-11]
+    if: ${{ !cancelled() && needs.wait-11.result == 'success' }}
+    runs-on: ubuntu-latest
+    # Same shape as press-1 (see there): own snapshot, two shards, own restore.
+    timeout-minutes: 57 # press leg 11
+    concurrency:
+      group: prod-lifecycle-shared-accounts
+      cancel-in-progress: false
+    env:
+      BASE: http://127.0.0.1:4173
+      WIDTH: "375"
+      ROUTES: ${{ github.event.inputs.routes }}
+      PERSONAS: ${{ github.event.inputs.personas || 'anon,customer,helper,admin,incomplete' }}
+      RUN_BASE: ${{ github.run_id }}
+      # Backstop: the claim queue starts at a different row each run (rotatedRowOrder).
+      PRESS_ROTATE: ${{ github.run_number }}
+      # This leg's "before" of every shared account (Q272/Q325): taken before
+      # its first shard; the only thing its restore reads.
+      SNAPSHOT_IN: test-results/press-snapshot-leg-11.json
+      # Q128: each shard stops itself inside the wave and reports (or hands on)
+      # the rows it did not reach, instead of being cancelled with no report.
+      TIME_BUDGET_MIN: "45" # leg 11
+      PLAYWRIGHT_POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+      PLAYWRIGHT_POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+      PLAYWRIGHT_HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+      PLAYWRIGHT_HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
+      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
+      # The restore signs in as every persona the presses used, so the job
+      # carries every persona's credentials (src/test/pressCleanupPersonas.test.ts).
+      PLAYWRIGHT_INCOMPLETE_EMAIL: ${{ secrets.PLAYWRIGHT_INCOMPLETE_EMAIL }} # swept persona, leg 11
+      PLAYWRIGHT_INCOMPLETE_PASSWORD: ${{ secrets.PLAYWRIGHT_INCOMPLETE_PASSWORD }} # swept persona, leg 11
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Drop the Google Chrome apt source
+        # See e2e-happy-path.yml — dl.google.com's index breaks apt-get update.
+        run: sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
+
+      - name: Install Playwright Chromium browser
+        run: bash scripts/ci/playwright-install.sh chromium
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@d239d1052f6f024a8d746d7e5aeddead63b9cb53 # v3.1.0
+        with:
+          version: latest
+
+      - name: Write .env (service-role key for session minting; never printed)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_PUBLISHABLE_KEY=%s\n' "$VITE_SUPABASE_URL" "$VITE_SUPABASE_PUBLISHABLE_KEY" > .env
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): personas that cannot be minted go UNCOVERED,
+            # and a run that did not press them is not a green run.
+            echo "::error title=No SUPABASE_ACCESS_TOKEN::accounts without a PLAYWRIGHT_*_PASSWORD secret cannot be minted and would be UNCOVERED"
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=service_role key not returned::the CLI listed no service_role key; magic-link minting is off, so personas would be UNCOVERED"
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$KEY" >> .env
+          echo ".env written ($(wc -l < .env) lines)"
+
+      # Real backend, LOCAL frontend: the shared action every frontend suite
+      # uses (src/test/noTestTrafficOnVercel.test.ts), same build as before.
+      - name: Build and serve this commit locally (prod VITE_* env)
+        uses: ./.github/actions/local-preview
+        with:
+          supabase-publishable-key: ${{ env.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      # #1582: the rows earlier legs claimed, so these shards take the rest.
+      # Missing (an earlier leg died before uploading) = those rows are pressed
+      # again, never skipped.
+      - name: Fetch the row queue the earlier legs claimed (leg 11)
+        id: queue_in
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          pattern: press-queue-leg-*
+          merge-multiple: true
+          path: test-results/press-queue-in
+      - name: Unpack the row queue (leg 11)
+        env:
+          QUEUE_IN: ${{ steps.queue_in.outcome }}
+        run: |
+          set -euo pipefail
+          if [ "$QUEUE_IN" != "success" ]; then echo "::warning::leg 11: no row queue from the earlier legs ($QUEUE_IN); their rows are pressed again"; fi
+          mkdir -p test-results
+          for t in test-results/press-queue-in/press-queue-leg-*.tar; do
+            if [ -f "$t" ]; then tar -C test-results -xf "$t"; fi
+          done
+          echo "rows already claimed: $(find test-results/press-queue -mindepth 2 -maxdepth 2 -type d 2>/dev/null | wc -l)"
+
+      - name: Snapshot the shared accounts (leg 11, before its shards)
+        id: snapshot
+        # Records the clean-up window's start too: everything created after
+        # this moment is this leg's own, whichever shard made it.
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          echo "PRESS_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV" # leg 11
+          SNAPSHOT_OUT="$SNAPSHOT_IN" node scripts/audit/press-every-control.mjs
+
+      - name: Press every control (leg 11, shards 21 and 22)
+        timeout-minutes: 50
+        if: ${{ !cancelled() && steps.snapshot.outcome == 'success' }}
+        # #1582: shards claim rows from one queue; an earlier leg hands the rows
+        # it could not reach to the next leg instead of reporting them.
+        env:
+          PRESS_LAST_WAVE: "0"
+        run: bash scripts/audit/press-wave.sh 21 22
+
+      # Whatever a shard created and could not remove itself (a shard that
+      # stopped mid-press) is swept here, on every outcome, and THIS is the
+      # leg's restore (Q272): profiles and the weekly availability grid go back
+      # to the leg's snapshot (Q325). Same RLS-scoped clean-up the script runs
+      # at each shard's end.
+      - name: Restore the shared accounts and sweep what leg 11 created
+        id: restore
+        if: always()
+        env:
+          OUT: test-results/press-every-control-cleanup/leg-11
+        run: |
+          set -euo pipefail
+          if [ ! -f "$SNAPSHOT_IN" ]; then
+            echo "::error title=press restore::no leg snapshot ($SNAPSHOT_IN); nothing to restore from"
+            exit 1
+          fi
+          mkdir -p "$OUT"
+          # The snapshot step wrote PRESS_STARTED_AT before any shard began.
+          # If it never ran there is no snapshot either, and the line above failed.
+          echo "leg 11: CLEANUP_SINCE=$PRESS_STARTED_AT"
+          CLEANUP_SINCE="$PRESS_STARTED_AT" node scripts/audit/press-every-control.mjs
+
+      # The poster's own teardown CANNOT remove a fixture job it had to cancel:
+      # `cancelled` is terminal in enforce_job_status_transition (never a SOURCE
+      # in the allowed matrix) and the DELETE policy requires `status = 'open'`.
+      # 26 such rows had accumulated by 2026-09-19, one per shard per night.
+      # This is the service-role pass that can remove them, scoped to the
+      # "PRESS DO NOT ACCEPT" title marker + the shared test accounts +
+      # is_seed=true, with a 50-row cap (scripts/e2e/prod-audit-sweeper.mjs).
+      - name: Remove the cancelled fixture jobs, then check every proof-photo reference resolves
+        id: residue
+        if: always()
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): this step also runs the proof-photo reference
+            # CHECK; skipping it green meant the check silently never ran.
+            echo "::error title=press residue NOT swept::no SUPABASE_ACCESS_TOKEN, so no service-role key; the cancelled fixture jobs stay on prod and the proof-photo check did not run."
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=press residue NOT swept::the CLI listed no service_role key; the proof-photo check did not run."
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          # Exit 1 = a real problem (over the cap, or a delete failed): red, loudly.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/e2e/prod-audit-sweeper.mjs
+          # CLASS CHECK for the 400 POST /object/sign/proof-photos/… stream this
+          # workflow's own run 35768341847 produced: a jobs row naming an object
+          # storage does not have. READ-ONLY, and it belongs here because this is
+          # the workflow that surfaces it — it presses the screens that sign those
+          # paths. Exit 1 = a dangling reference; the nightly-red job below files
+          # it. Same $KEY, same masked shell, shredded in the next step.
+          # --repair-seed-before (#1582, Q389(a)): clears the residue of the
+          # teardown bug a8d75d3b3 fixed, on is_seed jobs made before that fix
+          # ONLY; a real job, or a seed job made since, still fails here.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/proof-photo-reference-check.mjs --repair-seed-before 2026-09-25T05:42:00Z # leg 11
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
+
+      - name: Shred the key
+        if: always()
+        run: rm -f .env
+
+      # upload-artifact drops empty directories and a claimed row IS an empty
+      # directory (claimRow's mkdir), so the queue travels as a tar.
+      - name: Pack the row queue for the next leg (leg 11)
+        if: always()
+        run: |
+          mkdir -p test-results/press-queue
+          tar -C test-results -cf test-results/press-queue-leg-11.tar press-queue
+      - name: Upload the row queue (leg 11)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-queue-leg-11
+          path: test-results/press-queue-leg-11.tar
+          if-no-files-found: ignore
+          retention-days: 2 # a full dispatch can outlast a day while it waits its turn
+
+      # Plain on purpose, for the lock-free summary job: numbers per route and
+      # request counts by endpoint, never a control's label (SEC-01).
+      - name: Upload the counts the summary job judges (leg 11)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-counts-leg-11
+          path: |
+            test-results/press-every-control/shard-*/coverage-counts.md
+            request-budget/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Keep coverage reports, screenshots, snapshot and clean-up log (leg 11)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: press-every-control-leg-11
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/press-every-control/
+            test-results/press-every-control-cleanup/
+            test-results/press-snapshot-leg-11.json
+          retention-days: 14
+
+  wait-12:
+    # Queues for leg 12 only after leg 11 has let go of the lock, so other
+    # prod suites can take it between legs (YIELDS_BETWEEN_LEGS in
+    # scripts/e2e/wait-shared-accounts.mjs). Runs whatever leg 11's result:
+    # a red leg must not leave these shards unpressed.
+    name: Wait for the shared accounts (queue, leg 12)
+    needs: [press-11]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.routes == '' }}
+    runs-on: ubuntu-latest
+    # Up to GitHub's 360-minute job limit: the queue ahead may hold several runs; a single holder takes at most 60 (sharedAccountLockJobsAreShort.test.ts; prod-audit was the 180-minute one until Q889).
+    timeout-minutes: 350 # waiter, leg 12
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/workflows
+            scripts/e2e/wait-shared-accounts.mjs
+          sparse-checkout-cone-mode: false
+      - name: Wait until joining the shared-accounts lock bumps no waiting job
+        run: node scripts/e2e/wait-shared-accounts.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  press-12:
+    name: Press every control (release leg 12, shards 23 and 24, 375, prod)
+    needs: [wait-12]
+    if: ${{ !cancelled() && needs.wait-12.result == 'success' }}
+    runs-on: ubuntu-latest
+    # Same shape as press-1 (see there): own snapshot, two shards, own restore.
+    timeout-minutes: 57 # press leg 12
+    concurrency:
+      group: prod-lifecycle-shared-accounts
+      cancel-in-progress: false
+    env:
+      BASE: http://127.0.0.1:4173
+      WIDTH: "375"
+      ROUTES: ${{ github.event.inputs.routes }}
+      PERSONAS: ${{ github.event.inputs.personas || 'anon,customer,helper,admin,incomplete' }}
+      RUN_BASE: ${{ github.run_id }}
+      # Backstop: the claim queue starts at a different row each run (rotatedRowOrder).
+      PRESS_ROTATE: ${{ github.run_number }}
+      # This leg's "before" of every shared account (Q272/Q325): taken before
+      # its first shard; the only thing its restore reads.
+      SNAPSHOT_IN: test-results/press-snapshot-leg-12.json
+      # Q128: each shard stops itself inside the wave and reports (or hands on)
+      # the rows it did not reach, instead of being cancelled with no report.
+      TIME_BUDGET_MIN: "45" # leg 12
+      PLAYWRIGHT_POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+      PLAYWRIGHT_POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+      PLAYWRIGHT_HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+      PLAYWRIGHT_HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
+      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
+      # The restore signs in as every persona the presses used, so the job
+      # carries every persona's credentials (src/test/pressCleanupPersonas.test.ts).
+      PLAYWRIGHT_INCOMPLETE_EMAIL: ${{ secrets.PLAYWRIGHT_INCOMPLETE_EMAIL }} # swept persona, leg 12
+      PLAYWRIGHT_INCOMPLETE_PASSWORD: ${{ secrets.PLAYWRIGHT_INCOMPLETE_PASSWORD }} # swept persona, leg 12
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Drop the Google Chrome apt source
+        # See e2e-happy-path.yml — dl.google.com's index breaks apt-get update.
+        run: sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
+
+      - name: Install Playwright Chromium browser
+        run: bash scripts/ci/playwright-install.sh chromium
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@d239d1052f6f024a8d746d7e5aeddead63b9cb53 # v3.1.0
+        with:
+          version: latest
+
+      - name: Write .env (service-role key for session minting; never printed)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_PUBLISHABLE_KEY=%s\n' "$VITE_SUPABASE_URL" "$VITE_SUPABASE_PUBLISHABLE_KEY" > .env
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): personas that cannot be minted go UNCOVERED,
+            # and a run that did not press them is not a green run.
+            echo "::error title=No SUPABASE_ACCESS_TOKEN::accounts without a PLAYWRIGHT_*_PASSWORD secret cannot be minted and would be UNCOVERED"
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=service_role key not returned::the CLI listed no service_role key; magic-link minting is off, so personas would be UNCOVERED"
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$KEY" >> .env
+          echo ".env written ($(wc -l < .env) lines)"
+
+      # Real backend, LOCAL frontend: the shared action every frontend suite
+      # uses (src/test/noTestTrafficOnVercel.test.ts), same build as before.
+      - name: Build and serve this commit locally (prod VITE_* env)
+        uses: ./.github/actions/local-preview
+        with:
+          supabase-publishable-key: ${{ env.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      # #1582: the rows earlier legs claimed, so these shards take the rest.
+      # Missing (an earlier leg died before uploading) = those rows are pressed
+      # again, never skipped.
+      - name: Fetch the row queue the earlier legs claimed (leg 12)
+        id: queue_in
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          pattern: press-queue-leg-*
+          merge-multiple: true
+          path: test-results/press-queue-in
+      - name: Unpack the row queue (leg 12)
+        env:
+          QUEUE_IN: ${{ steps.queue_in.outcome }}
+        run: |
+          set -euo pipefail
+          if [ "$QUEUE_IN" != "success" ]; then echo "::warning::leg 12: no row queue from the earlier legs ($QUEUE_IN); their rows are pressed again"; fi
+          mkdir -p test-results
+          for t in test-results/press-queue-in/press-queue-leg-*.tar; do
+            if [ -f "$t" ]; then tar -C test-results -xf "$t"; fi
+          done
+          echo "rows already claimed: $(find test-results/press-queue -mindepth 2 -maxdepth 2 -type d 2>/dev/null | wc -l)"
+
+      - name: Snapshot the shared accounts (leg 12, before its shards)
+        id: snapshot
+        # Records the clean-up window's start too: everything created after
+        # this moment is this leg's own, whichever shard made it.
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          echo "PRESS_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV" # leg 12
+          SNAPSHOT_OUT="$SNAPSHOT_IN" node scripts/audit/press-every-control.mjs
+
+      - name: Press every control (leg 12, shards 23 and 24)
+        timeout-minutes: 50
+        if: ${{ !cancelled() && steps.snapshot.outcome == 'success' }}
+        # #1582: shards claim rows from one queue; an earlier leg hands the rows
+        # it could not reach to the next leg instead of reporting them.
+        env:
+          PRESS_LAST_WAVE: "0"
+        run: bash scripts/audit/press-wave.sh 23 24
+
+      # Whatever a shard created and could not remove itself (a shard that
+      # stopped mid-press) is swept here, on every outcome, and THIS is the
+      # leg's restore (Q272): profiles and the weekly availability grid go back
+      # to the leg's snapshot (Q325). Same RLS-scoped clean-up the script runs
+      # at each shard's end.
+      - name: Restore the shared accounts and sweep what leg 12 created
+        id: restore
+        if: always()
+        env:
+          OUT: test-results/press-every-control-cleanup/leg-12
+        run: |
+          set -euo pipefail
+          if [ ! -f "$SNAPSHOT_IN" ]; then
+            echo "::error title=press restore::no leg snapshot ($SNAPSHOT_IN); nothing to restore from"
+            exit 1
+          fi
+          mkdir -p "$OUT"
+          # The snapshot step wrote PRESS_STARTED_AT before any shard began.
+          # If it never ran there is no snapshot either, and the line above failed.
+          echo "leg 12: CLEANUP_SINCE=$PRESS_STARTED_AT"
+          CLEANUP_SINCE="$PRESS_STARTED_AT" node scripts/audit/press-every-control.mjs
+
+      # The poster's own teardown CANNOT remove a fixture job it had to cancel:
+      # `cancelled` is terminal in enforce_job_status_transition (never a SOURCE
+      # in the allowed matrix) and the DELETE policy requires `status = 'open'`.
+      # 26 such rows had accumulated by 2026-09-19, one per shard per night.
+      # This is the service-role pass that can remove them, scoped to the
+      # "PRESS DO NOT ACCEPT" title marker + the shared test accounts +
+      # is_seed=true, with a 50-row cap (scripts/e2e/prod-audit-sweeper.mjs).
+      - name: Remove the cancelled fixture jobs, then check every proof-photo reference resolves
+        id: residue
+        if: always()
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): this step also runs the proof-photo reference
+            # CHECK; skipping it green meant the check silently never ran.
+            echo "::error title=press residue NOT swept::no SUPABASE_ACCESS_TOKEN, so no service-role key; the cancelled fixture jobs stay on prod and the proof-photo check did not run."
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=press residue NOT swept::the CLI listed no service_role key; the proof-photo check did not run."
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          # Exit 1 = a real problem (over the cap, or a delete failed): red, loudly.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/e2e/prod-audit-sweeper.mjs
+          # CLASS CHECK for the 400 POST /object/sign/proof-photos/… stream this
+          # workflow's own run 35768341847 produced: a jobs row naming an object
+          # storage does not have. READ-ONLY, and it belongs here because this is
+          # the workflow that surfaces it — it presses the screens that sign those
+          # paths. Exit 1 = a dangling reference; the nightly-red job below files
+          # it. Same $KEY, same masked shell, shredded in the next step.
+          # --repair-seed-before (#1582, Q389(a)): clears the residue of the
+          # teardown bug a8d75d3b3 fixed, on is_seed jobs made before that fix
+          # ONLY; a real job, or a seed job made since, still fails here.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/proof-photo-reference-check.mjs --repair-seed-before 2026-09-25T05:42:00Z # leg 12
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
+
+      - name: Shred the key
+        if: always()
+        run: rm -f .env
+
+      # upload-artifact drops empty directories and a claimed row IS an empty
+      # directory (claimRow's mkdir), so the queue travels as a tar.
+      - name: Pack the row queue for the next leg (leg 12)
+        if: always()
+        run: |
+          mkdir -p test-results/press-queue
+          tar -C test-results -cf test-results/press-queue-leg-12.tar press-queue
+      - name: Upload the row queue (leg 12)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-queue-leg-12
+          path: test-results/press-queue-leg-12.tar
+          if-no-files-found: ignore
+          retention-days: 2 # a full dispatch can outlast a day while it waits its turn
+
+      # Plain on purpose, for the lock-free summary job: numbers per route and
+      # request counts by endpoint, never a control's label (SEC-01).
+      - name: Upload the counts the summary job judges (leg 12)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-counts-leg-12
+          path: |
+            test-results/press-every-control/shard-*/coverage-counts.md
+            request-budget/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Keep coverage reports, screenshots, snapshot and clean-up log (leg 12)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: press-every-control-leg-12
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/press-every-control/
+            test-results/press-every-control-cleanup/
+            test-results/press-snapshot-leg-12.json
+          retention-days: 14
+
+  wait-13:
+    # Queues for leg 13 only after leg 12 has let go of the lock, so other
+    # prod suites can take it between legs (YIELDS_BETWEEN_LEGS in
+    # scripts/e2e/wait-shared-accounts.mjs). Runs whatever leg 12's result:
+    # a red leg must not leave these shards unpressed.
+    name: Wait for the shared accounts (queue, leg 13)
+    needs: [press-12]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.routes == '' }}
+    runs-on: ubuntu-latest
+    # Up to GitHub's 360-minute job limit: the queue ahead may hold several runs; a single holder takes at most 60 (sharedAccountLockJobsAreShort.test.ts; prod-audit was the 180-minute one until Q889).
+    timeout-minutes: 350 # waiter, leg 13
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/workflows
+            scripts/e2e/wait-shared-accounts.mjs
+          sparse-checkout-cone-mode: false
+      - name: Wait until joining the shared-accounts lock bumps no waiting job
+        run: node scripts/e2e/wait-shared-accounts.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  press-13:
+    name: Press every control (release leg 13, shards 25 and 26, 375, prod)
+    needs: [wait-13]
+    if: ${{ !cancelled() && needs.wait-13.result == 'success' }}
+    runs-on: ubuntu-latest
+    # Same shape as press-1 (see there): own snapshot, two shards, own restore.
+    timeout-minutes: 57 # press leg 13
+    concurrency:
+      group: prod-lifecycle-shared-accounts
+      cancel-in-progress: false
+    env:
+      BASE: http://127.0.0.1:4173
+      WIDTH: "375"
+      ROUTES: ${{ github.event.inputs.routes }}
+      PERSONAS: ${{ github.event.inputs.personas || 'anon,customer,helper,admin,incomplete' }}
+      RUN_BASE: ${{ github.run_id }}
+      # Backstop: the claim queue starts at a different row each run (rotatedRowOrder).
+      PRESS_ROTATE: ${{ github.run_number }}
+      # This leg's "before" of every shared account (Q272/Q325): taken before
+      # its first shard; the only thing its restore reads.
+      SNAPSHOT_IN: test-results/press-snapshot-leg-13.json
+      # Q128: each shard stops itself inside the wave and reports (or hands on)
+      # the rows it did not reach, instead of being cancelled with no report.
+      TIME_BUDGET_MIN: "45" # leg 13
+      PLAYWRIGHT_POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+      PLAYWRIGHT_POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+      PLAYWRIGHT_HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+      PLAYWRIGHT_HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
+      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
+      # The restore signs in as every persona the presses used, so the job
+      # carries every persona's credentials (src/test/pressCleanupPersonas.test.ts).
+      PLAYWRIGHT_INCOMPLETE_EMAIL: ${{ secrets.PLAYWRIGHT_INCOMPLETE_EMAIL }} # swept persona, leg 13
+      PLAYWRIGHT_INCOMPLETE_PASSWORD: ${{ secrets.PLAYWRIGHT_INCOMPLETE_PASSWORD }} # swept persona, leg 13
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Drop the Google Chrome apt source
+        # See e2e-happy-path.yml — dl.google.com's index breaks apt-get update.
+        run: sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
+
+      - name: Install Playwright Chromium browser
+        run: bash scripts/ci/playwright-install.sh chromium
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@d239d1052f6f024a8d746d7e5aeddead63b9cb53 # v3.1.0
+        with:
+          version: latest
+
+      - name: Write .env (service-role key for session minting; never printed)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_PUBLISHABLE_KEY=%s\n' "$VITE_SUPABASE_URL" "$VITE_SUPABASE_PUBLISHABLE_KEY" > .env
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): personas that cannot be minted go UNCOVERED,
+            # and a run that did not press them is not a green run.
+            echo "::error title=No SUPABASE_ACCESS_TOKEN::accounts without a PLAYWRIGHT_*_PASSWORD secret cannot be minted and would be UNCOVERED"
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=service_role key not returned::the CLI listed no service_role key; magic-link minting is off, so personas would be UNCOVERED"
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$KEY" >> .env
+          echo ".env written ($(wc -l < .env) lines)"
+
+      # Real backend, LOCAL frontend: the shared action every frontend suite
+      # uses (src/test/noTestTrafficOnVercel.test.ts), same build as before.
+      - name: Build and serve this commit locally (prod VITE_* env)
+        uses: ./.github/actions/local-preview
+        with:
+          supabase-publishable-key: ${{ env.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      # #1582: the rows earlier legs claimed, so these shards take the rest.
+      # Missing (an earlier leg died before uploading) = those rows are pressed
+      # again, never skipped.
+      - name: Fetch the row queue the earlier legs claimed (leg 13)
+        id: queue_in
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          pattern: press-queue-leg-*
+          merge-multiple: true
+          path: test-results/press-queue-in
+      - name: Unpack the row queue (leg 13)
+        env:
+          QUEUE_IN: ${{ steps.queue_in.outcome }}
+        run: |
+          set -euo pipefail
+          if [ "$QUEUE_IN" != "success" ]; then echo "::warning::leg 13: no row queue from the earlier legs ($QUEUE_IN); their rows are pressed again"; fi
+          mkdir -p test-results
+          for t in test-results/press-queue-in/press-queue-leg-*.tar; do
+            if [ -f "$t" ]; then tar -C test-results -xf "$t"; fi
+          done
+          echo "rows already claimed: $(find test-results/press-queue -mindepth 2 -maxdepth 2 -type d 2>/dev/null | wc -l)"
+
+      - name: Snapshot the shared accounts (leg 13, before its shards)
+        id: snapshot
+        # Records the clean-up window's start too: everything created after
+        # this moment is this leg's own, whichever shard made it.
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          echo "PRESS_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV" # leg 13
+          SNAPSHOT_OUT="$SNAPSHOT_IN" node scripts/audit/press-every-control.mjs
+
+      - name: Press every control (leg 13, shards 25 and 26)
+        timeout-minutes: 50
+        if: ${{ !cancelled() && steps.snapshot.outcome == 'success' }}
+        # #1582: shards claim rows from one queue; an earlier leg hands the rows
+        # it could not reach to the next leg instead of reporting them.
+        env:
+          PRESS_LAST_WAVE: "0"
+        run: bash scripts/audit/press-wave.sh 25 26
+
+      # Whatever a shard created and could not remove itself (a shard that
+      # stopped mid-press) is swept here, on every outcome, and THIS is the
+      # leg's restore (Q272): profiles and the weekly availability grid go back
+      # to the leg's snapshot (Q325). Same RLS-scoped clean-up the script runs
+      # at each shard's end.
+      - name: Restore the shared accounts and sweep what leg 13 created
+        id: restore
+        if: always()
+        env:
+          OUT: test-results/press-every-control-cleanup/leg-13
+        run: |
+          set -euo pipefail
+          if [ ! -f "$SNAPSHOT_IN" ]; then
+            echo "::error title=press restore::no leg snapshot ($SNAPSHOT_IN); nothing to restore from"
+            exit 1
+          fi
+          mkdir -p "$OUT"
+          # The snapshot step wrote PRESS_STARTED_AT before any shard began.
+          # If it never ran there is no snapshot either, and the line above failed.
+          echo "leg 13: CLEANUP_SINCE=$PRESS_STARTED_AT"
+          CLEANUP_SINCE="$PRESS_STARTED_AT" node scripts/audit/press-every-control.mjs
+
+      # The poster's own teardown CANNOT remove a fixture job it had to cancel:
+      # `cancelled` is terminal in enforce_job_status_transition (never a SOURCE
+      # in the allowed matrix) and the DELETE policy requires `status = 'open'`.
+      # 26 such rows had accumulated by 2026-09-19, one per shard per night.
+      # This is the service-role pass that can remove them, scoped to the
+      # "PRESS DO NOT ACCEPT" title marker + the shared test accounts +
+      # is_seed=true, with a 50-row cap (scripts/e2e/prod-audit-sweeper.mjs).
+      - name: Remove the cancelled fixture jobs, then check every proof-photo reference resolves
+        id: residue
+        if: always()
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): this step also runs the proof-photo reference
+            # CHECK; skipping it green meant the check silently never ran.
+            echo "::error title=press residue NOT swept::no SUPABASE_ACCESS_TOKEN, so no service-role key; the cancelled fixture jobs stay on prod and the proof-photo check did not run."
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=press residue NOT swept::the CLI listed no service_role key; the proof-photo check did not run."
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          # Exit 1 = a real problem (over the cap, or a delete failed): red, loudly.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/e2e/prod-audit-sweeper.mjs
+          # CLASS CHECK for the 400 POST /object/sign/proof-photos/… stream this
+          # workflow's own run 35768341847 produced: a jobs row naming an object
+          # storage does not have. READ-ONLY, and it belongs here because this is
+          # the workflow that surfaces it — it presses the screens that sign those
+          # paths. Exit 1 = a dangling reference; the nightly-red job below files
+          # it. Same $KEY, same masked shell, shredded in the next step.
+          # --repair-seed-before (#1582, Q389(a)): clears the residue of the
+          # teardown bug a8d75d3b3 fixed, on is_seed jobs made before that fix
+          # ONLY; a real job, or a seed job made since, still fails here.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/proof-photo-reference-check.mjs --repair-seed-before 2026-09-25T05:42:00Z # leg 13
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
+
+      - name: Shred the key
+        if: always()
+        run: rm -f .env
+
+      # upload-artifact drops empty directories and a claimed row IS an empty
+      # directory (claimRow's mkdir), so the queue travels as a tar.
+      - name: Pack the row queue for the next leg (leg 13)
+        if: always()
+        run: |
+          mkdir -p test-results/press-queue
+          tar -C test-results -cf test-results/press-queue-leg-13.tar press-queue
+      - name: Upload the row queue (leg 13)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-queue-leg-13
+          path: test-results/press-queue-leg-13.tar
+          if-no-files-found: ignore
+          retention-days: 2 # a full dispatch can outlast a day while it waits its turn
+
+      # Plain on purpose, for the lock-free summary job: numbers per route and
+      # request counts by endpoint, never a control's label (SEC-01).
+      - name: Upload the counts the summary job judges (leg 13)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-counts-leg-13
+          path: |
+            test-results/press-every-control/shard-*/coverage-counts.md
+            request-budget/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Keep coverage reports, screenshots, snapshot and clean-up log (leg 13)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: press-every-control-leg-13
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/press-every-control/
+            test-results/press-every-control-cleanup/
+            test-results/press-snapshot-leg-13.json
+          retention-days: 14
+
+  wait-14:
+    # Queues for leg 14 only after leg 13 has let go of the lock, so other
+    # prod suites can take it between legs (YIELDS_BETWEEN_LEGS in
+    # scripts/e2e/wait-shared-accounts.mjs). Runs whatever leg 13's result:
+    # a red leg must not leave these shards unpressed.
+    name: Wait for the shared accounts (queue, leg 14)
+    needs: [press-13]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.routes == '' }}
+    runs-on: ubuntu-latest
+    # Up to GitHub's 360-minute job limit: the queue ahead may hold several runs; a single holder takes at most 60 (sharedAccountLockJobsAreShort.test.ts; prod-audit was the 180-minute one until Q889).
+    timeout-minutes: 350 # waiter, leg 14
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/workflows
+            scripts/e2e/wait-shared-accounts.mjs
+          sparse-checkout-cone-mode: false
+      - name: Wait until joining the shared-accounts lock bumps no waiting job
+        run: node scripts/e2e/wait-shared-accounts.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  press-14:
+    name: Press every control (release leg 14, shards 27 and 28, 375, prod)
+    needs: [wait-14]
+    if: ${{ !cancelled() && needs.wait-14.result == 'success' }}
+    runs-on: ubuntu-latest
+    # Same shape as press-1 (see there): own snapshot, two shards, own restore.
+    timeout-minutes: 57 # press leg 14
+    concurrency:
+      group: prod-lifecycle-shared-accounts
+      cancel-in-progress: false
+    env:
+      BASE: http://127.0.0.1:4173
+      WIDTH: "375"
+      ROUTES: ${{ github.event.inputs.routes }}
+      PERSONAS: ${{ github.event.inputs.personas || 'anon,customer,helper,admin,incomplete' }}
+      RUN_BASE: ${{ github.run_id }}
+      # Backstop: the claim queue starts at a different row each run (rotatedRowOrder).
+      PRESS_ROTATE: ${{ github.run_number }}
+      # This leg's "before" of every shared account (Q272/Q325): taken before
+      # its first shard; the only thing its restore reads.
+      SNAPSHOT_IN: test-results/press-snapshot-leg-14.json
+      # Q128: each shard stops itself inside the wave and reports (or hands on)
+      # the rows it did not reach, instead of being cancelled with no report.
+      TIME_BUDGET_MIN: "45" # leg 14
+      PLAYWRIGHT_POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+      PLAYWRIGHT_POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+      PLAYWRIGHT_HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+      PLAYWRIGHT_HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
+      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
+      # The restore signs in as every persona the presses used, so the job
+      # carries every persona's credentials (src/test/pressCleanupPersonas.test.ts).
+      PLAYWRIGHT_INCOMPLETE_EMAIL: ${{ secrets.PLAYWRIGHT_INCOMPLETE_EMAIL }} # swept persona, leg 14
+      PLAYWRIGHT_INCOMPLETE_PASSWORD: ${{ secrets.PLAYWRIGHT_INCOMPLETE_PASSWORD }} # swept persona, leg 14
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Drop the Google Chrome apt source
+        # See e2e-happy-path.yml — dl.google.com's index breaks apt-get update.
+        run: sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
+
+      - name: Install Playwright Chromium browser
+        run: bash scripts/ci/playwright-install.sh chromium
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@d239d1052f6f024a8d746d7e5aeddead63b9cb53 # v3.1.0
+        with:
+          version: latest
+
+      - name: Write .env (service-role key for session minting; never printed)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_PUBLISHABLE_KEY=%s\n' "$VITE_SUPABASE_URL" "$VITE_SUPABASE_PUBLISHABLE_KEY" > .env
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): personas that cannot be minted go UNCOVERED,
+            # and a run that did not press them is not a green run.
+            echo "::error title=No SUPABASE_ACCESS_TOKEN::accounts without a PLAYWRIGHT_*_PASSWORD secret cannot be minted and would be UNCOVERED"
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=service_role key not returned::the CLI listed no service_role key; magic-link minting is off, so personas would be UNCOVERED"
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$KEY" >> .env
+          echo ".env written ($(wc -l < .env) lines)"
+
+      # Real backend, LOCAL frontend: the shared action every frontend suite
+      # uses (src/test/noTestTrafficOnVercel.test.ts), same build as before.
+      - name: Build and serve this commit locally (prod VITE_* env)
+        uses: ./.github/actions/local-preview
+        with:
+          supabase-publishable-key: ${{ env.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      # #1582: the rows earlier legs claimed, so these shards take the rest.
+      # Missing (an earlier leg died before uploading) = those rows are pressed
+      # again, never skipped.
+      - name: Fetch the row queue the earlier legs claimed (leg 14)
+        id: queue_in
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          pattern: press-queue-leg-*
+          merge-multiple: true
+          path: test-results/press-queue-in
+      - name: Unpack the row queue (leg 14)
+        env:
+          QUEUE_IN: ${{ steps.queue_in.outcome }}
+        run: |
+          set -euo pipefail
+          if [ "$QUEUE_IN" != "success" ]; then echo "::warning::leg 14: no row queue from the earlier legs ($QUEUE_IN); their rows are pressed again"; fi
+          mkdir -p test-results
+          for t in test-results/press-queue-in/press-queue-leg-*.tar; do
+            if [ -f "$t" ]; then tar -C test-results -xf "$t"; fi
+          done
+          echo "rows already claimed: $(find test-results/press-queue -mindepth 2 -maxdepth 2 -type d 2>/dev/null | wc -l)"
+
+      - name: Snapshot the shared accounts (leg 14, before its shards)
+        id: snapshot
+        # Records the clean-up window's start too: everything created after
+        # this moment is this leg's own, whichever shard made it.
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          echo "PRESS_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV" # leg 14
+          SNAPSHOT_OUT="$SNAPSHOT_IN" node scripts/audit/press-every-control.mjs
+
+      - name: Press every control (leg 14, shards 27 and 28)
+        timeout-minutes: 50
+        if: ${{ !cancelled() && steps.snapshot.outcome == 'success' }}
+        # #1582: shards claim rows from one queue; an earlier leg hands the rows
+        # it could not reach to the next leg instead of reporting them.
+        env:
+          PRESS_LAST_WAVE: "0"
+        run: bash scripts/audit/press-wave.sh 27 28
+
+      # Whatever a shard created and could not remove itself (a shard that
+      # stopped mid-press) is swept here, on every outcome, and THIS is the
+      # leg's restore (Q272): profiles and the weekly availability grid go back
+      # to the leg's snapshot (Q325). Same RLS-scoped clean-up the script runs
+      # at each shard's end.
+      - name: Restore the shared accounts and sweep what leg 14 created
+        id: restore
+        if: always()
+        env:
+          OUT: test-results/press-every-control-cleanup/leg-14
+        run: |
+          set -euo pipefail
+          if [ ! -f "$SNAPSHOT_IN" ]; then
+            echo "::error title=press restore::no leg snapshot ($SNAPSHOT_IN); nothing to restore from"
+            exit 1
+          fi
+          mkdir -p "$OUT"
+          # The snapshot step wrote PRESS_STARTED_AT before any shard began.
+          # If it never ran there is no snapshot either, and the line above failed.
+          echo "leg 14: CLEANUP_SINCE=$PRESS_STARTED_AT"
+          CLEANUP_SINCE="$PRESS_STARTED_AT" node scripts/audit/press-every-control.mjs
+
+      # The poster's own teardown CANNOT remove a fixture job it had to cancel:
+      # `cancelled` is terminal in enforce_job_status_transition (never a SOURCE
+      # in the allowed matrix) and the DELETE policy requires `status = 'open'`.
+      # 26 such rows had accumulated by 2026-09-19, one per shard per night.
+      # This is the service-role pass that can remove them, scoped to the
+      # "PRESS DO NOT ACCEPT" title marker + the shared test accounts +
+      # is_seed=true, with a 50-row cap (scripts/e2e/prod-audit-sweeper.mjs).
+      - name: Remove the cancelled fixture jobs, then check every proof-photo reference resolves
+        id: residue
+        if: always()
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): this step also runs the proof-photo reference
+            # CHECK; skipping it green meant the check silently never ran.
+            echo "::error title=press residue NOT swept::no SUPABASE_ACCESS_TOKEN, so no service-role key; the cancelled fixture jobs stay on prod and the proof-photo check did not run."
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=press residue NOT swept::the CLI listed no service_role key; the proof-photo check did not run."
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          # Exit 1 = a real problem (over the cap, or a delete failed): red, loudly.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/e2e/prod-audit-sweeper.mjs
+          # CLASS CHECK for the 400 POST /object/sign/proof-photos/… stream this
+          # workflow's own run 35768341847 produced: a jobs row naming an object
+          # storage does not have. READ-ONLY, and it belongs here because this is
+          # the workflow that surfaces it — it presses the screens that sign those
+          # paths. Exit 1 = a dangling reference; the nightly-red job below files
+          # it. Same $KEY, same masked shell, shredded in the next step.
+          # --repair-seed-before (#1582, Q389(a)): clears the residue of the
+          # teardown bug a8d75d3b3 fixed, on is_seed jobs made before that fix
+          # ONLY; a real job, or a seed job made since, still fails here.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/proof-photo-reference-check.mjs --repair-seed-before 2026-09-25T05:42:00Z # leg 14
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
+
+      - name: Shred the key
+        if: always()
+        run: rm -f .env
+
+      # upload-artifact drops empty directories and a claimed row IS an empty
+      # directory (claimRow's mkdir), so the queue travels as a tar.
+      - name: Pack the row queue for the next leg (leg 14)
+        if: always()
+        run: |
+          mkdir -p test-results/press-queue
+          tar -C test-results -cf test-results/press-queue-leg-14.tar press-queue
+      - name: Upload the row queue (leg 14)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-queue-leg-14
+          path: test-results/press-queue-leg-14.tar
+          if-no-files-found: ignore
+          retention-days: 2 # a full dispatch can outlast a day while it waits its turn
+
+      # Plain on purpose, for the lock-free summary job: numbers per route and
+      # request counts by endpoint, never a control's label (SEC-01).
+      - name: Upload the counts the summary job judges (leg 14)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-counts-leg-14
+          path: |
+            test-results/press-every-control/shard-*/coverage-counts.md
+            request-budget/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Keep coverage reports, screenshots, snapshot and clean-up log (leg 14)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: press-every-control-leg-14
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/press-every-control/
+            test-results/press-every-control-cleanup/
+            test-results/press-snapshot-leg-14.json
+          retention-days: 14
+
+  wait-15:
+    # Queues for leg 15 only after leg 14 has let go of the lock, so other
+    # prod suites can take it between legs (YIELDS_BETWEEN_LEGS in
+    # scripts/e2e/wait-shared-accounts.mjs). Runs whatever leg 14's result:
+    # a red leg must not leave these shards unpressed.
+    name: Wait for the shared accounts (queue, leg 15)
+    needs: [press-14]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.routes == '' }}
+    runs-on: ubuntu-latest
+    # Up to GitHub's 360-minute job limit: the queue ahead may hold several runs; a single holder takes at most 60 (sharedAccountLockJobsAreShort.test.ts; prod-audit was the 180-minute one until Q889).
+    timeout-minutes: 350 # waiter, leg 15
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/workflows
+            scripts/e2e/wait-shared-accounts.mjs
+          sparse-checkout-cone-mode: false
+      - name: Wait until joining the shared-accounts lock bumps no waiting job
+        run: node scripts/e2e/wait-shared-accounts.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  press-15:
+    name: Press every control (release leg 15, shards 29 and 30, 375, prod)
+    needs: [wait-15]
+    if: ${{ !cancelled() && needs.wait-15.result == 'success' }}
+    runs-on: ubuntu-latest
+    # Same shape as press-1 (see there): own snapshot, two shards, own restore.
+    timeout-minutes: 57 # press leg 15
+    concurrency:
+      group: prod-lifecycle-shared-accounts
+      cancel-in-progress: false
+    env:
+      BASE: http://127.0.0.1:4173
+      WIDTH: "375"
+      ROUTES: ${{ github.event.inputs.routes }}
+      PERSONAS: ${{ github.event.inputs.personas || 'anon,customer,helper,admin,incomplete' }}
+      RUN_BASE: ${{ github.run_id }}
+      # Backstop: the claim queue starts at a different row each run (rotatedRowOrder).
+      PRESS_ROTATE: ${{ github.run_number }}
+      # This leg's "before" of every shared account (Q272/Q325): taken before
+      # its first shard; the only thing its restore reads.
+      SNAPSHOT_IN: test-results/press-snapshot-leg-15.json
+      # Q128: each shard stops itself inside the wave and reports (or hands on)
+      # the rows it did not reach, instead of being cancelled with no report.
+      TIME_BUDGET_MIN: "45" # leg 15
+      PLAYWRIGHT_POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+      PLAYWRIGHT_POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+      PLAYWRIGHT_HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+      PLAYWRIGHT_HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
+      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
+      # The restore signs in as every persona the presses used, so the job
+      # carries every persona's credentials (src/test/pressCleanupPersonas.test.ts).
+      PLAYWRIGHT_INCOMPLETE_EMAIL: ${{ secrets.PLAYWRIGHT_INCOMPLETE_EMAIL }} # swept persona, leg 15
+      PLAYWRIGHT_INCOMPLETE_PASSWORD: ${{ secrets.PLAYWRIGHT_INCOMPLETE_PASSWORD }} # swept persona, leg 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Drop the Google Chrome apt source
+        # See e2e-happy-path.yml — dl.google.com's index breaks apt-get update.
+        run: sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
+
+      - name: Install Playwright Chromium browser
+        run: bash scripts/ci/playwright-install.sh chromium
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@d239d1052f6f024a8d746d7e5aeddead63b9cb53 # v3.1.0
+        with:
+          version: latest
+
+      - name: Write .env (service-role key for session minting; never printed)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_PUBLISHABLE_KEY=%s\n' "$VITE_SUPABASE_URL" "$VITE_SUPABASE_PUBLISHABLE_KEY" > .env
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): personas that cannot be minted go UNCOVERED,
+            # and a run that did not press them is not a green run.
+            echo "::error title=No SUPABASE_ACCESS_TOKEN::accounts without a PLAYWRIGHT_*_PASSWORD secret cannot be minted and would be UNCOVERED"
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=service_role key not returned::the CLI listed no service_role key; magic-link minting is off, so personas would be UNCOVERED"
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$KEY" >> .env
+          echo ".env written ($(wc -l < .env) lines)"
+
+      # Real backend, LOCAL frontend: the shared action every frontend suite
+      # uses (src/test/noTestTrafficOnVercel.test.ts), same build as before.
+      - name: Build and serve this commit locally (prod VITE_* env)
+        uses: ./.github/actions/local-preview
+        with:
+          supabase-publishable-key: ${{ env.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      # #1582: the rows earlier legs claimed, so these shards take the rest.
+      # Missing (an earlier leg died before uploading) = those rows are pressed
+      # again, never skipped.
+      - name: Fetch the row queue the earlier legs claimed (leg 15)
+        id: queue_in
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          pattern: press-queue-leg-*
+          merge-multiple: true
+          path: test-results/press-queue-in
+      - name: Unpack the row queue (leg 15)
+        env:
+          QUEUE_IN: ${{ steps.queue_in.outcome }}
+        run: |
+          set -euo pipefail
+          if [ "$QUEUE_IN" != "success" ]; then echo "::warning::leg 15: no row queue from the earlier legs ($QUEUE_IN); their rows are pressed again"; fi
+          mkdir -p test-results
+          for t in test-results/press-queue-in/press-queue-leg-*.tar; do
+            if [ -f "$t" ]; then tar -C test-results -xf "$t"; fi
+          done
+          echo "rows already claimed: $(find test-results/press-queue -mindepth 2 -maxdepth 2 -type d 2>/dev/null | wc -l)"
+
+      - name: Snapshot the shared accounts (leg 15, before its shards)
+        id: snapshot
+        # Records the clean-up window's start too: everything created after
+        # this moment is this leg's own, whichever shard made it.
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          echo "PRESS_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV" # leg 15
+          SNAPSHOT_OUT="$SNAPSHOT_IN" node scripts/audit/press-every-control.mjs
+
+      - name: Press every control (leg 15, shards 29 and 30)
+        timeout-minutes: 50
+        if: ${{ !cancelled() && steps.snapshot.outcome == 'success' }}
+        # #1582: shards claim rows from one queue; an earlier leg hands the rows
+        # it could not reach to the next leg instead of reporting them.
+        env:
+          PRESS_LAST_WAVE: "0"
+        run: bash scripts/audit/press-wave.sh 29 30
+
+      # Whatever a shard created and could not remove itself (a shard that
+      # stopped mid-press) is swept here, on every outcome, and THIS is the
+      # leg's restore (Q272): profiles and the weekly availability grid go back
+      # to the leg's snapshot (Q325). Same RLS-scoped clean-up the script runs
+      # at each shard's end.
+      - name: Restore the shared accounts and sweep what leg 15 created
+        id: restore
+        if: always()
+        env:
+          OUT: test-results/press-every-control-cleanup/leg-15
+        run: |
+          set -euo pipefail
+          if [ ! -f "$SNAPSHOT_IN" ]; then
+            echo "::error title=press restore::no leg snapshot ($SNAPSHOT_IN); nothing to restore from"
+            exit 1
+          fi
+          mkdir -p "$OUT"
+          # The snapshot step wrote PRESS_STARTED_AT before any shard began.
+          # If it never ran there is no snapshot either, and the line above failed.
+          echo "leg 15: CLEANUP_SINCE=$PRESS_STARTED_AT"
+          CLEANUP_SINCE="$PRESS_STARTED_AT" node scripts/audit/press-every-control.mjs
+
+      # The poster's own teardown CANNOT remove a fixture job it had to cancel:
+      # `cancelled` is terminal in enforce_job_status_transition (never a SOURCE
+      # in the allowed matrix) and the DELETE policy requires `status = 'open'`.
+      # 26 such rows had accumulated by 2026-09-19, one per shard per night.
+      # This is the service-role pass that can remove them, scoped to the
+      # "PRESS DO NOT ACCEPT" title marker + the shared test accounts +
+      # is_seed=true, with a 50-row cap (scripts/e2e/prod-audit-sweeper.mjs).
+      - name: Remove the cancelled fixture jobs, then check every proof-photo reference resolves
+        id: residue
+        if: always()
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): this step also runs the proof-photo reference
+            # CHECK; skipping it green meant the check silently never ran.
+            echo "::error title=press residue NOT swept::no SUPABASE_ACCESS_TOKEN, so no service-role key; the cancelled fixture jobs stay on prod and the proof-photo check did not run."
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=press residue NOT swept::the CLI listed no service_role key; the proof-photo check did not run."
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          # Exit 1 = a real problem (over the cap, or a delete failed): red, loudly.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/e2e/prod-audit-sweeper.mjs
+          # CLASS CHECK for the 400 POST /object/sign/proof-photos/… stream this
+          # workflow's own run 35768341847 produced: a jobs row naming an object
+          # storage does not have. READ-ONLY, and it belongs here because this is
+          # the workflow that surfaces it — it presses the screens that sign those
+          # paths. Exit 1 = a dangling reference; the nightly-red job below files
+          # it. Same $KEY, same masked shell, shredded in the next step.
+          # --repair-seed-before (#1582, Q389(a)): clears the residue of the
+          # teardown bug a8d75d3b3 fixed, on is_seed jobs made before that fix
+          # ONLY; a real job, or a seed job made since, still fails here.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/proof-photo-reference-check.mjs --repair-seed-before 2026-09-25T05:42:00Z # leg 15
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
+
+      - name: Shred the key
+        if: always()
+        run: rm -f .env
+
+      # upload-artifact drops empty directories and a claimed row IS an empty
+      # directory (claimRow's mkdir), so the queue travels as a tar.
+      - name: Pack the row queue for the next leg (leg 15)
+        if: always()
+        run: |
+          mkdir -p test-results/press-queue
+          tar -C test-results -cf test-results/press-queue-leg-15.tar press-queue
+      - name: Upload the row queue (leg 15)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-queue-leg-15
+          path: test-results/press-queue-leg-15.tar
+          if-no-files-found: ignore
+          retention-days: 2 # a full dispatch can outlast a day while it waits its turn
+
+      # Plain on purpose, for the lock-free summary job: numbers per route and
+      # request counts by endpoint, never a control's label (SEC-01).
+      - name: Upload the counts the summary job judges (leg 15)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-counts-leg-15
+          path: |
+            test-results/press-every-control/shard-*/coverage-counts.md
+            request-budget/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Keep coverage reports, screenshots, snapshot and clean-up log (leg 15)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: press-every-control-leg-15
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/press-every-control/
+            test-results/press-every-control-cleanup/
+            test-results/press-snapshot-leg-15.json
+          retention-days: 14
+
+  wait-16:
+    # Queues for leg 16 only after leg 15 has let go of the lock, so other
+    # prod suites can take it between legs (YIELDS_BETWEEN_LEGS in
+    # scripts/e2e/wait-shared-accounts.mjs). Runs whatever leg 15's result:
+    # a red leg must not leave these shards unpressed.
+    name: Wait for the shared accounts (queue, leg 16)
+    needs: [press-15]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.routes == '' }}
+    runs-on: ubuntu-latest
+    # Up to GitHub's 360-minute job limit: the queue ahead may hold several runs; a single holder takes at most 60 (sharedAccountLockJobsAreShort.test.ts; prod-audit was the 180-minute one until Q889).
+    timeout-minutes: 350 # waiter, leg 16
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/workflows
+            scripts/e2e/wait-shared-accounts.mjs
+          sparse-checkout-cone-mode: false
+      - name: Wait until joining the shared-accounts lock bumps no waiting job
+        run: node scripts/e2e/wait-shared-accounts.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  press-16:
+    name: Press every control (release leg 16, shards 31 and 32, 375, prod)
+    needs: [wait-16]
+    if: ${{ !cancelled() && needs.wait-16.result == 'success' }}
+    runs-on: ubuntu-latest
+    # Same shape as press-1 (see there): own snapshot, two shards, own restore.
+    timeout-minutes: 57 # press leg 16
+    concurrency:
+      group: prod-lifecycle-shared-accounts
+      cancel-in-progress: false
+    env:
+      BASE: http://127.0.0.1:4173
+      WIDTH: "375"
+      ROUTES: ${{ github.event.inputs.routes }}
+      PERSONAS: ${{ github.event.inputs.personas || 'anon,customer,helper,admin,incomplete' }}
+      RUN_BASE: ${{ github.run_id }}
+      # Backstop: the claim queue starts at a different row each run (rotatedRowOrder).
+      PRESS_ROTATE: ${{ github.run_number }}
+      # This leg's "before" of every shared account (Q272/Q325): taken before
+      # its first shard; the only thing its restore reads.
+      SNAPSHOT_IN: test-results/press-snapshot-leg-16.json
+      # Q128: each shard stops itself inside the wave and reports (or hands on)
+      # the rows it did not reach, instead of being cancelled with no report.
+      TIME_BUDGET_MIN: "45" # leg 16
+      PLAYWRIGHT_POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+      PLAYWRIGHT_POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+      PLAYWRIGHT_HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+      PLAYWRIGHT_HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
+      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
+      # The restore signs in as every persona the presses used, so the job
+      # carries every persona's credentials (src/test/pressCleanupPersonas.test.ts).
+      PLAYWRIGHT_INCOMPLETE_EMAIL: ${{ secrets.PLAYWRIGHT_INCOMPLETE_EMAIL }} # swept persona, leg 16
+      PLAYWRIGHT_INCOMPLETE_PASSWORD: ${{ secrets.PLAYWRIGHT_INCOMPLETE_PASSWORD }} # swept persona, leg 16
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Drop the Google Chrome apt source
+        # See e2e-happy-path.yml — dl.google.com's index breaks apt-get update.
+        run: sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
+
+      - name: Install Playwright Chromium browser
+        run: bash scripts/ci/playwright-install.sh chromium
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@d239d1052f6f024a8d746d7e5aeddead63b9cb53 # v3.1.0
+        with:
+          version: latest
+
+      - name: Write .env (service-role key for session minting; never printed)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_PUBLISHABLE_KEY=%s\n' "$VITE_SUPABASE_URL" "$VITE_SUPABASE_PUBLISHABLE_KEY" > .env
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): personas that cannot be minted go UNCOVERED,
+            # and a run that did not press them is not a green run.
+            echo "::error title=No SUPABASE_ACCESS_TOKEN::accounts without a PLAYWRIGHT_*_PASSWORD secret cannot be minted and would be UNCOVERED"
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=service_role key not returned::the CLI listed no service_role key; magic-link minting is off, so personas would be UNCOVERED"
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$KEY" >> .env
+          echo ".env written ($(wc -l < .env) lines)"
+
+      # Real backend, LOCAL frontend: the shared action every frontend suite
+      # uses (src/test/noTestTrafficOnVercel.test.ts), same build as before.
+      - name: Build and serve this commit locally (prod VITE_* env)
+        uses: ./.github/actions/local-preview
+        with:
+          supabase-publishable-key: ${{ env.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      # #1582: the rows earlier legs claimed, so these shards take the rest.
+      # Missing (an earlier leg died before uploading) = those rows are pressed
+      # again, never skipped.
+      - name: Fetch the row queue the earlier legs claimed (leg 16)
+        id: queue_in
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          pattern: press-queue-leg-*
+          merge-multiple: true
+          path: test-results/press-queue-in
+      - name: Unpack the row queue (leg 16)
+        env:
+          QUEUE_IN: ${{ steps.queue_in.outcome }}
+        run: |
+          set -euo pipefail
+          if [ "$QUEUE_IN" != "success" ]; then echo "::warning::leg 16: no row queue from the earlier legs ($QUEUE_IN); their rows are pressed again"; fi
+          mkdir -p test-results
+          for t in test-results/press-queue-in/press-queue-leg-*.tar; do
+            if [ -f "$t" ]; then tar -C test-results -xf "$t"; fi
+          done
+          echo "rows already claimed: $(find test-results/press-queue -mindepth 2 -maxdepth 2 -type d 2>/dev/null | wc -l)"
+
+      - name: Snapshot the shared accounts (leg 16, before its shards)
+        id: snapshot
+        # Records the clean-up window's start too: everything created after
+        # this moment is this leg's own, whichever shard made it.
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          echo "PRESS_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV" # leg 16
+          SNAPSHOT_OUT="$SNAPSHOT_IN" node scripts/audit/press-every-control.mjs
+
+      - name: Press every control (leg 16, shards 31 and 32)
+        timeout-minutes: 50
+        if: ${{ !cancelled() && steps.snapshot.outcome == 'success' }}
+        # #1582: shards claim rows from one queue; an earlier leg hands the rows
+        # it could not reach to the next leg instead of reporting them.
+        env:
+          PRESS_LAST_WAVE: "0"
+        run: bash scripts/audit/press-wave.sh 31 32
+
+      # Whatever a shard created and could not remove itself (a shard that
+      # stopped mid-press) is swept here, on every outcome, and THIS is the
+      # leg's restore (Q272): profiles and the weekly availability grid go back
+      # to the leg's snapshot (Q325). Same RLS-scoped clean-up the script runs
+      # at each shard's end.
+      - name: Restore the shared accounts and sweep what leg 16 created
+        id: restore
+        if: always()
+        env:
+          OUT: test-results/press-every-control-cleanup/leg-16
+        run: |
+          set -euo pipefail
+          if [ ! -f "$SNAPSHOT_IN" ]; then
+            echo "::error title=press restore::no leg snapshot ($SNAPSHOT_IN); nothing to restore from"
+            exit 1
+          fi
+          mkdir -p "$OUT"
+          # The snapshot step wrote PRESS_STARTED_AT before any shard began.
+          # If it never ran there is no snapshot either, and the line above failed.
+          echo "leg 16: CLEANUP_SINCE=$PRESS_STARTED_AT"
+          CLEANUP_SINCE="$PRESS_STARTED_AT" node scripts/audit/press-every-control.mjs
+
+      # The poster's own teardown CANNOT remove a fixture job it had to cancel:
+      # `cancelled` is terminal in enforce_job_status_transition (never a SOURCE
+      # in the allowed matrix) and the DELETE policy requires `status = 'open'`.
+      # 26 such rows had accumulated by 2026-09-19, one per shard per night.
+      # This is the service-role pass that can remove them, scoped to the
+      # "PRESS DO NOT ACCEPT" title marker + the shared test accounts +
+      # is_seed=true, with a 50-row cap (scripts/e2e/prod-audit-sweeper.mjs).
+      - name: Remove the cancelled fixture jobs, then check every proof-photo reference resolves
+        id: residue
+        if: always()
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): this step also runs the proof-photo reference
+            # CHECK; skipping it green meant the check silently never ran.
+            echo "::error title=press residue NOT swept::no SUPABASE_ACCESS_TOKEN, so no service-role key; the cancelled fixture jobs stay on prod and the proof-photo check did not run."
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=press residue NOT swept::the CLI listed no service_role key; the proof-photo check did not run."
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          # Exit 1 = a real problem (over the cap, or a delete failed): red, loudly.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/e2e/prod-audit-sweeper.mjs
+          # CLASS CHECK for the 400 POST /object/sign/proof-photos/… stream this
+          # workflow's own run 35768341847 produced: a jobs row naming an object
+          # storage does not have. READ-ONLY, and it belongs here because this is
+          # the workflow that surfaces it — it presses the screens that sign those
+          # paths. Exit 1 = a dangling reference; the nightly-red job below files
+          # it. Same $KEY, same masked shell, shredded in the next step.
+          # --repair-seed-before (#1582, Q389(a)): clears the residue of the
+          # teardown bug a8d75d3b3 fixed, on is_seed jobs made before that fix
+          # ONLY; a real job, or a seed job made since, still fails here.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/proof-photo-reference-check.mjs --repair-seed-before 2026-09-25T05:42:00Z # leg 16
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
+
+      - name: Shred the key
+        if: always()
+        run: rm -f .env
+
+      # upload-artifact drops empty directories and a claimed row IS an empty
+      # directory (claimRow's mkdir), so the queue travels as a tar.
+      - name: Pack the row queue for the next leg (leg 16)
+        if: always()
+        run: |
+          mkdir -p test-results/press-queue
+          tar -C test-results -cf test-results/press-queue-leg-16.tar press-queue
+      - name: Upload the row queue (leg 16)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-queue-leg-16
+          path: test-results/press-queue-leg-16.tar
+          if-no-files-found: ignore
+          retention-days: 2 # a full dispatch can outlast a day while it waits its turn
+
+      # Plain on purpose, for the lock-free summary job: numbers per route and
+      # request counts by endpoint, never a control's label (SEC-01).
+      - name: Upload the counts the summary job judges (leg 16)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-counts-leg-16
+          path: |
+            test-results/press-every-control/shard-*/coverage-counts.md
+            request-budget/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Keep coverage reports, screenshots, snapshot and clean-up log (leg 16)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: press-every-control-leg-16
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/press-every-control/
+            test-results/press-every-control-cleanup/
+            test-results/press-snapshot-leg-16.json
+          retention-days: 14
+
+  wait-17:
+    # Queues for leg 17 only after leg 16 has let go of the lock, so other
+    # prod suites can take it between legs (YIELDS_BETWEEN_LEGS in
+    # scripts/e2e/wait-shared-accounts.mjs). Runs whatever leg 16's result:
+    # a red leg must not leave these shards unpressed.
+    name: Wait for the shared accounts (queue, leg 17)
+    needs: [press-16]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.routes == '' }}
+    runs-on: ubuntu-latest
+    # Up to GitHub's 360-minute job limit: the queue ahead may hold several runs; a single holder takes at most 60 (sharedAccountLockJobsAreShort.test.ts; prod-audit was the 180-minute one until Q889).
+    timeout-minutes: 350 # waiter, leg 17
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/workflows
+            scripts/e2e/wait-shared-accounts.mjs
+          sparse-checkout-cone-mode: false
+      - name: Wait until joining the shared-accounts lock bumps no waiting job
+        run: node scripts/e2e/wait-shared-accounts.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  press-17:
+    name: Press every control (release leg 17, shards 33 and 34, 375, prod)
+    needs: [wait-17]
+    if: ${{ !cancelled() && needs.wait-17.result == 'success' }}
+    runs-on: ubuntu-latest
+    # Same shape as press-1 (see there): own snapshot, two shards, own restore.
+    timeout-minutes: 57 # press leg 17
+    concurrency:
+      group: prod-lifecycle-shared-accounts
+      cancel-in-progress: false
+    env:
+      BASE: http://127.0.0.1:4173
+      WIDTH: "375"
+      ROUTES: ${{ github.event.inputs.routes }}
+      PERSONAS: ${{ github.event.inputs.personas || 'anon,customer,helper,admin,incomplete' }}
+      RUN_BASE: ${{ github.run_id }}
+      # Backstop: the claim queue starts at a different row each run (rotatedRowOrder).
+      PRESS_ROTATE: ${{ github.run_number }}
+      # This leg's "before" of every shared account (Q272/Q325): taken before
+      # its first shard; the only thing its restore reads.
+      SNAPSHOT_IN: test-results/press-snapshot-leg-17.json
+      # Q128: each shard stops itself inside the wave and reports (or hands on)
+      # the rows it did not reach, instead of being cancelled with no report.
+      TIME_BUDGET_MIN: "45" # leg 17
+      PLAYWRIGHT_POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+      PLAYWRIGHT_POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+      PLAYWRIGHT_HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+      PLAYWRIGHT_HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
+      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
+      # The restore signs in as every persona the presses used, so the job
+      # carries every persona's credentials (src/test/pressCleanupPersonas.test.ts).
+      PLAYWRIGHT_INCOMPLETE_EMAIL: ${{ secrets.PLAYWRIGHT_INCOMPLETE_EMAIL }} # swept persona, leg 17
+      PLAYWRIGHT_INCOMPLETE_PASSWORD: ${{ secrets.PLAYWRIGHT_INCOMPLETE_PASSWORD }} # swept persona, leg 17
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Drop the Google Chrome apt source
+        # See e2e-happy-path.yml — dl.google.com's index breaks apt-get update.
+        run: sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
+
+      - name: Install Playwright Chromium browser
+        run: bash scripts/ci/playwright-install.sh chromium
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@d239d1052f6f024a8d746d7e5aeddead63b9cb53 # v3.1.0
+        with:
+          version: latest
+
+      - name: Write .env (service-role key for session minting; never printed)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_PUBLISHABLE_KEY=%s\n' "$VITE_SUPABASE_URL" "$VITE_SUPABASE_PUBLISHABLE_KEY" > .env
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): personas that cannot be minted go UNCOVERED,
+            # and a run that did not press them is not a green run.
+            echo "::error title=No SUPABASE_ACCESS_TOKEN::accounts without a PLAYWRIGHT_*_PASSWORD secret cannot be minted and would be UNCOVERED"
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=service_role key not returned::the CLI listed no service_role key; magic-link minting is off, so personas would be UNCOVERED"
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$KEY" >> .env
+          echo ".env written ($(wc -l < .env) lines)"
+
+      # Real backend, LOCAL frontend: the shared action every frontend suite
+      # uses (src/test/noTestTrafficOnVercel.test.ts), same build as before.
+      - name: Build and serve this commit locally (prod VITE_* env)
+        uses: ./.github/actions/local-preview
+        with:
+          supabase-publishable-key: ${{ env.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      # #1582: the rows earlier legs claimed, so these shards take the rest.
+      # Missing (an earlier leg died before uploading) = those rows are pressed
+      # again, never skipped.
+      - name: Fetch the row queue the earlier legs claimed (leg 17)
+        id: queue_in
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          pattern: press-queue-leg-*
+          merge-multiple: true
+          path: test-results/press-queue-in
+      - name: Unpack the row queue (leg 17)
+        env:
+          QUEUE_IN: ${{ steps.queue_in.outcome }}
+        run: |
+          set -euo pipefail
+          if [ "$QUEUE_IN" != "success" ]; then echo "::warning::leg 17: no row queue from the earlier legs ($QUEUE_IN); their rows are pressed again"; fi
+          mkdir -p test-results
+          for t in test-results/press-queue-in/press-queue-leg-*.tar; do
+            if [ -f "$t" ]; then tar -C test-results -xf "$t"; fi
+          done
+          echo "rows already claimed: $(find test-results/press-queue -mindepth 2 -maxdepth 2 -type d 2>/dev/null | wc -l)"
+
+      - name: Snapshot the shared accounts (leg 17, before its shards)
+        id: snapshot
+        # Records the clean-up window's start too: everything created after
+        # this moment is this leg's own, whichever shard made it.
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          echo "PRESS_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV" # leg 17
+          SNAPSHOT_OUT="$SNAPSHOT_IN" node scripts/audit/press-every-control.mjs
+
+      - name: Press every control (leg 17, shards 33 and 34)
+        timeout-minutes: 50
+        if: ${{ !cancelled() && steps.snapshot.outcome == 'success' }}
+        # #1582: shards claim rows from one queue; an earlier leg hands the rows
+        # it could not reach to the next leg instead of reporting them.
+        env:
+          PRESS_LAST_WAVE: "0"
+        run: bash scripts/audit/press-wave.sh 33 34
+
+      # Whatever a shard created and could not remove itself (a shard that
+      # stopped mid-press) is swept here, on every outcome, and THIS is the
+      # leg's restore (Q272): profiles and the weekly availability grid go back
+      # to the leg's snapshot (Q325). Same RLS-scoped clean-up the script runs
+      # at each shard's end.
+      - name: Restore the shared accounts and sweep what leg 17 created
+        id: restore
+        if: always()
+        env:
+          OUT: test-results/press-every-control-cleanup/leg-17
+        run: |
+          set -euo pipefail
+          if [ ! -f "$SNAPSHOT_IN" ]; then
+            echo "::error title=press restore::no leg snapshot ($SNAPSHOT_IN); nothing to restore from"
+            exit 1
+          fi
+          mkdir -p "$OUT"
+          # The snapshot step wrote PRESS_STARTED_AT before any shard began.
+          # If it never ran there is no snapshot either, and the line above failed.
+          echo "leg 17: CLEANUP_SINCE=$PRESS_STARTED_AT"
+          CLEANUP_SINCE="$PRESS_STARTED_AT" node scripts/audit/press-every-control.mjs
+
+      # The poster's own teardown CANNOT remove a fixture job it had to cancel:
+      # `cancelled` is terminal in enforce_job_status_transition (never a SOURCE
+      # in the allowed matrix) and the DELETE policy requires `status = 'open'`.
+      # 26 such rows had accumulated by 2026-09-19, one per shard per night.
+      # This is the service-role pass that can remove them, scoped to the
+      # "PRESS DO NOT ACCEPT" title marker + the shared test accounts +
+      # is_seed=true, with a 50-row cap (scripts/e2e/prod-audit-sweeper.mjs).
+      - name: Remove the cancelled fixture jobs, then check every proof-photo reference resolves
+        id: residue
+        if: always()
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): this step also runs the proof-photo reference
+            # CHECK; skipping it green meant the check silently never ran.
+            echo "::error title=press residue NOT swept::no SUPABASE_ACCESS_TOKEN, so no service-role key; the cancelled fixture jobs stay on prod and the proof-photo check did not run."
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=press residue NOT swept::the CLI listed no service_role key; the proof-photo check did not run."
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          # Exit 1 = a real problem (over the cap, or a delete failed): red, loudly.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/e2e/prod-audit-sweeper.mjs
+          # CLASS CHECK for the 400 POST /object/sign/proof-photos/… stream this
+          # workflow's own run 35768341847 produced: a jobs row naming an object
+          # storage does not have. READ-ONLY, and it belongs here because this is
+          # the workflow that surfaces it — it presses the screens that sign those
+          # paths. Exit 1 = a dangling reference; the nightly-red job below files
+          # it. Same $KEY, same masked shell, shredded in the next step.
+          # --repair-seed-before (#1582, Q389(a)): clears the residue of the
+          # teardown bug a8d75d3b3 fixed, on is_seed jobs made before that fix
+          # ONLY; a real job, or a seed job made since, still fails here.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/proof-photo-reference-check.mjs --repair-seed-before 2026-09-25T05:42:00Z # leg 17
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
+
+      - name: Shred the key
+        if: always()
+        run: rm -f .env
+
+      # upload-artifact drops empty directories and a claimed row IS an empty
+      # directory (claimRow's mkdir), so the queue travels as a tar.
+      - name: Pack the row queue for the next leg (leg 17)
+        if: always()
+        run: |
+          mkdir -p test-results/press-queue
+          tar -C test-results -cf test-results/press-queue-leg-17.tar press-queue
+      - name: Upload the row queue (leg 17)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-queue-leg-17
+          path: test-results/press-queue-leg-17.tar
+          if-no-files-found: ignore
+          retention-days: 2 # a full dispatch can outlast a day while it waits its turn
+
+      # Plain on purpose, for the lock-free summary job: numbers per route and
+      # request counts by endpoint, never a control's label (SEC-01).
+      - name: Upload the counts the summary job judges (leg 17)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-counts-leg-17
+          path: |
+            test-results/press-every-control/shard-*/coverage-counts.md
+            request-budget/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Keep coverage reports, screenshots, snapshot and clean-up log (leg 17)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: press-every-control-leg-17
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/press-every-control/
+            test-results/press-every-control-cleanup/
+            test-results/press-snapshot-leg-17.json
+          retention-days: 14
+
+  wait-18:
+    # Queues for leg 18 only after leg 17 has let go of the lock, so other
+    # prod suites can take it between legs (YIELDS_BETWEEN_LEGS in
+    # scripts/e2e/wait-shared-accounts.mjs). Runs whatever leg 17's result:
+    # a red leg must not leave these shards unpressed.
+    name: Wait for the shared accounts (queue, leg 18)
+    needs: [press-17]
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.routes == '' }}
+    runs-on: ubuntu-latest
+    # Up to GitHub's 360-minute job limit: the queue ahead may hold several runs; a single holder takes at most 60 (sharedAccountLockJobsAreShort.test.ts; prod-audit was the 180-minute one until Q889).
+    timeout-minutes: 350 # waiter, leg 18
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            .github/workflows
+            scripts/e2e/wait-shared-accounts.mjs
+          sparse-checkout-cone-mode: false
+      - name: Wait until joining the shared-accounts lock bumps no waiting job
+        run: node scripts/e2e/wait-shared-accounts.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+  press-18:
+    name: Press every control (release leg 18, shards 35 and 36, 375, prod)
+    needs: [wait-18]
+    if: ${{ !cancelled() && needs.wait-18.result == 'success' }}
+    runs-on: ubuntu-latest
+    # Same shape as press-1 (see there): own snapshot, two shards, own restore.
+    timeout-minutes: 57 # press leg 18
+    concurrency:
+      group: prod-lifecycle-shared-accounts
+      cancel-in-progress: false
+    env:
+      BASE: http://127.0.0.1:4173
+      WIDTH: "375"
+      ROUTES: ${{ github.event.inputs.routes }}
+      PERSONAS: ${{ github.event.inputs.personas || 'anon,customer,helper,admin,incomplete' }}
+      RUN_BASE: ${{ github.run_id }}
+      # Backstop: the claim queue starts at a different row each run (rotatedRowOrder).
+      PRESS_ROTATE: ${{ github.run_number }}
+      # This leg's "before" of every shared account (Q272/Q325): taken before
+      # its first shard; the only thing its restore reads.
+      SNAPSHOT_IN: test-results/press-snapshot-leg-18.json
+      # Q128: each shard stops itself inside the wave and reports (or hands on)
+      # the rows it did not reach, instead of being cancelled with no report.
+      TIME_BUDGET_MIN: "45" # leg 18
+      PLAYWRIGHT_POSTER_EMAIL: ${{ secrets.PLAYWRIGHT_POSTER_EMAIL }}
+      PLAYWRIGHT_POSTER_PASSWORD: ${{ secrets.PLAYWRIGHT_POSTER_PASSWORD }}
+      PLAYWRIGHT_HELPER_EMAIL: ${{ secrets.PLAYWRIGHT_HELPER_EMAIL }}
+      PLAYWRIGHT_HELPER_PASSWORD: ${{ secrets.PLAYWRIGHT_HELPER_PASSWORD }}
+      PLAYWRIGHT_ADMIN_EMAIL: ${{ secrets.PLAYWRIGHT_ADMIN_EMAIL }}
+      PLAYWRIGHT_ADMIN_PASSWORD: ${{ secrets.PLAYWRIGHT_ADMIN_PASSWORD }}
+      # The restore signs in as every persona the presses used, so the job
+      # carries every persona's credentials (src/test/pressCleanupPersonas.test.ts).
+      PLAYWRIGHT_INCOMPLETE_EMAIL: ${{ secrets.PLAYWRIGHT_INCOMPLETE_EMAIL }} # swept persona, leg 18
+      PLAYWRIGHT_INCOMPLETE_PASSWORD: ${{ secrets.PLAYWRIGHT_INCOMPLETE_PASSWORD }} # swept persona, leg 18
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund --legacy-peer-deps
+
+      - name: Drop the Google Chrome apt source
+        # See e2e-happy-path.yml — dl.google.com's index breaks apt-get update.
+        run: sudo rm -f /etc/apt/sources.list.d/google-chrome.list /etc/apt/sources.list.d/google-chrome.sources
+
+      - name: Install Playwright Chromium browser
+        run: bash scripts/ci/playwright-install.sh chromium
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@d239d1052f6f024a8d746d7e5aeddead63b9cb53 # v3.1.0
+        with:
+          version: latest
+
+      - name: Write .env (service-role key for session minting; never printed)
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          printf 'VITE_SUPABASE_URL=%s\nVITE_SUPABASE_PUBLISHABLE_KEY=%s\n' "$VITE_SUPABASE_URL" "$VITE_SUPABASE_PUBLISHABLE_KEY" > .env
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): personas that cannot be minted go UNCOVERED,
+            # and a run that did not press them is not a green run.
+            echo "::error title=No SUPABASE_ACCESS_TOKEN::accounts without a PLAYWRIGHT_*_PASSWORD secret cannot be minted and would be UNCOVERED"
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=service_role key not returned::the CLI listed no service_role key; magic-link minting is off, so personas would be UNCOVERED"
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          printf 'SUPABASE_SERVICE_ROLE_KEY=%s\n' "$KEY" >> .env
+          echo ".env written ($(wc -l < .env) lines)"
+
+      # Real backend, LOCAL frontend: the shared action every frontend suite
+      # uses (src/test/noTestTrafficOnVercel.test.ts), same build as before.
+      - name: Build and serve this commit locally (prod VITE_* env)
+        uses: ./.github/actions/local-preview
+        with:
+          supabase-publishable-key: ${{ env.VITE_SUPABASE_PUBLISHABLE_KEY }}
+
+      # #1582: the rows earlier legs claimed, so these shards take the rest.
+      # Missing (an earlier leg died before uploading) = those rows are pressed
+      # again, never skipped.
+      - name: Fetch the row queue the earlier legs claimed (leg 18)
+        id: queue_in
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          pattern: press-queue-leg-*
+          merge-multiple: true
+          path: test-results/press-queue-in
+      - name: Unpack the row queue (leg 18)
+        env:
+          QUEUE_IN: ${{ steps.queue_in.outcome }}
+        run: |
+          set -euo pipefail
+          if [ "$QUEUE_IN" != "success" ]; then echo "::warning::leg 18: no row queue from the earlier legs ($QUEUE_IN); their rows are pressed again"; fi
+          mkdir -p test-results
+          for t in test-results/press-queue-in/press-queue-leg-*.tar; do
+            if [ -f "$t" ]; then tar -C test-results -xf "$t"; fi
+          done
+          echo "rows already claimed: $(find test-results/press-queue -mindepth 2 -maxdepth 2 -type d 2>/dev/null | wc -l)"
+
+      - name: Snapshot the shared accounts (leg 18, before its shards)
+        id: snapshot
+        # Records the clean-up window's start too: everything created after
+        # this moment is this leg's own, whichever shard made it.
+        run: |
+          set -euo pipefail
+          mkdir -p test-results
+          echo "PRESS_STARTED_AT=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV" # leg 18
+          SNAPSHOT_OUT="$SNAPSHOT_IN" node scripts/audit/press-every-control.mjs
+
+      - name: Press every control (leg 18, shards 35 and 36)
+        timeout-minutes: 50
+        if: ${{ !cancelled() && steps.snapshot.outcome == 'success' }}
+        # #1582: shards claim rows from one queue; the last leg reports every
+        # row nobody reached.
+        env:
+          PRESS_LAST_WAVE: "1"
+        run: bash scripts/audit/press-wave.sh 35 36
+
+      # Whatever a shard created and could not remove itself (a shard that
+      # stopped mid-press) is swept here, on every outcome, and THIS is the
+      # leg's restore (Q272): profiles and the weekly availability grid go back
+      # to the leg's snapshot (Q325). Same RLS-scoped clean-up the script runs
+      # at each shard's end.
+      - name: Restore the shared accounts and sweep what leg 18 created
+        id: restore
+        if: always()
+        env:
+          OUT: test-results/press-every-control-cleanup/leg-18
+        run: |
+          set -euo pipefail
+          if [ ! -f "$SNAPSHOT_IN" ]; then
+            echo "::error title=press restore::no leg snapshot ($SNAPSHOT_IN); nothing to restore from"
+            exit 1
+          fi
+          mkdir -p "$OUT"
+          # The snapshot step wrote PRESS_STARTED_AT before any shard began.
+          # If it never ran there is no snapshot either, and the line above failed.
+          echo "leg 18: CLEANUP_SINCE=$PRESS_STARTED_AT"
+          CLEANUP_SINCE="$PRESS_STARTED_AT" node scripts/audit/press-every-control.mjs
+
+      # The poster's own teardown CANNOT remove a fixture job it had to cancel:
+      # `cancelled` is terminal in enforce_job_status_transition (never a SOURCE
+      # in the allowed matrix) and the DELETE policy requires `status = 'open'`.
+      # 26 such rows had accumulated by 2026-09-19, one per shard per night.
+      # This is the service-role pass that can remove them, scoped to the
+      # "PRESS DO NOT ACCEPT" title marker + the shared test accounts +
+      # is_seed=true, with a 50-row cap (scripts/e2e/prod-audit-sweeper.mjs).
+      - name: Remove the cancelled fixture jobs, then check every proof-photo reference resolves
+        id: residue
+        if: always()
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          if [ -z "${SUPABASE_ACCESS_TOKEN:-}" ]; then
+            # exit 1, not 0 (Q52): this step also runs the proof-photo reference
+            # CHECK; skipping it green meant the check silently never ran.
+            echo "::error title=press residue NOT swept::no SUPABASE_ACCESS_TOKEN, so no service-role key; the cancelled fixture jobs stay on prod and the proof-photo check did not run."
+            exit 1
+          fi
+          # Retried and loud: under pipefail a failed CLI call with its stderr
+          # sent to /dev/null ended the step with exit 1 and no message (press
+          # 37403674178, legs 3, 4 and 6; nightly-red #2353).
+          KEY=""
+          for attempt in 1 2 3 4; do
+            if OUT=$(supabase projects api-keys --project-ref "$VITE_SUPABASE_PROJECT_ID" -o json 2>api-keys.err); then
+              KEY=$(printf '%s' "$OUT" | jq -r '.[] | select(.name == "service_role") | .api_key')
+              if [ -n "$KEY" ] && [ "$KEY" != "null" ]; then break; fi
+            fi
+            echo "::warning title=api-keys attempt $attempt::$(head -c 300 api-keys.err 2>/dev/null | tr '\n' ' ')"
+            sleep $((attempt * 15))
+          done
+          rm -f api-keys.err
+          if [ -z "$KEY" ] || [ "$KEY" = "null" ]; then
+            echo "::error title=press residue NOT swept::the CLI listed no service_role key; the proof-photo check did not run."
+            exit 1
+          fi
+          echo "::add-mask::$KEY"
+          # Exit 1 = a real problem (over the cap, or a delete failed): red, loudly.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/e2e/prod-audit-sweeper.mjs
+          # CLASS CHECK for the 400 POST /object/sign/proof-photos/… stream this
+          # workflow's own run 35768341847 produced: a jobs row naming an object
+          # storage does not have. READ-ONLY, and it belongs here because this is
+          # the workflow that surfaces it — it presses the screens that sign those
+          # paths. Exit 1 = a dangling reference; the nightly-red job below files
+          # it. Same $KEY, same masked shell, shredded in the next step.
+          # --repair-seed-before (#1582, Q389(a)): clears the residue of the
+          # teardown bug a8d75d3b3 fixed, on is_seed jobs made before that fix
+          # ONLY; a real job, or a seed job made since, still fails here.
+          SUPABASE_URL="$VITE_SUPABASE_URL" SUPABASE_SERVICE_ROLE_KEY="$KEY" \
+            node scripts/proof-photo-reference-check.mjs --repair-seed-before 2026-09-25T05:42:00Z # leg 18
+
+      - name: Sign out every test session this job minted
+        if: always()
+        uses: ./.github/actions/sign-out-test-sessions
+        with:
+          holds-shared-accounts: "true"
+
+      - name: Shred the key
+        if: always()
+        run: rm -f .env
+
+      # Plain on purpose, for the lock-free summary job: numbers per route and
+      # request counts by endpoint, never a control's label (SEC-01).
+      - name: Upload the counts the summary job judges (leg 18)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: press-counts-leg-18
+          path: |
+            test-results/press-every-control/shard-*/coverage-counts.md
+            request-budget/
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Keep coverage reports, screenshots, snapshot and clean-up log (leg 18)
+        if: always()
+        uses: ./.github/actions/safe-evidence
+        with:
+          name: press-every-control-leg-18
+          passphrase: ${{ secrets.E2E_EVIDENCE_PASSPHRASE }}
+          path: |
+            test-results/press-every-control/
+            test-results/press-every-control-cleanup/
+            test-results/press-snapshot-leg-18.json
+          retention-days: 14
 
   # Lock-free: judges the whole run once every leg is done.
   summary:
     name: Press every control (whole-run request budget and coverage)
-    needs: [press-1, press-2, press-3, press-4, press-5, press-6]
+    needs: [press-1, press-2, press-3, press-4, press-5, press-6, press-7, press-8, press-9, press-10, press-11, press-12, press-13, press-14, press-15, press-16, press-17, press-18]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -1878,16 +5436,16 @@ jobs:
           merge-multiple: true
 
       # Each shard meters into its own directory (press-wave.sh sets
-      # REQUEST_BUDGET_DIR); the budget judges the RUN, all 12 summed. Per
+      # REQUEST_BUDGET_DIR); the budget judges the RUN, all of them summed. Per
       # shard it could not be two-way: the split moves rows between shards,
       # one shard measured 7859-32839 (nightly-red #1582).
       - name: Backend request budget (Q104), whole run
-        run: node scripts/e2e/request-budget.mjs --label press-every-control --dir request-budget/shard-1 --dir request-budget/shard-2 --dir request-budget/shard-3 --dir request-budget/shard-4 --dir request-budget/shard-5 --dir request-budget/shard-6 --dir request-budget/shard-7 --dir request-budget/shard-8 --dir request-budget/shard-9 --dir request-budget/shard-10 --dir request-budget/shard-11 --dir request-budget/shard-12
+        run: node scripts/e2e/request-budget.mjs --label press-every-control --dir request-budget/shard-1 --dir request-budget/shard-2 --dir request-budget/shard-3 --dir request-budget/shard-4 --dir request-budget/shard-5 --dir request-budget/shard-6 --dir request-budget/shard-7 --dir request-budget/shard-8 --dir request-budget/shard-9 --dir request-budget/shard-10 --dir request-budget/shard-11 --dir request-budget/shard-12 --dir request-budget/shard-13 --dir request-budget/shard-14 --dir request-budget/shard-15 --dir request-budget/shard-16 --dir request-budget/shard-17 --dir request-budget/shard-18 --dir request-budget/shard-19 --dir request-budget/shard-20 --dir request-budget/shard-21 --dir request-budget/shard-22 --dir request-budget/shard-23 --dir request-budget/shard-24 --dir request-budget/shard-25 --dir request-budget/shard-26 --dir request-budget/shard-27 --dir request-budget/shard-28 --dir request-budget/shard-29 --dir request-budget/shard-30 --dir request-budget/shard-31 --dir request-budget/shard-32 --dir request-budget/shard-33 --dir request-budget/shard-34 --dir request-budget/shard-35 --dir request-budget/shard-36
 
       - name: Coverage summary
         if: always()
         run: |
-          for n in 1 2 3 4 5 6 7 8 9 10 11 12; do
+          for n in $(seq 1 36); do
             f="test-results/press-every-control/shard-$n/coverage-counts.md"
             if [ -f "$f" ]; then
               { echo "## Shard $n"; head -80 "$f"; } >> "$GITHUB_STEP_SUMMARY"
@@ -1902,7 +5460,7 @@ jobs:
   # request budget. Every one of them must be green.
   notify:
     name: Report nightly result
-    needs: [press-1, press-2, press-3, press-4, press-5, press-6, summary]
+    needs: [press-1, press-2, press-3, press-4, press-5, press-6, press-7, press-8, press-9, press-10, press-11, press-12, press-13, press-14, press-15, press-16, press-17, press-18, summary]
     if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -1916,6 +5474,6 @@ jobs:
       - uses: ./.github/actions/nightly-issue-sync
         with:
           workflow-name: press-every-control
-          status: ${{ (needs.press-1.result == 'success' && needs.press-2.result == 'success' && needs.press-3.result == 'success' && needs.press-4.result == 'success' && needs.press-5.result == 'success' && needs.press-6.result == 'success' && needs.summary.result == 'success') && 'success' || 'failure' }}
+          status: ${{ (needs.press-1.result == 'success' && needs.press-2.result == 'success' && needs.press-3.result == 'success' && needs.press-4.result == 'success' && needs.press-5.result == 'success' && needs.press-6.result == 'success' && ((!(github.event_name == 'workflow_dispatch' && inputs.routes == '')) || (needs.press-7.result == 'success' && needs.press-8.result == 'success' && needs.press-9.result == 'success' && needs.press-10.result == 'success' && needs.press-11.result == 'success' && needs.press-12.result == 'success' && needs.press-13.result == 'success' && needs.press-14.result == 'success' && needs.press-15.result == 'success' && needs.press-16.result == 'success' && needs.press-17.result == 'success' && needs.press-18.result == 'success')) && needs.summary.result == 'success') && 'success' || 'failure' }}
           run-url: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}

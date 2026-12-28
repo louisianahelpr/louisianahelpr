@@ -5,6 +5,9 @@ export function isPlaywrightGuard(rel: string): boolean;
 export function kindOf(m: { guard: string }): "e2e" | "unit";
 export function selectKind<T extends { guard: string }>(mutations: T[], kind: "e2e" | "unit" | "all"): T[];
 export const E2E_LEGS: number;
+export const UNIT_LEGS: number;
+export const UNIT_COST: { baselineMinutes: number; mutationMinutes: number };
+export function fileMinutes(guard: string, registrations: number): number;
 export function shardOf<T extends { guard: string }>(mutations: T[], n: number): Map<string, number>;
 export function selectShard<T extends { guard: string }>(mutations: T[], k: number, n: number): T[];
 export const E2E_COST: {

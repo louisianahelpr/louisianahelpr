@@ -17,17 +17,19 @@
  *     and merges workers by wall-clock minute before taking the peak.
  *
  * @mutate e2e/prod-audit/page-settle.spec.ts | import { test, expect } from "../prodTest"; | import { test, expect } from "@playwright/test";
- * @mutate .github/workflows/prod-audit.yml | run: node scripts/e2e/request-budget.mjs --label prod-audit | run: echo skipped
+ * @mutate .github/workflows/prod-audit.yml | run: node scripts/e2e/request-budget.mjs --label prod-audit --dir | run: echo skipped
  * @mutate scripts/e2e/request-budget.mjs | else if (measured < b * floor) | else if (false)
  * @mutate scripts/e2e/request-budget.mjs | typeof budget.staleFraction === "number" ? budget.staleFraction : STALE_FRACTION | STALE_FRACTION
  * @mutate scripts/e2e/request-budget.mjs |     if (ceilingOnly) { |     if (true) {
  * @mutate .github/workflows/prod-audit.yml | --label prod-audit --dir request-budget/leg-1 --dir request-budget/leg-2 --dir request-budget/leg-3 --dir request-budget/leg-4 ${GREP:+--ceiling-only --allow-empty} | --label prod-audit --dir request-budget/leg-1 --dir request-budget/leg-2 --dir request-budget/leg-3 --dir request-budget/leg-4 --ceiling-only --allow-empty
+ * @mutate scripts/e2e/request-budget.mjs | budgetFor(budgets, budgetKey ?? label) | budgetFor(budgets, label)
+ * @mutate scripts/e2e/request-budget.mjs | if (budgetKey && !budgets[budgetKey]) failures.push( | if (false) failures.push(
  * @mutate e2e/prodTest.ts | meter.attachBrowser(browser); | void browser;
  * @mutate scripts/e2e/request-budget.mjs | if (agg.tests > 0 && agg.total === 0) { | if (false) {
  * @mutate scripts/e2e/request-budget.mjs | (allowEmpty ? notes : failures).push( | notes.push(
  * @mutate scripts/e2e/request-budget.mjs | .replace(UUID, ":id") | .replace(UUID, "$&")
  * @mutate scripts/e2e/request-budget.mjs | kv && !/^t= | kv && !/^NOPE=
- * @mutate e2e/request-budgets.json | "perTest": 111.1, | "perTest": null,
+ * @mutate e2e/request-budgets.json | "journeys": {\n      "perTest": 75, | "journeys": {\n      "perTest": null,
  * @mutate .github/workflows/loading-states-refresh.yml | if: ${{ !cancelled() && steps.measure.outcome == 'success' }} | env: {}
  * @mutate scripts/e2e/request-budget.mjs | aggregate(dirs.flatMap(readSamples)) | aggregate(readSamples(dirs[0]))
  * @mutate .github/workflows/press-every-control.yml |  --dir request-budget/shard-4 |
@@ -199,6 +201,10 @@ describe("backend request budgets (Q104)", () => {
         for (const m of text.matchAll(/^\s*-?\s*label:\s*(\S+)\s*$/gm)) used.add(m[1]);
       } else used.add(r.label);
     }
+    // A label judged against an entry of its own (--budget-key) uses that entry too.
+    for (const f of readdirSync(join(ROOT, ".github/workflows")).filter((x) => x.endsWith(".yml"))) {
+      for (const m of read(`.github/workflows/${f}`).matchAll(/request-budget\.mjs .*--budget-key (\S+)/g)) used.add(m[1]);
+    }
     const listed = new Set(Object.keys(budgets).filter((k) => k !== "*"));
     expect([...listed].sort()).toEqual([...used].sort());
     for (const k of listed) {
@@ -278,13 +284,17 @@ describe("backend request budgets (Q104)", () => {
   it("prod-audit passes --ceiling-only ONLY on a grep dispatch, never on a full run", () => {
     const wf = readFileSync(resolve(__dirname, "../../.github/workflows/prod-audit.yml"), "utf8");
     const all = wf.split("\n").filter((l) => l.includes("request-budget.mjs --label prod-audit"));
-    // Q889: ONE budget line, the whole-run job's, summing every leg's samples.
-    expect(all.length, "prod-audit is budgeted once, over the whole run").toBe(1);
-    expect(all[0]).toMatch(/--dir request-budget\/leg-1 --dir request-budget\/leg-2 --dir request-budget\/leg-3 --dir request-budget\/leg-4 /);
-    const line = all[0];
+    // Q889: one budget line for each half of the project (Sunday's legs, Thursday's), and every leg with a prod-audit
+    // step is in exactly one of them. Leg 8 is the Web Vitals lab, judged under its own label.
+    expect(all.length, "one line a half").toBe(2);
+    const legsOf = (l: string) => [...l.matchAll(/--dir request-budget\/leg-(\d)/g)].map((m) => m[1]).join("");
+    expect(all.map(legsOf)).toEqual(["1234", "567"]);
+    expect(wf.match(/npx playwright test --project=prod-audit (?!.*-g )/g)).toHaveLength(7);
+    // The halves differ about twofold per test, so each is held to its own number.
+    expect(all.map((l) => /--budget-key (\S+)/.exec(l)?.[1])).toEqual([undefined, "prod-audit-specs"]);
     // --allow-empty rides the same grep-only expansion: a dispatch whose grep
     // names only web-vitals tests runs no prod-audit test (run 37153835455).
-    expect(line).toMatch(/--label prod-audit (--dir \S+ )*\$\{GREP:\+--ceiling-only --allow-empty\}\s*$/);
+    for (const line of all) expect(line).toMatch(/--label prod-audit (--budget-key \S+ )?(--dir \S+ )*\$\{GREP:\+--ceiling-only --allow-empty\}\s*$/);
     expect(wf).toMatch(/GREP: \$\{\{ inputs\.grep \}\}\n\s*run: node scripts\/e2e\/request-budget\.mjs/);
   });
 
@@ -324,7 +334,7 @@ describe("Q104 calibration: budgets written from the first metered runs", () => 
     // EXACT, two-way: a label calibrated from a measured run (2026-09-23, run
     // ids in the file's _calibrated note) cannot silently go back to null, and
     // a new one is written here in the same commit.
-    expect(calibrated).toEqual(["a11y-prod", "a11y-prod-webkit", "abuse-journeys", "abuse-journeys-webkit", "chromium-anon-surface", "chromium-authenticated", "chromium-gift-card", "chromium-prod-lifecycle", "journeys", "journeys-webkit", "loading-states", "press-every-control", "privacy", "prod-audit", "slow-network"]);
+    expect(calibrated).toEqual(["a11y-prod", "a11y-prod-webkit", "abuse-journeys", "abuse-journeys-webkit", "chromium-anon-surface", "chromium-authenticated", "chromium-gift-card", "chromium-prod-lifecycle", "journeys", "journeys-webkit", "loading-states", "press-every-control", "privacy", "prod-audit", "prod-audit-specs", "slow-network"]);
     for (const k of calibrated) {
       const b = budgets[k];
       expect(typeof b.perTest, `${k}.perTest`).toBe("number");
@@ -358,6 +368,23 @@ describe("Q104 review: the budget step is red when nothing was measured", () => 
     expect(red.status, red.stdout + red.stderr).not.toBe(0);
     const allowed = spawnSync(process.execPath, [script, "--label", "prod-audit", "--dir", dir, "--allow-empty"], { encoding: "utf8" });
     expect(allowed.status, allowed.stdout + allowed.stderr).toBe(0);
+  });
+});
+
+describe("one project, two halves: --budget-key", () => {
+  it("judges the label against the named entry, and a name that is not there is red", () => {
+    const script = resolve(__dirname, "..", "..", "scripts", "e2e", "request-budget.mjs");
+    const dir = mkdtempSync(join(tmpdir(), "rb-key-"));
+    const budgets = join(dir, "budgets.txt");
+    writeFileSync(budgets, JSON.stringify({ budgets: { "*": { ceilingPerMinute: 400 }, suite: { perTest: 200, signIns: 0 }, half: { perTest: 70, signIns: 0 } } }));
+    writeFileSync(join(dir, "s.json"), JSON.stringify({ label: "suite", total: 600, byClass: {}, signIns: 0, duplicates: 0, tests: 10, minutes: { m: 1 }, topDuplicates: {} }));
+    const run = (...a: string[]) => spawnSync(process.execPath, [script, "--label", "suite", "--budgets", budgets, "--dir", dir, ...a], { encoding: "utf8" });
+    // The run above averages well under it: a stale budget for the suite (under half of 200), inside the half's own 70.
+    expect(run().stdout).toMatch(/under half its budget/);
+    expect(run("--budget-key", "half").status).toBe(0);
+    const wrong = run("--budget-key", "nope");
+    expect(wrong.status).not.toBe(0);
+    expect(wrong.stdout + wrong.stderr).toMatch(/--budget-key nope is not in/);
   });
 });
 

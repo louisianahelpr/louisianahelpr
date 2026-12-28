@@ -17,14 +17,16 @@
  * load the profile spec measured, and proves the same load UNGATED breaks the
  * ceiling, so the scenario is a real one.
  *
- * @mutate e2e/requestMeter.mjs | if (used + need <= this.ceiling \|\| used === 0) break; | break;
+ * @mutate e2e/requestMeter.mjs | if (used + need <= room \|\| used === 0) break; | break;
  * @mutate e2e/requestMeter.mjs | const need = known === undefined ? Math.min(Math.floor(this.ceiling / 2), this.reserve) : Math.max(PACE_MIN_RESERVE, known); | const need = this.reserve;
  * @mutate e2e/requestMeter.mjs | const need = known === undefined ? Math.min(Math.floor(this.ceiling / 2), this.reserve) : Math.max(PACE_MIN_RESERVE, known); | const need = Math.min(Math.floor(this.ceiling / 2), this.reserve);
- * @mutate e2e/requestMeter.mjs | await this.pace(pageKey(name === "goto" ? args[0] : page.url?.())); | await this.pace();
+ * @mutate e2e/requestMeter.mjs | await this.pace(pageKey(name === "goto" ? args[0] : page.url?.()), held()); | await this.pace();
  * @mutate e2e/requestMeter.mjs | const used = (this.minutes[m] \|\| 0) + (this.prior[m] \|\| 0); | const used = this.minutes[m] \|\| 0;
  * @mutate e2e/requestMeter.mjs |       page[name] = async (...args) => { |       page[`${name}Unpaced`] = async (...args) => {
  * @mutate e2e/prodTest.ts | meter.paceTo(ceilingFor(label), { workers: workerInfo.config.workers, slot: workerInfo.parallelIndex, followSiblings: true }); | void ceilingFor;
- * @mutate e2e/requestMeter.mjs |     page.__requestMeterGate = (path) => this.pace(pageKey(path)); |
+ * @mutate e2e/requestMeter.mjs |     page.__requestMeterGate = (path) => this.pace(pageKey(path), held()); |
+ * @mutate e2e/requestMeter.mjs | export const PACE_HELD_SHARE = 0.75; | export const PACE_HELD_SHARE = 1;
+ * @mutate e2e/journeys/fixtures.ts |     (ctx as unknown as { __requestMeterHeld?: boolean }).__requestMeterHeld = true; |
  * @mutate e2e/requestMeter.mjs |     this.bursts = { ...learned.bursts, ...this.bursts }; |     void learned;
  * @mutate e2e/requestMeter.mjs |     this.reserve = Math.max(this.reserve, learned.reserve); |     void learned.reserve;
  * @mutate e2e/requestMeter.mjs |       learnedBursts: this.currentBursts(), |       learnedBursts: {},
@@ -40,7 +42,7 @@ import { afterAll, describe, it, expect } from "vitest";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { RequestMeter, SLOT_RESTART_GRACE_MS, ceilingFor, gateClientNav, priorBursts } from "../../e2e/requestMeter.mjs";
+import { PACE_HELD_SHARE, RequestMeter, SLOT_RESTART_GRACE_MS, ceilingFor, gateClientNav, priorBursts } from "../../e2e/requestMeter.mjs";
 import { aggregate } from "../../scripts/e2e/request-budget.mjs";
 import { blankComments } from "./helpers/blankNonCode";
 
@@ -407,5 +409,39 @@ describe("the request meter paces a run under its ceiling", () => {
     expect(src).toMatch(/meter\.onPaceWait = \(ms\) => \{[\s\S]*?running = base\.info\(\);[\s\S]*?if \(running\.timeout > 0\) running\.setTimeout\(running\.timeout \+ ms\);/);
     const meter = blankComments(read("e2e/requestMeter.mjs"));
     expect(meter, "every page a metered context opens gets the gate").toMatch(/context\.on\("page", \(page\) => this\.pacePage\(page\)\);/);
+  });
+});
+
+/**
+ * e2e-journeys, Thursdays (runs 50093497848 and 51625658157): the marketplace chain on the `slow` network row, where
+ * every backend call is held 3-8 s. Busiest minute 486 and 452 of 400; the four other runs 382 to 400.
+ */
+describe("a page whose backend calls are held keeps sending after the next gate opens", () => {
+  /** Each page asks for 30 things at once, and for the 30 those answers lead to 6 s later, when another page is already open. */
+  async function heldLoad(held: boolean) {
+    const clock = fakeClock(1_800_000_000_000);
+    const meter = new RequestMeter("held").paceTo(400, { prior: {}, learned: { bursts: {}, reserve: 40 }, now: clock.now, sleep: clock.sleep });
+    const page = meter.pacePage({ goto: async () => undefined, reload: async () => undefined, context: () => ({ __requestMeterHeld: held }) } as never);
+    const late: number[] = [];
+    for (let nav = 0; nav < 60; nav++) {
+      await (page as { goto: (u: string) => Promise<unknown> }).goto("/jobs");
+      for (let r = 0; r < 30; r++) meter.record(URL, "GET", clock.now());
+      for (let r = 0; r < 30; r++) late.push(clock.now() + 6_000);
+      clock.advance(3_000); // the shortest a call is held (fixtures.ts), so the soonest a screen can be read and left
+      while (late.length && late[0] <= clock.now()) meter.record(URL, "GET", late.shift()!);
+    }
+    return Math.max(...Object.values(meter.minutes));
+  }
+
+  it("is over the ceiling when the gate does not know, and under it when it does", async () => {
+    expect(PACE_HELD_SHARE).toBeLessThan(1);
+    expect(await heldLoad(false)).toBeGreaterThan(400);
+    expect(await heldLoad(true)).toBeLessThanOrEqual(400);
+  });
+
+  it("the journeys' slow row says so on its context", () => {
+    const slow = /network === "slow"\) \{([\s\S]*?)\} else if/.exec(blankComments(read("e2e/journeys/fixtures.ts")))?.[1] ?? "";
+    expect(slow).toContain("setTimeout"); // the row that holds the calls
+    expect(slow).toMatch(/__requestMeterHeld = true/);
   });
 });

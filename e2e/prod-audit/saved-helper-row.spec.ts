@@ -45,7 +45,7 @@ for (const width of [1440, 375] as const) {
     );
     const page = await ctx.newPage();
     await page.goto("/profile?tab=saved_helpers", { waitUntil: "domcontentloaded" });
-    const offer = page.getByRole("button", { name: "Offer a job" }).first();
+    const offer = page.getByRole("button", { name: /^Offer (.+ )?a job$/ }).first(); // "Offer Lexi a job" since JOB-182 (offerJobLabel)
     await expect(offer, "the poster has no saved Helpr to measure").toBeVisible({ timeout: 45_000 });
     await page.waitForTimeout(500);
 

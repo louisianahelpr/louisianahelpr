@@ -60,21 +60,37 @@ type Workflow = { env?: unknown; jobs?: Record<string, Job> };
 
 type Plain = { path: string; why: string; mocked?: true };
 const MOCKED = "happy-path suites: every backend call is answered by the test itself, so no member's data is ever loaded";
+/** Six legs a night, eighteen on a full dispatch (press-every-control.yml RELEASE LEGS). */
+const PRESS_LEGS = Array.from({ length: 18 }, (_, i) => i + 1);
 const press = Object.fromEntries(
-  [1, 2, 3, 4, 5, 6].map((n) => [
+  PRESS_LEGS.map((n) => [
     `press-every-control.yml:press-${n}:press-counts-leg-${n}`,
     { path: "test-results/press-every-control/shard-*/coverage-counts.md request-budget/", why: "numbers per route and request counts by endpoint shape; no control label" },
   ]),
 );
 const pressQueue = Object.fromEntries(
-  [1, 2, 3, 4, 5].map((n) => [
+  PRESS_LEGS.slice(0, -1).map((n) => [
     `press-every-control.yml:press-${n}:press-queue-leg-${n}`,
     { path: `test-results/press-queue-leg-${n}.tar`, why: "empty folders named route and persona: which rows an earlier leg already took" },
   ]),
 );
 const budget = Object.fromEntries(
-  [1, 2, 3, 4].map((n) => [
+  [1, 2, 3, 4, 5, 6, 7, 8].map((n) => [
     `prod-audit.yml:prod-audit${n === 1 ? "" : `-${n}`}:prod-audit-budget-leg-${n}`,
+    { path: "request-budget/", why: "request counts by endpoint shape (e2e/requestMeter.mjs)" },
+  ]),
+);
+
+const journeysBudget = Object.fromEntries(
+  ["journeys", "journeys-2", "journeys-3", "journeys-webkit", "journeys-webkit-2"].map((leg) => [
+    `e2e-journeys.yml:${leg}:journeys-budget-${leg}`,
+    { path: "request-budget/", why: "request counts by endpoint shape (e2e/requestMeter.mjs)" },
+  ]),
+);
+
+const a11yBudget = Object.fromEntries(
+  ["sweep", "sweep-webkit", "motion"].map((leg) => [
+    `a11y-webkit-prod.yml:${leg}:budget-${leg}`,
     { path: "request-budget/", why: "request counts by endpoint shape (e2e/requestMeter.mjs)" },
   ]),
 );
@@ -84,7 +100,9 @@ const PLAIN: Record<string, Plain> = {
   ...press,
   ...pressQueue,
   ...budget,
-  "prod-audit.yml:prod-audit:messy-input-credits-leg-1": { path: "test-results/messy-input-prod/credits/", why: "names of the forms and fields leg 1 covered" },
+  ...journeysBudget,
+  ...a11yBudget,
+  ...Object.fromEntries([1, 2, 3].map((n) => [`prod-audit.yml:prod-audit${n === 1 ? "" : `-${n}`}:messy-input-credits-leg-${n}`, { path: "test-results/messy-input-prod/credits/", why: "names of the forms and fields the leg covered" }])),
   "loading-states-refresh.yml:measure:loading-states-${{ github.run_id }}": {
     path: "docs/audit/loading-states/measurements.json docs/audit/loading-states/baseline.json",
     why: "the two files the land job commits to this repo; measured as the test poster, helper and a guest, never an admin",
@@ -110,7 +128,7 @@ const PLAIN: Record<string, Plain> = {
   },
   "morning-page.yml:page:morning-page": { path: "docs/morning/", why: "a page this repo already carries" },
   "scoreboard.yml:measure:scoreboard": { path: "docs/SCOREBOARD.md docs/OPEN.md docs/audit/open-feeds.json test-results/slo/", why: "files this repo already carries, and page-speed numbers" },
-  "vacuity.yml:vacuity:vacuity-report": { path: "docs/audit/vacuity-report.json", why: "guard names and results" },
+  "vacuity.yml:vacuity:vacuity-report-${{ matrix.leg }}": { path: "docs/audit/vacuity-report.json", why: "guard names and results" },
   "vitest.yml:coverage-shard:coverage-blob-${{ matrix.shard }}": { path: "coverage-blobs/blob-${{ matrix.shard }}-12.json", why: "unit-test coverage" },
   "write-contract-refresh.yml:refresh:write-contract-snapshot": { path: "scripts/audit/write-contract.snapshot.json", why: "table and column names, committed to this repo" },
 };

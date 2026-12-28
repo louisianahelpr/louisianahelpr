@@ -133,7 +133,9 @@ describe("git-hygiene.sh runs one copy of each background job", () => {
 
   it("every background job in .claude/hooks goes through run_once, or is the prune script with its own lock", () => {
     const jobs: string[] = [];
-    for (const f of readdirSync(HOOKS).filter((x) => x.endsWith(".sh"))) {
+    const hooks = readdirSync(HOOKS).filter((x) => x.endsWith(".sh"));
+    expect(hooks.length).toBeGreaterThan(1);
+    for (const f of hooks) {
       for (const line of readFileSync(join(HOOKS, f), "utf8").split("\n")) {
         if (line.trimStart().startsWith("#")) continue;
         if (/(^|[^&>])&\s*(\)|$)/.test(line) || /\b(nohup|disown|setsid)\b/.test(line)) jobs.push(`${f}: ${line.trim()}`);

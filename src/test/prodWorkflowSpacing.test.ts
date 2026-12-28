@@ -436,6 +436,7 @@ export function violations(wfs: Wf[]): string[] {
 const GITHUB_DEFAULT_TIMEOUT = 360;
 
 type YJob = {
+  if?: unknown;
   needs?: string | string[];
   "timeout-minutes"?: unknown;
   concurrency?: unknown;
@@ -454,6 +455,22 @@ type YJob = {
 const isAccountQueue = (j: YJob) =>
   (j.steps ?? []).some((st) => /scripts\/e2e\/wait-shared-accounts\.mjs|scripts\/ci\/wait-prod-load\.mjs/.test(String(st?.run ?? "")));
 
+/**
+ * A job that only a dispatch starts adds nothing to a SCHEDULED run, which is all this model spaces: the press sweep's
+ * release legs (2026-12-27) go on past the night's six until every row is pressed.
+ */
+const DISPATCH_ONLY = /github\.event_name == 'workflow_dispatch'/;
+const isDispatchOnly = (j: YJob) => DISPATCH_ONLY.test(String(j.if ?? "")) && !/\|\|/.test(String(j.if ?? ""));
+
+/**
+ * A job that sits out ONE of its workflow's crons (`github.event.schedule != '17 1 * * 4'`): prod-audit runs its two
+ * halves on two days (2026-12-28), so each fire is modelled with the legs that fire starts, and only those.
+ */
+const sitsOut = (j: YJob, cron: string | undefined) => {
+  const cond = String(j.if ?? "");
+  return !!cron && !/\|\|/.test(cond) && cond.includes(`github.event.schedule != '${cron}'`);
+};
+
 function matrixEntries(matrix: unknown): number {
   if (matrix === undefined) return 1;
   if (typeof matrix !== "object" || matrix === null) {
@@ -461,20 +478,34 @@ function matrixEntries(matrix: unknown): number {
   }
   const m = matrix as Record<string, unknown>;
   const axes = Object.entries(m).filter(([k]) => k !== "include" && k !== "exclude");
-  for (const [k, v] of axes) if (!Array.isArray(v)) throw new Error(`matrix axis "${k}" is not a literal list`);
-  const product = axes.reduce((n, [, v]) => n * (v as unknown[]).length, 1);
+  // An axis chosen between literal lists, fromJSON(… && '[1,2]' || '[1]') (vacuity's unit legs), counts as its longest.
+  const sizeOf = (k: string, v: unknown): number => {
+    if (Array.isArray(v)) return v.length;
+    const lists = /^\$\{\{ fromJSON\(.*\) \}\}$/.test(String(v)) ? [...String(v).matchAll(/'(\[[^\]']*\])'/g)].map((m) => (JSON.parse(m[1]) as unknown[]).length) : [];
+    if (!lists.length) throw new Error(`matrix axis "${k}" is not a literal list`);
+    return Math.max(...lists);
+  };
+  const product = axes.reduce((n, [k, v]) => n * sizeOf(k, v), 1);
   const include = Array.isArray(m.include) ? m.include.length : 0;
   // Upper bound: include entries may extend existing combinations rather than
   // add new ones, and excludes are ignored. Worst case is the point.
   return axes.length ? product + include : Math.max(include, 1);
 }
 
-/** Worst-case minutes from a run's start to its last job's end. */
-export function worstCaseMinutes(src: string): number {
+/** Worst-case minutes from a run's start to its last job's end; with `cron`, of the run that fire starts. */
+export function worstCaseMinutes(src: string, cron?: string): number {
   const doc = parseYaml(src) as { jobs?: Record<string, YJob> };
   const jobs = doc?.jobs ?? {};
   const memo = new Map<string, number>();
   const visiting = new Set<string>();
+  /** Dispatch-only itself or sitting this cron out, or it needs the success of a job that is (press-N of its wait-N). */
+  const offSchedule = (name: string): boolean => {
+    const j = jobs[name];
+    if (!j) return false;
+    if (isDispatchOnly(j) || sitsOut(j, cron)) return true;
+    const needs = j.needs === undefined ? [] : Array.isArray(j.needs) ? j.needs : [j.needs];
+    return needs.some((n) => String(j.if ?? "").includes(`needs.${n}.result == 'success'`) && !/\|\|/.test(String(j.if ?? "")) && offSchedule(n));
+  };
   const endOf = (name: string): number => {
     const hit = memo.get(name);
     if (hit !== undefined) return hit;
@@ -484,7 +515,7 @@ export function worstCaseMinutes(src: string): number {
     visiting.add(name);
     const needs = j.needs === undefined ? [] : Array.isArray(j.needs) ? j.needs : [j.needs];
     const start = needs.reduce((mx, n) => Math.max(mx, endOf(n)), 0);
-    const t = isAccountQueue(j)
+    const t = isAccountQueue(j) || offSchedule(name)
       ? 0
       : typeof j["timeout-minutes"] === "number"
         ? j["timeout-minutes"]
@@ -514,14 +545,14 @@ export function overlapViolations(wfs: Wf[]): string[] {
   const runs: { file: string; at: number; len: number }[] = [];
   for (const w of prodHitting(wfs)) {
     if (EXEMPT[w.file] || !inProdLoad(w)) continue;
-    let len: number;
-    try {
-      len = worstCaseMinutes(w.src);
-    } catch (e) {
-      out.push(`${w.file}: cannot model its worst-case run length: ${(e as Error).message}`);
-      continue;
-    }
     for (const cron of w.crons) {
+      let len: number;
+      try {
+        len = worstCaseMinutes(w.src, cron);
+      } catch (e) {
+        out.push(`${w.file}: cannot model its worst-case run length: ${(e as Error).message}`);
+        break;
+      }
       let fires: number[];
       try {
         fires = fireMinutes(cron);
@@ -558,8 +589,7 @@ export function freeSlots(wfs: Wf[]): number[] {
   const runs: { at: number; len: number }[] = [];
   for (const w of prodHitting(wfs)) {
     if (EXEMPT[w.file] || !inProdLoad(w)) continue;
-    const len = worstCaseMinutes(w.src);
-    for (const cron of w.crons) for (const at of fireMinutes(cron)) runs.push({ at, len });
+    for (const cron of w.crons) for (const at of fireMinutes(cron)) runs.push({ at, len: worstCaseMinutes(w.src, cron) });
   }
   const free: number[] = [];
   for (let slot = 60 + 17; slot < WEEK; slot += 120) {
@@ -592,10 +622,13 @@ function loadWorkflows(): Wf[] {
 // Q1721 (2026-10-12), red on the original bug: the sweep back at Sun 07:17 covers
 // db-drift-detect's Sunday fire (rule 5), and drift skipping Sundays again fails
 // the every-day test below; so does e2e-journeys back at 60 min (its worst case
-// covering open-done-when's Tue/Fri 07:17).
+// covering the next run's slot; since 2026-12-27 five legs of 50 and 39 fill two slots exactly).
 // @mutate .github/workflows/vacuity.yml | - cron: "17 5 * * 0" | - cron: "17 7 * * 0"
+// @mutate .github/workflows/prod-audit.yml | needs: [preflight, prod-audit-4]\n    if: ${{ !cancelled() && needs.preflight.outputs.have_accounts == 'true' && inputs.vacuity_only == '' && github.event.schedule != '17 1 * * 0' }} | needs: [preflight, prod-audit-4]\n    if: ${{ !cancelled() && needs.preflight.outputs.have_accounts == 'true' && inputs.vacuity_only == '' }}
 // @mutate .github/workflows/db-drift-detect.yml | - cron: "17 13 * * *" | - cron: "17 13 * * 1-6"
-// @mutate .github/workflows/e2e-journeys.yml |     timeout-minutes: 56 # journeys leg (chromium) |     timeout-minutes: 60 # journeys leg (chromium)
+// @mutate .github/workflows/e2e-journeys.yml |     timeout-minutes: 50 # journeys leg (chromium) |     timeout-minutes: 56 # journeys leg (chromium)
+// @mutate src/test/prodWorkflowSpacing.test.ts |     const t = isAccountQueue(j) \|\| offSchedule(name) |     const t = isAccountQueue(j)
+// @mutate .github/workflows/press-every-control.yml | needs: [press-6]\n    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.routes == '' }} | needs: [press-6]\n    if: ${{ !cancelled() }}
 // @mutate .github/workflows/db-backup.yml | - cron: "17 15 * * *" | - cron: "17 7 * * *"
 // @mutate .github/workflows/e2e-abuse-notifications.yml |     timeout-minutes: 60 |     timeout-minutes: 250
 describe("prod-hitting workflow schedules", () => {
@@ -719,7 +752,33 @@ describe("prod-hitting workflow schedules", () => {
     // 2026-11-04 (Q2710, OPS-2 option A): quota-monitor left the prod-load week
     // (EXEMPT), freeing 23:17 every day; nightly-live-smoke took Sun/Mon/Wed.
     // 2026-12-15 (DEC-605): declutter-payout-proof took Thu 11:17 (its porch photo needs a daytime Chicago run).
-    expect(free).toEqual(["Tue 23:17", "Thu 23:17", "Fri 23:17", "Sat 23:17"]);
+    // 2026-12-27: e2e-journeys runs in five legs (240 min, two slots a run: Tue/Fri 05:17, Thu 07:17). open-done-when
+    // took Tue and Fri 23:17 and edge-function-smoke Thu 23:17, the short runs that sat in its second slot.
+    expect(free).toEqual(["Sat 23:17"]);
+  });
+
+  it("a dispatch-only leg, and the leg that needs it, add nothing to a scheduled run; any other leg does", () => {
+    const legs = (cond: string) =>
+      `jobs:\n  one:\n    timeout-minutes: 50\n  wait:\n    needs: [one]\n    if: \${{ !cancelled()${cond} }}\n    timeout-minutes: 5\n` +
+      "  two:\n    needs: [wait]\n    if: ${{ !cancelled() && needs.wait.result == 'success' }}\n    timeout-minutes: 50\n";
+    expect(worstCaseMinutes(legs(" && github.event_name == 'workflow_dispatch' && inputs.routes == ''"))).toBe(50);
+    expect(worstCaseMinutes(legs(""))).toBe(105);
+    // "schedule or dispatch" runs on a schedule.
+    expect(worstCaseMinutes(legs(" && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')"))).toBe(105);
+  });
+
+  it("a leg that sits one cron out counts on the others only, and a leg choice counts as its longest list", () => {
+    const day = (n: number, cron: string) => `  ${n === 1 ? "sun" : "thu"}:\n    if: github.event.schedule != '${cron}'\n    timeout-minutes: ${n * 50}\n`;
+    const src = `jobs:\n${day(1, "17 1 * * 4")}${day(2, "17 1 * * 0")}`;
+    expect([worstCaseMinutes(src, "17 1 * * 0"), worstCaseMinutes(src, "17 1 * * 4"), worstCaseMinutes(src)]).toEqual([50, 100, 100]);
+    // The real one: neither half fits beside the other before the next run is due.
+    const audit = wfs.find((w) => w.file === "prod-audit.yml")!;
+    expect(audit.crons).toHaveLength(2);
+    for (const c of audit.crons) expect(worstCaseMinutes(audit.src, c), c).toBeLessThanOrEqual(240);
+    expect(worstCaseMinutes(audit.src)).toBeGreaterThan(400);
+    const legs = (axis: string) => `jobs:\n  a:\n    timeout-minutes: 10\n    strategy:\n      max-parallel: 1\n      matrix:\n        leg: ${axis}\n`;
+    expect(worstCaseMinutes(legs("${{ fromJSON(github.event_name == 'schedule' && '[1,2,3]' || '[1]') }}"))).toBe(30);
+    expect(() => worstCaseMinutes(legs("${{ inputs.legs }}"))).toThrow(/not a literal list/);
   });
 
   it("rule 5 can fail: the Q318 shape (press 03:17 with two waves, drift 05:17, backup 07:17) is red", () => {

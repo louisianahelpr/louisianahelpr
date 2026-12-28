@@ -99,7 +99,7 @@ function Controls({ stage, onStage, onLeave }: { stage: OnboardingPreviewStage; 
       role="region"
       aria-label="Onboarding preview controls"
       // Above the full-screen form, so a stage can always be changed or left.
-      className="preview-dock fixed inset-x-2 bottom-[calc(var(--safe-area-bottom,0px)+0.5rem)] z-[80] mx-auto max-w-md rounded-2xl border border-border bg-card p-3 shadow-lg pointer-events-auto lg:bottom-4 lg:right-4 lg:left-auto lg:mx-0 lg:w-[26rem]"
+      className="preview-dock mb-[var(--sticky-action-h,0px)] fixed inset-x-2 bottom-[calc(var(--safe-area-bottom,0px)+0.5rem)] z-[80] mx-auto max-w-md rounded-2xl border border-border bg-card p-3 shadow-lg pointer-events-auto lg:bottom-4 lg:right-4 lg:left-auto lg:mx-0 lg:w-[26rem]"
     >
       <div className="flex items-center gap-2">
         <PreviewGlyph d={EYE_GLYPH} className="h-4 w-4 shrink-0 text-primary" />

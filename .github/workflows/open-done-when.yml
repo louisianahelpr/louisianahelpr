@@ -27,7 +27,8 @@ on:
     # Fri 07:17, after e2e-journeys' 05:17 run (worst case cut to 119 min), so
     # the weekly vacuity sweep can start at Sun 05:17 and end before
     # db-drift-detect's Sunday 13:17 fire. Dispatch any time to re-check.
-    - cron: "17 7 * * 2,5"
+    # 2026-12-27: Tue and Fri 23:17, the two free slots; e2e-journeys' five legs hold 05:17 to 09:17 those days.
+    - cron: "17 23 * * 2,5"
 
 permissions:
   contents: read

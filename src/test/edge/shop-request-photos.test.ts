@@ -55,6 +55,7 @@ describe("SHO-327: photos on a custom request", () => {
   it("another member's path is refused before any read or delete", async () => {
     uploaded(JPEG);
     scenario.authUser = { id: OTHER, email: "other@example.test" };
+    expect(JPEG.length).toBeGreaterThan(1000);
     for (const action of ["confirm", "remove"]) {
       expect(await call({ action, path: PATH })).toEqual({ status: 400, body: { error: "photo_not_uploaded" } });
     }

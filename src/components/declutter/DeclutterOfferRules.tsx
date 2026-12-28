@@ -15,7 +15,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
-import { fetchMyItemPrivate, setListingPrice, setOfferRules } from "@/lib/declutter/api";
+import { setListingPrice, setOfferRules } from "@/lib/declutter/api";
+import { itemPrivateRow } from "@/lib/declutter/itemPrivateRow";
 import { requestSuggestedFloor, suggestedReplyErrorMessage, type SuggestedFloor } from "@/lib/declutter/aiReply";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { formatPrice } from "@/lib/declutter/distance";
@@ -42,7 +43,7 @@ export function DeclutterOfferRules({
   rowClassName: string;
 }) {
   const qc = useQueryClient();
-  const priv = useQuery({ queryKey: ["declutter", "item-private", itemId], queryFn: () => fetchMyItemPrivate(itemId) });
+  const priv = useQuery({ queryKey: ["declutter", "item-private", itemId], queryFn: () => itemPrivateRow(itemId) });
   const on = acceptsOffers !== false;
   const auto = priv.data?.auto_offers === true;
   const [suggestion, setSuggestion] = useState<SuggestedFloor | null>(null);

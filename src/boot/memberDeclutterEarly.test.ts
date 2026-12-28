@@ -217,6 +217,15 @@ describe("index.html's member /declutter script (Q2705, 11-09)", () => {
     }
   });
 
+  // The later look at the skeleton (when the answer lands) hid this one: with the skeleton absent both times, either
+  // check alone draws nothing. Here it appears in between.
+  it("a page that did not start on the skeleton draws nothing, even if one is up when the answer lands", async () => {
+    const r = setup({ shown: "home" });
+    document.documentElement.setAttribute("data-lh-app-shell", "declutter");
+    await flush();
+    expect(r.imgs()).toHaveLength(0);
+  });
+
   it("a refused or broken answer, or a skeleton the app already removed, draws nothing", async () => {
     for (const o of [{ status: 401 }, { answer: { nope: 1 } }, { answer: { items: ANSWER.items } }] as Run[]) {
       const r = setup(o);

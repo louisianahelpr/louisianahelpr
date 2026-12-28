@@ -102,6 +102,14 @@ export const DUPLICATE_WINDOW_MS = 2_000;
  * the ceiling; `topBursts` in the sample names the page when it does.
  */
 export const PACE_MIN_RESERVE = 40;
+/**
+ * HELD CONTEXTS (the journeys' `slow` network row holds every backend call 3-8 s; they set
+ * `context.__requestMeterHeld`). A page there goes on asking for what its first answers led to long after the next
+ * gate opened, and the gate counts only what was already sent. On 2026-12-17 and 2026-12-24, the two runs whose
+ * marketplace chain drew that row, the busiest minute was 486 and 452 of 400; the other four were 382 to 400. So a
+ * held page is admitted up to this share of the ceiling. The ceiling that JUDGES the run is not touched.
+ */
+export const PACE_HELD_SHARE = 0.75;
 /** Lands a released gate safely inside the next minute rather than on its edge. */
 export const PACE_EDGE_MS = 250;
 
@@ -331,7 +339,7 @@ export class RequestMeter {
    * send. `key` is the page about to load (its path), "" for a test's start.
    * Resolves with the ms held.
    */
-  async pace(key = "") {
+  async pace(key = "", { held: heldContext = false } = {}) {
     if (!this.ceiling) return 0;
     if (this.followSiblings) {
       const { minutes, freeSlots } = siblingState(this.label, {
@@ -345,6 +353,7 @@ export class RequestMeter {
     }
     if (this.lastKey !== null) this.bursts[this.lastKey] = Math.max(this.bursts[this.lastKey] ?? 0, this.sinceGate);
     this.reserve = Math.max(this.reserve, this.sinceGate);
+    const room = heldContext ? Math.floor(this.ceiling * PACE_HELD_SHARE) : this.ceiling;
     const known = this.bursts[key];
     const need = known === undefined ? Math.min(Math.floor(this.ceiling / 2), this.reserve) : Math.max(PACE_MIN_RESERVE, known);
     let held = 0;
@@ -354,7 +363,7 @@ export class RequestMeter {
       const used = (this.minutes[m] || 0) + (this.prior[m] || 0);
       // An empty minute always admits: a burst bigger than the whole share
       // cannot be split by a gate in front of it, and waiting would never end.
-      if (used + need <= this.ceiling || used === 0) break;
+      if (used + need <= room || used === 0) break;
       const ms = (m + 1) * 60_000 - t + PACE_EDGE_MS;
       if (this.onPaceWait) this.onPaceWait(ms);
       await this.clock.sleep(ms);
@@ -372,11 +381,12 @@ export class RequestMeter {
     page.__requestMeterPaced = true;
     // In-app navigations (pushState + popstate) never pass goto/reload; they
     // gate through gateClientNav, which reads this.
-    page.__requestMeterGate = (path) => this.pace(pageKey(path));
+    const held = () => ({ held: page.context?.().__requestMeterHeld === true });
+    page.__requestMeterGate = (path) => this.pace(pageKey(path), held());
     for (const name of ["goto", "reload"]) {
       const original = page[name].bind(page);
       page[name] = async (...args) => {
-        await this.pace(pageKey(name === "goto" ? args[0] : page.url?.()));
+        await this.pace(pageKey(name === "goto" ? args[0] : page.url?.()), held());
         return original(...args);
       };
     }

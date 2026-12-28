@@ -60,6 +60,7 @@ import { VARIANTS, captureScreen, writeReport, inScope, assertSweepGate, OUTPUT_
 import { skipLivePay } from "../prod-audit/fundedOpenJob";
 import { ANON, AUTH_STORAGE_KEY, SUPABASE_URL, getSession, optionalSession, rest, sessionsAvailable, type Session } from "../journeys/fixtures";
 import { abortProdWrites, abortExplainedError, abortedFunctionsIn } from "./abortProdWrites";
+import { openJobToSweep } from "./openJobToSweep";
 
 // A screen's own "couldn't load" state that THIS sweep's function abort caused is not a finding;
 // any other error copy on it still is (sweepCore.setHarnessErrorExcuse).
@@ -153,15 +154,8 @@ test.describe("UI audit evidence sweep (prod)", () => {
     admin = await optionalSession(request, "admin");
     incomplete = await optionalSession(request, "incomplete");
 
-    // One real, currently-open job — what the public sees on /browse. Anon
-    // read of the same view the app uses; no id is assumed.
-    const jobs = await request.get(`${SUPABASE_URL}/rest/v1/open_jobs_browse?select=id&limit=1`, {
-      headers: { apikey: ANON, Authorization: `Bearer ${ANON}` },
-    });
-    if (jobs.ok()) {
-      const rows = (await jobs.json()) as { id: string }[];
-      realJobId = rows[0]?.id ?? null;
-    }
+    // One open job: the public's, or the test account's own when no member has one open (./openJobToSweep.ts).
+    realJobId = await openJobToSweep(request, { url: SUPABASE_URL, publicHeaders: { apikey: ANON, Authorization: `Bearer ${ANON}` }, accountHeaders: rest(helper) });
     // ONE REAL JOB PER STATUS, owned by the poster.
     //
     // This replaces the mocked sweep's job-detail-2..6, which were marked

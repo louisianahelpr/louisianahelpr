@@ -28,10 +28,10 @@ import { JOB_CARD_SHELL_FRAME } from "@/components/job-card/JobCardShell";
  * button's box (`size="sm"` is h-11), never a control.
  *
  * Two shapes, because a Working card is one of two by design:
- *   - with the bar (hired, scheduled, live, done): 197px at 375, the done
- *     bucket's one shape on prod;
+ *   - with the bar (hired, scheduled, live): 211px at 375 (measured 12-28; 197 before its step words took two lines);
  *   - without it (`tracker={false}`): a pending application has no bar
- *     (AppliedJobCard draws `faceProgress` only for the hired Helpr), 166px.
+ *     (AppliedJobCard draws `faceProgress` only for the hired Helpr), 166px,
+ *     and nor has a finished card since 11-27 (MineJobFace, stage 8).
  */
 export const MINE_FACE_BOXES = {
   frame: "flex flex-col px-3.5 py-3 md:flex-row md:flex-wrap md:items-center md:gap-x-6 md:gap-y-2",
@@ -120,7 +120,10 @@ export function MineFaceSkeleton({ tracker = true, address = false, title }: { t
               {Array.from({ length: 8 }, (_, i) => (
                 <div key={i} className="min-w-0">
                   <Skeleton className={B.seg} />
-                  <div className={B.stepWord}>{"\u00a0"}</div>
+                  {/* Two lines on a phone: a step's word breaks there ("Con-firmed"), so the real bar is 46px, not 32. */}
+                  <div className={B.stepWord}>
+                    <span>{"\u00a0"}<span className="block md:hidden">{"\u00a0"}</span></span>
+                  </div>
                 </div>
               ))}
             </div>
@@ -137,12 +140,13 @@ export function MineFaceSkeleton({ tracker = true, address = false, title }: { t
  *   - Working "All" opens on Needs You / Scheduled (ActivityBucketGroups: done and cancelled start folded), and those
  *     cards are hired or offered: the street address on the face (AppliedJobCard `addressOnFace`) and the bar.
  *   - Waiting is pending applications: no bar, no address. Cancelled draws no bar (MineJobFace hides a cancelled bar).
- *   - Done carries the bar and prints the date, not the street.
+ *   - Done has no bar either: a finished card stopped drawing it on 11-27, and these bones went on reserving it, so
+ *     every row of the Done list landed 34px short of its placeholder (prod, 50 cards: 163px against 197px).
  *   - Posted cards never put the address on the face (it is the poster's own; the meta row opens with the card).
  */
 function faceShapeFor(side: "applied" | "posted", filter: string | null): { tracker: boolean; address: boolean } {
   const f = filter || "all";
-  const tracker = f !== "waiting" && f !== "cancelled";
+  const tracker = f !== "waiting" && f !== "done" && f !== "cancelled";
   const address = side === "applied" && (f === "all" || f === "needs_you" || f === "scheduled");
   return { tracker, address };
 }

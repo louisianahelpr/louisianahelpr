@@ -64,6 +64,8 @@ describe("Declutter top 5 #5: bulk actions and away mode", () => {
     expect(slp.file).toContain("20261211004000");
     expect(flat(slp.body)).toContain("IF p_price_cents < v_item.current_price_cents AND EXISTS ( SELECT 1 FROM public.declutter_shop_sale_items x JOIN public.declutter_shop_sales s ON s.id = x.sale_id AND s.status = 'on'");
     const until = flat(newestFunction("declutter_seller_away_until").body);
+    // Never across a block, whoever made it; the seller still reads their own.
+    expect(until).toMatch(/ELSE v_uid <> p_seller_id AND p_seller_id = ANY \(COALESCE\(\(SELECT public\.declutter_my_block_partners\(\)\)/);
     expect(until).toContain("WHEN v_uid IS NULL THEN NOT public.declutter_open_to_guests()");
     expect(until).toContain("IF v_hidden THEN RETURN NULL;");
     expect(until).toContain("p_seller_id = ANY (COALESCE((SELECT public.declutter_my_block_partners()), '{}'::uuid[]))");

@@ -55,6 +55,7 @@ describe("Suggest a category follows Shops (SHO-517)", () => {
 
   it("the server reads the Shops switch for a shop suggestion, and no switch is flipped", () => {
     const sql = readFileSync(join(process.cwd(), "supabase/migrations/20261222200309_sho517_suggest_a_shop_category.sql"), "utf8").replace(/\s+/g, " ");
+    expect(sql.length).toBeGreaterThan(500);
     expect(sql).toContain("IF p_area = 'shops' THEN PERFORM public.require_feature('shops');");
     expect(sql).not.toMatch(/(UPDATE|INSERT INTO) public\.feature_switches/);
   });

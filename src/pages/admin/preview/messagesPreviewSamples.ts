@@ -99,6 +99,21 @@ function declutterOrderTalks(ago: (minutes: number) => string) {
   ];
 }
 
+/** One order chat, as its row opens it (declutter_order_talk_view): each side has written once, in the order the row says. */
+function declutterOrderTalk(orderId: unknown, ago: (minutes: number) => string) {
+  const row = declutterOrderTalks(ago).find((r) => r.order_id === orderId);
+  if (!row) return null;
+  const at = Date.parse(row.last_at);
+  const line = (n: number, mine: boolean, body: string, minutesBefore: number) => ({
+    id: `${row.order_id.slice(0, -4)}${row.order_id.slice(-2)}${String(n).padStart(2, "0")}`, mine, body,
+    created_at: new Date(at - minutesBefore * 60_000).toISOString(), photo_path: null, photo_hidden: false,
+  });
+  return {
+    order_id: row.order_id, side: row.side, open: row.open, open_until: null, handed_over: !row.open, both_here: true,
+    messages: [line(1, !row.last_mine, "Is Saturday morning good for the pickup?", 30), line(2, row.last_mine, "Yes, any time after 9.", 0)],
+  };
+}
+
 /** The sample for one stage and side, around the admin's own id. `now` is injectable so a test can pin the clock. */
 export function messagesPreviewSample(stage: MessagesPreviewStage, side: MessagesPreviewSide, me: string, now: number = Date.now()): MessagesPreviewSample {
   const ago = (min: number) => new Date(now - min * 60_000).toISOString();
@@ -171,6 +186,13 @@ export function messagesPreviewSample(stage: MessagesPreviewStage, side: Message
       // Area 05 #24 (design audit 11-18): Declutter order chats in the inbox, so the order rows can be looked at here
       // (a paid order, a booked pickup, one with a problem open, and an ended one whose chat is closed). Made-up ids.
       declutter_my_order_talks: stage === "inbox" ? declutterOrderTalks(ago) : [],
+      // What a chat's own order lines read (no open cart and no offers in this sample).
+      declutter_my_cart: [],
+      declutter_my_offers: [],
+      declutter_my_order_cards: [],
+      declutter_order_buyer_town: "Breaux Bridge",
+      declutter_order_other_first_name: "Sam",
+      declutter_order_talk_view: (body: Record<string, unknown>) => declutterOrderTalk(body.p_order_id, ago),
       get_message_thread_job_titles: (body: Record<string, unknown>) => {
         const ids = Array.isArray(body.p_job_ids) ? (body.p_job_ids as string[]) : [];
         return jobs.filter((j) => ids.includes(j.id)).map((j) => ({ job_id: j.id, title: j.title }));
@@ -183,6 +205,7 @@ export function messagesPreviewSample(stage: MessagesPreviewStage, side: Message
     },
     tables: {
       messages,
+      declutter_orders: [],
       jobs,
       // The admin blocked Eli (the Blocked stage): his thread opens with the composer closed.
       user_blocks: stage === "blocked" ? [{ blocker_id: me, blocked_id: MP_ELI }] : [],

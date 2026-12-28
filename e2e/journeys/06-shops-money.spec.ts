@@ -285,7 +285,7 @@ test.describe("Shops money (SHO-504)", () => {
 
     const [bank] = await sr<Array<{ stripe_account_id: string | null; stripe_payouts_enabled: boolean | null }>>("GET", `profiles?user_id=eq.${seller.user.id}&select=stripe_account_id,stripe_payouts_enabled`);
     if (!bank?.stripe_account_id || !bank.stripe_payouts_enabled) {
-      skipUncovered("Shops payout not proven", "the test shop belongs to a test account with no payout account, so its payout can never be sent. helper-e2e holds the one sanctioned TEST payout account (scripts/e2e/seatStripeAccounts.mjs): give that account a shop and this leg pays it");
+      skipUncovered("Shops payout not proven", "the test shop belongs to a test account with no payout account, so its payout can never be sent. helper-e2e holds the one sanctioned TEST payout account (scripts/e2e/seatStripeAccounts.mjs): give that account a shop (scripts/e2e/seedHelperShop.mjs) and this leg pays it");
     }
     await sr("PATCH", `shop_payouts?id=eq.${owed.id}&order_id=eq.${orderId}&status=eq.pending`, { next_attempt_at: new Date().toISOString() });
     // declutter-money sends payouts every 10 minutes.
@@ -379,11 +379,12 @@ test.describe("Shops money (SHO-504)", () => {
     const made = (await rpc<Item[]>(request, buyer, "shops_shop_items", { p_shop_id: shopId })).find((i) => i.kind === "made");
     if (!made) skipUncovered("Shops custom order not driven", "the test shop has no made item to take a type from");
     const shops = await readJson<Array<{ custom_orders: string }>>(
-      await request.get(`${SUPABASE_URL}/rest/v1/shops?id=eq.${shopId}&select=custom_orders`, { headers: rest(buyer) }),
+      // As the shop: a test shop's row is its owner's alone, so the buyer read none and the leg stopped on 'undefined'.
+      await request.get(`${SUPABASE_URL}/rest/v1/shops?id=eq.${shopId}&select=custom_orders`, { headers: rest(seller) }),
       "read whether the shop takes custom orders",
     );
     if (shops[0]?.custom_orders !== "full_hold") {
-      skipUncovered("Shops custom order not driven", `the test shop's custom orders are '${shops[0]?.custom_orders}', and this leg needs 'full_hold'`);
+      skipUncovered("Shops custom order not driven", `the test shop's custom orders are '${shops[0]?.custom_orders}', and this leg needs 'full_hold' (scripts/e2e/seedHelperShop.mjs)`);
     }
 
     let orderId: string | null = null;

@@ -15,7 +15,7 @@
  *
  * @mutate e2e/journeys/fixtures.ts |     writeCache(cacheFile, session);\n  } else { |   } else {
  * @mutate e2e/journeys/fixtures.ts |     if (disk && disk.user?.email?.toLowerCase() === creds.email.toLowerCase()) { |     if (false) {
- * @mutate .github/workflows/prod-audit.yml | path: test-results/messy-input-prod/credits/ | path: node_modules/.cache/lh-journeys/
+ * @mutate .github/workflows/prod-audit.yml | name: messy-input-credits-leg-1\n          path: test-results/messy-input-prod/credits/ | name: messy-input-credits-leg-1\n          path: node_modules/.cache/lh-journeys/
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

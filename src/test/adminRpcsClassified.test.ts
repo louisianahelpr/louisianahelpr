@@ -1,7 +1,7 @@
 /**
  * Every RPC the admin surface calls is classified read or write, at PR time.
  *
- * The same check runs in the nightly prod-audit suite
+ * The same check runs in the prod-audit suite
  * (e2e/prod-audit/admin-views.spec.ts), where READ_RPC is the firewall that
  * lets an admin screen load while refusing writes. It is static, so it belongs
  * here too: admin_gift_card_paid_job_ids (Q454) merged on 2026-10-04 and was

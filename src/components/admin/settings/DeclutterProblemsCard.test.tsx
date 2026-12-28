@@ -366,10 +366,14 @@ describe("DeclutterProblemsCard: one dispute screen (AL-4)", () => {
     // FTUD-296: a "$" in front of the box and the item price beside it.
     expect(document.querySelector("[data-admin-part-dollar]")?.textContent).toBe("$");
     expect(document.querySelector("[data-admin-part-of]")?.textContent).toMatch(/^of \$\d+(\.\d\d)? item price$/);
-    fireEvent.change(box, { target: { value: "32" } });
-    expect(screen.getByRole("button", { name: "Refund part" })).toBeDisabled();
-    fireEvent.change(box, { target: { value: "7.25" } });
+    // The fault first: until one is picked the button is off whatever the amount, and this proved nothing.
     await pickFault("none");
+    expect(screen.getByRole("button", { name: "Refund part" })).toBeEnabled();
+    for (const [amount, enabled] of [["32", false], ["40", false], ["31.99", true]] as const) {
+      fireEvent.change(box, { target: { value: amount } });
+      expect((screen.getByRole("button", { name: "Refund part" }) as HTMLButtonElement).disabled, amount).toBe(!enabled);
+    }
+    fireEvent.change(box, { target: { value: "7.25" } });
     fireEvent.click(screen.getByRole("button", { name: "Refund part" }));
     await confirmDecision(); // DEC-576: each decision is confirmed first
     await waitFor(() => expect(state.calls).toEqual([["decide", "p1", "refund_part", "none", false, null, false, 725]]));

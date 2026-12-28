@@ -61,7 +61,8 @@ on:
   schedule:
     # Thu 07:17 UTC, after 01:17 prod-audit and before 09:17 e2e-journeys (whose
     # 187-min worst case covered the old 11:17). Q318 (2026-09-23): moved so no prod-load run is due while another's worst case (timeout x waves) still holds the group; src/test/prodWorkflowSpacing.test.ts rule 5.
-    - cron: "17 7 * * 4"
+    # 2026-12-27: Thu 23:17, a free slot; e2e-journeys' five legs hold Thu 07:17 to 11:17.
+    - cron: "17 23 * * 4"
   workflow_dispatch:
 
 # Q1161: no group is shared any more. A scheduled run is ordered by the

@@ -160,7 +160,10 @@ describe("every budgeted prod run paces itself under its per-minute ceiling", ()
 
   it("two-way: the judged labels are exactly the budgets file's labels", () => {
     const { budgets } = JSON.parse(read("e2e/request-budgets.json")) as { budgets: Record<string, unknown> };
-    const listed = Object.keys(budgets).filter((k) => k !== "*").sort();
+    // An entry a label is judged against by name (--budget-key, prod-audit's Thursday half) is that label's own number.
+    const halves = new Set([...read(".github/workflows/prod-audit.yml").matchAll(/request-budget\.mjs --label \S+ --budget-key (\S+)/g)].map((m) => m[1]));
+    expect([...halves]).toEqual(["prod-audit-specs"]);
+    const listed = Object.keys(budgets).filter((k) => k !== "*" && !halves.has(k)).sort();
     const judged = [...new Set(runs.map((r) => r.label))].sort();
     expect(judged).toEqual(listed);
   });

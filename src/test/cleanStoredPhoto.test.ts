@@ -80,6 +80,7 @@ function store(start: Uint8Array, filler = 0) {
 describe("cleanStoredPhoto", () => {
   it("a 49 MB video loses its location with less than 1 MB of it out at a time", async () => {
     const mov = fixture("phone.mov");
+    expect(mov.length).toBeGreaterThan(2000);
     const { bucket, seen } = store(mov, 49 * 1024 * 1024);
     const size = mov.length + 8 + 49 * 1024 * 1024;
     expect(await cleanStoredPhoto(bucket, VIDEO)).toEqual({ outcome: "cleaned", size });

@@ -8,6 +8,7 @@ export declare const REQUEST_BUDGET_DIR: string;
 export declare const DUPLICATE_WINDOW_MS: number;
 export declare const PACE_MIN_RESERVE: number;
 export declare const PACE_EDGE_MS: number;
+export declare const PACE_HELD_SHARE: number;
 export declare function ceilingFor(label: string, file?: string): number;
 export declare function priorMinutes(label: string, dir?: string): Record<string, number>;
 export declare const SLOT_RESTART_GRACE_MS: number;
@@ -86,7 +87,7 @@ export declare class RequestMeter {
       sleep?: (ms: number) => Promise<unknown>;
     },
   ): this;
-  pace(key?: string): Promise<number>;
+  pace(key?: string, opts?: { held?: boolean }): Promise<number>;
   currentBursts(): Record<string, number>;
   pacePage<P extends { goto: (...a: never[]) => unknown; reload: (...a: never[]) => unknown }>(page: P): P;
   record(url: string, method: string, now?: number, seen?: Map<string, number>, opts?: { reauth?: boolean }): RequestClass | null;

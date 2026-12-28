@@ -26,6 +26,19 @@ export function featureSwitchSingleKey(key: string, uid: string | null) {
 }
 
 /**
+ * BDQ-03: the read of switch `key` failed, which is not a "no". "was-on": the last answer that did arrive was yes, so a
+ * member in the middle of something keeps their screen. "unknown": no answer yet, so the screen says the server can't be
+ * reached. null: nothing failed, or the last answer was no. The server refuses every call behind a switch either way.
+ */
+export function featureSwitchMissed(qc: QueryClient, key: string, uid: string): "was-on" | "unknown" | null {
+  const batch = qc.getQueryState<Record<string, boolean> | null>(featureSwitchBatchKey(uid));
+  const single = batch?.data === null ? qc.getQueryState<boolean>(featureSwitchSingleKey(key, uid)) : undefined;
+  if ((single ?? batch)?.status !== "error") return null;
+  const last = single ? single.data : batch?.data?.[key];
+  return last === undefined && (single ?? batch)?.data === undefined ? "unknown" : last === true ? "was-on" : null;
+}
+
+/**
  * Has the server answered switch `key` for `uid` (yes, no, or an error, which
  * reads as off)? For a gate that shows a skeleton until then and a 404 after:
  * it pairs with useFeature(key), whose query re-renders the gate when the

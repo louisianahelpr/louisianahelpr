@@ -83,6 +83,7 @@ const PROVEN: Record<string, string> = {
   sweep_release_last_chance: "sweepCentralStartClock.pglite.mjs",
   sweep_saved_search_alert_queue: "sweepNotifyQueueClock.pglite.mjs",
   sweep_signup_leads: "sweepClockBoundaries.pglite.mjs",
+  sweep_server_restart: "serverRestartTold.pglite.mjs",
   sweep_silent_cron_failures: "sweepCronMonitorClock.pglite.mjs",
   sweep_unanswered_applications: "applicantNudgesAndFilledNotice.pglite.mjs",
 };

@@ -335,6 +335,6 @@ describe("the other ways in", () => {
     const reads = "src/lib/chatSpecialMessages.ts";
     expect(around, "a new way to storage that photoUploadFetch does not see").toEqual(["src/integrations/supabase/client.ts", reads]);
     expect(app.find((a) => a.file === reads)!.code).not.toMatch(/fetch\(|XMLHttpRequest|supabase|\bimport\b.*from/);
-    expect(app.find((a) => a.file === "src/integrations/supabase/client.ts")!.code).toMatch(/fetchImpl:\s*photoUploadFetch\(/);
+    expect(app.find((a) => a.file === "src/integrations/supabase/client.ts")!.code).toMatch(/fetchImpl:\s*calmInTrouble\(photoUploadFetch\(/);
   });
 });

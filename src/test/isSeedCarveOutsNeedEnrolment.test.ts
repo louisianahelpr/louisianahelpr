@@ -436,12 +436,16 @@ const EDGE_READERS: Record<string, Kind> = {
   "_shared/salesTaxAdjustment.ts": "alerts",
   // SHO-518: Shops money against Stripe for money-reconciliation (read only, moves nothing).
   "_shared/shopReconcile.ts": "alerts",
+  // BDQ-07: the same for Declutter.
+  "_shared/declutterReconcile.ts": "alerts",
   "_shared/testRecipient.ts": "hides",
   "arrival-confirm-reminder/index.ts": "hides",
   "auto-release-payment/index.ts": "alerts",
   "auto-resolve-disputes/index.ts": "alerts",
   // Q2399 card hold: is_seed only tags the Slack page (seed: job.is_seed), which pages for seed jobs too.
   "_shared/cardHold.ts": "alerts",
+  // BDQ-10: a test job is never looked up for the map (.eq("is_seed", false)); no money, no gate.
+  "backfill-job-geocode/index.ts": "hides",
   "card-hold-sweep/index.ts": "alerts",
   "cash-out-credits/index.ts": "alerts", // Q2406 (b157): the cash-out reads the Helpr's is_seed only to route a live-gate defect alert to the seed digest; the hold itself never reads it
   "create-payment/index.ts": "alerts",

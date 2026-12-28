@@ -9,6 +9,7 @@
  */
 
 import { redactInviteToken } from "@/lib/redactInviteToken";
+import { serverInTrouble } from "@/lib/serverTrouble";
 import { sessionKnown, whenSessionKnown } from "@/lib/sessionKnown";
 
 /** fetch keepalive refuses bodies over 64 KiB; stay under it with margin. */
@@ -54,6 +55,8 @@ export async function postRows<T>(
   const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
   const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
   if (!supabaseUrl || !key || typeof fetch !== "function") return 0;
+  // BDQ-04: a report about a server that is not answering cannot reach it either, and only adds to its load.
+  if (serverInTrouble()) return 0;
   // In the app, before the Keychain restore lands, an evicted localStorage
   // holds no token and the row went out as anon (Q1463). Wait for it (capped
   // at SESSION_KNOWN_CAP_MS); on the web this is already resolved. A caller

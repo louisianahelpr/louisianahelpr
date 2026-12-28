@@ -374,6 +374,23 @@ describe("create-notification — server-built copy only (Q223)", () => {
       expect((await send()).status).toBe(500);
     });
 
+    // BDQ-15 (2026-12-28): the member switched this reminder off, so the database left it out on purpose.
+    // @mutate supabase/functions/create-notification/index.ts | if (!choiceError && switchedOff === true) { | if (false) {
+    // @mutate supabase/functions/create-notification/index.ts | if (!choiceError && switchedOff === true) { | if (true) {
+    it("dropped because the member switched this reminder off: a skip, and no email either", async () => {
+      scenario.writeSelectRows["notifications:insert"] = [];
+      scenario.reads.notifications = { rows: [] };
+      scenario.rpc.job_reminder_switched_off = true;
+      const res = await send();
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ success: true, skipped: true, reason: "reminder_off" });
+      const sent = notificationInserts()[0].payload as Record<string, unknown>;
+      expect((scenario.rpcCalls ?? []).find((c) => c.name === "job_reminder_switched_off")?.args)
+        .toEqual({ p_user_id: POSTER, p_type: sent.type, p_title: sent.title, p_message: sent.message });
+      scenario.rpc.job_reminder_switched_off = false;
+      expect((await send()).status).toBe(500);
+    });
+
     it("dropped, and the twin cannot be looked up: 500", async () => {
       scenario.writeSelectRows["notifications:insert"] = [];
       scenario.reads.notifications = { rows: [{ id: "twin" }], error: { message: "down", code: "57014" } };

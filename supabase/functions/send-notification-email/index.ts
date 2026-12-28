@@ -10,6 +10,7 @@ import { actionLabelInLanguage, noticeSubject, notificationActionLabel } from '.
 import { noticeInSpanish } from '../_shared/noticeEs.ts'
 import { renderEmail } from '../_shared/email-templates/render.ts'
 import { getAppUrl } from '../_shared/appUrl.ts'
+import { markEmailLinks } from '../_shared/emailLinkSource.ts'
 import { postSlackOpsAlert } from '../_shared/slack-alerts.ts'
 import { serve } from "../_shared/buildStamp.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
@@ -523,6 +524,9 @@ serve(async (req) => {
       // FTU-0566: the footer and sign-off invite a reply; it reaches the support inbox, not noreply@.
       reply_to: SUPPORT_EMAIL,
       ...(listHeaders ? { headers: listHeaders } : {}),
+      // BDQ-05: what the notice is, for public.email_queue_rule. A mail that had to wait for the sender is dropped once
+      // it stops helping (a reminder for a job that already started). The English title, whatever the reader's language.
+      notice: { title, job_id: job_id ?? null },
     }
 
     const { error: pendingLogError } = await supabase.from('email_send_log').insert({
@@ -574,8 +578,11 @@ serve(async (req) => {
           to: profile.email,
           from: FROM_DEFAULT,
           subject,
-          html,
-          text,
+          // The queue may have taken it although its answer was lost: the same name, so Resend sends one (BDQ-05). Resend
+          // compares the whole email under that name, so its links are marked exactly as process-email-queue marks them.
+          html: markEmailLinks(html, emailPayload.template_name, getAppUrl(), 'html'),
+          text: markEmailLinks(text, emailPayload.template_name, getAppUrl(), 'text'),
+          idempotencyKey: messageId,
           replyTo: SUPPORT_EMAIL,
           // Same headers the queued path would have carried. Without this the
           // fallback would ship a commercial promotion with the footer link

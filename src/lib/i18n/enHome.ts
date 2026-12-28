@@ -33,7 +33,7 @@ export const enHome = {
   "home.started": "Started {time}",
   "home.openJob": "Open job",
   "home.comingUpFailed": "We couldn't load what's coming up.",
-  "home.comingUpFailedBody": "Check your connection and try again.",
+  "home.comingUpFailedBody": "We can’t reach the server right now. Try again in a moment.",
   "home.comingUp": "Coming up",
   "home.nothingElse": "Nothing else booked.",
   "home.nothingYet": "Nothing scheduled yet.", // FTU-0100: Coming up holds Declutter pickups too
@@ -108,7 +108,7 @@ export const enHome = {
   "home.fj.nearLa": "Open jobs in Louisiana",
   "home.sectionsHint": "Pick which parts of Louisiana Helpr show here.",
   "home.todosFailed": "We couldn't check your to-dos.",
-  "home.todosFailedBody": "Check your connection and try again.",
+  "home.todosFailedBody": "We can’t reach the server right now. Try again in a moment.",
   "home.seeMore": "See {n} more",
   "home.fj.howPays": "How paying works",
   "home.fj.paysShort": "The money for a job is held safely and paid out only after the work is approved.",

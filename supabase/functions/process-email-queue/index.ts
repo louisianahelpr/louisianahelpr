@@ -8,6 +8,8 @@ import { markEmailLinks } from '../_shared/emailLinkSource.ts'
 import { isReservedRecipient } from '../_shared/reservedRecipient.ts'
 import { isTestRecipient, TEST_RECIPIENT_REASON } from '../_shared/testRecipient.ts'
 import { finalizeSendLog } from '../_shared/emailSendLog.ts'
+import { classifySendFailure } from '../_shared/emailSendFailure.ts'
+import { rpcNotDeployed } from '../_shared/rpcNotDeployed.ts'
 import { serve } from "../_shared/buildStamp.ts";
 
 // Email delivery is via Resend exclusively. Helpr's auth-email-hook
@@ -15,11 +17,17 @@ import { serve } from "../_shared/buildStamp.ts";
 // the rendered HTML/text into the auth_emails queue, where this function
 // picks it up and sends via Resend like any transactional email.
 
-const MAX_RETRIES = 5
+// BDQ-05 (2026-12-28): only a refusal of THIS message counts towards the dead pile. Every read used to count, so five
+// runs of trouble at Resend (25 to 30 minutes) threw away every receipt and gift card email that was waiting. How long
+// each kind of email is kept, and what goes first, is public.email_queue_rule (20261228115053).
+const MAX_REFUSALS = 3
+// Two failures in a row that are the sender's own trouble end the run: the rest of the queue stays untouched and the
+// next run (5 minutes) tries again. One alone may be a single odd message.
+const SENDER_DOWN_AFTER = 2
 const DEFAULT_BATCH_SIZE = 10
 const DEFAULT_SEND_DELAY_MS = 200
 const DEFAULT_AUTH_TTL_MINUTES = 15
-const DEFAULT_TRANSACTIONAL_TTL_MINUTES = 60
+const DEFAULT_TRANSACTIONAL_TTL_MINUTES = 10_080
 // How long one run keeps reading new batches (both queues together). The cron's
 // net.http_post waits 90 s; a batch already started is finished even past this.
 const DRAIN_BUDGET_MS = 45_000
@@ -94,6 +102,11 @@ serve(async (req) => {
     return cronError('process-email-queue', `send-state read failed: ${stateError.message}`, {}, 503)
   }
 
+  // Tells the owner, once a day, when real mail has waited more than 30 minutes for the sender (and clears that alert
+  // when nothing waits). Asked before the cooldown check: a used-up daily quota can hold every run for hours.
+  const { error: noteError } = await supabase.rpc('note_email_queue_waiting')
+  if (noteError && !rpcNotDeployed(noteError)) defects.record(`waiting-mail check: ${noteError.message}`)
+
   if (state?.retry_after_until && new Date(state.retry_after_until) > new Date()) {
     // Observing a provider cooldown is correct behaviour, not a failure.
     return cronResult('process-email-queue', { skipped: true, reason: 'rate_limited' }, { count: 0 })
@@ -107,7 +120,19 @@ serve(async (req) => {
   }
 
   let totalProcessed = 0
+  let droppedOldNews = 0
+  let senderTroubleInARow = 0
+  let wokeWaiting = false
   const runStartedAt = Date.now()
+
+  // Hides a message that did not go out until its next try. `null`: the database did not say how often it was refused.
+  const defer = async (queue: string, msgId: number, refused: boolean): Promise<number | null> => {
+    const { data, error } = await supabase.rpc('defer_email', { queue_name: queue, message_id: msgId, refused })
+    if (!error) return typeof data === 'number' ? data : null
+    // Not lost: the message comes back by itself when its visibility timeout ends.
+    if (!rpcNotDeployed(error)) defects.record(`defer ${msgId}: ${error.message}`)
+    return null
+  }
 
   // 2. Process auth_emails first, then transactional_emails — both via Resend
   for (const queue of ['auth_emails', 'transactional_emails']) {
@@ -191,18 +216,29 @@ serve(async (req) => {
           continue
         }
 
-        // Drop expired messages (TTL exceeded)
-        if (payload.queued_at) {
-          const ageMs = Date.now() - new Date(payload.queued_at).getTime()
-          const maxAgeMs = ttlMinutes[queue] * 60 * 1000
-          if (ageMs > maxAgeMs) {
+        // Past its own end (email_queue_rule), or past the queue's limit when the database did not answer one.
+        if (msg.good_until || payload.queued_at) {
+          const goodUntilMs = msg.good_until
+            ? new Date(msg.good_until).getTime()
+            : new Date(payload.queued_at).getTime() + ttlMinutes[queue] * 60 * 1000
+          if (Date.now() > goodUntilMs && msg.lapse === 'old_news') {
+            // Dropped on purpose: a reminder for a start that has passed, last week's job matches. The notice itself is
+            // still in the app. Logged with the reason and counted in this run's result; never the dead pile.
+            const oldLogError = await finalizeSendLog(supabase, payload, queue, 'suppressed',
+              `old news: no longer useful after ${new Date(goodUntilMs).toISOString()}`)
+            if (oldLogError) defects.record(`old-news log ${msg.msg_id}: ${oldLogError}`)
+            const { error: oldDelError } = await supabase.rpc('delete_email', { queue_name: queue, message_id: msg.msg_id })
+            if (oldDelError) defects.record(`dequeue old news ${msg.msg_id}: ${oldDelError.message}`)
+            droppedOldNews++
+            continue
+          }
+          if (Date.now() > goodUntilMs) {
             console.warn('Email expired (TTL exceeded)', {
               queue,
               msg_id: msg.msg_id,
-              queued_at: payload.queued_at,
-              ttl_minutes: ttlMinutes[queue],
+              good_until: new Date(goodUntilMs).toISOString(),
             })
-            const ttlLogError = await finalizeSendLog(supabase, payload, queue, 'dlq', `TTL exceeded (${ttlMinutes[queue]} minutes)`)
+            const ttlLogError = await finalizeSendLog(supabase, payload, queue, 'dlq', `TTL exceeded (good until ${new Date(goodUntilMs).toISOString()})`)
             if (ttlLogError) defects.record(`ttl dlq log ${msg.msg_id}: ${ttlLogError}`)
             const { error: ttlDlqError } = await supabase.rpc('move_to_dlq', {
               source_queue: queue,
@@ -219,23 +255,6 @@ serve(async (req) => {
             }
             continue
           }
-        }
-
-        // Move to DLQ if max retries exceeded
-        if (msg.read_ct > MAX_RETRIES) {
-          const retryLogError = await finalizeSendLog(supabase, payload, queue, 'dlq', `Max retries (${MAX_RETRIES}) exceeded`)
-          if (retryLogError) defects.record(`max-retry dlq log ${msg.msg_id}: ${retryLogError}`)
-          const { error: retryDlqError } = await supabase.rpc('move_to_dlq', {
-            source_queue: queue,
-            dlq_name: dlq,
-            message_id: msg.msg_id,
-            payload,
-          })
-          if (retryDlqError) {
-            console.error('Failed to move max-retry message to DLQ', { queue, msg_id: msg.msg_id, error: retryDlqError })
-            defects.record(`max-retry move-to-dlq ${msg.msg_id}: ${retryDlqError.message}`)
-          }
-          continue
         }
 
         // Guard: skip if another worker already sent this message
@@ -313,7 +332,20 @@ serve(async (req) => {
             // unset on every queued email regardless of what the caller wanted.
             headers: payload.headers,
             replyTo: payload.reply_to,
+            // One name per email, the same on every try: a run that died between the send and the 'sent' row, or a send
+            // that timed out after Resend took it, is repeated without a second email (BDQ-05).
+            idempotencyKey: payload.message_id ?? `${queue}-${msg.msg_id}`,
+          }).catch((sendError: unknown) => {
+            if (classifySendFailure(sendError) !== 'already_sent') throw sendError
+            console.warn('Resend already took this email on an earlier try', { queue, msg_id: msg.msg_id })
           })
+          senderTroubleInARow = 0
+          if (!wokeWaiting) {
+            // The sender works: whatever waited for it is due now, most important first. Once a run.
+            wokeWaiting = true
+            const { error: wakeError } = await supabase.rpc('wake_waiting_emails')
+            if (wakeError && !rpcNotDeployed(wakeError)) defects.record(`wake waiting mail: ${wakeError.message}`)
+          }
 
           // Log success. auth-email-hook inserts a `pending` row at enqueue
           // time with the same message_id, so prefer to UPDATE that row
@@ -379,6 +411,28 @@ serve(async (req) => {
             defects.record(`failure-log ${msg.msg_id}: ${failedLogError}`)
           }
 
+          const refused = classifySendFailure(error) === 'refused'
+          const tries = await defer(queue, msg.msg_id, refused)
+
+          if (refused) {
+            // This message, not the sender: the dead pile after MAX_REFUSALS, where the owner is told.
+            if ((tries ?? msg.read_ct) < MAX_REFUSALS) continue
+            const retryLogError = await finalizeSendLog(supabase, payload, queue, 'dlq', `Refused ${MAX_REFUSALS} times: ${errorMsg}`)
+            if (retryLogError) defects.record(`refused dlq log ${msg.msg_id}: ${retryLogError}`)
+            const { error: retryDlqError } = await supabase.rpc('move_to_dlq', {
+              source_queue: queue,
+              dlq_name: dlq,
+              message_id: msg.msg_id,
+              payload,
+            })
+            if (retryDlqError) {
+              console.error('Failed to move refused message to DLQ', { queue, msg_id: msg.msg_id, error: retryDlqError })
+              defects.record(`refused move-to-dlq ${msg.msg_id}: ${retryDlqError.message}`)
+            }
+            continue
+          }
+          senderTroubleInARow++
+
           if (isRateLimited(error)) {
             const retryAfterSecs = getRetryAfterSeconds(error)
             // The cooldown Resend just told us to observe. If this write is lost,
@@ -402,7 +456,14 @@ serve(async (req) => {
 
             return cronResult(
               'process-email-queue',
-              { processed: totalProcessed, stopped: 'rate_limited' },
+              { processed: totalProcessed, dropped_old_news: droppedOldNews, stopped: 'rate_limited' },
+              defects.defects,
+            )
+          }
+          if (senderTroubleInARow >= SENDER_DOWN_AFTER) {
+            return cronResult(
+              'process-email-queue',
+              { processed: totalProcessed, dropped_old_news: droppedOldNews, stopped: 'sender_down' },
               defects.defects,
             )
           }
@@ -417,5 +478,5 @@ serve(async (req) => {
     }
   }
 
-  return cronResult('process-email-queue', { processed: totalProcessed }, defects.defects)
+  return cronResult('process-email-queue', { processed: totalProcessed, dropped_old_news: droppedOldNews }, defects.defects)
 })

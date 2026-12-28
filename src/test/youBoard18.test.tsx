@@ -161,7 +161,7 @@ describe("You matches board 18", () => {
     const home = blankComments(readFileSync(resolve(__dirname, "../pages/home/HomeDashboard.tsx"), "utf8"));
     expect(home).toContain("{visible.filter(isLive).map((s) => {");
     // M8/M9 (owner 11-16): only a LISTED closed section is named (Shops and Homes are not listed for members).
-    expect(home).toContain("openingSoonLine(visible.filter((s) => !isLive(s) && live.find((tab) => tab.path === s.path)?.listed !== false).map(sectionLabel), { and: t(\"home.and\"), one: t(\"home.soonOne\"), many: t(\"home.soonMany\") })");
+    expect(home).toContain("openingSoonLine(visible.filter((s) => !isLive(s) && live.find((tab) => tab.path === s.path)?.listed !== false && live.find((tab) => tab.path === s.path)?.asked !== false).map(sectionLabel), { and: t(\"home.and\"), one: t(\"home.soonOne\"), many: t(\"home.soonMany\") })");
     expect(openingSoonLine(["Casas", "Tiendas"], { and: "y", one: "{names} abre pronto", many: "{names} abren pronto" })).toBe("Casas y Tiendas abren pronto");
     expect(home).not.toMatch(/>Opening soon</);
   });

@@ -124,7 +124,9 @@ describe("25 Days giveaway reminders (owner 11-19)", () => {
     expect(sponsorPage.entrant.enterCta).toBe("Entry details on Facebook");
   });
 
-  it("a cron runs the sweep every 15 minutes", () => {
+  it("a cron ran the sweep every 15 minutes, and stops now that every reminder's time is over (BDQ-14)", () => {
+    const stopped = all.findIndex((m) => m.sql.includes("cron.unschedule('giveaway-reminders')"));
+    expect(stopped).toBeGreaterThan(all.findIndex((m) => m.sql.includes("cron.schedule('giveaway-reminders'")));
     const last = [...all].reverse().find((m) => m.sql.includes("cron.schedule('giveaway-reminders'"));
     expect(last?.sql).toContain("cron.schedule('giveaway-reminders', '1,16,31,46 * * * *', $c$SELECT public.cron_record_work('giveaway-reminders', to_jsonb(public.giveaway_reminder_sweep()));$c$)");
   });

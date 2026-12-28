@@ -557,7 +557,20 @@ serve(async (req) => {
           headers: { ...corsHeaders, "Content-Type": "application/json" },
         });
       }
-      console.error("notification dropped by the database with no recent twin:", { type, title, twinError });
+      // BDQ-15: or the member switched this reminder off (trg_notifications_reminder_choice). The same question the
+      // trigger asks; only a clear yes is a skip, and the email it would have chained is left out with it.
+      const { data: switchedOff, error: choiceError } = await adminClient.rpc("job_reminder_switched_off", {
+        p_user_id: user_id,
+        p_type: type,
+        p_title: title,
+        p_message: message,
+      });
+      if (!choiceError && switchedOff === true) {
+        return new Response(JSON.stringify({ success: true, skipped: true, reason: "reminder_off" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+      console.error("notification dropped by the database with no recent twin:", { type, title, twinError, choiceError });
     }
 
     if (insertError || !inserted?.id) {

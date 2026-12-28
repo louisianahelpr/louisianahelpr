@@ -17,6 +17,8 @@
  *     to the Edge Function") and FunctionsRelayError ("Relay Error invoking the
  *     Edge Function") for a request whose outcome it never heard;
  *   · WKWebView's NSURLError prose for offline / timeout / dropped connection.
+ *   · our own brake's answer while the server is away (serverTrouble.ts, code
+ *     "server_unreachable"): the request never left the phone (BDQ-04).
  * The same families userFacingError.ts and authErrors.ts already recognise.
  */
 const TRANSPORT_PATTERNS: RegExp[] = [
@@ -27,11 +29,13 @@ const TRANSPORT_PATTERNS: RegExp[] = [
   /The (network connection was lost|request timed out|Internet connection appears to be offline)/i,
   /Failed to send a request to the Edge Function/i,
   /Relay Error invoking the Edge Function/i,
+  /We can't reach the server right now/i,
 ];
 
 export function isNetworkFailure(err: unknown): boolean {
   if (!err || typeof err !== "object") return false;
-  const { name, message } = err as { name?: unknown; message?: unknown };
+  const { name, message, code } = err as { name?: unknown; message?: unknown; code?: unknown };
+  if (code === "server_unreachable") return true;
   if (name === "FunctionsFetchError" || name === "FunctionsRelayError") return true;
   const msg = typeof message === "string" ? message : "";
   return TRANSPORT_PATTERNS.some((re) => re.test(msg));

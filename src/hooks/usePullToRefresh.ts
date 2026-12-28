@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { hapticMedium, hapticImpactForce } from "@/lib/haptics";
 import { prefersReducedMotion } from "@/lib/accessibility";
+import { askServerNow } from "@/lib/serverTrouble";
 
 interface UsePullToRefreshOptions {
   onRefresh: () => Promise<void>;
@@ -296,6 +297,8 @@ export const usePullToRefresh = ({
       if (p) paintSettle(p, PTR_REST_PX);
       const startedAt = Date.now();
       try {
+        // BDQ-04: a pull is a person asking, and a drag fires no click. While requests are held back, one goes now.
+        askServerNow();
         await onRefresh();
       } finally {
         const remaining = MIN_REFRESH_VISIBLE_MS - (Date.now() - startedAt);

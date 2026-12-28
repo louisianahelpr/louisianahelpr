@@ -431,6 +431,8 @@ export const enScreens = {
   "core.errStateTitle": "We couldn’t load this.",
   "core.errStateOffline": "You’re offline. This reloads as soon as you’re back.",
   "core.errStateOfflineNoRetry": "You’re offline. Reconnect to load this.",
+  "core.serverDownTitle": "We can’t reach the server", // BDQ-03
+  "core.serverDownBody": "The problem is on our end. This page opens by itself when we’re back, or you can try again now.",
   "core.photoTake": "Take a photo",
   "core.photoTakeAnother": "Take another",
   "offline.banner": "You’re offline. Anything you send or post won’t go through until you reconnect.", // FTU-1129: the offline banner says sends fail too (there is no offline queue)

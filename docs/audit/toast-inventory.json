@@ -15511,7 +15511,7 @@
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(e, t(\"jw.photoAsk.failed\"))"
+        "text": "jobPhotoChoiceRefusal(e) ?? userFacingError(e, t(\"jw.photoAsk.failed\"))"
       },
       "renders": true
     },
@@ -24542,11 +24542,11 @@
     },
     {
       "file": "src/pages/auth/Signup.tsx",
-      "line": 295,
+      "line": 296,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "saysAccountExists(why) ? why : `${why} ${t(\"signup.accountCreatedConfirm\")}`",
+        "text": "saysAccountExists(why) ? why : `${why} ${nextMessage}`",
         "branches": [
           {
             "form": "dynamic",
@@ -24554,7 +24554,7 @@
           },
           {
             "form": "template",
-            "text": "${why} ${t(\"signup.accountCreatedConfirm\")}"
+            "text": "${why} ${nextMessage}"
           }
         ]
       },
@@ -24562,7 +24562,7 @@
     },
     {
       "file": "src/pages/auth/Signup.tsx",
-      "line": 316,
+      "line": 317,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

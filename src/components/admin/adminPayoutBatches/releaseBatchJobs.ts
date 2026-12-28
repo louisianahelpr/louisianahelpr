@@ -42,7 +42,9 @@ function assertTransferHappened(data: unknown): void {
  * the job-id read fails or finds nothing; per-job failures are returned, not
  * thrown, so each caller reports a partial run as one.
  */
-export async function releaseBatchJobs(helperId: string): Promise<{ jobIds: string[]; failures: string[] }> {
+export async function releaseBatchJobs(helperId: string): Promise<{ jobIds: string[]; failures: string[]; sentDollars: number | null }> {
+  // ADM-19: what release-payout says it sent, job by job. null once any paid job doesn't say: never the batch's own total.
+  let sentCents: number | null = 0;
   // `release-payout` is what actually transfers, and it takes a JOB id.
   // get_payout_batches() aggregates by helper and returns no job ids,
   // which is why the old call went to `stripe-payouts` — a function that
@@ -74,6 +76,10 @@ export async function releaseBatchJobs(helperId: string): Promise<{ jobIds: stri
     if (error) { failures.push(jobId); continue; }
     try {
       assertTransferHappened(data);
+      const said = data as { amount_cents?: unknown; already_paid?: unknown } | null;
+      // Already paid by an earlier try: nothing left the balance now.
+      const cents = said?.already_paid === true ? 0 : typeof said?.amount_cents === "number" ? said.amount_cents : null;
+      sentCents = sentCents === null || cents === null ? null : sentCents + cents;
     } catch (err) {
       // NOT silent: release-payout answered without a transfer. The admin
       // sees this job in the failure count, but a count is not a diagnosis
@@ -88,5 +94,5 @@ export async function releaseBatchJobs(helperId: string): Promise<{ jobIds: stri
       failures.push(jobId);
     }
   }
-  return { jobIds, failures };
+  return { jobIds, failures, sentDollars: sentCents === null ? null : sentCents / 100 };
 }

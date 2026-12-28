@@ -14,6 +14,7 @@ import { JobNotes } from "@/components/job-card/JobNotes";
 import { useJobAccessNote } from "@/hooks/useJobAccessNote";
 import { EndSeriesSection } from "./EndSeriesSection";
 import { BillHelprFaultButton } from "../helprFault/BillHelprFaultButton";
+import { JobRefunds } from "./JobRefunds";
 import { CancelHeldJobButton } from "./CancelHeldJobButton";
 import { PayStuckHelprButton, canPayStuckHelpr } from "./PayStuckHelprButton";
 import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
@@ -206,6 +207,8 @@ export const JobDetailDialog = ({
                 <p className="text-ds-13 text-foreground">{detailJob.revision_note}</p>
               </div>
             )}
+
+            {detailJob.payment_status && detailJob.payment_status !== "unpaid" && <JobRefunds jobId={detailJob.id} />}
 
             <div className="space-y-2 pt-2 border-t border-border">
               <div className="flex items-center gap-2 text-ds-13">

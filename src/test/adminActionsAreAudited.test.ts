@@ -233,6 +233,7 @@ export function edgeUnits(): EdgeUnit[] {
 // @two-way src/test/adminActionsAreAudited.test.ts:stale edge exemption
 const EDGE_EXEMPT: Readonly<Record<string, string>> = {
   "health-check": "Read-only: reports env/config health to an admin; changes nothing.",
+  "create-payment#admin_refund_quote": "Read-only (ADM-01): reads Stripe and payment_refunds to say what can still go back; moves and writes nothing.",
   "create-notification":
     "Admin is one of several PERMISSION paths (self / job party / admin) for writing one notification row, which is itself the record; no admin tool calls it for a moderation action.",
   "send-account-status-email":
@@ -371,6 +372,8 @@ const CLIENT_EXEMPT: Readonly<Record<string, string>> = {
     "The admin's OWN master notification switch; a self-service setting, not an action on anyone.",
   "src/components/admin/adminJobs/notifyJobParty.ts#notifyJobParty#table:notifications":
     "Shared notifier: tells a party about an admin action; each caller (handleDelete, handleStatusOverride) writes that action's audit row itself.",
+  "src/components/admin/adminJobs/useRefundQuote.ts#useRefundQuote#invoke:create-payment#admin_refund_quote":
+    "Read-only: asks what can still go back on the job (ADM-01); the refund itself is admin_refund_general, which writes the row.",
   "src/components/admin/adminHealth/useConfigChecks.ts#fetcher#invoke:health-check":
     "Read-only health probe (health-check changes nothing).",
   "src/components/admin/adminHealth/useHealthData.ts#fetcher#invoke:health-check":

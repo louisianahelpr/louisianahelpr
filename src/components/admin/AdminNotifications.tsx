@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
-import { Bell, Mail, Smartphone, AlertTriangle, Users, Briefcase, DollarSign, Star, ShieldAlert, Megaphone, Navigation, CheckCircle2, Receipt } from "lucide-react";
+import { Bell, Mail, Smartphone, AlertTriangle, Users, Briefcase, DollarSign, Star, ShieldAlert, Flag, Megaphone, Navigation, CheckCircle2, Receipt } from "lucide-react";
 import { AdminViewShell, AdminCard } from "@/components/admin/AdminViewShell";
 import { unwrapMutation } from "@/lib/mutationResult";
 import { promotionsEmailOn } from "@/lib/promotionsEmail";
@@ -42,6 +42,8 @@ type NotifPrefs = {
   email_work_status: boolean;
   financial_alerts: boolean;
   email_financial_alerts: boolean;
+  /** 20261222070102. Push only: no email is sent for a member report, so there is no email switch for one. */
+  admin_report?: boolean;
 };
 
 // All ELEVEN preference columns `notification_type_pref_map` routes through —
@@ -56,83 +58,91 @@ type NotifPrefs = {
 // masters below stopped blanket-writing the categories, "All Email off" left
 // those four still sending, because the blanket write only covered the rows it
 // could see.
-const NOTIFICATION_GROUPS = [
+const NOTIFICATION_GROUPS: { label: string; description: string; icon: typeof Users; pushKey: keyof NotifPrefs; emailKey: keyof NotifPrefs | null }[] = [
+  {
+    // ADM-05: the owner's texts go out whatever is chosen here (owner_alert_text), so this row is the phone push alone.
+    label: "Member Reports",
+    description: "A member reported a person, a post or a message",
+    icon: Flag,
+    pushKey: "admin_report",
+    emailKey: null,
+  },
   {
     label: "Job Applications",
     description: "When someone applies to your posted jobs",
     icon: Users,
-    pushKey: "job_applications" as const,
-    emailKey: "email_job_applications" as const,
+    pushKey: "job_applications",
+    emailKey: "email_job_applications",
   },
   {
     label: "Job Updates",
     description: "Status changes, completions, cancellations",
     icon: Briefcase,
-    pushKey: "job_updates" as const,
-    emailKey: "email_job_updates" as const,
+    pushKey: "job_updates",
+    emailKey: "email_job_updates",
   },
   {
     label: "Messages",
     description: "New chat messages from users",
     icon: Megaphone,
-    pushKey: "messages" as const,
-    emailKey: "email_messages" as const,
+    pushKey: "messages",
+    emailKey: "email_messages",
   },
   {
     label: "Payments",
     description: "Escrow, payouts, tips, and fee alerts",
     icon: DollarSign,
-    pushKey: "payments" as const,
-    emailKey: "email_payments" as const,
+    pushKey: "payments",
+    emailKey: "email_payments",
   },
   {
     label: "Reviews",
     description: "New ratings and feedback",
     icon: Star,
-    pushKey: "reviews" as const,
-    emailKey: "email_reviews" as const,
+    pushKey: "reviews",
+    emailKey: "email_reviews",
   },
   {
     label: "Promotions",
     description: "Platform updates and announcements",
     icon: Megaphone,
-    pushKey: "promotions" as const,
-    emailKey: "email_promotions" as const,
+    pushKey: "promotions",
+    emailKey: "email_promotions",
   },
   {
     label: "System Alerts",
-    description: "Disputes, fraud flags, failed payouts, admin warnings",
+    description: "Stuck jobs, stuck payments and flagged accounts. The email is for stuck jobs only.",
     icon: ShieldAlert,
-    pushKey: "system_alerts" as const,
-    emailKey: "email_system_alerts" as const,
+    pushKey: "system_alerts",
+    emailKey: "email_system_alerts",
   },
   {
     label: "Job Offers",
     description: "Direct offers made to you for a specific job",
     icon: Briefcase,
-    pushKey: "new_offers" as const,
-    emailKey: "email_new_offers" as const,
+    pushKey: "new_offers",
+    emailKey: "email_new_offers",
   },
   {
     label: "Transit Updates",
     description: "On the way / arrived pings from a Helpr",
     icon: Navigation,
-    pushKey: "transit_updates" as const,
-    emailKey: "email_transit_updates" as const,
+    pushKey: "transit_updates",
+    emailKey: "email_transit_updates",
   },
   {
     label: "Work Status",
     description: "Started and completed updates on a job in progress",
     icon: CheckCircle2,
-    pushKey: "work_status" as const,
-    emailKey: "email_work_status" as const,
+    pushKey: "work_status",
+    emailKey: "email_work_status",
   },
   {
     label: "Payments & Tips",
     description: "Tip received, payout sent",
     icon: Receipt,
-    pushKey: "financial_alerts" as const,
-    emailKey: "email_financial_alerts" as const,
+    pushKey: "financial_alerts",
+    emailKey: "email_financial_alerts",
   },
 ];
 
@@ -351,12 +361,12 @@ const AdminNotifications = () => {
                     value survives a master off → on cycle. */}
                 <Switch
                   id={`push-${group.pushKey}`}
-                  checked={prefs[group.pushKey] && allPushOn}
+                  checked={prefs[group.pushKey] === true && allPushOn}
                   disabled={!allPushOn}
                   onCheckedChange={(v) => updatePref(group.pushKey, v)}
                 />
               </div>
-              <div className="flex items-center gap-2">
+              {group.emailKey && <div className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-muted-foreground" />
                 <Label htmlFor={`email-${group.emailKey}`} className="text-ds-11 text-muted-foreground cursor-pointer">
                   Email
@@ -369,9 +379,9 @@ const AdminNotifications = () => {
                       : prefs[group.emailKey] === true) && allEmailOn
                   }
                   disabled={!allEmailOn}
-                  onCheckedChange={(v) => updatePref(group.emailKey, v)}
+                  onCheckedChange={(v) => updatePref(group.emailKey!, v)}
                 />
-              </div>
+              </div>}
             </div>
           </div>
         ))}
@@ -383,7 +393,8 @@ const AdminNotifications = () => {
       <div className="flex items-start gap-2 px-1">
         <AlertTriangle className="w-4 h-4 text-accent mt-0.5 shrink-0" />
         <p className="text-ds-11 text-muted-foreground">
-          Critical security alerts (disputes, fraud flags, failed payouts) will always generate in-app notifications regardless of these settings. These preferences control whether you also receive push and email alerts.
+          New support messages, member reports and job disputes are also texted to the owner&apos;s phone, whatever you choose
+          here. Everything still shows in your Inbox.
         </p>
       </div>
     </AdminViewShell>

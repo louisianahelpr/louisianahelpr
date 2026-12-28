@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Flag, CheckCircle2, Briefcase, Ghost, Users } from "lucide-react";
 import { logAdminAction } from "@/lib/adminAudit";
 import { toast } from "sonner";
+import { confirmConsequential } from "@/lib/toastPolicy"; // toast.success shows nothing in this app
 import { warnIfGiftNotReturned } from "./giftRestoreWarning";
 import type { Job } from "./adminJobs/types";
 import { useApplicantCounts } from "./adminJobs/useApplicantCounts";
@@ -18,6 +19,8 @@ import { JobListItem } from "./adminJobs/JobListItem";
 import { JobDetailDialog } from "./adminJobs/JobDetailDialog";
 import { RemoveJobDialog } from "./adminJobs/RemoveJobDialog";
 import { RefundJobDialog } from "./adminJobs/RefundJobDialog";
+import { useRefundQuote } from "./adminJobs/useRefundQuote";
+import { usd } from "./adminJobs/refundPlan";
 import { toastHelprFaultOutcome } from "./helprFault/helprFault";
 import { useHelprFaultForm } from "./helprFault/useHelprFaultForm";
 import { StatusOverrideDialog } from "./adminJobs/StatusOverrideDialog";
@@ -57,7 +60,7 @@ const AdminJobs = () => {
   const [deleting, setDeleting] = useState(false);
   const [refundOpen, setRefundOpen] = useState(false);
   const [refundReason, setRefundReason] = useState("");
-  const [refundAmount, setRefundAmount] = useState(""); // empty = full refund; otherwise partial $
+  const [refundAmount, setRefundAmount] = useState("");
   // The refund dialog asks the ledger the same question create-payment's
   // escrowAlreadyMovedTheOtherWay asks: is there a pending or paid payout
   // row? payment_status alone is wrong both ways (a released job whose only
@@ -83,6 +86,7 @@ const AdminJobs = () => {
     })();
     return () => { live = false; };
   }, [refundJobId]);
+  const refundQuote = useRefundQuote(refundJobId);
   const [refunding, setRefunding] = useState(false);
   // Q2082 (b): "Helpr at fault" in the refund dialog (always a full refund).
   const faultForm = useHelprFaultForm(refundJobId, detailJob?.helper_id, refundOpen, helperName);
@@ -218,26 +222,17 @@ const AdminJobs = () => {
     }
   };
 
-  const handleRefund = async () => {
+  const handleRefund = async (request: Record<string, unknown> | null, cents: number | null) => {
     if (!detailJob) return;
-    // A Helpr-at-fault refund is always full: no amount is sent with it.
-    const fault = faultForm.body();
-    if (faultForm.on && !fault) {
+    // A Helpr-at-fault refund is always everything back: no amount is sent with it.
+    const fault = request ? null : faultForm.body();
+    if (!request && faultForm.on && !fault) {
       toast.error("Helpr at fault needs the Helpr and a note.");
       return;
     }
-    // Parse the partial-amount input. Empty/0/NaN → full refund (no
-    // amountCents sent). Validation against job total happens server-side.
-    const parsedDollars = Number(refundAmount.trim());
-    const totalCents = Math.round(Number(detailJob.budget || 0) * 100);
-    const partialCents = refundAmount.trim() && parsedDollars > 0
-      ? Math.round(parsedDollars * 100)
-      : null;
-    if (partialCents !== null && partialCents > totalCents) {
-      toast.error(`Partial amount $${parsedDollars.toFixed(2)} exceeds job total $${Number(detailJob.budget).toFixed(2)}.`);
-      return;
-    }
-    const isPartial = !fault && partialCents !== null && partialCents < totalCents;
+    // ADM-01: only what the window worked out from a clear amount is ever sent (refundPlan.ts).
+    if (!fault && !request) return;
+    const isPartial = !fault && request?.everything !== true;
 
     // Face ID / Touch ID gate: an admin refund moves real money back out of Stripe
     // and closes the job. No undo. Runs after the amount validation so a rejected
@@ -254,7 +249,7 @@ const AdminJobs = () => {
           action: "admin_refund_general",
           jobId: detailJob.id,
           reason: refundReason.trim() || undefined,
-          ...(isPartial ? { amountCents: partialCents } : {}),
+          ...(fault ? {} : request),
           ...(fault ? { helprFault: fault } : {}),
         },
       });
@@ -265,6 +260,7 @@ const AdminJobs = () => {
       if ((data as { error?: string })?.error) throw new Error((data as { error?: string }).error);
       warnIfGiftNotReturned(data);
       if (fault) toastHelprFaultOutcome(data);
+      else confirmConsequential(cents ? `Refunded ${usd(cents)} to the poster.` : "The job is closed.");
       if (!isPartial) {
         // A full refund closes the job: cancelled, or still completed when the
         // work was done (the server says which). A partial leaves it as it is.
@@ -282,6 +278,8 @@ const AdminJobs = () => {
       const msg = userFacingError(err, "Couldn’t issue that refund. Try again.");
       report(err, { tags: { source: "money.adminRefund", action: "admin_refund_general", screen: "/admin" }, context: { jobId: detailJob.id, partial: isPartial, helprFault: !!fault } });
       toast.error(msg);
+      // The money may have moved before the answer was lost: show what Stripe says now, before another press.
+      refundQuote.reload();
     } finally {
       setRefunding(false);
     }
@@ -559,7 +557,8 @@ const AdminJobs = () => {
         refundAmount={refundAmount}
         refunding={refunding}
         payoutMoved={payoutMoved}
-        onOpenChange={(o) => { if (!o) { setRefundOpen(false); setRefundReason(""); faultForm.reset(); } }}
+        refundQuote={refundQuote}
+        onOpenChange={(o) => { if (!o) { setRefundOpen(false); setRefundReason(""); setRefundAmount(""); faultForm.reset(); } }}
         onReasonChange={setRefundReason}
         onAmountChange={setRefundAmount}
         onCancel={() => { setRefundOpen(false); setRefundReason(""); setRefundAmount(""); faultForm.reset(); }}

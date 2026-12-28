@@ -163,6 +163,7 @@ describe("FTU-0117: no win-back after the founder's last note", () => {
   };
   beforeEach(() => {
     resetEnv(); resetSupabaseMock(); resetSharedMocks(); resetEmailMocks();
+    scenario.rpc.owner_waiting_counts = Object.fromEntries(["disputes", "payouts", "stalled", "declutter_problems", "declutter_flagged", "declutter_held", "declutter_ship_claims", "shops", "reports", "support", "fraud", "banreview", "idvreview", "credentials", "exceptions", "jobs"].map((k) => [k, 0]));
     scenario.rpc.owner_daily_summary_stats = {
       new_users: 0, jobs_posted: 0, items_posted: 0, jobs_completed: 0, items_sold: 0, sales_cents: 0,
       open_reports: 0, failed_payouts: 0, member_errors: 0, members_with_errors: 0, top_sources: [], job_fee_revenue: 0,

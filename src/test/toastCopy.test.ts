@@ -46,7 +46,7 @@
  * functions.invoke transport errors (edgeFunctionErrorReachesTheUser.test.ts).
  *
  * @mutate src/components/PayoutSetupForm.tsx | toast.error(userFacingError(err, wordInLang("mny.ps.dashFailed", "Couldn’t open your Stripe dashboard. Try again in a moment."))); | toast.error(err instanceof Error ? err.message : wordInLang("mny.ps.dashFailed", "Couldn’t open your Stripe dashboard. Try again in a moment."));
- * @mutate src/components/admin/AdminExport.tsx | toast.error(userFacingError(queryErr, "Couldn’t export that. Try again.")); | toast.error("Export failed: " + queryErr.message);
+ * @mutate src/components/admin/AdminExport.tsx | toast.error(userFacingError(error, "Couldn’t export that. Try again.")); | toast.error("Export failed: " + String(error));
  * @mutate src/components/profile/SubscriptionTab.tsx | toast.error(err.message); | toast.error("Couldn’t start checkout. Try again.");
  * @mutate src/components/admin/AdminUserNotes.tsx | "Couldn’t save that note. Try again." | "Couldn't save that note — try again"
  * @mutate src/pages/profile/AutoTip.tsx | "Couldn’t save these settings. Try again." | "Couldn't save these settings — try again"

@@ -694,7 +694,7 @@ describe("card hold at posting (Q2399)", () => {
       scenario.reads.user_roles = { rows: [{ user_id: "admin-1" }] };
       scenario.reads.jobs = { rows: [heldJob({ status: "open", helper_id: null })] };
       const fn = await loadEdgeFunction("create-payment");
-      const res = await fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: JOB, reason: "goodwill" } }));
+      const res = await fn.fetch(fn.request({ headers: AUTH, body: { action: "admin_refund_general", jobId: JOB, everything: true, reason: "goodwill" } }));
       const payload = JSON.parse(await res.text());
       expect(res.status).toBe(409);
       expect(payload.cardHold).toBe(true);

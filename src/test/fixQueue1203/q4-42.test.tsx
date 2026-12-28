@@ -169,7 +169,7 @@ describe("Q4-42 member hears back", () => {
     const support = code("src/components/admin/AdminSupport.tsx");
     expect(support).toContain("openWith={openWithFor(ticket.id)}");
     expect(support).toMatch(/onClick=\{\(\) => closeOrDraft\(ticket\.id, [^)]*"dismissed"\)\}/);
-    expect(support).toMatch(/row\.status === "dismissed"/);
+    expect(support).toMatch(/\(filter !== "resolved" && !dismissedOnly\) \|\| row\.status === filter/); // ADM-22: each closed tab keeps its own
     expect(code("src/components/admin/SupportReply.tsx")).toMatch(/setText\(openText\);\s*setResolve\(canResolve\);\s*setOpen\(true\);/);
   });
 

@@ -1,6 +1,4 @@
 import { useState } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import { unwrap } from "@/lib/supabaseResult";
 import { formatName } from "@/lib/utils";
 import { formatCategory } from "@/lib/format";
 import { Badge } from "@/components/ui/badge";
@@ -16,24 +14,11 @@ import { toneBadgeClasses, type Tone } from "@/components/admin/tones";
 import { AdminViewShell, AdminCard, AdminFilterStrip } from "@/components/admin/AdminViewShell";
 import { NESTED_EMPTY_SURFACE } from "@/components/admin/adminEmptyState";
 import { saveOrShareFile } from "@/lib/fileExport";
-import { fetchSeedUserIds, mentionsTestMarker, withoutTestRows } from "@/components/admin/seedRows";
+import { AUDIT_PAGE, fetchAuditLog, fetchWholeAuditLog, type AuditPage, type AuditRow, type AuditWho } from "@/components/admin/adminLogReads";
+import { report } from "@/lib/errorLogger";
+import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { pillLabel } from "@/components/admin/useFilterCounts";
-
-interface AuditEntry {
-  id: string;
-  // NULL for automated writes (pg_cron / service-role) since 20260825140000.
-  admin_id: string | null;
-  action: string;
-  target_type: string | null;
-  target_id: string | null;
-  details: Json | null;
-  created_at: string;
-  admin_name?: string;
-  is_seed?: boolean;
-  /** Design audit area 10 #5: details carry a test-run marker ("SEED audit fixture", "E2E ban journey"). */
-  test_marked?: boolean;
-}
 
 /**
  * NOID-23 (admin audit: "no filters"): who made each row. A person is an admin's own action; automatic is a write with
@@ -41,63 +26,32 @@ interface AuditEntry {
  * log (prod 10-31: 1,505 of the last 30 days' no-actor rows were table-write audits). The filter lets an admin read
  * only what people did.
  */
-type AuditWho = "all" | "people" | "automatic";
 const AUDIT_WHO: { value: AuditWho; label: string }[] = [
   { value: "all", label: "All" },
   { value: "people", label: "By an admin" },
   { value: "automatic", label: "Automatic" },
 ];
-const auditWhoMatches = (who: AuditWho, e: { admin_id: string | null }) =>
-  who === "all" || (who === "people" ? !!e.admin_id : !e.admin_id);
 
 const AdminAuditLog = () => {
   const [who, setWho] = useState<AuditWho>("all");
   // Design audit area 10 #5 (owner: test data never shows to the owner): test-marked rows are listed only on ask.
   const [showTest, setShowTest] = useState(false);
-  const { data: allEntries, isInitialLoading, isError, refetch } = useInstantQuery<AuditEntry[]>({
-    key: ["admin-audit-log"],
-    fallback: [],
-    fetcher: async () => {
-      const data = unwrap(await supabase.from("admin_audit_log")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(200));
-
-      if (!data || data.length === 0) return [];
-
-      // admin_id is NULL for automated writes (pg_cron / service-role edge
-      // functions) — see 20260825140000. Those nulls must not reach `.in()`:
-      // postgrest serializes them as the literal `null`, and
-      // `user_id=in.(null,…)` is a uuid syntax error (22P02) that fails the
-      // whole query, so one system row would blank the entire tab.
-      const adminIds = [...new Set(data.map((e) => e.admin_id))]
-        .filter((id): id is string => !!id);
-
-      const nameMap = new Map<string, string | null>();
-      if (adminIds.length > 0) {
-        const profiles = unwrap(await supabase
-          .from("profiles")
-          .select("user_id, full_name")
-          .in("user_id", adminIds));
-        for (const p of profiles ?? []) nameMap.set(p.user_id, p.full_name);
-      }
-      // NOID-23 test churn (owner 2026-10-27: "i should never see test stuff in my admin panel"): a row made by a test
-      // (is_seed) account, or about one, is left out like every other admin list (withoutTestRows).
-      const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-      const aboutUser = (e: AuditEntry) => (e.target_type === "user" || e.target_type === "profile") && !!e.target_id && UUID.test(e.target_id);
-      const seedIds = await fetchSeedUserIds([...adminIds, ...data.filter(aboutUser).map((e) => e.target_id)]);
-      return withoutTestRows(data.map((e) => ({
-        ...e,
-        admin_name: formatName(e.admin_id ? nameMap.get(e.admin_id) : undefined, "System"),
-        is_seed: (!!e.admin_id && seedIds.has(e.admin_id)) || (aboutUser(e) && seedIds.has(e.target_id!)),
-        test_marked: mentionsTestMarker(e.details),
-      })));
-    },
+  const [page, setPage] = useState(0);
+  const [exporting, setExporting] = useState(false);
+  // ADM-04: the server leaves the test rows out, counts and pages (adminLogReads.ts). This read the newest 200 rows and
+  // then dropped the tests, which left 1 of 2,123 real rows on 2026-12-28 and no way to an older one.
+  const { data: { rows: entries, counts }, isInitialLoading, isFetching, isError, refetch } = useInstantQuery<AuditPage>({
+    key: ["admin-audit-log", { who, showTest, page }],
+    fallback: { rows: [], counts: null },
+    fetcher: () => fetchAuditLog({ who, includeTest: showTest, page }),
+    meta: { persist: false }, // admin-only: never kept on the phone or computer
   });
-  const entries = showTest ? allEntries : allEntries.filter((e) => !e.test_marked);
+  const total = counts?.[who] ?? null;
+  const hasOlder = total === null || (page + 1) * AUDIT_PAGE < total;
+  const name = (e: AuditRow) => formatName(e.admin_id ? e.admin_full_name : undefined, "System");
 
   /**
-   * Export the loaded entries as CSV.
+   * Export every entry that fits as CSV, not only the page on screen.
    *
    * This used to be `URL.createObjectURL` → `<a download>` → `.click()` →
    * `revokeObjectURL`, which is a NO-OP inside the shipped app: Capacitor
@@ -113,18 +67,25 @@ const AdminAuditLog = () => {
    * `charset=utf-8` is not cosmetic — admin names and free-text `details`
    * reasons are not ASCII, and an unlabelled CSV opens as mojibake in Excel.
    */
-  const exportCSV = () => {
-    const header = "Timestamp,Admin,Action,Target Type,Target ID,Details\n";
-    const rows = entries.map(e =>
-      `"${e.created_at}","${e.admin_name}","${e.action}","${e.target_type || ""}","${e.target_id || ""}","${JSON.stringify(e.details || {}).replace(/"/g, '""')}"`
-    ).join("\n");
-    const blob = new Blob([header + rows], { type: "text/csv;charset=utf-8" });
-    return saveOrShareFile({
-      blob,
-      filename: `audit-log-${new Date().toISOString().slice(0, 10)}.csv`,
-      label: "the audit log",
-      source: "AdminAuditLog.exportCSV",
-    });
+  const exportCSV = async () => {
+    setExporting(true);
+    try {
+      const all = await fetchWholeAuditLog(who, showTest);
+      const cell = (v: string | null) => `"${(v ?? "").replace(/"/g, '""')}"`;
+      const header = "Timestamp,Admin,Action,Target Type,Target ID,Details\n";
+      const rows = all.map((e) => [e.created_at, name(e), e.action, e.target_type, e.target_id, JSON.stringify(e.details || {})].map(cell).join(",")).join("\n");
+      await saveOrShareFile({
+        blob: new Blob([header + rows], { type: "text/csv;charset=utf-8" }),
+        filename: `audit-log-${new Date().toISOString().slice(0, 10)}.csv`,
+        label: "the audit log",
+        source: "AdminAuditLog.exportCSV",
+      });
+    } catch (err: unknown) {
+      report(err, { tags: { source: "AdminAuditLog.exportCSV" } });
+      toast.error("Couldn’t read the whole log, so no file was made. Try again.");
+    } finally {
+      setExporting(false);
+    }
   };
 
   const actionTone: Record<string, Tone> = {
@@ -222,18 +183,18 @@ const AdminAuditLog = () => {
       <AdminCard
         title="Recent activity"
         subtitle={
-          entries.length > 0
-            ? `Last ${entries.length} admin ${entries.length === 1 ? "action" : "actions"}, newest first.`
-            : "Every admin action is recorded here, newest first."
+          total === null || total === 0
+            ? "Every admin action is recorded here, newest first."
+            : `${(page * AUDIT_PAGE + 1).toLocaleString()} to ${(page * AUDIT_PAGE + entries.length).toLocaleString()} of ${total.toLocaleString()}, newest first.`
         }
         action={
           <div className="flex flex-wrap items-center gap-3">
             <label htmlFor="audit-show-test" className="flex items-center gap-2 text-sm font-medium cursor-pointer">
               Show test rows
-              <Switch id="audit-show-test" checked={showTest} onCheckedChange={setShowTest} />
+              <Switch id="audit-show-test" checked={showTest} onCheckedChange={(on) => { setShowTest(on); setPage(0); }} />
             </label>
-            <Button variant="outline" size="sm" onClick={exportCSV} disabled={entries.length === 0}>
-              <Download className="w-3 h-3 mr-1" /> Export CSV
+            <Button variant="outline" size="sm" onClick={() => void exportCSV()} disabled={exporting || entries.length === 0}>
+              <Download className="w-3 h-3 mr-1" /> {exporting ? "Reading…" : "Export CSV"}
             </Button>
           </div>
         }
@@ -261,7 +222,7 @@ const AdminAuditLog = () => {
           body="Tap Try again. Every admin action is still recorded — this is just a fetch hiccup."
           onRetry={() => refetch()}
         />
-      ) : entries.length === 0 ? (
+      ) : entries.length === 0 && who === "all" && page === 0 && counts ? (
         <EmptyState
           surfaceStyle={NESTED_EMPTY_SURFACE}
           variant="inline"
@@ -277,21 +238,24 @@ const AdminAuditLog = () => {
                 key={value}
                 variant={who === value ? "default" : "outline"}
                 size="sm"
-                onClick={() => setWho(value)}
+                onClick={() => { setWho(value); setPage(0); }}
                 aria-pressed={who === value}
                 className="shrink-0"
               >
-                {pillLabel(label, entries.filter((e) => auditWhoMatches(value, e)).length)}
+                {pillLabel(label, counts?.[value])}
               </Button>
             ))}
           </AdminFilterStrip>
-          {entries.filter((e) => auditWhoMatches(who, e)).map(entry => {
+          {entries.length === 0 && (
+            <p className="py-4 text-ds-13 text-foreground" role="status">{total === 0 ? "Nothing here." : "Nothing on this page. Try Older."}</p>
+          )}
+          {entries.map(entry => {
             const summary = summarizeDetails(entry.action, entry.details);
             return (
               <div key={entry.id} className="rounded-ds-sm border border-border/60 bg-background/40 p-3 flex items-start gap-3">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-medium text-ds-13 text-foreground">{entry.admin_name}</span>
+                    <span className="font-medium text-ds-13 text-foreground">{name(entry)}</span>
                     <Badge className={toneBadgeClasses[actionTone[entry.action] ?? "neutral"]}>
                       {formatCategory(entry.action)}
                     </Badge>
@@ -309,6 +273,10 @@ const AdminAuditLog = () => {
               </div>
             );
           })}
+          <div className="flex justify-end gap-2 pt-2">
+            <Button variant="outline" size="sm" disabled={page === 0 || isFetching} onClick={() => setPage((p) => Math.max(0, p - 1))}>Newer</Button>
+            <Button variant="outline" size="sm" disabled={!hasOlder || isFetching} onClick={() => setPage((p) => p + 1)}>Older</Button>
+          </div>
         </div>
       )}
       </AdminCard>

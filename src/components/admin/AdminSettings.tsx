@@ -4,8 +4,6 @@ import { confirmConsequential } from "@/lib/toastPolicy";
 import { supabase } from "@/integrations/supabase/client";
 import { formatName } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHero } from "@/components/ui/dialog";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
@@ -18,6 +16,7 @@ import { SmsStatusCard } from "./settings/SmsStatusCard";
 import { FeeModelCard } from "./settings/FeeModelCard";
 import { AbuseLimitsCard } from "./settings/AbuseLimitsCard";
 import { MinSupportedBuildCard } from "./settings/MinSupportedBuildCard";
+import { minBuildProblem } from "./settings/minBuildProblem";
 import type { Database } from "@/integrations/supabase/types";
 import { logAdminAction } from "@/lib/adminAudit";
 import { unwrapMutation, mutationErrorMessage } from "@/lib/mutationResult";
@@ -45,12 +44,13 @@ const AdminSettings = () => {
   // as an editable rate. See the Fee Model card below for why.
   const [customerFee, setCustomerFee] = useState("");
   const [helperFee, setHelperFee] = useState("");
-  const [socialWebhookUrl, setSocialWebhookUrl] = useState("");
-  const [savingWebhook, setSavingWebhook] = useState(false);
   const [settingsId, setSettingsId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [minBuild, setMinBuild] = useState<string>("0");
   const [savingMinBuild, setSavingMinBuild] = useState(false);
+  // ADM-10: the newest build the App Store has; null while unknown, and then the number can't go up.
+  const [storeBuild, setStoreBuild] = useState<number | null>(null);
+  const [savedMinBuild, setSavedMinBuild] = useState(0);
   // Abuse limits. Held as the raw strings the admin typed so that "blank" is a
   // representable state — a numeric state would have to invent a stand-in for
   // "no limit", and 0 is already spoken for as a synonym of it.
@@ -68,6 +68,10 @@ const AdminSettings = () => {
   const [searchResults, setSearchResults] = useState<Profile[]>([]);
   const [searching, setSearching] = useState(false);
   const [adding, setAdding] = useState<string | null>(null);
+  // ADM-11: one tap on a search result gave a person every member's details and the money buttons.
+  const [confirmAdd, setConfirmAdd] = useState<Profile | null>(null);
+  /** The words last searched for, so "none found" is only said about a search that ran (ADM-25). */
+  const [searchedFor, setSearchedFor] = useState<string | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
   const [confirmRemove, setConfirmRemove] = useState<{ user_id: string; role_id: string; name: string } | null>(null);
   // DH-005: the caller's own row gets no Remove button (the server and
@@ -89,14 +93,15 @@ const AdminSettings = () => {
       console.error("[AdminSettings] loadSettings:", error);
       toast.error("Couldn’t load platform settings. Refresh to retry.");
     } else if (data) {
-      const row = data as typeof data & { min_supported_build?: number | null };
+      const row = data as typeof data & { min_supported_build?: number | null; app_store_build?: number | null };
       setCustomerFee(String(data.customer_fee_percent ?? 10));
       setHelperFee(String(data.helper_fee_percent ?? 10));
-      setSocialWebhookUrl(String(data.social_webhook_url ?? ""));
       setSettingsId(data.id);
       // Defensive defaults — columns are nullable + migration may not
       // be deployed yet, so always normalise to safe values.
       setMinBuild(String(row.min_supported_build ?? 0));
+      setSavedMinBuild(row.min_supported_build ?? 0);
+      setStoreBuild(row.app_store_build ?? null);
       // Columns added by 20260907230038 and absent until it deploys — read
       // defensively, exactly like min_supported_build above.
       const caps = data as Record<string, unknown>;
@@ -116,15 +121,9 @@ const AdminSettings = () => {
 
   const saveMinBuild = async () => {
     if (!settingsId) return;
-    const n = parseInt(minBuild, 10);
-    if (!Number.isFinite(n) || n < 0) {
-      toast.error("Min build must be a non-negative integer.");
-      return;
-    }
-    if (n > 999_999) {
-      toast.error("Min build must be no greater than 999,999.");
-      return;
-    }
+    const n = Number(minBuild);
+    // The card never offers a refused number; the database refuses it too (20261228 min_build_never_above_the_app_store).
+    if (minBuildProblem(minBuild, storeBuild, savedMinBuild)) return;
     setSavingMinBuild(true);
     try {
       unwrapMutation(
@@ -144,6 +143,7 @@ const AdminSettings = () => {
       return;
     }
     setSavingMinBuild(false);
+    setSavedMinBuild(n);
     // Drop this tab's own cached threshold so a second save inside the 60s
     // window is not read back stale. (The gate itself is native-only, so this
     // admin session is never the thing being blocked — this is hygiene, not
@@ -157,8 +157,8 @@ const AdminSettings = () => {
     // as off, because that is the undo.
     confirmConsequential(
       n === 0
-        ? "Force-update gate turned OFF — no device is blocked."
-        : `Force-update gate live — native builds below ${n} will be blocked within a minute.`,
+        ? "Nobody is blocked now."
+        : `Saved. iPhones with a build older than ${n} must update before they can use the app.`,
     );
     await logAdminAction("update_settings", "platform_settings", settingsId, {
       min_supported_build: n,
@@ -222,32 +222,6 @@ const AdminSettings = () => {
     await logAdminAction("update_settings", "platform_settings", settingsId, patch);
   };
 
-  const handleSaveWebhook = async () => {
-    if (!settingsId) return;
-    const url = socialWebhookUrl.trim();
-    if (url && !/^https?:\/\//i.test(url)) {
-      toast.error("Webhook URL must start with http:// or https://.");
-      return;
-    }
-    setSavingWebhook(true);
-    try {
-      unwrapMutation(
-        await supabase
-          .from("platform_settings")
-          .update({ social_webhook_url: url || null })
-          .eq("id", settingsId)
-          .select("id"),
-        { action: "update the social webhook URL" },
-      );
-    } catch (err: unknown) {
-      setSavingWebhook(false);
-      toast.error(mutationErrorMessage(err, userFacingError(err, "Couldn’t save that setting. Try again.")));
-      return;
-    }
-    setSavingWebhook(false);
-    await logAdminAction("update_settings", "platform_settings", settingsId, { social_webhook_url: url ? "set" : "cleared" });
-  };
-
   const loadAdmins = async () => {
     setAdminsLoading(true);
     const { data: roles, error: rolesError } = await supabase
@@ -309,6 +283,7 @@ const AdminSettings = () => {
     // Filter out users who are already admins
     const adminIds = new Set(admins.map((a) => a.user_id));
     setSearchResults((data || []).filter((p) => !adminIds.has(p.user_id)));
+    setSearchedFor(searchQuery.trim());
     setSearching(false);
   };
 
@@ -412,30 +387,6 @@ const AdminSettings = () => {
       <div className="grid items-start gap-5 sm:gap-6 lg:grid-cols-2 [&>*]:min-w-0">
       <FeeModelCard customerFee={customerFee} helperFee={helperFee} />
 
-      {/* Social Webhook URL */}
-      <AdminCard
-        title="Social webhook URL"
-        subtitle={`Where the Facebook Post Generator's "Send to Social" posts go for scheduling.`}
-        contentClassName="space-y-4"
-      >
-        <div className="space-y-2">
-          <Label htmlFor="socialWebhook">Make.com webhook URL</Label>
-          <Input
-            id="socialWebhook"
-            type="url"
-            value={socialWebhookUrl}
-            onChange={(e) => setSocialWebhookUrl(e.target.value)}
-            autoComplete="off"
-          />
-          <p className="text-ds-11 text-muted-foreground">
-            Payload sent: <code className="text-foreground">{`{ post_text, image_url, timing_priority }`}</code>
-          </p>
-        </div>
-        <Button onClick={handleSaveWebhook} disabled={savingWebhook}>
-          {savingWebhook ? "Saving…" : "Save Webhook URL"}
-        </Button>
-      </AdminCard>
-
       {/* Abuse limits — application caps + the signup throttle */}
       <AbuseLimitsCard
         savedCaps={savedCaps}
@@ -448,7 +399,7 @@ const AdminSettings = () => {
       />
 
       {/* Min Supported Build */}
-      <MinSupportedBuildCard minBuild={minBuild} setMinBuild={setMinBuild} saveMinBuild={saveMinBuild} savingMinBuild={savingMinBuild} />
+      <MinSupportedBuildCard minBuild={minBuild} setMinBuild={setMinBuild} saveMinBuild={saveMinBuild} savingMinBuild={savingMinBuild} storeBuild={storeBuild} savedMinBuild={savedMinBuild} />
 
       {/* Also renders the Declutter cards, the Declutter stage preview (Q2585)
           among them, grouped (Q2583). */}
@@ -464,7 +415,7 @@ const AdminSettings = () => {
         title={<span className="flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-primary" /> Admin users</span>}
         subtitle={adminsLoading ? undefined : `${admins.length} ${admins.length === 1 ? "account holds" : "accounts hold"} the admin role`}
         action={
-          <Button size="sm" onClick={() => { setShowAddDialog(true); setSearchQuery(""); setSearchResults([]); }}>
+          <Button size="sm" onClick={() => { setShowAddDialog(true); setSearchQuery(""); setSearchResults([]); setSearchedFor(null); }}>
             <UserPlus className="w-4 h-4 mr-1" /> Add Admin
           </Button>
         }
@@ -551,7 +502,7 @@ const AdminSettings = () => {
                     <Button
                       size="sm"
                       disabled={adding === profile.user_id}
-                      onClick={() => addAdmin(profile)}
+                      onClick={() => setConfirmAdd(profile)}
                     >
                       {adding === profile.user_id ? "Adding…" : <><Plus className="w-3 h-3 mr-1" /> Add</>}
                     </Button>
@@ -560,12 +511,27 @@ const AdminSettings = () => {
               </div>
             )}
 
-            {!searching && searchResults.length === 0 && searchQuery.trim() && (
+            {!searching && searchResults.length === 0 && searchedFor !== null && searchedFor === searchQuery.trim() && (
               <p className="text-ds-11 text-muted-foreground text-center py-4">No users found. Try a different search.</p>
             )}
           </div>
         </DialogContent>
       </Dialog>
+
+      <BrandConfirmDialog
+        open={!!confirmAdd}
+        onOpenChange={(open) => { if (!open) setConfirmAdd(null); }}
+        title="Make this person an admin?"
+        description={`${confirmAdd?.full_name?.trim() || "This member"} (${confirmAdd?.email || "no email on file"}) will see every member's name, email, phone and address, and can refund money, release pay and close accounts. Only add someone you trust with all of that.`}
+        primaryLabel="Make Admin"
+        primaryTone="sienna"
+        onPrimary={() => {
+          const target = confirmAdd;
+          setConfirmAdd(null);
+          if (target) void addAdmin(target);
+        }}
+        secondaryLabel="Cancel"
+      />
 
       <BrandConfirmDialog
         open={!!confirmRemove}

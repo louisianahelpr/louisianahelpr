@@ -10,8 +10,6 @@ export const useHealthData = () => {
     fallback: {
       emailStats: { total: 0, sent: 0, failed: 0, suppressed: 0 },
       pushStats: { total: 0, ios: 0, android: 0, latestAt: null },
-      fraudCount: 0,
-      adminPushTokenCount: 0,
       recentJobs: { open: 0, completed: 0, disputed: 0, cancelled: 0 },
       healthStatus: "unknown",
       parishStats: [],
@@ -33,13 +31,6 @@ export const useHealthData = () => {
       const suppressed = suppressedRes.count || 0;
       const emailStats = { total: sent + failed + suppressed, sent, failed, suppressed };
 
-      // A HEAD count: unwrap() checks the error and carries the HTTP status
-      // (a refused HEAD has no body, so no code either); the count is read off
-      // the result itself (Q1182).
-      const fraudRes = await supabase.from("fraud_flags").select("id", { count: "exact", head: true }).eq("resolved", false);
-      unwrap(fraudRes);
-      const fraudCount = fraudRes.count || 0;
-
       // Push token stats — useful at-a-glance for "is push working" debugging.
       const [pushTotalRes, pushIosRes, pushAndroidRes, pushLatestRes] = await Promise.all([
         supabase.from("push_tokens").select("id", { count: "exact", head: true }),
@@ -55,34 +46,6 @@ export const useHealthData = () => {
         android: pushAndroidRes.count || 0,
         latestAt: (pushLatestRes.data?.[0]?.updated_at as string | undefined) ?? null,
       };
-
-      // Death-blow check: admin notifications fan to push, but if no
-      // admin has installed Build #17+ and signed in, every safety
-      // alert (auto-restrict, fraud flags, dispute escalations,
-      // stuck-payment) fans into the void. Surface this prominently
-      // so it can't be missed during launch.
-      // Don't drop the error: this powers the "do admins have push tokens?"
-      // health check. A failed read yields zero admin ids, which renders as a
-      // confident "0 admins have push tokens" alert — indistinguishable from
-      // the real failure it is meant to detect. Reporting and carrying on did
-      // exactly that (Q1194 review): it throws, and AdminHealth says the read
-      // failed instead of raising the banner.
-      const adminUserIds = unwrap(
-        await supabase
-          .from("user_roles")
-          .select("user_id")
-          .eq("role", "admin"),
-      );
-      const adminIds = (adminUserIds ?? []).map((r) => r.user_id);
-      let adminPushTokenCount = 0;
-      if (adminIds.length > 0) {
-        const adminPushRes = await supabase
-          .from("push_tokens")
-          .select("id", { count: "exact", head: true })
-          .in("user_id", adminIds);
-        unwrap(adminPushRes);
-        adminPushTokenCount = adminPushRes.count || 0;
-      }
 
       const weekAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString();
       const [openRes, compRes, dispRes, cancelRes] = await Promise.all([
@@ -216,7 +179,7 @@ export const useHealthData = () => {
         }
       }
 
-      return { emailStats, pushStats, fraudCount, adminPushTokenCount, recentJobs, healthStatus, parishStats, medianTimeToFirstAppMin, jobsAwaitingApps };
+      return { emailStats, pushStats, recentJobs, healthStatus, parishStats, medianTimeToFirstAppMin, jobsAwaitingApps };
     },
   });
 

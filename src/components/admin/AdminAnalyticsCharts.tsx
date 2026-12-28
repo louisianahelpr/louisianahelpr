@@ -4,15 +4,9 @@
 // to keep recharts off the AdminAnalytics initial-paint critical path.
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
-  PieChart as RePieChart, Pie, Cell, LineChart, Line, CartesianGrid, Legend,
+  LineChart, Line, CartesianGrid, Legend,
 } from "recharts";
 import { CHART_TICK_PX, CHART_TOOLTIP_PX } from "@/lib/chartText";
-
-export interface SubPieDatum {
-  value: number;
-  name: string;
-  color: string;
-}
 
 export interface MonthlyDatum {
   month: string;
@@ -52,20 +46,6 @@ const TOOLTIP_STYLE = {
   fontSize: CHART_TOOLTIP_PX,
 };
 
-export const SubscriberPieChart = ({ data }: { data: SubPieDatum[] }) => (
-  <ResponsiveContainer width="100%" height="100%" minHeight={180}>
-    <RePieChart>
-      <Pie data={data} cx="50%" cy="50%" innerRadius={50} outerRadius={75} paddingAngle={3} dataKey="value">
-        {data.map((entry, index) => (
-          <Cell key={index} fill={entry.color} />
-        ))}
-      </Pie>
-      <Tooltip formatter={(value, name) => [`${value} helper${Number(value) === 1 ? "" : "s"}`, name as string]} />
-      <Legend formatter={legendLabel} />
-    </RePieChart>
-  </ResponsiveContainer>
-);
-
 export const RevenueLineChart = ({ data }: { data: MonthlyDatum[] }) => (
   <ResponsiveContainer width="100%" height="100%" minHeight={250}>
     <LineChart data={data}>
@@ -78,7 +58,7 @@ export const RevenueLineChart = ({ data }: { data: MonthlyDatum[] }) => (
       <Tooltip contentStyle={TOOLTIP_STYLE} labelStyle={{ color: "hsl(var(--foreground))" }} />
       <Legend formatter={legendLabel} />
       <Line yAxisId="usd" type="monotone" dataKey="revenue" name="Revenue ($)" stroke="hsl(var(--primary))" dot={{ r: 4 }} />
-      <Line yAxisId="usd" type="monotone" dataKey="fees" name="Profit ($)" stroke="hsl(var(--accent))" dot={{ r: 4 }} />
+      <Line yAxisId="usd" type="monotone" dataKey="fees" name="Fees ($)" stroke="hsl(var(--accent))" dot={{ r: 4 }} />
       {/* --stormy-sky, not --secondary. --secondary is --sand, a surface
           token: as a 2px line it was invisible against the chart in both
           themes, so this series had no readable line AND no readable legend

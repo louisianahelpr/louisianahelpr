@@ -40,6 +40,11 @@ export const ADMIN_WRITE_PATHS: Record<string, AdminPath> = {
     success: { driven: { spec: MONEY, evidence: 'action: "admin_refund_general", jobId, reason' } },
     refusal: { driven: { spec: MONEY, evidence: "for (const action of NON_ADMIN_REFUSED)" } },
   },
+  // ADM-01/02: moves nothing; the refund window reads it before either refund above can be pressed.
+  "create-payment:admin_refund_quote": {
+    success: { driven: { spec: ADMIN_SAFETY, evidence: "/^Refund all \\$/" } },
+    refusal: { driven: { spec: MONEY, evidence: "for (const action of NON_ADMIN_REFUSED)" } },
+  },
   "create-payment:admin_refund_dispute": {
     success: { uncovered: DISPUTE_ONLY },
     refusal: { driven: { spec: MONEY, evidence: "for (const action of NON_ADMIN_REFUSED)" } },

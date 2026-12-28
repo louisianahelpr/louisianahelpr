@@ -28,7 +28,7 @@ interface DashboardHomeProps {
   dataError?: boolean;
   /** The greeting's line: homeStanding, from every queue and the alert ledger. */
   standing: HomeStanding;
-  /** Open serious items in the alert ledger (Health); undefined while loading or unreadable. */
+  /** Problems that touched members or money in the last 7 days (ownerAlerts.ts); undefined while loading or unreadable. */
   seriousAlerts: number | undefined;
   /**
    * True while the reads that decide the Priority Alerts card (stats, the queue counts, the serious-alert count) are
@@ -195,7 +195,7 @@ export const DashboardHome = ({
               <PriorityAlert label="Support tickets" count={stats.supportTickets} color="accent" onClick={() => onNavigate("support")} />
             )}
             {healthAlerts > 0 && (
-              <PriorityAlert label="Health alerts" count={healthAlerts} color="destructive" onClick={() => onNavigate("health")} />
+              <PriorityAlert label={healthAlerts === 1 ? "App problem to look at" : "App problems to look at"} count={healthAlerts} color="destructive" onClick={() => onNavigate("health")} />
             )}
           </div>
         )}
@@ -231,7 +231,7 @@ export const DashboardHome = ({
           onClick={() => onNavigate("jobs")}
         />
         <KpiCard
-          label={`Revenue (${rangeLabel})`}
+          label={`Fees (${rangeLabel})`}
           // Cents, like every other revenue figure in this grid. This tile was
           // toFixed(0) while "Captured Revenue (all-time)" directly below it was
           // toFixed(2), so one screen showed "$0" and "$1255.00" side by side.
@@ -270,7 +270,8 @@ export const DashboardHome = ({
               volume, not revenue: budget + poster fee, most of it owed out. */}
           <KpiCard label="Payments Collected (all-time)" value={v(`$${stats.totalRevenue.toFixed(2)}`)} icon={DollarSign} accent="primary" onClick={() => onNavigate("analytics")} />
           <KpiCard
-            label={feesUnknown ? "Platform Profit (not recorded)" : "Platform Profit"}
+            // ADM-09: the fees, before Stripe's card cost comes out. It is not profit.
+            label={feesUnknown ? "Fees Collected (not recorded)" : "Fees Collected (before card costs)"}
             value={feesUnknown ? "—" : v(`$${stats.totalFees.toFixed(2)}`)}
             hint={feesUnknown ? feesUnknownHint : undefined}
             icon={TrendingUp}

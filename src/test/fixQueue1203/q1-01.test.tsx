@@ -377,7 +377,7 @@ describe("Q1-01: admin refunds", () => {
 
   it("JOB-565: the refund dialog says the payout is not sent yet and a full refund cancels it", () => {
     render(
-      <RefundJobDialog open detailJob={adminJob()} refundReason="" refundAmount="" refunding={false} payoutMoved={false}
+      <RefundJobDialog open detailJob={adminJob()} refundReason="" refundAmount="" refunding={false} payoutMoved={false} refundQuote={{ quote: null, error: null, reload: vi.fn() }}
         onOpenChange={vi.fn()} onReasonChange={vi.fn()} onAmountChange={vi.fn()} onCancel={vi.fn()} onConfirm={vi.fn()} />,
     );
     expect(screen.getByTestId("refund-payout-pending").textContent).toBe("Payout not sent yet. A full refund cancels it.");
@@ -391,6 +391,7 @@ describe("Q1-01: admin refunds", () => {
     const note = (over: Partial<Job>) => {
       const { unmount } = render(
         <RefundJobDialog open detailJob={adminJob(over)} refundReason="" refundAmount="" refunding={false} payoutMoved={false}
+          refundQuote={{ quote: null, error: null, reload: vi.fn() }}
           onOpenChange={vi.fn()} onReasonChange={vi.fn()} onAmountChange={vi.fn()} onCancel={vi.fn()} onConfirm={vi.fn()} />,
       );
       const text = screen.queryByTestId("refund-series-note")?.textContent ?? null;

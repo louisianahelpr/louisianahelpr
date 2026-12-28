@@ -9,6 +9,11 @@
 //     20261031012518): tells the owner someone wrote to support. That trigger
 //     holds the test skip and the throttle; sms_claim_owner_support finds the
 //     number (the OWNER_ALERT_PHONE secret, else the real admins' one number).
+//     With owner_alert 'report', 'safety' or 'dispute' (owner_alert_text,
+//     migration 20261228093309) it says that instead; same number, same rules.
+//   * { owner_overnight: <last id> } from owner_texts_flush at 8 AM: one text
+//     for the ordinary reports that waited; the list is cleared (owner_texts_sent)
+//     only once Twilio took it.
 //
 // Every decision (the alert still unread, consent, seed/test suppression,
 // bans, the sms_alerts switch, category toggles, staleness, quiet hours,
@@ -25,7 +30,7 @@ import { serve } from '../_shared/buildStamp.ts'
 import { timingSafeEqual } from '../_shared/safe-strings.ts'
 import { caughtMessage } from '../_shared/caughtMessage.ts'
 import { getAppUrl } from '../_shared/appUrl.ts'
-import { buildSmsBody, isSmsKind, ownerSupportText, twilioConfig, type SmsKind } from '../_shared/smsPolicy.ts'
+import { buildSmsBody, isSmsKind, ownerAlertText, ownerSupportText, twilioConfig, type SmsKind } from '../_shared/smsPolicy.ts'
 
 const JSON_HEADERS = { 'Content-Type': 'application/json' }
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -60,7 +65,7 @@ serve(async (req) => {
     return json(401, { error: 'Unauthorized' })
   }
 
-  let payload: { drain?: unknown; confirm_user_id?: unknown; owner_support_text?: unknown; team_thread_user_id?: unknown }
+  let payload: { drain?: unknown; confirm_user_id?: unknown; owner_support_text?: unknown; owner_alert?: unknown; owner_overnight?: unknown; team_thread_user_id?: unknown }
   try {
     payload = ((await req.json()) ?? {}) as typeof payload
   } catch {
@@ -69,7 +74,9 @@ serve(async (req) => {
   const confirmUserId = payload.confirm_user_id
   const isConfirm = typeof confirmUserId === 'string' && UUID_RE.test(confirmUserId)
   const isDrain = payload.drain === true
-  const isOwnerSupport = payload.owner_support_text === true
+  // The one text at 8 AM for the reports that waited (owner_texts_flush): the last row it stands for.
+  const overnight = typeof payload.owner_overnight === 'number' && Number.isSafeInteger(payload.owner_overnight) ? payload.owner_overnight : null
+  const isOwnerSupport = payload.owner_support_text === true || overnight !== null
   if (!isConfirm && !isDrain && !isOwnerSupport) {
     return json(400, { error: 'drain: true, owner_support_text: true or confirm_user_id (a uuid) is required' })
   }
@@ -175,7 +182,15 @@ serve(async (req) => {
     const claim = (data ?? {}) as Claim
     // The claim logged why (no number, Twilio not set up); nothing to send.
     if (claim.action !== 'send' || !claim.sms_id || !claim.phone) return json(200, { sent: false, reason: claim.reason ?? 'unknown' })
-    const { sid, errorCode } = await postToTwilio(claim.phone, ownerSupportText(getAppUrl(), payload.team_thread_user_id))
+    const { sid, errorCode } = await postToTwilio(claim.phone,
+      ownerAlertText(getAppUrl(), overnight !== null ? 'overnight' : payload.owner_alert) ?? ownerSupportText(getAppUrl(), payload.team_thread_user_id))
+    // Only now is what waited off the list: a text Twilio refused is asked for again at the next run. Tried twice, because a
+    // list that isn't cleared is the same text once more.
+    if (sid && overnight !== null) {
+      let cleared = await supabase.rpc('owner_texts_sent', { p_through: overnight })
+      if (cleared.error) cleared = await supabase.rpc('owner_texts_sent', { p_through: overnight })
+      if (cleared.error) console.error(`[send-sms-notification] the 8 AM text went out but its list was not cleared: ${cleared.error.message}`)
+    }
     const recorded = await recordResult(claim.sms_id, sid ? 'sent' : 'failed', sid, errorCode)
     if (sid) return json(200, { sent: true, recorded })
     console.error(`[send-sms-notification] owner support text failed: ${errorCode}`)

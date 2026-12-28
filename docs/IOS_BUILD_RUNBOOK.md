@@ -76,3 +76,8 @@ Leave it blank otherwise.
 `capacitor.config.ts` `ios.version` (currently `1.0.4`). Bump it for
 each public release. ASC's monotonic build-number check is scoped per
 version string, so build numbers may restart low under a new version.
+
+When Apple puts a new version on the App Store, raise `platform_settings.app_store_build`
+to its build number with a one-line migration. Admin > Settings refuses to block iPhones
+older than anything above that number (migration 20261228091741), so an old value there
+only means the block can't be raised yet.

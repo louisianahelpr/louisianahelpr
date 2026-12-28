@@ -178,10 +178,11 @@ export const declutterRows: Row[] = [
 
 // ── The "Member activity" group, admins only (owner 11-12, 20261112061000) ──
 // The admin bell's notice for every real member activity (listings, offers, sales, jobs, Shops orders). Always in the
-// bell; push and email are OFF until the admin turns them on (they would be one push or email per activity).
+// bell; push is OFF until the admin turns it on (it would be one per activity). ADM-05: nothing emails either type, so
+// neither has an email switch.
 export const adminActivityRows: Row[] = [
-  { key: "admin_report", emailKey: "email_admin_report", label: "Member reports", description: "A member reported a job, a person, a message, a review or a listing. Always in your Inbox; push is on and email is off unless you change them.", icon: <Flag className="w-3.5 h-3.5" /> },
-  { key: "admin_activity", emailKey: "email_admin_activity", label: "Member activity", description: "Listings, offers, sales, jobs and Shops orders by members. Always in your Inbox; push and email are off unless you turn them on.", icon: <Info className="w-3.5 h-3.5" /> },
+  { key: "admin_report", emailKey: "email_admin_report", label: "Member reports", description: "A member reported a job, a person, a message, a review or a listing. Always in your Inbox, and texted to the owner. Push is on unless you turn it off.", icon: <Flag className="w-3.5 h-3.5" />, noEmailSwitch: NO_EMAIL },
+  { key: "admin_activity", emailKey: "email_admin_activity", label: "Member activity", description: "Listings, offers, sales, jobs and Shops orders by members. Always in your Inbox; push is off unless you turn it on.", icon: <Info className="w-3.5 h-3.5" />, noEmailSwitch: NO_EMAIL },
 ];
 
 // ── The "Shops" group (shops audit 11-08 #6, 20261108201153) ──

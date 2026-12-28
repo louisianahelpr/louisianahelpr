@@ -66,7 +66,7 @@ describe("the admin dashboard holds its shape while it loads (Admin CLS)", () =>
   it("the real rows replace the held row; with nothing open the card stays and says so", () => {
     const a = home({ statsLoading: false, alertsPending: false, seriousAlerts: 20 });
     expect(screen.queryByTestId("priority-alerts-reserved")).toBeNull();
-    expect(screen.getByText("Health alerts")).toBeTruthy();
+    expect(screen.getByText("App problems to look at")).toBeTruthy();
     a.unmount();
     const b = home({ statsLoading: false, alertsPending: false, seriousAlerts: 0 });
     expect(screen.queryByTestId("priority-alerts-reserved")).toBeNull();

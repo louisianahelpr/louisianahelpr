@@ -9,7 +9,6 @@
 
 import { toneTextClasses } from "@/components/admin/tones";
 import { AdminCard } from "@/components/admin/AdminViewShell";
-import { formatPrice } from "@/lib/format";
 import type { LucideIcon } from "lucide-react";
 
 /**
@@ -90,13 +89,6 @@ export const StatusRow = ({ icon: Icon, label, count, color }: { icon: LucideIco
   </div>
 );
 
-export const MRRRow = ({ tier, count, amount }: { tier: string; count: number; amount: number }) => (
-  <div className="flex items-center justify-between text-ds-13">
-    <span className="text-muted-foreground">{tier} × {count}</span>
-    <span className="font-semibold text-foreground">${formatPrice(amount)}</span>
-  </div>
-);
-
 // Cohort retention card — last 6 monthly signup cohorts, each row shows
 // total signups + how many are still active (= had any job activity in the
 // last 30 days). Directional retention signal at low data volumes; convert
@@ -110,7 +102,7 @@ export const CohortRetentionCard = ({
 }) => (
   <AdminCard
     title="Cohort retention"
-    subtitle="Of users who signed up in each month, how many had any job activity in the last 30 days."
+    subtitle="Of users who signed up in each month, how many used jobs or Declutter in the last 30 days."
   >
     <div className="space-y-2">
       <div className="grid grid-cols-12 gap-2 text-ds-10 uppercase tracking-wider text-muted-foreground px-1">

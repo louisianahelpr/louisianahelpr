@@ -328,6 +328,11 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   notify_admins_new_member: "hides",
   notify_admins_support_ticket: "hides",
   notify_owner_support_text: "hides",
+  owner_report_is_test: "hides", // ADM-05 (20261228093309): a report about a test listing, shop, message, job or account texts nobody; read only
+  notify_owner_report_text: "hides", // ADM-05 (20261228093309): a test account's report, or one about a test account or job, texts nobody
+  admin_declutter_money: "hides", // ADM-09 (20261228101748): the admin money screens' list of paid Declutter sales and bumps leaves test ones out; read only
+  admin_audit_entries: "hides", // ADM-04 (20261228095709): the audit log leaves rows about test jobs out before it pages; read only, no money
+  owner_waiting_counts: "hides", // ADM-06 (20261228093310): counts as a real admin, never a test one; read only, no money
   sms_claim_owner_support: "hides",
   send_new_member_daily_summary: "hides",
   notify_helpers_on_job_post: "hides",

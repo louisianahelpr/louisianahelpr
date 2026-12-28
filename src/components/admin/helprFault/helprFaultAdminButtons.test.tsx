@@ -39,6 +39,8 @@ vi.mock("@/integrations/supabase/client", () => ({
     rpc: async () => ({ data: false, error: null }),
     functions: {
       invoke: async (fn: string, opts: { body: Record<string, unknown> }) => {
+        // ADM-01: the window reads what is left on the charge when it opens; that call moves nothing.
+        if (opts.body.action === "admin_refund_quote") return { data: { chargedCents: 6000, refundableCents: 5796, alreadyRefundedCents: 0, refunds: [] }, error: null };
         invokeCalls.push({ fn, body: opts.body });
         return invokeAnswer;
       },

@@ -5,7 +5,7 @@
  * counted on a Reports pill or the rail badge.
  *
  * @mutate src/components/admin/seedRows.ts | const TEST_TEXT_MARKER = /\bSEED audit fixture\b\|\bE2E[-\s]/; | const TEST_TEXT_MARKER = /\bSEED audit fixture\b/;
- * @mutate src/components/admin/AdminAuditLog.tsx |   const entries = showTest ? allEntries : allEntries.filter((e) => !e.test_marked); |   const entries = allEntries;
+ * @mutate src/components/admin/AdminAuditLog.tsx | fetchAuditLog({ who, includeTest: showTest, page }) | fetchAuditLog({ who, includeTest: true, page })
  * @mutate src/components/admin/AdminReports.tsx |   const statusRows = showTest ? allReports : countedReports(allReports); |   const statusRows = allReports;
  * @mutate src/components/admin/adminRailBadges.ts | reports.data.filter((r) => !r.test_marked).length | reports.data.length
  * @mutate src/components/admin/adminReports/fetchReports.ts | test_marked: mentionsTestMarker(r.reason, r.description) | test_marked: false
@@ -15,6 +15,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { mentionsTestMarker } from "./seedRows";
 import { blankComments } from "@/test/helpers/blankNonCode";
+import { newestFunction } from "@/test/helpers/parityReaders";
 
 const read = (p: string) => blankComments(readFileSync(join(process.cwd(), p), "utf8"));
 
@@ -35,8 +36,9 @@ describe("test-marked admin rows (design audit area 10 #5)", () => {
 
   it("the Audit log and Reports hide them behind \"Show test rows\", and counts skip them", () => {
     const audit = read("src/components/admin/AdminAuditLog.tsx");
-    expect(audit).toMatch(/test_marked: mentionsTestMarker\(e\.details\)/);
-    expect(audit).toMatch(/const entries = showTest \? allEntries : allEntries\.filter\(\(e\) => !e\.test_marked\);/);
+    // ADM-04: the server leaves them out (admin_audit_entries), so a page of the log is a page of real rows.
+    expect(audit).toContain("fetchAuditLog({ who, includeTest: showTest, page })");
+    expect(newestFunction("admin_audit_entries").body).toContain("'\\mSEED audit fixture\\M|\\mE2E[-[:space:]]'");
     expect(audit).toMatch(/Show test rows/);
     const reports = read("src/components/admin/AdminReports.tsx");
     // JOB-593: the kind chips filter the same counted set.

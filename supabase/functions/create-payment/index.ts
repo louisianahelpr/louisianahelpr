@@ -92,6 +92,7 @@ import { withSavedCardLimit, withoutSave, TooManySavedCards, isTooManySavedCards
 import { clawBackReleasedPayout } from "../_shared/chargebackClawback.ts";
 import { loadBanReviewUsers } from "../_shared/banReview.ts";
 import { quoteJobPayRefusal } from "../_shared/quoteJobPayable.ts";
+import { amountChangedRefusal, parseAdminRefundAsk, repeatRefundRefusal } from "../_shared/adminRefundRequest.ts";
 import { paymentMethodFromCharge, refundNoticeProblem, sendRefundNotice, type RefundNoticeInput } from "../_shared/refundNotice.ts";
 import {
   giftCardStripeMode,
@@ -126,6 +127,8 @@ const ACTION_MONEY_KIND: Record<string, MoneyKind> = {
   cancel_quote: "refund",
   admin_refund_dispute: "refund",
   admin_refund_general: "refund",
+  // ADM-01/02: reads the job's own charge for the refund window (moves no money), so the charge's mode.
+  admin_refund_quote: "refund",
   // Q2170: reads the fault refund on the job's own charge (moves no money), so the charge's mode.
   admin_bill_helpr_fault: "refund",
   // JOB-049: closes the job's own unpaid Checkout Session (moves no money), so where that session sits.
@@ -5312,6 +5315,54 @@ serve(async (req) => {
       return reply({ success: true, helprFault: helprFaultOutcome }, 200);
     }
 
+    // ─── ADMIN: what the refund window shows before anyone presses the button ───
+    // ADM-01/02: the most that can still go back on this job's charge and every refund already on it, read from Stripe
+    // (a Dashboard refund counts too). Reads only. Its own action, never a flag on admin_refund_general: a build of this
+    // function that doesn't know a flag would ignore it and send the whole refund.
+    if (action === "admin_refund_quote") {
+      const { jobId } = body;
+      if (!jobId) throw new PublicError("Missing jobId");
+      const { data: isAdmin, error: adminRoleErr } = await supabaseAdmin.rpc("has_role", { _user_id: user.id, _role: "admin" });
+      if (adminRoleErr) console.error("[create-payment] admin_refund_quote has_role check failed:", adminRoleErr.message);
+      if (!isAdmin) throw new PublicError("Not authorized — admin only");
+      const { data: job, error: jobError } = await supabaseAdmin
+        .from("jobs").select("*").eq("id", jobId).single();
+      if (jobError || !job) throw new PublicError("Job not found");
+      { const party = await refuseAdminParty(supabaseAdmin, job, user.id); if (party) return party; }
+      let quotePiId = job.stripe_payment_intent_id;
+      if (!quotePiId && job.stripe_session_id) {
+        const session = await stripe.checkout.sessions.retrieve(job.stripe_session_id, { expand: ["payment_intent"] });
+        quotePiId = typeof session.payment_intent === "string" ? session.payment_intent : session.payment_intent?.id;
+      }
+      if (!quotePiId) throw new PublicError("No payment was found for this job, so there is nothing to refund.");
+      const quotePi = await stripe.paymentIntents.retrieve(quotePiId, { expand: ["latest_charge.balance_transaction"] });
+      if (quotePi.status !== "succeeded") throw new PublicError("This job's card was never charged, so there is nothing to refund.");
+      const quoteCaptured = Math.round(Number(quotePi.amount_received ?? quotePi.amount ?? 0));
+      const quoteRefunds = (await stripe.refunds.list({ payment_intent: quotePiId, limit: 100 })).data
+        .filter((r) => r.status === "succeeded" || r.status === "pending");
+      const quoteRefunded = quoteRefunds.reduce((sum, r) => sum + Number(r.amount ?? 0), 0);
+      // The same terms as the refund itself (generalSplit below). If the two ever differ, the refund is refused, not sent.
+      const quoteSplit = refundToPayerCents({
+        capturedCents: quoteCaptured,
+        actualFeeCents: actualOrEstimatedFeeCents(quotePi, quoteCaptured),
+        customerFeeCents: cardCostFeeCents(job),
+        setupFeeCents: setupFeeKeptCents(job),
+        alreadyRefundedCents: quoteRefunded,
+        requestedCents: null,
+        taxCents: await chargeTaxCentsFor(stripe, quotePi),
+        taxableCents: jobSiteTaxableCents(quotePi.metadata as Record<string, string> | null),
+      });
+      return new Response(JSON.stringify({
+        chargedCents: quoteCaptured,
+        refundableCents: quoteSplit.remainingCents,
+        alreadyRefundedCents: quoteRefunded,
+        refunds: quoteRefunds.map((r) => ({
+          amountCents: Number(r.amount ?? 0),
+          at: r.created ? new Date(r.created * 1000).toISOString() : null,
+        })),
+      }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 });
+    }
+
     // ─── ADMIN: General refund (non-dispute) — admin discretion ───
     // Mirrors admin_refund_dispute but with neutral notification copy
     // for refunds outside of an active dispute (e.g., goodwill refund,
@@ -5342,6 +5393,14 @@ serve(async (req) => {
       const { data: isAdmin, error: adminRoleErr } = await supabaseAdmin.rpc("has_role", { _user_id: user.id, _role: "admin" });
       if (adminRoleErr) console.error("[create-payment] admin_refund_general has_role check failed:", adminRoleErr.message);
       if (!isAdmin) throw new PublicError("Not authorized — admin only");
+      // ADM-01: "everything" is only ever what was asked for in so many words. A missing, zero, minus or unreadable
+      // amount used to BE the full refund, and it cancelled the job.
+      const ask = parseAdminRefundAsk(body, !!helprFault);
+      if (!ask.ok) {
+        return new Response(JSON.stringify({ error: ask.error }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 400,
+        });
+      }
 
       const { data: job, error: jobError } = await supabaseAdmin
         .from("jobs").select("*").eq("id", jobId).single();
@@ -5703,6 +5762,14 @@ serve(async (req) => {
           const generalAlreadyRefundedCents = priorRefunds.data
             .filter((r) => r.status === "succeeded" || r.status === "pending")
             .reduce((sum, r) => sum + Number(r.amount ?? 0), 0);
+          // ADM-02: a part refund on top of others goes out only from a window that showed them. The sequence number
+          // above gives every later part refund its own key, so a second press after a lost answer sent the money twice.
+          const repeatRefused = repeatRefundRefusal(ask, priorRefunds.data);
+          if (repeatRefused) {
+            return new Response(JSON.stringify(repeatRefused), {
+              headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 409,
+            });
+          }
           // THE refund amount (owner, 2026-10-14: "if admin refunds we keep the
           // fee also. we should never absorb any fee"), from
           // _shared/refundAmount.ts: the charge less the CARD fee only, less a
@@ -5790,6 +5857,14 @@ serve(async (req) => {
             ? await existingRefundCovering(stripe, paymentIntentId, generalAlreadyRefundedCents, fullTargetCents, "admin_refund_general", priorRefunds.data)
             : null;
           const keptFullAmountCents = split.remainingCents;
+          // ADM-01: the button named an amount; if that is no longer what would go back, nothing goes.
+          const amountChanged = isPartial || reused || helprFault ? null : amountChangedRefusal(ask, split.remainingCents);
+          if (amountChanged) {
+            await putGeneralClaimBack("the amount on the button is not what would go back now");
+            return new Response(JSON.stringify(amountChanged), {
+              headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 409,
+            });
+          }
           generalKeptSetupCents = keptSetupCents;
           generalKeptFeeCents = keptFeeCents;
           // What a full refund KEPT is read from the money, not from the rule:

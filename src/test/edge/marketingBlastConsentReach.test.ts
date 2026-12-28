@@ -28,6 +28,10 @@
  * @mutate supabase/functions/send-marketing-blast/index.ts |       if (testScan.error \|\| !testScan.complete) { |       if (testScan.error) {
  * @mutate supabase/functions/send-marketing-blast/index.ts |       if (prefsScan.error \|\| !prefsScan.complete) { |       if (prefsScan.error) {
  * @mutate supabase/functions/send-marketing-blast/index.ts | recipients.map((r) => r.email), { failClosed: true }); | recipients.map((r) => r.email));
+ * @mutate supabase/functions/send-marketing-blast/index.ts | if (!["all", "helpers", "posters", "by_parish"].includes(body.segment)) { | if (false) {
+ * @mutate supabase/functions/send-marketing-blast/index.ts |     if (countOnly) {\n      const reached |     if (false) {\n      const reached
+ * @mutate supabase/functions/send-marketing-blast/index.ts | recipients.filter((r) => !isTestRecipientIn(seedAddresses, r.email)) | recipients.filter(() => true)
+ * @mutate supabase/functions/send-marketing-blast/index.ts | body.segment === "by_parish" && !body.parish) { | false) {
  * @mutate supabase/functions/_shared/testRecipient.ts |       if (opts.failClosed) throw new SeedLookupFailedError(chunk.length, error.message) |       if (false) throw new SeedLookupFailedError(chunk.length, error.message)
  */
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
@@ -193,6 +197,33 @@ describe("send-marketing-blast reaches consenting members who never turned Promo
     scenario.reads.suppressed_emails = { error: { message: "boom" } };
     const res = await blast();
     expect(res.status).toBe(503);
+    expect(sendWithResend).not.toHaveBeenCalled();
+  });
+
+  it("ADM-13: a count is exactly who a send reaches, by parish, and sends nothing", async () => {
+    const inCaddo = new Set(["never-chose", "turned-off", "seed-acct"]);
+    scenario.reads.profiles = {
+      rows: [{ email: "seed-acct@gmail.com" }],
+      selectOverrides: [{ includes: "full_name", result: { rows: MEMBERS.map((m) => ({ ...m, parish: inCaddo.has(m.user_id) ? "Caddo" : null })) } }],
+    };
+    const res = await blast({ count_only: true, subject: "", html: "", segment: "all" });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ count: 3, by_parish: { Caddo: 1 } });
+    expect(sendWithResend).not.toHaveBeenCalled();
+    expect(scenario.writes).toEqual([]);
+  });
+
+  it("ADM-13: a parish send with no parish named is refused, never sent to everyone", async () => {
+    const res = await blast({ subject: "Hi", html: "<p>Hi</p>", segment: "by_parish" });
+    expect(res.status).toBe(400);
+    expect(sendWithResend).not.toHaveBeenCalled();
+  });
+
+  it.each(["everyone", "helper", "ALL", "constructor", 7])("a group that isn't one of the four (%s) is refused, never sent to everyone", async (segment) => {
+    for (const extra of [{}, { count_only: true }]) {
+      const res = await blast({ subject: "Hi", html: "<p>Hi</p>", segment, ...extra });
+      expect(res.status).toBe(400);
+    }
     expect(sendWithResend).not.toHaveBeenCalled();
   });
 

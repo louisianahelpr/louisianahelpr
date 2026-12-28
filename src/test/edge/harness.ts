@@ -1182,6 +1182,18 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/refundAmount.ts";`,
   );
 
+  // ADM-06: `_shared/ownerWaiting.ts` has no imports: the daily email's "Needs a look" words and links.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/ownerWaiting\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/ownerWaiting.ts";`,
+  );
+
+  // ADM-01/02: `_shared/adminRefundRequest.ts` has no imports and decides which admin refund asks are refused.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/adminRefundRequest\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/adminRefundRequest.ts";`,
+  );
+
   // Boards 66/172 slice 2: `_shared/posterCancelSplit.ts` imports only the
   // zero-import refundAmount, posterFees and seriesRefund modules, and is THE
   // split both the poster's cancel quote (create-payment) and the sweep

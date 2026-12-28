@@ -85,7 +85,7 @@ describe("JOB-576: Deny refunds the customer after a confirm step", () => {
     expect(denyHold).toHaveBeenCalledWith("helpr-1", "The photos show another yard");
     // The words written for the Helpr never go to the customer.
     expect(invoke.mock.calls).toEqual(["j1", "j2"].map((jobId) => [
-      "create-payment", { body: { action: "admin_refund_general", jobId, reason: DENY_REFUND_REASON } },
+      "create-payment", { body: { action: "admin_refund_general", jobId, everything: true, reason: DENY_REFUND_REASON } },
     ]));
     expect(onRefunded).toHaveBeenCalled();
   });

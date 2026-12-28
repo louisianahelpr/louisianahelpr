@@ -5,7 +5,7 @@
  * @mutate src/lib/salesTaxCorrectionsCsv.ts |       dollars(Math.max(0, -Number(r.adjustment_cents))), |       dollars(Number(r.adjustment_cents)),
  * @mutate src/lib/salesTaxCorrectionsCsv.ts |     const month = Number.isNaN(when.getTime()) ? "" : when.toISOString().slice(0, 7); |     const month = "";
  * @mutate src/lib/salesTaxCorrectionsCsv.ts |   const from = new Date(Date.UTC(now.getUTCFullYear(), 0, 1)); |   const from = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
- * @mutate src/components/admin/AdminExport.tsx |     const { data, error } = await supabase.rpc("admin_sales_tax_adjustments", { p_from: from, p_to: to }); |     const { data, error } = { data: [], error: null };
+ * @mutate src/components/admin/AdminExport.tsx | unwrap(await supabase.rpc("admin_sales_tax_adjustments", { p_from: from, p_to: to })) | unwrap({ data: [], error: null })
  * @mutate src/components/admin/AdminExport.tsx | className="flex flex-col gap-3 rounded-ds-md | className="flex flex-col space-y-3 rounded-ds-md
  */
 import { describe, it, expect } from "vitest";

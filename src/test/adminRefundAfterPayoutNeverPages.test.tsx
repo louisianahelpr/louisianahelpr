@@ -39,6 +39,7 @@ function renderDialog(payment_status: string, refundAmount: string, payoutMoved?
       refundAmount={refundAmount}
       refunding={false}
       payoutMoved={payoutMoved}
+      refundQuote={{ quote: { chargedCents: 10000, refundableCents: 9680, alreadyRefundedCents: 0, refunds: [] }, error: null, reload: vi.fn() }}
       onOpenChange={vi.fn()}
       onReasonChange={vi.fn()}
       onAmountChange={vi.fn()}
@@ -46,7 +47,7 @@ function renderDialog(payment_status: string, refundAmount: string, payoutMoved?
       onConfirm={vi.fn()}
     />,
   );
-  return screen.getByRole("button", { name: /issue refund/i });
+  return screen.getByRole("button", { name: /^Refund( all)?( \$[\d.]+)?$/ });
 }
 
 describe("admin refund after payout", () => {

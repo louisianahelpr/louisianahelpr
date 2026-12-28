@@ -56,6 +56,8 @@ export const ADMIN_PHONE_TITLES: Readonly<Record<string, string>> = {
   // Design audit area 10 #38 (11-18): two more titles cut on a phone.
   payouts: "Payouts",
   notiflogs: "Notif. logs",
+  // ADM-25 (audit 2026-12-27): "My notifications" was 227 px of title in 189.
+  notifications: "My alerts",
 };
 
 export const adminNavGroups: { title: string; items: AdminNavItem[] }[] = [

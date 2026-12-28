@@ -5,7 +5,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Activity, RefreshCw, Mail, ShieldAlert, Database, MapPin, Zap, Bell, Send, Loader2, TrendingUp, ChevronUp, ChevronDown } from "lucide-react";
+import { RefreshCw, Mail, ShieldAlert, Database, MapPin, Zap, Bell, Send, Loader2, TrendingUp, ChevronUp, ChevronDown } from "lucide-react";
 import { report } from "@/lib/errorLogger";
 import { functionErrorBody, functionErrorMessage } from "@/lib/supabaseResult";
 import { toast } from "sonner";
@@ -18,6 +18,9 @@ import { useFillRate } from "./adminHealth/useFillRate";
 import { useConfigChecks, CHECK_TONE_DOT, type ConfigCheck } from "./adminHealth/useConfigChecks";
 import { useCronHealth } from "./adminHealth/useCronHealth";
 import { useOpenAlerts } from "./adminHealth/useOpenAlerts";
+import { OwnerAlertsCard } from "./adminHealth/OwnerAlertsCard";
+import { useAdminPendingCounts } from "./adminRailBadges";
+import { AdminPhoneNote } from "./adminHealth/AdminPhoneNote";
 import { SentrySmokeTestCard } from "./adminHealth/SentrySmokeTestCard";
 import { Reading } from "./adminHealth/Reading";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -76,11 +79,14 @@ const CheckRow = ({ check, quoted = false }: { check: ConfigCheck & { group?: st
 const AdminHealth = () => {
   const qc = useQueryClient();
   const [sendingTestPush, setSendingTestPush] = useState(false);
+  const [showAll, setShowAll] = useState(false);
 
   const { fillDays, setFillDays, fillSort, fillSortAsc, fillData, fillFetching, fillLoading, sortedParishes, handleFillSort, fillNeverLoaded, fillStale, fillUpdatedAt, refetchFill } = useFillRate();
   const { data: configChecks } = useConfigChecks();
   const { data: cronChecks } = useCronHealth();
   const { data: openAlerts } = useOpenAlerts();
+  const queues = useAdminPendingCounts(true);
+  const fraudCount = queues.data.fraud;
 
   // Send a test push to the admin's own user_id. Verifies the entire
   // pipeline (push_tokens lookup → APNs/FCM auth → device delivery)
@@ -157,7 +163,7 @@ const AdminHealth = () => {
   const healthNeverLoaded = isError && !dataUpdatedAt;
   const healthStale = isError && !!dataUpdatedAt;
 
-  const { emailStats, pushStats, fraudCount, adminPushTokenCount, recentJobs, healthStatus, parishStats, medianTimeToFirstAppMin, jobsAwaitingApps } = data;
+  const { emailStats, pushStats, recentJobs, healthStatus, parishStats, medianTimeToFirstAppMin, jobsAwaitingApps } = data;
 
   const statusBadge = {
     ok: <Badge className={toneBadgeClasses.success}>Healthy</Badge>,
@@ -167,44 +173,22 @@ const AdminHealth = () => {
 
   return (
     <AdminViewShell>
-      {/* Death-blow banner — every admin alert this codebase fans
-          (auto-restrict, fraud, disputes, stuck-payments) routes via
-          push_tokens. With zero admin tokens registered, it all goes
-          to in-app only and gets missed in real time. Surfacing as a
-          loud red banner so it can't be ignored during launch. */}
-      {/* Only on an ANSWERED read: before it lands adminPushTokenCount is the
-          fallback's 0, and the banner flashed on every cold load (Q1287). */}
-      {!healthNeverLoaded && !healthLoading && adminPushTokenCount === 0 && (
-        <div className="rounded-ds-md border-2 border-destructive/40 bg-destructive/10 p-4">
-          <div className="flex items-start gap-3">
-            <Activity className="w-5 h-5 text-destructive-ink shrink-0 mt-0.5" />
-            <div className="flex-1 space-y-1">
-              <p className="text-ds-13 font-bold text-foreground">
-                ⚠️ No admin has registered a push token
-              </p>
-              <p className="text-ds-11 text-muted-foreground leading-relaxed">
-                Every admin notification (fraud flags, auto-restrict reverses,
-                dispute escalations, stuck-payment alerts) fans through{" "}
-                <code className="text-ds-10 bg-muted px-1 rounded">push_tokens</code>.
-                With zero admin tokens, those alerts only show up if you happen
-                to refresh this dashboard. Install the latest iOS build, sign in,
-                and confirm a token lands here.
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
+      <AdminPhoneNote />
+      <OwnerAlertsCard />
 
-      {/* Open alerts (docs/OPEN.md Q1). Every alert — error_logs, Slack posts,
-          nightly-red issues, Sentry — stays here until its own detector is
-          re-run and shows it cleared. First on the page because it is the
-          to-do list; the cards below are the instruments. */}
+      {/* Every alert (docs/OPEN.md Q1): error_logs, Slack posts, nightly-red issues, Sentry. Each stays here until its own
+          detector is re-run and shows it cleared. Folded (ADM-07): it is the builder's list, not the owner's. */}
       <AdminCard
-        title="Open alerts"
+        title="Everything the checks have open"
         surface="none"
-        subtitle="Each alert stays open until its detector re-runs and shows it cleared."
+        subtitle="The full list, for whoever fixes the app. Each item closes when its own check passes."
+        action={
+          <Button size="sm" variant="outline" aria-expanded={showAll} onClick={() => setShowAll((v) => !v)}>
+            {showAll ? "Hide" : "Show the List"}
+          </Button>
+        }
       >
-        {!openAlerts || openAlerts.length === 0 ? (
+        {!showAll ? null : !openAlerts || openAlerts.length === 0 ? (
           <p className="text-ds-11 text-muted-foreground">Reading the alert ledger…</p>
         ) : (
           <ul className="space-y-2">
@@ -319,9 +303,10 @@ const AdminHealth = () => {
           <span className="text-ds-13 font-medium text-muted-foreground flex items-center gap-1.5">
             <ShieldAlert className="w-4 h-4" /> Fraud Flags
           </span>
-          <Reading pending={healthLoading} bone="h-6 w-32">
-            <p className={`text-ds-17 font-bold ${fraudCount > 0 ? "text-destructive-ink" : "text-foreground"}`}>
-              {fraudCount} unresolved
+          {/* ADM-20: the Fraud screen's own number (admin_queue_counts); this card counted test accounts and said 7. */}
+          <Reading pending={fraudCount === undefined && !queues.isError} bone="h-6 w-32">
+            <p className={`text-ds-17 font-bold ${(fraudCount ?? 0) > 0 ? "text-destructive-ink" : "text-foreground"}`}>
+              {fraudCount === undefined ? "Couldn’t read" : `${fraudCount} waiting`}
             </p>
           </Reading>
         </div>

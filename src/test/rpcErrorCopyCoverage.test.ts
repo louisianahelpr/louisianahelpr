@@ -97,6 +97,10 @@ const UNREACHABLE: Allowlist = {
   // the badge unknown.
   admin_queue_counts: Object.fromEntries(["account_restricted", "admin_only", "feature_disabled", "not_admin", "problem_not_found"]
     .map((code) => [code, { reason: "no code's words at this site: the admin nav (adminRailBadges.ts) shows an unknown badge for any failed read" }])),
+  // ADM-03 / ADM-04 (20261228095709): the two admin logs, on a page only an admin can open.
+  admin_notification_log: { admin_only: { reason: "no code's words at this site: AdminNotificationLogs shows its one \"We couldn't load notification logs.\" state for any failed read" } },
+  admin_declutter_money: { admin_only: { reason: "no code's words at this site: the home, Analytics and the export each show their one \"couldn't load\" state for any failed read" } },
+  admin_audit_entries: { admin_only: { reason: "no code's words at this site: AdminAuditLog shows its one \"We couldn't load the audit log.\" state for any failed read" } },
   // JOB-414 (20261221203030): what a block would do. BlockUserDialog shows one fixed "could not check your jobs" state
   // for any failed read (readBlockQuote returns "failed"); block_quote_rollback is caught inside the function itself.
   block_quote: Object.fromEntries(["block_quote_rollback", "invalid_target", "job_not_cancelled", "job_not_found", "not_authenticated", "not_authorized"]

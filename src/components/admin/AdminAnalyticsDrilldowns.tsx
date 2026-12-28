@@ -20,8 +20,6 @@ import { toneTextClasses } from "@/components/admin/tones";
 import { PAYMENT_TONE } from "@/components/admin/adminJobs/types";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { NESTED_EMPTY_SURFACE } from "@/components/admin/adminEmptyState";
-import { TIER_CHIP_CLASSES } from "./adminAnalyticsConstants";
-import { TIER_ORDER, normalizeTier } from "@/lib/subscriptionTiers";
 
 /**
  * Zero-row state for a drill-down list.
@@ -93,56 +91,6 @@ const UsersDrillDown = ({ users, roleByUser }: { users: Profile[]; roleByUser: M
               </div>
             </div>
             <p className="text-ds-10 text-muted-foreground mt-2">Joined {formatShortDate(u.created_at)} · {roleByUser.get(u.user_id) ?? "—"}</p>
-          </div>
-        ))}
-      </div>
-      )}
-    </div>
-  );
-};
-
-// ─── Drill-down: Subscriptions ───
-const SubscriptionsDrillDown = ({ users }: { users: Profile[] }) => {
-  const [tierFilter, setTierFilter] = useState<string>("all");
-  // Derived, highest first. The literal list this replaces omitted Plus, so
-  // an admin could not filter to the tier at all and its members were only
-  // reachable under "All" (CC-019).
-  const tiers = ["all", ...[...TIER_ORDER].reverse()];
-  const filtered = users.filter(u => {
-    if (tierFilter === "all") return true;
-    if (tierFilter === "free") return !u.subscription_tier;
-    return u.subscription_tier === tierFilter;
-  });
-
-  return (
-    <div className="space-y-3">
-      <SegmentedControl
-        ariaLabel="Filter by tier"
-        layout="wrap"
-        options={tiers.map(t => ({
-          value: t,
-          label: `${t === "all" ? "All" : tierDisplayName(t)} (${users.filter(u => t === "all" || (t === "free" ? !u.subscription_tier : u.subscription_tier === t)).length})`,
-        }))}
-        value={tierFilter}
-        onChange={setTierFilter}
-        haptic={false}
-      />
-      {filtered.length === 0 ? (
-        <DrillDownEmpty title="No subscribers in this tier" body="Nothing matches this filter — switch back to All." />
-      ) : (
-      <div className="space-y-2 max-h-[60vh] overflow-y-auto">
-        {filtered.map(u => (
-          <div key={u.id} className="rounded-ds-md liquid-glass p-card flex items-center justify-between">
-            <div>
-              <p className="font-semibold text-foreground text-ds-13">{formatName(u.full_name, "—")}</p>
-              <p className="text-ds-11 text-muted-foreground">{u.email} · {u.location || "No location"}</p>
-            </div>
-            {/* Chip class from the shared tier map — the ternary chain it
-                replaces had no Plus branch, so a Plus subscriber wore the
-                grey "no plan" chip (CC-019). */}
-            <Badge className={`capitalize text-ds-11 ${TIER_CHIP_CLASSES[normalizeTier(u.subscription_tier)]}`}>
-              {tierDisplayName(u.subscription_tier)}
-            </Badge>
           </div>
         ))}
       </div>
@@ -341,7 +289,6 @@ export const DrillDownView = ({
       <span className="text-muted-foreground">/</span>
       <span className="font-display font-bold text-foreground">
         {drillDown === "users" ? "All Users" :
-         drillDown === "subscriptions" ? "Subscriber Breakdown" :
          drillDown === "jobs" ? "All Jobs" :
          drillDown === "revenue" ? "Revenue Breakdown" :
          drillDown === "fees" ? "Platform Fee Breakdown" :
@@ -356,8 +303,6 @@ export const DrillDownView = ({
       </div>
     ) : drillDown === "users" ? (
       <UsersDrillDown users={users} roleByUser={roleByUser} />
-    ) : drillDown === "subscriptions" ? (
-      <SubscriptionsDrillDown users={users} />
     ) : drillDown === "categories" ? (
       <CategoriesDrillDown data={categoryData} />
     ) : drillDown === "payouts" ? (

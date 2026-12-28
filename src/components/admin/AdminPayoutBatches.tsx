@@ -170,7 +170,7 @@ const AdminPayoutBatches = () => {
     if (!ok) return;
     setPaying(batch.helper_id);
     try {
-      const { jobIds, failures } = await releaseBatchJobs(batch.helper_id);
+      const { jobIds, failures, sentDollars } = await releaseBatchJobs(batch.helper_id);
 
       const paid = jobIds.length - failures.length;
       // Log what ACTUALLY moved, not what was attempted. The whole reason this
@@ -181,7 +181,8 @@ const AdminPayoutBatches = () => {
           jobs_attempted: jobIds.length,
           jobs_paid: paid,
           jobs_failed: failures.length,
-          total_payout: batch.total_payout,
+          total_payout: sentDollars, // ADM-19: what went out; null = Stripe's answer named no amount
+          batch_total: batch.total_payout,
         });
       }
       if (failures.length > 0) {
@@ -190,13 +191,14 @@ const AdminPayoutBatches = () => {
             `they stay in the batch, and retrying is safe.`,
         );
       }
-      toastPayoutSent(batch.helper_name, Number(batch.total_payout || 0), paid);
-      qc.invalidateQueries({ queryKey });
+      toastPayoutSent(batch.helper_name, sentDollars ?? Number(batch.total_payout || 0), paid);
     } catch (err: unknown) {
       report(err, { tags: { source: "AdminPayoutBatches.triggerPayout" } });
       toast.error(userFacingError(err, "Couldn’t trigger that payout. Try again."));
     } finally {
       setPaying(null);
+      // ADM-19: after every try. A part-paid batch used to keep its full amount on screen, with Pay Out on.
+      qc.invalidateQueries({ queryKey });
     }
   };
 
@@ -250,7 +252,7 @@ const AdminPayoutBatches = () => {
       try {
         // Same path as the per-batch button (Q758): job ids, then
         // release-payout per job. `stripe-payouts` only reads a balance.
-        const { jobIds, failures } = await releaseBatchJobs(batch.helper_id);
+        const { jobIds, failures, sentDollars } = await releaseBatchJobs(batch.helper_id);
         const paid = jobIds.length - failures.length;
         // Log what ACTUALLY moved, not what was attempted.
         if (paid > 0) {
@@ -258,7 +260,8 @@ const AdminPayoutBatches = () => {
             jobs_attempted: jobIds.length,
             jobs_paid: paid,
             jobs_failed: failures.length,
-            total_payout: batch.total_payout,
+            total_payout: sentDollars,
+            batch_total: batch.total_payout,
             bulk: true,
           });
         }
@@ -268,7 +271,7 @@ const AdminPayoutBatches = () => {
               `they stay in the batch, and retrying is safe.`,
           );
         }
-        sent.people += 1; sent.dollars += Number(batch.total_payout || 0);
+        sent.people += 1; sent.dollars += sentDollars ?? Number(batch.total_payout || 0);
       } catch (err: unknown) {
         report(err, { tags: { source: "AdminPayoutBatches.triggerBulkPayout" } });
         toast.error(userFacingError(err, `Couldn’t process the payout for ${batch.helper_name}. Try again.`));

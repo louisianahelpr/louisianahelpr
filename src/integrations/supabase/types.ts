@@ -11694,6 +11694,7 @@ export type Database = {
       }
       platform_settings: {
         Row: {
+          app_store_build: number | null
           application_cap_per_hour: number | null
           application_cap_per_minute: number | null
           customer_fee_percent: number
@@ -11713,6 +11714,7 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          app_store_build?: number | null
           application_cap_per_hour?: number | null
           application_cap_per_minute?: number | null
           customer_fee_percent?: number
@@ -11732,6 +11734,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          app_store_build?: number | null
           application_cap_per_hour?: number | null
           application_cap_per_minute?: number | null
           customer_fee_percent?: number
@@ -18587,6 +18590,10 @@ export type Database = {
       }
     }
     Functions: {
+      admin_alert_handled: {
+        Args: { p_id: string }
+        Returns: boolean
+      }
       always_on_job_reminder: {
         Args: { p_message: string; p_title: string }
         Returns: boolean
@@ -18743,6 +18750,19 @@ export type Database = {
         Returns: string
       }
       is_fake_special_message: { Args: { p_content: string }; Returns: boolean }
+      owner_alert_text: {
+        Args: { p_key: string; p_kind: string }
+        Returns: boolean
+      }
+      owner_report_is_test: { Args: { p_id: string; p_type: string }; Returns: boolean }
+      owner_text_is_safety: { Args: { p_reason: string; p_words: string }; Returns: boolean }
+      owner_text_send: { Args: { p_any_hour: boolean; p_body: Json; p_kind: string }; Returns: undefined }
+      owner_texts_flush: { Args: never; Returns: number }
+      owner_texts_sent: { Args: { p_through: number }; Returns: number }
+      owner_waiting_counts: {
+        Args: never
+        Returns: Json
+      }
       pick_new_date_by_words: { Args: { p_from: string }; Returns: string }
       poster_finish_job_refusal: { Args: { p_job_id: string; p_now?: string; p_user_id: string }; Returns: string }
       profiles_member_update_columns: { Args: never; Returns: string[] }
@@ -18872,6 +18892,15 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_audit_entries: {
+        Args: {
+          p_include_test?: boolean
+          p_limit?: number
+          p_offset?: number
+          p_who?: string
+        }
+        Returns: Json
+      }
       admin_ban_settlement_reviews: { Args: never; Returns: Json }
       admin_email_visit_report: {
         Args: { p_days?: number }
@@ -18881,6 +18910,18 @@ export type Database = {
           sent: number
           visits: number
         }[]
+      }
+      admin_declutter_money: { Args: never; Returns: Json }
+      admin_notification_log: {
+        Args: {
+          p_category?: string
+          p_channel?: string
+          p_limit?: number
+          p_offset?: number
+          p_search?: string
+          p_status?: string
+        }
+        Returns: Json
       }
       admin_flagged_job_count: { Args: never; Returns: number }
       admin_set_job_flag_review: {

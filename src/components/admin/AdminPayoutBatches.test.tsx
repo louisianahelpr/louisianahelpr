@@ -384,7 +384,31 @@ describe("AdminPayoutBatches — the bulk payout run", () => {
 // @mutate src/components/admin/AdminPayoutBatches.tsx | if (!ok) return;\n    setPaying(batch.helper_id); | setPaying(batch.helper_id);
 // @mutate src/components/admin/AdminPayoutBatches.tsx | if (!ok) return;\n    setBulkPaying(true); | setBulkPaying(true);
 // Q758: the bulk run must pay through release-payout, not the stripe-payouts balance read.
-// @mutate src/components/admin/AdminPayoutBatches.tsx | const { jobIds, failures } = await releaseBatchJobs(batch.helper_id);\n        const paid | await supabase.functions.invoke("stripe-payouts", { body: { helper_id: batch.helper_id } });\n        const jobIds = [batch.helper_id]; const failures: string[] = [];\n        const paid
+// @mutate src/components/admin/AdminPayoutBatches.tsx | const { jobIds, failures, sentDollars } = await releaseBatchJobs(batch.helper_id);\n        const paid | await supabase.functions.invoke("stripe-payouts", { body: { helper_id: batch.helper_id } });\n        const jobIds = [batch.helper_id]; const failures: string[] = []; const sentDollars = 0;\n        const paid
+// ADM-19: a part-paid batch logged the full amount as sent, and stayed on screen with it.
+// @mutate src/components/admin/AdminPayoutBatches.tsx |           total_payout: sentDollars, // ADM-19 |           total_payout: batch.total_payout, // ADM-19
+// @mutate src/components/admin/AdminPayoutBatches.tsx |       qc.invalidateQueries({ queryKey });\n    }\n  };\n\n  // Until the holds |     }\n  };\n\n  // Until the holds
+// @mutate src/components/admin/adminPayoutBatches/releaseBatchJobs.ts | said?.already_paid === true ? 0 : | said?.already_paid === true ? null :
+describe("ADM-19: a payout that only partly goes through", () => {
+  it("logs what was really sent, and reads the queue again", async () => {
+    rpcMock.mockImplementation(async (fn: string) =>
+      fn === "get_payout_batches" ? { data: [batch], error: null }
+        : fn === "admin_job_payout_holds" ? { data: [], error: null }
+          : { data: [{ job_id: "j1" }, { job_id: "j2" }, { job_id: "j3" }], error: null });
+    invokeMock.mockImplementation(async (_fn: string, opts: { body: { job_id: string } }) =>
+      opts.body.job_id === "j1" ? { data: { success: true, amount_cents: 8800 }, error: null }
+        : opts.body.job_id === "j2" ? { data: { success: true, already_paid: true }, error: null }
+          : { data: null, error: { message: "refused" } });
+    const send = await reachSendPayout();
+    const reads = () => rpcMock.mock.calls.filter(([fn]) => fn === "get_payout_batches").length;
+    const before = reads();
+    fireEvent.click(send);
+    await waitFor(() => expect(toastError).toHaveBeenCalled());
+    expect(logAdminActionMock).toHaveBeenCalledWith("trigger_payout", "user", HELPER_ID,
+      expect.objectContaining({ jobs_paid: 2, jobs_failed: 1, total_payout: 88, batch_total: 310.5 }));
+    await waitFor(() => expect(reads()).toBeGreaterThan(before));
+  });
+});
 
 /**
  * Owner 2026-10-12, "Test mode for test accounts": a test account's batch pays

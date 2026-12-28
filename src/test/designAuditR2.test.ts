@@ -393,7 +393,7 @@ describe("design audit r2 #44: Home's skeleton reserves the Needs-you card's hei
 describe("design audit r2 #46/#47: admin nav size and home polish", () => {
   it("the attention line names what is waiting", async () => {
     const { attentionLine } = await import("@/components/admin/dashboard/homeStanding");
-    expect(attentionLine({ idvreview: 2, disputes: 0 }, 10)).toBe("10 health alerts, 2 in Identity review need a look.");
+    expect(attentionLine({ idvreview: 2, disputes: 0 }, 10)).toBe("10 app problems, 2 in Identity review need a look.");
     expect(attentionLine({ fraud: 1 }, 0)).toBe("1 in Fraud needs a look.");
     expect(attentionLine({}, 0)).toBeNull();
   });

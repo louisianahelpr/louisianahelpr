@@ -1,5 +1,3 @@
-import { unwrap } from "@/lib/supabaseResult";
-import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useInstantQuery } from "@/hooks/useInstantQuery";
 import type { ConfigCheck } from "./useConfigChecks";
@@ -28,35 +26,9 @@ const TONE: Record<string, ConfigCheck["tone"]> = {
  * NOID-24 M7: the ledger's CI rows. Measured from the code: main-red-watch.yml records a red workflow run with
  * `--source-kind nightly_red --source "nightly-red"`, and scripts/ops-alert-ledger.mjs syncs the open nightly-red
  * issues the same way (source = the label). The other nightly_red labels (prod-down, prod-errors, ...) are real ops
- * alerts. Lead instruction (10-30): the home's open errors leave CI rows out; no ledger row is closed or deleted.
+ * alerts. No ledger row is closed or deleted. What the home counts is ownerAlerts.ts (ADM-07).
  */
 export const CI_SOURCE = "nightly-red";
-
-/**
- * How many open ledger items are serious (a warning or a note is not), CI rows aside: the
- * number the admin home reads before it may call the platform calm. Same ledger
- * and same "open" as the list below. A failed read throws, so the page shows it
- * as a data error, never as a confident zero.
- */
-export async function seriousOpenAlertCount(): Promise<number> {
-  const result = await supabase
-    .from("ops_alert_ledger")
-    .select("id", { count: "exact", head: true })
-    .neq("status", "closed")
-    .in("severity", ["fatal", "critical", "error"])
-    .neq("source", CI_SOURCE);
-  unwrap(result);
-  if (result.count === null) throw new Error("The alert ledger returned no count");
-  return result.count;
-}
-
-export const useSeriousOpenAlertCount = (enabled: boolean) =>
-  useQuery({
-    queryKey: ["admin-open-alerts", "serious-count"],
-    enabled,
-    staleTime: 60_000,
-    queryFn: seriousOpenAlertCount,
-  });
 
 export interface LedgerRow {
   id: string; severity: string; status: string; source_kind: string; source: string; title: string; count: number;

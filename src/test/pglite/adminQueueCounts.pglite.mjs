@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261221203050_admin_queue_counts.sql (JOB-583): one read gives an admin every queue's open count,
+ * PGlite proof for admin_queue_counts (JOB-583; newest text 20261228093307, ADM-08): one read gives an admin every queue's open count,
  * test subjects left out; a member and anon are refused; one source that breaks is null for itself only.
  *
  *   npx tsx src/test/pglite/adminQueueCounts.pglite.mjs
@@ -10,7 +10,7 @@ import os from "node:os";
 
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
-const SQL = readFileSync(new URL("../../../supabase/migrations/20261221203050_admin_queue_counts.sql", import.meta.url), "utf8");
+const SQL = readFileSync(new URL("../../../supabase/migrations/20261228093307_admin_fraud_count_reads_its_list.sql", import.meta.url), "utf8");
 const id = (n) => `00000000-0000-0000-0000-${String(n).padStart(12, "0")}`;
 const [ADMIN, REAL, REAL2, TEST, JOB, SEEDJOB, JOB3, ITEM, SEEDITEM] = [1, 2, 3, 4, 11, 12, 13, 21, 22].map(id);
 
@@ -38,7 +38,8 @@ CREATE TABLE public.profiles (id uuid, idv_status text, is_seed boolean);
 CREATE FUNCTION public.admin_stalled_job_queue(b boolean) RETURNS TABLE(customer_id uuid, helper_id uuid) LANGUAGE sql STABLE AS $$ VALUES ('${REAL}'::uuid, '${REAL2}'::uuid), ('${TEST}', '${REAL}') $$;
 CREATE FUNCTION public.admin_approval_escalation_queue(b boolean) RETURNS TABLE(customer_id uuid, helper_id uuid, still_waiting boolean) LANGUAGE sql STABLE AS $$ VALUES ('${REAL}'::uuid, '${REAL2}'::uuid, true), ('${REAL}', '${REAL2}', false) $$;
 CREATE FUNCTION public.get_pending_credentials() RETURNS TABLE(user_id uuid) LANGUAGE sql STABLE AS $$ VALUES ('${REAL}'::uuid), ('${TEST}') $$;
-CREATE FUNCTION public.admin_ban_settlement_reviews() RETURNS TABLE(user_id uuid) LANGUAGE sql STABLE AS $$ VALUES ('${REAL}'::uuid), ('${TEST}') $$;
+-- ADM-08: ONE jsonb list, as the real function answers; a stand-in that returned rows kept the broken read green.
+CREATE FUNCTION public.admin_ban_settlement_reviews() RETURNS jsonb LANGUAGE sql STABLE AS $$ SELECT '[{"user_id":"${REAL}"},{"user_id":"${TEST}"}]'::jsonb $$;
 CREATE FUNCTION public.admin_support_queue(s text) RETURNS TABLE(reporter_id uuid) LANGUAGE sql STABLE AS $$ VALUES ('${REAL}'::uuid), ('${TEST}'), (NULL) $$;
 CREATE FUNCTION public.admin_payouts_held_for_review() RETURNS jsonb LANGUAGE sql STABLE AS $$ SELECT '[{"payee_id":"${REAL}"},{"payee_id":"${TEST}"},{"payee_id":"${REAL2}"}]'::jsonb $$;
 CREATE FUNCTION public.admin_job_payout_holds() RETURNS TABLE(job_id uuid, is_seed boolean) LANGUAGE sql STABLE AS $$ VALUES ('${JOB}'::uuid, false), ('${SEEDJOB}', true) $$;

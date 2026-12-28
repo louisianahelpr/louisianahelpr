@@ -3,14 +3,14 @@ import { Navigate, useNavigate, useSearchParams } from "react-router-dom";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { supabase } from "@/integrations/supabase/client";
 import type { Tables } from "@/integrations/supabase/types";
-import type { PostgrestError } from "@supabase/supabase-js";
 import { subscribeWithRecovery } from "@/lib/realtimeRecovery";
 import { lazy, Suspense } from "react";
 import { AdminFrame } from "./AdminFrame";
 import { SidebarProvider } from "@/components/ui/sidebar";
 import { DashboardHome } from "@/components/admin/dashboard/DashboardHome";
 import { attentionLine, homeStanding } from "@/components/admin/dashboard/homeStanding";
-import { useSeriousOpenAlertCount } from "@/components/admin/adminHealth/useOpenAlerts";
+import { useOwnerAlertCount } from "@/components/admin/adminHealth/ownerAlerts";
+import { AdminPhoneNote } from "@/components/admin/adminHealth/AdminPhoneNote";
 import type { Stats, DateRange } from "@/components/admin/dashboard/types";
 import { RANGE_PRESETS } from "@/components/admin/dashboard/types";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -60,6 +60,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { CAPTURED_PAYMENT_STATUSES, isCapturedPayment, withGiftCardPaid } from "@/lib/capturedPayment";
 import { loadGiftCardPaidJobIds } from "@/components/admin/giftCardPaidJobIds";
+import { declutterTotals, readDeclutterMoney } from "@/components/admin/declutterMoney";
 import { sparklineBuckets } from "@/components/admin/dashboard/sparklineBuckets";
 
 const navGroups = adminNavGroups;
@@ -158,7 +159,7 @@ const Admin = () => {
   // nav's red counts on every page and the Dashboard's Priority Alerts below.
   const pendingCounts = useAdminPendingCounts(!loading);
   const openQueues = pendingCounts.data;
-  const { data: seriousAlertCount, isError: seriousAlertsFailed } = useSeriousOpenAlertCount(!loading);
+  const { data: seriousAlertCount, isError: seriousAlertsFailed } = useOwnerAlertCount(!loading);
   const qc = useQueryClient();
 
   const loadUnreadCounts = useCallback(async () => {
@@ -249,6 +250,7 @@ const Admin = () => {
       activeJobsInRangeRows,
       quarterRes,
       giftCardPaidRes,
+      declutterRes,
     ] = await Promise.all([
       supabase.from("profiles").select("id", { count: "exact", head: true }).eq("is_seed", false),
       supabase.from("jobs").select("id", { count: "exact", head: true }).not("status", "in", "(completed,cancelled)").in("payment_status", ["escrow", "payout_pending"]).eq("is_seed", false), // Active = paid + unfinished, as Jobs → Active (isActivePaidJob)
@@ -282,13 +284,14 @@ const Admin = () => {
         .gte("updated_at", quarterStart).eq("is_seed", false),
       // Q443: which held jobs a gift card paid (they carry no job PI).
       loadGiftCardPaidJobIds(),
+      readDeclutterMoney(), // ADM-09: paid sales and bumps, in every money tile below
     ]);
 
     // Surface any failed query instead of silently rendering a misleading
     // "0" / healthy-looking fallback — a single bad query among the 20
     // above must not be indistinguishable from a genuinely healthy
     // platform. The other, successful queries still render normally.
-    const namedResults: [string, { error: PostgrestError | null }][] = [
+    const namedResults: [string, { error: unknown }][] = [
       ["profiles", profilesRes],
       ["active", activeRes], ["completed", completedRes],
       ["payments", paymentsRes], ["lateCancel", lateCancelRes],
@@ -296,7 +299,7 @@ const Admin = () => {
       ["revInRange", revInRangeRows], ["revPrev", revPrevRows],
       ["completedInRange", completedInRangeRows], ["completedPrev", completedPrevRows],
       ["activeJobsInRange", activeJobsInRangeRows], ["quarter", quarterRes],
-      ["giftCardPaid", giftCardPaidRes],
+      ["giftCardPaid", giftCardPaidRes], ["declutterMoney", declutterRes],
     ];
     const failed = namedResults.filter(([, res]) => res.error);
     if (failed.length > 0) {
@@ -326,13 +329,11 @@ const Admin = () => {
     const newUsersSeries = bucket10(
       (newUsersInRangeRows.data || []).map((r) => ({ ts: r.created_at })),
     );
+    const declutterLines = declutterRes.data?.lines ?? [];
+    const declutter = (from?: string, to?: string) => declutterTotals(declutterLines, from, to);
     const revenueSeries = bucket10(
-      revInRange.map((r) => ({
-        ts: r.updated_at,
-        platform_fee_amount: r.platform_fee_amount,
-        customer_fee_amount: r.customer_fee_amount,
-      })),
-      (row) => (row.platform_fee_amount || 0) + (row.customer_fee_amount || 0),
+      [...revInRange.map((r) => ({ ts: r.updated_at, fees: sumFees([r]) })), ...declutterLines.map((l) => ({ ts: l.at, fees: l.fees_cents / 100 }))],
+      (row) => row.fees,
     );
     const completedJobsSeries = bucket10(
       (completedInRangeRows.data || []).map((r) => ({ ts: r.updated_at })),
@@ -350,16 +351,16 @@ const Admin = () => {
       // budget alone put $5709.99 on this tile beside $5751.99 on Analytics,
       // one click apart, under the same label — the tiles had been unified
       // visually and the number had not (measured 2026-09-07).
-      totalRevenue: paymentRows.reduce((s, j) => s + (j.budget || 0) + (j.customer_fee_amount || 0), 0),
-      totalFees: paymentRows.reduce((s, j) => s + (j.platform_fee_amount || 0) + (j.customer_fee_amount || 0), 0),
+      totalRevenue: paymentRows.reduce((s, j) => s + (j.budget || 0) + (j.customer_fee_amount || 0), 0) + declutter().collected - declutter().refunded,
+      totalFees: sumFees(paymentRows) + declutter().fees,
       lateCancellationRevenue,
       newUsersInRange: (newUsersInRangeRows.data || []).length,
       newUsersPrev: (newUsersPrevRows.data || []).length,
-      revenueInRange: sumFees(revInRange),
-      revenuePrev: sumFees(captured(revPrevRows.data)),
+      revenueInRange: sumFees(revInRange) + declutter(dStart).fees,
+      revenuePrev: sumFees(captured(revPrevRows.data)) + declutter(dPrevStart, dStart).fees,
       completedJobsInRange: (completedInRangeRows.data || []).length,
       completedJobsPrev: (completedPrevRows.data || []).length,
-      feesThisQuarter: sumFees(captured(quarterRes.data)),
+      feesThisQuarter: sumFees(captured(quarterRes.data)) + declutter(quarterStart).fees,
       newUsersSeries,
       revenueSeries,
       completedJobsSeries,
@@ -386,17 +387,6 @@ const Admin = () => {
 
   useEffect(() => {
     if (loading) return;
-    // Only the HOME dashboard renders these stats, and computing them costs 20
-    // PostgREST queries. This effect fired them on every admin page load
-    // regardless of which view was open, so opening People or Disputes paid for
-    // a dashboard the admin could not see — measured on /admin?view=people:
-    // 49 REST calls, 20 of them for the hidden home screen, plus 4 that were
-    // byte-identical duplicates of `loadUnreadCounts`' own queries.
-    //
-    // The badge counts below are NOT gated: they drive the sidebar, which is on
-    // screen in every view.
-    if (viewRef.current === "home") loadStats(activeWindowDays);
-    loadUnreadCounts();
     // Debounce realtime-triggered reloads — admin tables (jobs, profiles,
     // reports) can receive bursts of writes (e.g. a batch import or a job
     // lifecycle transition touching multiple rows). Without a debounce each
@@ -406,8 +396,7 @@ const Admin = () => {
       if (debounce) clearTimeout(debounce);
       debounce = setTimeout(() => {
         // Same gate as the initial load: a write burst must not recompute a
-        // dashboard nobody is looking at. Navigating to home re-runs loadStats
-        // via the `view === "home"` effect below, so nothing goes stale.
+        // dashboard nobody is looking at. Opening home loads them (the effect below).
         if (viewRef.current === "home") loadStats(activeWindowDays);
         loadUnreadCounts();
         // A job or report write can open or close a dispute, report or ticket:
@@ -449,9 +438,13 @@ const Admin = () => {
     return () => { if (debounce) clearTimeout(debounce); sub.close(); };
   }, [loading, activeWindowDays]);
 
+  // The ONE load of the page's numbers (ADM-24: the effect above loaded them too, so a visit asked for 19 of them twice).
+  // Only home draws the stats, and they cost 14 reads, so another view asks for its badge numbers alone.
   useEffect(() => {
-    if (view === "home" && !loading) { loadStats(activeWindowDays); loadUnreadCounts(); }
-  }, [view, activeWindowDays]);
+    if (loading) return;
+    if (view === "home") void loadStats(activeWindowDays);
+    void loadUnreadCounts();
+  }, [loading, view, activeWindowDays, loadUnreadCounts]);
 
   // Listen for "View History" requests from AdminUsers
   useEffect(() => {
@@ -567,6 +560,7 @@ const Admin = () => {
             dataError: homeDataError,
           })}
         >
+          <AdminPhoneNote />
           {/* Who signs in on the iPhone / Android app (owner 2026-11-20, 20261120150247). */}
           <Suspense fallback={null}>
             <AppSignInsCard />

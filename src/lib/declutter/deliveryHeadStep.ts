@@ -19,14 +19,14 @@ import "@/lib/i18n/enDeclBuy";
 export function deliveryHeadStep(task: TaskView | null): NextStepValue | null {
   if (!task) return null;
   const who = task.helpr_first_name ?? t("dbuy.nx.yourHelpr");
-  if (task.status === "open" && task.open_until) return { who: "them", text: t("dbuy.q4.dFindingBy", { when: orderWhen(task.open_until).replace(/\.$/, "") }) };
+  if (task.status === "open" && task.open_until) return { who: "them", text: t("dbuy.q4.dFindingBy", { when: orderWhen(task.open_until) }) };
   if (task.status === "picked_up") {
     const stuck = cantFinishLine(task, "buyer", who);
     if (stuck) return { who: task.stuck_stage === "waiting_fix" || task.stuck_stage === "awaiting_choice" || task.stuck_stage === "collecting" ? "you" : "info", text: stuck };
   }
   if (task.status === "delivered" && task.delivered_at) {
     const by = new Date(new Date(task.delivered_at).getTime() + 24 * 3_600_000).toISOString();
-    return { who: "you", text: t("dbuy.q4.dTapGotItBy", { when: orderWhen(by).replace(/\.$/, "") }) };
+    return { who: "you", text: t("dbuy.q4.dTapGotItBy", { when: orderWhen(by) }) };
   }
   // FTU-1274: only a delivery decided as damaged says damaged; the others say how they ended.
   if (task.status === "failed") return { who: "info", text: customerEndLine(task, "buyer", who, t("dbuy.q4.dDamaged")) };

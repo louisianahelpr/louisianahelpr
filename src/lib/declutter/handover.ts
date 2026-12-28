@@ -14,6 +14,7 @@ import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { orderCardPart } from "@/lib/declutter/orderCards";
 import { isStorageObjectPath } from "@/lib/storagePath";
 import { unwrap } from "@/lib/supabaseResult";
+import { fetchOrderPickupTimes } from "@/lib/declutter/orderPickupTimes";
 import { loadAdminRpcErrorCopy, rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { cleanListingPhoto, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/photos";
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
@@ -43,6 +44,9 @@ export interface MyBooking {
   /** Each side may move a booked time once (CHECK 0-1, row 52). Older rows read as 0. */
   buyer_reschedules?: number;
   seller_reschedules?: number;
+  /** DBU-03: when the pickup window the buyer picked ends (the order's pickup_slot_end, while the order's time is this
+   *  booking's). slot_end is always 30 minutes after the start, so it is never the end of a porch window. */
+  window_end?: string | null;
   /** Porch pickup DAY (yyyy-mm-dd, owner 2026-10-28; 20261028225038). Absent before that migration reaches prod. */
   pickup_day?: string | null;
   /** D-NEW11: when the buyer last said "I'm on my way". Absent before that migration reaches prod. */
@@ -56,11 +60,18 @@ export { fetchMyPayouts } from "@/lib/declutter/payoutReads";
 
 export async function fetchMyBookings(orderIds: string[]): Promise<MyBooking[]> {
   if (orderIds.length === 0) return [];
-  const rows = unwrap(
+  const [res, times] = await Promise.all([
     // "*": pickup_day (20261028225038) is read when it exists, and the read never fails before that migration is live.
-    await supabase.from("declutter_bookings").select("*").in("order_id", orderIds),
-  );
-  return (rows ?? []) as MyBooking[];
+    supabase.from("declutter_bookings").select("*").in("order_id", orderIds),
+    fetchOrderPickupTimes(orderIds),
+  ]);
+  const rows = (unwrap(res) ?? []) as MyBooking[];
+  const byOrder = new Map(times.map((t) => [t.id, t]));
+  return rows.map((b) => {
+    const o = byOrder.get(b.order_id);
+    const same = !!b.slot_start && !!o?.pickup_slot_start && Date.parse(o.pickup_slot_start) === Date.parse(b.slot_start);
+    return { ...b, window_end: same ? o.pickup_slot_end : null };
+  });
 }
 
 /** D-NEW11: the buyer tells the seller they're coming, on the pickup day. It only sends a notice. */

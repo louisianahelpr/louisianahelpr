@@ -8,7 +8,7 @@
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {order.side === "seller" && !problem && buyerOnWayToday(booking) && ( |           {!problem && buyerOnWayToday(booking) && (
  * @mutate src/lib/declutter/pickupDay.ts |   return !!booking?.buyer_on_way_at && ymd(new Date(booking.buyer_on_way_at)) === ymd(now); |   return !!booking?.buyer_on_way_at;
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   if (Date.now() < new Date(slotStart).getTime() + 15 * 60_000) { | if (false) {
- * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {booking?.slot_start && <HandoverPanel order={order} userId={userId} slotStart={booking.slot_start} askGot={askGot ? askFor?.n ?? 0 : 0} anyProblem={!!problem} who={who} problemOpen={!!problem && problem.reporter_side !== "system"} onProblem={() => { setAtHandover(true); setProblemOpen(true); }} />} |
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {booking?.slot_start && <HandoverPanel windowOver={porchBuyerCard && pickupTimeOver(booking, Date.now(), false, true)} order={order} userId={userId} slotStart={booking.slot_start} askGot={askGot ? askFor?.n ?? 0 : 0} anyProblem={!!problem} who={who} problemOpen={!!problem && problem.reporter_side !== "system"} onProblem={() => { setAtHandover(true); setProblemOpen(true); }} />} |
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |     if (order.handover !== "pickup_home" && order.handover !== "meetup") { |     if (true) {
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |     if (Date.now() < new Date(slotStart).getTime()) { |     if (false) {
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {order.handover === "pickup_home" && !problem && !noShowWaiting && <DoorPickupTips side={order.side} />} |
@@ -469,7 +469,7 @@ describe("Declutter slice 4: paid-order cards", () => {
 
   // Night audit sold states #3 (door-card-375.png): past the booked time the seller still had "Move the pickup", the
   // door tips told the seller to "Pick a daytime slot" (the buyer's step), and a porch card said "Put it out <day>" twice.
-  // @mutate src/components/declutter/DeclutterBookingPanel.tsx |       ) : booked && order.side === "seller" && Date.now() >= new Date(booked).getTime() ? ( |       ) : booked && order.side === "seller" && false ? (
+  // @mutate src/components/declutter/DeclutterBookingPanel.tsx |       ) : booked && order.side === "seller" && !out && Date.now() >= new Date(booked).getTime() ? ( |       ) : booked && order.side === "seller" && false ? (
   // @mutate src/components/declutter/DeclutterOrderBits.tsx | {side === "buyer" && <li>{t("dbk.daytime")}</li>} | <li>{t("dbk.daytime")}</li>
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | data-porch-not-yet="">{t("dho.porchNotYet", { day: onDay(photoDay as string) })}</p> | data-porch-not-yet="">{t("dho.outAllDay")}</p>
   it("sold states #3: no Move once the seller's time has started, seller door tips are the seller's, the porch day is said once", async () => {
@@ -562,6 +562,101 @@ describe("Declutter slice 4: paid-order cards", () => {
       expect(document.querySelector("[data-porch-day-over]")).toBeNull();
       expect(screen.queryByText(/Pick another day/)).toBeNull();
     } finally { state.problems = []; }
+  });
+  /**
+   * DBU-09: the item changed hands with no porch photo. "I got it" waits for the photo and the seller can't post one after
+   * the day, so once the window is over each side says it here; it goes to our team with the money held.
+   * @mutate src/components/declutter/DeclutterHandoverSheets.tsx |   if (windowOver) return | if (false) return
+   * @mutate src/components/declutter/DeclutterHandoverViews.tsx | </>)}{noPhotoFinish} | </>)}
+   */
+  it.each([["buyer", "I have it", /No porch photo was posted/], ["seller", "The buyer has it", /Does the buyer have it already/]] as const)("DBU-09: no porch photo and the window over: the %s can say the buyer has it", async (side, words, lead) => {
+    state.calls = [];
+    state.bookings = [{ ...slot(60 * 48) }];
+    state.handover = { side };
+    show([line({ my_side: side, handover: "porch", porch_ok: true })]);
+    expect(await screen.findByText(lead)).toBeInTheDocument();
+    if (side === "buyer") expect(screen.queryByRole("button", { name: "I got it" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: words }));
+    const sheet = await waitFor(() => { const el = document.querySelector<HTMLElement>('[data-confirm-sheet="porch-no-photo-finish"]'); expect(el).not.toBeNull(); return el!; });
+    expect(sheet.textContent).toMatch(/our team checks with both of you first/);
+    fireEvent.click(within(sheet).getByRole("button", { name: words }));
+    await waitFor(() => expect(state.calls.filter((c) => c[0] === "problem")).toHaveLength(1));
+    expect(state.calls.find((c) => c[0] === "problem")?.slice(1, 3)).toEqual(["o1", "other"]);
+  });
+  it("DBU-09: not before the window is over, not once the photo is in, not while a no-show report runs", async () => {
+    for (const [booking, handover] of [[slot(-60), {}], [slot(60 * 48), { set_out_at: new Date().toISOString() }], [slot(60 * 48), { no_show_reported_at: new Date().toISOString() }]] as const) {
+      state.bookings = [{ ...booking }];
+      state.handover = { side: "seller", ...handover };
+      const r = show([line({ my_side: "seller", handover: "porch", porch_ok: true })]);
+      await screen.findByRole("button", { name: "Message the buyer" });
+      await new Promise((x) => setTimeout(x, 60));
+      expect(document.querySelector("[data-porch-no-photo]")).toBeNull();
+      r.unmount();
+    }
+  });
+  /**
+   * DBU-09 review: once a report was taken back the server takes no other, so "I have it" / "The buyer has it" could only be
+   * refused, and "It wasn't put out" on the card opened nothing. The way on is Support.
+   * @mutate src/components/declutter/PorchNoPhotoFinish.tsx |   if (tookBack) { |   if (false) {
+   */
+  it.each([["buyer", "seller"], ["seller", "buyer"]] as const)("DBU-09: the %s took their report back: no button that is refused, only Support", async (side, other) => {
+    state.bookings = [{ ...slot(60 * 48) }];
+    state.handover = { side };
+    const row = (reporter_side: string) => ({ id: "p1", reporter_side, reason: "other", note: "x", photo_paths: [], status: "withdrawn", created_at: "2026-10-20T14:00:00Z" });
+    try {
+      state.orderProblem = row(side);
+      const r = show([line({ my_side: side, handover: "porch", porch_ok: true })]);
+      const link = await waitFor(() => { const a = document.querySelector<HTMLAnchorElement>("[data-porch-took-back] a"); expect(a).not.toBeNull(); return a!; });
+      expect(link.getAttribute("href")).toMatch(/^\/support\?topic=declutter_order&subject=/);
+      for (const gone of ["I have it", "The buyer has it", "It wasn't put out"]) expect(screen.queryByRole("button", { name: gone })).toBeNull();
+      r.unmount();
+      // The other person taking theirs back stops nothing here.
+      state.orderProblem = row(other);
+      show([line({ my_side: side, handover: "porch", porch_ok: true })]);
+      expect(await screen.findByRole("button", { name: side === "buyer" ? "I have it" : "The buyer has it" })).toBeInTheDocument();
+    } finally { state.orderProblem = null; }
+  });
+  /**
+   * DBU-04 review: it is out on the porch, so the buyer may have it already. They can't pick another day (the photo would
+   * stop counting, and "It wasn't put out" would refund them); the card says to ask the seller, who can still move it.
+   * @mutate src/components/declutter/DeclutterBookingPanel.tsx |       {booked && out && order.side === "buyer" ? ( |       {false ? (
+   * @mutate src/components/declutter/DeclutterBookingPanel.tsx | order.side === "seller" && !out && Date.now() | order.side === "seller" && Date.now()
+   */
+  it("DBU-04: once it is out the buyer has no Move, and is told who can; the seller still has it, even after the start", async () => {
+    const out = { set_out_at: new Date().toISOString(), set_out_photo_path: "u/declutter/handover/o1/a.jpg" };
+    const booked = { ...slot(5), window_end: new Date(Date.now() + 3_600_000).toISOString(), buyer_reschedules: 0, seller_reschedules: 0 };
+    state.bookings = [booked];
+    state.handover = { side: "buyer", ...out };
+    const buyer = show([line({ handover: "porch", porch_ok: true })]);
+    expect(await screen.findByText("It's out on the porch, so you can't pick another day. Can't come? Message the seller. They can move it.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Move the pickup" })).toBeNull();
+    buyer.unmount();
+    // The seller has used their one move: they are not said to have another.
+    state.bookings = [{ ...booked, seller_reschedules: 1 }];
+    const used = show([line({ handover: "porch", porch_ok: true })]);
+    expect((await screen.findByTestId("declutter-out-stays")).textContent).toBe("It's out on the porch, so you can't pick another day. Can't come? Message the seller.");
+    used.unmount();
+    state.bookings = [booked];
+    state.handover = { side: "seller", ...out };
+    const seller = show([line({ my_side: "seller", handover: "porch", porch_ok: true })]);
+    expect(await screen.findByRole("button", { name: "Move the pickup" })).toBeInTheDocument();
+    seller.unmount();
+    // Not out yet: as before, each side.
+    state.handover = { side: "buyer" };
+    show([line({ handover: "porch", porch_ok: true })]);
+    expect(await screen.findByRole("button", { name: "Move the pickup" })).toBeInTheDocument();
+  });
+  // @mutate src/components/declutter/DeclutterHandoverSheets.tsx |             {moved && <li data-no-show-moved=""> |             {false && <li data-no-show-moved="">
+  it("DBU-04: after the seller moved the day, \"It wasn't put out\" says our team may look first", async () => {
+    state.handover = { side: "buyer" };
+    for (const moves of [1, 0]) {
+      state.bookings = [{ ...slot(60 * 48), buyer_reschedules: 0, seller_reschedules: moves }];
+      const r = show([line({ handover: "porch", porch_ok: true })]);
+      fireEvent.click(await screen.findByRole("button", { name: "It wasn't put out" }));
+      const sheet = await screen.findByRole("dialog");
+      expect(sheet.textContent?.includes("If it was out once before the seller moved the day, our team looks at it first.")).toBe(moves === 1);
+      r.unmount();
+    }
   });
   it("DEC-171: the day after a timed booking (no pickup day): Message the buyer, never Pick another day", async () => {
     state.porchDays = [jobLocalDateISO(2)];
@@ -739,7 +834,7 @@ describe("Declutter slice 4: paid-order cards", () => {
   // BUY-5 (buying audit 10-30 #5): the buyer's pickup photo was offered days early and finished the sale the
   // moment a photo was chosen. It now waits like "I got it" and shows a preview with Retake before sending.
   // FTU-1146: the photo lives in the "I got it" sheet, which opens only once the porch photo is in (porchReady).
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   if (!porchReady) {\n    return <GotItWaitsForPorchPhoto orderId={order.orderId} />;\n  } |   if (false) {\n    return <GotItWaitsForPorchPhoto orderId={order.orderId} />;\n  }
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   if (!porchReady) {\n    return <GotItWaitsForPorchPhoto |   if (false) {\n    return <GotItWaitsForPorchPhoto
   // @mutate src/components/declutter/GotItPickupPhoto.tsx | if (f) setShot(f); | if (f) photo.mutate(f);
   it("BUY-5: before the pickup day and the porch photo, no pickup photo is offered", async () => {
     state.bookings = [slot(-60 * 72)];
@@ -1544,7 +1639,7 @@ describe("#2: the buyer books from the seller's pickup times", () => {
 // order waits for pickup. Its button shows once the booked pickup is over (the "They didn't show" moment: 15 minutes
 // after a booked time, the end of a porch day). The one exception: the place has no pickup times left (LEAD-PLACE-TIMES; was: no pickup days
 // left), so the buyer cannot book at all. The "I got it" sheet's "Something's not right" (the handover itself) still opens the form (159).
-// @mutate src/components/declutter/DeclutterHandoverViews.tsx |  if (!o) setAtHandover(false); }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller, porchBuyerCard)} quiet={sellerNextFirst} /> |  if (!o) setAtHandover(false); }} quiet={sellerNextFirst} />
+// @mutate src/components/declutter/DeclutterHandoverViews.tsx |  trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller, porchBuyerCard)} quiet={sellerNextFirst} /> |  quiet={sellerNextFirst} />
 // @mutate src/components/declutter/DeclutterPorchDay.tsx |   return !!from && now >= new Date(from).getTime() + 15 * 60_000; |   return !!from && now >= new Date(from).getTime();
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx | noTimes={order.side === "buyer" ? <ProblemForm | noTimes={false ? <ProblemForm
 describe("D2-9: no Report a problem while the order waits for pickup", () => {
@@ -1677,7 +1772,7 @@ describe("D2-9: no Report a problem while the order waits for pickup", () => {
 // Audit 1028 part 2, D2-11 and D2-8: the problem reasons fit who reports and when (problemReasons.ts). After the booked
 // time with nothing handed over, the buyer can say they didn't get it, never "damaged"; from the "I got it" sheet (the
 // item in front of them) never "I didn't get it"; the seller never gets the buyer's reasons.
-// @mutate src/components/declutter/DeclutterHandoverViews.tsx | stage={atHandover ? "handover" : "waiting"} | stage="waiting"
+// @mutate src/components/declutter/DeclutterHandoverViews.tsx | stage={atPorch ? "porchOut" : atHandover ? "handover" : "waiting"} | stage="waiting"
 // @mutate src/components/declutter/DeclutterProblemForm.tsx |   const reasons = PROBLEM_REASONS[side][stage]; |   const reasons = PROBLEM_REASONS.buyer.delivery;
 // @mutate src/components/declutter/problemReasons.ts |     waiting: [["not_received", "I didn't get it"], ["safety", "I felt unsafe"], ["other", "Something else"]], |     waiting: [["not_received", "I didn't get it"], ["damaged", "It's damaged"], ["safety", "I felt unsafe"], ["other", "Something else"]],
 describe("D2-11 / D2-8: problem reasons fit the side and the stage", () => {

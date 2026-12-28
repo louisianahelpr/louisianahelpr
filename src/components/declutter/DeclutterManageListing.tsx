@@ -12,6 +12,7 @@
  * confirmations, B19) and relisting a SOLD item as a copy. The paused card
  * shows no "N people saved it": no read gives the seller that count.
  */
+import { cleanAmount } from "@/lib/moneyInput";
 import { Link } from "react-router-dom";
 import { useId, useState, type ReactNode } from "react";
 import { useCloseOnBack } from "@/hooks/useCloseOnBack";
@@ -59,7 +60,7 @@ import { ItemDeliveryRow } from "./SellerDeliverySettings";
 import { AutoFreeRow } from "./AutoFreeRow";
 import { HaulAwayOptInRow } from "./HaulAwayOptInRow";
 import { ShipItRow } from "./ShipItRow";
-import { BumpRow } from "./BumpRow";
+import { BumpKeepsRunning, BumpRow } from "./BumpRow";
 import { DeclutterOfferRules } from "./DeclutterOfferRules";
 import { DeclutterTradeRules } from "./DeclutterTradeRules";
 import { KeepUpRow } from "./KeepUpRow";
@@ -111,6 +112,7 @@ export function ManageListingSheet({
   onOpenChange,
   startOn = "menu",
   suggestDrop = false,
+  queue = null,
   onDeleted,
   autoOffer,
 }: {
@@ -121,6 +123,8 @@ export function ManageListingSheet({
   startOn?: View;
   /** CMP-5: opened from the "drop the price?" nudge: Change price starts at the suggested price (the seller saves it). */
   suggestDrop?: boolean;
+  /** DSE-11: one of several listings the nudge is for ("1 of 31"); saving or skipping goes on to the next. */
+  queue?: { at: number; total: number; next: (() => void) | null } | null;
   /** Audit 11-10 F335: after Delete, the item page leaves (to Selling) instead of showing the dead listing. */
   onDeleted?: () => void;
   /**
@@ -261,7 +265,7 @@ export function ManageListingSheet({
                 <ListRow variant="flush" onClick={() => setPauseAsk(true)} disabled={busy} trailing={<ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />}>
                   <RowText title={t("lp.m.pause")}>{t("lp.m.pauseBody")}</RowText>
                 </ListRow>
-                <PauseConfirm open={pauseAsk} pending={pause.isPending} onConfirm={() => pause.mutate(undefined)} onClose={() => setPauseAsk(false)} />
+                <PauseConfirm itemId={item.id} open={pauseAsk} pending={pause.isPending} onConfirm={() => pause.mutate(undefined)} onClose={() => setPauseAsk(false)} />
               </li>
               )}
               <li>
@@ -321,6 +325,18 @@ export function ManageListingSheet({
           </div>
         )}
         {view === "edit" && <DeclutterEditListing item={item} onDone={close} onDirty={setEditDirty} onBack={() => (editDirty ? setLeaveTo("menu") : setView("menu"))} />}
+        {/* DSE-11: which listing this price is for (opened from the To do, the list is screens away behind the sheet). */}
+        {view === "price" && (
+          <div className="mb-4 space-y-2" data-price-for={item.id}>
+            <ListingSummary item={item} coverUrl={coverUrl} />
+            {queue && queue.total > 1 && (
+              <p className="flex items-center justify-between gap-3 px-1 text-ds-13 text-muted-foreground" data-nudge-queue="">
+                <span>{t("lp.m.nudgeAt", { n: queue.at, total: queue.total })}</span>
+                {queue.next && <InlineTextButton className="font-semibold underline underline-offset-2" onClick={queue.next}>{t("lp.m.nudgeSkip")}</InlineTextButton>}
+              </p>
+            )}
+          </div>
+        )}
         {view === "price" && !manage && (
           state.isError ? (
             <p role="alert" className="text-ds-13 text-[hsl(var(--alert,4_71%_41%))]">{declutterErrorMessage(state.error)}</p>
@@ -344,7 +360,7 @@ export function ManageListingSheet({
             initialCents={suggestDrop ? suggestedDropCents(item.current_price_cents, manage.floor_price_cents) : null}
             relist={paused && startOn === "price"}
             onBack={() => (startOn === "price" ? close() : setView("menu"))}
-            onSaved={() => (startOn === "price" ? close() : setView("menu"))}
+            onSaved={() => (queue?.next ? queue.next() : startOn === "price" ? close() : setView("menu"))}
           />
         )}
         {(view === "sold" || view === "delete") && (
@@ -353,6 +369,7 @@ export function ManageListingSheet({
               {view === "sold"
                 ? t("lp.m.soldWords")
                 : t("lp.m.takeDownWords")}
+              {item.status === "live" && <BumpKeepsRunning itemId={item.id} />}
             </p>
             {/* FTUD-122: take down deletes the photos; pausing loses nothing, so offer it right here. */}
             {view === "delete" && item.status === "live" && (
@@ -469,7 +486,7 @@ function PriceEditor({
         <label htmlFor="manage-price" className="block text-ds-13 font-semibold">{t("lp.m.gPrice")}</label>
         <div className={field} data-field-edge="">
           <span className="text-ds-15 font-semibold text-[hsl(var(--burnt-sienna))]" aria-hidden>$</span>
-          <input id="manage-price" inputMode="decimal" value={price} onChange={(e) => setPrice(e.target.value.replace(/[^0-9.]/g, ""))} className={inputCls} aria-describedby={buyerSees ? "manage-price-buyers" : undefined} />
+          <input id="manage-price" inputMode="decimal" value={price} onChange={(e) => setPrice(cleanAmount(e.target.value))} className={inputCls} aria-describedby={buyerSees ? "manage-price-buyers" : undefined} />
         </div>
         {/* DEC-365: buyers see one fee-included price (owner 11-27), so the box says what that is, live as it's typed. */}
         {buyerSees && <p id="manage-price-buyers" className="text-ds-13 text-muted-foreground" data-buyer-sees="">{t("lp.m.buyersPay", { price: buyerSees })}</p>}
@@ -478,7 +495,7 @@ function PriceEditor({
         <label htmlFor="manage-floor" className="block text-ds-13 font-semibold">{t("lp.m.lowestLabel")}</label>
         <div className={field} data-field-edge="">
           <span className="text-ds-15 font-semibold text-[hsl(var(--burnt-sienna))]" aria-hidden>$</span>
-          <input id="manage-floor" inputMode="decimal" value={floor} onChange={(e) => setFloor(e.target.value.replace(/[^0-9.]/g, ""))} className={inputCls} />
+          <input id="manage-floor" inputMode="decimal" value={floor} onChange={(e) => setFloor(cleanAmount(e.target.value))} className={inputCls} />
         </div>
         <p className="text-ds-13 text-muted-foreground">{t("lp.m.lowestBlank")} {t("lp.m.lowestNote")}</p>
       </div>

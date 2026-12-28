@@ -88,6 +88,9 @@ const SILENT_PET_READ = "no message exists at this site: JobPetCareSheet's query
 
 /** Codes a client cannot reach from the place it calls the RPC. Each says why. */
 const UNREACHABLE: Allowlist = {
+  // DBU-04 review (20261228061307): "It wasn't put out" after the seller moved a pickup that was out opens the problem itself.
+  declutter_report_no_show: Object.fromEntries(["invalid_reason", "note_required", "photo_not_uploaded", "too_many_photos", "problem_already_open", "problem_already_reported", "sale_final"]
+    .map((code) => [code, { reason: "declutter_report_no_show calls declutter_report_problem with its own fixed reason and note and no photos, on a paid order it has locked and found no open problem on" }])),
   // JOB-582 (20261221201001): the admin rail's Jobs badge. A failed read shows no number and no words (adminRailBadges).
   admin_flagged_job_count: { admin_only: { reason: "the admin rail's Jobs badge shows a number or nothing; no code's words at that site, and the rail draws only for admins" } },
   // JOB-500 (20261221202002): a read. The visit list shows no words for it: a failed read just leaves the offer list out.

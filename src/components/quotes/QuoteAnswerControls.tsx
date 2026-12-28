@@ -5,6 +5,7 @@
  * poster (QuoteRequestPage) and by the quoter (MyQuoteCard): the server
  * decides whose turn it is (respond_to_job_quote refuses 'not_your_turn').
  */
+import { plainAmount } from "@/lib/moneyInput";
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -42,10 +43,8 @@ export function OfferThread({ offers, mySide }: { offers: QuoteOffer[]; mySide: 
 
 /** A whole-dollar price from what was typed, or null when it is not one. */
 export function parseWholeDollars(raw: string): number | null {
-  const t = raw.replace(/[$,\s]/g, "");
-  if (!/^\d+$/.test(t)) return null;
-  const n = Number(t);
-  return n >= MIN_QUOTE_DOLLARS && n <= MAX_QUOTE_DOLLARS ? n : null;
+  const n = Number(plainAmount(raw) ?? NaN);
+  return Number.isInteger(n) && n >= MIN_QUOTE_DOLLARS && n <= MAX_QUOTE_DOLLARS ? n : null;
 }
 
 export function QuoteAnswerControls({

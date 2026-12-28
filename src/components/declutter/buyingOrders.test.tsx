@@ -10,7 +10,7 @@
  *   - A1-B2: "You paid" is the card charge (declutter_my_paid_cents), never the line's total_cents.
  * @mutate src/components/declutter/BuyingOrders.tsx |     const total = paidCents?.get(o.orderId) ?? null; |     const total = o.lines[0]?.total_cents ?? null;
  *
- * @mutate src/components/declutter/BuyingOrders.tsx |       return { ...base, booked: !!rows.slotStart, out: !!h?.set_out_at, pickedUp: tookIt }; |       return { ...base, booked: !!rows.slotStart, out: !!rows.slotStart, pickedUp: tookIt };
+ * @mutate src/components/declutter/BuyingOrders.tsx | booked: !!rows.slotStart, out: !!h?.set_out_at, pickedUp: tookIt, | booked: !!rows.slotStart, out: !!rows.slotStart, pickedUp: tookIt,
  * @mutate src/components/declutter/BuyingOrders.tsx |       return { ...base, booked: !!t?.accepted_at, pickedUp: !!t?.picked_up_at, delivered: !!t?.delivered_at, |       return { ...base, booked: !!t, pickedUp: !!t?.picked_up_at, delivered: !!t?.delivered_at,
  * LEAD-GOTIT30H: a Helpr delivery held 24 hours undelivered puts "I got it" on the card (Needs you), as its line says.
  * @mutate src/components/declutter/OrderSteps.tsx |      return buyer && (!!f.delivered \|\| !!f.inHandLong); |      return buyer && !!f.delivered;
@@ -448,10 +448,10 @@ describe("Buying tracker: every order card shows its steps and its ONE next acti
   // B112 (B110 leftover 1) / A3-19: a porch order paid with a window picked at checkout says the WINDOW, never the
   // 30-minute booking made from its start (declutter_mark_order_paid books slot_start + 30 min).
   // @mutate src/components/declutter/BuyingOrders.tsx |         : at === 1 && chosen ? info(t("dbuy.nx.porchChosen", { chosen })) |         : false ? info("")
-  // @mutate src/lib/declutter/orderPickupTimes.ts |     ? `${day(a)}, ${clock(a)}–${clock(b)} ${ampm(b)}` |     ? `${day(a)}, ${clock(a)}–${clock(new Date(a.getTime() + 1_800_000))} ${ampm(b)}`
+  // @mutate src/lib/declutter/orderPickupTimes.ts |     ? `${clock(a)}–${clock(b)} ${ampm(b)}` |     ? `${clock(a)}–${clock(new Date(a.getTime() + 1_800_000))} ${ampm(b)}`
   it("porch window: a porch order booked at checkout reads 'Pickup Mon 11/2, 3–5 PM · porch', never the 30-minute booking", async () => {
-    // 3 PM to 5 PM Chicago (CST, UTC-6) on Mon Nov 2 2026.
-    const start = "2026-11-02T21:00:00.000Z", end = "2026-11-02T23:00:00.000Z";
+    // 3 PM to 5 PM Chicago (CST, UTC-6) on Mon Nov 2 2037: still to come, since a window that is over says so (DBU-02).
+    const start = "2037-11-02T21:00:00.000Z", end = "2037-11-02T23:00:00.000Z";
     load([{ id: "pw1", line: { handover: "porch" }, slot: start, step: 1, bucket: "upcoming", action: null }]);
     state.times = { pw1: { pickup_slot_start: start, pickup_slot_end: end } };
     show();
@@ -570,7 +570,7 @@ describe("Buying tracker: every order card shows its steps and its ONE next acti
   // case whose card button is "I got it" or "It wasn't delivered" now opens that sheet on the first tap.
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx |   useEffect(() => { if (mayAskGot) setAsking(true); }, [mayAskGot, askGot]); |   useEffect(() => {}, [mayAskGot, askGot]);
   // @mutate src/components/declutter/DeclutterHandoverViews.tsx | slotStart={booking.slot_start} askGot={askGot ? askFor?.n ?? 0 : 0} | slotStart={booking.slot_start} askGot={0}
-  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | trade={trade} askFor={askFor} | trade={trade}
+  // @mutate src/components/declutter/DeclutterHandoverViews.tsx | trade={trade} askFor={askFor?.what === "notPutOut" ? null : askFor} | trade={trade}
   it("#15: every card 'I got it' / 'It wasn't delivered' opens its sheet on the first tap", async () => {
     const asking = CASES.filter((c) => c.action === "I got it" || c.action === "It wasn't delivered");
     expect(asking.length).toBeGreaterThan(6);

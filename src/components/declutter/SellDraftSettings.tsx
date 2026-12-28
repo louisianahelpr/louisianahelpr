@@ -41,9 +41,9 @@ export function SellDraftSettings({ s, itemId, asked, problem }: { s: SellFlow; 
         )}
         {problem}
       </div>
-      {/* Owner 2026-10-29: "Keep it up until it sells", saved on the draft at once; the line under it follows. */}
+      {/* Owner 2026-10-29: "Keep it up until it sells", saved on the draft at once. DSE-16: its own words say how long it stays,
+          on or off, so no second paragraph under it says the same again. */}
       <KeepUpSwitch keep={keepUp} as="div" rowClassName={`flex items-center gap-3 ${CARD}`} />
-      <p className="text-ds-13 text-muted-foreground" data-sell-draft-stays="">{tr(keepUp.on ? "lp.lifeKeepUp" : "lp.life")}</p>
       {/* OWN-FREE: "make it free after __ days", saved on the draft at once (a free listing has nothing to choose). */}
       {!form.free && <AutoFreeRow itemId={itemId} as="div" rowClassName={`flex ${CARD}`} />}
     </div>

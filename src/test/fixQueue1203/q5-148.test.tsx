@@ -236,7 +236,7 @@ describe("Q5-140", () => {
   });
 
   it("FTU-1792 + FTU-1207 + FTU-1002 + FTU-1290: plain words for photo-less relist, the trades prompt, the second person and can't-finish", () => {
-    expect(enDeclutter["dsl.hist.takenDown"]).toBe("Taken down. Buyers can't see it, and its photos were removed.");
+    expect(enDeclutter["dsl.hist.takenDown"]).toBe("Taken down. Buyers can't see it.");
     expect(enDeclutter["dsl.hist.relist"]).toBe("List again with new photos");
     expect(esDeclutter["dsl.hist.relist"]).toBe("Publicar de nuevo con fotos nuevas");
     expect(enDeclutter["decl.tp.noThanks"]).toBe("No thanks");

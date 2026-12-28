@@ -39,6 +39,8 @@ export const enDeclPanels = {
   "ho.title.porch": "Porch pickup",
   "ho.title.pickup_home": "Meet at the seller's home",
   "ho.title.seller_delivery": "Seller delivers",
+  "ho.title.sellerHomeYou": "Pickup at your home",
+  "ho.title.sellerDeliversYou": "You deliver",
   "ho.title.delivery": "Helpr delivery",
   "ho.title.meetup": "Meet at a safe spot",
   "ho.title.ship": "Ship it to me",

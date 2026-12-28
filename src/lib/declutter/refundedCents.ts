@@ -39,3 +39,6 @@ export function netOfRefund(charged: number, refunded: number | undefined): { ce
   if (back === 0) return { cents: charged, note: "" };
   return { cents: Math.max(0, charged - back), note: ` · $${(back / 100).toFixed(2)} refunded` };
 }
+
+/** DBU-14: some came back and some was kept, so a refunded order is not "$0.00". False when nothing is known to be back yet. */
+export const partlyKept = (charged: number, refunded: number | undefined): boolean => !!refunded && refunded > 0 && refunded < charged;

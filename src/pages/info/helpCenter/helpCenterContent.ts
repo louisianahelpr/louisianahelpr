@@ -364,6 +364,12 @@ export const FAQ_SECTIONS: FaqSection[] = [
         q: "What is a bump, and what does it cost?",
         a: `Selling on Declutter is free. If you want more people to see an item, open Manage listing on our website and bump it to the top of Browse and search: ${BUMP_PRICE_WORDS}. It says "Ad" while it's bumped, and if other listings are bumped too, they share the top. If you buy more time, it's added to the end.\n\nThe time keeps running if the item sells, goes on hold or comes down. We don't refund what's left, and it can't move to another listing. If the same listing goes back up before the bump ends, it's at the top again until then. If the item sells or comes down before your payment goes through, the bump doesn't start and we refund it.`,
       },
+      // DSE-06 (2026-12-28): a paid sale can't be cancelled by the seller (declutter_seller_cancel_sale: contact support).
+      {
+        anchor: "cant-hand-over",
+        q: "What if I sold something and can't hand it over?",
+        a: "If the buyer hasn't paid yet, open the sale under Declutter, Selling, and cancel it there. Once they've paid you can't cancel it yourself: message the buyer, then contact Support with the item's name so we can refund them. The buyer gets everything back, what the card company kept for the payment comes out of your next Declutter payout, and you get a Declutter strike.",
+      },
     ],
   },
   {

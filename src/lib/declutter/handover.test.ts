@@ -127,11 +127,19 @@ describe("reads", () => {
     expect(await fetchMyBookings([])).toEqual([]);
     expect(h.queries).toHaveLength(0);
 
-    const row = { order_id: "o1", slot_start: null, slot_end: null, porch_mode: null, porch_until: null };
-    h.queue.push(ok([row]));
-    expect(await fetchMyBookings(["o1", "o2"])).toEqual([row]);
-    expect(h.queries[0].table).toBe("declutter_bookings");
-    expect(h.queries[0].ops).toContainEqual(["in", ["order_id", ["o1", "o2"]]]);
+    // DBU-03: each booking carries the end of the window the buyer picked (the order's), only while the order's time is
+    // this booking's: slot_end is always 30 minutes after the start.
+    // @mutate src/lib/declutter/handover.ts | window_end: same ? o.pickup_slot_end : null | window_end: null
+    const at = "2026-12-05T15:00:00Z", end = "2026-12-05T17:00:00Z";
+    const row = (id: string, slot_start: string | null) => ({ order_id: id, slot_start, slot_end: null, porch_mode: null, porch_until: null });
+    const times = [{ id: "o1", book_by: null, pickup_slot_start: at, pickup_slot_end: end }, { id: "o2", book_by: null, pickup_slot_start: "2026-12-04T15:00:00Z", pickup_slot_end: end }];
+    h.queue.push(ok(times), ok([row("o1", at), row("o2", at)])); // the order they are awaited in
+    const got = await fetchMyBookings(["o1", "o2"]);
+    const tables = h.queries.map((q) => q.table);
+    expect([...tables].sort()).toEqual(["declutter_bookings", "declutter_orders"]);
+    const bookings = h.queries[tables.indexOf("declutter_bookings")];
+    expect(bookings.ops).toContainEqual(["in", ["order_id", ["o1", "o2"]]]);
+    expect(got.map((b) => [b.order_id, b.window_end])).toEqual([["o1", end], ["o2", null]]);
   });
 
   it("fetchMyPayouts reads the caller's payouts as SELLER and surfaces a read error", async () => {

@@ -17,7 +17,8 @@ import { invalidate, isFreeClaim, isTradeOrder, localInputToIso, meetsFromChat, 
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
 
-export function BookingPanel({ order, booking, frozen = false, noTimes = null }: { order: PaidOrder; booking: MyBooking | null; frozen?: boolean; noTimes?: ReactNode }) {
+export function BookingPanel({ order, booking, frozen = false, noTimes = null, out = false }: { order: PaidOrder; booking: MyBooking | null; frozen?: boolean; noTimes?: ReactNode;
+  /** DBU-04 review: the porch photo is in. The buyer can't pick another day then (seller_set_out); only the seller can move it. */ out?: boolean }) {
   useLanguage();
   const qc = useQueryClient();
   const [value, setValue] = useState("");
@@ -38,6 +39,12 @@ export function BookingPanel({ order, booking, frozen = false, noTimes = null }:
       if (order.side === "seller" && (err as { message?: unknown } | null)?.message === "invalid_slot") {
         const by = qc.getQueryData<{ latestPickupAt: string | null } | null>(["declutter", "order-pickup-windows", order.orderId])?.latestPickupAt;
         toast.error(by ? t("dbk.sellerBadSlot", { by: formatDeadline(by) }) : t("dbk.sellerBadSlotNoDate"));
+        return;
+      }
+      // The photo went in after this card was read: the same words the card says once it knows.
+      if (order.side === "buyer" && (err as { message?: unknown } | null)?.message === "seller_set_out") {
+        toast.error(t("dbk.outStays"));
+        invalidate(qc, order.orderId);
         return;
       }
       toast.error(declutterErrorMessage(err));
@@ -71,7 +78,8 @@ export function BookingPanel({ order, booking, frozen = false, noTimes = null }:
   // FTUD-234: a short confirmation (the reminder, and the one move) and the strike rules behind "What if I miss it?".
   const noShowRule = order.side === "buyer" && (
     <div className="text-ds-11 text-muted-foreground" data-testid="declutter-no-show-warning">
-      <p data-remind-short="">{movedAlready ? t("dbk.remindShortMoved") : t("dbk.remindShort")}</p>
+      {/* DBU-02: "We'll remind you an hour before" is for a time still to come. */}
+      {!(booked && Date.now() >= new Date(booked).getTime()) && <p data-remind-short="">{movedAlready || out ? t("dbk.remindShortMoved") : t("dbk.remindShort")}</p>}
       <details className="group" data-no-show-rules="">
         <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1 font-semibold text-[hsl(var(--olivewood))] [&::-webkit-details-marker]:hidden">
           {t("dbk.missWhat")}
@@ -86,11 +94,14 @@ export function BookingPanel({ order, booking, frozen = false, noTimes = null }:
       {booked && timeLine(meet ? t("dbk.meeting") : t("dbk.pickup"))}
       {booked && noShowRule}
       {/* Each side moves a booked time once (deep audit #25: "Move it" was still offered after the move was used). */}
-      {movedAlready ? (
+      {booked && out && order.side === "buyer" ? (
+        <p className="text-ds-13 text-muted-foreground" data-testid="declutter-out-stays">{t((booking?.seller_reschedules ?? 0) >= 1 ? "dbk.outStaysMoved" : "dbk.outStays")}</p>
+      ) : movedAlready ? (
         <p className="text-ds-11 text-muted-foreground" data-testid="declutter-move-used">{order.side === "seller" ? (meet ? t("dbk.movedMeetSeller") : t("dbk.movedPickupSeller")) : meet ? t("dbk.movedMeet") : t("dbk.movedPickup")}</p>
-      ) : booked && order.side === "seller" && Date.now() >= new Date(booked).getTime() ? (
+      ) : booked && order.side === "seller" && !out && Date.now() >= new Date(booked).getTime() ? (
         // Night audit sold states #3: once the booked time has started the seller's next step is "Picked up" or
-        // "They didn't show", so "Move the pickup" goes.
+        // "They didn't show", so "Move the pickup" goes. DBU-04 review: not once it is out on the porch; a buyer who
+        // can't come is told the seller can move it.
         null
       ) : booked && !moving ? (
         // Deep audit #32: folded behind one button, so a booked card is not two full pickers deep at 390.

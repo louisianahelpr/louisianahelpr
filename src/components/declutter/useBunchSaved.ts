@@ -63,7 +63,9 @@ export function useBunchSaved(
     snapshot,
     watch: [areaLabel, pickupAddress, coords, byHand, photos, items, sorting, finished],
     plan: (s) => {
-      if (s.finished || (s.items.length === 0 && !s.sorting && !s.areaLabel.trim() && !s.pickupAddress.trim())) return null;
+      // DSE-12: the area and address are filled in for the seller, so on their own they are not work to come back to: a
+      // bunch only opened was offered as "Continue your items from last time" and led to an empty page.
+      if (s.finished || (s.items.length === 0 && s.photos.length === 0 && !s.sorting)) return null;
       const keep = photosToSave(s);
       return { photos: keep, meta: { areaLabel: s.areaLabel, pickupAddress: s.pickupAddress, coords: s.coords, moveDate: s.moveDate, byHand: s.byHand, items: s.items } };
     },

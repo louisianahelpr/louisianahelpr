@@ -1,3 +1,4 @@
+import { wholeDollarsBox, wholeDollarsShown, wholeDollarsTyped } from "@/lib/moneyInput";
 import { Minus, Plus } from "lucide-react";
 import { useFeatureStatus } from "@/hooks/useFeature";
 import { useFirstPayoutFeeKnown } from "@/hooks/useFirstPayoutFee";
@@ -25,14 +26,15 @@ export function QuotePriceStepper({
   min,
   max,
 }: {
-  /** The typed whole-dollar string the form keeps. */
+  /** What was typed; the form reads its whole dollars (wholeDollarsTyped). */
   value: string;
   onChange: (v: string) => void;
   min: number;
   max: number;
 }) {
-  const n = Number(value);
-  const valid = value.trim() !== "" && Number.isInteger(n) && n >= min && n <= max;
+  const whole = wholeDollarsTyped(value);
+  const n = Number(whole);
+  const valid = whole !== "" && n >= min && n <= max;
   const step = (d: number) => {
     const base = valid ? n : d > 0 ? min - STEP : max + STEP;
     onChange(String(Math.min(max, Math.max(min, base + d))));
@@ -55,7 +57,8 @@ export function QuotePriceStepper({
             className="w-[4.5ch] bg-transparent text-center text-ds-40 font-bold tabular-nums text-[hsl(var(--burnt-sienna))] outline-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-ds-sm"
             placeholder="0"
             value={value}
-            onChange={(e) => onChange(e.target.value.replace(/[^\d]/g, "").slice(0, 5))}
+            onChange={(e) => onChange(wholeDollarsBox(e.target.value, 5))}
+            onBlur={() => { if (wholeDollarsShown(value) !== value) onChange(wholeDollarsShown(value)); }}
           />
         </span>
         <button type="button" className={btn} aria-label={`$${STEP} more`} disabled={valid && n >= max} onClick={() => step(STEP)}>

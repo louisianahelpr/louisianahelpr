@@ -9,6 +9,7 @@
  * deadline, so the NextStep lines carry no "by" (none is invented). Loaded only while declutter_manager is on
  * (ManagerPanelGate).
  */
+import { plainAmount } from "@/lib/moneyInput";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -108,7 +109,7 @@ function GrantSetup({ startOpen = false, onDone }: { startOpen?: boolean; onDone
     enabled: open && !picked && query.trim().length >= 2,
     staleTime: 30_000,
   });
-  const num = Number(value);
+  const num = Number(plainAmount(value) ?? NaN);
   const shareValue = type === "percent" ? Math.round(num) : Math.round(num * 100);
   const valueOk = Number.isFinite(num) && num > 0 && (type === "percent" ? shareValue >= 1 && shareValue <= 100 : shareValue >= 1);
   const anyPart = OFFERED_PARTS.some((p) => parts[p]);

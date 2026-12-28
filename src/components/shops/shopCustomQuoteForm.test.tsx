@@ -8,7 +8,7 @@
  * @mutate src/components/shops/ShopCustomQuoteForm.tsx |  const allTicked = need.every((k) => ticked.includes(k)); |  const allTicked = true;
  * @mutate src/components/shops/ShopCustomQuoteForm.tsx |            setTicked([]);\n          }}\n        >\n          {CUSTOM_QUOTE_KINDS |            setTicked((t) => t);\n          }}\n        >\n          {CUSTOM_QUOTE_KINDS
  * @mutate src/components/shops/ShopCustomQuoteForm.tsx |      if (cottageNeedsTick) await confirmCottageYear(); |
- * @mutate src/components/shops/ShopCustomQuoteForm.tsx |  if (!/^\d+(\.\d{1,2})?$/.test(t)) return null; |  if (!/^\d+(\.\d+)?$/.test(t)) return null;
+ * @mutate src/lib/moneyInput.ts | ([.,])(\d{1,2})$/.exec(s); | ([.,])(\d+)$/.exec(s);
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor, within, waitForElementToBeRemoved } from "@testing-library/react";

@@ -20,7 +20,7 @@
  * @mutate src/pages/quotes/QuoteRequestPage.tsx |       const jobId = await bookAcceptedQuote(id); |       const jobId = id;
  * @mutate src/pages/quotes/QuoteRequestPage.tsx | (agreed && (!request.job_id \|\| payment === "not_paid")) | (agreed && !request.job_id)
  * @mutate src/pages/quotes/QuoteRequestPage.tsx | (agreed && (!request.job_id \|\| payment === "not_paid")) | (agreed)
- * @mutate src/components/quotes/QuoteAnswerControls.tsx |   return n >= MIN_QUOTE_DOLLARS && n <= MAX_QUOTE_DOLLARS ? n : null; |   return n;
+ * @mutate src/components/quotes/QuoteAnswerControls.tsx |   return Number.isInteger(n) && n >= MIN_QUOTE_DOLLARS && n <= MAX_QUOTE_DOLLARS ? n : null; |   return n;
  * @mutate src/pages/quotes/SendQuotePage.tsx |   const ready = dollarsTyped != null && note.trim().length > 0 && !uploading\n |   const ready = !uploading\n
  * @mutate src/pages/quotes/QuoteRequestPage.tsx |   const bookedJobId = request && (request.status === "agreed" \|\| request.status === "closed") ? request.job_id : null; |   const bookedJobId = request?.status === "agreed" ? request.job_id : null;
  * @mutate src/pages/quotes/QuoteRequestPage.tsx |     mutationFn: () => pay(bookedJobId as string, { feeQuote, returnPath: requestReturnPath(id) }), |     mutationFn: () => bookAcceptedQuote(id),

@@ -18,7 +18,7 @@
  * @mutate src/pages/profile/PayoutHistory.tsx |       {next && ( |       {false && (
  * @mutate src/pages/profile/Receipts.tsx |     .filter((o) => o.paid_at && (o.status === "paid" \|\| o.status === "handed_over" \|\| o.status === "refunded")) |     .filter((o) => !!o.paid_at)
  * @mutate src/pages/profile/Receipts.tsx |           .eq("buyer_id", uid!) |           .eq("seller_id", uid!)
- * @mutate src/pages/profile/Receipts.tsx |   receipts.push(...orderReceipts(orders.data ?? [], titlesByOrder(cart.data ?? []), paid.data ?? null, back.data ?? null, extras.data?.gifts)); |
+ * @mutate src/pages/profile/Receipts.tsx |   receipts.push(...orderReceipts(orders.data ?? [], titles.data, paid.data ?? null, back.data ?? null, extras.data?.gifts)); |
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -52,9 +52,9 @@ function builder(table: string) {
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: (t: string) => builder(t),
-    // DB-13: declutter_my_cart gives a receipt its item names (the order card's read).
+    // DBU-08: the order's own lines (declutter_cart_items) give a receipt its item names, whatever their age.
     // B96: declutter_my_paid_cents gives a receipt the card charge (the sale plus a first purchase's setup fee).
-    rpc: (fn: string) => Promise.resolve({ data: fn === "declutter_my_cart" ? (tables.my_cart ?? []) : fn === "declutter_my_paid_cents" ? (tables.my_paid ?? []) : fn === "declutter_my_refunded_cents" ? (tables.my_refunded ?? []) : [], error: null }),
+    rpc: (fn: string) => Promise.resolve({ data: fn === "declutter_my_paid_cents" ? (tables.my_paid ?? []) : fn === "declutter_my_refunded_cents" ? (tables.my_refunded ?? []) : [], error: null }),
     functions: {
       invoke: (_fn: string, opts: { body: Record<string, unknown> }) => {
         invokes.push(opts.body);
@@ -287,13 +287,13 @@ describe("receipts, fees owed, tax forms (board 177)", () => {
   it("DB-13: a Declutter receipt names its items and opens to its lines, the total and the order", async () => {
     tables.declutter_orders = [{ id: "o1", status: "handed_over", total_cents: 3540, paid_at: "2026-10-05T12:00:00Z",
       items_cents: 2200, premium_cents: 540, delivery_cents: 800, shipping_cents: 0, tax_cents: 0 }];
-    tables.my_cart = [
-      { line_id: "l1", order_id: "o1", item_title: "Blue mug", my_side: "buyer" },
-      { line_id: "l2", order_id: "o1", item_title: "Green vase", my_side: "buyer" },
-      { line_id: "l3", order_id: "o9", item_title: "Someone else's sale", my_side: "seller" },
+    tables.declutter_cart_items = [
+      { line_id: "l1", order_id: "o1", item_title: "Blue mug" },
+      { line_id: "l2", order_id: "o1", item_title: "Green vase" },
     ];
     renderAt(<Receipts />, "?tab=receipts");
     const toggle = await screen.findByRole("button", { name: /Blue mug and 1 more/ });
+    expect(filters).toContainEqual(["declutter_cart_items", "eq:buyer_id", "user-1"]);
     expect(toggle).toHaveAttribute("aria-expanded", "false");
     expect(document.querySelector("[data-receipt-detail]")).toBeNull();
     fireEvent.click(toggle);
@@ -312,7 +312,7 @@ describe("receipts, fees owed, tax forms (board 177)", () => {
   it("a first purchase's receipt shows what the card was charged, with the setup fee as its own line", async () => {
     tables.declutter_orders = [{ id: "o1", status: "paid", total_cents: 3220, paid_at: "2026-10-05T12:00:00Z",
       items_cents: 3000, premium_cents: 220, delivery_cents: 0, shipping_cents: 0, tax_cents: 0 }];
-    tables.my_cart = [{ line_id: "l1", order_id: "o1", item_title: "Blue mug", my_side: "buyer" }];
+    tables.declutter_cart_items = [{ line_id: "l1", order_id: "o1", item_title: "Blue mug" }];
     tables.my_paid = [{ order_id: "o1", paid_cents: 3420 }];
     renderAt(<Receipts />, "?tab=receipts");
     const toggle = await screen.findByRole("button", { name: /Blue mug/ });
@@ -375,7 +375,7 @@ describe("receipts, fees owed, tax forms (board 177)", () => {
     it("a part refund shows under Total paid, and what stayed paid", async () => {
       tables.declutter_orders = [{ id: "o1", status: "handed_over", total_cents: 5320, paid_at: "2026-10-05T12:00:00Z",
         items_cents: 4500, premium_cents: 295, delivery_cents: 525, shipping_cents: 0, tax_cents: 0 }];
-      tables.my_cart = [{ line_id: "l1", order_id: "o1", item_title: "Accent chair", my_side: "buyer" }];
+      tables.declutter_cart_items = [{ line_id: "l1", order_id: "o1", item_title: "Accent chair" }];
       tables.my_paid = [{ order_id: "o1", paid_cents: 5320 }];
       tables.my_refunded = [{ order_id: "o1", refunded_cents: 525 }];
       renderAt(<Receipts />, "?tab=receipts");

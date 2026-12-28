@@ -10,6 +10,7 @@
  * choices shown come from the answer's `rules`, so the screen never says a
  * number the server does not use.
  */
+import { wholeDollarsBox, wholeDollarsShown, wholeDollarsTyped } from "@/lib/moneyInput";
 import { useEffect, useState, type MutableRefObject } from "react";
 import { useReportUnsaved } from "./settingsUnsaved";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -71,7 +72,10 @@ function sellerDeliverySummary(s: MySellerDelivery | undefined): string {
 }
 
 /** Whole dollars typed into a box ("50"), as cents, or NaN. */
-const dollarsToCents = (v: string, digits: number) => (new RegExp(`^\\d{1,${digits}}$`).test(v.trim()) ? Number(v.trim()) * 100 : NaN);
+const dollarsToCents = (v: string, digits: number) => {
+  const whole = wholeDollarsTyped(v);
+  return whole !== "" && whole.length <= digits ? Number(whole) * 100 : NaN;
+};
 
 /** The card in Declutter settings (and the sell form's off notice). Renders nothing while the switch is off for this member. */
 export function SellerDeliveryCard() {
@@ -216,7 +220,7 @@ function SellerDeliveryForm({ current, onDone, embedded = false, bind }: { curre
               <span className="text-ds-13" aria-hidden>$</span>
               <Input id="sd-rate" inputMode="numeric" aria-label={t("lp.sd.rateAria")}
                 className="w-28"
-                value={rate} onChange={(e) => setRate(e.target.value.replace(/[^\d]/g, "").slice(0, 3))} aria-describedby="sd-rate-help" />
+                value={rate} onChange={(e) => setRate(wholeDollarsBox(e.target.value, 3))} onBlur={() => setRate(wholeDollarsShown)} aria-describedby="sd-rate-help" />
             </div>
             <p id="sd-rate-help" className={`text-ds-11 ${rate && !rateOk ? "text-destructive-ink" : "text-muted-foreground"}`}>
               {t("lp.sd.rateHelp", { min, max })}
@@ -230,7 +234,7 @@ function SellerDeliveryForm({ current, onDone, embedded = false, bind }: { curre
                 <label htmlFor="sd-free-over" className="flex flex-wrap items-center gap-2 text-ds-13">
                   <span>{t("lp.sd.freeOverPre")}</span>
                   <Input id="sd-free-over" inputMode="numeric" className="w-24"
-                    value={freeOver} onChange={(e) => setFreeOver(e.target.value.replace(/[^\d]/g, "").slice(0, 5))}
+                    value={freeOver} onChange={(e) => setFreeOver(wholeDollarsBox(e.target.value, 5))} onBlur={() => setFreeOver(wholeDollarsShown)}
                     aria-describedby="sd-free-over-help" />
                   <span>{t("lp.sd.freeOverPost")}</span>
                 </label>

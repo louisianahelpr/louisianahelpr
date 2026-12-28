@@ -34,10 +34,10 @@ import { CAPTURED_PAYMENT_STATUSES } from "@/lib/capturedPayment";
 import { rowDay as spentRowDay, rowMs as spentRowMs } from "@/components/profile/earningsTab/SpentSection";
 import { formatCents } from "@/components/profile/earningsTab/earningsTabHelpers";
 import { useFeesOwed } from "@/components/money/payoutProblems";
-import { fetchMyCart } from "@/lib/declutter/api";
+import { fetchPurchaseTitles } from "@/lib/declutter/purchaseSpend";
 import { fetchMyPaidCents } from "@/lib/declutter/paidCents";
 import { fetchMyRefundedCents, netOfRefund } from "@/lib/declutter/refundedCents";
-import { cardExtrasKey, cardPartOf, extraPurchases, fetchCardExtras, type ExtraPurchase, type OrderGift } from "@/lib/declutter/cardExtras";
+import { cardExtrasKey, cardPartOf, extraPurchases, fetchCardExtras, keptOnCard, type ExtraPurchase, type OrderGift } from "@/lib/declutter/cardExtras";
 import { giftPurchases, type GiftPurchase } from "@/lib/giftPurchases";
 import { fetchSentGiftCards } from "@/pages/profile/giftCards/giftCardQueries";
 import { SaveReceiptButton } from "@/pages/profile/receipts/SaveReceiptButton";
@@ -54,8 +54,7 @@ import type { ReceiptDocumentInput } from "@/lib/receiptDocument";
  * who passes the federal threshold; nothing is generated here.
  *
  * Audit 2026-10-30 DB-13: a Declutter receipt said only "Declutter purchase" and a total, and did nothing when
- * tapped. It now names the items (from declutter_my_cart, the order card's own read, which keeps 30 days; an older
- * order keeps the plain title) and opens to its lines: items, delivery, tax, the total, and the service fee in
+ * tapped. It now names the items (from the order's own lines, whatever their age: DBU-08) and opens to its lines: items, delivery, tax, the total, and the service fee in
  * words only (owner 2026-10-25: members never see a fee name or number), with a way to the order.
  *
  * B96 (from B93's DB-13 note): a first purchase's one-time account setup fee is charged OUTSIDE total_cents
@@ -175,6 +174,7 @@ export function orderReceipts(
       const gift = gifts.get(o.id);
       const cardPart = cardPartOf(charged, refundedBack?.get(o.id), gift);
       const back = Math.max(0, cardPart.refunded ?? 0);
+      const gone = o.status === "refunded" && !keptOnCard(cardPart, refundedBack?.get(o.id));
       // F380 (owner 11-11): the receipt's lines add up to what the card was charged, to the cent. Each figure is the
       // order row's own frozen column (declutter_orders, the buyer's granted read), never a recomputed rule:
       //   items_cents (after any bundle discount) + premium_cents (the service fee checkout charged) + delivery_cents
@@ -198,12 +198,12 @@ export function orderReceipts(
         key: `order-${o.id}`,
         title: itemsTitle(titles.get(o.id)),
         ms: Date.parse(o.paid_at!),
-        // A refund returns the order less the card fee Stripe keeps, so a refunded
-        // order shows "Refunded", not a total that no longer left the card.
-        cents: o.status === "refunded" ? null : netOfRefund(cardPart.charged, cardPart.refunded).cents,
-        note: o.status === "refunded" ? " · Refunded" : netOfRefund(cardPart.charged, cardPart.refunded).note,
+        // DBU-14: a refunded order shows what the card paid and did not get back, the same figure as Money > Spent;
+        // "Refunded" when all of it came back or the refund is still on its way.
+        cents: gone ? null : netOfRefund(cardPart.charged, cardPart.refunded).cents,
+        note: gone ? " · Refunded" : netOfRefund(cardPart.charged, cardPart.refunded).note,
         gift,
-        amountCaption: gift && o.status !== "refunded" ? "On your card" : undefined,
+        amountCaption: gift && !gone ? "On your card" : undefined,
         lines,
         chargedCents: charged,
         refundedCents: Math.min(back, charged),
@@ -290,16 +290,6 @@ export function extraReceipts(extras: readonly ExtraPurchase[]): Receipt[] {
   }));
 }
 
-/** The item titles of each order this member bought (the order card's read; lines the buyer sees). */
-function titlesByOrder(lines: readonly { order_id: string | null; item_title: string; my_side: string }[]): Map<string, string[]> {
-  const out = new Map<string, string[]>();
-  for (const l of lines) {
-    if (!l.order_id || l.my_side !== "buyer") continue;
-    out.set(l.order_id, [...(out.get(l.order_id) ?? []), l.item_title]);
-  }
-  return out;
-}
-
 const card = "rounded-2xl liquid-glass";
 const ink = { color: "hsl(var(--ink-deep))" };
 const quiet = { color: "hsl(var(--olivewood) / 0.7)" };
@@ -328,8 +318,6 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
   const phase = useFeedPhase(orders);
   const { underAge, explain: explainAgeGate, gatedProps: ageGatedProps } = useAgeGate();
   const owed = useFeesOwed();
-  // The names only: a failed read keeps the plain title, it never hides a receipt.
-  const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart, enabled: !!uid, staleTime: 60_000 });
   // F276: the job page's "See your receipt" sends ?job=<id>; that job's receipt opens on arrival, not the bare list.
   const [params] = useSearchParams();
   const jobParam = params.get("job");
@@ -347,6 +335,15 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
     queryKey: ["declutter", "my-paid-cents", paidIds.join(",")],
     queryFn: () => fetchMyPaidCents(paidIds),
     enabled: paidIds.length > 0,
+  });
+
+  // DBU-08: the names from the order's own lines, as Money > Spent reads them. The cart read stops at 30 days, so an older
+  // receipt (the one kept for insurance or taxes) said only "Declutter purchase". A failed read keeps that plain title.
+  const titles = useQuery({
+    queryKey: ["declutter", "purchase-titles", paidIds.join(",")],
+    queryFn: () => fetchPurchaseTitles(uid!, paidIds),
+    enabled: !!uid && paidIds.length > 0,
+    staleTime: 60_000,
   });
 
   // A3-112 follow-up: what came back per order, so a part refund is netted (Spent reads the same, purchaseSpend.ts).
@@ -397,7 +394,7 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
     }
   }
   if (spend.data) receipts.push(...giftPaidJobReceipts(spend.data.jobs, spend.data.gifts, new Set(receipts.map((r) => r.key))));
-  receipts.push(...orderReceipts(orders.data ?? [], titlesByOrder(cart.data ?? []), paid.data ?? null, back.data ?? null, extras.data?.gifts));
+  receipts.push(...orderReceipts(orders.data ?? [], titles.data, paid.data ?? null, back.data ?? null, extras.data?.gifts));
   receipts.push(...extraReceipts(extraPurchases(extras.data?.rows ?? [])));
   receipts.push(...giftPurchaseReceipts(giftPurchases(sentGifts.data ?? [])));
   receipts.sort((a, b) => b.ms - a.ms);

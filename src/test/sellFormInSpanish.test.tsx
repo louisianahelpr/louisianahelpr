@@ -13,14 +13,14 @@
  * @mutate src/components/declutter/CategoryDrillDown.tsx | const headingWords = (h: CategoryGroupHeading) => t(HEADING_KEY[h]); | const headingWords = (h: CategoryGroupHeading) => h;
  * @mutate src/components/declutter/CategoryDrillDown.tsx | const catWords = (k: string) => (CATEGORY_LABEL[k] ? t(`decl.cat.${k}` as MsgKey) : k); | const catWords = (k: string) => CATEGORY_LABEL[k] ?? k;
  * @mutate src/components/declutter/CategoryDrillDown.tsx |   return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() |   return s.toLowerCase()
- * @mutate src/components/declutter/SellOneScreen.tsx | >{tr("sf.stillWriting")}</p> | >Still writing your listing. Check it when it's done, then post.</p>
+ * @mutate src/components/declutter/SellOneScreen.tsx | !== "photos" ? tr("sf.stillWriting") | !== "photos" ? "Still writing your listing. Check it when it's done, then post."
  * @mutate src/components/declutter/sellForm.ts |   tr(code === "address" && free ? "sf.fp.addressFree" : (`sf.fp.${code}` as MsgKey)); |   String(code);
  * @mutate src/components/declutter/sellForm.ts |   if (code === "price" \|\| code === "floor" \|\| code === "dropPct") return "price"; |   if (code === "price") return "price";
  * @mutate src/components/declutter/useSellFlowState.ts |   const postStage = postStepOf(postStepAt?.key ?? null); |   const postStage = postStepOf(null);
  * @mutate src/components/declutter/SellOneScreen.tsx | step: s.postStage | step: "photos" as const
  * @mutate src/components/declutter/SellOneScreen.tsx | const row = problemRow(code); | const row = /name/i.test(formProblemWords(code)) ? "title" : /price\|lowest\|drops/i.test(formProblemWords(code)) ? "price" : "settings";
  * @mutate src/components/declutter/SellOneScreen.tsx | out.push({ message: tr("sf.tickBox"), at: "tax" }); | out.push({ message: "Tick the box about this item before you list it.", at: "tax" });
- * @mutate src/components/declutter/useSellFlowState.ts | toast.error(tr("sf.t.maxPhotos")); | toast.error("A listing can have up to 12 photos.");
+ * @mutate src/components/declutter/useSellFlowState.ts | toast.error(tr("sf.t.photosTooLate")); | toast.error("Your listing is going up now.");
  * @mutate src/components/declutter/useSellFlowState.ts | toast(tr("sf.t.sentAt", { price: formatPrice(cents) })); | toast(`Listed and sent at ${formatPrice(cents)}. They have 48 hours to accept.`);
  * @mutate src/components/declutter/useSellFlowState.ts |       toast.error(tr(where, { why: declutterErrorMessage(err) })); |       toast.error(`${declutterErrorMessage(err)} ${tr(where)}`);
  */
@@ -228,7 +228,7 @@ describe("the sell flow's toasts follow the member's language (F260q)", () => {
     expect(where).toContain('"sf.t.whereKeepUp"');
     expect(src).toContain("toast.error(tr(where, { why: declutterErrorMessage(err) }));");
     expect(where).not.toMatch(/"You can/);
-    for (const k of ["sf.t.priceRange", "sf.t.maxPhotos", "sf.t.sentAt", "sf.t.queuedAt", "sf.t.answerFailed"] as const) {
+    for (const k of ["sf.t.priceRange", "sf.t.photosLeftOut", "sf.t.photosTooLate", "sf.t.sentAt", "sf.t.queuedAt", "sf.t.answerFailed"] as const) {
       expect(esSellForm[k], k).toBeTruthy();
       expect(esSellForm[k], k).not.toBe(enSellForm[k]);
     }

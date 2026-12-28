@@ -36,8 +36,14 @@ export const orderPickupTimesKey = (orderIds: string[]) => ["declutter", "order-
 const TZ = "America/Chicago";
 // Some engines put a narrow no-break space before AM/PM; the words use a plain space, as the notices do.
 const part = (d: Date, o: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", { timeZone: TZ, ...o }).format(d).replace(/[\u202f\u00a0]/g, " ");
-const day = (d: Date) => `${part(d, { weekday: "short" })} ${part(d, { month: "numeric", day: "numeric" })}`;
-const ampm = (d: Date) => (part(d, { hour: "numeric", hour12: true }).endsWith("PM") ? "PM" : "AM");
+// DBU-13: the day and "a.m."/"p.m." in the member's language. In Spanish "mar, 29 de dic", as every other date on the card
+// (orderWhen); it read "Tue 12/29" beside "mar, 29/12", and in January "1/5" and "5/1" for one day.
+const esDay = (d: Date) => new Intl.DateTimeFormat("es-US", { timeZone: TZ, weekday: "short", day: "numeric", month: "short" }).format(d).replace(/[\u202f\u00a0]/g, " ");
+const day = (d: Date) => (getLang() === "es" ? esDay(d) : `${part(d, { weekday: "short" })} ${part(d, { month: "numeric", day: "numeric" })}`);
+const ampm = (d: Date) => {
+  const pm = part(d, { hour: "numeric", hour12: true }).endsWith("PM");
+  return getLang() === "es" ? (pm ? "p.m." : "a.m.") : pm ? "PM" : "AM";
+};
 /** "3" or "3:30", no AM/PM. */
 const clock = (d: Date) => {
   const [h, m] = part(d, { hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s?[AP]M$/, "").split(":");
@@ -46,26 +52,31 @@ const clock = (d: Date) => {
 
 /** "Sat 11/2, 3–5 PM" for a porch window; "Sat 11/2, 3:30 PM" for an exact time (as declutter_pickup_when says them). */
 export function pickupWhenWords(startIso: string, endIso: string | null, porch: boolean): string {
+  return `${day(new Date(startIso))}, ${timeWords(startIso, porch ? endIso : null)}`;
+}
+
+/** "3–5 PM" for a window, "3:30 PM" for one time. */
+function timeWords(startIso: string, endIso: string | null): string {
   const a = new Date(startIso);
-  if (!porch || !endIso) return `${day(a)}, ${part(a, { hour: "numeric", minute: "2-digit", hour12: true })}`;
+  if (!endIso) return `${part(a, { hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s?[AP]M$/, "")} ${ampm(a)}`;
   const b = new Date(endIso);
   return ampm(a) === ampm(b)
-    ? `${day(a)}, ${clock(a)}–${clock(b)} ${ampm(b)}`
-    : `${day(a)}, ${clock(a)} ${ampm(a)}–${clock(b)} ${ampm(b)}`;
+    ? `${clock(a)}–${clock(b)} ${ampm(b)}`
+    : `${clock(a)} ${ampm(a)}–${clock(b)} ${ampm(b)}`;
 }
 
 /** DEC-178: the clock part alone ("3–5 PM", "4:30 PM"), in Louisiana time, for a line that already says the day ("Today, 3–5 PM"). */
 export function clockOnlyWords(startIso: string, endIso: string | null = null): string {
-  return pickupWhenWords(startIso, endIso, !!endIso).replace(/^[^,]*, /, "");
+  return timeWords(startIso, endIso);
 }
 
 /** "by Sun 11/8, 5:07 PM". */
 export function bookByWords(iso: string): string {
   const d = new Date(iso);
   // Area 06b H1 (design audit 11-18): Spanish read "Siguiente: … · by Thu 11/19"; the "by" and the date are in the
-  // member's language ("antes de jue, 19/11, 5:07 p. m."), the same dp.byTime words timeLeft uses.
+  // member's language ("antes de jue, 19 de nov, 5:07 p.m."), the same dp.byTime words timeLeft uses.
   if (getLang() === "es") {
-    const es = new Intl.DateTimeFormat("es-US", { timeZone: TZ, weekday: "short", day: "numeric", month: "numeric", hour: "numeric", minute: "2-digit", hour12: true }).format(d).replace(/[\u202f\u00a0]/g, " ");
+    const es = new Intl.DateTimeFormat("es-US", { timeZone: TZ, weekday: "short", day: "numeric", month: "short", hour: "numeric", minute: "2-digit", hour12: true }).format(d).replace(/[\u202f\u00a0]/g, " ");
     return t("dp.byTime", { time: es });
   }
   return `by ${day(d)}, ${part(d, { hour: "numeric", minute: "2-digit", hour12: true })}`;

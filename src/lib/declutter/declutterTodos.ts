@@ -86,7 +86,10 @@ function buyerMove(l: CartLine, s: BuyerState, now: number): Pick<TodoItem, "tit
   if (s.confirmed_at) return null;
   switch (l.handover) {
     case "porch":
-      return s.set_out_at && !s.picked_up_at ? { title: w("dt.pickUpPorch", `Pick up ${l.item_title} from the porch`, v), action: w("dt.openOrder", "Open order") } : null;
+      return s.set_out_at && !s.picked_up_at ? { title: w("dt.pickUpPorch", `Pick up ${l.item_title} from the porch`, v), action: w("dt.openOrder", "Open order") }
+        // DBU-02: the window ended with no porch photo; the order card offers "It wasn't put out" (and "I have it").
+        : s.late_from && !s.picked_up_at && now >= Date.parse(s.late_from)
+          ? { title: w("dt.wasPutOut", `Was ${l.item_title} put out for you?`, v), action: w("dt.openOrder", "Open order") } : null;
     case "seller_delivery":
       if (s.delivered_at) return gotIt;
       if (s.needs_time) return { title: w("dt.pickDelivery", `Pick a delivery time for ${l.item_title}`, v), action: w("dt.pickDeliveryAction", "Pick a time") };

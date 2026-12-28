@@ -14,7 +14,7 @@
  * drops on and no lowest price it scrolled to Price but printed the words only by the button, off screen), and the
  * screen scrolls to that row. By the button a short pointer says to fix what is marked above.
  */
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import AppPage from "@/components/AppPage";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -56,6 +56,7 @@ import { anyNeeded } from "@/lib/declutter/sellerSetupSave";
 // FTU-1232: event names as literals (the analytics freshness guard reads them from each track( call).
 import { track } from "@/lib/analytics";
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
+import { useLeaveGuard } from "@/hooks/useLeaveGuard";
 import { WantedAnswerCard, WantedAnswerConfirm } from "./SellWantedAnswer";
 import "@/lib/i18n/enSellForm";
 import "@/lib/i18n/enListingParts";
@@ -177,7 +178,12 @@ function SellOneForm({ itemId, onStartOver }: { itemId: string | null; onStartOv
   const kept = useQuery({ queryKey: ["declutter", "saved-sell-work", s.user?.id], queryFn: () => savedSellWork(s.user!.id), enabled: !!s.user?.id, staleTime: 0 });
   useLanguage(); // re-render in the member's language when it changes or loads (F260q)
   const leaveNew = useSellBack();
-  const goBack = itemId ? () => navigate("/declutter?tab=selling") : leaveNew;
+  // DSE-07: a saved draft with changes asks before any way out drops them (a new listing is kept on the device instead).
+  const [leaveTo, setLeaveTo] = useState<string | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  const askToLeave = useCallback((to: string | null) => setLeaveTo(to ?? "/declutter?tab=selling"), []);
+  useLeaveGuard(s.draftUnsaved && !s.publishing && !s.saving && leaveTo === null && !leaving, askToLeave);
+  const goBack = itemId ? () => (s.draftUnsaved && !s.saving ? askToLeave(null) : navigate("/declutter?tab=selling")) : leaveNew;
   const { user, underAge, form, held, setHeld, photos, uploading, aiAsk, ai, savedWays, windows, autoFreeWanted } = s;
   // LEAD-POST-PLACES (owner 2026-10-31): with saved places, each shows with its own days and hours, not one area.
   // FTU-1229: with no times saved yet, the Pickup box (FirstSalePickup) shows the starting times and owns their Change,
@@ -206,18 +212,19 @@ function SellOneForm({ itemId, onStartOver }: { itemId: string | null; onStartOv
   // Post was tapped while the AI was still writing ("ai") or while the first-sale reads were out ("setup").
   // FTU-0838: a listing the AI wrote never posts by itself. When the writing ends the screen goes to "Your listing" and
   // asks the seller to check the title and price, then tap Post it again. Only the first-sale wait posts by itself.
-  const [postWhenWritten, setPostWhenWritten] = useState<"ai" | "setup" | null>(null);
+  // DSE-03: "photos": tapped while photos are still being prepared; it posts by itself once they are all in.
+  const [postWhenWritten, setPostWhenWritten] = useState<"ai" | "setup" | "photos" | null>(null);
   const [checkWritten, setCheckWritten] = useState(false);
   // Also while the first-sale reads are out (FirstSalePickup): a saved setup is never overwritten by a guess.
   const writing = ai.state.status === "busy" || !first.settled;
   const aiDone = ai.state.status === "done";
   const postNow = useRef<() => void>(() => {});
   useEffect(() => {
-    if (!postWhenWritten || writing) return;
+    if (!postWhenWritten || (postWhenWritten === "photos" ? uploading > 0 : writing)) return;
     // After this commit's own effects: the lowest price follows the AI's price in one (useSellerDefaultsPrefill).
     const t = setTimeout(() => {
       setPostWhenWritten(null);
-      if (postWhenWritten === "setup") {
+      if (postWhenWritten !== "ai") {
         postNow.current();
         return;
       }
@@ -227,7 +234,7 @@ function SellOneForm({ itemId, onStartOver }: { itemId: string | null; onStartOv
       document.getElementById("sell-summary-head")?.scrollIntoView?.({ block: "start" });
     }, 0);
     return () => clearTimeout(t);
-  }, [postWhenWritten, writing, aiDone]);
+  }, [postWhenWritten, writing, aiDone, uploading]);
 
   // FTU-1232: the screen's steps are recorded (open, photos, the AI's answer, Post tapped or blocked, setup, sign-up).
   const opened = useRef(false);
@@ -278,7 +285,8 @@ function SellOneForm({ itemId, onStartOver }: { itemId: string | null; onStartOv
     && savedWays.length > 0 && !!form.pickupAddress.trim() && !!form.areaLabel.trim() && !pickupWindowsProblem(windows));
   // DEC-320: a signed-in member with no photo and nothing brought back sees the card folded (a guest has no AI, so theirs stays open).
   const folded = !itemId && !filling && !s.isGuest && s.photoTotal === 0 && !s.keptWork.restored;
-  const bad = problems[0] ?? null;
+  // Photos still being prepared are on their way, so "Add a photo" is not a problem yet (Post waits for them).
+  const bad = problems.find((p) => !(p.at === "photos" && uploading > 0)) ?? null;
   // DEC-322: photos in and nothing typed yet, so sign-up is where the writing happens.
   // FTUD-88: a guest who chose "Fill it in myself" signs up to post, not to have it written.
   const guestCta = s.photoTotal > 0 && !form.title.trim() && !guestSelfFill ? "sf.gu.ctaWrite" : "sf.gu.cta";
@@ -296,6 +304,11 @@ function SellOneForm({ itemId, onStartOver }: { itemId: string | null; onStartOv
       setTried(true);
       if (bad.at === "title" || bad.at === "price" || bad.at === "size" || bad.at === "category" || bad.at === "condition") setOpen(bad.at);
       requestAnimationFrame(() => document.querySelector(`[data-sell-row="${bad.at}"]`)?.scrollIntoView?.({ block: "center" }));
+      return;
+    }
+    if (uploading > 0) {
+      setTried(false);
+      setPostWhenWritten("photos");
       return;
     }
     if (s.isGuest) {
@@ -391,6 +404,10 @@ function SellOneForm({ itemId, onStartOver }: { itemId: string | null; onStartOv
         {resuming && s.keptWork.nothingKept && !s.keptWork.restored && !s.freeChoice && (
           <p role="status" className="rounded-[20px] border border-border bg-card p-4 text-ds-14 text-foreground" data-sell-resume-not-here="">{tr("sf.gu.notHere")}</p>
         )}
+        <ConfirmSheet open={leaveTo !== null} onClose={() => setLeaveTo(null)} title={tr("sf.ds.leaveQ")} confirmLabel={tr("sf.ds.leave")} cancelLabel={tr("sf.ds.keepEditing")} testId="leave-draft" plain
+          onConfirm={() => { const to = leaveTo; setLeaving(true); setLeaveTo(null); if (to) navigate(to); }}>
+          {tr("sf.ds.leaveBody")}
+        </ConfirmSheet>
         {s.keptWork.note && <p role="alert" className="text-ds-13 font-semibold text-destructive-ink" data-sell-not-kept="">{s.keptWork.note}</p>}
 
         <section className="space-y-4" aria-labelledby="sell-step" data-sell-row="photos">
@@ -399,7 +416,7 @@ function SellOneForm({ itemId, onStartOver }: { itemId: string | null; onStartOv
             uploaded={photos.data ?? []}
             held={held}
             onFiles={(f) => {
-              if (f?.length) track("declutter_sell_photo_added", { n: f.length, guest: s.isGuest });
+              track("declutter_sell_photo_added", { n: f.length, guest: s.isGuest });
               void s.onFiles(f);
             }}
             onRemoveUploaded={(photoId) => void s.onRemovePhoto(photoId)}
@@ -474,9 +491,9 @@ function SellOneForm({ itemId, onStartOver }: { itemId: string | null; onStartOv
             <p className="text-ds-15 font-semibold text-foreground">{s.failedHeld === 1 ? tr("sf.onePhotoFailed") : tr("sf.photosFailed", { n: s.failedHeld })}. {tr("sf.notUpYet")}</p>
             {s.photoFailure && <p className="text-ds-14 text-muted-foreground [overflow-wrap:anywhere]">{s.photoFailure}</p>}
             <div className="flex flex-wrap gap-2">
-              <Button type="button" size="sm" className="rounded-full" onClick={() => void s.onPublish()}>{tr("sf.tryAgain")}</Button>
+              <Button type="button" size="sm" className="rounded-full" disabled={uploading > 0} onClick={() => void s.onPublish()}>{tr("sf.tryAgain")}</Button>
               {s.photoCount > 0 && (
-                <Button type="button" size="sm" variant="outline" className="rounded-full" onClick={() => void s.onPublish({ withoutFailed: true })}>
+                <Button type="button" size="sm" variant="outline" className="rounded-full" disabled={uploading > 0} onClick={() => void s.onPublish({ withoutFailed: true })}>
                   {s.photoCount === 1 ? tr("sf.postWithOne") : tr("sf.postWith", { n: s.photoCount })}
                 </Button>
               )}
@@ -488,7 +505,7 @@ function SellOneForm({ itemId, onStartOver }: { itemId: string | null; onStartOv
         {tried && bad && <p className="text-ds-13 font-semibold text-destructive-ink" data-testid="sell-form-pointer">{tr("sf.notPosted", { problem: bad.message })}</p>}
         {postWhenWritten && (
           <div className="flex flex-wrap items-center justify-between gap-2" role="status" data-post-when-written="">
-            <p className="min-w-0 flex-1 text-ds-14 text-foreground">{tr("sf.stillWriting")}</p>
+            <p className="min-w-0 flex-1 text-ds-14 text-foreground">{postWhenWritten !== "photos" ? tr("sf.stillWriting") : uploading === 1 ? tr(s.isGuest ? "sf.addingOneThenOn" : "sf.addingOneThenPost") : tr(s.isGuest ? "sf.addingThenOn" : "sf.addingThenPost", { n: uploading })}</p>
             {/* FTUD-89: the seller can stop waiting for the writer and post what they filled in (a missing line is
                 marked as usual). The setup wait stays: it is what keeps a saved setup from being overwritten. */}
             {postWhenWritten === "ai" && ai.state.status === "busy" && (
@@ -511,7 +528,7 @@ function SellOneForm({ itemId, onStartOver }: { itemId: string | null; onStartOv
         </Button>
         )}
         {itemId && (
-          <Button type="button" variant="outline" className="w-full rounded-full" disabled={s.publishing || s.saving || ai.state.status === "busy"} onClick={() => void s.saveDetails()} data-sell-save-draft="">
+          <Button type="button" variant="outline" className="w-full rounded-full" disabled={s.publishing || s.saving || ai.state.status === "busy"} onClick={() => void s.saveForLater().then((all) => { if (!all) setTried(true); })} data-sell-save-draft="">
             {s.saving && !s.publishing ? tr("sf.ds.saving") : tr("sf.ds.finishLater")}
           </Button>
         )}

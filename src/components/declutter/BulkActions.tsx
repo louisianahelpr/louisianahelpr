@@ -8,7 +8,7 @@
  * row's link as its child), Pause asks first like % off and Mark sold, and the floating "+ Sell" steps aside while the
  * bar is up (it covered the bar's right end).
  */
-import { useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import type { DeclutterItem } from "@/lib/declutter/api";
@@ -136,10 +136,19 @@ export function BulkBar({ items, picked, onDone, onKeep }: { items: DeclutterIte
     onSuccess: (r) => finish(r.done, r.total, r.failedIds, r.firstError),
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
+  // DSE-04 review: a tap that got no answer may have gone through. The same tap again sends the prices it first showed, even
+  // when the list has been read again since, so the server can tell and never cuts twice.
+  const unanswered = useRef<{ key: string; seen: { id: string; current_price_cents: number }[] } | null>(null);
   const discount = useMutation({
-    mutationFn: () => bulkDiscountWithSkips(chosen, pct),
+    mutationFn: () => {
+      const key = [pct, ...chosen.map((i) => i.id).sort()].join();
+      const again = unanswered.current?.key === key;
+      if (!again) unanswered.current = { key, seen: chosen.map((i) => ({ id: i.id, current_price_cents: i.current_price_cents })) };
+      return bulkDiscountWithSkips(unanswered.current!.seen, pct, again);
+    },
     // DEC-356: "Done: 0 of 3." said nothing. The skipped listings stay ticked and the toast says why, as Pause does.
     onSuccess: (r) => {
+      unanswered.current = null;
       const ids = r.skipped.map((x) => x.id);
       toast([t("dt5.bulk.doneN", { n: r.changed, total: chosen.length }), ...skipWords(r.skipped.map((x) => x.why))].join(" "));
       void qc.invalidateQueries({ queryKey: ["declutter"] });
@@ -155,7 +164,9 @@ export function BulkBar({ items, picked, onDone, onKeep }: { items: DeclutterIte
     // VERIFY 11-20 (low): on dark, bg-card with shadow-sm had no edge, so the list seemed to run under "2 selected". The
     // bar floats over the list, so it wears the elevated surface (--popover: the sheet tone, lifted on dark, the card
     // tone on light) and the sheet rung of the elevation ladder, with its border.
-    <div className="sticky bottom-safe-nav z-10 space-y-2 rounded-[20px] border border-border bg-popover p-3 shadow-[var(--shadow-elevated)]" role="group" aria-label={chosen.length === 1 ? t("dt5.bulk.count1") : t("dt5.bulk.countN", { n: chosen.length })} data-bulk-bar="">
+    // DSE-10: the page's scroller already ends above the dock (its own bottom padding), and a sticky bar is measured from
+    // that edge, so bottom-safe-nav counted the dock twice and the bar floated mid-screen (112 + 112 px on a phone).
+    <div className="sticky bottom-2 z-10 space-y-2 rounded-[20px] border border-border bg-popover p-3 shadow-[var(--shadow-elevated)]" role="group" aria-label={chosen.length === 1 ? t("dt5.bulk.count1") : t("dt5.bulk.countN", { n: chosen.length })} data-bulk-bar="">
       <HideSectionCreateFab />
       <p className="text-ds-13 font-semibold">{chosen.length === 1 ? t("dt5.bulk.count1") : t("dt5.bulk.countN", { n: chosen.length })}</p>
       <div className="flex flex-wrap gap-2">

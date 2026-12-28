@@ -17,6 +17,7 @@ export const DECLUTTER_PREVIEW_STAGES = [
   { key: "paid", label: "Paid, pickup not booked" },
   { key: "booked", label: "Pickup booked" },
   { key: "porch", label: "Porch pickup" },
+  { key: "porch_late", label: "Porch: time over, no photo" },
   { key: "porch_set_out", label: "Porch: set out" },
   { key: "meetup", label: "Safe meeting spot" },
   { key: "seller_delivery", label: "Seller delivers" },
@@ -224,6 +225,10 @@ function stageSample(stage: DeclutterPreviewStage, side: DeclutterPreviewSide, u
       return withReads({ ...base, cart: [paid("porch")], handovers: { [ORDER_ID]: handover(side) },
         bookings: [{ order_id: ORDER_ID, slot_start: hoursFrom(now, 26), slot_end: hoursFrom(now, 30), porch_mode: "day", porch_until: hoursFrom(now, 30) }] },
         {}, { declutter_orders: baseTables(buyerId, sellerId, now, { start: hoursFrom(now, 26), end: hoursFrom(now, 30) }).declutter_orders });
+    case "porch_late":
+      return withReads({ ...base, cart: [paid("porch")], handovers: { [ORDER_ID]: handover(side) },
+        bookings: [{ order_id: ORDER_ID, slot_start: hoursFrom(now, -50), slot_end: hoursFrom(now, -49.5), porch_mode: null, porch_until: null }] },
+        {}, { declutter_orders: baseTables(buyerId, sellerId, now, { start: hoursFrom(now, -50), end: hoursFrom(now, -48) }).declutter_orders });
     case "porch_set_out":
       return withReads({ ...base, cart: [paid("porch")], handovers: { [ORDER_ID]: handover(side, { set_out_at: hoursFrom(now, -1), set_out_note: "On the left of the steps." }) },
         bookings: [{ order_id: ORDER_ID, slot_start: hoursFrom(now, -2), slot_end: hoursFrom(now, 3), porch_mode: "day", porch_until: hoursFrom(now, 3) }] },

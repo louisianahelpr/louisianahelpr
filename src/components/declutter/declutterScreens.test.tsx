@@ -129,9 +129,9 @@ vi.mock("@/hooks/useUserLocation", () => ({
   deriveFallbackLocation: async () => null,
 }));
 vi.mock("@/components/AppPage", () => ({
-  default: ({ title, children, titleActions }: { title: string; children: React.ReactNode; titleActions?: React.ReactNode }) => (
+  default: ({ title, children, titleActions, onBack }: { title: string; children: React.ReactNode; titleActions?: React.ReactNode; onBack?: () => void }) => (
     <main>
-      <h1>{title}</h1>
+      <h1>{title}</h1>{onBack && <button data-test-back="" onClick={onBack} />}
       {titleActions}
       {children}
     </main>
@@ -184,7 +184,7 @@ vi.mock("@/lib/declutter/api", () => ({
   fetchItem: async () => state.item,
   fetchMyItemReview: async () => ({ review_note: "Used car seats cannot be sold.", ai_flagged: true }),
   fetchMyItemPrivate: async () => ({ floor_price_cents: 3000, pickup_address: "100 Main Street, Baton Rouge, LA 70802", pickup_lat: 30.45, pickup_lng: -91.15 }),
-  updateDraft: async () => "i1",
+  updateDraft: vi.fn(async (..._a: unknown[]) => "i1"),
   setPorchOk: async () => true,
   setHandovers: vi.fn(async (_id: string, ways: string[]) => ways),
   fetchItemHandovers: async () => state.itemHandovers,
@@ -636,17 +636,19 @@ describe("Declutter controls are the shared ones", () => {
   // Owner 2026-10-28: "it also never said how long it will stay open"; decided the same day (Q2461 / #3728):
   // "30 days per round". The draft says the rule the server runs (the copy is bound to the migration
   // by src/test/declutterListingRounds.test.ts).
-  // @mutate src/components/declutter/SellDraftSettings.tsx | {tr(keepUp.on ? "lp.lifeKeepUp" : "lp.life")}</p> | </p>
   it("a saved draft says how long the listing stays up, as the server runs it", async () => {
     state.item = { ...ITEM, status: "draft" };
     state.photos = [{ id: "p1", item_id: "i1", storage_path: "u1/declutter/i1/1.jpg", position: 0 }];
     at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
     await draftReady();
-    const row = document.querySelector("[data-sell-draft-stays]");
-    expect(row).not.toBeNull();
-    expect(row!.textContent).toMatch(/30 days\. If it hasn't sold, it stays up by itself up to 3 more times/);
-    // Not editable: the seller has no length to choose.
-    expect(row!.querySelector("button")).toBeNull();
+    // DSE-16: said once, on the switch's own line; the second paragraph under it said the same in other words.
+    const row = await waitFor(() => { const el = document.querySelector("[data-keep-up]"); expect(el).not.toBeNull(); return el!; });
+    expect(row.textContent).toMatch(/It comes down after about 4 months if it hasn't sold\. Until then it stays up/);
+    expect(document.body.textContent!.match(/about 4 months/g)).toHaveLength(1);
+    // DSE-16: a draft with a photo was told "No photos yet?".
+    // @mutate src/components/declutter/SellSummaryCard.tsx | s.photoTotal > 0 ? "sell.checkEach" : "sell.addPhotos" | "sell.addPhotos"
+    expect(document.body.textContent).not.toContain("No photos yet?");
+    expect(screen.getByText("Check each line, or tap Write my listing above.")).toBeInTheDocument();
   });
 
   // F260q (owner 11-11 "Spanish EVERYTHING now"): a saved draft in Spanish: the page's heads, the free box, the ways,
@@ -665,7 +667,7 @@ describe("Declutter controls are the shared ones", () => {
       await screen.findByRole("heading", { name: "¿Cómo pueden recibirlo los compradores?" });
       expect(screen.getByRole("heading", { name: "Sus horas habituales de recogida" })).toBeInTheDocument();
       expect(document.querySelector("[data-sell-address-note]")!.textContent).toMatch(/^Privada\./);
-      expect(document.querySelector("[data-sell-draft-stays]")!.textContent).toMatch(/30 días\. Si no se ha vendido/);
+      await waitFor(() => expect(document.querySelector("[data-keep-up]")!.textContent).toMatch(/Se retira después de unos 4 meses si no se ha vendido/));
       expect(screen.getByRole("button", { name: "Publicarlo" })).toBeInTheDocument();
       expect(document.querySelector("[data-sell-save-draft]")!.textContent).toBe("Guardar y terminar después");
       fireEvent.click(document.querySelector<HTMLElement>('[data-summary-row="price"] button')!);
@@ -679,7 +681,6 @@ describe("Declutter controls are the shared ones", () => {
 
   // Owner 2026-10-29: "Keep it up until it sells", saved on the draft; the "how long" line follows it.
   // @mutate src/components/declutter/SellDraftSettings.tsx |       <KeepUpSwitch keep={keepUp} as="div" | <KeepUpSwitch keep={{ ...keepUp, itemId: null }} as="div"
-  // @mutate src/components/declutter/SellDraftSettings.tsx | {tr(keepUp.on ? "lp.lifeKeepUp" : "lp.life")} | {tr("lp.life")}
   it("a saved draft offers Keep it up until it sells, and the stays-up line says what it means", async () => {
     state.item = { ...ITEM, status: "draft" };
     state.photos = [{ id: "p1", item_id: "i1", storage_path: "u1/declutter/i1/1.jpg", position: 0 }];
@@ -691,7 +692,40 @@ describe("Declutter controls are the shared ones", () => {
     await waitFor(() => expect((sw as HTMLButtonElement).disabled).toBe(false));
     fireEvent.click(sw);
     await waitFor(() => expect(api.setKeepUp).toHaveBeenCalledWith("i1", true));
-    await waitFor(() => expect(document.querySelector("[data-sell-draft-stays]")!.textContent).toMatch(/Until it sells\. We put it back up every 30 days, so you don't have to\./));
+    await waitFor(() => expect(document.querySelector("[data-keep-up]")!.textContent).toMatch(/We put it back up every 30 days until someone buys it/));
+  });
+
+  /**
+   * DSE-07: Back on a saved draft dropped what was typed, with no question. DSE-08: "Save and finish later" refused to save
+   * anything while one part was missing, which is when it is needed.
+   * @mutate src/components/declutter/SellOneScreen.tsx | (s.draftUnsaved && !s.saving ? askToLeave(null) : navigate("/declutter?tab=selling")) | navigate("/declutter?tab=selling")
+   * @mutate src/components/declutter/sellForm.ts |       : row === "price" ? { ...probe, free: saved.free, price: saved.price, | : false ? { ...probe, free: saved.free, price: saved.price,
+   */
+  it("DSE-07: a draft with changes asks before Back drops them; one with none just goes", async () => {
+    state.item = { ...ITEM, status: "draft" };
+    state.photos = [{ id: "p1", item_id: "i1", storage_path: "u1/declutter/i1/1.jpg", position: 0 }];
+    at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
+    await draftReady();
+    fireEvent.click(screen.getByRole("button", { name: "Edit title" }));
+    fireEvent.change(document.getElementById("sell-title")!, { target: { value: "Oak rocking chair, sanded" } });
+    fireEvent.click(document.querySelector("[data-test-back]")!);
+    expect(await screen.findByText("Leave without saving?")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Keep editing" }));
+    expect((document.getElementById("sell-title") as HTMLInputElement).value).toBe("Oak rocking chair, sanded");
+  });
+  it("DSE-08: Save and finish later keeps the words and the last saved price, and says what is missing", async () => {
+    vi.mocked(api.updateDraft).mockClear();
+    state.item = { ...ITEM, status: "draft" };
+    state.photos = [{ id: "p1", item_id: "i1", storage_path: "u1/declutter/i1/1.jpg", position: 0 }];
+    at("/declutter/sell?item=i1", <DeclutterSellPage />, "/declutter/sell");
+    await draftReady();
+    fireEvent.click(screen.getByRole("button", { name: "Edit title" }));
+    fireEvent.change(document.getElementById("sell-title")!, { target: { value: "Oak rocking chair, sanded" } });
+    fireEvent.click(screen.getByRole("button", { name: "Edit price" }));
+    fireEvent.change(document.getElementById("sell-price")!, { target: { value: "" } });
+    fireEvent.click(document.querySelector("[data-sell-save-draft]")!);
+    await waitFor(() => expect(api.updateDraft).toHaveBeenCalledWith("i1", expect.objectContaining({ title: "Oak rocking chair, sanded", priceCents: 4000 })));
+    await waitFor(() => expect(document.querySelector('[data-problem-at="price"]')).not.toBeNull());
   });
 
   it("a long unbroken question, answer or description can wrap inside its card", async () => {

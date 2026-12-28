@@ -6,7 +6,7 @@
  * DEC-561  Approve says "on sale now" only when it is
  * DEC-102 / DEC-550  SQL (proof: src/test/pglite/q529ManagerWithdrawnAndBundleOut.pglite.mjs)
  */
-// @mutate src/components/declutter/BulkActions.tsx | className="sticky bottom-safe-nav z-10 | className="sticky bottom-2 z-10
+// @mutate src/components/declutter/BulkActions.tsx | className="sticky bottom-2 z-10 | className="sticky bottom-safe-nav z-10
 // @mutate src/components/declutter/hauledAway.ts | i.status === "ended" && hauled.has(i.id) | i.status === "ended" && false
 // @mutate src/components/declutter/ManagerWaitingForOk.tsx | ?.result === "pending_review" ? "lfs.ap.approvedCheck" | ?.result === "never" ? "lfs.ap.approvedCheck"
 // @mutate supabase/migrations/20261215194349_dec081_one_strike_per_missed_checkout.sql | OR public.declutter_member_out(v_req.buyer_id) | OR false
@@ -57,10 +57,14 @@ beforeEach(() => {
 });
 
 describe("Q5-29", () => {
-  it("DEC-373: the bulk bar sits on the shared dock clearance, not bottom-2", () => {
+  // DEC-373 asked for the bar to clear the dock. DSE-10 measured it (12-28): inside AppPage's scroller, whose padding already
+  // clears the dock, bottom-safe-nav put it 224 px up, over the rows. bottom-2 sits 8 px above that padding, clear of the dock.
+  it("DEC-373 / DSE-10: the bulk bar sits just above the scroller's own dock clearance", () => {
     const s = src("src/components/declutter/BulkActions.tsx");
-    expect(s).toContain('className="sticky bottom-safe-nav z-10 ');
-    expect(s).not.toContain("sticky bottom-2");
+    expect(s).toContain('className="sticky bottom-2 z-10 ');
+    expect(s).not.toContain("sticky bottom-safe-nav");
+    // The clearance it relies on: the scroller carries it.
+    expect(src("src/components/AppPage.tsx")).toContain("pb-safe-nav");
   });
 
   it("DEC-376: Edit listing has a Back beside Save, and reports unsaved edits", async () => {

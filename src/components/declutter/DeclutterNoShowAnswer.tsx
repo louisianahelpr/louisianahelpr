@@ -3,7 +3,7 @@
  * has 24 hours to answer, nothing is refunded and nobody gets a strike until then. Both cards say where it stands; the
  * seller's has the answer. An answer goes to Louisiana Helpr with the money held.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { orderWhen } from "@/lib/declutter/timeLeft";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
@@ -14,7 +14,7 @@ import { ProblemPhotoPicker, uploadProblemPhotos } from "./DeclutterProblemPhoto
 import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { toast } from "sonner";
 import { NoShowSheet } from "./DeclutterHandoverSheets";
-import { invalidate, type PaidOrder } from "./paidOrders";
+import { invalidate, invalidateProblemReads, type PaidOrder } from "./paidOrders";
 import { noShowFrom } from "./DeclutterPorchDay";
 import { Textarea } from "@/components/ui/textarea";
 import { t, useLanguage } from "@/lib/i18n/language";
@@ -122,16 +122,17 @@ export function noShowKind(order: Pick<PaidOrder, "side" | "handover">, booking:
 }
 
 /** `quiet` (polish audit 11-27 #12): a 14px text button in the seller card's one row of secondary actions. */
-export function NoShowButton({ order, slotStart, who, quiet = false, photoDayOver = false, porchWindowEnd = null }: { order: PaidOrder; slotStart: string; who: string; quiet?: boolean; photoDayOver?: boolean;
+export function NoShowButton({ order, slotStart, who, quiet = false, photoDayOver = false, porchWindowEnd = null, ask = 0, moved = false }: { /** The seller moved a porch pickup: if it had been out, our team looks first (declutter_report_no_show, team_told). */ moved?: boolean; order: PaidOrder; slotStart: string; who: string; quiet?: boolean; photoDayOver?: boolean;
   /** FTUD-72: the porch buyer's window end (porchBuyerWindowEnd); until then the seller still has time to put it out. */
-  porchWindowEnd?: string | null }) {
+  porchWindowEnd?: string | null; /** DBU-02: taps on the card's own "It wasn't put out"; a new one opens the sheet. */ ask?: number }) {
   useLanguage();
   const qc = useQueryClient();
   const [asking, setAsking] = useState(false);
+  useEffect(() => { if (ask > 0) setAsking(true); }, [ask]);
   const report = useMutation({
     mutationFn: () => reportNoShow(order.orderId),
     // Where it stands shows on the card (NoShowAnswer): toasts for a confirmation show nothing (toastPolicy).
-    onSuccess: () => { setAsking(false); invalidate(qc, order.orderId); },
+    onSuccess: () => { setAsking(false); invalidate(qc, order.orderId); invalidateProblemReads(qc, order.orderId); },
     onError: (err) => toast.error(declutterErrorMessage(err)),
   });
   const handover = useQuery({ queryKey: ["declutter", "handover", order.orderId], queryFn: () => fetchMyHandover(order.orderId) });
@@ -161,7 +162,7 @@ export function NoShowButton({ order, slotStart, who, quiet = false, photoDayOve
       <Button type="button" variant={quiet ? "link" : "outline"} size="sm" className={quiet ? "px-0 text-ds-14 font-semibold" : "text-ds-13 font-semibold"} disabled={report.isPending} onClick={() => setAsking(true)} data-no-show-button="">
         {t(porchBuyer ? "dns.notPutOut" : "dns.theyDidntShow")}
       </Button>
-      <NoShowSheet open={asking} onOpenChange={setAsking} side={order.side} porch={porchBuyer} who={who} free={order.lines.every((l) => l.price_cents === 0)} pending={report.isPending} onConfirm={() => report.mutate()} />
+      <NoShowSheet open={asking} onOpenChange={setAsking} side={order.side} porch={porchBuyer} moved={moved} who={who} free={order.lines.every((l) => l.price_cents === 0)} pending={report.isPending} onConfirm={() => report.mutate()} />
     </div>
   );
 }

@@ -231,8 +231,9 @@ function ListingDefaultsForm({ userId, current, onUnsaved, tickMeetup = false }:
         <BundleDiscountCard pick={bundlePick} onPick={setBundlePick} disabled={save.isPending} />
       </div>
       {/* Area 06b M5 (design audit 11-18): Save sat about three screens below the first field. While there are unsaved
-          changes the Save row sticks above the bottom bar, so it is in view wherever the edit was made. */}
-      <div className={`flex flex-wrap items-center gap-3 ${unsaved ? "sticky bottom-safe-nav z-10 -mx-4 rounded-2xl border border-border bg-card px-4 py-3 shadow-md" : ""}`}
+          changes the Save row sticks above the bottom bar, so it is in view wherever the edit was made. DSE-10: 8px from
+          the scroller's own edge, which already clears the dock (bottom-safe-nav counted it twice). */}
+      <div className={`flex flex-wrap items-center gap-3 ${unsaved ? "sticky bottom-2 z-10 -mx-4 rounded-2xl border border-border bg-card px-4 py-3 shadow-md" : ""}`}
         data-defaults-save-bar={unsaved ? "sticky" : ""}>
         {/* V-244 (audit 12-03): a tiny greyed Save at the end of a long page read as broken. It is full size, and at rest
             a line says nothing is waiting, so the grey reads as "saved", not "off". */}

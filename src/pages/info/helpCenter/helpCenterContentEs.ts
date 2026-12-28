@@ -301,6 +301,11 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
         q: "¿Qué es destacar un artículo y cuánto cuesta?",
         a: `Vender en Declutter es gratis. Si quiere que más personas vean un artículo, abra Administrar anuncio en nuestro sitio web y destáquelo arriba en Explorar y en la búsqueda: ${BUMP_PRICE_WORDS_ES}. Dice "Anuncio" mientras está destacado, y si hay otros artículos destacados, comparten el primer lugar. Si compra más tiempo, se agrega al final.\n\nEl tiempo sigue corriendo si el artículo se vende, queda apartado o se quita. No reembolsamos lo que queda y no se puede pasar a otro artículo. Si el mismo artículo vuelve a publicarse antes de que termine, aparece arriba otra vez hasta esa fecha. Si el artículo se vende o se quita antes de que se complete su pago, no empieza a destacarse y le devolvemos el dinero.`,
       },
+      {
+        anchor: "cant-hand-over",
+        q: "¿Qué hago si vendí algo y no puedo entregarlo?",
+        a: "Si el comprador todavía no ha pagado, abra la venta en Declutter, Vendiendo, y cancélela ahí. Una vez que pagó, usted no puede cancelarla: escríbale al comprador y luego contacte a Soporte con el nombre del artículo para devolverle el dinero. Al comprador se le devuelve todo, lo que la compañía de la tarjeta se quedó por el pago sale de su próximo pago de Declutter, y usted recibe una falta de Declutter.",
+      },
     ],
   },
   {

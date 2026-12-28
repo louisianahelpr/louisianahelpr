@@ -5,17 +5,17 @@
  * these and brings back the one-tap refund or the silent auto-pay goes red here.
  * Backend proof: src/test/pglite/declutterHandoverBothConfirm.pglite.mjs (3x; red with NEW_MIGRATION=skip).
  */
-// @mutate supabase/migrations/20261215210440_dec175_buyer_answers_seller_no_show.sql |     RETURN public.declutter_start_no_show_answer(o.id);\n  END IF;\n  IF b.buyer_missed_at |     RETURN public.declutter_close_paid_order(o.id, 'seller_no_show', 'seller', 'seller_no_show', 'x');\n  END IF;\n  IF b.buyer_missed_at
+// @mutate supabase/migrations/20261228061307_dbu_porch_pickup_one_table_of_states.sql |     RETURN public.declutter_start_no_show_answer(o.id);\n  END IF;\n  IF b.buyer_missed_at |     RETURN public.declutter_close_paid_order(o.id, 'seller_no_show', 'seller', 'seller_no_show', 'x');\n  END IF;\n  IF b.buyer_missed_at
 // @mutate supabase/migrations/20261103141808_q2390_invite_setup_fee_no_show_faqs_return_offer_not_found_is_404.sql |   -- CHANGED (owner 10-30): no refund and no strike on one tap. The sweep closes it if the seller doesn't answer.\n  RETURN public.declutter_start_no_show_answer(o.id);\nEND; |   RETURN public.declutter_close_paid_order(o.id, 'seller_no_show', 'seller', 'seller_no_show', 'x');\nEND;
-// @mutate supabase/migrations/20261215210440_dec175_buyer_answers_seller_no_show.sql |        AND (o2.handover = 'porch' OR EXISTS (SELECT 1 FROM public.declutter_handovers h WHERE h.order_id = o2.id\n                                              AND h.seller_confirmed_at + interval '24 hours' <= now())) |
+// @mutate supabase/migrations/20261228061203_dbu09_porch_reminders_say_a_step_that_works.sql |        AND (o2.handover = 'porch' OR EXISTS (SELECT 1 FROM public.declutter_handovers h WHERE h.order_id = o2.id\n                                              AND h.seller_confirmed_at + interval '24 hours' <= now())) |
 // @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql |   IF o.paid_with = 'free' THEN\n    -- complete_handover first |   IF true THEN\n    -- complete_handover first
 // @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql |    WHERE order_id = o.id AND status = 'open' AND reporter_side = 'system'; |    WHERE order_id = o.id AND status = 'open';
-// @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |   VALUES (o.id, o.buyer_id, 'buyer', 'no_show',\n |   VALUES (o.id, v_uid, 'seller', 'no_show',\n
+// @mutate supabase/migrations/20261228061409_dbu10_dbu15_refund_return_and_free_problem_words.sql |   VALUES (o.id, o.buyer_id, 'buyer', 'no_show',\n |   VALUES (o.id, v_uid, 'seller', 'no_show',\n
 // @mutate supabase/migrations/20261215210440_dec175_buyer_answers_seller_no_show.sql |     UPDATE public.declutter_handovers SET no_show_reported_at = NULL, no_show_answer_by = NULL WHERE order_id = o.id; |     NULL;
 // @mutate supabase/migrations/20261031004529_declutter_handover_both_confirm.sql |   BEFORE UPDATE OF slot_start, pickup_day ON public.declutter_bookings\n  FOR EACH ROW WHEN (NEW.slot_start IS DISTINCT FROM OLD.slot_start OR NEW.pickup_day IS DISTINCT FROM OLD.pickup_day) |   BEFORE UPDATE OF slot_start, pickup_day ON public.declutter_bookings\n  FOR EACH ROW WHEN (false)
-// @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |     IF v_open.reporter_side = 'buyer' AND v_open.other_side_note IS NULL THEN |     IF false THEN
+// @mutate supabase/migrations/20261228061409_dbu10_dbu15_refund_return_and_free_problem_words.sql |     IF v_open.reporter_side = 'buyer' AND v_open.other_side_note IS NULL THEN |     IF false THEN
 // @mutate supabase/migrations/20261031004529_declutter_handover_both_confirm.sql |   FOR EACH ROW WHEN (NEW.slot_start IS DISTINCT FROM OLD.slot_start\n                     OR (NEW.proposed_start IS NOT NULL AND NEW.proposed_start IS DISTINCT FROM OLD.proposed_start)) |   FOR EACH ROW WHEN (false)
-// @mutate supabase/migrations/20261215210440_dec175_buyer_answers_seller_no_show.sql |                                                  AND h.set_out_at + interval '24 hours' <= now())) THEN |                                                  AND true)) THEN
+// @mutate supabase/migrations/20261228061203_dbu09_porch_reminders_say_a_step_that_works.sql |                                                  AND h.set_out_at + interval '24 hours' <= now())) THEN |                                                  AND true)) THEN
 // @mutate supabase/migrations/20261031004529_declutter_handover_both_confirm.sql |                         AND p.created_at < public.declutter_pickup_anchor(b.slot_start, b.pickup_day) + interval '7 days') |                         AND true)
 // @mutate src/components/declutter/SellerDeliveryOrder.tsx | {can.askNewTime && !noShowWaiting && | {can.askNewTime &&
 // @mutate src/components/declutter/DeclutterHandoverViews.tsx |     if (anyProblem) return null;\n | \n
@@ -111,6 +111,15 @@ describe("Declutter: both sides confirm before money moves", () => {
     expect(flat("declutter_held_address_closed")).toMatch(/interval '7 days' <= now\(\)/);
     expect(flat("declutter_address_access")).toMatch(/declutter_held_address_closed\(o\.id\)/);
     expect(flat("declutter_order_place")).toMatch(/declutter_held_address_closed\(o\.id\)/);
+  });
+
+  // DBU-15 review: a free item or a trade reaches day 60 too, and no money changed hands.
+  // @mutate supabase/migrations/20261228061203_dbu09_porch_reminders_say_a_step_that_works.sql | CASE WHEN o.paid_with = 'free' THEN 'Nobody has said anything about this handover for 60 days. Neither | CASE WHEN false THEN 'Nobody has said anything about this handover for 60 days. Neither
+  it("at 60 days nobody is told money is held on a free item or a trade", () => {
+    const sweep = flat("declutter_handover_sweep");
+    const held = [...sweep.matchAll(/'[^']*for 60 days[^']*money[^']*held[^']*'|'[^']*for 60 days\. The money[^']*'/g)].map((m) => sweep.slice(Math.max(0, m.index - 320), m.index));
+    expect(held.length).toBe(4); // the problem's note, the buyer, the seller, our team
+    for (const before of held) expect(before).toMatch(/CASE WHEN o\.paid_with = 'free' THEN '[^']*for 60 days[^']*' ELSE $/);
   });
 
   it("the buyer's tap finishes a sale held 60 days, and only that problem steps aside for it", () => {

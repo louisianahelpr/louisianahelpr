@@ -572,6 +572,7 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.ed.size": "Tamaño",
   "lp.ed.saving": "Guardando…",
   "lp.ed.save": "Guardar cambios",
+  "lp.ed.orderFailed": "Sus cambios se guardaron, pero el nuevo orden de las fotos no. Abra Editar anuncio para intentarlo otra vez.",
   "lp.ed.leaveBody": "Sus cambios a este anuncio aún no se guardaron.",
   "lp.or.floorFirst": "Primero fije un precio más bajo que {price}.",
   "lp.or.floorField": "Precio más bajo en dólares",
@@ -669,11 +670,14 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   "lp.mv.handAsk": "¿Necesita una mano el día de la mudanza?",
   "lp.mv.handLink": "Contrate un Helpr",
   // Fix queue 1203 Q4-65 (DEC-358).
-  "lp.m.takeDownBody": "Las fotos se borran, no se puede deshacer. Si lo pausa, no pierde nada.",
+  "lp.m.takeDownBody": "Sus fotos se borran. Puede volver a publicarlo con fotos nuevas. Si lo pausa, se quedan.",
   // Fix queue 1203 Q4-80.
   "lp.m.backLine": "De nuevo a la venta con sus fotos y precio.",
   "lp.m.pauseTitle": "¿Pausar este anuncio?",
   "lp.m.pauseWords": "Deja de mostrarse a los compradores hasta que lo vuelva a poner a la venta. Las ofertas abiertas se cierran y se avisa a los compradores.",
+  "lp.m.bumpRuns": "Está destacado hasta el {date}. El tiempo sigue corriendo si el artículo se vende, queda en espera o se retira.",
+  "lp.m.nudgeAt": "{n} de {total}",
+  "lp.m.nudgeSkip": "Saltar este",
   "lp.m.pauseGo": "Pausar",
   "lp.m.dropOff": "Apagado",
   "lp.m.floorAsk": "Para bajar el precio necesita un precio más bajo menor que {price}. Elija lo menos que aceptaría.",
@@ -684,5 +688,5 @@ export const esListingParts: Record<keyof typeof enListingParts, string> = {
   // FTUD-122 / FTUD-128
   "lp.m.lowestBlank": "Déjelo en blanco para no bajar el precio ni hacer contraofertas automáticas.",
   "lp.m.pauseInstead": "Mejor pausarlo",
-  "lp.m.pauseBodyKept": "En pausa, no pierde nada. Las fotos, el precio y los ajustes se quedan.",
+  "lp.m.pauseBodyKept": "Las fotos, el precio y los ajustes se quedan.",
 };

@@ -117,7 +117,7 @@ export function porchPhotoDay(booking: { pickup_day?: string | null; slot_start?
  * opened "They didn't show" and "Report a problem" 15 minutes after the start, while the item was still out
  * ("out until 7:03 AM"), which broke D2-9, and the server then refused the tap (too_early).
  */
-export function noShowFrom(booking: Pick<MyBooking, "slot_start" | "pickup_day"> & { porch_until?: string | null; slot_end?: string | null }, porchSeller = false, porchBuyer = false): string | null {
+export function noShowFrom(booking: Pick<MyBooking, "slot_start" | "pickup_day"> & { porch_until?: string | null; slot_end?: string | null; window_end?: string | null }, porchSeller = false, porchBuyer = false): string | null {
   if (!booking.slot_start) return null;
   // FTUD-72: the porch BUYER's "It wasn't put out" (and Report a problem) waits for the window's end, like the seller's.
   const buyerEnd = porchBuyer ? porchBuyerWindowEnd(booking) : null;
@@ -133,13 +133,16 @@ export function noShowFrom(booking: Pick<MyBooking, "slot_start" | "pickup_day">
 /**
  * FTUD-67..77 lane (FTUD-72): when the porch BUYER's window ends. "It wasn't put out" opened 15 minutes into a
  * 2-hour porch window, while the seller still had time to put the item out. The buyer's button now waits for the
- * window's end: the seller's "out until" time, else the booked time's end, else the end of the pickup day.
+ * window's end: the end of the pickup day, else the window the buyer picked (DBU-03: window_end, never the booking's own
+ * 30 minutes unless the order has no window), or the seller's "out until" when that is later. The server's rule
+ * (declutter_report_no_show, 20261228061307). The whole table: docs/specs/declutter-porch-pickup.md.
  */
-export function porchBuyerWindowEnd(booking: Pick<MyBooking, "slot_start" | "pickup_day"> & { porch_until?: string | null; slot_end?: string | null }): string | null {
+export function porchBuyerWindowEnd(booking: Pick<MyBooking, "slot_start" | "pickup_day"> & { porch_until?: string | null; slot_end?: string | null; window_end?: string | null }): string | null {
   if (!booking.slot_start) return null;
-  if (booking.porch_until) return booking.porch_until;
   if (booking.pickup_day) return louisianaDayEnd(booking.pickup_day).toISOString();
-  return booking.slot_end ?? null;
+  const end = booking.window_end ?? booking.slot_end ?? null;
+  const until = booking.porch_until ?? null;
+  return until && (!end || Date.parse(until) > Date.parse(end)) ? until : end;
 }
 
 /**
@@ -148,7 +151,7 @@ export function porchBuyerWindowEnd(booking: Pick<MyBooking, "slot_start" | "pic
  * "I got it" sheet's "Something's not right" (the handover itself) still opens the form. No booking yet: false.
  * The porch seller's moment is the end of the porch window (Q2627, noShowFrom).
  */
-export function pickupTimeOver(booking: (Pick<MyBooking, "slot_start" | "pickup_day"> & { porch_until?: string | null; slot_end?: string | null }) | null, now = Date.now(), porchSeller = false, porchBuyer = false): boolean {
+export function pickupTimeOver(booking: (Pick<MyBooking, "slot_start" | "pickup_day"> & { porch_until?: string | null; slot_end?: string | null; window_end?: string | null }) | null, now = Date.now(), porchSeller = false, porchBuyer = false): boolean {
   const from = booking ? noShowFrom(booking, porchSeller, porchBuyer) : null;
   return !!from && now >= new Date(from).getTime() + 15 * 60_000;
 }

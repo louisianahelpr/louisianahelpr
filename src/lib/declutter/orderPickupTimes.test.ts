@@ -10,7 +10,7 @@
 // @mutate src/components/declutter/DeclutterPorchHandover.tsx |   const waiting = (key: MsgKey) => them(`${t(key, { paid, buyer })}${by ? "" : "."}`, by); |   const waiting = (key: MsgKey) => them(`${t(key, { paid, buyer })}.`);
 // @mutate src/components/declutter/DeclutterPorchHandover.tsx | : t("dsl.nx.putOutPhoto"), t("dsl.nx.pickupAt", { when: chosen })); | : t("dsl.nx.putOutPhoto"));
 // @mutate src/lib/declutter/orderPickupTimes.ts |   return { chosen, by: !booked && t.book_by ? bookByWords(t.book_by) : null }; |   return { chosen, by: t.book_by ? bookByWords(t.book_by) : null };
-// @mutate src/lib/declutter/orderPickupTimes.ts |     ? `${day(a)}, ${clock(a)}–${clock(b)} ${ampm(b)}` |     ? `${day(a)}, ${clock(a)} ${ampm(a)}`
+// @mutate src/lib/declutter/orderPickupTimes.ts |     ? `${clock(a)}–${clock(b)} ${ampm(b)}` |     ? `${clock(a)} ${ampm(a)}`
 import { describe, it, expect } from "vitest";
 import { bookByWords, orderTimeWords, pickupWhenWords } from "./orderPickupTimes";
 import { buyerNextStep } from "@/components/declutter/BuyingOrders";

@@ -25,13 +25,20 @@ const st = vi.hoisted(() => ({
   handoversFail: false,
   edits: [] as unknown[],
   rpcCount: 0,
+  rpcs: [] as [string, unknown][],
+  rpcLost: false,
   after: [] as { id: string; current_price_cents: number }[],
 }));
 
 vi.mock("@/integrations/supabase/client", () => {
   const chain = { select: () => chain, in: async () => ({ data: st.after, error: null }) };
   const storage = { from: () => ({ getPublicUrl: (path: string) => ({ data: { publicUrl: `https://x.test/${path}` } }) }) };
-  return { supabase: { storage, rpc: async () => ({ data: st.rpcCount, error: null }), from: () => chain, auth: { getSession: async () => ({ data: { session: null } }) } } };
+  return { supabase: { storage, rpc: async (fn: string, args: unknown) => {
+    st.rpcs.push([fn, args]);
+    const lost = st.rpcLost; // the server did it, the answer never came
+    st.rpcLost = false;
+    return lost ? { data: null, error: { message: "TypeError: Failed to fetch" } } : { data: st.rpcCount, error: null };
+  }, from: () => chain, auth: { getSession: async () => ({ data: { session: null } }) } } };
 });
 vi.mock("@/lib/declutter/api", async (orig) => ({
   ...(await orig<object>()),
@@ -71,7 +78,7 @@ function wrap(ui: React.ReactNode) {
 const quietHome = { week: { sales: 0, earnings_cents: 0, views: 0, saves: 0 }, last_week: { sales: 0, earnings_cents: 0, views: 0, saves: 0 }, todo: { to_relist: 0, price_drops: 0, savers_to_offer: 0 }, live_count: 0, live_value_cents: 0 };
 
 beforeEach(() => {
-  Object.assign(st, { home: quietHome, homeFails: false, away: null, sale: null, saleFails: false, cart: [], handovers: ["porch", "meetup"], handoversHang: false, handoversFail: false, edits: [], rpcCount: 0, after: [] });
+  Object.assign(st, { home: quietHome, homeFails: false, away: null, sale: null, saleFails: false, cart: [], handovers: ["porch", "meetup"], handoversHang: false, handoversFail: false, edits: [], rpcCount: 0, rpcs: [], rpcLost: false, after: [] });
   vi.mocked(toast).mockClear();
 });
 afterEach(cleanup);
@@ -191,6 +198,33 @@ describe("Q4-47 Selling tab and seller tools", () => {
     await waitFor(() => expect(onKeep).toHaveBeenCalledWith(["b", "c"]));
     expect(onDone).not.toHaveBeenCalled();
     expect(vi.mocked(toast)).toHaveBeenCalledWith(`Done: 1 of 3. ${enDeclTop5["dt5.bulk.skipLowestN"].replace("{n}", "2")}`);
+  });
+
+  /**
+   * DSE-04 review: "Lower prices" again after a lost answer cut every price twice. The same tap sends the prices first shown,
+   * even once the list shows the lowered ones, and the server leaves those alone (dse04LowerPricesOnce.pglite.mjs).
+   * @mutate src/components/declutter/BulkActions.tsx |       const again = unanswered.current?.key === key; |       const again = false;
+   * @mutate src/lib/declutter/sellerTools.ts | changed: again ? chosen.length - skipped.length : changed, | changed,
+   */
+  it("DSE-04: the same tap after a lost answer sends the first prices and says it is done", async () => {
+    const at = (cents: number) => ["a", "b"].map((id) => ({ id, status: "live", current_price_cents: cents, title: id }));
+    const onDone = vi.fn();
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const bar = (cents: number) => <QueryClientProvider client={qc}><MemoryRouter><BulkBar items={at(cents) as never} picked={new Set(["a", "b"])} onDone={onDone} onKeep={vi.fn()} /></MemoryRouter></QueryClientProvider>;
+    const { rerender } = render(bar(2000));
+    st.rpcLost = true;
+    fireEvent.click(screen.getByRole("button", { name: enDeclTop5["dt5.bulk.discount"] }));
+    fireEvent.click(await screen.findByRole("button", { name: enDeclTop5["dt5.bulk.discountConfirm"] }));
+    await waitFor(() => expect(vi.mocked(toast.error)).toHaveBeenCalled());
+    rerender(bar(1700)); // the list was read again: the first tap had gone through
+    st.after = [{ id: "a", current_price_cents: 1700 }, { id: "b", current_price_cents: 1700 }];
+    const again = await screen.findByRole("button", { name: enDeclTop5["dt5.bulk.discountConfirm"] });
+    await waitFor(() => expect(again).toBeEnabled());
+    fireEvent.click(again);
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    const sent = { p_item_ids: ["a", "b"], p_seen_cents: [2000, 2000], p_percent_off: 15 };
+    expect(st.rpcs).toEqual([["declutter_bulk_discount_once", sent], ["declutter_bulk_discount_once", sent]]);
+    expect(vi.mocked(toast)).toHaveBeenLastCalledWith("Done: 2 of 2.");
   });
 
   it("DEC-349 / DEC-352 / DEC-353 / DEC-356: every new line is in English and Spanish, with no em dash", () => {

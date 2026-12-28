@@ -134,7 +134,8 @@ describe("SELL-01: a sale is the seller's to-do only while the next step is thei
     "the Selling tab at %s: %i to hand over",
     async (key, n) => {
       const view = await stage(key, "seller");
-      expect(await screen.findAllByText(/Oak rocking chair \(sample\)/)).not.toHaveLength(0);
+      // The sold cards are their own chunk: the first case loads it, which takes over a second on a busy machine.
+      expect(await screen.findAllByText(/Oak rocking chair \(sample\)/, {}, { timeout: 15_000 })).not.toHaveLength(0);
       await new Promise((r) => setTimeout(r, 80));
       const todo = view.querySelector('[data-selling-todo="handover"]');
       if (n) await waitFor(() => expect(view.querySelector('[data-selling-todo="handover"]')?.textContent).toContain("Hand over 1 item"));

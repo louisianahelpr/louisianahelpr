@@ -7,7 +7,7 @@
  * 2026-10-25, issue #3672) and sends exactly the raise the buyer typed.
  *
  * @mutate src/components/declutter/DeliveryRaisePanel.tsx |  const fee = valid ? raiseCardFeeCents(cents) : 0; |  const fee = 0;
- * @mutate src/components/declutter/DeliveryRaisePanel.tsx |  const valid = /^\d+$/.test(dollars) && cents >= RAISE_MIN_CENTS && cents <= s.room_cents; |  const valid = /^\d+$/.test(dollars);
+ * @mutate src/components/declutter/DeliveryRaisePanel.tsx |  const valid = whole !== "" && cents >= RAISE_MIN_CENTS && cents <= s.room_cents; |  const valid = whole !== "";
  * @mutate src/components/declutter/DeliveryRaisePanel.tsx |  if (!s \|\| (!s.can_raise && s.raises.length === 0)) return null; |  if (!s) return null;
  * @mutate src/components/declutter/DeliveryRaisePanel.tsx |       {checkoutPage.sheet} |       {null}
  * @mutate src/components/declutter/DeliveryRaisePanel.tsx | startDeliveryRaise(orderId, cents, asksForEmbeddedCheckout(embeddedOn)) | startDeliveryRaise(orderId, cents, false)

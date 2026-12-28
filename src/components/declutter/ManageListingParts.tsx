@@ -7,6 +7,8 @@
  *            lowest price is its price: it first asks for a lowest price under the price, then turns drops on.
  *   DEC-350: the start "free after N days" counts from, with days paused left out (as declutter_auto_free_due does).
  */
+import { cleanAmount } from "@/lib/moneyInput";
+import { BumpKeepsRunning } from "./BumpRow";
 import { useState, type ReactNode } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -37,11 +39,12 @@ export function PutBackOnSale({ onClick, pending }: { onClick: () => void; pendi
 }
 
 /** DEC-379: the same ask as the bulk bar's Pause. */
-export function PauseConfirm({ open, pending, onConfirm, onClose }: { open: boolean; pending: boolean; onConfirm: () => void; onClose: () => void }) {
+export function PauseConfirm({ itemId, open, pending, onConfirm, onClose }: { itemId: string; open: boolean; pending: boolean; onConfirm: () => void; onClose: () => void }) {
   return (
     <ConfirmSheet open={open} title={t("lp.m.pauseTitle")} confirmLabel={t("lp.m.pauseGo")} pending={pending}
       onConfirm={onConfirm} onClose={onClose} plain pair testId="manage-pause">
       {t("lp.m.pauseWords")}
+      <BumpKeepsRunning itemId={itemId} enabled={open} />
     </ConfirmSheet>
   );
 }
@@ -95,7 +98,7 @@ function FloorAsk({ priceCents, prefill, pending, onCancel, onSave }: {
       <label htmlFor="manage-drop-floor" className="block text-ds-13 text-foreground">{t("lp.m.floorAsk", { price: formatPrice(priceCents) })}</label>
       <div className="relative">
         <span className="pointer-events-none absolute left-4 top-1/2 z-[1] -translate-y-1/2 text-ds-15 font-semibold text-[hsl(var(--burnt-sienna))]" aria-hidden>$</span>
-        <Input look="card" id="manage-drop-floor" inputMode="decimal" value={floor} onChange={(e) => setFloor(e.target.value.replace(/[^0-9.]/g, ""))}
+        <Input look="card" id="manage-drop-floor" inputMode="decimal" value={floor} onChange={(e) => setFloor(cleanAmount(e.target.value))}
           className="pl-8 font-semibold text-[hsl(var(--burnt-sienna))]" />
       </div>
       {!ok && floor !== "" && <p role="alert" className="text-ds-13 text-[hsl(var(--alert,4_71%_41%))]">{t("lp.m.pFloor")}</p>}

@@ -46,7 +46,9 @@ function checkNote(): string {
   // A plain literal, or format('...', title, flag): fill each %s in order so a flag in the note would show.
   const lit = /'((?:[^']|'')*)'/.exec(expr)![1].replace(/''/g, "'");
   const args = [TITLE, FLAG];
-  return lit.replace(/%s/g, () => args.shift() ?? "");
+  // DBU-15: the money sentence is added for a paid sale only (a free item or a trade holds no money).
+  const paidTail = /CASE WHEN o\.paid_with = 'free' THEN '' ELSE '((?:[^']|'')*)' END/.exec(expr)?.[1].replace(/''/g, "'") ?? "";
+  return lit.replace(/%s/g, () => args.shift() ?? "") + paidTail;
 }
 
 function sides(side: "buyer" | "seller", note: string) {

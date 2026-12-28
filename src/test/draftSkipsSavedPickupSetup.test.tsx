@@ -23,6 +23,7 @@ const state = vi.hoisted(() => ({
   needs: { pickup: false, times: false, defaults: false } as { pickup: boolean; times: boolean; defaults: boolean } | null,
   address: "12 Oak St, Lafayette, LA",
   saveDetails: null as null | ReturnType<typeof vi.fn>,
+  saveForLater: null as null | ReturnType<typeof vi.fn>,
 }));
 
 vi.mock("@/components/declutter/useSellFlowState", () => ({
@@ -36,7 +37,7 @@ vi.mock("@/components/declutter/useSellFlowState", () => ({
     isGuest: false, newListing: false, underageBlocked: false, categoryKnown: true, conditionKnown: true, sizePicked: true, sizeKnown: true,
     setCategoryPicked: vi.fn(), setConditionPicked: vi.fn(), setSizePicked: vi.fn(), failedHeld: 0, photoFailure: null, freeChoice: null, answer: null,
     keptWork: { restored: false, nothingKept: false, note: null, finish: vi.fn(), saveNow: vi.fn() }, reorderUploaded: vi.fn(),
-    saveDetails: state.saveDetails, onPublish: vi.fn(), publishing: false, setWindows: vi.fn(), tax: { askBox: false },
+    saveDetails: state.saveDetails, saveForLater: state.saveForLater, draftUnsaved: false, onPublish: vi.fn(), publishing: false, setWindows: vi.fn(), tax: { askBox: false },
   }),
 }));
 vi.mock("@/components/declutter/FirstSalePickup", () => ({
@@ -72,6 +73,7 @@ describe("a saved draft opens on the one sell screen (FTU-0855) and does not re-
     state.needs = { pickup: false, times: false, defaults: false };
     state.address = "12 Oak St, Lafayette, LA";
     state.saveDetails = vi.fn(async () => "draft-1");
+    state.saveForLater = vi.fn(async () => true);
   });
 
   it("is the one screen, filled in: the summary rows, Post it, Save and finish later; no steps", async () => {
@@ -85,7 +87,9 @@ describe("a saved draft opens on the one sell screen (FTU-0855) and does not re-
     expect(screen.queryByRole("button", { name: /^(Continue|Save and continue)$/ })).toBeNull();
     fireEvent.click(document.querySelector("[data-sell-save-draft]")!);
     await flush();
-    expect(state.saveDetails).toHaveBeenCalledTimes(1);
+    // DSE-08: it saves what is there, never the strict save that refuses a half-filled draft.
+    expect(state.saveForLater).toHaveBeenCalledTimes(1);
+    expect(state.saveDetails).not.toHaveBeenCalled();
   });
 
   it("setup saved: how buyers get it is one line, and its Edit opens the fields", async () => {

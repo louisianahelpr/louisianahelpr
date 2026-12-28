@@ -78,7 +78,7 @@ describe("FTUD-129: the keep-up off line matches what happens", () => {
 
 describe("FTUD-122: take down vs pause is spelled out", () => {
   it("rows say photos are deleted; take down offers Pause instead; the toast says new photos", () => {
-    expect(enListingParts["lp.m.takeDownBody"]).toMatch(/Photos deleted, can't be undone/);
+    expect(enListingParts["lp.m.takeDownBody"]).toMatch(/Its photos are deleted\. You can list it again with new ones/);
     expect(enListingParts["lp.m.soldBody"]).toMatch(/can't be put back on sale/);
     // Owner 12-10 (api.ts markSoldElsewhere): a sold-elsewhere listing's photos STAY (the profile's Sold grid shows them).
     for (const k of ["lp.m.soldBody", "lp.m.soldWords"] as const) {
@@ -97,7 +97,7 @@ describe("FTUD-121: a sale waiting on the buyer needs nothing from the seller", 
   it("the line leads with 'by itself', the sheet names the cost, and Cancel is a quiet link for paid sales", () => {
     expect(enDeclSell["dsl.sw.paid.line"]).toMatch(/goes back on sale by itself/);
     expect(esDeclSell["dsl.sw.paid.line"]).toMatch(/vuelve a la venta solo/);
-    expect(enDeclSell["dsl.sw.paid.body"]).toMatch(/photos are deleted/);
+    expect(enDeclSell["dsl.sw.paid.body"]).toMatch(/you can list it again from History/); // DSE-13: its photos stay
     const src = code("src/components/declutter/DeclutterSalesWaiting.tsx");
     expect(src).toMatch(/kind === "paid" \? \(\s*<InlineTextButton[^>]*data-waiting-cancel-quiet/);
   });

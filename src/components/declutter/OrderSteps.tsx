@@ -48,8 +48,10 @@ export type OrderFacts = {
   needsTime?: boolean;
   /** AUD31-3, seller delivery: the other side asked to move the time, and only this viewer can accept it. */
   moveAsked?: boolean;
-  /** AUD31-2, seller delivery: the booked time is over and it is not marked delivered (the booking's not_delivered_from). */
+  /** AUD31-2, seller delivery: the booked time is over and it is not marked delivered (the booking's not_delivered_from).
+   *  DBU-02, porch: the pickup window ended and there is no porch photo; `lateAt` is when it ended. */
   late?: boolean;
+  lateAt?: string | null;
   /** The order is handed over (final). */
   done: boolean;
   cancelled?: boolean;
@@ -138,7 +140,8 @@ export function orderWaitsOnYou(f: OrderFacts): boolean {
   switch (f.handover) {
     case "porch":
       // The buyer picks the day, then picks it up once it is out; the seller puts it out on that day.
-      return buyer ? !f.booked || (!!f.out && !f.pickedUp) : f.booked && !f.out;
+      // DBU-02: the window over with no photo is the buyer's move too ("It wasn't put out").
+      return buyer ? !f.booked || ((!!f.out || !!f.late) && !f.pickedUp) : f.booked && !f.out;
     case "pickup_home":
     case "meetup":
       // BUY-7: at the handover time "I got it" is the buyer's move, on the card, not under Details.

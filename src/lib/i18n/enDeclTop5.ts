@@ -153,7 +153,7 @@ export const enDeclTop5 = {
   "dt5.away.pickRange": "Pick a day from tomorrow up to 90 days out.",
   "dt5.away.back": "I'm back",
   "dt5.away.sheetTitle": "Pause your listings until",
-  "dt5.away.sheetBody": "Every listing for sale pauses now and open offers close. Your page says when you're back. On that day your listings go back up by themselves.",
+  "dt5.away.sheetBody": "Every listing for sale pauses now and open offers close. Your page says when you're back. On that day your listings go back up by themselves. A bumped listing's time keeps running while you're away.",
   "dt5.away.days": "{n} days",
   "dt5.away.week1": "1 week",
   "dt5.away.weeks": "{n} weeks",

@@ -6,7 +6,7 @@
  * @mutate src/components/declutter/useExactAddressPoint.ts |       if (metresBetween(here, inexact.near) > SHARED_LOCATION_MAX_METRES) { |       if (false) {
  * @mutate src/components/declutter/useExactAddressPoint.ts |       throw refused("address_not_exact"); |       return { lat: found.lat, lng: found.lng, address };
  * @mutate src/components/declutter/useExactAddressPoint.ts |     throw found.status === "unavailable" ? new Error("address_lookup_unavailable") : refused(notFoundCode); |     throw refused(notFoundCode);
- * @mutate src/components/declutter/useSellFlowState.ts |       const c = await place.locate(form.pickupAddress, { forPickup: true }); |       const c = { lat: 0, lng: 0 };
+ * @mutate src/components/declutter/useSellFlowState.ts |       const c = await place.locate(from.pickupAddress, { forPickup: true }); |       const c = { lat: 0, lng: 0 };
  * @mutate src/components/declutter/DeclutterBunchView.tsx |       const c = await place.locate(pickupAddress, { forPickup: true });\n      // Only a change is saved |       const c = { lat: 0, lng: 0 };\n      // Only a change is saved
  * @mutate src/components/declutter/DeclutterRefundReturn.tsx |       const g = await place.locate(address, { allowApproximate: true }); |       const g = await place.locate(address);
  * @mutate src/components/declutter/useExactAddressPoint.ts |     if (found.status === "approximate" && opts?.allowApproximate) return { lat: found.lat, lng: found.lng, address, approximate: true }; |     if (found.status === "approximate") return { lat: found.lat, lng: found.lng, address, approximate: true };
@@ -159,7 +159,7 @@ describe("the four callers share it", () => {
   it("the one-item listing's save sends the looked-up point, not a placeholder", () => {
     // Vacuity (l102 --only): replacing the lookup with { lat: 0, lng: 0 } stayed green; the import check alone cannot see it.
     const src = blankComments(readFileSync("src/components/declutter/useSellFlowState.ts", "utf8"));
-    const at = src.indexOf("const c = await place.locate(form.pickupAddress, { forPickup: true });");
+    const at = src.indexOf("const c = await place.locate(from.pickupAddress, { forPickup: true });");
     expect(at).toBeGreaterThan(-1);
     const fields = src.slice(at, src.indexOf("};", at));
     expect(fields).toContain("pickupLat: c.lat");

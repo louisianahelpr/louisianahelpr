@@ -404,7 +404,7 @@ export const esDeclutter: Record<keyof typeof enDeclutter | keyof typeof enSecti
   "dsl.row.listed1": "Publicado hace 1 día",
   "dsl.row.listedN": "Publicado hace {n} días",
   "dsl.hist.soldElsewhere": "Vendido en otro lugar.",
-  "dsl.hist.takenDown": "Retirado. Los compradores no lo ven y sus fotos se borraron.",
+  "dsl.hist.takenDown": "Retirado. Los compradores no lo ven.",
   "dsl.hist.relisted": "Volvió a sus anuncios. Agregue fotos y publíquelo de nuevo.",
   "dsl.hist.relisting": "Publicando de nuevo…",
   "dsl.hist.relist": "Publicar de nuevo con fotos nuevas",

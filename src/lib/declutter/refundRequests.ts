@@ -8,6 +8,7 @@
  * 'declutter_refund_requests' (each RPC starts with require_feature). A refusal carries its plain words
  * (RPC_ERROR_COPY) as `userMessage`; screens show declutterErrorMessage(err).
  */
+import { typedCents } from "@/lib/moneyInput";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { rpcErrorMessage } from "@/lib/lifecycleErrors";
@@ -41,6 +42,12 @@ interface RefundRequest {
   created_at: string;
   /** D2-5 (20261029224147): the request ended with Louisiana Helpr's decision, not the seller's answer. Absent before that migration. */
   admin_decided?: boolean;
+  /** DBU-10 (20261228061409): what the buyer gets once the item is back, and whether it leaves the service fee out (our
+   *  decision went against the buyer). Absent before that migration. */
+  return_refund_cents?: number | null;
+  return_keeps_fee?: boolean;
+  /** And whether a delivery or postage already used is left out too. */
+  return_keeps_delivery?: boolean;
   /** D2-3 (20261029225634): the buyer's photos (declutter-handover paths, up to 3). Absent before that migration. */
   photo_paths?: string[];
   /** Declutter returns: how the item comes back (refundReturns.ts). Null for a request agreed without a way. */
@@ -263,8 +270,5 @@ export function refundDollars(cents: number): string {
 
 /** The seller's offer box takes dollars ("12" or "12.50"); null when it isn't a positive amount in cents. */
 export function offerCentsFromInput(text: string): number | null {
-  const t = text.trim().replace(/^\$/, "");
-  if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
-  const cents = Math.round(Number(t) * 100);
-  return cents > 0 ? cents : null;
+  return typedCents(text) || null;
 }

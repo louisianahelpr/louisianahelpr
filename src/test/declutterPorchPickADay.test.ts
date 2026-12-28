@@ -11,9 +11,9 @@ import { join, resolve } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "./helpers/blankNonCode";
 
-// @mutate supabase/migrations/20261215210440_dec175_buyer_answers_seller_no_show.sql | AND b.slot_start IS NOT NULL AND public.declutter_pickup_anchor(b.slot_start, b.pickup_day) + interval '24 hours' <= now() | AND b.slot_start IS NOT NULL AND b.slot_start + interval '24 hours' <= now()
-// @mutate supabase/migrations/20261215210440_dec175_buyer_answers_seller_no_show.sql |                        AND public.declutter_pickup_anchor(b.slot_start, b.pickup_day) + interval '24 hours' <= now()) |                        AND b.slot_start + interval '24 hours' <= now())
-// @mutate supabase/migrations/20261215210440_dec175_buyer_answers_seller_no_show.sql |   v_from := CASE WHEN b.pickup_day IS NOT NULL THEN public.declutter_pickup_anchor(b.slot_start, b.pickup_day) |   v_from := CASE WHEN false THEN public.declutter_pickup_anchor(b.slot_start, b.pickup_day)
+// @mutate supabase/migrations/20261228061203_dbu09_porch_reminders_say_a_step_that_works.sql | AND b.slot_start IS NOT NULL AND public.declutter_pickup_anchor(b.slot_start, b.pickup_day) + interval '24 hours' <= now() | AND b.slot_start IS NOT NULL AND b.slot_start + interval '24 hours' <= now()
+// @mutate supabase/migrations/20261228061203_dbu09_porch_reminders_say_a_step_that_works.sql |                        AND public.declutter_pickup_anchor(b.slot_start, b.pickup_day) + interval '24 hours' <= now()) |                        AND b.slot_start + interval '24 hours' <= now())
+// @mutate supabase/migrations/20261228061307_dbu_porch_pickup_one_table_of_states.sql |   v_from := CASE WHEN b.pickup_day IS NOT NULL THEN public.declutter_pickup_anchor(b.slot_start, b.pickup_day) |   v_from := CASE WHEN false THEN public.declutter_pickup_anchor(b.slot_start, b.pickup_day)
 // @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql |     VALUES (o.id, o.buyer_id, o.seller_id, v_start, v_start + interval '30 minutes', 'all_day', p_day, v_start); |     VALUES (o.id, o.buyer_id, o.seller_id, v_start, v_start + interval '30 minutes', 'all_day', p_day, NULL);
 // @mutate supabase/migrations/20261028225038_declutter_porch_pick_a_day.sql | REVOKE ALL ON FUNCTION public.declutter_book_porch_day(uuid, date) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.declutter_book_porch_day(uuid, date) FROM PUBLIC;
 // @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql |   IF o.handover <> 'porch' THEN |   IF false THEN
@@ -42,7 +42,8 @@ describe("Declutter porch pickup is a DAY (owner 2026-10-28)", () => {
 
   it("the buyer's no-show report on a porch day opens when the day is over, never 15 minutes after 00:00", () => {
     const noShow = body("declutter_report_no_show");
-    expect(noShow).toMatch(/v_from := CASE WHEN b\.pickup_day IS NOT NULL THEN public\.declutter_pickup_anchor\(b\.slot_start, b\.pickup_day\)\s+ELSE b\.slot_start \+ interval '15 minutes' END;/);
+    // DBU-03 (20261228061307): a porch buyer with a booked window waits for its end, between these two branches.
+    expect(noShow).toMatch(/v_from := CASE WHEN b\.pickup_day IS NOT NULL THEN public\.declutter_pickup_anchor\(b\.slot_start, b\.pickup_day\)\s+WHEN o\.handover = 'porch' AND v_side = 'buyer' THEN GREATEST\([^\n]+o\.pickup_slot_end[^\n]+\n\s+ELSE b\.slot_start \+ interval '15 minutes' END;/);
   });
 
   it("booking a day: porch only, one of the seller's days, out all day, marked reminded, never once it is out", () => {

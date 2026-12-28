@@ -4,6 +4,7 @@
  * before anything goes to the poster (it used to be sent by itself at the lower of the two prices, even under the
  * seller's own lowest price). The server checks every rule again (declutter_wanted_reply).
  */
+import { cleanAmount } from "@/lib/moneyInput";
 import { useState } from "react";
 import { formatPrice } from "@/lib/declutter/formatPrice";
 import { dollarsToCents } from "@/lib/declutter/money";
@@ -59,7 +60,7 @@ export function WantedAnswerConfirm({ answer, offer, sending, onSend, onSkip }: 
       <label htmlFor="sell-wanted-answer-price" className="mt-3 block text-ds-15 font-semibold">{t("sf.wa.price")}</label>
       <span className="mt-1 flex h-12 items-center gap-1 rounded-2xl border border-input bg-background px-4 focus-within:ring-2 focus-within:ring-ring">
         <span aria-hidden className="font-semibold tabular-nums text-[hsl(var(--sienna-ink))]">$</span>
-        <Input look="bare" id="sell-wanted-answer-price" inputMode="decimal" value={shown} onChange={(e) => setPrice(e.target.value.replace(/[^0-9.]/g, ""))}
+        <Input look="bare" id="sell-wanted-answer-price" inputMode="decimal" value={shown} onChange={(e) => setPrice(cleanAmount(e.target.value))}
           className="font-semibold tabular-nums text-[hsl(var(--sienna-ink))] outline-none focus-visible:ring-0" />
       </span>
       {offer && (

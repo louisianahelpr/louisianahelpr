@@ -11,26 +11,26 @@
  * DEC-159's booked notice names the door place (declutterBookedNoticeNamesDoorPlace); DEC-158 / FTU-1144's seller line.
  * Here: the live (newest) bodies keep those lines, and the screens say and show what the server now does.
  *
- * @mutate supabase/migrations/20261215210440_dec175_buyer_answers_seller_no_show.sql |     IF h.set_out_at IS NULL THEN\n      RAISE EXCEPTION 'porch_photo_first' |     IF false THEN\n      RAISE EXCEPTION 'porch_photo_first'
- * @mutate supabase/migrations/20261215210440_dec175_buyer_answers_seller_no_show.sql |              set_out_at = NULL, set_out_photo_path = NULL, set_out_note = NULL, set_out_distance_m = NULL |              set_out_note = NULL
+ * @mutate supabase/migrations/20261228061307_dbu_porch_pickup_one_table_of_states.sql |     IF h.set_out_at IS NULL THEN\n      RAISE EXCEPTION 'porch_photo_first' |     IF false THEN\n      RAISE EXCEPTION 'porch_photo_first'
+ * @mutate supabase/migrations/20261228061307_dbu_porch_pickup_one_table_of_states.sql |              set_out_at = NULL, set_out_photo_path = NULL, set_out_note = NULL, set_out_distance_m = NULL\n       WHERE order_id = o.id; |              set_out_note = NULL\n       WHERE order_id = o.id;
  * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql |                               OR h.missed_set_out_photo_path = p_name)) | ))
  * @mutate supabase/migrations/20261211212901_declutter_shipping_live_labels.sql |     IF p_reason = 'buyer_no_show' AND o.buyer_id IS NOT NULL\n | IF false\n
  * @mutate supabase/migrations/20261203175522_declutter_porch_no_show_and_free_pause.sql | DROP TRIGGER IF EXISTS trg_declutter_orders_free_pause_on_no_show ON public.declutter_orders; |
- * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql |              ELSE format('The buyer comes for %s at %s %s, at %s. Have it ready at the door.', v_what, v_at, v_day, v_place) END, |              ELSE format('The buyer comes for %s at %s %s. Have it ready at the door.', v_what, v_at, v_day) END,
- * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql |        AND public.declutter_pickup_anchor(b.slot_start, b.pickup_day) + interval '72 hours' <= now() |        AND false
- * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql |        AND o.is_seed IS NOT TRUE\n |
- * @mutate supabase/migrations/20261215210440_dec175_buyer_answers_seller_no_show.sql |         IF public.declutter_order_had_open_slot(o.id) THEN |         IF true THEN
+ * @mutate supabase/migrations/20261228061307_dbu_porch_pickup_one_table_of_states.sql |              ELSE format('The buyer comes for %s at %s %s, at %s. Have it ready at the door.', v_what, v_at, v_day, v_place) END, |              ELSE format('The buyer comes for %s at %s %s. Have it ready at the door.', v_what, v_at, v_day) END,
+ * @mutate supabase/migrations/20261228061307_dbu_porch_pickup_one_table_of_states.sql |        AND public.declutter_pickup_anchor(b.slot_start, b.pickup_day) + interval '72 hours' <= now() |        AND false
+ * @mutate supabase/migrations/20261228061307_dbu_porch_pickup_one_table_of_states.sql |        AND o.is_seed IS NOT TRUE\n |
+ * @mutate supabase/migrations/20261228061203_dbu09_porch_reminders_say_a_step_that_works.sql |         IF public.declutter_order_had_open_slot(o.id) THEN |         IF true THEN
  * @mutate supabase/migrations/20261203222802_declutter_open_slot_counts_times_from_their_save.sql |        AND (v_live_from IS NULL OR s.t >= v_live_from)); |        );
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   if (order.side === "seller" && order.handover === "porch" && !handover.data?.set_out_at) { |   if (false) {
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | noTimes={order.side === "buyer" ? | noTimes={order.handover === "porch" && order.side === "buyer" ?
  * @mutate src/components/declutter/DeclutterPickupWindows.tsx |       : noTimes ? t("dbuy.time.noneOpen")\n | \n
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {order.handover === "pickup_home" && order.side === "seller" && <OrderPorchPlace | {false && <OrderPorchPlace
  * @mutate src/components/declutter/DeclutterPorchPlaces.tsx |       {door ? t("ppk.doorPlace") : t("ppk.orderPlace")} |       {t("ppk.orderPlace")}
- * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql |       PERFORM public.declutter_notice_ref(q.id);\n |
- * @mutate supabase/migrations/20261211170000_declutter_no_helpr_becomes_a_meetup.sql |         '/admin?view=declutter&order=' \|\| q.id::text); |         '/admin');
+ * @mutate supabase/migrations/20261228061307_dbu_porch_pickup_one_table_of_states.sql |       PERFORM public.declutter_notice_ref(q.id);\n |
+ * @mutate supabase/migrations/20261228061307_dbu_porch_pickup_one_table_of_states.sql |         '/admin?view=declutter&order=' \|\| q.id::text); |         '/admin');
  * @mutate supabase/migrations/20261203201745_declutter_quiet_porch_alert_names_the_order.sql |        AND h.seller_confirmed_at IS NULL AND h.no_show_reported_at IS NULL |        AND h.no_show_reported_at IS NULL
  * @mutate supabase/migrations/20261213073124_dec604_admin_open_problems_one_read.sql |            h.missed_set_out_photo_path,\n |            NULL::text,\n
- * @mutate supabase/migrations/20261207174354_declutter_booked_notice_names_the_item.sql |            CASE WHEN v_place IS NULL THEN '' ELSE ', at ' \|\| v_place END, |            '',
+ * @mutate supabase/migrations/20261228061307_dbu_porch_pickup_one_table_of_states.sql |            CASE WHEN v_place IS NULL THEN '' ELSE ', at ' \|\| v_place END, |            '',
  * @mutate src/components/admin/settings/DeclutterProblemCase.tsx |   if (d.missed_set_out_photo_path) { |   if (false) {
  * @mutate src/components/declutter/DeclutterBookingPanel.tsx | return frozen ? null : <SellerNoOpenTimes orderId={order.orderId} porch={porch} />; | return null;
  * @mutate src/components/admin/settings/DeclutterWaitingOrdersCard.tsx | linked={o.order_id === linked} | linked={false}

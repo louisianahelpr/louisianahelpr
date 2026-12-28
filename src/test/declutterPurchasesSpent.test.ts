@@ -9,8 +9,8 @@
  * MOQ-11 (audit 12-27): both screens also list listing bumps, raises on a delivery and delivery tips, and take the gift
  * card's part off an order (my_card_extras; proof in src/test/pglite/moneyDeep1227.pglite.mjs).
  * @mutate src/lib/declutter/purchaseSpend.ts | purchaseRows(orders, titles, paid, back, extras.gifts), | purchaseRows(orders, titles, paid),
- * @mutate src/lib/declutter/purchaseSpend.ts | cents: refunded ? 0 : net.cents, | cents: refunded ? 0 : paid?.get(o.id) ?? o.total_cents,
- * @mutate src/pages/profile/Receipts.tsx |         cents: o.status === "refunded" ? null : netOfRefund(cardPart.charged, cardPart.refunded).cents, |         cents: o.status === "refunded" ? null : charged,
+ * @mutate src/lib/declutter/purchaseSpend.ts | cents: gone ? 0 : net.cents, | cents: gone ? 0 : paid?.get(o.id) ?? o.total_cents,
+ * @mutate src/pages/profile/Receipts.tsx |         cents: gone ? null : netOfRefund(cardPart.charged, cardPart.refunded).cents, |         cents: gone ? null : charged,
  * @mutate src/pages/profile/Receipts.tsx | paid.data ?? null, back.data ?? null, extras.data?.gifts)); | paid.data ?? null));
  * @mutate src/pages/profile/Receipts.tsx |   receipts.push(...extraReceipts(extraPurchases(extras.data?.rows ?? []))); |
  * @mutate src/lib/declutter/cardExtras.ts | Math.max(0, charged - gift.giftCents) | charged
@@ -86,6 +86,48 @@ describe("A3-112: Spent purchases follow Receipts' paid-order rule", () => {
       ["Delivery tip for a Declutter item", 340, "", "tip"],
     ]);
     expect(extras[1].to).toBe("/declutter?tab=buying&order=o9");
+  });
+
+  // DBU-14: part of a cancelled purchase was kept (a missed pickup keeps the service fee), and Spent said "Refunded $0.00".
+  // @mutate src/lib/declutter/purchaseSpend.ts | const gone = refunded && !keptOnCard(part, back); | const gone = refunded;
+  // @mutate src/pages/profile/Receipts.tsx | const gone = o.status === "refunded" && !keptOnCard(cardPart, refundedBack?.get(o.id)); | const gone = o.status === "refunded";
+  // @mutate src/lib/declutter/refundedCents.ts | !!refunded && refunded > 0 && refunded < charged; | false;
+  it("DBU-14: a refunded order that kept something shows what was kept, the same on both screens", () => {
+    const back = new Map([["c", 822]]);
+    expect(purchaseRows(orders, titles, paid, back).find((r) => r.id === "c")).toMatchObject({ cents: 78, refunded: true, note: " · $8.22 refunded" });
+    expect(orderReceipts(orders, titles, paid, back).find((r) => r.key === "order-c")).toMatchObject({ cents: 78, note: " · $8.22 refunded" });
+    // The refund is not back yet: no figure is made up.
+    expect(purchaseRows(orders, titles, paid, new Map()).find((r) => r.id === "c")).toMatchObject({ cents: 0, note: " · Refunded" });
+  });
+
+  // The $9 refunded order, part of it a gift card. What is kept comes out of the card part first (declutter_record_refund).
+  // @mutate src/lib/declutter/cardExtras.ts | partlyKept(part.charged, part.refunded) \|\| (part.charged > 0 && part.refunded === 0 && (back ?? 0) > 0); | partlyKept(part.charged, part.refunded);
+  // @mutate src/lib/declutter/cardExtras.ts | partlyKept(part.charged, part.refunded) \|\| (part.charged > 0 && part.refunded === 0 && (back ?? 0) > 0); | (back ?? 0) > 0;
+  // @mutate src/lib/declutter/cardExtras.ts | part.refunded === 0 && (back ?? 0) > 0); | part.refunded === 0);
+  it.each([
+    ["$6 gift and $3 card, $0.78 kept: the card is out $0.78", 600, 600, 822, 78, " · $2.22 refunded"],
+    ["$8.50 gift and $0.50 card, $0.78 kept: the card is out its whole $0.50, though none of the refund went to it", 850, 822, 822, 50, ""],
+    ["all gift card: the card paid nothing, so there is no figure", 900, 822, 822, null, " · Refunded"],
+    ["$6 gift and $3 card, all of it back", 600, 600, 900, null, " · Refunded"],
+    ["$6 gift and $3 card, the gift is back and the refund is still on its way", 600, 600, 0, null, " · Refunded"],
+  ])("DBU-14 with a gift card: %s", (_what, giftCents, giftBackCents, backCents, cents, note) => {
+    const gifts = new Map([["c", { giftCents, giftBackCents }]]);
+    const back = new Map([["c", backCents]]);
+    expect(purchaseRows(orders, titles, paid, back, gifts).find((r) => r.id === "c")).toMatchObject({ cents: cents ?? 0, refunded: true, note });
+    const receipt = orderReceipts(orders, titles, paid, back, gifts).find((r) => r.key === "order-c")!;
+    expect(receipt).toMatchObject({ cents, note, amountCaption: cents === null ? undefined : "On your card" });
+    if (cents !== null) expect(receipt.chargedCents! - giftCents - receipt.refundedCents!).toBe(cents);
+  });
+
+  // DBU-08: the names come from the order's own lines on both screens, never the cart read that stops at 30 days.
+  it("DBU-08: Receipts names an old purchase as Spent does", async () => {
+    const { readFileSync } = await import("node:fs");
+    const { blankComments } = await import("@/test/helpers/blankNonCode");
+    const rec = blankComments(readFileSync("src/pages/profile/Receipts.tsx", "utf8"));
+    expect(rec).toContain("fetchPurchaseTitles(uid!, paidIds)");
+    expect(rec).toContain("orderReceipts(orders.data ?? [], titles.data,");
+    expect(rec).not.toContain("fetchMyCart");
+    expect(blankComments(readFileSync("src/lib/declutter/purchaseSpend.ts", "utf8"))).toContain("const titles = await fetchPurchaseTitles(userId, ids);");
   });
 
   it("the Spent read fetches what came back and both screens pass it on", async () => {

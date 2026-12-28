@@ -14,10 +14,11 @@ import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { photoPublicUrl, type DeclutterPhoto } from "@/lib/declutter/api";
 import { DECLUTTER_MAX_PHOTOS, DECLUTTER_MIN_PHOTOS } from "@/lib/declutter/photoRules";
 import { CARD_PHOTO_SMALL_PX, squarePhotoUrl } from "@/lib/declutter/photoSizes";
+import { toast } from "sonner";
 import { FallbackImg } from "./FallbackImg";
 import { useHeldPhotoReorder } from "./heldPhotoReorder";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
-import { t, useLanguage } from "@/lib/i18n/language";
+import { t, t as tr, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enSellForm";
 
 export const MAX_PHOTOS = DECLUTTER_MAX_PHOTOS;
@@ -52,6 +53,7 @@ export function SellPhotos({
   heldFailed = false,
   refusedNote = null,
   onMakeCover,
+  coverHeld = -1,
   onReorderHeld,
   onReorderUploaded,
   coverUndo = null,
@@ -62,7 +64,8 @@ export function SellPhotos({
   uploaded: DeclutterPhoto[];
   /** Photos chosen before the first save: on the device only. */
   held: File[];
-  onFiles: (files: FileList | null) => void;
+  /** The photos just picked that fit (up to 12 in all), as a plain list: the box is emptied right after, and its own list with it. */
+  onFiles: (files: File[]) => void;
   onRemoveUploaded: (photoId: string) => void;
   onRemoveHeld: (index: number) => void;
   uploading: number;
@@ -72,6 +75,8 @@ export function SellPhotos({
   refusedNote?: string | null;
   /** A held photo becomes the cover. */
   onMakeCover?: (index: number) => void;
+  /** DSE-09: the held photo picked as the cover of a listing that has saved photos already (it goes first on Save). */
+  coverHeld?: number;
   /** POST-S9: a held photo dragged onto another's place (heldPhotoReorder.ts). */
   onReorderHeld?: (from: number, to: number) => void;
   /** DEC-330: an uploaded photo moved (dragged, or made the cover = moved to 0); saved on the item at once. */
@@ -107,7 +112,14 @@ export function SellPhotos({
   );
   return (
     <div className="space-y-3" aria-label={t("sf.ph.group")} role="group">
-      <HiddenFileInput id="sell-files" accept="image/*" multiple onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
+      <HiddenFileInput id="sell-files" accept="image/*" multiple onChange={(e) => {
+        // DSE-01: read before the box is emptied. A caller that read the box's own list later got nothing, with no word.
+        const picked = Array.from(e.target.files ?? []);
+        e.target.value = "";
+        const fits = picked.slice(0, Math.max(0, MAX_PHOTOS - count - uploading));
+        if (fits.length < picked.length) toast.error(tr("sf.t.photosLeftOut", { n: picked.length - fits.length }));
+        if (fits.length > 0) onFiles(fits);
+      }} />
       <ul className="grid grid-cols-3 sm:grid-cols-4 gap-2.5" data-sell-photos="">
         {uploaded.map((p, i) => (
           <li key={p.id} className="relative" data-uploaded-index={i}
@@ -118,9 +130,9 @@ export function SellPhotos({
             {/* The 340 square (a 3-column tile is ~105 CSS px at 375), the original only if that fails (Q2707 raw tiles:
                 407,886-573,453 B raw, 17,128-28,794 B as the square, live seller photos 2026-11-05). */}
             <FallbackImg src={squarePhotoUrl(photoPublicUrl(p.storage_path), CARD_PHOTO_SMALL_PX) ?? photoPublicUrl(p.storage_path)} retrySrc={photoPublicUrl(p.storage_path)} decoding="async" draggable={false} alt={t("sf.ph.photo", { n: i + 1 })} className="aspect-square w-full select-none object-cover rounded-2xl bg-photo-empty [-webkit-touch-callout:none]" />
-            {i === 0 && <CoverChip />}
+            {i === 0 && coverHeld < 0 && <CoverChip />}
             <RemoveButton label={t("sf.ph.remove", { n: i + 1 })} onClick={() => onRemoveUploaded(p.id)} />
-            {onReorderUploaded && i > 0 && (
+            {onReorderUploaded && (i > 0 || coverHeld >= 0) && (
               <Button type="button" variant="ghost" size="iconCompact" data-make-cover="" data-uploaded-cover="" onClick={() => onReorderUploaded(i, 0)} aria-label={t("sf.ph.makeCoverAria", { n: i + 1 })} className="absolute top-0 left-0 [&_svg]:size-4" title={t("sf.ph.makeCover")}>
                 <span className="w-7 h-7 rounded-full bg-background/90 text-[hsl(var(--sage-ink))] shadow flex items-center justify-center" aria-hidden>
                   <Star className="w-4 h-4" />
@@ -147,10 +159,10 @@ export function SellPhotos({
               <span data-photo-failed="" className="pointer-events-none absolute bottom-1.5 left-1.5 rounded-full bg-background/95 px-2 py-0.5 text-ds-12 font-semibold text-destructive-ink">
                 {t("sf.ph.notUp")}
               </span>
-            ) : uploaded.length === 0 && i === 0 && <CoverChip />}
+            ) : (coverHeld >= 0 ? i === coverHeld : uploaded.length === 0 && i === 0) && <CoverChip />}
             <RemoveButton label={t("sf.ph.remove", { n: uploaded.length + i + 1 })} onClick={() => onRemoveHeld(i)} />
             {/* FTU-1258: Make cover is a star in the tile's corner, like the X, not a 44px row under every photo. */}
-            {onMakeCover && !heldFailed && uploaded.length + i > 0 && (
+            {onMakeCover && !heldFailed && uploaded.length + i > 0 && i !== coverHeld && (
               <Button type="button" variant="ghost" size="iconCompact" data-make-cover="" onClick={() => onMakeCover(i)} aria-label={t("sf.ph.makeCoverAria", { n: uploaded.length + i + 1 })} title={t("sf.ph.makeCover")} className="absolute top-0 left-0 [&_svg]:size-4">
                 <span className="w-7 h-7 rounded-full bg-background/90 text-[hsl(var(--sage-ink))] shadow flex items-center justify-center" aria-hidden>
                   <Star className="w-4 h-4" />

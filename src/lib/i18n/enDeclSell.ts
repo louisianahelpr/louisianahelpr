@@ -860,6 +860,9 @@ export const enDeclSell = {
   "dpr.photosErr": "We couldn't load the photos.",
   // DEC-171 (Q4-78 review): the seller's card after the booked porch day.
   "dsl.nx.dayPassed": "Your pickup day has passed.",
+  "dho.cantHandOver": "Can't hand it over? Message the buyer, then tell us so we can refund them.",
+  "dho.cantHandOverLink": "Contact Support",
+  "dho.cantHandOverSubject": "I can't hand over {item} (sale {id})",
   "dho.dayOverMove": "Pick another day with the buyer.",
   "dho.dayOverTalk": "Message the buyer to sort out what happens next.",
   // FTU-0850 (owner 2026-12-11): post from anywhere, confirm the spot before the first pickup.

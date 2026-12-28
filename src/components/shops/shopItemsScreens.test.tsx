@@ -40,7 +40,7 @@
  * @mutate src/components/shops/ShopItemEditor.tsx |   const cottageUnknown = d.kind === "home_food" && !cottage.data; |   const cottageUnknown = false;
  * @mutate src/components/shops/shopItemPublishBlockers.ts |   if (x.photos < 3) out.push( |   if (x.photos < 0) out.push(
  * @mutate src/components/shops/ShopItemEditor.tsx | After a rejection, new items are checked by an admin for 30 days. | New items may be checked.
- * @mutate src/components/shops/shopItemPublishBlockers.ts |   const price = x.price.replace(/[$,\s]/g, ""); |   const price = x.price.replace(/[$\s]/g, "");
+ * @mutate src/components/shops/shopItemPublishBlockers.ts |   const price = plainAmount(x.price) ?? ""; |   const price = x.price.replace(/[$\s]/g, "");
  * @mutate src/components/shops/ShopItemEditor.tsx |     if (field && document.getElementById(`item-${field}`)) {\n      setFieldError({ field, msg: shopsErrorMessage(err) }); |     if (false) {\n      setFieldError({ field, msg: shopsErrorMessage(err) });
  * @mutate src/components/shops/ShopItemEditor.tsx |     enabled: !!id && (status === "rejected" \|\| status === "draft" \|\| status === "pending_review"), |     enabled: !!id && status === "rejected",
  * @mutate src/components/shops/ShopItemEditor.tsx |     if (merged.kindChanged) setTicked([]); |     if (false) setTicked([]);

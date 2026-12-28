@@ -28,10 +28,11 @@ function howItComes(order: Pick<PaidOrder, "handover" | "side">): string {
     case "ship": return order.side === "buyer" ? t("dbuy.how.shippedToYou") : t("dbuy.how.youShip");
     case "porch": return t("ho.title.porch");
     case "delivery": return t("ho.title.delivery");
-    case "seller_delivery": return t("ho.title.seller_delivery");
+    // DSE-17: on their own sale card a seller read "Meet at the seller's home" and "Seller delivers".
+    case "seller_delivery": return t(order.side === "seller" ? "ho.title.sellerDeliversYou" : "ho.title.seller_delivery");
     // FTU-0829 / FTU-1170: the card names the way to get it exactly as checkout did (ho.title.*), one name per way.
     case "meetup": return t("ho.title.meetup");
-    default: return t("ho.title.pickup_home");
+    default: return t(order.side === "seller" ? "ho.title.sellerHomeYou" : "ho.title.pickup_home");
   }
 }
 

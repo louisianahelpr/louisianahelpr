@@ -9,7 +9,7 @@
  * @mutate src/components/declutter/useSellFlowState.ts |           setHeld((h) => [...h, f]);\n |           void f;\n
  * @mutate src/components/declutter/DeclutterSellPhotos.tsx |   const count = uploaded.length + held.length; |   const count = uploaded.length;
  * @mutate src/components/declutter/SellOneScreen.tsx |           <SellPhotos\n |           <span hidden />{false && <SellPhotos\n
- * @mutate src/components/declutter/DeclutterSellPhotos.tsx |             ) : uploaded.length === 0 && i === 0 && <CoverChip />} |             ) : <CoverChip />}
+ * @mutate src/components/declutter/DeclutterSellPhotos.tsx | ) : (coverHeld >= 0 ? i === coverHeld : uploaded.length === 0 && i === 0) && <CoverChip />} | ) : <CoverChip />}
  */
 import { buyerPriceLabel } from "@/components/declutter/BuyerPrice";
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -46,6 +46,8 @@ const upload = {
 };
 /** LEAD-POST-SLOW (a): each photo's early upload, the id Post created with, and early objects Post didn't use. */
 const early = { staged: [] as string[], attached: [] as string[], createdWith: [] as (string | undefined)[], dropped: [] as string[], serverId: null as string | null };
+/** DSE-03: a photo named "slow*" is prepared once this lets go. */
+const clean = { gate: null as Promise<void> | null };
 /** LEAD-POST-SLOW: holds for the photo check and the tax tick, to see what Post does while each is still out. */
 const post = { checkGate: null as Promise<void> | null, attestGate: null as Promise<void> | null, checksStarted: 0, attested: 0 };
 /** Claude's answer: resolves at once unless a test holds it to look at the "writing" state. */
@@ -69,6 +71,7 @@ vi.mock("@/components/declutter/SellerSetup", () => ({ SellerSetupGate: ({ child
 vi.mock("@/lib/declutter/photos", async (orig) => ({
   ...(await orig<object>()),
   cleanListingPhoto: async (f: File) => {
+    if (f.name.startsWith("slow")) await clean.gate;
     if (f.name.startsWith("bad")) throw new (await import("@/lib/declutter/errors")).ListingPhotoError("We couldn't prepare this photo.");
     return f;
   },
@@ -218,6 +221,34 @@ describe("photo-first selling, one screen", () => {
     let n = 0;
     URL.createObjectURL = vi.fn(() => `blob:preview-${++n}`);
     URL.revokeObjectURL = vi.fn();
+  });
+
+  /**
+   * DSE-03: Post tapped while photos were still being prepared listed the item with the ready ones and dropped the rest
+   * without a word. It now waits for them, says so, and posts them all.
+   * @mutate src/components/declutter/SellOneScreen.tsx |     if (uploading > 0) {\n      setTried(false);\n      setPostWhenWritten("photos");\n      return;\n    } |
+   * @mutate src/components/declutter/useSellFlowState.ts |       setUploading((n) => n + list.length); // a second pick | setUploading(list.length); // a second pick
+   */
+  it("DSE-03: Post waits for photos still being added, then posts every one of them", async () => {
+    let release = () => {};
+    clean.gate = new Promise<void>((r) => { release = r; });
+    open();
+    await screen.findByRole("heading", { name: "Photos" });
+    addPhotos("a.jpg");
+    await screen.findByText("We wrote your listing. Check it before you post.");
+    fireEvent.click(screen.getByRole("button", { name: "Edit price" }));
+    fireEvent.change(screen.getByLabelText("Price"), { target: { value: "40" } });
+    fillWaysAndTax();
+    addPhotos("slow1.jpg", "slow2.jpg");
+    addPhotos("slow3.jpg");
+    await screen.findByText("Adding 3…");
+    fireEvent.click(screen.getByRole("button", { name: "Post it" }));
+    expect(await screen.findByText("Adding 3 more photos, then we post it.")).toBeInTheDocument();
+    await new Promise((r) => setTimeout(r, 30));
+    expect(calls).toEqual([]);
+    release();
+    await waitFor(() => expect(calls).toContain("publish"));
+    expect(calls.filter((c) => c.startsWith("addPhoto")).map((c) => c.split(":")[2]).sort()).toEqual(["a.jpg", "slow1.jpg", "slow2.jpg", "slow3.jpg"]);
   });
 
   // Owner 2026-10-29: a new listing is ONE screen. No step walk ("Continue", "1 of 5"); the summary rows and one Post.

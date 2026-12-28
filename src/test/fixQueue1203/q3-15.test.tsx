@@ -18,12 +18,12 @@
  * @mutate src/components/declutter/DeclutterWantedViews.tsx |       {!underAge && <WantedIntro />}\n |
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx |       <p className="text-ds-14 text-muted-foreground" data-wanted-near-sub="">{tr("dsl.wh.nearSub")}</p>\n |
  * @mutate src/components/declutter/BuyingOrders.tsx |     booked: false, rebook: !!rows.missedAt && !rows.slotStart, // DEC-179 |     booked: false, rebook: false,
- * @mutate src/components/declutter/BuyingOrders.tsx |         slotStart: slot, missedAt: bookingRow?.buyer_missed_at ?? null, |         slotStart: slot,
+ * @mutate src/components/declutter/BuyingOrders.tsx | porchBuyerWindowEnd(bookingRow) : null, missedAt: bookingRow?.buyer_missed_at ?? null, | porchBuyerWindowEnd(bookingRow) : null,
  * @mutate src/components/declutter/DeclutterPorchHandover.tsx |   if (!missedAt \|\| slot) return base; |   return base;
  * @mutate src/components/declutter/OrderTalkStep.tsx |     if (at === 0) step = sellerMissedStep(step, b?.buyer_missed_at, b?.slot_start ?? null, other.first); |
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           missedAt={booking?.buyer_missed_at ?? null}\n |
  * @mutate src/components/declutter/BuyingOrders.tsx | { body: t(f.free ? "dbuy.nx.rebookFree" : "dbuy.nx.rebook") } | { body: t("dbuy.nx.rebook") }
- * @mutate src/components/declutter/DeclutterHandoverViews.tsx |  onWasThere={problem ? undefined : () => { setOpen(true); setProblemOpen(true); }} |
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx |  onWasThere={problem \|\| tookBack ? undefined : () => { setOpen(true); setProblemOpen(true); }} |
  * @mutate src/components/declutter/BuyingOrders.tsx | onClick={onWasThere} {...(view.facts.sellerConfirmed | onClick={onClose} {...(view.facts.sellerConfirmed
  * @mutate src/components/declutter/DeclutterSellChooser.tsx | <MoreText title={t("dsl.wh.post")} | <MoreText title="Post a Wanted"
  * @mutate src/components/declutter/DeclutterWantedReplies.tsx | data-wanted-free-note="">{t("dsl.wr.freeNote")}</p> | data-wanted-free-note="">Free listings can't answer a Wanted, because there's no price to offer.</p>
@@ -170,7 +170,7 @@ describe("Q3-15", () => {
     }
     expect(esDeclPanels["dbuy.nx.wasThere"]).toBeTruthy();
     // The order card opens Details and its own ProblemForm (open={problemOpen}), only while no problem is open.
-    expect(code("src/components/declutter/DeclutterHandoverViews.tsx")).toContain("onWasThere={problem ? undefined : () => { setOpen(true); setProblemOpen(true); }}");
+    expect(code("src/components/declutter/DeclutterHandoverViews.tsx")).toContain("onWasThere={problem || tookBack ? undefined : () => { setOpen(true); setProblemOpen(true); }}");
   });
 
   it("FTU-1305 review: the sell chooser, the reply sheet's free note, the guest link and the create sheet never say \"a Wanted\" (en + es)", () => {

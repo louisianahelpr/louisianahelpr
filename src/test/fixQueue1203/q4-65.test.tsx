@@ -63,7 +63,7 @@ describe("Q4-65 Selling tab and seller tools", () => {
 
   it("DEC-358 FTU-1187: Manage says Take down, not Delete, for what is a take-down kept in history", () => {
     expect(enListingParts["lp.m.delete"]).toBe("Take down");
-    expect(enListingParts["lp.m.takeDownBody"]).toBe("Photos deleted, can't be undone. Pausing keeps everything."); // FTUD-122
+    expect(enListingParts["lp.m.takeDownBody"]).toBe("Its photos are deleted. You can list it again with new ones. Pausing keeps them."); // FTUD-122; DSE-13: it can be listed again
     expect(enListingParts["lp.m.tDelete"]).toBe("Take this listing down?");
     expect(enListingParts["lp.m.tDeleted"]).toBe("Taken down. {title} is under History in Selling. To sell it again, you'll add new photos."); // FTUD-122
     // FTU-0854 (this packet, later): a price listed too low is raised in place, so lp.m.pRaise no longer sends the

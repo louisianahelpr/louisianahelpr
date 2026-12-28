@@ -9,6 +9,8 @@
  * seller's sale (row 54). The server's numbers are the ones charged; this is the
  * preview the cart shows before checkout starts.
  */
+import { typedCents } from "@/lib/moneyInput";
+
 const BUYER_FEE_RATE = 0.05;
 const BUYER_FEE_FIXED_CENTS = 70;
 
@@ -87,9 +89,7 @@ export const buyerTotalInputDollars = (priceCents: number) => centsToDollars(buy
 
 /** Dollars as typed -> whole cents, or null. */
 export function dollarsToCents(v: string): number | null {
-  const n = Number(v.replace(/[$,\s]/g, ""));
-  if (!Number.isFinite(n) || n <= 0) return null;
-  return Math.round(n * 100);
+  return typedCents(v) || null;
 }
 
 /** Cents -> dollars for an input ("38", "38.50"). */
@@ -97,8 +97,5 @@ export const centsToDollars = (c: number) => (c / 100).toFixed(2).replace(/\.00$
 
 /** "$12.50" -> 1250; null for anything that is not a positive amount with at most 2 decimals. */
 export function dollarsInputToCents(raw: string): number | null {
-  const t = raw.trim().replace(/^\$/, "");
-  if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
-  const cents = Math.round(Number(t) * 100);
-  return cents > 0 ? cents : null;
+  return typedCents(raw) || null;
 }

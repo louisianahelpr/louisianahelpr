@@ -16,7 +16,7 @@
  * @mutate src/lib/i18n/enPorchPlaces.ts | Your buyer gets the address and this spot for directions, and you can mark the item ready. | It only marks our map.
  * @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql |          return_spot_unchecked = v_max > 200 |          return_spot_unchecked = false
  * @mutate src/components/declutter/DeclutterPickupDayCard.tsx |     const unconfirmed = !!r?.pickup_address && (r.pickup_lat == null \|\| r.pickup_lng == null); |     const unconfirmed = false;
- * @mutate src/components/declutter/useSellFlowState.ts | place.locate(form.pickupAddress, { forPickup: true }) | place.locate(form.pickupAddress)
+ * @mutate src/components/declutter/useSellFlowState.ts | place.locate(from.pickupAddress, { forPickup: true }) | place.locate(from.pickupAddress)
  * @mutate src/lib/declutter/sellerSetupSave.ts | locate(address, { forPickup: true }) | locate(address)
  * @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql |   IF v_side = 'seller' AND EXISTS (SELECT 1 FROM public.declutter_order_rough_spots(o.id)) THEN |   IF false THEN
  * @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql |   PERFORM public.declutter_refuse_rough_delivery(v_uid, p_seller_id, NULL); |
@@ -154,7 +154,7 @@ describe("FTU-0850: posting when the map can't find the house", () => {
 
   it("FTU-0850: every place that saves a pickup address asks for it that way", () => {
     const sites: [string, string][] = [
-      ["src/components/declutter/useSellFlowState.ts", "place.locate(form.pickupAddress, { forPickup: true })"],
+      ["src/components/declutter/useSellFlowState.ts", "place.locate(from.pickupAddress, { forPickup: true })"],
       ["src/components/declutter/DeclutterBunchView.tsx", "place.locate(pickupAddress, { forPickup: true })"],
       ["src/components/declutter/SellPorchPlaces.tsx", "place.locate(address, { forPickup: true })"],
       ["src/lib/declutter/sellerSetupSave.ts", "locate(address, { forPickup: true })"],

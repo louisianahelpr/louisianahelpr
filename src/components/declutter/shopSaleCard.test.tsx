@@ -5,11 +5,11 @@
  * below the lowest price, never above the listed price, a seller's own change kept, a reserved listing waits), and the
  * Selling card and the item page draw the sale.
  *
- * @mutate supabase/migrations/20261212030000_ftud_h3_saver_floor_sale_preview_cart_seller_trades_pickup.sql |     v_cents := greatest(100, (ceil(COALESCE(public.declutter_saver_floor(r.floor_price_cents, r.current_price_cents, r.drop_pct), 100) / 100.0) * 100)::integer, |     v_cents := greatest(100,
+ * @mutate supabase/migrations/20261228061511_dse02_dse04_percent_off_is_that_percent.sql |     v_cents := greatest(100, COALESCE(public.declutter_saver_floor(r.floor_price_cents, r.current_price_cents, r.drop_pct), 100), |     v_cents := greatest(100,
  * @mutate supabase/migrations/20261120014036_declutter_shop_sale.sql |     IF r.seller_changed_at IS NULL AND r.status IN ('live', 'paused') AND r.current_price_cents = r.sale_cents THEN |     IF r.status IN ('live', 'paused') AND r.current_price_cents = r.sale_cents THEN
  * @mutate supabase/migrations/20261120014036_declutter_shop_sale.sql |          SET current_price_cents = least(r.before_cents, r.price_cents), updated_at = now() |          SET current_price_cents = r.before_cents, updated_at = now()
  * @mutate supabase/migrations/20261120014036_declutter_shop_sale.sql |        AND NOT EXISTS (SELECT 1 FROM public.declutter_shop_sale_items x\n                        WHERE x.item_id = i.id AND x.restored_at IS NULL)\n    RETURNING | AND true\n    RETURNING
- * @mutate supabase/migrations/20261212030000_ftud_h3_saver_floor_sale_preview_cart_seller_trades_pickup.sql |                         WHERE x.item_id = i.id AND (x.sale_id = p_sale_id OR x.restored_at IS NULL)) |                         WHERE x.item_id = i.id AND x.sale_id = p_sale_id)
+ * @mutate supabase/migrations/20261228061511_dse02_dse04_percent_off_is_that_percent.sql |                         WHERE x.item_id = i.id AND (x.sale_id = p_sale_id OR x.restored_at IS NULL)) |                         WHERE x.item_id = i.id AND x.sale_id = p_sale_id)
  * Post-merge check 11-20: #7 End / Cancel ask first in the in-app sheet; #13 the card holds its place while it loads.
  * @mutate src/components/declutter/ShopSaleCard.tsx | disabled={end.isPending} onClick={() => setEnding(true)} data-shop-sale-end=""> | disabled={end.isPending} onClick={() => end.mutate()} data-shop-sale-end="">
  * @mutate src/components/declutter/ShopSaleCard.tsx |   if (sale.isPending) return onlyIfSet ? null : <ShopToolBones name="sale" />; |   if (sale.isPending) return null;
@@ -48,16 +48,16 @@ const wrap = (ui: React.ReactNode) => render(<QueryClientProvider client={new Qu
 
 describe("Declutter top 5 #4: shop-wide sale", () => {
   it("the newest definitions keep the money rules", () => {
-    // Q5-09 DEC-368 (20261211200000): apply writes whole dollars; FTUD-16 (20261212030000): a lowest the seller never
+    // DSE-04 (20261228061511): apply takes the exact percent (whole dollars from DEC-368 took more); FTUD-16 (20261212030000): a lowest the seller never
     // chose does not stop it. The rest stay as 20261120014036 made them.
-    expect(newestFunction("declutter_shop_sale_apply").file).toContain("20261212030000");
+    expect(newestFunction("declutter_shop_sale_apply").file).toContain("20261228061511");
     // Q5-30 (20261211210200) restates the sweep (its notices); the rest stay as 20261120014036 made them.
     expect(newestFunction("declutter_shop_sale_sweep").file).toContain("20261211210200");
     for (const n of ["declutter_shop_sale_restore", "declutter_start_shop_sale", "declutter_end_shop_sale"]) {
       expect(newestFunction(n).file, n).toContain("20261120014036");
     }
     const apply = flat(newestFunction("declutter_shop_sale_apply").body);
-    expect(apply).toContain("v_cents := greatest(100, (ceil(COALESCE(public.declutter_saver_floor(r.floor_price_cents, r.current_price_cents, r.drop_pct), 100) / 100.0) * 100)::integer, (floor(r.current_price_cents * (100 - v_sale.percent_off) / 10000.0) * 100)::integer);");
+    expect(apply).toContain("v_cents := greatest(100, COALESCE(public.declutter_saver_floor(r.floor_price_cents, r.current_price_cents, r.drop_pct), 100), round(r.current_price_cents * (100 - v_sale.percent_off) / 100.0)::integer);");
     expect(apply).toContain("WHERE id = r.id AND status = 'live' AND current_price_cents = r.current_price_cents;");
     const restore = flat(newestFunction("declutter_shop_sale_restore").body);
     expect(restore).toContain("ELSIF r.seller_changed_at IS NULL AND r.status NOT IN ('live', 'paused', 'completed', 'withdrawn', 'rejected', 'removed', 'sold_elsewhere') THEN CONTINUE;");

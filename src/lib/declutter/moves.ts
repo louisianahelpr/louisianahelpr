@@ -7,6 +7,7 @@
  * declutter_create_item on the server (every listing rule), and listing them
  * is one declutter_publish_item call per item, the same as listing one item.
  */
+import { typedCents } from "@/lib/moneyInput";
 import { supabase } from "@/integrations/supabase/client";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { unwrap } from "@/lib/supabaseResult";
@@ -40,9 +41,7 @@ export function moveDateProblem(date: string, today: string): string | null {
 
 /** Dollars as typed -> whole cents, or null. */
 export function moveDollarsToCents(v: string): number | null {
-  const n = Number(v.replace(/[$,\s]/g, ""));
-  if (!v.trim() || !Number.isFinite(n) || n <= 0) return null;
-  return Math.round(n * 100);
+  return typedCents(v) || null;
 }
 
 /** What is wrong with one kept row, in plain words, or null. Mirrors declutter_create_item. */

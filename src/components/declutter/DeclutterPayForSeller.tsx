@@ -352,6 +352,9 @@ function PayForSeller({ sellerId, itemsTotalCents, discountCents = 0, totalCents
             // (declutter_handover_sweep), not 48 h after the seller says you have it.
             : chosen === "porch" ? t("dbuy.co.paidPorch")
             : t("dbuy.co.paidPickup")}{" "}
+        {/* DBU-11: what the server does today (a paid pickup is moved once, never cancelled by the buyer), said before Pay. Only
+            for a pickup or a meetup; the words for the other ways wait on the owner with the Terms. */}
+        {(chosen === "porch" || chosen === "pickup_home" || chosen === "meetup") && <><span data-checkout-no-cancel="">{t(chosen === "porch" ? "dbuy.co.noCancelMovePorch" : "dbuy.co.noCancelMove")}</span>{" "}</>}
         {/* FTU-1064: the full rules (holds, refunds, porch photo) are one tap away, inside the note, above Pay. */}
         <Link to="/help#faq-declutter" data-buying-how="" className="font-semibold text-foreground underline underline-offset-2">{t("dbuy.howBuying")}</Link>
       </p>

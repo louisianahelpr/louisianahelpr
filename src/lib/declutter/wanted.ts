@@ -5,6 +5,7 @@
  * file is never the protection. Refusals carry plain words on `userMessage`
  * (RPC_ERROR_COPY via rpcErrorMessage); screens show declutterErrorMessage().
  */
+import { typedCents } from "@/lib/moneyInput";
 import { supabase } from "@/integrations/supabase/client";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { unwrap } from "@/lib/supabaseResult";
@@ -118,9 +119,8 @@ export interface WantedForm {
 
 /** Whole dollars or dollars and cents ("80", "79.50") to cents, else null. */
 export function dollarsToCents(v: string): number | null {
-  const t = v.trim().replace(/^\$/, "");
-  if (!/^\d{1,4}(\.\d{1,2})?$/.test(t)) return null;
-  return Math.round(Number(t) * 100);
+  const cents = typedCents(v);
+  return cents === null || cents >= 1_000_000 ? null : cents;
 }
 
 /**

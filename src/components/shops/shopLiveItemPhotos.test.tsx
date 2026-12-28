@@ -10,7 +10,7 @@
  */
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import type { ShopItem } from "@/lib/shops/items";
@@ -47,6 +47,12 @@ beforeEach(() => {
   api.fetchMyItemReview.mockResolvedValue(null);
 });
 
+/** SMA-04: Remove asks first, then the question's own Remove takes the photo off. */
+const removeFirst = async () => {
+  fireEvent.click(screen.getAllByRole("button", { name: /^Remove photo \d+$/ })[0]);
+  fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Remove" }));
+};
+
 describe("S009: photos on a live item", () => {
   it("a live item shows its photos with Add and Remove, and no suggestions", () => {
     renderWith(<ShopItemEditor ownerId="u1" item={item()} onCreated={() => {}} onDone={() => {}} />);
@@ -63,7 +69,7 @@ describe("S009: photos on a live item", () => {
     api.removeShopItemPhoto.mockResolvedValue(undefined);
     api.requestShopItemAiCheck.mockResolvedValue({ checked: true, flagged: true });
     renderWith(<ShopItemEditor ownerId="u1" item={item()} onCreated={() => {}} onDone={() => {}} />);
-    fireEvent.click(screen.getAllByRole("button", { name: /^Remove photo \d+$/ })[0]);
+    await removeFirst();
     await waitFor(() => expect(api.requestShopItemAiCheck).toHaveBeenCalledWith("it1"));
     expect(api.removeShopItemPhoto).toHaveBeenCalledWith("p0");
     await waitFor(() => expect(toast.warning).toHaveBeenCalledWith("Our checks flagged a photo. The item is off your shop until our team looks at it."));
@@ -73,7 +79,7 @@ describe("S009: photos on a live item", () => {
     api.removeShopItemPhoto.mockResolvedValue(undefined);
     api.requestShopItemAiCheck.mockRejectedValue(new Error("ai_unavailable"));
     renderWith(<ShopItemEditor ownerId="u1" item={item()} onCreated={() => {}} onDone={() => {}} />);
-    fireEvent.click(screen.getAllByRole("button", { name: /^Remove photo \d+$/ })[0]);
+    await removeFirst();
     await waitFor(() => expect(api.requestShopItemAiCheck).toHaveBeenCalled());
     expect(toast.error).not.toHaveBeenCalled();
     expect(toast.warning).not.toHaveBeenCalled();
@@ -92,7 +98,7 @@ describe("S009: photos on a live item", () => {
   it("a draft's photo change runs no check (Publish does)", async () => {
     api.removeShopItemPhoto.mockResolvedValue(undefined);
     renderWith(<ShopItemEditor ownerId="u1" item={item({ status: "draft", photos: photos(2) } as Partial<ShopItem>)} onCreated={() => {}} onDone={() => {}} />);
-    fireEvent.click(screen.getAllByRole("button", { name: /^Remove photo \d+$/ })[0]);
+    await removeFirst();
     await waitFor(() => expect(api.removeShopItemPhoto).toHaveBeenCalled());
     expect(api.requestShopItemAiCheck).not.toHaveBeenCalled();
   });

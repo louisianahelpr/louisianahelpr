@@ -11,6 +11,7 @@
  * @mutate src/components/shops/ShopHandoverActions.tsx |   if (h?.no_show_at) { |   if (false) {
  * @mutate src/components/shops/ShopHandoverActions.tsx |     if (Date.now() >= until) return null; |
  * @mutate src/lib/shops/handover.ts | p.attempts === 0 && sendsAt > Date.now() | false
+ * @mutate src/lib/shops/handover.ts |         if (!(buyerTimeEnds > Date.now())) return | if (false) return
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -74,8 +75,12 @@ describe("SHO-263: a day to say something is wrong", () => {
 
   it("tells the shop when the waiting money goes out", () => {
     const p = { status: "pending" as const, amount_cents: 2000, debt_cents: 0, setup_fee_cents: 0, attempts: 0 };
-    const waiting = payoutText({ ...p, next_attempt_at: new Date(Date.now() + 20 * HOUR).toISOString() }, "ready");
-    const due = payoutText({ ...p, next_attempt_at: ago(1) }, "ready");
+    const waiting = payoutText({ ...p, handed_over_at: ago(4), next_attempt_at: new Date(Date.now() + 20 * HOUR).toISOString() }, "ready");
+    const due = payoutText({ ...p, handed_over_at: ago(30), next_attempt_at: ago(1) }, "ready");
+    // SMA-14: put off after the buyer's 24 hours are over: no false reason and no moving date.
+    const putOff = payoutText({ ...p, handed_over_at: ago(66), next_attempt_at: new Date(Date.now() + HOUR / 4).toISOString() }, "ready");
+    expect(waiting).toContain("once the buyer's time to report a problem is over");
+    expect(putOff).toBe("$20.00 is yours. We're still sending it. You don't need to do anything.");
     expect(waiting).toContain("$20.00");
     expect(waiting).not.toBe(due);
   });

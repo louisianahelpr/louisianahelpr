@@ -20,6 +20,7 @@
  */
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { useEffect, useId, useRef, useState } from "react";
+import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -41,6 +42,7 @@ import {
   contestNoShow,
   reportNotReceived,
   reportProblemAfterHandover,
+  reportWrongOrder,
   uploadReadyPhoto,
 } from "@/lib/shops/handover";
 import { fetchHandover } from "@/lib/shops/handoverBatch";
@@ -50,7 +52,7 @@ import { heldPastADay } from "@/lib/declutter/stillInHand";
 import { preorderReadyFrom, shortDate } from "@/lib/shops/preorders";
 import { readyTapLine } from "@/lib/shops/readyTap";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { buyerClockLine, buyerHandoverSafety, handoverIntro, handoverUntil, handoverWords, isDeliveryOrder, isServiceOrder, shopWaitLine } from "@/lib/shops/handoverWords";
+import { buyerClockLine, buyerHandoverSafety, handoverDay, handoverIntro, handoverUntil, handoverWords, isDeliveryOrder, isServiceOrder, readyDayMissed, shopWaitLine } from "@/lib/shops/handoverWords";
 // The words payoutText and confirmPickup's refusals draw (shb.payout.*, shb.pickupErr.*; src/lib/shops/handover.ts).
 import "@/lib/i18n/enShopsBrowse";
 import "@/lib/i18n/enShopOrders";
@@ -83,6 +85,9 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
   const [confirming, setConfirming] = useState(false);
   const [handingOver, setHandingOver] = useState(false);
   const [reporting, setReporting] = useState(false);
+  // SSH-02: "Something's wrong" on an order the buyer has, while the shop's 48 hours run ("I didn't get it" is the other).
+  const [wrong, setWrong] = useState(false);
+  const askReport = (hasIt = false) => { setNote(""); setProblemPhoto(null); setWrong(hasIt); setReporting(true); };
   const [note, setNote] = useState("");
   // S018 (Shops audit 11-12): one optional photo with the problem report, kept on the device until "Report it".
   const [problemPhoto, setProblemPhoto] = useState<File | null>(null);
@@ -155,7 +160,7 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
       const withPhoto = problemPhoto ? { userId, file: problemPhoto } : null;
       if (afterGotIt) return reportProblemAfterHandover(order.id, note, withPhoto);
       if (missedSaid) return contestNoShow(order.id, note, withPhoto);
-      return reportNotReceived(order.id, note, withPhoto);
+      return wrong ? reportWrongOrder(order.id, note, withPhoto) : reportNotReceived(order.id, note, withPhoto);
     },
     onSuccess: () => {
       toast.success(tr("sho.ho.reportedToast"));
@@ -192,8 +197,8 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
     <BrandConfirmDialog
       open={reporting}
       onOpenChange={(o) => { if (!o) setReporting(false); }}
-      title={missedSaid ? tr("sho.ho.wasThereTitle") : afterGotIt ? tr("sho.ho.afterTitle") : service ? tr("sho.ho.problemTitleService") : tr("sho.ho.problemTitle")}
-      description={missedSaid || afterGotIt ? tr("sho.ho.nobodyPaidYet") : tr("sho.ho.problemBody")}
+      title={missedSaid ? tr("sho.ho.wasThereTitle") : afterGotIt || wrong ? tr("sho.ho.afterTitle") : service ? tr("sho.ho.problemTitleService") : tr("sho.ho.problemTitle")}
+      description={missedSaid || afterGotIt || wrong ? tr("sho.ho.nobodyPaidYet") : tr("sho.ho.problemBody")}
       primaryLabel={report.isPending ? tr("sho.ho.sending") : tr("sho.ho.reportIt")}
       primaryDisabled={report.isPending || (!missedSaid && !note.trim())}
       onPrimary={(e) => {
@@ -205,7 +210,7 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
       <div className="space-y-1">
         <Label htmlFor={`${fileId}-note`}>{tr("sho.ho.whatHappened")}</Label>
         <Textarea id={`${fileId}-note`} value={note} maxLength={missedSaid ? NO_SHOW_NOTE_MAX : NOTE_MAX} onChange={(e) => setNote(e.target.value)}
-          placeholder={missedSaid ? tr("sho.ho.wasTherePlaceholder") : afterGotIt ? tr("sho.ho.afterPlaceholder") : porch ? tr("sho.ho.porchProblemPlaceholder") : w.buyerProblemPlaceholder} aria-describedby={`${fileId}-note-hint`} />
+          placeholder={missedSaid ? tr("sho.ho.wasTherePlaceholder") : afterGotIt || wrong ? tr("sho.ho.afterPlaceholder") : porch ? tr("sho.ho.porchProblemPlaceholder") : w.buyerProblemPlaceholder} aria-describedby={`${fileId}-note-hint`} />
         {/* SHO-292: "Report it" waits for a note, and says so. */}
         {!note.trim() && !missedSaid && <p id={`${fileId}-note-hint`} className="text-ds-12 text-muted-foreground" data-testid="shop-problem-note-hint">{tr("sho.ho.noteHint")}</p>}
       </div>
@@ -253,6 +258,8 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
   const helprCouldHaveIt = helprView.data?.status === "delivered" || (helprView.data?.status === "picked_up" && heldPastADay(helprView.data.picked_up_at));
   const today = louisianaToday();
   const due = today >= order.ready_date;
+  // SSH-01: the day is over and the shop never marked it ready or handed it over.
+  const dayMissed = side === "buyer" && !porch && readyDayMissed(order, h, today);
   // SHO-376 (an early handover for a preorder marked ready) was reverted in the landing train: it starts the payout
   // clock early, a money-timing change for the owner to decide. Every order waits for its ready date (the server too).
   const canHandOver = due;
@@ -285,7 +292,7 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
     // SHO-254 (Shops audit 12-03): only an open problem holds the card. Once Louisiana Helpr paid the shop
     // (shops_admin_pay_shop: confirmed_how 'admin'; problem_at is never cleared), the payout line shows.
     if (h?.problem_at && !h.confirmed_at) return <ShopProblemSide order={order} h={h} userId={userId} canAnswer={false} onChanged={refresh} />;
-    const payoutLine = p ? <ShopPayoutLine payout={p} /> : null;
+    const payoutLine = p ? <ShopPayoutLine payout={{ ...p, handed_over_at: order.handed_over_at }} /> : null;
     if (h?.confirmed_how !== "admin") return payoutLine;
     return (
       <div className="space-y-1">
@@ -311,11 +318,20 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
     return (
       <div className="space-y-2" data-testid="shop-problem-after">
         <p className="text-ds-13 text-foreground">{tr("sho.ho.afterLine", { until: handoverUntil(until) })}</p>
-        <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => { setNote(""); setProblemPhoto(null); setReporting(true); }}>
+        <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => askReport()}>
           {tr("sho.ho.service.buyerProblem")}
         </Button>
         {reportDialog}
       </div>
+    );
+  }
+  // SSH-02: an order that finished on its own (nobody tapped in time) keeps a way to tell us.
+  if (side === "buyer" && afterGotIt && !order.is_digital && h?.confirmed_how === "auto") {
+    return (
+      <p className="text-ds-13 text-foreground" data-testid="shop-finished-on-its-own">
+        {tr("sho.ho.finishedAlone")}{" "}
+        <Link to="/support" className="font-semibold underline underline-offset-2">{tr("sho.ho.contactSupport")}</Link>
+      </p>
     );
   }
   if (!open) return null;
@@ -352,7 +368,7 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
           {side === "buyer" ? tr("sho.ho.noShowBuyer", { until }) : tr("sho.ho.noShowShop", { until })}
         </p>
         {side === "buyer" ? (
-          <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => { setNote(""); setProblemPhoto(null); setReporting(true); }}>
+          <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => askReport()}>
             {tr("sho.ho.wasThere")}
           </Button>
         ) : (
@@ -373,7 +389,11 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
         {/* SHO-270: the buyer's 48 hours end at a date and time, not "within 48 hours". */}
         {side === "buyer" ? buyerClockLine(order, h) : ""}
       </p>
-      {side === "buyer" && buyerHandoverSafety(order, h) && (
+      {dayMissed ? (
+        <p className="text-ds-13 font-semibold" data-testid="shop-day-missed">
+          {tr(service ? "sho.ho.dayMissedService" : "sho.ho.dayMissed", { day: handoverDay(order.ready_date) })}
+        </p>
+      ) : side === "buyer" && buyerHandoverSafety(order, h) && (
         <p className="text-ds-13 text-foreground" data-testid="shop-handover-safety">{buyerHandoverSafety(order, h)}</p>
       )}
       {side === "shop" && restOwed ? (
@@ -482,15 +502,21 @@ export function ShopHandoverActions({ order, side, userId, payout, onFinished }:
           {/* SHO-261: a Helpr-delivered order is finished by the delivery's own "I got it" (ShopHelprDelivery), which pays the
               Helpr too; this one would leave the delivery open. */}
           {!byHelpr && (due || !!h?.ready_at || !!h?.shop_confirmed_at) && (
-            <Button type="button" size="sm" className="btn-grad-primary" disabled={busy} onClick={() => setConfirming(true)}>
+            <Button type="button" size="sm" variant={dayMissed ? "outline" : "default"} className={dayMissed ? "order-last" : "btn-grad-primary"} disabled={busy} onClick={() => setConfirming(true)}>
               {/* The dictionary keys handoverWords reads, named here so the words' quoted button names resolve. */}
               {service ? tr("sho.ho.service.buyerGotIt") : tr("sho.ho.goods.buyerGotIt")}
             </Button>
           )}
           {/* SHO-277: a left-out order can't be reported missing before the shop has put it out (its photo). */}
           {(byHelpr ? helprCouldHaveIt : porch ? !!h?.ready_photo_path : (due || !!h?.ready_at || !!h?.shop_confirmed_at)) && (
-            <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => { setNote(""); setProblemPhoto(null); setReporting(true); }}>
+            <Button type="button" size="sm" variant={dayMissed ? "default" : "outline"} className={dayMissed ? "btn-grad-primary" : undefined} disabled={busy} onClick={() => askReport()}>
               {service ? tr("sho.ho.service.buyerProblem") : tr("sho.ho.goods.buyerProblem")}
+            </Button>
+          )}
+          {/* SSH-02: once the shop says the buyer has it, an order that is wrong or damaged has its own button. */}
+          {!service && !byHelpr && (!!h?.shop_confirmed_at || (porch && !!h?.ready_photo_path)) && (
+            <Button type="button" size="sm" variant="outline" disabled={busy} onClick={() => askReport(true)} data-testid="shop-buyer-something-wrong">
+              {tr("sho.ho.service.buyerProblem")}
             </Button>
           )}
         </div>

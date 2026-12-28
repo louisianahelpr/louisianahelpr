@@ -200,7 +200,7 @@ const NOT_PROVEN: Record<string, string> = {
     "the payout request floor (MIN_WORK_MS, a 60 s tick) on the money path; its button's greyed state is useDoneFloorActive's, proven above",
   "src/components/shops/ShopDashboardView.tsx":
     "the shop's 24 h answer window (accept_by, a 60 s tick) greys Accept; the server is the gate: shops_accept_order refuses once now() > accept_by (20261018164442) and shop_order_sweep releases the hold, so a late tick only shows the button up to a minute longer",
-  "src/components/shops/ShopOrderCard.tsx":
+  "src/components/shops/ShopOrderHelprPickup.tsx":
     "HelprPickup: the shop's \"The Helpr didn't come\" button shows 15 minutes after the booked pickup slot (one timer to that instant, no tick); the server is the gate: shop_report_helpr_no_show refuses before pickup_slot_start + 15 minutes (too_early, 20261106211136), so an early or late timer only moves when the button shows, and an early press is refused with words",
   "src/components/sponsor/Sections.tsx":
     "the 25 Days hero countdown to December 1 (a 1 s tick, re-read from Date.now() on every tick, so it never drifts); display only: it gates nothing (sign-ups never close, owner 2026-11-18)",

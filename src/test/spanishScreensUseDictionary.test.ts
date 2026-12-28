@@ -169,6 +169,8 @@ const CONVERTED = [
   "src/pages/jobs/appliedJobCard/steps/ListForSellerPanelOpen.tsx",
   // Area 07 H1 (design audit 11-18): the Shops order card and the shop page (enShopOrders.ts).
   "src/components/shops/ShopOrderCard.tsx",
+  "src/components/shops/ShopOrderHelprPickup.tsx",
+  "src/components/shops/ShopOrderHeading.tsx",
   // SHO-197 (fix queue 12-03): the buyer's order sheet and what opens from it.
   "src/components/shops/ShopOrderSheet.tsx",
   "src/components/shops/ShopItemSheet.tsx",
@@ -378,7 +380,7 @@ const ALLOWED: Record<string, string[]> = {
   // and the two card sentences shopWords() turns into Spanish (their keys are in enShopWords/esShopWords).
   "src/components/shops/PublicShopExtras.tsx": ["America/Chicago"],
   "src/components/shops/ShopCustomOrderForm.tsx": [
-    "Your card is held, not charged. The shop confirms your ready date within 24 hours, or before that day ends if that's sooner. Your card is charged only then.",
+    "Your card is held, not charged. The shop confirms your ready date within 24 hours, or before it closes that day if that's sooner. Your card is charged only then.",
     "Half is charged when the shop accepts, and the rest on the ready date to the same card.",
   ],
   "src/components/shops/ShopCustomRequestsList.tsx": ["America/Chicago", "ShopCustomRequestsList.load", "We couldn't load your custom requests."],
@@ -456,6 +458,7 @@ const ALLOWED: Record<string, string[]> = {
   "src/components/declutter/DeclutterFreeClaim.tsx": ["America/Chicago", "America/Chicago"],
   "src/components/declutter/FreeAskSheet.tsx": ["America/Chicago"],
   "src/components/shops/ShopOrderCard.tsx": ["America/Chicago"],
+  "src/components/shops/ShopOrderHelprPickup.tsx": ["America/Chicago"],
   "src/components/shops/ShopOrderCancel.tsx": ["America/Chicago"],
   "src/components/shops/ShopHandoverActions.tsx": ["America/Chicago"],
   // SHO-192: the server's English hints, compared, never shown (the member reads tr()).

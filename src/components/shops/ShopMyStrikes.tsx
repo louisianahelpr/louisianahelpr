@@ -6,7 +6,7 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
-import { formatShortDate } from "@/lib/format";
+import { strikeEndDay } from "@/lib/shops/shopLocale";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 import "@/lib/i18n/enShopOrders";
@@ -14,7 +14,7 @@ import { fetchMyShopStrikes, SHOP_STRIKE_LIMIT, shopStrikeReasonWords } from "@/
 import { ShopsNotice } from "./shopsUi";
 
 export default function ShopMyStrikes() {
-  const { t, lang } = useLanguage();
+  const { t } = useLanguage();
   const strikes = useQuery({ queryKey: ["shops", "my-strikes"], queryFn: fetchMyShopStrikes, staleTime: 60_000, retry: false });
   const rows = strikes.data ?? [];
   if (rows.length === 0) return null;
@@ -23,7 +23,8 @@ export default function ShopMyStrikes() {
   // S046 (Shops audit 11-12): rows come soonest-ending first, and Shops opens once the count is back under the limit,
   // so the day is when strike number (count - limit + 1) ends, not always the first.
   const opensWith = rows.length - SHOP_STRIKE_LIMIT;
-  const day = (iso: string) => (lang === "es" ? new Date(iso).toLocaleDateString("es-US", { month: "short", day: "numeric" }) : formatShortDate(iso));
+  // SSH-11: the Spanish date had no year, so a strike ending next January read as this one.
+  const day = strikeEndDay;
   const title = paused
     ? t("sho.strike.pausedTitle", { date: day(rows[opensWith].expires_at) })
     : t(rows.length === 1 ? "sho.strike.title1" : "sho.strike.title", { n: rows.length });

@@ -18,6 +18,7 @@ import { enShopsBrowse } from "@/lib/i18n/enShopsBrowse";
 
 const state = vi.hoisted(() => ({ open: 0 }));
 vi.mock("@/lib/shops/orders", async (orig) => ({ ...(await orig<object>()), fetchShopOpenOrderCount: async () => state.open }));
+vi.mock("@/lib/shops/handover", async (orig) => ({ ...(await orig<object>()), fetchShopCloseBlock: async () => null }));
 vi.mock("@/lib/shops/api", async (orig) => ({
   ...(await orig<object>()),
   closeMyShop: vi.fn(),

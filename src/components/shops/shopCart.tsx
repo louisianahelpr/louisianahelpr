@@ -28,9 +28,10 @@ export function preorderMax(p: ItemPreorder): number {
   return p.cap == null ? MAX_PER_LINE : Math.max(0, Math.min(MAX_PER_LINE, p.cap - p.ordered));
 }
 
-/** The items a dated order can hold: live, in stock, not a download, not a closed or full preorder. */
+/** The items a dated order can hold: live, in stock, not a download, not a closed or full preorder, and not home food the
+ * shop can't take orders for right now (SSH-08: the server would refuse it only after Send). */
 export function orderableItems(items: ShopItem[] | undefined, preorders: ReadonlyMap<string, ItemPreorder> | undefined): ShopItem[] {
-  return (items ?? []).filter((i) => i.status === "live" && i.kind !== "digital" && (i.stock_count == null || i.stock_count > 0)
+  return (items ?? []).filter((i) => i.status === "live" && i.kind !== "digital" && !i.orders_closed && (i.stock_count == null || i.stock_count > 0)
     && preorders?.get(i.id)?.open !== false);
 }
 
@@ -89,6 +90,55 @@ function writeStoredCart(shopId: string, qty: ShopQty) {
   }
 }
 
+/**
+ * SSH-04 (audit 2026-12-27): backing out of the payment page kept the items but lost the day, the way it is handed over,
+ * the address and the note. They are kept beside the items, in this tab only (an address never outlives the tab), and
+ * cleared with them.
+ */
+type ShopOrderDetails = {
+  readyDate: string;
+  how: "pickup" | "shop" | "helpr";
+  note: string;
+  addr: { line1: string; line2: string; city: string; postal_code: string };
+  svc: { line1: string; city: string; postal_code: string };
+};
+const DETAILS_KEY = (shopId: string) => `shop-cart-details:${shopId}`;
+const NO_DETAILS: ShopOrderDetails = {
+  readyDate: "", how: "pickup", note: "",
+  addr: { line1: "", line2: "", city: "", postal_code: "" }, svc: { line1: "", city: "", postal_code: "" },
+};
+
+export function readStoredDetails(shopId: string): ShopOrderDetails {
+  try {
+    const raw = window.sessionStorage.getItem(DETAILS_KEY(shopId));
+    const v = (raw ? JSON.parse(raw) : null) as Record<string, unknown> | null;
+    if (!v || typeof v !== "object") return NO_DETAILS;
+    const text = (x: unknown) => (typeof x === "string" ? x : "");
+    const part = (x: unknown) => (x && typeof x === "object" ? x : {}) as Record<string, unknown>;
+    const a = part(v.addr);
+    const s = part(v.svc);
+    return {
+      readyDate: /^\d{4}-\d{2}-\d{2}$/.test(text(v.readyDate)) ? text(v.readyDate) : "",
+      how: v.how === "shop" || v.how === "helpr" ? v.how : "pickup",
+      note: text(v.note),
+      addr: { line1: text(a.line1), line2: text(a.line2), city: text(a.city), postal_code: text(a.postal_code) },
+      svc: { line1: text(s.line1), city: text(s.city), postal_code: text(s.postal_code) },
+    };
+  } catch (err) {
+    console.warn("[shops] could not read the saved order details", err);
+    return NO_DETAILS;
+  }
+}
+
+export function writeStoredDetails(shopId: string, d: ShopOrderDetails) {
+  try {
+    if (JSON.stringify(d) === JSON.stringify(NO_DETAILS)) window.sessionStorage.removeItem(DETAILS_KEY(shopId));
+    else window.sessionStorage.setItem(DETAILS_KEY(shopId), JSON.stringify(d));
+  } catch (err) {
+    console.warn("[shops] could not save the order details", err);
+  }
+}
+
 /** Called as the order goes to the payment page: My orders' "order sent" return clears this shop's saved order. */
 export function markShopCartSent(shopId: string) {
   try {
@@ -103,6 +153,7 @@ export function clearSentShopCart() {
   try {
     const shopId = window.sessionStorage.getItem(SENT_KEY);
     if (shopId) window.sessionStorage.removeItem(CART_KEY(shopId));
+    if (shopId) window.sessionStorage.removeItem(DETAILS_KEY(shopId));
     window.sessionStorage.removeItem(SENT_KEY);
   } catch (err) {
     console.warn("[shops] could not clear the sent order", err);

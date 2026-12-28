@@ -45,17 +45,22 @@ export function ShopDeliveryChoice({ idPrefix, offer, delivers, helprOffered, ho
   onSeePrice: () => void;
 }) {
   if (!delivers && !helprOffered) return null;
-  const choiceButton = (value: FulfillmentHow, label: string) => (
-    <Button type="button" variant={how === value ? "default" : "outline"}
-      className={`${how === value ? "btn-grad-primary " : ""}h-auto whitespace-normal py-2`}
-      aria-pressed={how === value} onClick={() => onHow(value)}>
-      {label}
-    </Button>
-  );
+  // SSH-17: full-width rows on a phone, the cost on the right (three columns squeezed them into ovals at 375).
+  const choiceButton = (value: FulfillmentHow, label: string) => {
+    const [name, cost] = label.split(" · ");
+    return (
+      <Button type="button" variant={how === value ? "default" : "outline"}
+        className={`${how === value ? "btn-grad-primary " : ""}h-auto justify-between gap-3 whitespace-normal rounded-2xl px-4 py-2.5 text-left sm:justify-center sm:text-center`}
+        aria-pressed={how === value} aria-label={label} onClick={() => onHow(value)}>
+        <span>{name}</span>
+        {cost ? <span className="shrink-0 font-normal">{cost}</span> : null}
+      </Button>
+    );
+  };
   return (
     <div className="space-y-2" data-testid="shop-order-delivery">
       <p className="text-ds-13 font-semibold">{tr("sho.sheet.how")}</p>
-      <div className={`grid gap-2 ${delivers && helprOffered ? "grid-cols-3" : "grid-cols-2"}`} role="group" aria-label={tr("sho.sheet.how")}>
+      <div className={`grid grid-cols-1 gap-2 ${delivers && helprOffered ? "sm:grid-cols-3" : "sm:grid-cols-2"}`} role="group" aria-label={tr("sho.sheet.how")}>
         {choiceButton("pickup", tr("sho.sheet.pickupBtn"))}
         {/* SHO-224: each choice names its cost on the button; the totals keep "Shop delivery" / "Helpr delivery". */}
         {delivers ? choiceButton("shop", offer && offer.fee_cents > 0 ? tr("sho.sheet.shopDeliversFor", { price: formatCents(offer.fee_cents) }) : tr("sho.sheet.shopDeliversFree")) : null}
@@ -104,6 +109,16 @@ export function ShopDeliveryChoice({ idPrefix, offer, delivers, helprOffered, ho
           ) : null}
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/** SSH-20: what happens with a delivery, and what to do if it never comes (the pickup box's words don't fit one). */
+export function DeliveryHowNote({ by }: { by: "shop" | "helpr" }) {
+  return (
+    <div className="space-y-1 rounded-xl bg-muted/60 p-3" data-testid="shop-order-delivery-how">
+      <p className="text-ds-13 font-semibold">{tr("sho.sheet.deliveryHowHead")}</p>
+      <p className="text-ds-11 text-muted-foreground">{tr(by === "helpr" ? "sho.sheet.deliveryHowHelpr" : "sho.sheet.deliveryHowShop")}</p>
     </div>
   );
 }

@@ -113,20 +113,22 @@ export function ShopBrowseCard({ shop, category, group }: { shop: ShopCard; cate
       </span>
       <span className="block min-w-0 flex-1 space-y-0.5 px-0.5 sm:pt-8">
         <span data-card-title className="block truncate text-ds-15 font-semibold" title={shop.name}>{shop.name}</span>
-        <span className="flex min-w-0 items-center gap-1.5 text-ds-13 text-muted-foreground">
+        <span data-card-category className="block truncate text-ds-13 text-muted-foreground sm:hidden" title={category}>{category}</span>
+        <span className={`${reviewed || hasBadge ? "flex" : "hidden sm:flex"} min-w-0 items-center gap-1.5 text-ds-13 text-muted-foreground`}>
           {reviewed && (
             <>
               <span data-card-rating className="shrink-0">
                 <ShopRating rating={shop.rating} count={shop.review_count} />
               </span>
-              <span aria-hidden>·</span>
+              <span aria-hidden className="hidden sm:inline">·</span>
             </>
           )}
-          <span className="min-w-0 truncate" title={category}>{category}</span>
+          {/* SSH-16: beside a rating and a badge the category had no room on a phone, so there it has its own line. */}
+          <span className="hidden min-w-0 truncate sm:inline" title={category}>{category}</span>
           {/* SHO-026: the phone row's one trust mark (the full badge list is sm and up, below). */}
           {hasBadge && (
             <>
-              <span aria-hidden className="sm:hidden">·</span>
+              {reviewed && <span aria-hidden className="sm:hidden">·</span>}
               <ShopBadgeMark badges={shop.badges} className="sm:hidden" />
             </>
           )}

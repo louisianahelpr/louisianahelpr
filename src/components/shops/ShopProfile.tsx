@@ -295,7 +295,7 @@ export function ShopItemsGrid({ items, reportable = false, withOptions, preorder
                   <p className="line-clamp-2 text-ds-13 font-semibold leading-snug [overflow-wrap:anywhere]">{item.title}</p>
                 )}
                 <p className="text-ds-13 font-bold text-foreground">{withOptions?.has(item.id) ? t("shb.sp.from", { price: formatItemPrice(item.price_cents) }) : formatItemPrice(item.price_cents)}</p>
-                {preorders?.get(item.id) ? (
+                {preorders?.get(item.id) && !item.orders_closed ? (
                   <>
                     <p className="text-ds-11 text-muted-foreground">{shopWords(SHOP_ITEM_TYPE_LABEL[item.subtype] ?? t("shb.sp.item"))}</p>
                     <PreorderCardLines preorder={preorders.get(item.id) as ItemPreorder} />

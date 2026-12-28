@@ -84,6 +84,25 @@ function porchPhotoLastDay(readyDate: string): string {
   return plusDays(readyDate, 3);
 }
 
+/** SMA-18: the last day a preorder can be marked ready (shop_preorder_sweep refunds from the start of ready-by + 8). */
+function preorderLastDay(readyBy: string): string {
+  return plusDays(readyBy, 7);
+}
+
+/**
+ * SSH-01: the ready day is over and the shop neither marked the order ready nor handed it over. The buyer's card then says
+ * so and leads with "I didn't get it" (which holds the money); a cancel now would pay the shop. Not a preorder (it can be
+ * cancelled for everything back until it is ready), nor one a Helpr brings.
+ */
+export function readyDayMissed(
+  order: Pick<ShopOrder, "ready_date"> & Partial<Pick<ShopOrder, "preorder_item_id" | "fulfillment" | "helpr_unfilled_at">>,
+  h: { ready_at?: string | null; shop_confirmed_at?: string | null } | null,
+  today: string,
+): boolean {
+  if (order.preorder_item_id || (order.fulfillment === "helpr_delivers" && !order.helpr_unfilled_at)) return false;
+  return today > order.ready_date.slice(0, 10) && !h?.ready_at && !h?.shop_confirmed_at;
+}
+
 /** A service or at-home order: done by the shop, never handed over. Rentals keep the goods words (they are handed over). */
 export function isServiceOrder(order: Pick<ShopOrder, "shop_order_lines">): boolean {
   return order.shop_order_lines.some((l) => l.kind === "service" || !!l.at_buyer);
@@ -175,7 +194,7 @@ const goodsWords = (): HandoverWords => ({
   shopMarkedWaitUntil: (when) => wordInLang("sho.ho.goods.shopMarkedWaitUntil",
     `You marked it handed over. You're paid ${when} unless the buyer reports a problem (sooner if they tap "I got it").`, { when }),
   buyerShopSaysDoneBy: (when) => ` ${wordInLang("sho.ho.goods.buyerShopSaysDoneBy",
-    `The shop says you have it. If you don't, tap "I didn't get it" by ${when}. After that the shop is paid.`, { when })}`,
+    `The shop says you have it. If you don't, or something is wrong with it, tell us by ${when}. After that the shop is paid.`, { when })}`,
 });
 
 /** SHO-280 (Shops audit 12-03): a delivered order is "Delivered", never "Handed over" or "Nobody was there at pickup". */
@@ -193,7 +212,7 @@ const deliveryWords = (): HandoverWords => ({
   shopMarkedWaitUntil: (when) => wordInLang("sho.ho.delivery.shopMarkedWaitUntil",
     `You marked it delivered. You're paid ${when} unless the buyer reports a problem (sooner if they tap "I got it").`, { when }),
   buyerShopSaysDoneBy: (when) => ` ${wordInLang("sho.ho.delivery.buyerShopSaysDoneBy",
-    `The shop says it was delivered. If you don't have it, tap "I didn't get it" by ${when}. After that the shop is paid.`, { when })}`,
+    `The shop says it was delivered. If you don't have it, or something is wrong with it, tell us by ${when}. After that the shop is paid.`, { when })}`,
 });
 
 /** The service words (SHO-511: in the member's language). */
@@ -240,6 +259,12 @@ export function shopWaitLine(
   if (!service && order.fulfillment === "helpr_delivers" && !order.helpr_unfilled_at) {
     return wordInLang("sho.ho.helprWait", "A Helpr picks it up from you and delivers it. You're paid once the buyer has it.");
   }
+  // SMA-18: a preorder past its date is refunded 7 days later unless it is marked ready; "the money stays held" is not true.
+  if (order.preorder_item_id && today > order.ready_date && !h?.ready_at && !h?.shop_confirmed_at) {
+    const vars = { day: handoverDay(order.ready_date), last: handoverDay(preorderLastDay(order.ready_date)) };
+    return wordInLang("sho.ho.latePreorder",
+      `This preorder was due ${vars.day}. Mark it ready by the end of ${vars.last}, or the buyer is refunded in full and the card processing cost comes out of your next payout.`, vars);
+  }
   if (leftOut(order)) {
     if (ends !== null) {
       const when = handoverWhen(ends);
@@ -272,7 +297,7 @@ export function buyerClockLine(
   if (leftOut(order)) {
     if (ends === null) return "";
     const when = handoverWhen(ends);
-    return ` ${wordInLang("sho.ho.porchBuyerBy", `It's out. If you didn't get it, tap "I didn't get it" by ${when}. After that the shop is paid.`, { when })}`;
+    return ` ${wordInLang("sho.ho.porchBuyerBy", `It's out. If you didn't get it, or something is wrong with it, tell us by ${when}. After that the shop is paid.`, { when })}`;
   }
   if (!h?.shop_confirmed_at) return "";
   return ends !== null ? w.buyerShopSaysDoneBy(handoverWhen(ends)) : w.buyerShopSaysDone;

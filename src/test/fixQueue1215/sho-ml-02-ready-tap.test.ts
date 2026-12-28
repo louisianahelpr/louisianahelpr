@@ -4,7 +4,7 @@
  * src/test/pglite/shopsMoneyRules.pglite.mjs, section SHO-273. This pins the drop, the notice and the shop's own line.
  *
  * @mutate supabase/migrations/20261222200303_sho273_ready_tap_once_accepted.sql | DROP TRIGGER IF EXISTS trg_shop_handovers_ready_day_before_guard ON public.shop_handovers; |
- * @mutate supabase/migrations/20261222200303_sho273_ready_tap_once_accepted.sql |     END \|\| v_cancel, |     END,
+ * @mutate supabase/migrations/20261228134634_shops_order_clocks_say_what_happens.sql |     END \|\| v_cancel, |     END,
  * @mutate src/lib/shops/readyTap.ts |   if (after > nowMs) return | if (false) return
  */
 import { readFileSync } from "node:fs";
@@ -26,10 +26,10 @@ describe("SHO-273: the ready tap opens once the order is accepted", () => {
     expect(SQL).toContain("END || v_cancel,");
   });
   it("the shop reads what the tap does before tapping, by the order's own cancel rule", () => {
-    expect(readyTapLine(order({ ready_tap_cancel: "ends_at_tap" }), NOW)).toBe("Tells the buyer it's ready and ends their free cancel now.");
-    expect(readyTapLine(order({}), NOW)).toMatch(/^Tells the buyer it's ready\. Their free cancel still runs until the end of Mon, Jun 8\.$/);
+    expect(readyTapLine(order({ ready_tap_cancel: "ends_at_tap" }), NOW)).toBe("Tells the buyer it's ready. After this they can't cancel for a refund.");
+    expect(readyTapLine(order({}), NOW)).toMatch(/^Tells the buyer it's ready\. They can still cancel for a refund until the end of Mon, Jun 8\.$/);
     expect(readyTapLine(order({ cancel_policy: "until_accept" }), NOW)).toBe("Tells the buyer it's ready.");
-    expect(readyTapLine(order({ preorder_item_id: "p1" }), NOW)).toBe("Tells the buyer it's ready and ends their free cancel now.");
+    expect(readyTapLine(order({ preorder_item_id: "p1" }), NOW)).toBe("Tells the buyer it's ready. After this they can't cancel for a refund.");
   });
   it("an older server's refusal still reads in words, English and Spanish", async () => {
     __resetLangForTests();

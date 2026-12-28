@@ -15,7 +15,7 @@
  * @mutate src/components/shops/shopsUi.tsx |               <Button asChild variant="outline" size="sm" className="rounded-full">\n                <Link to="/">{tr("shb.un.goHome")}</Link>\n              </Button>\n            </div>\n          ) : ( |           ) : (
  * @mutate src/components/shops/PublicShopView.tsx | title={!isShopId(id) \|\| (shop.isSuccess && !shop.data) ? t("shb.un.pageTitle") : t("shb.pub.shop")} | title={t("shb.pub.shop")}
  * @mutate src/components/shops/ShopView.tsx |       // Q3-47 (V-445): a link to no shop is titled so.\n      <AppPage title={t("shb.un.pageTitle")} backTo="/shops"> |       // Q3-47 (V-445): a link to no shop is titled so.\n      <AppPage title={t("shv.title")} backTo="/shops">
- * @mutate src/components/shops/ShopHandoverModePicker.tsx | {area ? t("shb.hand.spot", { area }) : t("shb.hand.spotNoArea")} | {null}
+ * @mutate src/components/shops/ShopHandoverModePicker.tsx | : area ? t("shb.hand.spot", { area }) : t("shb.hand.spotNoArea")} | : null}
  * @mutate src/components/shops/ShopHandoverModePicker.tsx | {mode.data === "in_person" ? t("shb.hand.head") : shopWords(HANDOVER_MODE_TEXT[mode.data].label)} | {shopWords(HANDOVER_MODE_TEXT[mode.data].label)}
  * @mutate src/components/shops/ShopView.tsx | <ShopOrderSheet shopId={s.id} hours={s.hours} areaLabel={s.area_label} /> | <ShopOrderSheet shopId={s.id} hours={s.hours} />
  * @mutate src/components/shops/ShopProfile.tsx |                     {t("shb.items.addToOrder")} |                     Order
@@ -194,7 +194,7 @@ describe("V-451: one way to order", () => {
   it("V-451: in Spanish the card's button is Spanish", async () => {
     await spanish();
     wrap(<ShopItemsGrid items={[item("a")]} onOrder={() => {}} />);
-    expect(screen.getByRole("button", { name: "Agregar Mug a a su pedido" }).textContent).toBe("Agregar al pedido");
+    expect(screen.getByRole("button", { name: "Agregar Mug a a su pedido" }).textContent).toBe("Agregar");
   });
 
   it("V-451: the order form is headed Your order in every state", () => {

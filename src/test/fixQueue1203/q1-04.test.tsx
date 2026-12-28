@@ -16,7 +16,7 @@
  * @mutate supabase/migrations/20261203154420_shops_talk_test_accounts_and_read_aware_notices.sql |   IF NEW.type IS NOT DISTINCT FROM 'message' OR NEW.type IS NOT DISTINCT FROM 'shops_messages' THEN |   IF NEW.type IS NOT DISTINCT FROM 'message' THEN
  * @mutate supabase/migrations/20261203155644_shops_helpr_delivery_pays_the_helpr.sql |     RETURN public.helpr_task_customer_confirm(v_task); |     RETURN public.shop_complete_handover(o.id, 'buyer');
  * @mutate supabase/migrations/20261222200304_sho301_part_refunds.sql |       PERFORM public.helpr_task_confirm(v_task.id, |       PERFORM public.helpr_task_log(v_task.id,
- * @mutate supabase/migrations/20261222200302_sho263_300_364_problem_windows.sql |        AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL)\n |
+ * @mutate supabase/migrations/20261228134635_shops_ready_day_reminders.sql |        AND NOT (o.fulfillment = 'helpr_delivers' AND o.helpr_unfilled_at IS NULL)\n |
  * @mutate supabase/migrations/20261222200304_sho301_part_refunds.sql |       IF p_how = 'auto' AND v_task.status = 'picked_up' THEN |       IF false THEN
  * @mutate supabase/migrations/20261222200304_sho301_part_refunds.sql |       IF p_how = 'auto' AND (v_task.delivered_at IS NULL OR v_task.delivered_at + interval '24 hours' > now()) THEN |       IF false THEN
  * @mutate supabase/migrations/20261203155011_shops_held_item_rings_admin_bell.sql |   AFTER INSERT OR UPDATE OF status ON public.shop_items |   AFTER INSERT ON public.shop_items
@@ -36,7 +36,7 @@
  * @mutate src/components/admin/AdminShopsOrders.tsx |   const helprDropoff = helprDelivery ? p.helpr_dropoff_photo_path ?? null : null; |   const helprDropoff = null as string \| null;
  * @mutate src/components/admin/AdminShopsOrders.tsx |   const helprPickup = helprDelivery ? p.helpr_pickup_photo_path ?? null : null; |   const helprPickup = p.helpr_pickup_photo_path ?? null;
  * @mutate src/components/admin/AdminShopsOrders.tsx |             <ShopHandoverPhoto helpr path={helprDropoff} alt="Helpr dropped it off" failText="The Helpr's photo couldn't load." onOpen={single.show} /> |             <ShopHandoverPhoto helpr path={helprDropoff} alt="Helpr dropped it off" failText="The Helpr's photo couldn't load." onOpen={() => undefined} />
- * @mutate supabase/migrations/20261217013059_shops_browse_hidden_left_out_for_owner.sql |          public.shops_browse_photo_ref((SELECT ph.id FROM public.shop_photos ph WHERE ph.shop_id = s.id AND ph.photo_kind = 'logo' LIMIT 1)), |          (SELECT ph.storage_path FROM public.shop_photos ph WHERE ph.shop_id = s.id AND ph.photo_kind = 'logo' LIMIT 1),
+ * @mutate supabase/migrations/20261228135430_shops_word_check_search_and_close.sql |          public.shops_browse_photo_ref((SELECT ph.id FROM public.shop_photos ph WHERE ph.shop_id = s.id AND ph.photo_kind = 'logo' LIMIT 1)), |          (SELECT ph.storage_path FROM public.shop_photos ph WHERE ph.shop_id = s.id AND ph.photo_kind = 'logo' LIMIT 1),
  * @mutate supabase/migrations/20261221210850_sho047_shop_owner_id_stays_private.sql | \n     AND s.hidden_at IS NULL\n | \n
  * @mutate supabase/migrations/20261221210850_sho047_shop_owner_id_stays_private.sql |   IF public.rentals_photo_sig('shop.' \|\| v_parts[1] | IF public.rentals_photo_sig(v_parts[1]
  * @mutate src/components/shops/ShopBrowseCard.tsx |       src={shopBrowsePhotoUrl(photoRef, width, shape)} |       src={photoRef}

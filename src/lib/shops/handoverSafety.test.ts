@@ -7,7 +7,7 @@
  * @mutate src/lib/shops/handoverWords.ts |   return h?.shop_confirmed_at ? null\n |   return false ? null\n
  * @mutate src/lib/shops/handoverWords.ts |   if (!pickup) return null;\n |
  * @mutate src/lib/shops/handoverWords.ts |   if (isServiceOrder(order)) return null;\n  const pickup | const pickup
- * @mutate src/components/shops/ShopHandoverActions.tsx | {side === "buyer" && buyerHandoverSafety(order, h) && ( | {false && (
+ * @mutate src/components/shops/ShopHandoverActions.tsx | : side === "buyer" && buyerHandoverSafety(order, h) && ( | : false && (
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -39,7 +39,7 @@ describe("S055: the buyer reads which safety net the handover has", () => {
 
   it("the buyer's order card shows it", () => {
     const src = readFileSync(resolve(__dirname, "../../components/shops/ShopHandoverActions.tsx"), "utf8");
-    expect(src).toContain('{side === "buyer" && buyerHandoverSafety(order, h) && (');
+    expect(src).toContain(') : side === "buyer" && buyerHandoverSafety(order, h) && (');
     expect(src).toContain('data-testid="shop-handover-safety">{buyerHandoverSafety(order, h)}</p>');
   });
 });

@@ -195,6 +195,15 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
     </ShopOrderCard>
   );
   const Frame = embedded ? EmbeddedFrame : StandaloneFrame;
+  // SSH-06: back from paying, the new order is not in the list yet. A buyer with older orders is told too, above them.
+  const finishing = (
+    <div data-testid="shop-orders-finishing">
+      <ShopsNotice title={t(stripeWait === "waiting" ? "shb.ord.finishingTitle" : "shb.ord.slowTitle")}>
+        <p>{t(stripeWait === "waiting" ? (waitIsHold ? "shb.ord.finishingBody" : "shb.ord.finishingPaidBody") : (waitIsHold ? "shb.ord.slowBody" : "shb.ord.slowPaidBody"))}</p>
+      </ShopsNotice>
+    </div>
+  );
+  const finishingAbove = stripeWait !== "off" && (orders.data ?? []).length > 0 && !hasRecentOrder(orders.data);
 
   return (
     <Frame>
@@ -205,6 +214,7 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
       {/* SHO-418: a buyer's strikes (the strike notice links here); nothing shows without one. */}
       <ShopMyStrikes />
       {/* Custom requests need Shops on (shops_my_custom_requests refuses while it is off), so a paused list skips them. */}
+      {finishingAbove ? finishing : null}
       {!paused && <ShopCustomRequestsList side="buyer" />}
       {orders.isError ? (
         <ErrorState variant="inline" title={t("shb.ord.loadFailed")} body={shopsErrorMessage(orders.error)} onRetry={() => void orders.refetch()} />
@@ -219,11 +229,7 @@ export default function ShopMyOrdersView({ embedded = false }: { embedded?: bool
           <Skeleton className="absolute inset-0 rounded-2xl" />
         </div>
       ) : (orders.data ?? []).length === 0 && stripeWait !== "off" ? (
-        <div data-testid="shop-orders-finishing">
-          <ShopsNotice title={t(stripeWait === "waiting" ? "shb.ord.finishingTitle" : "shb.ord.slowTitle")}>
-            <p>{t(stripeWait === "waiting" ? (waitIsHold ? "shb.ord.finishingBody" : "shb.ord.finishingPaidBody") : (waitIsHold ? "shb.ord.slowBody" : "shb.ord.slowPaidBody"))}</p>
-          </ShopsNotice>
-        </div>
+        finishing
       ) : (orders.data ?? []).length === 0 ? (
         <NoOrdersYet />
       ) : (

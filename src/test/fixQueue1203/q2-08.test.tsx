@@ -9,7 +9,7 @@
  * @mutate src/components/shops/ShopOrderSheet.tsx | {refundLine && <p className="text-ds-11 font-semibold" | {false && <p className="text-ds-11 font-semibold"
  * @mutate src/components/shops/shopOrderSheetWords.ts |   if (now.getTime() >= cutoff) { |   if (false) {
  * @mutate src/components/shops/shopOrderSheetWords.ts |   const tapEndsIt = terms.cancel_policy === "until_handover" && terms.ready_tap_cancel !== "never_shortens"; |   const tapEndsIt = false;
- * @mutate src/components/shops/ShopOrderSheet.tsx | {delivering \|\| helpring ? null : service ? ( | {delivering \|\| helpring ? null : false ? (
+ * @mutate src/components/shops/ShopOrderSheet.tsx | by={helpring ? "helpr" : "shop"} /> : service ? ( | by={helpring ? "helpr" : "shop"} /> : false ? (
  * @mutate src/components/shops/ShopOrderSheet.tsx | >{service ? tr("sho.sheet.serviceDay") : delivering \|\| helpring | >{false ? tr("sho.sheet.serviceDay") : delivering \|\| helpring
  * @mutate src/components/shops/ShopOrderSheet.tsx | placeholder={service ? tr("sho.sheet.notePhService") : tr("sho.sheet.notePh")} | placeholder={tr("sho.sheet.notePh")}
  * @mutate src/components/shops/ShopOrderCard.tsx | : service ? "sho.dateService" : "sho.dateReady" | : "sho.dateReady"
@@ -375,6 +375,9 @@ describe("SHO-197: checkout in Spanish", () => {
 });
 
 describe("SHO-511: the cancel dialogs in Spanish (buy path)", () => {
+  // Marked ready: with its day over and no ready mark an order offers no buyer cancel (SSH-01).
+  const READY = { order_id: "o1", ready_at: "2026-10-10T12:00:00Z" } as never;
+  afterEach(() => { hv.row = null; });
   const ENGLISH = /\b(the|your|you|order|pick|day|ready|card|shop|cancel|cancelled|refund|refunded|keep|buyer|paid|back|why|report|now|not|with|until|strikes?)\b/i;
   const readAll = (root: ParentNode) => [
     ...[...root.querySelectorAll("*")].flatMap((el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent ?? "")),
@@ -396,6 +399,7 @@ describe("SHO-511: the cancel dialogs in Spanish (buy path)", () => {
 
   it("SHO-511: the buyer's cancel dialog, every answer it can give, and its toasts", async () => {
     await spanish();
+    hv.row = READY;
     for (const q of QUOTES) {
       orders.fetchCancelQuote.mockResolvedValue(q);
       wrap(<BuyerCancelOrder order={accepted()} />);
@@ -443,12 +447,14 @@ describe("SHO-511: the cancel dialogs in Spanish (buy path)", () => {
   });
 
   it("SHO-511: English is unchanged, and every cancel key has its Spanish", async () => {
+    hv.row = READY;
     orders.fetchCancelQuote.mockResolvedValue(QUOTES[2]);
     wrap(<BuyerCancelOrder order={accepted()} />);
     fireEvent.click(await screen.findByTestId("shop-buyer-cancel"));
     expect(await screen.findByText("You can still cancel for a refund. You paid $40.00 and get $38.50 back (a small card processing cost isn't refunded). The shop is told not to make it.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Keep my order" })).toBeTruthy();
     cleanup();
+    hv.row = null;
     wrap(<BuyerCancelPreorder order={accepted({ preorder_item_id: "p1" })} />);
     fireEvent.click(await screen.findByRole("button", { name: "Cancel preorder" }));
     expect(await screen.findByText("You get everything you paid back: $40.00. The shop is told.")).toBeTruthy();
@@ -562,7 +568,7 @@ describe("SHO-511: the handover step on an order card in Spanish (buy path)", ()
   it("SHO-511: English is word for word the same, and every handover key has its Spanish", async () => {
     hv.row = row({ ready_at: "2026-10-09T12:00:00Z", shop_confirmed_at: "2026-10-10T12:00:00Z" });
     const box = await show(order(), "buyer");
-    await vi.waitFor(() => expect(box.textContent).toMatch(/^You pick it up from the shop\. The shop marked it ready\. The shop says you have it\. If you don't, tap "I didn't get it" by Mon, Oct 12 at 7:00 AM\. After that the shop is paid\./));
+    await vi.waitFor(() => expect(box.textContent).toMatch(/^You pick it up from the shop\. The shop marked it ready\. The shop says you have it\. If you don't, or something is wrong with it, tell us by Mon, Oct 12 at 7:00 AM\. After that the shop is paid\./));
     expect(screen.getByRole("button", { name: "I got it" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "I didn't get it" })).toBeTruthy();
     cleanup();

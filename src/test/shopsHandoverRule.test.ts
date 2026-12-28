@@ -14,12 +14,12 @@
  *
  * Behaviour: src/test/pglite/shopsHandoverRule.pglite.mjs (27/27 both applied 3x; --before 21 FAIL; --before-notes 3 FAIL).
  *
- * @mutate supabase/migrations/20261222200302_sho263_300_364_problem_windows.sql |              AND h.shop_confirmed_at + interval '48 hours' <= now()) |              AND h.shop_confirmed_at + interval '1 hour' <= now())
- * @mutate supabase/migrations/20261222200302_sho263_300_364_problem_windows.sql |       AND ((o.handover_mode = 'in_person' AND h.shop_confirmed_at IS NOT NULL | AND ((o.handover_mode = 'in_person'
- * @mutate supabase/migrations/20261222200302_sho263_300_364_problem_windows.sql |        AND o.is_seed IS NOT TRUE\n |
- * @mutate supabase/migrations/20261222200302_sho263_300_364_problem_windows.sql |               problem_at = COALESCE(problem_at, now()), | problem_at = problem_at,
- * @mutate supabase/migrations/20261222200303_sho273_ready_tap_once_accepted.sql |tap "I didn''t get it" by %s; after that the shop is paid.', | %s',
- * @mutate supabase/migrations/20261222200303_sho273_ready_tap_once_accepted.sql |                  to_char((greatest(now(), (o.ready_date::timestamp AT TIME ZONE 'America/Chicago')) + interval '48 hours') | to_char((now() + interval '48 hours')
+ * @mutate supabase/migrations/20261228134635_shops_ready_day_reminders.sql |              AND h.shop_confirmed_at + interval '48 hours' <= now()) |              AND h.shop_confirmed_at + interval '1 hour' <= now())
+ * @mutate supabase/migrations/20261228134635_shops_ready_day_reminders.sql |       AND ((o.handover_mode = 'in_person' AND h.shop_confirmed_at IS NOT NULL | AND ((o.handover_mode = 'in_person'
+ * @mutate supabase/migrations/20261228134635_shops_ready_day_reminders.sql |        AND o.is_seed IS NOT TRUE\n |
+ * @mutate supabase/migrations/20261228134635_shops_ready_day_reminders.sql |               problem_at = COALESCE(problem_at, now()), | problem_at = problem_at,
+ * @mutate supabase/migrations/20261228134634_shops_order_clocks_say_what_happens.sql | report it on the order by %s; after that the shop is paid.',\n                  public.shop_order_item_words(o.id) | %s',\n                  public.shop_order_item_words(o.id)
+ * @mutate supabase/migrations/20261228134634_shops_order_clocks_say_what_happens.sql | public.shop_until_words(greatest(now(), (o.ready_date::timestamp AT TIME ZONE 'America/Chicago')) + interval '48 hours') | public.shop_until_words(now() + interval '48 hours')
  * @mutate src/components/shops/ShopHandoverActions.tsx |               {!byHelpr && canHandOver && !h?.shop_confirmed_at && ( |               {false && (
  */
 import { describe, expect, it } from "vitest";
@@ -64,7 +64,8 @@ describe("Shops H5: the handover follows Declutter's 10-30 rule", () => {
     // The problem is opened in the 60-day branch, the same statement that stamps held_admin_at.
     expect(sweep).toMatch(/SET held_admin_at = now\(\), held_nudged_at = now\(\), problem_at = COALESCE/);
     const ready = body("shops_mark_ready");
-    expect(ready).toContain(`tap "I didn''t get it" by %s; after that the shop is paid.`);
+    // SSH-02 (20261228134634): something wrong with it counts too, not only a missing one.
+    expect(ready).toContain(`If it isn''t there, or something is wrong with it, report it on the order by %s; after that the shop is paid.`);
     // The same moment the sweep pays at: the later of the photo and the ready date's start, + 48 hours.
     expect(ready).toContain("greatest(now(), (o.ready_date::timestamp AT TIME ZONE 'America/Chicago')) + interval '48 hours'");
     expect(sweep).toContain("greatest(h.ready_at, (o.ready_date::timestamp AT TIME ZONE 'America/Chicago')) + interval '48 hours' <= now()");

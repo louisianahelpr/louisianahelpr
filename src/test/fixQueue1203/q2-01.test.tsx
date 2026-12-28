@@ -16,7 +16,7 @@
  * @mutate src/components/shops/ShopItemOptionsEditor.tsx |             ? tr("shb.options.rentalHint") |             ? "Like Size or Color, buyers pick one when they book."
  * @mutate src/components/shops/ShopItemEditor.tsx |       {id && status === "pending_review" && <ShopItemHeldNotice review={review.data} />} |
  * @mutate src/components/shops/ShopItemHeldNotice.tsx |   toast.warning(tr("shb.held.toast", { why: first \|\| tr("shb.held.other") })); |   toast.success(tr("shb.held.toast", { why: first \|\| tr("shb.held.other") }));
- * @mutate supabase/migrations/20261206180247_shops_items_q2_01.sql |   v := regexp_replace(v, '\m(bourbon street\| | v := regexp_replace(v, '\m(bourbon streetx\|
+ * @mutate supabase/migrations/20261228135430_shops_word_check_search_and_close.sql |   v := regexp_replace(v, '\m(bourbon street\| | v := regexp_replace(v, '\m(bourbon streetx\|
  * @mutate supabase/migrations/20261206180247_shops_items_q2_01.sql | public.contact_leak_reason(public.shop_text_clean(v_tight)) | public.shop_contact_leak_reason(v_tight)
  * @mutate src/components/shops/ShopItemHeldNotice.tsx | tr("shb.held.word", { reason: wordCheckReason(review.text_flag_reason, tr) }) | tr("shb.held.word", { reason: review.text_flag_reason })
  * @mutate src/components/shops/ShopItemHeldNotice.tsx | toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { | toLocaleDateString("en-US", {
@@ -24,7 +24,7 @@
  * @mutate supabase/migrations/20261206180247_shops_items_q2_01.sql |       PERFORM public.shops_notify_item_held(p_item_id); |       NULL;
  * @mutate src/components/shops/ShopEditView.tsx | categoryGroups(pickableCategories(categories.data, shop.data?.category)) | categoryGroups(categories.data)
  * @mutate src/components/shops/shopsUi.tsx | const CATEGORIES_NOT_OPEN_YET: ReadonlySet<string> = new Set(["bounce_houses"]); | const CATEGORIES_NOT_OPEN_YET: ReadonlySet<string> = new Set([]);
- * @mutate supabase/migrations/20261206180247_shops_items_q2_01.sql |   v := regexp_replace(v, '\m(i\|we\|you\|they) used\M', ' ', 'g'); |   v := regexp_replace(v, '\m(i\|we\|you\|they\|is\|was\|been\|only) used\M', ' ', 'g');
+ * @mutate supabase/migrations/20261228135430_shops_word_check_search_and_close.sql |   v := regexp_replace(v, '\m(i\|we\|you\|they) used\M', ' ', 'g'); |   v := regexp_replace(v, '\m(i\|we\|you\|they\|is\|was\|been\|only) used\M', ' ', 'g');
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";

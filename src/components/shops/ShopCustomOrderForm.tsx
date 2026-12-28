@@ -35,7 +35,11 @@ import {
   SHOP_SERVICE_FEE_INCLUDED,
 } from "@/lib/shops/orders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
-import { dropoffSent, EMPTY_DROPOFF, EMPTY_WORK_ADDRESS, ShopDeliveryChoice, ShopWorkAddressFields, workAddressOk, type FulfillmentHow } from "./ShopFulfillmentFields";
+import { usePageRestored } from "@/hooks/usePageRestored";
+import { fetchHandoverMode } from "@/lib/shops/handover";
+import { HandoverModeNote } from "./ShopHandoverModePicker";
+import { refundTimeLine } from "./shopOrderSheetWords";
+import { DeliveryHowNote, dropoffSent, EMPTY_DROPOFF, EMPTY_WORK_ADDRESS, ShopDeliveryChoice, ShopWorkAddressFields, workAddressOk, type FulfillmentHow } from "./ShopFulfillmentFields";
 import { useFirstPayoutFeeCents } from "@/hooks/useFirstPayoutFee";
 
 /** The payment line for the request's plan: today's card hold, or half now and the rest on the ready date.
@@ -43,7 +47,7 @@ import { useFirstPayoutFeeCents } from "@/hooks/useFirstPayoutFee";
  * ready-date-ends window as ORDER_HOLD_TEXT, SHO-191). */
 export const CUSTOM_ORDER_PAY_TEXT: Record<CustomRequest["payment_plan"], string> = {
   full_hold:
-    "Your card is held, not charged. The shop confirms your ready date within 24 hours, or before that day ends if that's sooner. Your card is charged only then.",
+    "Your card is held, not charged. The shop confirms your ready date within 24 hours, or before it closes that day if that's sooner. Your card is charged only then.",
   deposit_50: "Half is charged when the shop accepts, and the rest on the ready date to the same card.",
 };
 
@@ -62,6 +66,10 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
   const [quoting, setQuoting] = useState(false);
   const [pickedDate, setReadyDate] = useState<string | null>(null);
   const [opening, setOpening] = useState(false);
+  // SSH-03: Back from the payment page can bring this page back as it was left, stuck on "Opening…".
+  usePageRestored(() => setOpening(false));
+  // SSH-09: the shop's pickup rule, as the pickup box below read it, goes with the terms (SHO-074, custom orders too).
+  const handover = useQuery({ queryKey: ["shops", "handover-mode", shopId], queryFn: () => fetchHandoverMode(shopId) });
   const t = terms.data;
   const lead = CUSTOM_ORDER_LEAD_DAYS;
   // SHO-323: never before the day the shop said it can have it ready (an older price has none: from tomorrow).
@@ -72,13 +80,14 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
   const wanted = request.wanted_date;
   const readyDate = pickedDate ?? (t && wanted && problemOn(wanted, t) === null ? wanted : readyFrom ? firstDate ?? "" : "");
   const dateProblem = t && readyDate ? problemOn(readyDate, t) : null;
+  const refundLine = t && dateProblem === null ? refundTimeLine(t, readyDate) : null;
   const price = request.quote_cents ?? 0;
   // S2-015 (Shops audit 2): the first-time setup fee shop-checkout adds, shown the order sheet's way.
   const setupFeeCents = useFirstPayoutFeeCents();
   const id = (s: string) => `custom-order-${request.id}-${s}`;
 
   // SHO-343: the date field's own height while the shop's days load, not a text line.
-  if (terms.isLoading || offer.isLoading) return <Skeleton className="h-11 w-full rounded-2xl" role="status" aria-label={words("shb.co.loading")} />;
+  if (terms.isLoading || offer.isLoading || (handover.isLoading && handover.errorUpdateCount === 0)) return <Skeleton className="h-11 w-full rounded-2xl" role="status" aria-label={words("shb.co.loading")} />;
   if (terms.isError || !t) {
     return (
       <div className="space-y-2" role="alert">
@@ -124,7 +133,7 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
       const url = await requestCustomOrder({
         requestId: request.id, shopId, readyDate, note: "",
         // The cancel terms shown below: shop-checkout refuses (terms_changed) if the shop changed them since.
-        terms: { cancel_policy: t.cancel_policy, ready_tap_cancel: t.ready_tap_cancel },
+        terms: { cancel_policy: t.cancel_policy, ready_tap_cancel: t.ready_tap_cancel, handover_mode: handover.data },
         ...(atHome ? { serviceAddress: { line1: svc.line1.trim(), city: svc.city.trim(), postal_code: svc.postal_code.trim() } } : {}),
         ...(how === "shop" ? { delivery: dropoff, shopDeliveryCents: deliveryCents } : {}),
         ...(how === "helpr" && helprCents !== null ? { delivery: dropoff, helprCents } : {}),
@@ -147,6 +156,7 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
         void qc.invalidateQueries({ queryKey: ["shops", "delivery-offer", shopId] });
       }
       void qc.invalidateQueries({ queryKey: ["shops", "order-terms", shopId] });
+      void qc.invalidateQueries({ queryKey: ["shops", "handover-mode", shopId] });
       void qc.invalidateQueries({ queryKey: ["shops", "custom-requests"] });
     }
   };
@@ -200,8 +210,14 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
       </dl>
       <div className="space-y-1">
         <p className="text-ds-13 font-semibold">{words("shb.co.rule", { rule: policy.label })}</p>
-        <p className="text-ds-11 text-muted-foreground">{policy.detail}</p>
+        {/* SSH-09: the order sheet's own lines: withdrawing is free until the shop answers, and the refund time as a day. */}
+        <p className="text-ds-11 text-muted-foreground">
+          {t.cancel_policy === "until_accept" ? policy.detail : `${words("sho.sheet.withdrawFree")} ${policy.detail}`}
+        </p>
+        {refundLine ? <p className="text-ds-11 font-semibold" data-testid="shop-custom-order-refund-time">{refundLine}</p> : null}
       </div>
+      {how !== "pickup" ? <DeliveryHowNote by={how} />
+        : request.kind && request.kind !== "service" && !atHome ? <HandoverModeNote shopId={shopId} inPerson={request.kind === "rental"} /> : null}
       <p className="text-ds-11 text-muted-foreground">{shopWords(CUSTOM_ORDER_PAY_TEXT[request.payment_plan])}</p>
       {/* SHO-343: a service is done where the shop says, so only goods being picked up say so. */}
       {request.kind && request.kind !== "service" && how === "pickup" ? (

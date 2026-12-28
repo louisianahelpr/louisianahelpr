@@ -20,7 +20,7 @@
  * The server re-checks every rule (shops_request_order): nothing here is the
  * protection. Styling is today's shared components only (no visual pass yet).
  */
-import { useId, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Lock } from "lucide-react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -52,21 +52,23 @@ import { isLouisianaZip } from "@/lib/shipping/policy";
 import type { ShopHour } from "@/lib/shops/api";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { shopWords } from "@/lib/shops/shopWords";
-import { getLang, t as tr, useLanguage } from "@/lib/i18n/language";
+import { t as tr, useLanguage } from "@/lib/i18n/language";
+import { strikeEndDay } from "@/lib/shops/shopLocale";
 import "@/lib/i18n/enShopsBrowse";
 import "@/lib/i18n/enShopOrders";
 import { useFirstPayoutFeeCents } from "@/hooks/useFirstPayoutFee";
-import { ShopDeliveryChoice, ShopWorkAddressFields } from "./ShopFulfillmentFields";
+import { usePageRestored } from "@/hooks/usePageRestored";
+import { DeliveryHowNote, ShopDeliveryChoice, ShopWorkAddressFields } from "./ShopFulfillmentFields";
 import { ShopsNotice } from "./shopsUi";
 import ShopMyStrikes from "./ShopMyStrikes";
 import { fetchMyShopStrikes, SHOP_STRIKE_LIMIT } from "@/lib/shops/strikes";
 import { fetchHandoverMode } from "@/lib/shops/handover";
 import { useShopsPausedForMe } from "./ShopEditNotices";
 import { HandoverModeNote } from "./ShopHandoverModePicker";
-import ShopOrderOptions, { QuantityStepper } from "./ShopOrderOptions";
-import { chosenLines, isItemKey, markShopCartSent, MAX_PER_LINE, maxFor, orderableItems, preorderMax, useHasShopCart, useShopCart } from "./shopCart";
+import ShopOrderOptions, { OrderedOptionLine, QuantityStepper } from "./ShopOrderOptions";
+import { chosenLines, isItemKey, lineKey, markShopCartSent, MAX_PER_LINE, maxFor, orderableItems, preorderMax, readStoredDetails, useHasShopCart, useShopCart, writeStoredDetails } from "./shopCart";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
-import { fetchItemPreorders, preorderLabel, requestPreorder } from "@/lib/shops/preorders";
+import { fetchItemPreorders, preorderLabel, requestPreorder, shortDate } from "@/lib/shops/preorders";
 import { PreorderChargeBox } from "./ShopPreorderBits";
 import { dateHelpLine, orderMissingLine, refundTimeLine } from "./shopOrderSheetWords";
 
@@ -139,11 +141,15 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   // SHO-164: on the shop page (one shared order) items are added from the cards above, so this form lists only the
   // chosen lines; it is not a second, competing list of every item at 0.
   const sharesOrder = useHasShopCart();
-  const [readyDate, setReadyDate] = useState("");
-  const [note, setNote] = useState("");
+  // SSH-04: backing out of the payment page brings the day, the handover choice, the address and the note back too.
+  const [kept] = useState(() => readStoredDetails(sharesOrder ? shopId : ""));
+  const [readyDate, setReadyDate] = useState(kept.readyDate);
+  const [note, setNote] = useState(kept.note);
   const [opening, setOpening] = useState(false);
+  // SSH-03: Back from the payment page can bring this page back as it was left, with the button stuck on "Opening…".
+  usePageRestored(() => setOpening(false));
   // H8 (b): where an at-home carpet or furniture cleaning is done (taxed there).
-  const [svc, setSvc] = useState({ line1: "", city: "", postal_code: "" });
+  const [svc, setSvc] = useState(kept.svc);
   // Delivery: the shop's offer (its own query; a failed read just offers pickup), the buyer's choice and address.
   const offer = useQuery({ queryKey: ["shops", "delivery-offer", shopId], queryFn: () => fetchDeliveryOffer(shopId), enabled: !!shopId });
   // SHO-218: the pickup box (HandoverModeNote) and the strikes notice read these; the sheet waits for them too, so
@@ -152,12 +158,15 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   // SHO-209: same key and options as ShopMyStrikes. At the limit the server refuses (shop_strikes_blocked), so the
   // button says so before the buyer fills the sheet in. Not waited on: a side note, and a failed read never blocks.
   const strikes = useQuery({ queryKey: ["shops", "my-strikes"], queryFn: fetchMyShopStrikes, staleTime: 60_000, retry: false });
-  const [wantsDelivery, setWantsDelivery] = useState(false);
-  const [addr, setAddr] = useState({ line1: "", line2: "", city: "", postal_code: "" });
+  const [wantsDelivery, setWantsDelivery] = useState(kept.how === "shop");
+  const [addr, setAddr] = useState(kept.addr);
   // Helpr delivery: the buyer's choice and the server's price for ONE address (a changed address needs a new price).
-  const [wantsHelpr, setWantsHelpr] = useState(false);
+  const [wantsHelpr, setWantsHelpr] = useState(kept.how === "helpr");
   const [quote, setQuote] = useState<{ for: string; q: HelprQuote } | null>(null);
   const [quoting, setQuoting] = useState(false);
+  useEffect(() => {
+    if (sharesOrder) writeStoredDetails(shopId, { readyDate, how: wantsHelpr ? "helpr" : wantsDelivery ? "shop" : "pickup", note, addr, svc });
+  }, [sharesOrder, shopId, readyDate, wantsHelpr, wantsDelivery, note, addr, svc]);
 
   const orderable = useMemo(
     // A closed or full preorder can't be ordered (its card says so). Digital downloads are bought on their own
@@ -178,7 +187,7 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
   const dateProblem = t && readyDate ? readyDateProblem(readyDate, t, leadDays) : null;
   const firstDate = t ? firstOpenReadyDate(t, leadDays) : null;
 
-  if (items.isLoading || terms.isLoading || options.isLoading || preorders.isLoading || offer.isLoading || handover.isLoading) {
+  if (items.isLoading || terms.isLoading || options.isLoading || preorders.isLoading || offer.isLoading || (handover.isLoading && handover.errorUpdateCount === 0)) { // a failed read is asked once more by the pickup box; the form must not vanish then
     return (
       <section className={`space-y-3 ${SHEET_CARD} ${SHEET_WIDTH}`} aria-labelledby={headId} role="status" aria-label={tr("sho.sheet.loading")}>
         {/* V-452 (audit 12-16): the order heading is a section heading like About and Items, and the hold line is readable. */}
@@ -251,7 +260,7 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
       && (!atHome || (svcOk && !atHomeMixed)) && (!helpring || helprCents !== null);
   // SHO-195: the refund cutoff for the day picked. SHO-200: why the button below can't be tapped yet.
   const refundLine = preorder || dateProblem !== null ? null : refundTimeLine(t, readyDate);
-  const missing = opening ? null : strikeBlocked ? tr("sho.need.strikes", { date: opensAgain ? new Date(opensAgain).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "short", day: "numeric" }) : "" }) : orderMissingLine({
+  const missing = opening ? null : strikeBlocked ? tr("sho.need.strikes", { date: opensAgain ? strikeEndDay(opensAgain) : "" }) : orderMissingLine({
     preorder: !!preorder, preorderMixed: !preorder && preorderChosen, items: chosen.length, service, anyOpenDay: firstDate !== null, readyDate, dateProblem,
     atHome, atHomeMixed, workAddressOk: svcOk, addressProblem: addrProblem, needsHelprPrice: helpring && helprCents === null,
     noteTooLong: note.length > NOTE_MAX,
@@ -367,7 +376,9 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
         <h2 id={headId} className={SHEET_HEAD}>{tr("sho.sheet.yourOrder")}</h2>
         {/* SHO-382: a shop whose only orderable items are preorders never promises a card hold (a preorder is paid
             in full); a mix says so beside the hold line. */}
-        {preorder ? <p className="text-ds-14 text-foreground">{tr("sho.sheet.preorderNow")}</p>
+        {/* SSH-24: nothing picked yet, so no card talk: "Your card is held" over an empty order read as a hold already made. */}
+        {sharesOrder && chosen.length === 0 ? null
+          : preorder ? <p className="text-ds-14 text-foreground">{tr("sho.sheet.preorderNow")}</p>
           : orderablePreorders === orderable.length ? <p className="text-ds-14 text-foreground" data-order-sheet-all-preorders="">{tr("sho.sheet.allPreorders")}</p> : (
           <p className="text-ds-14 text-foreground" data-testid="shop-order-hold-text">
             {shopWords(ORDER_HOLD_TEXT)}
@@ -385,6 +396,13 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
       <ul className="space-y-3">
         {listed.map((i) => {
           const opts = options.data?.get(i.id);
+          // SSH-05: in the page's one order, each chosen combination is its own line (never a picker at 0).
+          if (opts && sharesOrder) {
+            return opts.variants.filter((v) => v.active && (qty[lineKey(i.id, v.id)] ?? 0) > 0).map((v) => (
+              <OrderedOptionLine key={v.id} item={i} variant={v} count={qty[lineKey(i.id, v.id)]} maxPerLine={MAX_PER_LINE}
+                onQty={(n) => setQty((q) => ({ ...q, [lineKey(i.id, v.id)]: n }))} />
+            ));
+          }
           if (opts) {
             return (
               <ShopOrderOptions key={i.id} item={i} options={opts} qty={qty} maxPerLine={MAX_PER_LINE}
@@ -460,12 +478,12 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
       {/* SHO-203: one "What happens next" group: how the handover goes, then the cancel rule. */}
       <div className="space-y-2" data-testid="shop-order-next">
         <p className="text-ds-13 font-semibold">{tr("sho.sheet.next")}</p>
-        {delivering || helpring ? null : service ? (
+        {delivering || helpring ? <DeliveryHowNote by={helpring ? "helpr" : "shop"} /> : service ? (
           // SHO-196: a service is done, not picked up or left out.
           <p className="rounded-xl bg-muted/60 p-3 text-ds-11 text-muted-foreground" data-testid="shop-order-service-how">
             {atHome ? tr("sho.sheet.serviceHowHome") : tr("sho.sheet.serviceHow")}
           </p>
-        ) : <HandoverModeNote shopId={shopId} areaLabel={areaLabel} inPerson={rental} />}
+        ) : <HandoverModeNote shopId={shopId} areaLabel={areaLabel} inPerson={rental} preorderBy={preorder ? shortDate(preorder.ready_by) : null} />}
         {preorder ? <PreorderChargeBox preorder={preorder} /> : (
           <div className="space-y-1 rounded-xl bg-muted/60 p-3" data-testid="shop-order-cancel-policy">
             <p className="text-ds-13 font-semibold">{policy.label}</p>

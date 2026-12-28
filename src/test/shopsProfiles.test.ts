@@ -27,7 +27,7 @@
 // @mutate supabase/migrations/20261027163240_payout_setup_only_when_owed.sql |   IF public.shop_active_strike_count(v_uid) >= 3 THEN\n    RAISE EXCEPTION 'shop_strikes_blocked'\n      USING | IF public.declutter_active_strike_count(v_uid) >= 3 THEN\n    RAISE EXCEPTION 'shop_strikes_blocked'\n      USING
 // @mutate supabase/migrations/20261027163240_payout_setup_only_when_owed.sql |   -- L3 (payout setup before opening) is dropped: owner 2026-10-27, the same |   PERFORM public.helper_award_block_reason(v_uid); -- L3 dropped: owner 2026-10-27, the same
 // @mutate supabase/migrations/20261017061155_shops_profiles.sql | VALUES ('shops', 'off', | VALUES ('shops', 'testers',
-// @mutate supabase/migrations/20261207112408_shops_close_request_reason.sql | IF EXISTS (SELECT 1 FROM public.shops WHERE owner_id = v_uid AND hidden_at IS NOT NULL) THEN | IF false THEN
+// @mutate supabase/migrations/20261228135430_shops_word_check_search_and_close.sql | IF EXISTS (SELECT 1 FROM public.shops WHERE owner_id = v_uid AND hidden_at IS NOT NULL) THEN | IF false THEN
 // @mutate supabase/migrations/20261017061155_shops_profiles.sql | REVOKE ALL ON FUNCTION public.shops_assert_owner_eligible() FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.shops_assert_owner_eligible() FROM PUBLIC, anon;
 // @mutate src/lib/shops/errors.ts |   invalid_hours: "Each time needs a day, and an opening time before its closing time.",\n | \n
 import { describe, expect, it } from "vitest";
@@ -246,6 +246,9 @@ describe("Shops slice 1: hidden, gated, no contact details (20261017061155)", ()
       "20261222200302_sho263_300_364_problem_windows.sql": ["no_show_reported", "no_show_answer_closed", "problem_window_closed"],
       // SHO-301: part of the price back.
       "20261222200306_sho070_home_food_waits_for_the_year.sql": ["cottage_year_unconfirmed"],
+      // Audit 12-27: SMA-01 (a late buyer gets an open day), SMA-02 (handed over is never cancelled or late).
+      "20261228132711_shops_no_show_after_a_full_open_day.sql": ["no_show_needs_open_day"],
+      "20261228132712_shops_preorder_handed_over_is_not_late.sql": ["shop_says_handed_over", "handed_over_no_cancel"],
       "20261223110909_round4_gaps_part_refund_repeat_and_rest.sql": ["part_already_refunded", "part_refund_too_big"],
     };
     for (const [file, codes] of Object.entries(HELPR_FILES)) {

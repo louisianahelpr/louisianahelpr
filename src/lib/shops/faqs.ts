@@ -101,7 +101,8 @@ export function shopPolicyLines(p: ShopPolicies): { key: "cancel" | "payment" | 
     lines.push({ key: "preorder", label: wordInLang("shb.sp.preorders", "Preorders"), text: wordInLang("shb.sp.preorderLine", "You're charged in full when you order. If it misses its goal or isn't ready in time, you get a full refund automatically.") });
   }
   if (p.has_downloads === true) {
-    lines.push({ key: "download", label: wordInLang("shb.sp.downloads", "Downloads"), text: wordInLang("shb.sp.downloadLine", "You pay when you buy. Your download is in Shops > Orders as soon as you pay.") });
+    // SSH-21: the rule a buyer otherwise met only after paying (shop_lock_open_charged_order, shops_report_digital_problem).
+    lines.push({ key: "download", label: wordInLang("shb.sp.downloads", "Downloads"), text: `${wordInLang("shb.sp.downloadLine", "You pay when you buy. Your download is in Shops > Orders as soon as you pay.")} ${wordInLang("shb.sp.dl.noCancel", "A download can't be cancelled. If the file is broken or not as described, tell us within 72 hours.")}` });
   }
   return lines;
 }

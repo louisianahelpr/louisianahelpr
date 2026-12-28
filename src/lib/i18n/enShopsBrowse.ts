@@ -65,7 +65,7 @@ export const enShopsBrowse = {
   "shb.ord.keep": "Keep it",
   "shb.ord.myOrders": "My orders",
   // What Stripe's return to /shops/orders says (ShopMyOrdersView checkoutReturnToast).
-  "shb.ord.sentToast": "Order sent. The shop has 24 hours to answer, or until your ready date ends if that's sooner. Your card is held, not charged.",
+  "shb.ord.sentToast": "Order sent. The shop has 24 hours to answer, or until it closes on your ready date if that's sooner. Your card is held, not charged.",
   "shb.ord.preorderToast": "Preorder placed and paid in full. Your order below shows the date it will be ready.",
   "shb.ord.boughtToast": "Thanks for your order. Your download shows on the order below once the payment goes through.",
   "shb.ord.paidToast": "The rest of your custom order is paid.",
@@ -399,6 +399,13 @@ export const enShopsBrowse = {
   "shb.dash.pauseRowButton": "Pause my shop",
   "shb.dash.pauseQ": "Pause your shop?",
   "shb.dash.pauseConfirmBody": "New orders and custom requests stop until you open it again. Orders you already accepted still need to be made and handed over.",
+  // SMA-13: a break does not stop the clock on requests already open.
+  "shb.dash.pauseOpen1": "You have 1 custom request open. It keeps running out while you're paused, and you can't answer it, nor can the buyer order your price, until you open again.",
+  "shb.dash.pauseOpen": "You have {n} custom requests open. They keep running out while you're paused, and you can't answer them, nor can buyers order your prices, until you open again.",
+  "shb.cr.pausedAnswer": "Your shop is paused. Open it again to send or change a price.",
+  "shb.cq.toSend": "To send:",
+  "shb.cq.needDay": "Pick the first day it can be ready.",
+  "shb.prod.hidden": "Not showing",
   "shb.dash.pauseKeepOpen": "Keep it open",
   "shb.dash.pausedRowBody": "Your shop is paused. Buyers can't order.",
   // Q2-02 review 2 (SHO-198): after the phone payment page we can't know nothing was charged, so the words don't say so.
@@ -414,6 +421,13 @@ export const enShopsBrowse = {
   "shb.payout.pendingChecking": "{amount} is waiting for you{debt}. Stripe is checking your bank, and we send it when that's done.",
   "shb.payout.pendingBlocked": "{amount} is waiting for you{debt}. It stays safe here until payouts open.",
   "shb.payout.sentOn": "{amount} sent to your payout account on {date}{debt}. Most banks show it in 2 to 5 business days.",
+  "shb.payout.pendingStill": "{amount} is yours{debt}. We're still sending it. You don't need to do anything.",
+  "shb.payout.sent": "{amount} sent to your payout account{debt}.",
+  "shb.payout.nothingDue": "This order paid off {card} of card processing costs you owed, so nothing was sent.",
+  "shb.payout.failed": "{amount} is owed to you{debt}. Sending it hasn't worked yet; we keep trying, and Louisiana Helpr steps in if it keeps failing.",
+  "shb.payout.debtCard": "({card} card processing cost you owed was taken out)",
+  "shb.payout.debtSetup": "(the one-time {setup} account setup fee was taken out)",
+  "shb.payout.debtBoth": "({card} card processing cost you owed and the one-time {setup} account setup fee were taken out)",
   "shb.payout.setUpLink": "Add your bank",
   "shb.payout.heldForReview": "{amount} is owed to you{debt}. Louisiana Helpr is checking this payout before it's sent. We'll tell you when it goes out.",
   // SHO-418: an admin strike's note, and the way to ask a person about a strike.
@@ -470,7 +484,7 @@ export const enShopsBrowse = {
   // Fix queue 12-03 Q2-06 (SHO-041): a hidden shop, or Shops paused for the member, on Edit my shop.
   "shb.edit.hiddenTitle": "Louisiana Helpr has hidden your shop.",
   "shb.edit.hiddenReason": "Why: {reason}",
-  "shb.edit.hiddenBody": "Buyers can't see it right now. You can fix your name, About, town and hours here. Photos, links, questions and items stay locked until we show your shop again.",
+  "shb.edit.hiddenBody": "Buyers can't see it right now. You can still fix your name, About, town and hours in Edit my shop. Photos, links, questions and items stay locked until we show your shop again.",
   "shb.edit.contactSupport": "Contact support",
   "shb.edit.lockedHidden": "Not available while your shop is hidden.",
   "shb.edit.lockedPaused": "Not available while your Shops strikes are at 3.",
@@ -478,13 +492,15 @@ export const enShopsBrowse = {
   "shb.edit.pausedSave": "You can't change your shop while your Shops strikes are at 3. Orders you already have still need to be finished.",
   "shb.unsaved.items": "Items",
   // SHO-036 (12-03): closing is a soft close now, so the confirm says what stays.
-  "shb.edit.closeBody": "Your shop page and items come down and followers are removed. Your reviews and messages are kept, and come back if you open again.",
+  // SMA-10: closing deletes the items' photos (shops_close_my_shop), so they can't be listed again.
+  "shb.edit.closePause": "Pause instead",
+  "shb.edit.closeBody": "Your shop page comes down, your items and their photos are deleted, and followers are removed. To stop for a while, pause instead. Your reviews and messages are kept, and come back if you open again.",
   // SHO-036 review: a custom request the shop's close withdrew, on each side's list.
   "shb.custom.shopClosedBuyer": "The shop closed",
   "shb.custom.shopClosedShop": "Closed when you closed your shop",
   "shb.co.loading": "Loading the shop's days",
-  "shb.co.title": "Order {shop}'s price",
-  "shb.co.titleNoName": "Order the shop's price",
+  "shb.co.title": "Order this from {shop}",
+  "shb.co.titleNoName": "Order this from the shop",
   "shb.co.date": "Ready date",
   "shb.co.pick": "Pick the day it's ready",
   "shb.co.noDays": "No open days in the next 90 days",
@@ -717,7 +733,7 @@ export const enShopsBrowse = {
   "shb.soon.browseDeclutter": "Browse Declutter",
   // Fix queue 12-03 Q3-26 (V-458, V-461): the no-shop dashboard is a short welcome that says what, what it costs and how.
   "shb.dash.welcomeTitle": "Sell what you make to neighbors near you",
-  "shb.dash.welcomeWhat": "Cakes, crafts, plants, gifts: anything you make or sell locally.",
+  "shb.dash.welcomeWhat": "Cakes, crafts, candles, gifts: things you make or grow, or a service you do.",
   "shb.dash.welcomeFree": "Free to open. Payouts start with your first sale.",
   "shb.dash.welcomeHow": "Buyers order and message you in the app. You choose pickup or delivery.",
   // FTU-0884, FTU-1593, FTU-0889: a guest on a shared shop link while ordering isn't open to everyone yet.
@@ -740,7 +756,7 @@ export const enShopsBrowse = {
   "shb.dash.welcomeKeep": "Free to open, and you keep the full price you set.",
   "shb.dash.welcomeSetupFee": "A one-time {fee} account setup fee comes out of your first payout.",
   "shb.dash.welcomeCardFee": "If you cancel an order after you accept it, the card cost comes out of your next payout.",
-  "shb.dash.welcomePaid": "We send your money to your bank after the buyer gets their order. You add your bank once in Settings.",
+  "shb.dash.welcomePaid": "We send your money to your bank after the buyer gets their order. You add your bank in You > Money after your first sale.",
   "shb.dash.welcomePaidPaused": "We send your money to your bank after the buyer gets their order. Adding a bank is paused for now, and we'll let you know when it's back.",
   // Q3-26 review (V-466): the custom box's hint names services, so a cleaner sees how a job with no set price sells.
   "shb.edit.quotesServicesHint": "Buyers tell you what they need, like a house cleaning or a yard job, and you send a price. They pay for it in the app. They pay in full when they accept it.",
@@ -757,6 +773,11 @@ export const enShopsBrowse = {
   "shb.hand.spot": "Pickup spot: {area}. You'll see the exact address on your order once the shop accepts.",
   "shb.hand.spotNoArea": "You'll see the exact pickup address on your order once the shop accepts.",
   "shb.hand.in_person": "Pick up from the shop on the day you chose. Once you have it, tap \"I got it\" on your order. Didn't get it? Tell us within 48 hours and the shop isn't paid while we sort it out.",
+  // SSH-26: a preorder has no day to choose and no answer to wait for.
+  "shb.hand.preSpot": "Pickup spot: {area}. You'll see the exact address on your order after you pay.",
+  "shb.hand.preSpotNoArea": "You'll see the exact pickup address on your order after you pay.",
+  "shb.hand.preInPerson": "The shop tells you when it's ready, by {date}. Then pick it up from the shop. Once you have it, tap \"I got it\" on your order. Didn't get it? Tell us within 48 hours and the shop isn't paid while we sort it out.",
+  "shb.hand.prePorch": "When it's ready, by {date}, the shop leaves it out and sends you a photo. Once you have it, tap \"I got it\" on your order. Didn't get it? Tell us within 48 hours of the photo and the shop isn't paid while we sort it out.",
   "shb.hand.porch": "The shop leaves your order out and sends you a photo. Once you have it, tap \"I got it\" on your order. Didn't get it? Tell us within 48 hours of the photo (or of the start of your day, if that's later) and the shop isn't paid while we sort it out.",
   // SHO-004 (12-07): any Shops call refused while Shops is off for the member (feature_disabled).
   "shb.err.featurePaused": "Shops is paused for now. Orders you already have still finish.",
@@ -823,6 +844,7 @@ export const enShopsBrowse = {
   "shb.sp.dl.pay": "You pay {total} plus sales tax where you live",
   "shb.sp.dl.payWithSetup": "You pay {total} ({items} and a {setup} account setup fee, charged once per account) plus sales tax where you live",
   "shb.sp.dl.whereAfter": "Your download is in Shops > Orders as soon as you pay.",
+  "shb.sp.dl.noCancel": "A download can't be cancelled. If the file is broken or not as described, tell us within 72 hours.",
   "shb.sp.dl.billingTitle": "Your card's billing address (for sales tax)",
   "shb.sp.dl.billingNote": "Use your card's billing address. Sales tax on a download is figured where you live, and the card page must show this same address.",
   "shb.sp.dl.street": "Billing street address",

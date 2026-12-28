@@ -15143,11 +15143,15 @@ export type Database = {
           confirmed_at: string | null
           confirmed_how: string | null
           created_at: string
+          due_day_at: string | null
+          due_eve_at: string | null
           held_admin_at: string | null
           held_nudged_at: string | null
           is_seed: boolean
           no_show_at: string | null
+          no_show_from: string | null
           order_id: string
+          photo_last_call_at: string | null
           problem_at: string | null
           problem_note: string | null
           problem_photo_path: string | null
@@ -15164,11 +15168,15 @@ export type Database = {
           confirmed_at?: string | null
           confirmed_how?: string | null
           created_at?: string
+          due_day_at?: string | null
+          due_eve_at?: string | null
           held_admin_at?: string | null
           held_nudged_at?: string | null
           is_seed?: boolean
           no_show_at?: string | null
+          no_show_from?: string | null
           order_id: string
+          photo_last_call_at?: string | null
           problem_at?: string | null
           problem_note?: string | null
           problem_photo_path?: string | null
@@ -15185,11 +15193,15 @@ export type Database = {
           confirmed_at?: string | null
           confirmed_how?: string | null
           created_at?: string
+          due_day_at?: string | null
+          due_eve_at?: string | null
           held_admin_at?: string | null
           held_nudged_at?: string | null
           is_seed?: boolean
           no_show_at?: string | null
+          no_show_from?: string | null
           order_id?: string
+          photo_last_call_at?: string | null
           problem_at?: string | null
           problem_note?: string | null
           problem_photo_path?: string | null
@@ -26213,6 +26225,30 @@ export type Database = {
       }
       shop_problem_photo_unattached: { Args: { p_name: string }; Returns: boolean }
       shop_handover_sweep: { Args: never; Returns: Json }
+      shops_my_card_extras: {
+        Args: never
+        Returns: {
+          delivery_back_cents: number
+          gift_back_cents: number
+          gift_cents: number
+          order_id: string
+        }[]
+      }
+      shop_no_show_from: {
+        Args: { p_order_id: string; p_ready_at: string }
+        Returns: string
+      }
+      shop_until_words: { Args: { p_at: string }; Returns: string }
+      shop_day_closes_at: {
+        Args: { p_day: string; p_shop_id: string }
+        Returns: string
+      }
+      shop_order_stock_words: { Args: { p_order_id: string }; Returns: string }
+      shop_ready_day_sweep: { Args: { p_now?: string }; Returns: number }
+      shop_search_hit: {
+        Args: { p_text: string; p_word: string }
+        Returns: boolean
+      }
       shop_order_free_cancel_until: {
         Args: { p_order_id: string }
         Returns: string
@@ -26267,6 +26303,10 @@ export type Database = {
         Returns: Json
       }
       shops_report_not_received: {
+        Args: { p_note: string; p_order_id: string; p_photo_path?: string | null }
+        Returns: Json
+      }
+      shops_report_wrong: {
         Args: { p_note: string; p_order_id: string; p_photo_path?: string | null }
         Returns: Json
       }

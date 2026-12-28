@@ -4,7 +4,7 @@
  * card of Edit my shop: the pause row (ShopPauseRow, the same one Shop settings shows), then a red text button with
  * what closing takes down. The close itself and its confirm are unchanged (moved here from ShopEditView.tsx).
  */
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Link } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -13,11 +13,29 @@ import { Button } from "@/components/ui/button";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { closeMyShop } from "@/lib/shops/api";
 import { fetchShopOpenOrderCount } from "@/lib/shops/orders";
+import { fetchShopCloseBlock } from "@/lib/shops/handover";
+import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
+import { useStripeConnectStatus } from "@/hooks/useStripeConnectStatus";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopEdit";
 import "@/lib/i18n/enShopsBrowse";
 import ShopPauseRow from "./ShopPauseRow";
+
+/** Its own piece, so Stripe is asked about the bank only while a payout really is what holds the shop open. */
+function PayoutBlock() {
+  const { t } = useLanguage();
+  const { payoutPrompt } = useStripeConnectStatus();
+  // While adding a bank is paused for everyone there is nothing to link to.
+  const setupPaused = usePayoutSetupPaused();
+  if (setupPaused || payoutPrompt.kind !== "setup" || payoutPrompt.checking) return <>{t("sed.closePayout")}</>;
+  return (
+    <>
+      {t("sed.closePayoutBank")}{" "}
+      <Link to="/profile?tab=payment" className="link-standard font-semibold">{t("sed.closeAddBank")}</Link>
+    </>
+  );
+}
 
 export default function ShopCloseCard({ shopId, hidden, className = "" }: { shopId: string; hidden: boolean; className?: string }) {
   const { t } = useLanguage();
@@ -28,6 +46,12 @@ export default function ShopCloseCard({ shopId, hidden, className = "" }: { shop
   // open, the card says how many with a way to them instead of offering a close that will be turned down.
   const openOrders = useQuery({ queryKey: ["shops", "open-order-count", shopId], queryFn: () => fetchShopOpenOrderCount(shopId) });
   const open = openOrders.data ?? 0;
+  // SMA-11: a problem report or a payout still open is refused too, so it is said here, with "Add your bank" when that
+  // is what the payout waits for. A failed read offers Close as before; the server's refusal then shows in the pop-up.
+  const blockRead = useQuery({ queryKey: ["shops", "close-block", shopId], queryFn: () => fetchShopCloseBlock(shopId), retry: false });
+  const block = open === 0 ? blockRead.data ?? null : null;
+  const [askPause, setAskPause] = useState(false);
+  const paused = useCallback(() => setAskPause(false), []);
   const close = useMutation({
     mutationFn: closeMyShop,
     onSuccess: () => {
@@ -36,20 +60,28 @@ export default function ShopCloseCard({ shopId, hidden, className = "" }: { shop
       void qc.invalidateQueries({ queryKey: ["shops"] });
       navigate("/shops");
     },
-    onError: (err) => toast.error(shopsErrorMessage(err)),
+    // SMA-11: the refusal shows inside the pop-up (below), not as a toast over its question and button.
+    onError: () => {
+      void openOrders.refetch();
+      void blockRead.refetch();
+    },
   });
   return (
     <section className={`space-y-4 rounded-2xl border border-border bg-card p-4 ${className}`} aria-labelledby="shop-close-card" data-testid="shop-close-card">
       <h2 id="shop-close-card" className="text-base font-semibold">{t("sed.closeCardTitle")}</h2>
-      <ShopPauseRow shopId={shopId} />
+      <ShopPauseRow shopId={shopId} ask={askPause} onAsked={paused} />
       <div className="space-y-1">
         {open > 0 ? (
           <p className="text-ds-13 text-foreground" data-close-open-orders={open}>
             {t(open === 1 ? "sed.closeOpenOrders1" : "sed.closeOpenOrders", { n: open })}{" "}
             <Link to="/shops?tab=shop" className="link-standard font-semibold">{t("sed.closeSeeOrders")}</Link>
           </p>
+        ) : block ? (
+          <p className="text-ds-13 text-foreground" data-close-block={block}>
+            {block === "problem" ? t("sed.closeProblem") : <PayoutBlock />}
+          </p>
         ) : (
-          <Button type="button" variant="ghost" size="sm" className="px-0 text-destructive-ink hover:text-destructive-ink" disabled={close.isPending || hidden || openOrders.isPending} onClick={() => setConfirmClose(true)}>
+          <Button type="button" variant="ghost" size="sm" className="px-0 text-destructive-ink hover:text-destructive-ink" disabled={close.isPending || hidden || openOrders.isPending || blockRead.isPending} onClick={() => { close.reset(); setConfirmClose(true); }}>
             {t("sed.close")}
           </Button>
         )}
@@ -72,7 +104,12 @@ export default function ShopCloseCard({ shopId, hidden, className = "" }: { shop
           close.mutate();
         }}
         secondaryLabel={t("sed.keepShop")}
-      />
+      >
+        {close.isError ? <p role="alert" className="text-ds-13 text-destructive-ink" data-testid="shop-close-refused">{shopsErrorMessage(close.error)}</p> : null}
+        <Button type="button" variant="outline" className="w-full" disabled={close.isPending} onClick={() => { setConfirmClose(false); setAskPause(true); }}>
+          {t("shb.edit.closePause")}
+        </Button>
+      </BrandConfirmDialog>
     </section>
   );
 }

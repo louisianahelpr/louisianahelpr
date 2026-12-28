@@ -5,7 +5,7 @@
  * ("From $X") and the summed stock.
  */
 import { typedCents } from "@/lib/moneyInput";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -28,6 +28,7 @@ import {
   variantLabel,
   type ShopItemOptions,
 } from "@/lib/shops/variants";
+import { carriedRow, optionBase, splitChoices, type ListDraft, type OptionBase, type RowDraft } from "./shopOptionRows";
 
 /** S042 (Shops audit 11-12): "$1,200" or "1,200" is 120000 cents, as the item editor reads a price. */
 export const optionPriceCents = (s: string) => typedCents(s) ?? NaN;
@@ -63,22 +64,10 @@ export function optionPriceProblem(s: string): string | null {
   return null;
 }
 
-interface ListDraft { name: string; values: string }
-interface RowDraft { price: string; stock: string; active: boolean }
-
-/** "Small, Large ,small" -> ["Small", "Large"]: trimmed, blanks and repeats dropped. */
-export function splitChoices(s: string): string[] {
-  const out: string[] = [];
-  for (const raw of s.split(",")) {
-    const v = raw.trim();
-    if (v && !out.some((x) => x.toLowerCase() === v.toLowerCase())) out.push(v);
-  }
-  return out;
-}
-
 function draftsFrom(opts: ShopItemOptions | undefined): { lists: ListDraft[]; rows: Record<string, RowDraft> } {
   if (!opts) return { lists: [], rows: {} };
   const lists = opts.option_names.map((name, i) => ({
+    id: i,
     name,
     values: [...new Set(opts.variants.map((v) => v.values[i]))].join(", "),
   }));
@@ -144,8 +133,18 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange, 
   const parsed = lists.map((l) => splitChoices(l.values));
   const combos = lists.length > 0 && parsed.every((p) => p.length > 0) ? combinations(parsed) : [];
   const tooMany = combos.length > MAX_VARIANTS || parsed.some((p) => p.length > MAX_OPTION_VALUES);
-  const rowFor = (values: string[]): RowDraft =>
-    rows[variantLabel(values)] ?? { price: priceBoxText(basePriceCents), stock: "", active: true };
+  // SMA-03: a changed list carries each row over (shopOptionRows); `base` is the lists and rows as they last stood whole.
+  const nextListId = useRef(100);
+  const [base, setBase] = useState<OptionBase>(() => optionBase(start.lists, (v) => start.rows[variantLabel(v)]) ?? { lists: [], rows: [] });
+  const rowIn = (values: string[], ls: ListDraft[], rs: Record<string, RowDraft>): RowDraft =>
+    rs[variantLabel(values)] ?? carriedRow(values, ls, base, priceBoxText(basePriceCents));
+  const rowFor = (values: string[]): RowDraft => rowIn(values, lists, rows);
+  const settle = () => {
+    const whole = optionBase(lists, rowFor);
+    if (whole) setBase(whole);
+  };
+  const noPrice = combos.filter((v) => { const r = rowFor(v); return r.active && r.price.trim() === ""; }).map(variantLabel);
+  const countAgain = combos.some((v) => !rows[variantLabel(v)] && rowFor(v).stock === "0");
   const setRow = (values: string[], patch: Partial<RowDraft>) =>
     setRows((r) => ({ ...r, [variantLabel(values)]: { ...rowFor(values), ...patch } }));
   // SHO-109 (12-03): what Save would send, compared with what is saved. A blank new list is not a change.
@@ -154,7 +153,7 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange, 
     const vals = kept.map((l) => splitChoices(l.values));
     const all = kept.length > 0 && vals.every((p) => p.length > 0) ? combinations(vals) : [];
     return JSON.stringify([kept.map((l) => l.name.trim()), vals, all.map((values) => {
-      const r = rs[variantLabel(values)] ?? { price: priceBoxText(basePriceCents), stock: "", active: true };
+      const r = rowIn(values, ls, rs);
       return [r.price.trim(), r.stock.trim(), r.active];
     })]);
   };
@@ -183,13 +182,14 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange, 
       if (held) toast(wordInLang("sed.io.savedHeld", "Options saved. A word in them needs a quick check, so the item is hidden until Louisiana Helpr looks at it."));
       // SHO-378: an ordinary save says so too, so the seller knows the press worked.
       else toast(wordInLang("sed.io.saved", "Options saved."));
-      if (clear) { setLists([]); setRows({}); }
+      if (clear) { setLists([]); setRows({}); setBase({ lists: [], rows: [] }); }
       void onSaved().then((fresh) => {
         if (clear) return;
         const next = draftsFrom(fresh);
         setLists(next.lists);
         setRows(next.rows);
         setLoaded(next.rows);
+        setBase(optionBase(next.lists, (v) => next.rows[variantLabel(v)]) ?? { lists: [], rows: [] });
       });
     },
     onError: (err) => toast.error(shopsErrorMessage(err)),
@@ -207,7 +207,7 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange, 
       </div>
 
       {lists.map((l, i) => (
-        <div key={i} className="grid gap-2 sm:grid-cols-[10rem_1fr_auto] sm:items-end">
+        <div key={l.id} className="grid gap-2 sm:grid-cols-[10rem_1fr_auto] sm:items-end">
           <div className="space-y-1">
             <Label htmlFor={`option-name-${i}`}>{wordInLang("sed.io.name", "Option name")}</Label>
             <Input id={`option-name-${i}`} value={l.name} maxLength={30} placeholder={wordInLang("sed.io.namePh", "Size")}
@@ -215,16 +215,16 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange, 
           </div>
           <div className="space-y-1">
             <Label htmlFor={`option-values-${i}`}>{wordInLang("sed.io.values", "Choices, separated by commas")}</Label>
-            <Input id={`option-values-${i}`} value={l.values} placeholder={wordInLang("sed.io.valuesPh", "Small, Medium, Large")}
+            <Input id={`option-values-${i}`} value={l.values} onFocus={settle} placeholder={wordInLang("sed.io.valuesPh", "Small, Medium, Large")}
               onChange={(e) => setLists((ls) => ls.map((x, j) => (j === i ? { ...x, values: e.target.value } : x)))} />
           </div>
-          <Button type="button" variant="ghost" size="sm" onClick={() => setLists((ls) => ls.filter((_, j) => j !== i))}>
+          <Button type="button" variant="ghost" size="sm" onClick={() => { settle(); setLists((ls) => ls.filter((_, j) => j !== i)); }}>
             {wordInLang("sed.io.remove", "Remove")}
           </Button>
         </div>
       ))}
       {lists.length < MAX_OPTION_LISTS && (
-        <Button type="button" variant="outline" size="sm" onClick={() => setLists((ls) => [...ls, { name: "", values: "" }])}>
+        <Button type="button" variant="outline" size="sm" onClick={() => { settle(); const id = nextListId.current++; setLists((ls) => [...ls, { id, name: "", values: "" }]); }}>
           {wordInLang("sed.io.addList", "Add an option list")}
         </Button>
       )}
@@ -256,7 +256,7 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange, 
                 </div>
                 {!noStock && <div className="space-y-1">
                   <Label htmlFor={`combo-stock-${key}`} className="text-ds-11">{wordInLang("sed.io.stock", "Stock")}</Label>
-                  <Input id={`combo-stock-${key}`} type="number" inputMode="numeric" min={0} max={9999} step={1} value={r.stock} placeholder={wordInLang("sed.io.stockPh", "Made to order")}
+                  <Input id={`combo-stock-${key}`} type="number" inputMode="numeric" min={0} max={9999} step={1} value={r.stock} placeholder={wordInLang("sed.io.stockPh", "No limit")}
                     onChange={(e) => setRow(values, { stock: e.target.value })}
                     aria-invalid={stockProblem ? true : undefined} aria-describedby={stockProblem ? `combo-stock-err-${key}` : undefined} />
                   {stockProblem && <p id={`combo-stock-err-${key}`} className="text-ds-11 text-destructive-ink">{stockProblem}</p>}
@@ -267,6 +267,16 @@ function OptionsForm({ itemId, basePriceCents, initial, onSaved, onDirtyChange, 
         </ul>
       )}
 
+      {combos.length > 0 && !tooMany && noPrice.length > 0 && (
+        <p className="text-ds-13 text-foreground" data-testid="shop-options-need-price">
+          {wordInLang("sed.io.needPrice", `Set a price for ${noPrice[0]} before you save.`, { choice: noPrice[0] })}
+        </p>
+      )}
+      {!noStock && countAgain && !tooMany && (
+        <p className="text-ds-13 text-foreground" data-testid="shop-options-count-again">
+          {wordInLang("sed.io.countAgain", "New combinations start at 0 in stock. Type how many you have of each.")}
+        </p>
+      )}
       <div className="flex flex-wrap gap-2">
         {lists.length > 0 && (
           <Button type="button" variant="outline" disabled={save.isPending || combos.length === 0 || tooMany || combos.some((v) => { const row = rowFor(v); return (row.active && optionPriceProblem(row.price) !== null) || (!noStock && optionStockProblem(row.stock) !== null); })} onClick={() => save.mutate(false)}>

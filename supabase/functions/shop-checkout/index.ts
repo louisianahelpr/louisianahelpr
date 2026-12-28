@@ -174,7 +174,7 @@ const PREORDER_PAGE_TEXT = "This is a preorder. You're charged now, in full. If 
  * SHO-199: an ordinary order's Stripe page. Its button says "Pay", but the card is only held. The order sheet's own
  * words (ORDER_HOLD_TEXT, src/lib/shops/orders.ts); src/test/fixQueue1203/q2-10.test.ts holds the two equal.
  */
-const HOLD_PAGE_TEXT = "Your card is held, not charged. The shop has 24 hours to accept, or until your ready date ends if that's sooner. Your card is charged only if it does.";
+const HOLD_PAGE_TEXT = "Your card is held, not charged. The shop has 24 hours to accept, or until it closes on your ready date if that's sooner. Your card is charged only if it does.";
 
 /** A preorder is ONE item: [{ item_id, quantity }]. */
 function preorderLineFrom(raw: unknown): { item_id: string; quantity: number } | null {

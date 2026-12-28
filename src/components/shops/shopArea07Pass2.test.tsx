@@ -12,7 +12,7 @@
  * @mutate src/components/shops/ShopDeliveryPicker.tsx |           {unsaved ? ( |           {true ? (
  * @mutate src/components/shops/ShopHandoverModePicker.tsx |       <ShopSettingSaved show={save.isSuccess && pick.landed} /> |
  * @mutate src/components/shops/ShopDashboardProducts.tsx |   const rows = (items.data ?? []).filter((i) => i.status !== "withdrawn"); |   const rows = items.data ?? [];
- * @mutate src/components/shops/ShopDashboardView.tsx |         <ShopDashboardProducts shopId={myId.data} /> |
+ * @mutate src/components/shops/ShopDashboardView.tsx |         <ShopDashboardProducts shopId={myId.data} hidden={hiddenShop} /> |
  * @mutate src/components/shops/ShopDashboardView.tsx |             // Area 07 M4: a chip cut at a phone's edge reads as "more to scroll" (the Jobs/Declutter fade).\n            fade |
  * @mutate src/components/shops/ShopDashboardView.tsx | lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] | lg:block
  * @mutate src/components/shops/shopSettingsUi.tsx |       {count === undefined ? label : t("shb.dash.head", { label, n: count })} |       {label}
@@ -135,7 +135,7 @@ describe("M8: Products on the dashboard", () => {
   });
 
   it("the dashboard mounts it", () => {
-    expect(code("ShopDashboardView.tsx")).toMatch(/<ShopDashboardProducts shopId=\{myId\.data\} \/>/);
+    expect(code("ShopDashboardView.tsx")).toMatch(/<ShopDashboardProducts shopId=\{myId\.data\} hidden=\{hiddenShop\} \/>/);
   });
 });
 

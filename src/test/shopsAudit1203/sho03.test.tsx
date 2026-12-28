@@ -85,7 +85,7 @@ describe("SHO-270: the windows are dates", () => {
   it("in person: the buyer's 48 hours end 48 hours after the shop's tap, as a Louisiana date and time", async () => {
     hv.row = row({ ready_at: "2026-10-09T12:00:00Z", shop_confirmed_at: "2026-10-10T12:00:00Z" });
     show(order(), "buyer");
-    await vi.waitFor(() => expect(screen.getByTestId("shop-handover-intro").textContent).toContain('tap "I didn\'t get it" by Mon, Oct 12 at 7:00 AM. After that the shop is paid.'));
+    await vi.waitFor(() => expect(screen.getByTestId("shop-handover-intro").textContent).toContain("If you don't, or something is wrong with it, tell us by Mon, Oct 12 at 7:00 AM. After that the shop is paid."));
     cleanup();
     show(order(), "shop");
     await vi.waitFor(() => expect(screen.getByTestId("shop-handover-wait").textContent)

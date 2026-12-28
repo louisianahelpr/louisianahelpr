@@ -3,8 +3,10 @@
  * A live item's photos can change too (S009): new ones get the quick photo check, and it keeps at least 3. Split out
  * of ShopItemEditor.tsx (componentSizeRatchet, train 1112-j); S2-010 stops the picker at 12, S2-012 names each Remove.
  */
+import { useState } from "react";
 import { ChevronLeft, Sparkles } from "lucide-react";
 import { toast } from "sonner";
+import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { Button } from "@/components/ui/button";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { itemPhotoUrl, type ShopItem } from "@/lib/shops/items";
@@ -28,6 +30,7 @@ export default function ShopItemPhotosSection({ photos, draft, busy, suggesting,
 }) {
   useLanguage(); // SHO-049: draws again in the member's language when it changes (sed.ie.*)
   const full = photos.length >= 12;
+  const [asking, setAsking] = useState<string | null>(null);
   return (
     <section className="space-y-2" aria-labelledby="item-photos">
       <h4 id="item-photos" className="text-ds-13 font-medium">{wordInLang("sed.ie.photosTitle", "Photos (3 to 12)")}</h4>
@@ -69,21 +72,27 @@ export default function ShopItemPhotosSection({ photos, draft, busy, suggesting,
       </p>
       {!draft && <p className="text-ds-11 text-muted-foreground">{wordInLang("sed.ie.liveCheck", "New photos get our quick photo check. The item stays on your shop unless it flags one, or an item of yours was turned down in the last 30 days.")}</p>}
       {photos.length > 0 && (
-        <ul className="grid grid-cols-3 gap-2">
+        // SMA-04: two tiles a row on a phone, the actions under the picture. On top of a 95px tile they overlapped, and a
+        // tap on "Move earlier" removed the photo.
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {photos.map((p, i) => (
-            <li key={p.id} className="relative aspect-square overflow-hidden rounded-xl bg-muted" data-testid="item-photo-tile">
-              <img src={itemPhotoUrl(p.storage_path ?? "")} alt="" className="h-full w-full object-cover" />
-              {/* SHO-121: the first photo is the cover (every buyer card and the follower notice lead with it). */}
-              {i === 0 ? (
-                <span className="absolute left-1 top-1 rounded-full bg-background/90 px-2 py-0.5 text-ds-11 font-semibold">{wordInLang("sed.ie.cover", "Cover")}</span>
-              ) : onReorder ? (
+            <li key={p.id} className="min-w-0 space-y-1.5" data-testid="item-photo-tile">
+              <div className="relative aspect-square overflow-hidden rounded-xl bg-muted">
+                <img src={itemPhotoUrl(p.storage_path ?? "")} alt="" className="h-full w-full object-cover" />
+                {/* SHO-121: the first photo is the cover (every buyer card and the follower notice lead with it). */}
+                {i === 0 ? (
+                  <span className="absolute left-1 top-1 rounded-full bg-background/90 px-2 py-0.5 text-ds-11 font-semibold">{wordInLang("sed.ie.cover", "Cover")}</span>
+                ) : null}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+              {i > 0 && onReorder ? (
                 <>
-                  <Button type="button" size="sm" variant="outline" className="absolute left-1 top-1 px-2 text-ds-11" disabled={busy}
+                  <Button type="button" size="sm" variant="outline" className="h-auto flex-1 basis-full whitespace-normal px-2 py-3 text-ds-13" disabled={busy}
                     aria-label={wordInLang("sed.ie.makeCoverN", `Make photo ${i + 1} the cover`, { n: i + 1 })}
                     onClick={() => onReorder([p.id, ...photos.filter((x) => x.id !== p.id).map((x) => x.id)])}>
                     {wordInLang("sed.ie.makeCover", "Make cover")}
                   </Button>
-                  <Button type="button" size="sm" variant="outline" className="absolute bottom-1 left-1 px-2" disabled={busy}
+                  <Button type="button" size="sm" variant="outline" className="min-w-11 px-2" disabled={busy}
                     aria-label={wordInLang("sed.ie.moveEarlierN", `Move photo ${i + 1} earlier`, { n: i + 1 })}
                     onClick={() => { const ids = photos.map((x) => x.id); [ids[i - 1], ids[i]] = [ids[i], ids[i - 1]]; onReorder(ids); }}>
                     <ChevronLeft className="h-4 w-4" aria-hidden />
@@ -94,18 +103,30 @@ export default function ShopItemPhotosSection({ photos, draft, busy, suggesting,
                 type="button"
                 size="sm"
                 variant="outline"
-                className="absolute bottom-1 right-1 px-2 text-ds-11"
+                className="flex-1 px-2 text-ds-13"
                 // S009: a live item keeps 3 photos (the server says so too).
                 disabled={busy || (!draft && photos.length <= 3)}
                 aria-label={wordInLang("sed.ie.removePhotoN", `Remove photo ${i + 1}`, { n: i + 1 })}
-                onClick={() => onRemove(p.id)}
+                onClick={() => setAsking(p.id)}
               >
                 {wordInLang("sed.remove", "Remove")}
               </Button>
+              </div>
             </li>
           ))}
         </ul>
       )}
+      {/* SMA-04: it asks first, as the shop's own photos do (ShopEditPhotos). */}
+      <BrandConfirmDialog
+        open={asking !== null}
+        onOpenChange={(open) => { if (!open) setAsking(null); }}
+        title={wordInLang("sed.removePhotoTitle", "Remove this photo?")}
+        description={wordInLang("sed.ie.removePhotoBody", "It comes off this item.")}
+        primaryLabel={wordInLang("sed.remove", "Remove")}
+        primaryTone="sienna"
+        onPrimary={() => { if (asking) onRemove(asking); setAsking(null); }}
+        secondaryLabel={wordInLang("sed.removePhotoKeep", "Keep it")}
+      />
     </section>
   );
 }

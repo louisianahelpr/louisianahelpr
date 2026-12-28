@@ -137,6 +137,10 @@ export const enMoneyPages = {
   "mny.s.includesSetup": "includes {amount} one-time account setup fee",
   "mny.s.setupKept": "{amount} one-time account setup fee kept (not refundable)",
   "mny.s.purchases": "Declutter purchases",
+  // SSH-07: Shops orders on Money > Spent and Receipts.
+  "mny.s.shopOrders": "Orders from shops",
+  "mny.rc.shopOrder": "Order from a shop",
+  "mny.rc.shopItems": "Items, with a small service fee",
   "mny.s.bought": "Bought: {title}",
   "mny.s.cards": "Payment methods are managed securely through Stripe at checkout.",
   // Receipts

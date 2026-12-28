@@ -6,6 +6,10 @@ import { plainAmount } from "@/lib/moneyInput";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { SHOP_ITEM_MAX_PRICE_CENTS } from "@/lib/shops/errors";
 
+/** How many confirmations are still unticked, in words (the item editor and, SMA-21, a custom order's price form). */
+export const untickedWords = (n: number): string =>
+  wordInLang(n === 1 ? "sed.ie.tick1" : "sed.ie.tick", `Tick ${n === 1 ? "the confirmation" : `the ${n} confirmations`} above.`, { n });
+
 /** Audit 11-10 F11: each thing a draft still needs before Publish, in plain words (the server's own limits). */
 export function publishBlockers(x: {
   photos: number; title: string; price: string; unticked: number; cottageNeedsTick: boolean; cottageUnknown: boolean;
@@ -33,7 +37,7 @@ export function publishBlockers(x: {
   }
   if (x.digitalWaiting) out.push(wordInLang(x.digitalWaiting === 1 ? "sed.ie.fileWaiting1" : "sed.ie.fileWaiting", `${x.digitalWaiting === 1 ? "A file isn't" : `${x.digitalWaiting} files aren't`} checked yet. Tap Check it or remove ${x.digitalWaiting === 1 ? "it" : "them"} below.`, { n: x.digitalWaiting }));
   else if (x.digitalFiles === 0) out.push(wordInLang("sed.ie.needFiles", "Add 1 to 5 files for buyers to download."));
-  if (x.unticked > 0) out.push(wordInLang(x.unticked === 1 ? "sed.ie.tick1" : "sed.ie.tick", `Tick ${x.unticked === 1 ? "the confirmation" : `the ${x.unticked} confirmations`} above.`, { n: x.unticked }));
+  if (x.unticked > 0) out.push(untickedWords(x.unticked));
   if (x.cottageNeedsTick) out.push(wordInLang("sed.ie.cottageTick", "Confirm this year's home-kitchen sales above."));
   if (x.cottageUnknown) out.push(wordInLang("sed.ie.cottageWait", "Wait for this year's home-kitchen limit to load."));
   if (x.cottageReached) out.push(wordInLang("sed.ie.capReachedBlocker", "Home-kitchen items can be listed again in January."));

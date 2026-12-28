@@ -177,6 +177,8 @@ export interface ShopItem {
   lead_time_days: number;
   stock_count: number | null;
   home_kitchen: boolean;
+  /** SSH-08: home food the shop can't take orders for right now (the January pause or the yearly limit). */
+  orders_closed?: boolean;
   /** H8 (b): the shop does this carpet or furniture cleaning at the buyer's place (shops_shop_items). */
   at_buyer?: boolean;
   photos: ShopItemPhoto[];
@@ -556,7 +558,8 @@ export function formatItemPrice(cents: number): string {
 /** "Ready now (6 left)", "Sold out", "Ready in 2 days", "Ready the same day".
  * SHO-367: by kind: a download is "Instant download", a service is booked ("Book 2 days ahead", "Book for any open
  * day"), and a rental with a count is "3 to rent". */
-export function readinessLabel(item: Pick<ShopItem, "stock_count" | "lead_time_days"> & { kind?: ShopItem["kind"] | string | null }): string {
+export function readinessLabel(item: Pick<ShopItem, "stock_count" | "lead_time_days"> & { kind?: ShopItem["kind"] | string | null; orders_closed?: boolean }): string {
+  if (item.orders_closed) return wordInLang("shw.ready.foodClosed", "Not taking home-food orders right now");
   if (item.kind === "digital") return wordInLang("shw.ready.download", "Instant download");
   if (item.kind === "service") {
     const d = item.lead_time_days;

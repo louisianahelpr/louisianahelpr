@@ -8,10 +8,10 @@
  * instead, to the buyer always and to the shop once it has accepted (the
  * server returns nothing to the shop earlier or after the handover).
  */
-import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
+import { lazy, Suspense, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { MapPin } from "lucide-react";
 import { parseLocalDate } from "@/lib/dateUtils";
 import { buyerPaidCents, formatCents, orderCancelLine, orderStatusLabel, payOrderRest, refundCutoffMs, setupFeeChargedCents, SHOP_SERVICE_FEE_INCLUDED, type ShopOrder } from "@/lib/shops/orders";
@@ -19,10 +19,10 @@ import { shopGetsCents } from "@/lib/shops/shopGets";
 import { openExternalUrl } from "@/lib/openExternalUrl";
 import { fetchOrderPickupAddress, fetchOrderServiceAddress, fetchShopHoursOn } from "@/lib/shops/pickupAddress";
 import { fmtTime } from "@/lib/shops/hours";
-import { fetchHeldOrderWhere, fetchOrderDeliveryAddress, fetchOrderHelprTask, formatDeliveryAddress, reportHelprNoShow } from "@/lib/shops/delivery";
-import { fetchTaskView } from "@/lib/helprTasks/api";
-import { fetchHelprNoShowReport } from "@/lib/declutter/noHelpr";
+import { fetchHeldOrderWhere, fetchOrderDeliveryAddress, formatDeliveryAddress } from "@/lib/shops/delivery";
 import { fetchHandover } from "@/lib/shops/handoverBatch";
+import { shopLocale } from "@/lib/shops/shopLocale";
+import { usePageRestored } from "@/hooks/usePageRestored";
 import { toast } from "sonner";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { handoverDay, handoverUntil, isServiceOrder } from "@/lib/shops/handoverWords";
@@ -32,6 +32,8 @@ import { noShowStatusWords, openNoShowAt } from "@/lib/shops/noShowStatus";
 import { ShopOrderMessageButton } from "./ShopTalk";
 import { ShopOrderReview } from "./ShopReviews";
 import ShopDigitalOrder from "./ShopDigitalOrder";
+import ShopOrderHeading, { PickAnotherDay } from "./ShopOrderHeading";
+import { HelprPickup } from "./ShopOrderHelprPickup";
 import ShopOrderRefundLine from "./ShopOrderRefundLine";
 import ShopOrderPartRefundLine from "./ShopOrderPartRefundLine";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
@@ -192,6 +194,7 @@ function DeliveryAddress({ orderId, side }: { orderId: string; side: "buyer" | "
  */
 function DepositRest({ order, side }: { order: ShopOrder; side: "buyer" | "shop" }) {
   const [opening, setOpening] = useState(false);
+  usePageRestored(() => setOpening(false)); // SSH-03: Back from the payment page brings this one back as it was.
   const { t } = useLanguage();
   const rest = order.balance_cents ?? null;
   if (order.payment_plan !== "deposit_50" || rest === null || rest <= 0) return null;
@@ -257,11 +260,11 @@ function DepositRest({ order, side }: { order: ShopOrder; side: "buyer" | "shop"
 }
 
 export function readyDateText(iso: string): string {
-  return parseLocalDate(iso).toLocaleDateString(undefined, { weekday: "short", month: "long", day: "numeric" });
+  return parseLocalDate(iso).toLocaleDateString(shopLocale(), { weekday: "short", month: "long", day: "numeric" });
 }
 
 function stampDateText(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, { timeZone: "America/Chicago", weekday: "short", month: "long", day: "numeric" });
+  return new Date(iso).toLocaleDateString(shopLocale(), { timeZone: "America/Chicago", weekday: "short", month: "long", day: "numeric" });
 }
 
 /**
@@ -281,7 +284,7 @@ function shopAnswerByWhen(acceptBy: string | null | undefined): string | null {
   if (!acceptBy) return null;
   const at = new Date(acceptBy);
   if (!(at.getTime() > Date.now())) return null;
-  return at.toLocaleString(undefined, { timeZone: "America/Chicago", weekday: "short", hour: "numeric", minute: "2-digit" });
+  return at.toLocaleString(shopLocale(), { timeZone: "America/Chicago", weekday: "short", hour: "numeric", minute: "2-digit" });
 }
 
 /**
@@ -352,6 +355,10 @@ export function ShopOrderCard({
   // Work done at the buyer's place never needs the shop's private pickup address (shops audit 11-08 #2; the server
   // read, shops_order_pickup_address, refuses it too).
   const atBuyer = order.shop_order_lines.some((l) => l.at_buyer);
+  // The address is often the maker's home: once the shop marked the order handed over, or a problem is with our team, the
+  // buyer has no reason left to go there (the server read refuses it then too).
+  const goesThere = side === "buyer" && !delivered && !byHelpr && !atBuyer && PICKUP_VISIBLE.has(order.status) &&
+    !handover.isLoading && !handover.data?.shop_confirmed_at && !handover.data?.problem_at;
   // The shop is paid its items and its own delivery fee (shop_complete_handover, 20261106180902); a Helpr
   // delivery's price is the Helpr's, never the shop's.
   const deliveryCents = order.delivery_cents ?? 0;
@@ -363,7 +370,7 @@ export function ShopOrderCard({
     <li className="space-y-2 rounded-2xl border border-border bg-card p-4" data-testid="shop-order-card" data-order-id={order.id}>
       {/* Area 07 M3 (design audit 11-18): the status is a pill beside the price, not a grey 11px line under the title. */}
       <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 font-semibold [overflow-wrap:anywhere]">{heading}</p>
+        <ShopOrderHeading order={order} side={side} heading={heading} />
         <p className="shrink-0 text-ds-13 font-semibold">{formatCents(side === "buyer" ? buyerPaidCents(order) : shopGets)}</p>
       </div>
       <OrderStatusPill text={noShowStatusWords(missedAt, side) ?? orderStatusLabel(order, side, handover.data?.confirmed_how, order.status === "accepted" ? handover.data : null)} />
@@ -396,8 +403,8 @@ export function ShopOrderCard({
       {order.note && <p className="text-ds-13 whitespace-pre-line [overflow-wrap:anywhere]">{t("sho.note", { note: order.note })}</p>}
       {/* SHO-238: the reason is the shop's own words, so the shop reads "Your reason". */}
       {order.decline_reason && <p className="text-ds-13 [overflow-wrap:anywhere]">{t(side === "shop" ? "sho.yourReason" : "sho.shopReason", { reason: order.decline_reason })}</p>}
-      {side === "buyer" && !delivered && !byHelpr && !atBuyer && PICKUP_VISIBLE.has(order.status) && <PickupAddress orderId={order.id} service={isServiceOrder(order)} />}
-      {side === "buyer" && !delivered && !byHelpr && !atBuyer && PICKUP_VISIBLE.has(order.status) && order.shop_id && (
+      {goesThere && <PickupAddress orderId={order.id} service={isServiceOrder(order)} />}
+      {goesThere && order.shop_id && (
         <PickupHours shopId={order.shop_id} readyDate={order.ready_date} orderId={order.id} />
       )}
       {order.shop_order_lines.some((l) => l.at_buyer) && (side === "buyer" || SERVICE_VISIBLE_TO_SHOP.has(order.status)) && (
@@ -444,6 +451,7 @@ export function ShopOrderCard({
       <ShopOrderRefundLine order={order} side={side} />
       <ShopOrderPartRefundLine order={order} side={side} />
       {actions}
+      {side === "buyer" && <PickAnotherDay order={order} />}
       {side === "shop" && byHelpr && order.status === "accepted" && !order.handed_over_at && <HelprPickup orderId={order.id} />}
       <DepositRest order={order} side={side} />
       {/* SHO-285 (Shops audit 12-03): the stage's own step (Mark ready, Handed over, I got it) and the shop's payout
@@ -467,10 +475,12 @@ function DigitalOrderCard({ order, heading, side }: { order: ShopOrder; heading:
   return (
     <li className="space-y-2 rounded-2xl border border-border bg-card p-4" data-testid="shop-order-card" data-order-id={order.id}>
       <div className="flex items-start justify-between gap-2">
-        <p className="min-w-0 font-semibold [overflow-wrap:anywhere]">{heading}</p>
+        <ShopOrderHeading order={order} side={side} heading={heading} />
         <p className="shrink-0 text-ds-13 font-semibold">{formatCents(side === "buyer" ? buyerPaidCents(order) : order.items_cents)}</p>
       </div>
       <OrderStatusPill text={orderStatusLabel(order, side)} />
+      {/* SSH-07: a download's card showed no date at all. */}
+      {order.captured_at && <p className="text-ds-13" data-testid="shop-digital-bought-on">{t(side === "buyer" ? "sho.dl.boughtOn" : "sho.dl.soldOn", { date: stampDateText(order.captured_at) })}</p>}
       <ul className="text-ds-13 text-muted-foreground">
         {order.shop_order_lines.map((l) => (
           <li key={l.id} className="[overflow-wrap:anywhere]">{t("sho.downloadLine", { title: l.title, amount: formatCents(l.line_cents) })}</li>
@@ -486,115 +496,3 @@ function DigitalOrderCard({ order, heading, side }: { order: ShopOrder; heading:
   );
 }
 
-/** The server's "didn't come" opens 15 minutes after the booked pickup time (shop_report_helpr_no_show: too_early). */
-const NO_SHOW_AFTER_MS = 15 * 60_000;
-const pickupWhen = (iso: string) =>
-  new Date(iso).toLocaleString([], { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
-
-/**
- * The shop's view of the Helpr pickup (lead 11-07): who is booked and when (shops_order_helpr_task, 20261107164311,
- * then helpr_task_view as the task's pickup contact), and the "didn't come" button only from 15 minutes after the
- * booked time, while it is still booked, not handed over and no problem holds the order. Before that the server
- * answered too_early to a button that showed all along.
- */
-function HelprPickup({ orderId }: { orderId: string }) {
-  const task = useQuery({ queryKey: ["shops", "order-helpr-task", orderId], queryFn: () => fetchOrderHelprTask(orderId) });
-  const taskId = task.data ?? null;
-  const view = useQuery({
-    queryKey: ["helpr-tasks", "view", taskId],
-    queryFn: () => fetchTaskView(taskId as string),
-    enabled: !!taskId,
-    meta: { persist: false },
-  });
-  const report = useQuery({
-    queryKey: ["helpr-tasks", "no-show", taskId],
-    queryFn: () => fetchHelprNoShowReport(taskId as string),
-    enabled: !!taskId,
-    meta: { persist: false },
-  });
-  const slot = view.data?.status === "accepted" ? view.data.pickup_slot_start : null;
-  const opensAt = slot ? new Date(slot).getTime() + NO_SHOW_AFTER_MS : null;
-  // The button appears on its own when the time comes, without a reload.
-  const [now, setNow] = useState(() => Date.now());
-  const { t } = useLanguage();
-  useEffect(() => {
-    if (opensAt === null || opensAt <= now) return;
-    const timer = window.setTimeout(() => setNow(Date.now()), Math.min(opensAt - now + 500, 2_147_000_000));
-    return () => window.clearTimeout(timer);
-  }, [opensAt, now]);
-  if (task.isError || view.isError) {
-    return (
-      <p className="text-ds-13">
-        {t("sho.helprTimeFailed")}{" "}
-        <InlineTextButton className="underline" onClick={() => { void task.refetch(); if (taskId) void view.refetch(); }}>{t("sho.tryAgain")}</InlineTextButton>
-      </p>
-    );
-  }
-  const v = view.data;
-  if (!taskId || !v) return null;
-  // SHO-279: once the shop reported the Helpr, the card says where it stands (not the link again).
-  if (report.data) {
-    const who = v.helpr_first_name ?? t("sho.yourHelpr");
-    return (
-      <p role="status" className="text-ds-13" data-testid="shop-helpr-no-show-told">
-        {report.data.answered_at
-          ? t("sho.nh.answered", { who })
-          : report.data.settled_at
-            ? t("sho.nh.noAnswer", { who })
-            : t("sho.nh.told", { who, when: pickupWhen(report.data.answer_by) })}
-      </p>
-    );
-  }
-  if (v.status === "open") return <p className="text-ds-13" data-testid="shop-helpr-pickup">{t("sho.noHelprYet")}</p>;
-  if (!slot) return null;
-  const canReport = opensAt !== null && now >= opensAt && !v.problem_open && !v.handed_over_at;
-  return (
-    <>
-      <p className="text-ds-13" data-testid="shop-helpr-pickup">{t("sho.helprPicksUp", { name: v.helpr_first_name ?? t("sho.yourHelpr"), when: pickupWhen(slot) })}</p>
-      {canReport && <HelprNoShowButton orderId={orderId} taskId={taskId} />}
-    </>
-  );
-}
-
-/**
- * The shop says the booked Helpr didn't come (shop_report_helpr_no_show, 20261106211136). Shown by HelprPickup from
- * 15 minutes after the booked pickup time; the server still checks the time and the booking and answers in words.
- * Two taps: the first asks, the second sends.
- */
-function HelprNoShowButton({ orderId, taskId }: { orderId: string; taskId: string }) {
-  const [asking, setAsking] = useState(false);
-  const { t } = useLanguage();
-  const qc = useQueryClient();
-  const report = useMutation({
-    mutationFn: () => reportHelprNoShow(orderId),
-    onSuccess: () => {
-      setAsking(false);
-      toast(t("sho.noShowSent"));
-      // SHO-279: the card re-reads the task and the report, so the link goes and where it stands shows.
-      void qc.invalidateQueries({ queryKey: ["helpr-tasks", "view", taskId] });
-      void qc.invalidateQueries({ queryKey: ["helpr-tasks", "no-show", taskId] });
-      void qc.invalidateQueries({ queryKey: ["shops", "order-helpr-task", orderId] });
-    },
-    onError: (err) => toast.error(shopsErrorMessage(err)),
-  });
-  if (!asking) {
-    return (
-      <InlineTextButton onClick={() => setAsking(true)} data-testid="shop-helpr-no-show">
-        {t("sho.helprDidntCome")}
-      </InlineTextButton>
-    );
-  }
-  return (
-    <div className="space-y-2 rounded-xl bg-muted/60 p-3" role="group" aria-label={t("sho.helprDidntCome")}>
-      <p className="text-ds-13">{t("sho.noShowAsk")}</p>
-      <div className="flex gap-2">
-        <Button type="button" size="sm" variant="outline" disabled={report.isPending} onClick={() => report.mutate()}>
-          {report.isPending ? t("sho.sending") : t("sho.yesTellThem")}
-        </Button>
-        <Button type="button" size="sm" variant="ghost" disabled={report.isPending} onClick={() => setAsking(false)}>
-          {t("sho.notNow")}
-        </Button>
-      </div>
-    </div>
-  );
-}

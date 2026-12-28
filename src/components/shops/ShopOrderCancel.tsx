@@ -43,7 +43,7 @@ import {
   type ShopOrder,
 } from "@/lib/shops/orders";
 import { fetchHandover } from "@/lib/shops/handoverBatch";
-import { handoverUntil, isServiceOrder } from "@/lib/shops/handoverWords";
+import { handoverDay, handoverUntil, isServiceOrder, readyDayMissed } from "@/lib/shops/handoverWords";
 import { cancelPreorder, preorderCancelText } from "@/lib/shops/preorders";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
@@ -100,7 +100,7 @@ export function refundTimeOver(order: ShopOrder, now: Date = new Date(), readyAt
   return line !== null && line !== `${cancelPolicyText(order.cancel_policy, order.ready_tap_cancel).label}.`;
 }
 
-function useOpenOrder(order: ShopOrder): { cancellable: boolean; markedReady: boolean; loading: boolean; readyAt: string | null } {
+function useOpenOrder(order: ShopOrder): { cancellable: boolean; markedReady: boolean; loading: boolean; readyAt: string | null; noShowFrom: string | null } {
   const open = order.status === "accepted" && !!order.captured_at && !order.handed_over_at;
   const handover = useQuery({
     queryKey: ["shops", "handover", order.id],
@@ -115,6 +115,7 @@ function useOpenOrder(order: ShopOrder): { cancellable: boolean; markedReady: bo
     // SHO-319: while the handover read is out, the control holds its place (disabled) instead of popping in later.
     loading: open && handover.isLoading,
     readyAt: handover.data?.ready_at ?? null,
+    noShowFrom: handover.data?.no_show_from ?? null,
   };
 }
 
@@ -161,6 +162,9 @@ export function BuyerCancelOrder({ order }: { order: ShopOrder }) {
     return <Button type="button" size="sm" variant="outline" disabled aria-hidden tabIndex={-1} data-testid="shop-buyer-cancel-loading">{tr("sho.cx.button")}</Button>;
   }
   if (!cancellable) return null;
+  // SSH-01: the day is over and the shop never had it ready: a cancel would pay the shop, so the card leads with "I didn't
+  // get it" instead (ShopHandoverActions). A left-out order refunds itself after three days with no photo.
+  if (readyDayMissed(order, { ready_at: readyAt }, louisianaToday())) return null;
   const q = quote.data;
   // Area 07 M14 (design audit 11-18): once the refund time is over the card still showed a plain "Cancel order",
   // a trap. orderCancelLine says the policy itself only while the refund window is open; any other line means it
@@ -193,7 +197,8 @@ export function BuyerCancelOrder({ order }: { order: ShopOrder }) {
           <dl className="space-y-1 text-ds-15 font-semibold tabular-nums" data-testid="shop-cancel-summary">
             <div className="flex justify-between gap-4">
               <dt>{tr("sho.cx.youPaid")}</dt>
-              <dd>{formatCents(q?.paid_cents ?? buyerPaidCents(order))}</dd>
+              {/* SSH-27: the quote's paid_cents leaves the one-time setup fee out; the row and the sentence say one amount. */}
+              <dd>{formatCents(q?.paid_cents != null ? q.paid_cents + setupFeeChargedCents(order) : buyerPaidCents(order))}</dd>
             </div>
             <div className="flex justify-between gap-4">
               <dt>{tr("sho.cx.youGetBack")}</dt>
@@ -266,7 +271,7 @@ export function ShopCancelOrder({ order }: { order: ShopOrder }) {
   // SHO-296 (12-03): a refused cancel (a phone number in the reason) stays in the dialog with the reason kept.
   const [refusal, setRefusal] = useState<string | null>(null);
   const { t } = useLanguage();
-  const { cancellable, markedReady, loading } = useOpenOrder(order);
+  const { cancellable, markedReady, loading, noShowFrom } = useOpenOrder(order);
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: ["shops", "shop-orders"] });
     void qc.invalidateQueries({ queryKey: ["shops", "payouts"] });
@@ -306,23 +311,32 @@ export function ShopCancelOrder({ order }: { order: ShopOrder }) {
   if (!cancellable) return null;
   // SHO-196: work at the buyer's place is the shop's visit, so a no-show is nobody being home, not a buyer who didn't come.
   const atHome = order.shop_order_lines.some((l) => !!l.at_buyer);
+  // SMA-01: a buyer told late that it is ready first gets one full day the shop is open (the server's no_show_from).
+  const toldLate = !isServiceOrder(order) && !!noShowFrom && Date.now() < Date.parse(noShowFrom);
   // Only an order the shop marked ready can be a no-show (the server says not_ready otherwise), or a service.
   // S004 (Shops audit 11-12): never on a Helpr-delivered order, unless it fell back to pickup (no Helpr took it).
   // S049 (Shops audit 11-12): a service has no ready tap, so its no-show needs only the day to be over (server agrees).
   const helprDelivers = order.fulfillment === "helpr_delivers" && !order.helpr_unfilled_at;
   const today = louisianaToday();
   const inPerson = order.handover_mode === "in_person" && !helprDelivers;
-  const noShowOpen = inPerson && (markedReady || isServiceOrder(order)) && today > order.ready_date;
+  const noShowOpen = inPerson && (markedReady || isServiceOrder(order)) && today > order.ready_date && !toldLate;
   // SHO-305: on (or after) the ready day, before Buyer didn't show opens, the card says how a no-show works, so the
   // shop doesn't reach for Cancel order (a full refund to the buyer and a strike for the shop).
   const readyDay = inPerson && !noShowOpen && today >= order.ready_date;
-  const noShowSoonKey = markedReady || isServiceOrder(order) ? "sho.cx.noShowTomorrow" : "sho.cx.noShowMarkReady";
   // SHO-317: a shop that delivers went to the buyer; nobody came to pick anything up.
   const shopDelivered = order.fulfillment === "shop_delivers";
+  // SMA-22: a shop that goes to the buyer reads words about going there, never "if the buyer doesn't come".
+  const noShowSoon = markedReady || isServiceOrder(order)
+    ? today > order.ready_date && noShowFrom
+      ? t(shopDelivered ? "sho.cx.noShowLateFromDelivery" : "sho.cx.noShowLateFrom", { date: handoverDay(louisianaToday(Date.parse(noShowFrom))) })
+      : t(atHome ? "sho.cx.noShowTomorrowHome" : shopDelivered ? "sho.cx.noShowTomorrowDelivery" : "sho.cx.noShowTomorrow")
+    : today > order.ready_date
+      ? t(shopDelivered ? "sho.cx.noShowMarkReadyLateDelivery" : "sho.cx.noShowMarkReadyLate")
+      : t(shopDelivered ? "sho.cx.noShowMarkReadyDelivery" : "sho.cx.noShowMarkReady");
   return (
     <div className="flex flex-wrap gap-2" data-testid="shop-cancel-actions">
       {readyDay && (
-        <p className="basis-full text-ds-13 text-muted-foreground" data-testid="shop-no-show-soon">{t(noShowSoonKey)}</p>
+        <p className="basis-full text-ds-13 text-muted-foreground" data-testid="shop-no-show-soon">{noShowSoon}</p>
       )}
       {noShowOpen && (
         <Button type="button" size="sm" variant="outline" disabled={act.isPending} onClick={() => setAsking("no_show")}>
@@ -354,7 +368,7 @@ export function ShopCancelOrder({ order }: { order: ShopOrder }) {
           {/* SHO-305: a buyer who didn't come is a no-show (the shop is paid), never a shop cancel. */}
           {inPerson && today >= order.ready_date && (
             <p className="text-ds-13 font-semibold" data-testid="shop-cancel-no-show-hint">
-              {t(shopDelivered ? "sho.cx.useNoShowDelivery" : "sho.cx.useNoShow")}
+              {readyDay && today > order.ready_date ? noShowSoon : t(shopDelivered ? "sho.cx.useNoShowDelivery" : "sho.cx.useNoShow")}
             </p>
           )}
           {refusal && <p role="alert" className="text-ds-13 font-semibold" data-testid="shop-cancel-refusal">{refusal}</p>}

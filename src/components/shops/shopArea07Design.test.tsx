@@ -102,6 +102,8 @@ describe("M1: one primary per stage", () => {
 
 describe("M14: the buyer's cancel after the refund time", () => {
   it("names the consequence once the time is over", async () => {
+    // Marked ready: with the day over and no ready mark the card leads with "I didn't get it" and offers no cancel (SSH-01).
+    handover.fetchHandovers.mockImplementation(async () => new Map([["o1", { ready_at: "2025-12-31T10:00:00Z" }]]));
     wrap(<BuyerCancelOrder order={order()} />);
     expect(await screen.findByRole("button", { name: "Cancel order (refund time over)" })).toBeTruthy();
   });

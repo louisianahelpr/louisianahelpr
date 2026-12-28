@@ -14,7 +14,10 @@
  * @mutate src/components/shops/ShopItemsList.tsx | withOptions={options.data} preorders={preorders.data} onOrder= | preorders={preorders.data} onOrder=
  * @mutate src/components/shops/ShopItemOptionsEditor.tsx |       if (held) toast( |       if (false) toast(
  * @mutate src/lib/shops/variants.ts |   return (data as { held_for_review?: boolean } \| null)?.held_for_review === true; |   return false;
- * @mutate src/components/shops/ShopItemOptionsEditor.tsx |     rows[variantLabel(values)] ?? { price: priceBoxText(basePriceCents), stock: "", active: true }; |     rows[variantLabel(values)] ?? { price: "", stock: "", active: true };
+ * @mutate src/components/shops/shopOptionRows.ts |   if (base.rows.length === 0) return { price: firstPrice, | if (base.rows.length === 0) return { price: "",
+ * SMA-03 (2026-12-28): a renamed choice and a new list keep every price.
+ * @mutate src/components/shops/shopOptionRows.ts |   return old !== undefined && !now.includes(old) ? old : null; |   return null;
+ * @mutate src/components/shops/shopOptionRows.ts |     price,\n    stock: | price: firstPrice,\n    stock:
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -50,7 +53,8 @@ vi.mock("@/lib/shops/handover", async (orig) => ({ ...(await orig<typeof import(
 
 import ShopOrderSheet from "./ShopOrderSheet";
 import ShopItemsList from "./ShopItemsList";
-import ShopItemOptionsEditor, { splitChoices } from "./ShopItemOptionsEditor";
+import ShopItemOptionsEditor from "./ShopItemOptionsEditor";
+import { splitChoices } from "./shopOptionRows";
 import { choiceSoldOut, firstPick } from "./ShopOrderOptions";
 
 const item = (over: Partial<ShopItem>): ShopItem => ({
@@ -191,11 +195,45 @@ describe("the owner's Options section", () => {
     expect(await real.saveItemOptions("c1", ["Fill"], [])).toBe(false);
   });
 
-  it("S2-014: blank stock reads Made to order, and Remove all options asks first", async () => {
+  const SIZES: ShopItemOptions = {
+    item_id: "c1", option_names: ["Size"],
+    variants: [
+      { id: "s", values: ["Small"], price_cents: 1400, stock_count: 5, active: true },
+      { id: "l", values: ["Large"], price_cents: 2200, stock_count: 4, active: true },
+    ],
+  };
+  const prices = () => screen.getAllByLabelText("Price ($)").map((x) => (x as HTMLInputElement).value);
+  const stocks = () => screen.getAllByLabelText("Stock").map((x) => (x as HTMLInputElement).value);
+
+  it("SMA-03: a renamed choice keeps its price and count; a new list copies the prices and asks for the counts", async () => {
+    variants.fetchItemOptions.mockResolvedValue(new Map([["c1", SIZES]]));
+    renderIt(<ShopItemOptionsEditor shopId="s1" itemId="c1" basePriceCents={1400} />);
+    const choices = await screen.findByLabelText("Choices, separated by commas");
+    // Typed the way a person does it: the old word goes, then the new one comes.
+    for (const value of ["Small, ", "Small, L", "Small, Large 10 oz"]) fireEvent.change(choices, { target: { value } });
+    expect(prices()).toEqual(["14", "22"]);
+    expect(stocks()).toEqual(["5", "4"]);
+    fireEvent.click(screen.getByRole("button", { name: "Add an option list" }));
+    fireEvent.change(screen.getAllByLabelText("Choices, separated by commas")[1], { target: { value: "Magnolia, Satsuma" } });
+    expect(prices()).toEqual(["14", "14", "22", "22"]);
+    expect(stocks()).toEqual(["0", "0", "0", "0"]);
+    expect(screen.getByTestId("shop-options-count-again").textContent).toMatch(/Type how many you have of each/);
+  });
+
+  it("SMA-03: a brand-new choice has no price to carry, so Save waits for one and says which", async () => {
+    variants.fetchItemOptions.mockResolvedValue(new Map([["c1", SIZES]]));
+    renderIt(<ShopItemOptionsEditor shopId="s1" itemId="c1" basePriceCents={1400} />);
+    fireEvent.change(await screen.findByLabelText("Choices, separated by commas"), { target: { value: "Small, Large, Extra large" } });
+    expect(prices()).toEqual(["14", "22", ""]);
+    expect(screen.getByTestId("shop-options-need-price").textContent).toBe("Set a price for Extra large before you save.");
+    expect((screen.getByRole("button", { name: "Save options" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("S2-014: blank stock reads No limit, and Remove all options asks first", async () => {
     variants.saveItemOptions.mockResolvedValue({ held_for_review: false });
     renderIt(<ShopItemOptionsEditor shopId="s1" itemId="c1" basePriceCents={1500} />);
     const remove = await screen.findByRole("button", { name: "Remove all options" });
-    expect(screen.getAllByPlaceholderText("Made to order").length).toBeGreaterThan(0);
+    expect(screen.getAllByPlaceholderText("No limit").length).toBeGreaterThan(0);
     expect(screen.queryByPlaceholderText("Any")).toBeNull();
     fireEvent.click(remove);
     expect(await screen.findByText("Remove all options?")).toBeTruthy();

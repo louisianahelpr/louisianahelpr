@@ -18,9 +18,9 @@
  * @mutate src/lib/shops/errors.ts |     return words && words !== key ? words : text; |     return text;
  * @mutate supabase/functions/_shared/noticeEs.ts |       if (tok === "day" \|\| tok === "day2") vals[tok] = dayInSpanish(m[i + 1]); |       if (tok === "day2") vals[tok] = dayInSpanish(m[i + 1]);
  * @mutate supabase/functions/shop-checkout/index.ts |   return json({ error: error.message ?? "refused", code: error.code ?? null, hint: error.hint ?? null }, status); |   return json({ error: error.message ?? "refused", hint: error.hint ?? null }, status);
- * @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND NOT o.is_digital\n |
+ * @mutate supabase/migrations/20261228134634_shops_order_clocks_say_what_happens.sql |              AND NOT o.is_digital\n |
  * @mutate supabase/migrations/20261203155133_shops_ready_date_bounds_the_answer.sql |   IF public.shop_local_today() > o.ready_date THEN | IF false THEN
- * @mutate supabase/migrations/20261222200302_sho263_300_364_problem_windows.sql |   IF o.accepted_at >= ((o.ready_date + 1)::timestamp AT TIME ZONE 'America/Chicago') THEN | IF false THEN
+ * @mutate supabase/migrations/20261228132711_shops_no_show_after_a_full_open_day.sql |   IF o.accepted_at >= ((o.ready_date + 1)::timestamp AT TIME ZONE 'America/Chicago') THEN | IF false THEN
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
@@ -272,7 +272,7 @@ describe("SHO-068: a download's buyer never reads the shop's pickup address", ()
     const buyer = b.indexOf("o.buyer_id = auth.uid()");
     expect(buyer).toBeGreaterThan(0);
     expect(b.indexOf("AND NOT o.is_digital", buyer)).toBeGreaterThan(buyer);
-    expect(DEFS.get("shops_order_pickup_address")?.file).toBe("20261203154334_shops_pickup_address_not_for_downloads.sql");
+    expect(DEFS.get("shops_order_pickup_address")?.file).toBe("20261228134634_shops_order_clocks_say_what_happens.sql");
     // SHO-049: the sentence lives in enShopEdit.ts (and Spanish), drawn by the section through its key.
     const copy = readFileSync(join(process.cwd(), "src/components/shops/ShopPickupAddressSection.tsx"), "utf8");
     expect(copy).toContain('{t("sed.pk.help")}');
@@ -283,13 +283,14 @@ describe("SHO-068: a download's buyer never reads the shop's pickup address", ()
 describe("SHO-191: no order is accepted, charged or called a no-show for a day that is over", () => {
   it("SHO-191: hold, accept and no-show all bound by the ready date; the buyer is told the shorter window", async () => {
     const held = body("shop_mark_order_held");
-    expect(held).toContain("LEAST(now() + interval '24 hours', ((o.ready_date + 1)::timestamp AT TIME ZONE 'America/Chicago'))");
+    // SSH-19 (20261228134844): the shop's closing time on the ready day, not midnight after it.
+    expect(held).toContain("LEAST(now() + interval '24 hours', public.shop_day_closes_at(o.shop_id, o.ready_date))");
     expect(held).toContain("'reason', 'ready_date_passed'");
     expect(body("shops_accept_order")).toContain("IF public.shop_local_today() > o.ready_date THEN RAISE EXCEPTION 'ready_date_passed'");
     expect(body("shops_report_no_show")).toContain("IF o.accepted_at >= ((o.ready_date + 1)::timestamp AT TIME ZONE 'America/Chicago') THEN RAISE EXCEPTION 'accepted_after_ready_date'");
     expect(body("shop_order_sweep")).not.toMatch(/in 24 hours/);
     const { ORDER_HOLD_TEXT } = await vi.importActual<typeof import("@/lib/shops/orders")>("@/lib/shops/orders");
-    expect(ORDER_HOLD_TEXT).toContain("or until your ready date ends if that's sooner");
+    expect(ORDER_HOLD_TEXT).toContain("or until it closes on your ready date if that's sooner");
     expect(shopsErrorMessage(new Error("ready_date_passed"))).toMatch(/ready date has passed/);
     expect(shopsErrorMessage(new Error("accepted_after_ready_date"))).toMatch(/can't be a no-show/);
   });
@@ -309,8 +310,9 @@ describe("SHO-191: no order is accepted, charged or called a no-show for a day t
       // SHO-244, then SHO-489: the New order notice names the buyer, the items, the shop's amount and the answer-by time.
       [fill(lit(held, "%s ordered %s for %s"), "Ana P.", '2 × "Pralines"', "Thu, Dec 10", "24.00", "Thu", "3:12 PM") + "'s cancelled and the buyer isn't charged.",
         /^Ana P\. pidió 2 × "Pralines" para el jue 10 dic \(\$24\.00 para usted\)\. Acéptelo o rechácelo antes del jue a las 3:12 PM, o se cancela/],
-      [fill(lit(held, "Your card is held, not charged. %s has until the end"), "Fig Tree Bakery", "December 10"), /^Su tarjeta queda retenida, no cobrada\. Fig Tree Bakery tiene hasta que termine el 10 de diciembre/],
-      [fill(lit(held, "Your card is held, not charged. %s has until the end"), "The shop", "December 10"), /\. La tienda tiene hasta/],
+      [fill(lit(held, "Your card is held, not charged. %s has until"), "Fig Tree Bakery", "Thursday, December 10 at 5:00 PM"), /^Su tarjeta queda retenida, no cobrada\. Fig Tree Bakery tiene hasta el jueves,? 10 de diciembre a las 5:00 PM/],
+      [fill(lit(held, "Your card is held, not charged. %s has until"), "The shop", "the end of Thursday, December 10"), /\. La tienda tiene hasta/],
+      [lit(held, "The shop closed for the day before your payment"), /^La tienda cerró/],
       [fill(lit(held, "Your card is held, not charged. %s has 24 hours"), "The shop"), /\. La tienda tiene 24 horas/],
       [lit(sweep, "The shop did not answer in time"), /^La tienda no respondió a tiempo/],
       [fill(lit(sweep, "You did not answer the order for %s in time"), "December 10"), /^Usted no respondió a tiempo al pedido para el 10 de diciembre/],

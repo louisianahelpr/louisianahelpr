@@ -825,6 +825,16 @@ export const SHOPS_RPC_ERROR_COPY = {
     // SHO-255 review (20261209091011): the buyer took a report back on this order.
     withdrawn_report: SC.withdrawn_report,
   },
+  // SSH-02 (20261228134634): the buyer has the order and something is wrong with it, while the 48 hours run.
+  shops_report_wrong: {
+    account_restricted: SC.account_restricted,
+    invalid_note: "Say what happened, in under 500 characters.",
+    not_authenticated: SC.not_authenticated,
+    order_not_found: SC.order_not_found,
+    order_not_open: "The time to report a problem here is over. Contact support and we will help.",
+    photo_not_uploaded: SC.photo_not_uploaded,
+    withdrawn_report: SC.withdrawn_report,
+  },
   // Preorders (20261108184654): the shop's settings and its one date push, and the product page's read.
   shops_set_item_preorder: {
     account_restricted: SC.account_restricted,

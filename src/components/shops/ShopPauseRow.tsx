@@ -4,22 +4,36 @@
  * shops_set_paused(true)), and the same "Open my shop again" while it is paused. It reads the shop page's own query
  * (the key ShopView and ShopPausedBanner use), so the row, the banner and the shop page always agree.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { confirmConsequential } from "@/lib/toastPolicy";
 import { Button } from "@/components/ui/button";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { fetchShop, setShopPaused } from "@/lib/shops/api";
+import { fetchMyCustomRequests } from "@/lib/shops/customRequests";
 import { shopsErrorMessage } from "@/lib/shops/errors";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
 import "@/lib/i18n/enShopOrders";
 
-export default function ShopPauseRow({ shopId }: { shopId: string }) {
+export default function ShopPauseRow({ shopId, ask = false, onAsked }: {
+  shopId: string;
+  /** SMA-10: "Pause instead" in the close question opens this row's own question. */
+  ask?: boolean;
+  onAsked?: () => void;
+}) {
   const { t } = useLanguage();
   const qc = useQueryClient();
   const [asking, setAsking] = useState(false);
+  useEffect(() => {
+    if (!ask) return;
+    setAsking(true);
+    onAsked?.();
+  }, [ask, onAsked]);
+  // SMA-13: requests already open keep running out during a break, so the question says how many there are.
+  const requests = useQuery({ queryKey: ["shops", "custom-requests"], queryFn: fetchMyCustomRequests, enabled: asking });
+  const open = (requests.data ?? []).filter((r) => r.role === "shop" && (r.status === "requested" || r.status === "quoted")).length;
   const shop = useQuery({ queryKey: ["shops", "page", shopId], queryFn: () => fetchShop(shopId) });
   const pause = useMutation({
     mutationFn: (next: boolean) => setShopPaused(next),
@@ -51,7 +65,9 @@ export default function ShopPauseRow({ shopId }: { shopId: string }) {
         open={asking}
         onOpenChange={setAsking}
         title={t("shb.dash.pauseQ")}
-        description={t("shb.dash.pauseConfirmBody")}
+        description={open > 0
+          ? `${t("shb.dash.pauseConfirmBody")} ${t(open === 1 ? "shb.dash.pauseOpen1" : "shb.dash.pauseOpen", { n: open })}`
+          : t("shb.dash.pauseConfirmBody")}
         primaryLabel={t("shb.dash.pauseRowButton")}
         primaryDisabled={pause.isPending}
         onPrimary={(e) => {

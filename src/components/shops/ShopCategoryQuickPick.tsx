@@ -25,6 +25,8 @@ const COMMON_SHOP_CATEGORIES = ["bakery", "crafts_gifts", "jewelry", "cleaning",
 const CATEGORY_NOTE: Readonly<Record<string, MsgKey>> = {
   plants_garden: "sed.catNote.plants",
   florist: "sed.catNote.plants",
+  // SMA-08: every made item asks "I made this myself", so a boutique of bought stock could list nothing.
+  boutique: "sed.catNote.boutique",
   candles_soap: "sed.catNote.soap",
   crawfish_seafood: "sed.catNote.meat",
   bbq: "sed.catNote.meat",

@@ -28,6 +28,7 @@ import { rpcErrorMessage, SHOPS_PICKUP_DELIVERY_COPY } from "./rpcErrorCopy";
 import { chargeOrderRest } from "./orders";
 import { SHOPS_ERROR_COPY } from "./errors";
 import { handoverUntil } from "./handoverWords";
+import { shopLocale } from "./shopLocale";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 
 export type HandoverMode = "porch" | "in_person";
@@ -71,6 +72,8 @@ export interface ShopHandover {
   problem_withdrawn_at?: string | null;
   /** SHO-300: the shop said the buyer missed the order; the buyer has 48 hours to answer. */
   no_show_at?: string | null;
+  /** SMA-01: from when the shop may report a no-show (later when the buyer was told late that it was ready). */
+  no_show_from?: string | null;
   /** SHO-263: the buyer reported a problem in the 24 hours after "I got it". */
   reported_after_at?: string | null;
 }
@@ -113,7 +116,9 @@ export async function fetchHandovers(orderIds: string[]): Promise<Map<string, Sh
   if (orderIds.length === 0) return new Map();
   const base = "order_id, ready_at, ready_photo_path, confirmed_at, confirmed_how, problem_at, shop_confirmed_at, problem_note";
   const pick = (cols: string) => supabase.from("shop_handovers").select(cols).in("order_id", orderIds);
-  let res = await pick(`${base}, shop_side_at, problem_withdrawn_at, no_show_at, reported_after_at`);
+  let res = await pick(`${base}, shop_side_at, problem_withdrawn_at, no_show_at, reported_after_at, no_show_from`);
+  // SMA-01: no_show_from is new (20261228132711); before it is live the card reads the row without it.
+  if (res.error?.code === "42703" || res.error?.code === "42501") res = await pick(`${base}, shop_side_at, problem_withdrawn_at, no_show_at, reported_after_at`);
   // SHO-263/SHO-300: no_show_at and reported_after_at are new (20261222200302). Until that migration is live they are
   // missing (42703) or not readable (42501), and the card still loads without them.
   if (res.error?.code === "42703" || res.error?.code === "42501") res = await pick(`${base}, shop_side_at, problem_withdrawn_at`);
@@ -138,6 +143,21 @@ export async function fetchMyShopPayouts(orderIds: string[]): Promise<ShopPayout
   // payout line still shows without its date.
   if (res.error?.code === "42501" || res.error?.code === "42703") res = await pick(base);
   return (unwrap(res) ?? []) as unknown as ShopPayout[];
+}
+
+/**
+ * SMA-11: what still keeps a shop from closing once its orders are done (shops_close_my_shop's shop_has_unsettled_orders
+ * covers both): a buyer's open problem report, or a payout not sent yet. null: nothing.
+ */
+export async function fetchShopCloseBlock(shopId: string): Promise<"problem" | "payout" | null> {
+  const [problems, payouts] = await Promise.all([
+    supabase.from("shop_handovers").select("order_id, shop_orders!inner(shop_id, status)").eq("shop_orders.shop_id", shopId)
+      .not("shop_orders.status", "in", "(refunded,partially_refunded)").not("problem_at", "is", null).is("confirmed_at", null).limit(1),
+    supabase.from("shop_payouts").select("id, shop_orders!inner(shop_id)").eq("shop_orders.shop_id", shopId)
+      .in("status", ["pending", "failed"]).limit(1),
+  ]);
+  if ((unwrap(problems) ?? []).length > 0) return "problem";
+  return (unwrap(payouts) ?? []).length > 0 ? "payout" : null;
 }
 
 const SHOP_HANDOVER_BUCKET = "shop-handover";
@@ -277,6 +297,22 @@ export async function reportNotReceived(orderId: string, note: string, photo?: {
   }
 }
 
+/**
+ * SSH-02: the buyer has the order and something is wrong with it, before they tapped "I got it" (shops_report_wrong). The
+ * shop is not paid until Louisiana Helpr looks at it, as with "I didn't get it".
+ */
+export async function reportWrongOrder(orderId: string, note: string, photo?: { userId: string; file: File } | null): Promise<void> {
+  const photoPath = photo ? await uploadProblemPhoto(photo.userId, orderId, photo.file) : null;
+  const { error } = await supabase.rpc("shops_report_wrong", {
+    p_order_id: orderId, p_note: note.trim(), ...(photoPath ? { p_photo_path: photoPath } : {}),
+  });
+  if (error) {
+    await dropUnsentProblemPhoto(photoPath);
+    if (isMissingRpcNamed(error, "shops_report_wrong")) rpcFail(error, notLiveYet());
+    rpcFail(error, rpcErrorMessage("shops_report_wrong", error));
+  }
+}
+
 /** A problem photo whose report was refused is taken back out of storage; a failed clean-up is only logged. */
 async function dropUnsentProblemPhoto(photoPath: string | null): Promise<void> {
   if (!photoPath) return;
@@ -413,7 +449,7 @@ export function shopPayoutLineShows(o: { status: string; close_reason?: string |
 
 /** "Mon, Dec 8" in Louisiana time (a payout's executed_at). */
 function payoutDayText(iso: string): string {
-  return new Date(iso).toLocaleDateString(undefined, { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric" });
+  return new Date(iso).toLocaleDateString(shopLocale(), { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric" });
 }
 
 /**
@@ -424,34 +460,36 @@ export type ShopPayoutSetup = "ready" | "needs_setup" | "checking" | "blocked" |
 
 /** The payout line under a handed-over order, in the shop's words. SHO-258: every status has words (never blank). */
 export function payoutText(
-  p: Pick<ShopPayout, "status" | "amount_cents" | "debt_cents" | "setup_fee_cents" | "attempts"> & Partial<Pick<ShopPayout, "executed_at" | "next_attempt_at">>,
+  p: Pick<ShopPayout, "status" | "amount_cents" | "debt_cents" | "setup_fee_cents" | "attempts"> & Partial<Pick<ShopPayout, "executed_at" | "next_attempt_at">> & { /** The order's own handover time. */ handed_over_at?: string | null },
   payoutSetup: ShopPayoutSetup = null,
 ): string {
   const dollars = (c: number) => `$${(c / 100).toFixed(2)}`;
   // H4: the one-time setup fee is counted inside debt_cents on the server; it is named apart from card fees.
   const setup = Math.max(0, Number(p.setup_fee_cents ?? 0));
   const cardDebt = Math.max(0, p.debt_cents - setup);
-  const parts = [
-    ...(cardDebt > 0 ? [`${dollars(cardDebt)} card processing cost you owed`] : []),
-    ...(setup > 0 ? [`the one-time ${dollars(setup)} account setup fee`] : []),
-  ];
-  const debt = parts.length > 0 ? ` (${parts.join(" and ")} ${parts.length > 1 ? "were" : "was"} taken out)` : "";
+  // SMA-15: these were English in a Spanish screen (whole sentences, so nothing is glued together in Spanish).
+  const debt = cardDebt > 0 && setup > 0 ? ` ${t("shb.payout.debtBoth", { card: dollars(cardDebt), setup: dollars(setup) })}`
+    : cardDebt > 0 ? ` ${t("shb.payout.debtCard", { card: dollars(cardDebt) })}`
+      : setup > 0 ? ` ${t("shb.payout.debtSetup", { setup: dollars(setup) })}` : "";
   switch (p.status) {
     // SHO-266: the day it went out, and when the bank shows it.
     case "succeeded": return p.executed_at
       ? t("shb.payout.sentOn", { amount: dollars(p.amount_cents), date: payoutDayText(p.executed_at), debt })
-      : `${dollars(p.amount_cents)} sent to your payout account${debt}.`;
-    case "nothing_due": return `This order paid off ${dollars(cardDebt)} of card processing costs you owed, so nothing was sent.`;
+      : t("shb.payout.sent", { amount: dollars(p.amount_cents), debt });
+    case "nothing_due": return t("shb.payout.nothingDue", { card: dollars(cardDebt) });
     // Not "on its way": a pending payout may still wait for payout setup, a payout hold or a review (money review 6).
     // SHO-441: after 12 tries the money job stops (shop_payouts_due takes attempts < 12); an admin sends it by hand.
     case "failed": if (Number(p.attempts ?? 0) >= SHOP_PAYOUT_MAX_TRIES) return t("shb.payout.byHand", { amount: dollars(p.amount_cents) });
-      return `${dollars(p.amount_cents)} is owed to you${debt}. Sending it hasn't worked yet; we keep trying, and Louisiana Helpr steps in if it keeps failing.`;
+      return t("shb.payout.failed", { amount: dollars(p.amount_cents), debt });
     // SHO-258: true for a shop that is set up and one that is not (the old words read as if every shop still had a step).
     // SHO-266: said for where this shop stands, never "in Settings" (not a screen) or a hold that isn't there.
     case "pending": {
       // SHO-263: after the buyer's "I got it" the money waits 24 hours, so the line names when it goes out.
       const sendsAt = p.next_attempt_at ? Date.parse(p.next_attempt_at) : Number.NaN;
       if ((payoutSetup === "ready" || payoutSetup === null) && p.attempts === 0 && sendsAt > Date.now()) {
+        // SMA-14: that reason is true for 24 hours after the handover only; a payout put off after that says so plainly.
+        const buyerTimeEnds = p.handed_over_at ? Date.parse(p.handed_over_at) + 24 * 3_600_000 : Number.NaN;
+        if (!(buyerTimeEnds > Date.now())) return t("shb.payout.pendingStill", { amount: dollars(p.amount_cents), debt });
         return t("shb.payout.pendingWait", { amount: dollars(p.amount_cents), debt, when: handoverUntil(sendsAt) });
       }
       if (payoutSetup === "ready") return t("shb.payout.pendingReady", { amount: dollars(p.amount_cents), debt });

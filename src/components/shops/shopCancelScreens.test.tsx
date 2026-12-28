@@ -22,8 +22,8 @@
  * @mutate src/components/shops/ShopOrderCancel.tsx |     cancellable: open && !handover.data?.problem_at && !handover.data?.shop_confirmed_at && !handover.data?.no_show_at && !handover.isLoading, |     cancellable: open && !handover.isLoading,
  * @mutate src/components/shops/ShopOrderCancel.tsx |           if (q?.can_cancel) cancel.mutate(q.free ? "free" : "late"); |           if (q?.can_cancel) cancel.mutate("free");
  * @mutate src/components/shops/ShopOrderCancel.tsx |         setChanged(true);\n        void quote.refetch();\n        return; |         setChanged(true);
- * @mutate src/components/shops/ShopOrderCancel.tsx |   const noShowOpen = inPerson && (markedReady \|\| isServiceOrder(order)) && today > order.ready_date; |   const noShowOpen = true;
- * @mutate src/components/shops/ShopOrderCancel.tsx |   const noShowOpen = inPerson && (markedReady \|\| isServiceOrder(order)) && today > order.ready_date; |   const noShowOpen = inPerson && today > order.ready_date;
+ * @mutate src/components/shops/ShopOrderCancel.tsx |   const noShowOpen = inPerson && (markedReady \|\| isServiceOrder(order)) && today > order.ready_date && !toldLate; |   const noShowOpen = true;
+ * @mutate src/components/shops/ShopOrderCancel.tsx |   const noShowOpen = inPerson && (markedReady \|\| isServiceOrder(order)) && today > order.ready_date && !toldLate; |   const noShowOpen = inPerson && today > order.ready_date && !toldLate;
  * @mutate src/lib/shops/orders.ts |   if (error && isMissingRpcNamed(error, "shops_order_cancel_quote")) return { can_cancel: false, unavailable: true }; |
  * @mutate src/lib/shops/orders.ts |   if (closed && o.status === "partially_refunded") { |   if (false) {
  * @mutate src/components/shops/ShopOrderCancel.tsx |     mutationFn: (what: "cancel" \| "no_show") => (what === "cancel" ? shopCancelOrder(order.id, reason) : reportNoShow(order.id)), |     mutationFn: (what: "cancel" \| "no_show") => (what === "cancel" ? shopCancelOrder(order.id, "") : reportNoShow(order.id)),
@@ -113,7 +113,8 @@ beforeEach(() => {
   rpc.mockImplementation(async (fn: string) => (fn === "shops_order_cancel_quote"
     ? { data: { can_cancel: true, free: true, refund_cents: 2250, kept_cents: 120, paid_cents: 2370 }, error: null }
     : { data: null, error: null }));
-  handover.fetchHandovers.mockResolvedValue(new Map());
+  // The buyer's orders here were marked ready: with the day over and no ready mark there is no buyer cancel (SSH-01).
+  handover.fetchHandovers.mockResolvedValue(new Map(["o1", "charged", "charging"].map((id) => [id, { order_id: id, ready_at: "2026-10-23T12:00:00Z" }])) as never);
 });
 
 describe("the buyer's Cancel order (M3)", () => {
@@ -341,6 +342,39 @@ describe("ml-sho-04: cancel screens", () => {
     const hints = await screen.findAllByTestId("shop-no-show-soon");
     expect(hints).toHaveLength(1);
     expect(hints[0].textContent).toMatch(/^Mark it ready when it's done\./);
+  });
+
+  // SMA-01 (audit 12-27).
+  // @mutate src/components/shops/ShopOrderCancel.tsx | today > order.ready_date && !toldLate; | today > order.ready_date;
+  it("SMA-01: marked ready days late, there is no no-show button yet, and the card says from when", async () => {
+    orders.fetchShopOrders.mockResolvedValue([order({ id: "late", ready_date: "2020-01-02" })]);
+    handover.fetchHandovers.mockImplementation((async (ids: string[]) => new Map(ids.map((id) => [id, { order_id: id, ready_at: "2020-01-05T15:00:00Z", no_show_from: "2999-01-08T06:00:00Z", problem_at: null }]))) as never);
+    renderAt("/shops/dashboard", <ShopDashboardPage />);
+    expect((await screen.findByTestId("shop-no-show-soon")).textContent).toMatch(/^You marked it ready late, so the buyer gets one full day you're open to come\. If they don't, you can report a no-show from Tue, Jan 8/);
+    expect(screen.queryByRole("button", { name: "Buyer didn't show" })).toBeNull();
+  });
+
+  it("SMA-01: a late order not marked ready is told the buyer gets a full day after the tap", async () => {
+    orders.fetchShopOrders.mockResolvedValue([order({ id: "late", ready_date: "2020-01-02" })]);
+    renderAt("/shops/dashboard", <ShopDashboardPage />);
+    expect((await screen.findByTestId("shop-no-show-soon")).textContent).toMatch(/^The ready day is over\. Once you mark it ready, the buyer gets one full day/);
+  });
+
+  it("SMA-01: once that day is over the button shows", async () => {
+    orders.fetchShopOrders.mockResolvedValue([order({ id: "late", ready_date: "2020-01-02" })]);
+    handover.fetchHandovers.mockImplementation((async (ids: string[]) => new Map(ids.map((id) => [id, { order_id: id, ready_at: "2020-01-05T15:00:00Z", no_show_from: "2020-01-08T06:00:00Z", problem_at: null }]))) as never);
+    renderAt("/shops/dashboard", <ShopDashboardPage />);
+    expect(await screen.findByRole("button", { name: "Buyer didn't show" })).toBeTruthy();
+  });
+
+  it("SMA-22: a shop that delivers never reads \"if the buyer doesn't come\"", async () => {
+    orders.fetchShopOrders.mockResolvedValue([order({ id: "del", ready_date: today, fulfillment: "shop_delivers" })]);
+    renderAt("/shops/dashboard", <ShopDashboardPage />);
+    expect((await screen.findByTestId("shop-no-show-soon")).textContent).toMatch(/^Mark it ready when it's done\. If nobody is there when you deliver/);
+    cleanup();
+    handover.fetchHandovers.mockImplementation((async (ids: string[]) => new Map(ids.map((id) => [id, { order_id: id, ready_at: `${today}T09:00:00Z`, problem_at: null }]))) as never);
+    renderAt("/shops/dashboard", <ShopDashboardPage />);
+    expect((await screen.findByTestId("shop-no-show-soon")).textContent).toMatch(/^If nobody is there when you deliver, you can report it here from tomorrow/);
   });
 
   it("SHO-317: a shop-delivered order's no-show says the buyer wasn't there, a missed delivery", async () => {

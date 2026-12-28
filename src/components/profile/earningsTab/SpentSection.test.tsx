@@ -68,11 +68,12 @@ function builder(table: string) {
   b.in = (col: string, v: unknown) => { filters.push([table, `in:${col}`, v]); return b; };
   b.not = (col: string, op: string, v: unknown) => { filters.push([table, `not:${col}:${op}`, v]); return b; };
   b.order = () => b;
+  b.limit = () => b;
   b.then = (resolve: (v: unknown) => unknown) =>
     Promise.resolve(
       failRead ? { data: null, error: { message: "permission denied", code: "42501" } }
       : { data: table === "jobs" ? rows.map(paid) : table === "payment_refunds" ? refundRows : table === "tips" ? tipRows
-          : table === "declutter_orders" ? orderRows : table === "declutter_cart_items" ? lineRows : giftRows, error: null },
+          : table === "declutter_orders" ? orderRows : table === "declutter_cart_items" ? lineRows : table === "shop_orders" ? [] : giftRows, error: null },
     ).then(resolve);
   return b;
 }
@@ -320,12 +321,12 @@ describe("A3-111: each Spent row opens its job and says where its money stands",
 
 // A3-112 (audit 8, 11-01): Spent left out Declutter purchases (Receipts' rule: paid / handed over / refunded, what the
 // card was charged, a refunded order $0 and "Refunded").
-// @mutate src/components/profile/earningsTab/SpentSection.tsx |   const totalSpent = (spentTotalCents(rows) + bought.reduce((s, p) => s + p.cents, 0) + gifts.reduce((s, g) => s + g.chargedCents, 0)) / 100; |   const totalSpent = (spentTotalCents(rows) + gifts.reduce((s, g) => s + g.chargedCents, 0)) / 100;
+// @mutate src/components/profile/earningsTab/SpentSection.tsx |  + bought.reduce((s, p) => s + p.cents, 0) + gifts.reduce((s, g) => s + g.chargedCents, 0)) / 100; |  + gifts.reduce((s, g) => s + g.chargedCents, 0)) / 100;
 // @mutate src/components/profile/earningsTab/SpentSection.tsx | ${boughtCount > 0 ? ` · ${boughtCount} purchase${boughtCount === 1 ? "" : "s"}` : ""} |
 // @mutate src/components/profile/earningsTab/SpentSection.tsx |       {!isLoading && !isError && bought.length > 0 && ( |       {false && (
 // @mutate src/lib/declutter/purchaseSpend.ts | cardPartOf(paid?.get(o.id) ?? o.total_cents, | cardPartOf(o.total_cents,
 // @mutate src/lib/declutter/purchaseSpend.ts | const COUNTED = ["paid", "handed_over", "refunded"]; | const COUNTED = ["paid", "handed_over", "refunded", "awaiting_payment"];
-// @mutate src/components/profile/earningsTab/SpentSection.tsx |   const isError = spend.isError \|\| purchases.isError \|\| sentGifts.isError; |   const isError = spend.isError \|\| sentGifts.isError;
+// @mutate src/components/profile/earningsTab/SpentSection.tsx |   const isError = spend.isError \|\| purchases.isError \|\| sentGifts.isError |   const isError = spend.isError \|\| sentGifts.isError
 describe("A3-112: Declutter purchases count in Spent", () => {
   beforeEach(() => {
     vi.useFakeTimers({ toFake: ["Date"] });

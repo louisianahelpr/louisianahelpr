@@ -19,10 +19,11 @@
  * old code: 5 FAIL; measured 2026-10-18).
  */
 // @mutate supabase/migrations/20261018210400_shops_pickup_address.sql | REVOKE ALL ON TABLE public.shop_pickup_addresses FROM PUBLIC, anon, authenticated; | GRANT SELECT ON TABLE public.shop_pickup_addresses TO authenticated;
-// @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND o.status = 'accepted'\n | \n
-// @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND public.shop_local_today() <= o.ready_date + 7\n | \n
-// @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND NOT public.is_caller_banned())); | ));
-// @mutate supabase/migrations/20261203154334_shops_pickup_address_not_for_downloads.sql |              AND (o.fulfillment = 'pickup' |              AND (true OR o.fulfillment = 'pickup'
+// @mutate supabase/migrations/20261228134634_shops_order_clocks_say_what_happens.sql |              AND o.status = 'accepted'\n | \n
+// @mutate supabase/migrations/20261228134634_shops_order_clocks_say_what_happens.sql | AND (h.shop_confirmed_at IS NOT NULL OR h.problem_at IS NOT NULL OR h.held_admin_at IS NOT NULL)) | AND h.confirmed_at IS NOT NULL)
+// @mutate supabase/migrations/20261228134634_shops_order_clocks_say_what_happens.sql |     AND a.owner_id = o.seller_id\n | \n
+// @mutate supabase/migrations/20261228134634_shops_order_clocks_say_what_happens.sql |              AND NOT public.is_caller_banned())); | ));
+// @mutate supabase/migrations/20261228134634_shops_order_clocks_say_what_happens.sql |              AND (o.fulfillment = 'pickup' |              AND (true OR o.fulfillment = 'pickup'
 // @mutate supabase/migrations/20261216191800_shops_settings_open_at_strike_limit.sql |   -- an eligible shop owner (shops_assert_owner_eligible raises its own codes).\n  PERFORM public.require_feature('shops');\n  IF public.is_caller_banned() THEN |   -- an eligible shop owner (shops_assert_owner_eligible raises its own codes).\n  IF public.is_caller_banned() THEN
 // @mutate supabase/migrations/20261209051000_shops_service_only_no_pickup_address.sql |   AFTER INSERT ON public.shop_orders\n | AFTER INSERT ON public.shop_order_lines\n
 // @mutate supabase/migrations/20261216191800_shops_settings_open_at_strike_limit.sql |   IF p_postal_code IS NULL OR btrim(p_postal_code) !~ '^(70[013-8]\|71[0-4])[0-9]{2}$' THEN |   IF p_postal_code IS NULL OR btrim(p_postal_code) !~ '^7[01][0-9]{3}$' THEN
@@ -53,11 +54,13 @@ describe("Shops pickup address stays private (20261018210400)", () => {
   });
 
   // Authz review 2026-10-18: accepted ONLY (never after handover, never "forever"),
-  // at most a week past the ready date, never a banned buyer.
-  it("2. the buyer sees it only while accepted (a week past the ready date at most, never banned); the seller always", () => {
+  // while the order is open (SSH-13), never a banned buyer.
+  it("2. the buyer sees it only while accepted (for as long as the order is open: SSH-13, never banned); the seller always", () => {
     const b = body("shops_order_pickup_address");
     expect(b).toMatch(/o\.seller_id\s*=\s*auth\.uid\(\)/i);
-    expect(b).toMatch(/o\.buyer_id\s*=\s*auth\.uid\(\)\s+AND\s+o\.status\s*=\s*'accepted'\s+AND\s+public\.shop_local_today\(\)\s*<=\s*o\.ready_date\s*\+\s*7\s+AND\s+[^;]*?AND\s+NOT\s+public\.is_caller_banned\(\)\)\)/i);
+    expect(b).toMatch(/o\.buyer_id\s*=\s*auth\.uid\(\)\s+AND\s+o\.status\s*=\s*'accepted'\s+AND\s+[^;]*?AND\s+NOT\s+public\.is_caller_banned\(\)\)\)/i);
+    // Gone once the shop marked the order handed over, or it is with our team (a problem, or day 60).
+    expect(b).toMatch(/AND NOT EXISTS \(SELECT 1 FROM public\.shop_handovers h WHERE h\.order_id = o\.id\s+AND \(h\.shop_confirmed_at IS NOT NULL OR h\.problem_at IS NOT NULL OR h\.held_admin_at IS NOT NULL\)\)/);
     // Shops audit 11-08 #2 (20261108195900): only a buyer who picks up at the shop, never for work at the buyer's place.
     expect(b).toMatch(/AND\s+\(o\.fulfillment\s*=\s*'pickup'\s+OR\s+\(o\.fulfillment\s*=\s*'helpr_delivers'\s+AND\s+o\.helpr_unfilled_at\s+IS\s+NOT\s+NULL\)\)\s+AND\s+NOT\s+EXISTS\s+\(SELECT\s+1\s+FROM\s+public\.shop_order_lines\s+l\s+WHERE\s+l\.order_id\s*=\s*o\.id\s+AND\s+l\.at_buyer\)/i);
     expect(b).not.toMatch(/handed_over/i);

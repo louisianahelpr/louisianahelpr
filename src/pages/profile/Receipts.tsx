@@ -40,6 +40,8 @@ import { fetchMyRefundedCents, netOfRefund } from "@/lib/declutter/refundedCents
 import { cardExtrasKey, cardPartOf, extraPurchases, fetchCardExtras, keptOnCard, type ExtraPurchase, type OrderGift } from "@/lib/declutter/cardExtras";
 import { giftPurchases, type GiftPurchase } from "@/lib/giftPurchases";
 import { fetchSentGiftCards } from "@/pages/profile/giftCards/giftCardQueries";
+import { fetchMyShopPurchases, shopPurchasesKey, type ShopPurchase } from "@/lib/shops/shopPurchases";
+import { shopPurchaseTitle } from "@/components/profile/earningsTab/ShopPurchasesSpent";
 import { SaveReceiptButton } from "@/pages/profile/receipts/SaveReceiptButton";
 import type { ReceiptDocumentInput } from "@/lib/receiptDocument";
 
@@ -290,6 +292,23 @@ export function extraReceipts(extras: readonly ExtraPurchase[]): Receipt[] {
   }));
 }
 
+/** SSH-07: a Shops order the card paid for, opening to its lines, what came back and the order itself. */
+export function shopReceipts(purchases: readonly ShopPurchase[]): Receipt[] {
+  return purchases.map((p) => ({
+    key: `shop-${p.id}`,
+    title: shopPurchaseTitle(p.titles, tr),
+    ms: p.ms,
+    cents: p.refunded ? null : p.cents,
+    note: p.refunded ? " · Refunded" : p.refundedCents > 0 ? ` · ${formatCents(p.refundedCents)} refunded` : "",
+    gift: p.gift,
+    amountCaption: p.gift && !p.refunded ? "On your card" : undefined,
+    lines: p.lines,
+    chargedCents: p.chargedCents,
+    refundedCents: p.refundedCents,
+    kind: "order" as const, detailLink: { to: `/shops/orders?order=${encodeURIComponent(p.id)}`, label: "See the order" },
+  }));
+}
+
 const card = "rounded-2xl liquid-glass";
 const ink = { color: "hsl(var(--ink-deep))" };
 const quiet = { color: "hsl(var(--olivewood) / 0.7)" };
@@ -359,9 +378,11 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
 
   // MOQ-11: bumps, raises, delivery tips and the gift part of an order. A failed read is a failed load too.
   const extras = useQuery({ queryKey: cardExtrasKey(uid), queryFn: fetchCardExtras, enabled: !!uid, staleTime: 60_000 });
+  // SSH-07: the Shops orders (Spent's read and key). A failed read is a failed load too.
+  const shopBuys = useQuery({ queryKey: shopPurchasesKey(uid), queryFn: () => fetchMyShopPurchases(uid!), enabled: !!uid });
 
-  const loading = spend.isLoading || extras.isLoading || orders.isLoading || sentGifts.isLoading || (paidIds.length > 0 && (paid.isLoading || back.isLoading));
-  const failed = spend.isError || orders.isError || paid.isError || back.isError || sentGifts.isError || extras.isError;
+  const loading = spend.isLoading || shopBuys.isLoading || extras.isLoading || orders.isLoading || sentGifts.isLoading || (paidIds.length > 0 && (paid.isLoading || back.isLoading));
+  const failed = spend.isError || shopBuys.isError || orders.isError || paid.isError || back.isError || sentGifts.isError || extras.isError;
 
   const receipts: Receipt[] = [];
   if (spend.data) {
@@ -396,6 +417,7 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
   if (spend.data) receipts.push(...giftPaidJobReceipts(spend.data.jobs, spend.data.gifts, new Set(receipts.map((r) => r.key))));
   receipts.push(...orderReceipts(orders.data ?? [], titles.data, paid.data ?? null, back.data ?? null, extras.data?.gifts));
   receipts.push(...extraReceipts(extraPurchases(extras.data?.rows ?? [])));
+  receipts.push(...shopReceipts(shopBuys.data ?? []));
   receipts.push(...giftPurchaseReceipts(giftPurchases(sentGifts.data ?? [])));
   receipts.sort((a, b) => b.ms - a.ms);
 
@@ -415,7 +437,7 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
             variant="inline"
             title={t("mny.rc.failed")}
             body={t("mny.rc.failedBody")}
-            onRetry={() => { void spend.refetch(); void orders.refetch(); void paid.refetch(); void sentGifts.refetch(); void extras.refetch(); }}
+            onRetry={() => { void spend.refetch(); void shopBuys.refetch(); void orders.refetch(); void paid.refetch(); void sentGifts.refetch(); void extras.refetch(); }}
           />
         ) : phase === "offline-empty" && receipts.length === 0 ? (
           <OfflineEmptyState title={t("mny.rc.offlineTitle")} retryLabel={t("core.tryAgain")} body={t("mny.rc.offlineBody")}

@@ -20,7 +20,9 @@ import "@/lib/i18n/enShopsBrowse";
 
 const LINE = "text-ds-13 font-semibold"; // SHO-289: body text, never the smallest line on the card
 
-export function ShopPayoutLine({ payout }: { payout: ShopPayout }) {
+type CardPayout = ShopPayout & { /** SMA-14: the order's handover time, for the buyer's 24 hours. */ handed_over_at?: string | null };
+
+export function ShopPayoutLine({ payout }: { payout: CardPayout }) {
   useLanguage();
   if (payout.status === "pending") return <PendingPayoutLine payout={payout} />;
   const failedRetrying = payout.status === "failed" && Number(payout.attempts ?? 0) < SHOP_PAYOUT_MAX_TRIES;
@@ -32,7 +34,7 @@ export function ShopPayoutLine({ payout }: { payout: ShopPayout }) {
   );
 }
 
-function PendingPayoutLine({ payout }: { payout: ShopPayout }) {
+function PendingPayoutLine({ payout }: { payout: CardPayout }) {
   const block = usePayoutSetupBlock();
   const { profile } = useCurrentUser();
   const { payoutPrompt } = useStripeConnectStatus();

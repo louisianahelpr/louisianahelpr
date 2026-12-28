@@ -3,7 +3,7 @@
  * SHO-072: a porch shop's sheet showed the left-out rule for a rental, which the server hands over in person
  * (20261108200421 moves a porch order with a rental line to in_person). Red before: the @mutate below.
  *
- * @mutate src/components/shops/ShopOrderSheet.tsx | inPerson={rental} /> | inPerson={false} />
+ * @mutate src/components/shops/ShopOrderSheet.tsx | inPerson={rental} preorderBy | inPerson={false} preorderBy
  * SHO-093: the sheet offered Helpr delivery while the shop's pickup address was not on the map (the order then refused it).
  * @mutate src/components/shops/ShopOrderSheet.tsx | offer.data?.helpr_delivery === true && offer.data.helpr_ready !== false && !noDelivery | offer.data?.helpr_delivery === true && !noDelivery
  * SHO-074: the handover rule the sheet showed goes with the terms (shop-checkout refuses a switch to "left out").
@@ -84,12 +84,12 @@ describe("SHO-093: Helpr delivery only when the shop's pickup point is on the ma
     const first = wrap(<ShopOrderSheet shopId="s1" />);
     fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }, { timeout: 5000 }));
     await screen.findByTestId("shop-order-handover-mode");
-    expect(screen.queryByText(/^Helpr delivery · /)).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Helpr delivery · / })).toBeNull();
     first.unmount();
     offer.ready = true;
     wrap(<ShopOrderSheet shopId="s1" />);
     fireEvent.click(await screen.findByRole("button", { name: "One more Fig candle" }, { timeout: 5000 }));
-    expect(await screen.findByText(/^Helpr delivery · /)).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /^Helpr delivery · / })).toBeTruthy();
   });
 });
 

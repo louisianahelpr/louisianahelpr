@@ -1,8 +1,8 @@
 /**
  * Fix queue 1203, packet Q4-60: Jobs cancellations, no-shows and expired listings.
  *
- * JOB-432: the late-cancel button said "Cancel · pay $12.50", read as a new charge. Now "Cancel job · $12.50 to Lexi"
- *          (crew: "to your crew"; no name: "to your Helpr"). The refund label stays "Cancel · refund $X".
+ * JOB-432: the late-cancel button said "Cancel · pay $12.50", read as a new charge. Now "Cancel job · $12.50 kept for Lexi"
+ *          (crew: "kept for your crew"; no name: "kept for your Helpr"). The refund label stays "Cancel · refund $X".
  * JOB-424: the three strike rungs sat side by side in one flex row; now a stacked list, and the panel's repeated
  *          "Full Cancellation Policy" / "How strikes work" headings inside the link are gone.
  * JOB-425: a held card with nobody hired showed no money line; now "Your card / Not charged / the hold is let go
@@ -17,7 +17,7 @@
  *          round: revision_requested and the post-release 'done' write stay allowed (5 FAIL on the first cut). The
  *          client side (the en-route watch stops when the job leaves the Helpr) is q4-60-tracking.test.tsx.
  *
- * @mutate src/components/cancellationDialog/cancelDialogCopy.ts |       ? wordInLang("jw.cx.feeToName", `Cancel job · ${fee} to ${name}`, { fee, name }) |       ? wordInLang("jw.cx.feeToName", `Cancel · pay ${fee}`, { fee, name })
+ * @mutate src/components/cancellationDialog/cancelDialogCopy.ts |       ? wordInLang("jw.cx.feeToName", `Cancel job · ${fee} kept for ${name}`, { fee, name }) |       ? wordInLang("jw.cx.feeToName", `Cancel · pay ${fee}`, { fee, name })
  * @mutate src/components/CancellationDialog.tsx |     if (cardHeld && !hasHelper) { setQuote(null); setQuoteLoading(false); setQuoteAnswered(true); return; } |
  * @mutate src/components/CancellationDialog.tsx |           {cardHeld && !wasFunded && <CancelCardHeldRow />} |
  * @mutate src/pages/jobs/appliedJobCard/CancellationFeePill.tsx |   if (row?.status === "failed") { |   if (row?.status === "failed" && false) {
@@ -67,10 +67,10 @@ describe("Q4-60 cancel sheet", () => {
 
   it("JOB-432 FTU-0395: the late-cancel button says where the kept part goes, never 'pay'", async () => {
     render(<CancellationDialog {...base} hasHelper wasFunded helperName="Lexi Lombas" />);
-    await waitFor(() => expect(screen.getByRole("button", { name: "Cancel job · $12.50 to Lexi" })).toBeEnabled());
+    await waitFor(() => expect(screen.getByRole("button", { name: "Cancel job · $12.50 kept for Lexi" })).toBeEnabled());
     expect(document.body.textContent).not.toMatch(/Cancel · pay/);
-    expect(cancelButtonLabel({ cancelling: false, fee: 30, backToYouCents: null, crew: true, helperName: undefined })).toBe("Cancel job · $30 to your crew");
-    expect(cancelButtonLabel({ cancelling: false, fee: 12.5, backToYouCents: null, crew: false, helperName: "the Helpr" })).toBe("Cancel job · $12.50 to your Helpr");
+    expect(cancelButtonLabel({ cancelling: false, fee: 30, backToYouCents: null, crew: true, helperName: undefined })).toBe("Cancel job · $30 kept for your crew");
+    expect(cancelButtonLabel({ cancelling: false, fee: 12.5, backToYouCents: null, crew: false, helperName: "the Helpr" })).toBe("Cancel job · $12.50 kept for your Helpr");
     expect(cancelButtonLabel({ cancelling: false, fee: 0, backToYouCents: 4000, crew: false, helperName: "Lexi" })).toBe("Cancel · refund $40");
   });
 

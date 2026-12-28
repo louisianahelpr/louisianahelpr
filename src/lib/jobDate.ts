@@ -144,6 +144,7 @@ export {
   confirmOpensMs,
   confirmDeadlineMs,
   confirmReposts,
+  type ConfirmHire,
 } from "../../supabase/functions/_shared/confirmDeadline";
 
 /**

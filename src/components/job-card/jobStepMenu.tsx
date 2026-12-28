@@ -19,6 +19,7 @@ import { ShieldAlert } from "lucide-react";
 import { composeAccessibleName, JobActionChip, JobStepPrimaryButton } from "./JobActionRow";
 import { SosShareButton } from "@/components/SosShareButton";
 import { buttonLabel, pairLabel, PAIR_TEXT } from "@/components/ui/pairLabel";
+import { faceWords } from "./faceWords";
 
 interface JobStepMenu {
   /** The page's second-button slot (exactly one action). */
@@ -104,7 +105,7 @@ export function MenuAction({ chip, className = "", lead = false, pair = false }:
         aria-label={composeAccessibleName(full, p.ariaLabel) ?? (shown !== full ? full : undefined)}
         onClick={p.onClick}
       >
-        {shown}
+        {faceWords(shown)}
       </Button>
     );
   }

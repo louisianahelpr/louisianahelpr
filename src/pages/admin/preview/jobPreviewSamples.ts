@@ -60,6 +60,7 @@ export const PREVIEW_STAGES = [
   { key: "confirm_window_open", label: "Day-before confirm open" },
   { key: "reschedule_asked", label: "New date asked" },
   { key: "paid_payout_on_way", label: "Paid, money on its way" },
+  { key: "crew_underway", label: "Crew job: one part done" },
 ] as const;
 
 export type PreviewStage = (typeof PREVIEW_STAGES)[number]["key"];
@@ -93,6 +94,8 @@ export interface PreviewSample {
   applications: Array<{ status: string; closed_reason: string | null; helper_id: string }>;
   trackingStatus: string | null;
   crew: string[];
+  /** Each crew member's own stamps (group_job_helpers), by their id, over a member who only said yes. */
+  crewStamps: Record<string, Record<string, unknown>>;
   /** The viewer's pending direct offer (instant booking), when there is one. */
   pendingOffer: { id: string; instant_decline_until: string | null } | null;
   offeredTo: string | null;
@@ -209,6 +212,7 @@ export function previewSample(stage: PreviewStage, viewer: PreviewViewer, now: n
   let applications: PreviewSample["applications"] = [];
   let trackingStatus: string | null = null;
   let crew: string[] = [];
+  let crewStamps: PreviewSample["crewStamps"] = {};
   let pendingOffer: PreviewSample["pendingOffer"] = null;
   let offeredTo: string | null = null;
   let candidates: PreviewSample["candidates"] = [];
@@ -306,8 +310,15 @@ export function previewSample(stage: PreviewStage, viewer: PreviewViewer, now: n
       applications = [accepted];
       trackingStatus = "completed";
       break;
+    case "crew_underway":
     case "crew":
-      job = { ...base, ...today, ...bothIn, title: "Move a couch and boxes upstairs", description: "A couch and about twenty boxes from the truck to the second floor. The stairs are narrow; a dolly is in the garage.", category: "moving", budget: 300, is_group_job: true, helpers_needed: 3, status: "accepted", helper_confirmed_at: ago(60 * 24) };
+      // Under way (docs/JOB-STAGES.md): one member finished their part, the other is on the way. The job row carries
+      // nobody's stamps, so everything the page says comes from the roster.
+      crewStamps = {
+        [PREVIEW_HELPR_ID]: { helper_confirmed_at: ago(60 * 24), ...(stage === "crew_underway" ? { helper_on_the_way_at: ago(200), helper_arrived_at: ago(180), helper_arrival_verified_at: ago(180), helper_completed_at: ago(15) } : {}) },
+        [PREVIEW_CREWMATE_ID]: { helper_confirmed_at: ago(60 * 24), ...(stage === "crew_underway" ? { helper_on_the_way_at: ago(10) } : {}) },
+      };
+      job = { ...base, ...today, title: "Move a couch and boxes upstairs", description: "A couch and about twenty boxes from the truck to the second floor. The stairs are narrow; a dolly is in the garage.", category: "moving", budget: 300, is_group_job: true, helpers_needed: stage === "crew" ? 3 : 2, status: stage === "crew" ? "accepted" : "in_progress" };
       applications = [accepted, { status: "accepted", closed_reason: null, helper_id: PREVIEW_CREWMATE_ID }];
       crew = [PREVIEW_HELPR_ID, PREVIEW_CREWMATE_ID];
       break;
@@ -471,7 +482,7 @@ export function previewSample(stage: PreviewStage, viewer: PreviewViewer, now: n
   // The poster always reads their own row; a Helpr is a party once offered or hired (or on the crew).
   const party = viewer === "poster" || job.helper_id === PREVIEW_HELPR_ID || crew.includes(PREVIEW_HELPR_ID);
   return {
-    stage, viewer, userId, jobId, job, party, applications, trackingStatus, crew, pendingOffer: viewer === "helpr" ? pendingOffer : null,
+    stage, viewer, userId, jobId, job, party, applications, trackingStatus, crew, crewStamps, pendingOffer: viewer === "helpr" ? pendingOffer : null,
     offeredTo, candidates,
     // Made-up answers for every other read the page makes (the inert test lists them: adminJobPreviewIsInert).
     reads: {
@@ -483,6 +494,10 @@ export function previewSample(stage: PreviewStage, viewer: PreviewViewer, now: n
       ],
       // The trust line: how fast each side usually replies (made up: none has a bucket yet, so no line is drawn).
       get_reply_speed: [],
+      // JWO-18: when the chat closes, as the server says it: at once on a cancelled job, a day after a finished one.
+      get_messaging_closes_at: job.status === "cancelled" || job.status === "completed"
+        ? [{ job_id: jobId, closes_at: job.status === "cancelled" ? ago(30) : ago(30 - 24 * 60), server_now: ago(0) }]
+        : [],
       // No card is held on the sample job.
       get_my_job_card_hold: [],
       // The fee settings (made up: no one-time setup fee, so no take-home line names one).

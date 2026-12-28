@@ -15,8 +15,12 @@ const L = (first?: number, second?: number, esc?: number) => ({
 
 // @mutate supabase/functions/_shared/arrivalNudge.ts | if (ledger.escalated_at) return null; | if (false) return null;
 describe("arrivalNudgeStage", () => {
-  it("nudges right away when nothing has been sent", () => {
-    expect(arrivalNudgeStage(V, null, at(0.1))).toBe("first");
+  // JWO-24 (2026-12-28): the check-in's own notice asks at 0h, so a first nudge in the same ten minutes was a second copy.
+  // @mutate supabase/functions/_shared/arrivalNudge.ts | const FIRST_AFTER_HOURS = 0.5; | const FIRST_AFTER_HOURS = 0;
+  it("the first nudge waits 30 minutes after the check-in's own notice", () => {
+    expect(arrivalNudgeStage(V, null, at(0.1))).toBeNull();
+    expect(arrivalNudgeStage(V, null, at(0.49))).toBeNull();
+    expect(arrivalNudgeStage(V, null, at(0.5))).toBe("first");
   });
   it("waits until 2h for the second nudge, then sends it once", () => {
     expect(arrivalNudgeStage(V, L(0), at(1.9))).toBeNull();

@@ -5,7 +5,7 @@ import { userFacingError } from "@/lib/userFacingError";
 import { ContinueDaySheet } from "@/components/jobs/ContinueDaySheet";
 import { MissedReturnSheet } from "@/components/jobs/MissedReturnSheet";
 import { MISSED_LABEL_HELPR, MISSED_LABEL_POSTER, continueDayMissedOpen, fetchOpenMissedReturn } from "@/lib/continueDayMissed";
-import { CONTINUE_DAY_LABEL, answerContinueDay, continueDayAnswer, confirmContinueDay, continueDayAhead, continueDayDoneNote, continueDayLabel, continueDayNextStep, continueDayToConfirm, fetchContinueDay, type ContinueDay } from "@/lib/continueDay";
+import { CONTINUE_DAY_LABEL, answerContinueDay, continueDayAnswer, confirmContinueDay, continueDayAhead, continueDayDoneNote, continueDayLabel, continueDayNextStep, continueDayToConfirm, continueDayUnderway, fetchContinueDay, type ContinueDay } from "@/lib/continueDay";
 import type { NextStepValue } from "@/components/ui/NextStep";
 import type { RowAction } from "./JobPageActionRow";
 import type { PagePrimary } from "./posterPageActions";
@@ -28,6 +28,7 @@ export function useContinueDayActions({
   side,
   otherFirst,
   trackingStatus = null,
+  refundOpen = false,
   onChanged,
 }: {
   job: { id: string; status: string | null; has_active_dispute?: boolean | null; is_group_job?: boolean | null; helper_completed_at?: string | null; helper_arrived_at?: string | null; helper_arrival_verified_at?: string | null; poster_confirmed_arrival_at?: string | null } | null | undefined;
@@ -36,6 +37,8 @@ export function useContinueDayActions({
   otherFirst: string | null;
   /** The job's latest job_tracking.status: with the stamps, whether day 1's work has started (helperProgress). */
   trackingStatus?: string | null;
+  /** JWO-08: a refund request waits for its answer, the page's one next step, so no new day is offered beside it. */
+  refundOpen?: boolean;
   onChanged: () => void;
 }): {
   row: ContinueDay | null;
@@ -111,7 +114,7 @@ export function useContinueDayActions({
   let helprLead: RowAction | null = null;
   const helprExtras: RowAction[] = [];
   let setDay: RowAction | null = null;
-  const offerSetDay = workStarted || !!row;
+  const offerSetDay = !refundOpen && (workStarted || !!row);
   // The one rule for who answers a proposed day (continueDayAnswer): the job page and both job cards read it.
   const answer = continueDayAnswer(row, side);
   if (side === "poster") {
@@ -161,7 +164,7 @@ export function useContinueDayActions({
     row,
     doneAhead,
     doneAheadNote: side === "helpr" ? continueDayDoneNote(row) : null,
-    step: continueDayNextStep(row, { side, otherFirst }),
+    step: continueDayUnderway(row) ? null : continueDayNextStep(row, { side, otherFirst }),
     posterLead,
     posterExtras,
     helprLead,

@@ -20,14 +20,13 @@
  * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql | NEW.title \|\| '". Next: nothing for you to do; they mark it done when they finish.' | NEW.title \|\| '"'
  * @mutate supabase/migrations/20261228061342_new_applicant_notice_reads_the_whole_window.sql | '". Next: review and pick a Helpr' | '"'
  * @mutate supabase/migrations/20261228061342_new_applicant_notice_reads_the_whole_window.sql | AND (job_expires IS NULL OR v_start < job_expires) | AND true
- * @mutate supabase/migrations/20261217110410_poster_card_charged_and_bank_arrived_notices.sql | - interval '2 hours'; | - interval '12 hours';
+ * @mutate supabase/migrations/20261228154117_one_confirm_deadline.sql | INTO v_confirm_by FROM public.job_confirm_rule_at(NEW.id, now()) rule; | INTO v_confirm_by FROM public.job_confirm_rule(NEW.id) rule;
  * @mutate supabase/migrations/20261217110410_poster_card_charged_and_bank_arrived_notices.sql | THEN ' Next: confirm you''ll be there by ' | THEN ' Get to work! '
  */
 import { describe, expect, it } from "vitest";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "./helpers/blankNonCode";
 import { APPROVAL_WINDOW_HOURS } from "../../supabase/functions/_shared/escrowTiming";
-import { CONFIRM_DEADLINE_HOURS_BEFORE_START } from "../../supabase/functions/_shared/confirmDeadline";
 
 const defs = effectiveDefs("supabase/migrations");
 const body = (fn: string): string => {
@@ -70,7 +69,8 @@ describe("job notices end with the next step and its deadline (A3-36..38)", () =
 
   it("job funded: confirm by the app's confirm deadline, never Get to work", () => {
     const b = flat(body("notify_on_payment_escrowed"));
-    expect(b).toContain(`AT TIME ZONE 'America/Chicago') - interval '${CONFIRM_DEADLINE_HOURS_BEFORE_START} hours';`);
+    // JWO-03 (20261228154117): the shared rule, as of a yes given now (the hire is happening), and no time when there is none.
+    expect(b).toContain("SELECT CASE WHEN rule.has_due THEN rule.due END INTO v_confirm_by FROM public.job_confirm_rule_at(NEW.id, now()) rule;");
     expect(b).toContain("WHEN NEW.helper_confirmed_at IS NULL AND v_confirm_by > now() THEN ' Next: confirm you''ll be there by '");
     expect(b).not.toContain("Get to work");
   });

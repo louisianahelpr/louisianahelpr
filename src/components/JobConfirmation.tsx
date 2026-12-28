@@ -14,7 +14,7 @@ import {
   DialogPrimaryAction,
 } from "@/components/ui/dialog";
 import { CheckCircle2, CalendarClock } from "lucide-react";
-import { confirmDeadlineMs, confirmOpensMs, confirmReposts, helprConfirmClosed, jobDayStart, jobStartTimeLabel, posterConfirmClosesMs } from "@/lib/jobDate";
+import { confirmDeadlineMs, confirmOpensMs, confirmReposts, helprConfirmClosed, jobDayStart, jobStartTimeLabel, posterConfirmClosesMs, type ConfirmHire } from "@/lib/jobDate";
 import { confirmByWhen, confirmDeadlineSentence, confirmScheduledFor, confirmUrgencyText, helprWaitingLead } from "./jobConfirmationWords";
 import { slotLabel } from "@/components/tracker/jobProgressState";
 import { JOB_TIMEZONE } from "../../supabase/functions/_shared/cancellationFee";
@@ -50,7 +50,7 @@ export function JobConfirmation({
   helperDayofConfirmedAt = null,
   dateNeeded,
   startTime = null,
-  acceptedAt = null,
+  hire = null,
   jobStatus,
   helperOnTheWayAt,
   helperArrivedAt = null,
@@ -77,8 +77,8 @@ export function JobConfirmation({
   dateNeeded: string;
   /** The job's start time, for the day-before window (helperDayOfConfirmation). */
   startTime?: string | null;
-  /** FTU-1728: jobs.accepted_at; a late hire's confirm deadline is an hour after it (confirmDeadlineMs). */
-  acceptedAt?: string | null;
+  /** FTU-1728: the job itself; a late hire's confirm deadline is an hour after it, or later (confirmDeadlineMs). */
+  hire?: ConfirmHire | null;
   jobStatus?: string;
   helperOnTheWayAt?: string | null;
   /** The Helpr's "I've arrived" stamp (hands the poster's row to the arrival confirm). */
@@ -158,7 +158,7 @@ export function JobConfirmation({
   // ONE window, ONE deadline (Q1647, _shared/confirmDeadline.ts): on at midnight the day before, owed until T-2h.
   const opensMs = confirmOpensMs(dateNeeded);
   const confirmOpen = now.getTime() >= opensMs;
-  const deadlineMs = confirmDeadlineMs(dateNeeded, startTime, acceptedAt);
+  const deadlineMs = confirmDeadlineMs(dateNeeded, startTime, hire);
 
   /* THE HELPER'S card hides once they are on the way or beyond: they have
      answered "still on?" with their feet, and the tracker below takes over.
@@ -266,7 +266,7 @@ export function JobConfirmation({
             {!isOwner && (
               <p className="text-ds-10 mt-0.5 font-semibold tabular-nums" data-confirm-by-line="">
                 {/* JOB-616: no start time means due the night before, never "2 hours before it starts". */}
-                {confirmDeadlineSentence(dateNeeded, startTime, undefined, acceptedAt, reposts)}
+                {confirmDeadlineSentence(dateNeeded, startTime, undefined, hire, reposts)}
               </p>
             )}
           </div>
@@ -420,6 +420,9 @@ export function JobConfirmation({
   // THE REPOST AT T-2h (owner, 2026-10-08; sweep_confirm_reminders_and_repost): the day-before confirm is owed until
   // 2 hours before the start, and the line says that moment (`deadlineMs` above). No start time: the job day's
   // midnight, minus 2 h.
+  // JWO-13: on an "any time that day" job's own day the sweep reposts nobody (its start, midnight, has gone).
+  const beingReposted = reposts && confirmReposts(deadlineMs, dateNeeded, startTime)
+    && (!!startTime || !dateNeeded || now.getTime() < jobDayStart(dateNeeded).getTime());
   const deadlineNotice = !isOwner && isHelper && !myConfirmed && (
     <p
       className="text-ds-10 font-sans font-semibold tabular-nums mb-1.5"
@@ -427,11 +430,11 @@ export function JobConfirmation({
     >
       {/* JOB-245: minutes under an hour ("6m left"), never a rounded-up "1h left". */}
       {deadlineMs > now.getTime()
-        ? confirmDeadlineSentence(dateNeeded, startTime, now.getTime(), acceptedAt, reposts)
-        : reposts && confirmReposts(deadlineMs, dateNeeded, startTime)
+        ? confirmDeadlineSentence(dateNeeded, startTime, now.getTime(), hire, reposts)
+        : beingReposted
           ? wordInLang("jw.cf.pastRepost", "You didn't confirm in time, so this job is being reposted to other Helprs.")
           // JOB-236 (owner Q1 A): a Helpr hired inside the last 2.5 hours is never reposted.
-          : wordInLang("jw.cf.pastDue", "Confirming is past due. Tap Confirm so the person who posted it knows you're coming.")}
+          : wordInLang("jw.cf.pastDue", "Tap Confirm so the person who posted it knows you're coming.")}
     </p>
   );
 

@@ -11,8 +11,8 @@
  * Red before (origin/train/ftux-1203 9d13421c84): the jobs scan carried no helper_arrival_verified_at or
  * helper_completed_at filter.
  *
- * @mutate supabase/functions/arrival-confirm-reminder/index.ts |         .is("helper_arrival_verified_at", null) |         .not("helper_arrival_verified_at", "is", "x")
- * @mutate supabase/functions/arrival-confirm-reminder/index.ts |         .is("helper_completed_at", null) |         .not("helper_completed_at", "is", "x")
+ * @mutate supabase/functions/arrival-confirm-reminder/index.ts |         .is("helper_arrival_verified_at", null)\n        .is("helper_completed_at", null)\n |         .is("helper_completed_at", null)\n
+ * @mutate supabase/functions/arrival-confirm-reminder/index.ts |         .is("helper_completed_at", null)\n        .not("customer_id", "is", null) |         .not("customer_id", "is", null)
  */
 import { beforeEach, describe, expect, it } from "vitest";
 import { loadEdgeFunction } from "../edge/harness";

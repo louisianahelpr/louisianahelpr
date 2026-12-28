@@ -38,7 +38,7 @@ describe("the cancel sheet is calm (design audit A CS1)", () => {
   });
 
   it("the words stay the same words", () => {
-    expect(fn("CancelFeeCallout")).toContain("</span> for {crew ? \"your hired Helprs'\" : `${helperName || \"your Helpr\"}'s`} time");
+    expect(fn("CancelFeeCallout")).toContain("</span> kept for {crew ? \"your hired Helprs'\" : `${helperName || \"your Helpr\"}'s`} time");
     expect(fn("CancelFeeCallout")).toContain('{feeTier}{strike ? " · counts as a strike" : ""}');
     expect(fn("CancelBackToYou")).toContain(">Back to you</p>");
     expect(fn("CancelHelprToldAndPaid")).toContain("notified the moment you confirm, and their pay for their time comes out of that amount and is sent to them automatically within the hour.");

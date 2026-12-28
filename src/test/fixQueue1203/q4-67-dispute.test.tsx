@@ -5,7 +5,7 @@
  * a release that would come back as "the payment didn't release, contact support".
  *
  * @mutate src/pages/posts/postedJobCard/PostedJobActions.tsx |       if (!job.helper_completed_at) { |       if (false) {
- * @mutate src/pages/posts/postedJobCard/PostedJobActions.tsx | confirmConsequential(t("jp.disputeClosedWaitsForDone")); | confirmConsequential("Dispute closed. Your Helpr is paid once they mark the job done and you approve it.");
+ * @mutate src/pages/posts/postedJobCard/PostedJobActions.tsx | : t("jp.disputeClosedWaitsForDone")); | : "Dispute closed. Your Helpr is paid once they mark the job done and you approve it.");
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";

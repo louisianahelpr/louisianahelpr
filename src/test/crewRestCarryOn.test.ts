@@ -73,7 +73,8 @@ const ROSTER_DELETERS: Record<string, string> = {
   expire_unanswered_offers: "DELETE FROM public.group_job_helpers WHERE id = v_slot.slot_id;",
 };
 /** Deleters that never reopen anything: the completion roll-up closing spots still unconfirmed. */
-const CLOSES_UNCONFIRMED_AT_COMPLETION = ["rpc_group_member_mark_done"];
+/** crew_finish_after_hold (20261228154153, JWO-23) is the same roll-up for a crew that finished while a report was open. */
+const CLOSES_UNCONFIRMED_AT_COMPLETION = ["rpc_group_member_mark_done", "crew_finish_after_hold"];
 /** JOBS-3 (20261101031804): the poster's per-member no-show, after the start. The spot is never re-offered
  *  (a refill is a before-the-start rule) and the job is never reopened; its share is refunded at payout. */
 const CLOSES_NO_SHOW_AFTER_START = ["rpc_poster_report_member_no_show"];
@@ -170,6 +171,17 @@ describe("Q1378: a booked crew a member leaves stays booked for the rest", () =>
       "X2 that member is not told", "X4 control", "X5 the member who confirmed then works", "const expected = 2;"]) {
       expect(race).toContain(c);
     }
+  });
+
+  it("a crew that finished while a report was open closes only spots nobody took, and counts again after", () => {
+    const b = body("crew_finish_after_hold").replace(/\s+/g, " ");
+    const del = b.indexOf("DELETE FROM public.group_job_helpers WHERE job_id = _job_id AND helper_confirmed_at IS NULL AND helper_completed_at IS NULL RETURNING helper_id");
+    const recount = b.indexOf("IF EXISTS (SELECT 1 FROM public.group_job_helpers g WHERE g.job_id = _job_id AND g.helper_completed_at IS NULL) THEN RAISE EXCEPTION 'crew_changed_under_completion' USING ERRCODE = 'LHC01'");
+    const finish = b.indexOf("SET helper_completed_at = v_now");
+    expect(del).toBeGreaterThan(b.indexOf("IF v_remaining > 0 OR v_done = 0"));
+    expect(recount).toBeGreaterThan(del);
+    expect(finish).toBeGreaterThan(recount);
+    expect(b).not.toMatch(/SET status = 'open'|apply_job_denial_consequence/);
   });
 
   it("accept_group_application refills a booked crew's free spot and keeps it booked", () => {

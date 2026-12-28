@@ -55,7 +55,7 @@ describe("JOB-294: the fix window copy says what really happens", () => {
   it("the poster's fix form names the 3 days, Mark fixed, and Helpr support", () => {
     show(false);
     fireEvent.click(screen.getByRole("button", { name: "Something's not right" }));
-    expect(screen.getByText("Lexi gets your note right away and has 3 days to fix it and tap Mark fixed.")).toBeInTheDocument();
+    expect(screen.getByText("Lexi gets your note right away and has 3 days to fix it and tap Mark fix done.")).toBeInTheDocument();
     expect(screen.getByText(/Your money stays held until you tap Approve and release\. If Lexi hasn't sent the fix 3 days from now, Helpr support steps in and decides\./)).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/you can open a dispute|before the job closes/);
   });

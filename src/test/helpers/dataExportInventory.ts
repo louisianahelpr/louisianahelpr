@@ -339,6 +339,7 @@ export const EXPORTED: Record<string, { section?: string; by: string[] }> = {
   application_rate_log: { by: ["applicant_id"] },
   profile_search_rate_log: { by: ["searcher_id"] },
   crew_dispute_member_outcomes: { by: ["helper_id"] },
+  crew_dispute_sides: { by: ["helper_id"] },
   job_schedule_change_requests: { by: ["requested_by", "responder_id"] },
   // Q1254: the requests the person asked, and the answers the person gave.
   job_detail_change_requests: { by: ["requested_by"] },

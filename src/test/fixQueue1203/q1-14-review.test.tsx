@@ -174,7 +174,7 @@ describe("JOB-564: Admin > Jobs hides Remove Job, Manual Override and Refund Pos
     expect(card).toMatch(/!unsettled && viewerIsParty && \(\s*<p role="status"[^>]*>\{t\("jp\.adminParty"\)\}<\/p>/);
     // The whole decision row sits behind !viewerIsParty: Decide, both quick actions and Helpr at fault.
     const row = card.indexOf("!unsettled && !viewerIsParty && (");
-    const rowEnd = card.indexOf("{filter === \"open\" && isActivePanel && (", row);
+    const rowEnd = card.indexOf("{filter === \"open\" && isActivePanel && crewJob && (", row);
     expect(row).toBeGreaterThan(0);
     for (const label of ["Decide Outcome", "Quick: Release to Helpr", "Quick: Refund Poster", "Helpr at fault"]) {
       const at = card.indexOf(label, row);

@@ -9,8 +9,8 @@
  * @mutate supabase/migrations/20261207143951_checkout_nudge_skips_reposted_job.sql |       AND newer.payment_status IN ('escrow', 'payout_pending', 'released', 'held') |       AND newer.payment_status IN ('nope')
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx | detail="Date, time, category or details" | detail="Budget, date, category or detail"
  * @mutate src/pages/posts/EditJobDialog.tsx | {job.payment_status === "held" ? | {false ?
- * @mutate src/pages/posts/postedJobCard/posterDisputeControls.ts |     ? "Tap Close and release if it's settled, or Ask support to decide. If nobody | ? "Resolve & pay to close this out, or escalate to an admin. If nobody
- * @mutate src/pages/posts/postedJobCard/steps/DisputedStep.tsx |             label="Close and release" |             label="Resolve & pay"
+ * @mutate src/pages/posts/postedJobCard/posterDisputeControls.ts |     ? `Tap ${closeIt} if it's settled, or Ask support to decide. If nobody | ? `Resolve & pay to close this out, or escalate to an admin. If nobody
+ * @mutate src/pages/posts/postedJobCard/steps/DisputedStep.tsx | "Take it back") : "Close and release"} | "Take it back") : "Resolve & pay"}
  * @mutate src/pages/posts/CompletionChoiceSheet.tsx | {submitting ? "Sending…" : `Send to ${whoMid}`} | {submitting ? "Sending…" : "Send revision request"}
  * @mutate supabase/functions/_shared/notification-templates.ts | Next: when they mark it done, check the work and tap Approve and release.` | Next: check it and confirm it's done once they mark it done.`
  * @mutate src/pages/posts/CompletionChoiceSheet.tsx | toast.error("Couldn’t send that. Try again."); | toast.error("Couldn't send the revision request. Try again.");
@@ -20,7 +20,7 @@
  * @mutate src/lib/expiredListingInThread.ts | if (status === "revision_requested" && view?.viewerIsPoster === true) | if (false)
  * @mutate src/pages/jobs/jobPage/reviewTimeLeft.ts | return t("jl.approveLeftV2", | return t("jl.approveLeft",
  * @mutate supabase/functions/_shared/noticeEs.ts | ['Your Helpr marked it done on "{q}" and we haven\'t heard from you. | ['Your Helpr marked it done on "{q}" and we have not heard from you.
- * @mutate src/pages/posts/postedJobCard/steps/DisputedStep.tsx | ariaLabel="Close and release: close this dispute | ariaLabel="Close this dispute
+ * @mutate src/pages/posts/postedJobCard/steps/DisputedStep.tsx | : "Close and release: close this dispute | : "Close this dispute
  * @mutate e2e/journeys/02-marketplace.spec.ts | await pp.getByRole("button", { name: /^Send to / }).click(); | await pp.getByRole("button", { name: "Send revision request" }).click();
  * @mutate e2e/happy-path/state-matrix/stateMatrix.ts | Close and release + Ask support to decide row visible | Resolve & Pay + Escalate row visible
  * @mutate supabase/functions/instant-job-match/index.ts |         message: `${job.title} in ${displayLocation}. Open it to see the details and apply.`, |         message: `${job.title} in ${displayLocation} · $${job.budget}. Tap to review and apply.`,
@@ -175,9 +175,12 @@ describe("Q3-12", () => {
       }
     }
     const step = src("src/pages/posts/postedJobCard/steps/DisputedStep.tsx");
-    expect(step).toContain('label="Close and release"');
+    // JWO-23: a crew still at work has nothing to release, so its button is Take it back (and the lines say so).
+    expect(step).toContain('label={takesBack ? wordInLang("jw.crewTakeBack", "Take it back") : "Close and release"}');
+    const crew = posterDisputeControls({ disputed_by: "me", dispute_status: "open", is_group_job: true, helper_completed_at: null }, "me");
+    expect(crew.policyText).toBe("Tap Take it back if it's settled, or Ask support to decide.");
     // WCAG 2.5.3: the accessible name starts with the visible label.
-    expect(step).toContain('ariaLabel="Close and release: close this dispute and release the payment to your Helpr"');
+    expect(step).toContain(': "Close and release: close this dispute and release the payment to your Helpr"}');
     expect(step).toContain('primaryLabel="Release payment"');
     expect(step).not.toMatch(/Resolve & pay|Release Payment/);
   });
@@ -237,8 +240,8 @@ describe("Q3-12", () => {
     // The job page's approve clock names the two buttons, in English and Spanish.
     const now = Date.parse("2026-12-07T12:00:00Z");
     expect(reviewTimeLeft(now + (3 * 60 + 4) * 60_000, now))
-      .toBe("3h 4m left to check the work. Tap Approve, or open More options if something's not right. After that, Helpr support steps in. Your money stays held until you approve.");
-    expect(es["jl.approveLeftV2"]).toMatch(/Toque Aprobar, o abra Más opciones si algo no está bien/); // JOBS-09
+      .toBe("3h 4m left to check the work. Tap Approve, or tap the three dots at the top if something's not right. After that, Helpr support steps in. Your money stays held until you approve.");
+    expect(es["jl.approveLeftV2"]).toMatch(/Toque Aprobar, o toque los tres puntos de arriba si algo no está bien/); // JOBS-09
     expect(es["cp.chip.revision_requested.poster"]).toBe("Arreglo pedido");
     for (const k of ["jl.approveLeftV2", "cp.chip.revision_requested.poster"] as const) expect(en[k]).not.toMatch(NO_AI);
 

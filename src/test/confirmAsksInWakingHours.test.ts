@@ -4,7 +4,7 @@
  * the hour before the repost) is proven in pglite/confirmAsksInWakingHours.pglite.mjs and, at the exact edges on both
  * clock changes, pglite/sweepCentralStartClock.pglite.mjs; this pins the newest definitions to it.
  *
- * @mutate supabase/migrations/20261228121440_deadlines_wait_after_an_outage.sql | AND public.confirm_ask_is_due( | AND true OR (
+ * @mutate supabase/migrations/20261228154117_one_confirm_deadline.sql | AND public.confirm_ask_is_due( | AND true OR (
  * @mutate supabase/migrations/20261222070104_confirm_asks_in_waking_hours.sql |   IF v_clock < time '07:00' OR v_clock >= time '21:00' THEN |   IF v_clock < time '00:00' THEN
  */
 import { join, resolve } from "node:path";

@@ -39,7 +39,7 @@
  * @mutate src/pages/post-job/checkoutCancelReturn.ts |   if (already) return already; |
  * @mutate src/pages/post-job/usePostJobForm.ts |       if (!window.location.pathname.startsWith("/post-job")) return; |
  * @mutate src/components/admin/adminJobs/JobDetailDialog.tsx |                   detailJob.payment_status === "payout_pending") && ( |                   false) && (
- * @mutate supabase/migrations/20261217110330_dayof_ask_says_today.sql | format('"%s" starts %s. Nothing to confirm. Just tap I''m on my way when you leave.', rec.title, v_when), | format('"%s" starts %s — tap to confirm you''re still on. One tap keeps your spot on the crew.', rec.title, v_when),
+ * @mutate supabase/migrations/20261228101502_job_day_notices_one_rule.sql | format('"%s" starts %s. Nothing to confirm. Just tap I''m on my way when you leave.', rec.title, v_when), | format('"%s" starts %s — tap to confirm you''re still on. One tap keeps your spot on the crew.', rec.title, v_when),
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, renderHook, act } from "@testing-library/react";

@@ -57,6 +57,8 @@ const Q194 = "20260923152630_notification_links_point_direct_not_at_redirects.sq
  * Two-way: each must actually change one.
  */
 const INTENDED_LINK_CHANGES = new Set([
+  // JWO (audit 12-27): each crew member is asked "Still on for today?" by name, linked to the job like the solo ask.
+  "20261228101502_job_day_notices_one_rule.sql::sweep_dayof_confirm_reminders",
   // JOB-389 (owner 12-22): a tip held because the Helpr has no working bank opens their payment settings, where they add
   // one; every other tip still opens '/tips/<id>'.
   "20261222200101_tip_waits_for_the_bank.sql::notify_helper_on_tip",
@@ -469,9 +471,18 @@ describe("Q139: a restated notification producer keeps the links the database wr
       "20261226052723_crew_payout_notice_once.sql",
       "20261226064431_backout_reopens_the_applicants.sql",
       "20261228053333_notice_switches_agree.sql",
+      // Copy, not links: the notices around a job's day follow one rule (audit 12-27, JWO).
+      "20261228101502_job_day_notices_one_rule.sql",
       // Not links: a rental emergency passes the push switch, quiet hours and the text caps (HOM-03).
       "20261228140254_homes_emergency_tells_the_landlord.sql",
       "20261228144647_saved_searches_match_the_town_not_the_street.sql",
+      // Copy, not links: one confirm deadline; what a crew member reads while one part is reported (JWO review).
+      "20261228154117_one_confirm_deadline.sql",
+      "20261228154153_crew_reports_are_fair.sql",
+      // Not links: when a waiting email stops helping (JWO-19).
+      "20261228172854_email_ends_for_crew_notices.sql",
+      // Not links: a crew's words follow a changed decision (JWO-23).
+      "20261228175206_crew_words_follow_a_changed_decision.sql",
     ]);
     expect(tuples).toBeGreaterThan(28);
     expect(unparsed.sort()).toEqual([...NOT_LINK_REWRITES].sort());

@@ -1043,6 +1043,54 @@ export type Database = {
           },
         ]
       }
+      crew_dispute_sides: {
+        Row: {
+          answer: string | null
+          answered_at: string | null
+          created_at: string
+          dispute_id: string
+          helper_id: string | null
+          id: string
+          job_id: string
+          report_words: string | null
+        }
+        Insert: {
+          answer?: string | null
+          answered_at?: string | null
+          created_at?: string
+          dispute_id: string
+          helper_id?: string | null
+          id?: string
+          job_id: string
+          report_words?: string | null
+        }
+        Update: {
+          answer?: string | null
+          answered_at?: string | null
+          created_at?: string
+          dispute_id?: string
+          helper_id?: string | null
+          id?: string
+          job_id?: string
+          report_words?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crew_dispute_sides_dispute_id_fkey"
+            columns: ["dispute_id"]
+            isOneToOne: false
+            referencedRelation: "disputes"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crew_dispute_sides_job_id_fkey"
+            columns: ["job_id"]
+            isOneToOne: false
+            referencedRelation: "jobs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crew_dispute_member_outcomes: {
         Row: {
           decided_at: string
@@ -22789,6 +22837,7 @@ export type Database = {
       crew_closed_spot_count: { Args: { p_job_id: string }; Returns: number }
       crew_completes_when_hired_done: { Args: never; Returns: boolean }
       crew_fee_pays_unconfirmed: { Args: never; Returns: boolean }
+      crew_finish_after_hold: { Args: { _job_id: string }; Returns: boolean }
       crew_member_approval_window: { Args: never; Returns: unknown }
       crew_member_payout_delay: { Args: never; Returns: unknown }
       crew_members_due_early_payout: {
@@ -24016,6 +24065,22 @@ export type Database = {
       shop_specials_start_sweep: { Args: never; Returns: number }
       job_booked_helpr_ids: { Args: { p_job_id: string }; Returns: string[] }
       job_has_crew: { Args: { p_job: string }; Returns: boolean }
+      job_confirm_rule: {
+        Args: { p_job_id: string }
+        Returns: {
+          due: string
+          has_due: boolean
+          reposts: boolean
+        }[]
+      }
+      job_confirm_rule_at: {
+        Args: { p_hired_at: string; p_job_id: string }
+        Returns: {
+          due: string
+          has_due: boolean
+          reposts: boolean
+        }[]
+      }
       job_hours_until_start: {
         Args: { p_at: string; p_date_needed: string; p_start_time: string }
         Returns: number
@@ -24221,6 +24286,13 @@ export type Database = {
         }[]
       }
       my_closed_chat_partners: { Args: never; Returns: string[] }
+      my_confirm_deadlines: {
+        Args: never
+        Returns: {
+          due_at: string
+          job_id: string
+        }[]
+      }
       my_credential_tier: { Args: never; Returns: number }
       my_applications_paused_until: { Args: never; Returns: string }
       my_ban_review_is_open: { Args: never; Returns: boolean }
@@ -25519,6 +25591,10 @@ export type Database = {
         Args: { p_date: string; p_job_id: string; p_note?: string; p_start_time: string }
         Returns: Json
       }
+      sweep_come_back_reminders: {
+        Args: { p_now?: string }
+        Returns: number
+      }
       sweep_job_continue_day_reminders: {
         Args: { p_now?: string }
         Returns: number
@@ -25633,6 +25709,7 @@ export type Database = {
         Args: {
           _decision_text: string
           _dispute_id: string
+          _pay_helper_ids?: string[]
           _refund_helper_ids: string[]
         }
         Returns: Json
@@ -25734,6 +25811,10 @@ export type Database = {
       rpc_poster_withdraw_offer: { Args: { p_job_id: string }; Returns: Json }
       rpc_request_fix: {
         Args: { p_description: string; p_job_id: string; p_photos?: string[] }
+        Returns: string
+      }
+      rpc_report_crew_member_problem: {
+        Args: { _evidence_urls?: string[]; _job_id: string; _member_id: string; _reason: string }
         Returns: string
       }
       rpc_record_application_attempt: {

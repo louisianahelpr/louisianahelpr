@@ -19,6 +19,8 @@
  * handed to the function — which is the point: the assertions are on the
  * decision the function makes, not on a query string.
  *
+ * @mutate supabase/functions/stalled-completion-reminder/index.ts | .or("helper_id.not.is.null,is_group_job.is.true"), | .not("helper_id", "is", null),
+ * @mutate supabase/functions/stalled-completion-reminder/index.ts | \|\| m.helper_completed_at) continue; | ) continue;
  * @mutate supabase/functions/stalled-completion-reminder/index.ts |       if (heldByContinueDay(continuing, job.id)) return; |       if (false) return;
  * @mutate supabase/functions/stalled-completion-reminder/index.ts |           const ownerFacing = job.is_seed !== true; |           const ownerFacing = job.is_seed !== false;
  * @mutate supabase/functions/stalled-completion-reminder/index.ts |       const evidence = moved ? { ...job, date_needed: moved.new_date, start_time: moved.new_start_time } : job; |       const evidence = job;
@@ -176,6 +178,62 @@ describe("stalled-completion-reminder", () => {
     // The stage was claimed before anything was sent.
     expect(ledgerWrites()).toHaveLength(1);
     assertNoMoneyMoved();
+  });
+
+  // JWO-04 (audit 2026-12-27): a crew job has no jobs.helper_id, and the scan asked for one, so a crew nobody marked
+  // done was never reminded and never reached Stuck jobs (prod: one crew job under way since Oct 17, no nudge row).
+  describe("a crew job", () => {
+    const CREW_ROSTER = [
+      { job_id: "job-stalled", helper_id: "crew-working", helper_confirmed_at: "x", helper_completed_at: null },
+      { job_id: "job-stalled", helper_id: "crew-done", helper_confirmed_at: "x", helper_completed_at: "x" },
+      { job_id: "job-stalled", helper_id: "crew-never-said-yes", helper_confirmed_at: null, helper_completed_at: null },
+      { job_id: "job-stalled", helper_id: null, helper_confirmed_at: "x", helper_completed_at: null },
+    ];
+    const asCrew = () => {
+      Object.assign(scenario.reads.jobs!.rows![0] as Record<string, unknown>, { helper_id: null, is_group_job: true, is_seed: false });
+      scenario.reads.group_job_helpers = { rows: CREW_ROSTER };
+    };
+
+    it("is asked for by the scan", async () => {
+      const fn = await load();
+      seedStalled(STALLED_FIRST_AFTER_HOURS + 1, null);
+      asCrew();
+      await fn.fetch(cronRequest(fn));
+      const scan = scenario.readQueries.filter((q) => q.table === "jobs")[0];
+      const helperFilters = scan.filters.filter((f) => /helper_id/.test(`${f.column} ${String(f.value)}`));
+      expect(helperFilters.some((f) => /is_group_job\.is\.true/.test(`${f.column} ${String(f.value)}`))).toBe(true);
+      expect(helperFilters.some((f) => f.column === "helper_id")).toBe(false);
+    });
+
+    it("reminds the poster in crew words, and only the members who still owe a Done", async () => {
+      const fn = await load();
+      seedStalled(STALLED_FIRST_AFTER_HOURS + 1, null);
+      asCrew();
+      const res = await fn.fetch(cronRequest(fn));
+      expect(await res.json()).toMatchObject({ first: 1, errors: 0 });
+      expect(notifs().map((n) => n.user_id).sort()).toEqual([POSTED_BY, "crew-working"].sort());
+      const poster = notifs().find((n) => n.user_id === POSTED_BY)!.message;
+      expect(poster).toMatch(/not everyone on your crew has marked their part done/);
+      expect(poster).not.toMatch(/Mark done and release/);
+      assertNoMoneyMoved();
+    });
+
+    it("reaches Stuck jobs, and tells the poster and the members still on it", async () => {
+      const fn = await load();
+      const hoursAgo = STALLED_ESCALATE_AFTER_HOURS + 2;
+      seedStalled(hoursAgo, {
+        job_id: "job-stalled",
+        first_sent_at: new Date(Date.now() - (hoursAgo - STALLED_FIRST_AFTER_HOURS) * HOUR).toISOString(),
+        second_sent_at: new Date(Date.now() - (hoursAgo - STALLED_SECOND_AFTER_HOURS) * HOUR).toISOString(),
+        escalated_at: null,
+      });
+      asCrew();
+      const res = await fn.fetch(cronRequest(fn));
+      expect(await res.json()).toMatchObject({ escalate: 1, errors: 0 });
+      expect((ledgerWrites()[0].payload as Record<string, unknown>).escalated_at).toBeTruthy();
+      expect(notifs().map((n) => n.user_id).sort()).toEqual([ADMIN, POSTED_BY, "crew-working"].sort());
+      assertNoMoneyMoved();
+    });
   });
 
   /**

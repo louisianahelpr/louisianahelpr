@@ -67,6 +67,8 @@ import { continueDayHeader, jobOnContinueDay } from "@/lib/continueDay";
 import { useCardReconfirm } from "./useCardReconfirm";
 import { usePosterFinish } from "./usePosterFinish";
 import { useCaseOpen } from "./useCaseOpen";
+import { useThreadClosed } from "./useThreadClosed";
+import { JobTipLine } from "./JobTipLine";
 import { useHelprPageExits } from "./useHelprPageExits";
 import { MineFaceNote } from "@/components/job-card/MineJobFace";
 import { doneFloorStart, useDoneFloorMinutesLeft } from "@/components/job-card/useDoneFloor";
@@ -83,6 +85,7 @@ import { isSellForMeJob, sellForMeDoneNote } from "@/lib/declutter/sellForMe";
 import { NOT_RIGHT_LABEL } from "@/lib/releaseCopy";
 import { crewPosterStep } from "@/components/tracker/crewPosterStep";
 import { crewMemberLine, withCrewSlotStamps } from "@/components/tracker/crewMemberLine";
+import { withCrewProgress } from "@/lib/crewProgress";
 import { useCrewSlot } from "@/hooks/useCrewSlot";
 import { offerIsOut } from "./useWithdrawOffer";
 import { RefundsSwitchProvider } from "@/components/refund/RefundsSwitch";
@@ -166,6 +169,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   // JOB-486: the Helpr's done waits for an agreed come-back time (completion_before_come_back).
   const comeBackNote = useComeBackNote(id, pj, refundsOn && refundParty && pj?.helper_id === userId && (pj?.status === "in_progress" || pj?.status === "revision_requested"));
   const refundOpen = refundsOn && refundParty && refundAsk.data?.status === "open";
+  const threadClosed = useThreadClosed(isPoster ? null : q.data?.job); // JWO-18: "See the chat", never "Message", once it has closed
   const repost = useExpiredRepost(q.data?.job, isPoster); // F116: an expired listing's one action under its line (desktop)
   const posterActions = usePosterPageActions({
     job: q.data?.job, userId, enabled: isPoster, flows: posterFlows, refundOpen,
@@ -178,7 +182,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
     job: q.data?.job,
     side: isPoster ? "poster" : q.data?.job.helper_id && q.data.job.helper_id === userId ? "helpr" : null,
     otherFirst: isPoster ? helperFirst : posterFirst,
-    trackingStatus,
+    trackingStatus, refundOpen,
     onChanged: () => void q.refetch(),
   });
   // Owner 11-10: past its day with no done from the Helpr, the poster marks it done and releases (usePosterFinish).
@@ -276,7 +280,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
     ? { key: "see-case", label: t(isHired && job.has_active_dispute ? "jobPage.addYourSide" : "jobPage.seeCase"), go: () => setCaseOpen(true) } : null;
   const { row: hiredRow, leaveInMenu } = (() => {
     if (!hiredFace) return { row: null, leaveInMenu: false };
-    const msg: RowAction | null = job.customer_id && !job.is_group_job ? { key: "message", label: `Message ${posterFirst ?? "them"}`, go: messagePoster } : null;
+    const msg: RowAction | null = job.customer_id && !job.is_group_job ? { key: "message", label: threadClosed ? t("jp.seeChat") : `Message ${posterFirst ?? "them"}`, go: messagePoster, inMenu: threadClosed } : null;
     // Q2598 (Jobs audit 1102b row 12, JA-18 / A3-12): ONE name for this menu, "Open in Jobs", alone or in a pair
     // (it read "Open in Jobs" in a pair and "Open in working" in More options).
     const work: RowAction = { key: "working", label: t("jw.page.openInJobs"), go: openWorking };
@@ -404,6 +408,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             {price}
           </div>
           {moneyNotes}
+          {(isPoster || isHired) && <JobTipLine job={job} userId={userId} posterFirst={posterFirst} />}{/* JWO-21 */}
           <dl data-job-facts="" className="border-y border-border">
             {when && <FactRow label={t(WHEN_IS_PLAN_STATUSES.has(job.status ?? "") ? "jobPage.scheduledRow" : "jobPage.whenRow")} data-job-meta="">{when}</FactRow>}
             {/* JA-20: the hired Helpr's street opens Maps; JA-25: not once the job is cancelled. The street once,
@@ -432,8 +437,8 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
           {/* JOB-268: a SET continue day reads the new day (dayJob), "on the way back"; a proposed day hides the block. */}
           {/* G6: no "on the way since Mon, Nov 9" over a no-show; the next line is the card's sentence (continueStep). */}
           {isPoster && (!continueDay.row || continueDay.row.status === "set") && !noShowLead && <OnTheWayNow job={dayJob} helperFirst={helperFirst} trackingStatus={trackingStatus} back={!!continueDay.row} />}
-          <JobTracker job={!isPoster && onCrew ? withCrewSlotStamps(dayJob, crewSlot.data) : dayJob} side={isPoster ? "poster" : isHired ? "helpr" : null} trackingStatus={trackingStatus}
-            hideNext={refundOpen || (isPoster && (!continueDay.row || continueDay.row.status === "set") && !noShowLead && showsNow(dayJob, trackingStatus)) || (isPoster && open && applicants.isError)}
+          <JobTracker job={!isPoster && onCrew ? withCrewSlotStamps(dayJob, crewSlot.data) : isPoster ? withCrewProgress(dayJob, posterFlows.crewRoster) : dayJob} side={isPoster ? "poster" : isHired ? "helpr" : null} trackingStatus={trackingStatus}
+            hideNext={refundOpen || (isPoster && (!continueDay.row || continueDay.row.status === "set") && !noShowLead && posterWait !== "confirm_arrival" && showsNow(dayJob, trackingStatus)) || (isPoster && open && applicants.isError)}
             otherFirst={isPoster ? helperFirst ?? noShowHelprFirst : posterFirst}
             pendingApplicants={isPoster && applicants.data ? pending : undefined}
             offerOut={offerOut} offerUntil={offerUntil} noShowRepostedOn={noShowRepostedOn} approveLeft={approveLeft} helprCancelled={helprCancelled}

@@ -21,7 +21,7 @@ import { MineJobFace, MineOpenMeta } from "../../components/job-card/MineJobFace
 import { usePosterFaceAction } from "./postedJobCard/posterFaceAction"; import { t } from "@/lib/i18n/language";
 import { useContinueDayOnCard } from "@/components/jobs/ContinueDayOnCard";
 import { JobCardLeadContext } from "@/components/job-card/jobCardLead";
-import { posterStatusLine, type PosterWait } from "@/components/job-card/jobStatusLine";
+import { posterStatusLine, type PosterWait } from "@/components/job-card/jobStatusLine"; import { withCrewProgress } from "@/lib/crewProgress";
 import { useDoneMeta } from "./postedJobCard/useDoneMeta";
 import { PostedJobMetaRow } from "./postedJobCard/PostedJobMetaRow";
 import { JobCardPersonContext, personSlotValue, useJobCardPersonSlot } from "../../components/job-card/jobCardPerson";
@@ -156,8 +156,8 @@ function PostedJobCardInner({
   const [arriveAsk, setArriveAsk] = useState<string | null>(null);
   const onConfirmArrival = (id: string) => setArriveAsk(id);
   const arriveFirst = job.helper_id && helperNames[job.helper_id] ? helperName.trim().split(/\s+/)[0] : "";
-  const doneMeta = useDoneMeta(job, completedJobMeta[job.id]); // JOB-398
-  const cardLine = withClosedApplicants(posterStatusLine(withDisputeSettling(job, unsettledDisputeJobIds), pendingApplicantCounts?.[job.id] ?? 0, undefined, doneMeta), closedApplicantSummaries?.[job.id] ?? null);
+  const doneMeta = useDoneMeta(job, completedJobMeta[job.id]); const rosterJob = withCrewProgress(job, initialGroupHelpers); // JOB-398; JWO-09: a crew's line and bar read its roster
+  const cardLine = withClosedApplicants(posterStatusLine(withDisputeSettling(rosterJob, unsettledDisputeJobIds), pendingApplicantCounts?.[job.id] ?? 0, undefined, doneMeta), closedApplicantSummaries?.[job.id] ?? null);
   const { faceAction, completionRequest, revisionRequest, openMore } = usePosterFaceAction({
     job, isExpanded, helperName, toggle: toggleExpandedJobId, navigate, wait: cardLine.id as PosterWait,
     pendingApplicants: pendingApplicantCounts?.[job.id] ?? 0,
@@ -180,7 +180,7 @@ function PostedJobCardInner({
   const metaRow = <PostedJobMetaRow job={job} initialGroupHelpers={initialGroupHelpers} />;
 
   // The one tracker state for the face: its bar and (A3-15) its next-step line read the same value.
-  const faceProgress = jobProgress(job, { viewer: "poster", otherFirst: helperName.split(" ")[0], rescheduled, card: { line: cardLine, face: faceAction }, pendingApplicants: pendingApplicantCounts ? pendingApplicantCounts[job.id] ?? 0 : undefined });
+  const faceProgress = jobProgress(rosterJob, { viewer: "poster", otherFirst: helperName.split(" ")[0], rescheduled, card: { line: cardLine, face: faceAction }, pendingApplicants: pendingApplicantCounts ? pendingApplicantCounts[job.id] ?? 0 : undefined });
   return (
         /* The Helpr's tile, published to whichever JobStepCard mounts (jobCardPerson.tsx); it wraps the WHOLE card. */
         <JobCardPersonContext.Provider value={personCtx}><JobCardLeadContext.Provider value={continueDayAnswer.lead}><OpenMoreSheetContext.Provider value={openMore}>
@@ -203,7 +203,7 @@ function PostedJobCardInner({
               // Open, the strip stands down: the body below says all of it (collapsedStatusSentence).
               status={isExpanded ? null : (
                 <PosterStatusStrip
-                  job={withDisputeSettling(job, unsettledDisputeJobIds)}
+                  job={withDisputeSettling(rosterJob, unsettledDisputeJobIds)}
                   variant="line"
                   pendingApplicantCount={pendingApplicantCounts?.[job.id] ?? 0}
                   closedApplicants={closedApplicantSummaries?.[job.id] ?? null}

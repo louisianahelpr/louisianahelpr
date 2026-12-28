@@ -112,7 +112,7 @@ describe("the dialog shows the server's number and nothing else", () => {
     const box = await screen.findByTestId("cancel-back-to-you");
     await waitFor(() => expect(box).toHaveTextContent("$83.17"));
     expect(invoke).toHaveBeenCalledWith("create-payment", { body: { action: "cancel_quote", jobId: "job-1" } });
-    fireEvent.click(screen.getByRole("button", { name: /^cancel job · \$25(\.00)? to /i }));
+    fireEvent.click(screen.getByRole("button", { name: /^cancel job · \$25(\.00)? kept for /i }));
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("poster_cancel_job", expect.objectContaining({ p_job_id: "job-1", p_expected_fee_cents: 2500 })));
   });
 
@@ -168,7 +168,7 @@ describe("the dialog shows the server's number and nothing else", () => {
     });
     render(<CancellationDialog {...props} />);
     await waitFor(() => expect(screen.getByTestId("cancel-back-to-you")).toHaveTextContent("$83.17"));
-    fireEvent.click(screen.getByRole("button", { name: /^cancel job · \$25(\.00)? to /i }));
+    fireEvent.click(screen.getByRole("button", { name: /^cancel job · \$25(\.00)? kept for /i }));
     await waitFor(() => expect(toastError).toHaveBeenCalled());
     const cancels = rpc.mock.calls.filter(([n]) => n === "poster_cancel_job");
     expect(cancels).toHaveLength(1);

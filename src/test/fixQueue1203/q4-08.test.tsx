@@ -4,7 +4,7 @@
  * (src/test/pglite/confirmRemindersSayTheDeadline.pglite.mjs, red before / green after); the tests here pin the
  * NEWEST definition of each restated function so a later restatement cannot quietly undo them.
  *
- * @mutate supabase/migrations/20261217110330_dayof_ask_says_today.sql | AND n.title IN ('Confirm you''ll be there', 'Please confirm')\n                            AND n.created_at > now() - interval '3 hours') THEN | AND n.title IN ('Confirm you''ll be there', 'Please confirm')\n                            AND false) THEN
+ * @mutate supabase/migrations/20261228101502_job_day_notices_one_rule.sql | AND n.title IN ('Confirm you''ll be there', 'Please confirm')\n                            AND n.created_at > now() - interval '3 hours') THEN | AND n.title IN ('Confirm you''ll be there', 'Please confirm')\n                            AND false) THEN
  * @mutate src/components/schedule/ChangeJobSheet.tsx |   const [date, setDate] = useState(dateNeeded); |   const [date, setDate] = useState("");
  * @mutate src/components/jobConfirmationWords.ts | toLocaleString(getLang() === "es" ? "es-US" : "en-US", { | toLocaleString("en-US", {
  * @mutate src/components/job-card/confirmationOpensClock.ts |   const confirmBy = confirmByWhen(confirmDeadlineMs(dateNeeded, startTime), now.getTime()); |   const confirmBy = new Date(confirmDeadlineMs(dateNeeded, startTime)).toLocaleString("en-US", { timeZone: "America/Chicago", weekday: "short", hour: "numeric", minute: "2-digit" });
@@ -272,7 +272,8 @@ describe("Q4-08", () => {
     expect(nudge).toMatch(/Confirm by '\s*\|\| v_by \|\| ', or the job is reposted to other Helprs\./);
     // Q4-08 review: no date means no v_by; the Helpr still gets the nudge, with the rule in words, never a NULL message.
     expect(nudge).toMatch(/WHEN v_target = v_job\.helper_id AND v_by IS NOT NULL/);
-    expect(nudge).toMatch(/If you don''t confirm 2 hours before the start, it''s reposted to other Helprs\.'/);
+    // JWO-03 (20261228101502): v_by is also NULL once the deadline has gone, and the repost is minutes away.
+    expect(nudge).toMatch(/Tap Confirm now, or the job is reposted to other Helprs\.'/);
     const start = fn("sweep_helpr_start_reminders");
     expect(start).toMatch(/Confirm you''ll be there by %s, or the job is reposted to other Helprs\./);
     expect(start).toMatch(/Head out now and tap I''m on my way\./);

@@ -24,7 +24,7 @@
  * @mutate src/components/notificationPanel/arrivalCategory.ts |   if (reminder && reminder.always_on === true) return true; |
  * @mutate src/components/notificationPanel/arrivalCategory.ts |   if (reminder && reminder.pref_column) return prefs[reminder.pref_column] === true; |
  * @mutate src/components/notificationPanel/arrivalCategory.ts |   if (n.type === "info" && n.title === "Test from Helpr") return true; |
- * @mutate src/components/job-card/RunningLateSheet.tsx | an alert right away saying you're about {minutes} minutes late. | an alert right away with your new arrival time.
+ * @mutate src/components/job-card/RunningLateSheet.tsx | an alert right away saying you're about {lateWords(minutes)} late. | an alert right away with your new arrival time.
  * @mutate supabase/migrations/20261209231600_q4_61_running_late_counts_from_the_start.sql | GREATEST(now(), v_start) + make_interval | now() + make_interval
  * @mutate supabase/functions/_shared/noticeEs.ts |   ['{name} is running about {n} min late on "{q}".', '{name} va unos {n} min tarde a "{q}".'],\n |
  * @mutate src/lib/nativePush.ts |       if (isNativePlatform && !currentDeviceToken) return; |

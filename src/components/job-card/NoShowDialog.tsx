@@ -58,16 +58,17 @@ function useOpensAt(opensAtMs: number | null, active: boolean): boolean {
  * card fee and setup fee included (owner 11-11 ~2:50 PM; noShowFullRefund there). The amount is the server's own
  * quote of that refund (create-payment cancel_quote, asNoShow); with no quote, no number is shown.
  *
- * JOB-417 (owner 2026-12-22): a one-time job waits 24 hours for the new date. A series visit has none to pick.
+ * JOB-417 (owner 2026-12-22): a one-time job waits 24 hours for the new date. A series visit has none to pick, so
+ * JWO-22 (12-28) its sheet never asks for one: the visit closes at the end of its day and the others carry on.
  */
 export function noShowRefundLine(backCents: number | null, visit = false): string {
   if (backCents !== null && backCents > 0) {
     const amount = `$${formatPriceExact(backCents / 100)}`;
     if (!visit) return wordInLang("jw.ns.refundAmount24", `If you don't pick a new date within 24 hours, you get a full refund of ${amount}.`, { amount });
-    return wordInLang("jw.ns.refundAmount", `If you don't pick a new date, you get a full refund of ${amount}.`, { amount });
+    return wordInLang("jw.ns.refundAmount", `This visit closes when the day is over, and you get a full refund of ${amount} for it.`, { amount });
   }
   if (!visit) return wordInLang("jw.ns.refund24", "If you don't pick a new date within 24 hours, you get a full refund.");
-  return wordInLang("jw.ns.refund", "If you don't pick a new date, you get a full refund.");
+  return wordInLang("jw.ns.refund", "This visit closes when the day is over, and you get a full refund for it.");
 }
 
 function useNoShowRefundCents(jobId: string | null): number | null {
@@ -95,6 +96,7 @@ export function NoShowDialog({ jobId, job, helperName, onClose, onConfirm, repor
   // JOB-630: the first name, as every other line on the job uses ("Bea", never "Bea T.").
   const who = helperName?.trim().split(/\s+/)[0] || "The Helpr";
   const named = who !== "The Helpr";
+  const visit = !!job?.parent_job_id;
 
   return (
     <Dialog open={!!jobId} onOpenChange={onClose}>
@@ -108,10 +110,14 @@ export function NoShowDialog({ jobId, job, helperName, onClose, onConfirm, repor
           {/* Audit 11-21 (G16): the sheet told the poster to pick a new date but offered no way to; the date is picked
               AFTER the report, on the reopened job. Say that plainly, and fold the strike policy behind one line.
               JOB-630: what reporting does comes first, so the refund line's "pick a new date" already makes sense. */}
-          <p data-testid="no-show-next">{named
+          <p data-testid="no-show-next">{visit
+            ? named
+              ? wordInLang("jw.ns.nextVisit", `Reporting takes ${who} off this visit. Your other visits stay as they are.`, { name: who })
+              : wordInLang("jw.ns.nextVisitPlain", "Reporting takes them off this visit. Your other visits stay as they are.")
+            : named
             ? wordInLang("jw.ns.nextName", `Reporting takes ${who} off your job. Next, pick a new date so Helprs can see it again, or cancel and get your money back.`, { name: who })
             : wordInLang("jw.ns.next", "Reporting takes them off your job. Next, pick a new date so Helprs can see it again, or cancel and get your money back.")}</p>
-          <p data-testid="no-show-outcome">{noShowRefundLine(refundCents, !!job?.parent_job_id)} {named ? wordInLang("jw.ns.strikeName", `${who} gets a strike.`, { name: who }) : wordInLang("jw.ns.strike", "The Helpr gets a strike.")}</p>
+          <p data-testid="no-show-outcome">{noShowRefundLine(refundCents, visit)} {named ? wordInLang("jw.ns.strikeName", `${who} gets a strike.`, { name: who }) : wordInLang("jw.ns.strike", "The Helpr gets a strike.")}</p>
           <details className="text-ds-13">
             <summary className="cursor-pointer min-h-11 py-2 font-semibold text-foreground">{wordInLang("jw.ns.howStrikes", "How strikes work")}</summary>
             {/* JOB-630: the shared fragment is written mid-sentence (CommunitySection), so it is made a sentence here. */}

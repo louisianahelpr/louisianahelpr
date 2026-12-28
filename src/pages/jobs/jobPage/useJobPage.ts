@@ -25,6 +25,7 @@ import { getCityState } from "@/lib/locationUtils";
 import { queryKeys } from "@/lib/queryKeys";
 import { reviewWindowOpen } from "@/lib/reviewWindow";
 import { fetchClosedJobLabels, type ClosedJobLabel } from "@/lib/closedJobLabels";
+import { withConfirmDue } from "@/hooks/useConfirmDeadlines";
 import { closedCardLabel } from "@/pages/jobs/appliedJobCard/appliedJobCardHelpers";
 
 export interface JobPageRow {
@@ -120,6 +121,8 @@ export interface JobPageRow {
   estimated_hours?: number | null;
   /** FTU-1728 (party read only): when the Helpr was hired; a late hire gets an hour to confirm. */
   accepted_at?: string | null;
+  /** JWO-03: the server's own confirm deadline (useConfirmDeadlines), once read. */
+  confirm_due_at?: string | null;
   /** JOB-508 (party read only): when it was posted; the 24-hour crew approval covers only later posts. */
   created_at?: string | null;
 }
@@ -183,7 +186,7 @@ export async function fetchJobPage(id: string, userId?: string): Promise<{ job: 
     if (isNoSuchJobId(e)) return null;
     throw e;
   }
-  if (own) return { job: toRow(own), party: true };
+  if (own) return { job: await withConfirmDue(toRow(own)), party: true };
   if (browseRes.status === "rejected") throw browseRes.reason;
   const browse = unwrap<Record<string, unknown> | null>(browseRes.value);
   if (browse && !(typeof browse.expires_at === "string" && new Date(browse.expires_at) <= new Date())) {

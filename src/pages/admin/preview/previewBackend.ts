@@ -91,7 +91,7 @@ function tableRows(table: string, url: URL, s: PreviewSample): unknown[] | undef
       return s.trackingStatus ? [{ status: s.trackingStatus, job_id: s.jobId }] : [];
     case "group_job_helpers": {
       const who = eqFilter(url, "helper_id");
-      return s.crew.filter((h) => !who || h === who).map((h, i) => ({ id: `00000000-0000-4000-c000-${String(i + 1).padStart(12, "0")}`, helper_id: h, job_id: s.jobId, status: "accepted", helper_confirmed_at: s.job.helper_confirmed_at ?? null }));
+      return s.crew.filter((h) => !who || h === who).map((h, i) => ({ id: `00000000-0000-4000-c000-${String(i + 1).padStart(12, "0")}`, helper_id: h, job_id: s.jobId, status: "accepted", helper_confirmed_at: null, helper_on_the_way_at: null, helper_arrived_at: null, helper_arrival_verified_at: null, poster_confirmed_arrival_at: null, helper_completed_at: null, poster_confirmed_completion_at: null, ...s.crewStamps[h] }));
     }
     default:
       return undefined;

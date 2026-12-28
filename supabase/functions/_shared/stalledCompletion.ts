@@ -297,6 +297,16 @@ export const stalledNudgeBodyPosted = (title: string, second: boolean): string =
     ? `"${title}": your Helpr still hasn't marked it done, so your payment is still on hold. If the work is finished, open the job and tap Mark done and release. If not, message them or contact Helpr support.`
     : `"${title}": its scheduled time has passed and nobody has marked it done. Message your Helpr, or open the job and tap Mark done and release if the work is finished.`;
 
+/**
+ * JWO-04: the same two reminders to the poster of a CREW job. A crew has no one Helpr, and "Mark done and release" is
+ * not offered on it, so the words name what a crew's poster can do: message them, confirm the parts that are done, or
+ * report whoever never came.
+ */
+export const stalledNudgeBodyPostedCrew = (title: string, second: boolean): string =>
+  second
+    ? `"${title}": someone on your crew still hasn't marked their part done, so your payment stays on hold. Message them, report a no-show if they never came, or contact Helpr support.`
+    : `"${title}": its scheduled time has passed and not everyone on your crew has marked their part done. Message them, or report a no-show if someone never came.`;
+
 /** First and second reminder to the Helpr doing the job. */
 export const STALLED_NUDGE_TITLE_WORKING = "Did you finish this job?";
 export const stalledNudgeBodyWorking = (title: string, second: boolean): string =>

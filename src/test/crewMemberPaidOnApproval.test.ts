@@ -8,7 +8,7 @@
  * @mutate supabase/migrations/20261101044659_crew_member_paid_on_approval.sql | AS $function$ SELECT interval '3 days' $function$; | AS $function$ SELECT interval '2 days' $function$;
  * @mutate supabase/migrations/20261101044659_crew_member_paid_on_approval.sql |   IF v_job.customer_id IS DISTINCT FROM v_uid THEN |   IF false THEN
  * @mutate supabase/migrations/20261101044659_crew_member_paid_on_approval.sql |   IF v_slot.helper_completed_at IS NULL THEN |   IF false THEN
- * @mutate supabase/migrations/20261101044659_crew_member_paid_on_approval.sql |      WHERE g.poster_confirmed_completion_at IS NOT NULL\n  ) OR EXISTS ( |      WHERE false\n  ) OR EXISTS (
+ * @mutate supabase/migrations/20261228154153_crew_reports_are_fair.sql |      WHERE g.poster_confirmed_completion_at IS NOT NULL\n  ) OR EXISTS ( |      WHERE false\n  ) OR EXISTS (
  * @mutate supabase/migrations/20261101044659_crew_member_paid_on_approval.sql | REVOKE ALL ON FUNCTION public.crew_members_due_early_payout() FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.crew_members_due_early_payout() FROM PUBLIC, anon;
  * @mutate supabase/migrations/20261101044659_crew_member_paid_on_approval.sql |           AND NOT (t.status = 'pending' AND t.stripe_transfer_id IS NULL |           AND NOT (false AND t.stripe_transfer_id IS NULL
  * @mutate supabase/migrations/20261101044659_crew_member_paid_on_approval.sql |                    AND t.created_at < now() - interval '2 minutes')) |                    AND t.created_at < now() - interval '0 minutes'))

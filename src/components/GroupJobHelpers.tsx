@@ -23,6 +23,7 @@ import { Link, useInRouterContext } from "react-router-dom";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import { CrewNoShowConfirm, CrewWorkConfirm } from "@/components/job-card/CrewConfirmDialogs";
 import { CrewEverySpotClosed } from "@/components/job-card/CrewEverySpotClosed";
+import { CrewProblem } from "@/components/job-card/CrewProblem";
 import { CrewOpenSpotsRow } from "@/components/job-card/CrewOpenSpotsRow";
 import { CrewHowItWorks } from "@/components/job-card/CrewHowItWorks";
 import { crewNoShowShareBack, crewShareBack } from "@/lib/crewMoneyCopy";
@@ -32,15 +33,8 @@ import { useCrewClosedSpots } from "@/pages/posts/postedJobCard/useCrewClosedSpo
 
 const CrewRemoveDialog = lazy(() => import("@/components/CrewRemoveDialog").then((m) => ({ default: m.CrewRemoveDialog })));
 
-/** Label for a roster slot whose helper has deleted their account.
- *
- * NOT "Helpr". `helper_id` went nullable in 20260902014651: account deletion
- * severs the identity but KEEPS the row, because the roster is the poster's
- * record of who worked a completed job. So a null here is a real, permanent
- * state, not a failed lookup — and the previous `|| "Helpr"` fallback rendered
- * it identically to a member whose profile read merely errored, which is the
- * one thing the poster must not confuse it with: one of those people can still
- * be messaged and paid, and the other cannot. */
+/* A slot whose Helpr deleted their account reads FORMER_MEMBER_LABEL, never "Helpr": `helper_id` went nullable in
+ * 20260902014651 and the row is kept as the poster's record, so a null here is a real state, not a failed lookup. */
 
 export function GroupJobHelpers({
   jobId,
@@ -206,7 +200,9 @@ export function GroupJobHelpers({
     !h.poster_confirmed_arrival_at &&
     // JOB-494: GPS verified it (the 10-08 rule), so the poster owes no tap and the member can already finish.
     !h.helper_arrival_verified_at &&
-    (jobStatus === "accepted" || jobStatus === "in_progress" || jobStatus === "revision_requested");
+    !h.helper_completed_at &&
+    // JWO-23: 'disputed' too (20261228154153): a report about one member doesn't stop the others' work.
+    (jobStatus === "accepted" || jobStatus === "in_progress" || jobStatus === "revision_requested" || jobStatus === "disputed");
 
   const confirmArrival = async (h: GroupHelper) => {
     if (!h.helper_id || confirmingId) return;
@@ -507,6 +503,8 @@ export function GroupJobHelpers({
               {confirmByNote(h) && (
                 <p className="basis-full text-ds-13 text-muted-foreground" data-crew-confirm-by="">{confirmByNote(h)}</p>
               )}
+              {/* JWO-23: the way to report THIS finished part, for as long as it waits for the poster. */}
+              {workConfirmable(h) && h.helper_id && <CrewProblem jobId={jobId} member={{ id: h.helper_id, name: h.helperName || "this Helpr" }} />}
             </div>
           ))}
         </div>

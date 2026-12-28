@@ -458,9 +458,10 @@ export { crewNobodyLeft } from "@/lib/crewNobodyLeft";
 export function showCrewReport(
   step: CrewMemberStep,
   slot: { poster_confirmed_completion_at?: string | null },
-  job: { status?: string | null; poster_completed_at?: string | null; disputed_at?: string | null },
+  job: { status?: string | null; poster_completed_at?: string | null },
 ): boolean {
-  if (job.disputed_at || job.status === "disputed" || job.status === "completed" || job.poster_completed_at) return false;
+  // JWO-23: an OPEN report hides it, never disputed_at, which says only that there was one (JOB-463, the one-Helpr card).
+  if (job.status === "disputed" || job.status === "completed" || job.poster_completed_at) return false;
   if (step === "done") return !slot.poster_confirmed_completion_at;
   return step === "arrive" || step === "awaiting_poster" || step === "finish";
 }
@@ -486,5 +487,5 @@ export function crewApprovedAloneBy(
 
 /** The poster's line under a member whose part waits for them. */
 export function crewConfirmByNote(when: string): string {
-  return wordInLang("jw.crewConfirmBy", `Confirm their work by ${when}, or their part is approved on its own. If something is wrong, report a problem before then.`, { when });
+  return wordInLang("jw.crewConfirmBy", `Confirm their work by ${when}, or their part is approved on its own. If it isn't right, tap Something's not right before then.`, { when });
 }

@@ -87,7 +87,7 @@ describe("CancellationDialog shows amounts, never fees", () => {
     // 25% of $100 = $25 for the Helpr's time (the ladder, unchanged): in the box and on the button, nowhere else.
     expect(screen.getByText(/for Marie's time/)).toBeInTheDocument();
     expect(t.match(/\$25(?:\.00)?\b/g)?.length).toBe(2);
-    expect(t).toContain("Cancel job · $25 to Marie"); // JOB-432 (Q4-60): never "pay"
+    expect(t).toContain("Cancel job · $25 kept for Marie"); // JOB-432 (Q4-60): never "pay"; JWO-29: never "to Marie", who gets less
     expect(screen.getByText(/ of the start · counts as a strike$/)).toBeInTheDocument();
     expect(t.match(/Back to you/g)?.length).toBe(1);
     expect(t).not.toMatch(/most of the rest/i);

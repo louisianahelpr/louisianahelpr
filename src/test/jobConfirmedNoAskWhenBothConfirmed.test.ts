@@ -21,7 +21,7 @@ const job = (o: Partial<TemplateFacts["job"]>): TemplateFacts["job"] => ({
   ...o,
 });
 const build = (senderRole: "poster" | "helper", j: Partial<TemplateFacts["job"]>) =>
-  NOTIFICATION_TEMPLATES.job_confirmed.build({ job: job(j), senderRole } as TemplateFacts);
+  NOTIFICATION_TEMPLATES.job_confirmed.build({ job: job(j), senderRole, now: new Date("2032-11-06T17:00:00Z") } as TemplateFacts);
 
 const T1 = "2026-10-31T15:31:00Z";
 const T2 = "2026-11-01T00:08:00Z";
@@ -47,6 +47,8 @@ describe("job_confirmed never asks a side that already confirmed", () => {
     expect(build("poster", { poster_confirmed_at: T2, helper_dayof_confirmed_at: null, start_time: "09:00:00" })!.message).toMatch(/Next: tap Confirm you'll be there by Sun 7 AM, or the job is reposted to other Helprs\.$/);
     // A series visit is never reposted, so it is never threatened.
     expect(build("poster", { poster_confirmed_at: T2, helper_dayof_confirmed_at: null, start_time: "09:00:00", parent_job_id: "p" })!.message).toMatch(/Next: tap Confirm you'll be there by Sun 7 AM\.$/);
+    // The server's own answer (create-notification reads job_confirm_rule): none, so no time and no repost.
+    expect(build("poster", { poster_confirmed_at: T2, helper_dayof_confirmed_at: null, start_time: "09:00:00", confirm_due_at: "9999-12-31T00:00:00Z" })!.message).toMatch(/Next: tap Confirm you'll be there\.$/);
     expect(`${build("helper", { poster_confirmed_at: null, helper_dayof_confirmed_at: T2 })!.message}`).not.toMatch(/before Sun, Nov 7/);
   });
 

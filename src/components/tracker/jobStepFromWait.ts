@@ -30,6 +30,7 @@ type StampJob = {
   helper_on_the_way_at?: string | null;
   helper_arrived_at?: string | null;
   helper_completed_at?: string | null;
+  is_group_job?: boolean | null;
 };
 type Entry = WaitStep | ((job: StampJob, nowMs: number) => WaitStep);
 
@@ -67,6 +68,7 @@ const LATE_AT = (stage: Stage): WaitStep => at(stage, "problem");
 function booked(job: StampJob, nowMs: number): WaitStep {
   const opens = job.date_needed ? confirmOpensMs(job.date_needed) : NaN;
   if (!Number.isNaN(opens) && nowMs < opens) return at(2);
+  if (job.is_group_job === true) return at(4); // a crew owes no day-of confirm (A3-51): the next step is setting out
   if (job.date_needed && !(job.helper_dayof_confirmed_at && job.poster_confirmed_at)) return at(3);
   return at(4);
 }
@@ -103,6 +105,11 @@ export const POSTER_STEP: Record<PosterWait, Entry> = {
   overdue_unfinished: OVERDUE_AT(6),
   // Lit from the stamps, never from the status (A2-B12): stuck() stops at the first step that never happened.
   started_no_checkin: NO_SHOW,
+  crew_hired: booked,
+  crew_unanswered: at(1),
+  // JWO-10: nobody has left, so the bar stops at On the way, never past it.
+  crew_not_out: at(4),
+  crew_on_the_way: at(4),
   // A crew's job-level bar never says No-show: the server refuses it, and the roster carries each member (JOBS-4).
   crew_underway: at(6),
   crew_overdue: OVERDUE_AT(6),

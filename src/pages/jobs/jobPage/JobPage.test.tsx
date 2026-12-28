@@ -110,6 +110,9 @@ vi.mock("@/hooks/useJobNeedsLicense", () => ({ useJobNeedsLicense: () => ({ need
 vi.mock("@/pages/posts/postedJobCard/useCrewClosedSpots", () => ({ useCrewClosedSpots: () => 0 }));
 vi.mock("@/lib/trustLine", async (orig) => ({ ...(await orig<typeof import("@/lib/trustLine")>()), useReplySpeed: () => new Map() }));
 vi.mock("@/lib/cardHoldRead", async (orig) => ({ ...(await orig<typeof import("@/lib/cardHoldRead")>()), readCardReconfirmDue: async () => false }));
+// JWO-18 / JWO-21: when the chat closes, and the paid tips (src/test/jobPageTipAndClosedChat.test.tsx covers both).
+vi.mock("@/lib/messagingLockout", async (orig) => ({ ...(await orig<typeof import("@/lib/messagingLockout")>()), fetchMessagingClosesAt: async () => new Map<string, string>() }));
+vi.mock("@/pages/messages/messagesData/threadMoneyReads", () => ({ readJobTips: async () => ({ data: [], error: null }), readJobGiftCards: async () => ({ data: [], error: null }) }));
 vi.mock("@/hooks/useCrewSlot", () => ({ useCrewSlot: () => ({ data: state.crewSlot }) }));
 vi.mock("./useJobPage", () => ({
   useOfferedToMe: () => state.offeredToMe,
@@ -922,15 +925,17 @@ describe("job page, the poster's Helpr is on the way (owner 2026-11-01)", () => 
     expect(document.querySelector("[data-arrived-now]")).toBeNull();
   });
 
-  it("one card action (No-Show): [Message Rhonda | that action], no More options; the Helpr's card sits above them", async () => {
+  // JWO-15 (12-28): with "Need to call it off?" there are two other actions, so both are in the menu (owner 11-01: a menu
+  // holds two or more) and Message keeps the bar.
+  it("one card action: it shares the menu with 'Need to call it off?'; the Helpr's card sits above the bar", async () => {
     state.moreCount = 1;
     state.job = onTheWay();
     state.party = true;
     renderPage();
     const actions = document.querySelector('[data-job-row="poster"]') as HTMLElement;
     expect(await within(actions).findByRole("button", { name: "Message Rhonda" })).toBeTruthy();
-    expect(actions.querySelector("[data-row-one-action]")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "More options" })).toBeNull();
+    expect(actions.querySelector("[data-row-one-action]")).toBeNull();
+    expect(screen.getByRole("button", { name: "More options" })).toBeTruthy();
     // Message is in the row, not also the big button above it.
     expect(screen.getAllByRole("button", { name: "Message Rhonda" })).toHaveLength(1);
     const card = await screen.findByRole("region", { name: "Your Helpr" });
@@ -939,15 +944,26 @@ describe("job page, the poster's Helpr is on the way (owner 2026-11-01)", () => 
     expect(card.querySelector("[data-hired-helpr-heading]")?.textContent).toBe("Your Helpr");
   });
 
-  it("no card action: Message alone; two or more: [Message | More options]", async () => {
+  // JWO-15 (12-28): Cancel vanished without a word once the Helpr set off. The menu says what to do, through the card's
+  // own cancel check (cancelBlockedMessage); once they arrive it is gone.
+  // @mutate src/pages/jobs/jobPage/posterPageActions.tsx |     canCallOff && { key: "call-off" |     false && { key: "call-off"
+  it("on the way: 'Need to call it off?' in the menu runs the card's cancel check, gone once they arrive; Message keeps the bar", async () => {
     state.moreCount = 0;
     state.job = onTheWay();
     state.party = true;
+    flowCalls.length = 0;
+    const way = renderPage();
+    await screen.findByRole("button", { name: "Message Rhonda" });
+    fireEvent.click(screen.getByRole("button", { name: "More options" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Need to call it off?" }));
+    expect(flowCalls).toContain("cancel");
+    way.unmount();
+    state.job = { ...onTheWay(), helper_arrived_at: "2026-10-28T14:20:00Z", poster_confirmed_arrival_at: "2026-10-28T14:21:00Z", poster_confirmed_working_at: "2026-10-28T14:30:00Z" };
     const { unmount } = renderPage();
-    const actions = document.querySelector('[data-job-row="poster"]') as HTMLElement;
-    await within(actions).findByRole("button", { name: "Message Rhonda" });
-    expect(barNames(actions)).toEqual(["Message Rhonda"]);
+    await screen.findByRole("button", { name: "Message Rhonda" });
+    expect(pageActions()).not.toContain("Need to call it off?");
     unmount();
+    state.job = onTheWay();
     state.moreCount = 3;
     renderPage();
     const row2 = document.querySelector('[data-job-row="poster"]') as HTMLElement;
@@ -1706,7 +1722,7 @@ describe("the poster acts on the job page (LEAD-JOBPAGE-LAYOUT, owner 2026-10-31
   // @mutate src/pages/jobs/jobPage/JobPage.tsx |             {isPoster && job.is_group_job && posterFlows.ready && CREW_ROSTER_STATUSES.has(job.status ?? "") && ( |             {false && (
   // @mutate src/components/GroupJobHelpers.tsx |               {onMessage && h.helper_id && h.status === "accepted" && ( |               {false && (
   // @mutate src/components/tracker/jobProgressState.ts |   if (poster && crewBookedOnRow(job)) return at(2 | if (false) return at(2
-  // @mutate src/components/tracker/jobProgressState.ts | if (o.viewer === "poster" && crewBookedOnRow(job) && base.word === "Hired") return base; | if (false) return base;
+  // @mutate src/components/tracker/jobProgressState.ts | if (o.viewer === "poster" && crewBookedOnRow(job) && base.word === "Hired" && !("crew_progress" in job)) return base; | if (false) return base;
   // @mutate src/pages/jobs/jobPage/JobPage.tsx |               : isPoster && job.is_group_job ? crewPosterStep( |               : false ? crewPosterStep(
   it("a crew job: the roster on the page, with each member's step, Message and Confirm work", () => {
     const m = (id: string, name: string, over: Record<string, unknown>) => ({
@@ -1891,7 +1907,7 @@ describe("one row of buttons at every stage (B93)", () => {
     // The review window is IN the next-step line (owner 11-01, live Done-stage screenshot), never a second panel.
     const line = document.querySelector("[data-next-step]") as HTMLElement;
     await waitFor(() => expect(line.textContent).toMatch(/Rhonda/));
-    expect(line.textContent).toMatch(/^Next: approve Rhonda's work · 23h 5\dm left to check the work\. Tap Approve, or open More options if something's not right\. After that, Helpr support steps in\. Your money stays held until you approve\.$/);
+    expect(line.textContent).toMatch(/^Next: approve Rhonda's work · 23h 5\dm left to check the work\. Tap Approve, or tap the three dots at the top if something's not right\. After that, Helpr support steps in\. Your money stays held until you approve\.$/);
     expect(document.querySelector("[data-approve-by]")).toBeNull();
     expect(document.body.textContent).not.toMatch(/to review — then Helpr support steps in/);
   });
@@ -2350,7 +2366,7 @@ describe("job page: couldn't finish, continue another day (owner 2026-11-01, Yus
   });
 
   // B118 follow-up (lead 11-01): with a SET day the bar read day 1 ("Late" on Arrived on a day that had passed).
-  // @mutate src/pages/jobs/jobPage/JobPage.tsx | <JobTracker job={!isPoster && onCrew ? withCrewSlotStamps(dayJob, crewSlot.data) : dayJob} side= | <JobTracker job={!isPoster && onCrew ? withCrewSlotStamps(dayJob, crewSlot.data) : job} side=
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx | <JobTracker job={!isPoster && onCrew ? withCrewSlotStamps(dayJob, crewSlot.data) : isPoster ? withCrewProgress(dayJob, posterFlows.crewRoster) : dayJob} side= | <JobTracker job={!isPoster && onCrew ? withCrewSlotStamps(dayJob, crewSlot.data) : job} side=
   // @mutate src/lib/continueDayWords.ts |   const dated = { ...job, date_needed: row.new_date, start_time: row.new_start_time.slice(0, 5) }; |   const dated = job;
   // Owner 11-10 ("Mow and Weed Eat" 7b1da54b): the set day passed with no done from the Helpr and the poster had only
   // "Change day" and "Message". Now "Mark done and release" leads, its confirm names the amount, and it runs the flows'
@@ -2447,7 +2463,7 @@ describe("job page: couldn't finish, continue another day (owner 2026-11-01, Yus
   });
 
   // B118 follow-up (lead 11-01): "Need another day" showed after arrival, before any day-1 work had started.
-  // @mutate src/pages/jobs/jobPage/useContinueDayActions.tsx |   const offerSetDay = workStarted \|\| !!row; |   const offerSetDay = true;
+  // @mutate src/pages/jobs/jobPage/useContinueDayActions.tsx |   const offerSetDay = !refundOpen && (workStarted \|\| !!row); |   const offerSetDay = true;
   it("arrived but not started on day 1: no 'Not finished? Set a day' yet; once working, it shows", async () => {
     state.job = underWay({ customer_id: POSTER, helper_id: ME, poster_confirmed_arrival_at: null });
     state.tracking = "arrived";
@@ -2551,7 +2567,7 @@ describe("JA-17: Accept and Decline on the job page", () => {
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |   const continuingOn = continueDayHeader(continueDay.row); |   const continuingOn = null as string \| null;
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | <MineFaceNote note={continueDay.doneAheadNote ?? comeBackNote ?? hiredFace?.note} /> | <MineFaceNote note={hiredFace?.note} />
  * Q2680 (audit 1102e row 17): the header and the line under it in one format.
- * @mutate src/lib/continueDayCardWords.ts |   return when ? `Continuing ${when}` : "Continuing " + formatJobDate(row.new_date); |   return "Continuing " + formatJobDate(row.new_date);
+ * @mutate src/lib/continueDayCardWords.ts |   const words = when ? `Continuing ${when}` : "Continuing " + formatJobDate(row.new_date); |   const words = "Continuing " + formatJobDate(row.new_date);
  */
 describe("job page: a day set to finish, still ahead (Auditor 11, 11-01)", () => {
   const ahead = jobLocalDateISO(3);

@@ -39,6 +39,8 @@ export interface PosterDisputeJob {
   disputed_by?: string | null;
   dispute_status?: string | null;
   dispute_deadline?: string | null;
+  is_group_job?: boolean | null;
+  helper_completed_at?: string | null;
 }
 
 export interface PosterDisputeControls {
@@ -101,8 +103,11 @@ export function posterDisputeControls(
   // opened this" was false there.
   const platformFiled = !job.disputed_by;
 
+  // JWO-23: a crew still at work has nothing to release, so its button says Take it back (DisputedStep).
+  const closeIt = job.is_group_job && !job.helper_completed_at ? "Take it back" : "Close and release";
+
   const consequenceText = canResolve
-    ? "Tap Close and release if it's settled, or Ask support to decide. If nobody settles it in time, our team decides and the payment stays on hold until then."
+    ? `Tap ${closeIt} if it's settled, or Ask support to decide. If nobody settles it in time, our team decides and the payment stays on hold until then.`
     : canEscalate
       ? platformFiled
         ? wordInLang("jw.dispute.posterPlatformOpened", POSTER_PLATFORM_OPENED)
@@ -113,7 +118,7 @@ export function posterDisputeControls(
   // only what this poster can do inside it. Three copies of "72 hours" in one
   // paragraph is what escrowTiming.copyParity.test.ts exists to stop.
   const policyText = canResolve
-    ? "Tap Close and release if it's settled, or Ask support to decide."
+    ? `Tap ${closeIt} if it's settled, or Ask support to decide.`
     : canEscalate
       ? platformFiled
         ? wordInLang("jw.dispute.posterPlatformOpened", POSTER_PLATFORM_OPENED)

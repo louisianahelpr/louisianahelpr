@@ -55,6 +55,8 @@ import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import { disputeSupportSubject } from "@/lib/supportSubject";
 import type { DisputeRow } from "./disputeTimelineRow";
 import { DisputeAnswerBox } from "@/components/disputeTimeline/DisputeAnswerBox";
+import { CrewReportSides } from "@/components/job-card/CrewReportSides";
+import { disputeReasonShown } from "@/components/job-card/crewSidesData";
 import { fetchGuaranteeClaim } from "@/lib/guarantee";
 import { readJobsAheadOfDb } from "@/lib/jobColumns";
 import { getLang, useLanguage } from "@/lib/i18n/language";
@@ -104,13 +106,15 @@ export const DisputeTimelineDialog = ({
   // you" or "you take home" (board 142). null = unknown or a crew member: both
   // amounts are shown, labelled, exactly as before.
   const [side, setSide] = useState<"poster" | "helpr" | null>(null);
+  // JWO-23: a crew's dispute: each member's side is their own (CrewReportSides).
+  const [isCrew, setIsCrew] = useState(false);
   // The job's payment state, so "the payment stays held" shows only while it
   // really is (escrow). A dispute can be filed on an unfunded job, or sit on a
   // chargeback (lh-money-escrow review, 2026-10-21).
   const [paymentStatus, setPaymentStatus] = useState<string | null>(null);
   // JOB-471: who has it now. jobs.dispute_status says whether our team has it (escalated); dispute_deadline is the
   // settle-it-yourselves clock while it does not.
-  const [jobDispute, setJobDispute] = useState<{ status: string | null; deadline: string | null }>({ status: null, deadline: null });
+  const [jobDispute, setJobDispute] = useState<{ status: string | null; deadline: string | null; helprSaid: boolean }>({ status: null, deadline: null, helprSaid: false });
   // JOB-476: a first job's one-time setup fee is kept on a dispute refund too (execute-dispute-split's
   // setupFeeKeptCents reads jobs.onboarding_fee_amount). null = not known (column not deployed, or the read failed).
   const [setupFeeKept, setSetupFeeKept] = useState<boolean | null>(null);
@@ -157,20 +161,21 @@ export const DisputeTimelineDialog = ({
       // view (reported, never silent), so a miss costs wording, not money.
       // onboarding_fee_amount is ahead of db-deploy (JOB_COLUMNS_AHEAD_OF_DB): retried without it.
       const { data: jobData, error: jobErr } = await readJobsAheadOfDb(
-        "customer_id, helper_id, payment_status, dispute_status, dispute_deadline, onboarding_fee_amount",
+        "customer_id, helper_id, is_group_job, payment_status, dispute_status, dispute_deadline, dispute_helper_response, onboarding_fee_amount",
         (columns) => supabase.from("jobs").select(columns).eq("id", jobId).maybeSingle(),
       );
       if (cancelled) return;
       const job = jobData as {
-        customer_id: string | null; helper_id: string | null; payment_status: string | null;
-        dispute_status: string | null; dispute_deadline: string | null; onboarding_fee_amount?: number | string | null;
+        customer_id: string | null; helper_id: string | null; is_group_job?: boolean | null; payment_status: string | null;
+        dispute_status: string | null; dispute_deadline: string | null; dispute_helper_response?: string | null; onboarding_fee_amount?: number | string | null;
       } | null;
       const setupFee = job && "onboarding_fee_amount" in job ? Number(job.onboarding_fee_amount ?? 0) : null;
       setSetupFeeKept(setupFee == null || !Number.isFinite(setupFee) ? null : setupFee > 0);
       if (jobErr) report(jobErr, { tags: { source: "DisputeTimelineDialog.side" } });
       setSide(job?.customer_id === userId ? "poster" : job?.helper_id === userId ? "helpr" : null);
+      setIsCrew(job?.is_group_job === true);
       setPaymentStatus((job?.payment_status as string | null | undefined) ?? null);
-      setJobDispute({ status: job?.dispute_status ?? null, deadline: job?.dispute_deadline ?? null });
+      setJobDispute({ status: job?.dispute_status ?? null, deadline: job?.dispute_deadline ?? null, helprSaid: !!job?.dispute_helper_response });
       const row = data as DisputeRow | null;
       let claimPhotos: string[] | null = null;
       if (row && row.opener_id === null && !isAdminReopened(row)) {
@@ -365,6 +370,8 @@ export const DisputeTimelineDialog = ({
   const closeReason = disputeCloseReason(dispute);
   const movedNothing = closeMovedNothing(closeReason);
   const isOpener = openerId === userId;
+  // The member who filed it already said it, in the reason above.
+  const isOpenerMember = isOpener && side !== "poster";
   // Who may attach evidence. Until JOB-456 only the filer could (the opener-only
   // UPDATE policy), and the accused side was pointed at controls that did not
   // exist. Now any party appends to an open dispute through
@@ -457,9 +464,10 @@ export const DisputeTimelineDialog = ({
               )}
               {reason && (
                 <p className="font-sans mt-3 leading-snug text-ds-14 text-foreground">
-                  "{reason}"
+                  "{disputeReasonShown(reason)}"
                 </p>
               )}
+              {isCrew && dispute && !isOpenerMember && <div className="mt-3"><CrewReportSides jobId={jobId} isPoster={side === "poster"} open={dispute.status === "open"} /></div>}
             </div>
 
             {heldNow && (
@@ -521,6 +529,17 @@ export const DisputeTimelineDialog = ({
                 answer={dispute.poster_answer ?? null}
                 onSaved={(answer) => setDispute({ ...dispute, poster_answer: answer })}
               />
+            )}
+
+            {/* JWO-31: opened from the job page, this sheet took the Helpr's photos but not their words. The words are
+                written on their card (its one writer, disputeMarkersServerOwned), so the sheet leads there. */}
+            {side === "helpr" && evidenceChannel === "party" && !jobDispute.helprSaid && (
+              <p className="font-sans text-ds-13 text-muted-foreground" data-helpr-add-side="">
+                {wordInLang("jw.dispute.helprSideAsk", "Our team decides from both sides' words.")}{" "}
+                <Link to={`/jobs?tab=working&job=${encodeURIComponent(jobId)}&open=1`} onClick={onClose} className="font-semibold" style={{ color: "hsl(var(--bark))" }}>
+                  {wordInLang("jw.dispute.helprSideLink", "Add your side")}
+                </Link>
+              </p>
             )}
 
             {/* Follow-up evidence uploader */}

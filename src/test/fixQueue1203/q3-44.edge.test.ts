@@ -11,7 +11,7 @@
  * Red before (origin/train/ftux-1203 8f979a65f1): a working job got the first nudge; the copy read "so they can start
  * work" / "has been waiting 2 hours" and never named the Helpr.
  *
- * @mutate supabase/functions/arrival-confirm-reminder/index.ts |       if (working.has(job.id)) continue; |       if (working.has("never")) continue;
+ * @mutate supabase/functions/arrival-confirm-reminder/index.ts |       if (!job.slot_id && working.has(job.id)) continue; |       if (!job.slot_id && working.has("never")) continue;
  *
  * FTU-1650 (first-time user audit 12-03, Medium, first-time clarity): every team-strike push carried the whole
  * two-ladder STRIKE_RULE paragraph (cut off on a lock screen) and opened /rules, not the member's own record. The push

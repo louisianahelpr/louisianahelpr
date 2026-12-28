@@ -75,6 +75,26 @@ describe("Jobs notices email (Jobs audit 11-08 #2)", () => {
       expect(matcher).toContain(`p_title LIKE '%${end}'`);
     }
   });
+  // JWO-33 (audit 12-27): a crew's steps were never emailed. The class: every notice a crew function writes, by its title.
+  // @mutate supabase/migrations/20261228101502_job_day_notices_one_rule.sql | IN ('A Helpr left your crew', 'Your crew is starting', | IN ('Nobody left your crew', 'Your crew is starting',
+  // @mutate supabase/migrations/20261228101502_job_day_notices_one_rule.sql | p_title LIKE '% asked for a fix' THEN 'job_updates' | p_title LIKE '% asked for nothing' THEN 'job_updates'
+  it("every notice the crew functions and a fix request write is emailed", () => {
+    const like = [...matcher.matchAll(/p_title LIKE '((?:[^']|'')*)'/g)].map((m) => m[1].replace(/''/g, "'"));
+    const emailed = (t: string) => listed.includes(t) || matcher.includes(`p_title = '${t.replace(/'/g, "''")}'`)
+      || like.some((p) => new RegExp(`^${p.split("%").map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join(".*")}$`).test(t));
+    const written: string[] = [];
+    for (const fn of ["rpc_group_member_mark_done", "rpc_group_member_confirm", "rpc_group_member_mark_arrival", "rpc_poster_approve_member",
+      "approve_early_crew_members", "start_underfilled_crews", "helper_cancel_booking", "rpc_request_fix", "sweep_come_back_reminders"]) {
+      const b = body(fn);
+      expect(b, fn).not.toBe("");
+      for (const t of sqlLits(b)) {
+        if (!t.endsWith("\"") && /^(Your crew (finished|is starting|job is going ahead)|A Helpr left your crew|Your work was (confirmed|approved)|Back on your job|Your Helpr is back)/.test(t)) written.push(t);
+        if (/^('s part was approved| finished their part| confirmed their spot| has arrived| at the door\?| asked for a fix)$/.test(t)) written.push(`${t === " at the door?" ? "Is " : ""}Eli R.${t}`);
+      }
+    }
+    expect(new Set(written).size).toBeGreaterThan(12);
+    expect([...new Set(written)].filter((t) => !emailed(t))).toEqual([]);
+  });
   it("every party notice the Jobs senders write is on the list", () => {
     const SENDERS = ["request_job_schedule_change", "respond_job_schedule_change", "withdraw_job_schedule_change",
       "notify_schedule_change_expired", "expire_unanswered_schedule_changes", "poster_cancel_job"];

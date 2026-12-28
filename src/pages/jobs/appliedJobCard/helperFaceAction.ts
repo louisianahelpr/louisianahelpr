@@ -44,7 +44,7 @@ const PHOTO_WAITS: Readonly<Record<string, "before" | "after">> = {
  * sentence and the 8-step bar all say it is the other person's move (lead review 2026-10-22).
  */
 export function helperFaceNextStep(
-  job: { id: string; status?: string | null; date_needed?: string | null; start_time?: string | null; helper_dayof_confirmed_at?: string | null; helper_on_the_way_at?: string | null; helper_arrived_at?: string | null; helper_completed_at?: string | null },
+  job: { id: string; continue_day_finish?: "done" | "after_photo"; status?: string | null; date_needed?: string | null; start_time?: string | null; helper_dayof_confirmed_at?: string | null; helper_on_the_way_at?: string | null; helper_arrived_at?: string | null; helper_completed_at?: string | null },
   tracking: TrackingData | null | undefined,
   wait?: HelperWait | (string & {}),
 ): HelperFaceStep | null {
@@ -52,6 +52,10 @@ export function helperFaceNextStep(
   if (job.status === "revision_requested" || job.status === "disputed") return null;
   if (wait === "arrival_unconfirmed" || wait === "overdue_arrival_unconfirmed") return null;
   if (!job.helper_dayof_confirmed_at || job.helper_completed_at) return null;
+  // JWO-16: an agreed extra day that has gone by asks for the finish, never "I'm on my way" (jobOnContinueDay).
+  if (job.continue_day_finish === "after_photo") return { jobId: job.id, key: "after_photo", label: "Take the after photo" };
+  const markDone: HelperFaceStep = { jobId: job.id, key: "done", label: "Mark it done" };
+  if (job.continue_day_finish) return markDone;
   if (!job.helper_on_the_way_at) {
     // "I'm on my way" on the face only once the step is open (owner, 2026-10-23, card critique item 3: a day early
     // it invited a tap that tells the poster the Helpr has left). FTU-1729: that is the server's 2 hours, never 3,
@@ -75,7 +79,7 @@ export function helperFaceNextStep(
   // 2026-10-23). Without the line, the tracking row alone, as before.
   const started = wait ? WORK_UNDERWAY.has(wait) : tracking?.status === "working";
   if (!started) return { jobId: job.id, key: "working", label: "Start working" };
-  return { jobId: job.id, key: "done", label: "Mark it done" };
+  return markDone;
 }
 
 /**

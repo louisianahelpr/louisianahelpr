@@ -10,12 +10,14 @@
  *   3. before the start, a member has not confirmed -> "Waiting on Marcus to confirm their spot · by <their answer-by>"
  *      (JOB-504: the member's own group_job_helpers.response_deadline; the job's start only when the row has none)
  *   4. everyone confirmed, nobody set out -> "Waiting on your crew to head out · starts 9:00 AM" on the day (JOBS-10)
+ *   5. the start has passed and nobody has left -> message them, or report a no-show and from when (JWO-10)
  * Otherwise null, and the tracker keeps its own words. Drawn by <NextStep> through JobTracker's step override.
  * Guard: src/test/crewPosterStep.test.ts.
  */
 import type { NextStepValue } from "@/components/ui/NextStep";
 import { instantLabel, slotLabel } from "./jobProgressState";
 import { jobStartDateTime } from "@/lib/dateUtils";
+import { noShowOpensAt } from "@/lib/noShowOpens";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 export interface CrewRosterRow {
@@ -67,6 +69,14 @@ export function crewPosterStep(
     return today
       ? { who: "them", text: wordInLang("jl.crewWaitSetOut", "Waiting on your crew to head out"), by: wordInLang("jl.crewStarts", `starts ${when}`, { when }) }
       : { who: "info", text: wordInLang("jl.crewAllIn", "Your crew is booked"), by: wordInLang("jl.crewStarts", `starts ${when}`, { when }) };
+  }
+  // JWO-10: the start has passed and nobody has left (auto_start_due_jobs starts the job anyway). What the poster can do,
+  // and from when: each member's No-show opens 30 minutes after the start (noShowOpensAt, the server's own clock).
+  if (!setOut && job.start_time && start && now >= start.getTime()) {
+    const opens = noShowOpensAt(job.date_needed, job.start_time);
+    return opens && now < opens.getTime()
+      ? { who: "you", text: wordInLang("jl.crewNotOut", "Message your crew. Nobody has said they're on the way"), by: wordInLang("jl.crewNoShowFrom", `you can report a no-show from ${instantLabel(opens.getTime())}`, { when: instantLabel(opens.getTime()) }) }
+      : { who: "you", text: wordInLang("jl.crewNotOutReport", "Message your crew, or report who didn't come"), by: wordInLang("jl.crewNobodyLeft", "nobody has said they're on the way") };
   }
   return null;
 }

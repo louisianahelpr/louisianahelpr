@@ -181,7 +181,9 @@ serve(async (req) => {
         .in("id", [...earlyMembersByJob.keys()])
         .eq("is_group_job", true)
         .in("payment_status", ["escrow", "payout_pending"])
-        .is("disputed_at", null);
+        // A report taken back or settled no longer holds the crew: the main pass's condition above, and the due list's own
+        // (20261228154153). An OPEN one is refused by the list, and again per job by checkUnsettledDispute.
+        .or("disputed_at.is.null,dispute_status.in.(resolved,auto_resolved)");
       if (!includeSeed) earlyQuery = earlyQuery.eq("is_seed", false);
       const { data: earlyRows, error: earlyErr } = await earlyQuery;
       if (earlyErr) {

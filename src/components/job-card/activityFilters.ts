@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { confirmOpensMs, isPastDue, jobDateMs, todayMs } from "@/lib/jobDate";
 import { jobStartDateTime } from "@/lib/dateUtils";
 import { hasDateWindow, jobLastDay } from "@/lib/jobDateWindow";
+import { hasStartTime } from "@/lib/anyTimeThatDay";
 import { noShowOpensAt } from "@/lib/noShowOpens";
 import { useExpiryClock } from "@/lib/useExpiryClock";
 import { isDirectOffer, offerClock } from "@/components/job-card/offerClock";
@@ -227,15 +228,20 @@ export function agreedJobStage(
     helper_on_the_way_at?: string | null;
     poster_confirmed_at?: string | null;
     helper_dayof_confirmed_at?: string | null;
+    is_group_job?: boolean | null;
   },
   side: "poster" | "helper",
   now: Date = new Date(),
 ): "started" | "confirm_owed" | "scheduled" {
   if (j.status === "in_progress" || j.helper_on_the_way_at) return "started";
   if (!j.date_needed) return "scheduled";
-  const start = jobStartDateTime(j.date_needed, j.start_time ?? null);
-  if (start ? now.getTime() >= start.getTime() : jobIsLive(j)) return "started";
   const confirmed = side === "poster" ? j.poster_confirmed_at : j.helper_dayof_confirmed_at;
+  const start = jobStartDateTime(j.date_needed, j.start_time ?? null);
+  // JWO-13 (docs/JOB-STAGES.md): "any time that day" has no start to pass, so its confirm is owed all day until it is
+  // given (On my way is refused without it). It read "started" from midnight: a step with no button on either side.
+  // A crew owes no day-of confirm (A3-51).
+  const dayOnly = !hasStartTime(j) && !confirmed && j.is_group_job !== true;
+  if (!dayOnly && (start ? now.getTime() >= start.getTime() : jobIsLive(j))) return "started";
   if (!confirmed && now.getTime() >= confirmOpensMs(j.date_needed)) return "confirm_owed";
   return "scheduled";
 }

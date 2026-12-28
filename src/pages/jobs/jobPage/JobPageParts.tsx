@@ -8,7 +8,7 @@ import { wordInLang } from "@/lib/i18n/inLang";
 import { workIsBackWithHelper } from "@/components/job-card/activityFilters";
 import { completedAndRefunded } from "@/lib/completedAndRefunded";
 import { Link } from "react-router-dom";
-import { useLanguage } from "@/lib/i18n/language";
+import { getLang, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobPoster";
 import "@/lib/i18n/enJobs";
 import "@/lib/i18n/enJobWorking";
@@ -129,17 +129,20 @@ const HELD_LINE: Partial<Record<string, string>> = {
 };
 
 
+/** JWO-20: dates in the reader's language, so a Spanish line never carries "Wed, Dec 30". */
+const dateLocale = () => (getLang() === "es" ? "es-US" : "en-US");
+
 /** "Sat, Oct 31 at 11:13 PM" in Louisiana time (the payout schedule is Louisiana's). */
 function payoutWhen(iso: string): string {
   const d = new Date(iso);
-  const day = d.toLocaleDateString("en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric" });
-  const time = d.toLocaleTimeString("en-US", { timeZone: "America/Chicago", hour: "numeric", minute: "2-digit" });
-  return `${day} at ${time}`;
+  const day = d.toLocaleDateString(dateLocale(), { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric" });
+  const time = d.toLocaleTimeString(dateLocale(), { timeZone: "America/Chicago", hour: "numeric", minute: "2-digit" });
+  return wordInLang("jw.money.dayAt", `${day} at ${time}`, { day, time });
 }
 
 /** Area 04 #31 (11-18): the payout DAY alone ("Thu, Nov 19"): payouts go out on a day, and "at 1:16 AM" read as a promise. */
 function payoutDay(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric" });
+  return new Date(iso).toLocaleDateString(dateLocale(), { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric" });
 }
 
 /**
@@ -149,11 +152,13 @@ function payoutDay(iso: string): string {
  */
 const RELEASED = new Set(["payout_pending", "released"]);
 function releasedLine(job: JobPageRow): string {
-  if (job.payment_status === "released") return HELD_LINE.released!;
+  if (job.payment_status === "released") return wordInLang("jw.money.paidHelpr", HELD_LINE.released!);
   const at = job.payout_scheduled_at && new Date(job.payout_scheduled_at).getTime() > Date.now() ? job.payout_scheduled_at : null;
   // Area 11 L3 (11-18): "Paid and released" read as final beside the Helpr Guarantee under it; the pay has not gone
   // out yet (payout_scheduled_at), so the line says only what is true now. Copy only.
-  return at ? `Paid. Your Helpr's pay goes out ${payoutWhen(at)}.` : "Paid. Your Helpr's pay goes out with the next payout.";
+  return at
+    ? wordInLang("jw.money.helprPayOut", `Paid. Your Helpr's pay goes out ${payoutWhen(at)}.`, { when: payoutWhen(at) })
+    : wordInLang("jw.money.helprPayNext", "Paid. Your Helpr's pay goes out with the next payout.");
 }
 
 /**
@@ -294,9 +299,9 @@ export function HelprPrice({ job, noShow = false }: { job: JobPageRow; noShow?: 
   return (
     <div data-helpr-money="" className="shrink-0 text-right">
       {/* Owner 11-01: "Remove you take home." The figure stands alone; a screen reader still hears "Your pay". */}
-      <p className={`text-ds-24 font-bold tabular-nums leading-none ${MONEY}`}>{!fixedPay && <span className="sr-only">Your pay </span>}${formatPriceFloor(net)}</p>
+      <p className={`text-ds-24 font-bold tabular-nums leading-none ${MONEY}`}>{!fixedPay && <span className="sr-only">{wordInLang("jw.money.yourPay", "Your pay")} </span>}${formatPriceFloor(net)}</p>
       {/* Owner 2026-11-27: the job's own page shows the figure alone (no "after fees"). Guard: jobRowsPriceAlone1127.test.tsx. */}
-      {disputed && <p data-helpr-money-held="" className="mt-1 text-ds-12 font-semibold text-muted-foreground">On hold while we review</p>}
+      {disputed && <p data-helpr-money-held="" className="mt-1 text-ds-12 font-semibold text-muted-foreground">{wordInLang("jw.money.onHold", "On hold while we review")}</p>}
     </div>
   );
 }
@@ -306,7 +311,9 @@ export function HelprPrice({ job, noShow = false }: { job: JobPageRow; noShow?: 
 function PaidOutLine({ jobId, fallback }: { jobId: string; fallback: string }) {
   const { user } = useCurrentUser();
   const out = useHelprPaidOut(jobId, user?.id, true);
-  const words = out ? `Paid out $${formatPriceExact(out.cents / 100)} on ${payoutWhen(out.at)}.` : fallback;
+  const words = out
+    ? wordInLang("jw.done.paidOut", `Paid out $${formatPriceExact(out.cents / 100)} on ${payoutWhen(out.at)}.`, { amount: `$${formatPriceExact(out.cents / 100)}`, day: payoutWhen(out.at) })
+    : fallback;
   return <p data-helpr-paid="" className="text-ds-14 font-semibold text-foreground">{words}</p>;
 }
 
@@ -352,8 +359,10 @@ export function HelprMoneyNotes({ job, hired, noShow = false }: { job: JobPageRo
   const waitsOnBank = approved && job.payment_status === "payout_pending" && !!profile && !payoutAccountReady(profile);
   const paid = !approved ? null
     : waitsOnBank ? t("jw.payout.addBank", { amount: `$${formatPriceFloor(net)}` })
-    : job.payment_status === "released" ? "Approved and paid out to you."
-    : at ? `Approved. Your pay goes out ${payoutDay(at)}.` : "Approved. Your pay goes out with the next payout.";
+    : job.payment_status === "released" ? wordInLang("jw.done.paidOutNoAmount", "Approved and paid out to you.")
+    : wordInLang(at ? "jw.done.payGoesOut" : "jw.money.payNext",
+      at ? `Approved. Your pay goes out ${payoutDay(at)}.` : "Approved. Your pay goes out with the next payout.",
+      { day: at ? payoutDay(at) : "" });
   // FTU-1741 (audit 12-16): Helprs only ever see funded jobs, but the page never said so. Before the hire, a held
   // payment is said once, the landing page's promise ("held until the work is done") on the job itself.
   // JFI-04: only "escrow" is money Helpr has (a bank payment that arrived, a gift card, a charged card). "held" is a card
@@ -391,18 +400,25 @@ export function RevisionAsk({ job, side, posterFirst }: { job: JobPageRow; side:
   const sent = !!job.revision_requested_at && !workIsBackWithHelper(job);
   const sentAt = sent ? (job.revision_completed_at ?? job.helper_completed_at ?? null) : null;
   const dueMs = sent ? NaN : Date.parse(job.revision_deadline ?? "");
-  const stamp = (ms: number, withClock: boolean) => new Date(ms).toLocaleString("en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric", ...(withClock ? { hour: "numeric", minute: "2-digit" } : {}) });
-  const sentLine = sentAt && !Number.isNaN(Date.parse(sentAt)) ? `${side === "poster" ? "The fix was sent on" : "You sent the fix on"} ${stamp(Date.parse(sentAt), false)}.` : null;
+  const stamp = (ms: number, withClock: boolean) => new Date(ms).toLocaleString(dateLocale(), { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric", ...(withClock ? { hour: "numeric", minute: "2-digit" } : {}) });
+  const sentLine = sentAt && !Number.isNaN(Date.parse(sentAt))
+    ? wordInLang(side === "poster" ? "jw.fix.sentPoster" : "jw.fix.sentHelpr",
+      `${side === "poster" ? "The fix was sent on" : "You sent the fix on"} ${stamp(Date.parse(sentAt), false)}.`, { when: stamp(Date.parse(sentAt), false) })
+    : null;
   if (!note && Number.isNaN(dueMs) && !sentLine) return null;
   const due = Number.isNaN(dueMs) ? null : stamp(dueMs, true);
   const overdue = !Number.isNaN(dueMs) && dueMs < Date.now();
-  const whose = side === "poster" ? "Your note" : posterFirst?.trim() ? `${posterFirst.trim()}'s note` : "Their note";
+  const name = posterFirst?.trim() ?? "";
+  const whose = side === "poster" ? wordInLang("jw.fix.yourNote", "Your note")
+    : name ? wordInLang("jw.fix.nameNote", `${name}'s note`, { name }) : wordInLang("jw.fix.theirNote", "Their note");
+  const title = wordInLang("jw.fix.title", "What to fix");
+  const dueKey = overdue ? "jw.fix.wasDue" : side === "poster" ? "jw.fix.dueBy" : "jw.fix.fixBy";
   return (
-    <section aria-label="What to fix" data-revision-ask="" className={CARD}>
-      <p className="text-ds-15 font-semibold">What to fix</p>
+    <section aria-label={title} data-revision-ask="" className={CARD}>
+      <p className="text-ds-15 font-semibold">{title}</p>
       {note && <p className="mt-1.5 whitespace-pre-line text-ds-14 [overflow-wrap:anywhere]"><span className="font-semibold">{whose}: </span>{note}</p>}
       {sentLine && <p data-revision-sent="" className="mt-1.5 text-ds-13 text-muted-foreground">{sentLine}</p>}
-      {due && <p className="mt-1.5 text-ds-13 text-muted-foreground">{overdue ? `This was due ${stamp(dueMs, false)}.` : `${side === "poster" ? "The fix is due by" : "Fix it, then tap Mark fix done by"} ${due}.`}</p>}
+      {due && <p className="mt-1.5 text-ds-13 text-muted-foreground">{wordInLang(dueKey, `${overdue ? `This was due ${stamp(dueMs, false)}.` : `${side === "poster" ? "The fix is due by" : "Fix it, then tap Mark fix done by"} ${due}.`}`, { when: overdue ? stamp(dueMs, false) : due })}</p>}
     </section>
   );
 }

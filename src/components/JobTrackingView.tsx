@@ -54,7 +54,7 @@ export function JobTrackingView(m: JobTrackingModel) {
     displaySteps,
     doneFloorActive,
     embedded,
-    enRouteMode, retryEnRoute, seen,
+    enRouteMode, finishLapsedDay, retryEnRoute, seen,
     helperConfirmedAt,
     helperDayofConfirmedAt,
     helperHasConfirmed,
@@ -177,7 +177,7 @@ export function JobTrackingView(m: JobTrackingModel) {
         const startAt = jobStartDateTime(jobDateNeeded, jobStartTime);
 
         // Find next actionable status (skip job_confirmed — handled by JobConfirmation component)
-        let nextIdx = currentStatusIdx + 1;
+        let nextIdx = finishLapsedDay && currentStatusIdx < STATUS_IDX.done ? STATUS_IDX.done : currentStatusIdx + 1; // JWO-16
         if (
           nextIdx < STATUSES.length &&
           STATUSES[nextIdx].key === "job_confirmed" &&

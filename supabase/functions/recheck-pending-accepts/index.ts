@@ -23,6 +23,9 @@
 // and every connected account, and with no Connect events (Q876) the cached
 // gate of a Helpr who never opens the app read payable forever. A refresh
 // that closes any gate tells ops once a day.
+//
+// Last, a member whose email change was confirmed gets it written on their
+// Stripe customer too, so receipts follow them (_shared/stripeCustomerEmail.ts).
 import { createClient } from "npm:@supabase/supabase-js@2";
 import Stripe from "https://esm.sh/stripe@18.5.0";
 import { serve } from "../_shared/buildStamp.ts";
@@ -31,6 +34,7 @@ import { verifyCronSecret } from "../_shared/cron-auth.ts";
 import { cronError, cronResult } from "../_shared/cron-result.ts";
 import { caughtMessage } from "../_shared/caughtMessage.ts";
 import { recheckPendingAccepts, refreshAllConnectGates } from "../_shared/connectGateSync.ts";
+import { drainStripeEmailUpdates } from "../_shared/stripeCustomerEmail.ts";
 import { postSlackOpsAlert } from "../_shared/slack-alerts.ts";
 import { createStripeModeResolver } from "../_shared/stripeMode.ts";
 
@@ -82,10 +86,13 @@ serve(async (req) => {
         fields: { platform_rejected: platformRejectedThisRun, accounts: refresh.accounts },
       });
     }
-    const allDefects = [...defects, ...refreshDefects];
+    const { defects: emailDefects, ...receiptEmails } = await drainStripeEmailUpdates({
+      db: supabase, clientFor: stripes.clientFor, modeFor: (id) => stripes.modeForParties([id], "read"),
+    });
+    const allDefects = [...defects, ...refreshDefects, ...emailDefects];
     return cronResult(
       "recheck-pending-accepts",
-      { ...counts, refresh },
+      { ...counts, refresh, receipt_emails: receiptEmails },
       { count: allDefects.length, reasons: allDefects },
       corsHeaders,
     );

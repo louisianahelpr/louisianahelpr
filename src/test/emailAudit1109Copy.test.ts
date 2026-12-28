@@ -5,7 +5,7 @@
  * F163: the self-service email-change notice said "Your email address was changed" under a subject saying it "is
  * being changed" (nothing changes until the new address confirms), and its "Was this NOT you?" path had no button.
  * @mutate supabase/functions/_shared/email-templates/email-changed.tsx |       {SELF_CHANGE_HEADING}\n |       {HEADING}\n
- * @mutate supabase/functions/_shared/email-templates/email-changed.tsx |     <BrandButton href={`${getAppUrl()}/forgot-password`} | <BrandButton href={`${getAppUrl()}/profile`}
+ * @mutate supabase/functions/_shared/email-templates/email-changed.tsx |     <BrandButton href={`${getAppUrl()}/forgot-password`} label="This wasn | <BrandButton href={`${getAppUrl()}/profile`} label="This wasn
  *
  * F182: the strike-2 and strike-3 emails with a blank admin note said "regarding a platform policy violation:" and never said
  * what it was; strike 2's subject was in shouting caps.

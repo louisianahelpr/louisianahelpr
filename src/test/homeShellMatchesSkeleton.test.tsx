@@ -22,7 +22,7 @@
  * @mutate src/components/RouteErrorBoundary.tsx |     dropHomeShell();\n |\n
  * @mutate src/components/ErrorBoundary.tsx |     dropHomeShell();\n |\n
  * @mutate src/components/ProtectedRoute.tsx |   useEffect(() => { if (ownScreenInstead) dropHomeShell(); }, [ownScreenInstead]); |
- * @mutate src/main.tsx | if (document.documentElement.getAttribute("data-lh-app-shell") !== "home") document.getElementById("lh-home-shell")?.remove(); |
+ * @mutate src/main.tsx | for (const page of ["home", "jobs", "messages", "declutter"]) { | for (const page of ["x", "jobs", "messages", "declutter"]) {
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -131,7 +131,8 @@ describe("a signed-in phone's /home paints Home's own skeleton from the HTML (Q2
 
   it("main.tsx drops it when not shown; HomeDashboard takes it away once painted, and the app off /home", () => {
     const main = blankComments(readFileSync(join(ROOT, "src/main.tsx"), "utf8"));
-    expect(main).toContain('if (document.documentElement.getAttribute("data-lh-app-shell") !== "home") document.getElementById("lh-home-shell")?.remove();');
+    expect(main).toContain('for (const page of ["home", "jobs", "messages", "declutter"]) {');
+    expect(main).toContain('if (document.documentElement.getAttribute("data-lh-app-shell") !== page) document.getElementById(`lh-${page}-shell`)?.remove();');
     const home = blankComments(readFileSync(join(ROOT, "src/pages/home/HomeDashboard.tsx"), "utf8"));
     expect(home).toContain("useEffect(() => removeShellOncePainted(HOME_SHELL_ID), []);");
     const leaves = blankComments(readFileSync(join(ROOT, "src/components/landing/HomeShellLeaves.tsx"), "utf8"));

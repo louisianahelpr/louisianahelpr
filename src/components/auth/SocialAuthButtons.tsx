@@ -15,6 +15,7 @@
 //
 // Apple HIG requires Apple to appear above (or at least equally prominent
 // to) any other third-party sign-in option, so Apple renders first.
+import { withHeldGift } from "@/pages/auth/useHeldLink";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
@@ -264,13 +265,24 @@ function SocialAuthButton({ provider, redirectTo, intent, onChoose }: SocialAuth
   );
 }
 
+/**
+ * This page's address for another browser. A gift card's claim token was taken out of the address (SEQ-01), so it goes
+ * back into the copy, or the gift would not follow the person to Safari or Chrome.
+ */
+function addressToCopy(): string {
+  const url = new URL(window.location.href);
+  const redirect = withHeldGift(url.searchParams.get("redirect"));
+  if (redirect) url.searchParams.set("redirect", redirect);
+  return url.href;
+}
+
 function GoogleInAppNote() {
   const { t } = useLanguage();
   // FTU-0019: saying Google won't work here was not enough; the person also needs the way out of Facebook's browser
   // (an email sign-up started here finishes in another browser, where the waiting page and drafts are not).
   const copyLink = async () => {
     try {
-      await navigator.clipboard.writeText(window.location.href);
+      await navigator.clipboard.writeText(addressToCopy());
       toast(t("auth.inAppCopied"), { id: "in-app-copy" });
     } catch (err) {
       // No clipboard in this web view (or it was refused): say how to copy by hand.

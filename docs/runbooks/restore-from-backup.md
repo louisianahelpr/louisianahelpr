@@ -34,6 +34,7 @@ retry. There is no PITR, so nothing between two backups can be recovered.
 | Postgres rows (public, auth) | yes | yes | §3.3 |
 | Cron schedules | yes (in-place restore) | yes, `cron.sql` | §4 |
 | Storage policies | yes | yes, `storage-policies.sql` | §3.3 |
+| Our triggers on sign-ups and files, live-update rules | yes | yes, `platform-objects.sql` | §3 step 9 |
 | Storage FILES | **no** | **no** | §4.1 `check-storage-refs.mjs` |
 | Vault secrets | yes (in-place only) | no | §4 (re-create; `ban_fingerprint_salt` is unrecoverable) |
 | Edge-function secrets | **no** | **no** | §4 (re-set from their sources; docs/OPEN.md owner step) |
@@ -62,7 +63,7 @@ rows back, and leave prod up.
 
 ## 2. What the backup contains
 
-`backup-<date>.tar.gz.gpg` from `db-backup.yml` holds five files:
+`backup-<date>.tar.gz.gpg` from `db-backup.yml` holds six files:
 
 | File | Contents (2026-09-23) |
 |---|---|
@@ -71,6 +72,7 @@ rows back, and leave prod up.
 | `data.sql` | rows for 61 `public` tables, 7 `auth` tables (users, identities, sessions, refresh tokens, MFA, flow state), `storage.buckets` and `storage.objects` (the metadata rows only), and the 2 pgmq dead-letter archives |
 | `cron.sql` | all 55 `pg_cron` schedules as `cron.schedule()` calls. The data dump has none. Added 2026-09-23. |
 | `storage-policies.sql` | the 36 RLS policies on `storage.objects`. `schema.sql` is `public` only. Added 2026-09-23. |
+| `platform-objects.sql` | our own triggers on Supabase's tables (9 on `auth.users`, 2 on `storage.objects`) and the policies on `realtime.messages`. In no other file. Added 2026-12-28 (SEQ-05); an older archive does not have it. |
 
 ## 3. Procedure (what the drill runs)
 
@@ -127,6 +129,11 @@ mkdir sql && tar xzf b.tar.gz -C sql && rm b.tar.gz
 7. `psql "$TARGET" -1 -f sql/cron.sql -c 'SELECT cron.alter_job(jobid, active := false) FROM cron.job'`.
    This loads all 55 schedules **switched off**. See §4 before switching them on.
 8. `psql "$TARGET" -f sql/storage-policies.sql`
+9. `psql "$TARGET" -f sql/platform-objects.sql`, **after** the data. Without it a new sign-up gets no profile
+   (`on_auth_user_created`), a banned person can join again, and photos are not cleaned. An archive from before
+   2026-12-28 has no such file: take the `CREATE TRIGGER ... ON auth.users` / `ON storage.objects` and
+   `CREATE POLICY ... ON realtime.messages` statements from `supabase/migrations` instead, the newest of each name.
+   Then sign up one test account and check that it has a row in `public.profiles`.
 
 The drill runs this against a local `supabase start` stack. Two steps differ
 there, and both are local-only. First, the storage-owned statements run as the

@@ -133,25 +133,14 @@ export function SecurityTab({ email, onBack, onRequestDelete }: SecurityTabProps
       toast.error(userFacingError(error, t("sec.saveFailed")));
       return;
     }
-    // Notify the OLD address so the account owner hears about the change
-    // even if a hostile session initiated it. Best-effort — a failure here
-    // must NOT block the email change flow itself (Supabase already
-    // accepted the request and mailed the new address), so a rejected
-    // invoke just gets logged. Matches the notification the admin path
-    // (admin-update-email) already sends.
-    try {
-      await supabase.functions.invoke("notify-email-change", {
-        body: { newEmail: trimmed },
-      });
-    } catch (notifyErr) {
-      console.warn("[SecurityTab] old-address notification failed", notifyErr);
-    }
+    // The OLD address hears about it from the server, in the same call that mails the new one (auth-email-hook, SEQ-02),
+    // so a hostile session cannot skip it.
     setSubmitting(false);
     setEmailDialogOpen(false);
     setSentTo(trimmed);
     // The dialog just closes on success — without this the user has no cue
-    // that a confirmation email is now sitting in the NEW inbox.
-    confirmConsequential(t("sec.checkInbox", { email: trimmed }));
+    // that confirmation emails are now sitting in BOTH inboxes (one, when the login had no email yet).
+    confirmConsequential(t(email ? "sec.checkInbox" : "sec.checkInboxFirst", { email: trimmed }));
   };
 
   const [appLockOn, setAppLockOn] = useState(() => isAppLockEnabled());
@@ -255,7 +244,7 @@ export function SecurityTab({ email, onBack, onRequestDelete }: SecurityTabProps
               </p>
             )}
             <p className="text-ds-13 font-sans" data-email-help="" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-              {t("acct.emailHelp")}
+              {t(email ? "acct.emailHelp" : "acct.emailHelpFirst")}
             </p>
           </div>
 

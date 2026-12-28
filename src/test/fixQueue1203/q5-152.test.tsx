@@ -50,7 +50,7 @@ describe("Q5-152 emails", () => {
       });
       expect(updateUser).toHaveBeenCalledTimes(1);
       expect(updateUser.mock.calls[0][0]).toEqual({ email: "new@example.com" });
-      expect(confirmConsequential).toHaveBeenCalledWith("Check new@example.com to confirm your new address.");
+      expect(confirmConsequential).toHaveBeenCalledWith("We emailed new@example.com and your current email. Tap the link in both to finish.");
       expect(btn).toBeDisabled();
       await act(async () => {
         fireEvent.click(btn);

@@ -116,6 +116,6 @@ describe("backup coverage: every table with rows on prod is in data.sql", () => 
     expect(after).toBeGreaterThan(dump);
     expect(wf).toMatch(/if ! node scripts\/backup-coverage\.mjs verify counts-before\.json counts-after\.json out\/data\.sql; then\n[^\n]*\n\s*FAIL=1/);
     // The counts never ride into the encrypted archive.
-    expect(wf).toMatch(/tar czf "backup-\$STAMP\.tar\.gz" -C out roles\.sql schema\.sql data\.sql cron\.sql storage-policies\.sql storage\n/);
+    expect(wf).toMatch(/tar czf "backup-\$STAMP\.tar\.gz" -C out roles\.sql schema\.sql data\.sql cron\.sql storage-policies\.sql platform-objects\.sql storage\n/);
   });
 });

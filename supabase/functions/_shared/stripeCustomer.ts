@@ -14,7 +14,8 @@
  * It NEVER searches Stripe by email. Email is not a key in Stripe: a member
  * can own several customers, and an address reused by a new account would
  * inherit the old customer and its saved cards. The email is set on a new
- * customer only so Stripe can send receipts.
+ * customer only so Stripe can send receipts; a confirmed email change is
+ * written onto it by _shared/stripeCustomerEmail.ts.
  *
  * `mode` must be the mode the caller's Stripe client runs in (from
  * stripeModeForParties / jobMoneyMode): a test customer does not exist under

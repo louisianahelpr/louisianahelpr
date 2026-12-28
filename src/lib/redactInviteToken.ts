@@ -9,7 +9,7 @@
 // Literal or URL-encoded (a signed-out open redirects to /login?redirect=%2Frentals%2Finvite%2F<token>).
 // A Secret Santa reveal link (/gift-guides/secret-santa/<code>/<token>, 20261120062334) opens that person's match and
 // lets its holder change their wish list until the group expires (security review of #4791, item 2): its token goes too.
-const PATH_TOKEN = /((?:\/|%2F)(?:rentals(?:\/|%2F)invite|gift-guides(?:\/|%2F)secret-santa(?:\/|%2F)[a-f0-9]{10})(?:\/|%2F))[^/?#&%\s"']+/gi;
+const PATH_TOKEN = /((?:\/|%2F)(?:rentals(?:\/|%2F)invite|gift-guides(?:\/|%2F)secret-santa(?:\/|%2F)[a-f0-9]{10})(?:\/|%2F))[^/?#&%\s"'\\]+/gi;
 
 /**
  * SEQ-01 (12-27): a one-time token or signed value carried as a parameter: password reset and sign-up confirm
@@ -17,7 +17,7 @@ const PATH_TOKEN = /((?:\/|%2F)(?:rentals(?:\/|%2F)invite|gift-guides(?:\/|%2F)s
  * Supabase (code, access_token, refresh_token: any name with "token" in it). In a query or a fragment, literal or encoded any number of times (a
  * signed-out open nests the whole address inside /login?redirect=).
  */
-const SECRET_PARAM = /((?:[?&#]|%(?:25)*(?:3F|26|23))(?:\w*token\w*|code|claim|e|sig)(?:=|%(?:25)*3D))(?!\[redacted)(?:(?!%(?:25)*2[36])[^&#\s"'<>])+/gi;
+const SECRET_PARAM = /((?:[?&#]|%(?:25)*(?:3F|26|23))(?:\w*token\w*|code|claim|e|sig)(?:=|%(?:25)*3D))(?!\[redacted)(?:(?!%(?:25)*2[36])[^&#\s"'<>\\])+/gi;
 
 export function redactInviteToken<T>(value: T): T {
   if (typeof value !== "string") return value;

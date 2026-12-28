@@ -131,14 +131,13 @@ describe("useLoginTracking", () => {
     expect(trackMock).not.toHaveBeenCalled();
   });
 
-  it("identifies in PostHog with email + email_verified flag on SIGNED_IN", async () => {
+  it("SEQ-07: identifies in PostHog with the id and the email_verified flag, never the address", async () => {
     await mount();
     handlerHolder.current!("SIGNED_IN", {
       user: { id: "u1", email: "lexi@example.com", email_confirmed_at: "2026-05-10T00:00:00Z" },
     });
     await flushMicrotasks();
     expect(identifyUserMock).toHaveBeenCalledWith("u1", {
-      email: "lexi@example.com",
       email_verified: true,
     });
   });

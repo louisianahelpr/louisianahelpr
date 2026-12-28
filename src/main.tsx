@@ -36,10 +36,7 @@ declare global {
     __lhEntryRan?: number;
   }
 }
-// SEQ-01, before anything else this file does: a one-time token in the address (password reset, sign-up confirm, gift
-// claim, unsubscribe) goes to memory and leaves the address bar, so no analytics, ad or error script ever reads it.
-// Every import above only defines things; authLanding has already noted what KIND of link this was.
-cleanLandingAddress();
+cleanLandingAddress(); // SEQ-01, first: a one-time token leaves the address before any script can read it. Never throws.
 // Q2818: tells index.html's boot watchdog that the entry module ran (every import above evaluated). With every boot
 // script arrived and this unset, the module graph is dead and the watchdog reloads at 8 s instead of 20 s.
 window.__lhEntryRan = Date.now();
@@ -237,15 +234,13 @@ adoptGuideShell(window.location.pathname, tokenProbeAtBoot(), document, window.l
 // <html> only for a guest on "/". Anywhere else the block is dead markup with a second (hidden) h1, so it goes
 // before React renders; on "/" HeroSection removes it once React's hero is painted (landingShell.ts).
 if (!document.documentElement.hasAttribute("data-lh-landing-shell")) document.getElementById("lh-landing-shell")?.remove();
-// Q2705 A: the same for the /login and /signup shells; the inline script names the one it showed.
+// Q2705 A and B: the same for the /login and /signup shells and the signed-in first screens; the inline script names the one it showed.
 for (const page of ["login", "signup"]) {
   if (document.documentElement.getAttribute("data-lh-auth-shell") !== page) document.getElementById(`lh-${page}-shell`)?.remove();
 }
-// Q2705 B: and the signed-in /home skeleton (#lh-home-shell) when the inline script did not show it.
-if (document.documentElement.getAttribute("data-lh-app-shell") !== "home") document.getElementById("lh-home-shell")?.remove();
-if (document.documentElement.getAttribute("data-lh-app-shell") !== "jobs") document.getElementById("lh-jobs-shell")?.remove();
-if (document.documentElement.getAttribute("data-lh-app-shell") !== "messages") document.getElementById("lh-messages-shell")?.remove();
-if (document.documentElement.getAttribute("data-lh-app-shell") !== "declutter") document.getElementById("lh-declutter-shell")?.remove();
+for (const page of ["home", "jobs", "messages", "declutter"]) {
+  if (document.documentElement.getAttribute("data-lh-app-shell") !== page) document.getElementById(`lh-${page}-shell`)?.remove();
+}
 
 if (bounceToNativeAppIfReturning()) {
   // A scheme navigation is in flight; rendering now would only paint a screen

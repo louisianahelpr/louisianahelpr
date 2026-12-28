@@ -106,6 +106,9 @@
     // FTU train (audit 12-16): the pure edge helpers its tests import (no Deno): the greeting name (ftu05Notices), the
     // saved-Helpr openings (saved-helper-availability-push.test), the iCal sync's error words and dates (strIcalFriendlyWords).
     "supabase/functions/_shared/greetingFirstName.ts",
+    "supabase/functions/_shared/emailChange.ts",
+    "supabase/functions/_shared/stripeCustomerEmail.ts",
+    "supabase/functions/_shared/analyticsErasure.ts",
     "supabase/functions/saved-helper-availability-push/openings.ts",
     "supabase/functions/str-ical-sync/syncError.ts",
     "supabase/functions/str-ical-sync/dates.ts",

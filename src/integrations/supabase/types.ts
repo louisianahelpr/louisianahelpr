@@ -139,6 +139,27 @@ export type Database = {
         }
         Relationships: []
       }
+      analytics_erasures: {
+        Row: {
+          attempts: number
+          last_error: string | null
+          requested_at: string
+          user_id: string
+        }
+        Insert: {
+          attempts?: number
+          last_error?: string | null
+          requested_at?: string
+          user_id: string
+        }
+        Update: {
+          attempts?: number
+          last_error?: string | null
+          requested_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       analytics_events: {
         Row: {
           created_at: string
@@ -17342,6 +17363,21 @@ export type Database = {
         }
         Relationships: []
       }
+      stripe_email_updates: {
+        Row: {
+          asked_at: string
+          user_id: string
+        }
+        Insert: {
+          asked_at?: string
+          user_id: string
+        }
+        Update: {
+          asked_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       stripe_webhook_events: {
         Row: {
           completed_at: string | null
@@ -18676,8 +18712,11 @@ export type Database = {
         Args: { p_title: string; p_type: string }
         Returns: string
       }
+      is_fake_special_message: { Args: { p_content: string }; Returns: boolean }
       pick_new_date_by_words: { Args: { p_from: string }; Returns: string }
       poster_finish_job_refusal: { Args: { p_job_id: string; p_now?: string; p_user_id: string }; Returns: string }
+      profiles_member_update_columns: { Args: never; Returns: string[] }
+      redact_link_tokens: { Args: { p_text: string }; Returns: string }
       redeem_gift_card_for_declutter_order: {
         Args: {
           p_credit_id: string

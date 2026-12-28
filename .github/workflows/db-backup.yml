@@ -207,7 +207,7 @@ jobs:
           node scripts/backup-coverage.mjs count counts-after.json
           ls -l out/
 
-      - name: Export the pg_cron schedules and storage policies
+      - name: Export the pg_cron schedules, storage policies and our triggers
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
           SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
@@ -254,6 +254,43 @@ jobs:
             echo "::error::storage policy export incomplete ($GOT of $N statements; expected at least 10)"
             exit 1
           fi
+
+          # Our own objects on Supabase's tables (SEQ-05, 2026-12-28), same
+          # reason again: 9 triggers on auth.users (on_auth_user_created makes a
+          # new member's profile and refuses a banned person who comes back), 2
+          # on storage.objects, and the policies on realtime.messages were in no
+          # dump. A restored site would have signed people up with no profile.
+          # "Ours" = the trigger runs a function in `public`.
+          TQ="select coalesce(string_agg(pg_get_triggerdef(t.oid) || ';' || case t.tgenabled when 'D' then format(E'\nALTER TABLE %I.%I DISABLE TRIGGER %I;', n.nspname, c.relname, t.tgname) else '' end, E'\n' order by n.nspname, c.relname, t.tgname), '') as sql, count(*) as n, count(*) filter (where n.nspname = 'auth') as auth from pg_trigger t join pg_class c on c.oid = t.tgrelid join pg_namespace n on n.oid = c.relnamespace join pg_proc p on p.oid = t.tgfoid join pg_namespace pn on pn.oid = p.pronamespace where not t.tgisinternal and pn.nspname = 'public' and n.nspname in ('auth', 'storage', 'realtime')"
+          RES=$(curl -sS --fail-with-body -X POST \
+            "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/database/query" \
+            -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" -H 'Content-Type: application/json' \
+            --data "$(jq -n --arg q "$TQ" '{query: $q}')")
+          N=$(printf '%s' "$RES" | jq -r '.[0].n')
+          NAUTH=$(printf '%s' "$RES" | jq -r '.[0].auth')
+          # pg_get_triggerdef names our functions without their schema.
+          { echo "SET search_path = public;"; printf '%s' "$RES" | jq -r '.[0].sql'; } > out/platform-objects.sql
+          GOT=$( { grep -c '^CREATE TRIGGER ' out/platform-objects.sql || [ $? -eq 1 ]; } )
+          echo "our triggers on Supabase's tables: $N ($NAUTH on auth); statements written: $GOT"
+          if [ "$NAUTH" -lt 9 ] || [ "$N" -lt 11 ] || [ "$GOT" -ne "$N" ]; then
+            echo "::error::trigger export incomplete ($GOT of $N statements, $NAUTH on auth; expected at least 11, 9 of them on auth)"
+            exit 1
+          fi
+          RQ=$(printf '%s' "$PQ" | sed "s/schemaname = 'storage'/schemaname = 'realtime'/")
+          RES=$(curl -sS --fail-with-body -X POST \
+            "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/database/query" \
+            -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" -H 'Content-Type: application/json' \
+            --data "$(jq -n --arg q "$RQ" '{query: $q}')")
+          N=$(printf '%s' "$RES" | jq -r '.[0].n')
+          printf '%s' "$RES" | jq -r '.[0].sql' > realtime-policies.sql
+          GOT=$( { grep -c '^CREATE POLICY .* ON realtime\.' realtime-policies.sql || [ $? -eq 1 ]; } )
+          echo "realtime policies: $N; statements written: $GOT"
+          if [ "$N" -lt 1 ] || [ "$GOT" -ne "$N" ]; then
+            echo "::error::realtime policy export incomplete ($GOT of $N statements; expected at least 1)"
+            exit 1
+          fi
+          cat realtime-policies.sql >> out/platform-objects.sql
+          rm -f realtime-policies.sql
 
       - name: Back up the storage files (Q147)
         env:
@@ -349,7 +386,7 @@ jobs:
         run: |
           set -euo pipefail
           STAMP=$(date -u +%Y-%m-%d)
-          tar czf "backup-$STAMP.tar.gz" -C out roles.sql schema.sql data.sql cron.sql storage-policies.sql storage
+          tar czf "backup-$STAMP.tar.gz" -C out roles.sql schema.sql data.sql cron.sql storage-policies.sql platform-objects.sql storage
           gpg --batch --yes --symmetric --cipher-algo AES256 \
               --passphrase "$BACKUP_PASSPHRASE" \
               -o "backup-$STAMP.tar.gz.gpg" "backup-$STAMP.tar.gz"
@@ -375,6 +412,7 @@ jobs:
           grep -qx "schema.sql" listing.txt
           grep -qx "cron.sql"   listing.txt
           grep -qx "storage-policies.sql" listing.txt
+          grep -qx "platform-objects.sql" listing.txt
           grep -qx "storage/manifest.json" listing.txt
           rm -f roundtrip.tar.gz listing.txt
 

@@ -79,6 +79,19 @@ const EXPECTED = [
 // @mutate vite.config.ts |             handler: "StaleWhileRevalidate",\n            options: {\n              cacheName: "static-assets", |             handler: "NetworkFirst",\n            options: {\n              cacheName: "static-assets",
 // @mutate vite.config.ts |           // NO rule for https://*.supabase.co/* (Q1174). |           {\n            urlPattern: /^https:\\/\\/.*\\.supabase\\.co\\/.*/i,\n            handler: "NetworkFirst",\n            options: { cacheName: "api-cache" },\n          },\n          // NO rule for https://*.supabase.co/* (Q1174).
 // @mutate vite.config.ts |               sameOrigin && /\.(png\|webp\|jpg\|jpeg\|svg\|ico)$/.test(url.pathname), |               /\.(png\|webp\|jpg\|jpeg\|svg\|ico)$/.test(url.pathname),
+// @mutate vite.config.ts |                     return url.origin + url.pathname.replace( |                     return url.origin + url.pathname + url.search.replace(
+describe("SEQ-01: a cached page is kept under its path, never its token", () => {
+  it("drops the query, the fragment and a token in the path", async () => {
+    const rule = rules().find((r) => /cacheName: "html-pages"/.test(r))!;
+    const fn = /cacheKeyWillBeUsed: async \(\{ request \}: \{ request: Request \}\) => \{([\s\S]*?)\n {18}\},/.exec(rule)![1];
+    const key = (path: string) => new Function("request", fn)({ url: `https://www.louisianahelpr.com${path}` }) as string;
+    expect(key("/reset-password?token_hash=TOK&type=recovery#x")).toBe("https://www.louisianahelpr.com/reset-password");
+    expect(key("/gift-guides/secret-santa/abcdef0123/TOK")).toBe("https://www.louisianahelpr.com/gift-guides/secret-santa/link");
+    expect(key("/rentals/invite/TOK?a=1")).toBe("https://www.louisianahelpr.com/rentals/invite/link");
+    expect(key("/jobs/1")).toBe("https://www.louisianahelpr.com/jobs/1");
+  });
+});
+
 describe("Q1174: the service worker never stores a signed-in response", () => {
   const all = rules();
 
@@ -105,7 +118,9 @@ describe("Q1174: the service worker never stores a signed-in response", () => {
   });
 
   it("no rule caches the response of a request that carries credentials (no cacheWillUpdate-less api rule, no plugins)", () => {
-    expect(all.filter((r) => /plugins:|fetchOptions|credentials/.test(r))).toEqual([]);
+    // One plugin is allowed: the page rule's cache key (SEQ-01, below).
+    const rest = all.map((r) => (/cacheName: "html-pages"/.test(r) ? r.replace(/plugins: \[\s*\{\s*cacheKeyWillBeUsed:/, "") : r));
+    expect(rest.filter((r) => /plugins:|cacheWillUpdate|handlerDid|fetchOptions|credentials/.test(r))).toEqual([]);
   });
 
   it("the rule list is exactly the reviewed one (two-way)", () => {

@@ -20,8 +20,8 @@
  * @mutate index.html | "/messages": "messages", | "/messagez": "messages",
  * @mutate index.html | "/declutter": "declutter" } | "/declutterz": "declutter" }
  * @mutate src/index.css | [data-lh-app-shell="declutter"] #lh-declutter-shell {\n  display: block; | [data-lh-app-shell="declutter"] #lh-declutter-shell {\n  display: none;
- * @mutate src/main.tsx | if (document.documentElement.getAttribute("data-lh-app-shell") !== "messages") document.getElementById("lh-messages-shell")?.remove(); |
- * @mutate src/main.tsx | if (document.documentElement.getAttribute("data-lh-app-shell") !== "declutter") document.getElementById("lh-declutter-shell")?.remove(); |
+ * @mutate src/main.tsx | for (const page of ["home", "jobs", "messages", "declutter"]) { | for (const page of ["home", "jobs", "x", "declutter"]) {
+ * @mutate src/main.tsx | for (const page of ["home", "jobs", "messages", "declutter"]) { | for (const page of ["home", "jobs", "messages", "x"]) {
  * @mutate index.html | if (page === "declutter" && name.indexOf("helpr_section_prefs:") === 0) return; |
  * @mutate index.html | if (page === "messages" \|\| page === "declutter") { | if (page === "declutter") {
  * @mutate src/components/sections/useSectionPrefs.ts | () => read(userId), () => read(userId)); | () => read(userId));
@@ -169,7 +169,8 @@ describe("a signed-in phone's /messages and /declutter paint their own route ske
     const drop = helper.match(/export function dropHomeShell\([^)]*\): void \{([^}]*)\}/)?.[1] ?? "";
     for (const { page, path } of PAGES) {
       const ID = `${page.toUpperCase()}_SHELL_ID`;
-      expect(main).toContain(`if (document.documentElement.getAttribute("data-lh-app-shell") !== "${page}") document.getElementById("lh-${page}-shell")?.remove();`);
+      expect(main).toContain('for (const page of ["home", "jobs", "messages", "declutter"]) {');
+      expect(main).toContain('if (document.documentElement.getAttribute("data-lh-app-shell") !== page) document.getElementById(`lh-${page}-shell`)?.remove();');
       expect(leaves).toContain(`if ((pathname.replace(/\\/+$/, "") || "/") !== "${path}") document.getElementById(${ID})?.remove();`);
       expect(helper).toContain(`export const ${ID} = "lh-${page}-shell";`);
       expect(drop, "dropHomeShell (every error card)").toContain(`doc.getElementById(${ID})?.remove();`);

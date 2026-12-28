@@ -1,10 +1,12 @@
 // @mutate vercel.json | "schedule": "*/10 * * * *" | "schedule": "0 9 * * *"
 // @mutate vercel.json | "maxDuration": 90 | "maxDuration": 15
-// @mutate api/uptime-heartbeat.ts |     const alerted = verdict.status === "down" && fromCron ? await alertDown(verdict.summary) : "no"; |     const alerted = "no";
+// @mutate api/uptime-heartbeat.ts |     const alerted = verdict.status === "down" ? await alertDown(verdict.summary) : "no"; |     const alerted = "no";
 // @mutate api/uptime-heartbeat.ts |       if (res.status !== 401) break; |       break;
-// @mutate api/uptime-heartbeat.ts |     if (secret && auth !== `Bearer ${secret}`) { |     if (false) {
+// @mutate api/uptime-heartbeat.ts |     if (secret ? auth !== `Bearer ${secret}` : !vercelCron) { |     if (false) {
+// @mutate api/uptime-heartbeat.ts |     if (secret ? auth !== `Bearer ${secret}` : !vercelCron) { |     if (!secret \|\| auth !== `Bearer ${secret}`) {
+// @mutate api/uptime-heartbeat.ts |       if (last && Date.now() - last.at < SAME_ANSWER_MS) { |       if (false) {
 // @mutate api/uptime-heartbeat.ts |       emptyIsWarning: EMPTY_IS_WARNING_BEFORE_LAUNCH, |       emptyIsWarning: false,
-import { describe, expect, it, beforeAll, afterAll, afterEach, vi } from "vitest";
+import { describe, expect, it, beforeAll, beforeEach, afterAll, afterEach, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -57,6 +59,11 @@ beforeAll(async () => {
     const r = url.includes("/rest/v1/") ? db : site;
     return new Response(r.body, { status: r.status, headers: { "content-type": "application/json" } });
   });
+});
+
+/** A fresh function instance for each test: one remembers its last answer while CRON_SECRET is missing (SEQ-14). */
+beforeEach(async () => {
+  vi.resetModules();
   // Runtime-built path: tsc (tsconfig.app.json covers src/) never pulls api/ in.
   const p = ["..", "..", "api", "uptime-heartbeat"].join("/");
   handler = (await import(/* @vite-ignore */ p)).default;
@@ -134,12 +141,43 @@ describe("Q936: the off-GitHub uptime heartbeat", () => {
     expect(res.alerted).toMatch(/^sent/);
   });
 
-  it("down, called by anyone else: the verdict, but no alert (the URL cannot spam the channel)", async () => {
+  it("SEQ-14: called by anyone else, refused before any probe runs, with or without the secret set", async () => {
     site = { status: 500, body: "boom" };
     db = { status: 200, body: '[{"id":"x"}]' };
-    const r = await call({ "user-agent": "curl/8" });
-    expect(r.json.status).toBe("down");
-    expect(alerts).toEqual([]);
+    const probes = vi.spyOn(globalThis, "fetch");
+    try {
+      expect((await call({ "user-agent": "curl/8" })).http).toBe(401);
+      expect((await call({ "user-agent": "curl/8", authorization: "Bearer " })).http).toBe(401);
+      process.env.CRON_SECRET = "cs";
+      expect((await call({ "user-agent": "vercel-cron/1.0" })).http).toBe(401);
+      expect(probes).not.toHaveBeenCalled();
+      expect(alerts).toEqual([]);
+    } finally {
+      probes.mockRestore();
+    }
+  });
+
+  it("SEQ-14: before the secret exists the watch still runs, and a copied user agent cannot start run after run", async () => {
+    site = { status: 200, body: "<html></html>" };
+    db = { status: 200, body: '[{"id":"x"}]' };
+    const probes = vi.spyOn(globalThis, "fetch");
+    const now = vi.spyOn(Date, "now");
+    try {
+      expect((await call()).json.status).toBe("up");
+      const first = probes.mock.calls.length;
+      expect(first).toBeGreaterThan(0);
+      const again = await call();
+      expect(again.json).toMatchObject({ status: "up", alerted: expect.stringMatching(/^no: repeated/) });
+      expect(probes.mock.calls.length).toBe(first);
+      // Vercel's next call, 10 minutes later, is a real run.
+      const later = performance.timeOrigin + performance.now() + 10 * 60_000;
+      now.mockReturnValue(later);
+      await call();
+      expect(probes.mock.calls.length).toBeGreaterThan(first);
+    } finally {
+      probes.mockRestore();
+      now.mockRestore();
+    }
   });
 
   it("with CRON_SECRET set, a call without it is refused", async () => {

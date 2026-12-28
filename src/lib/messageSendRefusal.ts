@@ -20,7 +20,7 @@ import { t } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enMessages";
 
-export type SendRefusalKind = "rate_limited" | "blocked" | "account_restricted" | "email_unconfirmed";
+export type SendRefusalKind = "rate_limited" | "blocked" | "account_restricted" | "email_unconfirmed" | "fake_special";
 
 export interface SendRefusal {
   kind: SendRefusalKind;
@@ -56,6 +56,13 @@ const RULES: { kind: SendRefusalKind; match: (msg: string) => boolean; retryable
     retryable: false,
     toastKey: "msg.refuse.email.toast",
   },
+  // public.refuse_fake_special_message (P0001, SEQ-04): text that starts like the app's own place or photo message.
+  {
+    kind: "fake_special",
+    match: (m) => /To share a place or a photo, use the buttons/i.test(m),
+    retryable: false,
+    toastKey: "msg.refuse.special.toast",
+  },
 ];
 
 /** The bubble's "Not sent" line for a classified refusal. Getters, so each read uses the language the member has on now. */
@@ -64,6 +71,7 @@ export const REFUSAL_BUBBLE_LABEL: Record<SendRefusalKind, string> = {
   get blocked() { return t("msg.refuse.blocked.bubble"); },
   get account_restricted() { return t("msg.refuse.restricted.bubble"); },
   get email_unconfirmed() { return t("msg.refuse.email.bubble"); },
+  get fake_special() { return t("msg.refuse.special.bubble"); },
 };
 
 export function classifySendRefusal(error: { code?: string; message?: string } | null | undefined): SendRefusal | null {

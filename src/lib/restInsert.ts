@@ -8,6 +8,7 @@
  * there. The request mirrors what postgrest-js `insert()` sends.
  */
 
+import { redactInviteToken } from "@/lib/redactInviteToken";
 import { sessionKnown, whenSessionKnown } from "@/lib/sessionKnown";
 
 /** fetch keepalive refuses bodies over 64 KiB; stay under it with margin. */
@@ -62,7 +63,10 @@ export async function postRows<T>(
   const cols = columns.map((c) => `"${c}"`).join(",");
   const url = `${supabaseUrl.replace(/\/$/, "")}/rest/v1/${table}?columns=${encodeURIComponent(cols)}`;
   const send = (bearer: string, asUser: boolean) => {
-    const body = JSON.stringify(rowsFor(asUser));
+    // SEQ-01: a tag, a property or a path in any row may hold a link's token (/rentals/invite/<token>). Our own tables are
+    // read by staff and exports, so no row keeps one, whoever wrote it. A match never spans a quote or a backslash, so
+    // the text stays JSON.
+    const body = redactInviteToken(JSON.stringify(rowsFor(asUser)));
     return fetch(url, {
       method: "POST",
       headers: {

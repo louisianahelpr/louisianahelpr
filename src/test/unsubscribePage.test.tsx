@@ -16,7 +16,7 @@
  */
 // @mutate src/lib/emailUnsubscribe.ts |   if (res.ok && body.status === want) return { ok: true, status: want }; |   if (res.ok) return { ok: true, status: want };
 // @mutate src/lib/emailUnsubscribe.ts |   if (!e \|\| !sig) return null; |   if (!e) return null;
-// @mutate src/pages/auth/Unsubscribe.tsx |     if (outcome.ok) setStage(outcome.status); |     setStage("unsubscribed");
+// @mutate src/pages/auth/Unsubscribe.tsx |       setStage(outcome.status); |       setStage("unsubscribed");
 // @mutate src/pages/auth/Unsubscribe.tsx |     if (window.location.search) window.history.replaceState( |     if (false) window.history.replaceState(
 // @mutate src/lib/emailUnsubscribe.ts | /functions/v1/email-unsubscribe`, { | /functions/v1/email-unsubscribe?${form.toString()}`, {
 // @mutate src/pages/auth/Unsubscribe.tsx | "This unsubscribe link isn’t working, but you can still stop emails below." | "This unsubscribe link isn’t working."

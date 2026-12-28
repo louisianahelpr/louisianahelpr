@@ -14,6 +14,7 @@ import {
   type UnsubscribeLink,
   type UnsubscribeOutcome,
 } from "@/lib/emailUnsubscribe";
+import { spendLinkSecret } from "@/lib/linkSecrets";
 import { useHeldLink } from "@/pages/auth/useHeldLink";
 import { StopAllEmailsForm } from "./unsubscribe/StopAllEmailsForm";
 
@@ -137,7 +138,10 @@ const UnsubscribeCard = ({ search }: { search: string }) => {
     setProblem(null);
     const outcome = await sendUnsubscribeChoice(import.meta.env.VITE_SUPABASE_URL ?? "", link, action);
     setBusy(false);
-    if (outcome.ok) setStage(outcome.status);
+    if (outcome.ok) {
+      setStage(outcome.status);
+      spendLinkSecret("unsub"); // the page keeps its own copy for Undo; a later visit starts clean
+    }
     else setProblem(wl(`fd.unsub.fail.${outcome.reason}`, FAILURE[outcome.reason]));
   };
 

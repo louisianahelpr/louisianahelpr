@@ -50,7 +50,7 @@ export function ShopDeliveryChoice({ idPrefix, offer, delivers, helprOffered, ho
     const [name, cost] = label.split(" · ");
     return (
       <Button type="button" variant={how === value ? "default" : "outline"}
-        className={`${how === value ? "btn-grad-primary " : ""}h-auto justify-between gap-3 whitespace-normal rounded-2xl px-4 py-2.5 text-left sm:justify-center sm:text-center`}
+        className={`${how === value ? "btn-grad-primary " : ""}h-auto justify-between gap-3 whitespace-normal px-4 py-2.5 text-left sm:justify-center sm:text-center`}
         aria-pressed={how === value} aria-label={label} onClick={() => onHow(value)}>
         <span>{name}</span>
         {cost ? <span className="shrink-0 font-normal">{cost}</span> : null}

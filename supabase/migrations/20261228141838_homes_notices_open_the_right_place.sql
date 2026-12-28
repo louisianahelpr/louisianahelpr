@@ -9,6 +9,7 @@
 --
 -- Only the link and those words change: who is told, when and by which channel stay as they were.
 -- MONEY: none. AUTHZ: none. REPLAY-SAFE: applied 3x; a replay finds its own text.
+-- The rows are the shape scripts/lib/functionRewrites.mjs reads, so every guard and the nightly drift check see the result.
 -- Proof: src/test/pglite/homesAudit1227.pglite.mjs (HOM-16). Guard: src/test/homesAudit1227/notices.test.ts.
 
 DO $migrate$
@@ -18,38 +19,39 @@ DECLARE
   v_def    text;
   v_new    text;
   v_any    boolean;
-  v_own    text := '''/rentals?tab=own&home='' || ';
-  v_rent   text := '''/rentals?tab=rent&home='' || ';
 BEGIN
   FOR r IN
     SELECT * FROM (VALUES
-      -- function, the notice's title in its text (one notice at a time), the side it goes to, the tenancy it is about
-      ('rentals_add_rent_payment', '''Rent payment to confirm''', 'own', 'p_tenancy_id::text'),
-      ('rentals_add_rent_payment', '''Rent received''', 'rent', 'p_tenancy_id::text'),
-      ('rentals_correct_rent_payment', '''Rent payment changed''', 'rent', 'v_p.tenancy_id::text'),
-      ('rentals_decide_rent_payment', '''Rent received''', 'rent', 'v_p.tenancy_id::text'),
-      ('rentals_deposit_address_shared_notice', '''Forwarding address shared''', 'rent', 'NEW.id::text'),
-      ('rentals_deposit_sweep', '''Deposit return is overdue''', 'own', 'v.tenancy_id::text'),
-      ('rentals_deposit_sweep', '''Forwarding address shared''', 'rent', 'v.tenancy_id::text'),
-      ('rentals_dispute_rent_payment', '''Rent payment disputed''', 'own', 'v_p.tenancy_id::text'),
-      ('rentals_end_tenancy', 'v_t.tenant_id, ''Tenancy ended''', 'rent', 'v_t.id::text'),
-      ('rentals_end_tenancy', 'v_t.landlord_id, ''Tenancy ended''', 'own', 'v_t.id::text'),
-      ('rentals_lease_request_changes', '''Lease changes asked''', 'own', 'v_l.tenancy_id::text'),
-      ('rentals_lease_send', '''Lease ready to sign''', 'rent', 'v_t.id::text'),
-      ('rentals_lease_sign', 'v_t.landlord_id, ''Lease signed''', 'own', 'v_t.id::text'),
-      ('rentals_lease_sign', 'v_t.tenant_id, ''Lease signed''', 'rent', 'v_t.id::text'),
-      ('rentals_lease_withdraw', '''Lease taken back''', 'rent', 'v_l.tenancy_id::text'),
-      ('rentals_rent_sweep', '''Late fee added''', 'rent', 'v_plan.tenancy_id::text'),
-      ('rentals_rent_sweep', '''Rent reminder''', 'rent', 'v_plan.tenancy_id::text'),
-      ('rentals_set_deposit', '''Deposit recorded''', 'rent', 'p_tenancy_id::text'),
-      ('rentals_set_rent_plan', '''Rent schedule set''', 'rent', 'p_tenancy_id::text'),
-      ('rentals_settle_deposit', '''Deposit statement''', 'rent', 'p_tenancy_id::text'),
+      -- One notice a row: from its title to its own '/rentals', never past the next rentals_notify. Then its side and home.
+      (10, 'rentals_add_rent_payment', $p$('Rent payment to confirm'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=own&home=' || p_tenancy_id::text$q$, ''),
+      (20, 'rentals_add_rent_payment', $p$('Rent received'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=rent&home=' || p_tenancy_id::text$q$, ''),
+      (30, 'rentals_correct_rent_payment', $p$('Rent payment changed'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=rent&home=' || v_p.tenancy_id::text$q$, ''),
+      (40, 'rentals_decide_rent_payment', $p$('Rent received'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=rent&home=' || v_p.tenancy_id::text$q$, ''),
+      (50, 'rentals_deposit_address_shared_notice', $p$('Forwarding address shared'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=rent&home=' || NEW.id::text$q$, ''),
+      (60, 'rentals_deposit_sweep', $p$('Deposit return is overdue'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=own&home=' || v.tenancy_id::text$q$, ''),
+      (70, 'rentals_deposit_sweep', $p$('Forwarding address shared'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=rent&home=' || v.tenancy_id::text$q$, ''),
+      (80, 'rentals_dispute_rent_payment', $p$('Rent payment disputed'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=own&home=' || v_p.tenancy_id::text$q$, ''),
+      (90, 'rentals_end_tenancy', $p$(v_t\.tenant_id, 'Tenancy ended'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=rent&home=' || v_t.id::text$q$, ''),
+      (100, 'rentals_end_tenancy', $p$(v_t\.landlord_id, 'Tenancy ended'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=own&home=' || v_t.id::text$q$, ''),
+      (110, 'rentals_lease_request_changes', $p$('Lease changes asked'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=own&home=' || v_l.tenancy_id::text$q$, ''),
+      (120, 'rentals_lease_send', $p$('Lease ready to sign'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=rent&home=' || v_t.id::text$q$, ''),
+      (130, 'rentals_lease_sign', $p$(v_t\.landlord_id, 'Lease signed'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=own&home=' || v_t.id::text$q$, ''),
+      (140, 'rentals_lease_sign', $p$(v_t\.tenant_id, 'Lease signed'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=rent&home=' || v_t.id::text$q$, ''),
+      (150, 'rentals_lease_withdraw', $p$('Lease taken back'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=rent&home=' || v_l.tenancy_id::text$q$, ''),
+      (160, 'rentals_rent_sweep', $p$('Late fee added'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=rent&home=' || v_plan.tenancy_id::text$q$, ''),
+      (170, 'rentals_rent_sweep', $p$('Rent reminder'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=rent&home=' || v_plan.tenancy_id::text$q$, ''),
+      (180, 'rentals_set_deposit', $p$('Deposit recorded'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=rent&home=' || p_tenancy_id::text$q$, ''),
+      (190, 'rentals_set_rent_plan', $p$('Rent schedule set'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=rent&home=' || p_tenancy_id::text$q$, ''),
+      (200, 'rentals_settle_deposit', $p$('Deposit statement'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=rent&home=' || p_tenancy_id::text$q$, ''),
       -- About a property or an ID: the landlord's side, no one home.
-      ('rentals_admin_lift_takedown', '''Listing back''', 'own', NULL),
-      ('rentals_admin_remove_listing', '''Listing removed''', 'own', NULL),
-      ('rentals_admin_review_landlord_id', '''ID approved''', 'own', NULL),
-      ('rentals_admin_review_property', '''Property approved''', 'own', NULL)
-    ) AS t(fn, title, side, tenancy)
+      (210, 'rentals_admin_lift_takedown', $p$('Listing back'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=own'$q$, ''),
+      (220, 'rentals_admin_remove_listing', $p$('Listing removed'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=own'$q$, ''),
+      (230, 'rentals_admin_review_landlord_id', $p$('ID approved'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=own'$q$, ''),
+      (240, 'rentals_admin_review_property', $p$('Property approved'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=own'$q$, ''),
+      -- The words.
+      (250, 'rentals_dispute_rent_payment', $p$ Talk it through in Messages; you can record or correct it under Homes -> Owning\.$p$, $q$ Message your tenant from the home''s card, or record or correct the payment there.$q$, '')
+    ) AS t(ord, fn, pat, rep, flags)
+    ORDER BY ord
   LOOP
     v_any := false;
     FOR v_oid IN
@@ -58,20 +60,13 @@ BEGIN
     LOOP
       v_any := true;
       v_def := pg_get_functiondef(v_oid);
-      IF position(r.title in v_def) = 0 THEN
-        RAISE EXCEPTION 'homes notices: % has no notice %', r.fn, r.title;
+      v_new := regexp_replace(v_def, r.pat, r.rep, r.flags);
+      IF v_new IS DISTINCT FROM v_def THEN
+        EXECUTE v_new;
+      ELSIF NOT (position(r.rep in v_def) > 0 OR v_def ~ replace(r.pat, '''/rentals''', '''/rentals\?tab=')) THEN
+        -- Not already in (a replay) either: the function moved, and a silent skip would ship half.
+        RAISE EXCEPTION 'homes notices %: no link or words to change in %', r.ord, r.fn;
       END IF;
-      -- The first '/rentals' after this notice's title is that notice's own link.
-      v_new := left(v_def, position(r.title in v_def) - 1)
-        || regexp_replace(substr(v_def, position(r.title in v_def)), '''/rentals''',
-             CASE WHEN r.tenancy IS NULL THEN '''/rentals?tab=own'''
-                  WHEN r.side = 'own' THEN v_own || r.tenancy ELSE v_rent || r.tenancy END);
-      -- Already in (a replay): this notice's link has its side.
-      CONTINUE WHEN substr(v_def, position(r.title in v_def)) ~ '^((?!rentals_notify).)*''/rentals\?tab=';
-      IF v_new = v_def THEN
-        RAISE EXCEPTION 'homes notices: no link to change in % %', r.fn, r.title;
-      END IF;
-      EXECUTE v_new;
     END LOOP;
     IF NOT v_any THEN
       RAISE WARNING 'homes notices: public.% does not exist, skipped', r.fn;
@@ -79,24 +74,3 @@ BEGIN
   END LOOP;
 END
 $migrate$;
-
--- The words.
-DO $words$
-DECLARE
-  v_def text;
-  v_old text := ' Talk it through in Messages; you can record or correct it under Homes -> Owning.';
-  v_new text := ' Message your tenant from the home''''s card, or record or correct the payment there.';
-BEGIN
-  IF to_regprocedure('public.rentals_dispute_rent_payment(uuid, text)') IS NULL THEN
-    RETURN;
-  END IF;
-  v_def := pg_get_functiondef('public.rentals_dispute_rent_payment(uuid, text)'::regprocedure);
-  IF position(v_new in v_def) > 0 THEN
-    RETURN;
-  END IF;
-  IF position(v_old in v_def) = 0 THEN
-    RAISE EXCEPTION 'homes notices: the words to change are not in rentals_dispute_rent_payment';
-  END IF;
-  EXECUTE replace(v_def, v_old, v_new);
-END
-$words$;

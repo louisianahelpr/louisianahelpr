@@ -144,6 +144,8 @@ describe("client and edge: every block-filtered messages reader exempts Team row
     expect(inventory.map((s) => s.path).sort()).toEqual([
       "src/components/mobileNav/useNavUnreadCount.ts",
       "src/pages/messages/messagesData/loadConversations.ts",
+      // MNO-05 (12-28): reads blocks only to drop a chat whose one message was never sent, and leaves the Team chat alone.
+      "src/pages/messages/useMessagesData.ts",
       "supabase/functions/send-push-notification/index.ts",
     ]);
   });

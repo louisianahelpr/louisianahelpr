@@ -12,13 +12,15 @@
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { readdirSync } from "./helpers/trackedFiles";
+import { readdirSync, trackedFiles } from "./helpers/trackedFiles";
 import { join } from "node:path";
 import { blankComments } from "@/test/helpers/blankNonCode";
 import { en } from "@/lib/i18n/en";
 import { es } from "@/lib/i18n/es";
 
 const I18N = "src/lib/i18n";
+/** The Homes words that live in tables (rent, lease, error copy): built from them, for types and tests only (last test here). */
+const NEVER_SHIPPED = join(I18N, "enHomesTables.ts");
 const dictionaryFiles = readdirSync(I18N)
   .filter((n) => /^(en|es)[A-Z]\w*\.ts$/.test(n) && n !== "enRegistry.ts")
   .map((n) => join(I18N, n));
@@ -34,7 +36,7 @@ describe("design audit r2 #1: no English or Spanish string renders 'undefined'",
   it("dictionaries are plain literals: no imports but the registry, no ${...} template interpolation", () => {
     expect(dictionaryFiles.length).toBeGreaterThan(50);
     const bad: string[] = [];
-    for (const f of dictionaryFiles) {
+    for (const f of dictionaryFiles.filter((d) => d !== NEVER_SHIPPED)) {
       const src = blankComments(readFileSync(f, "utf8"));
       // a type-only import is erased at build time, so it cannot leave a value unset
       const imports = [...src.matchAll(/^import(?!\s+type\b)[^;]*from\s+["']([^"']+)["']/gm)].map((m) => m[1]);
@@ -44,6 +46,17 @@ describe("design audit r2 #1: no English or Spanish string renders 'undefined'",
       if (/`[^`]*\$\{[^}]*\}[^`]*`/.test(src)) bad.push(`${f}: template interpolation`);
     }
     expect(bad).toEqual([]);
+  });
+
+  it("the one dictionary built from tables is in no page: only en.ts reads it, and the app reads en.ts only as a type", () => {
+    const shipped = trackedFiles("src").filter((f) => /\.tsx?$/.test(f) && !/\.(test|spec)\.tsx?$/.test(f) && !f.startsWith("src/test/"));
+    expect(shipped.length).toBeGreaterThan(1500);
+    const readers = (...what: RegExp[]) => shipped.filter((f) => what.some((re) => re.test(blankComments(readFileSync(f, "utf8")))));
+    expect(readers(/["'][^"']*\/enHomesTables["']/)).toEqual([join(I18N, "en.ts")]);
+    expect(readers(
+      /^import(?!\s+type\b)[^;]*from\s+["'](?:@\/lib\/i18n|\.|\.\.\/i18n)\/en["']/m,
+      /\bimport\(\s*["'][^"']*\/i18n\/en["']/,
+    )).toEqual([]);
   });
 });
 

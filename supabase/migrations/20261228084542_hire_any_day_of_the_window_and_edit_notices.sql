@@ -91,7 +91,8 @@ CREATE OR REPLACE FUNCTION public.offer_day_still_right(p_job_id uuid, p_helper 
  SECURITY DEFINER
  SET search_path TO 'public'
 AS $fn$
-  SELECT COALESCE((
+  -- No Helpr or no day named is never a yes (Q140): a null day was "still right" on any one-day job.
+  SELECT p_helper IS NOT NULL AND p_day IS NOT NULL AND COALESCE((
     SELECT j.date_window_end IS NULL
         OR p_day = public.window_booked_day(j.date_needed, j.date_window_end, j.start_time, p_helper, j.estimated_hours)
         OR (p_day BETWEEN j.date_needed AND j.date_window_end

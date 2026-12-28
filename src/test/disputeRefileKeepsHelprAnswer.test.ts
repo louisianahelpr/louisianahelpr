@@ -48,8 +48,9 @@ describe("Q1262: a re-file keeps the Helpr's answer and starts its own evidence"
   });
 
   it("(1) no party can write disputes.helper_response; only open_dispute_as's flagged NULL -> answer write passes", () => {
+    // 20261228191408: a flag nobody raised reads NULL, and `= '1'` let the opener through; IS NOT DISTINCT FROM never answers NULL.
     expect(wl).toMatch(
-      /OR \(NEW\.helper_response IS DISTINCT FROM OLD\.helper_response AND NOT \(current_setting\('app\.dispute_archive_rpc', true\) = '1' AND OLD\.helper_response IS NULL\)\) THEN RAISE EXCEPTION 'only the evidence on a dispute may be changed'/,
+      /OR \(NEW\.helper_response IS DISTINCT FROM OLD\.helper_response AND NOT \(current_setting\('app\.dispute_archive_rpc', true\) IS NOT DISTINCT FROM '1' AND OLD\.helper_response IS NULL\)\) THEN RAISE EXCEPTION 'only the evidence on a dispute may be changed'/,
     );
   });
 

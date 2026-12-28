@@ -341,6 +341,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   quote_request_announceable_to: "hides", // JOBS-17 (20261226064903): a test request is announced to nobody, a test account hears of none
   notify_helpr_of_booking_clash: "alerts",
   notify_ops_dispute_filed: "alerts",
+  notify_ops_dispute_answer_safety: "alerts", // JWO-23 (20261228154153): a danger in an answer on a test job texts nobody
   notify_reporter_report_outcome: "alerts", // A3-113 (20261102015348): a test reporter (is_seed / test subject) is never sent the outcome notice
   sweep_declutter_free_asks: "alerts", // A3-57 (20261102011547): a test (is_seed) item's free asks close without a notice
   notify_saved_searches_on_new_job: "hides",

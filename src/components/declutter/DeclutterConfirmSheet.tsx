@@ -71,10 +71,11 @@ export function ConfirmSheet({
         data-confirm-sheet={testId ?? ""}
       >
         <SheetHero title={title} />
-        <p className={plain ? "mt-2 text-ds-14 text-foreground" : "mt-2 rounded-xl px-3 py-2 text-ds-14 text-foreground"}
+        {/* A div: a chat's Block names each waiting sale under the words (TalkSafety), and a list can't sit in a paragraph. */}
+        <div className={plain ? "mt-2 text-ds-14 text-foreground" : "mt-2 rounded-xl px-3 py-2 text-ds-14 text-foreground"}
           style={plain ? undefined : { background: "hsl(var(--burnt-sienna) / 0.08)" }} data-sheet-note={plain ? "plain" : ""}>
           {children}
-        </p>
+        </div>
         <SheetFooter className={pair ? `mt-4 ${PAIR_FOOTER}` : "mt-4"} data-sheet-pair={pair ? "" : undefined}>
           <SheetSecondaryAction onClick={onClose} disabled={pending}>{cancelLabel ?? t("core.notNow")}</SheetSecondaryAction>
           {destructive

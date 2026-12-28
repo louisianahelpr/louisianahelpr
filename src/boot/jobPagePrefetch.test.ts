@@ -83,7 +83,9 @@ describe("a cold job page's read starts from the entry (SPQ-03)", () => {
     expect(re.test(`/jobs/${JOB}`)).toBe(true);
     expect(re.test("/jobs/settings")).toBe(false);
     expect(code("src/boot/signedInPrefetch.ts")).toContain("startJobPagePrefetch(pathname);");
-    const importers = walkSource([resolve(ROOT, "src")])
+    const all = walkSource([resolve(ROOT, "src")]);
+    expect(all.length).toBeGreaterThan(500); // the walk reached the app
+    const importers = all
       .filter((f: string) => !/\.test\.tsx?$/.test(f))
       .filter((f: string) => /from ["'][^"']*jobPagePrefetch["']/.test(readFileSync(f, "utf8")))
       .map((f: string) => f.replace(ROOT + "/", ""));
@@ -110,6 +112,8 @@ describe("a cold job page's read starts from the entry (SPQ-03)", () => {
     const first = await fetchJobPage(JOB, UID);
     expect(first).toMatchObject({ party: true, job: { title: "early", budget: 50 } });
     expect(db.tables).toEqual([]);
+    // and the page itself hands over who is reading: without it the early answer is never taken.
+    expect(code("src/pages/jobs/jobPage/useJobPage.ts")).toContain("queryFn: () => fetchJobPage(id!, userId),");
     expect((await fetchJobPage(JOB, UID))?.job.title).toBe("from the server");
     expect(db.tables).toEqual(["jobs", "open_jobs_browse"]);
   });

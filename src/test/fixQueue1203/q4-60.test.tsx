@@ -208,6 +208,8 @@ describe("Q4-60 server: migration 20261209212000 (PGlite proof q460CancelTrackin
     const del = b.indexOf("DELETE FROM public.notifications o WHERE o.user_id = r.user_id AND o.id <> v_new");
     expect(ins).toBeGreaterThan(0);
     expect(del).toBeGreaterThan(ins);
-    expect(b).toContain("AND o.title IS NOT DISTINCT FROM v_text.title AND o.message IS NOT DISTINCT FROM v_text.message");
+    expect(b).toContain("AND o.title IS NOT DISTINCT FROM v_text.title AND o.message IN (v_text.message, v_text.message || ' Tap Got it on the job to stop these reminders.')");
+    // MNO-09 (20261228084053): the repeat says how to stop it, so the older row is matched with and without that sentence.
+    expect(b).toContain("VALUES (r.user_id, v_text.title, v_text.message || ' Tap Got it on the job to stop these reminders.', 'warning', v_link)");
   });
 });

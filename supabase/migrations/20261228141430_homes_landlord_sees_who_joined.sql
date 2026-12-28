@@ -215,46 +215,38 @@ REVOKE ALL ON FUNCTION public.rentals_end_tenancy_on_tenant_delete() FROM PUBLIC
 
 -- HOM-31: an invite link is letters only. With digits in it, about 7 links in 100 read as a phone number and the chat
 -- refused them. The same 244 random bits: each digit is written as a letter from g to p.
-DO $token$
-DECLARE
-  v_def text;
-  v_old text := 'v_token := replace(gen_random_uuid()::text, ''-'', '''') || replace(gen_random_uuid()::text, ''-'', '''');';
-  v_new text := 'v_token := translate(replace(gen_random_uuid()::text, ''-'', '''') || replace(gen_random_uuid()::text, ''-'', ''''), ''0123456789'', ''ghijklmnop'');';
-BEGIN
-  IF to_regprocedure('public.rentals_invite_tenant(uuid)') IS NULL THEN
-    RAISE WARNING 'homes invites: rentals_invite_tenant does not exist, skipped';
-    RETURN;
-  END IF;
-  v_def := pg_get_functiondef('public.rentals_invite_tenant(uuid)'::regprocedure);
-  IF position(v_new in v_def) > 0 THEN
-    RETURN;
-  END IF;
-  IF position(v_old in v_def) = 0 THEN
-    RAISE EXCEPTION 'homes invites: the text to change is not in public.rentals_invite_tenant';
-  END IF;
-  EXECUTE replace(v_def, v_old, v_new);
-END
-$token$;
-
--- rentals_end_tenancy: someone who only asked to join can take it back, which closes the link.
+-- And rentals_end_tenancy: someone who only asked to join can take it back, which closes the link.
+-- The rows are the shape scripts/lib/functionRewrites.mjs reads, so every guard and the nightly drift check see the result.
 DO $migrate$
 DECLARE
+  r     record;
   v_def text;
-  v_new text;
 BEGIN
-  IF to_regprocedure('public.rentals_end_tenancy(uuid)') IS NULL THEN
-    RAISE WARNING 'homes joiners: rentals_end_tenancy does not exist, skipped';
-    RETURN;
-  END IF;
-  v_def := pg_get_functiondef('public.rentals_end_tenancy(uuid)'::regprocedure);
-  IF position('IN (''invited'', ''joining'', ''active'')' in v_def) > 0 THEN
-    RETURN;
-  END IF;
-  v_new := replace(v_def, 'CASE WHEN status = ''invited'' THEN ''revoked''', 'CASE WHEN status IN (''invited'', ''joining'') THEN ''revoked''');
-  v_new := replace(v_new, 'status IN (''invited'', ''active'')', 'status IN (''invited'', ''joining'', ''active'')');
-  IF v_new = v_def OR position('IN (''invited'', ''joining'', ''active'')' in v_new) = 0 THEN
-    RAISE EXCEPTION 'homes joiners: the text to change is not in public.rentals_end_tenancy';
-  END IF;
-  EXECUTE v_new;
+  FOR r IN
+    SELECT * FROM (VALUES
+      (10, 'public.rentals_invite_tenant(uuid)',
+$p$v_token := replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', '');$p$,
+$q$v_token := translate(replace(gen_random_uuid()::text, '-', '') || replace(gen_random_uuid()::text, '-', ''), '0123456789', 'ghijklmnop');$q$),
+      (20, 'public.rentals_end_tenancy(uuid)',
+$p$CASE WHEN status = 'invited' THEN 'revoked'$p$,
+$q$CASE WHEN status IN ('invited', 'joining') THEN 'revoked'$q$),
+      (30, 'public.rentals_end_tenancy(uuid)',
+$p$status IN ('invited', 'active')$p$,
+$q$status IN ('invited', 'joining', 'active')$q$)
+    ) AS t(ord, fn, old_text, new_text)
+    ORDER BY ord
+  LOOP
+    IF to_regprocedure(r.fn) IS NULL THEN
+      RAISE WARNING 'homes joiners %: % does not exist, skipped', r.ord, r.fn;
+      CONTINUE;
+    END IF;
+    v_def := pg_get_functiondef(to_regprocedure(r.fn));
+    -- Already in (a replay): nothing is written twice.
+    CONTINUE WHEN position(r.new_text in v_def) > 0;
+    IF position(r.old_text in v_def) = 0 THEN
+      RAISE EXCEPTION 'homes joiners %: the text to change is not in %', r.ord, r.fn;
+    END IF;
+    EXECUTE replace(v_def, r.old_text, r.new_text);
+  END LOOP;
 END
 $migrate$;

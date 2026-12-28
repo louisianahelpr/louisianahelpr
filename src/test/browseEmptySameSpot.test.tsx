@@ -38,7 +38,7 @@ describe("Browse empty states share one spot", () => {
     expect(src).not.toMatch(/<EmptyState\s+variant="bare"/);
   });
   it("Homes' list fills its column, so the shared layer has room to centre in (it sat near the top)", () => {
-    expect(read("src/components/rentals/listings/RentBrowse.tsx")).toMatch(/aria-label=\{kind\.key === "rent" \? "Homes for rent" : "Homes for sale"\} className="flex min-h-0 flex-1 flex-col gap-4"/);
+    expect(read("src/components/rentals/listings/RentBrowse.tsx")).toMatch(/aria-label=\{t\(buy \? "hm\.br\.forSale" : "hm\.br\.forRent"\)\} className="flex min-h-0 flex-1 flex-col gap-4"/);
   });
   it("centres above the bottom nav, measured from the nav, and on the whole screen when it is hidden", () => {
     expect(browseEmptyScreenMid(800, { top: 700, height: 100 })).toBe(350);

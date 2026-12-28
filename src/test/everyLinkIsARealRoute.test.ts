@@ -152,6 +152,10 @@ function misses(text: string, found: Set<string>, where: string): string[] {
   return out;
 }
 
+/** SQL's '/a/' || l.id::text || '/edit' as one address, '/a/x/edit': the pieces alone are not addresses. A LIKE pattern ('/%') is left as it is. */
+const wholePaths = (sql: string): string =>
+  sql.replace(/'(\/[^'\s]*\/)'\s*\|\|\s*[A-Za-z_][\w.]*(?:::\w+)?\s*\|\|\s*'\/([\w\-.:/]+(?:[?#&][^'\s]*)?)'/g, "'$1x/$2'");
+
 function sourceFiles(): string[] {
   return walkSource(["src", "supabase/functions", "api"].map((r) => join(REPO, r)))
     .map((abs) => relative(REPO, abs))
@@ -221,9 +225,15 @@ describe("every in-app address opens a real page", () => {
     const dropped = droppedAfterDef();
     for (const [fn, def] of effectiveDefs(join(REPO, "supabase", "migrations"))) {
       if (dropped(fn, def.file)) continue;
-      bad.push(...misses(blankSqlComments(def.stmt), found, `${fn} (${def.file})`));
+      bad.push(...misses(wholePaths(blankSqlComments(def.stmt)), found, `${fn} (${def.file})`));
     }
     expect(bad).toEqual([]);
+  });
+
+  it("a path with an id in the middle is read whole, not as its last piece", () => {
+    const read = (end: string) => misses(wholePaths(`link := '/rentals/listings/' || l.id::text || '${end}';`), new Set(), "x");
+    expect(read("/edit")).toEqual([]);
+    expect(read("/gone")).toEqual(["x :: /rentals/listings/x/gone"]);
   });
 
   it("App.tsx serves no redirect-only route", () => {

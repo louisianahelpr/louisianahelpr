@@ -9,10 +9,10 @@ import { Link } from "react-router-dom";
 import { Ban, MoreHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { BlockBuyerWaitingSales, BlockSellerWaitingNotice, useBlockWaitingSales } from "./BlockWaitingSales";
+import { ConfirmSheet } from "./DeclutterConfirmSheet";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { blockTalkWriter } from "@/lib/declutter/talkSafety";
 import { t as tr } from "@/lib/i18n/language";
@@ -42,25 +42,26 @@ export function useTalkSafety(onBlocked: () => void, { delivery = false, otherId
             alsoBlock={{ name: tr("cp.ts.thisPerson"), onBlock: () => setBlocking(reporting) }} />
         </Suspense>
       )}
-      <BrandConfirmDialog
+      <ConfirmSheet
         open={!!blocking}
-        onOpenChange={(o) => { if (!o && !block.isPending) setBlocking(null); }}
         title={tr("cp.ts.blockTitle")}
-        // The notice below already names the sale and the strike when it knows them.
-        description={`${tr(delivery ? "cp.ts.blockBodyDelivery" : "cp.ts.blockBody")}${waiting.some((r) => r.my_side === "seller") ? "" : ` ${tr("cp.ts.blockUnpaid")}`}`}
-        primaryLabel={block.isPending ? tr("cp.ts.blocking") : tr("cp.ts.blockYes")}
-        primaryTone="sienna"
-        primaryDisabled={block.isPending}
-        onPrimary={(e) => { e.preventDefault(); if (blocking) block.mutate(blocking); }}
-        secondaryLabel={tr("cp.ts.cancel")}
+        confirmLabel={block.isPending ? tr("cp.ts.blocking") : tr("cp.ts.blockYes")}
+        cancelLabel={tr("cp.ts.cancel")}
+        destructive
+        pending={block.isPending}
+        onConfirm={() => { if (blocking) block.mutate(blocking); }}
+        onClose={() => setBlocking(null)}
+        testId="talk-block"
       >
+        {/* The notice below already names the sale and the strike when it knows them. */}
+        {`${tr(delivery ? "cp.ts.blockBodyDelivery" : "cp.ts.blockBody")}${waiting.some((r) => r.my_side === "seller") ? "" : ` ${tr("cp.ts.blockUnpaid")}`}`}
         {waiting.length > 0 && (
-          <>
+          <div className="mt-3">
             <BlockSellerWaitingNotice rows={waiting} otherName={tr("cp.ts.thisPerson")} />
             {waiting.some((r) => r.my_side !== "seller") && <ul className="mb-3 list-disc pl-5 text-ds-14 text-foreground"><BlockBuyerWaitingSales rows={waiting} /></ul>}
-          </>
+          </div>
         )}
-      </BrandConfirmDialog>
+      </ConfirmSheet>
     </>
   );
   return { report: setReporting, block: setBlocking, blocked, dialogs };

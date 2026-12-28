@@ -20,6 +20,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
+import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 
 const TALK = "22222222-2222-4222-8222-222222222222";
 const talkMocks = vi.hoisted(() => ({ fetchHomeTalk: vi.fn(), markHomeTalkRead: vi.fn(), fetchMyHomeTalks: vi.fn() }));
@@ -40,7 +41,9 @@ import { ReportedCopy } from "@/components/admin/adminReports/ReportedCopy";
 
 const ROOT = resolve(__dirname, "../..");
 const src = (f: string) => blankComments(readFileSync(resolve(ROOT, f), "utf8")).replace(/\s+/g, " ");
-const TALK_SQL = blankSqlComments(readFileSync(resolve(ROOT, "supabase/migrations/20261106182837_homes_talk.sql"), "utf8"));
+/** Every Homes chat function as the migrations leave it, a tenancy's chat (20261228141836) included. */
+const TALK_FNS = [...effectiveDefs(resolve(ROOT, "supabase/migrations"))].filter(([name]) => /^(?:rentals_\w*talk|home_talk_|reject_contact_leak_in_home_talk$)/.test(name));
+const TALK_SQL = TALK_FNS.map(([, def]) => blankSqlComments(def.stmt)).join("\n");
 
 const view = (kind: "rent" | "sale") => ({
   talk_id: TALK, listing_id: "l1", listing_headline: "Two-bed shotgun near the park", listing_kind: kind,
@@ -69,7 +72,8 @@ describe("Homes messages, client (Q2209)", () => {
     talkMocks.markHomeTalkRead.mockResolvedValue(undefined);
   });
 
-  it("every code the talk migration raises has words, and every line is a code it raises (exact)", () => {
+  it("every code the chat functions raise has words, and every line is a code they raise (exact)", () => {
+    expect(TALK_FNS.map(([name]) => name)).toEqual(expect.arrayContaining(["rentals_open_talk", "rentals_open_home_talk", "rentals_talk_view", "rentals_send_talk_message", "rentals_my_talks", "rentals_mark_talk_read"]));
     const codes = new Set([...TALK_SQL.matchAll(/RAISE\s+EXCEPTION\s+'([a-z_0-9]+)'/g)].map((m) => m[1]));
     expect(codes.size).toBeGreaterThan(6);
     expect([...codes].filter((c) => !(c in HOME_TALK_ERROR_COPY) && !(c in RENTALS_ERROR_COPY)).sort()).toEqual([]);

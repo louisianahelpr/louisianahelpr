@@ -261,7 +261,7 @@ describe("Q1-12", () => {
     expect(screen.queryByText("This listing isn't available.")).toBeNull();
     expect(screen.getByText("Pick a home first")).toBeTruthy();
     expect(screen.getByText("List a home for rent")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Back to Homes" }).getAttribute("href")).toBe("/rentals");
+    expect(screen.getByRole("link", { name: "Back to Homes" }).getAttribute("href")).toBe("/rentals?tab=own"); // Homes audit 12-27: straight to their homes
     // Review 12-05: the on-screen button label is quoted, so a reader can tell where it starts, in both languages.
     expect(screen.getByText('Every listing starts from one of your homes. Go to Homes and tap "List this unit for rent".')).toBeTruthy();
     expect((es as Record<string, string>)["rent.pickHomeBody"]).toBe('Cada anuncio empieza con una de sus casas. Vaya a Casas y toque "List this unit for rent".');

@@ -13,6 +13,8 @@ import { hideShopSentence, readHideOutcome, shopHiddenToast } from "@/lib/shops/
 
 const fetchMyCustomRequests = vi.fn();
 vi.mock("@/lib/shops/customRequests", () => ({ fetchMyCustomRequests: () => fetchMyCustomRequests() }));
+// The shop side also reads whether the shop is paused (SMA-13).
+vi.mock("@/lib/shops/api", async (orig) => ({ ...(await orig<typeof import("@/lib/shops/api")>()), fetchShop: () => Promise.resolve({ paused: false }) }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn() }) }));
 
 import ShopCustomRequestsList from "@/components/shops/ShopCustomRequestsList";

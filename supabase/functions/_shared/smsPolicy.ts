@@ -151,7 +151,11 @@ export function ownerSupportText(appUrl: string, teamThreadUserId?: unknown): st
 export function ownerAlertText(appUrl: string, kind: unknown): string | null {
   const [words, view] = kind === "report" ? ["A member sent a report", "?view=reports"]
     : kind === "safety" ? ["A member reported a safety problem", "?view=reports"]
-    : kind === "dispute" ? ["New job dispute", "?view=disputes"]
+    // The same danger, said in a job dispute: the case is on the Disputes page, not under Reports.
+    : kind === "safety_dispute" ? ["A member reported a safety problem", "?view=disputes"]
+    // Or in the note about a return that didn't happen: that case is under Stuck jobs.
+    : kind === "safety_stalled" ? ["A member reported a safety problem", "?view=stalled"]
+    : kind === "dispute" ?["New job dispute", "?view=disputes"]
     // The ordinary reports that came in between 9 PM and 8 AM, in one text at 8 AM (owner_texts_flush).
     : kind === "overnight" ? ["New reports came in overnight", "?view=reports"] : [null, null];
   return words ? `Helpr: ${words}. Look here: ${appUrl.replace(/\/+$/, "")}/admin${view}` : null;

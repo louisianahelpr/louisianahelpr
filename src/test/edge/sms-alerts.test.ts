@@ -111,6 +111,9 @@ describe("send-sms-notification", () => {
     it.each([
       ["report", "Helpr: A member sent a report. Look here: https://www.louisianahelpr.com/admin?view=reports"],
       ["safety", "Helpr: A member reported a safety problem. Look here: https://www.louisianahelpr.com/admin?view=reports"],
+      // JWO-23: a danger said in a job dispute opens Disputes, where the case is.
+      ["safety_dispute", "Helpr: A member reported a safety problem. Look here: https://www.louisianahelpr.com/admin?view=disputes"],
+      ["safety_stalled", "Helpr: A member reported a safety problem. Look here: https://www.louisianahelpr.com/admin?view=stalled"],
       ["dispute", "Helpr: New job dispute. Look here: https://www.louisianahelpr.com/admin?view=disputes"],
       ["anything typed", "New Helpr support message https://www.louisianahelpr.com/admin?view=support"],
     ])("owner_alert %s sends its own fixed words", async (kind, words) => {

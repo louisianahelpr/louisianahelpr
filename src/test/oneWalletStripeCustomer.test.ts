@@ -221,13 +221,20 @@ describe("one wallet: no screen promises a saved card is never charged automatic
     expect(at).toBeGreaterThan(0);
     const block = src.slice(Math.max(0, at - 1500), at + 300);
     // Audit 12-1 High #4: the two lines are postJob.m.* keys (Spanish twins in es.ts); read their English.
-    const recurring = block.match(/isRecurring\s*\?\s*tr\("([^"]+)"\)\s*:\s*tr\("([^"]+)"\)/);
+    // JPO (12-28): a repeating job has two lines, by whether its visits are charged on their own or paid by hand.
+    const recurring = block.match(/isRecurring\s*\?\s*tr\(seriesVisitPaidByHand\(visitTotal\) \? "([^"]+)" : "([^"]+)"\)\s*:\s*tr\("([^"]+)"\)/);
     expect(recurring, "the switch's line must branch on isRecurring").not.toBeNull();
-    const dict = readFileSync(join(REPO, "src/lib/i18n/enPostJob.ts"), "utf8");
+    const dict = ["enPostJob.ts", "enPostJobMore.ts"].map((f) => readFileSync(join(REPO, "src/lib/i18n", f), "utf8")).join("\n");
     const english = (key: string) => dict.match(new RegExp(`"${key.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}": "((?:[^"\\\\]|\\\\.)*)"`))?.[1] ?? "";
-    const [repeating, once] = [english(recurring![1]), english(recurring![2])];
-    expect(repeating).toMatch(/used for automatic tips if you turn those on/);
-    expect(repeating).not.toMatch(/automatic charges/);
+    const [byHand, repeating, once] = [english(recurring![1]), english(recurring![2]), english(recurring![3])];
+    for (const line of [byHand, repeating]) {
+      expect(line).toMatch(/used for automatic tips if you turn those on/);
+      expect(line).not.toMatch(/automatic charges/);
+      expect(line).toMatch(/repeating job saves your card/);
+    }
+    // Neither says a visit is charged alone when it isn't, or the other way round.
+    expect(byHand).toMatch(/aren't charged on their own: we'll ask you to tap Pay/);
+    expect(repeating).toMatch(/each later visit is charged to it/);
     expect(once).not.toMatch(/automatic charges/);
     expect(once).toMatch(/charged when you pay, and for automatic tips or repeating jobs if you turn those on/);
     expect(repeating).toMatch(/repeating job saves your card/);

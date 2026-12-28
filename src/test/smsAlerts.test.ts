@@ -127,7 +127,7 @@ describe("SMS alerts source rules", () => {
 
   // @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql |     ELSIF n.read IS TRUE THEN | ELSIF false THEN
   // @mutate supabase/migrations/20261021193738_sms_alerts.sql | v_kind, 'pending', now() + interval '3 minutes') | v_kind, 'pending', now())
-  // @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql |     v_urgent := r.kind IN ('job_offer', 'starting_soon'); |     v_urgent := false;
+  // @mutate supabase/migrations/20261228084053_one_tap_one_alert_and_night_cancels.sql |     v_urgent := r.kind IN ('job_offer', 'starting_soon')\n      OR (r.kind = 'job_cancelled' |     v_urgent := false\n      OR (r.kind = 'job_cancelled'
   // @mutate supabase/migrations/20261211030000_q4_98_declutter_checkout_texts_open_the_step.sql |       IF v_release > v_now THEN |       IF false THEN
   it("a text waits a few minutes, is dropped if the alert was read, and quiet hours defer it (urgent kinds excepted)", () => {
     // Behaviour is proved in src/test/pglite/smsAlerts.pglite.mjs; these are the rules' anchors.
@@ -137,7 +137,11 @@ describe("SMS alerts source rules", () => {
     const claim = newestFunctionBody("sms_claim_due").replace(/\s+/g, " ");
     expect(claim.length).toBeGreaterThan(1000);
     expect(claim).toContain("ELSIF n.read IS TRUE THEN v_reason := 'seen_in_app';");
-    expect(claim).toContain("v_urgent := r.kind IN ('job_offer', 'starting_soon');");
+    // MNO-11 (20261228084053): and a cancelled job that starts within 12 hours, the first time. HOM-03 (20261228140254): and
+    // an emergency at a rental, always.
+    expect(claim).toContain("v_urgent := r.kind IN ('job_offer', 'starting_soon') OR (r.kind = 'job_cancelled' AND EXISTS");
+    expect(claim).toContain("BETWEEN v_now AND v_now + interval '12 hours') AND NOT EXISTS (SELECT 1 FROM public.sms_messages m");
+    expect(claim).toContain("IF r.kind = 'home_emergency' THEN v_urgent := true; END IF;");
     expect(claim).toContain("IF NOT v_urgent THEN v_release := public.sms_quiet_release(v_release, '21:00'::time, '08:00'::time);");
     expect(claim).toContain("IF v_release > v_now THEN UPDATE public.sms_messages SET due_at = v_release, reason = 'quiet_hours' WHERE id = r.id; CONTINUE;");
     // Only pending rows are ever claimed, oldest due first, two drains never take one row.

@@ -372,11 +372,11 @@ $p$,
     NULL;
 $q$, ''),
       (30, 'fan_out_push_on_notification',
-           $p$      'notification_id', NEW\.id
+           $p$      'thread_id', NEW\.type,
 $p$,
-           $q$      'notification_id', NEW.id,
-      -- CHANGED 20261228140254 (HOM-03): send-push-notification passes quiet hours for this one.
-      'must_reach', public.notice_must_reach(NEW.type, NEW.title)
+           $q$      -- CHANGED 20261228140254 (HOM-03): send-push-notification passes quiet hours for this one.
+      'must_reach', public.notice_must_reach(NEW.type, NEW.title),
+      'thread_id', NEW.type,
 $q$, ''),
       (40, 'sms_kind_for',
            $p$    WHEN p_type = 'message' THEN 'message'
@@ -394,8 +394,8 @@ $p$,
     UPDATE public.sms_messages SET due_at = now() WHERE notification_id = NEW.id;
   END IF;
 $q$, ''),
+      -- Before the first reason, not on the v_urgent line itself: 20261228084053 rewrites that line.
       (60, 'sms_claim_due',
-           -- Before the first reason, not on the v_urgent line itself: 20261228084053 rewrites that line.
            $p$    IF n\.id IS NULL THEN
 $p$,
            $q$    -- CHANGED 20261228140254 (HOM-03): an emergency at a rental is never held for a switch, a cap or quiet hours.

@@ -136,6 +136,7 @@ const NOT_AN_ENTRY_POINT: Readonly<Record<string, string>> = {
   // Fix queue 12-03 Q3-18 (FTU-1184): the "How selling works" strip says WHEN payout setup happens, like Help's answers.
   // FTUD (delete account): the delete refusal's Declutter payout line ("set up payouts in Settings if you haven't").
   "src/lib/i18n/enScreens.ts": "screen words; deleteRefusal.declutterPayout is drawn only by DeleteAccountRefusal.tsx, which reads usePayoutSetupPaused() and says deleteRefusal.declutterPayoutPaused (no setup words) instead while setup is paused",
+  "src/lib/i18n/enHomes.ts": "Homes words (HOM-33); hm.id.addBank is drawn only by LandlordIdReview.tsx, which reads usePayoutSetupPaused() and leaves the line out while setup is paused",
   "src/lib/i18n/enDeclutter.ts": "Declutter words; its only payout phrase, decl.sl.how3 (\"You set up payouts at your first sale\"), is drawn only by SellingHowSteps.tsx's static three-step strip and says when setup happens; no link or control there sends anyone to setup",
 };
 

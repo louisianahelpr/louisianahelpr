@@ -126,6 +126,7 @@
     "admin_job_payout_holds()": "client",
     "admin_queue_counts()": "client",
     "admin_alert_handled(uuid)": "client",
+    "admin_list_safety_disputes(uuid[])": "client",
     "admin_notification_log(text, text, text, text, integer, integer)": "client",
     "admin_audit_entries(text, boolean, integer, integer)": "client",
     "admin_declutter_money()": "client",

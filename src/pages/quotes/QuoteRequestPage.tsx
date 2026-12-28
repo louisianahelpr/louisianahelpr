@@ -223,7 +223,8 @@ function AskAgain({ lead = false }: { lead?: boolean }) {
 
 /** JPO-21: what cancelling throws away, by name: "Eli's and Maya's quotes will be closed." */
 function cancelWarning(quotes: RequestQuote[]): string {
-  const live = quotes.filter((q) => q.status === "pending" || q.status === "accepted").map((q) => formatName(q.quoter_name, aMember()).split(" ")[0]);
+  // The first word of a name; with no name, all of "A member" (its first word alone was "A's quote will be closed").
+  const live = quotes.filter((q) => q.status === "pending" || q.status === "accepted").map((q) => formatName(q.quoter_name, "").split(" ")[0] || aMember());
   if (live.length === 0) return wordInLang("qt.cancelNone", "Helprs won't be able to send you a price for it. You can't undo this.");
   if (live.length === 1) return wordInLang("qt.cancelOne", "{name}'s quote will be closed. You can't undo this.", { name: live[0] });
   if (live.length === 2) return wordInLang("qt.cancelTwo", "{a}'s and {b}'s quotes will be closed. You can't undo this.", { a: live[0], b: live[1] });
@@ -269,10 +270,9 @@ function RequestView({ id, pay }: { id: string; pay: EscrowPay }) {
     onError: (err) => toast.error(quoteErrorMessage(err)),
   });
 
-  const loadFailed = wordInLang("qt.loadFailed", "We couldn't load this request.");
   if (reqs.isPending) return <p className="text-sm text-muted-foreground">{wordInLang("qt.loading", "Loading quotes…")}</p>;
   if (reqs.isError) {
-    return <ErrorState variant="inline" title={loadFailed} onRetry={() => { void reqs.refetch(); void quotes.refetch(); }} />;
+    return <ErrorState variant="inline" title={wordInLang("qt.loadFailed", "We couldn't load this request.")} onRetry={() => { void reqs.refetch(); void quotes.refetch(); }} />;
   }
   // The list loaded and this id is not in it (deleted, someone else's, or a mistyped link): that is a
   // missing request, not a hiccup, and "Try again" could never fix it (nightly-red #2375). Decided
@@ -290,7 +290,7 @@ function RequestView({ id, pay }: { id: string; pay: EscrowPay }) {
   }
   if (quotes.isPending) return <p className="text-sm text-muted-foreground">{wordInLang("qt.loading", "Loading quotes…")}</p>;
   if (quotes.isError) {
-    return <ErrorState variant="inline" title={loadFailed} onRetry={() => { void quotes.refetch(); }} />;
+    return <ErrorState variant="inline" title={wordInLang("qt.loadFailed", "We couldn't load this request.")} onRetry={() => { void quotes.refetch(); }} />;
   }
   const open = request.status === "open";
   const agreed = request.status === "agreed";

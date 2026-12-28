@@ -1,3 +1,4 @@
+// @mutate scripts/lib/functionRewrites.mjs | replacement: r[6], flags: "g", index | replacement: r[6], flags: "", index
 // @mutate supabase/migrations/20261225050704_restate_my_badge_reads.sql | CREATE OR REPLACE FUNCTION public.my_badge_reads( | CREATE OR REPLACE FUNCTION public.my_badge_reads_x(
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -5,7 +6,7 @@ import { join, resolve } from "node:path";
 import { blankSqlComments } from "./helpers/blankNonCode";
 import { effectiveDefs, type FnDef } from "./helpers/effectiveFunctionDefs";
 import { readdirSync } from "./helpers/trackedFiles";
-import { REWRITE_TUPLE, parseRewriteTuples } from "../../scripts/lib/functionRewrites.mjs";
+import { REWRITE_TUPLE, parseRewriteTuples, pgRegexpReplace } from "../../scripts/lib/functionRewrites.mjs";
 
 /**
  * A migration that reads pg_get_functiondef() and EXECUTEs an edited copy leaves
@@ -113,6 +114,17 @@ describe("a function patched by EXECUTE is restated by a later migration", () =>
     expect(names(`DO $do$ BEGIN ${tuple} ${read} EXECUTE d; END $do$;`)).toEqual(["f"]);
     // Reading a definition and running a grant is not a patch.
     expect(names(`DO $$ BEGIN ${read} EXECUTE format('REVOKE ALL ON FUNCTION %s FROM anon', r.sig); END $$;`)).toEqual([]);
+  });
+
+  it("a plain-text row is replayed as replace() runs it: every match, nothing in it special, only beside that call", () => {
+    const row = "(10, 'public.f(uuid, text)', $p$a.b (x)$p$, $q$cost $1 'y'$q$)";
+    const run = "EXECUTE replace(v_def, r.old_text, r.new_text);";
+    const [t] = parseRewriteTuples(`pg_get_functiondef(o) VALUES ${row} ${run}`);
+    expect(t.fn).toBe("f");
+    expect(pgRegexpReplace("a.b (x), aXb (x), a.b (x)", t.pattern, t.replacement, t.flags)).toBe("cost $1 'y', aXb (x), cost $1 'y'");
+    expect(parseRewriteTuples(`pg_get_functiondef(o) VALUES ${row} EXECUTE something(v_def);`)).toEqual([]);
+    // Unreadable stays loud, never half read.
+    expect(() => parseRewriteTuples(`pg_get_functiondef(o) VALUES (1, 'f', $p$a$p$, $q$\\1$q$) ${run}`)).toThrow(/backslash/);
   });
 
   it("a patched function with no CREATE in any migration is reported", () => {

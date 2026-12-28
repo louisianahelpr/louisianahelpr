@@ -183,6 +183,12 @@ function rewriteExternalImports(src: string): string {
     `import {$1} from "../../../supabase/functions/_shared/noticeEs.ts";`,
   );
 
+  // Messages audit (12-27): `_shared/messageAlert.ts` has ZERO imports (whose words an alert carries), so it points at the REAL module.
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/messageAlert\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/messageAlert.ts";`,
+  );
+
   // JOB-379: `_shared/tipLeftToSend.ts` has only a type import (it reads through the Stripe client it is handed),
   // so it points at the REAL module.
   out = out.replace(

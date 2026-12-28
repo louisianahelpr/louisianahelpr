@@ -59,8 +59,7 @@ const HOMES_KEPT = new Set(["rentals_invite_tenant", "rentals_save_listing", "re
 
 /** Files whose ID words are not an ask the switch should hide, each with why. EXACT both ways. */
 const NOT_GATED: Readonly<Record<string, string>> = {
-  "src/components/rentals/LandlordIdReview.tsx": "Homes' landlord photo-ID review, kept by the owner (2026-10-23)",
-  "src/components/rentals/RentalsHomeView.tsx": "Homes' 'invite tenants once your ID is checked' line: the landlord ID that rentals_invite_tenant (HOMES_KEPT) asks for, kept by the owner (2026-10-23)",
+  "src/lib/i18n/enHomes.ts": "Homes' English dictionary (HOM-33): its ID words are the landlord's photo-ID review, drawn by LandlordIdReview.tsx, PropertyForm.tsx and RentalsHomeView.tsx (what rentals_invite_tenant, HOMES_KEPT, asks for), kept by the owner (2026-10-23)",
   "src/lib/rentals/errorCopy.ts": "Homes' identity_not_verified refusal words (kept)",
   "src/components/admin/settings/RentalsOwnershipCard.tsx": "admin card for Homes' kept review",
   // SHO-014 (12-07): the badge's words moved from shopsUi.tsx into the Shops dictionary (English and Spanish).

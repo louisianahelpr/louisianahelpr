@@ -22,6 +22,10 @@
 --   6. A report taken back leaves the crew as if it was never made: a finished crew is marked finished, and early approval
 --      and early pay read an open report, not an old one (the condition process-scheduled-payouts already used).
 --   7. "... finished their part" names the button as it reads on the job: Confirm work.
+--   8. Words that say someone may be in danger reach the owner as a safety text at any hour, and are marked so in Slack and
+--      in Admin, though the crew reads only the neutral line. The same for any other dispute's reason, and for what somebody
+--      writes back (rpc_answer_dispute, jobs.dispute_helper_response). Each part of the alert stands alone: Slack down, or
+--      the word check broken, never costs her the text.
 --
 -- REPLAY-SAFE: IF NOT EXISTS, CREATE OR REPLACE, and rewrites that find their own text on a replay.
 -- Proof: src/test/pglite/crewReportsAreFair.pglite.mjs. Guard: src/test/crewReportsAreFair.test.ts.
@@ -33,8 +37,9 @@ CREATE TABLE IF NOT EXISTS public.crew_dispute_sides (
   job_id       uuid NOT NULL REFERENCES public.jobs(id) ON DELETE CASCADE,
   -- The member. NULL once they delete their account: the case keeps the words, with nobody's name on them.
   helper_id    uuid REFERENCES auth.users(id) ON DELETE SET NULL,
-  -- The poster's words, on the member the report is about. NULL on everyone else's row.
-  report_words text CHECK (char_length(report_words) <= 2000),
+  -- The poster's words, on the member the report is about. NULL on everyone else's row. All of them, as disputes.reason
+  -- keeps them: a danger at the end of a long report has to be there for the admin who reads it.
+  report_words text,
   answer       text CHECK (char_length(answer) <= 1000),
   answered_at  timestamptz,
   created_at   timestamptz NOT NULL DEFAULT now(),
@@ -65,6 +70,15 @@ CREATE TRIGGER trg_ban_gate_crew_dispute_sides_insert BEFORE INSERT ON public.cr
 DROP TRIGGER IF EXISTS trg_ban_gate_crew_dispute_sides_update ON public.crew_dispute_sides;
 CREATE TRIGGER trg_ban_gate_crew_dispute_sides_update BEFORE UPDATE ON public.crew_dispute_sides
   FOR EACH ROW EXECUTE FUNCTION public.enforce_ban_gate();
+
+-- Q807: writes from an unconfirmed email are refused on every public table.
+DO $do$
+BEGIN
+  IF to_regprocedure('public.attach_unconfirmed_email_gate()') IS NOT NULL THEN
+    PERFORM public.attach_unconfirmed_email_gate();
+  END IF;
+END
+$do$;
 
 COMMENT ON TABLE public.crew_dispute_sides IS
   'One row per crew member with a part in a dispute (20261228154153): the poster''s words about them, and their own. Read by that member, the poster and admins.';
@@ -137,16 +151,157 @@ BEGIN
 
   -- CHANGED 20261228154153 (F4): every crew member reads the dispute, so it names nobody. The app words this line in the
   -- reader's language (CREW_REPORT_REASON in src/components/job-card/crewSidesData.ts: keep the two the same).
+  -- The owner's alert (notify_ops_dispute_filed) reads the real words from here, to tell a danger from a bad job. Only
+  -- until this call is over, and only inside this transaction.
+  PERFORM set_config('app.crew_report_words', v_reason, true);
   v_dispute := public.rpc_open_dispute(
     _job_id, 'A problem was reported with one person''s part of this job.', COALESCE(_evidence_urls, '{}'::text[]));
+  PERFORM set_config('app.crew_report_words', '', true);
   INSERT INTO public.crew_dispute_sides (dispute_id, job_id, helper_id, report_words)
-  VALUES (v_dispute, _job_id, _member_id, left(v_reason, 2000))
+  VALUES (v_dispute, _job_id, _member_id, v_reason)
   ON CONFLICT (dispute_id, helper_id) DO UPDATE SET report_words = EXCLUDED.report_words;
   RETURN v_dispute;
 END;
 $function$;
 REVOKE ALL ON FUNCTION public.rpc_report_crew_member_problem(uuid, uuid, text, text[]) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.rpc_report_crew_member_problem(uuid, uuid, text, text[]) TO authenticated, service_role;
+
+-- Do these words say someone may be in danger? A check that fails answers yes: a text too many, never one too few.
+CREATE OR REPLACE FUNCTION public.dispute_words_are_safety(p_words text)
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  RETURN COALESCE(public.owner_text_is_safety(NULL, p_words), false);
+EXCEPTION WHEN OTHERS THEN
+  INSERT INTO public.error_logs (severity, message, tags, context)
+  VALUES ('error', 'a dispute''s words could not be checked for danger', jsonb_build_object('source', 'dispute_words_are_safety'),
+          jsonb_build_object('sqlstate', SQLSTATE, 'error', SQLERRM));
+  RETURN true;
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.dispute_words_are_safety(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.dispute_words_are_safety(text) TO service_role;
+
+-- A danger in what somebody writes back to a dispute ("The poster pulled a gun on me"), or in their note about a missed
+-- return (_where 'stalled': that case is in Admin > Stuck jobs): the owner's text, once for each person's words, and a
+-- Slack post that says where to look. The words go to neither. Never stops the answer.
+CREATE OR REPLACE FUNCTION public.notify_ops_dispute_answer_safety(
+  _job_id uuid, _uid uuid, _answer text, _before text, _where text DEFAULT 'disputes')
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  v_title text;
+  v_seed boolean;
+  v_url text;
+  v_key text;
+  v_stalled boolean := _where IS NOT DISTINCT FROM 'stalled';
+  v_what text := CASE WHEN v_stalled THEN 'SAFETY: a missed return on a job' ELSE 'SAFETY: an answer in a job dispute' END;
+BEGIN
+  IF NOT public.dispute_words_are_safety(_answer) THEN
+    RETURN;
+  END IF;
+  -- Their last answer already said so, and she was told then.
+  IF _before IS NOT NULL AND public.dispute_words_are_safety(_before) THEN
+    RETURN;
+  END IF;
+  -- A test account's words reach nobody, as in notify_ops_dispute_filed.
+  SELECT j.title, j.is_seed IS TRUE OR public.is_test_subject(j.customer_id) OR public.is_test_subject(j.helper_id)
+    INTO v_title, v_seed FROM public.jobs j WHERE j.id = _job_id FOR KEY SHARE;
+  IF coalesce(v_seed, false) OR public.is_test_subject(_uid) THEN
+    INSERT INTO public.error_logs (severity, message, tags, context)
+    VALUES ('info', v_what,
+            jsonb_build_object('source', 'ops-alert-seed', 'kind', 'dispute_filed', 'seed', true, 'would_have_been', 'critical'),
+            jsonb_build_object('job_id', _job_id::text));
+    RETURN;
+  END IF;
+
+  -- A key of its own: a report texted a minute ago must not hide that the other side is in danger too.
+  PERFORM public.owner_alert_text(CASE WHEN v_stalled THEN 'safety_stalled' ELSE 'safety_dispute' END, _job_id::text || ':answer:' || _uid::text);
+
+  -- Slack alone may fail: the text above stays.
+  BEGIN
+    v_url := public.get_supabase_url();
+    v_key := public.get_service_role_key();
+    IF v_url IS NULL OR v_key IS NULL THEN
+      RAISE WARNING 'notify_ops_dispute_answer_safety: vault secrets missing, Slack alert skipped for job %', _job_id;
+      RETURN;
+    END IF;
+    PERFORM net.http_post(
+      url     := v_url || '/functions/v1/slack-ops-alert',
+      headers := jsonb_build_object('Authorization', 'Bearer ' || v_key, 'Content-Type', 'application/json'),
+      body    := jsonb_build_object(
+        'kind',     'dispute_filed',
+        'severity', 'critical',
+        'title',    v_what,
+        'message',  '*' || COALESCE(v_title, 'a job') || '*: someone may be in danger. Read it in Admin > '
+                    || CASE WHEN v_stalled THEN 'Stuck jobs' ELSE 'Disputes' END || ' now.',
+        'fields',   jsonb_build_object('Job ID', _job_id::text, 'Written by', _uid::text, 'Safety', 'yes'),
+        'link',     'https://www.louisianahelpr.com/admin?view=' || CASE WHEN v_stalled THEN 'stalled&job=' || _job_id::text ELSE 'disputes' END));
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'notify_ops_dispute_answer_safety: Slack alert not posted for job %: %', _job_id, SQLERRM;
+  END;
+EXCEPTION WHEN OTHERS THEN
+  INSERT INTO public.error_logs (severity, message, tags, context)
+  VALUES ('error', 'a danger in a dispute answer could not be sent', jsonb_build_object('source', 'notify_ops_dispute_answer_safety'),
+          jsonb_build_object('job_id', _job_id::text, 'sqlstate', SQLSTATE, 'error', SQLERRM));
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.notify_ops_dispute_answer_safety(uuid, uuid, text, text, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.notify_ops_dispute_answer_safety(uuid, uuid, text, text, text) TO service_role;
+
+-- A job with one Helpr: their answer is written straight to the job (DisputedSection.tsx), so the job itself passes it on.
+CREATE OR REPLACE FUNCTION public.jobs_dispute_answer_safety()
+RETURNS trigger
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  PERFORM public.notify_ops_dispute_answer_safety(NEW.id, NEW.helper_id, NEW.dispute_helper_response, OLD.dispute_helper_response);
+  RETURN NULL;
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.jobs_dispute_answer_safety() FROM PUBLIC, anon, authenticated;
+DROP TRIGGER IF EXISTS trg_jobs_zz_dispute_answer_safety ON public.jobs;
+CREATE TRIGGER trg_jobs_zz_dispute_answer_safety
+  AFTER UPDATE OF dispute_helper_response ON public.jobs
+  FOR EACH ROW
+  WHEN (NEW.dispute_helper_response IS NOT NULL AND NEW.dispute_helper_response IS DISTINCT FROM OLD.dispute_helper_response)
+  EXECUTE FUNCTION public.jobs_dispute_answer_safety();
+
+-- Which of these disputes say someone may be in danger, by the reason, by the words about one crew member or by what
+-- anybody wrote back: the red Safety mark in Admin > Disputes. Admins only: nobody on the job is told that a report was read that way.
+CREATE OR REPLACE FUNCTION public.admin_list_safety_disputes(p_dispute_ids uuid[])
+RETURNS SETOF uuid
+LANGUAGE plpgsql
+STABLE
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+BEGIN
+  IF NOT public.has_role((SELECT auth.uid()), 'admin'::app_role) THEN
+    RAISE EXCEPTION 'admin_only' USING ERRCODE = '42501';
+  END IF;
+  RETURN QUERY
+    SELECT d.id FROM public.disputes d
+     WHERE d.id = ANY (p_dispute_ids)
+       AND (public.owner_text_is_safety(NULL, d.reason)
+         OR public.owner_text_is_safety(NULL, d.poster_answer)
+         OR EXISTS (SELECT 1 FROM public.jobs j
+                     WHERE j.id = d.job_id AND public.owner_text_is_safety(NULL, j.dispute_helper_response))
+         OR EXISTS (SELECT 1 FROM public.crew_dispute_sides s
+                     WHERE s.dispute_id = d.id
+                       AND (public.owner_text_is_safety(NULL, s.report_words) OR public.owner_text_is_safety(NULL, s.answer))));
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.admin_list_safety_disputes(uuid[]) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.admin_list_safety_disputes(uuid[]) TO authenticated, service_role;
 
 -- ── 4. A DECISION SAYS WHAT HAPPENS TO EVERY MEMBER ─────────────────────────
 -- Restated from 20261101044659. New: _pay_helper_ids, and the check marked F1. The three-argument one paid whoever it was
@@ -496,7 +651,7 @@ BEGIN
   _member boolean; -- ADDED 20261228154153 (F4)
   _title text;
   _name text;
-  _again boolean;$q$, ''),
+  _before text;$q$, ''),
       (11, 'rpc_answer_dispute',
            $p$  IF _uid IS DISTINCT FROM _customer THEN
     RAISE EXCEPTION 'not authorized for this job' USING ERRCODE = '42501';$p$,
@@ -511,12 +666,12 @@ BEGIN
            $p$  UPDATE public\.disputes
      SET poster_answer = _answer, poster_answered_at = now\(\)$p$,
            $q$  IF _member THEN
-    _again := EXISTS (SELECT 1 FROM public.crew_dispute_sides s WHERE s.dispute_id = _d.id AND s.helper_id = _uid AND s.answer IS NOT NULL);
+    SELECT s.answer INTO _before FROM public.crew_dispute_sides s WHERE s.dispute_id = _d.id AND s.helper_id = _uid;
     INSERT INTO public.crew_dispute_sides (dispute_id, job_id, helper_id, answer, answered_at)
     VALUES (_d.id, _job_id, _uid, _answer, now())
     ON CONFLICT (dispute_id, helper_id) DO UPDATE SET answer = EXCLUDED.answer, answered_at = EXCLUDED.answered_at;
     -- The poster hears it once, in the words a one-Helpr dispute uses (notification-templates.ts dispute_response).
-    IF NOT _again AND _customer IS NOT NULL THEN
+    IF _before IS NULL AND _customer IS NOT NULL THEN
       SELECT j.title INTO _title FROM public.jobs j WHERE j.id = _job_id;
       SELECT public.member_display_name(p.full_name, 'A crew member') INTO _name FROM public.profiles p WHERE p.user_id = _uid;
       _name := COALESCE(_name, 'A crew member');
@@ -525,9 +680,12 @@ BEGIN
               _name || ' added their side of the dispute on "' || COALESCE(_title, 'your job') || '". Next: our team decides; nothing for you to do.',
               'info', '/posts?job=' || _job_id::text, _job_id);
     END IF;
+    PERFORM public.notify_ops_dispute_answer_safety(_job_id, _uid, _answer, _before);
     RETURN _answer;
   END IF;
 
+  SELECT d.poster_answer INTO _before FROM public.disputes d WHERE d.id = _d.id;
+  PERFORM public.notify_ops_dispute_answer_safety(_job_id, _uid, _answer, _before);
   UPDATE public.disputes
      SET poster_answer = _answer, poster_answered_at = now()$q$, ''),
 
@@ -596,7 +754,89 @@ $q$, ''),
            $p$v_out := v_out \|\| v_t; v_t := jsonb_build_object\('crew_dispute_member_outcomes',$p$,
            $q$v_out := v_out || v_t; v_t := jsonb_build_object('crew_dispute_sides', (SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY t.created_at), '[]'::jsonb) FROM public.crew_dispute_sides t
       WHERE t.helper_id = v_uid OR t.job_id IN (SELECT j.id FROM public.jobs j WHERE j.customer_id = v_uid)));
-  v_out := v_out || v_t; v_t := jsonb_build_object('crew_dispute_member_outcomes',$q$, '')
+  v_out := v_out || v_t; v_t := jsonb_build_object('crew_dispute_member_outcomes',$q$, ''),
+
+      -- 8. SOMEONE MAY BE IN DANGER. The shared line says nothing, so the alert reads the poster's own words, as
+      -- rpc_report_crew_member_problem hands them over inside the same transaction.
+      (50, 'owner_alert_text',
+           $p$p_kind NOT IN \('report', 'safety', 'dispute'\)$p$,
+           $q$p_kind NOT IN ('report', 'safety', 'safety_dispute', 'safety_stalled', 'dispute')$q$, ''),
+      (51, 'owner_alert_text',
+           $p$  VALUES \(p_kind \|\| ':' \|\| p_key, now\(\)\)$p$,
+           $q$  -- CHANGED 20261228154153: a danger in a dispute has a key of its own, and like every danger it uses none of the 12.
+  VALUES (CASE p_kind WHEN 'safety_dispute' THEN 'safety:dispute' WHEN 'safety_stalled' THEN 'safety:stalled' ELSE p_kind END || ':' || p_key, now())$q$, ''),
+      -- The day they agreed on came and somebody didn't: the note may say why.
+      (57, 'report_continue_day_missed',
+           $p$  RETURN jsonb_build_object\('report_id', v_report,$p$,
+           $q$  PERFORM public.notify_ops_dispute_answer_safety(v_job.id, v_uid, v_note, NULL, 'stalled'); -- ADDED 20261228154153: a danger in the note
+  RETURN jsonb_build_object('report_id', v_report,$q$, ''),
+      (52, 'notify_ops_dispute_filed',
+           $p$  v_link text := 'https://www\.louisianahelpr\.com/admin\?view=disputes';$p$,
+           $q$  v_link text := 'https://www.louisianahelpr.com/admin?view=disputes';
+  v_safety boolean;$q$, ''),
+      (53, 'notify_ops_dispute_filed',
+           $p$    'Re-filed',    CASE WHEN _refiled THEN 'yes' ELSE 'no' END
+  \);$p$,
+           $q$    'Re-filed',    CASE WHEN _refiled THEN 'yes' ELSE 'no' END
+  );
+  -- ADDED 20261228154153 (JWO-23): is somebody in danger? Read from the poster's own words when the report is about one
+  -- crew member. Those words are for Admin only, so Slack is told to look there and is never sent them.
+  v_safety := public.dispute_words_are_safety(COALESCE(NULLIF(current_setting('app.crew_report_words', true), ''), _reason));
+  IF v_safety THEN
+    v_title := 'SAFETY: ' || v_title;
+    v_message := v_message || ' Someone may be in danger: read it in Admin > Disputes now.';
+    v_fields := v_fields || jsonb_build_object('Safety', 'yes');
+  END IF;$q$, ''),
+      (54, 'notify_ops_dispute_filed',
+           $p$  PERFORM public\.owner_alert_text\('dispute', _job_id::text\);$p$,
+           $q$  PERFORM public.owner_alert_text(CASE WHEN v_safety THEN 'safety_dispute' ELSE 'dispute' END, _job_id::text);$q$, ''),
+      -- Slack in a block of its own: its error used to undo the text above with it.
+      (55, 'notify_ops_dispute_filed',
+           $p$  PERFORM net\.http_post\(
+    url     := v_url \|\| '/functions/v1/slack-ops-alert',
+    headers := jsonb_build_object\(
+      'Authorization', 'Bearer ' \|\| v_key,
+      'Content-Type',  'application/json'
+    \),
+    body := jsonb_build_object\(
+      'kind',     'dispute_filed',
+      'severity', 'critical',
+      'title',    v_title,
+      'message',  v_message,
+      'fields',   v_fields,
+      -- `\?view=`, not `\?tab=`: Admin\.tsx reads searchParams\.get\("view"\)\.
+      'link',     v_link
+    \)
+  \);$p$,
+           $q$  BEGIN
+    PERFORM net.http_post(
+      url     := v_url || '/functions/v1/slack-ops-alert',
+      headers := jsonb_build_object(
+        'Authorization', 'Bearer ' || v_key,
+        'Content-Type',  'application/json'
+      ),
+      body := jsonb_build_object(
+        'kind',     'dispute_filed',
+        'severity', 'critical',
+        'title',    v_title,
+        'message',  v_message,
+        'fields',   v_fields,
+        -- `?view=`, not `?tab=`: Admin.tsx reads searchParams.get("view").
+        'link',     v_link
+      )
+    );
+  EXCEPTION WHEN OTHERS THEN
+    RAISE WARNING 'notify_ops_dispute_filed: Slack alert not posted for job %: %', _job_id, SQLERRM;
+  END;$q$, ''),
+      (56, 'notify_ops_dispute_filed',
+           $p$  v_url := public\.get_supabase_url\(\);
+  v_key := public\.get_service_role_key\(\);$p$,
+           $q$  BEGIN
+    v_url := public.get_supabase_url();
+    v_key := public.get_service_role_key();
+  EXCEPTION WHEN OTHERS THEN
+    v_url := NULL; -- the vault can't be read: no Slack, and the text above stays
+  END;$q$, '')
     ) AS t(ord, fn, pat, rep, flags)
     ORDER BY ord
   LOOP

@@ -56,12 +56,15 @@ import { join } from "node:path";
  * `admin_test_user_ids` added 2026-12-15 (DEC-586, 20261215194754): plpgsql STABLE SECURITY DEFINER, an admin check,
  * then one SELECT over the given ids (is_test_subject), no INSERT/UPDATE/DELETE (read from the migration; re-check
  * provolatile = 's' after deploy).
+ * `declutter_admin_reported_talk_messages` added 2026-12-28 (MNO-16, 20261228102835): plpgsql STABLE SECURITY DEFINER, an
+ * admin check, then one SELECT over the reported messages' writers, no INSERT/UPDATE/DELETE (read from the migration;
+ * re-check provolatile = 's' after deploy).
  * `admin_notification_log`, `admin_audit_entries` (ADM-03/04, 20261228095709) and `admin_declutter_money` (ADM-09,
  * 20261228101748) added 2026-12-28: each plpgsql STABLE SECURITY DEFINER, an admin check, then SELECTs into jsonb, no
  * INSERT/UPDATE/DELETE (read from the migrations; re-check provolatile = 's' after deploy).
  */
 export const READ_RPC =
-  /\/rest\/v1\/rpc\/(get_|list_|count_|admin_get_|admin_list_|search_|admin_support_queue(\?|$)|admin_support_replies(\?|$)|admin_stalled_job_queue(\?|$)|admin_notification_crosses_seed_boundary(\?|$)|admin_last_activity(\?|$)|admin_email_visit_report(\?|$)|admin_payouts_held_for_review(\?|$)|admin_job_payout_holds(\?|$)|shops_admin_queue(\?|$)|admin_last_logins(\?|$)|admin_ban_settlement_reviews(\?|$)|admin_gift_card_paid_job_ids(\?|$)|admin_section_funnel(\?|$)|admin_sms_status(\?|$)|admin_approval_escalation_queue(\?|$)|admin_booking_sources(\?|$)|admin_signup_source_report(\?|$)|declutter_admin_fee_debts(\?|$)|declutter_funnel_counts(\?|$)|admin_payout_batch_money_modes(\?|$)|declutter_admin_ship_claims_due(\?|$)|admin_sales_tax_adjustments(\?|$)|admin_app_signins_week(\?|$)|admin_wish_link_requests(\?|$)|shops_admin_refund_preview(\?|$)|shops_admin_refund_part_preview(\?|$)|shops_admin_directory(\?|$)|declutter_admin_item(\?|$)|admin_test_user_ids(\?|$)|admin_flagged_job_count(\?|$)|admin_queue_counts(\?|$)|admin_notification_log(\?|$)|admin_audit_entries(\?|$)|admin_declutter_money(\?|$))/;
+  /\/rest\/v1\/rpc\/(get_|list_|count_|admin_get_|admin_list_|search_|admin_support_queue(\?|$)|admin_support_replies(\?|$)|admin_stalled_job_queue(\?|$)|admin_notification_crosses_seed_boundary(\?|$)|admin_last_activity(\?|$)|admin_email_visit_report(\?|$)|admin_payouts_held_for_review(\?|$)|admin_job_payout_holds(\?|$)|shops_admin_queue(\?|$)|admin_last_logins(\?|$)|admin_ban_settlement_reviews(\?|$)|admin_gift_card_paid_job_ids(\?|$)|admin_section_funnel(\?|$)|admin_sms_status(\?|$)|admin_approval_escalation_queue(\?|$)|admin_booking_sources(\?|$)|admin_signup_source_report(\?|$)|declutter_admin_fee_debts(\?|$)|declutter_funnel_counts(\?|$)|admin_payout_batch_money_modes(\?|$)|declutter_admin_ship_claims_due(\?|$)|admin_sales_tax_adjustments(\?|$)|admin_app_signins_week(\?|$)|admin_wish_link_requests(\?|$)|shops_admin_refund_preview(\?|$)|shops_admin_refund_part_preview(\?|$)|shops_admin_directory(\?|$)|declutter_admin_item(\?|$)|admin_test_user_ids(\?|$)|admin_flagged_job_count(\?|$)|admin_queue_counts(\?|$)|admin_notification_log(\?|$)|admin_audit_entries(\?|$)|admin_declutter_money(\?|$)|declutter_admin_reported_talk_messages(\?|$))/;
 
 /**
  * Admin RPCs that WRITE. Not an allow-list — the opposite: naming one here is
@@ -69,6 +72,9 @@ export const READ_RPC =
  * this one". Each verified `provolatile = 'v'` on prod, 2026-09-20.
  */
 export const WRITE_RPC = new Set([
+  // 2026-12-28 (JWO-23, 20261228154153): "Record decision" on a crew's dispute. plpgsql VOLATILE SECURITY DEFINER, admin
+  // only (has_role first), decides every member's share (read from the migration; re-check provolatile = 'v' after deploy).
+  "rpc_decide_crew_dispute",
   // 2026-12-28 (ADM-07, 20261228093311): "Mark Handled" on an app problem. plpgsql VOLATILE SECURITY DEFINER, admin only
   // (has_role first), updates ops_alert_ledger and writes admin_audit_log (read from the migration; re-check
   // provolatile = 'v' after deploy).

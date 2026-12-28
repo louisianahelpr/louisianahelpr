@@ -47,7 +47,7 @@ describe("the Inbox has one filter control, All first (M6)", () => {
 
   it("FilterChips: a group of pressed / unpressed chips in the order given", () => {
     const onChange = vi.fn();
-    render(<FilterChips chips={[{ value: "all", label: "All" }, { value: "unread", label: "Unread" }]} value="all" onChange={onChange} label="Filter" chipAttr="data-x-chip" />);
+    render(<FilterChips chips={[{ value: "all", label: "All" }, { value: "unread", label: "Unread" }]} value="all" onChange={onChange} label="Filter" chipAttr="data-x-chip" shown={null} />);
     const buttons = screen.getAllByRole("button");
     expect(buttons.map((b) => b.textContent)).toEqual(["All", "Unread"]);
     expect(buttons[0].getAttribute("aria-pressed")).toBe("true");

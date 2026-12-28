@@ -38,11 +38,11 @@ function JoinRequest({ person, onDone }: { person: HomePerson; onDone: () => voi
         {t("hm.join.askBody", { home: homeName(person.label, person.unit_label), when: fmtDate(person.since) })}
       </p>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" size="sm" disabled={m.isPending} onClick={() => m.mutate(true)}>
-          {t("hm.join.yes")}
-        </Button>
         <Button type="button" size="sm" variant="outline" disabled={m.isPending} onClick={() => setRefusing(true)}>
           {t("hm.join.no")}
+        </Button>
+        <Button type="button" size="sm" disabled={m.isPending} onClick={() => m.mutate(true)}>
+          {t("hm.join.yes")}
         </Button>
       </div>
       <BrandConfirmDialog
@@ -76,11 +76,11 @@ function InviteLinkBox({ url }: { url: string }) {
       <code className="block break-all">{url}</code>
       <p className="text-muted-foreground">{t("hm.inv.once")}</p>
       <div className="flex flex-wrap gap-2">
-        <Button type="button" size="sm" onClick={() => void shareNative({ title: t("hm.inv.shareTitle"), text: t("hm.inv.shareText"), url, dialogTitle: t("hm.inv.shareTitle") })}>
-          {t("hm.inv.share")}
-        </Button>
         <Button type="button" size="sm" variant="outline" onClick={() => void copy()}>
           {t("hm.inv.copy")}
+        </Button>
+        <Button type="button" size="sm" onClick={() => void shareNative({ title: t("hm.inv.shareTitle"), text: t("hm.inv.shareText"), url, dialogTitle: t("hm.inv.shareTitle") })}>
+          {t("hm.inv.share")}
         </Button>
       </div>
     </div>

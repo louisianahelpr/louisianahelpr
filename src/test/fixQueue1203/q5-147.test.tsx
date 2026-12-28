@@ -217,8 +217,8 @@ describe("Q5-147", () => {
     expect(saved).toContain('"No saved Helprs yet"');
     expect(saved).not.toContain('"No saved Helprs yet."');
     const homes = src("src/components/rentals/listings/SavedHomes.tsx");
-    expect(homes).toContain('title="No saved homes yet"');
-    expect(homes).not.toContain('title="No saved homes yet."');
+    expect(homes).toContain('title={t("hm.br.savedNone")}');
+    expect(src("src/lib/i18n/enHomes.ts")).toContain('"hm.br.savedNone": "No saved homes yet",');
   });
 
   it("FTU-0179 FTU-0902 FTU-0163: the nav comments no longer describe a dock, Soon tag, GateSheet or top bar that are gone", () => {

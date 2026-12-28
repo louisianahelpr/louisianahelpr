@@ -119,7 +119,7 @@ describe("3. every place that raises a system question is known", () => {
   // @two-way src/test/iosPermissionSheetsLeadOn.test.tsx:toEqual(Object.keys(KNOWN).sort())
   const KNOWN: Record<string, "sheet" | "tap"> = {
     "src/hooks/useUserLocation.ts": "sheet",
-    "src/components/RichMessageInput.tsx": "sheet",
+    "src/components/richMessageInput/useShareLocation.tsx": "sheet", // moved out of RichMessageInput.tsx (messages audit 12-27)
     "src/components/trackingLocation.ts": "sheet",
     "src/components/postjob/CurrentLocationPill.tsx": "sheet",
     "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx": "sheet",

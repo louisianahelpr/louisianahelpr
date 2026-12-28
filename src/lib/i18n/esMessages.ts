@@ -381,7 +381,7 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.loc.askTitle": "¿Enviarle su ubicación a {name}?",
   "msg.loc.askTitleThem": "¿Enviarle su ubicación?",
   "msg.loc.askBody": "Verá el lugar exacto donde usted está ahora mismo. Se envía una sola vez y no lo sigue.",
-  "msg.loc.finding": "Buscándolo…",
+  "msg.loc.finding": "Buscando su ubicación…",
   "msg.loc.seeSpot": "Ver el lugar en un mapa",
   "msg.sharedLocation": "Compartió una ubicación",
   "msg.unsent.fileGone": "No se envió. El archivo ya no está en este dispositivo. Agréguelo de nuevo",

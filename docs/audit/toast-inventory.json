@@ -1,23 +1,23 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1475,
-    "files": 459,
-    "rendering": 1416,
+    "calls": 1476,
+    "files": 460,
+    "rendering": 1417,
     "suppressedByPolicy": 59,
     "byKind": {
       "confirmConsequential": 73,
       "errorToast": 13,
       "successToast": 8,
       "toast": 344,
-      "toast.error": 937,
+      "toast.error": 938,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 68,
       "toast.warning": 30
     },
     "copyPiecesByForm": {
-      "literal": 241,
+      "literal": 242,
       "template": 64,
       "dynamic": 1232,
       "jsx": 1
@@ -2367,7 +2367,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 142,
+      "line": 144,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -2377,7 +2377,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 159,
+      "line": 161,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -2387,7 +2387,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 284,
+      "line": 288,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2397,7 +2397,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 307,
+      "line": 311,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -2407,7 +2407,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 344,
+      "line": 348,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -2417,7 +2417,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 353,
+      "line": 357,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -2427,7 +2427,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 366,
+      "line": 370,
       "kind": "confirmConsequential",
       "title": {
         "form": "template",
@@ -2437,7 +2437,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 375,
+      "line": 379,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -2447,7 +2447,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 385,
+      "line": 389,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -2457,7 +2457,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 413,
+      "line": 417,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -2467,7 +2467,7 @@
     },
     {
       "file": "src/components/admin/AdminDisputes.tsx",
-      "line": 490,
+      "line": 494,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -4061,7 +4061,7 @@
     },
     {
       "file": "src/components/admin/adminDisputes/CrewDecision.tsx",
-      "line": 132,
+      "line": 133,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -4071,11 +4071,21 @@
     },
     {
       "file": "src/components/admin/adminDisputes/CrewDecision.tsx",
-      "line": 136,
+      "line": 137,
       "kind": "confirmConsequential",
       "title": {
         "form": "template",
         "text": "Decided. ${usd(payCents)} goes to Helprs and ${usd(backCents)} back to the poster in about 24 hours."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/adminDisputes/safetyDisputes.ts",
+      "line": 17,
+      "kind": "toast.error",
+      "title": {
+        "form": "literal",
+        "text": "Couldn’t check which disputes are about safety. Read each one."
       },
       "renders": true
     },
@@ -38231,7 +38241,7 @@
     },
     {
       "file": "src/pages/quotes/QuoteRequestPage.tsx",
-      "line": 257,
+      "line": 258,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -38241,7 +38251,7 @@
     },
     {
       "file": "src/pages/quotes/QuoteRequestPage.tsx",
-      "line": 261,
+      "line": 262,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -38251,7 +38261,7 @@
     },
     {
       "file": "src/pages/quotes/QuoteRequestPage.tsx",
-      "line": 266,
+      "line": 267,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -38304,7 +38314,7 @@
     },
     {
       "file": "src/pages/quotes/QuoteRequestPage.tsx",
-      "line": 269,
+      "line": 270,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

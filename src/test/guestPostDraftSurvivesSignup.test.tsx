@@ -112,7 +112,7 @@ describe("a guest's job post survives sign-up and email verification (owner 11-2
     const odd = readDraftExtras({ priceMode: "free", quoteWindowHours: 9999 }, "yard_work");
     expect([odd.priceMode, odd.quoteWindowHours]).toEqual([undefined, undefined]);
     const effects = read("src/pages/post-job/useJobFormEffects.ts");
-    expect(effects).toMatch(/saveDraft\(\{[^}]*priceMode, quoteWindowHours \}\)/);
+    expect(effects).toMatch(/saveDraft\(\{[^}]*\}[^}]*priceMode, quoteWindowHours, photoCount, hasVideo \}\)/);
     expect(read("src/pages/post-job/usePostJobForm.ts")).toContain('publicSwitches.open?.has("quotes")');
   });
 

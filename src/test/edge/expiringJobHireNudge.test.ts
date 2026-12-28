@@ -27,7 +27,7 @@ describe("hire nudge", () => {
 
   // MNO-10 (messages audit 12-27): an 8:00 AM job was reminded at 7:14 AM ("a few hours") and closed 46 minutes later.
   // @mutate supabase/functions/_shared/lastPickReminder.ts | Math.max(6, hour >= 18 ? 36 - hour : 0) | 6
-  // @mutate supabase/functions/_shared/lastPickReminder.ts | localDay(expiresAt) === localDay(now) ? "today" : "tomorrow" | "today"
+  // @mutate supabase/functions/_shared/lastPickReminder.ts | louisianaToday(expiresAt) === louisianaToday(now) ? "today" : "tomorrow" | "today"
   // @mutate supabase/functions/expiring-jobs-push/index.ts | const finalEnd = lastPickWindowEnd(now); | const finalEnd = new Date(now.getTime() + 6 * 3_600_000);
   // @mutate supabase/functions/expiring-jobs-push/index.ts | const lastOneGoesNow = waiting > 0 && new Date(job.expires_at) <= finalEnd; | const lastOneGoesNow = false;
   it("a morning job is reminded the evening before, and the reminder names the time", () => {

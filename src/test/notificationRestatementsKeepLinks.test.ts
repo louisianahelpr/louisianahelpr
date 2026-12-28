@@ -299,17 +299,6 @@ const NOT_LINK_REWRITES = new Set([
   // shops_admin_set_hidden: 20261221210830 already writes both links with ?order=, so this patch finds nothing to change.
   "20261221210904_shops_notices_name_and_open_the_order.sql",
   "20261221210906_shops_unread_chats_in_the_badge_read.sql", // my_badge_reads: adds a count, no link
-  "20261228084053_one_tap_one_alert_and_night_cancels.sql", // one alert for Running late, a night text, how to stop a reminder
-  "20261228102835_declutter_chats_report_and_block.sql", // not links: a reported Declutter message is called a message
-  // Homes audit 12-27: rows of (function, old text, new text) run in a loop this replay cannot read. No stored link is
-  // rewritten by the first five; 20261228141838 gives every Homes notice its side of the page (/rentals?tab=own|rent).
-  // Both are proven on the real functions in src/test/pglite/homesAudit1227.pglite.mjs (HOM-16 reads every Homes function).
-  "20261228141430_homes_landlord_sees_who_joined.sql",
-  "20261228141830_homes_rent_changes_keep_the_record.sql",
-  "20261228141833_homes_search_and_listing_life.sql",
-  "20261228141836_homes_every_home_has_a_chat.sql",
-  "20261228141837_homes_lease_terms_and_receipt_names.sql",
-  "20261228141838_homes_notices_open_the_right_place.sql",
 ]);
 
 const INSERTS_NOTIFICATION = /\binsert\s+into\s+(?:public\.)?notifications\b/i;
@@ -471,10 +460,22 @@ describe("Q139: a restated notification producer keeps the links the database wr
       "20261226052723_crew_payout_notice_once.sql",
       "20261226064431_backout_reopens_the_applicants.sql",
       "20261228053333_notice_switches_agree.sql",
+      // Copy, not links: one alert for Running late, a night text, how to stop a reminder (messages audit 12-27).
+      "20261228084053_one_tap_one_alert_and_night_cancels.sql",
       // Copy, not links: the notices around a job's day follow one rule (audit 12-27, JWO).
       "20261228101502_job_day_notices_one_rule.sql",
+      // Copy, not links: a reported Declutter message is called a message (MNO-16).
+      "20261228102835_declutter_chats_report_and_block.sql",
       // Not links: a rental emergency passes the push switch, quiet hours and the text caps (HOM-03).
       "20261228140254_homes_emergency_tells_the_landlord.sql",
+      // Homes audit 12-27: who joined, the rent record, search, chats and receipts, no links; then every Homes notice
+      // gets its side of the page (/rentals?tab=own|rent, HOM-16).
+      "20261228141430_homes_landlord_sees_who_joined.sql",
+      "20261228141830_homes_rent_changes_keep_the_record.sql",
+      "20261228141833_homes_search_and_listing_life.sql",
+      "20261228141836_homes_every_home_has_a_chat.sql",
+      "20261228141837_homes_lease_terms_and_receipt_names.sql",
+      "20261228141838_homes_notices_open_the_right_place.sql",
       "20261228144647_saved_searches_match_the_town_not_the_street.sql",
       // Copy, not links: one confirm deadline; what a crew member reads while one part is reported (JWO review).
       "20261228154117_one_confirm_deadline.sql",
@@ -483,6 +484,8 @@ describe("Q139: a restated notification producer keeps the links the database wr
       "20261228172854_email_ends_for_crew_notices.sql",
       // Not links: a crew's words follow a changed decision (JWO-23).
       "20261228175206_crew_words_follow_a_changed_decision.sql",
+      // Not links: a server flag nobody raised refuses (disputes.helper_response).
+      "20261228191408_an_unset_setting_never_opens_a_door.sql",
     ]);
     expect(tuples).toBeGreaterThan(28);
     expect(unparsed.sort()).toEqual([...NOT_LINK_REWRITES].sort());

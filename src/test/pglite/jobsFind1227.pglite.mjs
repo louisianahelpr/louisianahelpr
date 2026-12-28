@@ -10,10 +10,11 @@ import { jobSearchPatterns } from "../../lib/jobSearchWords.ts";
 import { allMigrationsDb, MIGRATIONS_DIR } from "./lib/allMigrations.mjs";
 
 const FIRST = "20261228061304";
-const LAST = "20261228061358";
+/** This audit's own five by stamp: a Declutter migration (20261228061307) landed between them. */
+const MINE = [FIRST, "20261228061311", "20261228061327", "20261228061342", "20261228061358"];
 const SKIP = process.env.NEW_MIGRATION === "skip";
 const db = await allMigrationsDb({ before: FIRST });
-const mine = readdirSync(MIGRATIONS_DIR).filter((f) => f.slice(0, 14) >= FIRST && f.slice(0, 14) <= LAST).sort();
+const mine = readdirSync(MIGRATIONS_DIR).filter((f) => MINE.includes(f.slice(0, 14))).sort();
 if (mine.length !== 5) throw new Error(`expected 5 migrations, found ${mine.length}`);
 if (!SKIP) for (let pass = 1; pass <= 3; pass++) for (const f of mine) await db.exec(readFileSync(MIGRATIONS_DIR + f, "utf8"));
 

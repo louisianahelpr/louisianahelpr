@@ -1916,6 +1916,16 @@ export default defineConfig(({ mode, command }) => ({
               minSize: 0,
               includeDependenciesRecursively: false /* the module alone (maps-link) */,
             },
+            // DSE-15 (12-28): how a typed amount is read (src/lib/moneyInput.ts, no imports). The gift planner reads it and so
+            // does every price box, so a signed-in group would own it and a cold /gift-guides would fetch that whole group;
+            // in public-page-reads every price box would fetch the gift guides' reads. Its own small file, ranked like maps-link.
+            {
+              name: "money-input",
+              test: /[\\/]src[\\/]lib[\\/]moneyInput\.ts$/,
+              priority: 18 /* = maps-link (above every signed-in and Declutter group) */,
+              minSize: 0,
+              includeDependenciesRecursively: false /* the module alone (money-input) */,
+            },
             // The 25 Days page's own reads (its words, src/content/sponsorPage.ts ~44 KB raw, and src/lib/sponsor/api, dates,
             // placeholders) used to ride in public-page-reads, so every /gift-guides/<slug> downloaded them for nothing: the guides need none of them (the landing's giveaways button reads the Facebook link from
             // giftGuideConstants.ts, which sponsorPage.ts imports too). Their own group, ranked like public-page-reads so it

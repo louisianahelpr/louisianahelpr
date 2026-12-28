@@ -28,7 +28,7 @@ BEGIN
      AND NEW.recurrence_weeks IS NOT DISTINCT FROM OLD.recurrence_weeks THEN
     RETURN NEW;
   END IF;
-  IF NOT (EXTRACT(DOW FROM NEW.date_needed)::int = ANY (NEW.recurrence_days::int[])) THEN
+  IF (EXTRACT(DOW FROM NEW.date_needed)::int = ANY (NEW.recurrence_days::int[])) IS NOT TRUE THEN
     RAISE EXCEPTION 'series_first_visit_not_a_repeat_day' USING ERRCODE = '22023',
       HINT = 'Pick one of the days this job repeats on for its first visit.';
   END IF;

@@ -192,6 +192,182 @@ await report(POSTER, ELI);
 await withdraw();
 check("someone still to finish: taking it back changes nothing else", !(await job()).crew_done);
 
+// ── Someone may be in danger: the owner's text, Slack and Admin, at 2 AM ──
+{
+  await db.exec(`CREATE TABLE public.zz_texts (body jsonb); CREATE TABLE public.zz_slack (body jsonb);
+    CREATE OR REPLACE FUNCTION public.sms_post_to_edge(p_body jsonb) RETURNS void LANGUAGE sql SECURITY DEFINER AS $$ INSERT INTO public.zz_texts VALUES (p_body) $$;
+    CREATE OR REPLACE FUNCTION public.get_supabase_url() RETURNS text LANGUAGE sql AS $$ SELECT 'https://x.test' $$;
+    CREATE OR REPLACE FUNCTION public.get_service_role_key() RETURNS text LANGUAGE sql AS $$ SELECT 'k' $$;
+    CREATE OR REPLACE FUNCTION net.http_post(url text, body jsonb DEFAULT '{}', params jsonb DEFAULT '{}', headers jsonb DEFAULT '{}', timeout_milliseconds int DEFAULT 5000) RETURNS bigint LANGUAGE sql SECURITY DEFINER AS $$ INSERT INTO public.zz_slack SELECT body WHERE url LIKE '%slack-ops-alert' RETURNING 1::bigint $$`);
+  check("2 AM in Louisiana is the owner's quiet time", (await one("SELECT public.sms_quiet_release('2026-12-29T08:00:00Z', time '21:00', time '08:00') > '2026-12-29T08:00:00Z'")) === true);
+  // From here it is 2 AM whatever the clock says: every ordinary text is held until morning.
+  await db.exec("CREATE OR REPLACE FUNCTION public.sms_quiet_release(p_at timestamptz, p_start time, p_end time) RETURNS timestamptz LANGUAGE sql STABLE SECURITY DEFINER AS $$ SELECT p_at + interval '6 hours' $$");
+  await one("SELECT public.owner_alert_text('report', 'control')");
+  check("control: an ordinary report waits for morning", (await one("SELECT count(*)::int FROM public.zz_texts")) === 0 && (await one("SELECT count(*)::int FROM private.owner_texts_waiting")) === 1);
+  const tell = async (words, member = ELI) => {
+    await crew();
+    await db.exec("DELETE FROM public.zz_texts; DELETE FROM public.zz_slack; DELETE FROM private.support_text_throttle");
+    const r = await as(POSTER, "SELECT public.rpc_report_crew_member_problem($1, $2, $3) AS id", [CREW, member, words]);
+    const d = r.rows?.[0]?.id ?? null;
+    return {
+      err: r.err, texts: (await rows("SELECT body FROM public.zz_texts")).map((x) => x.body.owner_alert),
+      slack: (await rows("SELECT body FROM public.zz_slack")).map((x) => x.body), crewReads: (await as(SAM, "SELECT reason FROM public.disputes WHERE job_id = $1", [CREW])).rows,
+      marked: (await as(ADMIN, "SELECT * FROM public.admin_list_safety_disputes(ARRAY[$1]::uuid[]) AS id", [d])).rows?.length,
+    };
+  };
+  for (const [name, words, secret] of [["English", "Poor quality work: He threatened me with a knife in the yard.", /knife|threat/i], ["Spanish", "Mal trabajo: Me amenazó con un cuchillo en el patio.", /cuchillo|amenaz/i]]) {
+    const t = await tell(words);
+    check(`${name}: she is texted at once, as a safety problem, one text`, !t.err && all(t.texts) === all(["safety_dispute"]), t);
+    check(`${name}: Slack is marked as safety, and never holds the words`, t.slack.length === 1 && /^SAFETY: /.test(t.slack[0].title) && t.slack[0].fields.Safety === "yes" && !secret.test(JSON.stringify(t.slack)), t.slack);
+    check(`${name}: Admin marks the case`, t.marked === 1, t.marked);
+    check(`${name}: the crew still reads only the neutral line`, all(t.crewReads) === all([{ reason: "A problem was reported with one person's part of this job." }]), t.crewReads);
+  }
+  const plain = await tell(WORDS);
+  check("a bad job is an ordinary dispute: no safety mark anywhere", !plain.err && all(plain.texts) === all(["dispute"]) && !/SAFETY/.test(JSON.stringify(plain.slack)) && plain.marked === 0, plain);
+  // What somebody writes back. Eli's answer to a report about bad work, then Sam's, then the poster's to a Helpr's report.
+  const out = async () => ({
+    texts: (await rows("SELECT body FROM public.zz_texts")).map((x) => x.body.owner_alert), slack: (await rows("SELECT body FROM public.zz_slack")).map((x) => x.body),
+    marked: (await as(ADMIN, "SELECT * FROM public.admin_list_safety_disputes(ARRAY(SELECT id FROM public.disputes)) AS id")).rows?.length,
+  });
+  for (const [name, words, secret] of [["English", "The poster pulled a gun on me.", /\bgun\b/i], ["Spanish", "El cliente me apuntó con una pistola.", /pistola/i]]) {
+    await tell(WORDS);
+    const a = await answer(ELI, words);
+    const t = await out();
+    check(`${name} answer: she is texted at once, minutes after the ordinary one`, !a.err && all(t.texts) === all(["dispute", "safety_dispute"]), { a, t });
+    check(`${name} answer: Slack is marked and holds none of it, and Admin marks the case`, t.slack.length === 2 && /^SAFETY: /.test(t.slack[1].title) && !secret.test(JSON.stringify(t.slack)) && t.marked === 1, t);
+    check(`${name} answer: the rest of the crew reads none of it`, !secret.test(JSON.stringify([(await as(SAM, "SELECT * FROM public.crew_dispute_sides")).rows, (await as(SAM, "SELECT * FROM public.disputes")).rows, (await as(SAM, "SELECT * FROM public.notifications")).rows])));
+    await db.exec("UPDATE private.support_text_throttle SET last_sent_at = now() - interval '2 hours'");
+    await answer(ELI, `${words} It happened at noon.`);
+    check(`${name} answer: changed later, it is not sent again`, all((await out()).texts) === all(["dispute", "safety_dispute"]), await out());
+  }
+  await tell("Poor quality work: He threatened me with a knife in the yard.");
+  await answer(ELI, "The poster pulled a gun on me.");
+  check("both sides in danger within a minute: a text for each", all((await out()).texts) === all(["safety_dispute", "safety_dispute"]), await out());
+  await tell(WORDS);
+  await answer(ELI, "I cleaned them all.");
+  check("an ordinary answer texts nobody", all((await out()).texts) === all(["dispute"]) && (await out()).marked === 0, await out());
+  await crew();
+  await as(ELI, "SELECT public.rpc_open_dispute($1, 'The person who posted the job will not confirm my work.', '{}'::text[])", [CREW]);
+  await db.exec("DELETE FROM public.zz_texts; DELETE FROM private.support_text_throttle");
+  const back = await answer(POSTER, "He came at me with a knife.");
+  check("the poster's answer to a Helpr's report counts the same", !back.err && all((await out()).texts) === all(["safety_dispute"]) && (await out()).marked === 1, { back, o: await out() });
+  await tell(WORDS);
+  await quiet("UPDATE public.jobs SET is_seed = true WHERE id = $1", [CREW]);
+  await answer(ELI, "The poster pulled a gun on me.");
+  check("a test job's answer texts nobody", all((await out()).texts) === all(["dispute"]), await out());
+
+  // A job with one Helpr: their answer goes straight onto the job, as the app writes it.
+  const SOLO = uid(9);
+  const solo = async (seed = false) => {
+    await crew();
+    await quiet("DELETE FROM public.jobs WHERE id = $1", [SOLO]);
+    await quiet(`INSERT INTO public.jobs(id, title, description, category, budget, location, customer_id, helper_id, status, payment_status, date_needed, start_time, is_seed, helper_confirmed_at, helper_arrived_at)
+      VALUES ($1, 'Rake leaves', 'x', 'assembly', 100, '1 Oak St', $2, $3, 'in_progress', 'escrow', current_date - 1, '09:00', $4, now() - interval '2 days', now() - interval '1 day')`, [SOLO, POSTER, ELI, seed]);
+    const o = await as(POSTER, "SELECT public.rpc_open_dispute($1, 'Work was not done: The leaves are still there.', '{}'::text[]) AS id", [SOLO]);
+    await db.exec("DELETE FROM public.zz_texts; DELETE FROM public.zz_slack; DELETE FROM private.support_text_throttle");
+    return o;
+  };
+  const write = (text) => as(ELI, "UPDATE public.jobs SET dispute_helper_response = $2 WHERE id = $1 RETURNING dispute_helper_response AS said", [SOLO, text]);
+  // The app writes it once and the database refuses a second one from the Helpr, so a later change is the server's.
+  const change = (text) => as(ELI, "UPDATE public.jobs SET dispute_helper_response = $2 WHERE id = $1 RETURNING dispute_helper_response AS said", [SOLO, text], "service_role");
+  for (const [name, text, secret] of [["English", "The poster pulled a gun on me.", /\bgun\b/i], ["Spanish", "El cliente me apuntó con una pistola.", /pistola/i]]) {
+    const o = await solo();
+    const w = await write(text);
+    const t = await out();
+    check(`one Helpr, ${name}: the answer is saved and she is texted once`, !o.err && w.rows?.[0]?.said === text && all(t.texts) === all(["safety_dispute"]), { o, w, t });
+    check(`one Helpr, ${name}: Slack is marked and holds none of it, and Admin marks the case`, t.slack.length === 1 && /^SAFETY: /.test(t.slack[0].title) && !secret.test(JSON.stringify(t.slack)) && t.marked === 1, t);
+    await db.exec("UPDATE private.support_text_throttle SET last_sent_at = now() - interval '2 hours'");
+    const own = await write(`${text} It happened at noon.`);
+    const changed = await change(`${text} It happened at noon.`);
+    check(`one Helpr, ${name}: changed later, it is not sent again`, /written once/.test(own.err ?? "") && /at noon/.test(changed.rows?.[0]?.said ?? "") && (await out()).texts.length === 1, { own, changed, o: await out() });
+  }
+  for (const who of [POSTER, ELI]) check("one Helpr: nobody on the job is told of the mark", /admin_only/.test((await as(who, "SELECT * FROM public.admin_list_safety_disputes('{}'::uuid[])")).err ?? ""));
+  await solo();
+  await write("I raked them all.");
+  check("one Helpr: an ordinary answer texts nobody", (await out()).texts.length === 0 && (await out()).marked === 0, await out());
+  const added = await change("I raked them all, and the poster threatened me.");
+  check("...and a danger added later does", !added.err && all((await out()).texts) === all(["safety_dispute"]), { added, o: await out() });
+  await solo(true);
+  await write("The poster pulled a gun on me.");
+  check("one Helpr: a test job's answer texts nobody", (await out()).texts.length === 0, await out());
+
+  // A day they agreed to finish on came and somebody didn't: the note, from either side.
+  const missed = async (who, note, seed = false) => {
+    await crew();
+    await quiet("DELETE FROM public.job_missed_returns"); await quiet("DELETE FROM public.job_continue_events"); await quiet("DELETE FROM public.job_continue_days"); await quiet("DELETE FROM public.jobs WHERE id = $1", [SOLO]);
+    await quiet(`INSERT INTO public.jobs(id, title, description, category, budget, location, customer_id, helper_id, status, payment_status, date_needed, start_time, is_seed, helper_confirmed_at, helper_arrived_at)
+      VALUES ($1, 'Rake leaves', 'x', 'assembly', 100, '1 Oak St', $2, $3, 'in_progress', 'escrow', current_date - 3, '09:00', $4, now() - interval '4 days', now() - interval '3 days')`, [SOLO, POSTER, ELI, seed]);
+    await quiet("INSERT INTO public.job_continue_days(job_id, proposed_by, new_date, new_start_time, status) VALUES ($1, $2, current_date - 2, '09:00', 'set')", [SOLO, ELI]);
+    await db.exec("DELETE FROM public.zz_texts; DELETE FROM public.zz_slack; DELETE FROM private.support_text_throttle");
+    const r = await as(who, "SELECT public.report_continue_day_missed($1, $2, '{}'::text[]) AS r", [SOLO, note]);
+    return { r, ...(await out()), kept: await one("SELECT note FROM public.job_missed_returns WHERE job_id = $1", [SOLO]) };
+  };
+  for (const [name, who, note, secret] of [["the Helpr, in English", ELI, "The poster pulled a gun on me.", /\bgun\b/i], ["the poster, in Spanish", POSTER, "Me amenazó con un cuchillo.", /cuchillo|amenaz/i]]) {
+    const t = await missed(who, note);
+    check(`missed return, ${name}: the note is saved and she is texted once, to Stuck jobs`, !t.r.err && t.kept === note && all(t.texts) === all(["safety_stalled"]), t);
+    check(`missed return, ${name}: Slack is marked, links there and holds none of it`, t.slack.length === 1 && /^SAFETY: /.test(t.slack[0].title) && t.slack[0].link === `https://www.louisianahelpr.com/admin?view=stalled&job=${SOLO}` && !secret.test(JSON.stringify(t.slack)), t.slack);
+  }
+  for (const note of ["Nobody came.", null]) { const t = await missed(POSTER, note); check(`missed return, ${note ?? "no note"}: texts nobody`, !t.r.err && t.texts.length === 0 && t.slack.length === 0, t); }
+  check("missed return on a test job: texts nobody", (await missed(ELI, "The poster pulled a gun on me.", true)).texts.length === 0);
+
+  // A long report: the danger comes after 2,500 characters.
+  const long = await tell("Poor quality work: " + "leaves everywhere. ".repeat(140) + "He threatened me with a knife.");
+  check("a danger at the very end of a long report counts, and an admin can read it", !long.err && all(long.texts) === all(["safety_dispute"]) && long.marked === 1
+    && /with a knife\.$/.test(await one("SELECT report_words FROM public.crew_dispute_sides")), { ...long, crewReads: null });
+
+  // One part broken never costs her the text.
+  const def = (fn, ns = "public") => one("SELECT pg_get_functiondef(p.oid) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace WHERE p.proname = $1 AND n.nspname = $2", [fn, ns]);
+  const post = await def("http_post", "net"), words = await def("owner_text_is_safety"), vault = await def("get_service_role_key");
+  const SLACK_DOWN = "CREATE OR REPLACE FUNCTION net.http_post(url text, body jsonb DEFAULT '{}', params jsonb DEFAULT '{}', headers jsonb DEFAULT '{}', timeout_milliseconds int DEFAULT 5000) RETURNS bigint LANGUAGE plpgsql AS $$ BEGIN IF url LIKE '%slack-ops%' THEN RAISE EXCEPTION 'down'; END IF; RETURN 1; END $$";
+  const CHECK_DOWN = "CREATE OR REPLACE FUNCTION public.owner_text_is_safety(p_reason text, p_words text) RETURNS boolean LANGUAGE plpgsql IMMUTABLE AS $$ BEGIN RAISE EXCEPTION 'down'; END $$";
+  await db.exec(SLACK_DOWN);
+  const s1 = await tell("Poor quality work: He threatened me with a knife in the yard.");
+  await answer(ELI, "The poster pulled a gun on me.");
+  check("Slack down: the report and the answer are saved, and both texts go", !s1.err && all((await out()).texts) === all(["safety_dispute", "safety_dispute"]) && (await one("SELECT answer FROM public.crew_dispute_sides")) !== null, { s1, o: await out() });
+  await db.exec(post);
+  await solo();
+  await db.exec(SLACK_DOWN);
+  const s5 = await write("The poster pulled a gun on me.");
+  check("one Helpr, Slack down: the answer is saved and the text goes", s5.rows?.length === 1 && all((await out()).texts) === all(["safety_dispute"]), { s5, o: await out() });
+  await db.exec(post);
+  await solo();
+  await db.exec(CHECK_DOWN);
+  const s6 = await write("I raked them all.");
+  check("one Helpr, the word check broken: the answer is saved and she is texted", s6.rows?.length === 1 && all((await out()).texts) === all(["safety_dispute"]), { s6, o: await out() });
+  await db.exec(words);
+  await solo();
+  await db.exec(SLACK_DOWN);
+  const m1 = await missed(ELI, "The poster pulled a gun on me.");
+  check("missed return, Slack down: the report is saved and the text goes", !m1.r.err && !!m1.kept && all(m1.texts) === all(["safety_stalled"]), m1);
+  await db.exec(post);
+  await db.exec(CHECK_DOWN);
+  const m2 = await missed(ELI, "I was sick.");
+  check("missed return, the word check broken: the report is saved and she is texted", !m2.r.err && m2.kept === "I was sick." && all(m2.texts) === all(["safety_stalled"]), m2);
+  await db.exec(words);
+  await solo();
+  await db.exec("ALTER TABLE private.support_text_throttle RENAME TO zz_away");
+  const s7 = await write("The poster pulled a gun on me.");
+  check("one Helpr, the text itself broken: the answer is still saved", s7.rows?.length === 1, s7);
+  await db.exec("ALTER TABLE private.zz_away RENAME TO support_text_throttle");
+  await db.exec("CREATE OR REPLACE FUNCTION public.get_service_role_key() RETURNS text LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'vault'; END $$");
+  await db.exec("DELETE FROM public.zz_texts; DELETE FROM private.support_text_throttle"); // the alert alone: a member's own push reads the vault too
+  await one("SELECT public.notify_ops_dispute_filed($1, 'Clean gutters', 'Work was not done: no.', $2, false)", [CREW, POSTER]);
+  check("the vault unreadable: the ordinary text still goes", all((await out()).texts) === all(["dispute"]), await out());
+  await db.exec(vault);
+  await db.exec(CHECK_DOWN);
+  const s3 = await tell(WORDS);
+  check("the word check broken: she is texted as if it were a danger, and it is logged", !s3.err && all(s3.texts) === all(["safety_dispute"]) && (await one("SELECT count(*)::int FROM public.error_logs WHERE tags->>'source' = 'dispute_words_are_safety'")) > 0, s3);
+  const s4 = await answer(ELI, "I cleaned them all.");
+  check("...and an answer is still saved", !s4.err && s4.rows?.[0]?.said === "I cleaned them all.", s4);
+  await db.exec(words);
+
+  check("the words are gone once the call is over", !(await one("SELECT NULLIF(current_setting('app.crew_report_words', true), '')")));
+  for (let i = 0; i < 12; i++) await one("SELECT public.owner_alert_text('safety_dispute', $1)", [`x${i}`]);
+  await db.exec("DELETE FROM public.zz_texts; DELETE FROM private.owner_texts_waiting");
+  check("a danger in a dispute uses none of the 12 ordinary texts an hour", (await one("SELECT public.owner_alert_text('report', 'after')")) === true);
+  for (const who of [SAM, ELI, POSTER]) check("the mark is for admins only", /admin_only/.test((await as(who, "SELECT * FROM public.admin_list_safety_disputes('{}'::uuid[])")).err ?? ""));
+}
+
 // ── The words on the button ──
 await crew();
 await done(SAM);

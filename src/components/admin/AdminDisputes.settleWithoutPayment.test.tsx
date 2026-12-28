@@ -41,6 +41,8 @@ vi.mock("@/components/guarantee/AdminGuaranteeNote", () => ({ AdminGuaranteeNote
  * Fixture scaffold copied from AdminDisputes.biometricGate.test.tsx.
  */
 const requireBiometricMock = vi.fn<(reason: string, options?: unknown) => Promise<boolean>>();
+// JWO-23: which disputes are about safety is its own read (crewReportsAreFair.test.tsx), not this close.
+vi.mock("./adminDisputes/safetyDisputes", () => ({ fetchSafetyDisputes: async () => new Set<string>() }));
 vi.mock("@/lib/biometricGate", () => ({
   requireBiometric: (...args: unknown[]) =>
     (requireBiometricMock as unknown as (...a: unknown[]) => Promise<boolean>)(...args),

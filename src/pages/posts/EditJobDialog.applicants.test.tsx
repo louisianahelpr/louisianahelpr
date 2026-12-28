@@ -5,7 +5,7 @@
  *
  * @mutate src/pages/posts/EditJobDialog.tsx | if (waitingApplicants > 0 && jobChanged) { | if (true) {
  * @mutate src/pages/posts/EditJobDialog.tsx |       if (!address.zipCode.trim()) return | if (false) return
- * @mutate src/pages/posts/EditJobDialog.tsx | {applicantsToldLine(waitingApplicants, !addressChanged && | {applicantsToldLine(0, !addressChanged &&
+ * @mutate src/pages/posts/EditJobDialog.tsx | {applicantsToldLine(waitingApplicants, onlySmallFixes)} | {applicantsToldLine(0, onlySmallFixes)}
  */
 import type { ReactNode } from "react";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";

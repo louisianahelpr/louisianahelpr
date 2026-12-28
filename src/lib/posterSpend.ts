@@ -122,6 +122,20 @@ export interface PosterTipRow {
 
 const cents = (dollars: number) => Math.round(dollars * 100);
 
+/** A refund on another PaymentIntent than the job's own (a tip's) is not this charge; the tip's refunds come off the tip. */
+const refundIsForJobCharge = (r: PosterRefundRow, jobPi: ReadonlyMap<string, string | null>): boolean => {
+  const own = r.job_id ? jobPi.get(r.job_id) : null;
+  return !(r.stripe_payment_intent_id && own && r.stripe_payment_intent_id !== own);
+};
+
+/** What came back to the card for each job's own charge, in cents (payment_refunds). Home history and the year in review read it too (PRO-06). */
+export function refundedCentsByJob(jobs: readonly { id: string; stripe_payment_intent_id: string | null }[], refunds: readonly PosterRefundRow[]): Map<string, number> {
+  const jobPi = new Map(jobs.map((j) => [j.id, j.stripe_payment_intent_id]));
+  const out = new Map<string, number>();
+  for (const r of refunds) if (r.job_id && refundIsForJobCharge(r, jobPi)) out.set(r.job_id, (out.get(r.job_id) ?? 0) + (r.amount_cents ?? 0));
+  return out;
+}
+
 /** Card cents the poster kept paying for one job's own charge (0 when nothing was spent). */
 export function posterSpentCents(job: PosterSpendJob, refundedCents: number, giftDollars: number, blockFeeCents = 0): number {
   if (!job.stripe_payment_intent_id) return 0;
@@ -198,17 +212,9 @@ export function spentRows<J extends PosterSpendJob>(
     if (r.stripe_payment_intent_id) refundedByPi.set(r.stripe_payment_intent_id, (refundedByPi.get(r.stripe_payment_intent_id) ?? 0) + (r.amount_cents ?? 0));
   }
   const jobPi = new Map(jobs.map((j) => [j.id, j.stripe_payment_intent_id]));
-  const refundedByJob = new Map<string, number>();
+  const refundedByJob = refundedCentsByJob(jobs, refunds);
   const adminRefundedJobs = new Set<string>();
-  for (const r of refunds) {
-    if (!r.job_id) continue;
-    const pi = r.stripe_payment_intent_id ?? null;
-    // A refund on another PaymentIntent than the job's own (a tip's) is not
-    // this charge; the tip's refunds come off the tip below.
-    if (pi && jobPi.get(r.job_id) && pi !== jobPi.get(r.job_id)) continue;
-    refundedByJob.set(r.job_id, (refundedByJob.get(r.job_id) ?? 0) + (r.amount_cents ?? 0));
-    if (r.source === "admin_refund_general") adminRefundedJobs.add(r.job_id);
-  }
+  for (const r of refunds) if (r.job_id && r.source === "admin_refund_general" && refundIsForJobCharge(r, jobPi)) adminRefundedJobs.add(r.job_id);
   const giftByJob = new Map<string, number>();
   for (const g of gifts) if (g.job_id) giftByJob.set(g.job_id, (giftByJob.get(g.job_id) ?? 0) + (g.amount ?? 0));
   const tipCentsByJob = new Map<string, number>();

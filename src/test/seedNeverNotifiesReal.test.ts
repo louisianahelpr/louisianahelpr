@@ -253,6 +253,7 @@ const NO_SEED_SUBJECT: Record<string, string> = {
   "sql:review_credential#1": "own credential reviewed",
   "sql:notify_reporter_report_outcome#1": "own report's outcome: the reporter hears what became of their own report (case number only, nobody named); test and seed reporters are skipped in the function itself (20261102015348, 20261102040000)",
   "sql:bill_helpr_fault_card_fee#1": "own card fee billed after a Helpr-at-fault refund (the recipient's own debt; the poster is never named, and the ruling copies the job's is_seed)",
+  "sql:sweep_credential_expiry#1": "own license or insurance is running out or has ended (PRO-10): about the member's own document, names no other person; the notice to the person who booked them carries its job_id",
   "sql:sweep_expired_auto_bans#1": "own restriction held while its ban review is open (FTU-1633)",
   "sql:sweep_expired_auto_bans#2": "own restriction lifted",
   "sql:sweep_expired_auto_bans#3": "own final warning over after 90 days (FTU-1652)",

@@ -5,8 +5,8 @@
  *
  * FTU-0647: finished work counts in the year it was finished, not the year it was posted.
  *
- * @mutate src/pages/profile/HelprWrapped.tsx | j.status === "completed" && inYear(serviceDate(j)) | j.status === "completed" && inYear(j.created_at)
- * @mutate src/pages/profile/HelprWrapped.tsx |     .reduce((acc, j) => acc + posterKeptPaidDollars(j), 0); |     .reduce((acc, j) => acc + (j.budget ?? 0), 0);
+ * @mutate src/pages/profile/wrapped/fetchWrappedStats.ts | j.status === "completed" && inYear(serviceDate(j)) | j.status === "completed" && inYear(j.created_at)
+ * @mutate src/pages/profile/wrapped/fetchWrappedStats.ts |     .reduce((acc, j) => acc + posterKeptPaidDollars(j, refunded.get(j.id)), 0); |     .reduce((acc, j) => acc + (j.budget ?? 0), 0);
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -22,6 +22,9 @@ interface Rows {
   helped: unknown[];
   reviewsGiven: unknown[];
   reviewsReceived: unknown[];
+  /** Ids of the crew jobs the member is on, and what came back to their card (PRO-04, PRO-06). */
+  crew?: string[];
+  refunds?: unknown[];
   /** The review ids get_public_profile_reviews shows (F093); undefined = every received review. */
   shownIds?: string[];
 }
@@ -55,6 +58,8 @@ vi.mock("@/integrations/supabase/client", () => {
         const calls = { table, filters: {} as Record<string, string> };
         const b = builder(() => {
           if (calls.table === "profiles") return null;
+          if (calls.table === "group_job_helpers") return (rows.crew ?? []).map((id) => ({ job_id: id }));
+          if (calls.table === "payment_refunds") return rows.refunds ?? [];
           if (calls.table === "reviews") {
             return calls.filters.reviewer_id ? rows.reviewsGiven : rows.reviewsReceived;
           }

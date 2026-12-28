@@ -12,6 +12,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { HandCoins } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { getLang, useLanguage } from "@/lib/i18n/language";
 import { Skeleton } from "@/components/ui/skeleton";
 import { tipChargeBreakdown } from "../../../supabase/functions/_shared/tipFees";
 import { isGiveawayFixedPayJob } from "@/lib/helprFlatFee";
@@ -26,7 +27,7 @@ const CHAT_OPEN_AFTER_DONE_MS = 24 * 60 * 60 * 1000;
 const dollars = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 /** F272a: when the tip was left, in Louisiana time ("Tue, Nov 10, 1:11 AM"). */
 const tipWhen = (iso: string) =>
-  new Date(iso).toLocaleString("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" });
+  new Date(iso).toLocaleString(getLang() === "es" ? "es-US" : "en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZone: "America/Chicago" });
 
 interface TipMomentData {
   tip: { id: string; amount: number; job_id: string; tipper_id: string; helper_id: string; payment_status: string; created_at: string };
@@ -50,6 +51,7 @@ export default function TipMoment() {
   const { tipId } = useParams<{ tipId: string }>();
   const navigate = useNavigate();
   const { user } = useCurrentUser();
+  useLanguage(); // PRO-23: draws again when the Spanish words arrive
   const firstPayoutFee = useFirstPayoutFeeDollars();
   const q = useQuery({
     queryKey: ["tip-moment", tipId, user?.id],
@@ -74,7 +76,7 @@ export default function TipMoment() {
         tip: tip as TipMomentData["tip"],
         job: job as TipMomentData["job"],
         paidCents: paid.length ? paid.reduce((s, r) => s + Number(r.amount_cents ?? 0), 0) : null,
-        tipperFirst: name.trim().split(/\s+/)[0] || "Someone",
+        tipperFirst: name.trim().split(/\s+/)[0] || wordInLang("mny.tip.someone", "Someone"),
         helprName: formatName(tipper.find((p) => p.user_id === tip.helper_id)?.full_name, "") || null,
       };
     },
@@ -85,7 +87,7 @@ export default function TipMoment() {
   if (q.isPending) {
     return (
       <AppPage title={pageTitle()} backTo="/home">
-        <div className="flex flex-col items-center gap-2 pt-6" data-testid="tip-moment-loading" role="status" aria-label="Loading this tip">
+        <div className="flex flex-col items-center gap-2 pt-6" data-testid="tip-moment-loading" role="status" aria-label={wordInLang("mny.tip.loading", "Loading this tip")}>
           <Skeleton className="h-8 w-48 rounded-ds-sm" />
           <Skeleton className="h-10 w-28 rounded-ds-sm" />
           <Skeleton className="h-4 w-40 rounded-ds-sm" />
@@ -94,7 +96,7 @@ export default function TipMoment() {
     );
   }
   if (q.isError) {
-    return <AppPage title={pageTitle()} backTo="/home"><ErrorState title="We couldn't load this tip." onRetry={() => void q.refetch()} /></AppPage>;
+    return <AppPage title={pageTitle()} backTo="/home"><ErrorState title={wordInLang("mny.tip.loadFailed", "We couldn't load this tip.")} onRetry={() => void q.refetch()} /></AppPage>;
   }
   if (!q.data || q.data.tip.payment_status !== "paid") {
     const tipFailed = q.data?.tip.payment_status === "failed";
@@ -103,9 +105,9 @@ export default function TipMoment() {
         <EmptyState
           icon={HandCoins}
           // FTU-0446: a failed tip (an automatic tip that wasn't charged) never promises money that won't come.
-          title={q.data ? (tipFailed ? "This tip didn't go through" : "This tip isn't paid yet") : wordInLang("mny.tip.notFound", "We can't find this tip payment")}
+          title={q.data ? wordInLang(tipFailed ? "mny.tip.failed" : "mny.tip.notPaid", tipFailed ? "This tip didn't go through" : "This tip isn't paid yet") : wordInLang("mny.tip.notFound", "We can't find this tip payment")}
           // V-299 (visual audit 12-3): the explainer is 16px in the full olive, as on the 404 page, not 13px light grey.
-          body={<span data-tip-missing-body="" className="text-ds-16" style={{ color: "hsl(var(--olivewood))" }}>{q.data ? (tipFailed ? "Nothing was charged." : "It shows here as soon as the payment goes through.") : wordInLang("mny.tip.notFoundBody", "This link may be old, or it belongs to a different account. If you're signed in with another email, switch accounts and try again.")}</span>}
+          body={<span data-tip-missing-body="" className="text-ds-16" style={{ color: "hsl(var(--olivewood))" }}>{q.data ? wordInLang(tipFailed ? "mny.tip.failedBody" : "mny.tip.notPaidBody", tipFailed ? "Nothing was charged." : "It shows here as soon as the payment goes through.") : wordInLang("mny.tip.notFoundBody", "This link may be old, or it belongs to a different account. If you're signed in with another email, switch accounts and try again.")}</span>}
           // V-297: never a dead end. Tips live in You › Money, and Go home is the way out, as on the profile-gone page.
           action={
             <div className="flex flex-col items-center gap-3" data-tip-missing-actions="">
@@ -122,7 +124,8 @@ export default function TipMoment() {
     );
   }
   const { tip, job, paidCents, tipperFirst, helprName } = q.data;
-  const tipCents = tipChargeBreakdown(Math.round(Number(tip.amount) * 100)).helperCents;
+  const { helperCents: tipCents, chargeCents: tipCharge } = tipChargeBreakdown(Math.round(Number(tip.amount) * 100));
+  const helprFirst = helprName ? helprName.split(" ")[0] : wordInLang("mny.tip.yourHelpr", "Your Helpr");
   const isHelpr = user?.id === tip.helper_id;
   // The job's take-home: paid (a transfer row) or the take-home the money function computes, to the exact cent.
   // Estimated only for a job done and awaiting payout, never refunded, cancelled or disputed (money review).
@@ -145,9 +148,9 @@ export default function TipMoment() {
   return (
     <AppPage title={pageTitle()} backTo="/home">
       <div className="flex flex-col items-center text-center gap-2 pt-6" data-testid="tip-moment">
-        <h2 className="font-moment text-page-title text-foreground">{isHelpr ? `${tipperFirst} tipped you` : "You left a tip"}</h2>
+        <h2 className="font-moment text-page-title text-foreground">{isHelpr ? wordInLang("mny.tip.tippedYou", `${tipperFirst} tipped you`, { name: tipperFirst }) : wordInLang("mny.tip.youTipped", "You left a tip")}</h2>
         <p className="text-ds-40 font-bold leading-none" style={MONEY}>{dollars(tipCents)}</p>
-        <p className="text-ds-13 text-muted-foreground">{[job?.title, isHelpr ? "all of it is yours" : null].filter(Boolean).join(" · ")}</p>
+        <p className="text-ds-13 text-muted-foreground">{[job?.title, isHelpr ? wordInLang("mny.tip.allYours", "all of it is yours") : null].filter(Boolean).join(" · ")}</p>
         {/* F272a (audit 11-10): the tipper asked who got it and when. The tip is charged on its own with card
             processing on top (tipChargeBreakdown), so the Helpr gets the whole amount shown. */}
         {isHelpr ? null : (
@@ -155,23 +158,24 @@ export default function TipMoment() {
             {/* JOB-404: the name once on the first line; the second says what the Helpr got and what the card paid
                 (tipChargeBreakdown, the function the server charges with). No fee words. */}
             <p className="text-ds-14 text-foreground" data-testid="tip-to-when">
-              {helprName ? `To ${helprName} · ${tipWhen(tip.created_at)}` : tipWhen(tip.created_at)}
+              {helprName ? wordInLang("mny.tip.toWhen", `To ${helprName} · ${tipWhen(tip.created_at)}`, { name: helprName, when: tipWhen(tip.created_at) }) : tipWhen(tip.created_at)}
             </p>
             <p className="text-ds-13 text-muted-foreground" data-testid="tip-charged">
-              {`${helprName ? helprName.split(" ")[0] : "Your Helpr"} got all ${dollars(tipCents)}. Your card was charged ${dollars(tipChargeBreakdown(Math.round(Number(tip.amount) * 100)).chargeCents)}.`}
+              {wordInLang("mny.tip.charged", `${helprFirst} got all ${dollars(tipCents)}. Your card was charged ${dollars(tipChargeBreakdown(Math.round(Number(tip.amount) * 100)).chargeCents)}.`,
+                { name: helprFirst, amount: dollars(tipCents), charged: dollars(tipCharge) })}
             </p>
           </>
         )}
       </div>
       {isHelpr && (
-        <section aria-label="This job's pay" className="liquid-glass p-card flex flex-col gap-1.5 mt-2">
+        <section aria-label={wordInLang("mny.tip.jobPay", "This job's pay")} className="liquid-glass p-card flex flex-col gap-1.5 mt-2">
           {jobCents != null && (
-            <div className="flex justify-between text-ds-14"><span>{isGiveawayFixedPayJob(job) ? "Job" : "Your pay for the job"}</span><span className="font-semibold" style={MONEY}>{dollars(jobCents)}</span></div>
+            <div className="flex justify-between text-ds-14"><span>{wordInLang(isGiveawayFixedPayJob(job) ? "mny.tip.job" : "mny.tip.payForJob", isGiveawayFixedPayJob(job) ? "Job" : "Your pay for the job")}</span><span className="font-semibold" style={MONEY}>{dollars(jobCents)}</span></div>
           )}
-          <div className="flex justify-between text-ds-14"><span>Tip (all yours)</span><span className="font-semibold" style={MONEY}>{dollars(tipCents)}</span></div>
+          <div className="flex justify-between text-ds-14"><span>{wordInLang("mny.tip.tipAllYours", "Tip (all yours)")}</span><span className="font-semibold" style={MONEY}>{dollars(tipCents)}</span></div>
           {jobCents != null && (
             <div className="flex justify-between border-t border-border/60 pt-2 mt-1">
-              <span className="text-ds-15 font-bold">Total from this job</span>
+              <span className="text-ds-15 font-bold">{wordInLang("mny.tip.total", "Total from this job")}</span>
               <span className="text-ds-18 font-bold" style={MONEY}>{dollars(jobCents + tipCents)}</span>
             </div>
           )}
@@ -190,7 +194,7 @@ export default function TipMoment() {
           onClick={() => navigate(!isHelpr ? `/jobs/${tip.job_id}` : chatClosed ? "/profile?tab=earnings" : `/messages?jobId=${tip.job_id}&userId=${tip.tipper_id}`)}
           className={`btn-grad-primary btn-press w-full rounded-full min-h-14 ${chatClosed ? "mt-3" : "mt-6"} text-ds-16 font-semibold`}
         >
-          {!isHelpr ? "See the job" : chatClosed ? wordInLang("mny.tip.seeEarnings", "See your earnings") : "Say thanks"}
+          {!isHelpr ? wordInLang("mny.tip.seeJob", "See the job") : chatClosed ? wordInLang("mny.tip.seeEarnings", "See your earnings") : wordInLang("mny.tip.sayThanks", "Say thanks")}
         </button>
       )}
     </AppPage>

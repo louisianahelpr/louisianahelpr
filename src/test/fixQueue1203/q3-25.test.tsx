@@ -14,7 +14,7 @@
  * @mutate src/pages/profile/giftCards/CreditCard.tsx |   const sentTo = credit.recipient_label |   const sentTo = credit.recipient_email ?? credit.recipient_label
  * @mutate src/pages/profile/giftCards/giftCardQueries.ts |   const res = await supabase.rpc("get_my_sent_gift_cards"); |   const res = { error: { code: "PGRST202", message: "", hint: null }, data: null };
  * @mutate src/pages/profile/giftCards/giftCardQueries.ts |       .select(SENT_FALLBACK_COLUMNS) |       .select("*")
- * @mutate src/pages/profile/giftCards/giftCardQueries.ts | ) as GiftCardRow[]).filter((r) => !isUnpaidCheckout(r)); | ) as GiftCardRow[]);
+ * @mutate src/pages/profile/giftCards/giftCardQueries.ts | ) as GiftCardRow[]).filter((r) => !isUnpaidCheckout(r) && !isAwaitingPayment(r)); | ) as GiftCardRow[]);
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -105,6 +105,7 @@ describe("V-345: an unpaid checkout never reads Expired", () => {
   it("V-345: the recipient's list leaves out a gift nobody paid for, and keeps a real one", async () => {
     db.giftRows = [
       row({ id: "dead", status: "expired", payment_status: "abandoned", recipient_id: "u1" }),
+      row({ id: "waiting", payment_status: "pending", recipient_id: "u1" }), // PRO-08 (12-27): not paid yet, so not a gift yet
       row({ id: "live", recipient_id: "u1" }),
     ];
     const rows = await fetchReceivedGiftCards("u1", "jane.private@gmail.com");

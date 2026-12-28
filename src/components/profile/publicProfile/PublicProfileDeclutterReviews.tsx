@@ -76,7 +76,8 @@ function Group({ title, total, avg, reviews, all, signedIn, onReport }: {
   );
 }
 
-export function PublicProfileDeclutterReviews({ d, signedIn, className = "" }: { d: PublicDeclutter; signedIn: boolean; className?: string }) {
+/** `headingOnPhone`: the section shares its tab with other reviews (PRO-21), so its heading shows there too. */
+export function PublicProfileDeclutterReviews({ d, signedIn, className = "", headingOnPhone = false }: { d: PublicDeclutter; signedIn: boolean; className?: string; headingOnPhone?: boolean }) {
   const [all, setAll] = useState(false);
   const [reporting, setReporting] = useState<string | null>(null);
   if ((d.review_total ?? 0) <= 0) return null;
@@ -85,7 +86,7 @@ export function PublicProfileDeclutterReviews({ d, signedIn, className = "" }: {
   const more = [fromBuyers, fromSellers].some((g) => g.filter((r) => r.comment && r.comment.trim()).length > FIRST);
   return (
     <section className={className} aria-labelledby="pp-dc-reviews" data-testid="pp-declutter-reviews" data-pp-plain="">
-      <h2 id="pp-dc-reviews" className="mb-3 flex items-center gap-2 text-ds-16 font-semibold text-foreground max-lg:sr-only">
+      <h2 id="pp-dc-reviews" className={`mb-3 flex items-center gap-2 text-ds-16 font-semibold text-foreground${headingOnPhone ? "" : " max-lg:sr-only"}`}>
         <Star className="h-4 w-4 text-muted-foreground" aria-hidden />
         {wordInLang("pub.pp.dcTitle", `Declutter reviews · ${d.review_total}`, { n: d.review_total })}
       </h2>

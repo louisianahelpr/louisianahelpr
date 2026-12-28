@@ -18,6 +18,8 @@ export interface SpentJobRow extends PosterSpendJob {
   poster_completed_at: string | null;
   helper_completed_at: string | null;
   created_at: string;
+  /** PRO-07: when the payment was taken. Absent on jobs paid before 2026-12-28. */
+  card_charged_at?: string | null;
 }
 
 interface SpentData {
@@ -43,7 +45,7 @@ export function usePosterSpendData(userId: string | undefined) {
     queryKey: ["payment", "posterSpend", "charged", "expiry", userId],
     queryFn: async () => {
       const posterId = userId!;
-      const [jobs, refunds, gifts, tips, blockFees] = await Promise.all([
+      const [jobs, refunds, gifts, tips, blockFees, charged] = await Promise.all([
         // EVERY job this person posted, whatever its status: money held in
         // escrow on an open or in-progress job has left the card too, and a
         // cancellation can keep a fee (owner, 2026-10-05: "everything that
@@ -62,9 +64,13 @@ export function usePosterSpendData(userId: string | undefined) {
         // cancellation fee. The ledger has no client grant, so a definer RPC
         // answers the poster's own jobs only.
         supabase.rpc("poster_crew_block_fee_cents"),
+        // PRO-07: the day each payment was taken. Its own read, not a column on the one above: until db-deploy adds it
+        // that read would retry without the setup fee too (readJobsAheadOfDb) and every total would be short.
+        supabase.from("jobs").select("id, card_charged_at").eq("customer_id", posterId).not("card_charged_at", "is", null),
       ]);
+      const chargedAt = new Map(((charged.error?.code === "42703" ? [] : unwrap(charged)) ?? []).map((r) => [r.id, r.card_charged_at]));
       return {
-        jobs: (unwrap(jobs) ?? []) as unknown as SpentJobRow[],
+        jobs: ((unwrap(jobs) ?? []) as unknown as SpentJobRow[]).map((j) => ({ ...j, card_charged_at: chargedAt.get(j.id) ?? null })),
         refunds: (unwrap(refunds) ?? []) as PosterRefundRow[],
         gifts: (unwrap(gifts) ?? []) as PosterGiftRow[],
         tips: (unwrap(tips) ?? []) as PosterTipRow[],

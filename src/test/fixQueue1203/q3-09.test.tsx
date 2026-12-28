@@ -10,7 +10,7 @@
  * @mutate src/pages/u/PublicProfilePage.tsx | <p className="mt-2 text-ds-14 text-foreground max-lg:order-3 | <p className="mt-2 text-ds-13 text-muted-foreground max-lg:order-3
  * @mutate src/pages/u/PublicProfilePage.tsx | {!isMe && <SectionSub text={sectionSubtitle("sale", first)} />} | {null}
  * @mutate src/components/profile/publicProfile/profileCopy.ts |   return wordInLang("pub.pp.pays", `Pays ${price}`, { price }); |   return price;
- * @mutate src/components/profile/publicProfile/profileCopy.ts |   return isMe ? "Open jobs" : wordInLang("pub.pp.jobsTitle", `Jobs ${first} posted`, { first }); |   return "Open jobs";
+ * @mutate src/components/profile/publicProfile/profileCopy.ts |   return isMe ? wordInLang("pub.pp.openJobs", "Open jobs") : wordInLang("pub.pp.jobsTitle", `Jobs ${first} posted`, { first }); |   return "Open jobs";
  * @mutate src/pages/profile/Receipts.tsx |         kind: "order" as const, |
  * @mutate src/pages/profile/Receipts.tsx |       {r.kind && <span | {false && <span
  * @mutate src/pages/profile/Receipts.tsx | <EmptyState variant="inline" icon={ReceiptText} title={t("mny.rc.emptyTitle")} | <EmptyState variant="inline" icon={ReceiptText} title=""

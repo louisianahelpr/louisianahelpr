@@ -13,7 +13,7 @@
  *
  * @mutate src/components/job-card/jobStatusLine.ts | sanitizeCancellationReason(job.cancellation_reason); | sanitizeCancellationReason(job.cancellation_reason ?? job.removal_reason);
  * @mutate src/lib/activityCores.ts |   "start_reminder_sent_at",\n]; |   "start_reminder_sent_at", "title",\n];
- * @mutate src/lib/activityCores.ts | [...POSTED_CORES_UNREAD_COLUMNS, "last_edit_notice_at", "quote_unhireable_cancelled_at", "job_photos_ok_at"]; | [...POSTED_CORES_UNREAD_COLUMNS, "last_edit_notice_at", "quote_unhireable_cancelled_at", "status"];
+ * @mutate src/lib/activityCores.ts | [...POSTED_CORES_UNREAD_COLUMNS, "last_edit_notice_at", "quote_unhireable_cancelled_at", "job_photos_ok_at", "card_charged_at"]; | [...POSTED_CORES_UNREAD_COLUMNS, "last_edit_notice_at", "quote_unhireable_cancelled_at", "status"];
  */
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -64,6 +64,11 @@ function readerClosure(): { starts: string[]; files: string[] } {
 // The column lists themselves name every column; they are the read, not a reader.
 const LISTS = new Set(["src/lib/activityCores.ts", "src/lib/jobColumns.ts", "src/integrations/supabase/types.ts", "src/boot/activityCoresPrefetch.ts"]);
 
+// The Spent half of Money is in the import closure but reads its rows with its own query (checked below), never the
+// cores: PRO-07's charge day comes from there.
+const SPENT = ["src/components/profile/earningsTab/usePosterSpendData.ts", "src/components/profile/earningsTab/SpentSection.tsx"];
+const OWN_READ = new Set(SPENT.map((f) => `${f}: card_charged_at`));
+
 describe("the posted cores read skips only columns no reader names (Q2706)", () => {
   const { starts, files } = readerClosure();
 
@@ -84,7 +89,10 @@ describe("the posted cores read skips only columns no reader names (Q2706)", () 
       // The applied rows' dropped list (Q2742 part 2) is the posted one plus last_edit_notice_at; same readers.
       for (const col of APPLICATION_CORES_UNREAD_COLUMNS) if (new RegExp(`\\b${col}\\b`).test(c)) offenders.push(`${f}: ${col}`);
     }
-    expect(offenders).toEqual([]);
+    expect(offenders.filter((o) => !OWN_READ.has(o))).toEqual([]);
+    expect(offenders.filter((o) => OWN_READ.has(o)).length, "an own-read entry nothing uses any more").toBe(OWN_READ.size);
+    expect(code(SPENT[0])).toContain('.select("id, card_charged_at")');
+    for (const f of SPENT) expect(code(f), f).not.toMatch(/activityCores|useActivityData|queryKeys\.activity/);
   });
 
   it("skips only real readable columns, and keeps every other one", () => {

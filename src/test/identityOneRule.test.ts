@@ -62,6 +62,7 @@ const SQL_ALLOWED: Record<string, string> = {
   "fn find_helprs": "the \"ID verified\" BADGE (is_id_verified) on a Find a Helpr card, the same expression get_safe_profiles uses (Q2437); a badge, not a gate",
   "fn get_public_profile_stats": "the \"ID verified\" BADGE (is_id_verified), Stripe Identity only (owner 2026-10-21); a badge, not a gate (idBadgeReadsIdentityOnly)",
   "fn profiles_idv_verified_is_final": "guards the verdict column itself: refuses any move off 'verified' except to 'failed' (Q2334, the out-of-order Stripe webhook flip); a transition rule on the column, not an access gate",
+  "fn profiles_verified_name_is_locked": "PRO-14: holds full_name still while the \"ID verified\" BADGE stands on it (hasIdBadge's own test, idv_status = 'verified'); a rule on the name column, nobody is let in or kept out by it",
   "fn shop_badges": "the shop's \"ID checked\" BADGE, Stripe Identity only (owner 2026-10-21); a badge, not a gate (idBadgeReadsIdentityOnly)",
 };
 

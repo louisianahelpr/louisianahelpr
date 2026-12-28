@@ -42,6 +42,8 @@ export function MoneyBalances() {
         <li className="flex items-center justify-between gap-3 text-ds-14" data-money-balance="gift">
           <span>
             {t("mny.bal.gift")} <span className="font-semibold tabular-nums">{formatCents(giftCents)}</span>
+            {/* PRO-09: the balance adds the cards up; each one still pays for one job or order. */}
+            {gifts.cards.length > 1 && <span className="block text-ds-12 text-muted-foreground" data-gift-one-per="">{t("mny.bal.giftOnePer", { n: gifts.cards.length })}</span>}
           </span>
           <Link to="/profile?tab=gift_card&show=received" className="inline-flex min-h-11 items-center font-semibold text-primary underline">
             {t("mny.bal.useIt")}

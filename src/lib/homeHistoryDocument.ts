@@ -79,7 +79,7 @@ export interface HomeHistoryJobRow {
   helpers: string[];
   /** Dollars charged to the poster — `posterPaidDollars`, never `budget`. */
   paid: number;
-  /** Parish, falling back to the free-text location. */
+  /** The street address (recordPlace), or the parish when none was saved. */
   where: string | null;
 }
 
@@ -161,7 +161,7 @@ export function buildHomeHistorySummaryLines(input: HomeHistoryDocumentInput): s
     "",
     ...jobs.map(
       (j) =>
-        `${formatRecordDate(j.serviceDate)} - ${j.title} (${j.category}) - ${formatHelperList(
+        `${formatRecordDate(j.serviceDate)} - ${j.title} (${j.category})${j.where ? ` - ${j.where}` : ""} - ${formatHelperList(
           j.helpers,
         )} - $${formatPriceExact(j.paid)}`,
     ),
@@ -241,7 +241,11 @@ export async function buildHomeHistoryPdf(
     const titleLines = doc.splitTextToSize(job.title, serviceW) as string[];
     const helprLines = doc.splitTextToSize(formatHelperList(job.helpers), helprW) as string[];
     const bodyLines = Math.max(titleLines.length, helprLines.length);
-    const rowH = bodyLines * 12 + 12; // + the category sub-line
+    // A street address can outgrow the column (PRO-05): it wraps under the category instead of running into the names.
+    doc.setFontSize(8);
+    const underLines = doc.splitTextToSize(`${job.category}${job.where ? ` - ${job.where}` : ""}`, serviceW) as string[];
+    doc.setFontSize(9.5);
+    const rowH = bodyLines * 12 + underLines.length * 10 + 2; // + the category sub-line
 
     if (y + rowH > PAGE_H - FOOTER_RESERVE) {
       doc.addPage();
@@ -260,8 +264,7 @@ export async function buildHomeHistoryPdf(
 
     doc.setFontSize(8);
     ink(MUTED);
-    const where = job.where ? ` - ${job.where}` : "";
-    doc.text(`${job.category}${where}`, x(COL.service), y + bodyLines * 12);
+    doc.text(underLines, x(COL.service), y + bodyLines * 12, { lineHeightFactor: 1.25 });
 
     y += rowH;
   }
@@ -285,7 +288,7 @@ export async function buildHomeHistoryPdf(
     `This record was generated from the completed jobs on this Helpr account on ` +
     `${formatLongRecordDate(input.generatedAt)}. Amounts are the total charged to the ` +
     `property owner for each job, including any urgent tip and ` +
-    `Louisiana sales tax. Helpr is a Louisiana-based labor marketplace. ` +
+    `Louisiana sales tax, less any refund. Helpr is a Louisiana-based labor marketplace. ` +
     `For verification inquiries: ${VERIFICATION_EMAIL}`;
   doc.text(doc.splitTextToSize(footer, CONTENT_W) as string[], MARGIN, y + 20);
 

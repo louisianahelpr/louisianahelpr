@@ -12,6 +12,7 @@
  * surfaces as the query's error state (driving the existing inline
  * <ProfileSectionError /> banners) rather than silently blanking a section.
  */
+import { fetchCrewJobIds } from "@/lib/crewJobs";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
@@ -312,8 +313,8 @@ export function useProfileEarnings(userId: string | undefined, enabled: boolean)
       // once a crew job settles (more than the transfer). JOB_READABLE_COLUMNS
       // carries it (Q1839).
       const jobsQuery = () => supabase.from("jobs").select(JOB_READABLE_COLUMNS).neq("status", "cancelled");
-      const [rosterRes, jobsRes, tipsRes] = await Promise.all([
-        supabase.from("group_job_helpers").select("job_id").eq("helper_id", id),
+      const [rosterIds, jobsRes, tipsRes] = await Promise.all([
+        fetchCrewJobIds(id),
         jobsQuery().eq("helper_id", id).order("created_at", { ascending: false }),
         // Only PAID tips count toward displayed earnings. Unfiltered, a
         // `pending` row — written by create-payment before the tipper even
@@ -323,7 +324,7 @@ export function useProfileEarnings(userId: string | undefined, enabled: boolean)
       ]);
       // Cast, not `.overrideTypes()`: see the note in src/lib/jobColumns.ts.
       const own = readableJobRows<Job>(unwrap(jobsRes));
-      const crewIds = [...new Set((unwrap(rosterRes) ?? []).map((r) => r.job_id))].filter((jobId) => !own.some((j) => j.id === jobId));
+      const crewIds = rosterIds.filter((jobId) => !own.some((j) => j.id === jobId));
       const crew = crewIds.length ? readableJobRows<Job>(unwrap(await jobsQuery().in("id", crewIds))) : [];
       // Newest first, as one read would have answered.
       const jobs = crew.length ? [...own, ...crew].sort((x, y) => Date.parse(y.created_at) - Date.parse(x.created_at)) : own;

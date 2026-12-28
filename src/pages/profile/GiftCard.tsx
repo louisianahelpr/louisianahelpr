@@ -63,6 +63,7 @@ import { DollarAffix } from "./giftCards/DollarAffix";
 import { ClaimingBanner, GiftWrongEmailCard, WhatIsThis } from "./giftCards/WhatIsThis";
 import { useGiftClaimAndReturn } from "./giftCards/useGiftClaimAndReturn";
 import { useGiftCardLists } from "./giftCards/useGiftCardLists";
+import { isAwaitingPayment } from "./giftCards/unpaidCheckout";
 import { GiftCardPreview } from "./giftCards/GiftCardPreview";
 import { CreditCard } from "./giftCards/CreditCard";
 import { useResendGiftEmail } from "./giftCards/useResendGiftEmail";
@@ -171,7 +172,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
     recipientMode === "email" ? emailValid && !isSelfGiftEmail : !!selectedRecipient && !isSelfGiftSelected;
 
   // The Stripe return and the gift claim (?gift= / ?claim=): giftCards/useGiftClaimAndReturn.ts.
-  const { claiming, claimGift, wrongEmail } = useGiftClaimAndReturn({ authLoading, userId: user?.id });
+  const { claiming, claimGift, wrongEmail, justPaid } = useGiftClaimAndReturn({ authLoading, userId: user?.id });
 
   // The two lists (isError is load-bearing on both: a failed read must never read as no gift cards):
   // giftCards/useGiftCardLists.ts.
@@ -186,7 +187,7 @@ export default function GiftCard({ onBack }: { onBack?: () => void } = {}) {
   // cards at 900ms — the page arriving in two waves. Both lists show their placeholders until BOTH settle, then one paint.
   const listsLoading = loadingReceived || loadingDonated;
   // FTU-1382: a checkout that was never paid isn't a gift you sent.
-  const sentShown = myDonated.filter((c) => c.payment_status !== "abandoned");
+  const sentShown = myDonated.filter((c) => c.payment_status !== "abandoned" && (justPaid || !isAwaitingPayment(c)));
   const hasClaimLink = useShowReceivedGifts(!listsLoading); // ?show=received or ?claim= (FTU-1342): scroll to the cards (A2-C26)
   // Q571: offline with nothing loaded is not "no gift cards". Telling someone
   // offline that their unredeemed gift cards do not exist is the false empty

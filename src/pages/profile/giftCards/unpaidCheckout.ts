@@ -9,3 +9,8 @@ import type { GiftCardRow } from "./types";
 export function isUnpaidCheckout(row: Pick<GiftCardRow, "status" | "payment_status">): boolean {
   return row.status === "expired" && (row.payment_status === "abandoned" || row.payment_status === "pending");
 }
+
+/** PRO-08 (audit 12-27): saved when the sender opened the card page, not paid for (yet). */
+export function isAwaitingPayment(row: Pick<GiftCardRow, "payment_status">): boolean {
+  return row.payment_status === "pending";
+}

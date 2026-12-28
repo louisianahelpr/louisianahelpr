@@ -15,7 +15,7 @@
  *   FTU-0513  is in src/test/fixQueue1203/q1-19-tracking.test.tsx (the real JobTracking).
  *   V-438     is in src/test/fixQueue1203/q1-19-shops.test.tsx (the phone's Shops tabs row).
  *
- * @mutate supabase/functions/_shared/email-templates/gift-card.tsx |           ? `New to Louisiana Helpr? Create your account with this email address (${recipientEmail}) and the gift card is added automatically. If you didn't expect this, you can ignore it.` |           ? `New to Louisiana Helpr? The link will help you create an account and add the gift card automatically. If you didn't expect this, you can ignore it.`
+ * @mutate supabase/functions/_shared/email-templates/gift-card.tsx |           ? `New to Louisiana Helpr? Create your account with this email address (${recipientEmail}), then open this link again to add your gift card. If you didn't expect this, you can ignore it.` |           ? `New to Louisiana Helpr? The link will help you create an account and add the gift card automatically. If you didn't expect this, you can ignore it.`
  * @mutate supabase/functions/_shared/giftCardEmail.ts |       recipientEmail: opts.recipientEmail,\n |
  * @mutate src/pages/auth/loginNotice.ts | Choose Create account and use the email address the gift was sent to. The credit | Choose Create account and the credit
  * @mutate src/pages/profile/giftCards/useGiftClaimAndReturn.ts |           if ((await functionErrorBody(error))?.code === "gift_email_mismatch") setWrongEmail(true); |
@@ -84,7 +84,9 @@ afterEach(() => {
 describe("FTU-0662: a gift card names the email address its claim needs", () => {
   it("FTU-0662 the gift email's footer names the recipient's address, and the sender passes it", () => {
     const tpl = read("supabase/functions/_shared/email-templates/gift-card.tsx");
-    expect(tpl).toContain("Create your account with this email address (${recipientEmail}) and the gift card is added automatically.");
+    // PRO-17 (12-27): signing up alone adds nothing; the link does, so the footer says to open it again.
+    expect(tpl).toContain("Create your account with this email address (${recipientEmail}), then open this link again to add your gift card.");
+    expect(tpl).not.toContain("is added automatically");
     // The old promise (any new account gets the credit) is gone.
     expect(tpl).not.toContain("The link will help you create an account");
     expect(tpl).toMatch(/recipientEmail\?: string \| null/);

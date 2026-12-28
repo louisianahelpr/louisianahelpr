@@ -931,7 +931,10 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Q2838 (20261130030445, lh-money-escrow reviewed): read-only of refunds. referral_member_has_completed_job only stops a
       // fully refunded handed-over order from qualifying a referral; the AFTER INSERT trigger on declutter_refunds takes the
       // referral credit back (referral_unsettle_for). Neither records a refund nor reads or changes its amount, fee or policy.
-      referral_member_has_completed_job: "20261130030445_referral_bonus_reversed_on_refund.sql 3577de8948969047",
+      // PRO-03 (audit 12-27, 20261228063349): + a finished crew job counts for each person on it, except one whose share a
+      // dispute refunded (it reads crew_dispute_member_outcomes.member_outcome). The Declutter refund read is word for
+      // word the same; it records no refund and reads or changes no amount, fee or policy.
+      referral_member_has_completed_job: "20261228063349_crew_members_earn_the_referral_bonus.sql 5d3cf7e437645a68",
       referral_bonus_reverse_on_declutter_refund: "20261130030445_referral_bonus_reversed_on_refund.sql 8a0d959a79d8d4fd",
       // Q4-34 (20261208040000, DEC-497 DEC-498 DEC-499; lander land5202 reviewed 12-07): read-only of refunds. Each one only
       // asks whether an agreed refund request's refund reached declutter_full_refund_cents (a sale refunded in full), to
@@ -953,7 +956,9 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // JOB-397 (20261217110740): + the star histogram columns, counted over the same visible reviews; the refunded-in-full
       // read is unchanged, it records no refund and reads no amount, fee or policy.
       get_public_profile_stats: "20261217110740_profile_star_histogram.sql ed5671f47e4d14c8",
-      public_profile_by_handle: "20261210225145_declutter_sold_elsewhere_keeps_photos_u_sold_count.sql 5168e8fb0d9924ed",
+      // PRO-04 / PRO-10 (audit 12-27, 20261228063351): crew jobs count and expired badges come off; the "N sold" refund
+      // read is unchanged, it records no refund and reads or changes no amount, fee or policy.
+      public_profile_by_handle: "20261228063351_public_page_counts_crews_and_live_badges.sql a6a80e9d92dcf45d",
       // Q4-34 part 2 (20261209150000, DEC-496; reviewed 12-09): read-only of refunds, the same "refunded in full" test as
       // leave_review, to send no review ask for a sale refunded in full. Its only writes are the two *_review_asked_at
       // stamps on declutter_orders and the notice; no refund, amount, fee or payout is read or written.

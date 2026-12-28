@@ -189,7 +189,8 @@ export const JOB_SERIES_STATE_COLUMNS = ["series_ended_on", "series_split_ok", "
 // it, and naming it in a client select before db-deploy adds it would fail the whole read (42703).
 // job_photos_ok_at: when the customer said this job's photos may show (PRO-01, 20261228061016). Read through
 // my_job_photo_choice only; no client select names it.
-export const JOB_COLUMNS_AHEAD_OF_DB = ["job_photos_ok_at", "materials_note", "onboarding_fee_amount", "last_edit_notice_at", "poster_marked_done_at", "quote_unhireable_cancelled_at", "tax_kind", "date_window_end"] as const;
+// card_charged_at: when the payment was taken (PRO-07, 20261228095620). usePosterSpendData reads it on its own.
+export const JOB_COLUMNS_AHEAD_OF_DB = ["card_charged_at", "job_photos_ok_at", "materials_note", "onboarding_fee_amount", "last_edit_notice_at", "poster_marked_done_at", "quote_unhireable_cancelled_at", "tax_kind", "date_window_end"] as const;
 
 /**
  * Columns the BROWSE VIEW (open_jobs_browse) gains in a newer migration though

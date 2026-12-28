@@ -7,6 +7,7 @@ import { Link } from "react-router-dom";
 import { MessageSquare, Star } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { JOB_CATEGORY_VALUES, jobCategoryLabel, skillChipLabel, skillWords } from "@/lib/jobCategories";
 import type { PublicDeclutter } from "@/lib/profileLink/api";
 
 /** F067: the support account's one action: the support form (a person reads every message). Profiles have no Message button. */
@@ -14,7 +15,7 @@ export function MessageSupportButton() {
   return (
     <div className="mt-4 max-lg:contents" data-testid="pp-message-support">
       <Button asChild size="phoneSm" className="btn-grad-primary w-full rounded-full max-lg:order-1 max-lg:w-auto max-lg:flex-1">
-        <Link to="/support?topic=message"><MessageSquare className="mr-2 h-4 w-4" aria-hidden />Message support</Link>
+        <Link to="/support?topic=message"><MessageSquare className="mr-2 h-4 w-4" aria-hidden />{wordInLang("pub.pp.messageSupport", "Message support")}</Link>
       </Button>
     </div>
   );
@@ -24,6 +25,19 @@ export function MessageSupportButton() {
 export function skillChips(skills: string | null | undefined): string[] {
   return [...new Set((skills ?? "").split(/[,\n]/).map((s) => s.trim()).filter(Boolean))].slice(0, 20);
 }
+
+/** PRO-23: a kind of work in the reader's language (the jobs' own jc.* words). */
+export const kindWord = (category: string): string => wordInLang(`jc.${category}`, jobCategoryLabel(category));
+
+/** PRO-23: a saved skill in the reader's language when it is one of the app's own; a skill they typed stays as typed. */
+export function skillWord(saved: string): string {
+  const known = JOB_CATEGORY_VALUES.find((c) => skillChipLabel(c).toLowerCase() === saved.toLowerCase());
+  return known ? wordInLang(`jc.${known}`, skillWords(saved)) : skillWords(saved);
+}
+
+/** "1 job done" / "212 jobs done", in the reader's language. */
+export const jobsDoneWords = (n: number): string =>
+  n === 1 ? wordInLang("pub.helprs.done1", "1 job done") : wordInLang("pub.helprs.doneN", `${n} jobs done`, { n });
 
 /** One tab's part of the page: hidden on a phone while another tab shows; empty (an async part with nothing) takes no gap. */
 export function Pane({ hidden, children }: { hidden: string; children: ReactNode }) {

@@ -3,7 +3,7 @@
  * These lock the six defects found on 2026-09-01, each of which rendered
  * perfectly and said something untrue.
  *
- * @mutate src/pages/profile/HelprWrapped.tsx | .filter((r) => shown.ids.has(r.id)) | .filter(() => true)
+ * @mutate src/pages/profile/wrapped/fetchWrappedStats.ts | .filter((r) => shown.ids.has(r.id)) | .filter(() => true)
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
@@ -19,6 +19,9 @@ interface Rows {
   helped: unknown[];
   reviewsGiven: unknown[];
   reviewsReceived: unknown[];
+  /** Ids of the crew jobs the member is on, and what came back to their card (PRO-04, PRO-06). */
+  crew?: string[];
+  refunds?: unknown[];
   /** The review ids get_public_profile_reviews shows (F093); undefined = every received review. */
   shownIds?: string[];
 }
@@ -52,6 +55,8 @@ vi.mock("@/integrations/supabase/client", () => {
         const calls = { table, filters: {} as Record<string, string> };
         const b = builder(() => {
           if (calls.table === "profiles") return null;
+          if (calls.table === "group_job_helpers") return (rows.crew ?? []).map((id) => ({ job_id: id }));
+          if (calls.table === "payment_refunds") return rows.refunds ?? [];
           if (calls.table === "reviews") {
             return calls.filters.reviewer_id ? rows.reviewsGiven : rows.reviewsReceived;
           }
@@ -125,8 +130,8 @@ describe("/wrapped tells the truth about a year", () => {
   });
 
   // An admin's full refund of a finished job leaves it completed / refunded (2026-12-27).
-  // @mutate src/pages/profile/HelprWrapped.tsx | earnedDollarsWithLedger(completed.filter(isEarnedJob), | earnedDollarsWithLedger(completed,
-  // @mutate src/pages/profile/HelprWrapped.tsx | acc + posterKeptPaidDollars(j) | acc + Number(j.budget ?? 0)
+  // @mutate src/pages/profile/wrapped/fetchWrappedStats.ts | earnedDollarsWithLedger(completed.filter(isEarnedJob), | earnedDollarsWithLedger(completed,
+  // @mutate src/pages/profile/wrapped/fetchWrappedStats.ts | acc + posterKeptPaidDollars(j, refunded.get(j.id)) | acc + Number(j.budget ?? 0)
   it("a finished job that was refunded is neither earned nor paid for", async () => {
     rows.posted = [...rows.posted, { ...(rows.posted[0] as Record<string, unknown>), id: "p9", budget: 900, payment_status: "refunded" }];
     rows.helped = [...rows.helped, { ...(rows.helped[0] as Record<string, unknown>), id: "h9", budget: 700, payment_status: "refunded" }];
@@ -170,6 +175,8 @@ describe("/wrapped tells the truth about a year", () => {
 
   it("shares the SAME money string the tile shows", async () => {
     renderWrapped();
+    // PRO-22: the money goes out only when the member puts it in.
+    fireEvent.click(await screen.findByRole("switch", { name: "Include what I earned" }));
     fireEvent.click(await screen.findByRole("button", { name: /Share Your/i }));
     await waitFor(() => expect(shareNativeMock).toHaveBeenCalled());
     const text = (shareNativeMock.mock.calls[0][0] as { text: string }).text;
@@ -205,4 +212,4 @@ describe("/wrapped tells the truth about a year", () => {
 // BLIND TO: the SQL behind the rows. The PostgREST stub answers from
 // in-memory fixtures, so a wrong `eq`/date window on the real query is
 // outside this file's reach.
-// @mutate src/pages/profile/HelprWrapped.tsx | ? receivedRatings.reduce((acc, r) => acc + r, 0) / receivedRatings.length | ? Math.max(...receivedRatings)
+// @mutate src/pages/profile/wrapped/fetchWrappedStats.ts | ? receivedRatings.reduce((acc, r) => acc + r, 0) / receivedRatings.length | ? Math.max(...receivedRatings)

@@ -51,9 +51,30 @@ function platformYear(dateStr: string): number {
  */
 export const NON_HOME_CATEGORIES: ReadonlySet<string> = new Set(["errands", "delivery", "pet_care", "events", "declutter_help", "auto_repair"]);
 
-/** FTU-0644: the place a record is filed under, the same words the card prints. */
+/**
+ * The place a record is filed under: the same words the card, the filter and the PDF print. PRO-05 (audit 12-27): the
+ * street address, so the record says WHICH house, and two homes in one parish are two places. The ZIP is left off, so
+ * one house saved with and without it is one place. The parish only when no street address was saved.
+ */
 export function recordPlace(job: Pick<Job, "parish" | "location">): string | null {
-  return job.parish ?? job.location ?? null;
+  const address = (job.location ?? "").replace(/,?\s*(USA|United States)\s*$/i, "").replace(/[\s,]+\d{5}(-\d{4})?\s*$/, "").replace(/\s+/g, " ").trim();
+  if (/\d/.test(address)) return address;
+  return job.parish ?? (address || null);
+}
+
+/** "4412 Highland Rd" and "4412 highland rd." are the same house. */
+export function samePlaceKey(place: string): string {
+  return place.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+/** One entry per house, in the order they appear and as first written. */
+export function distinctPlaces(jobs: readonly Pick<Job, "parish" | "location">[]): string[] {
+  const byKey = new Map<string, string>();
+  for (const job of jobs) {
+    const place = recordPlace(job);
+    if (place && !byKey.has(samePlaceKey(place))) byKey.set(samePlaceKey(place), place);
+  }
+  return [...byKey.values()];
 }
 
 export function groupByYear<T extends DatedJob>(jobs: T[]): { year: number; jobs: T[] }[] {

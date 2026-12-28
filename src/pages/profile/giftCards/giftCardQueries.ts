@@ -3,7 +3,7 @@ import { unwrap } from "@/lib/supabaseResult";
 import { report } from "@/lib/errorLogger";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import type { GiftCardRow } from "./types";
-import { isUnpaidCheckout } from "./unpaidCheckout";
+import { isAwaitingPayment, isUnpaidCheckout } from "./unpaidCheckout";
 
 /*
  * The two gift-card list reads of GiftCard.tsx, out of the page (it paid for
@@ -81,7 +81,7 @@ export async function fetchReceivedGiftCards(userId: string, myEmail: string): P
         .select("*")
         .or(orClause)
         .order("created_at", { ascending: false }),
-    ) as GiftCardRow[]).filter((r) => !isUnpaidCheckout(r));
+    ) as GiftCardRow[]).filter((r) => !isUnpaidCheckout(r) && !isAwaitingPayment(r)); // PRO-08: a gift is a gift once it is paid
 
     // Attach the donor's display name for the "from {name}" subline. We can't
     // embed it via PostgREST — gift_cards.donor_id FKs to auth.users (no

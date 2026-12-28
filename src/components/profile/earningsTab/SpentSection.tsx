@@ -49,9 +49,19 @@ const spentRowHref = (r: SpentRow<SpentJobRow>): string | null => {
   return id ? `/jobs/${id}` : null;
 };
 
-/** A row's date: its job's (above), or a tip's own when it stands alone. */
+/**
+ * A row's date: the day the card was charged (PRO-07, audit 12-27), or a tip's own when it stands alone. A job paid
+ * before that day was stored falls back to the day above, and rowDay() says which day it is.
+ */
 export const rowMs = (r: SpentRow<SpentJobRow>) =>
-  r.job ? completedAtMs(r.job) : new Date(r.tip?.created_at ?? 0).getTime();
+  !r.job ? new Date(r.tip?.created_at ?? 0).getTime() : r.job.card_charged_at ? new Date(r.job.card_charged_at).getTime() : completedAtMs(r.job);
+
+/** Which day rowMs is, for a receipt's label: never "Paid on" over the day a job was finished. */
+export function rowDay(r: SpentRow<SpentJobRow>): "paidOn" | "finishedOn" | "cancelledOn" | "postedOn" {
+  if (!r.job || r.job.card_charged_at) return "paidOn";
+  if (r.job.status === "cancelled") return r.job.cancelled_at ? "cancelledOn" : "postedOn";
+  return r.job.poster_completed_at ?? r.job.helper_completed_at ? "finishedOn" : "postedOn";
+}
 
 /**
  * THE SPENT HALF of the Money tab (Q1177, owner 2026-10-04: "do earning and
@@ -62,7 +72,7 @@ export const rowMs = (r: SpentRow<SpentJobRow>) =>
  * card was charged, less refunds, gift-card cover and chargebacks. The total
  * and the list both come from spentRows(), so the total is the sum of the
  * rows. Range buckets are PaymentTab's: Monday-start week, calendar month and
- * year, by completion timestamp.
+ * year, by the row's own date (rowMs: the day the card was charged).
  *
  * Reads, all the poster's own rows: their completed posted jobs (with the
  * charge columns), their payment_refunds rows ("Customers can read their own

@@ -409,7 +409,7 @@ export const enAccount = {
   "sec.whereLoggedInBody": "Don't recognize a device? Log out of all devices below, then change your password.",
   "ref.cashedOut": "${amount} is on its way to your bank.",
   "acct.wrapped.paidForHelp": "paid for help",
-  "acct.pets.whoSees": "Only the Helpr you hire for a job with this pet sees these details. Applicants and the public never do.",
+  "acct.pets.whoSees": "People looking at the job see the kind of pet, breed and weight. Only the Helpr you hire sees the rest.",
   "acct.pets.emptyBody": "Add your pet once. Pick them when you post a pet-care job. Only the Helpr you hire sees their vet and care notes.",
   "sect.err.aloneBody": "Tap Try again to load it again.",
   "sect.err.restStillWorks": "The rest of the page still works.", // FTU-1134
@@ -573,6 +573,7 @@ export const enAccount = {
   "acct.loadErrorBody": "Nothing about your account changed.",
   "pef.firstName": "First name",
   "pef.lastName": "Last name",
+  "pef.nameSubject": "Change my verified name",
   "pef.nameLocked": "Your name matches your verified ID. To change it, message us.",
   "cred.inReview": "Sent. In review. We usually check it {sla}.",
   "cred.verifiedUntil": "Verified. It counts for licensed jobs until {date}.",
@@ -594,6 +595,9 @@ export const enAccount = {
   "acct.help.openFailed": "Help didn’t open. Tap Help to try again.",
   // Fix queue 12-03 Q3-20 (FTU-1342): a gift recipient sees their gift first, and what it is for.
   "gc.heroHave": "You have {amount} to spend on Louisiana Helpr",
+  "gc.heroHaveMany": "You have {n} gift cards to spend on Louisiana Helpr",
+  "gc.heroOnePer": "You can use one card per job or order. Pick the one to use now:",
+  "gc.heroPick": "Pick a gift card",
   "gc.heroUse": "Use it to hire a local person for a task, or to buy something on Declutter, our local garage sale.",
   "gc.heroHire": "Hire help with it",
   "gc.heroShop": "Shop Declutter",
@@ -670,8 +674,11 @@ export const enAccount = {
   "acct.workRecordWhat": "A summary of the paid jobs you've done through Louisiana Helpr. You can share it as proof of your work and earnings, for example with a landlord or a future employer.",
   // Q3-03 review 2 (FTU-0587 / FTU-0658): good standing over past rows, and a badge about to lapse.
   "acct.goodBodyHasHistory": "No penalty right now. Your past record is below.",
-  "cred.expiresSoonLicense": "Your license expires {date}. Send the new one so you can keep applying to licensed jobs.",
-  "cred.expiresSoonInsurance": "Your insurance expires {date}. Send the new one so you can keep applying to licensed and insured jobs.",
+  "cred.expiredOn": "Expired {date}, so the badge is off your profile. Send the new one and it goes back up once we've checked it.",
+  "pef.trustCredsExpired": "Expired",
+  "pef.trustCredsExpiredAria": "Your license or insurance expired. Send the new one",
+  "cred.expiresSoonLicense": "Your license expires {date}. It counts until then. That day, send the new one here so you can keep applying to licensed jobs.",
+  "cred.expiresSoonInsurance": "Your insurance expires {date}. It counts until then. That day, send the new one here so you can keep applying to licensed and insured jobs.",
   "acct.rungAdminSuspension": "a suspension",
   "cred.verifiedUntilInsurance": "Verified. With your license, it counts for licensed and insured jobs until {date}.",
   // FTU-1369 (fix queue 12-3 Q3-24): the Money page's last English-only words.
@@ -759,6 +766,7 @@ export const enAccount = {
   "aut.ex.held": ", {percent}% would be {full}, held to your {max} maximum.",
   "aut.ex.all": "Your Helpr receives all {amount}; you pay",
   "aut.ex.total": "in total.",
+  "aut.ex.minimum": "Tips start at $3, so small jobs may not tip on their own.",
   "up.review1": "1 review",
   "up.reviewN": "{n} reviews",
   "up.new": "New",

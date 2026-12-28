@@ -70,8 +70,8 @@ export const GiftCardEmail = ({ donorName, amount, claimUrl, note, expiresOn, oc
         {/* FTU-0662: claim-gift-card refuses any account whose email is not the one the gift was sent to, so the
             footer names that address instead of promising any new account gets the credit. */}
         {recipientEmail
-          ? `New to Louisiana Helpr? Create your account with this email address (${recipientEmail}) and the gift card is added automatically. If you didn't expect this, you can ignore it.`
-          : "New to Louisiana Helpr? Create your account with the email address this was sent to and the gift card is added automatically. If you didn't expect this, you can ignore it."}
+          ? `New to Louisiana Helpr? Create your account with this email address (${recipientEmail}), then open this link again to add your gift card. If you didn't expect this, you can ignore it.`
+          : "New to Louisiana Helpr? Create your account with the email address this was sent to, then open this link again to add your gift card. If you didn't expect this, you can ignore it."}
       </TransactionalFooter>
     }
   >

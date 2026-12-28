@@ -3,7 +3,9 @@
  * insurance whose expiry date (profiles.license_expires_at / insurance_expires_at, the same dates the card's "until {date}"
  * reads) is within 30 days and still ahead says so, and says what to do. On that date get_user_credential_tier stops
  * counting it (license_expires_at > current_date), so "Licensed pros only" / "Licensed & insured only" jobs close to the
- * Helpr. Nothing removes the profile badge at expiry, so the copy promises the jobs, not the badge.
+ * Helpr. Since PRO-10 (20261228063351) the badge comes off everyone else's view that day too, and the card says so.
+ * It says "that day", not "now": a new document replaces the old one (auto_pending_credentials), so sending it early
+ * would take the badge down while the old one is still good. The upload opens on the day.
  */
 import { CalendarClock } from "lucide-react";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -34,11 +36,11 @@ export function ExpiringSoonNotice({
   const lines: string[] = [];
   if (licVerified && expiresSoon(licenseExpiresAt)) {
     const date = formatShortDate(licenseExpiresAt!);
-    lines.push(wordInLang("cred.expiresSoonLicense", `Your license expires ${date}. Send the new one so you can keep applying to licensed jobs.`, { date }));
+    lines.push(wordInLang("cred.expiresSoonLicense", `Your license expires ${date}. It counts until then. That day, send the new one here so you can keep applying to licensed jobs.`, { date }));
   }
   if (insVerified && expiresSoon(insuranceExpiresAt)) {
     const date = formatShortDate(insuranceExpiresAt!);
-    lines.push(wordInLang("cred.expiresSoonInsurance", `Your insurance expires ${date}. Send the new one so you can keep applying to licensed and insured jobs.`, { date }));
+    lines.push(wordInLang("cred.expiresSoonInsurance", `Your insurance expires ${date}. It counts until then. That day, send the new one here so you can keep applying to licensed and insured jobs.`, { date }));
   }
   if (lines.length === 0) return null;
   return (

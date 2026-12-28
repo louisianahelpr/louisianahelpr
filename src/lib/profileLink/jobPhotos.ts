@@ -6,6 +6,7 @@
  * function by that id, never by a storage path.
  */
 import { supabase } from "@/integrations/supabase/client";
+import { getLang } from "@/lib/i18n/language";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { rpcErrorMessage } from "@/lib/profileLink/errorCopy";
 
@@ -66,10 +67,10 @@ export function jobPhotoUrl(id: string, width = 320): string {
   return `${base}/functions/v1/profile-work-photo?id=${encodeURIComponent(id)}&w=${width}`;
 }
 
-/** "2026-10" -> "Oct 2026". */
+/** "2026-10" -> "Oct 2026", in the reader's language ("oct 2026"). */
 export function jobPhotoMonth(month: string): string {
-  const m = /^(\d{4})-(\d{2})$/.exec(month ?? "");
+  const m = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(month ?? "");
   if (!m) return "";
-  const names = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  return `${names[Number(m[2]) - 1] ?? ""} ${m[1]}`.trim();
+  return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, 15))
+    .toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 }

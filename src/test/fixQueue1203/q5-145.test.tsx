@@ -237,7 +237,8 @@ describe("Q5-145", () => {
     render(<CreditCard credit={gift({ payment_status: "pending" })} perspective="sent" />);
     expect(screen.getByText("Processing")).toBeTruthy();
     expect(screen.queryByText("Refunded")).toBeNull();
-    expect(read("src/pages/profile/GiftCard.tsx")).toContain('myDonated.filter((c) => c.payment_status !== "abandoned")');
+    // PRO-08 (12-27): a pending one shows only to someone just back from paying.
+    expect(read("src/pages/profile/GiftCard.tsx")).toContain('myDonated.filter((c) => c.payment_status !== "abandoned" && (justPaid || !isAwaitingPayment(c)))');
     cleanup();
 
     vi.useFakeTimers();

@@ -68,9 +68,10 @@ export function posterPaidDollars(job: PosterChargedJob): number {
   );
 }
 
-/** What a finished job still costs the poster in a total: nothing once its payment went back. */
-export function posterKeptPaidDollars(job: PosterChargedJob & { payment_status?: string | null }): number {
-  return job.payment_status === "refunded" || job.payment_status === "cancelling" ? 0 : posterPaidDollars(job);
+/** What a finished job still costs the poster in a total: nothing once its payment went back, less any part that did (PRO-06). */
+export function posterKeptPaidDollars(job: PosterChargedJob & { payment_status?: string | null }, refundedCents = 0): number {
+  if (job.payment_status === "refunded" || job.payment_status === "cancelling") return 0;
+  return Math.max(0, Math.round(posterPaidDollars(job) * 100) - Math.max(0, refundedCents)) / 100;
 }
 
 /**

@@ -4,6 +4,7 @@
  */
 import { useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 export function PublicProfileBio({ bio }: { bio: string }) {
   const ref = useRef<HTMLParagraphElement>(null);
@@ -43,7 +44,7 @@ export function PublicProfileBio({ bio }: { bio: string }) {
           data-testid="pp-bio-more"
           onClick={() => setOpen(true)}
         >
-          <span className="bg-gradient-to-r from-transparent to-[hsl(var(--background))] to-[1.5rem] pl-7">more</span>
+          <span className="bg-gradient-to-r from-transparent to-[hsl(var(--background))] to-[1.5rem] pl-7">{wordInLang("pub.pp.bioMore", "more")}</span>
         </Button>
       )}
       {open && (
@@ -57,7 +58,7 @@ export function PublicProfileBio({ bio }: { bio: string }) {
           data-testid="pp-bio-more"
           onClick={() => setOpen(false)}
         >
-          less
+          {wordInLang("pub.pp.bioLess", "less")}
         </Button>
       )}
     </div>

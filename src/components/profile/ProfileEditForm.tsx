@@ -105,6 +105,7 @@ export function ProfileEditForm({
   // Contact details in a bio never save (rejected server-side, 23514);
   // show that inline while typing.
   const bioLeak = contactLeakFieldError(bio, "bio");
+  const areaLeak = contactLeakFieldError(location, "area"), skillsLeak = contactLeakFieldError(skills, "what you help with"); // PRO-13: these show on the public page too
   const bioOk = bio.trim().length >= 20 && !bioLeak;
   // The server's own rule (guard_profile_phone): empty, or 10 digits (11 with
   // a leading 1). Q2654: "555" showed nothing until a toast after Save; the
@@ -123,7 +124,7 @@ export function ProfileEditForm({
     }
     onSave(e);
   };
-  const locationValid = location.trim().length > 0;
+  const locationValid = location.trim().length > 0 && !areaLeak;
   // Skills are stored as ONE comma-separated string (profiles.skills) — the
   // format every consumer already parses. Split here only to count and to
   // preview the pills the public profile will render.
@@ -329,11 +330,12 @@ export function ProfileEditForm({
                 {/* Board 41: "Area" (it is shown as an area, never an address). */}
                 <Label htmlFor="location" className="text-ds-11 mb-1.5 block">{wordInLang("pef.area", "Area")}</Label>
                 <div className="relative">
-                  <Input id="location" autoComplete="address-level2" autoCapitalize="words" enterKeyHint="next" value={location} onChange={(e) => setLocation(e.target.value)} className={`h-12 px-3 ${locationValid ? "pr-9" : ""}`} />
+                  <Input id="location" autoComplete="address-level2" autoCapitalize="words" enterKeyHint="next" value={location} onChange={(e) => setLocation(e.target.value)} aria-invalid={!!areaLeak || undefined} aria-describedby={areaLeak ? "area-contact-leak" : undefined} className={`h-12 px-3 ${locationValid ? "pr-9" : ""}`} />
                   {locationValid && (
                     <Check className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary pointer-events-none" aria-hidden />
                   )}
                 </div>
+                <FieldError id="area-contact-leak">{areaLeak}</FieldError>
               </div>
               <div>
                 <Label htmlFor="zipCode" className="text-ds-11 mb-1.5 block">{wordInLang("pef.zip", "ZIP")}</Label>
@@ -506,8 +508,10 @@ export function ProfileEditForm({
                       placeholder={wordInLang("pef.somethingElsePh", "Anything else you offer…")}
                       autoCapitalize="words"
                       enterKeyHint="done"
+                      aria-invalid={!!skillsLeak || undefined} aria-describedby={skillsLeak ? "skills-contact-leak" : undefined}
                       className="h-10"
                     />
+                    <FieldError id="skills-contact-leak">{skillsLeak}</FieldError>
                   </div>
                 )}
               </div>

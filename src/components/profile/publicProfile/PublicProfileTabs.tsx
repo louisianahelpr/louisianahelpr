@@ -4,10 +4,10 @@
  * and from lg every section shows, stacked, exactly as before (the desktop page is unchanged).
  *
  * A tab exists only for a section the page already shows (nothing new is made public): For sale (live listings),
- * Reviews (Declutter reviews, DEC-493), Jobs (open jobs), Work (work photos, job photos, skills, jobs done and reviews; always on your own page, which
+ * Reviews (Declutter reviews, DEC-493, when there are no job reviews; else they sit under Work and reviews), Jobs (open jobs), Work (work photos, job photos, skills, jobs done and reviews; always on your own page, which
  * offers "Add work photos"), Looking for (Wanted posts). A section with no tab of its own keeps showing.
  */
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import type { PublicProfile } from "@/lib/profileLink/api";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -23,13 +23,14 @@ export interface ProfileTab {
 export function profileTabs(p: PublicProfile, opts: { isMe: boolean; skillCount: number }): ProfileTab[] {
   const tabs: ProfileTab[] = [];
   if (p.listings.length > 0) tabs.push({ key: "sale", label: wordInLang("yp.pp.forSale", "For sale"), count: Math.max(p.listing_count ?? 0, p.listings.length) });
-  // DEC-493: the member's Declutter reviews, right after what they sell.
-  const dcReviews = p.declutter?.review_total ?? 0;
+  // DEC-493: the member's Declutter reviews, right after what they sell. PRO-21 (audit 12-27): only when they are the only
+  // reviews. A member with job reviews too had "Reviews 12" beside "Work and reviews", which held the other 137.
+  const jobReviews = p.helpr.reviews.length + (p.poster?.reviews.length ?? 0);
+  const dcReviews = jobReviews > 0 ? 0 : (p.declutter?.review_total ?? 0);
   if (dcReviews > 0) tabs.push({ key: "reviews", label: wordInLang("pub.pp.tabReviews", "Reviews"), count: dcReviews });
   // Fix queue 1203 V-173: "Jobs" and "Work" read as the same thing, and nothing said the reviews were under Work.
   // The member's own posted jobs read "Jobs posted"; Work says it holds the reviews whenever it does.
   if (p.jobs.length > 0) tabs.push({ key: "jobs", label: wordInLang("pub.pp.tabJobsPosted", "Jobs posted"), count: Math.max(p.job_count ?? 0, p.jobs.length) });
-  const jobReviews = p.helpr.reviews.length + (p.poster?.reviews.length ?? 0);
   const work = (p.portfolio_urls?.length ?? 0) + (p.helpr.jobs_done ?? 0) + jobReviews + opts.skillCount;
   if (work > 0 || opts.isMe) tabs.push({ key: "work", label: jobReviews > 0 ? wordInLang("pub.pp.tabWorkReviews", "Work and reviews") : wordInLang("pub.pp.tabWork", "Work") });
   if (p.wanted.length > 0) tabs.push({ key: "wanted", label: wordInLang("yp.pp.wanted", "Wanted"), count: p.wanted.length });
@@ -96,12 +97,21 @@ export function PublicProfileTabs({
       requestAnimationFrame(() => { if (s) s.scrollTop = Math.max(0, s.scrollTop - back); });
     }
   };
+  // PRO-21: the page can open on a tab past the right edge ("Work and reviews" read "Work"). Bring the open one into
+  // view, sideways only (scrollIntoView would move the page too).
+  useEffect(() => {
+    const b = bar.current;
+    const tab = active ? b?.querySelector<HTMLElement>(`[data-pp-tab="${active}"]`) : null;
+    if (!b || !tab || b.scrollWidth <= b.clientWidth) return;
+    const from = tab.getBoundingClientRect().left - b.getBoundingClientRect().left;
+    b.scrollLeft += from - (b.clientWidth - tab.offsetWidth) / 2;
+  }, [active, tabs.length]);
   if (tabs.length === 0) return null;
   return (
     <div
       ref={bar}
       role="tablist"
-      aria-label="Profile sections"
+      aria-label={wordInLang("pub.pp.sections", "Profile sections")}
       data-testid="pp-tabs"
       className={`sticky z-20 flex gap-5 overflow-x-auto border-b border-border bg-background lg:hidden ${stickyClassName}`}
     >

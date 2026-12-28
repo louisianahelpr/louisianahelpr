@@ -158,7 +158,7 @@ export function GiftCardPreview({
                 className={`font-sans truncate mt-0.5 ${compact ? "text-ds-9" : "text-ds-10"}`}
                 style={{ color: design.ink, opacity: 0.85 }}
               >
-                from {senderName}
+                {wordInLang("gc.fromWho", `from ${senderName}`, { who: senderName })}
               </p>
             )}
           </div>

@@ -12,7 +12,7 @@
  * Inventory: every tracked .ts/.tsx under src/ (tests excluded), comments blanked.
  *
  * @mutate src/components/profile/HelperStreakBadge.tsx |         publicReviewIds(helperId), |         Promise.resolve(new Set<string>()),
- * @mutate src/pages/profile/HelprWrapped.tsx | const shownIdsPromise = publicReviewIds(userId).then( | const shownIdsPromise = Promise.resolve(new Set<string>()).then(
+ * @mutate src/pages/profile/wrapped/fetchWrappedStats.ts | const shownIdsPromise = publicReviewIds(userId).then( | const shownIdsPromise = Promise.resolve(new Set<string>()).then(
  */
 import { describe, expect, it } from "vitest";
 import { relative, resolve } from "node:path";

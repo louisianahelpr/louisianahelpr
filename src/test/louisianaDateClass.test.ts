@@ -99,9 +99,13 @@ const EXCEPTIONS: Record<string, { count: number; reason: string }> = {
     count: 1,
     reason: "'Suspended until' is a display field in a Slack ops alert, not compared with any job or visit date.",
   },
-  "supabase/functions/str-ical-sync/index.ts": {
+  "supabase/functions/str-ical-sync/changes.ts": {
     count: 1,
-    reason: "checkoutDate is UTC midnight built by parseIcalDate from a bare iCal date, so the slice returns that same calendar date, not an instant's UTC day. (Its look-ahead window against a UTC 'today' is a separate defect, filed in docs/OPEN.md.)",
+    reason: "dayKey takes UTC midnight built by parseIcalDate from a bare iCal date, so the slice returns that same calendar date, not an instant's UTC day (moved out of index.ts, PRO-11).",
+  },
+  "supabase/functions/str-ical-sync/feed.ts": {
+    count: 1,
+    reason: "dayOf slices the UTC midnight parseIcalDate built from the entry's bare DTEND date: that same calendar date, no instant is read (PRO-11).",
   },
   "supabase/functions/stripe-webhook/handlers/chargeDisputeCreated.ts": {
     count: 2,

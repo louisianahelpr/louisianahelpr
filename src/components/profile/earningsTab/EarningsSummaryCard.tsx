@@ -81,6 +81,11 @@ export function EarningsSummaryCard({
   const rangeLabel = t(range === "lifetime" ? "mny.e.lifetime" : range === "week" ? "mny.e.week" : range === "month" ? "mny.e.month" : "mny.e.year");
   const jobs = (n: number) => (n === 1 ? t("mny.jobsOne") : t("mny.jobsN", { n }));
   const sellerOnly = hasSales && jobCount === 0 && tipCount === 0;
+  const earned = formatCents(Math.round(earnedDollars * 100));
+  const tips = formatCents(Math.round(tipsDollars * 100));
+  // PRO-20 (audit 12-27): from "$1,000.00" (9 characters) a figure can outgrow half a phone and run over the divider
+  // into the tips, so on a phone the tips take their own row.
+  const long = Math.max(earned.length, tips.length) >= 9;
   return (
     <div className="rounded-2xl liquid-glass p-card">
       {/* Design audit r3 #29: the Earned | Spent tab right above already says "Earned", so the card's own icon +
@@ -112,7 +117,7 @@ export function EarningsSummaryCard({
           ))}
         </div>
       ) : (
-        <div className={sellerOnly ? "grid grid-cols-1 gap-4" : "grid grid-cols-2 gap-4"} data-earned-seller-only={sellerOnly ? "" : undefined}>
+        <div className={sellerOnly ? "grid grid-cols-1 gap-4" : long ? "grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4" : "grid grid-cols-2 gap-4"} data-earned-seller-only={sellerOnly ? "" : undefined}>
           <div>
             <div className="flex items-center gap-1.5 mb-1">
               {/* Sighted readers get the label from the caption under the
@@ -132,7 +137,7 @@ export function EarningsSummaryCard({
               className="font-sans font-bold tabular-nums leading-none text-ds-28"
               style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.02em" }}
             >
-              {formatCents(Math.round(earnedDollars * 100))}
+              {earned}
             </p>
             <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {/* Area 06b M8 (design audit 11-18): "· 0 sales" told every non-seller about Declutter; the count shows once there is one. */}
@@ -144,7 +149,7 @@ export function EarningsSummaryCard({
               </p>
             )}
           </div>
-          {!sellerOnly && <div className="border-l border-border/40 pl-4">
+          {!sellerOnly && <div className={long ? "border-border/40 max-sm:border-t max-sm:pt-3 sm:border-l sm:pl-4" : "border-l border-border/40 pl-4"} data-earned-tips="">
             {/* Design audit r3 #30: no lone gift icon here (the left column has none, so the two amounts sat at
                 different heights). Same empty eyebrow row as the left column. */}
             <div className="flex items-center gap-1.5 mb-1">
@@ -154,7 +159,7 @@ export function EarningsSummaryCard({
               className="font-sans font-bold tabular-nums leading-none text-ds-28"
               style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.02em" }}
             >
-              {formatCents(Math.round(tipsDollars * 100))}
+              {tips}
             </p>
             <p className="font-sans mt-1 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
               {tipCount === 0 ? t("mny.noTips") : tipCount === 1 ? t("mny.inTipsOne") : t("mny.inTipsN", { n: tipCount })}

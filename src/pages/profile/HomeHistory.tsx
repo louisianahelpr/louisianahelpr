@@ -13,6 +13,7 @@ import { unwrap } from "@/lib/supabaseResult";
 import { getCategoryIcon } from "@/lib/categoryIcons";
 import { formatPriceExact } from "@/lib/format";
 import { posterKeptPaidDollars } from "@/lib/posterJobCost";
+import { refundedCentsByJob } from "@/lib/posterSpend";
 import { shareFileNative, shareNative } from "@/lib/nativeShare";
 import { report } from "@/lib/errorLogger";
 import {
@@ -34,7 +35,7 @@ import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
-import { groupByYear, NON_HOME_CATEGORIES, recordPlace, serviceDate } from "./homeHistoryDates";
+import { distinctPlaces, groupByYear, NON_HOME_CATEGORIES, recordPlace, samePlaceKey, serviceDate } from "./homeHistoryDates";
 
 // jobs.offered_to_helper_id is not selectable (20260915045110): named columns.
 type Job = ReadableJobRow;
@@ -53,6 +54,8 @@ const NO_NAME_HELPR = "a Helpr";
 interface CompletedJobWithHelper extends Job {
   /** EVERY Helpr who did the job, not just the lead. Empty when unresolved. */
   helperNames: string[];
+  /** What came back to the card for this job, in cents (PRO-06). */
+  refundedCents: number;
   /** The poster's `profiles.full_name`, for the exported record's header. */
   ownerName: string | null;
 }
@@ -122,7 +125,7 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
       const jobIds = jobs.map((j) => j.id);
       const groupIds = jobs.filter((j) => j.is_group_job).map((j) => j.id);
 
-      const [appsRes, rosterRes] = await Promise.all([
+      const [appsRes, rosterRes, refundsRes] = await Promise.all([
         supabase
           .from("applications")
           .select("job_id, helper_id")
@@ -134,7 +137,10 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
               .select("job_id, helper_id, joined_at")
               .in("job_id", groupIds)
           : Promise.resolve({ data: [] as GroupRosterRow[], error: null }),
+        // PRO-06 (audit 12-27): a part refund comes off what the record says was paid, as Receipts already does.
+        supabase.from("payment_refunds").select("job_id, amount_cents, stripe_payment_intent_id").eq("customer_id", userId),
       ]);
+      const refunded = refundedCentsByJob(jobs, unwrap(refundsRes) ?? []);
       const apps = unwrap(appsRes) as { job_id: string; helper_id: string }[];
       const roster = unwrap(rosterRes) as GroupRosterRow[];
 
@@ -184,6 +190,7 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
 
       return jobs.map((j) => ({
         ...j,
+        refundedCents: refunded.get(j.id) ?? 0,
         ownerName: profileMap.get(userId) ?? null,
         helperNames: (idsByJob.get(j.id) ?? []).map(
           (id) => profileMap.get(id) ?? NO_NAME_HELPR,
@@ -200,9 +207,10 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
   // With no home work at all, the other jobs show (an empty page with a hidden list helps no one).
   const otherCount = homeJobs.length > 0 ? (data ?? []).length - homeJobs.length : 0;
   const kindJobs = showAll || otherCount === 0 ? (data ?? []) : homeJobs;
-  const places = useMemo(() => [...new Set(kindJobs.map(recordPlace).filter((p): p is string => !!p))], [kindJobs]);
+  // PRO-05: one pill per house, however its address was typed.
+  const places = useMemo(() => distinctPlaces(kindJobs), [kindJobs]);
   const placeOn = place !== null && places.includes(place) ? place : null;
-  const shown = useMemo(() => (placeOn ? kindJobs.filter((j) => recordPlace(j) === placeOn) : kindJobs), [kindJobs, placeOn]);
+  const shown = useMemo(() => (placeOn ? kindJobs.filter((j) => samePlaceKey(recordPlace(j) ?? "") === samePlaceKey(placeOn)) : kindJobs), [kindJobs, placeOn]);
   const grouped = useMemo(() => groupByYear(shown), [shown]);
   const loading = isLoading && !data;
   // Q571: offline with nothing loaded is not "No finished jobs yet".
@@ -233,8 +241,8 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
           category: categoryLabels[j.category ?? "other"] ?? "Other",
           serviceDate: serviceDate(j),
           helpers: j.helperNames,
-          paid: posterKeptPaidDollars(j),
-          where: j.parish ?? j.location ?? null,
+          paid: posterKeptPaidDollars(j, j.refundedCents),
+          where: recordPlace(j),
         })),
       ),
     };
@@ -524,16 +532,16 @@ const HomeHistory = ({ onBack }: { onBack?: () => void }) => {
                               "paid" is part of the number — an unlabelled
                               figure here reads as the listing price, which is
                               exactly the thing it no longer is. */}
-                          {posterKeptPaidDollars(job) > 0 && (
+                          {posterKeptPaidDollars(job, job.refundedCents) > 0 && (
                             <span className="inline-flex items-center gap-1 text-ds-11 font-medium tabular-nums" style={{ color: "hsl(var(--accent-ink))" }}>
-                              ${formatPriceExact(posterKeptPaidDollars(job))}
+                              ${formatPriceExact(posterKeptPaidDollars(job, job.refundedCents))}
                               <span className="font-normal text-muted-foreground">{wordInLang("jt.home.paid", "paid")}</span>
                             </span>
                           )}
-                          {job.location && (
+                          {recordPlace(job) && (
                             <span className="inline-flex items-center gap-1 text-ds-11 text-muted-foreground">
                               <MapPin className="w-3 h-3 shrink-0" />
-                              {job.parish ?? job.location}
+                              {recordPlace(job)}
                             </span>
                           )}
                         </div>

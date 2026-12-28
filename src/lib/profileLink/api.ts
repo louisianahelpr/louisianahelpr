@@ -112,6 +112,9 @@ export interface PublicProfile {
   portfolio_urls?: string[];
   licensed?: boolean | null;
   insured?: boolean | null;
+  /** PRO-10: checked once, past its date now. */
+  license_expired?: boolean | null;
+  insurance_expired?: boolean | null;
   business_name?: string | null;
   /** L7: the member's own "Show my profile in search engines" switch (default false = noindex). */
   show_in_search?: boolean;

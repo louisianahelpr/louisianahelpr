@@ -267,7 +267,8 @@ function NameFields({
       </div>
       {locked && (
         <p data-name-locked="" className="font-sans leading-snug text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          <Link to="/profile?tab=support" className="underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>
+          {/* How we change it: docs/runbooks/verified-name-change.md */}
+          <Link to={`/profile?tab=support&topic=message&subject=${encodeURIComponent(wordInLang("pef.nameSubject", "Change my verified name"))}`} className="underline underline-offset-2" style={{ color: "hsl(var(--bark))" }}>
             {wordInLang("pef.nameLocked", "Your name matches your verified ID. To change it, message us.")}
           </Link>
         </p>

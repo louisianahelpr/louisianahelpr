@@ -43,6 +43,8 @@ const GUARDED_LOCALLY: Record<string, string> = {
   "src/components/postjob/detailsSection/DescriptionField.tsx:categoryTemplates": "if (!tpl ||",
   // Post a job screen 1 (board 23): keys come from the enum's own label table or a guess checked against it.
   "src/components/postjob/JobCategoryGroups.tsx:JOB_CATEGORY_LABELS": "if (guess && guess in JOB_CATEGORY_LABELS) found.add(guess as JobCategory);",
+  // JFI search words: keys come from the label table itself.
+  "src/lib/browseSearch.ts:JOB_CATEGORY_LABELS": "const CATEGORY_WORDS = (Object.keys(JOB_CATEGORY_LABELS) as JobCategory[])",
   "src/lib/jobCategoryGroups.ts:JOB_CATEGORY_LABELS": "items: (Object.keys(JOB_CATEGORY_LABELS) as JobCategory[])",
   // Typed JobCategory, set only from this client's own option list.
   "src/components/profile/savedHelpersTab/useSavedHelpers.ts:JOB_CATEGORY_LABELS": "useState<JobCategory | null>(null)",

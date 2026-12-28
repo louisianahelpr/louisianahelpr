@@ -258,7 +258,7 @@ describe("no registered mutation is inert", () => {
         '(h-[26px] -> h-[96px], not an appended `style`).\n\n' +
         lines.join("\n"),
     ).toEqual([]);
-  }, 60_000); // it parses every registered mutation's target (about 21 s on a loaded runner, 2026-10-27; 12.3 s -> 6.1 s locally after Q2704 parsed each target's own copy once).
+  }, 180_000); // it parses every registered mutation's target (past 60 s on a loaded runner, 2026-12-28, alone about 30 s; about 21 s on a loaded runner, 2026-10-27; 12.3 s -> 6.1 s locally after Q2704 parsed each target's own copy once).
 });
 
 // Proof this is able to fail: the appended-`style` mutation that survived on

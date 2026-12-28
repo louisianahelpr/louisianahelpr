@@ -59,9 +59,12 @@ describe("PRO-07: the day on a receipt", () => {
   });
 });
 
+/** A gift card's own word for "not paid yet" (gift_cards.payment_status), not a job's. */
+const GIFT_UNPAID = "pending";
+
 describe("PRO-08: a gift nobody has paid for", () => {
   it("is not in the sender's list unless they just came back from paying", () => {
-    expect(isAwaitingPayment(gift({ payment_status: "pending" }))).toBe(true);
+    expect(isAwaitingPayment(gift({ payment_status: GIFT_UNPAID }))).toBe(true);
     expect(isAwaitingPayment(gift({}))).toBe(false);
     expect(src("src/pages/profile/GiftCard.tsx")).toContain('c.payment_status !== "abandoned" && (justPaid || !isAwaitingPayment(c))');
   });

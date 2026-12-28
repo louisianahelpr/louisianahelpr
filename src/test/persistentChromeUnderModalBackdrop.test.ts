@@ -30,7 +30,8 @@ import { readSource, walkSource } from "./helpers/walkSource";
 // src/index.css comment beside `.offline-banner`). A new entry needs a reason
 // written here.
 // @two-way src/test/persistentChromeUnderModalBackdrop.test.ts:const staleKnown =
-const KNOWN_ABOVE_MODAL: string[] = [];
+// The app lock's way out sits on the lock cover, above every pop-up on purpose: nothing under the lock may be tapped.
+const KNOWN_ABOVE_MODAL: string[] = ["src/components/appLock/CoverWayOut.tsx"];
 
 const css = blankComments(readFileSync("src/index.css", "utf8"));
 const lowered = new Map<string, number>();

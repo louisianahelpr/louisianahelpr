@@ -49,6 +49,8 @@ const OFFER = /Haul-away is open|before haul-away|have a Helpr take it to donati
 const BOOKED_HAUL_NOTICES: Record<string, number> = {
   // Part C: "Back on sale" / "Haul-away not booked" for a link the seller made, and its cron-defect lines.
   declutter_haul_away_sweep: 6,
+  // Not a notice: the job search's own word pair "haul" = "acarrear" (20261228061304).
+  job_search_patterns: 1,
   // "Haul-away refunded": the seller's own haul-away job was refunded.
   // Q4-49 DEC-535 (20261209180500): the same two notices again for a voided hold ("cancelled and nothing was charged"),
   // and the two kept-fee "was cancelled" lines that name no money (Q4-49 review, 20261209180500).

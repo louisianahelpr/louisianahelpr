@@ -27,7 +27,7 @@ export const worstCaseRunMs = () => RUN_BUDGET_MS + NOMINATIM_ATTEMPT_MS + RUN_O
  *  unless it is due soon. */
 const NEW_JOB_MS = 24 * 3_600_000;
 /** The run at :16 of every fourth hour (UTC) also takes the older ones; the cron runs at :16 and :46. */
-const isFullRun = (now: number) => new Date(now).getUTCHours() % 4 === 0 && new Date(now).getUTCMinutes() < 20;
+const isFullRun = (now: number) => Math.floor(now / 3_600_000) % 4 === 0 && Math.floor(now / 60_000) % 60 < 20;
 
 type WaitingJob = { created_at: string; date_needed?: string | null; start_time?: string | null };
 

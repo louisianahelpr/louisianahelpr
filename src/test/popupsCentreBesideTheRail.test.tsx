@@ -59,7 +59,8 @@ describe("popups centre beside the rail on the desktop website (item 2)", () => 
     expect(rule, "the rail-inset rule for popups is gone").not.toBeNull();
     expect(rule![1]).toMatch(/left: calc\(50% \+ var\(--desktop-sidebar-w\) \/ 2\);/);
     expect(rule![1]).toMatch(/width: min\(100%, calc\(100vw - var\(--desktop-sidebar-w\) - 2rem\)\);/);
-    expect(css.match(/\.popup-centred\b/g)?.length).toBe(1);
+    // The app's own keyboard rules (IPH-07, html[data-keyboard-up]) are apart: no rail, no website.
+    expect(css.split("\n").filter((l) => /\.popup-centred\b/.test(l) && !l.includes("html[data-keyboard-up]")).length).toBe(1);
   });
 
   it("every other fixed, window-centred box carries the hook or is named (inventory from source)", () => {

@@ -47,7 +47,7 @@ vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => useCurrentUserM
 vi.mock("@/lib/nativeInit", () => ({ isNativePlatform: false }));
 
 const hardReloadMock = vi.fn(async () => undefined);
-vi.mock("@/lib/chunkReload", () => ({ hardReloadBypassCache: () => hardReloadMock() }));
+vi.mock("@/lib/chunkReload", () => ({ hardReloadBypassCache: () => hardReloadMock(), onBackgroundImportFailure: () => undefined }));
 
 vi.mock("@/components/ProtectedRoute", () => ({
   default: ({ children }: { children: React.ReactNode }) => <div data-testid="protected">{children}</div>,

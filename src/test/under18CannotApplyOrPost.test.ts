@@ -74,6 +74,7 @@ const WORK_RPC = /\.rpc\(\s*["'](apply_to_job|respond_to_direct_offer|claim_seri
 const NOT_AN_ENTRY: Record<string, string> = {
   "src/App.tsx": "the route table; the page's own form is gated (FormStep)",
   "src/pages/home/DashboardGuest.tsx": "the signed-out Jobs list's last row, 'Post a job' (GuestFootRow, quiet list, owner 12-21; no member, so no age is known); it opens the guest post, whose own form is gated at sign-up and posting (FormStep)",
+  "src/components/landing/LandingBrowseShell.tsx": "the signed-out front page's 'Need something done? Post a job' under an empty Jobs list (GRO-18; no member, so no age is known); it opens the guest post, gated at sign-up and posting",
   "src/boot/routePreload.ts": "chunk preloading, not a control",
   "src/lib/routePrefetch.ts": "chunk prefetching, not a control",
   "src/lib/routePrefetchTable.ts": "chunk prefetching (the route-to-chunk table split out of routePrefetch.ts), not a control",

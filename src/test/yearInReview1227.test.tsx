@@ -26,7 +26,7 @@ vi.mock("@/lib/nativeShare", () => ({ shareNative: (...a: unknown[]) => share(..
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0 }));
 vi.mock("@/hooks/useProfileTabData", () => ({ publicReviewIds: async () => new Set<string>() }));
 vi.mock("@/lib/reviewStats", () => ({ fetchRatingStats: async () => new Map() }));
-vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "me", created_at: "2026-05-01T12:00:00Z" }, isReady: true, session: null }) }));
+vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "me", created_at: "2036-05-01T12:00:00Z" }, isReady: true, session: null }) }));
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
     from: (table: string) => {
@@ -54,7 +54,7 @@ const { fetchWorkRecord } = await import("@/pages/profile/workRecord/fetchWorkRe
 
 const worked = (id: string, over: Row = {}): Row => ({
   id, title: "Job", budget: 100, category: "yard_work", customer_id: "c1", helper_id: "me", helper_fee_percent: 10, helper_fee_flat_cents: null, platform_fee_amount: null, urgent_fee: 0,
-  helpers_needed: 1, is_group_job: false, payment_status: "released", status: "completed", date_needed: "2026-09-10", created_at: "2026-09-01T12:00:00Z", poster_completed_at: "2026-09-10T12:00:00Z", ...over,
+  helpers_needed: 1, is_group_job: false, payment_status: "released", status: "completed", date_needed: "2036-09-10", created_at: "2036-09-01T12:00:00Z", poster_completed_at: "2036-09-10T12:00:00Z", ...over,
 });
 const posted = (id: string, over: Row = {}): Row => worked(id, { customer_id: "me", helper_id: "h9", stripe_payment_intent_id: `pi_${id}`, ...over });
 const crewJob = worked("crew", { helper_id: null, is_group_job: true, helpers_needed: 2, budget: 200, category: "moving", customer_id: "c2" });
@@ -68,36 +68,36 @@ const tile = async (label: string) => (await screen.findByText(label)).parentEle
 
 beforeEach(() => {
   share.mockReset().mockResolvedValue("shared");
-  db.tables = { profiles: [{ user_id: "me", full_name: "Hal Helpr", idv_status: null, created_at: "2026-05-01T12:00:00Z", subscription_tier: null, subscription_expires_at: null }], jobs: [worked("solo")], group_job_helpers: [], payment_refunds: [], payout_transfers: [], reviews: [] };
-  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2027-01-02T18:00:00Z") });
+  db.tables = { profiles: [{ user_id: "me", full_name: "Hal Helpr", idv_status: null, created_at: "2036-05-01T12:00:00Z", subscription_tier: null, subscription_expires_at: null }], jobs: [worked("solo")], group_job_helpers: [], payment_refunds: [], payout_transfers: [], reviews: [] };
+  vi.useFakeTimers({ toFake: ["Date"], now: new Date("2037-01-02T18:00:00Z") });
 });
 afterEach(() => vi.useRealTimers());
 
 describe("PRO-02: last year's review survives January 1", () => {
   it("the season's name is last year's review through February, then the new year so far", () => {
-    expect(wrappedSeasonLabel(new Date(2026, 11, 31)).title).toBe("2026 year in review");
-    expect(wrappedSeasonLabel(new Date(2027, 0, 1)).title).toBe("2026 year in review");
-    expect(wrappedSeasonLabel(new Date(2027, 1, 28)).title).toBe("2026 year in review");
-    expect(wrappedSeasonLabel(new Date(2027, 2, 1)).title).toBe("2027 so far");
+    expect(wrappedSeasonLabel(new Date(2036, 11, 31)).title).toBe("2036 year in review");
+    expect(wrappedSeasonLabel(new Date(2037, 0, 1)).title).toBe("2036 year in review");
+    expect(wrappedSeasonLabel(new Date(2037, 1, 28)).title).toBe("2036 year in review");
+    expect(wrappedSeasonLabel(new Date(2037, 2, 1)).title).toBe("2037 so far");
   });
 
-  it("on January 2 the page opens on 2026 with its numbers, and 2027 is one tap away", async () => {
+  it("on January 2 the page opens on 2036 with its numbers, and 2037 is one tap away", async () => {
     open();
-    expect(await screen.findByRole("heading", { name: "Your 2026 year in review" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Your 2036 year in review" })).toBeInTheDocument();
     expect(await tile("job done")).toBe("1");
-    fireEvent.click(screen.getByRole("button", { name: "2027" }));
-    expect(await screen.findByRole("heading", { name: "Your 2027 so far" })).toBeInTheDocument();
-    expect(await screen.findByText("No activity yet in 2027")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "2026" }));
+    fireEvent.click(screen.getByRole("button", { name: "2037" }));
+    expect(await screen.findByRole("heading", { name: "Your 2037 so far" })).toBeInTheDocument();
+    expect(await screen.findByText("No activity yet in 2037")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "2036" }));
     expect(await tile("job done")).toBe("1");
   });
 
   it("in summer the new year leads and last year can still be opened", async () => {
-    vi.setSystemTime(new Date("2027-06-02T18:00:00Z"));
+    vi.setSystemTime(new Date("2037-06-02T18:00:00Z"));
     open();
-    expect(await screen.findByRole("heading", { name: "Your 2027 so far" })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "2026" }));
-    expect(await screen.findByRole("heading", { name: "Your 2026 year in review" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { name: "Your 2037 so far" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "2036" }));
+    expect(await screen.findByRole("heading", { name: "Your 2036 year in review" })).toBeInTheDocument();
     expect(await tile("job done")).toBe("1");
   });
 });
@@ -137,7 +137,7 @@ describe("PRO-22: the money stays out of the share unless you put it in", () => 
     const btn = await screen.findByRole("button", { name: "Share your year in review" });
     fireEvent.click(btn);
     await waitFor(() => expect(share).toHaveBeenCalledTimes(1));
-    expect(text()).toBe("I finished 1 job on Louisiana Helpr in 2026! 🎉 louisianahelpr.com");
+    expect(text()).toBe("I finished 1 job on Louisiana Helpr in 2036! 🎉 louisianahelpr.com");
     fireEvent.click(screen.getByRole("switch", { name: "Include what I earned" }));
     fireEvent.click(await screen.findByRole("button", { name: "Share your year in review" }));
     await waitFor(() => expect(share).toHaveBeenCalledTimes(2));

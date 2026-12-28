@@ -47,6 +47,7 @@ const CLOCK = /\bnow\s*\(\s*\)|\bcurrent_timestamp\b|\bcurrent_date\b|\bclock_ti
 /** sweep_* function -> the probe that runs it on the fixed clock. */
 // @two-way src/test/sweepClockProofs.test.ts:PROVEN names a sweep that is gone or reads no clock
 const PROVEN: Record<string, string> = {
+  sweep_credential_expiry: "credentialExpiryClock.pglite.mjs",
   sweep_backout_notice_reminders: "sweepCentralStartClock.pglite.mjs",
   sweep_confirm_reminders_and_repost: "sweepCentralStartClock.pglite.mjs",
   sweep_unfilled_series_visit_reminders: "unfilledSeriesVisitReminder.pglite.mjs",

@@ -394,7 +394,7 @@ function isStateToggle({ meta = {}, label = "" }) {
  * /shops for every buyer, or a hidden one comes back.
  * "Let the sale go on" (FTUD, DeclutterFlaggedSalesCard) clears a sale held on its check so it goes ahead.
  */
-export const ADMIN_WRITE_RX = /\b(dismiss|investigat\w*|assign\w*|unassign|add|grant|escalate|reopen|archive|unarchive|verify|reject|warn|freeze|unfreeze|override|flag|unflag|retry|resend|end series|set to|bill|clear(?! search\b)|check this id|record claim|request a return label|hide shop|show again|suggest a reply|check twilio|health alerts|lift the hold|let the sale go on)\b/i;
+export const ADMIN_WRITE_RX = /\b(dismiss|investigat\w*|assign\w*|unassign|add|grant|escalate|reopen|archive|unarchive|verify|reject|warn|freeze|unfreeze|override|flag|unflag|retry|resend|end series|set to|bill|clear(?! search\b)|check this id|record claim|request a return label|make admin|remove admin|hide shop|show again|suggest a reply|check twilio|health alerts|lift the hold|let the sale go on)\b/i;
 /**
  * THE APP SAYS IT IS THE COMMIT (2026-10-17). DialogPrimaryAction inside a
  * confirm (role="alertdialog": every BrandConfirmDialog) and every

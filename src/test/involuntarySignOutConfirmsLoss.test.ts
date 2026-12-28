@@ -44,6 +44,10 @@ import { blankComments } from "./helpers/blankNonCode";
 // @two-way src/test/involuntarySignOutConfirmsLoss.test.ts:an entry is one occurrence, drop or fix it
 const ALLOWED = new Map<string, string>([
   [
+    "src/components/appLock/CoverWayOut.tsx | logInAgain | window.location.replace(\"/login\")",
+    "the member's own tap on Log in again, on a lock cover that will not go away: it signs out first, and a fresh start asks for Face ID",
+  ],
+  [
     "src/hooks/useSessionTimeout.ts | (anonymous) | window.location.href = \"/login\"",
     "the 30-minute idle sign-out of a session that IS present, and not mounted at all (SessionManager.tsx, mounted by App.tsx; a test below keeps it unmounted while it is listed)",
   ],

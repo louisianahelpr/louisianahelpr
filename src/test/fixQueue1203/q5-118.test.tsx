@@ -92,7 +92,7 @@ describe("Fix queue 1203 Q5-118: public profile pages", () => {
   });
 
   it("FTU-0220: your own empty page says 'You haven't posted anything yet' with ways to fill it", () => {
-    const own = pp.slice(pp.indexOf('data-pp-own-nothing=""'), pp.indexOf("hasn't posted anything yet"));
+    const own = pp.slice(pp.indexOf('data-pp-own-nothing=""'), pp.indexOf("hasn’t posted anything yet"));
     expect(own).toContain("pub.pp.ownNothing");
     expect(own).toContain('to="/post-job"');
     // The Sell link names the one-item form through SELL_START_PATH (declutterSellChooser's bare-path guard).

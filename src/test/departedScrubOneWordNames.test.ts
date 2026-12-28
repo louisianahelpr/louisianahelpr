@@ -9,8 +9,8 @@
  */
 // @mutate supabase/migrations/20261112025718_departed_member_scrub_one_word_names.sql |  OR v_full = ANY (public.departed_name_stopwords())) THEN | ) THEN
 // @mutate supabase/migrations/20261112025718_departed_member_scrub_one_word_names.sql |     v_rx := CASE WHEN v_one_word THEN '^' ELSE '\m' END |     v_rx := CASE WHEN v_one_word THEN '\m' ELSE '\m' END
-// @mutate supabase/migrations/20261228145717_departed_name_stopwords_there_hay.sql | 'Upcoming', 'Use', 'User', | 'User',
-// @mutate supabase/migrations/20261228145717_departed_name_stopwords_there_hay.sql | 'Se', 'Su', 'Toque', 'Una' | 'Se', 'Toque'
+// @mutate supabase/migrations/20261228152301_departed_name_stopwords_release_five.sql | 'Upcoming', 'Use', 'User', | 'User',
+// @mutate supabase/migrations/20261228152301_departed_name_stopwords_release_five.sql | 'Se', 'Su', 'Tenga', 'Toque' | 'Se', 'Toque'
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";

@@ -2,11 +2,11 @@
  * Jobs audit 11-21, public profile (/u/:handle) findings.
  *
  * P3: a member with no public name comes back from public_profile_by_handle as "A neighbor", and its first word
- * made "Share A's profile" (button text and aria-label) and "A hasn't posted anything yet". An unnamed profile now
- * says "Share this profile" and "This member hasn't posted anything yet".
+ * made "Share A's profile" (button text and aria-label) and "A hasn’t posted anything yet". An unnamed profile now
+ * says "Share this profile" and "This member hasn’t posted anything yet".
  *
  * @mutate src/pages/u/PublicProfilePage.tsx |   const unnamed = isUnnamedProfile(p.name); |   const unnamed = false;
- * @mutate src/pages/u/PublicProfilePage.tsx | ${unnamed ? "This member" : first} hasn't posted anything yet. | ${p.name.trim().split(" ")[0]} hasn't posted anything yet.
+ * @mutate src/pages/u/PublicProfilePage.tsx | ${unnamed ? "This member" : first} hasn’t posted anything yet. | ${p.name.trim().split(" ")[0]} hasn’t posted anything yet.
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
@@ -50,7 +50,7 @@ describe("P3: a profile with no public name never reads 'A's'", () => {
     expect(share.getAttribute("aria-label")).toBe("Share this profile");
     expect(document.body.textContent).not.toMatch(/\bA's\b/);
     expect(document.body.textContent).not.toMatch(/\bA hasn.t posted/);
-    expect(screen.getByText("This member hasn't posted anything yet.")).toBeTruthy();
+    expect(screen.getByText("This member hasn’t posted anything yet.")).toBeTruthy();
   });
 
   it("a named profile keeps its first name", async () => {

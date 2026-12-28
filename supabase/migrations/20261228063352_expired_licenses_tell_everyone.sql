@@ -103,6 +103,8 @@ BEGIN
         LEFT JOIN public.profiles cp ON cp.user_id = j.customer_id
        WHERE j.status IN ('accepted', 'in_progress')
          AND j.customer_id IS NOT NULL
+         -- A job whose day has passed needs no check before it.
+         AND coalesce(j.date_window_end, j.date_needed, current_date) >= current_date
          AND coalesce(j.credential_tier, 0) >= CASE WHEN rec.credential = 'license' THEN 2 ELSE 3 END
          AND (j.helper_id = rec.user_id
               OR EXISTS (SELECT 1 FROM public.group_job_helpers g WHERE g.job_id = j.id AND g.helper_id = rec.user_id))

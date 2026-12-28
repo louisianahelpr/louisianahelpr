@@ -51,6 +51,8 @@ const DELIBERATELY_FULL_WIDTH = new Set([
   // The route skeleton's stuck card draws its own rail bones and insets itself by inline `left: var(--desktop-sidebar-w)`
   // whenever those bones show (railBones); on a rail route the real rail is not up yet, so nothing sits on its right.
   "src/components/DashboardRouteSkeleton.tsx",
+  // The app lock's way out sits on the lock cover, which hides the whole screen, the rail too: centred on all of it.
+  "src/components/appLock/CoverWayOut.tsx",
   // AppShell IS the frame the rail insets — index.css moves it by `right`.
   "src/components/AppShell.tsx",
 ]);

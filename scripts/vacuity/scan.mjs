@@ -29,8 +29,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { REPO, read, guardFiles, edgeGuardFiles } from "./lib.mjs";
 
-const parse = (rel, src) =>
-  ts.createSourceFile(rel, src ?? read(rel), ts.ScriptTarget.Latest, true, /\.tsx$/.test(rel) ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+const parseFresh = (rel, src) =>
+  ts.createSourceFile(rel, src, ts.ScriptTarget.Latest, true, /\.tsx$/.test(rel) ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+// The last file parsed is kept: a scan asks one file three or four questions in a row (its imports, the components it
+// renders, the hooks it calls), and each parsed it again. One file only, compared by its text, so nothing is held or stale.
+let lastParsed = { rel: "", src: "", sf: null };
+const parse = (rel, given) => {
+  const src = given ?? read(rel);
+  if (!lastParsed.sf || lastParsed.rel !== rel || lastParsed.src !== src) lastParsed = { rel, src, sf: parseFresh(rel, src) };
+  return lastParsed.sf;
+};
 
 /** Calls that reach outside the test file for their inventory. */
 const WORLD = new Set([
@@ -343,7 +351,12 @@ function dynamicLocalImports(rel) {
 }
 
 /** `rendered` stands in for "every module a test renders": the guard passes one to prove the scan of the real tree still finds a gap. */
-export function scanMountWiring({ rendered } = {}) {
+export function scanMountWiring({ rendered, graph = mountGraph() } = {}) {
+  return findMountGaps(graph.mountedBy, rendered ?? graph.renderedByTests);
+}
+
+/** Who mounts whom, and what the tests render, read from the tree. Pass it back in as `graph` to ask twice of one read. */
+export function mountGraph() {
   const all = srcFiles();
   const tests = all.filter(isTest);
   const prod = all.filter((f) => !isTest(f));
@@ -397,7 +410,7 @@ export function scanMountWiring({ rendered } = {}) {
     }
   }
 
-  return findMountGaps(mountedBy, rendered ?? renderedByTests);
+  return { mountedBy, renderedByTests };
 }
 
 /**

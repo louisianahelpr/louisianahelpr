@@ -10,15 +10,16 @@
  * @mutate supabase/functions/_shared/smsPolicy.ts |     : "/admin?view=support"; |     : "/support";
  * @mutate supabase/functions/_shared/smsPolicy.ts |   const path = typeof teamThreadUserId === "string" && UUID_RE.test(teamThreadUserId) |   const path = typeof teamThreadUserId === "string"
  */
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { newestFunction } from "./helpers/parityReaders";
 import { blankSqlComments } from "./helpers/blankNonCode";
 import { ownerSupportText } from "../../supabase/functions/_shared/smsPolicy";
 
-const MIGRATION = "supabase/migrations/20261031012518_support_ticket_owner_text.sql";
 const body = blankSqlComments(newestFunction("notify_owner_support_text").body);
-const sql = blankSqlComments(readFileSync(MIGRATION, "utf8"));
+/** The triggers and grants, in whichever migrations name the function: the first made them, a later one may restate them. */
+const sql = readdirSync("supabase/migrations").filter((f) => f.endsWith(".sql")).sort().map((f) => readFileSync(`supabase/migrations/${f}`, "utf8"))
+  .filter((s) => s.includes("notify_owner_support_text")).map(blankSqlComments).join("\n");
 
 describe("the owner's support text", () => {
   it("skips a test, seed or admin sender and a fixture guest before it claims or sends", () => {

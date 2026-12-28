@@ -239,7 +239,8 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // week" job whose other days come back is not "too late to hire someone else".
     // (2026-12-28: 37.) SET-08 (20261228053333) makes the push, the texts and the email ask the same switch: its
     // in-place rewrite of fan_out_push_on_notification is the new one (the other two were on the list already).
-    expect(rewritten.length).toBe(37);
+    // (2026-12-28: 39.) 20261228144647 makes both saved-search functions match the masked place, in place.
+    expect(rewritten.length).toBe(39);
     const copy = rewritten.filter(([, d]) => d.rewrites.some((r) => r.startsWith("20260925143327"))).map(([n]) => n);
     expect(copy.sort()).toEqual([]);
   });

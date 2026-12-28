@@ -70,7 +70,7 @@ describe("JFI-04: what is held is said as it is, for each way to pay", () => {
     const weekly = { recurrence_days: [6] };
     expect(line("escrow", weekly)).toBe("The pay for the first visit is already held by Helpr. Each later visit is paid for on its own, a few days before it. You're paid 3 days after each visit is approved.");
     cleanup();
-    expect(line("held", weekly)).toMatch(/charged for the first visit, and Helpr holds that pay/);
+    expect(line("held", weekly)).toMatch(/charged for the first visit\. Helpr then holds that pay/);
     cleanup();
     // One visit of a series is its own paid job.
     expect(line("escrow", { ...weekly, parent_job_id: "p" })).toContain("The pay for this job is already held");

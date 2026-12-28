@@ -103,7 +103,7 @@ describe("Shops pages", () => {
     expect(profile).toContain('data-testid="shop-order-later"');
     expect(enShopsBrowse["shb.hours.orderLater"]).toMatch(/still order/);
     expect(esShopsBrowse["shb.hours.orderLater"]).toBeTruthy();
-    expect(code("src/components/shops/ShopView.tsx")).toContain("orderLater={canOrder && s.offers_selling}");
+    expect(code("src/components/shops/ShopView.tsx")).toContain("orderLater={canOrder && s.offers_selling && !struck && orderableItems(ownItems.data, undefined).length > 0}"); // SSH-25: and something to order
   });
   it("V-455: the date field is the Pickup or Delivery day, and the note example is not a cake", () => {
     expect(enShopOrders["sho.sheet.pickupDay"]).toBe("Pickup day");

@@ -458,7 +458,7 @@ describe("Popup grammar — footer", () => {
     "src/components/declutter/DeclutterConfirmSheet.tsx": "Area 06 M6 (11-18): a strike-costing or final action commits red, any other commits glossy: exactly one renders (destructive ? SheetDestructiveAction : SheetPrimaryAction)",
     "src/components/declutter/FreeAskSheet.tsx": "DEC-394 / FTU-0714 (Q4-64): with no pickup time open this week the one commit is \"Save it\", otherwise \"Ask for <time>\" — exactly one renders (noTimes && !change && user ? save : ask)",
     "src/components/declutter/DeclutterWantedReplies.tsx": "DEC-427 / FTU-1308: with nothing listed yet the one commit is \"List it now\", otherwise \"Send\" the offer: exactly one renders (listFirst ? listNow : send)",
-    "src/components/rentals/LeasePanel.tsx": "the lease editor's last step: \"Save and next\" until the landlord reads it, then \"Sign and send\" — exactly one renders (reviewing ? send : save)",
+    "src/components/rentals/LeaseEditor.tsx": "the lease editor's last step: \"Save and next\" until the landlord reads it, then \"Sign and send\" — exactly one renders (reviewing ? send : save)",
   };
 
   /**
@@ -1065,6 +1065,9 @@ describe("Popup grammar — footer", () => {
     // Opt-out prompts, not confirms. Adding a name here is a deliberate
     // statement that the surface is an invitation being declined.
     const DECLINE_LABELS = new Set([
+      // JWO-23 (DisputedStep, 12-28): "Take this report back?" on one crew member's part; "Keep it open" says the report
+      // stays, where "Cancel" beside "Take it back" read as cancelling the report.
+      "Keep it open",
       // JOB-196 (audit 12-03, OfferedActions): the Helpr's "Decline <name>'s offer?" confirm; "Keep the offer" says the
       // offer stays theirs, where "Cancel" beside "Decline offer" read as cancelling the offer.
       "Keep the offer",

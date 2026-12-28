@@ -13,8 +13,13 @@ import { shopsErrorMessage } from "@/lib/shops/errors";
 import { readyTapLine } from "@/lib/shops/readyTap";
 import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopOrders";
+import { blankSqlComments } from "../helpers/blankNonCode";
+import { effectiveDefs, migrationFiles } from "../helpers/effectiveFunctionDefs";
 
-const SQL = readFileSync("supabase/migrations/20261222200303_sho273_ready_tap_once_accepted.sql", "utf8").replace(/--[^\n]*/g, "");
+const DIR = "supabase/migrations";
+/** Every migration in order: what one drops, a later one could make again. */
+const ALL = migrationFiles(DIR).map((f) => blankSqlComments(readFileSync(`${DIR}/${f}`, "utf8"))).join("\n");
+const READY = blankSqlComments(effectiveDefs(DIR).get("shops_mark_ready")?.stmt ?? "");
 const NOW = Date.parse("2026-06-01T18:00:00Z");
 const order = (over: Partial<Parameters<typeof readyTapLine>[0]>) => ({
   cancel_policy: "until_handover" as const, ready_date: "2026-06-10", ready_tap_cancel: "from_day_before" as const, preorder_item_id: null, ...over,
@@ -22,8 +27,10 @@ const order = (over: Partial<Parameters<typeof readyTapLine>[0]>) => ({
 
 describe("SHO-273: the ready tap opens once the order is accepted", () => {
   it("the server drops the day-before gate and the ready notice says what happened to the free cancel", () => {
-    expect(SQL).toContain("DROP TRIGGER IF EXISTS trg_shop_handovers_ready_day_before_guard ON public.shop_handovers;");
-    expect(SQL).toContain("END || v_cancel,");
+    const made = ALL.lastIndexOf("CREATE TRIGGER trg_shop_handovers_ready_day_before_guard");
+    expect(made).toBeGreaterThan(0);
+    expect(ALL.lastIndexOf("DROP TRIGGER IF EXISTS trg_shop_handovers_ready_day_before_guard ON public.shop_handovers;")).toBeGreaterThan(made);
+    expect(READY).toContain("END || v_cancel,");
   });
   it("the shop reads what the tap does before tapping, by the order's own cancel rule", () => {
     expect(readyTapLine(order({ ready_tap_cancel: "ends_at_tap" }), NOW)).toBe("Tells the buyer it's ready. After this they can't cancel for a refund.");

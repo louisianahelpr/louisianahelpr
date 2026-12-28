@@ -23,7 +23,10 @@ import { walkSource, readSource } from "./helpers/walkSource";
 const ROOT = process.cwd();
 const defs = effectiveDefs(join(ROOT, "supabase/migrations"));
 // The poster's accept RPCs stamp the window the poster picked.
-const POSTER_SIDE_SETTERS = ["accept_application", "accept_group_application"];
+// jobs_crew_offer_takes_a_spot (JPO-16, 20261228081332) is the poster's hire of a crew's first pick, made by the write that
+// lists the job: the BEFORE trigger beside it clears the offer in that same write, so a listed crew job carries no pending
+// offer a Helpr's own update could meet, and a refusal there is caught and logged without stopping the write.
+const POSTER_SIDE_SETTERS = ["accept_application", "accept_group_application", "jobs_crew_offer_takes_a_spot"];
 
 describe("Q1202: the Helpr only clears jobs.response_deadline", () => {
   it("the effective whitelist refuses a non-NULL change from the Helpr", () => {

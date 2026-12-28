@@ -178,9 +178,12 @@ const EXPECTED_CALLERS = [
   "helpr_task_pickup_windows", // 20261028232930: the Helpr's Accept picker; passes the caller (v_uid) as one side
   "helpr_task_review_open", // DEC-207 (20261210130000): the same pair as helpr_task_leave_review, read before the stars show
   "helpr_task_same_pickup_slot", // 20261030152601: the same filter on the Accept card; passes the caller (v_uid) as one side
+  // sorted below: "helpr_task_talk_view" (20261228102835) says a block shut the reader out: v_uid := auth.uid() is one argument,
+  // proven a party of the task first (task_not_found), each other person of the task the other; never who blocked whom.
   "helpr_task_send_message", // 20261031231948 (BUY-36, the delivery chat): v_uid := auth.uid() is one argument, a party of the task the other
   // Delivery tips (Q2453, 20261028014848): v_uid := auth.uid() (the delivery's buyer) is one argument,
   // the delivery's Helpr (t.helpr_id) the other.
+  "helpr_task_talk_view",
   "helpr_task_tip_start",
   "helpr_task_view",
   "helpr_tasks_open_count", // audit 1c D3-6 (20261030044539): open_near's check, (the caller, the buyer / the seller)
@@ -218,6 +221,8 @@ const EXPECTED_CALLERS = [
   // Homes A-H1 (20261106182837): open_talk passes v_uid := auth.uid() vs the listing's owner; talk_view and
   // send_talk_message pass (the talk's member, the listing's owner) only after home_talk_side(talk, auth.uid())
   // refused a caller who is neither, so the caller is always one of the two.
+  // A tenancy's chat (20261228141836): (the tenant, the landlord) only after a caller who is neither got tenancy_not_found.
+  "rentals_open_home_talk",
   "rentals_open_talk",
   "rentals_send_talk_message",
   "rentals_talk_view",
@@ -296,6 +301,9 @@ const EXPECTED_CALLERS = [
   // it runs from pg_cron, so is_server_context() is true and it gets the real
   // answer; a NULL would only skip the reminder (COALESCE(..., false) keeps it).
   "sweep_declutter_talk_reminders",
+  // Homes chat unread reminders (20261228141836): the same shape (the chat's member vs its owner, neither is auth.uid());
+  // service_role only, run from the same cron, so is_server_context() answers.
+  "sweep_home_talk_reminders",
   // Shop chat unread reminders (20261206172129): the same shape as the Declutter sweep (buyer vs shop owner, neither is
   // auth.uid()); service_role only, run from the sweep-unread-message-reminders cron, so is_server_context() answers.
   "sweep_shop_talk_reminders",

@@ -40,7 +40,9 @@ describe("Declutter words and looks, 2026-12-28", () => {
     const step = buyerNextStep({ handover: "porch", side: "buyer", booked: true, out: true, done: false }, null, null, null, null, { chosen: null, by: null }, null, null, START);
     expect(step.by).toMatch(/p\.\s?m\.$/);
     for (const f of ["src/components/declutter/BuyingOrders.tsx", "src/lib/declutter/deliveryHeadStep.ts", "src/components/declutter/DeclutterReserveSheet.tsx"]) {
-      expect(readFileSync(f, "utf8"), f).not.toContain('.replace(/\\.$/, "")');
+      const src = readFileSync(f, "utf8");
+      expect(src.length, f).toBeGreaterThan(500);
+      expect(src, f).not.toContain('.replace(/\\.$/, "")');
     }
   });
 

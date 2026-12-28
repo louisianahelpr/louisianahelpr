@@ -60,7 +60,7 @@ describe("a held card is captured before the accept (F6)", () => {
   it("the Working card's accept passes the job's own held state", () => {
     const src = blankComments(readFileSync(resolve(__dirname, "../components/job-card/activityActions/useOfferHandlers.ts"), "utf8"));
     expect(src).toMatch(/supabase\.rpc\("accept_job_offer", \{ p_job_id: app\.job_id \}\), \{ knownHeld: heldCard\(app\) \}\)/);
-    expect(src).toMatch(/\{ knownHeld: accept && heldCard\(app\) \}/);
+    expect(src).toMatch(/\{ knownHeld: accept && heldCard\(app\), offerDay: shownDay \}/);
     expect(src).toMatch(/job\?\.payment_status === "held"/);
   });
 });

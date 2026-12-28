@@ -877,6 +877,38 @@ export type Database = {
         }
         Relationships: []
       }
+      crew_arrival_confirm_nudges: {
+        Row: {
+          created_at: string
+          escalated_at: string | null
+          first_sent_at: string | null
+          second_sent_at: string | null
+          slot_id: string
+        }
+        Insert: {
+          created_at?: string
+          escalated_at?: string | null
+          first_sent_at?: string | null
+          second_sent_at?: string | null
+          slot_id: string
+        }
+        Update: {
+          created_at?: string
+          escalated_at?: string | null
+          first_sent_at?: string | null
+          second_sent_at?: string | null
+          slot_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crew_arrival_confirm_nudges_slot_id_fkey"
+            columns: ["slot_id"]
+            isOneToOne: true
+            referencedRelation: "group_job_helpers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crew_block_fees: {
         Row: {
           created_at: string
@@ -7612,16 +7644,19 @@ export type Database = {
       }
       job_accept_pending: {
         Row: {
+          agreed_day: string | null
           helper_id: string
           job_id: string
           requested_at: string
         }
         Insert: {
+          agreed_day?: string | null
           helper_id: string
           job_id: string
           requested_at?: string
         }
         Update: {
+          agreed_day?: string | null
           helper_id?: string
           job_id?: string
           requested_at?: string
@@ -19042,6 +19077,7 @@ export type Database = {
         }[]
       }
       admin_declutter_money: { Args: never; Returns: Json }
+      admin_list_safety_disputes: { Args: { p_dispute_ids: string[] }; Returns: string[] }
       admin_notification_log: {
         Args: {
           p_category?: string
@@ -24360,6 +24396,11 @@ export type Database = {
       }
       notify_schedule_change_expired: {
         Args: { p_reason: string; p_request_id: string }
+        Returns: undefined
+      }
+      dispute_words_are_safety: { Args: { p_words: string }; Returns: boolean }
+      notify_ops_dispute_answer_safety: {
+        Args: { _answer: string; _before: string; _job_id: string; _uid: string; _where?: string }
         Returns: undefined
       }
       notify_ops_dispute_filed: {

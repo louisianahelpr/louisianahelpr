@@ -119,7 +119,8 @@ export function CrewDecision({ job, disputeId, onCancel, onDecided }: {
     setSaving(true);
     try {
       // Face ID / Touch ID, as every other dispute decision that moves real money.
-      if (!(await requireBiometric("Confirm this crew decision"))) return;
+      const ok = await requireBiometric("Confirm this crew decision");
+      if (!ok) return;
       const { error } = await supabase.rpc("rpc_decide_crew_dispute", {
         _dispute_id: disputeId,
         _decision_text: note.trim(),

@@ -429,6 +429,7 @@ describe("Q137: a seed subject never notifies a real person", () => {
       "notify_on_application",
       "quote_notify_to",
       "rentals_notify",
+      "rentals_tell_emergency", // HOM-03 (20261228140254): beside its own row; asks notification_crosses_seed_boundary itself, with the tenant as the actor
       "send_application_roundups",
       "send_backout_email",
       "send_job_match_roundups",

@@ -36,6 +36,7 @@ import {
 } from "./recipientGate";
 import { ChatComposer } from "@/components/messages/chatView/ChatComposer";
 import { createSendHandlers } from "@/pages/messages/messagesData/sendHandlers";
+import { keepUnsent } from "@/pages/messages/messagesData/unsent";
 
 const ME = "11111111-1111-4111-8111-111111111111";
 const POSTER = "22222222-2222-4222-8222-222222222222";
@@ -203,6 +204,7 @@ describe("a send refused by the receiver gate", () => {
       receiver_id: APPLICANT, content: "hi", read: false, created_at: new Date().toISOString(),
     } as Message;
     messages = [optimistic];
+    keepUnsent(optimistic, active); // as sendMessage does before it sends (MNO-05): only a kept message can end "Not sent"
     return { handlers, optimistic, get: () => ({ messages, active, convos }) };
   }
   const rlsRefusal = { code: "42501", message: 'new row violates row-level security policy for table "messages"' };

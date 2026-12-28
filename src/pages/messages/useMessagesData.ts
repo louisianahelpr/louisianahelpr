@@ -300,7 +300,7 @@ export function useMessagesData({
     const left = onlyUnsentWith(resolvedUserId, allConversations);
     if (left.length === 0) return;
     void userBlocks().then((m) => (m ? m.getBlockedUserIds(resolvedUserId) : new Set<string>())).then((blocked) => {
-      if (left.some((id) => blocked.has(id))) dropUnsentChats(resolvedUserId, (c) => !!c.otherUserId && blocked.has(c.otherUserId));
+      if (left.some((id) => blocked.has(id))) dropUnsentChats(resolvedUserId, (c) => !isTeamThreadKey(c.jobId) && !!c.otherUserId && blocked.has(c.otherUserId));
     }).catch(() => { /* not known now: the row stays, and the next load asks again */ });
   }, [resolvedUserId, allConversations]);
   useEffect(() => {

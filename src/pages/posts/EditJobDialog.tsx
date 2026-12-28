@@ -344,6 +344,8 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
   // The job's own category keeps its answer (see the save above), so it is never greyed.
   const crossesTaxClass = (value: string) =>
     funded && value !== job.category && isLaborTaxable(value, taxKindFor(value, jobTaxKind)) !== isLaborTaxable(job.category, jobTaxKind);
+  // Neither the place nor the day nor the time changed: applicants hear of it at most once an hour.
+  const onlySmallFixes = !addressChanged && dateNeeded === (job.date_needed || "") && startTime === (job.start_time || "") && isFlexible === (job.is_flexible_schedule ?? false);
 
   return (
     <>
@@ -560,7 +562,7 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
           title={wordInLang("ej.saveTitle", "Save these changes?")}
         />
         <DialogBody>
-          <p className="text-ds-14 font-sans text-foreground">{applicantsToldLine(waitingApplicants, !addressChanged && dateNeeded === (job.date_needed || "") && startTime === (job.start_time || "") && isFlexible === (job.is_flexible_schedule ?? false))}</p>
+          <p className="text-ds-14 font-sans text-foreground">{applicantsToldLine(waitingApplicants, onlySmallFixes)}</p>
         </DialogBody>
         <DialogFooter>
           <DialogSecondaryAction>{wordInLang("ej.cancel", "Cancel")}</DialogSecondaryAction>

@@ -1,15 +1,14 @@
 /**
  * Homes notices (homes audit 12-27). HOM-16: about 25 of them opened Browse, not the home they were about: none may link to
  * plain /rentals again. HOM-33: each one reads in Spanish.
- * The titles and links are read from the newest definition of every Homes function; the links after the in-place rewrite
- * of 20261228141838 are proven on a real database (homesAudit1227.pglite.mjs, HOM-16).
+ * The titles and links are read from every Homes function as the migrations leave it, the in-place rewrites of
+ * 20261228141838 included; the same on a real database is homesAudit1227.pglite.mjs, HOM-16.
  *
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["Lease ready to sign", "Contrato listo para firmar"],\n | \n
  * @mutate supabase/functions/_shared/noticeEs.ts |       if (tok === "sday") vals[tok] = | if (tok === "nope") vals[tok] =
- * @mutate supabase/migrations/20261228141838_homes_notices_open_the_right_place.sql |       ('rentals_set_deposit', '''Deposit recorded''', 'rent', 'p_tenancy_id::text'),\n | \n
+ * @mutate supabase/migrations/20261228141838_homes_notices_open_the_right_place.sql |       (180, 'rentals_set_deposit', $p$('Deposit recorded' |       (180, 'rentals_set_deposit', $p$('Deposit gone'
  */
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "../helpers/blankNonCode";
@@ -24,7 +23,6 @@ const calls = HOMES.flatMap(({ name, sql }) => [...sql.matchAll(/(?:rentals_noti
 const literals = (call: string) => [...call.matchAll(/'((?:[^']|'')*)'/g)].map((m) => m[1].replace(/''/g, "'"));
 /** A title: a short phrase of its own, never a piece of a sentence. */
 const isTitle = (s: string) => /^[A-Z][^.]{3,48}$/.test(s) && !/[ :("]$/.test(s) && s !== "Someone" && !s.startsWith("FM") && /[a-z] |\?$|[a-z]$/.test(s);
-const fixed = readFileSync(resolve(DIR, "20261228141838_homes_notices_open_the_right_place.sql"), "utf8");
 
 describe("Homes notices", () => {
   it("reads a real inventory", () => {
@@ -32,11 +30,9 @@ describe("Homes notices", () => {
     expect(new Set(calls.flatMap((c) => literals(c.call).filter(isTitle))).size).toBeGreaterThan(40);
   });
 
-  it("HOM-16: none opens plain /rentals: each names its side, in the function or in the rewrite", () => {
-    const bad = calls.filter((c) => literals(c.call).includes("/rentals")).filter((c) => {
-      const titles = literals(c.call).filter(isTitle);
-      return !titles.some((t) => fixed.includes(`('${c.name}', `) && fixed.includes(`''${t.replace(/'/g, "''''")}''`));
-    });
+  it("HOM-16: none opens plain /rentals: each names its side", () => {
+    expect(calls.filter((c) => /'\/rentals\?tab=(?:own|rent)&home=' \|\|/.test(c.call)).length).toBeGreaterThan(20);
+    const bad = calls.filter((c) => literals(c.call).includes("/rentals"));
     expect(bad.map((c) => `${c.name}: ${literals(c.call).filter(isTitle)[0]}`)).toEqual([]);
   });
 

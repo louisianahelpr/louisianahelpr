@@ -121,6 +121,9 @@ function rpcAnswer(name: string, body: Record<string, unknown>, s: PreviewSample
       // Job visits (owner 12-09): no sample stage has a visit asked, so the open job's visit panel reads none (the
       // Helpr's "Ask to see the job first" row, the poster's nothing).
       return [];
+    case "my_confirm_deadlines":
+      // JWO-03: the server names no moved deadline for a sample, so the card works out the ordinary one itself.
+      return [];
     case "crew_closed_spot_count":
       // JOB-503: no sample stage has a spot the customer closed. A read, though its name has no read prefix.
       return 0;

@@ -154,8 +154,8 @@ describe("Q5-134", () => {
   it("FTU-0307: the photo grid says photos move and marks the cover", () => {
     const src = code("src/components/postjob/detailsSection/PhotoReorderGrid.tsx");
     expect(src).toMatch(/data-photo-reorder-hint/);
-    expect(src).toMatch(/i === 0 && \(/);
-    expect(enPostJob["postJob.photos.reorderHint"]).toBe("Drag to reorder. The first photo is your cover.");
+    expect(src).toMatch(/i === 0 \? \(\s*<span\s+data-photo-cover=""/);
+    expect(enPostJob["postJob.photos.reorderHint"]).toBe("Hold and drag to reorder. The first photo is your cover.");
     expect(es["postJob.photos.cover"]).toBe("Portada");
   });
 

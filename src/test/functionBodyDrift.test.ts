@@ -247,7 +247,13 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // and the crew's own steps, answer and early pay while one part is reported.
     // (2026-12-28: 58.) JWO-19 (20261228172854): email_queue_rule ends the crew and come-back notices' emails.
     // (2026-12-28: 59.) JWO-23 (20261228175206): rpc_supersede_dispute_decision carries a crew's words to the new case.
-    expect(rewritten.length).toBe(59);
+    // (2026-12-28: 61.) JWO-23 (20261228154153): owner_alert_text and notify_ops_dispute_filed read a crew report's own words.
+    // (2026-12-28: 92.) The parser reads the plain-text rows too (functionRewrites.mjs, TEXT_TUPLE), so 31 functions the
+    // Messages and Homes audits patch in place are replayed: 20261228084053, 20261228102835 and 20261228141430 to 141838.
+    // Before this the nightly drift check would have called each of them patched by hand.
+    // (2026-12-28: 93.) 20261228191408: enforce_dispute_opener_column_whitelist refuses when its flag was never raised.
+    // (2026-12-28: 94.) JWO-23 (20261228154153): report_continue_day_missed reads its note for danger.
+    expect(rewritten.length).toBe(94);
     const copy = rewritten.filter(([, d]) => d.rewrites.some((r) => r.startsWith("20260925143327"))).map(([n]) => n);
     expect(copy.sort()).toEqual([]);
   });

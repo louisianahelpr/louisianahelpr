@@ -54,6 +54,8 @@ describe("Reduce Motion", () => {
   });
 
   it("runs on every page", () => {
-    expect(readFileSync(resolve(__dirname, "../components/ScrollToTop.tsx"), "utf8")).toContain("  useEffect(() => installCalmScroll(), []);");
+    const src = readFileSync(resolve(__dirname, "../components/ScrollToTop.tsx"), "utf8");
+    expect(src.length).toBeGreaterThan(500);
+    expect(src).toContain("  useEffect(() => installCalmScroll(), []);");
   });
 });

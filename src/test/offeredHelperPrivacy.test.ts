@@ -236,6 +236,11 @@ describe("offer privacy (b): every read path that returns the offeree is caller-
     // Profile link (20261101041833): reads the offeree only to drop a job under a pending direct offer from the
     // member's /u page; returns id, title, category, town, budget and date_needed, never the column.
     "function:public_profile_by_handle": "no-return",
+    // JPO-09 (20261228084542): the offered Helpr alone (WHERE offered_to_helper_id = auth.uid()) reads the day their own
+    // offer books and whether it clashes; {day, clash}, never the column.
+    "function:my_direct_offer_day": "no-return",
+    // JPO-09 (20261228084542): the offered Helpr's own yes; reads the column in its WHERE and returns respond_to_direct_offer's answer.
+    "function:accept_direct_offer_on_day": "no-return",
     "function:get_my_pending_direct_offers": "own-row-only",
     "function:get_jobs_for_my_applications": "returns-guarded",
     "view:open_jobs_browse": "returns-guarded",

@@ -53,8 +53,8 @@ describe("JPO-24: the quote and paid screens have their Spanish", () => {
     expect(cardHoldSentence({ scheduled: true, amountCents: 2500 })).toBe(CARD_HOLD_COPY.scheduled(2500));
     expect(cardHoldSentence({ scheduled: false, amountCents: 5200, feeCents: 200 })).toBe(CARD_HOLD_COPY.held(5200, 200));
     expect(en["pd.saved"].replace("{amount}", "$25")).toBe(CARD_HOLD_COPY.scheduled(2500));
-    expect(en["pd.heldFee"].replaceAll("{fee}", "$2").replace("{amount}", "$52")).toBe(CARD_HOLD_COPY.held(5200, 200));
-    expect(en["pd.savedFee"].replaceAll("{fee}", "$2").replace("{amount}", "$52")).toBe(CARD_HOLD_COPY.scheduled(5200, 200));
+    expect(en["pd.heldFee"].split("{fee}").join("$2").replace("{amount}", "$52")).toBe(CARD_HOLD_COPY.held(5200, 200));
+    expect(en["pd.savedFee"].split("{fee}").join("$2").replace("{amount}", "$52")).toBe(CARD_HOLD_COPY.scheduled(5200, 200));
     expect(en["pd.held"].replace("{amount}", "$52")).toBe(CARD_HOLD_COPY.held(5200));
     expect(en["pd.releasedBody"].replace("{title}", "Mow")).toBe(CARD_HOLD_COPY.released("Mow"));
     expect(en["pd.noHire"]).toBe(NO_HIRE_REFUND);

@@ -37,8 +37,10 @@ const sql = readdirSync(MIG)
 // @two-way src/test/prunersAreScheduled.test.ts:listed as manual but scheduled or gone
 // Not scheduled by name: each runs inside a wrapper sweep that cron runs every few minutes.
 const MANUAL: Record<string, string> = {
+  sweep_come_back_reminders: "run by sweep_job_continue_day_reminders (20261228101502, JWO-07), which cron 'sweep-job-continue-day-reminders' runs every 10 minutes",
   sweep_declutter_free_asks: "run by sweep_deadline_reminders (20261102011547), which cron 'declutter-book-by-reminders' runs every 10 minutes",
   sweep_declutter_talk_reminders: "run by sweep_chat_unread_reminders (20261101200929), which cron 'sweep-unread-message-reminders' runs every 5 minutes",
+  sweep_home_talk_reminders: "run by sweep_chat_unread_reminders (20261228141836, HOM-22), which cron 'sweep-unread-message-reminders' runs every 5 minutes",
   sweep_jobs_needs_you_reminders: "run by sweep_deadline_reminders (20261221203040), which cron 'declutter-book-by-reminders' runs every 10 minutes",
   sweep_needs_you_reminders: "run by sweep_deadline_reminders (20261102002011, 20261102011547), which cron 'declutter-book-by-reminders' runs every 10 minutes",
   sweep_shop_talk_reminders: "run by sweep_chat_unread_reminders (20261206172129, SHO-383), which cron 'sweep-unread-message-reminders' runs every 5 minutes",

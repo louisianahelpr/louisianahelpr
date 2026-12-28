@@ -39,6 +39,8 @@ CREATE TEMP TABLE q140_out (fn text, shape text, detail text) ON COMMIT DROP;
 CREATE TEMP TABLE q140_class (fn text PRIMARY KEY, kind text NOT NULL, why text NOT NULL) ON COMMIT DROP;
 INSERT INTO q140_class (fn, kind, why) VALUES
   ('is_fake_special_message',       'deny',     'chat text (20261228061000): TRUE refuses a message posing as the app''s own place or photo message; NULL text (an attachment alone) is not one'),
+  ('offer_day_still_right',         'allow',    'JPO-09 (20261228084542): TRUE = this offer may still be booked for the day its Helpr was shown; service_role only'),
+  ('helpr_busy_at',                 'classify', 'JPO-09 (20261228084542): TRUE = the Helpr already has a job at that time; it orders the days of an "any day" offer and words the clash on the card, and refuses or allows nothing; service_role only; a NULL Helpr, day or start answers exactly FALSE (a job with no start time clashes with nothing), a NULL length counts as 1 hour'),
   ('can_message_in_job',            'allow',    'may this sender post in this job'),
   ('can_read_job_access_notes',     'allow',    'may the caller read this job''s access and parking notes (Q1461)'),
   ('can_read_job_detail_change',    'allow',    'may the caller read this detail-change request and its answers (Q1254)'),
@@ -54,7 +56,7 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('rentals_caller_is_active_tenant_of','allow', 'is the caller an active tenant of this property (Rentals S1 read policies, 20261017205605)'),
   ('home_talk_listing_ok',          'allow',    'Homes messages (20261106182837): TRUE = the listing''s threads are open (live, paused or leased; owner in good standing)'),
   ('rentals_place_in_use',          'deny',     'HOM-28 (20261228141831): TRUE = someone joined here or it has a listing, so removing it is refused; EXISTS, so NULL is FALSE, and its only callers pass a property or unit they just locked as the caller''s own'),
-  ('rentals_request_has_live_job',  'deny',     'HOM-14 (20261228141834): TRUE = the repair has an open or paid job, so the landlord can''t turn it down or mark it done; RETURN FOUND, so a NULL job (none was posted) is FALSE'),
+  ('rentals_request_has_live_job',  'action',     'VOLATILE because it locks the job row (FOR SHARE). HOM-14 (20261228141834): TRUE = the repair has an open or paid job, so the landlord can''t turn it down or mark it done; RETURN FOUND, so a NULL job (none was posted) is FALSE'),
   ('rentals_zip_ok',                'classify', 'HOM-43 (20261228141831): is this a Louisiana ZIP code; its only caller refuses when it is not TRUE and never passes NULL (COALESCE to an empty text, FALSE)'),
   ('rentals_place_matches',         'classify', 'HOM-19 (20261228141833): does a home in this city and ZIP answer what was typed in search; a filter over listings already public'),
   ('rentals_update_property',       'action',   'HOM-28 (20261228141831): VOLATILE: the owner fixes a property; reports whether the ownership proof has to be sent again'),
@@ -303,6 +305,7 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('job_day_can_be_booked',         'classify', 'is this day still 2 hours or more away (20261226064431): picks a sentence or whether a job gets its other days back; service_role only, grants no access, COALESCE(..., false) so NULL is FALSE'),
   ('message_attachment_locked',     'deny',     'TRUE refuses deleting a locked message''s attachment (20261030144615); EXISTS, so a NULL path is FALSE, never NULL'),
   ('message_delete_locked',         'deny',     'TRUE refuses a member deleting the message (20261030144615); EXISTS and COALESCE, so NULL arguments are FALSE, never NULL'),
+  ('dispute_words_are_safety',      'action', 'VOLATILE because it logs a failed check. JWO-23 (20261228154153): do a dispute''s words say someone may be in danger, for the owner''s alert; NULL (nothing written) is FALSE, a check that fails is TRUE and logged; service_role only'),
   ('crew_finish_after_hold',        'action',   'JWO-23 (20261228154153): service-only, called when a crew report is taken back (writes; true = everyone had finished, so the crew is marked finished)'),
   ('mark_crew_dispute_executed',    'action',   'service-only crew dispute close (writes; true = closed a crew_fanout decision, Q728)'),
   ('ops_alert_close',               'action',   'RPC'),
@@ -356,6 +359,8 @@ INSERT INTO q140_class (fn, kind, why) VALUES
 CREATE TEMP TABLE q140_case (fn text NOT NULL, sub uuid, args text[] NOT NULL, null_at int[] NOT NULL) ON COMMIT DROP;
 INSERT INTO q140_case (fn, sub, args, null_at) VALUES
   ('can_message_in_job',            NULL, ARRAY['''00000000-0000-4000-8140-000000000101''::uuid', '''00000000-0000-4000-8140-00000000000a''::uuid'], ARRAY[1,2]),
+  -- J is a one-day job, so any day named for B is still right.
+  ('offer_day_still_right',         NULL, ARRAY['''00000000-0000-4000-8140-000000000101''::uuid', '''00000000-0000-4000-8140-00000000000b''::uuid', 'current_date'], ARRAY[1,2,3]),
   -- A posts J, so the non-NULL call is TRUE for A.
   ('can_read_job_access_notes',     '00000000-0000-4000-8140-00000000000a', ARRAY['''00000000-0000-4000-8140-000000000101''::uuid'], ARRAY[1]),
   -- A asked request Q (on J), so the non-NULL call is TRUE for A.

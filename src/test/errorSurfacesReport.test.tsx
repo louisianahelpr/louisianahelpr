@@ -344,6 +344,7 @@ const PREVIEW_BOUNDARIES: Record<string, string> = {
 };
 
 const EXCUSED_INLINE: Record<string, string> = {
+  "components/admin/adminDisputes/CrewDecision.tsx": "one line with Try again inside the admin's dispute card when the crew read fails (JWO-23); the dispute stays on screen and nothing is decided; not a screen",
   "components/admin/settings/MeetupSpotsCard.tsx": "one line inside the admin's Declutter meetup spots card when the list read fails (Q2425); the card and its add form stay; not a screen",
   "components/admin/settings/DonationPartnersCard.tsx": "one line inside the admin's Declutter partner charities card when the list read fails (Q2428); the card and its add form stay; not a screen",
   "components/admin/AdminNotifications.tsx": "one admin-only <p> under a settings card",

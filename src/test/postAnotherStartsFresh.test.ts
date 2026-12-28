@@ -80,9 +80,9 @@ describe("Post another starts fresh", () => {
 
   it("the media hook can clear every photo (the template reset uses it)", () => {
     const src = readFileSync(resolve(__dirname, "../pages/post-job/usePostJobForm.ts"), "utf8");
-    expect(src).toMatch(/resetOtherFields: \(\) => \{\s*clearMedia\(\);/);
     // NEW-10 (audit 12-25): a draft now brings back "Get quotes", so a new job must put the price choice back too.
     const reset = src.slice(src.indexOf("resetOtherFields: () => {"), src.indexOf("},", src.indexOf("resetOtherFields: () => {")));
+    expect(reset).toMatch(/^\s*clearMedia\(\);$/m);
     expect(reset).toContain("setPriceMode(linkPriceMode());");
     expect(reset).toContain("setQuoteWindowHours(DEFAULT_QUOTE_WINDOW);");
     const media = readFileSync(resolve(__dirname, "../pages/post-job/useJobMediaUpload.ts"), "utf8");

@@ -27,8 +27,7 @@ const ATTORNEY_IN_A_DEFINITION: Record<string, string> = {
   "src/lib/rentals/leaseTemplate.ts": "the lease's own clause 26, Attorney's fees",
   "src/pages/info/legal/TermsSection.tsx": "the indemnity clause, reasonable attorneys' fees",
   "src/lib/rentals/listingCopy.ts": "how a Louisiana home sale closes: a title company or attorney",
-  "src/components/rentals/HomesBrowse.tsx": "the same closing fact on Homes Browse",
-  "src/components/rentals/listings/SaleListingEditor.tsx": "the same closing fact in the sale editor",
+  "src/lib/i18n/enHomes.ts": "the same closing fact on Homes Browse and in the sale editor (HOM-33 moved their words here)",
 };
 
 /** Where "accountant" names a gift recipient's career, never advice to see one. Exact both ways. */

@@ -251,6 +251,8 @@ describe("fixture-job visibility — one switch, every surface", () => {
     ["public.approve_early_crew_members", "service_role cron (20261222200206) that approves a finished crew member's part after 24 hours; reads in-progress jobs, never lists one to anyone"],
     // Mutations on ONE job the caller is already party to. They read
     // `status = 'open'` as a precondition, not as a feed filter.
+    ["public.accept_direct_offer_on_day", "single-job mutation (20261228084542): only the Helpr the job was offered to; status is a precondition"],
+    ["public.my_direct_offer_day", "ONE job, only for the Helpr it was offered to (20261228084542): the day a yes would book, never a list"],
     ["public.decline_job_offer", "single-job mutation; status is a precondition"],
     // Audit 12-25 MSG-02 (20261226052724): who gets the quiet-member email; returns members, never a job.
     ["public.win_back_recipients", "service_role only: asks whether a real open job is near each quiet member and returns the member, never the job; always drops is_seed jobs and test posters"],

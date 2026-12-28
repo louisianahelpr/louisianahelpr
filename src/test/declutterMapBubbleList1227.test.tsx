@@ -18,7 +18,7 @@ vi.mock("@/components/browseMap/useMapLayersSync", () => ({ useMapFollowsTheme: 
 vi.mock("@/components/browseMap/mapkitRuntime", () => ({
   colorSchemeFor: () => "light", regionFromBounds: () => ({}),
   getMapKit: () => ({
-    Map: class { constructor() { m.map = this as never; } addAnnotations() { /* drawn by MapKit */ } removeAnnotations() { /* drawn by MapKit */ } setRegionAnimated = m.zoomed; },
+    Map: class { element = document.createElement("div"); addEventListener() { /* no camera here */ } removeEventListener() { /* no camera here */ } constructor() { m.map = this as never; } addAnnotations() { /* drawn by MapKit */ } removeAnnotations() { /* drawn by MapKit */ } setRegionAnimated = m.zoomed; },
     Annotation: class { el: HTMLElement; constructor(public coordinate: unknown, make: () => HTMLElement, o: { data?: unknown }) { this.el = make(); Object.assign(this, o); } },
     Coordinate: class { constructor(public latitude: number, public longitude: number) { /* a point */ } },
   }),

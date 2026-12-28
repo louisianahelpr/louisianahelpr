@@ -96,6 +96,7 @@ describe("Q2408: reads that name date_window_end survive a database without it",
       "src/hooks/useDashboardData.ts",
       "src/hooks/useDashboardJobsCount.ts",
       "src/lib/guestJobsQuery.ts",
+      "src/lib/quotes/api.ts", // JPO-22 (12-28): a quote request's page reads its job's own last day
       "src/pages/home/QuickApplyHandler.tsx",
       "src/pages/home/useApplyFlow.ts",
       "src/pages/jobs/jobPage/usePosterPageFlows.tsx",

@@ -394,7 +394,7 @@ describe("Review N11: a second finish link in a form that is still open", () => 
     expect(s.pays).toEqual([]);
     expect(s.jobs.map((j) => [j.id, j.title, j.stripe_session_id])).toEqual([["j1", "Walk my dog", "cs_1"]]);
     expect(r.current.f.saving).toBe(false);
-    expect(vi.mocked(toast.error).mock.calls.at(-1)?.[0]).toBe("We couldn't check whether you already paid, so we didn't open a new payment page. Try again in a moment.");
+    expect(vi.mocked(toast.error).mock.calls.slice(-1)[0]?.[0]).toBe("We couldn't check whether you already paid, so we didn't open a new payment page. Try again in a moment.");
     s.stripe = "";
     await press(r);
     expect(s.pays).toHaveLength(1);

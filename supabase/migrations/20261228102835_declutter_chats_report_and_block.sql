@@ -136,50 +136,44 @@ GRANT EXECUTE ON FUNCTION public.declutter_block_talk_writer(uuid) TO authentica
 
 -- The delivery chat's read says when a block shut the reader out, so its box goes (helpr_task_send_message refuses a pair
 -- blocked either way, whoever the message is for). It never says who blocked whom: a refused send already tells as much.
-DO $view$
-DECLARE
-  v_oid oid := to_regprocedure('public.helpr_task_talk_view(uuid)');
-  v_def text;
-  v_old CONSTANT text := '''side'', v_side,';
-BEGIN
-  IF v_oid IS NULL THEN
-    RAISE WARNING 'declutter chat block: public.helpr_task_talk_view does not exist, skipped';
-    RETURN;
-  END IF;
-  v_def := pg_get_functiondef(v_oid);
-  IF position('''blocked'', EXISTS' in v_def) > 0 THEN
-    RETURN; -- a replay
-  END IF;
-  IF position(v_old in v_def) = 0 THEN
-    RAISE EXCEPTION 'declutter chat block: the text to change is not in public.helpr_task_talk_view';
-  END IF;
-  EXECUTE replace(v_def, v_old, v_old || '
-    ''blocked'', EXISTS (SELECT 1 FROM unnest(ARRAY[t.helpr_id, t.customer_id, t.pickup_contact_id]) AS other(id)
-                        WHERE other.id IS NOT NULL AND other.id <> v_uid AND public.are_users_blocked(v_uid, other.id)),');
-END
-$view$;
-
+-- The rows are the shape scripts/lib/functionRewrites.mjs reads, so every guard and the nightly drift check see the result.
 DO $migrate$
 DECLARE
-  v_fn text;
+  r     record;
   v_oid oid;
   v_def text;
 BEGIN
-  FOREACH v_fn IN ARRAY ARRAY['admin_activity_on_report', 'notify_reporter_report_outcome'] LOOP
+  FOR r IN
+    SELECT * FROM (VALUES
+      (10, 'helpr_task_talk_view',
+$p$'side', v_side,$p$,
+$q$'side', v_side,
+    'blocked', EXISTS (SELECT 1 FROM unnest(ARRAY[t.helpr_id, t.customer_id, t.pickup_contact_id]) AS other(id)
+                        WHERE other.id IS NOT NULL AND other.id <> v_uid AND public.are_users_blocked(v_uid, other.id)),$q$),
+      -- A reported Declutter message is called a message, to the admins and to the person who reported it.
+      (20, 'admin_activity_on_report',
+$p$WHEN 'shop_talk_message' THEN 'a message'$p$,
+$q$WHEN 'shop_talk_message' THEN 'a message' WHEN 'declutter_talk_message' THEN 'a message'$q$),
+      (30, 'notify_reporter_report_outcome',
+$p$WHEN 'shop_talk_message' THEN 'a message'$p$,
+$q$WHEN 'shop_talk_message' THEN 'a message' WHEN 'declutter_talk_message' THEN 'a message'$q$)
+    ) AS t(ord, fn, old_text, new_text)
+    ORDER BY ord
+  LOOP
     SELECT p.oid INTO v_oid
       FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
-     WHERE n.nspname = 'public' AND p.proname = v_fn;
+     WHERE n.nspname = 'public' AND p.proname = r.fn;
     IF v_oid IS NULL THEN
-      RAISE WARNING 'declutter chat reports: public.% does not exist, skipped', v_fn;
+      RAISE WARNING 'declutter chat reports %: public.% does not exist, skipped', r.ord, r.fn;
       CONTINUE;
     END IF;
     v_def := pg_get_functiondef(v_oid);
-    CONTINUE WHEN position('''declutter_talk_message''' in v_def) > 0; -- a replay
-    IF position('WHEN ''shop_talk_message'' THEN ''a message''' in v_def) = 0 THEN
-      RAISE EXCEPTION 'declutter chat reports: the words to add to are not in public.%', v_fn;
+    CONTINUE WHEN position(r.new_text in v_def) > 0; -- a replay
+    IF position(r.old_text in v_def) = 0 THEN
+      -- Fail closed: the function moved, and a silent skip would ship half.
+      RAISE EXCEPTION 'declutter chat reports %: the text to change is not in public.%', r.ord, r.fn;
     END IF;
-    EXECUTE replace(v_def, 'WHEN ''shop_talk_message'' THEN ''a message''',
-      'WHEN ''shop_talk_message'' THEN ''a message'' WHEN ''declutter_talk_message'' THEN ''a message''');
+    EXECUTE replace(v_def, r.old_text, r.new_text);
   END LOOP;
 END
 $migrate$;

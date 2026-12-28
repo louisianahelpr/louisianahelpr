@@ -24,6 +24,7 @@
  * @mutate vite.config.ts |               name: "sponsor-page-reads", |               name: "sponsor-page-reads-off",
  * @mutate vite.config.ts |               name: "season-words", |               name: "season-words-off",
  * @mutate vite.config.ts |               name: "maps-link", |               name: "maps-link-off",
+ * @mutate vite.config.ts |               name: "money-input", |               name: "money-input-off",
  * @mutate vite.config.ts |               priority: 18 /* rolldown | priority: 16 /* rolldown
  *
  * Guide speed 1124: the Holiday Hub (pathPageRoute.ts starts it too) is walked as well. Its Directions helper, mapsLink.ts,
@@ -63,10 +64,13 @@ describe("the public pages carry no signed-in chunk (speed 11-20)", () => {
   // Guide speed 1124: the Hub's Directions helper has its own group, ranked above the Declutter groups that wanted it.
   const mapsGroup = groupOf("maps-link");
   const mapsTest = new RegExp(mapsGroup.match(/test:\s*\/(.*)\/,\s*\n/)?.[1] ?? "^$");
+  // DSE-15 (12-28): the gift planner's typed amounts, read by the same import-free file as every price box.
+  const moneyGroup = groupOf("money-input");
+  const moneyTest = new RegExp(moneyGroup.match(/test:\s*\/(.*)\/,\s*\n/)?.[1] ?? "^$");
   // Audit 2026-12-25: the after-season heads, read by /25days, /sponsor and the Hub; without their group /sponsor was 577 KB gz.
   const seasonGroup = groupOf("season-words");
   const seasonTest = new RegExp(seasonGroup.match(/test:\s*\/(.*)\/,\s*\n/)?.[1] ?? "^$");
-  const won = (f: string) => test.test(`/x/${f}`) || seasonTest.test(`/x/${f}`) || sponsorTest.test(`/x/${f}`) || mapsTest.test(`/x/${f}`);
+  const won = (f: string) => test.test(`/x/${f}`) || seasonTest.test(`/x/${f}`) || sponsorTest.test(`/x/${f}`) || mapsTest.test(`/x/${f}`) || moneyTest.test(`/x/${f}`);
 
   it("walks the real pages (floor: the pages, their reads and the deep link are reached)", () => {
     expect(reach.length).toBeGreaterThan(100);
@@ -105,6 +109,9 @@ describe("the public pages carry no signed-in chunk (speed 11-20)", () => {
     expect(reach).toContain("src/lib/mapsLink.ts");
     expect(signedInReached).toContain("src/lib/mapsLink.ts");
     expect(mapsTest.test("/x/src/lib/mapsLink.ts")).toBe(true);
+    // money-input the same, and it stays import-free: a file with imports would bring them to the gift guides.
+    expect(priorityOf("money-input")).toBe(priorityOf("maps-link"));
+    expect(readFileSync(resolve(ROOT, "src/lib/moneyInput.ts"), "utf8")).not.toMatch(/^import /m);
   });
 
   it("a gift guide page reaches none of the 25 Days page's words or reads, and they sit in their own group (headroom 11-22)", () => {

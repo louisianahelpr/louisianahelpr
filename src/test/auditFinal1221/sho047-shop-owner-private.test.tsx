@@ -15,8 +15,17 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc, storage: { f
 
 import { shopItemSrc } from "@/components/shops/ShopProfile";
 import { fetchOwnShopIdWhilePaused } from "@/lib/shops/api";
+import { blankSqlComments } from "../helpers/blankNonCode";
+import { effectiveDefs, migrationFiles } from "../helpers/effectiveFunctionDefs";
 
-const MIG = readFileSync("supabase/migrations/20261221210850_sho047_shop_owner_id_stays_private.sql", "utf8");
+const DIR = "supabase/migrations";
+/** Every migration in order: what one closes, a later one could open again. */
+const ALL = migrationFiles(DIR).map((f) => blankSqlComments(readFileSync(`${DIR}/${f}`, "utf8"))).join("\n");
+const GET_SHOP = blankSqlComments(effectiveDefs(DIR).get("shops_get_shop")?.stmt ?? "");
+/** Where the last grant that lets a signed-in member read `column` (or the whole table) stands. */
+const lastOpened = (table: string, column: string) =>
+  Math.max(-1, ...[...ALL.matchAll(new RegExp(`GRANT SELECT(?:\\s*\\(([^)]*)\\))? ON (?:TABLE )?public\\.${table} TO [^;]*authenticated`, "g"))]
+    .filter((m) => m[1] === undefined || m[1].split(",").some((c) => c.trim() === column)).map((m) => m.index!));
 const REF = "00000000-0000-4000-8000-000000000001.1800000000.abc";
 
 describe("SHO-047 the shop's owner stays private", () => {
@@ -29,8 +38,17 @@ describe("SHO-047 the shop's owner stays private", () => {
     expect(rpc).toHaveBeenCalledWith("shops_own_shop_id");
   });
   it("answers the owner id only to the owner, and no member may read the columns", () => {
-    expect(MIG).toContain("'owner_id', CASE WHEN v_mine THEN v_s.owner_id END,");
-    for (const t of ["shops", "shop_items"]) expect(MIG).toContain(`REVOKE SELECT (owner_id) ON TABLE public.${t} FROM authenticated;`);
-    for (const t of ["shop_photos", "shop_item_photos"]) expect(MIG).toContain(`REVOKE SELECT ON TABLE public.${t} FROM authenticated;`);
+    expect(GET_SHOP).toContain("'owner_id', CASE WHEN v_mine THEN v_s.owner_id END,");
+    for (const t of ["shops", "shop_items"]) {
+      const closed = ALL.lastIndexOf(`REVOKE SELECT (owner_id) ON TABLE public.${t} FROM authenticated;`);
+      expect(closed, t).toBeGreaterThan(0);
+      expect(lastOpened(t, "owner_id"), `${t}: opened again later`).toBeLessThan(closed);
+    }
+    for (const t of ["shop_photos", "shop_item_photos"]) {
+      const closed = ALL.lastIndexOf(`REVOKE SELECT ON TABLE public.${t} FROM authenticated;`);
+      expect(closed, t).toBeGreaterThan(0);
+      expect(lastOpened(t, "owner_id"), `${t}: opened again later`).toBeLessThan(closed);
+    }
+    expect(lastOpened("shops", "cancel_policy"), "the reader finds the grants there are").toBeGreaterThan(0);
   });
 });

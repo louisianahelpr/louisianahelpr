@@ -12,13 +12,11 @@ import { previewDisputeSplit } from "@/lib/disputeSplitPreview";
 import { isUnsettled, unsettledReason } from "./unsettled";
 import { partitionEvidenceUrls } from "@/lib/evidenceUrl";
 import { AdminGuaranteeNote } from "@/components/guarantee/AdminGuaranteeNote";
-import { useProofPhotoUrls, PENDING_PHOTO_SRC } from "@/hooks/useProofPhotoUrls";
 import { ADMIN_DELETED_ACCOUNT_LABEL } from "@/lib/deletedPerson";
 import { EarlierDisputes } from "./EarlierDisputes";
 import { DisputeAppRecord, DisputeSides } from "./DisputeAppRecord";
 import { CrewDecision } from "./CrewDecision";
-import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
-import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
+import { DisputeEvidencePhotos } from "./DisputeEvidencePhotos";
 import { useViewerIsJobParty } from "../useViewerIsJobParty";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobPoster";
@@ -89,6 +87,8 @@ interface DisputeCardProps {
   openHelprFault?: (job: DisputedJob) => void;
   /** JWO-23: a crew was decided (CrewDecision): read the list again. */
   onCrewDecided?: () => void;
+  /** JWO-23: the words say someone may be in danger (fetchSafetyDisputes). */
+  safety?: boolean;
 }
 
 // Renders one card. Shared between Open and Decided so the visual
@@ -118,6 +118,7 @@ export const DisputeCard = ({
   retrying,
   openHelprFault,
   onCrewDecided,
+  safety = false,
 }: DisputeCardProps) => {
   const record = disputeRecords[job.id];
   // The record's evidence when it has any, else the legacy job array — the same
@@ -125,11 +126,6 @@ export const DisputeCard = ({
   const evidence = partitionEvidenceUrls(
     record?.evidence_urls?.length ? record.evidence_urls : (job.dispute_evidence_urls ?? []),
   );
-  // Evidence is STORED as a storage path; the renderable URL is minted here,
-  // for the ten minutes this card is open. Same length and order as
-  // `evidence.trusted`, so the two zip. A legacy full URL still resolves.
-  const evidenceSrcs = useProofPhotoUrls(evidence.trusted);
-  const { open: openEvidence, viewer: evidenceViewer } = useInAppPhotoViewer(evidenceSrcs, evidenceSrcs.map((_, i) => `Evidence photo ${i + 1}`));
   // JOB-564: the admin looking is this job's poster, Helpr or on its crew.
   const viewerIsParty = useViewerIsJobParty(job) === true;
   // A decision on record whose money never moved. The card MUST say so: the
@@ -167,8 +163,10 @@ export const DisputeCard = ({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
+            {safety && (
+              <span className="rounded bg-destructive px-1.5 py-0.5 text-ds-11 font-semibold text-destructive-foreground" data-safety-tag="">Safety</span>
+            )}
             <h3 className="font-semibold text-foreground">{job.title}</h3>
-            
             {filter === "open" && slaBadge(job.disputed_at)}
             {record?.decided_at && !unsettled && (
               <span className="inline-flex items-center gap-1 text-ds-10 px-2 py-0.5 rounded-full bg-primary/15 text-primary font-semibold uppercase tracking-wide">
@@ -218,6 +216,9 @@ export const DisputeCard = ({
               "{record?.reason ?? job.dispute_reason}"
             </p>
           )}
+          {safety && crewJob && (
+            <p className="text-ds-12 font-semibold text-foreground mt-1">Someone may be in danger. What was said is under Decide Outcome.</p>
+          )}
         </div>
 
         <AdminGuaranteeNote jobId={job.id} />
@@ -225,29 +226,7 @@ export const DisputeCard = ({
         <DisputeSides job={job} record={record} posterName={posterName} helperName={helperName} />
         <DisputeAppRecord job={job} />
 
-        {evidence.trusted.length + evidence.withheld > 0 && (
-          <div className="space-y-1">
-            <p className="text-ds-11 font-medium text-muted-foreground">Evidence photos:</p>
-            {/* Only this project's signed proof-photo URLs render as a link or
-                image; anything else a party stored is counted, never loaded. */}
-            {evidence.withheld > 0 && (
-              <p className="text-ds-11 text-muted-foreground">
-                {evidence.withheld} attachment{evidence.withheld === 1 ? "" : "s"} not shown (not an uploaded photo).
-              </p>
-            )}
-            <div className="flex gap-2 flex-wrap">
-              {evidence.trusted.map((_, i) => {
-                const src = evidenceSrcs[i];
-                return (
-                  <PhotoOpenButton key={i} disabled={!src} aria-label={`Open evidence photo ${i + 1}`} onClick={() => openEvidence(i)} className="block w-20 h-20 rounded-ds-sm overflow-hidden border border-border hover:border-primary transition-colors disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                    <img loading="lazy" decoding="async" src={src ?? PENDING_PHOTO_SRC} alt={`Evidence ${i + 1}`} className="w-full h-full object-cover" />
-                  </PhotoOpenButton>
-                );
-              })}
-              {evidenceViewer}
-            </div>
-          </div>
-        )}
+        <DisputeEvidencePhotos trusted={evidence.trusted} withheld={evidence.withheld} />
 
         {record?.decided_at && (
           <div className="p-3 rounded-ds-sm bg-primary/5 border border-primary/20">

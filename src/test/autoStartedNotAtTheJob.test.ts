@@ -45,10 +45,10 @@ describe("a job the clock started never says the Helpr is there (A2-B12)", () =>
   beforeEach(() => { vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(NOW); });
   afterEach(() => { vi.useRealTimers(); });
 
-  it("in progress with no check-in: the start passed, the Helpr hasn't checked in, and it is the poster's move", () => {
+  it("in progress with no check-in: the start passed, the Helpr isn't on the way, and it is the poster's move", () => {
     const line = posterStatusLine(base, 0, NOW);
     expect(line.id).toBe("started_no_checkin");
-    expect(POSTER_WAIT.started_no_checkin.detail).toBe("Your Helpr hasn't checked in");
+    expect(POSTER_WAIT.started_no_checkin.detail).toBe("Your Helpr isn't on the way yet"); // the table of stages' words (jobs audit 12-27)
     expect(line.eyebrow).toBe("Start time passed");
     expect(POSTER_WAIT.started_no_checkin.tone).toBe("you");
     expect(JSON.stringify(line)).not.toMatch(/at the job|underway|started working/i);

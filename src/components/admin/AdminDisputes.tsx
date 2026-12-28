@@ -34,6 +34,7 @@ import { AdminViewShell, AdminCard } from "./AdminViewShell";
 import { requireBiometric } from "@/lib/biometricGate";
 import { userFacingError } from "@/lib/userFacingError";
 import { lifecycleErrorMessage } from "@/lib/lifecycleErrors";
+import { fetchSafetyDisputes } from "./adminDisputes/safetyDisputes";
 import { settlementEscapes } from "./adminDisputes/settlementEscapes";
 import { UnsettledSummaryLine } from "./adminDisputes/UnsettledSummaryLine";
 
@@ -41,6 +42,7 @@ const AdminDisputes = () => {
   const [disputes, setDisputes] = useState<DisputedJob[]>([]);
   const [decidedJobs, setDecidedJobs] = useState<DisputedJob[]>([]);
   const [disputeRecords, setDisputeRecords] = useState<Record<string, DisputeRecord>>({});
+  const [safetyIds, setSafetyIds] = useState<Set<string>>(new Set());
   // Q1327: each job's earlier disputes, newest first (groupDisputeRecords).
   const [earlierDisputes, setEarlierDisputes] = useState<Record<string, DisputeRecord[]>>({});
   const [profiles, setProfiles] = useState<Record<string, string>>({});
@@ -219,6 +221,8 @@ const AdminDisputes = () => {
     const grouped = groupDisputeRecords(recordRows);
     setDisputeRecords(grouped.current);
     setEarlierDisputes(grouped.earlier);
+    // JWO-23: the red Safety mark. It fills in on its own, so the queue never waits for it.
+    void fetchSafetyDisputes(Object.values(grouped.current).map((r) => r.id)).then(setSafetyIds);
 
     const tMap: Record<string, string | null> = {};
     if (profilesPromise) {
@@ -554,6 +558,7 @@ const AdminDisputes = () => {
               {...escapes} retrying={retrying}
               openHelprFault={setFaultJob}
               onCrewDecided={() => void loadDisputes()}
+              safety={safetyIds.has(disputeRecords[job.id]?.id ?? "")}
             />
           ))
         )}

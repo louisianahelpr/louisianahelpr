@@ -18,5 +18,13 @@ CREATE TABLE IF NOT EXISTS public.crew_arrival_confirm_nudges (
 ALTER TABLE public.crew_arrival_confirm_nudges ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.crew_arrival_confirm_nudges FROM PUBLIC, anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON public.crew_arrival_confirm_nudges TO service_role;
+-- Q807: writes from an unconfirmed email are refused on every public table.
+DO $do$
+BEGIN
+  IF to_regprocedure('public.attach_unconfirmed_email_gate()') IS NOT NULL THEN
+    PERFORM public.attach_unconfirmed_email_gate();
+  END IF;
+END
+$do$;
 COMMENT ON TABLE public.crew_arrival_confirm_nudges IS
   'Which arrival-confirm reminders have gone out per crew member (JWO-05). Written only by arrival-confirm-reminder (service role).';

@@ -15,6 +15,20 @@
  * @mutate supabase/migrations/20261228154153_crew_reports_are_fair.sql |     helper_id = (SELECT auth.uid())\n    OR EXISTS |     true\n    OR EXISTS
  * @mutate supabase/migrations/20261228154153_crew_reports_are_fair.sql |      AND NOT v_held\n | \n
  * @mutate supabase/migrations/20261228175206_crew_words_follow_a_changed_decision.sql |    WHERE s.dispute_id = _d.id;$q$ |    WHERE false;$q$
+ * @mutate supabase/migrations/20261228154153_crew_reports_are_fair.sql | COALESCE(NULLIF(current_setting('app.crew_report_words', true), ''), _reason) | _reason
+ * @mutate supabase/migrations/20261228154153_crew_reports_are_fair.sql |   RETURN true;\nEND; |   RETURN false;\nEND;
+ * @mutate supabase/migrations/20261228154153_crew_reports_are_fair.sql |     );\n  EXCEPTION WHEN OTHERS THEN\n    RAISE WARNING 'notify_ops_dispute_filed: Slack |     );\n  EXCEPTION WHEN no_data_found THEN\n    RAISE WARNING 'notify_ops_dispute_filed: Slack
+ * @mutate supabase/migrations/20261228154153_crew_reports_are_fair.sql |     PERFORM public.notify_ops_dispute_answer_safety(_job_id, _uid, _answer, _before);\n    RETURN _answer; |     RETURN _answer;
+ * @mutate supabase/migrations/20261228154153_crew_reports_are_fair.sql |   IF _before IS NOT NULL AND public.dispute_words_are_safety(_before) THEN |   IF false THEN
+ * @mutate supabase/migrations/20261228154153_crew_reports_are_fair.sql |  OR public.owner_text_is_safety(NULL, s.answer)))); | )));
+ * @mutate supabase/migrations/20261228154153_crew_reports_are_fair.sql |   VALUES (v_dispute, _job_id, _member_id, v_reason) |   VALUES (v_dispute, _job_id, _member_id, left(v_reason, 2000))
+ * @mutate supabase/migrations/20261228154153_crew_reports_are_fair.sql | NEW.dispute_helper_response, OLD.dispute_helper_response); | NEW.dispute_helper_response, NULL);
+ * @mutate supabase/migrations/20261228154153_crew_reports_are_fair.sql |   AFTER UPDATE OF dispute_helper_response ON public.jobs |   AFTER UPDATE OF dispute_reason ON public.jobs
+ * @mutate supabase/migrations/20261228154153_crew_reports_are_fair.sql | public.owner_text_is_safety(NULL, j.dispute_helper_response) | false
+ * @mutate supabase/migrations/20261228154153_crew_reports_are_fair.sql | (v_job.id, v_uid, v_note, NULL, 'stalled'); | (v_job.id, v_uid, NULL, NULL, 'stalled');
+ * @mutate supabase/migrations/20261228154153_crew_reports_are_fair.sql | 'safety_dispute', 'safety_stalled', 'dispute')$q$ | 'safety_dispute', 'dispute')$q$
+ * @mutate src/components/admin/adminDisputes/DisputeCard.tsx |             {safety && (\n |          {false && (\n
+ * @mutate src/components/admin/adminDisputes/safetyDisputes.ts |       toast.error("Couldn’t check which disputes are about safety. Read each one."); |
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -37,6 +51,8 @@ vi.mock("@/integrations/supabase/client", () => {
 });
 
 const { CrewDecision, crewDecisionSums, firstChoice } = await import("@/components/admin/adminDisputes/CrewDecision");
+const { fetchSafetyDisputes } = await import("@/components/admin/adminDisputes/safetyDisputes");
+const { toast } = await import("sonner");
 const { CrewReportSides } = await import("@/components/job-card/CrewReportSides");
 const { CREW_REPORT_REASON, disputeReasonShown } = await import("@/components/job-card/crewSidesData");
 
@@ -142,6 +158,61 @@ describe("the admin decides a crew member by member", () => {
     expect(refuse).toBeGreaterThan(-1);
     expect(b.indexOf("INSERT INTO public.crew_dispute_member_outcomes")).toBeGreaterThan(refuse);
     expect(MIGRATION).toContain("DROP FUNCTION IF EXISTS public.rpc_decide_crew_dispute(uuid, text, uuid[]);");
+  });
+});
+
+describe("a danger behind the neutral line is not missed", () => {
+  it("the owner's alert reads the poster's own words, and Slack is told where to look, not what was said", () => {
+    const b = body("notify_ops_dispute_filed");
+    expect(b).toContain("v_safety := public.dispute_words_are_safety(COALESCE(NULLIF(current_setting('app.crew_report_words', true), ''), _reason));");
+    expect(b).toContain("PERFORM public.owner_alert_text(CASE WHEN v_safety THEN 'safety_dispute' ELSE 'dispute' END, _job_id::text);");
+    expect(b.match(/crew_report_words/g)).toHaveLength(1);
+    expect(body("rpc_report_crew_member_problem")).toMatch(/set_config\('app\.crew_report_words', v_reason, true\); v_dispute := public\.rpc_open_dispute\([^;]*; PERFORM set_config\('app\.crew_report_words', '', true\);/);
+  });
+
+  it("one broken part never costs her the text: Slack stands alone, after it, and a check that fails says danger", () => {
+    for (const fn of ["notify_ops_dispute_filed", "notify_ops_dispute_answer_safety"]) {
+      const b = body(fn);
+      expect(b.indexOf("PERFORM public.owner_alert_text("), fn).toBeGreaterThan(-1);
+      expect(b.indexOf("PERFORM net.http_post("), fn).toBeGreaterThan(b.indexOf("PERFORM public.owner_alert_text("));
+      expect(b, fn).toMatch(/PERFORM net\.http_post\([^;]*\); EXCEPTION WHEN OTHERS THEN RAISE WARNING '[^']*', _job_id, SQLERRM; END;/);
+    }
+    expect(body("dispute_words_are_safety")).toMatch(/EXCEPTION WHEN OTHERS THEN INSERT INTO public\.error_logs .*; RETURN true; END;/);
+  });
+
+  it("what somebody writes back is read too, once, and never put in Slack; no part of a long report is left out", () => {
+    const b = body("rpc_answer_dispute");
+    expect(b.match(/PERFORM public\.notify_ops_dispute_answer_safety\(_job_id, _uid, _answer, _before\);/g)).toHaveLength(2);
+    // A job with one Helpr: the answer is written to the job, and the job hands both versions to the same function.
+    expect(body("jobs_dispute_answer_safety")).toContain("PERFORM public.notify_ops_dispute_answer_safety(NEW.id, NEW.helper_id, NEW.dispute_helper_response, OLD.dispute_helper_response);");
+    expect(MIGRATION.replace(/\s+/g, " ")).toContain("AFTER UPDATE OF dispute_helper_response ON public.jobs FOR EACH ROW WHEN (NEW.dispute_helper_response IS NOT NULL AND NEW.dispute_helper_response IS DISTINCT FROM OLD.dispute_helper_response) EXECUTE FUNCTION public.jobs_dispute_answer_safety();");
+    // A missed return: the same function, and the link to where that case is.
+    expect(body("report_continue_day_missed")).toContain("PERFORM public.notify_ops_dispute_answer_safety(v_job.id, v_uid, v_note, NULL, 'stalled');");
+    expect(body("notify_ops_dispute_answer_safety")).toContain("PERFORM public.owner_alert_text(CASE WHEN v_stalled THEN 'safety_stalled' ELSE 'safety_dispute' END,");
+    expect(body("owner_alert_text")).toContain("p_kind NOT IN ('report', 'safety', 'safety_dispute', 'safety_stalled', 'dispute')");
+    expect(body("admin_list_safety_disputes")).toContain("WHERE j.id = d.job_id AND public.owner_text_is_safety(NULL, j.dispute_helper_response)");
+    const alert = body("notify_ops_dispute_answer_safety");
+    expect(alert).toContain("IF _before IS NOT NULL AND public.dispute_words_are_safety(_before) THEN RETURN;");
+    expect(alert.match(/_answer\b/g)).toHaveLength(2); // the argument, and the check: nothing sent holds it
+    expect(body("admin_list_safety_disputes")).toMatch(/d\.poster_answer\).*s\.report_words\) OR public\.owner_text_is_safety\(NULL, s\.answer\)/);
+    expect(body("rpc_report_crew_member_problem")).toContain("VALUES (v_dispute, _job_id, _member_id, v_reason)");
+    expect(MIGRATION).toMatch(/report_words text,/);
+  });
+
+  it("Admin asks which disputes are about safety, and says so when it can't tell", async () => {
+    db.rpc.mockResolvedValueOnce({ data: ["d1"], error: null });
+    expect([...(await fetchSafetyDisputes(["d1", "d2"]))]).toEqual(["d1"]);
+    expect(calls("admin_list_safety_disputes")).toEqual([{ p_dispute_ids: ["d1", "d2"] }]);
+    db.rpc.mockResolvedValueOnce({ data: null, error: { code: "57014", message: "timeout" } });
+    expect((await fetchSafetyDisputes(["d1"])).size).toBe(0);
+    expect(toast.error).toHaveBeenCalledWith("Couldn’t check which disputes are about safety. Read each one.");
+  });
+
+  it("the card wears the mark, and a crew's says where the words are", () => {
+    const card = src("src/components/admin/adminDisputes/DisputeCard.tsx");
+    expect(card).toMatch(/\{safety && \(\s*<span[^>]*data-safety-tag="">Safety<\/span>/);
+    expect(card).toMatch(/\{safety && crewJob && \(\s*<p[^>]*>Someone may be in danger\. What was said is under Decide Outcome\.<\/p>/);
+    expect(src("src/components/admin/AdminDisputes.tsx")).toContain('safety={safetyIds.has(disputeRecords[job.id]?.id ?? "")}');
   });
 });
 

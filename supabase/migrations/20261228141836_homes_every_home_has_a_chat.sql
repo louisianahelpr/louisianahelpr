@@ -283,6 +283,9 @@ CREATE TABLE IF NOT EXISTS public.home_talk_reminder_sends (
   PRIMARY KEY (user_id, message_id, rung)
 );
 CREATE INDEX IF NOT EXISTS home_talk_reminder_sends_day_idx ON public.home_talk_reminder_sends (user_id, talk_id, sent_at);
+-- The two cascades when a message or a chat goes (the Shops twin needed both, 20261207110958).
+CREATE INDEX IF NOT EXISTS home_talk_reminder_sends_message_id_idx ON public.home_talk_reminder_sends (message_id);
+CREATE INDEX IF NOT EXISTS home_talk_reminder_sends_talk_id_idx ON public.home_talk_reminder_sends (talk_id);
 ALTER TABLE public.home_talk_reminder_sends ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON TABLE public.home_talk_reminder_sends FROM PUBLIC, anon, authenticated;
 GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE public.home_talk_reminder_sends TO service_role;

@@ -28,7 +28,7 @@
 // @mutate supabase/migrations/20261017205605_rentals_maintenance_requests.sql | REVOKE ALL ON FUNCTION public.rentals_notify(uuid, text, text, text, boolean, boolean) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.rentals_notify(uuid, text, text, text, boolean, boolean) FROM PUBLIC, anon;
 // Owner decision 2026-10-17: the landlord never learns which admin reviewed the proof.
 // @mutate supabase/migrations/20261017205605_rentals_maintenance_requests.sql | ownership_review_note, auto_approve_limit_cents, created_at, updated_at)\n  ON TABLE public.rental_properties TO authenticated; | ownership_review_note, auto_approve_limit_cents, created_at, updated_at, ownership_reviewed_by)\n  ON TABLE public.rental_properties TO authenticated;
-// @mutate supabase/migrations/20261103055505_declutter_shops_homes_messages_not_found_is_404.sql |     '/rentals', false, true); |     '/rentals', false);
+// @mutate supabase/migrations/20261228141838_homes_notices_open_the_right_place.sql | $p$('Property approved'(?:(?!rentals_notify).)*?)'/rentals'$p$, $q$\1'/rentals?tab=own'$q$ | $p$('Property approved'(?:(?!rentals_notify).)*?)'/rentals', false, true$p$, $q$\1'/rentals?tab=own', false$q$
 // @mutate supabase/migrations/20261017205605_rentals_maintenance_requests.sql |   IF p_staff THEN\n    IF public.notification_crosses_seed_boundary(p_user, NULL, v_link, v_actor) THEN |   IF false THEN\n    IF public.notification_crosses_seed_boundary(p_user, NULL, v_link, v_actor) THEN
 // @mutate src/lib/rentals/api.ts | listings_taken_down_at, listings_taken_down_reason"; | listings_taken_down_at, listings_taken_down_reason, ownership_reviewed_by";
 // @mutate src/lib/rentals/copy.ts |   approved: "Approved by Louisiana Helpr", |   approved: "Owner verified",
@@ -305,7 +305,7 @@ describe("Rentals S1: hidden, gated maintenance requests (20261017205605)", () =
     const api = readFileSync(join(ROOT, "src/lib/rentals/api.ts"), "utf8");
     expect(api).not.toMatch(/from\("rental_properties"\)\.select\("\*"\)/);
     // The owner's notice: sent as staff (no actor in the link), the seed boundary judged with the actor instead.
-    expect(flat(body("rentals_admin_review_property"))).toContain("'/rentals', false, true);");
+    expect(flat(body("rentals_admin_review_property"))).toContain("'/rentals?tab=own', false, true);");
     expect(flat(body("rentals_notify"))).toContain(
       "IF p_staff THEN IF public.notification_crosses_seed_boundary(p_user, NULL, v_link, v_actor) THEN BEGIN INSERT INTO public.notification_logs",
     );

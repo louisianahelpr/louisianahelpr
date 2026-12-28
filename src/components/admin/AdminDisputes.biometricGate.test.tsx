@@ -6,6 +6,8 @@ import AdminDisputes from "./AdminDisputes";
 vi.mock("@/components/guarantee/AdminGuaranteeNote", () => ({ AdminGuaranteeNote: () => null }));
 // JOB-465 (jobs train): the card asks whether the dispute came from a Guarantee request (its own query); not this gate.
 vi.mock("@/components/admin/adminDisputes/useDisputeFromGuarantee", () => ({ useDisputeFromGuarantee: () => ({ known: true, fromGuarantee: false }) }));
+// JWO-23: which disputes are about safety is its own read (crewReportsAreFair.test.tsx); these count the money calls.
+vi.mock("./adminDisputes/safetyDisputes", () => ({ fetchSafetyDisputes: async () => new Set<string>() }));
 
 /**
  * THE THREE BIOMETRIC GATES ON THE DISPUTE CONSOLE.

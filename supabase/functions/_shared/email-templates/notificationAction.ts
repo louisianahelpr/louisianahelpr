@@ -92,8 +92,6 @@ const ACTION_LABEL_ES: Record<string, string> = {
   "See your listings": "Ver mis anuncios",
   "See your listing": "Ver mi anuncio",
   "See open jobs": "Ver trabajos abiertos",
-  "Finish posting": "Terminar de publicar",
-  "Post it again": "Publicarlo de nuevo",
   "Answer the order": "Responder el pedido",
   "See the offer": "Ver la oferta",
   "Answer the offer": "Responder la oferta",

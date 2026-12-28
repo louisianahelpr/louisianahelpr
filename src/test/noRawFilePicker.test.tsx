@@ -27,7 +27,7 @@ const ROOT = resolve(__dirname, "../..");
  */
 // @two-way src/test/noRawFilePicker.test.tsx:the legacy list only shrinks
 const LEGACY = new Set([
-  "src/components/rentals/MaintenanceRequestForm.tsx",
+  "src/components/rentals/EmergencyReport.tsx", // the repair form's own box, moved here with its fields (HOM-03); it takes up to 10 photos, PhotoPickButton takes one
 ]);
 
 /** Each JSX `<input ...>` tag, braces counted so `onChange={(e) => { ... }}` never ends the tag early. */

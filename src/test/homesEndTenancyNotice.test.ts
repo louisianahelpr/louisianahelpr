@@ -32,6 +32,9 @@ describe("ending a tenancy tells the other side (Q2068)", () => {
     expect(fn).toContain("ELSIF v_uid = v_t.tenant_id AND v_t.landlord_id IS NOT NULL THEN PERFORM public.rentals_notify(v_t.landlord_id, 'Tenancy ended',");
     expect(fn).toContain("(La. R.S. 9:3251).'");
     // In the app only (the item asks for in-app): p_email false on both.
-    expect(fn.match(/'\/rentals', false\)/g)?.length).toBe(2);
+    // HOM-16 (20261228141838): and each opens that home, on the reader's own side.
+    expect(fn).toContain("'/rentals?tab=rent&home=' || v_t.id::text, false)");
+    expect(fn).toContain("'/rentals?tab=own&home=' || v_t.id::text, false)");
+    expect(fn.match(/rentals_notify\(/g)?.length).toBe(2);
   });
 });

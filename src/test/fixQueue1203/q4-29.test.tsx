@@ -139,10 +139,13 @@ describe("Q4-29: Homes while it is closed to the member", () => {
     // Every page that can reach the gate off the section root passes its own title or the invite words.
     for (const [file, prop] of [
       ["src/pages/rentals/RentalsInvitePage.tsx", "<RentalsGate invite "],
-      ["src/pages/rentals/ListingPage.tsx", '<RentalsGate title="Home for rent" '],
-      ["src/pages/rentals/MaintenanceRequestPage.tsx", '<RentalsGate title="Repair request" '],
-      ["src/pages/rentals/ListingEditPage.tsx", '<RentalsGate title={id ? "Edit listing" : "List a home for rent"} '],
+      ["src/pages/rentals/ListingPage.tsx", '<RentalsGate title={t("hm.lv.home")} '],
+      ["src/pages/rentals/MaintenanceRequestPage.tsx", '<RentalsGate title={t("hm.req.formLabel")} '],
+      ["src/pages/rentals/ListingEditPage.tsx", '<RentalsGate title={t(id ? "hm.unit.editListing" : "hm.le.titleRent")} '],
     ] as const) expect(blankComments(read(file)), file).toContain(prop);
+    // HOM-33: those titles live in the Homes dictionary now (a listing can be for sale, so its own says "Home").
+    const words = read("src/lib/i18n/enHomes.ts");
+    for (const w of ['"hm.lv.home": "Home"', '"hm.req.formLabel": "Repair request"', '"hm.unit.editListing": "Edit listing"', '"hm.le.titleRent": "List a home for rent"']) expect(words).toContain(w);
     // Both languages carry the invite words (the English moved to enRentalsGate.ts for Home's first screen, the
     // Spanish with it to es.ts).
     expect(read("src/lib/i18n/enRentalsGate.ts")).toContain('"homes.gate.inviteTitle": "Join your rental"');
@@ -152,7 +155,7 @@ describe("Q4-29: Homes while it is closed to the member", () => {
   it("V-482: the phone Homes page draws the same Browse | Renting | Owning tabs row as desktop (rendered in rentalsScreens.test.tsx 'phone: opens on Browse with the same ... tabs row')", () => {
     const src = blankComments(read("src/components/rentals/RentalsHomeView.tsx"));
     const m = /const tabs = ([^;]+);/.exec(src);
-    expect(m?.[1]).toBe('<SectionTabs label="Homes" tabs={HOMES_TABS} value={tab} onChange={setTab} />');
+    expect(m?.[1]).toBe('<SectionTabs label={t("nav.homes")} tabs={homesTabs()} value={tab} onChange={setTab} />');
     expect(blankComments(read("src/components/rentals/rentalsScreens.test.tsx"))).toContain('it("phone: opens on Browse with the same Browse | Renting | Owning tabs row as desktop (V-482)');
   });
 });

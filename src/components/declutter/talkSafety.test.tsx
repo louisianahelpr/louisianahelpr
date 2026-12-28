@@ -7,7 +7,7 @@
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | {!mine && <ReportTalkMessage | {mine && <ReportTalkMessage
  * @mutate src/components/declutter/DeclutterHandoverTalk.tsx | const lastFromOther = ended \|\| shut ? undefined : | const lastFromOther = !ended \|\| shut ? undefined :
  * @mutate src/components/declutter/DeliveryTalk.tsx | {!m.mine && <ReportTalkMessage | {m.mine && <ReportTalkMessage
- * @mutate src/components/declutter/TalkSafety.tsx | onPrimary={(e) => { e.preventDefault(); if (blocking) block.mutate(blocking); }} | onPrimary={(e) => { e.preventDefault(); }}
+ * @mutate src/components/declutter/TalkSafety.tsx | onConfirm={() => { if (blocking) block.mutate(blocking); }} | onConfirm={() => {}}
  * @mutate src/components/declutter/TalkSafety.tsx | alsoBlock={{ name: tr("cp.ts.thisPerson"), onBlock: () => setBlocking(reporting) }} | alsoBlock={undefined}
  * Review of the messages batch:
  * @mutate src/components/declutter/TalkSafety.tsx |             <BlockSellerWaitingNotice rows={waiting} otherName={tr("cp.ts.thisPerson")} /> |
@@ -84,6 +84,13 @@ const open = (path: string, ui: React.ReactNode, qc = new QueryClient({ defaultO
 
 beforeEach(() => { Object.assign(blocked, { ids: [], waiting: [], sends: [], finish: null, deliveryShut: false }); reported.props = null; localStorage.clear(); });
 
+/** Declutter's own "are you sure?" sheet, asking about the block. */
+const blockSheet = () => waitFor(() => {
+  const sheet = document.querySelector<HTMLElement>('[data-confirm-sheet="talk-block"]');
+  if (!sheet) throw new Error("the block sheet is not open");
+  return sheet;
+});
+
 describe("MNO-16: report and block in the Declutter chats", () => {
   for (const [name, path, ui, theirs, words] of [
     ["order", `/declutter?order_talk=${ID}`, <OrderTalkFromLink key="o" />, "o1", "Pay me in cash"],
@@ -101,7 +108,7 @@ describe("MNO-16: report and block in the Declutter chats", () => {
       expect(reported.props).toMatchObject({ reportedType: "declutter_talk_message", reportedId: theirs });
       expect(blocked.ids).toEqual([]);
       reported.props!.alsoBlock!.onBlock();
-      const ask = await screen.findByRole("alertdialog");
+      const ask = await blockSheet();
       expect(ask).toHaveTextContent("A sale between you that isn't paid yet ends now. If you're the seller, that counts as a Declutter strike for you.");
       fireEvent.click(within(ask).getByRole("button", { name: "Block" }));
       await waitFor(() => expect(blocked.ids).toEqual([theirs]));
@@ -116,7 +123,7 @@ describe("MNO-16: report and block in the Declutter chats", () => {
       open(path, ui);
       fireEvent.keyDown(await screen.findByRole("button", { name: "Chat options" }), { key: "Enter" });
       fireEvent.click(await screen.findByRole("menuitem", { name: "Block this person" }));
-      const ask = await screen.findByRole("alertdialog");
+      const ask = await blockSheet();
       expect(blocked.ids).toEqual([]);
       fireEvent.click(within(ask).getByRole("button", { name: "Block" }));
       await waitFor(() => expect(blocked.ids).toEqual([theirs]));
@@ -130,8 +137,8 @@ describe("MNO-16: report and block in the Declutter chats", () => {
     fireEvent.keyDown(await screen.findByRole("button", { name: "Chat options" }), { key: "Enter" });
     fireEvent.click(await screen.findByRole("menuitem", { name: "Block this person" }));
     const notice = await screen.findByText(/"Oak lamp" is waiting for this person to pay\. Blocking cancels that sale, and it counts as a Declutter strike for you\./);
-    expect(screen.getByRole("alertdialog")).toContainElement(notice);
-    expect(screen.getByRole("alertdialog").textContent).not.toMatch(/tell them/);
+    expect(await blockSheet()).toContainElement(notice);
+    expect((await blockSheet()).textContent).not.toMatch(/tell them/);
     expect(blocked.ids).toEqual([]);
   });
 
@@ -157,7 +164,7 @@ describe("MNO-16: report and block in the Declutter chats", () => {
     await screen.findByRole("textbox");
     fireEvent.keyDown(await screen.findByRole("button", { name: "Chat options" }), { key: "Enter" });
     fireEvent.click(await screen.findByRole("menuitem", { name: "Block this person" }));
-    fireEvent.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Block" }));
+    fireEvent.click(within(await blockSheet()).getByRole("button", { name: "Block" }));
     await waitFor(() => expect(document.querySelector("[data-talk-blocked]")).not.toBeNull());
     expect(screen.queryByRole("textbox")).toBeNull();
     expect(document.querySelector("[data-talk-blocked-help]")!.getAttribute("href")).toBe("/support");
@@ -168,7 +175,7 @@ describe("MNO-16: report and block in the Declutter chats", () => {
     fireEvent.click(await screen.findByRole("button", { name: "Report this message" }));
     await screen.findByText("report dialog");
     reported.props!.alsoBlock!.onBlock();
-    expect(await screen.findByRole("alertdialog")).toHaveTextContent("Neither of you will be able to write in this chat, not even to the third person in it. They still can.");
+    expect(await blockSheet()).toHaveTextContent("Neither of you will be able to write in this chat, not even to the third person in it. They still can.");
     first.unmount();
     blocked.deliveryShut = true;
     open(`/declutter?delivery_talk=${ID}`, <DeliveryTalkFromLink />);

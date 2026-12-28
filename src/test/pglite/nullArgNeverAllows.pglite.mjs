@@ -110,6 +110,8 @@ CREATE TABLE public.jobs (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), title t
   parent_job_id uuid,
   -- job_announceable_to (20261104084501, Q2408) reads p_job.date_window_end (a window job closes on its last day).
   date_window_end date,
+  -- offer_day_still_right (JPO-09, 20261228084542) reads the job's length.
+  estimated_hours numeric,
   -- is_party_to_job (owner 2026-11-20) reads whether the hired Helpr accepted.
   helper_confirmed_at timestamptz,
   -- Q2058 (20261106215556): rentals_request_photo_rows reads the job's proof photo paths.
@@ -129,7 +131,13 @@ CREATE TABLE public.applications (id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
 -- Q2058: rentals_request_photo_rows also reads each crew row's proof photo paths.
 CREATE TABLE public.group_job_helpers (job_id uuid, helper_id uuid, proof_before_urls text[], proof_after_urls text[],
   -- is_party_to_job (owner 2026-11-20): a crew member counts once they confirmed their seat.
-  helper_confirmed_at timestamptz);
+  helper_confirmed_at timestamptz,
+  -- helpr_busy_at (20261228084542) reads which seats are still ahead.
+  status text, helper_completed_at timestamptz);
+-- referral_member_has_completed_job (PRO-03, 20261228063349) leaves out a crew member whose whole share was refunded.
+CREATE TABLE public.crew_dispute_member_outcomes (dispute_id uuid, job_id uuid, helper_id uuid, member_outcome text);
+-- offer_day_still_right (JPO-09, 20261228084542): a card charged for this very yes keeps the day shown.
+CREATE TABLE public.job_card_holds (job_id uuid, state text, updated_at timestamptz);
 -- payout_setup_hire_allowed (20261025162003) reads these money rows by helper_id.
 CREATE TABLE public.job_accept_pending (job_id uuid PRIMARY KEY, helper_id uuid NOT NULL);
 CREATE TABLE public.payout_transfers (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), job_id uuid, helper_id uuid);
@@ -407,6 +415,8 @@ const ALLOW = ["can_message_in_job", "can_review_job", "can_send_message_in_job"
   "rentals_request_tenant_window_open", "is_tenant_repair_photo",
   // Payout setup only after a hire (20261025162003); after feature_enabled_for_user and job_payment_is_funded, which its SQL body calls.
   "payout_setup_hire_allowed", "referral_member_has_completed_job",
+  // JPO-09 (20261228084542): may an "any day" offer still be booked for the day shown; after its callees in HELPERS.
+  "offer_day_still_right",
   // Card hold at post (Q2399, 20261027185146): listed = funded or the card held; job_is_funded's SQL body calls it.
   "job_payment_is_listed",
   // Declutter share card (Q2426), 2026-10-27.
@@ -486,7 +496,9 @@ const HELPERS = [
   // Q2058: is_tenant_repair_photo's SQL body calls it (validated at CREATE).
   "rentals_request_photo_rows",
   // Terms check (20261108154435): terms_accepted_is_current's SQL body calls both (validated at CREATE).
-  "current_terms_version", "terms_version_rank"];
+  "current_terms_version", "terms_version_rank",
+  // JPO-09: offer_day_still_right's SQL body calls window_booked_day, which calls the rest (validated at CREATE).
+  "job_hours_until_start", "job_day_can_be_booked", "helpr_busy_at", "window_booked_day"];
 // Load order: a SQL body is validated at CREATE, so a callee comes first.
 // declutter_order_slot_in_windows (20261031145652): declutter_delivery_slot_ok's SQL body calls it.
 // BUY-43 (20261101051951): declutter_delivery_tip_open's SQL body calls payout_waits_on_identity, whose SQL body calls

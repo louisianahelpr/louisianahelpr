@@ -269,11 +269,11 @@ export default function MaintenanceRequestView() {
           <RentalsCard title={t("hm.rq.selfTitle")}>
             <p className="text-sm">{t("hm.rq.selfBody")}</p>
             <div className="flex flex-wrap gap-2">
-              <Button type="button" size="sm" disabled={close.isPending} onClick={() => close.mutate()}>
-                {t("hm.rq.markDone")}
-              </Button>
               <Button type="button" size="sm" variant="outline" disabled={approve.isPending} onClick={() => approve.mutate()}>
                 {t("hm.rq.postInstead")}
+              </Button>
+              <Button type="button" size="sm" disabled={close.isPending} onClick={() => close.mutate()}>
+                {t("hm.rq.markDone")}
               </Button>
             </div>
           </RentalsCard>
@@ -341,11 +341,11 @@ export default function MaintenanceRequestView() {
               </form>
             ) : (
               <div className="flex flex-wrap gap-2">
-                <Button type="button" size="sm" disabled={okVisit.isPending} onClick={() => okVisit.mutate(visitAt)}>
-                  {t("hm.rq.visit.yes")}
-                </Button>
                 <Button type="button" size="sm" variant="outline" onClick={() => setRefusingVisit(true)}>
                   {t("hm.rq.visit.no")}
+                </Button>
+                <Button type="button" size="sm" disabled={okVisit.isPending} onClick={() => okVisit.mutate(visitAt)}>
+                  {t("hm.rq.visit.yes")}
                 </Button>
               </div>
             )}

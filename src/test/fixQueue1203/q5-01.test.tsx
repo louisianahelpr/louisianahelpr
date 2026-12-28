@@ -42,6 +42,7 @@ vi.mock("@/components/browseMap/mapkitRuntime", () => ({
   regionFromBounds: () => ({}),
   getMapKit: () => ({
     Map: class {
+      element = document.createElement("div"); // DB pins under a bubble leave the tab order (usePinFocusability reads it)
       annotations = [];
       addAnnotations = () => {};
       removeAnnotations = () => {};

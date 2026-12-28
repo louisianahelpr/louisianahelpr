@@ -43,6 +43,6 @@ export function useWarmAvatar(avatarUrl: string | null | undefined) {
     // so neither copy is reused across loads (B58, 2026-11-03, Q104).
     img.crossOrigin = "anonymous";
     img.decoding = "async";
-    img.src = buildImageUrl(avatarUrl, { width: 72 });
+    img.src = buildImageUrl(avatarUrl, { width: 72, height: 72 });
   }, [avatarUrl]);
 }

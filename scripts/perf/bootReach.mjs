@@ -309,6 +309,43 @@ export function declutterItemSplit(root, split = signedInSplit(root)) {
   };
 }
 
+/**
+ * SPQ-02 / SPQ-03 (audit 2026-12-28): pages opened cold from an email, a search or a shared link, by what they share. Each
+ * used one to six tiny helpers of signed-in-deep, and that one static import brought the whole chunk and what IT
+ * imports (Declutter, Shops, quotes, chat, rentals): /help 626 KB gz against /fees' 263, live. No page here is an entry
+ * row of ENTRY_ROUTE_CHUNKS, so firstScreenRoots does not know them and their helpers counted as "deep".
+ */
+export const DIRECT_LINK_ROOTS = {
+  /** Help, Support, Reset password, the hire-help town pages, Page not found, Find a Helpr, tips, the banned and update screens. */
+  publicPages: [
+    "src/pages/info/HelpCenter.tsx", "src/pages/info/Support.tsx", "src/pages/info/NotFound.tsx", "src/pages/info/HireTownPage.tsx",
+    "src/pages/auth/ResetPassword.tsx", "src/pages/auth/AccountBanned.tsx", "src/pages/helprs/FindHelprs.tsx", "src/pages/tips/TipMoment.tsx",
+    "src/components/ForceUpdateScreen.tsx",
+  ],
+  /** Search and a Helpr's public page. */
+  findPages: ["src/pages/search/SearchPage.tsx", "src/pages/u/PublicProfilePage.tsx"],
+  /** /jobs/:id for a guest, and the frame around a member's job page. */
+  jobLink: ["src/pages/jobs/JobDetail.tsx"],
+  /** /jobs/:id for a member: where every job email and alert lands. */
+  jobPage: ["src/pages/jobs/jobPage/JobPage.tsx"],
+};
+
+/** The signed-in-deep modules each DIRECT_LINK_ROOTS set reaches; the first set that reaches a module keeps it, and itemDeep's stay put. */
+export function directLinkSplit(root, split = signedInSplit(root), item = declutterItemSplit(root, split)) {
+  const taken = new Set(item.itemDeep);
+  const out = {};
+  for (const [name, list] of Object.entries(DIRECT_LINK_ROOTS)) {
+    const roots = list.map((r) => {
+      if (!fs.existsSync(path.join(root, r))) throw new Error(`bootReach: DIRECT_LINK_ROOTS names ${r}, which does not exist. Fix the list.`);
+      return path.join(root, r);
+    });
+    const reach = staticReach(root, roots);
+    out[name] = new Set([...split.deep].filter((f) => reach.has(f) && !taken.has(f)));
+    for (const f of out[name]) taken.add(f);
+  }
+  return out;
+}
+
 /** /declutter's Browse first screen: the page and its default tab, which src/boot/declutterRoute.ts starts together. */
 const DECLUTTER_BROWSE_ROOTS = ["src/pages/declutter/DeclutterPage.tsx", "src/components/declutter/DeclutterBrowseView.tsx"];
 /** A member's home view and Selling: everything in DECLUTTER_ROOTS but Buying and Browse. */

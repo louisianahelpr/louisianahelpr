@@ -452,10 +452,12 @@ describe("Q3-17: the town pages show real Helprs", () => {
     // Ratings are read for the three cards shown only.
     await waitFor(() => expect(state.rpcs[1]?.args.p_user_ids).toEqual(["u1", "u2", "u3"]));
     const block = heading.closest("[data-town-helprs-list]")!;
-    // It sits right under the page's two buttons, before How it works.
+    // SPQ-12 (2026-12-28): under How it works. It comes about two seconds late on a slow phone, and above it pushed what
+    // the reader was reading off the screen (layout shift 0.12).
+    // @mutate src/pages/info/HireTownPage.tsx |         <section aria-labelledby="town-how" className="space-y-3"> |         <TownHelprs skill={skillChipLabel(service.category as JobCategory)} town={town.name} /><section aria-labelledby="town-how" className="space-y-3">
     const ctas = document.querySelector("[data-town-ctas]")!;
     expect(ctas.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(block.compareDocumentPosition(document.getElementById("town-how")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(document.getElementById("town-how")!.compareDocumentPosition(block) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     const cards = [...block.querySelectorAll("[data-town-helpr-card]")];
     expect(cards).toHaveLength(3);
     expect(cards[0].textContent).toContain("Helpr1 L.");

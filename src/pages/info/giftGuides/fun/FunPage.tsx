@@ -4,6 +4,7 @@ import type { PrintablePagePath } from "@/content/printables";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
 import { GIFT_GUIDES_CSS } from "../giftGuidesStyles";
+import { biggerGuideText } from "../biggerGuideText";
 import { GIFT_WISH_CSS } from "../giftWishStyles";
 import { giftGuides as G, type PageBanner } from "@/content/giftGuides";
 import { GiftGuideTools } from "../GiftGuideShare";
@@ -34,7 +35,7 @@ export function FunBody({ title, path, noindex, banner = G.pageBanners[path], to
   usePageMeta(noindex ? { title: `${title} | Louisiana Helpr` /* FTU-1523: GUIDE_TITLE_SUFFIX */, description: meta.description, robots: "noindex", noCanonical: true } : meta);
   return (
     <>
-      <style>{GIFT_GUIDES_CSS}{GIFT_WISH_CSS}{FUN_CSS}</style>
+      <style>{GIFT_GUIDES_CSS}{GIFT_WISH_CSS}{FUN_CSS}{biggerGuideText(GIFT_GUIDES_CSS + GIFT_WISH_CSS + FUN_CSS)}</style>
       <GuidesFrame title={title} path={path} banner={banner} tools={tools} unmarked={unmarked}>
         <div className="gg-fun w-full" data-gift-fun={path}>{children}</div>
       </GuidesFrame>

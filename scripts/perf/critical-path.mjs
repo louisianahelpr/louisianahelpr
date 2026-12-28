@@ -67,6 +67,16 @@ export const ROUTES = [
   // shops, rentals, declutter and job code on both (vite.config.ts public-page-reads).
   { path: "/gift-guides/:slug", chunk: "GiftGuides" },
   { path: "/sponsor", chunk: "SponsorPage" },
+  // SPQ-02 / SPQ-03 (2026-12-28): the pages people open cold from an email, a search or a shared link. None had a row, so
+  // nothing went red while each carried ~350 KB of signed-in code (bootReach.mjs directLinkSplit). /jobs/:id is a member's.
+  { path: "/jobs/:id", chunk: "JobDetail", with: ["JobPage"], withHost: "pathPageRoute" },
+  { path: "/help", chunk: "HelpCenter" },
+  { path: "/support", chunk: "Support" },
+  { path: "/reset-password", chunk: "ResetPassword" },
+  { path: "/search", chunk: "SearchPage" },
+  { path: "/u/:handle", chunk: "PublicProfilePage" },
+  { path: "/hire/:service/:town", chunk: "HireTownPage" },
+  { path: "/404", chunk: "NotFound" },
 ];
 
 function die(msg) {
@@ -172,7 +182,10 @@ export function analyse(dist = DIST) {
     } else {
       // Otherwise the route's lazy import fires once the app graph has run.
       routeRound = bootRounds + 1;
-      const host = [...boot.keys()].find((h) => dynamicImports(h).has(chunk));
+      // DEC-606 moved some pages' preload lists out of main into the pageLists chunk (pageLists.mjs): read them there, or
+      // such a page (/search) is walked one round per level, which no browser does.
+      const hosts = [...boot.keys(), ...files.filter((f) => /^pageLists-[\w-]{6,}\.js$/.test(f))];
+      const host = hosts.find((h) => dynamicImports(h).get(chunk)?.length) ?? hosts.find((h) => dynamicImports(h).has(chunk));
       const deps = host ? dynamicImports(host).get(chunk) : [];
       at = walk([chunk, ...deps, ...withChunks(r)], routeRound, boot);
     }

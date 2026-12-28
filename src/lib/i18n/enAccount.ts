@@ -645,6 +645,8 @@ export const enAccount = {
   "sch.blocked": "Blocked",
   "sch.blockedJob": "Blocked: job in progress",
   "sch.bookedDay": "Booked: you have a job this day",
+  "sch.dayOneJob": "1 job",
+  "sch.dayNJobs": "{n} jobs",
   // JOB-251: one day marked off on Schedule.
   "sch.dayOff": "Marked not available",
   "sch.dayOffSet": "I'm not available this day",

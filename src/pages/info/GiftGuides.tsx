@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore, type Co
 import { STORES, guideBySlug, guidePicksVersion, loadGuidePicks, newSlugFor, picksReady, subscribeGuidePicks, type CatalogGuide } from "@/content/giftGuideCatalog";
 import { TOP10_NEEDED_GUIDES } from "@/content/giftGuideTop10";
 import { GIFT_GUIDES_CSS } from "./giftGuides/giftGuidesStyles";
+import { biggerGuideText } from "./giftGuides/biggerGuideText";
 import { GuidesMenuHint, MENU_HINT_GUIDES } from "./giftGuides/GiftGuideMenuHint";
 import { GIFT_WISH_CSS } from "./giftGuides/giftWishStyles";
 import { GuidesTop, type GuidesBanner } from "./giftGuides/GuidesTop";
@@ -500,7 +501,7 @@ export default function GiftGuides() {
     // search + heart + share are ONE row (the page draws it, so the shell's own header row is off); a phone wraps it to
     // two rows (arrow + title, then the pill and the icons).
     <PublicHeaderPage title={G.headerTitle} titleTag={banner ? "p" : "h1"} backTo={backTo} hideHeader bottomPaddingClassName="pb-12 md:pb-16">
-      <style>{GIFT_GUIDES_CSS + GIFT_WISH_CSS + (sm ? sm.GUIDE_SEARCH_CSS : "")}</style>
+      <style>{GIFT_GUIDES_CSS + GIFT_WISH_CSS + (sm ? sm.GUIDE_SEARCH_CSS : "")}{biggerGuideText(GIFT_GUIDES_CSS + GIFT_WISH_CSS)}</style>
       {/* The first heart's one-time "Saved to your wish list" note (owner 2026-11-20 hints), on every gift guides page. */}
       <FirstHeartHint />
       {/* Owner 2026-11-21: a guide's hearts save for someone (the picker) and the My lists pill, on guide and deals pages. */}

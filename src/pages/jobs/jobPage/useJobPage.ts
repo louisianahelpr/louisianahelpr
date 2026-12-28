@@ -20,6 +20,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { readJobsAheadOfDb } from "@/lib/jobColumns";
+import { takeJobPagePrefetch } from "@/lib/jobPageTake";
 import { getCityState } from "@/lib/locationUtils";
 import { queryKeys } from "@/lib/queryKeys";
 import { reviewWindowOpen } from "@/lib/reviewWindow";
@@ -153,7 +154,9 @@ export function appliedTown(location: unknown): string | null {
   return /\d/.test(town.split(",")[0] ?? "") ? null : town;
 }
 
-export async function fetchJobPage(id: string): Promise<{ job: JobPageRow; party: boolean } | null> {
+export async function fetchJobPage(id: string, userId?: string): Promise<{ job: JobPageRow; party: boolean } | null> {
+  // SPQ-03: on a cold link the entry already asked both reads below, beside the page's code (src/boot/jobPagePrefetch.ts).
+  const early = await takeJobPagePrefetch(id, userId);
   // Audit 11-10 W2 F270a: a non-uuid id made Postgres reject the `eq` (22P02), so the page said "couldn't load this
   // job, check your connection" with a Retry that can never work. No such job exists: the page says it isn't available.
   // The check reads the database's own verdict rather than a client-side uuid regex, so a test double (or any backend
@@ -161,7 +164,10 @@ export async function fetchJobPage(id: string): Promise<{ job: JobPageRow; party
   // JOB-146: the party read and the browse read run together, not one after the other. A stranger from a shared link
   // always misses the jobs read, so waiting for it before asking open_jobs_browse cost a whole round trip before the
   // Apply bar could show. The party row still wins when both answer; a browse failure only counts when no party row came.
-  const [ownRes, browseRes] = await Promise.allSettled([
+  const [ownRes, browseRes] = await Promise.allSettled(early ? [
+    Promise.resolve({ data: early.own, error: null }),
+    Promise.resolve({ data: early.browse, error: null }),
+  ] as const : [
     // Q2408: readJobsAheadOfDb, because PARTY_COLUMNS names date_window_end (20261104073000).
     readJobsAheadOfDb(PARTY_COLUMNS, (columns) => supabase.from("jobs").select(columns).eq("id", id).maybeSingle<Record<string, unknown>>()),
     // readJobsAheadOfDb: BASE_COLUMNS names helper_fee_percent, which the view gains in 20261025235701 (Q2400).
@@ -402,7 +408,7 @@ export function useJobPageLive(id: string | undefined, userId: string | undefine
 export function useJobPage(id: string | undefined, userId: string | undefined) {
   const job = useQuery({
     queryKey: [...queryKeys.jobs.all, "page", id ?? "", userId ?? ""],
-    queryFn: () => fetchJobPage(id!),
+    queryFn: () => fetchJobPage(id!, userId),
     enabled: !!id && !!userId,
     staleTime: 30 * 1000,
     // A job under way moves while its page is open (the Helpr's photos, Tester 6 10-30); this page has no live channel.

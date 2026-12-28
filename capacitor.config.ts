@@ -46,6 +46,9 @@ const config: CapacitorConfig = {
   // Sessions recorded BEFORE this ships keep their stored Safari UA — this
   // only corrects sessions created from here on.
   appendUserAgent: 'HelprApp',
+  // SPQ-09: Capacitor turns pinch to zoom off unless asked. In Safari a member can pinch any page of the site bigger; the
+  // app let nobody. Needs an app release.
+  zoomEnabled: true,
   ios: {
     // App Store Connect identifiers
     appleId: '6754470134',

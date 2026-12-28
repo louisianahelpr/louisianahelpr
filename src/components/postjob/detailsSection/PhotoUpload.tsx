@@ -1,12 +1,12 @@
 import { Label } from "@/components/ui/label";
 import { useEffect } from "react";
 import { ImagePlus, X, Plus } from "lucide-react";
-import { useReducedMotion } from "@/lib/accessibility";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { createLazyModule } from "@/lib/lazyModule";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 
 /**
- * Drag-to-reorder (framer-motion's Reorder) lives in PhotoReorderGrid and is
+ * Drag-to-reorder (Declutter's photo drag) lives in PhotoReorderGrid and is
  * fetched once a photo is added, not with the form (Q1299). Reordering needs
  * two photos, so it has normally arrived by the time it can be used; until
  * then the plain grid below is the whole picker.
@@ -36,7 +36,6 @@ export function PhotoUpload({
   uploadProgressByIndex,
   onReorderImages,
 }: PhotoUploadProps) {
-  const reducedMotion = useReducedMotion();
   const ReorderGrid = reorderGrid.use();
   const wantsReorder = !!onReorderImages && imagePreviews.length > 0;
   useEffect(() => {
@@ -60,10 +59,8 @@ export function PhotoUpload({
             Helprs say yes."); this third line and the box's "A photo helps Helprs say yes." are gone. */}
       </div>
       {/* Fixed-tile grid — 80px tiles wrap into rows. When the parent
-          wired up `onReorderImages`, photos are draggable via
-          framer-motion's Reorder; otherwise we fall back to the plain
-          grid. The Add-tile is rendered outside Reorder so it doesn't
-          get tangled in the drag state. */}
+          wired up `onReorderImages`, photos can be dragged
+          (PhotoReorderGrid); otherwise we fall back to the plain grid. */}
       {onReorderImages && imagePreviews.length > 1 && ReorderGrid ? (
         <ReorderGrid.default
           imagePreviews={imagePreviews}
@@ -72,7 +69,6 @@ export function PhotoUpload({
           onRemoveImage={onRemoveImage}
           uploadProgressByIndex={uploadProgressByIndex}
           onReorderImages={onReorderImages}
-          reducedMotion={reducedMotion}
         />
       ) : (
         <div
@@ -117,7 +113,7 @@ export function PhotoUpload({
                 <button
                   type="button"
                   onClick={() => onRemoveImage(i)}
-                  aria-label="Remove photo"
+                  aria-label={wordInLang("sf.ph.remove", "Remove photo {n}", { n: i + 1 })}
                   className="absolute -top-1 -right-1 h-10 w-10 flex items-center justify-center active:scale-90 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-full"
                 >
                   <span

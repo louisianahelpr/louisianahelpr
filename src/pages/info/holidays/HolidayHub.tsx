@@ -25,6 +25,8 @@ import { Search, SlidersHorizontal, X } from "lucide-react";
 import { PublicHeaderPage } from "@/components/marketing/PublicHeaderPage";
 import { FilterSheet, type FilterSheetSection } from "@/components/dashboard/FilterSheet";
 import { FilterChip } from "@/components/ui/FilterChip";
+import { ResultsAnnouncer } from "@/components/ui/ResultsAnnouncer";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
@@ -43,6 +45,7 @@ import { HUB_WORDS as W } from "@/content/holidayHub/holidayHubWords";
 import { HolidayCard, HolidayNothing, HolidaySeasonOver, HolidaySection, HolidayUndatedRow, hubWhere, useHolidayPageView } from "./holidayParts";
 import { giftGuides as G } from "@/content/giftGuides";
 import { GIFT_GUIDES_CSS } from "../giftGuides/giftGuidesStyles";
+import { biggerGuideText } from "../giftGuides/biggerGuideText";
 import { GuidesFrame } from "../giftGuides/fun/FunPage";
 import { LazyGuideQa } from "../giftGuides/LazyGuideQa";
 
@@ -104,7 +107,7 @@ export default function HolidayHub() {
     // shipping pill or My list heart (owner 11-22 7:49 PM: "remove order by and the heart at the top ... i thought we
     // didnt do that for this section?"). No affiliate link here, so the frame shows no disclosures (GuidesDisclosure).
     <PublicHeaderPage title={W.hubTitle} backTo="/gift-guides" wrapTitle hideHeader bottomPaddingClassName="pb-12 md:pb-16">
-      <style>{GIFT_GUIDES_CSS}</style>
+      <style>{GIFT_GUIDES_CSS}{biggerGuideText(GIFT_GUIDES_CSS)}</style>
       <GuidesFrame title={W.hubTitle} path="/holidays" banner={G.pageBanners["/holidays"]} tools="share">
         {over ? <HolidaySeasonOver /> : <HolidayHubList />}
       </GuidesFrame>
@@ -358,6 +361,7 @@ function HolidayHubList() {
           </HolidayNothing>
         ) : (
           <>
+            <ResultsAnnouncer text={day ? wordInLang("said.filter", "{name}: {n}", { name: W.dayHeading(day, today), n: onDay.length }) : null} />
             {day && (
               <HolidaySection key={day} id="holidays-day" title={W.dayHeading(day, today)} count={onDay.length}
                 note={days.length > 1 ? <span data-holiday-day-more="">{W.dayMore}</span> : undefined} data={{ "data-holiday-day-list": day }}>

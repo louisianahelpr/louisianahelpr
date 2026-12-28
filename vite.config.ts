@@ -16,7 +16,7 @@ import { execSync } from "node:child_process";
 import { readFileSync, readdirSync, rmSync } from "node:fs";
 import { VitePWA } from "vite-plugin-pwa";
 import { visualizer } from "rollup-plugin-visualizer";
-import { ITEM_PAGES_PINNED_RE, SHARED_DIR_RE, adminIconFiles, bootModules, clientReachers, bootIconFiles, declutterItemSplit, declutterTabSplit,guestIconSplit, guestBrowseSplit, sellingIconFiles, buyingIconFiles, guidesIconFiles, profileIconFiles, homeGuestIconFiles, homeIconFiles, homePageRoots, itemIconFiles, jobsBrowseFirstScreenModules, jobsBrowseReach, profileFirstScreenModules, signedInOnlyModules, signedInSplit, staticReach } from "./scripts/perf/bootReach.mjs";
+import { ITEM_PAGES_PINNED_RE, SHARED_DIR_RE, adminIconFiles, bootModules, clientReachers, bootIconFiles, declutterItemSplit, declutterTabSplit, directLinkSplit, guestIconSplit, guestBrowseSplit, sellingIconFiles, buyingIconFiles, guidesIconFiles, profileIconFiles, homeGuestIconFiles, homeIconFiles, homePageRoots, itemIconFiles, jobsBrowseFirstScreenModules, jobsBrowseReach, profileFirstScreenModules, signedInOnlyModules, signedInSplit, staticReach } from "./scripts/perf/bootReach.mjs";
 
 const require = createRequire(import.meta.url);
 /** The register-on-import English screen dictionaries (src/lib/i18n/en*.ts minus enCore/enRegistry and the en.ts type). */
@@ -250,6 +250,7 @@ const { signedInOnly } = signedInOnlyModules(process.cwd());
 const { deep: signedInDeep, declutterOnly, homeOff, homeLate } = signedInSplit(process.cwd());
 const { browseFirst: declutterBrowseFirst, buyingFirst: declutterBuyingFirst } = declutterTabSplit(process.cwd(), { declutterOnly });
 const { itemDeep: declutterItemDeep,itemPages: declutterItemPages, itemFirst: declutterItemFirst, itemShared: declutterItemShared } = declutterItemSplit(process.cwd(), { deep: signedInDeep, homeOff, declutterOnly });
+const directLinks = directLinkSplit(process.cwd());
 const { own: profileFirstScreen, shared: profileSharedLeaves } = profileFirstScreenModules(process.cwd(), { deep: signedInDeep, homeOff });
 const jobsBrowseFirstScreen = jobsBrowseFirstScreenModules(process.cwd(), { homeOff });
 // Q2705 pass 2 (11-17): all of /jobs' Browse reach; the jobs-late, jobs-signed-in and jobs-dock groups read it.
@@ -1736,7 +1737,7 @@ export default defineConfig(({ mode, command }) => ({
             // name in main's preload maps and took /admin?kpi-sparkline over its budget (154 KB gz vs 146 +5%).
             {
               name: "decl-leaves",
-              test: /[\\/]src[\\/]components[\\/]declutter[\\/](BuyerPrice\.tsx|BuyerTotal\.tsx|ItemViewsCount\.tsx|handoverCopy\.ts|useMyTrades\.ts|declutterLightActions\.ts|itemPhotoFrame\.ts|KidsSafetyLine\.tsx)$/,
+              test: /[\\/]src[\\/]components[\\/]declutter[\\/](BuyerPrice\.tsx|BuyerTotal\.tsx|ItemViewsCount\.tsx|handoverCopy\.ts|useMyTrades\.ts|declutterLightActions\.ts|KidsSafetyLine\.tsx)$/,
               priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false
@@ -1798,12 +1799,6 @@ export default defineConfig(({ mode, command }) => ({
               minSize: 0,
               includeDependenciesRecursively: false
             },
-            // Declutter's Browse draws with one of each (its Filters sheet's Back, a saved search's words). In the Jobs page's
-            // first screen they cost every Declutter visitor that whole screen again (+35 KB gz, 2026-12-28).
-            ...Object.entries({
-              "filters-back": /[\\/]src[\\/]hooks[\\/]useFiltersSheetEntry\.ts$/,
-              "category-groups": /[\\/]src[\\/]lib[\\/]jobCategoryGroups\.ts$/,
-            }).map(([name, test]) => ({ name, test, priority: 18 /* above the Declutter groups (17.x) */, minSize: 0,includeDependenciesRecursively: false })),
             // The signed-in-deep modules the public Declutter item page reaches (bootReach.mjs declutterItemSplit,
             // B67): in signed-in-deep they put that whole chunk (~33 KB gz) on every cold item page. Above its
             // priority so it wins them.
@@ -1815,6 +1810,41 @@ export default defineConfig(({ mode, command }) => ({
               minSize: 0,
               includeDependenciesRecursively: false
             },
+            // SPQ-02 / SPQ-03 (2026-12-28): the same for the pages opened cold from an email, a search or a shared link
+            // (bootReach.mjs DIRECT_LINK_ROOTS): Help, Support, Page not found, Reset password, the town pages, Search, a
+            // Helpr's page and the job page each imported signed-in-deep for one to six small helpers.
+            // The tiny ones they share with a first screen, which sat in that screen's chunk (jobs-browse, signed-in-pages,
+            // declutter-item-pages) and brought it along: by what each imports, so no page gets a chunk it has no use for.
+            // Not one chunk: /jobs, /home, Money and the item page each use one or two of them, and would download the rest.
+            ...Object.entries({
+              "help-slug": /[\\/]src[\\/]lib[\\/]helpTopicSlug\.ts$/,
+              "check-drift": /[\\/]src[\\/]lib[\\/]checkDrift\.ts$/,
+              "fee-words": /[\\/]src[\\/]lib[\\/]declutter[\\/](bumpPrices|money)\.ts$/,
+              "page-bits": /[\\/]src[\\/](lib[\\/](payoutTiming|profileLink[\\/]memberProfilePath)|hooks[\\/]useFooterAfterContent)\.ts$/,
+              "page-rules": /[\\/]src[\\/](lib[\\/](reportErrors|moneyLimits)|hooks[\\/]useOverlayFocus)\.ts$/,
+              // Alone: guest /browse draws with it, and page-rules cost it 0.8 KB gz it never runs.
+              "landing-check": /[\\/]src[\\/]lib[\\/]guestHasLandingPage\.ts$/,
+              "town-words": /[\\/]src[\\/]lib[\\/](louisianaCities|matchmakerLink)\.ts$/,
+              "profile-read": /[\\/]src[\\/]hooks[\\/]useProfile\.ts$/,
+              // The job page's gallery, person card and boost: Declutter's item page and Browse use the same, and nothing more here.
+              "card-bits": /[\\/]src[\\/]lib[\\/](trustLine|declutter[\\/](pagePhoto|reviewTags|moveDates))\.ts$/,
+              // Apart: Declutter's Browse uses these two and none of the rest (1.9 KB gz).
+              "photo-frame": /[\\/]src[\\/](components[\\/]declutter[\\/]itemPhotoFrame|lib[\\/]declutter[\\/]memberSince)\.ts$/,
+              "decl-cat-icons": /[\\/]src[\\/]lib[\\/]declutter[\\/]categoryIcons\.ts$/,
+              "store-pause": /[\\/]src[\\/]lib[\\/]storePurchasePause\.ts$/,
+              // Declutter's Browse draws with one of each (its Filters sheet's Back, a saved search's words). In the Jobs
+              // page's first screen they cost every Declutter visitor that whole screen again (+35 KB gz, 2026-12-28).
+              "filters-back": /[\\/]src[\\/]hooks[\\/]useFiltersSheetEntry\.ts$/,
+              "category-groups": /[\\/]src[\\/]lib[\\/]jobCategoryGroups\.ts$/,
+            }).map(([name, test]) => ({ name, test, priority: 18 /* above the Declutter groups (17.x) */, minSize: 0,includeDependenciesRecursively: false })),
+            ...(["publicPages", "findPages", "jobLink", "jobPage"] as const).map((set) => ({
+              name: { publicPages: "public-helpers", findPages: "find-helpers", jobLink: "job-link", jobPage: "job-page" }[set],
+              test: (id: string) => directLinks[set].has(norm(id)),
+              minShareCount: 2,
+              priority: 17 /* whole number: above signed-in-deep, after the Declutter groups listed first */,
+              minSize: 0,
+              includeDependenciesRecursively: false /* the modules alone, as signed-in-chrome */,
+            })),
             // The few signed-in-deep modules the chrome App mounts beside EVERY signed-in page reaches
             // (Builder 77's measured proposal, B79 11-01): TermsReconsentDialog (consent.ts), DesktopTopNav's
             // DeliveryOnlinePill (helprTasks/online.ts) and their small helpers. In signed-in-deep they made

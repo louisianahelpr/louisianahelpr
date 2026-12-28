@@ -184,7 +184,10 @@ export function useMessageSections(conversations: Conversation[], allConversatio
   ];
   // M6 (iOS audit 11-16): the shared FilterChips, the same row the Notifications tab uses (All first).
   const strip = (
-    <FilterChips chips={chips} value={section} onChange={setSection} label={t("msg.filterAria")} testId="messages-filter-chips" chipAttr="data-inbox-chip" />
+    <FilterChips chips={chips} value={section} onChange={setSection}
+      // Archived lists itself (ConversationList), so its number is not known here.
+      shown={section === "archived" ? null : section === "unread" ? unread : section === "todo" ? orderTalkTodo.length
+        : shown.length + (["all", "declutter"].includes(section) ? orderTalks.data?.length ?? 0 : 0)} label={t("msg.filterAria")} testId="messages-filter-chips" chipAttr="data-inbox-chip" />
   );
 
   let empty: SectionEmpty | null = null;

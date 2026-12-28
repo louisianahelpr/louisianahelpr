@@ -250,7 +250,8 @@ export function useJobMediaUpload() {
     const reordered = nextOrder.map((i) => imageFiles[i]);
     mediaChanged();
     setImageFiles(reordered);
-    setImagePreviews(reordered.map((f) => URL.createObjectURL(f)));
+    // The same addresses in the new order: a new one made each photo a new tile, and the button in use lost focus.
+    setImagePreviews((prev) => nextOrder.map((i) => prev[i]));
     // Reset the progress map — the index→progress mapping is now stale.
     setUploadProgressByIndex({});
   };

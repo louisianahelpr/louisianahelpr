@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
+import { OptimizedImage } from "@/components/ui/optimized-image";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { Loader2, ImagePlus, X } from "lucide-react";
 import { MAX_PORTFOLIO } from "./usePortfolio";
@@ -71,10 +72,10 @@ export function RecentWorkSection({
       <div data-portfolio-grid="" className="grid grid-cols-3 sm:grid-cols-[repeat(6,minmax(0,8.75rem))] gap-2">
         {portfolioUrls.map((url, i) => (
           <div key={url} className="relative aspect-square rounded-2xl overflow-hidden border border-border/60 group">
-            <img
-              loading="lazy"
-              decoding="async"
+            <OptimizedImage
               src={url}
+              width={110}
+              height={110}
               alt={wordInLang("pef.workSample", `Work sample ${i + 1}`, { n: i + 1 })}
               className="w-full h-full object-cover"
             />

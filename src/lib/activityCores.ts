@@ -132,7 +132,6 @@ let inFlight: {
 function hasKeys(v: unknown, keys: (keyof ActivityCoresPayload)[]): v is ActivityCoresPayload {
   return !!v && typeof v === "object" && !Array.isArray(v) && keys.every((k) => Array.isArray((v as Record<string, unknown>)[k]));
 }
-const isPayload = (v: unknown): v is ActivityCoresPayload => hasKeys(v, KEYS);
 
 /** The two part answers as one payload (the same object when both parts are one whole read); null if either failed. */
 function mergeParts(posted: ActivityCoresPayload | null, applied: ActivityCoresPayload | null): ActivityCoresPayload | null {
@@ -172,6 +171,7 @@ export function fetchActivityCores(userId: string, part?: ActivityCorePart): Pro
   // B100 (Q2708): a cold Posted / Working link sent this same read from the entry (src/boot/activityCoresPrefetch.ts);
   // taken once, for this member. An answer not in its part's shape falls through to ONE shared whole read below.
   const boot = takeActivityCoresPrefetch(userId);
+  if (part === "applied" && !boot) return appliedAlone(userId);
   let whole: Promise<ActivityCoresPayload | null> | null = null;
   const readWhole = () => (whole ??= readCores());
   const partRead = (which: ActivityCorePart): Promise<ActivityCoresPayload | null> => (boot ? (async () => {
@@ -195,14 +195,59 @@ export function fetchActivityCores(userId: string, part?: ActivityCorePart): Pro
   return part ? parts[part] : merged;
 }
 
-/** The whole cores read through supabase-js (every key; p_parts left out). Never rejects. */
-function readCores(): Promise<ActivityCoresPayload | null> {
+/**
+ * SPQ-15 (audit 2026-12-28): the applied core asked on its own. Home and the "Needs you" badge read the LEAN posted core
+ * (fetchLeanPostedCores) beside this one, and this one sent the whole read, so every page load still downloaded every job
+ * the member ever posted (816 jobs, 228 KB on the wire for the test poster). It asks for p_parts {applied} now.
+ *
+ * Activity asks for both cores in the same moment: the request leaves one microtask later, and if the posted core asked
+ * by then it is the one whole read, as before (Q104). Asked later, the posted core sends its own part.
+ */
+function appliedAlone(userId: string): Promise<ActivityCoresPayload | null> {
+  let sent = false;
+  let both = false;
+  let posted: Promise<ActivityCoresPayload | null> | null = null;
+  const applied = Promise.resolve().then(() => {
+    sent = true;
+    return readCores(both ? undefined : "applied");
+  });
+  const parts = {
+    applied,
+    get posted() {
+      if (!posted) {
+        both = !sent;
+        posted = sent ? readCores("posted") : applied;
+      }
+      return posted;
+    },
+  };
+  const entry: NonNullable<typeof inFlight> = {
+    userId,
+    parts,
+    get whole() {
+      return Promise.all([parts.posted, applied]).then(([a, b]) => mergeParts(a, b));
+    },
+    doneAt: null,
+    served: new Set<ActivityCorePart>(["applied"]),
+  };
+  inFlight = entry;
+  void applied.then((payload) => {
+    if (inFlight !== entry) return;
+    if (payload) entry.doneAt = Date.now();
+    else inFlight = null;
+  });
+  return applied;
+}
+
+/** The cores read through supabase-js: one part, or (none named) every key, p_parts left out. Never rejects. */
+function readCores(part?: ActivityCorePart): Promise<ActivityCoresPayload | null> {
   return (async () => {
     try {
       const res = await supabase.rpc("get_my_activity_cores", {
         p_job_columns: [...POSTED_JOB_COLUMNS],
         p_application_columns: [...APPLICATION_READABLE_COLUMN_LIST],
         p_application_job_columns: [...APPLICATION_JOB_COLUMNS],
+        ...(part ? { p_parts: [part] } : {}),
       });
       if (res?.error) {
         const code = String((res.error as { code?: string }).code ?? "");
@@ -212,7 +257,7 @@ function readCores(): Promise<ActivityCoresPayload | null> {
         }
         return null;
       }
-      return isPayload(res?.data) ? res.data : null;
+      return hasKeys(res?.data, part ? PART_KEYS[part] : KEYS) ? res.data : null;
     } catch (e) {
       // A thrown call (a dropped connection inside supabase-js) is the old reads' to retry and report.
       if (!isNetworkFailure(e)) report(e, { severity: "warning", tags: { source: "activityCores.fetch" } });

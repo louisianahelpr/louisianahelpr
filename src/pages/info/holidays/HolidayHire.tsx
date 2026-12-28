@@ -19,6 +19,7 @@ import { HOLIDAY_HIRE_INTRO_AFTER, HOLIDAY_HIRE_INTRO_ANY, HOLIDAY_HUB_PATH, HOL
 import { useHolidayPageView } from "./holidayParts";
 import { giftGuides as G } from "@/content/giftGuides";
 import { GIFT_GUIDES_CSS } from "../giftGuides/giftGuidesStyles";
+import { biggerGuideText } from "../giftGuides/biggerGuideText";
 import { GuidesFrame } from "../giftGuides/fun/FunPage";
 import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
@@ -52,7 +53,7 @@ export default function HolidayHire() {
     // FTU-0915: the guides' one top (GuidesTop: back arrow, green banner, the guides' menu), as the Holiday Hub wears it,
     // so this page no longer looks like another site. Share alone on the row (tools="share"); no affiliate links here.
     <PublicHeaderPage title={wl("pub.hol.title", W.hireTitle)} backTo={HOLIDAY_HUB_PATH} wrapTitle hideHeader bottomPaddingClassName="pb-12 md:pb-16">
-      <style>{GIFT_GUIDES_CSS}</style>
+      <style>{GIFT_GUIDES_CSS}{biggerGuideText(GIFT_GUIDES_CSS)}</style>
       <GuidesFrame title={wl("pub.hol.title", W.hireTitle)} path="/holidays/hire-a-helpr" banner={G.pageBanners["/holidays/hire-a-helpr"]} tools="share">
       <div className="space-y-section font-sans" data-holiday-page="hire">
         <section className="space-y-4">

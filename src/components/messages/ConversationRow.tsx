@@ -323,9 +323,9 @@ const ConversationRowBase = ({
           </span>
         )}
         {hasUnreadFromOther && (
+          // The words are in the row's own button below (SPQ-18): beside it they were a separate mark, not the row's name.
           <span
-            aria-label={`${c.unread} unread message${c.unread === 1 ? "" : "s"}`}
-            role="status"
+            aria-hidden
             data-testid="unread-mark"
             className="absolute -top-0.5 -left-0.5 w-2.5 h-2.5 rounded-full"
             style={UNREAD_MARK}
@@ -341,6 +341,7 @@ const ConversationRowBase = ({
         }}
         className="flex-1 min-w-0 text-left self-center"
       >
+        {hasUnreadFromOther && <span className="sr-only">{c.unread === 1 ? wordInLang("msg.row.unreadOne", "1 unread message") : wordInLang("msg.row.unreadN", "{n} unread messages", { n: c.unread })}. </span>}
         <div className="flex items-center justify-between gap-2">
           <div className="flex-1 min-w-0">
             {/* Name line — name, then the job-status pill, then the

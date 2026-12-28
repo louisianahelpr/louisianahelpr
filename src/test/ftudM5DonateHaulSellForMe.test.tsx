@@ -12,7 +12,7 @@
  * @mutate src/components/declutter/DeclutterDonate.tsx |   const shownId = choose.isPending ? choose.variables ?? null : chosenId; |   const shownId = chosenId;
  * @mutate src/lib/declutter/haulAway.ts |       w.refused, |
  * @mutate src/components/declutter/DeclutterMyListingsView.tsx |       {haulOn && searching && <DonationReceipts />} |
- * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx |           {isSellForMeJob(job.category) && <SellForMeListingsWaiting job={job} />} |
+ * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx |           {isSellForMeJob(job.category) && <Suspense fallback={null}><SellForMeListingsWaiting job={job} /></Suspense>} |
  * @mutate src/components/declutter/DeclutterDonate.tsx | block whitespace-pre-line [overflow-wrap:anywhere] | block [overflow-wrap:anywhere]
  * @mutate src/lib/declutter/sellForMe.ts |     photo: "Agregue las fotos a cada anuncio en la app.", |     photo: "Envíe las fotos por el chat.",
  * @mutate src/pages/post-job/useHaulAwayPrefill.ts |       let p = d.buildHaulAwayPrefill(rows, lang); |       let p = d.buildHaulAwayPrefill(rows);

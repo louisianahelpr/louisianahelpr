@@ -1078,7 +1078,7 @@ export const es: Record<MsgKey, string> = {
   "postJob.haulOpensOn": "Estos artículos se pueden llevar a partir del {date}. Las pausadas tienen que volver a la venta primero.",
   "postJob.rep.pickStart": "Elija la fecha de inicio arriba en este paso, y le mostramos cada visita.",
   "postJob.rep.starts": "Empieza el {date}.",
-  "postJob.photos.reorderHint": "Arrastre para cambiar el orden. La primera foto es la portada.",
+  "postJob.photos.reorderHint": "Mantenga presionada una foto y arrástrela para cambiar el orden. La primera foto es la portada.",
   "postJob.photos.cover": "Portada",
   "postJob.f.row.whoApplies": "Quién puede postularse",
   "postJob.f.whoLicensed": "Con licencia",

@@ -33,7 +33,7 @@
  * @mutate src/pages/info/giftGuides/GiftGuideSmallBiz.tsx |             <Out href={b.href} className="gg-sb-name-link"> |             <Out href={b.href} className="gg-sb-name-link rounded-full border">
  * @mutate src/content/giftGuideDeals.mjs | : start && end ? `${shortDay(start)} – ${shortDay(end)}` | : false ? `${shortDay(start)} – ${shortDay(end)}`
  * @mutate src/pages/info/giftGuides/GiftGuideDealCards.tsx | const when = DEALS_WORDS.whenShown(c.starts, c.expires, today); | const when = DEALS_WORDS.whenShown(null, c.expires, today);
- * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |       <style>{DEALS_CSS + CARD_CSS}</style> |       <style>{DEALS_CSS + CARD_CSS}</style><p data-gift-deal-day="">{day[eventPhase(day, today)]}</p>
+ * @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx | {biggerGuideText(DEALS_CSS + CARD_CSS)}</style> | {biggerGuideText(DEALS_CSS + CARD_CSS)}</style><p data-gift-deal-day="">{day[eventPhase(day, today)]}</p>
  * @mutate src/content/printables.ts | export const printablesOnPage = (key: PrintablePageKey, list: Printable[] = PRINTABLES) => shownPrintables(list).filter((p) => pageOfPrintable(p) === key); | export const printablesOnPage = (key: PrintablePageKey, list: Printable[] = PRINTABLES) => shownPrintables(list).filter(() => Boolean(key));
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | <Link to={p.path} {...current(p.path)} data-gift-side-printables={p.key}> | <Link to={p.path} data-gift-side-printables={p.key}>
  * @mutate src/pages/info/giftGuides/printables/Printables.tsx | .pr-card-btns button{max-width:100%;height:auto;min-height:44px;white-space:normal;text-align:center} | .pr-card-btns button{max-width:100%}

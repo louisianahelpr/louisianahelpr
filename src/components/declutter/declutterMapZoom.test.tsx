@@ -19,6 +19,8 @@ vi.mock("@/components/browseMap/mapkitRuntime", () => ({
   regionFromBounds: () => ({}),
   getMapKit: () => ({
     Map: class {
+      // As MapKit's: always there, from the moment the map is made (usePinFocusability watches it).
+      element = document.createElement("div");
       annotations = [];
       addAnnotations = () => {};
       removeAnnotations = () => {};

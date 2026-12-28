@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { ResultsAnnouncer, saidResults } from "@/components/ui/ResultsAnnouncer";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { useFeatureStatus } from "@/hooks/useFeature";
@@ -508,6 +509,8 @@ export default function SearchPage() {
             <GroupSkeleton />
           </>
         )}
+        <ResultsAnnouncer text={!q || loading || failed ? null : saidResults(q,
+          section === "jobs" ? jobCount : section === "declutter" ? itemCount : section === "shops" ? shopCount : jobCount + itemCount + shopCount + helprCount)} />
         {q && !loading && !failed && jobCount === 0 && itemCount === 0 && shopCount === 0 && helprCount === 0 && (
           // A real empty state (audit #27): what happened, and the way on.
           <EmptyState

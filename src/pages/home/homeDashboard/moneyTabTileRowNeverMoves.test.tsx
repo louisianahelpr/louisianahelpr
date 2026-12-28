@@ -29,7 +29,12 @@ describe("You > Money's tile row holds its place", () => {
     const row = c.querySelector('[data-home-money="money"][data-money-loading]');
     expect(row).not.toBeNull();
     expect(row!.getAttribute("aria-hidden")).toBe("true");
-    expect(row!.querySelectorAll("span")).toHaveLength(3);
+    // Three grey lines, and none of their words is ever drawn (Windows high contrast showed "$0,000.00" through a
+    // transparent colour, 2026-12-28).
+    // @mutate src/pages/home/homeDashboard/MoneyTilesLoading.tsx | <span className="invisible">$0,000.00</span> | $0,000.00
+    const lines = [...row!.querySelectorAll("div > span")];
+    expect(lines).toHaveLength(3);
+    for (const line of lines) expect(line.innerHTML).toMatch(/^<span class="invisible">[^<]+<\/span>$/);
   });
 
   it("shows Heading to your bank $0.00 when the reads answered with nothing (F266a: the stack's head)", () => {
@@ -38,6 +43,20 @@ describe("You > Money's tile row holds its place", () => {
     expect(tile?.textContent).toContain("Heading to your bank");
     expect(tile?.textContent).toContain("$0.00");
     expect(tile?.textContent).toContain("Nothing heading to your bank yet");
+  });
+
+  // SPQ-26 (2026-12-28): Earned / Spent dropped 117 px when the amounts came, because the frame was one height for all.
+  // @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |       ref={placement === "money" && !money.pending ? keepMoneyTileHeight : undefined} |
+  // @mutate src/pages/home/homeDashboard/MoneyTilesLoading.tsx | style={held ? { minHeight: held } : undefined} |
+  it("the next visit holds the height this member's own card had, and never a damaged one", () => {
+    const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockReturnValue(178);
+    draw({ coming: COMING, held: null, pending: false, stack: { waitingCents: 6600, disputeCents: 34170, inProgressCents: 124065 } } as HomeMoney, "money");
+    height.mockRestore();
+    const box = () => draw({ coming: null, held: null, pending: true }, "money").querySelector<HTMLElement>("[data-money-loading] > div")!;
+    expect(box().style.minHeight).toBe("178px");
+    localStorage.setItem("helpr_money_tile_h", "9000");
+    expect(box().style.minHeight).toBe("");
+    localStorage.removeItem("helpr_money_tile_h");
   });
 
   it("draws nothing on a failed read, never $0.00", () => {

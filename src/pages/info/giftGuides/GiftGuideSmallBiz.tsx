@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { biggerGuideText } from "./biggerGuideText";
 import { Link } from "react-router-dom";
 import { giftGuides as G } from "@/content/giftGuides";
 import { DEAL_NAMES, GUIDE_BITS, SMALL_BIZ_WORDS as W } from "@/content/giftGuideDealsWords";
@@ -124,7 +125,7 @@ export function SmallBizGrid({ arrange }: { arrange?: (rows: SmallBiz[]) => Smal
   };
   return (
     <>
-      <style>{SMALL_BIZ_CSS}</style>
+      <style>{SMALL_BIZ_CSS}{biggerGuideText(SMALL_BIZ_CSS)}</style>
       {rows === null && failed ? (
         <GiftGuideLoadError message={W.failed} onRetry={retry} />
       ) : rows === null ? (
@@ -146,7 +147,7 @@ export function SmallBizFeature({ now }: { now?: Date }) {
   if (!smallBizFeatured(today)) return null;
   return (
     <>
-      <style>{SMALL_BIZ_CSS}</style>
+      <style>{SMALL_BIZ_CSS}{biggerGuideText(SMALL_BIZ_CSS)}</style>
       <Link to={`/gift-guides/${SMALL_BIZ_SLUG}`} className="gg-sb-feature" data-gift-sb-feature="">
         <span>
           <b>{DEAL_NAMES.name(smallBizTitle(today))}</b>

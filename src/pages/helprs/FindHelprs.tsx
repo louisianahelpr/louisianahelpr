@@ -16,6 +16,7 @@ import { ChoicePill } from "@/components/ui/ChoicePill";
 import { ID_VERIFIED_DESCRIPTION, ID_VERIFIED_LABEL, ID_VERIFIED_PILL_STYLE, IdVerifiedShield } from "@/components/profile/IdVerifiedPill";
 import { useFeedPhase } from "@/hooks/useFeedPhase";
 import { ErrorState } from "@/components/ui/ErrorState";
+import { ResultsAnnouncer } from "@/components/ui/ResultsAnnouncer";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
@@ -262,6 +263,9 @@ export default function FindHelprs() {
             action={<Button asChild variant="outline"><Link to="/post-job">{w("pub.postJob", "Post a job")}</Link></Button>}
           />
         )}
+        <ResultsAnnouncer text={!q.data || q.data.notReady ? null
+          : q.data.helprs.length === 0 ? w("pub.helprs.noneTitle", "No Helprs match yet")
+          : [skill ? chipText(skill) : "", helprsCountLine(q.data.full ? HELPRS_MAX : q.data.helprs.length, town), shownHelprs > HELPRS_PAGE ? w("said.nShown", "Showing {n}", { n: Math.min(shownHelprs, q.data.helprs.length) }) : ""].filter(Boolean).join(". ")} />
         {/* V-166: how many Helprs the list holds, and in which town when one is picked. */}
         {q.data && q.data.helprs.length > 0 && (
           <p className="text-ds-13 text-muted-foreground" data-helprs-count="">
@@ -283,7 +287,9 @@ export default function FindHelprs() {
               return (
                 <li key={h.user_id} className="rounded-2xl border border-border/60 bg-card p-4 shadow-[var(--card-shadow)]" data-testid="find-helprs-card">
                   <div className="flex items-start gap-3">
-                    <Link to={directoryProfilePath(h, memberProfilePath)} className="shrink-0" aria-label={`${f.name}'s profile`}>
+                    {/* SPQ-18: the name beside it is the same link, so the photo is for the eye and the finger only (its
+                        initials were read as a name that did not match, and it was a second stop per card). */}
+                    <Link to={directoryProfilePath(h, memberProfilePath)} className="shrink-0" aria-hidden tabIndex={-1} data-helpr-photo-link="">
                       <UserAvatar userId={h.user_id} src={h.avatar_url} name={f.name} pixelSize={56} eager={i < HELPRS_PAGE} aria-hidden className="h-14 w-14" />
                     </Link>
                     <div className="min-w-0 flex-1">

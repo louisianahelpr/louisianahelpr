@@ -1,8 +1,34 @@
 import { useState } from "react";
 import { ImageIcon } from "lucide-react";
 import { safeDocumentUrl } from "@/lib/storagePath";
+import { squarePhotoUrl, widePhotoUrl } from "@/lib/declutter/photoSizes";
 import { PhotoLightbox } from "@/components/dashboard/PhotoLightbox";
 import { PhotoTileButton } from "@/components/ui/PhotoTileButton";
+
+/**
+ * SPQ-24 (2026-12-28): one Helpr's six work photos were 12 MB of originals (4032 x 3024) in 109 px squares, over a
+ * minute on a slow phone. A square asks for Storage's own small copy (109 px at 3x, 118 on a wider phone), a tablet's
+ * bigger square (up to about 240 px at 2x) for the next one, an opened photo for a screen-size one; each falls back to
+ * the original if the copy does not load.
+ */
+const WORK_TILE_PX = 360;
+const WORK_TILE_WIDE_PX = 480;
+/** The drawn square: 3 across less the phone's gutters, 4 from sm, 6 from lg (the grid's classes below). */
+const WORK_TILE_SIZES = "(min-width: 1024px) 16vw, (min-width: 640px) 25vw, calc((100vw - 48px) / 3)";
+const WORK_OPEN_PX = 1600;
+
+function workTileSrcSet(url: string): string | undefined {
+  const [small, wide] = [WORK_TILE_PX, WORK_TILE_WIDE_PX].map((px) => squarePhotoUrl(url, px));
+  return small && wide ? `${small} ${WORK_TILE_PX}w, ${wide} ${WORK_TILE_WIDE_PX}w` : undefined;
+}
+
+/** The small copy did not load: the original, once (a broken original must not ask for itself forever). */
+function showOriginalOnce(img: HTMLImageElement, url: string) {
+  if (img.dataset.original) return;
+  img.dataset.original = "1";
+  img.removeAttribute("srcset"); // it wins over src
+  img.src = url;
+}
 
 /**
  * Recent work — the photos a helper uploads once in Edit Profile
@@ -58,15 +84,18 @@ function WorkPhotoGrid({ shown, title, sectionHeading }: { shown: string[]; titl
           <PhotoTileButton key={url} onClick={() => setOpen(i)} aria-label={`Open work photo ${i + 1} of ${shown.length}`}>
             <img
               loading="lazy"
-              src={url}
+              sizes={WORK_TILE_SIZES}
+              srcSet={workTileSrcSet(url)}
+              src={squarePhotoUrl(url, WORK_TILE_PX) ?? url}
               alt={`Work sample ${i + 1}`}
               decoding="async"
               className="w-full h-full object-cover"
+              onError={(e) => showOriginalOnce(e.currentTarget, url)}
             />
           </PhotoTileButton>
         ))}
       </div>
-      <PhotoLightbox photos={shown} lightboxIndex={open} setLightboxIndex={setOpen} />
+      <PhotoLightbox photos={shown.map((url) => widePhotoUrl(url, WORK_OPEN_PX) ?? url)} fallbacks={shown} lightboxIndex={open} setLightboxIndex={setOpen} />
     </div>
   );
 }

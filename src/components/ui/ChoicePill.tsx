@@ -1,5 +1,6 @@
-import type { ButtonHTMLAttributes } from "react";
+import { useLayoutEffect, useRef, type ButtonHTMLAttributes } from "react";
 import { cn } from "@/lib/utils";
+import { moveRovingRadio, syncRovingRadios } from "./rovingRadios";
 
 /**
  * The app's choice pill: one option of a single-choice row (auto-tip amounts,
@@ -21,14 +22,23 @@ export function ChoicePill({
   selected,
   className,
   children,
+  onKeyDown,
   ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { selected: boolean }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  // After every draw: which pill is chosen, and which are on screen, can both have changed.
+  useLayoutEffect(() => syncRovingRadios(ref.current));
   return (
     <button
+      ref={ref}
       type="button"
       role="radio"
       aria-checked={selected}
       {...props}
+      onKeyDown={(e) => {
+        onKeyDown?.(e);
+        if (!e.defaultPrevented && moveRovingRadio(e.currentTarget, e.key)) e.preventDefault();
+      }}
       className={cn(
         "flex min-h-11 items-center rounded-full px-4 font-sans text-ds-13 font-semibold transition-all",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ring-offset-background",

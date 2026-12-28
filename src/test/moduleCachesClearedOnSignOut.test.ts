@@ -142,6 +142,7 @@ const CLASSIFIED: Record<string, Kind> = {
   "src/components/notificationPanel/notificationFeed.ts:arrivalListeners": { kind: "not-user-data", why: "subscriber callbacks" },
   "src/components/notificationPanel/notificationFeed.ts:recoveryListeners": { kind: "not-user-data", why: "subscriber callbacks" },
   "src/integrations/supabase/keychainStorageAdapter.ts:cache": { kind: "not-user-data", why: "mirror of the native Keychain session, which sign-out removes itself (removeItem)" },
+  "src/lib/focusKeeper.ts:openedFrom": { kind: "not-user-data", why: "which control was pressed last on each history entry (SPQ-04, 2026-12-28), so Back returns focus to it: its tag, its link and a number made from its words, never the words" },
   "src/components/ScrollToTop.tsx:scrollPositions": { kind: "not-user-data", why: "scroll offsets by route" },
   "src/lib/visibleDeadline.ts:onShown": { kind: "not-user-data", why: "resume callbacks of pending read deadlines" },
   "src/pages/profile/useProfileLandingScroller.ts:profileScrollByKey": { kind: "not-user-data", why: "scroll offsets by tab" },

@@ -5,6 +5,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { Button } from "@/components/ui/button";
+import { ResultsAnnouncer } from "@/components/ui/ResultsAnnouncer";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
 import { SCHEDULE_LAYOUT_CLASS } from "@/components/profile/scheduleLayout";
 import { ChevronLeft, ChevronRight, CalendarDays, Search, Plus, ListFilter } from "lucide-react";
@@ -247,6 +248,7 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
               </div>
               <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setCurrentMonth(new Date(year, month + 1, 1))} aria-label={wordInLang("jt.sched.nextMonth", "Next month")}><ChevronRight className="w-3.5 h-3.5" /></Button>
             </div>
+            <ResultsAnnouncer text={currentMonth.toLocaleDateString(locale, { month: "long", year: "numeric" })} />
             <div className="grid grid-cols-7 gap-0.5 mb-0.5 min-[1024px]:gap-1 min-[1024px]:mb-1">
               {(lang === "es" ? ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sá"] : ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]).map((d) => (
                 <div key={d} className="text-center font-sans font-semibold py-0.5 text-ds-11 min-[1024px]:py-1 min-[1024px]:text-ds-12 text-muted-foreground">
@@ -282,7 +284,13 @@ export function ScheduleTab({ postedJobs, assignedJobs, loading, userId, onBack,
                     key={day}
                     onClick={() => pickDay(isSelected ? null : dateStr)}
                     title={blockedReason ?? undefined}
-                    aria-label={blockedReason ? `${dateStr} — ${blockedReason.toLowerCase()}` : undefined}
+                    // SPQ-16: the day in words, today, and what is on it ("Tuesday, December 1, 1 job"), blocked or not.
+                    aria-label={[
+                      new Date(`${dateStr}T12:00:00`).toLocaleDateString(locale, { weekday: "long", month: "long", day: "numeric" }),
+                      isToday ? wordInLang("sch.today", "Today").toLowerCase() : "",
+                      hasJobs ? (dayJobs.length === 1 ? wordInLang("sch.dayOneJob", "1 job") : wordInLang("sch.dayNJobs", "{n} jobs", { n: dayJobs.length })) : "",
+                      blockedReason && !inProgressOnDay ? blockedReason.toLowerCase() : "",
+                    ].filter(Boolean).join(", ")}
                     className={`relative h-11 min-[1024px]:h-auto min-[1024px]:aspect-square flex flex-col items-center justify-center rounded-ds-sm text-ds-11 min-[1024px]:text-ds-14 transition-colors ${
                       isSelected ? "btn-grad-primary text-[hsl(var(--parchment))]" :
                       isToday ? "text-primary font-bold ring-2 ring-primary/70 ring-inset bg-primary/8" :

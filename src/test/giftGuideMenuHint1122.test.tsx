@@ -33,7 +33,7 @@
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg-headrow{padding-bottom:5px}\n |
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg-divider{display:none}\n | .gg-divider{margin-top:0}\n
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg .gg-landing>.gg-menuhint,.gg .gg-landing>.gg-menuhint+*{margin-top:12px} | .gg-landing>.gg-menuhint{margin-top:12px}
- * @mutate src/pages/info/holidays/HolidayHub.tsx |       <style>{GIFT_GUIDES_CSS}</style> |       <style>{""}</style>
+ * @mutate src/pages/info/holidays/HolidayHub.tsx |       <style>{GIFT_GUIDES_CSS}{ |       <style>{""}{
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";

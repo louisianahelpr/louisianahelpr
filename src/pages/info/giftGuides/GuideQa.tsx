@@ -1,3 +1,4 @@
+import { biggerGuideText } from "./biggerGuideText";
 import { GUIDE_UPDATED } from "@/content/guideUpdated.mjs";
 import { GUIDE_SEARCH } from "@/content/guideSearch.mjs";
 import { SMALL_BIZ_CATEGORIES } from "@/content/giftGuideSmallBiz.mjs";
@@ -72,7 +73,7 @@ export function GuideQa(props: GuideQaProps) {
   const intro = props.kind !== "catalog" ? null : Object.prototype.hasOwnProperty.call(GUIDE_SEARCH, props.page) ? GUIDE_SEARCH[props.page as keyof typeof GUIDE_SEARCH].intro : themeIntro(props.page, props.picks, today);
   return (
     <section className="gqa" aria-labelledby="guide-qa-title" data-guide-qa={props.page}>
-      <style>{QA_CSS}</style>
+      <style>{QA_CSS}{biggerGuideText(QA_CSS)}</style>
       {/* FTU-1524 (fix queue 12-03): the intro under its own heading, so it reads as a section, not a stray paragraph. */}
       {intro && <h2 data-guide-intro-title="">{QA_WORDS.about}</h2>}
       {intro && <p className="gqa-intro" data-guide-intro="">{QA_WORDS.intro(intro)}</p>}

@@ -6,6 +6,8 @@ import { useLocation, useNavigationType } from "react-router-dom";
 import { dismissComingSoonToasts } from "@/components/mobileNav/useSectionTabs";
 
 import { prefersReducedMotion, useReducedMotion } from "@/lib/accessibility";
+import { installCalmScroll } from "@/lib/calmScroll";
+import { focusNewPage, watchFocus } from "@/lib/focusKeeper";
 import { hapticLight } from "@/lib/haptics";
 import { resetLargeTitles } from "@/lib/largeTitles";
 import { readScroll, restoreScroll, scrollFrom, type SavedScroll } from "@/lib/scrollRestore";
@@ -138,6 +140,18 @@ const ScrollToTop = () => {
   // While Back is putting the page back, the short page's own offsets are never saved over the entry's (DBR-01).
   const restoringRef = useRef<(() => void) | null>(null);
   useEffect(() => () => restoringRef.current?.(), []);
+
+  // SPQ-04, 07, 20: where focus goes when a screen change drops it (src/lib/focusKeeper.ts). Not on the first page: the
+  // browser reads a freshly loaded page itself. Not on a #link: the section it names is where the reader is going.
+  const focusedPathRef = useRef(pathname);
+  useEffect(() => {
+    if (focusedPathRef.current === pathname) return;
+    focusedPathRef.current = pathname;
+    if (!hash) focusNewPage(key, navigationType === "POP");
+  }, [pathname, hash, key, navigationType]);
+  useEffect(() => watchFocus(() => currentKeyRef.current), []);
+  // SPQ-21: no gliding scroll anywhere while Reduce Motion is on (src/lib/calmScroll.ts).
+  useEffect(() => installCalmScroll(), []);
 
   // Q1312 (owner, 2026-10-05: Browse Jobs "opens mid-scroll", heading under
   // the top bar). This component restores scroll itself (POP branch below), so

@@ -140,6 +140,7 @@ export function NotificationPanelView({
       value={filter ?? "all"}
       onChange={setFilter}
       label={t("notif.filter")}
+      shown={visibleNotifications.length}
       testId="notif-filter-chips"
       chipAttr="data-notif-chip"
     />

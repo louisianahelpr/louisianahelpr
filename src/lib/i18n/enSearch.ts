@@ -88,6 +88,11 @@ export const enSearch = {
   "srch.ss.view": "View",
   "srch.ss.saveFailed": "Couldn’t save your search. Try again.",
   "srch.ss.saved": "Search saved",
+  // Said to a screen reader only (ResultsAnnouncer), after a search, a filter or "Show more".
+  "said.filter": "{name}: {n}",
+  "said.oneFor": "1 result for “{q}”",
+  "said.nFor": "{n} results for “{q}”",
+  "said.nShown": "Showing {n}",
 } as const;
 
 addEnglish(enSearch);

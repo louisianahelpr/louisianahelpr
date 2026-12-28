@@ -84,7 +84,7 @@ describe("Q2408: reads that name date_window_end survive a database without it",
     expect(files.length).toBeGreaterThan(500);
     // A select list: a string literal with commas that names the column.
     const naming = files.filter((f) => /["'`][^"'`\n]*,\s*date_window_end\b[^"'`\n]*["'`]|["'`][^"'`\n]*date_window_end,[^"'`\n]*["'`]/.test(blankComments(readFileSync(resolve(REPO, f), "utf8")))).sort();
-    const BOOT_PREFETCH = ["src/boot/guestJobsPrefetch.ts", "src/boot/jobsPrefetch.ts"];
+    const BOOT_PREFETCH = ["src/boot/guestJobsPrefetch.ts", "src/boot/jobPagePrefetch.ts", "src/boot/jobsPrefetch.ts"];
     expect(naming).toEqual([
       ...BOOT_PREFETCH,
       "src/components/admin/AdminAnalytics.tsx",
@@ -112,6 +112,7 @@ describe("Q2408: reads that name date_window_end survive a database without it",
     expect(blankComments(readFileSync(resolve(REPO, "src/pages/home/fetchGuestJobs.ts"), "utf8"))).toMatch(/readJobsAheadOfDb\(GUEST_JOBS_SELECT,/);
     // The boot prefetches fail soft: a refused prefetch resolves to null and the query reads for itself.
     expect(readFileSync(resolve(REPO, "src/boot/guestJobsPrefetch.ts"), "utf8")).toMatch(/r\.ok \? \(r\.json\(\) as Promise<unknown>\) : null/);
+    expect(readFileSync(resolve(REPO, "src/boot/jobPagePrefetch.ts"), "utf8")).toMatch(/r\.ok \? r\.json\(\) : null\)\)\.catch\(\(\) => null\)/);
     expect(readFileSync(resolve(REPO, "src/boot/jobsPrefetch.ts"), "utf8")).toMatch(/r\.ok \? \(r\.json\(\) as Promise<unknown>\)[^\n]*: Promise\.resolve\(null\)/);
   });
 });

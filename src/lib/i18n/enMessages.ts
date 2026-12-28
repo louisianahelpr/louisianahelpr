@@ -26,6 +26,8 @@ export const enMessages = {
   "msg.ot.yourOrder": "Your order",
   "msg.ot.ended": "Chat closed", // V-267: "Ended" did not say what ended
   "msg.ot.unread": "Unread message",
+  "msg.row.unreadOne": "1 unread message",
+  "msg.row.unreadN": "{n} unread messages",
   "msg.ot.stage.paid": "Pickup next",
   "msg.ot.stage.handed_over": "Picked up",
   "msg.ot.stage.refunded": "Refunded",

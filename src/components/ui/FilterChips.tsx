@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from "react";
+import { ResultsAnnouncer } from "@/components/ui/ResultsAnnouncer";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * THE INBOX'S ONE FILTER CONTROL (M6, iOS design audit 11-16): a row of pill chips, one pressed (aria-pressed), All
@@ -8,8 +10,10 @@ import { useEffect, useRef, useState } from "react";
  * The look is `.chip-row` (index.css). #3 (Declutter walk 2026-10-28): the right edge fades only when the row really
  * continues past it (data-more), and the desktop website wraps the chips (index.css).
  */
-export function FilterChips<T extends string>({ chips, value, onChange, label, testId, chipAttr }: {
+export function FilterChips<T extends string>({ chips, value, onChange, label, testId, chipAttr, shown }: {
   chips: readonly { value: T; label: string }[];
+  /** How many rows the pressed chip lists, said to a screen reader when it changes (SPQ-11). Null while they load. */
+  shown: number | null;
   value: T;
   onChange: (v: T) => void;
   /** The group's accessible name. */
@@ -34,7 +38,10 @@ export function FilterChips<T extends string>({ chips, value, onChange, label, t
       row.removeEventListener("scroll", update);
     };
   }, [chipCount]);
+  // The chip's own word without its count ("Unread · 3"): the number said is the rows on screen.
+  const pressed = chips.find((c) => c.value === value)?.label.split(" · ")[0] ?? "";
   return (
+    <>
     <div ref={rowRef} className="chip-row" data-more={more ? "" : undefined} role="group" aria-label={label} data-testid={testId}>
       {chips.map((c) => (
         <button key={c.value} type="button" {...{ [chipAttr]: c.value }} aria-pressed={value === c.value} onClick={() => onChange(c.value)}>
@@ -42,5 +49,7 @@ export function FilterChips<T extends string>({ chips, value, onChange, label, t
         </button>
       ))}
     </div>
+    <ResultsAnnouncer text={shown === null ? null : wordInLang("said.filter", "{name}: {n}", { name: pressed, n: shown })} />
+    </>
   );
 }

@@ -127,6 +127,7 @@ const ALLOWED: Record<string, string> = {
   check_seed_boundary_failures: OPS,
   check_user_reports_reach_ledger: OPS,
   crew_closed_spot_count: SPOTS,
+  crew_finish_after_hold: SPOTS,
   crew_spots_open: SPOTS,
   cron_dispatch_health: OPS,
   cron_silent_still_failing: OPS,

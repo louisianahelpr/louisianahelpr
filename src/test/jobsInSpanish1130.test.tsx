@@ -14,7 +14,7 @@
  * @mutate src/components/dashboard/applyConfirmDialog/ApplyTimeQuestion.tsx |           {wordInLang("jh.ap.yes", "Yes, that works")} |           Yes, that works
  * @mutate src/components/dashboard/applyConfirmDialog/ApplyBody.tsx |   const applyLabel = wordInLang("jh.s.applyNow", "Apply now"); |   const applyLabel = "Apply now";
  * @mutate src/lib/timeLeftInLang.ts |   if (getLang() !== "es" \|\| english === EXPIRED_WORD) return english; |   return english;
- * @mutate src/components/job-card/MineJobFace.tsx |   if (FACE_WORDS[label]) return wordInLang(FACE_WORDS[label], label); |   if (FACE_WORDS[label]) return label;
+ * @mutate src/components/job-card/faceWords.ts |   if (FACE_WORDS[label]) return wordInLang(FACE_WORDS[label], label); |   if (FACE_WORDS[label]) return label;
  * @mutate src/components/job-card/ActivityBucketGroups.tsx | [k, wordInLang(WORKING_GROUP_KEY[k], WORKING_GROUP_LABEL[k])] | [k, WORKING_GROUP_LABEL[k]]
  * @mutate src/components/job-card/embeddedActivity.tsx | [k, wordInLang(`jh.w.${k}`, v)] | [k, v]
  * @mutate src/components/dashboard/GuestJobPreview.tsx |   return parish ? wordInLang("jh.g.parish", parishLabel(parish), { parish: parish.name }) : town; |   return parish ? parishLabel(parish) : town;
@@ -33,7 +33,8 @@ import { BrowseEndCard } from "@/components/sections/BrowseEndCard";
 import { GuestAlertsButton } from "@/components/dashboard/GuestEmptyStateActions";
 import { ApplyTimeQuestion } from "@/components/dashboard/applyConfirmDialog/ApplyTimeQuestion";
 import { JobStatTiles } from "@/components/dashboard/jobDetailDialog/JobStatTiles";
-import { MineJobFace, faceWords } from "@/components/job-card/MineJobFace";
+import { MineJobFace } from "@/components/job-card/MineJobFace";
+import { faceWords } from "@/components/job-card/faceWords";
 import { workingGroupWords } from "@/components/job-card/ActivityBucketGroups";
 import { guestJobFacts } from "@/components/dashboard/GuestJobPreview";
 import { blockerWords, detailsBlocker } from "@/pages/post-job/detailsBlocker";

@@ -42,6 +42,8 @@ export type ProgressJob = {
   start_time?: string | null;
   /** FTU-1728: when the Helpr was hired; a late hire gets an hour to confirm (confirmDeadlineMs). */
   accepted_at?: string | null;
+  /** The server's own confirm deadline (useConfirmDeadlines), when the screen has read it. */
+  confirm_due_at?: string | null;
   helper_confirmed_at?: string | null;
   helper_dayof_confirmed_at?: string | null;
   poster_confirmed_at?: string | null;
@@ -278,7 +280,8 @@ export function jobProgress(job: ProgressJob, o: ProgressOpts): JobProgressState
       : { ...base, stage: 1, waitingOnYou: true, tone: "progress", word: "Offered", next: t("jl.crewConfirm") };
   }
   // JA-32: the crew's own line (the card's single-Helpr rule would read "accept the offer").
-  if (o.viewer === "poster" && crewBookedOnRow(job) && base.word === "Hired") return base;
+  // JWO-09: once the surface has read the roster (crewProgress.ts), the card's own line and bar say where the crew is.
+  if (o.viewer === "poster" && crewBookedOnRow(job) && base.word === "Hired" && !("crew_progress" in job)) return base;
   if (base.word === "Under review") return { ...base, stage: 7, waitingOnYou: false, tone: "problem", label: "Dispute" };
   const now = o.now ?? new Date();
   const card = o.card ?? cardFaceFor(job, o, now);
@@ -333,7 +336,7 @@ function withCardCode(p: JobProgressState, cardLine: string, id: NextLineId | un
 function withBegun(p: JobProgressState, job: ProgressJob, lineId: string | null, workUnderway?: boolean): JobProgressState {
   if (p.tone !== "progress" || p.stage === null || p.stage < 4 || p.stage > 6) return p;
   const begun =
-    p.stage === 4 ? !!job.helper_on_the_way_at
+    p.stage === 4 ? !!job.helper_on_the_way_at || lineId === "crew_on_the_way"
     : p.stage === 5 ? !!(job.helper_arrived_at || job.helper_arrival_verified_at || job.poster_confirmed_arrival_at)
     : workHasBegun(job, { workUnderway, lineId });
   return { ...p, begun };
@@ -564,7 +567,7 @@ function lineRules(job: ProgressJob, o: ProgressOpts): JobProgressState {
   // opens at midnight the day before, owed until 2 hours before the start).
   if (job.date_needed) {
     const opens = confirmOpensMs(job.date_needed);
-    const due = confirmDeadlineMs(job.date_needed, job.start_time ?? null, job.accepted_at ?? null); // FTU-1728
+    const due = confirmDeadlineMs(job.date_needed, job.start_time ?? null, job); // FTU-1728
     // Moved by an accepted change (owner, 2026-10-21): the line names the NEW slot.
     const slot = o.rescheduled ? slotLabel(job.date_needed, job.start_time) : "";
     if (!Number.isNaN(opens) && now < opens) {

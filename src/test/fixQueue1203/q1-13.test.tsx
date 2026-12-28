@@ -20,7 +20,7 @@
  * @mutate src/pages/jobs/JobPetCareSheet.tsx |         href={`tel:${dial}`} |         href={undefined}
  * @mutate src/pages/jobs/JobPetCareSheet.tsx | value={withCallLink(p.emergency_contact)} | value={p.emergency_contact}
  * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |     IF NEW.helper_arrival_verified_at IS NOT NULL THEN |     IF true THEN
- * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql | ' checked in for "' \|\| NEW.title \|\| '". Tap Confirm they''ve arrived on the job so they can start.' | ' has arrived for "' \|\| NEW.title \|\| '". Next: nothing for you to do; they mark it done when they finish.'
+ * @mutate supabase/migrations/20261228101502_job_day_notices_one_rule.sql | \|\| 'Is ' \|\| v_helper_name \|\| ' at the door?'; | \|\| v_helper_name \|\| ' has arrived';
  * @mutate src/lib/arrivalGate.ts |     case "gps_verified":\n    case "already_verified": |     case "gps_verified":\n    case "no_job_coordinates":\n    case "already_verified":
  * @mutate src/lib/activityBuckets.ts |   if (filter === "accepted" \|\| filter === "in_progress") return "active"; |
  * @mutate src/pages/jobs/jobPage/OnTheWayNow.tsx | {t("jl.nowNotSharing", { name })} | {null}
@@ -241,9 +241,12 @@ describe("Q1-13 Day of the job", () => {
     expect(arrived.length).toBeGreaterThan(200);
     expect(arrived).not.toContain("marked the job complete");
     const verified = arrived.slice(arrived.indexOf("IF NEW.helper_arrival_verified_at IS NOT NULL THEN"), arrived.indexOf("ELSIF NEW.poster_confirmed_arrival_at IS NOT NULL THEN"));
-    const claim = arrived.slice(arrived.lastIndexOf("ELSE"), arrived.lastIndexOf("END IF;"));
+    const claim = arrived.slice(arrived.lastIndexOf("ELSE", arrived.indexOf("' at the door?'")), arrived.lastIndexOf("END IF;"));
     expect(verified).toContain(`' has arrived for "' || NEW.title || '". Their location confirmed they''re there. Nothing for you to do; they mark it done when they finish.'`);
-    expect(claim).toContain(`' checked in for "' || NEW.title || '". Tap Confirm they''ve arrived on the job so they can start.'`);
+    // JWO-24 (20261228101502): a question, with the distance when there is one, in the crew notice's words.
+    expect(claim).toContain(`'Is ' || v_helper_name || ' at the door?'`);
+    expect(claim).toMatch(/' checked in for "' \|\| NEW\.title \|\| '"'[\s\S]*' ft from the map pin'[\s\S]*'\. If they''re there, tap Confirm they''ve arrived so they can start\.'/);
+    expect(claim).not.toMatch(/has arrived for/);
     expect(claim).not.toMatch(/nothing for you to do/i);
     // Plain copy: no em dash in the new sentences.
     expect(verified + claim).not.toContain("\u2014");

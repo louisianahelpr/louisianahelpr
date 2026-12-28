@@ -21,7 +21,7 @@
  * A3-21 (audit 11-01): the panel used only its own sentence. Now the shared next-step line leads it: the asked side
  * "Next: answer Lexi L.'s refund request · by <answer_by>", the asker "Waiting on Jolie T. to answer · by <answer_by>".
  * @mutate src/components/refund/RefundRequestPanel.tsx |       <NextStep value={step} className="!text-ds-13" /> |
- * @mutate src/components/refund/RefundRequestPanel.tsx |       ? { who: "them", text: `Waiting on ${named ?? "your Helpr"} to answer`, by } |       ? null
+ * @mutate src/components/refund/RefundRequestPanel.tsx |       ? { who: "them", text: wordInLang(named ? "jw.refund.waitName" : "jw.refund.waitHelpr", `Waiting on ${named ?? "your Helpr"} to answer`, { name: named ?? "" }), by } |       ? null
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";

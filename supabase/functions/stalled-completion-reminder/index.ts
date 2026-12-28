@@ -67,6 +67,7 @@ import {
   stalledAdminBody,
   stalledEscalatedBody,
   stalledNudgeBodyPosted,
+  stalledNudgeBodyPostedCrew,
   stalledNudgeBodyWorking,
   type NudgeLedger,
   type StalledEvidence,
@@ -87,6 +88,7 @@ type StalledJob = StalledEvidence & {
   title: string;
   customer_id: string | null;
   helper_id: string | null;
+  is_group_job: boolean | null;
   is_seed: boolean | null;
 };
 
@@ -202,7 +204,7 @@ serve(async (req) => {
       supabase
         .from("jobs")
         .select(
-          "id, title, status, customer_id, helper_id, date_needed, start_time, estimated_hours, helper_completed_at, poster_completed_at, is_seed",
+          "id, title, status, customer_id, helper_id, date_needed, start_time, estimated_hours, helper_completed_at, poster_completed_at, is_group_job, is_seed",
           countOpt,
         )
         .order("id", { ascending: true })
@@ -214,7 +216,8 @@ serve(async (req) => {
         .is("poster_completed_at", null)
         .lte("date_needed", today)
         .not("customer_id", "is", null)
-        .not("helper_id", "is", null),
+        // JWO-04: a crew has no jobs.helper_id (its Helprs are the roster below), so asking for one skipped every crew.
+        .or("helper_id.not.is.null,is_group_job.is.true"),
     );
     if (scan.error) return cronError("stalled-completion-reminder", scan.error.message, corsHeaders);
     const short = scanDefect("in_progress with no completion stamp", scan);
@@ -229,6 +232,22 @@ serve(async (req) => {
         .in("job_id", ids);
       if (error) throw error;
       for (const r of data ?? []) ledgers.set(r.job_id, r);
+    }
+
+    // JWO-04: who on each crew still owes a Done. Someone who never said yes to their spot, or whose part is done, is
+    // not asked. A failed read throws: telling only the poster would hide the crew's half.
+    const crewOwing = new Map<string, string[]>();
+    const crewIds = scan.rows.filter((j) => j.is_group_job === true).map((j) => j.id);
+    if (crewIds.length > 0) {
+      const { data, error } = await supabase
+        .from("group_job_helpers")
+        .select("job_id, helper_id, helper_confirmed_at, helper_completed_at")
+        .in("job_id", crewIds);
+      if (error) throw error;
+      for (const m of data ?? []) {
+        if (!m.helper_id || !m.helper_confirmed_at || m.helper_completed_at) continue;
+        crewOwing.set(m.job_id, [...(crewOwing.get(m.job_id) ?? []), m.helper_id]);
+      }
     }
 
     // Continue another day (owner 2026-11-01): a job set to finish on a later day is not stalled; it is neither
@@ -249,6 +268,8 @@ serve(async (req) => {
         if (!(await claim(job.id, stage))) return;
         const postedLink = `/posts?job=${job.id}`;
         const workingLink = `/jobs?job=${job.id}`;
+        const crew = job.is_group_job === true;
+        const workers = crew ? crewOwing.get(job.id) ?? [] : job.helper_id ? [job.helper_id] : [];
 
         if (stage === "first" || stage === "second") {
           const second = stage === "second";
@@ -258,13 +279,13 @@ serve(async (req) => {
           await notifyUser(
             job.customer_id!,
             STALLED_NUDGE_TITLE_POSTED,
-            stalledNudgeBodyPosted(job.title, second),
+            crew ? stalledNudgeBodyPostedCrew(job.title, second) : stalledNudgeBodyPosted(job.title, second),
             postedLink,
             "job_updates",
             job.id,
           );
-          await notifyUser(
-            job.helper_id!,
+          for (const worker of workers) await notifyUser(
+            worker,
             STALLED_NUDGE_TITLE_WORKING,
             stalledNudgeBodyWorking(job.title, second),
             workingLink,
@@ -312,8 +333,8 @@ serve(async (req) => {
             "job_updates",
             job.id,
           );
-          await notifyUser(
-            job.helper_id!,
+          for (const worker of workers) await notifyUser(
+            worker,
             STALLED_ESCALATED_TITLE,
             stalledEscalatedBody(job.title),
             workingLink,

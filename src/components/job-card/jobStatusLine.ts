@@ -19,10 +19,11 @@ import { reviewWindowOpen } from "@/lib/reviewWindow";
 import { afterPhotoIsThePrimary, beforePhotoIsThePrimary } from "./primaryPhotoAsk";
 import { arrivalEstablished } from "@/lib/arrivalGate";
 import type { AppliedApp, Job } from "./activityConstants";
+import type { CrewProgress } from "@/lib/crewProgress";
 import { derivePosterStep, posterConfirmationRung } from "../../pages/posts/postedJobCard/steps/posterStepContract";
 import { PAYMENT_PROBLEM_COPY, cardPaymentProblem, type JobPaymentProblem } from "@/lib/jobPaymentCardState";
 import { APPROVAL_WINDOW_HOURS, hoursToMs } from "../../../supabase/functions/_shared/escrowTiming";
-import { confirmDeadlineMs, confirmOpensMs, confirmReposts, posterConfirmClosesMs } from "@/lib/jobDate";
+import { confirmDeadlineMs, confirmOpensMs, confirmReposts, posterConfirmClosesMs, type ConfirmHire } from "@/lib/jobDate";
 import { EXPIRED_WORD, jobStartDateTime, parseLocalDate } from "@/lib/dateUtils";
 import { noShowOpensAt } from "@/lib/noShowOpens";
 import { CREW_TODAY_LINE, TODAY_ANY_TIME_LINE, hasStartTime } from "@/lib/anyTimeThatDay";
@@ -197,7 +198,7 @@ function noteOrNull(note: string | null | undefined): string | null {
 /** The day-before confirm's clock: "1d 5h left to confirm" (item 6). */
 function confirmDeadline(job: Job): StatusDeadline | null {
   if (!job.date_needed) return null;
-  const ms = confirmDeadlineMs(job.date_needed, job.start_time ?? null, job.accepted_at ?? null); // FTU-1728
+  const ms = confirmDeadlineMs(job.date_needed, job.start_time ?? null, job); // FTU-1728
   return Number.isNaN(ms) ? null : { source: "confirm_deadline", at: new Date(ms).toISOString(), consequenceText: "left to confirm", expiredText: "Confirm window passed" };
 }
 
@@ -312,6 +313,10 @@ export type PosterWait =
   | "overdue_no_show"
   | "overdue_unfinished"
   | "started_no_checkin"
+  | "crew_hired"
+  | "crew_unanswered"
+  | "crew_not_out"
+  | "crew_on_the_way"
   | "crew_underway"
   | "crew_overdue"
   | "crew_confirm"
@@ -399,7 +404,15 @@ export const POSTER_WAIT: Record<PosterWait, WaitCopy> = {
   /* THE START TIME PASSED AND NOBODY CHECKED IN (audit 2026-10-29 A2-B12). auto-start-due-jobs turns every booked
      job in_progress at its start, whether or not the Helpr set out or arrived; the card read "Eli is at the job",
      the job page "Work is underway". The eyebrow says the start passed; what to do (wait, message, or report a no-show) is the poster's call. */
-  started_no_checkin: { detail: "Your Helpr hasn't checked in", eyebrow: "Start time passed", tone: "you" },
+  // JWO-14 (12-28): the page's own words ("Hallie hasn't said they're on the way"); F272 retired "checked in".
+  started_no_checkin: { detail: "Your Helpr isn't on the way yet", eyebrow: "Start time passed", tone: "you" },
+  /* A CREW FROM ITS ROSTER (JWO-09, JWO-10; docs/JOB-STAGES.md): crew_progress, when the surface read it (crewProgress.ts).
+     Every spot hired, the roster not read: only that is said. Then: someone has not said yes; the start has passed and
+     nobody has left; someone is on the way and nobody is there yet. */
+  crew_hired: { detail: "Your crew is hired", eyebrow: BUCKET_LABEL.waiting, tone: "them" },
+  crew_unanswered: { detail: "Waiting for your crew to accept", eyebrow: BUCKET_LABEL.waiting, tone: "them" },
+  crew_not_out: { detail: "Nobody is on the way yet", eyebrow: "Start time passed", tone: "you" },
+  crew_on_the_way: { detail: "Your crew is on the way", eyebrow: BUCKET_LABEL.waiting, tone: "them" },
   /* A CREW HAS NO ONE HELPR (JOBS-4). helper_id is null on a crew and the arrival stamps live per member in
      group_job_helpers, so every line above read "Your Helpr never arrived — No-Show?" over a roster of confirmed
      people, and report_helper_no_show always refuses it (no_helper_assigned). The roster on the card says who is where. */
@@ -621,7 +634,17 @@ export function derivePosterWait(
       if (job.is_group_job && (job.status === "in_progress" || jobIsOverdue(job))) {
         // JOB-502: a member waiting on the poster's tap is the poster's move (useActivityData attaches the server's answer).
         if (job.status === "in_progress" && (job as { crew_poster_move_due?: boolean | null }).crew_poster_move_due) return "crew_confirm";
-        return jobIsOverdue(job) ? "crew_overdue" : "crew_underway";
+        if (jobIsOverdue(job)) return "crew_overdue";
+        // JWO-10: auto_start_due_jobs moves a crew to in_progress at its start whether or not anyone left home.
+        const crew = (job as { crew_progress?: CrewProgress }).crew_progress;
+        if (crew && crew.hired > 0 && crew.setOut === 0) return "crew_not_out";
+        return crew && crew.setOut > 0 && crew.arrived === 0 ? "crew_on_the_way" : "crew_underway";
+      }
+      // JWO-09: a booked crew. jobs.helper_confirmed_at is one Helpr's stamp and never set on a crew.
+      if (job.is_group_job && job.status === "accepted") {
+        const crew = (job as { crew_progress?: CrewProgress }).crew_progress;
+        if (!crew) return "crew_hired";
+        return crew.accepted < crew.hired ? "crew_unanswered" : "confirmed";
       }
       /* THE LADDER, ASKED ONCE, AND ASKED BEFORE THE CALENDAR.
          It owns "what confirmation is owed right now", including the
@@ -1085,10 +1108,13 @@ export function deriveHelperWait(app: AppliedApp, progress?: HelperCardProgress)
       return "applied";
     case "revision_requested":
       return workIsBackWithHelper(job) ? "revision" : "revision_sent";
-    case "in_progress":
+    case "in_progress": {
       // Submitted and sitting on the poster — the bucket says Waiting here too,
       // and stays Waiting even past the day: the Helpr has done everything.
       if (job.helper_completed_at && !job.poster_completed_at) return "submitted";
+      // JWO-16: an agreed extra day that has gone by (jobOnContinueDay): the line asks for the finish its button takes.
+      const finish = (job as { continue_day_finish?: "done" | "after_photo" }).continue_day_finish;
+      if (finish) return finish === "after_photo" ? "overdue_after_photo" : "overdue_unfinished";
       if (jobIsOverdue(job)) return helperOverdue(job, progress);
       // AUD31-76: auto_start_due_jobs (20261029160717) moves every booked job to in_progress at its start time, so
       // the status no longer says the Helpr set out. With no On my way and no arrival (a one-Helpr job: a crew's
@@ -1097,6 +1123,7 @@ export function deriveHelperWait(app: AppliedApp, progress?: HelperCardProgress)
       if (job.helper_on_the_way_at && !job.helper_arrived_at) return "on_the_way";
       // The expanded card's primary, photo or tracker step (primaryPhotoAsk.ts, helperProgress.ts).
       return arrivedWait(job, progress);
+    }
     case "open":
     case "accepted": {
       // A pending DIRECT OFFER, or an accepted application the Helpr has not
@@ -1254,7 +1281,7 @@ const dayTime = (ms: number) => new Date(ms).toLocaleString(cardLocale(), { time
  */
 export function confirmWindowPassedLine(
   name: string | null,
-  job: { is_group_job?: boolean | null; parent_job_id?: string | null; date_needed?: string | null; start_time?: string | null; accepted_at?: string | null },
+  job: { is_group_job?: boolean | null; parent_job_id?: string | null; date_needed?: string | null; start_time?: string | null } & ConfirmHire,
 ): string {
   const reposted = job.is_group_job !== true && job.parent_job_id === null && confirmJobReposts(job);
   if (!reposted) return name ? inLang("cl.passedName", `Confirm window passed. ${name} hasn't confirmed`, { name }) : inLang("cl.passed", "Confirm window passed");
@@ -1264,9 +1291,12 @@ export function confirmWindowPassedLine(
  * JOB-236 (owner Q1 A, 20261216002531): the sweep never reposts a Helpr hired inside the last 2.5 hours (their
  * deadline is the start). A row without its date keeps the ordinary rule.
  */
-function confirmJobReposts(job: { date_needed?: string | null; start_time?: string | null; accepted_at?: string | null }): boolean {
+function confirmJobReposts(job: { date_needed?: string | null; start_time?: string | null } & ConfirmHire): boolean {
   if (!job.date_needed) return true;
-  return confirmReposts(confirmDeadlineMs(job.date_needed, job.start_time ?? null, job.accepted_at ?? null), job.date_needed, job.start_time ?? null);
+  // JWO-13: the sweep only reads jobs that have not started, and an "any time that day" job starts at its midnight, so on
+  // its own day nobody is reposting it.
+  if (!hasStartTime(job) && Date.now() >= jobStartDateTime(job.date_needed, null)!.getTime()) return false;
+  return confirmReposts(confirmDeadlineMs(job.date_needed, job.start_time ?? null, job), job.date_needed, job.start_time ?? null);
 }
 /** When the offered Helpr's answer is due (the same column offerDeadline reads), or null; never a time already passed. */
 function offerAnswerByMs(job: Job): number | null {
@@ -1276,7 +1306,7 @@ function offerAnswerByMs(job: Job): number | null {
 /** The confirmed line's "Waiting on <name> to confirm" and "by <when>", when the detail shown is exactly that line. */
 function confirmWaitBy(name: string, job: Job, detail: string): { line: string; text: string; by: string } | null {
   if (!job.date_needed) return null;
-  const when = dayTime(confirmDeadlineMs(job.date_needed, job.start_time ?? null, job.accepted_at ?? null));
+  const when = dayTime(confirmDeadlineMs(job.date_needed, job.start_time ?? null, job));
   const text = inLang("cl.pn.waitConfirm", `Waiting on ${firstName(name)} to confirm`, { name: firstName(name) });
   const by = inLang("cl.by", `by ${when}`, { when });
   return detail === `${text} ${by}` ? { line: detail, text, by } : null;
@@ -1327,7 +1357,7 @@ const POSTER_NAMED: Partial<Record<PosterWait, (name: string, job: Job) => strin
     if (!job.date_needed || Date.now() < confirmOpensMs(job.date_needed)) return inLang("cl.pn.acceptedDayBefore", `${f} accepted · you both confirm the day before`, { name: f });
     // A2-C40: past the start the confirm deadline is gone; never "confirm by" a time already passed.
     if (Date.now() >= posterConfirmClosesMs(job.date_needed, job.start_time)) return inLang("cl.pn.startTimeNot", `It's start time. ${f} hasn't confirmed`, { name: f });
-    const due = confirmDeadlineMs(job.date_needed, job.start_time ?? null, job.accepted_at ?? null);
+    const due = confirmDeadlineMs(job.date_needed, job.start_time ?? null, job);
     if (Date.now() >= due) return confirmWindowPassedLine(f, job);
     return inLang("cl.pn.waitConfirmBy", `Waiting on ${f} to confirm by ${dayTime(due)}`, { name: f, when: dayTime(due) });
   },

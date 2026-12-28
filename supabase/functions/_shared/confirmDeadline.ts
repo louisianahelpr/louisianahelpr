@@ -70,27 +70,42 @@ export const CONFIRM_GRACE_AFTER_HIRE_MINUTES = 60;
 /**
  * JOB-236 (owner Q1 answer A): a Helpr hired this close to the start (or later) is never reposted by the sweep; it asks
  * them to confirm every 30 minutes instead (20261216002531: v_late, interval '2 hours 30 minutes'). Their deadline is
- * the start, so no line promises a repost (train audit-highs-1215, lh-money-escrow review). The sweep also spares a
- * time moved inside this window; the client does not read that row, so a moved job keeps the ordinary words.
+ * the start, so no line promises a repost (train audit-highs-1215, lh-money-escrow review). A time moved inside this
+ * window, and the extra hour after an outage, are only known to the server: ConfirmHire's `confirm_due_at`.
  */
 export const CONFIRM_NO_REPOST_INSIDE_MINUTES = 150;
+
+/**
+ * What the deadline is counted from, as a job row carries it (job_confirm_rule, 20261228154117): the offer
+ * (`accepted_at`) and the Helpr's yes (`helper_confirmed_at`), whichever is later, and the server's own answer when the
+ * screen has read it (my_confirm_deadlines).
+ */
+export interface ConfirmHire {
+  accepted_at?: string | null;
+  helper_confirmed_at?: string | null;
+  confirm_due_at?: string | null;
+}
 
 /**
  * Epoch ms by which the Helpr must have confirmed: CONFIRM_DEADLINE_HOURS_BEFORE_START
  * before the job's start. A null `startTime` is midnight of the job day, as in
  * the SQL sweep's `COALESCE(start_time, '00:00')`.
  *
- * FTU-1728: pass the job's `accepted_at` and a late hire's deadline moves to CONFIRM_GRACE_AFTER_HIRE_MINUTES after
- * the hire, capped at the start (the SQL: LEAST(start, GREATEST(start - 2 hours, accepted_at + 1 hour))). A job
- * whose deadline is its start is never reposted (the sweep only looks at jobs that have not started).
+ * FTU-1728: pass the job (ConfirmHire) and a late hire's deadline moves to CONFIRM_GRACE_AFTER_HIRE_MINUTES after the
+ * hire, capped at the start (the SQL: LEAST(start, GREATEST(start - 2 hours, settled + 1 hour))). A job whose deadline
+ * is its start is never reposted. The server's own answer is never earlier than this one (it knows more reasons to
+ * wait), so the later of the two counts, and one read before the time moved can't promise a repost that won't come.
  */
-export function confirmDeadlineMs(dateNeeded: string, startTime: string | null, acceptedAt?: string | null): number {
+export function confirmDeadlineMs(dateNeeded: string, startTime: string | null, hire?: ConfirmHire | null): number {
   const startMs = jobLocalStartMs(dateNeeded, startTime);
   const ruleMs = startMs - CONFIRM_DEADLINE_HOURS_BEFORE_START * HOUR_MS;
-  const hiredMs = acceptedAt ? Date.parse(acceptedAt) : NaN;
-  if (!Number.isFinite(hiredMs)) return ruleMs;
+  const known = (iso: string | null | undefined): number => {
+    const ms = iso ? Date.parse(iso) : NaN;
+    return Number.isFinite(ms) ? ms : -Infinity;
+  };
+  const hiredMs = Math.max(known(hire?.accepted_at), known(hire?.helper_confirmed_at));
   if (hiredMs > startMs - CONFIRM_NO_REPOST_INSIDE_MINUTES * 60_000) return startMs;
-  return Math.min(startMs, Math.max(ruleMs, hiredMs + CONFIRM_GRACE_AFTER_HIRE_MINUTES * 60_000));
+  return Math.min(startMs, Math.max(ruleMs, hiredMs + CONFIRM_GRACE_AFTER_HIRE_MINUTES * 60_000, known(hire?.confirm_due_at)));
 }
 
 /**

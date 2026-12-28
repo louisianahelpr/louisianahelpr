@@ -41,6 +41,7 @@ if (process.env.OLD) {
 } else {
   for (let i = 0; i < 3; i++) await db.exec(readMigration("20261222070104_confirm_asks_in_waking_hours.sql"));
   await db.exec(newestFunction("recent_outage").stmt); // BDQ-06: no scheduler here, so it answers nothing
+  for (const fn of ["job_confirm_rule_at", "job_confirm_rule"]) await db.exec(newestFunction(fn).stmt); // 20261228154117
   await db.exec(onFixedClock(newestFunction("sweep_confirm_reminders_and_repost").stmt));
 }
 

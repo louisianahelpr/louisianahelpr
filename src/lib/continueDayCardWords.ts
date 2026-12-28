@@ -52,5 +52,6 @@ export const CONTINUE_DAY_PHOTO_NOTE = "Add an after photo from today, then mark
 export function continueDayHeader(row: ContinueDay | null | undefined): string | null {
   if (!row || row.status !== "set" || !row.new_date) return null;
   const when = continueDayLabel(row.new_date, row.new_start_time);
-  return when ? `Continuing ${when}` : "Continuing " + formatJobDate(row.new_date);
+  const words = when ? `Continuing ${when}` : "Continuing " + formatJobDate(row.new_date);
+  return w("cd.continuing", words, { when: when ? continueDayWhen(row.new_date, row.new_start_time) : formatJobDate(row.new_date) }); // JWO-20
 }

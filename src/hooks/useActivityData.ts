@@ -28,6 +28,7 @@ import { jobOnContinueDay } from "@/lib/continueDayWords";
 import { activeContinueDayByJob, keepActiveContinueDays } from "@/lib/activityCoreContinueDays";
 import { FORMER_MEMBER_LABEL } from "@/lib/deletedPerson";
 import { backoutNoticeApplies, useBackoutNotices } from "@/lib/backoutNotices";
+import { useConfirmDeadlines, waitsOnConfirm } from "@/hooks/useConfirmDeadlines";
 import { loadModule, untilReload } from "@/lib/loadModule";
 // Loaded with their reads, not with Home's first screen (AUD31-60, B61): scheduleChange pulls seriesDates and awardGate.
 const scheduleChangeApi = () => loadModule(() => import("@/lib/scheduleChange"));
@@ -1273,6 +1274,8 @@ export function useActivityData(
     queryFn: () => scheduleClashesApi().then((m) => (m ? m.fetchMyScheduleClashes() : untilReload())),
   }).data;
   const postedJobsList = posted.postedJobs;
+  // JWO-03: the server's confirm deadline (a moved time, an outage), asked only while a booked job still waits on one.
+  const confirmDue = useConfirmDeadlines(user?.id, postedJobsList.some(waitsOnConfirm) || appliedAppsList.some((a) => waitsOnConfirm(a.job)));
   const tag = useCallback(
     <J extends { id: string; status?: string | null }>(j: J): J => {
       // A closed job shows no "it's open again" banner (20261019020032).
@@ -1280,11 +1283,12 @@ export function useActivityData(
       const n = open && backoutNoticeApplies(open.backout_kind, j.status) ? open : undefined;
       const a = asked?.includes(j.id);
       const c = clashes?.get(j.id);
-      return n || a || c
-        ? { ...j, ...(n ? { backout_notice: n } : {}), ...(a ? { schedule_change_asked_of_me: true } : {}), ...(c ? { schedule_clash: c } : {}) }
+      const due = confirmDue?.get(j.id);
+      return n || a || c || due
+        ? { ...j, ...(n ? { backout_notice: n } : {}), ...(a ? { schedule_change_asked_of_me: true } : {}), ...(c ? { schedule_clash: c } : {}), ...(due ? { confirm_due_at: due } : {}) }
         : j;
     },
-    [backout, asked, clashes],
+    [backout, asked, clashes, confirmDue],
   );
   const postedWithBackout = useMemo(() => postedJobsList.map(tag), [postedJobsList, tag]);
   const appliedWithBackout = useMemo(

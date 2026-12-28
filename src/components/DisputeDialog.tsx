@@ -35,6 +35,7 @@ import { hapticHeavy, hapticSuccess, hapticError } from "@/lib/haptics";
 import { userFacingError } from "@/lib/userFacingError";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobWorking";
 
@@ -53,9 +54,11 @@ interface DisputeDialogProps {
   onDisputed: () => void;
   /** Board 54's context card: which job this is about. Optional; hidden when absent. */
   jobTitle?: string | null;
+  /** JWO-23: a crew's poster reporting ONE member's part (CrewProblem). The server names them in the report. */
+  crewMember?: { id: string; name: string } | null;
 }
 
-export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle }: DisputeDialogProps) => {
+export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle, crewMember }: DisputeDialogProps) => {
   // Re-render when the language or the Spanish words arrive (the titles and lines below read wordInLang).
   useLanguage();
   const [reason, setReason] = useState("");
@@ -118,6 +121,21 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
     } finally {
       submittingRef.current = false;
     }
+  };
+
+  /** One crew member's part goes through rpc_report_crew_member_problem (20261228154153), which checks them, opens the same
+   *  report, and keeps their name and these words from the rest of the crew. So it never falls back to the ordinary
+   *  report, which the whole crew reads: until it is deployed the poster is asked to try again. */
+  const fileReport = async (words: string, evidence: string[]) => {
+    if (crewMember) {
+      const res = await supabase.rpc("rpc_report_crew_member_problem", { _job_id: jobId, _member_id: crewMember.id, _reason: words, _evidence_urls: evidence });
+      if (isMissingRpcNamed(res.error, "rpc_report_crew_member_problem")) {
+        throw new Error(wordInLang("jw.crewProblemNotYet", "Reporting one Helpr's part isn't ready yet. Try again in a few minutes."));
+      }
+      return { ...res, known: rpcErrorMessage("rpc_report_crew_member_problem", res.error) };
+    }
+    const res = await supabase.rpc("rpc_open_dispute", { _job_id: jobId, _reason: words, _evidence_urls: evidence });
+    return { ...res, known: rpcErrorMessage("rpc_open_dispute", res.error) };
   };
 
   const submitOnce = async () => {
@@ -194,15 +212,9 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
       // long before this dialog shipped) and, since
       // 20260915033734_dispute_markers_server_owned, the database refuses
       // exactly that write from a client, so it could only ever fail.
-      const { data: disputeId, error: rpcError } = await supabase.rpc(
-        "rpc_open_dispute",
-        { _job_id: jobId, _reason: reasonText, _evidence_urls: evidenceUrls },
-      );
+      const { data: disputeId, error: rpcError, known } = await fileReport(reasonText, evidenceUrls);
 
-      if (rpcError) {
-        const known = rpcErrorMessage("rpc_open_dispute", rpcError);
-        throw known ? new Error(known) : rpcError;
-      }
+      if (rpcError) throw known ? new Error(known) : rpcError;
 
       // The RPC returns the dispute's uuid. A null error is not proof it
       // filed — this is the one screen where "we said it worked and it did
@@ -306,13 +318,15 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
     <Dialog open={open} onOpenChange={(o) => { if (!o && !submitting) onClose(); }}>
       <DialogContent onOpenAutoFocus={(e) => e.preventDefault()}>
         {/* JOB-469: titled after the chip that opened it. "Something's not right" is the fix request's link, not this. */}
-        <DialogHero title={side === "helper" ? wordInLang("jw.dispute.titleHelpr", "Report a problem") : wordInLang("jw.dispute.titlePoster", "Dispute this job")} />
+        <DialogHero title={crewMember ? wordInLang("jw.crewProblemTitle", `Something's not right with ${crewMember.name}'s work`, { name: crewMember.name }) : side === "helper" ?wordInLang("jw.dispute.titleHelpr", "Report a problem") : wordInLang("jw.dispute.titlePoster", "Dispute this job")} />
         <div className="space-y-3.5">
           {/* Board 54. The lede says what filing does to the money, per side
               (the per-side detail is in the box below). */}
           <p className="font-sans text-ds-13 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.9)" }}>
             {/* FTU-0527: the Helpr's chip says "Report a problem"; this says what it turns into. */}
-            {side === "helper"
+            {crewMember
+              ? wordInLang("jw.crewProblemLede", `Tell us what went wrong with ${crewMember.name}'s part. Only ${crewMember.name} and our team read it. The others can finish their parts, and your whole crew's pay stays on hold until our team decides.`, { name: crewMember.name })
+              : side === "helper"
               ? wordInLang("jw.dispute.helprLede", "This opens a dispute on the job. Tell us what went wrong. Nothing moves while this is open.")
               : wordInLang("jw.dispute.posterLede", "Our team looks at what happened and decides who gets the money. Tell us what went wrong.")}
           </p>

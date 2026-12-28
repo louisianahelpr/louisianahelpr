@@ -5,7 +5,7 @@
  * follows THAT side's own confirmation.
  *
  * @mutate src/components/job-card/activityFilters.ts |   if (!confirmed && now.getTime() >= confirmOpensMs(j.date_needed)) return "confirm_owed"; |
- * @mutate src/components/job-card/activityFilters.ts |   if (start ? now.getTime() >= start.getTime() : jobIsLive(j)) return "started"; |
+ * @mutate src/components/job-card/activityFilters.ts |   if (!dayOnly && (start ? now.getTime() >= start.getTime() : jobIsLive(j))) return "started"; |
  */
 import { describe, expect, it } from "vitest";
 import { agreedJobStage } from "@/components/job-card/activityFilters";

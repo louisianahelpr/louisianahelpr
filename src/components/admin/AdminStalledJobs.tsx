@@ -342,7 +342,7 @@ const StalledJobRow = ({
   // A job can outlive its poster: deletion nulls `customer_id` (CLAUDE.md), so
   // neither id is assumed present and neither renders an empty link.
   const poster = row.customer_id ? names[row.customer_id] ?? "Unknown" : ADMIN_DELETED_ACCOUNT_LABEL;
-  const helper = row.helper_id ? names[row.helper_id] ?? "Unknown" : "No Helpr on record";
+  const helper = row.helper_id ? names[row.helper_id] ?? "Unknown" : "Crew job, or a deleted account"; // JWO-04: a crew has no one Helpr
 
   return (
     <div

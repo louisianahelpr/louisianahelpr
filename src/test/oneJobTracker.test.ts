@@ -79,7 +79,7 @@ describe("one job tracker (owner 2026-10-21)", () => {
 
   it("both job cards hand the face the one tracker, collapsed", () => {
     // A3-15: the Posted card computes the one state once (faceProgress) for its bar and its next-step line.
-    expect(read("src/pages/posts/PostedJobCard.tsx")).toMatch(/const faceProgress = jobProgress\(job, \{ viewer: "poster"/);
+    expect(read("src/pages/posts/PostedJobCard.tsx")).toMatch(/const faceProgress = jobProgress\(rosterJob, \{ viewer: "poster"/);
     expect(read("src/pages/posts/PostedJobCard.tsx")).toMatch(/progress=\{isExpanded \? null : faceProgress\}/);
     // A3-16: the Working card computes it once too (faceProgress, the hired Helpr's only).
     expect(read("src/pages/jobs/AppliedJobCard.tsx")).toMatch(/const faceProgress = job\.helper_id === userId \? jobProgress\(lineJob, \{ viewer: "helpr"/);

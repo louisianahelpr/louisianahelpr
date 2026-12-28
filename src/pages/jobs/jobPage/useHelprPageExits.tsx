@@ -13,7 +13,7 @@ const HelprPageExitDialogs = lazy(() => import("./HelprPageExitDialogs").then((m
  * JOB-210 (lifecycle contract step 4, Helpr More: Message, Directions, Ask for a new date or time, Cancel job): the
  * hired Helpr's page carries the Working card's two exits, so one who opens the job from a reminder and can't make it
  * never has to find "Open in Jobs" first. The same rules as ConfirmedSection: only a booked (accepted and confirmed)
- * single-Helpr job; Cancel until the Helpr sets off or the start comes (helper_cancel_booking refuses after it);
+ * single-Helpr job; Cancel until the Helpr sets off (helper_cancel_booking before the start, helper_abort_job after it);
  * the ask under scheduleChangeAllowed, never while the other person's ask waits on this Helpr.
  */
 export function useHelprPageExits({ job, userId, hired, onCancelled }: {
@@ -34,7 +34,11 @@ export function useHelprPageExits({ job, userId, hired, onCancelled }: {
     staleTime: 30_000,
     queryFn: () => fetchPendingScheduleChange(job?.id ?? ""),
   });
-  if (!booked || !job) return { actions: [], dialogs: null };
+  // JWO-27: auto_start_due_jobs moves the job to in_progress at its start. A Helpr who has not set off can still back out
+  // (owner 12-22, FTU-0555), and the page their reminders open had no way to: the card's own rule (showExit) and dialog.
+  const started = !!job && hired && !job.is_group_job && job.status === "in_progress" && job.helper_id === userId
+    && !!job.helper_confirmed_at && !job.helper_on_the_way_at && !job.helper_arrived_at && !job.helper_completed_at && !job.has_active_dispute;
+  if (!job || (!booked && !started)) return { actions: [], dialogs: null };
   const change = canAsk ? pending.data ?? null : null;
   const askedOfMe = !!change && change.responder_id === userId;
   const askedByMe = !!change && change.requested_by === userId;
@@ -47,7 +51,7 @@ export function useHelprPageExits({ job, userId, hired, onCancelled }: {
   const dialogs = askOpen || cancelOpen ? (
     <Suspense fallback={null}>
       <HelprPageExitDialogs job={job} userId={userId} askOpen={askOpen} onAskOpenChange={setAskOpen}
-        cancelOpen={cancelOpen} onCancelOpenChange={setCancelOpen} onCancelled={onCancelled} />
+        cancelOpen={cancelOpen} onCancelOpenChange={setCancelOpen} onCancelled={onCancelled} started={started} />
     </Suspense>
   ) : null;
   return { actions, dialogs };

@@ -43,7 +43,7 @@ describe("JOB-417: 24 hours to pick a new date", () => {
   });
   it("is in the no-show sheet for a one-time job only", () => {
     expect(noShowRefundLine(5000)).toBe("If you don't pick a new date within 24 hours, you get a full refund of $50.");
-    expect(noShowRefundLine(5000, true)).toBe("If you don't pick a new date, you get a full refund of $50.");
+    expect(noShowRefundLine(5000, true)).toBe("This visit closes when the day is over, and you get a full refund of $50 for it.");
   });
   it("reads in Spanish", async () => {
     await spanish();

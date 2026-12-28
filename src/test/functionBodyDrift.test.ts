@@ -242,7 +242,12 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // (2026-12-28: 39.) 20261228144647 makes both saved-search functions match the masked place, in place.
     // (2026-12-28: 40.) HOM-03 (20261228140254) lets a rental emergency pass the push switch and the text rules, in place:
     // the text functions join the list (fan_out_push_on_notification was on it).
-    expect(rewritten.length).toBe(40);
+    // (2026-12-28: 48.) JWO (20261228101502) rewrites the notices around a job's day in place, eight functions new here.
+    // (2026-12-28: 57.) JWO's review (20261228154117, 20261228154153) rewrites nine more in place: one confirm deadline,
+    // and the crew's own steps, answer and early pay while one part is reported.
+    // (2026-12-28: 58.) JWO-19 (20261228172854): email_queue_rule ends the crew and come-back notices' emails.
+    // (2026-12-28: 59.) JWO-23 (20261228175206): rpc_supersede_dispute_decision carries a crew's words to the new case.
+    expect(rewritten.length).toBe(59);
     const copy = rewritten.filter(([, d]) => d.rewrites.some((r) => r.startsWith("20260925143327"))).map(([n]) => n);
     expect(copy.sort()).toEqual([]);
   });

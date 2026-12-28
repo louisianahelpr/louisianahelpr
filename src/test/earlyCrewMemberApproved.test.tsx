@@ -76,7 +76,8 @@ describe("JOB-508: an early finisher is approved on their own", () => {
     expect(noticeInSpanish("Your work was approved")).toBe("Se aprobó su trabajo");
     expect(noticeInSpanish("Hallie H. finished their part")).toBe("Hallie H. terminó su parte");
     expect(noticeInSpanish("Hallie H.'s part was approved")).toBe("Se aprobó la parte de Hallie H.");
-    expect(noticeInSpanish(`Hallie H. finished their part of "Mow". Next: confirm their work by Fri, Nov 6 at 3:00 PM. If you don't, it's approved on its own. If something is wrong, report a problem before then.`)).toMatch(/^Hallie H\. terminó su parte de "Mow"\. Siguiente: confirme su trabajo antes del vie 6 nov/);
+    expect(noticeInSpanish(`Hallie H. finished their part of "Mow". Next: tap Confirm work by Fri, Nov 6 at 3:00 PM. If you don't, it's approved on its own. If something is wrong, report a problem before then.`)).toMatch(/^Hallie H\. terminó su parte de "Mow"\. Siguiente: toque Confirm work antes del vie 6 nov/);
+    expect(noticeInSpanish(`Hallie H. finished their part of "Mow". The crew's pay stays on hold until our team decides the dispute.`)).toMatch(/^Hallie H\. terminó su parte de "Mow"\. El pago del equipo queda retenido/);
     expect(noticeInSpanish(`Your part of "Mow" was approved on its own after 24 hours. You'll be paid on Fri, Nov 6.`)).toBe('Su parte de "Mow" se aprobó sola después de 24 horas. Se le paga el vie 6 nov.');
     expect(noticeInSpanish(`Hallie H.'s part of "Mow" was approved on its own after 24 hours. They're paid on Fri, Nov 6.`)).toBe('La parte de Hallie H. en "Mow" se aprobó sola después de 24 horas. Se le paga el vie 6 nov.');
   });

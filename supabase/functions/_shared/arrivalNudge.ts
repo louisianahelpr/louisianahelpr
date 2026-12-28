@@ -2,12 +2,15 @@
  * Which arrival-confirm nudge a job is due for (VN-33, owner 2026-09-14:
  * "Nudge, then escalate").
  *
- *   first     — as soon as the Helpr's GPS arrival is verified
+ *   first     — FIRST_AFTER_HOURS after a check-in the phone could not prove. The check-in's own notice
+ *               (notify_poster_on_status_change) asks the same thing at once, so a nudge in the same ten
+ *               minutes was the same ask twice (JWO-24, 2026-12-28)
  *   second    — SECOND_AFTER_HOURS after that, if the poster still hasn't confirmed
  *   escalate  — ESCALATE_AFTER_HOURS after that: admin confirms or disputes
  *
  * Pure: no Deno or Supabase imports, so the vitest suite pins the schedule.
  */
+const FIRST_AFTER_HOURS = 0.5;
 export const SECOND_AFTER_HOURS = 2;
 const ESCALATE_AFTER_HOURS = 24;
 /**
@@ -33,7 +36,7 @@ export function arrivalNudgeStage(
 ): NudgeStage {
   const hours = (now.getTime() - new Date(verifiedAt).getTime()) / 3_600_000;
   if (!Number.isFinite(hours) || hours < 0) return null;
-  if (!ledger?.first_sent_at) return "first";
+  if (!ledger?.first_sent_at) return hours >= FIRST_AFTER_HOURS ? "first" : null;
   if (ledger.escalated_at) return null;
   // Never escalate straight after the first nudge. An arrival that was already
   // old when the nudges shipped (or when a run was missed) still gives the

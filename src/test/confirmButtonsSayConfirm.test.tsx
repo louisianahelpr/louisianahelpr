@@ -5,7 +5,7 @@
  * reader and every getByRole still hear what is being confirmed. Dialog titles and the crew's "Confirm work" keep theirs.
  *
  * @mutate src/components/ui/pairLabel.ts |   return CONFIRM_FULL.test(label) ? "Confirm" : label; |   return label;
- * @mutate src/pages/jobs/jobPage/JobPageActionRow.tsx |   const shown = pair ? pairLabel(a.label) : buttonLabel(a.label); |   const shown = pair ? pairLabel(a.label) : a.label;
+ * @mutate src/pages/jobs/jobPage/JobPageActionRow.tsx |   const shown = pair ? pairLabel(faceWords(pairLabel(a.label))) : faceWords(buttonLabel(a.label)); |   const shown = pair ? pairLabel(a.label) : a.label;
  * @mutate src/components/job-card/JobActionRow.tsx |   const shown = buttonLabel(label); |   const shown = label;
  * @mutate src/components/job-card/jobStepMenu.tsx |     const shown = pair ? pairLabel(p.label) : buttonLabel(full); |     const shown = pair ? pairLabel(p.label) : full;
  * @mutate src/components/ui/pairLabel.ts | const CONFIRM_FULL = /^Confirm (they've arrived\|it's still on\|you'll be at the job\|I'll be there\|new day)$/; | const CONFIRM_FULL = /^Confirm (they've arrived\|it's still on\|you'll be at the job)$/;

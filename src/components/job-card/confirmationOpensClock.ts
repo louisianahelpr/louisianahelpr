@@ -2,6 +2,7 @@ import { confirmDeadlineMs, confirmOpensMs } from "@/lib/jobDate";
 import { JOB_TIMEZONE } from "../../../supabase/functions/_shared/cancellationFee";
 import type { CountdownClock } from "./CountdownRows";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { getLang } from "@/lib/i18n/language";
 import { confirmByWhen } from "@/components/jobConfirmationWords";
 
 /** Beyond this the words name the date too ("Thu, Nov 12"): a bare weekday 8 days out reads as this week's. */
@@ -16,10 +17,13 @@ const WEEKDAY_ONLY_MS = 6 * 86_400_000;
 export function confirmOpensWords(opensMs: number, now: Date = new Date()): string {
   const at = new Date(opensMs);
   const far = opensMs - now.getTime() > WEEKDAY_ONLY_MS;
-  const day = at.toLocaleDateString("en-US", { timeZone: JOB_TIMEZONE, weekday: "short", ...(far ? { month: "short", day: "numeric" } : {}) });
+  const locale = getLang() === "es" ? "es-US" : "en-US"; // JWO-20
+  const day = at.toLocaleDateString(locale, { timeZone: JOB_TIMEZONE, weekday: "short", ...(far ? { month: "short", day: "numeric" } : {}) });
   const time = at.toLocaleTimeString("en-US", { timeZone: JOB_TIMEZONE, hour: "numeric", minute: "2-digit" });
   // FTU-0554: "12:00 AM" reads as noon or the end of the day to many people; the window opens at midnight.
-  return time === "12:00 AM" ? `Confirm opens at the start of ${day}.` : `Confirm opens ${day} at ${time}.`;
+  const words = time === "12:00 AM" ? `Confirm opens at the start of ${day}.` : `Confirm opens ${day} at ${time}.`;
+  const key = words.includes(time) ? "jw.confirmOpensAt" : "jw.confirmOpensStart";
+  return wordInLang(key, words, { day, time });
 }
 
 /**

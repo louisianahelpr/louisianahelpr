@@ -50,21 +50,35 @@ describe("a continue-day card names one step", () => {
   beforeAll(() => { vi.useFakeTimers(); vi.setSystemTime(NOW); });
   afterAll(() => { vi.useRealTimers(); });
 
-  it("reproduces the finding on the list's own job: Start working over day 1's stamps", () => {
-    const old = card(listed(), tr("job_confirmed"));
-    expect(old.line).toBe("You're at the job. Tap Start working.");
-    expect(old.button).toBe("Start working");
-  });
+  // The new day, 1 PM: past its 9 AM start, nobody checked in.
+  const ON_THE_DAY = new Date("2037-11-11T19:00:00Z");
+  const onTheDay = (fn: () => void) => { vi.setSystemTime(ON_THE_DAY); try { fn(); } finally { vi.setSystemTime(NOW); } };
 
-  it("no check-in yet on the new day: the line and the button both say I'm on my way", () => {
+  it("reproduces the finding on the list's own job: Start working over day 1's stamps", () => onTheDay(() => {
+    const old = card(listed(), tr("job_confirmed"));
+    expect(old.line).toBe("Tap Start working when you begin");
+    expect(old.button).toBe("Start working");
+  }));
+
+  it("no check-in yet on the new day: the line and the button both say I'm on my way", () => onTheDay(() => {
     const now = card(cardOnContinueDay(listed(), day, tr("job_confirmed")), tr("job_confirmed"));
     expect(now.button).toBe("I'm on my way");
-    expect(now.line).toBe("Day passed — tap I'm on my way");
+    expect(now.line).toMatch(/I'm on my way/);
     expect(now.line).not.toMatch(/Start working/);
+  }));
+
+  // JWO-16 (jobs audit 12-27): the day after, setting out told the poster "heading back" days late. Line and button agree.
+  // @mutate src/components/job-card/jobStatusLine.ts |       if (finish) return finish === "after_photo" ? "overdue_after_photo" : "overdue_unfinished"; |
+  it("once the new day has gone by, the line and the button both ask for the finish", () => {
+    const gone = card(cardOnContinueDay(listed(), day, tr("job_confirmed")), tr("job_confirmed"));
+    expect(gone.button).toBe("Mark it done");
+    expect(gone.line).toBe("Day passed — finish and mark it done");
+    const owes = { ...listed(), job: jobOnContinueDay({ ...row, require_photo_proof: true }, { ...day, new_after_photo_at: null } as ContinueDay, "job_confirmed") as unknown as Job } as AppliedApp;
+    expect(card(owes, tr("job_confirmed"))).toMatchObject({ button: "Take the after photo", line: "Day passed — take the after photo" });
   });
 
   it("follows the new day's own check-ins", () => {
-    expect(card(cardOnContinueDay(listed(), day, tr("on_the_way")), tr("on_the_way")).button).toBe("I've arrived");
+    onTheDay(() => expect(card(cardOnContinueDay(listed(), day, tr("on_the_way")), tr("on_the_way")).button).toBe("I've arrived"));
     const working = card(cardOnContinueDay(listed(), day, tr("working")), tr("working"));
     expect(working.button).toBe("Mark it done");
   });

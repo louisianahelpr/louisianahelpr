@@ -17,6 +17,8 @@ import { notifyJobParty } from "@/lib/notifications";
 import { formatDistanceToNow } from "date-fns";
 import { PhotoProofGroup } from "@/components/PhotoProof";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
+import { CrewReportSides } from "@/components/job-card/CrewReportSides";
+import { disputeReasonShown } from "@/components/job-card/crewSidesData";
 import { HelperPhotoAsk } from "./steps/HelperPhotoAsk";
 import { HelperTrackerPanel } from "./HelperTrackerPanel";
 import type { TrackingData } from "@/components/JobTracking";
@@ -66,8 +68,12 @@ export function DisputedSection({
   // production case that proved otherwise and what each branch now says; the
   // rules live there rather than inline so helperDisputeCopy.test.ts can walk
   // the whole state space without a render.
-  const { awaitingAdmin, headline, reasonLabel, consequenceText, canRespond, canWithdraw } =
+  const { awaitingAdmin, headline, reasonLabel, consequenceText, canRespond: canRespondHere, canWithdraw } =
     helperDisputeCopy(job, app.helper_id);
+  // JWO-23: a crew has no one Helpr, so jobs.dispute_helper_response is nobody's to write. Each member's side is their own
+  // row (CrewReportSides below), with its box on the card, so the one-Helpr form and its button are not drawn.
+  const crewSide = !!job.is_group_job && canRespondHere;
+  const canRespond = canRespondHere && !crewSide;
   const hasAllProof =
     (job.proof_before_urls?.length ?? 0) > 0 && (job.proof_after_urls?.length ?? 0) > 0;
   const [withdrawConfirmOpen, setWithdrawConfirmOpen] = useState(false);
@@ -168,7 +174,7 @@ export function DisputedSection({
           >
             {/* "Reason:" alone read as an accusation against the reader even
                 when the reader wrote it. */}
-            {reasonLabel}{job.dispute_reason}
+            {reasonLabel}{disputeReasonShown(job.dispute_reason)}
           </p>
         )}
         {job.disputed_at && (
@@ -238,6 +244,7 @@ export function DisputedSection({
 
   const body = (
     <>
+      {crewSide && <div data-job-step-form=""><CrewReportSides jobId={app.job_id} isPoster={false} open /></div>}
       {/* Helper's response */}
       {hasResponded && (
         <section aria-labelledby={`dispute-response-${app.job_id}`} className="p-2 rounded-ds-sm bg-primary/5 border border-primary/20">

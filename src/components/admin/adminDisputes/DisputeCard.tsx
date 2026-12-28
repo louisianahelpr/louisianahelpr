@@ -16,6 +16,7 @@ import { useProofPhotoUrls, PENDING_PHOTO_SRC } from "@/hooks/useProofPhotoUrls"
 import { ADMIN_DELETED_ACCOUNT_LABEL } from "@/lib/deletedPerson";
 import { EarlierDisputes } from "./EarlierDisputes";
 import { DisputeAppRecord, DisputeSides } from "./DisputeAppRecord";
+import { CrewDecision } from "./CrewDecision";
 import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 import { useViewerIsJobParty } from "../useViewerIsJobParty";
@@ -86,6 +87,8 @@ interface DisputeCardProps {
    * no-show or backout report). Optional: the card renders without it.
    */
   openHelprFault?: (job: DisputedJob) => void;
+  /** JWO-23: a crew was decided (CrewDecision): read the list again. */
+  onCrewDecided?: () => void;
 }
 
 // Renders one card. Shared between Open and Decided so the visual
@@ -114,6 +117,7 @@ export const DisputeCard = ({
   closeAsTest,
   retrying,
   openHelprFault,
+  onCrewDecided,
 }: DisputeCardProps) => {
   const record = disputeRecords[job.id];
   // The record's evidence when it has any, else the legacy job array — the same
@@ -133,6 +137,9 @@ export const DisputeCard = ({
   // a poster's escrow sat unmoved with no id, no reason and no retry anywhere
   // on the screen.
   const unsettled = isUnsettled(record);
+  const crewJob = job.is_group_job === true;
+  // A crew decision is settled by the payout run, about 24 hours later: nothing here can hurry it.
+  const waitsOnPayoutRun = unsettled && record?.execution_status === "crew_fanout";
   // No PaymentIntent and no session to find one through: the split can never
   // settle this (it refuses "no payment intent on file"), so the retry alone
   // was a dead end (Q235). The server also refuses a gift-funded job.
@@ -172,7 +179,7 @@ export const DisputeCard = ({
                 it that is still costing someone money. */}
             {unsettled && (
               <span className="inline-flex items-center gap-1 text-ds-10 px-2 py-0.5 rounded-full bg-destructive/15 text-destructive-ink font-semibold uppercase tracking-wide">
-                <AlertTriangle className="w-3 h-3" /> Unsettled
+                <AlertTriangle className="w-3 h-3" /> {waitsOnPayoutRun ? "Paying out" : "Unsettled"}
               </span>
             )}
             {/* Derived from the Priority Support perk, not `=== "elite"`: Plus
@@ -301,7 +308,7 @@ export const DisputeCard = ({
                 {record.execution_transfer_id ? ` · transfer ${record.execution_transfer_id}` : ""}
                 {record.execution_refund_id ? ` · refund ${record.execution_refund_id}` : ""}
               </p>
-              <Button
+              {!waitsOnPayoutRun && <Button
                 size="sm"
                 variant="outline"
                 className="w-full sm:w-auto"
@@ -310,7 +317,7 @@ export const DisputeCard = ({
               >
                 <RefreshCw className={`w-4 h-4 mr-1 ${retrying === job.id ? "animate-spin" : ""}`} />
                 {retrying === job.id ? "Settling…" : "Retry settlement"}
-              </Button>
+              </Button>}
               {noPaymentOnFile && (
                 <div className="space-y-1.5 border-t border-destructive/20 pt-2">
                   <Label htmlFor={`close-note-${job.id}`} className="text-ds-11">
@@ -412,16 +419,19 @@ export const DisputeCard = ({
           <Button size="sm" className="w-full sm:w-auto" onClick={() => openDecisionPanel(job)}>
             <Scale className="w-4 h-4 mr-1" /> Decide Outcome…
           </Button>
-          <Button size="sm" variant="outline" className="w-full sm:w-auto" onClick={() => setConfirm({ job, action: "release" })} disabled={resolving === job.id}>
-            <CheckCircle2 className="w-4 h-4 mr-1" /> Quick: Release to Helpr
-          </Button>
+          {/* The release pays one Helpr and refuses a crew: never a button the server can only refuse (JWO-23). */}
+          {!crewJob && (
+            <Button size="sm" variant="outline" className="w-full sm:w-auto" onClick={() => setConfirm({ job, action: "release" })} disabled={resolving === job.id}>
+              <CheckCircle2 className="w-4 h-4 mr-1" /> Quick: Release to Helpr
+            </Button>
+          )}
           {/* JOB-474: never a button the server can only refuse (hidden while unsure, too). */}
           {guaranteeKnown && !fromGuarantee && (
             <Button size="sm" variant="outline" className="w-full sm:w-auto text-destructive-ink" onClick={() => setConfirm({ job, action: "refund" })} disabled={resolving === job.id}>
               <XCircle className="w-4 h-4 mr-1" /> Quick: Refund Poster
             </Button>
           )}
-          {openHelprFault && (
+          {openHelprFault && !crewJob && (
             <Button size="sm" variant="outline" className="w-full sm:w-auto text-destructive-ink" onClick={() => openHelprFault(job)} disabled={resolving === job.id}>
               <XCircle className="w-4 h-4 mr-1" /> Helpr at fault…
             </Button>
@@ -429,7 +439,12 @@ export const DisputeCard = ({
         </div>
       )}
 
-      {filter === "open" && isActivePanel && (
+      {/* JWO-23: a crew is decided member by member; the split below pays one Helpr. */}
+      {filter === "open" && isActivePanel && crewJob && (
+        <CrewDecision job={job} disputeId={record?.id ?? null} onCancel={() => setActivePanelJobId(null)}
+          onDecided={() => { setActivePanelJobId(null); onCrewDecided?.(); }} />
+      )}
+      {filter === "open" && isActivePanel && !crewJob && (
         <div className="pt-2 border-t border-border space-y-3">
           <div className="space-y-1.5">
             <Label className="text-ds-11 font-medium">Decision note (recorded for both parties)</Label>

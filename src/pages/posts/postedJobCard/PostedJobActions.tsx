@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { trackJobCompleted } from "@/lib/jobCompletedEvent";
 import { confirmConsequential } from "@/lib/toastPolicy";
 import { t } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enJobPoster";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
@@ -288,7 +289,7 @@ export function PostedJobActions({
           return;
         }
         hapticSuccess();
-        confirmConsequential(t("jp.disputeClosedWaitsForDone"));
+        confirmConsequential(job.is_group_job ? wordInLang("jw.crewTakenBack", "Report taken back. Your crew carries on.") : t("jp.disputeClosedWaitsForDone"));
         onActionComplete();
         return;
       }

@@ -312,6 +312,24 @@ describe("fix queue 12-03 Q1-11", () => {
     }
   });
 
+  // JWO-31 (jobs audit 12-27): opened from the job page, the sheet took the accused Helpr's photos and had no way to
+  // their words, which are written on their card.
+  // @mutate src/components/DisputeTimelineDialog.tsx |             {side === "helpr" && evidenceChannel === "party" && !jobDispute.helprSaid && ( |             {false && (
+  it("JWO-31 the Helpr a dispute was filed on is led to their card to add their side; the Helpr who filed is not", async () => {
+    mocks.dispute = {
+      id: "d1", job_id: "j", opener_id: "p", reason: "Missed the back gate", evidence_urls: [], status: "open",
+      created_at: "2026-12-02T10:00:00Z", decided_at: null, decided_by: null, decision_text: null, payout_split: null,
+      execution_status: null, execution_helper_cents: null, execution_refund_cents: null, execution_error: null, poster_answer: null,
+    };
+    wrap(<DisputeTimelineDialog jobId="j" jobTitle="Mow a front lawn" userId="h" open onClose={vi.fn()} onUpdated={vi.fn()} />);
+    expect((await screen.findByRole("link", { name: "Add your side" })).getAttribute("href")).toBe("/jobs?tab=working&job=j&open=1");
+    cleanup();
+    mocks.dispute = { ...mocks.dispute, opener_id: "h" };
+    wrap(<DisputeTimelineDialog jobId="j" jobTitle="Mow a front lawn" userId="h" open onClose={vi.fn()} onUpdated={vi.fn()} />);
+    await screen.findByText("Add photos");
+    expect(screen.queryByRole("link", { name: "Add your side" })).toBeNull();
+  });
+
   it("JOB-456 the side that did not file uploads photos through rpc_add_dispute_evidence", async () => {
     mocks.dispute = {
       id: "d1", job_id: "j", opener_id: "h", reason: "Didn't pay for the extra hour", evidence_urls: [], status: "open",

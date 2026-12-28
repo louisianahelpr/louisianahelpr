@@ -4,6 +4,9 @@
 contract: both job cards (My Posts and My Jobs), every status line, every button and every
 server check are built from it, and one end-to-end test walks it step by step.
 
+How each stage works for a crew, a repeating visit, a same-day hire, an any-time job or an agreed extra day:
+[JOB-STAGES.md](JOB-STAGES.md).
+
 ## Rules that apply at every step
 
 - **Card layout, expanded, top to bottom:** title and details → description (notes, photos)

@@ -33,6 +33,21 @@ export const ADMIN_RPC_ERROR_COPY = {
   admin_alert_handled: {
     admin_only: "Only admins can clear an app problem.",
   },
+  // CrewDecision (Disputes): each Helpr's share, paid or sent back (JWO-23, 20261228154153).
+  rpc_decide_crew_dispute: {
+    crew_decision_member_left_out: "Choose Pay or Refund for every Helpr on this crew. Nothing was decided.",
+    crew_dispute_all_refunded: "Every share goes back, so this is a full refund. Use Quick: Refund Poster.",
+    crew_dispute_unknown_member: "This crew changed while you were deciding. Check it again.",
+    crew_dispute_no_members: "Nobody is on this crew. Use Quick: Refund Poster.",
+    crew_dispute_member_already_paid: "The poster already confirmed one of these parts, so that share can't be sent back. Check the crew again.",
+    crew_dispute_money_moved: "Money already moved on this job, so it has to be settled by hand. Nothing was decided.",
+    crew_dispute_escrow_not_held: "This job's payment is no longer held, so there is nothing to decide.",
+    crew_share_not_frozen: "One Helpr has no share on file. Use Quick: Refund Poster, or settle it by hand.",
+    dispute_settlement_in_progress: "This job's payment is being settled right now. Refresh in a few minutes.",
+    dispute_job_not_disputed: "This dispute is no longer open. Refresh the list.",
+    admin_is_party: "You are on this job, so another admin has to decide it.",
+    not_a_crew_job: "This job has one Helpr. Decide it with the split.",
+  },
   // UserAuditLog (admin).
   admin_reverse_violation: {
     not_authorized: "You don't have permission to reverse this.",

@@ -504,7 +504,7 @@ function useJobTrackingModel({
     doneFloorActive,
     embedded,
     // JOB-256: the mode the en-route watch actually got, read by the view's sharing note, and its retry.
-    enRouteMode,
+    enRouteMode, finishLapsedDay: "continue_day_finish" in stepDay,
     retryEnRoute,
     seen,
     helperConfirmedAt,

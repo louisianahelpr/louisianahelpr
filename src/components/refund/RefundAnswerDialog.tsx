@@ -58,7 +58,8 @@ export function RefundAnswerDialog({
   const sendingRef = useRef(false);
 
   const first = firstNameOf(posterName);
-  const takeHome = refundTakeHomeDollars(job, request, feeFallbackPercent);
+  // JWO-11 (12-28): cents, so Money prints both decimals ("$71.30"); the raw number read "$71.3".
+  const takeHomeCents = Math.round(refundTakeHomeDollars(job, request, feeFallbackPercent) * 100);
   // Owner 2026-10-21: an agreed part also returns the same share of the rush fee.
   const rushBack = refundRushBackCents(job, request);
   const finishOffered = canOfferToFinish(job);
@@ -75,8 +76,8 @@ export function RefundAnswerDialog({
       sub: request.refund_scope === "all"
         ? "All of it goes back. You're paid nothing for this job."
         : rushBack > 0
-          ? <>That is <Money cents={request.amount_cents} /> of the price and <Money cents={rushBack} /> of the rush fee. You take home the rest: <Money>${takeHome}</Money></>
-          : <>You take home the rest: <Money>${takeHome}</Money></>,
+          ? <>That is <Money cents={request.amount_cents} /> of the price and <Money cents={rushBack} /> of the rush fee. You take home the rest: <Money cents={takeHomeCents} /></>
+          : <>You take home the rest: <Money cents={takeHomeCents} /></>,
     },
     ...(finishOffered
       ? [{ value: "finish", label: "Come back and finish", sub: "Offer a time instead of a refund" }]

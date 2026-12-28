@@ -553,6 +553,7 @@ const AdminDisputes = () => {
               retrySettlement={retrySettlement}
               {...escapes} retrying={retrying}
               openHelprFault={setFaultJob}
+              onCrewDecided={() => void loadDisputes()}
             />
           ))
         )}

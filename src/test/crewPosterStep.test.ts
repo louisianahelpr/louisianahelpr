@@ -38,8 +38,21 @@ describe("A3-32: the crew's next step, from the roster", () => {
     expect(crewPosterStep([m(YUSEF), m(MARCUS, { helper_confirmed_at: null })], names, job, BEFORE)).toEqual({
       who: "them", text: "Waiting on Marcus to confirm their spot", by: "by Thu 9:00 AM",
     });
-    // Past the start that wait is over: the tracker keeps its own words.
-    expect(crewPosterStep([m(YUSEF), m(MARCUS, { helper_confirmed_at: null })], names, job, AFTER)).toBeNull();
+    // Past the start that wait is over; once someone has left, the tracker keeps its own words.
+    expect(crewPosterStep([m(YUSEF, { helper_on_the_way_at: "t" }), m(MARCUS, { helper_confirmed_at: null })], names, job, AFTER)).toBeNull();
+  });
+
+  // JWO-10 (jobs audit 12-27): the start passed, nobody had left, and the bar ticked On the way and Arrived.
+  // @mutate src/components/tracker/crewPosterStep.ts |   if (!setOut && job.start_time && start && now >= start.getTime()) { |   if (false) {
+  it("JWO-10: the start passed and nobody has left: message them, then report from 30 minutes", () => {
+    const crew = [m(YUSEF), m(MARCUS)];
+    expect(crewPosterStep(crew, names, job, Date.parse("2037-10-22T14:10:00Z"))).toEqual({
+      who: "you", text: "Message your crew. Nobody has said they're on the way", by: "you can report a no-show from Thu 9:30 AM",
+    });
+    expect(crewPosterStep(crew, names, job, AFTER)).toEqual({
+      who: "you", text: "Message your crew, or report who didn't come", by: "nobody has said they're on the way",
+    });
+    expect(crewPosterStep(crew, names, { ...job, start_time: null }, AFTER)).toBeNull();
   });
 
   it("under way: a member waiting on the poster's arrival confirm comes first, then a member's work", () => {
@@ -48,7 +61,7 @@ describe("A3-32: the crew's next step, from the roster", () => {
     expect(crewPosterStep([done, arrived], names, job, AFTER)).toEqual({ who: "you", text: "Confirm Yusef arrived" });
     expect(crewPosterStep([done, m(YUSEF)], names, job, AFTER)).toEqual({ who: "you", text: "Confirm Marcus's work" });
     // Work confirmed: nothing of the poster's left on that member.
-    expect(crewPosterStep([{ ...done, poster_confirmed_completion_at: "t" }, m(YUSEF)], names, job, AFTER)).toBeNull();
+    expect(crewPosterStep([{ ...done, poster_confirmed_completion_at: "t" }, m(YUSEF, { helper_on_the_way_at: "t" })], names, job, AFTER)).toBeNull();
   });
 
   it("only hired members count, and an empty roster says nothing", () => {

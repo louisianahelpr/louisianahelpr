@@ -13,6 +13,7 @@
  * @mutate supabase/migrations/20261228165901_homes_emergency_email_goes_first.sql | WHEN v_title IN ('Pay soon to keep your item', | WHEN v_title IN (
  * @mutate supabase/migrations/20261228165901_homes_emergency_email_goes_first.sql |                        '2 hours left to check out', '2 hours left to choose a pickup', |                        '2 hours left to check out',
  * @mutate supabase/migrations/20261228165901_homes_emergency_email_goes_first.sql |  OR v_title LIKE '% has arrived' |
+ * @mutate supabase/migrations/20261228172854_email_ends_for_crew_notices.sql |  OR v_title LIKE '%Is % at the door?' |
  * @mutate src/test/helpers/emailTitles.ts |   for (const [t, by] of sqlTitles(root)) if (!out.has(t)) out.set(t, [...by][0]); |
  */
 import { describe, expect, it } from "vitest";
@@ -77,6 +78,7 @@ describe("a notice email knows when it stops helping", () => {
     ["Reserved for you: check out in 24 hours", "24 hours"], ["It's yours: pick a pickup time", "24 hours"],
     ["Still on for tomorrow?", "start"], ["Ann S. confirmed the job", "start"], ["Mow the lawn: Ann S. is on the way", "3 hours"],
     ["Your Helpr can't get to you", "24 hours"], ["Your item is on its way", "12 hours"], ["The seller says you didn't come", "24 hours"],
+    ["Is Ann S. at the door?", "3 hours"], ["Your crew comes today", "start"], ["Ann S. finished their part", "24 hours"], ["Back on your job today", "12 hours"],
     ["The shop says you didn't come", "24 hours"], ["No pickup time was open", null],
     ["Payment received", null], ["Your payout was sent", null], ["Job cancelled", null],
     ["Last day for your listing", "12 hours"], ["The tenant can't do that time", "24 hours"], ["Your listing ends soon", null],

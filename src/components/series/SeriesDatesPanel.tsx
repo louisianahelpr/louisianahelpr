@@ -158,6 +158,10 @@ export function SeriesDatesPanel({
       ? "A date opened up: pick it up"
       // A3-43: short enough for 375 ("6 op…" was cut off), and the viewer's own booked visit counts as theirs.
       : `${mine.length} yours${takeable.length ? ` · ${takeable.length} open` : ""}`;
+  // JWO-20: the same line in the reader's language.
+  const heading = `${wordInLang("jw.series.visitDates", "Visit dates")} · ${wordInLang(
+    isPoster ? "jw.series.haveHelpr" : pickUpCount > 0 ? "jw.series.pickUp" : takeable.length ? "jw.series.yoursOpen" : "jw.series.yours",
+    summary, { held: allHeld, all: allDates, mine: mine.length, open: takeable.length })}`;
 
   // A3-44 (audit 11-01): on the job page, the open dates are a next step for both sides.
   const step: NextStepValue | null = mustPick
@@ -165,8 +169,8 @@ export function SeriesDatesPanel({
     : !nextStep
     ? null
     : isPoster
-      ? (allOpen > 0 ? { who: "you", text: "Find a Helpr for the open visits", by: `${allOpen} still need${allOpen === 1 ? "s" : ""} a Helpr` } : null)
-      : (takeable.length > 0 ? { who: "you", text: "Pick the dates you'll take", by: `${takeable.length} open` } : null);
+      ? (allOpen > 0 ? { who: "you", text: wordInLang("jw.series.findHelpr", "Find a Helpr for the open visits"), by: wordInLang(allOpen === 1 ? "jw.series.needOne" : "jw.series.needMany", `${allOpen} still need${allOpen === 1 ? "s" : ""} a Helpr`, { n: allOpen }) } : null)
+      : (takeable.length > 0 ? { who: "you", text: wordInLang("jw.seriesPickStep", "Pick the dates you'll take"), by: wordInLang("jw.seriesOpenCount", `${takeable.length} open`, { n: takeable.length }) } : null);
 
   // Board 118 (restyle only, owner 2026-10-21): each visit is a row, the day in bold and its real state
   // under it, in sentence case. Only the states the series read has (no "Done · paid", no Skip/Pause).
@@ -215,7 +219,7 @@ export function SeriesDatesPanel({
         {mustPick ? (
           <span className="truncate flex-1 min-w-0" title={pickLine}>{pickLine}</span>
         ) : (
-          <span className="truncate flex-1 min-w-0" title={`Visit dates · ${summary}`}>Visit dates · {summary}</span>
+          <span className="truncate flex-1 min-w-0" title={heading}>{heading}</span>
         )}
         <ChevronDown className={`w-3.5 h-3.5 shrink-0 transition-transform ${open ? "rotate-180" : ""}`} aria-hidden />
       </ListRow>

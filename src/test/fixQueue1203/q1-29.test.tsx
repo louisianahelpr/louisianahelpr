@@ -199,7 +199,9 @@ describe("fix queue 12-03 Q1-29: crew jobs", () => {
     expect(showCrewReport("finish", {}, live)).toBe(true);
     expect(showCrewReport("done", {}, live)).toBe(true);
     expect(showCrewReport("done", { poster_confirmed_completion_at: "t" }, live)).toBe(false);
-    expect(showCrewReport("finish", {}, { ...live, disputed_at: "t" })).toBe(false);
+    // JWO-23: an open report hides it; one taken back (disputed_at stays) does not.
+    expect(showCrewReport("finish", {}, { ...live, status: "disputed" })).toBe(false);
+    expect(showCrewReport("finish", {}, { ...live, disputed_at: "t" } as unknown as typeof live)).toBe(true);
     expect(showCrewReport("finish", {}, { ...live, status: "completed" })).toBe(false);
     expect(showCrewReport("finish", {}, { ...live, poster_completed_at: "t" })).toBe(false);
     const card = src("src/pages/jobs/appliedJobCard/CrewMemberSection.tsx");

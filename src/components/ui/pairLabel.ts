@@ -44,6 +44,13 @@ const SHORT: ReadonlyArray<[RegExp, string]> = [
   // above the row says it is optional and who gets it).
   [/^Tip \(optional\)$/, "Tip"],
   [/^Propina \(opcional\)$/, "Propina"],
+  // JWO-20: the Helpr's step buttons in Spanish (faceWords.ts), where the short English form has no shorter word.
+  [/^Marcarlo como hecho$/, "Hecho"],
+  [/^Marcar mi parte hecha$/, "Hecho"],
+  [/^Aceptar mi lugar$/, "Aceptar"],
+  [/^Agregar sus fotos$/, "Sus fotos"],
+  [/^Cambiar el día$/, "Cambiar día"],
+  [/^Voy en camino$/, "En camino"],
 ];
 
 /** The label a button wears in a side-by-side pair: the short form, or the label itself when it is short already. */

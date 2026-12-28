@@ -110,7 +110,7 @@ export const EXPORT_SECTIONS = [
   "str_calendar_connections", "thread_archives", "thread_mutes", "thread_pins", "nps_responses",
   "analytics_events", "payout_holds",
   "application_rate_log", "profile_search_rate_log", "job_pets", "job_access_notes",
-  "crew_dispute_member_outcomes", "job_schedule_change_requests", "job_detail_change_requests", "job_detail_change_answers",
+  "crew_dispute_member_outcomes", "crew_dispute_sides", "job_schedule_change_requests", "job_detail_change_requests", "job_detail_change_answers",
   "series_date_offers", "series_visit_holds",
   "declutter_items", "declutter_item_private", "declutter_item_photos", "declutter_pickup_windows",
   // Remembered listing choices (20261030144112; exported by 20261030153635).

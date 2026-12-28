@@ -174,6 +174,8 @@ export function InProgressStep(ctx: PosterStepCtx) {
   // A crew job has no one `helper_id` (null): its words name the crew, never "your Helpr" or the deleted-account
   // label (audit 2026-10-28 A2-B7 / A2-C35). Guard: src/test/crewCopyNamesTheCrew.test.tsx.
   const crew = !!job.is_group_job;
+  const crewReportable = crew && job.status === "in_progress" && !showApprove && !job.poster_completed_at
+    && (ctx.crewRoster ?? []).some((m) => !!m.helper_arrived_at || !!m.helper_completed_at);
   const messageHelpr = () => navigate(job.helper_id ? `/messages?jobId=${job.id}&userId=${job.helper_id}` : "/messages");
   // Offered only where the server would take it (a one-time, single-Helpr
   // job under way, money held); the chip itself stands down while a request
@@ -314,6 +316,18 @@ export function InProgressStep(ctx: PosterStepCtx) {
               : wordInLang("jp.notRightAriaHelpr", "Something's not right: ask your Helpr to fix it before you approve")}
             tone="neutral"
             onClick={openRevisionSheet}
+          />
+        ) : null,
+        /* JWO-23: a crew under way, before the last member finishes: the same report, about the whole job. One member's
+           finished part has its own under their row (CrewProblem). */
+        crewReportable ? (
+          <JobActionChip
+            key="crew-problem"
+            icon={AlertTriangle}
+            label={wordInLang("jw.crewProblem", "Something's not right")}
+            ariaLabel={wordInLang("jw.crewProblemMenuAria", "Something's not right: report a problem with your crew's work")}
+            tone="neutral"
+            onClick={() => onDispute(job)}
           />
         ) : null,
         showRefund ? <RefundAskChip key="refund" jobId={job.id} onOpen={() => setRefundOpen(true)} /> : null,

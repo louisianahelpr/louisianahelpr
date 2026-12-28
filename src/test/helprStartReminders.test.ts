@@ -24,7 +24,7 @@
  * @mutate supabase/migrations/20261207230000_start_reminder_directions_in_more.sql | SELECT COALESCE((SELECT p.remind_starting_soon FROM | SELECT COALESCE((SELECT p.remind_head_out FROM
  * @mutate supabase/migrations/20261207230000_start_reminder_directions_in_more.sql | ((v_now >= t.starts_at - interval '135 minutes' | ((v_now >= t.starts_at - interval '120 minutes'
  * @mutate supabase/migrations/20261207230000_start_reminder_directions_in_more.sql | AND s2.kind = 'two_hours' AND NOT s2.merged)) | AND s2.kind = 'two_hours' AND false))
- * @mutate supabase/migrations/20261207230000_start_reminder_directions_in_more.sql | AND j.is_group_job IS NOT TRUE AND j.parent_job_id IS NULL | AND j.is_group_job IS NOT TRUE
+ * @mutate supabase/migrations/20261228154117_one_confirm_deadline.sql | d.due < d.starts_at AND NOT d.late AND d.is_group_job IS NOT TRUE AND d.parent_job_id IS NULL | d.due < d.starts_at AND NOT d.late AND d.is_group_job IS NOT TRUE
  * @mutate supabase/migrations/20261207230000_start_reminder_directions_in_more.sql | ON CONFLICT (job_id, user_id, kind) DO NOTHING; | ;
  * @mutate supabase/migrations/20261207230000_start_reminder_directions_in_more.sql | v_message := CASE WHEN rec.owes_dayof | v_message := CASE WHEN false
  * @mutate supabase/migrations/20261207230000_start_reminder_directions_in_more.sql | (CASE WHEN v_now >= t.starts_at - make_interval(mins => t.lead_minutes) | (CASE WHEN v_now >= t.starts_at - interval '30 minutes'
@@ -91,9 +91,10 @@ describe("start reminders for hired Helprs (Q2483)", () => {
     // Chicago wall clock for the start and for 8 AM.
     expect(sweep).toContain("((h.date_needed + h.start_time) AT TIME ZONE 'America/Chicago') AS starts_at");
     expect(sweep).toContain("v_local timestamp := (COALESCE(p_now, now()) AT TIME ZONE 'America/Chicago')");
-    // The current Helpr of an accepted solo job, every current member of an open or accepted crew job.
-    expect(sweep).toMatch(/FROM public\.jobs j WHERE j\.status = 'accepted' AND j\.helper_id IS NOT NULL/);
-    expect(sweep).toMatch(/JOIN public\.group_job_helpers g ON g\.job_id = j\.id AND g\.helper_id IS NOT NULL WHERE j\.is_group_job IS TRUE AND j\.status IN \('open', 'accepted'\)/);
+    // The Helpr who ACCEPTED a solo job, and every crew member who said yes and is not done, the crew under way or not
+    // (JWO-25, 20261228101502: an offer got "Head out now", and one member setting out silenced the rest).
+    expect(sweep).toMatch(/FROM public\.jobs j WHERE j\.status = 'accepted' AND j\.helper_id IS NOT NULL AND j\.helper_confirmed_at IS NOT NULL/);
+    expect(sweep).toMatch(/JOIN public\.group_job_helpers g ON g\.job_id = j\.id AND g\.helper_id IS NOT NULL WHERE j\.is_group_job IS TRUE AND g\.helper_confirmed_at IS NOT NULL AND g\.helper_completed_at IS NULL AND j\.status IN \('open', 'accepted', 'in_progress'\)/);
   });
 
   // Q2485: head-out rides on Starting soon (sent 30-35 minutes before) only when it falls then; an earlier head-out
@@ -123,8 +124,16 @@ describe("start reminders for hired Helprs (Q2483)", () => {
 
   it("skips the 2-hour reminder for exactly the Helprs the repost sweep is about to remove", () => {
     const owes = sweep.slice(sweep.indexOf("AS left_already,") + "AS left_already,".length, sweep.indexOf(") AS owes_dayof") + 1);
-    const owesPreds = preds(owes);
+    // JWO-03 (20261228101502): "will be reposted" is job_confirm_rule's answer, which the PGlite proof
+    // (jobDayNoticesOneRule) holds equal to the sweep over a grid of hires. Its own predicates are the sweep's:
+    const rulePred = "COALESCE((SELECT c.reposts FROM public.job_confirm_rule(j.id) c), false)";
+    expect(owes.replace(/\s+/g, " ")).toContain(rulePred);
+    const rule = body("job_confirm_rule_at"); // 20261228154117
+    expect(rule).toContain("d.due < d.starts_at AND NOT d.late AND d.is_group_job IS NOT TRUE AND d.parent_job_id IS NULL");
+    const owesPreds = [...preds(owes.replace(/\s+/g, " ").replace(` AND ${rulePred}`, "")),
+      "j.helper_confirmed_at IS NOT NULL", "j.is_group_job IS NOT TRUE", "j.parent_job_id IS NULL"];
     expect(owesPreds.length).toBeGreaterThan(3);
+    expect(sweep, "the solo branch asks for the accept").toContain("AND j.helper_confirmed_at IS NOT NULL AND j.date_needed IS NOT NULL");
 
     const repost = body("sweep_confirm_reminders_and_repost");
     const where = repost.slice(repost.indexOf("FROM public.jobs j WHERE ") + "FROM public.jobs j WHERE ".length, repost.indexOf(" FOR UPDATE OF j"));
@@ -139,8 +148,10 @@ describe("start reminders for hired Helprs (Q2483)", () => {
     // And it reposts no earlier than the 2-hour reminder opens: at 2 hours before the start, or FTU-1728's hour after
     // a hire when that is later (the combined sweep, train audit-highs 2026-12-15).
     // JOB-236 (owner Q1 A): a late hire (or a late move) is never reposted; they are asked to confirm every 30 minutes.
-    expect(repost).toContain("v_due := LEAST(r.starts_at, GREATEST(r.starts_at - interval '2 hours', COALESCE(r.accepted_at + interval '1 hour', r.starts_at - interval '2 hours')));");
-    expect(repost).toContain("IF now() >= v_due AND v_due < r.starts_at AND NOT v_late THEN");
+    // JWO-03 (20261228154117): the sweep asks the same rule this reminder does.
+    expect(rule).toContain("LEAST(q.starts_at, GREATEST(q.starts_at - interval '2 hours', q.settled_at + interval '1 hour')) AS due");
+    expect(repost).toContain("SELECT * INTO v_rule FROM public.job_confirm_rule(r.id);");
+    expect(repost).toContain("IF v_rule.reposts AND now() >= v_rule.due THEN");
   });
 
   it("claims each reminder once per job and Helpr before sending it", () => {
@@ -167,7 +178,7 @@ describe("start reminders for hired Helprs (Q2483)", () => {
     for (const t of [TWO, DAY, OUT]) expect(sweep).toContain(`v_title := '${t}';`);
     // The 8 AM one asks a Helpr who still owes the day-of confirm for it (lead 2026-10-30).
     // JOB-612 (12-03): with the deadline, and not when the repost is under 10 minutes away.
-    expect(sweep).toMatch(/v_message := CASE WHEN rec\.owes_dayof AND rec\.starts_at - interval '2 hours' > v_now \+ interval '10 minutes'\s+THEN format\('You have a job today at %s: "%s"\. Confirm you''ll be there by %s, or the job is reposted to other Helprs\.'/);
+    expect(sweep).toMatch(/v_message := CASE WHEN rec\.owes_dayof AND \(SELECT c\.due FROM public\.job_confirm_rule\(rec\.job_id\) c\) > v_now \+ interval '10 minutes'\s+THEN format\('You have a job today at %s: "%s"\. Confirm you''ll be there by %s, or the job is reposted to other Helprs\.'/);
     expect(sweep).toMatch(/VALUES \(rec\.user_id, 'job_update', v_title, v_message, '\/jobs\?job=' \|\| rec\.job_id::text, false, rec\.job_id\)/);
     // The newest registry insert that lists these three (a later one may add other kinds only, e.g. JOB-605's crew rows).
     const reg = migrations.filter((m) => /INSERT INTO public\.job_reminder_types/.test(m.sql) && m.sql.includes("('two_hours'")).slice(-1)[0].sql;

@@ -292,7 +292,7 @@ serve(async (req) => {
         // ONE literal: supabase-js types the row by parsing this string, and a
         // concatenation widens it to `string` (every column then fails to type).
         .select(
-          "id, title, customer_id, helper_id, response_deadline, dispute_status, status, dispute_helper_response, poster_confirmed_at, helper_dayof_confirmed_at, date_needed, start_time, accepted_at, parent_job_id, is_group_job, poster_confirmed_arrival_at, poster_confirmed_working_at, payment_status",
+          "id, title, customer_id, helper_id, response_deadline, dispute_status, status, dispute_helper_response, poster_confirmed_at, helper_dayof_confirmed_at, date_needed, start_time, accepted_at, helper_confirmed_at, parent_job_id, is_group_job, poster_confirmed_arrival_at, poster_confirmed_working_at, payment_status",
         )
         .eq("id", jobId)
         .maybeSingle();
@@ -419,6 +419,15 @@ serve(async (req) => {
           .maybeSingle();
         factReadError ??= e6;
         facts.trackingStatus = t?.status ?? null;
+      }
+      if (needs.includes("confirmDue")) {
+        // The database's confirm deadline (20261228154117): a moved time or an outage changes it, and the job row says
+        // neither. None: a moment past any start, which confirmDeadlineMs reads as "nothing is reposted".
+        const { data: rule, error: e8 } = await adminClient.rpc("job_confirm_rule", { p_job_id: job.id });
+        // Not deployed yet (PGRST202): the job row's own arithmetic stands.
+        if (e8 && e8.code !== "PGRST202") factReadError ??= e8;
+        const r = (rule as Array<{ due: string; has_due: boolean }> | null)?.[0];
+        if (r) facts.job = { ...facts.job, confirm_due_at: r.has_due ? r.due : "9999-12-31T00:00:00Z" };
       }
       if (needs.includes("crewSlot")) {
         // The target's crew slot, if any (UNIQUE (job_id, helper_id)): its answer-by for job_offer.

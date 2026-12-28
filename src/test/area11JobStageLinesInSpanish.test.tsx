@@ -37,7 +37,7 @@ describe("job stage lines speak Spanish (area 11 M12)", () => {
   afterEach(() => __resetLangForTests());
 
   it("the approve clock, before and after the window", () => {
-    expect(reviewTimeLeft(NOW + (2 * 60 + 5) * 60_000, NOW)).toBe("Le quedan 2h 5m para revisar el trabajo. Toque Aprobar, o abra Más opciones si algo no está bien. Después interviene el soporte de Helpr. Su dinero sigue retenido hasta que lo apruebe.");
+    expect(reviewTimeLeft(NOW + (2 * 60 + 5) * 60_000, NOW)).toBe("Le quedan 2h 5m para revisar el trabajo. Toque Aprobar, o toque los tres puntos de arriba si algo no está bien. Después interviene el soporte de Helpr. Su dinero sigue retenido hasta que lo apruebe.");
     expect(reviewTimeLeft(NOW - 1, NOW)).toBe(esJobLines["jl.approveLate"]);
   });
 

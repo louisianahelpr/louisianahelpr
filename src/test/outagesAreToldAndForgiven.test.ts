@@ -5,7 +5,7 @@
  *
  * @mutate supabase/migrations/20261228121439_the_database_restarted_tell_once.sql |   IF v_oldest < v_start THEN |   IF false THEN
  * @mutate supabase/migrations/20261228121439_the_database_restarted_tell_once.sql |                 AND e.context ->> 'started_at' = v_start::text) THEN |                 AND false) THEN
- * @mutate supabase/migrations/20261228121440_deadlines_wait_after_an_outage.sql |       IF v_due > v_outage.down_from AND v_due < v_outage.back_at + interval '1 hour' THEN |       IF false THEN
+ * @mutate supabase/migrations/20261228154117_one_confirm_deadline.sql | CASE WHEN s.due > o.down_from AND s.due < o.back_at + interval '1 hour' | CASE WHEN false
  * @mutate supabase/migrations/20261228121440_deadlines_wait_after_an_outage.sql |                             WHERE d.status = 'succeeded' ORDER BY | ORDER BY
  * @mutate supabase/migrations/20261228121440_deadlines_wait_after_an_outage.sql |   FROM (SELECT public.declutter_outage_grace() OFFSET 0) AS g(given); | ;
  * @mutate supabase/migrations/20261228121441_test_alerts_never_mute_a_real_one.sql |     AND NOT public.error_log_is_seed(e.tags)\n | \n
@@ -51,7 +51,10 @@ describe("an outage is told once and forgiven", () => {
   });
 
   it("the sweeps that take something away read the outage first", () => {
-    expect(body("sweep_confirm_reminders_and_repost")).toMatch(/IF v_due > v_outage\.down_from AND v_due < v_outage\.back_at \+ interval '1 hour' THEN/);
+    // 20261228154117: the sweep and every notice ask one rule, which gives the hour (oneConfirmDeadline.pglite.mjs).
+    expect(body("sweep_confirm_reminders_and_repost")).toContain("FROM public.job_confirm_rule(r.id)");
+    expect(body("job_confirm_rule")).toContain("public.job_confirm_rule_at(p_job_id, NULL)");
+    expect(body("job_confirm_rule_at")).toMatch(/CASE WHEN s\.due > o\.down_from AND s\.due < o\.back_at \+ interval '1 hour'\s+THEN LEAST\(s\.starts_at, o\.back_at \+ interval '1 hour'\) ELSE s\.due END AS due/);
     expect(cronCommand("declutter-deadlines")).toMatch(/to_jsonb\(public\.declutter_deadline_sweep\(\)\)\)\s+FROM \(SELECT public\.declutter_outage_grace\(\) OFFSET 0\)/);
     expect(body("declutter_outage_grace")).toContain("FROM public.recent_outage()");
     expect(body("recent_outage")).toMatch(/d\.status = 'succeeded'/);

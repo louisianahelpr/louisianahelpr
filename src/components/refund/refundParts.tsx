@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { formatJobDate } from "@/lib/dateUtils";
+import { getLang } from "@/lib/i18n/language";
 import { fetchHelprCanReceiveRefund, fetchLatestRefundRequest, refundDollars } from "@/lib/refundRequests";
 
 /**
@@ -77,7 +78,7 @@ export function RefundJobSummary({
 export function answerByLabel(iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return "";
-  return d.toLocaleString("en-US", {
+  return d.toLocaleString(getLang() === "es" ? "es-US" : "en-US", {
     weekday: "short",
     month: "short",
     day: "numeric",

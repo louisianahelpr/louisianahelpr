@@ -28,6 +28,7 @@ import { useAgeGate } from "@/hooks/useAgeGate";
 import "@/lib/i18n/enJobPoster";
 import { jobIsUnfundedDraft } from "@/components/job-card/activityFilters";
 import { useWithdrawOffer } from "./useWithdrawOffer";
+import { useThreadClosed } from "./useThreadClosed";
 import type { JobPageRow } from "./useJobPage";
 import type { PosterPageFlows } from "./usePosterPageFlows";
 import { hiringClosed } from "@/lib/offerDeadline";
@@ -100,12 +101,13 @@ export function usePosterPageActions({
   // Q2604 (JA-49): an offer out can be taken back without cancelling the job (useWithdrawOffer).
   const withdrawOffer = useWithdrawOffer(enabled ? job : null, helperFirst, onChanged);
   const boostLabel = useBoostLabel();
+  const threadClosed = useThreadClosed(enabled ? job : null); // JWO-18
   if (!enabled || !job) return { primary: null, row: () => null, panel: null, dialogs: null, edit: () => {}, notRight: null };
 
   const id = encodeURIComponent(job.id);
   const status = job.status ?? "";
   const message = job.helper_id && HAS_HELPR.has(status)
-    ? { label: helperFirst ? tr("jp.messageName", { name: helperFirst }) : tr("jp.messageHelpr"), go: () => job.helper_id ? navigate(`/messages?jobId=${id}&userId=${job.helper_id}`) : undefined }
+    ? { label: threadClosed ? tr("jp.seeChat") : helperFirst ? tr("jp.messageName", { name: helperFirst }) : tr("jp.messageHelpr"), go: () => job.helper_id ? navigate(`/messages?jobId=${id}&userId=${job.helper_id}`) : undefined }
     : null;
   // JA-6 (Jobs audit 11-01): not once the Helpr set off or arrived (the same rule as Cancel below).
   const canChange = !!job.date_needed && !job.helper_on_the_way_at && !job.helper_arrived_at
@@ -116,6 +118,10 @@ export function usePosterPageActions({
   // JOBS-3: an under-way crew whose every member was reported a no-show is cancelled for a full refund
   // (poster_cancel_job prices no share for an empty roster), so it gets Cancel too.
   const canCancel = !draft && ((CANCELLABLE.has(status) && !job.helper_on_the_way_at && !job.helper_arrived_at) || flows.crewNobodyLeft);
+  // JWO-15: Cancel vanished without a word once the Helpr set off. The menu keeps an entry that runs the card's own cancel
+  // check, which says why it can't be cancelled here and who to tell (cancelBlockedMessage). No rule or money changes.
+  const canCallOff = !draft && !canCancel && !job.is_group_job && !!job.helper_on_the_way_at && !job.helper_arrived_at
+    && !job.helper_completed_at && !job.has_active_dispute && (status === "accepted" || status === "in_progress");
   // The card's other steps (report a no-show, the dispute, a fix asked for, tip and review): "More options" opens it.
   const cardStepsAll = MORE_ON_CARD.has(status) || (posterWait?.startsWith("overdue_") ?? false);
   // An open job's details (a crew's change only through a request once a member is hired: the card's own rule).
@@ -168,6 +174,7 @@ export function usePosterPageActions({
     canCancel && { key: "cancel", label: t("jobPage.cancelJob"), go: flows.cancel, disabled: !flows.ready, danger: true,
       // JOBS-10: on a booked crew it was the bar's only button, big and red. With a Helpr booked, Cancel is in the "..." menu.
       inMenu: !!job.is_group_job && status === "accepted" },
+    canCallOff && { key: "call-off", label: tr("jp.callOff"), go: flows.cancel, disabled: !flows.ready, inMenu: true },
   ].filter(Boolean) as RowAction[];
   const row = (override: PagePrimary | null | undefined, moreExtras: RowAction[] = [], opts: { noCardSteps?: boolean; menuHost?: HTMLElement | null } = {}) => {
     // A continue day still ahead (Auditor 11, 11-01): nobody is at the job, so the card's on-site actions (SOS) are
@@ -175,7 +182,7 @@ export function usePosterPageActions({
     const cardSteps = cardStepsAll && !opts.noCardSteps;
     const cardCount = cardSteps ? flows.moreCount : 0;
     const step = override !== undefined ? override : primaryOrMessage === message ? null : primaryOrMessage;
-    const msg: RowAction | null = message ? { key: "message", label: message.label, go: message.go } : null;
+    const msg: RowAction | null = message ? { key: "message", label: message.label, go: message.go, inMenu: threadClosed } : null;
     // No step of the page's own, and the card has one (Review, Tip on a finished job): the card's leads.
     // Q2694: never while a refund request waits (the card's primary there is its own Approve): Message leads.
     // Nor while a case is open (Q2593): the card's primary there is its Approve, and the case decides that.
@@ -213,7 +220,7 @@ export function usePosterPageActions({
             helperDayofConfirmedAt={job.helper_dayof_confirmed_at ?? null}
             dateNeeded={job.date_needed}
             startTime={job.start_time}
-            acceptedAt={job.accepted_at ?? null}
+            hire={job}
             jobStatus={status}
             helperOnTheWayAt={job.helper_on_the_way_at ?? null}
             helperArrivedAt={job.helper_arrived_at ?? null}

@@ -25,12 +25,16 @@
  *      hours into its copy.
  *
  * @mutate supabase/functions/_shared/confirmDeadline.ts | export const CONFIRM_DEADLINE_HOURS_BEFORE_START = 2; | export const CONFIRM_DEADLINE_HOURS_BEFORE_START = 12;
- * @mutate supabase/migrations/20261228121440_deadlines_wait_after_an_outage.sql | AND v_due < r.starts_at AND NOT v_late THEN | AND v_due < r.starts_at THEN
- * @mutate supabase/migrations/20261228121440_deadlines_wait_after_an_outage.sql | GREATEST(r.starts_at - interval '2 hours', COALESCE(r.accepted_at + interval '1 hour' | GREATEST(r.starts_at - interval '3 hours', COALESCE(r.accepted_at + interval '1 hour'
- * @mutate supabase/migrations/20261228121440_deadlines_wait_after_an_outage.sql | COALESCE(r.accepted_at + interval '1 hour', | COALESCE(r.accepted_at + interval '0 hours',
- * @mutate supabase/migrations/20261228121440_deadlines_wait_after_an_outage.sql |       IF now() >= v_due AND v_due < r.starts_at AND NOT v_late THEN |       IF r.starts_at <= now() + interval '2 hours' AND NOT v_late THEN
- * @mutate supabase/functions/_shared/confirmDeadline.ts |   return Math.min(startMs, Math.max(ruleMs, hiredMs + CONFIRM_GRACE_AFTER_HIRE_MINUTES * 60_000)); |   return ruleMs;
- * @mutate src/components/JobConfirmation.tsx |   const deadlineMs = confirmDeadlineMs(dateNeeded, startTime, acceptedAt); |   const deadlineMs = jobDate.getTime() - 2 * 3_600_000;
+ * @mutate supabase/migrations/20261228154117_one_confirm_deadline.sql | GREATEST(q.starts_at - interval '2 hours', q.settled_at + interval '1 hour') | GREATEST(q.starts_at - interval '3 hours', q.settled_at + interval '1 hour')
+ * @mutate supabase/migrations/20261228154117_one_confirm_deadline.sql | q.settled_at + interval '1 hour')) AS due | q.settled_at + interval '0 hours')) AS due
+ * @mutate supabase/migrations/20261228154117_one_confirm_deadline.sql |       IF v_rule.reposts AND now() >= v_rule.due THEN |       IF r.starts_at <= now() + interval '2 hours' THEN
+ * @mutate supabase/migrations/20261228154117_one_confirm_deadline.sql | GREATEST(j.accepted_at, j.helper_confirmed_at, p_hired_at, | GREATEST(j.accepted_at, p_hired_at,
+ * @mutate supabase/migrations/20261228154117_one_confirm_deadline.sql | WHERE c.job_id = j.id AND c.status = 'accepted')) AS settled_at, | WHERE false)) AS settled_at,
+ * @mutate supabase/migrations/20261228154117_one_confirm_deadline.sql | INTO v_reposts, v_when FROM public.job_confirm_rule(p_job_id) rule;$q$, ''), | INTO v_reposts, v_when FROM public.job_confirm_rule_old(p_job_id) rule;$q$, ''),
+ * @mutate supabase/functions/_shared/confirmDeadline.ts | Math.max(ruleMs, hiredMs + CONFIRM_GRACE_AFTER_HIRE_MINUTES * 60_000, known(hire?.confirm_due_at)) | Math.max(ruleMs, hiredMs + CONFIRM_GRACE_AFTER_HIRE_MINUTES * 60_000)
+ * @mutate supabase/functions/_shared/confirmDeadline.ts | Math.max(known(hire?.accepted_at), known(hire?.helper_confirmed_at)) | known(hire?.accepted_at)
+ * @mutate src/hooks/useActivityData.ts | ...(due ? { confirm_due_at: due } : {}) | ...{}
+ * @mutate src/components/JobConfirmation.tsx |   const deadlineMs = confirmDeadlineMs(dateNeeded, startTime, hire); |   const deadlineMs = jobDate.getTime() - 2 * 3_600_000;
  * @mutate src/components/job-card/confirmationOpensClock.ts | confirmByWhen(confirmDeadlineMs(dateNeeded, startTime), now.getTime()) | confirmByWhen(opensMs + 12 * 3_600_000, now.getTime())
  * @mutate supabase/functions/auto-expire-jobs/index.ts | ${CONFIRM_DEADLINE_HOURS_BEFORE_START} hours before it started | 2 hours before it started
  */
@@ -111,39 +115,75 @@ describe("the day-before confirm: one window, one deadline (Q1647)", () => {
     expect(readers).toContain("supabase/functions/auto-expire-jobs/index.ts");
   });
 
-  // FTU-1728: the deadline is v_due := LEAST(start, GREATEST(start - N hours, COALESCE(accepted_at + G hour, ...))), and
-  // the repost is "now() >= v_due AND v_due < starts_at": N is CONFIRM_DEADLINE_HOURS_BEFORE_START, G the hire grace.
-  it("SQL: the sweep reposts at CONFIRM_DEADLINE_HOURS_BEFORE_START before the start, or the hire grace after the hire", () => {
-    const body = sqlBody("sweep_confirm_reminders_and_repost");
-    const due = [...body.matchAll(/v_due\s*:=\s*LEAST\(\s*r\.starts_at\s*,\s*GREATEST\(\s*r\.starts_at\s*-\s*interval\s*'(\d+)\s*hours?'\s*,\s*COALESCE\(\s*r\.accepted_at\s*\+\s*interval\s*'(\d+)\s*hours?'/gi)];
-    expect(due, "exactly one deadline in sweep_confirm_reminders_and_repost").toHaveLength(1);
+  // FTU-1728: the deadline is LEAST(start, GREATEST(start - N hours, settled + G hour)): N is
+  // CONFIRM_DEADLINE_HOURS_BEFORE_START, G the hire grace, settled the last of the offer, the yes and an accepted move.
+  const DUE = /LEAST\(\s*q\.starts_at\s*,\s*GREATEST\(\s*q\.starts_at\s*-\s*interval\s*'(\d+)\s*hours?'\s*,\s*q\.settled_at\s*\+\s*interval\s*'(\d+)\s*hours?'\s*\)\s*\)\s*AS due/gi;
+  it("SQL: job_confirm_rule_at works it out once, from the last of the offer, the yes and a move", () => {
+    const body = sqlBody("job_confirm_rule_at");
+    const due = [...body.matchAll(DUE)];
+    expect(due, "exactly one deadline in job_confirm_rule_at").toHaveLength(1);
     expect(Number(due[0][1])).toBe(CONFIRM_DEADLINE_HOURS_BEFORE_START);
     expect(Number(due[0][2]) * 60).toBe(CONFIRM_GRACE_AFTER_HIRE_MINUTES);
-    // Train audit-highs-1215 (JOB-236, owner Q1 answer A): a Helpr hired or moved inside the last 2.5 hours is never reposted.
-    expect(body).toMatch(/IF\s+now\(\)\s*>=\s*v_due\s+AND\s+v_due\s*<\s*r\.starts_at\s+AND\s+NOT\s+v_late\s+THEN/i);
-    expect(body).toMatch(/v_by\s*:=\s*to_char\(\s*v_due\b/i);
+    expect(body.replace(/\s+/g, " ")).toContain("GREATEST(j.accepted_at, j.helper_confirmed_at, p_hired_at, (SELECT max(c.decided_at) FROM public.job_schedule_change_requests c WHERE c.job_id = j.id AND c.status = 'accepted')) AS settled_at");
+    // BDQ-06: a deadline that ended while the app was down is an hour after it came back.
+    expect(body).toMatch(/LEFT JOIN public\.recent_outage\(\) o ON true/);
+  });
+
+  it("SQL: the repost sweep and every notice that names the deadline ask it, and none counts hours itself", () => {
+    const sweep = sqlBody("sweep_confirm_reminders_and_repost");
+    expect(sweep).toMatch(/SELECT \* INTO v_rule FROM public\.job_confirm_rule\(r\.id\);/);
+    expect(sweep).toMatch(/IF\s+v_rule\.reposts\s+AND\s+now\(\)\s*>=\s*v_rule\.due\s+THEN/i);
+    expect(sweep).toMatch(/v_by\s*:=\s*to_char\(\s*v_rule\.due\b/i);
+    expect(sqlBody("job_confirm_rule")).toContain("public.job_confirm_rule_at(p_job_id, NULL)");
+    for (const fn of ["confirm_job_still_on", "nudge_confirm", "sweep_dayof_confirm_reminders", "sweep_helpr_start_reminders", "my_confirm_deadlines"]) {
+      expect(sqlBody(fn), fn).toContain("public.job_confirm_rule(");
+    }
+    expect(sqlBody("notify_on_payment_escrowed")).toContain("public.job_confirm_rule_at(NEW.id, now())");
+    for (const fn of ["sweep_confirm_reminders_and_repost", "confirm_job_still_on", "notify_on_payment_escrowed"]) {
+      expect(sqlBody(fn), fn).not.toMatch(/interval '(?:2 hours|150 minutes|2 hours 30 minutes)'/);
+    }
+  });
+
+  it("the cards carry the server's answer: a time moved close to the start, or an outage, is never called a repost", () => {
+    const startMs = jobLocalStartMs("2026-01-15", "10:00");
+    const iso = (ms: number) => new Date(ms).toISOString();
+    const old = iso(startMs - 9 * 86_400_000);
+    // The start itself: nothing is reposted. An hour after an outage: later than the ordinary 2 hours.
+    expect(confirmDeadlineMs("2026-01-15", "10:00", { accepted_at: old, confirm_due_at: iso(startMs) })).toBe(startMs);
+    expect(confirmDeadlineMs("2026-01-15", "10:00", { accepted_at: old, confirm_due_at: iso(startMs - 30 * 60_000) })).toBe(startMs - 30 * 60_000);
+    // Read before the time moved: a later answer is capped at the new start, an earlier one is ignored.
+    expect(confirmDeadlineMs("2026-01-15", "10:00", { accepted_at: old, confirm_due_at: iso(startMs + 5 * 3_600_000) })).toBe(startMs);
+    expect(confirmDeadlineMs("2026-01-15", "10:00", { accepted_at: old, confirm_due_at: iso(startMs - 9 * 3_600_000) })).toBe(startMs - 2 * 3_600_000);
+    // The lists and the job page both put it on the job.
+    expect(code("src/hooks/useActivityData.ts")).toMatch(/\.\.\.\(due \? \{ confirm_due_at: due \} : \{\}\)/);
+    expect(code("src/pages/jobs/jobPage/useJobPage.ts")).toContain("await withConfirmDue(toRow(own))");
   });
 
   it("SQL: every deadline the SQL copy states is the same number", () => {
     const said: Array<[string, number]> = [];
+    // JWO-03 (20261228101502): the notices no longer work it out; they ask job_confirm_rule, so ITS number is the copy's.
+    expect(sqlBody("nudge_confirm")).toContain("public.job_confirm_rule(v_job.id)");
+    for (const m of sqlBody("job_confirm_rule_at").matchAll(DUE)) said.push(["job_confirm_rule_at", Number(m[1])]);
     for (const fn of ["sweep_confirm_reminders_and_repost", "nudge_confirm"]) {
       for (const m of sqlBody(fn).matchAll(/(\d+)\s*hours?\s+before\s+(?:it\s+)?(?:the\s+)?start/gi)) said.push([fn, Number(m[1])]);
       // JOB-612 (12-03): the copy names the deadline as a clock time ("by Thu 7:00 AM"), computed as the start minus
       // this interval, so the interval IS the number the copy states.
       for (const m of sqlBody(fn).matchAll(/v_by\s*:=\s*to_char\([\s\S]{0,160}?-\s*interval\s*'(\d+)\s*hours?'/gi)) said.push([fn, Number(m[1])]);
     }
-    expect(said.length).toBeGreaterThan(1);
+    expect(said.length).toBeGreaterThan(0);
     for (const [fn, n] of said) expect(n, `${fn} says ${n} hours`).toBe(CONFIRM_DEADLINE_HOURS_BEFORE_START);
   });
 
   it("confirmDeadlineMs is the SQL's instant: (date + start) AT TIME ZONE Chicago minus the interval", () => {
-    const n = Number(/v_due\s*:=\s*LEAST\(\s*r\.starts_at\s*,\s*GREATEST\(\s*r\.starts_at\s*-\s*interval\s*'(\d+)/i.exec(sqlBody("sweep_confirm_reminders_and_repost"))![1]);
+    const n = Number([...sqlBody("job_confirm_rule_at").matchAll(DUE)][0][1]);
     for (const [date, start] of [["2026-01-15", "10:00"], ["2026-07-04", "18:30:00"], ["2026-03-08", "03:30"], ["2026-11-01", "01:30"], ["2026-01-15", null]] as const) {
       expect(confirmDeadlineMs(date, start), `${date} ${start}`).toBe(jobLocalStartMs(date, start) - n * 3_600_000);
     }
     // FTU-1728: with the hire time, the later of the rule and the hire + grace, never past the start.
     const startMs = jobLocalStartMs("2026-01-15", "10:00");
-    const iso = (ms: number) => new Date(ms).toISOString();
+    const iso = (ms: number) => ({ accepted_at: new Date(ms).toISOString() });
+    // An offer sent 200 minutes before the start and accepted 145 minutes before it: the yes is the hire.
+    expect(confirmDeadlineMs("2026-01-15", "10:00", { ...iso(startMs - 200 * 60_000), helper_confirmed_at: iso(startMs - 145 * 60_000).accepted_at })).toBe(startMs);
     expect(confirmDeadlineMs("2026-01-15", "10:00", iso(startMs - 3 * 86_400_000))).toBe(startMs - n * 3_600_000);
     // Hired 2h50m out: FTU-1728's hour (start - 1h50m). Hired inside 2.5 h (JOB-236, owner Q1 A): never reposted, so
     // the deadline is the start (confirmLateHireNoRepostWords.test.ts pins the 2.5 h to the SQL).

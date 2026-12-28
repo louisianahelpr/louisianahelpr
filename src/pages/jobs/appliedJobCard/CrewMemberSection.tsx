@@ -298,6 +298,9 @@ export function CrewMemberSection({
   // collapsed card (OfferedActions does the same). Everything else is behind
   // the expand, as on every Jobs card.
   if (!isExpanded && step !== "confirm") return null;
+  // JWO-23: while a report is open (DisputedSection has the rest of the card) only someone still at work has a step here.
+  const held = job.status === "disputed";
+  if (held && (step === "done" || step === "confirm")) return null;
 
   const startPassed = hasJobStarted(job.date_needed, job.start_time);
   const proofOk = hasRequiredProof(
@@ -435,6 +438,11 @@ export function CrewMemberSection({
             <p className="text-ds-13" style={{ color: "hsl(var(--olivewood) / 0.85)" }} data-crew-step={step}>
               {STATUS[step]}
             </p>
+            {held && (
+              <p className="text-ds-13 text-muted-foreground" data-crew-held="">
+                {wordInLang("jw.crewHeldFinish", "A problem was reported on this job, and our team is deciding. You can still finish your part. Pay is on hold until then.")}
+              </p>
+            )}
             {step !== "confirm" && userId && <CrewRoster jobId={app.job_id} userId={userId} />}
           </div>
         }

@@ -16,7 +16,8 @@ export function DisputeAppRecord({ job }: { job: DisputedJob }) {
   const photos = partitionEvidenceUrls(job.proof_after_urls ?? []).trusted;
   const srcs = useProofPhotoUrls(photos);
   const { open, viewer } = useInAppPhotoViewer(srcs, srcs.map((_, i) => `After photo ${i + 1}`));
-  const steps = [
+  // JWO-23: a crew's steps are each member's own (CrewDecision shows them); the job row's say nothing about anybody.
+  const steps = job.is_group_job ? ["A crew: each Helpr's arrival, photos and done are under Decide Outcome"] : [
     job.helper_on_the_way_at ? `On the way ${at(job.helper_on_the_way_at)}` : "No on the way tap",
     job.helper_arrived_at
       ? `Arrived ${at(job.helper_arrived_at)} (${job.helper_arrival_verified_at ? "location checked" : "location not checked"})`

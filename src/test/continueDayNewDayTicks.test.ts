@@ -9,7 +9,7 @@
  *
  * @mutate src/lib/continueDayWords.ts |   if (!ON_THE_WAY_OR_LATER.has(st) && "helper_on_the_way_at" in out) out.helper_on_the_way_at = null; |   if (false && "helper_on_the_way_at" in out) out.helper_on_the_way_at = null;
  * @mutate src/lib/continueDayWords.ts |   if (!ARRIVED_OR_LATER.has(st)) for (const k of ARRIVAL_STAMPS) if (k in out) out[k] = null; |   if (false) for (const k of ARRIVAL_STAMPS) if (k in out) out[k] = null;
- * @mutate src/lib/continueDayWords.ts |   return trackingStatus === undefined ? dated : withNewDayCheckIns(dated, trackingStatus); |   return dated;
+ * @mutate src/lib/continueDayWords.ts |   return trackingStatus === undefined ? onDay : withNewDayCheckIns(onDay, trackingStatus); |   return dated;
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |   const dayJob = jobOnContinueDay(job, continueDay.row, trackingStatus); |   const dayJob = jobOnContinueDay(job, continueDay.row);
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |     ? hiredHelprFace(dayJob, { userId, |     ? hiredHelprFace(job, { userId,
  * @mutate src/components/tracker/jobProgressState.ts |     const newDay = o.tracking === undefined ? undefined : o.tracking?.status ?? null; |     const newDay = undefined;
@@ -97,7 +97,7 @@ describe("Q2789: a continue day's tracker and Helpr face read the new day's chec
     expect(page).toContain("const dayJob = jobOnContinueDay(job, continueDay.row, trackingStatus);");
     expect(page).toContain("hiredHelprFace(dayJob,");
     // Walk 3 (12-01): a crew member's tracker adds their own roster stamps to that same dayJob.
-    expect(page).toContain("<JobTracker job={!isPoster && onCrew ? withCrewSlotStamps(dayJob, crewSlot.data) : dayJob} side=");
+    expect(page).toContain("<JobTracker job={!isPoster && onCrew ? withCrewSlotStamps(dayJob, crewSlot.data) : isPoster ? withCrewProgress(dayJob, posterFlows.crewRoster) : dayJob} side=");
   });
 
   it("Q2791: a rail given a continue day and its tracking row (the chat's job card) drops day 1's ticks too", () => {

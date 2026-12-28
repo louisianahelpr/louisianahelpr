@@ -316,6 +316,25 @@ export const RPC_ERROR_COPY = {
     already_approved: "You already confirmed this Helpr's work.",
     crew_share_not_frozen: "This Helpr is paid when you approve the whole job.",
   },
+  // CrewProblem — the poster reports one member's finished part (JWO-23, 20261228095932), then rpc_open_dispute's own.
+  rpc_report_crew_member_problem: {
+    not_authenticated: "Sign in again to report a problem.",
+    job_not_found: "This job isn't available any more. Refresh the page.",
+    not_authorized: "Only the person who posted this job can report a crew member's work.",
+    not_a_crew_job: "This job has one Helpr. Use Something's not right on the job instead.",
+    dispute_already_open: "A problem is already reported on this job, and your crew's pay is on hold. Open See the dispute to add to it.",
+    job_not_active: "This job isn't under way any more, so a Helpr's part can't be reported on its own.",
+    not_on_this_crew: "That Helpr isn't on this crew any more. Refresh the page.",
+    already_approved: "This Helpr's work is already confirmed, so it can't be put on hold here. Message us and we'll help.",
+    dispute_needs_description: LIFECYCLE_REASONS.dispute_needs_description,
+    dispute_already_decided: LIFECYCLE_REASONS.dispute_already_decided,
+    dispute_payment_being_cancelled: LIFECYCLE_REASONS.dispute_payment_being_cancelled,
+    dispute_evidence_invalid_url: "A photo couldn't be attached to this report. Remove it and try again.",
+    // open_dispute_as's own: the job closed between opening this form and sending it.
+    dispute_job_not_disputable: "This job is already settled or closed, so a Helpr's part can't be reported. Refresh the page.",
+    job_already_completed: "This job is already finished and confirmed, so a Helpr's part can't be reported. Message us and we'll help.",
+    dispute_refile_cooldown: "You took back a report on this job a short while ago. Wait before reporting again: 10 minutes after the first time, an hour after the second, a full day after that.",
+  },
   // GroupJobHelpers — the poster's per-member "Didn't show" (JOBS-3, 20261101031804).
   rpc_poster_report_member_no_show: {
     not_authenticated: "Sign in again to report a no-show.",

@@ -550,6 +550,10 @@ function AppliedJobCardInner({
           {isCrewLive && (
             <CrewMemberSection app={app} job={job} userId={userId} isExpanded={isExpanded} navigate={navigate} onOpenDispute={() => onDispute(job)} />
           )}
+          {/* JWO-23: a report about one member doesn't stop the others: whoever isn't done keeps their own steps. */}
+          {isDisputed && job.is_group_job && isExpanded && (
+            <CrewMemberSection app={app} job={job} userId={userId} isExpanded navigate={navigate} />
+          )}
           {/* JOBS2-44: "Finish payout setup to get paid" (owner 10-25, payout_after_hire) sits under the step, never above it. */}
           {isExpanded && app.status !== "rejected" && <HelperMoneyNotices job={job} hired={app.status === "accepted"} amountLabel={`$${formatPriceFloor(payout)}`} only="setup" firstPayoutFee={firstPayoutFee} />}
           {/* Disputed */}

@@ -303,6 +303,7 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('job_day_can_be_booked',         'classify', 'is this day still 2 hours or more away (20261226064431): picks a sentence or whether a job gets its other days back; service_role only, grants no access, COALESCE(..., false) so NULL is FALSE'),
   ('message_attachment_locked',     'deny',     'TRUE refuses deleting a locked message''s attachment (20261030144615); EXISTS, so a NULL path is FALSE, never NULL'),
   ('message_delete_locked',         'deny',     'TRUE refuses a member deleting the message (20261030144615); EXISTS and COALESCE, so NULL arguments are FALSE, never NULL'),
+  ('crew_finish_after_hold',        'action',   'JWO-23 (20261228154153): service-only, called when a crew report is taken back (writes; true = everyone had finished, so the crew is marked finished)'),
   ('mark_crew_dispute_executed',    'action',   'service-only crew dispute close (writes; true = closed a crew_fanout decision, Q728)'),
   ('ops_alert_close',               'action',   'RPC'),
   ('ops_alert_condition',           'action',   'ops ledger probe (writes)'),

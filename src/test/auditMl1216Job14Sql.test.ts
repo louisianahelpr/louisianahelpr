@@ -5,7 +5,7 @@
  *
  * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql | Next: accept or decline by %s.%s | %s
  * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |                       THEN 'you''re already booked for another job at the new time' |                       THEN 'the Helpr is already booked at the new time'
- * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |   v_reposts := v_job.parent_job_id IS NULL AND v_job.is_group_job IS NOT TRUE; |   v_reposts := true;
+ * @mutate supabase/migrations/20261228101502_job_day_notices_one_rule.sql | v_reposts := COALESCE((SELECT r.reposts FROM public.job_confirm_rule(v_job.id) r), false); | v_reposts := true;
  * @mutate supabase/migrations/20261221203040_jobs_deadline_reminders.sql |       THEN 'confirm_day' |       THEN 'job_update'
  * @mutate supabase/migrations/20261217110650_job14_notice_words_say_the_next_step.sql |       v_message := v_who \|\| ' confirmed "' \|\| v_job_title \|\| '". Next: tap Confirm you''ll be there' |       v_message := v_who \|\| ' confirmed "' \|\| v_job_title \|\| '". Next: confirm your side'
  *
@@ -66,7 +66,9 @@ describe("JOB-632: confirm asks text their own words", () => {
 describe("JOB-633: the nudge promises a repost only where the sweep makes one", () => {
   it("series visits and crew jobs get no repost line", () => {
     const b = body("nudge_confirm");
-    expect(b).toContain("v_reposts := v_job.parent_job_id IS NULL AND v_job.is_group_job IS NOT TRUE;");
+    // JWO-03 (20261228101502): the shared rule, which also knows a Helpr hired close to the start is never reposted.
+    expect(b).toContain("v_reposts := COALESCE((SELECT r.reposts FROM public.job_confirm_rule(v_job.id) r), false);");
+    expect(body("job_confirm_rule_at")).toContain("d.is_group_job IS NOT TRUE AND d.parent_job_id IS NULL");
     expect(b).toContain("WHEN v_target = v_job.helper_id AND v_by IS NOT NULL AND v_reposts");
     expect(noticeInSpanish(`Ana asked you to confirm you'll be at "Mow". Confirm by Thu 7:00 AM.`))
       .toBe(`Ana le pidió que confirme que va a ir a "Mow". Confirme antes del jue a las 7:00 AM.`);
@@ -77,8 +79,9 @@ describe("JOB-628: the day-before confirm notice names the real deadline and the
   it("to the Helpr: the sweep's deadline and the repost only where the sweep makes one; to the poster: before it starts", () => {
     const b = body("confirm_job_still_on");
     expect(b).toContain(`' confirmed "' || v_job_title || '". Next: tap Confirm you''ll be there'`);
-    expect(b).toContain("v_due := v_starts - interval '2 hours';");
-    expect(b).toContain("AND v_due < v_starts AND v_job.parent_job_id IS NULL AND v_job.is_group_job IS NOT TRUE");
+    // JWO-03 (20261228154117): the shared rule's time and its repost, and neither once there is no time to name.
+    expect(b).toContain("SELECT rule.reposts, CASE WHEN rule.has_due AND rule.due > now() THEN public.job14_notice_when(rule.due) END INTO v_reposts, v_when FROM public.job_confirm_rule(p_job_id) rule;");
+    expect(b).toContain("CASE WHEN v_when IS NOT NULL AND v_reposts THEN ', or the job is reposted to other Helprs'");
     expect(b).toContain(`' confirmed they''ll be at "' || v_job_title || '". Next: tap Confirm it''s still on'`);
     expect(b).not.toContain("Next: confirm your side");
     expect(body("confirm_job_still_on")).toContain("' Next: tap I''m on my way when you leave.'");

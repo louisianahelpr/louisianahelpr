@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1473,
-    "files": 458,
-    "rendering": 1414,
+    "calls": 1475,
+    "files": 459,
+    "rendering": 1416,
     "suppressedByPolicy": 59,
     "byKind": {
-      "confirmConsequential": 72,
+      "confirmConsequential": 73,
       "errorToast": 13,
       "successToast": 8,
       "toast": 344,
-      "toast.error": 936,
+      "toast.error": 937,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 68,
@@ -18,8 +18,8 @@
     },
     "copyPiecesByForm": {
       "literal": 241,
-      "template": 63,
-      "dynamic": 1231,
+      "template": 64,
+      "dynamic": 1232,
       "jsx": 1
     }
   },
@@ -525,7 +525,7 @@
     },
     {
       "file": "src/components/DisputeDialog.tsx",
-      "line": 87,
+      "line": 90,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -542,7 +542,7 @@
     },
     {
       "file": "src/components/DisputeDialog.tsx",
-      "line": 94,
+      "line": 97,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -552,7 +552,7 @@
     },
     {
       "file": "src/components/DisputeDialog.tsx",
-      "line": 126,
+      "line": 144,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -562,7 +562,7 @@
     },
     {
       "file": "src/components/DisputeDialog.tsx",
-      "line": 135,
+      "line": 153,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -572,7 +572,7 @@
     },
     {
       "file": "src/components/DisputeDialog.tsx",
-      "line": 180,
+      "line": 198,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -582,7 +582,7 @@
     },
     {
       "file": "src/components/DisputeDialog.tsx",
-      "line": 297,
+      "line": 309,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -598,7 +598,7 @@
     },
     {
       "file": "src/components/DisputeTimelineDialog.tsx",
-      "line": 201,
+      "line": 206,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -615,7 +615,7 @@
     },
     {
       "file": "src/components/DisputeTimelineDialog.tsx",
-      "line": 208,
+      "line": 213,
       "kind": "toast.error",
       "title": {
         "form": "template",
@@ -625,7 +625,7 @@
     },
     {
       "file": "src/components/DisputeTimelineDialog.tsx",
-      "line": 327,
+      "line": 332,
       "kind": "toast.success",
       "title": {
         "form": "template",
@@ -635,7 +635,7 @@
     },
     {
       "file": "src/components/DisputeTimelineDialog.tsx",
-      "line": 334,
+      "line": 339,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -691,7 +691,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 136,
+      "line": 130,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -701,7 +701,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 218,
+      "line": 214,
       "kind": "toast.success",
       "title": {
         "form": "template",
@@ -711,7 +711,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 228,
+      "line": 224,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -721,7 +721,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 281,
+      "line": 277,
       "kind": "confirmConsequential",
       "title": {
         "form": "template",
@@ -731,7 +731,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 291,
+      "line": 287,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -741,7 +741,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 321,
+      "line": 317,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -771,7 +771,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 337,
+      "line": 333,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -781,7 +781,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 379,
+      "line": 375,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -791,7 +791,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 390,
+      "line": 386,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -4056,6 +4056,26 @@
       "title": {
         "form": "dynamic",
         "text": "userFacingError(err, \"Couldn’t suggest a reply right now. Write it yourself.\")"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/adminDisputes/CrewDecision.tsx",
+      "line": 132,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "known ?? userFacingError(error, \"Couldn’t record that decision. Nothing was paid or refunded. Try again.\")"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/admin/adminDisputes/CrewDecision.tsx",
+      "line": 136,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "template",
+        "text": "Decided. ${usd(payCents)} goes to Helprs and ${usd(backCents)} back to the poster in about 24 hours."
       },
       "renders": true
     },
@@ -15239,11 +15259,11 @@
     },
     {
       "file": "src/components/job-card/RunningLateSheet.tsx",
-      "line": 68,
+      "line": 78,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "first ? `Sent to ${first}.` : `Sent: about ${minutes} minutes late.`",
+        "text": "first ? `Sent to ${first}.` : `Sent: about ${lateWords(minutes)} late.`",
         "branches": [
           {
             "form": "template",
@@ -15251,7 +15271,7 @@
           },
           {
             "form": "template",
-            "text": "Sent: about ${minutes} minutes late."
+            "text": "Sent: about ${lateWords(minutes)} late."
           }
         ]
       },
@@ -15259,7 +15279,7 @@
     },
     {
       "file": "src/components/job-card/RunningLateSheet.tsx",
-      "line": 72,
+      "line": 82,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19137,7 +19157,7 @@
     },
     {
       "file": "src/components/refund/RefundAnswerDialog.tsx",
-      "line": 98,
+      "line": 99,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -19177,7 +19197,7 @@
     },
     {
       "file": "src/components/refund/RefundAnswerDialog.tsx",
-      "line": 121,
+      "line": 122,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19250,7 +19270,7 @@
     },
     {
       "file": "src/components/refund/RefundRequestPanel.tsx",
-      "line": 92,
+      "line": 102,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -19260,7 +19280,7 @@
     },
     {
       "file": "src/components/refund/RefundRequestPanel.tsx",
-      "line": 104,
+      "line": 114,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -27775,7 +27795,7 @@
     },
     {
       "file": "src/hooks/useActivityData.ts",
-      "line": 1224,
+      "line": 1225,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -30936,76 +30956,6 @@
       "renders": true
     },
     {
-      "file": "src/pages/jobs/appliedJobCard/ActiveJobSection.tsx",
-      "line": 179,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "copy"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/jobs/appliedJobCard/ActiveJobSection.tsx",
-      "line": 184,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "copy"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/jobs/appliedJobCard/ActiveJobSection.tsx",
-      "line": 187,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "copy"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/jobs/appliedJobCard/ActiveJobSection.tsx",
-      "line": 203,
-      "kind": "toast.warning",
-      "title": {
-        "form": "dynamic",
-        "text": "result?.action === \"temp_ban\" ? \"We told the person who posted this job. Third strike: your account is suspended for 7 days.\" : result?.action === \"warning\" ? \"We told the person who posted this job. Final warning. One more strike is a 7-day suspension.\" : outcome === \"disputed\" ? \"We told the person who posted this job. Our team will review what you’re owed.\" : \"We told the person who posted this job, and they’ll get every cent back if they don’t hire someone else. This counts as a reliability strike.\"",
-        "branches": [
-          {
-            "form": "literal",
-            "text": "We told the person who posted this job. Third strike: your account is suspended for 7 days."
-          },
-          {
-            "form": "dynamic",
-            "text": "result?.action === \"warning\" ? \"We told the person who posted this job. Final warning. One more strike is a 7-day suspension.\" : outcome === \"disputed\" ? \"We told the person who posted this job. Our team will review what you’re owed.\" : \"We told the person who posted this job, and they’ll get every cent back if they don’t hire someone else. This counts as a reliability strike.\"",
-            "branches": [
-              {
-                "form": "literal",
-                "text": "We told the person who posted this job. Final warning. One more strike is a 7-day suspension."
-              },
-              {
-                "form": "dynamic",
-                "text": "outcome === \"disputed\" ? \"We told the person who posted this job. Our team will review what you’re owed.\" : \"We told the person who posted this job, and they’ll get every cent back if they don’t hire someone else. This counts as a reliability strike.\"",
-                "branches": [
-                  {
-                    "form": "literal",
-                    "text": "We told the person who posted this job. Our team will review what you’re owed."
-                  },
-                  {
-                    "form": "literal",
-                    "text": "We told the person who posted this job, and they’ll get every cent back if they don’t hire someone else. This counts as a reliability strike."
-                  }
-                ]
-              }
-            ]
-          }
-        ]
-      },
-      "renders": true
-    },
-    {
       "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
       "line": 183,
       "kind": "confirmConsequential",
@@ -31087,7 +31037,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/DisputedSection.tsx",
-      "line": 102,
+      "line": 108,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -31107,7 +31057,7 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/DisputedSection.tsx",
-      "line": 114,
+      "line": 120,
       "kind": "confirmConsequential",
       "title": {
         "form": "literal",
@@ -31117,11 +31067,81 @@
     },
     {
       "file": "src/pages/jobs/appliedJobCard/DisputedSection.tsx",
-      "line": 342,
+      "line": 349,
       "kind": "toast.error",
       "title": {
         "form": "literal",
         "text": "Couldn’t submit your response. Try again."
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/jobs/appliedJobCard/HelperAbortJobDialog.tsx",
+      "line": 71,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "copy"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/jobs/appliedJobCard/HelperAbortJobDialog.tsx",
+      "line": 76,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "copy"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/jobs/appliedJobCard/HelperAbortJobDialog.tsx",
+      "line": 79,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "copy"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/jobs/appliedJobCard/HelperAbortJobDialog.tsx",
+      "line": 95,
+      "kind": "toast.warning",
+      "title": {
+        "form": "dynamic",
+        "text": "result?.action === \"temp_ban\" ? \"We told the person who posted this job. Third strike: your account is suspended for 7 days.\" : result?.action === \"warning\" ? \"We told the person who posted this job. Final warning. One more strike is a 7-day suspension.\" : outcome === \"disputed\" ? \"We told the person who posted this job. Our team will review what you’re owed.\" // JWO-26: nobody can be hired for a start that has passed; they pick a new date first. : \"We told the person who posted this job. They can pick a new date or get every cent back. This counts as a reliability strike.\"",
+        "branches": [
+          {
+            "form": "literal",
+            "text": "We told the person who posted this job. Third strike: your account is suspended for 7 days."
+          },
+          {
+            "form": "dynamic",
+            "text": "result?.action === \"warning\" ? \"We told the person who posted this job. Final warning. One more strike is a 7-day suspension.\" : outcome === \"disputed\" ? \"We told the person who posted this job. Our team will review what you’re owed.\" // JWO-26: nobody can be hired for a start that has passed; they pick a new date first. : \"We told the person who posted this job. They can pick a new date or get every cent back. This counts as a reliability strike.\"",
+            "branches": [
+              {
+                "form": "literal",
+                "text": "We told the person who posted this job. Final warning. One more strike is a 7-day suspension."
+              },
+              {
+                "form": "dynamic",
+                "text": "outcome === \"disputed\" ? \"We told the person who posted this job. Our team will review what you’re owed.\" // JWO-26: nobody can be hired for a start that has passed; they pick a new date first. : \"We told the person who posted this job. They can pick a new date or get every cent back. This counts as a reliability strike.\"",
+                "branches": [
+                  {
+                    "form": "literal",
+                    "text": "We told the person who posted this job. Our team will review what you’re owed."
+                  },
+                  {
+                    "form": "literal",
+                    "text": "We told the person who posted this job. They can pick a new date or get every cent back. This counts as a reliability strike."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -31406,7 +31426,7 @@
     },
     {
       "file": "src/pages/jobs/jobPage/useContinueDayActions.tsx",
-      "line": 98,
+      "line": 101,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -31416,7 +31436,7 @@
     },
     {
       "file": "src/pages/jobs/jobPage/useContinueDayActions.tsx",
-      "line": 101,
+      "line": 104,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -35458,7 +35478,7 @@
     },
     {
       "file": "src/pages/posts/postedJobCard/PostedJobActions.tsx",
-      "line": 236,
+      "line": 237,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -35468,7 +35488,7 @@
     },
     {
       "file": "src/pages/posts/postedJobCard/PostedJobActions.tsx",
-      "line": 242,
+      "line": 243,
       "kind": "confirmConsequential",
       "title": {
         "form": "literal",
@@ -35478,7 +35498,7 @@
     },
     {
       "file": "src/pages/posts/postedJobCard/PostedJobActions.tsx",
-      "line": 283,
+      "line": 284,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -35498,24 +35518,77 @@
     },
     {
       "file": "src/pages/posts/postedJobCard/PostedJobActions.tsx",
-      "line": 291,
+      "line": 292,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
-        "text": "t(\"jp.disputeClosedWaitsForDone\")",
-        "from": "src/lib/i18n/language.ts",
+        "text": "job.is_group_job ? wordInLang(\"jw.crewTakenBack\", \"Report taken back. Your crew carries on.\") : t(\"jp.disputeClosedWaitsForDone\")",
         "branches": [
           {
             "form": "dynamic",
-            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "text": "wordInLang(\"jw.crewTakenBack\", \"Report taken back. Your crew carries on.\")",
+            "from": "src/lib/i18n/inLang.ts",
             "branches": [
               {
                 "form": "dynamic",
-                "text": "s"
+                "text": "fill(english, vars)",
+                "from": "src/lib/i18n/language.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                  }
+                ]
               },
               {
                 "form": "dynamic",
-                "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                "text": "w === key ? fill(english, vars) : w",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "fill(english, vars)",
+                    "from": "src/lib/i18n/language.ts",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "s"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                      }
+                    ]
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w"
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "t(\"jp.disputeClosedWaitsForDone\")",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                  }
+                ]
               }
             ]
           }
@@ -35525,7 +35598,7 @@
     },
     {
       "file": "src/pages/posts/postedJobCard/PostedJobActions.tsx",
-      "line": 302,
+      "line": 303,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -35535,7 +35608,7 @@
     },
     {
       "file": "src/pages/posts/postedJobCard/PostedJobActions.tsx",
-      "line": 314,
+      "line": 315,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",

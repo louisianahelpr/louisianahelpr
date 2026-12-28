@@ -81,6 +81,7 @@ await db.exec(newestFunction("confirm_ask_waking_time").stmt);
 await db.exec(newestFunction("confirm_ask_is_due").stmt);
 for (let i = 0; i < 3; i++) await db.exec(readMigration("20261228121440_deadlines_wait_after_an_outage.sql"));
 const DECLUTTER_JOB = (await db.query("select command from cron.scheduled where name = 'declutter-deadlines'")).rows[0].command;
+for (const fn of ["job_confirm_rule_at", "job_confirm_rule"]) await db.exec(newestFunction(fn).stmt); // 20261228154117: the sweep asks it, and it asks recent_outage
 for (const fn of ["recent_outage", "declutter_outage_grace", "declutter_deadline_sweep", "sweep_confirm_reminders_and_repost"]) await db.exec(onFixedClock(newestFunction(fn).stmt));
 if (process.env.OLD) {
   const old = readMigration("20261222070104_confirm_asks_in_waking_hours.sql");

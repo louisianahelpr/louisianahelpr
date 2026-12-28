@@ -9,8 +9,9 @@
 // Helpr already marked done (JOB-255, 12-03). (The 09-19 rule, poster confirms
 // every arrival, is superseded.)
 //
-//   0h  push + email the poster        (ledger.first_sent_at)
-//   2h  push + email them again         (ledger.second_sent_at)
+//   0h  notify_poster_on_status_change asks as the check-in lands (push + email); nothing from here
+//   30m push + email the poster         (ledger.first_sent_at; JWO-24: it was 0h, the same ask twice)
+//   2h after that, them again            (ledger.second_sent_at)
 //   24h admin notification + ops alert  (ledger.escalated_at); the Helpr is told
 //       support has been asked to step in.
 //
@@ -18,12 +19,16 @@
 // of the pin has helper_arrival_near_miss_at and no GPS verification. The
 // poster's tap is no longer time-limited, but a wrong pin is an operational
 // problem worth an admin's eyes sooner, so admin is still escalated at 10h
-// rather than 24h. mark_helper_arrival already sent "Is your Helpr at the
-// door?" with the distance, so "first" is claimed without a second send.
+// rather than 24h. The check-in's own notice already asked, with the
+// distance, so "first" is claimed without a second send.
 //
 // NO LOCATION AT ALL: the Helpr checked in with no usable fix. Nudged and
 // escalated on the ordinary 0h / 2h / 24h clock, because there is nothing
 // unusual about the job — only about their phone.
+//
+// CREWS (JWO-05, 2026-12-28): a crew has no jobs.helper_id, so its members'
+// check-ins are read off the roster (group_job_helpers) and each member is
+// reminded about on their own, on the same clock, in crew_arrival_confirm_nudges.
 //
 // Stage timing lives in _shared/arrivalNudge.ts (unit-tested). Each stage is
 // CLAIMED in public.job_arrival_confirm_nudges with a conditional write before
@@ -58,6 +63,14 @@ type DueJob = {
   helper_arrival_verified_at: string | null;
   helper_arrival_near_miss_at: string | null;
   helper_arrival_near_miss_ft: number | null;
+  /** A crew member's roster row: their arrival, not the job's. Absent on a one-Helpr job. */
+  slot_id?: string;
+};
+
+type CrewRow = Omit<DueJob, "id" | "title" | "customer_id" | "slot_id"> & {
+  id: string;
+  job_id: string;
+  jobs: { title: string; customer_id: string | null } | null;
 };
 
 serve(async (req) => {
@@ -115,23 +128,35 @@ serve(async (req) => {
   };
 
   /** Claim one stage. true = this run owns it; false = already taken. */
-  const claim = async (jobId: string, stage: "first" | "second" | "escalate"): Promise<boolean> => {
+  const claim = async (job: DueJob, stage: "first" | "second" | "escalate"): Promise<boolean> => {
     const stamp = now.toISOString();
     if (stage === "first") {
-      const { data, error } = await supabase
-        .from("job_arrival_confirm_nudges")
-        .upsert({ job_id: jobId, first_sent_at: stamp }, { onConflict: "job_id", ignoreDuplicates: true })
-        .select("job_id");
+      const { data, error } = job.slot_id
+        ? await supabase
+          .from("crew_arrival_confirm_nudges")
+          .upsert({ slot_id: job.slot_id, first_sent_at: stamp }, { onConflict: "slot_id", ignoreDuplicates: true })
+          .select("slot_id")
+        : await supabase
+          .from("job_arrival_confirm_nudges")
+          .upsert({ job_id: job.id, first_sent_at: stamp }, { onConflict: "job_id", ignoreDuplicates: true })
+          .select("job_id");
       if (error) throw error;
       return (data?.length ?? 0) > 0;
     }
     const col = stage === "second" ? "second_sent_at" : "escalated_at";
-    const { data, error } = await supabase
-      .from("job_arrival_confirm_nudges")
-      .update({ [col]: stamp })
-      .eq("job_id", jobId)
-      .is(col, null)
-      .select("job_id");
+    const { data, error } = job.slot_id
+      ? await supabase
+        .from("crew_arrival_confirm_nudges")
+        .update({ [col]: stamp })
+        .eq("slot_id", job.slot_id)
+        .is(col, null)
+        .select("slot_id")
+      : await supabase
+        .from("job_arrival_confirm_nudges")
+        .update({ [col]: stamp })
+        .eq("job_id", job.id)
+        .is(col, null)
+        .select("job_id");
     if (error) throw error;
     return (data?.length ?? 0) > 0;
   };
@@ -188,9 +213,45 @@ serve(async (req) => {
       for (const r of data ?? []) if (r.helper_id && helperOf.get(r.job_id) === r.helper_id) working.add(r.job_id);
     }
 
+    // ── Crews: each member's own check-in, off the roster ─────────────────────
+    // The same rule as the poster's "Confirm they've arrived" chip (GroupJobHelpers arrivalConfirmable): claimed, not
+    // proved, not confirmed, not done. 'disputed' too: a report about one member doesn't stop the others' work
+    // (20261228154153), and they still need this tap to finish.
+    const crewScan = await scanAll<CrewRow>("awaiting poster confirm of a crew member's arrival", (countOpt) =>
+      supabase
+        .from("group_job_helpers")
+        .select("id, job_id, helper_id, helper_arrived_at, helper_arrival_verified_at, helper_arrival_near_miss_at, helper_arrival_near_miss_ft, jobs!inner(title, customer_id, status, is_seed, is_group_job)", countOpt)
+        .order("id", { ascending: true })
+        .in("jobs.status", ["accepted", "in_progress", "disputed"])
+        .eq("jobs.is_seed", false)
+        .eq("jobs.is_group_job", true)
+        .not("jobs.customer_id", "is", null)
+        .not("helper_id", "is", null)
+        .not("helper_arrived_at", "is", null)
+        .is("helper_arrival_verified_at", null)
+        .is("poster_confirmed_arrival_at", null)
+        .is("helper_completed_at", null),
+    );
+    if (crewScan.error) return cronError("arrival-confirm-reminder", crewScan.error.message, corsHeaders);
+    const crewShort = scanDefect("awaiting poster confirm of a crew member's arrival", crewScan);
+    if (crewShort) defects.record(crewShort);
+    let crewArrivals: DueJob[] = crewScan.rows.map(({ id, job_id, jobs, ...slot }) => ({
+      ...slot, id: job_id, slot_id: id, title: jobs?.title ?? "your job", customer_id: jobs?.customer_id ?? null,
+    }));
+    if (crewArrivals.length > 0) {
+      const { data, error } = await supabase
+        .from("crew_arrival_confirm_nudges")
+        .select("slot_id, first_sent_at, second_sent_at, escalated_at")
+        .in("slot_id", crewArrivals.map((a) => a.slot_id!));
+      // Deployed before its table (20261228160101): nothing can be claimed yet, so no crew is reminded this run.
+      if (error && (error.code === "PGRST205" || error.code === "42P01")) crewArrivals = [];
+      else if (error) throw error;
+      for (const r of data ?? []) ledgers.set(r.slot_id, r);
+    }
+
     const counts = { first: 0, second: 0, escalate: 0, errors: 0 };
-    for (const job of scan.rows) {
-      if (working.has(job.id)) continue;
+    for (const job of [...scan.rows, ...crewArrivals]) {
+      if (!job.slot_id && working.has(job.id)) continue;
       // The check-in itself is the anchor: it is stamped on every call, and it
       // is the moment the poster's tap became owed. (The GPS/near-miss stamps
       // are written in the same statement, so this does not move the clock for
@@ -199,19 +260,38 @@ serve(async (req) => {
       const verified = !!job.helper_arrival_verified_at;
       const nearMiss = !verified && !!job.helper_arrival_near_miss_at;
       const anchor = (job.helper_arrived_at ?? job.helper_arrival_verified_at ?? job.helper_arrival_near_miss_at)!;
+      const ledger = ledgers.get(job.slot_id ?? job.id) ?? null;
       const stage = nearMiss
-        ? arrivalNudgeStage(anchor, ledgers.get(job.id) ?? null, now, NEAR_MISS_ESCALATE_AFTER_HOURS)
-        : arrivalNudgeStage(anchor, ledgers.get(job.id) ?? null, now);
+        ? arrivalNudgeStage(anchor, ledger, now, NEAR_MISS_ESCALATE_AFTER_HOURS)
+        : arrivalNudgeStage(anchor, ledger, now);
       if (!stage) continue;
       try {
-        if (!(await claim(job.id, stage))) continue;
+        if (!(await claim(job, stage))) continue;
         const posterLink = `/posts?job=${job.id}`;
         if (stage === "first" && nearMiss) {
-          // mark_helper_arrival already sent "Is your Helpr at the door?".
+          // notify_poster_on_status_change already asked, with the distance (20261228101502).
+        } else if (job.slot_id && (stage === "first" || stage === "second")) {
+          // A crew: always by name (the poster has several Helprs), and never "report it" (a member who checked in
+          // can't be reported as a no-show). rpc_group_member_mark_arrival already asked once as they checked in.
+          const helpr = await memberDisplayNameOf(supabase, job.helper_id, job.customer_id!, "Your Helpr");
+          await notifyUser(
+            job.customer_id!,
+            stage === "first" ? "Did your Helpr arrive?" : "Please confirm your Helpr arrived",
+            nearMiss
+              ? `"${job.title}": ${helpr} checked in ${job.helper_arrival_near_miss_ft ?? "some"} ft from the map pin. If they're there, tap Confirm they've arrived. If they aren't, message them from the job.`
+              : stage === "first"
+                ? `"${job.title}": ${helpr} says they're at the job. Tap Confirm they've arrived so they can finish their part.`
+                : `"${job.title}": ${helpr} is still waiting for you to confirm they arrived. If they aren't there, message them from the job.`,
+            posterLink,
+            "job_updates",
+            job.id,
+          );
         } else if (stage === "second" && nearMiss) {
           await notifyUser(
             job.customer_id!,
-            "Is your Helpr at the door?",
+            // Never "Is ... at the door?": the database emails that title itself (jobs_notice_email_type), so this
+            // function's own email would be a second one (set07OneEmailPerNotice).
+            "Did your Helpr arrive?",
             `"${job.title}": they checked in ${job.helper_arrival_near_miss_ft ?? "some"} ft from the map pin. If they're there, tap Confirm they've arrived, or report a problem.`,
             posterLink,
             "job_updates",
@@ -222,7 +302,8 @@ serve(async (req) => {
           const helpr = await memberDisplayNameOf(supabase, job.helper_id, job.customer_id!, "Your Helpr");
           await notifyUser(
             job.customer_id!,
-            stage === "first" ? "Your Helpr is at the job" : "Please confirm your Helpr arrived",
+            // JWO-24: a question, like the check-in's own notice: nothing has shown they are there.
+            stage === "first" ? "Did your Helpr arrive?" : "Please confirm your Helpr arrived",
             stage === "first"
               ? `"${job.title}": ${helpr} says they're at the job. Tap Confirm they've arrived so they can start.`
               : `"${job.title}": ${helpr} is still waiting for you to confirm they arrived. If they aren't there, open the job to report it.`,
@@ -272,7 +353,7 @@ serve(async (req) => {
                 ? `Job ${job.id} — GPS arrival verified at ${job.helper_arrival_verified_at}; poster has not confirmed.`
                 : `Job ${job.id} — Helpr checked in at ${job.helper_arrived_at} with no usable location; poster has not confirmed.`,
             fields: { job_id: job.id },
-            oncePerDayKey: `arrival-confirm-escalation:${job.id}`,
+            oncePerDayKey: `arrival-confirm-escalation:${job.slot_id ?? job.id}`,
           });
         }
         counts[stage] += 1;
@@ -284,7 +365,7 @@ serve(async (req) => {
 
     return cronResult(
       "arrival-confirm-reminder",
-      { processed: scan.rows.length, sent: counts.first + counts.second + counts.escalate, ...counts },
+      { processed: scan.rows.length + crewArrivals.length, sent: counts.first + counts.second + counts.escalate, ...counts },
       { count: defects.count, reasons: defects.reasons },
       corsHeaders,
     );

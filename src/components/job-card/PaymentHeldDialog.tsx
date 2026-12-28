@@ -139,9 +139,9 @@ function HelprWhatNext({ who, onClose, texts }: { who: PaymentHeldWho | null; on
  */
 export function helprConfirmDetail(who: PaymentHeldWho | null, now: Date = new Date()): string {
   if (!who?.dateNeeded) return wordInLang("jw.hired.confirmDetail", "It opens on the job card the day before. If you don't confirm, the job is offered to other Helprs.");
-  const acceptedAt = now.toISOString();
-  if (confirmIsOpen(who.dateNeeded, now)) return confirmDeadlineSentence(who.dateNeeded, who.startTime ?? null, now.getTime(), acceptedAt);
-  return `${wordInLang("jw.hired.opensDayBefore", "It opens on the job card the day before.")} ${confirmDeadlineSentence(who.dateNeeded, who.startTime ?? null, undefined, acceptedAt)}`;
+  const hire = { helper_confirmed_at: now.toISOString() };
+  if (confirmIsOpen(who.dateNeeded, now)) return confirmDeadlineSentence(who.dateNeeded, who.startTime ?? null, now.getTime(), hire);
+  return `${wordInLang("jw.hired.opensDayBefore", "It opens on the job card the day before.")} ${confirmDeadlineSentence(who.dateNeeded, who.startTime ?? null, undefined, hire)}`;
 }
 
 /**

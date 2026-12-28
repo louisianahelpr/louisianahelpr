@@ -35,6 +35,8 @@ export function unsettledReason(record: Pick<DisputeRecord, "execution_status" |
         : "Settlement failed — no money moved, or only part of it did.";
     case "executing":
       return "A settlement run started and never finished. Retry is safe — the ledger and Stripe idempotency keys prevent a double payout.";
+    case "crew_fanout":
+      return "Decided. The payout run pays and refunds each share about 24 hours after the decision.";
     default:
       // 'pending' or a legacy NULL: the decision is on record and settlement
       // was never attempted, or the attempt never reached the claim.

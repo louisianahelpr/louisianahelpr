@@ -69,6 +69,9 @@ interface TemplateJob {
   /** JOB-628: the confirm deadline and the start, for job_confirmed's "Next: ... by <when>". */
   start_time?: string | null;
   accepted_at?: string | null;
+  helper_confirmed_at?: string | null;
+  /** job_confirm_rule's own answer (ConfirmHire), read by create-notification for job_confirmed. */
+  confirm_due_at?: string | null;
   parent_job_id?: string | null;
   is_group_job?: boolean | null;
   poster_confirmed_arrival_at?: string | null;
@@ -116,7 +119,7 @@ export interface BuiltNotification {
 }
 
 /** Extra reads a template needs before it can be built. */
-type TemplateNeed = "revision" | "application" | "posterName" | "senderName" | "noShow" | "dispute" | "tracking" | "crewSlot";
+type TemplateNeed = "revision" | "application" | "posterName" | "senderName" | "noShow" | "dispute" | "tracking" | "crewSlot" | "confirmDue";
 
 export interface NotificationTemplate {
   /**
@@ -237,7 +240,7 @@ export const NOTIFICATION_TEMPLATES: Record<string, NotificationTemplate> = {
   },
   job_confirmed: {
     sender: "either",
-    needs: ["senderName"],
+    needs: ["senderName", "confirmDue"],
     build: (f) => {
       const byPoster = f.senderRole === "poster";
       // The sender's OWN confirmation stamp, the one JobConfirmation writes.
@@ -263,10 +266,11 @@ export const NOTIFICATION_TEMPLATES: Record<string, NotificationTemplate> = {
       const date = f.job.date_needed ?? "";
       const hasDate = /^\d{4}-\d{2}-\d{2}$/.test(date);
       if (byPoster) {
-        const deadlineMs = hasDate ? confirmDeadlineMs(date, f.job.start_time ?? null, f.job.accepted_at ?? null) : NaN;
-        const by = Number.isFinite(deadlineMs) ? noticeWhen(new Date(deadlineMs).toISOString()) : "";
-        const reposts = hasDate && f.job.parent_job_id == null && f.job.is_group_job !== true
-          && confirmReposts(deadlineMs, date, f.job.start_time ?? null);
+        // confirm_job_still_on writes the same notice (20261228154117): a time only when there is one still to come.
+        const deadlineMs = hasDate ? confirmDeadlineMs(date, f.job.start_time ?? null, f.job) : NaN;
+        const owed = hasDate && deadlineMs > f.now.getTime() && confirmReposts(deadlineMs, date, f.job.start_time ?? null);
+        const by = owed ? noticeWhen(new Date(deadlineMs).toISOString()) : "";
+        const reposts = owed && f.job.parent_job_id == null && f.job.is_group_job !== true;
         return {
           title: `${who} confirmed the job`,
           message: `${who} confirmed "${jobTitle(f)}". Next: tap Confirm you'll be there${by ? ` by ${by}` : ""}${reposts ? ", or the job is reposted to other Helprs" : ""}.`,

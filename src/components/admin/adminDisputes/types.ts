@@ -66,7 +66,7 @@ export interface DisputeRecord {
    * before that migration deployed — the queue keeps rendering either way, so
    * treat "undefined" as "not attempted", not as an error.
    */
-  execution_status?: "pending" | "executing" | "executed" | "failed" | null;
+  execution_status?: "pending" | "executing" | "executed" | "failed" | "crew_fanout" | null;
   executed_at?: string | null;
   execution_transfer_id?: string | null;
   execution_refund_id?: string | null;

@@ -15,7 +15,9 @@ function cancelHelprFirstName(helperName: string | undefined): string | null {
 
 /**
  * JOB-432: the confirm button. A late cancel keeps part of what the poster already paid for the Helpr, so it says
- * where that part goes ("$12.50 to Lexi"), never "pay", which read like a new charge on top.
+ * where that part goes, never "pay", which read like a new charge on top.
+ * JWO-29 (12-28): "$30 to Eli" was not what Eli gets (his own page says $26.30), so it says "kept for", the words the
+ * cancelled job uses after ("$30 was kept for Eli's time"); the line above it says his pay comes out of that amount.
  */
 export function cancelButtonLabel(o: {
   cancelling: boolean;
@@ -27,11 +29,11 @@ export function cancelButtonLabel(o: {
   if (o.cancelling) return wordInLang("jw.cx.cancelling", "Cancelling…");
   if (o.fee > 0) {
     const fee = `$${formatPriceExact(o.fee)}`;
-    if (o.crew) return wordInLang("jw.cx.feeToCrew", `Cancel job · ${fee} to your crew`, { fee });
+    if (o.crew) return wordInLang("jw.cx.feeToCrew", `Cancel job · ${fee} kept for your crew`, { fee });
     const name = cancelHelprFirstName(o.helperName);
     return name
-      ? wordInLang("jw.cx.feeToName", `Cancel job · ${fee} to ${name}`, { fee, name })
-      : wordInLang("jw.cx.feeToHelpr", `Cancel job · ${fee} to your Helpr`, { fee });
+      ? wordInLang("jw.cx.feeToName", `Cancel job · ${fee} kept for ${name}`, { fee, name })
+      : wordInLang("jw.cx.feeToHelpr", `Cancel job · ${fee} kept for your Helpr`, { fee });
   }
   if (o.backToYouCents !== null && o.backToYouCents > 0) {
     const amount = `$${formatPriceExact(o.backToYouCents / 100)}`;

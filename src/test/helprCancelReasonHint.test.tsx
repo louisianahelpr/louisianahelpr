@@ -3,8 +3,8 @@
  * characters were typed in "What happened?", and nothing said why, so it looked broken. A short hint now sits under
  * the box while the reason is too short (tied to it by aria-describedby) and goes away once the button turns on.
  *
- * @mutate src/pages/jobs/appliedJobCard/ActiveJobSection.tsx |           {abortReasonShort && ( |           {false && (
- * @mutate src/pages/jobs/appliedJobCard/ActiveJobSection.tsx |             aria-describedby={abortReasonShort ? `abort-reason-hint-${app.job_id}` : undefined} |
+ * @mutate src/pages/jobs/appliedJobCard/HelperAbortJobDialog.tsx |         {abortReasonShort && ( |           {false && (
+ * @mutate src/pages/jobs/appliedJobCard/HelperAbortJobDialog.tsx |           aria-describedby={abortReasonShort ? `abort-reason-hint-${job.id}` : undefined} |
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";

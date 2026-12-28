@@ -209,6 +209,9 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
   },
   "sql:offer_series_dates": { uncovered: SERIES },
   "sql:open_dispute_as": { uncovered: DISPUTE },
+  "sql:rpc_answer_dispute": { uncovered: DISPUTE },
+  "sql:crew_finish_after_hold": { uncovered: "asks the poster to confirm a crew's work when a report is taken back after everyone marked their part done (20261228154153); the journeys have no paid crew job (Stripe is live, no checkout is ever paid). Proven in src/test/pglite/crewReportsAreFair.pglite.mjs." },
+  "sql:sweep_come_back_reminders": { uncovered: "reminds a Helpr of the return visit they agreed to before its day (20261228101502); a journey cannot wait for a later day on the cron. Proven in src/test/pglite/jobDayNoticesOneRule.pglite.mjs." },
   "sql:poster_cancel_job": {
     uncovered: GAP("poster_cancel_job on an unfunded or unhired job (the notifying branches need a hired Helpr, which records a cancel_with_helper strike on the poster)"),
   },

@@ -8,7 +8,17 @@ import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { FilterChip } from "@/components/ui/FilterChip";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 
-const MINUTES = [10, 20, 30] as const;
+// JWO-30 (12-28): it stopped at 30, so a longer delay told the poster a time that was wrong. The server takes up to 180
+// (helper_running_late).
+const MINUTES = [10, 20, 30, 45, 60, 90, 120, 180] as const;
+/** "45 min", "1 hour", "1 hour 30 min", "2 hours". */
+const lateLabel = (m: number): string => {
+  if (m < 60) return `${m} min`;
+  const h = Math.floor(m / 60);
+  return `${h} hour${h === 1 ? "" : "s"}${m % 60 ? ` ${m % 60} min` : ""}`;
+};
+/** The same, in a sentence: "20 minutes late", "1 hour late". */
+const lateWords = (m: number): string => (m < 60 ? `${m} minutes` : lateLabel(m));
 
 /** The words the poster gets. One place, so the test and the sheet say the same thing. */
 export function runningLateMessage(minutes: number): string {
@@ -17,8 +27,8 @@ export function runningLateMessage(minutes: number): string {
 
 /**
  * JOB-610: the alert now goes through helper_running_late (a chat row plus an always-on notice), not a plain message.
- * Board 187: a one-tap "Running late" for the Helpr on the day: 10 / 20 / 30
- * minutes, and the poster gets a message in their chat with this job right
+ * Board 187: a one-tap "Running late" for the Helpr on the day: 10 minutes to
+ * 3 hours, and the poster gets a message in their chat with this job right
  * away (an ordinary message from the Helpr, the same row Messages sends, so
  * the chat's own safety rules apply). "Need a new time" hands over to the
  * existing date-change request instead. Names, never pronouns.
@@ -65,7 +75,7 @@ export function RunningLateSheet({
         throw error;
       }
       hapticSuccess();
-      toast(first ? `Sent to ${first}.` : `Sent: about ${minutes} minutes late.`);
+      toast(first ? `Sent to ${first}.` : `Sent: about ${lateWords(minutes)} late.`);
       onOpenChange(false);
     } catch (err) {
       hapticError();
@@ -87,7 +97,7 @@ export function RunningLateSheet({
         <div role="group" aria-label="How late" className="flex flex-wrap gap-2">
           {MINUTES.map((m) => (
             <FilterChip key={m} pressed={minutes === m} onClick={() => setMinutes(m)}>
-              {m} min
+              {lateLabel(m)}
             </FilterChip>
           ))}
           {onNeedNewTime && (
@@ -98,7 +108,7 @@ export function RunningLateSheet({
         </div>
         {/* JOB-610: helper_running_late's notice always says how late; it names an arrival time only when the job has a
             start time (20261209231600), so the sheet promises how late, never a time. */}
-        <p className="mt-3 text-ds-13 text-muted-foreground">{first || "They"} get{first ? "s" : ""} an alert right away saying you're about {minutes} minutes late.</p>
+        <p className="mt-3 text-ds-13 text-muted-foreground">{first || "They"} get{first ? "s" : ""} an alert right away saying you're about {lateWords(minutes)} late.</p>
         <SheetFooter>
           <SheetPrimaryAction disabled={sending} onClick={() => void send()}>
             {sending ? "Sending…" : first ? `Tell ${first}` : "Send it"}

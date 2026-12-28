@@ -53,7 +53,7 @@ describe("G6 (3): a no-show lead on the job page says the card's sentence, never
   it("the on-the-way block and its hidden next line both wait on !noShowLead", () => {
     // JOB-268 (fix queue Q4-59): a SET continue day shows the block too, on the day's job (dayJob); !noShowLead stays.
     expect(page).toContain('{isPoster && (!continueDay.row || continueDay.row.status === "set") && !noShowLead && <OnTheWayNow');
-    expect(page).toContain('(isPoster && (!continueDay.row || continueDay.row.status === "set") && !noShowLead && showsNow(dayJob, trackingStatus))');
+    expect(page).toContain('(isPoster && (!continueDay.row || continueDay.row.status === "set") && !noShowLead && posterWait !== "confirm_arrival" && showsNow(dayJob, trackingStatus))');
   });
   it("the tracker's next line is noArrivalStep, built on posterStatusLine's detail, while the no-show leads", () => {
     // #42 (deep audit 11-22): through youStep, so the Helpr's name keeps its capital ("Next: Hallie didn't show up").

@@ -251,6 +251,17 @@ const POSTER_FIXTURES: Record<
   started_no_checkin: {
     job: job({ status: "in_progress", helper_id: HELPER, date_needed: TODAY, helper_confirmed_at: ago(20) }),
   },
+  /* JWO-09 / JWO-10: the crew's own roster, once the surface read it (crewProgress.ts); crew_hired is a roster not read. */
+  crew_hired: { job: job({ status: "accepted", helper_id: null, is_group_job: true }) },
+  crew_unanswered: {
+    job: job({ status: "accepted", helper_id: null, is_group_job: true, crew_progress: { hired: 2, accepted: 1, setOut: 0, arrived: 0 } }),
+  },
+  crew_not_out: {
+    job: job({ status: "in_progress", helper_id: null, is_group_job: true, date_needed: TODAY, crew_progress: { hired: 2, accepted: 2, setOut: 0, arrived: 0 } }),
+  },
+  crew_on_the_way: {
+    job: job({ status: "in_progress", helper_id: null, is_group_job: true, date_needed: TODAY, crew_progress: { hired: 2, accepted: 2, setOut: 1, arrived: 0 } }),
+  },
   /* A crew's job row: helper_id null, the members live in group_job_helpers (JOBS-4). */
   crew_underway: {
     job: job({ status: "in_progress", helper_id: null, is_group_job: true, date_needed: TODAY }),

@@ -440,7 +440,7 @@ export function CompletionChoiceSheet({
               style={{ color: "hsl(var(--olivewood) / 0.85)" }}
             >
               {/* JOB-294: the real window (revision_deadline, 72 hours) and the real button. */}
-              {who} gets your note right away and has 3 days to fix it and tap Mark fixed.
+              {who} gets your note right away and has 3 days to fix it and tap Mark fix done.
             </p>
 
             <div className="space-y-3">

@@ -4,6 +4,9 @@ import { Button } from "@/components/ui/button";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobWorking";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
+import { CrewReportSides } from "@/components/job-card/CrewReportSides";
+import { disputeReasonShown } from "@/components/job-card/crewSidesData";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { JobActionChip, JobStepPrimaryButton } from "../../../../components/job-card/JobActionRow";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { PhotoProofDialog, PhotoProofRequirementNote } from "@/components/PhotoProof";
@@ -61,6 +64,8 @@ export function DisputedStep(ctx: PosterStepCtx) {
     posterDisputeControls(job, userId);
   const isDisputer = !!job.disputed_by && job.disputed_by === userId;
   const { t } = useLanguage();
+  // A crew still at work has nothing to release: closing the report only takes it back (rpc_withdraw_dispute).
+  const takesBack = !!job.is_group_job && !job.helper_completed_at;
   const hasProof = (job.proof_before_urls?.length ?? 0) > 0 || (job.proof_after_urls?.length ?? 0) > 0;
 
   const header = (
@@ -83,7 +88,9 @@ export function DisputedStep(ctx: PosterStepCtx) {
           </p>
         )}
         {/* JOB-488: the poster, whose money is held, reads this at a readable size (13 px body, 12 px labels). */}
-        {job.dispute_reason && <p className="text-ds-13 text-muted-foreground mt-1">"{job.dispute_reason}"</p>}
+        {job.dispute_reason && <p className="text-ds-13 text-muted-foreground mt-1">"{disputeReasonShown(job.dispute_reason)}"</p>}
+        {/* JWO-23: what the poster said about one member, and what the crew wrote back. */}
+        {job.is_group_job && <div className="mt-2"><CrewReportSides jobId={job.id} isPoster open={disputeStatus !== "resolved"} /></div>}
         {/* JOB-456: the poster who did not file adds their side and photos in the dispute itself. */}
         {!isDisputer && disputeStatus !== "resolved" && (
           <Button type="button" size="sm" variant="ghost" className="mt-1 -ml-3 gap-1.5" onClick={() => onViewDispute(job)}>
@@ -142,8 +149,10 @@ export function DisputedStep(ctx: PosterStepCtx) {
         canEscalate && canResolve ? (
           <JobStepPrimaryButton
             icon={CheckCircle2}
-            label="Close and release"
-            ariaLabel="Close and release: close this dispute and release the payment to your Helpr"
+            label={takesBack ? wordInLang("jw.crewTakeBack", "Take it back") : "Close and release"}
+            ariaLabel={takesBack
+              ? wordInLang("jw.crewTakeBackAria", "Take this report back. Your crew carries on")
+              : "Close and release: close this dispute and release the payment to your Helpr"}
             disabled={disputeActing}
             onClick={(e) => {
               e.stopPropagation();
@@ -253,7 +262,20 @@ export function DisputedStep(ctx: PosterStepCtx) {
           <>
             {/* Gated alongside its control: a confirm whose primary action the
                 server would refuse must not be reachable at all. */}
-            {canResolve && (
+            {canResolve && takesBack && (
+              <BrandConfirmDialog
+                open={resolveConfirmOpen}
+                onOpenChange={setResolveConfirmOpen}
+                title={wordInLang("jw.crewTakeBackTitle", "Take this report back?")}
+                description={wordInLang("jw.crewTakeBackBody", "Your crew carries on as if you never reported it. Each part that's done is approved and paid on its own day, the same as before.")}
+                primaryLabel={wordInLang("jw.crewTakeBack", "Take it back")}
+                primaryTone="bark"
+                primaryDisabled={disputeActing}
+                onPrimary={() => { void resolveDisputeAndRelease(); }}
+                secondaryLabel={wordInLang("jw.crewKeepReport", "Keep it open")}
+              />
+            )}
+            {canResolve && !takesBack && (
               <BrandConfirmDialog
                 open={resolveConfirmOpen}
                 onOpenChange={setResolveConfirmOpen}

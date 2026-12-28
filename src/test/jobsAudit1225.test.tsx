@@ -160,7 +160,7 @@ describe("what the poster reads on the day", () => {
     expect(postedActivityBucket(proved as never, 0)).not.toBe("needs_you");
   });
   it("JOBS-08 / JOBS-09: the approve line names what is on the screen, and 'Something's not right' is listed once", () => {
-    expect(enJobLines["jl.approveLeftV2"]).toMatch(/Tap Approve, or open More options if something's not right\. After that, Helpr support steps in\./);
+    expect(enJobLines["jl.approveLeftV2"]).toMatch(/Tap Approve, or tap the three dots at the top if something's not right\. After that, Helpr support steps in\./);
     expect(enJobLines["jl.approveLeftV2"]).not.toMatch(/Approve and release/);
     const card = src("src/pages/posts/postedJobCard/steps/InProgressStep.tsx");
     expect(card).toContain("const onJobPage = useContext(JobStepMenuContext) !== null;");

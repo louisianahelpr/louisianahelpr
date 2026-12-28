@@ -26,6 +26,7 @@ import { Button } from "@/components/ui/button";
 import { StickyActionBar } from "@/components/ui/StickyActionBar";
 import { Sheet, SheetContent, SheetHero } from "@/components/ui/sheet";
 import { buttonLabel, pairLabel, PAIR_TEXT } from "@/components/ui/pairLabel";
+import { faceWords } from "@/components/job-card/faceWords";
 import { MenuShareMark, useMenuShareAction } from "./menuShare";
 
 export type RowAction = {
@@ -48,7 +49,9 @@ const PAIR_BTN = `min-w-0 w-full rounded-full leading-tight ${PAIR_TEXT}`;
 
 function ActionButton({ a, lead, pair = false }: { a: RowAction; lead?: boolean; pair?: boolean }) {
   // A confirm reads just "Confirm" alone too (owner 11-01, pairLabel.ts buttonLabel); the full words stay its name.
-  const shown = pair ? pairLabel(a.label) : buttonLabel(a.label);
+  // JWO-20: in the reader's language, the words the line above the bar already uses (faceWords.ts).
+  const full = faceWords(a.label);
+  const shown = pair ? pairLabel(faceWords(pairLabel(a.label))) : faceWords(buttonLabel(a.label));
   return (
     <Button
       type="button"
@@ -58,7 +61,7 @@ function ActionButton({ a, lead, pair = false }: { a: RowAction; lead?: boolean;
       className={`${pair ? PAIR_BTN : BTN} ${a.danger ? "text-destructive-ink" : ""}`}
       disabled={a.disabled}
       onClick={a.go}
-      aria-label={shown !== a.label ? a.label : undefined}
+      aria-label={shown !== full ? full : undefined}
       {...(a.gated ?? {})}
     >
       {shown}
@@ -76,7 +79,7 @@ function MenuShareLine() {
  *  card's report / dispute, SOS last. Other keys keep their own order before Share. */
 const AFTER_SHARE_KEYS: ReadonlySet<string> = new Set(["boost"]);
 const REPORT_KEYS: ReadonlySet<string> = new Set(["report-problem"]);
-const EXIT_KEYS: ReadonlySet<string> = new Set(["withdraw", "cancel", "helpr-cancel", "leave-series"]);
+const EXIT_KEYS: ReadonlySet<string> = new Set(["withdraw", "cancel", "call-off", "helpr-cancel", "leave-series"]);
 export function menuSlots(actions: RowAction[]): { beforeShare: RowAction[]; afterShare: RowAction[]; exits: RowAction[]; sos: RowAction[] } {
   return {
     beforeShare: actions.filter((a) => !AFTER_SHARE_KEYS.has(a.key) && !REPORT_KEYS.has(a.key) && !EXIT_KEYS.has(a.key) && a.key !== "sos"),
@@ -94,7 +97,7 @@ const LONE_CARD_LEAD_ROW = "flex w-full items-center gap-2 [&>[data-row-cell]]:m
 function rowHasSecond(extras: RowAction[], cardCount: number, cardInMenu: boolean): boolean {
   const others = extras.length + cardCount;
   const menuOnly = cardInMenu && cardCount > 0;
-  if (others === 1) return extras.length === 0 ? !menuOnly : true;
+  if (others === 1) return extras.length === 0 ? !menuOnly : !extras[0].inMenu;
   if (others === 2) return false;
   return others > 2 && extras.some((a) => !a.inMenu);
 }
@@ -162,7 +165,9 @@ export function JobPageActionRow({
   // page action that may stand alone (not `inMenu`) the secondary slot and leave two or more in the menu.
   const loneCard = others === 1 && extras.length === 0 && !menuOnly;
   const secondAction = loneCard || others === 2 ? null
-    : others === 1 ? (menuOnly ? null : extras[0] ?? null)
+    // JWO-01 (12-28): a lone action that belongs in the menu (a booked crew's Cancel job) stays there; it was the bar's
+    // one big red button. The bar is then the page's own step, or nothing.
+    : others === 1 ? (menuOnly || extras[0]?.inMenu ? null : extras[0] ?? null)
     : extras.find((a) => !a.inMenu) ?? null;
   const menuExtras = extras.filter((a) => a !== secondAction);
   const menuCount = menuExtras.length + (loneCard ? 0 : cardCount);

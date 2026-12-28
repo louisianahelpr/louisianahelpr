@@ -12,6 +12,7 @@ import {
   isWaiting,
   refundAgreementHeld,
   refundClosedLine,
+  refundDollars,
   refundPartTotalCents,
   refundRushBackCents,
   withdrawRefundRequest,
@@ -21,6 +22,15 @@ import { refundAnswerDue } from "@/lib/refundRequests/cardRequest";
 import { queryKeys } from "@/lib/queryKeys";
 import { Money, answerByLabel, useRefundRequest } from "./refundParts";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enJobWorking";
+
+/** JWO-20: a whole sentence in the reader's language, its first amount in the money ink. */
+function withMoney(words: string, cents: number): ReactNode {
+  const amount = refundDollars(cents);
+  const at = words.indexOf(amount);
+  return at < 0 ? words : <>{words.slice(0, at)}<Money cents={cents} />{words.slice(at + amount.length)}</>;
+}
 
 const RefundAnswerDialog = lazy(() => import("./RefundAnswerDialog").then((m) => ({ default: m.RefundAnswerDialog })));
 
@@ -120,19 +130,11 @@ function RefundRequestPanelOpen({
 
   let line: ReactNode = null;
   if (askedOfMe && dueOpen) {
-    line = (
-      <>
-        {other} asked for <Money cents={request.amount_cents} /> back: “{request.reason}” Answer by {answerByLabel(request.answer_by)}, or our
-        team decides.
-      </>
-    );
+    line = withMoney(wordInLang("jw.refund.askedYou", "{name} asked for {amount} back: “{reason}” Answer by {when}, or our team decides.",
+      { name: other, amount: refundDollars(request.amount_cents), reason: request.reason, when: answerByLabel(request.answer_by) }), request.amount_cents);
   } else if (asked && request.status === "open") {
-    line = (
-      <>
-        You asked {other} for <Money cents={request.amount_cents} /> back. {other} has until {answerByLabel(request.answer_by)} to answer, or
-        our team decides.
-      </>
-    );
+    line = withMoney(wordInLang("jw.refund.youAsked", "You asked {name} for {amount} back. {name} has until {when} to answer, or our team decides.",
+      { name: other, amount: refundDollars(request.amount_cents), when: answerByLabel(request.answer_by) }), request.amount_cents);
   } else if (request.status === "agreed" && !settled && refundAgreementHeld(dispute)) {
     // JOB-472: refund_agreements_due handed it to our team (a party is held); nothing has moved.
     line = asked ? (
@@ -221,11 +223,12 @@ function RefundRequestPanelOpen({
   if (!line || (folded && !(askedOfMe && dueOpen))) return null;
   // A3-21 (audit 11-01): the shared next-step line on both sides, deadline split out, above the panel's own details.
   const named = otherName?.trim() ? other : null;
-  const by = `by ${answerByLabel(request.answer_by)}`;
+  const when = answerByLabel(request.answer_by);
+  const by = wordInLang("jw.refund.by", `by ${when}`, { when });
   const step: NextStepValue | null = askedOfMe && dueOpen
-    ? { who: "you", text: named ? `Answer ${named}'s refund request` : "Answer the refund request", by }
+    ? { who: "you", text: named ? wordInLang("jw.refund.answerName", `Answer ${named}'s refund request`, { name: named }) : wordInLang("jw.refund.answer", "Answer the refund request"), by }
     : asked && request.status === "open"
-      ? { who: "them", text: `Waiting on ${named ?? "your Helpr"} to answer`, by }
+      ? { who: "them", text: wordInLang(named ? "jw.refund.waitName" : "jw.refund.waitHelpr", `Waiting on ${named ?? "your Helpr"} to answer`, { name: named ?? "" }), by }
       : null;
   // The poster can take back a request still waiting (open, or declined
   // before Helpr's decision is filed): nothing moves either way.
@@ -251,7 +254,7 @@ function RefundRequestPanelOpen({
           className="min-h-[44px] px-4 rounded-full font-sans text-ds-13 font-semibold border border-border disabled:opacity-40"
           style={{ color: "hsl(var(--ink-deep))" }}
         >
-          {withdrawing ? "Withdrawing…" : "Withdraw request"}
+          {withdrawing ? wordInLang("jw.refund.withdrawing", "Withdrawing…") : wordInLang("jw.refund.withdraw", "Withdraw request")}
         </button>
       )}
       {askedOfMe && dueOpen && feeFallbackPercent !== null && (
@@ -265,7 +268,7 @@ function RefundRequestPanelOpen({
             className="min-h-[44px] px-4 rounded-full font-sans text-ds-13 font-semibold border"
             style={{ color: "hsl(var(--primary))", borderColor: "hsl(var(--primary) / 0.35)" }}
           >
-            {folded ? "Answer the refund request" : "Answer"}
+            {folded ? wordInLang("jw.refund.answer", "Answer the refund request") : wordInLang("jw.refund.answerBtn", "Answer")}
           </button>
           {answering && (
             <Suspense fallback={null}>

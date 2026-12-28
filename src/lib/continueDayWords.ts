@@ -147,6 +147,16 @@ export function continueDayAhead(row: ContinueDay | null | undefined, now: Date 
 const CHECK_IN_OPENS_MS = 2 * 60 * 60 * 1000;
 
 /**
+ * JWO-17: from the SET day's check-in until the day is over, the tracker's own line speaks (on the way back, there,
+ * working, waiting on the done). The plan line ("Eli confirmed Sun at 1:00 PM") stayed on the page all that day.
+ */
+export function continueDayUnderway(row: ContinueDay | null | undefined, now: Date = new Date()): boolean {
+  if (!row || row.status !== "set" || !row.new_date) return false;
+  const start = jobLocalStartMs(row.new_date, row.new_start_time);
+  return Number.isFinite(start) && now.getTime() >= start - CHECK_IN_OPENS_MS && louisianaToday(now) <= row.new_date;
+}
+
+/**
  * JOBS-14: "Confirm I'll be there" is asked only until the day's own check-in opens (2 hours before the start). From
  * then on the tracker's real step leads (I'm on my way, I've arrived, Mark it done). It used to stay the only button
  * for weeks after the day had gone; the server now refuses it once the start has passed (continue_day_passed).
@@ -192,12 +202,18 @@ export function onContinueDay(row: Pick<ContinueDay, "status"> | null | undefine
  */
 export function jobOnContinueDay<J extends { date_needed?: string | null; start_time?: string | null }>(
   job: J,
-  row: Pick<ContinueDay, "status" | "new_date" | "new_start_time"> | null | undefined,
+  row: Pick<ContinueDay, "status" | "new_date" | "new_start_time" | "new_after_photo_at"> | null | undefined,
   trackingStatus?: string | null,
-): J {
+): J & { continue_day_finish?: "done" | "after_photo" } {
   if (!row || row.status !== "set" || !row.new_date) return job;
+  // JWO-16: once that day has gone by, the Helpr's step is finishing it ("mark it done", its photo first when one is
+  // owed), never "I'm on my way", which told the poster days later that they were heading back. helperFaceNextStep and
+  // the tracker read this, so the page, the card and its tracker offer the same button.
+  const passed = louisianaToday(new Date()) > row.new_date;
+  const owesPhoto = (job as { require_photo_proof?: boolean | null }).require_photo_proof !== false && row.new_after_photo_at === null;
   const dated = { ...job, date_needed: row.new_date, start_time: row.new_start_time.slice(0, 5) };
-  return trackingStatus === undefined ? dated : withNewDayCheckIns(dated, trackingStatus);
+  const onDay = passed ? { ...dated, continue_day_finish: owesPhoto ? "after_photo" as const : "done" as const } : dated;
+  return trackingStatus === undefined ? onDay : withNewDayCheckIns(onDay, trackingStatus);
 }
 
 /**

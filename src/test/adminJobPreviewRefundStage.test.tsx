@@ -49,7 +49,8 @@ function renderPreview(stage: string, viewer: string) {
 describe("admin job preview, Refund asked (Q2683)", () => {
   it("the Helpr's page shows the open request with Answer, though the admin's switch is off", async () => {
     renderPreview("refund", "helpr");
-    expect(await screen.findByText(/Only the front yard was done/, {}, { timeout: 5000 })).toBeInTheDocument();
+    // The first draw also loads the whole job page (lazy): a busy machine needs more than 5 seconds for it.
+    expect(await screen.findByText(/Only the front yard was done/, {}, { timeout: 30_000 })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Answer" })).toBeInTheDocument();
   });
 

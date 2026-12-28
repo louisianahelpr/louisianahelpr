@@ -12,7 +12,7 @@
  * @mutate supabase/functions/_shared/confirmDeadline.ts |   if (hiredMs > startMs - CONFIRM_NO_REPOST_INSIDE_MINUTES * 60_000) return startMs; |
  * @mutate src/components/jobConfirmationWords.ts |   if (!confirmReposts(deadlineMs, dateNeeded, startTime ?? null)) { |   if (false) {
  * @mutate src/components/job-card/jobStatusLine.ts |   const reposted = job.is_group_job !== true && job.parent_job_id === null && confirmJobReposts(job); |   const reposted = job.is_group_job !== true && job.parent_job_id === null;
- * @mutate supabase/migrations/20261228121440_deadlines_wait_after_an_outage.sql | > r.starts_at - interval '2 hours 30 minutes', false) | > r.starts_at - interval '2 hours', false)
+ * @mutate supabase/migrations/20261228154117_one_confirm_deadline.sql | > s.starts_at - interval '2 hours 30 minutes', false) AS late | > s.starts_at - interval '2 hours', false) AS late
  */
 import { describe, expect, it } from "vitest";
 import { join, resolve } from "node:path";
@@ -27,17 +27,18 @@ const ROOT = resolve(__dirname, "..", "..");
 const DAY = "2026-01-15";
 const START = "10:00";
 const startMs = jobLocalStartMs(DAY, START);
-const hiredBefore = (min: number) => new Date(startMs - min * 60_000).toISOString();
+const hiredBefore = (min: number) => ({ accepted_at: new Date(startMs - min * 60_000).toISOString() });
 
 describe("a Helpr hired inside the last 2.5 hours is never told the job is reposted", () => {
   it("the 2.5 hours is the SQL sweep's own number", () => {
-    const sweep = effectiveDefs(join(ROOT, "supabase", "migrations")).get("sweep_confirm_reminders_and_repost");
-    expect(sweep, "no migration defines sweep_confirm_reminders_and_repost").toBeTruthy();
-    const body = blankSqlComments(sweep!.stmt);
-    const m = [...body.matchAll(/v_late\s*:=\s*COALESCE\(\s*GREATEST\(\s*r\.helper_confirmed_at\s*,\s*r\.accepted_at\s*\)\s*>\s*r\.starts_at\s*-\s*interval\s*'(\d+) hours?(?: (\d+) minutes?)?'/gi)];
-    expect(m, "exactly one late-hire test in the sweep").toHaveLength(1);
+    // The sweep asks job_confirm_rule (20261228154117; confirmDeadlineOneRule.test.ts holds that), so the number is there.
+    const rule = effectiveDefs(join(ROOT, "supabase", "migrations")).get("job_confirm_rule_at");
+    expect(rule, "no migration defines job_confirm_rule_at").toBeTruthy();
+    const body = blankSqlComments(rule!.stmt);
+    const m = [...body.matchAll(/COALESCE\(\s*s\.settled_at\s*>\s*s\.starts_at\s*-\s*interval\s*'(\d+) hours?(?: (\d+) minutes?)?',\s*false\)\s*AS late/gi)];
+    expect(m, "exactly one late-hire test in the rule").toHaveLength(1);
     expect(Number(m[0][1]) * 60 + Number(m[0][2] ?? 0)).toBe(CONFIRM_NO_REPOST_INSIDE_MINUTES);
-    expect(body).toMatch(/AND\s+NOT\s+v_late\s+THEN/);
+    expect(body.match(/AND\s+NOT\s+d\.late/g)).toHaveLength(2);
   });
 
   it("a spared hire's deadline is the start; a hire just outside keeps FTU-1728's hour", () => {
@@ -57,8 +58,8 @@ describe("a Helpr hired inside the last 2.5 hours is never told the job is repos
 
   it("the window-passed line says 'being reposted' only where the sweep reposts", () => {
     const job = { is_group_job: false, parent_job_id: null, date_needed: DAY, start_time: START };
-    expect(confirmWindowPassedLine("Sam", { ...job, accepted_at: hiredBefore(140) })).not.toMatch(/repost/i);
-    expect(confirmWindowPassedLine("Sam", { ...job, accepted_at: hiredBefore(3 * 24 * 60) })).toMatch(/being reposted/);
+    expect(confirmWindowPassedLine("Sam", { ...job, ...hiredBefore(140) })).not.toMatch(/repost/i);
+    expect(confirmWindowPassedLine("Sam", { ...job, ...hiredBefore(3 * 24 * 60) })).toMatch(/being reposted/);
     // A row without the hire time keeps today's words (the rule before FTU-1728).
     expect(confirmWindowPassedLine(null, { is_group_job: false, parent_job_id: null })).toMatch(/reposted/);
   });

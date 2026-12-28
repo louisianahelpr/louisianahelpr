@@ -75,6 +75,7 @@ for (const name of ["confirm_ask_waking_time", "confirm_ask_is_due"]) await db.e
 
 const SWEEPS = ["sweep_dayof_confirm_reminders", "sweep_no_show_alerts", "sweep_backout_notice_reminders", "sweep_release_last_chance", "sweep_confirm_reminders_and_repost"];
 await db.exec(newestFunction("recent_outage").stmt); // BDQ-06: no scheduler here, so it answers nothing
+for (const fn of ["job_confirm_rule_at", "job_confirm_rule"]) await db.exec(newestFunction(fn).stmt); // 20261228154117: no clock reads
 for (const name of SWEEPS) {
   const { file, stmt } = newestFunction(name);
   const fixed = onFixedClock(stmt);
@@ -139,9 +140,13 @@ for (const at of INSTANTS) {
   // ...pass 2: the poster is told when the Helpr is still silent within 12 h.
   const p2 = () => ({ helper_confirmed_at: iso(now - 3 * DAY), dayof_confirm_reminder_sent_at: iso(now - HOUR) });
   await cases(at, "sweep_dayof_confirm_reminders poster alert", [
-    ["start 1 ms before now", now - 1, 0, p2], ["start AT now", now, 1, p2],
+    // 20261228101502 (JWO-02, JWO-03): a job that will be reposted is told by the repost itself once its 2-hour deadline
+    // is gone; a visit is never reposted, so its poster is told right up to the start.
+    ["start AT now+2h: the repost says it", now + 2 * HOUR, 0, p2], ["start 1 ms past now+2h", now + 2 * HOUR + 1, 1, p2],
+    ["a visit, start 1 ms before now", now - 1, 0, () => ({ ...p2(), parent_job_id: POSTER })],
+    ["a visit, start AT now", now, 1, () => ({ ...p2(), parent_job_id: POSTER })],
     ["start AT now+12h", now + 12 * HOUR, 1, p2], ["start 1 ms past now+12h", now + 12 * HOUR + 1, 0, p2],
-  ], async () => [(await q(`SELECT public.sweep_dayof_confirm_reminders() AS n`))[0].n]);
+  ], async () => { await q(`SELECT public.sweep_dayof_confirm_reminders()`); return [await notes("Your Helpr hasn't confirmed yet")]; }); // a visit's Helpr is asked too: only the poster's counts
 
   // sweep_no_show_alerts: both edges inclusive; each hit pushes 2.
   const hired = () => ({ helper_confirmed_at: iso(now - 3 * DAY) });

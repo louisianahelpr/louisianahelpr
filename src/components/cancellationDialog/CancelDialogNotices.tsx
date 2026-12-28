@@ -73,7 +73,7 @@ export function CancelFeeCallout({ fee, crew, feeTier, helperName, strike }: { f
   return (
     <div data-cancel-money-row="helpr-time" className="border-b border-border py-3">
       <p className="font-sans font-semibold text-ds-13 text-foreground">
-        <span className="font-bold text-ds-15 tabular-nums">${formatPrice(fee)}</span> for {crew ? "your hired Helprs'" : `${helperName || "your Helpr"}'s`} time
+        <span className="font-bold text-ds-15 tabular-nums">${formatPrice(fee)}</span> kept for {crew ? "your hired Helprs'" : `${helperName || "your Helpr"}'s`} time
       </p>
       {/* Q2674 (audit 1102e row 7): the ONE row that says the amount for the Helpr's time and the strike; what comes
           back is Back to you, said once. */}

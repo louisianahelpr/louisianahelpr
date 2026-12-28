@@ -2,6 +2,7 @@
  * ShopItemEditor's input readers (split out of ShopItemEditor.tsx for componentSizeRatchet, train 1112-i): the price in
  * cents, a whole-number box, the dollars label, and which field a server refusal is about (S041).
  */
+import { typedCents } from "@/lib/moneyInput";
 import { useState, type Dispatch, type SetStateAction } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { priceBoxText, SHOP_ITEM_TYPES, type ShopItem, type ShopItemKind } from "@/lib/shops/items";
@@ -11,9 +12,9 @@ import { priceBoxText, SHOP_ITEM_TYPES, type ShopItem, type ShopItemKind } from 
  * Anything else ("12.345", "1e3", "abc") is refused as invalid_price (shown under Price), never rounded or reread.
  */
 export function cents(s: string): number {
-  const t = s.replace(/[$,\s]/g, "");
-  if (!/^\d+(\.\d{1,2})?$/.test(t)) throw new Error("invalid_price");
-  return Math.round(Number(t) * 100);
+  const c = typedCents(s);
+  if (c === null) throw new Error("invalid_price");
+  return c;
 }
 /**
  * A whole number typed in a box, or the server's refusal code when the box is

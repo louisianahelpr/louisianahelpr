@@ -5,8 +5,8 @@
  * NEW_MIGRATION=skip 6 FAIL).
  *
  * @mutate supabase/migrations/20261213071506_dec_notices_clear_reopen_words_nudge_title.sql | format('The buyer asked for a refund on %s. | format('The buyer asked for a refund%s.
- * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | format('The %s reported a problem with %s. Add your side | format('The %s reported a problem%s. Add your side
- * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql | v_side, public.declutter_order_items_named(o.id)),\n    '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'selling' ELSE 'buying' END, v_uid); | v_side, public.declutter_order_items_named(o.id)),\n    '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'buying' ELSE 'selling' END, v_uid);
+ * @mutate supabase/migrations/20261228061409_dbu10_dbu15_refund_return_and_free_problem_words.sql | format('The %s reported a problem with %s. Add your side | format('The %s reported a problem%s. Add your side
+ * @mutate supabase/migrations/20261228061409_dbu10_dbu15_refund_return_and_free_problem_words.sql |  ELSE 'The money stays held until we decide, usually within 2 days.' END),\n    '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'selling' ELSE 'buying' END, v_uid); |  ELSE 'The money stays held until we decide, usually within 2 days.' END),\n    '/declutter?tab=' \|\| CASE WHEN v_side = 'buyer' THEN 'buying' ELSE 'selling' END, v_uid);
  */
 import { describe, expect, it } from "vitest";
 import { newestFunction } from "./helpers/parityReaders";
@@ -23,8 +23,9 @@ describe("BUY-30: problem and refund notices name the item and open the recipien
       // DEC-256 (Q4-46, 20261209171446) restated declutter_report_problem: the notice names the recipient's side.
       // DEC-257 (Q4-55, 20261209205500) restated it again: a safety report's admin notice says SAFETY.
       // DEC-587 (Q5-16, 20261211210100) restated it again: the admin alert opens the Declutter queue (/admin?view=declutter).
+      // DBU-15 (20261228061409) restated it again: no "money stays held" on a free item or a trade.
       // DEC-460 (20261213071506) restated declutter_ask_refund: its notice carries the request.
-      expect(newestFunction(n).file, n).toContain(n === "declutter_ask_refund" ? "20261213071506" : "20261211210100");
+      expect(newestFunction(n).file, n).toContain(n === "declutter_ask_refund" ? "20261213071506" : "20261228061409");
       expect(flat(n).length, n).toBeGreaterThan(1500);
     }
   });
@@ -36,7 +37,7 @@ describe("BUY-30: problem and refund notices name the item and open the recipien
 
   it("A problem was reported: names the item, opens the recipient's own tab", () => {
     expect(flat("declutter_report_problem")).toContain(
-      "CASE WHEN v_side = 'buyer' THEN 'A problem was reported on your sale' ELSE 'A problem was reported on your purchase' END, format('The %s reported a problem with %s. Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.', v_side, public.declutter_order_items_named(o.id)), '/declutter?tab=' || CASE WHEN v_side = 'buyer' THEN 'selling' ELSE 'buying' END, v_uid);");
+      "CASE WHEN v_side = 'buyer' THEN 'A problem was reported on your sale' ELSE 'A problem was reported on your purchase' END, format('The %s reported a problem with %s. Add your side, with photos, from your order so we can read both. %s', v_side, public.declutter_order_items_named(o.id), CASE WHEN o.paid_with = 'free' THEN 'We usually decide within 2 days.' ELSE 'The money stays held until we decide, usually within 2 days.' END), '/declutter?tab=' || CASE WHEN v_side = 'buyer' THEN 'selling' ELSE 'buying' END, v_uid);");
   });
 
   // The retired member links were /declutter?view=...; the admin queue's /admin?view=declutter is current (DEC-587).

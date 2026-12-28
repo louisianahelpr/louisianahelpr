@@ -12,7 +12,7 @@
  * @mutate src/components/declutter/BuyingOrders.tsx | {open ? t("dbuy.order.hideDetails") : t(PICKUP_KINDS.includes(view.facts.handover) ? "dbuy.order.pickupDetails" : "dbuy.order.orderDetails")} | {open ? "Hide details" : "Pickup details"}
  * @mutate src/components/declutter/BuyingOrders.tsx |               {actionWords(action)} |               {action}
  * @mutate src/components/declutter/BuyingOrders.tsx |       return at === 0 ? you(t("dbuy.act.pickPorch"), by) |       return at === 0 ? you("Pick a pickup time", by)
- * @mutate src/components/declutter/DeclutterReserveSheet.tsx |   const by = noEndDot(orderWhen(checkoutBy)); // F367 |   const by = orderWhen(checkoutBy); // F367
+ * @mutate src/lib/i18n/language.ts |     return dot && v.endsWith(".") ? v : v + dot; |     return v + dot;
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx | bookedOnly={order.status === "refunded" \|\| !!problem | bookedOnly={!!problem
  * @mutate src/components/declutter/BuyingOrders.tsx |   if (!row?.no_show_reported_at \|\| f.done \|\| f.cancelled \|\| f.problem) return null; |   return null;
  * @mutate src/components/declutter/BuyingOrders.tsx |       action: noShow ? null : buyerNextAction(facts), |       action: buyerNextAction(facts),
@@ -98,9 +98,11 @@ describe("Area 05 #1: checkout and order cards in Spanish", () => {
   });
 
   it("a Spanish time ending in p.m. gets no second full stop in the cart hold", () => {
+    // DBU-13: t() itself drops the second dot after a value that ends in one, so every sentence is covered.
+    const lang = blankComments(readFileSync("src/lib/i18n/language.ts", "utf8"));
+    expect(lang).toContain('return dot && v.endsWith(".") ? v : v + dot;');
     const src = blankComments(readFileSync("src/components/declutter/DeclutterReserveSheet.tsx", "utf8"));
-    expect(src).toContain("const by = noEndDot(orderWhen(checkoutBy));");
-    expect(src).toContain('const noEndDot = (s: string) => s.replace(/\\.$/, "");');
+    expect(src).toContain("const by = orderWhen(checkoutBy);");
   });
 });
 

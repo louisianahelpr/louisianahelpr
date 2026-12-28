@@ -6,11 +6,11 @@
  * ended-card renderers (buyer's EndedLine, seller's EndedSaleRows) show the date. The behaviour runs in
  * src/test/pglite/declutterCartKeepsItemTitle.pglite.mjs (migration applied 3x; red with NEW_MIGRATION=skip).
  *
- * @mutate supabase/migrations/20261226085416_sell01_my_cart_seller_state.sql |          COALESCE(i.title, c.item_title, |          COALESCE(i.title, NULL::text,
- * @mutate supabase/migrations/20261226085416_sell01_my_cart_seller_state.sql | CASE WHEN c.seller_id IS NULL THEN 'An item from a former member' | CASE WHEN true THEN 'An item from a former member'
+ * @mutate supabase/migrations/20261228061307_dbu_porch_pickup_one_table_of_states.sql |          COALESCE(i.title, c.item_title, |          COALESCE(i.title, NULL::text,
+ * @mutate supabase/migrations/20261228061307_dbu_porch_pickup_one_table_of_states.sql | CASE WHEN c.seller_id IS NULL THEN 'An item from a former member' | CASE WHEN true THEN 'An item from a former member'
  * @mutate supabase/migrations/20261030131715_declutter_cart_keeps_item_title.sql |   NEW.item_title := COALESCE(v_title, NEW.item_title); |   NEW.item_title := NEW.item_title;
  * @mutate supabase/migrations/20261030131715_declutter_cart_keeps_item_title.sql |   BEFORE INSERT OR UPDATE OF item_id, status ON public.declutter_cart_items |   BEFORE UPDATE OF item_id ON public.declutter_cart_items
- * @mutate supabase/migrations/20261226085416_sell01_my_cart_seller_state.sql |          c.closed_at,  -- DC-18: when an ended line ended |          NULL::timestamptz,  -- DC-18: when an ended line ended
+ * @mutate supabase/migrations/20261228061307_dbu_porch_pickup_one_table_of_states.sql |          c.closed_at,  -- DC-18: when an ended line ended |          NULL::timestamptz,  -- DC-18: when an ended line ended
  * @mutate src/components/declutter/BuyingOrders.tsx | {endedOnPrefix(line.closed_at)}{endedWords(line, back, struck)} | {endedWords(line, back, struck)}
  * @mutate src/components/declutter/BuyingOrders.tsx | text-muted-foreground">{buyerPriceLabel(line.price_cents, t("dbuy.co.free"))}</span>} | text-muted-foreground"></span>}
  * @mutate src/components/declutter/DeclutterEndedSales.tsx | {endedOnPrefix(l.closed_at)}{endedSaleWords(l)} | {endedSaleWords(l)}
@@ -45,7 +45,7 @@ describe("a Declutter sale keeps its item's title (DC-18 + DB-19)", () => {
     const cart = newestFunction("declutter_my_cart");
     expect(cart.body).toMatch(/\bc\.closed_at\b/);
     const sql = blankSqlComments(readFileSync(`${MIG}/${cart.file}`, "utf8"));
-    const heads = [...sql.matchAll(/FUNCTION public\.declutter_my_cart\(\)\s+RETURNS TABLE\s*\(([^)]*)\)/gi)];
+    const heads = [...sql.matchAll(/FUNCTION public\.declutter_my_cart\([^)]*\)\s+RETURNS TABLE\s*\(([^)]*)\)/gi)];
     expect(heads.length).toBeGreaterThan(0);
     expect(heads[heads.length - 1][1]).toMatch(/\bclosed_at timestamp with time zone\b/);
   });

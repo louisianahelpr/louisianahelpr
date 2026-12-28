@@ -166,7 +166,7 @@ export function SellSummaryCard({ s, open, setOpen, priceExtras, problems, setti
         {/* Owner 11-21: a guest's photos are never sent, so nothing is written for them until they have an account.
             Q4-33 DEC-322: the note says sign-up writes it (as the "Sign up and we'll write it" button does), not "fill it in yourself". */}
         {/* FTUD-88: a guest who chose "Fill it in myself" is told to fill each line, not that we write it. */}
-        {s.isGuest ? t(selfFill ? "sf.gu.selfNote" : "sf.gu.aiNote2") : t(busy ? "sell.writing" : draft ? "sell.wrote" : "sell.addPhotos")}
+        {s.isGuest ? t(selfFill ? "sf.gu.selfNote" : "sf.gu.aiNote2") : t(busy ? "sell.writing" : draft ? "sell.wrote" : s.photoTotal > 0 ? "sell.checkEach" : "sell.addPhotos")}
       </p>
       )}
       <ul className="divide-y divide-border overflow-hidden rounded-[20px] border border-border bg-card" aria-busy={busy} data-sell-summary={busy ? "busy" : draft ? "done" : "empty"}>

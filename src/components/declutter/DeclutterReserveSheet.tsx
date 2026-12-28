@@ -17,9 +17,6 @@ import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclBuy";
 
-/** Area 05 #1: a Spanish time can end in "p.m."; the sentence adds its own full stop, so the time drops its last one. */
-const noEndDot = (s: string) => s.replace(/\.$/, "");
-
 /**
  * The cart's hold line for one seller's checkout (lead 2026-10-28): "Reserved for you, not paid yet" and the time
  * left, then when it must be paid by and what happens if not (the server's 48-hour rule, 20261014210518). The
@@ -39,13 +36,13 @@ export function CartHold({ sellerId, checkoutBy, allFree, lines, timeLeft }: {
 }) {
   const rule = useQuery({ queryKey: ["declutter", "bundle-rule", sellerId], queryFn: () => fetchBundleRule(sellerId) });
   useLanguage();
-  const by = noEndDot(orderWhen(checkoutBy)); // F367
+  const by = orderWhen(checkoutBy); // F367
   const noStrike = holdHasNoStrike(lines);
   // DEC-142: a Buy now line and an accepted offer in one checkout have two different deadlines; only the offer has a strike.
   const buyLines = lines.filter((l) => l.source === "buy" && l.price_cents !== 0);
   const offerLines = lines.filter((l) => l.source !== "buy" && l.price_cents !== 0);
   const mixed = !allFree && buyLines.length > 0 && offerLines.length > 0;
-  const soonestOf = (ls: readonly CartLine[]) => noEndDot(orderWhen(ls.map((l) => l.checkout_by).sort()[0]));
+  const soonestOf = (ls: readonly CartLine[]) => orderWhen(ls.map((l) => l.checkout_by).sort()[0]);
   const titlesOf = (ls: readonly CartLine[]) => ls.map((l) => l.item_title).join(", ");
   const ref = useRef<HTMLDivElement>(null);
   const [params] = useSearchParams();

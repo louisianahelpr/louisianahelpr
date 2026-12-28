@@ -7,6 +7,7 @@
  * posted; the Declutter settings page (Builder 101) reads and edits the same record. No row = SELLER_DEFAULTS.
  * Until the migration is on prod (table missing) reads give the defaults and saves do nothing.
  */
+import { plainAmount } from "@/lib/moneyInput";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import type { SellerHandover } from "@/lib/declutter/api";
@@ -119,7 +120,7 @@ export async function saveSellerDefaults(userId: string, d: SellerDefaults): Pro
 
 /** The lowest price a percent gives for an asking price, in whole dollars ("" when there is no usable price). */
 export function floorFromPct(priceDollars: string, floorPct: number): string {
-  const p = Number(priceDollars);
+  const p = Number(plainAmount(priceDollars) ?? NaN);
   if (!Number.isFinite(p) || p <= 1) return "";
   // Always at least $1 and below the price: $1.50 gives $1, $2 gives $1, $3 at 95% gives $2.
   return String(Math.min(Math.ceil(p) - 1, Math.max(1, Math.round((p * floorPct) / 100))));

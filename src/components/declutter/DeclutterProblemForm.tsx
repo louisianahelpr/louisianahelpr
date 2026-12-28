@@ -86,7 +86,7 @@ export function ProblemForm({ orderId, side, stage, open: openProp, onOpenChange
       {/* BUY-35: the shared pick-one list, as Jobs' dispute and Declutter's refund use. */}
       <p className="text-ds-11 font-medium" aria-hidden="true">{t("dpf.whatWrong")}</p>
       <RadioCardList label={t("dpf.whatWrong")} value={reason ?? ""} onChange={(r) => setReason(r as ProblemReason)}
-        options={shown.map(([r]) => ({ value: r, label: reasonWords(r) }))} />
+        options={shown.map(([r]) => ({ value: r, label: r === "not_received" && stage === "porchOut" ? t("dpf.r.notThere") : reasonWords(r) }))} />
       {noShow && <p className="text-ds-12 text-muted-foreground" data-problem-use-no-show="">{t(noShow === "porch" ? "dpf.useNotPutOut" : "dpf.useNoShow")}</p>}
       {reason === "safety" && <SafetyHelp orderId={orderId} />}
       {asksWants && (<>

@@ -18636,6 +18636,10 @@ export type Database = {
         Args: { p_item_ids: string[]; p_percent_off: number }
         Returns: number
       }
+      declutter_bulk_discount_once: {
+        Args: { p_item_ids: string[]; p_percent_off: number; p_seen_cents: number[] }
+        Returns: number
+      }
       declutter_cancel_saver_offer: {
         Args: { p_amount_cents: number; p_item_id: string }
         Returns: number
@@ -21244,7 +21248,7 @@ export type Database = {
         }[]
       }
       declutter_my_cart: {
-        Args: never
+        Args: { p_older?: boolean }
         Returns: {
           buyer_state: Json | null
           checkout_by: string

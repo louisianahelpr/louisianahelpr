@@ -253,9 +253,17 @@ export async function endShopSale(): Promise<string> {
  */
 export const BULK_PERCENTS = [10, 15, 20, 25] as const;
 
-async function bulkDiscount(itemIds: string[], percent: number): Promise<number> {
-  const res = await supabase.rpc("declutter_bulk_discount", { p_item_ids: itemIds, p_percent_off: percent });
-  if (res.error) throw Object.assign(new Error(res.error.message), { userMessage: rpcErrorMessage("declutter_bulk_discount", res.error) ?? declutterErrorMessage(res.error) });
+type SeenPrice = { id: string; current_price_cents: number };
+
+/**
+ * DSE-04 review: each listing goes with the price the seller was shown, and the server lowers only one still at it
+ * (20261228120821), so the same tap sent again after a lost connection never cuts twice.
+ */
+async function bulkDiscount(seen: readonly SeenPrice[], percent: number): Promise<number> {
+  const p_item_ids = seen.map((i) => i.id);
+  let res = await supabase.rpc("declutter_bulk_discount_once", { p_item_ids, p_seen_cents: seen.map((i) => i.current_price_cents), p_percent_off: percent });
+  if (res.error && isMissingRpcNamed(res.error, "declutter_bulk_discount_once")) res = await supabase.rpc("declutter_bulk_discount", { p_item_ids, p_percent_off: percent });
+  if (res.error) throw Object.assign(new Error(res.error.message), { userMessage: rpcErrorMessage("declutter_bulk_discount_once", res.error) ?? rpcErrorMessage("declutter_bulk_discount", res.error) ?? declutterErrorMessage(res.error) });
   return res.data as number;
 }
 
@@ -280,13 +288,15 @@ export function bulkDiscountSkips(chosen: readonly { id: string; current_price_c
  * DEC-356: bulk % off that says which listings it skipped. The server returns only how many changed, so the prices are
  * read back (one read) and compared. If that read fails, the count alone comes back (nothing marked skipped).
  */
-export async function bulkDiscountWithSkips(chosen: readonly { id: string; current_price_cents: number }[], percent: number): Promise<{ changed: number; skipped: { id: string; why: BulkSkipWhy }[] }> {
-  const changed = await bulkDiscount(chosen.map((i) => i.id), percent);
+export async function bulkDiscountWithSkips(chosen: readonly SeenPrice[], percent: number, again = false): Promise<{ changed: number; skipped: { id: string; why: BulkSkipWhy }[] }> {
+  const changed = await bulkDiscount(chosen, percent);
   if (changed >= chosen.length) return { changed, skipped: [] };
   const res = await supabase.from("declutter_items").select("id, current_price_cents").in("id", chosen.map((i) => i.id));
   if (res.error || !res.data) return { changed, skipped: [] };
   const after = new Map((res.data as { id: string; current_price_cents: number }[]).map((r) => [r.id, r.current_price_cents]));
-  return { changed, skipped: bulkDiscountSkips(chosen, after) };
+  const skipped = bulkDiscountSkips(chosen, after);
+  // `again`: the same tap after an error. What its first send lowered counts as done, or it would say "Done: 0 of 3."
+  return { changed: again ? chosen.length - skipped.length : changed, skipped };
 }
 
 /** #5 Away mode (20261120015456): the seller's own away row, or null. */

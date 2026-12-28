@@ -282,7 +282,7 @@ export const enDeclutter = {
   "dsl.row.listed1": "Listed 1 day ago",
   "dsl.row.listedN": "Listed {n} days ago",
   "dsl.hist.soldElsewhere": "Sold elsewhere.",
-  "dsl.hist.takenDown": "Taken down. Buyers can't see it, and its photos were removed.",
+  "dsl.hist.takenDown": "Taken down. Buyers can't see it.",
   "dsl.hist.relisted": "Back in your listings. Add photos and put it up again.",
   "dsl.hist.relisting": "Relisting…",
   "dsl.hist.relist": "List again with new photos",

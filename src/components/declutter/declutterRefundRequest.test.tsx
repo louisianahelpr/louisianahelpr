@@ -9,8 +9,9 @@
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | {reason === "not_received" ? "" : <> <span data-full-refund-why="">{notAsDescribed ? everythingWhy(v.delivery_kept_cents) : fullRefundWhy(v.delivery_kept_cents)}</span></>}{" "} | {" "}
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | {reason === "not_received" ? "" : <> <span data-full-refund-why="">{notAsDescribed ? everythingWhy(v.delivery_kept_cents) : fullRefundWhy(v.delivery_kept_cents)}</span></>}{" "} | {reason === "not_received" ? "" : <> <span data-full-refund-why="">{t("drf.fullWhy")}</span></>}{" "}
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx | const fullRefundWhy = (deliveryKeptCents: number) => t(deliveryKeptCents > 0 ? "drf.fullWhyItem" : "drf.fullWhy"); | const fullRefundWhy = (deliveryKeptCents: number) => t(deliveryKeptCents > 0 ? "drf.fullWhy" : "drf.fullWhy");
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx | amount: refundDollars(v.full_refund_cents) })} <span data-full-refund-why="">{everythingBack(v) ? everythingWhy(v.delivery_kept_cents) : fullRefundWhy(v.delivery_kept_cents)}</span> | amount: refundDollars(v.full_refund_cents) })}
- * @mutate src/components/declutter/DeclutterRefundRequest.tsx | amount: refundDollars(v.full_refund_cents) })} <span data-full-refund-why="">{everythingBack(v) ? everythingWhy(v.delivery_kept_cents) : fullRefundWhy(v.delivery_kept_cents)}</span> | amount: refundDollars(v.full_refund_cents) })} <span data-full-refund-why="">{t("drf.fullWhy")}</span>
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx | : everythingBack(v) ? everythingWhy(v.delivery_kept_cents) : fullRefundWhy(v.delivery_kept_cents)}</span> | : ""}</span>
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx | : everythingBack(v) ? everythingWhy(v.delivery_kept_cents) : fullRefundWhy(v.delivery_kept_cents)}</span> | : t("drf.fullWhy")}</span>
+ * @mutate src/components/declutter/DeclutterRefundRequest.tsx | r.return_keeps_delivery \|\| v.delivery_kept_cents > 0 ? | false ?
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |   const [amount, setAmount] = useState(""); |   const [amount, setAmount] = useState("10");
  * @mutate src/components/declutter/DeclutterRefundRequest.tsx |       return answerRefund(r?.id ?? "", choice ?? "decline", choice === "part" ? offerCents : null, choice === "full" ? "" : sideNote, paths); |       return answerRefund(r?.id ?? "", choice ?? "decline", offerCents, choice === "full" ? "" : sideNote, paths);
  * A3-74 (audit 11-01; lead 11-01 48 h): the seller's optional words on a part offer or a no; the buyer reads them; both
@@ -615,5 +616,26 @@ describe("the refund panel says the next step in the shared line (A3-20, A3-79)"
     show({ ...BASE, side: "seller", can_ask: false, can_report: false, request: toAdmin });
     expect(await screen.findByText(/^We're looking at this refund request\. Your payout waits until we decide\. We usually decide within 2 days \(by \w{3} 11\/4, 9 PM\)\.$/)).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/Louisiana Helpr (is looking|usually decides)/);
+  });
+
+  /**
+   * DBU-10: our team decided the refund and the item is on its way back. The card said "Ann agreed to refund you" and that we
+   * decide at the deadline; the refund goes out by itself then, and a decision against the buyer keeps the service fee.
+   * @mutate src/components/declutter/DeclutterRefundRequest.tsx | {r.admin_decided ? t("drf.weDecidedYou" | {false ? t("drf.weDecidedYou"
+   * @mutate src/components/declutter/DeclutterRefundRequest.tsx | v.request?.return_refund_cents ?? v.full_refund_cents | v.full_refund_cents
+   */
+  it.each(["buyer", "seller"] as const)("DBU-10: a refund we decided is ours, with the amount that is sent and when (%s)", async (side) => {
+    show({ ...BASE, side, can_ask: false, full_refund_cents: 4120, request: { ...REQ, status: "returning", return_by: "2026-10-26T18:00:00Z", admin_decided: true, return_refund_cents: 4000, return_keeps_fee: true } });
+    expect(await screen.findByText(side === "buyer" ? /We decided to refund you \$40\./ : /We decided to refund the buyer \$40\./)).toBeInTheDocument();
+    expect(screen.getByText(/If nobody confirms it's back by Mon, Oct 26, 1:00 PM, the refund is sent then anyway\./)).toBeInTheDocument();
+    const text = document.body.textContent ?? "";
+    expect(text).not.toMatch(/agreed to|41\.20|Helpr decides|or we decide/);
+    if (side === "buyer") expect(text).toContain("That's what you paid, less the service fee.");
+  });
+
+  it.each([{ delivery_kept_cents: 800 }, { return_keeps_delivery: true }])("DBU-10: a delivery already made is left out too, and the line says so (%o)", async (kept) => {
+    const { delivery_kept_cents = 0, return_keeps_delivery } = kept as { delivery_kept_cents?: number; return_keeps_delivery?: boolean };
+    show({ ...BASE, delivery_kept_cents, can_ask: false, full_refund_cents: 4120, request: { ...REQ, status: "returning", return_by: "2026-10-26T18:00:00Z", admin_decided: true, return_refund_cents: 4000, return_keeps_fee: true, return_keeps_delivery } });
+    expect(await screen.findByText("That's what you paid for the item, less the service fee. The delivery was already made, so it isn't refunded.")).toBeInTheDocument();
   });
 });

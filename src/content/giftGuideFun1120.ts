@@ -6,6 +6,7 @@
  *   (4) CHRISTMAS COUNTDOWN + GIFT OF THE DAY: the days left (Louisiana time) and one curated pick per day.
  * Every word the four pages show is in FUN_WORDS. Guard: src/test/giftGuideFun1120.test.tsx.
  */
+import { plainAmount } from "@/lib/moneyInput";
 import type { CatalogPick } from "@/content/giftGuideCatalog";
 import { FINDER_WHO } from "@/content/giftGuideExtras1120";
 import { cleanGiftName } from "@/lib/giftNameClean";
@@ -327,9 +328,8 @@ export function planMoney(plan: GiftPlan): MoneyLine & { bought: number; ideas: 
 export const dollars = (v: number) => `${v < 0 ? "-" : ""}$${Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 })}`;
 /** A typed amount ("25", "$25.50", "1,000"), or undefined when it is not one. */
 export const parseDollars = (s: string): number | undefined => {
-  const t = s.replace(/[$,\s]/g, "");
-  if (!/^\d{1,6}(\.\d{1,2})?$/.test(t)) return undefined;
-  return Number(t);
+  const n = Number(plainAmount(s) ?? NaN);
+  return n < 1_000_000 ? n : undefined;
 };
 
 // ---------------------------------------------------------------------------------------------------------------

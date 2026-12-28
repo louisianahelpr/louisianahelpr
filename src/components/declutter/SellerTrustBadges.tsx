@@ -7,7 +7,7 @@
  */
 import { useQuery } from "@tanstack/react-query";
 import { CalendarClock, Clock, Layers } from "lucide-react";
-import { fetchSellerItems } from "@/lib/declutter/api";
+import { fetchSellerItems, fetchSellerLiveCount } from "@/lib/declutter/api";
 import { fetchActiveBand, fetchOnTimeHandovers, sellerBadges, type SellerBadge } from "@/lib/declutter/sellerBadges";
 
 const ICON: Record<SellerBadge["key"], typeof Clock> = { for_sale: Layers, on_time: CalendarClock, active: Clock };
@@ -16,9 +16,13 @@ export function SellerTrustBadges({ sellerId, itemId, after }: { sellerId: strin
   const more = useQuery({ queryKey: ["declutter", "more-from-seller", sellerId, itemId], queryFn: () => fetchSellerItems(sellerId, itemId), enabled: after });
   const onTime = useQuery({ queryKey: ["declutter", "seller-on-time", sellerId], queryFn: () => fetchOnTimeHandovers(sellerId), enabled: after, staleTime: 10 * 60_000 });
   const seen = useQuery({ queryKey: ["declutter", "seller-active-band", sellerId], queryFn: () => fetchActiveBand(sellerId), enabled: after, staleTime: 60_000 });
+  // DBU-06: the row stops at 12, so the badge said "13 items for sale" under "267 more items". A full row asks for the real
+  // number, with the line's own read and key (useBundleSummary), and shows no count until it is in.
+  const full = (more.data?.length ?? 0) >= 12;
+  const total = useQuery({ queryKey: ["declutter", "seller-live-count", sellerId, itemId], queryFn: () => fetchSellerLiveCount(sellerId, itemId), enabled: after && full });
   // A failed or unfinished read shows no badge (a missing badge is never a claim).
   const badges = sellerBadges({
-    othersForSale: more.data ? more.data.filter((r) => r.status === "live" || r.status === "reserved").length : null,
+    othersForSale: full ? total.data ?? null : more.data ? more.data.filter((r) => r.status === "live" || r.status === "reserved").length : null,
     onTime: onTime.data ?? null,
     activeBand: seen.data ?? null,
   });

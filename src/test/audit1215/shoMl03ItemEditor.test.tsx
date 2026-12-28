@@ -19,7 +19,7 @@
  *
  * @mutate src/components/shops/shopItemPublishBlockers.ts |   if (x.cottageReached) out.push( |   if (false) out.push(
  * @mutate src/components/shops/ShopItemEditor.tsx |             if (v === true && !leadTouched && d.lead === "1") set("lead", "0"); |             if (false) set("lead", "0");
- * @mutate src/components/shops/shopItemEditorInputs.ts |   if (!/^\d+(\.\d{1,2})?$/.test(t)) throw new Error("invalid_price"); |   if (false) throw new Error("invalid_price");
+ * @mutate src/components/shops/shopItemEditorInputs.ts |   if (c === null) throw new Error("invalid_price");\n  return c; |   return c ?? 0;
  * @mutate src/components/shops/ShopItemsSection.tsx | export const itemIsDeleted = (status: ShopItemStatus) => status !== "live"; | export const itemIsDeleted = (status: ShopItemStatus) => status === "draft";
  * @mutate src/components/shops/ShopItemEditor.tsx |       if (!id) onCreated(savedId, { kindPicked }); |       if (!id) onCreated(savedId, { kindPicked: false });
  * @mutate src/components/shops/ShopItemEditor.tsx |   for (const n of needs) if (n.blocks) blockers.push(n.words); |   void needs;

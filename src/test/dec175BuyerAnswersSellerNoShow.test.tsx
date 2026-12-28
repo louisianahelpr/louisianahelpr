@@ -5,9 +5,9 @@
  * the money held. The behaviour is proven on a database in src/test/pglite/dec175BuyerAnswersSellerNoShow.pglite.mjs;
  * this guard reads the newest definitions and renders the cards.
  *
- * @mutate supabase/migrations/20261215210440_dec175_buyer_answers_seller_no_show.sql |   RETURN jsonb_build_object('result', 'buyer_told', 'answer_by', h.buyer_no_show_answer_by);\nEND; |   RETURN public.declutter_close_paid_order(o.id, 'buyer_no_show', 'buyer', 'not_picked_up', 'x');\nEND;
- * @mutate supabase/migrations/20261215210440_dec175_buyer_answers_seller_no_show.sql |     WHERE o2.status = 'paid' AND h.buyer_no_show_reported_at IS NOT NULL AND h.buyer_no_show_answer_by <= now() |     WHERE o2.status = 'paid' AND h.buyer_no_show_reported_at IS NOT NULL
- * @mutate supabase/migrations/20261215210440_dec175_buyer_answers_seller_no_show.sql |     VALUES (o.id, o.seller_id, 'seller', 'no_show', |     VALUES (o.id, o.buyer_id, 'buyer', 'no_show',
+ * @mutate supabase/migrations/20261228061307_dbu_porch_pickup_one_table_of_states.sql |   RETURN jsonb_build_object('result', 'buyer_told', 'answer_by', h.buyer_no_show_answer_by);\nEND; |   RETURN public.declutter_close_paid_order(o.id, 'buyer_no_show', 'buyer', 'not_picked_up', 'x');\nEND;
+ * @mutate supabase/migrations/20261228061203_dbu09_porch_reminders_say_a_step_that_works.sql |     WHERE o2.status = 'paid' AND h.buyer_no_show_reported_at IS NOT NULL AND h.buyer_no_show_answer_by <= now() |     WHERE o2.status = 'paid' AND h.buyer_no_show_reported_at IS NOT NULL
+ * @mutate supabase/migrations/20261228061409_dbu10_dbu15_refund_return_and_free_problem_words.sql |     VALUES (o.id, o.seller_id, 'seller', 'no_show', |     VALUES (o.id, o.buyer_id, 'buyer', 'no_show',
  * @mutate supabase/migrations/20261215210440_dec175_buyer_answers_seller_no_show.sql |     UPDATE public.declutter_handovers SET buyer_no_show_reported_at = NULL, buyer_no_show_answer_by = NULL WHERE order_id = o.id; |     NULL;
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |               <BuyerNoShowAnswer orderId={order.orderId} side={order.side} free={order.lines.every((l) => l.price_cents === 0)} /></> | </>
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   if (row?.no_show_reported_at \|\| row?.buyer_no_show_reported_at \|\| row?.seller_confirmed_at) return false; |   if (row?.no_show_reported_at \|\| row?.seller_confirmed_at) return false;
@@ -39,7 +39,7 @@ const later = new Date(Date.now() + 20 * 3_600_000).toISOString();
 describe("DEC-175: the buyer answers the seller's second no-show report", () => {
   it("the seller's second report opens the buyer's 24 hours instead of closing the sale", () => {
     const f = newestFunction("declutter_report_no_show");
-    expect(f.file).toContain("20261215210440");
+    expect(f.file).toContain("20261228061307"); // DBU-03 restated it: only the buyer's porch start moved
     const b = flat(f.body);
     expect(b).toContain("SET buyer_no_show_reported_at = now(), buyer_no_show_answer_by = now() + interval '24 hours'");
     expect(b).toContain("RETURN jsonb_build_object('result', 'buyer_told', 'answer_by', h.buyer_no_show_answer_by); END;");

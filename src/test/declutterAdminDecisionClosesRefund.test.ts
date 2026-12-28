@@ -17,7 +17,7 @@
  * @mutate supabase/migrations/20261215195408_declutter_admin_refund_uses_return_steps.sql |        SET status = CASE WHEN p_decision IN ('refund_buyer', 'refund_part') THEN 'agreed' ELSE 'declined' END, |        SET status = 'declined',
  * @mutate supabase/migrations/20261215195408_declutter_admin_refund_uses_return_steps.sql |           refund_id = CASE WHEN p_decision IN ('refund_buyer', 'refund_part') THEN (v_out->>'refund_id')::uuid ELSE refund_id END, |           refund_id = refund_id,
  * @mutate supabase/migrations/20261215195408_declutter_admin_refund_uses_return_steps.sql |                           WHEN v_policy = 'keep_card_fee' THEN ' That''s all you paid, less the card cost.'\n | \n
- * @mutate supabase/migrations/20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql |       'admin_decided', r.status IN ('agreed', 'declined') | 'admin_decided', r.status IN ('agreed', 'declined', 'to_admin')
+ * @mutate supabase/migrations/20261228061409_dbu10_dbu15_refund_return_and_free_problem_words.sql |                        OR r.status IN ('agreed', 'declined')\n |                        OR r.status IN ('agreed', 'declined', 'to_admin')\n
  * @mutate supabase/migrations/20261212190100_ftu1174_refund_no_notice_names_the_button.sql | 'Give the item back to the seller; message the seller from your order. Your refund | 'Give the item back to the seller; arrange it in Messages. Your refund
  */
 import { describe, expect, it } from "vitest";
@@ -42,8 +42,9 @@ describe("audit 1b #5/#12: Louisiana Helpr's decision ends the refund request; n
   });
 
   it("the view says the request ended with Louisiana Helpr's decision", () => {
+    // DBU-10 (20261228061409): and while the item is on its way back after our own decision.
     expect(body("declutter_refund_request_view")).toContain(
-      "'admin_decided', r.status IN ('agreed', 'declined') AND EXISTS (SELECT 1 FROM public.declutter_problems x WHERE x.id = r.problem_id AND x.status = 'decided')");
+      "'admin_decided', (r.status = 'returning' AND r.admin_refund_reason IS NOT NULL) OR r.status IN ('agreed', 'declined') AND EXISTS (SELECT 1 FROM public.declutter_problems x WHERE x.id = r.problem_id AND x.status = 'decided')");
   });
 
   it("a refund after the handover that kept the card cost says so", () => {

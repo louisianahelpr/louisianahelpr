@@ -583,6 +583,7 @@ export const enListingParts = {
   "lp.ed.size": "Size",
   "lp.ed.saving": "Saving…",
   "lp.ed.save": "Save changes",
+  "lp.ed.orderFailed": "Your changes are saved, but the new photo order isn't. Open Edit listing to try it again.",
   "lp.ed.leaveBody": "Your changes to this listing aren't saved yet.",
   "lp.or.floorFirst": "Set a lowest price below {price} first.",
   "lp.or.floorField": "Lowest price in dollars",
@@ -687,11 +688,14 @@ export const enListingParts = {
   "lp.mv.handAsk": "Need a hand on moving day?",
   "lp.mv.handLink": "Hire a Helpr",
   // Fix queue 1203 Q4-65 (DEC-358): the Manage row says what Take down does.
-  "lp.m.takeDownBody": "Photos deleted, can't be undone. Pausing keeps everything.",
+  "lp.m.takeDownBody": "Its photos are deleted. You can list it again with new ones. Pausing keeps them.",
   // Fix queue 1203 Q4-80: DEC-364 paused primary, DEC-379 pause asks first, DEC-355 drop percent, DEC-361 no lowest price.
   "lp.m.backLine": "Back on sale with its photos and price.",
   "lp.m.pauseTitle": "Pause this listing?",
   "lp.m.pauseWords": "It comes off Browse until you put it back on sale. Open offers on it close and the buyers are told.",
+  "lp.m.bumpRuns": "It's bumped until {date}. The time keeps running if the item sells, goes on hold or comes down.",
+  "lp.m.nudgeAt": "{n} of {total}",
+  "lp.m.nudgeSkip": "Skip this one",
   "lp.m.pauseGo": "Pause",
   "lp.m.dropOff": "Off",
   "lp.m.floorAsk": "Price drops need a lowest price under {price}. Pick the lowest you'll take.",
@@ -703,7 +707,7 @@ export const enListingParts = {
   // FTUD-122 / FTUD-128 (Declutter first-time-user audit 12-11, lane M6).
   "lp.m.lowestBlank": "Leave it blank for no automatic price drops or counteroffers.",
   "lp.m.pauseInstead": "Pause instead",
-  "lp.m.pauseBodyKept": "Paused, nothing lost. Photos, price and settings stay.",
+  "lp.m.pauseBodyKept": "Photos, price and settings stay.",
 } as const;
 
 addEnglish(enListingParts);

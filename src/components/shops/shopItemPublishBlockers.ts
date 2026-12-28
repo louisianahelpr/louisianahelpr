@@ -2,6 +2,7 @@
  * What a shop item draft still needs before Publish (Audit 11-10 F11), moved out of ShopItemEditor.tsx (componentSizeRatchet,
  * 12-15 lane ml-sho-04). ShopItemEditor re-exports it.
  */
+import { plainAmount } from "@/lib/moneyInput";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { SHOP_ITEM_MAX_PRICE_CENTS } from "@/lib/shops/errors";
 
@@ -22,8 +23,8 @@ export function publishBlockers(x: {
   if (x.photos > 12) out.push(wordInLang(more === 1 ? "sed.ie.removePhoto1" : "sed.ie.removePhotos", `Remove ${more} photo${more === 1 ? "" : "s"} (3 to 12).`, { n: more }));
   const t = x.title.trim().length;
   if (t < 3 || t > 80) out.push(wordInLang("sed.ie.needTitle", "Give it a title of 3 to 80 characters."));
-  // Read the price the way the save does (cents(): "$", "," and spaces dropped), so "1,200" never blocks Publish.
-  const price = x.price.replace(/[$,\s]/g, "");
+  // Read the price the way the save does (src/lib/moneyInput.ts), so "1,200" never blocks Publish.
+  const price = plainAmount(x.price) ?? "";
   if (!/^\d+(\.\d{1,2})?$/.test(price) || Number(price) <= 0) out.push(wordInLang("sed.ie.needPrice", "Enter a price."));
   // S041: the server's own range (invalid_price), said here instead of a refusal toast after Publish.
   else if (Math.round(Number(price) * 100) < 100 || Math.round(Number(price) * 100) > SHOP_ITEM_MAX_PRICE_CENTS) {

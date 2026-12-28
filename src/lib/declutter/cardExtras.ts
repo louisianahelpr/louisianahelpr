@@ -8,7 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { wordInLang } from "@/lib/i18n/inLang";
-import { netOfRefund } from "@/lib/declutter/refundedCents";
+import { netOfRefund, partlyKept } from "@/lib/declutter/refundedCents";
 
 type ExtraKind = "bump" | "delivery_raise" | "delivery_tip";
 interface CardExtraRow { kind: string; id: string; order_id: string | null; title: string | null; paid_at: string; charged_cents: number; refunded_cents: number }
@@ -34,6 +34,14 @@ export function cardPartOf(charged: number, refunded: number | undefined, gift: 
   if (!gift || gift.giftCents <= 0) return { charged, refunded };
   return { charged: Math.max(0, charged - gift.giftCents), refunded: Math.max(0, (refunded ?? 0) - gift.giftBackCents) };
 }
+
+/**
+ * DBU-14 with MOQ-11: on a refunded order, did the card pay for something that did not come back? Tested on the CARD's part.
+ * What is kept comes out of the card part first and the gift goes back whole (declutter_record_refund), so a small card part
+ * can be kept whole: the refund is in (`back`, all of it) and none of it went to the card. False while nothing is back yet.
+ */
+export const keptOnCard = (part: { charged: number; refunded: number | undefined }, back: number | undefined): boolean =>
+  partlyKept(part.charged, part.refunded) || (part.charged > 0 && part.refunded === 0 && (back ?? 0) > 0);
 
 export interface ExtraPurchase { key: string; kind: ExtraKind; title: string; ms: number; chargedCents: number; refundedCents: number; cents: number; note: string; to: string }
 

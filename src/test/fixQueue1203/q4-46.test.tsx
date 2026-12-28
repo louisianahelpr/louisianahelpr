@@ -13,7 +13,7 @@
  * @mutate src/lib/declutter/declutterTodos.ts |     const returning = r.status === "returning"; |     const returning = false;
  * @mutate supabase/migrations/20261209171446_q4_46_declutter_refund_reads_and_notices.sql |        AND (o.stripe_payment_intent_id IS NOT NULL OR o.status <> 'expired') |        AND o.stripe_payment_intent_id IS NOT NULL
  * @mutate supabase/migrations/20261212030000_ftud_h3_saver_floor_sale_preview_cart_seller_trades_pickup.sql |                  greatest(0, o2.items_cents - least(COALESCE(p.refunded_cents, 0), o2.items_cents)) AS earned, |                  o2.items_cents - o2.bundle_discount_cents AS earned,
- * @mutate supabase/migrations/20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql |     CASE WHEN v_side = 'buyer' THEN 'A problem was reported on your sale' ELSE 'A problem was reported on your purchase' END, |     'A problem was reported on your sale',
+ * @mutate supabase/migrations/20261228061409_dbu10_dbu15_refund_return_and_free_problem_words.sql |     CASE WHEN v_side = 'buyer' THEN 'A problem was reported on your sale' ELSE 'A problem was reported on your purchase' END, |     'A problem was reported on your sale',
  * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql |       PERFORM public.declutter_notice_ref(CASE WHEN r.step = 'no_show_answer' THEN r.order_id ELSE r.ref_id END); |       NULL;
  * @mutate supabase/functions/_shared/noticeEs.ts |   ["Return closes soon", "La devolución cierra pronto"], |   ["Return closes later", "La devolución cierra pronto"],
  * @mutate supabase/functions/_shared/noticeEs.ts | 'El comprador dice que usted no se presentó para "{q}". Siguiente: responda mañana | 'El comprador dice que usted no se presentó para "{q}". Siguiente: responda hoy
@@ -191,10 +191,12 @@ describe("Q4-46 SQL: the newest definitions", () => {
   });
 
   it("DEC-256: the problem notice names the recipient's side and asks them to add theirs", () => {
-    expect(defs.get("declutter_report_problem")?.file).toBe("20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql"); // Q5-16 restated it after Q4-55; // Q4-55 restated it (the admin notice for a safety report); the member notices are this packet's
+    expect(defs.get("declutter_report_problem")?.file).toBe("20261228061409_dbu10_dbu15_refund_return_and_free_problem_words.sql"); // Q5-16 restated it after Q4-55; // Q4-55 restated it (the admin notice for a safety report); the member notices are this packet's
     const f = def("declutter_report_problem");
     expect(f).toContain("'A problem was reported on your purchase'");
-    expect(f).toContain("Add your side, with photos, from your order so we can read both. The money stays held until we decide, usually within 2 days.");
+    // DBU-15 (20261228061409): the money sentence only when money is held.
+    expect(f).toContain("Add your side, with photos, from your order so we can read both. %s");
+    expect(f).toContain("CASE WHEN o.paid_with = 'free' THEN 'We usually decide within 2 days.' ELSE 'The money stays held until we decide, usually within 2 days.' END");
     expect(f).not.toContain("We may ask you for photos.");
   });
 
@@ -266,8 +268,10 @@ describe("Q4-46 server notices in Spanish", () => {
 
   it("DEC-256: the problem notice's titles and both sides' bodies read in Spanish, for every item wording", () => {
     const f = def("declutter_report_problem");
-    expect(defs.get("declutter_report_problem")?.file).toBe("20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql"); // Q5-16 restated it after Q4-55; // Q4-55 restated it (the admin notice for a safety report); the member notices are this packet's
-    expect(f).toContain(`'The %s reported a problem with %s. ${tail}'`);
+    expect(defs.get("declutter_report_problem")?.file).toBe("20261228061409_dbu10_dbu15_refund_return_and_free_problem_words.sql"); // Q5-16 restated it after Q4-55; // Q4-55 restated it (the admin notice for a safety report); the member notices are this packet's
+    // DBU-15: the ending is chosen by how the order was paid, so a free item or a trade never hears about held money.
+    expect(f).toContain("'The %s reported a problem with %s. Add your side, with photos, from your order so we can read both. %s'");
+    expect(f).toContain("CASE WHEN o.paid_with = 'free' THEN 'We usually decide within 2 days.' ELSE 'The money stays held until we decide, usually within 2 days.' END");
     expect(noticeInSpanish("A problem was reported on your sale")).toBe("Se reportó un problema con su venta");
     expect(noticeInSpanish("A problem was reported on your purchase")).toBe("Se reportó un problema con su compra");
     const items: Array<[string, string]> = [
@@ -279,6 +283,8 @@ describe("Q4-46 server notices in Spanish", () => {
     for (const [side, sideEs] of [["buyer", "El comprador"], ["seller", "El vendedor"]] as const) {
       for (const [it_, itEs] of items) {
         expect(noticeInSpanish(`The ${side} reported a problem with ${it_}. ${tail}`)).toBe(`${sideEs} reportó un problema con ${itEs}. ${tailEs}`);
+        expect(noticeInSpanish(`The ${side} reported a problem with ${it_}. ${tail.replace("The money stays held until we decide, usually", "We usually decide")}`))
+          .toBe(`${sideEs} reportó un problema con ${itEs}. ${tailEs.replace("El dinero sigue retenido hasta que decidamos, por lo general en 2 días.", "Por lo general decidimos en 2 días.")}`);
       }
     }
   });

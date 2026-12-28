@@ -66,7 +66,6 @@ import { formatPrice } from "@/lib/declutter/distance";
 import { startsFree } from "@/lib/declutter/sellChooser";
 import { useKeepUp } from "./KeepUpRow";
 import { useDeclutterOrigin } from "./useDeclutterOrigin";
-import { MAX_PHOTOS } from "./DeclutterSellPhotos";
 import { coverFirst, useSellAiDraft, withCoverFile } from "./SellAiDraft";
 import { moveTo } from "./heldPhotoReorder";
 import { useLastListingSetup } from "./SellLastSetup";
@@ -82,7 +81,7 @@ import { offersOffAfterPublish, offersOffOnDraft } from "@/lib/declutter/offersO
 import { tradesOnIfChosen } from "@/lib/declutter/tradesOnPost";
 import { setTradeRules } from "@/lib/declutter/trades";
 import { DEFAULT_DROP_PCT, dropPctOf } from "@/lib/declutter/priceDrop";
-import { EMPTY, formProblem, priceChoiceToSave, sizeFromCategory, titleIsSellers, type FormState } from "./sellForm";
+import { draftChanged, draftToSave, EMPTY, formProblem, formProblemWords, priceChoiceToSave, sizeFromCategory, titleIsSellers, type FormState } from "./sellForm";
 
 /** The seller's saved pickup times as the form's rows. */
 const windowsFromRows = (rows: readonly { weekday: number; starts_local: string; ends_local: string }[]): PickupWindow[] =>
@@ -209,6 +208,8 @@ export function useSellFlowState(urlItemId: string | null) {
     enabled: !!user,
   });
 
+  // DSE-07 / DSE-08: a saved draft as it is on the server, to ask before leaving with changes and to keep a part that can't be saved.
+  const [savedForm, setSavedForm] = useState<FormState | null>(null);
   // Load an existing draft into the form once.
   const loadedFor = useRef<string | null>(null);
   // The same fact as state, for what the RENDER reads (the resumed-draft auto-fill): a ref read during render
@@ -219,7 +220,7 @@ export function useSellFlowState(urlItemId: string | null) {
     loadedFor.current = itemId;
     setLoadedId(itemId);
     const it = item.data;
-    setForm({
+    const loaded: FormState = {
       title: it.title,
       description: it.description,
       category: it.category,
@@ -233,7 +234,9 @@ export function useSellFlowState(urlItemId: string | null) {
       free: it.price_cents === 0,
       areaLabel: it.area_label,
       pickupAddress: priv.data.pickup_address,
-    });
+    };
+    setForm(loaded);
+    setSavedForm(loaded);
     setCoords({ lat: Number(priv.data.pickup_lat), lng: Number(priv.data.pickup_lng), address: priv.data.pickup_address });
     // Until the saved ways are read: an older draft offered porch (if on). Helpr delivery is not a tick (DC-4).
     setWays(it.porch_ok !== false ? ["porch"] : []);
@@ -267,7 +270,9 @@ export function useSellFlowState(urlItemId: string | null) {
     if (!itemId || !dropState.data || loadedFor.current !== itemId || dropLoadedFor.current === itemId) return;
     dropLoadedFor.current = itemId;
     const pct = dropPctOf(dropState.data);
-    setForm((f) => (pct > 0 ? { ...f, dropPct: pct } : { ...f, drops: false }));
+    const withPct = (f: FormState): FormState => (pct > 0 ? { ...f, dropPct: pct } : { ...f, drops: false });
+    setForm(withPct);
+    setSavedForm((f) => (f ? withPct(f) : f));
   }, [itemId, dropState.data, form.title, loadedId]);
 
   useEffect(() => {
@@ -436,29 +441,40 @@ export function useSellFlowState(urlItemId: string | null) {
     },
   };
 
-  async function saveDetails(waiting: File[] = held): Promise<string | null> {
-    if (problem) {
-      toast.error(problem);
+  /** DSE-08: the draft's "Save and finish later": everything that can be saved is; what can't keeps its last saved value. */
+  async function saveForLater(): Promise<boolean> {
+    if (!savedForm) return false;
+    const { form: keep, left } = draftToSave(form, savedForm);
+    if (!(await saveDetails(held, keep, left.length > 0))) return false;
+    if (left.length > 0) toast(tr("sf.t.savedExcept", { why: formProblemWords(left[0], form.free) }));
+    return left.length === 0;
+  }
+
+  async function saveDetails(waiting: File[] = held, from: FormState = form, quiet = false): Promise<string | null> {
+    // Post's own rule. A save for later has already put back what can't be saved (draftToSave).
+    const stop = from === form ? problem : null;
+    if (stop) {
+      toast.error(stop);
       return null;
     }
-    const choice = priceChoiceToSave(form);
+    const choice = priceChoiceToSave(from);
     if (!choice) {
       toast.error(tr("sf.t.priceRange"));
       return null;
     }
     setSaving(true);
     try {
-      const c = await place.locate(form.pickupAddress, { forPickup: true });
+      const c = await place.locate(from.pickupAddress, { forPickup: true });
       const fields: DraftFields = {
-        title: form.title.trim(),
-        description: form.description.trim(),
-        category: form.category,
-        conditionStars: form.conditionStars,
-        deliverySize: form.deliverySize,
-        priceCents: form.free ? 0 : dollarsToCents(form.price)!,
+        title: from.title.trim(),
+        description: from.description.trim(),
+        category: from.category,
+        conditionStars: from.conditionStars,
+        deliverySize: from.deliverySize,
+        priceCents: from.free ? 0 : dollarsToCents(from.price)!,
         floorPriceCents: choice.floorCents,
-        areaLabel: form.areaLabel.trim(),
-        pickupAddress: form.pickupAddress.trim(),
+        areaLabel: from.areaLabel.trim(),
+        pickupAddress: from.pickupAddress.trim(),
         pickupLat: c.lat,
         pickupLng: c.lng,
       };
@@ -467,10 +483,11 @@ export function useSellFlowState(urlItemId: string | null) {
         // The ways (also sets porch_ok). Owner 2026-10-28.
         await setHandovers(itemId, savedWays);
         // Only once the saved step was read: a failed read must not overwrite it with the form's 5% default.
-        if (!form.free && dropLoadedFor.current === itemId) await setDropPct(itemId, choice.dropPct);
+        if (!from.free && dropLoadedFor.current === itemId) await setDropPct(itemId, choice.dropPct);
         // A new listing's second Post: only the photos that failed go up again.
         if (!urlItemId && waiting.length > 0) await uploadHeld(itemId, waiting);
-        if (urlItemId) toast(tr("sf.t.saved"));
+        setSavedForm(from);
+        if (urlItemId && !quiet) toast(tr("sf.t.saved"));
         void qc.invalidateQueries({ queryKey: ["declutter"] });
         return itemId;
       }
@@ -527,7 +544,7 @@ export function useSellFlowState(urlItemId: string | null) {
   /** Uploads each photo to the draft; a failed one is said out loud and skipped. Returns how many went up. */
   async function uploadPhotos(id: string, list: File[]): Promise<number> {
     let added = 0;
-    setUploading(list.length);
+    setUploading((n) => n + list.length);
     for (const f of list) {
       try {
         await addPhotoSteadily(user!.id, id, f, FULL_LISTING_COPY);
@@ -551,7 +568,7 @@ export function useSellFlowState(urlItemId: string | null) {
     const up = new Set<File>();
     const failed: File[] = [];
     let why: string | null = null;
-    setUploading(list.length);
+    setUploading((n) => n + list.length);
     // DEC-319: the photos at the front already up since they were added go on in ONE call, in order (the cover stays
     // first). A refused call, or a photo after the first one that isn't up yet, goes one by one below, as before.
     const lead = id === newItemId.current ? await stagedLead(list) : [];
@@ -619,15 +636,17 @@ export function useSellFlowState(urlItemId: string | null) {
     return out;
   }
 
-  async function onFiles(files: FileList | null) {
-    if (!files) return;
-    const room = MAX_PHOTOS - photoCount - held.length;
-    const list = Array.from(files).slice(0, Math.max(0, room));
-    if (files.length > room) toast.error(tr("sf.t.maxPhotos"));
+  /** `list` is what fits (SellPhotos says how many did not). */
+  async function onFiles(list: File[]) {
+    // DSE-03: Post has taken its photos; one added now would be on no listing, so it is refused out loud.
+    if (posting.current) {
+      toast.error(tr("sf.t.photosTooLate"));
+      return;
+    }
     if (!itemId) {
       // Each is tried now, so one that can't be used is said at once, on the screen, instead of being lost at Post.
       const refused: { key: string; name: string; error: unknown }[] = [];
-      setUploading(list.length);
+      setUploading((n) => n + list.length); // a second pick adds to the first, still being prepared
       for (const f of list) {
         try {
           const cleaned = await cleanListingPhoto(f);
@@ -691,11 +710,14 @@ export function useSellFlowState(urlItemId: string | null) {
   }
 
   const offersAfter = useRef(false);
+  const posting = useRef(false);
 
   /** `withoutFailed`: the seller's own choice to post with the photos that went up. */
   async function onPublish({ withoutFailed = false }: { withoutFailed?: boolean } = {}) {
     // A guest never writes: Post asks them to sign up first (SellOneScreen's SellGuestSignup).
-    if (!user) return;
+    // DSE-03: never while photos are still being added: the ones not ready would be left off without a word.
+    if (!user || uploading > 0) return;
+    posting.current = true;
     setPublishing(true);
     setPostStep({ key: "sf.ps.saving" });
     failedPhotos.current = 0;
@@ -799,6 +821,7 @@ export function useSellFlowState(urlItemId: string | null) {
     } catch (err) {
       toast.error(declutterErrorMessage(err));
     } finally {
+      posting.current = false;
       setPublishing(false);
       setPostStep(null);
     }
@@ -863,7 +886,7 @@ export function useSellFlowState(urlItemId: string | null) {
     tax, attested, setAttested, publishing, ways, setWays, savedWays, sellerDeliveryOpen, held, setHeld, hintAt,
     shipBox, setShipBox, shipTicked, setShipTicked, newListing: !urlItemId,
     aiAsk, ai, usedLastSetup, problem, keepUp, keepUpWanted, setKeepUpWanted, offersWanted, setOffersWanted, tradesWanted, setTradesWanted, autoFreeWanted, setAutoFreeWanted, photoCount, photoTotal, priceCents,
-    floorCents, answer, answerOffer, answerSending, sendAnswer, skipAnswer, saveDetails, onFiles, onRemovePhoto, reorderUploaded, onPublish, postStep, postStage, failedHeld, photoFailure, keptWork, freeChoice, refusedNote, makeCover, reorderHeld, coverUndo, undoCover,
+    floorCents, answer, answerOffer, answerSending, sendAnswer, skipAnswer, saveDetails, saveForLater, draftUnsaved: !!urlItemId && !!savedForm && draftChanged(form, savedForm, sizePicked), onFiles, onRemovePhoto, reorderUploaded, onPublish, postStep, postStage, failedHeld, photoFailure, keptWork, freeChoice, refusedNote, makeCover, reorderHeld, coverUndo, undoCover,
   };
 }
 

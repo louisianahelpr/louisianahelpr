@@ -5,7 +5,7 @@
  *   S042: a combination price typed "1,200" or "$1,200" is $1,200 (it was NaN), and a price the server would refuse
  *         shows under its field instead of a toast after Save.
  *
- * @mutate src/components/shops/ShopItemOptionsEditor.tsx | Math.round(Number(s.replace(/[$,\s]/g, "")) * 100) | Math.round(Number(s) * 100)
+ * @mutate src/components/shops/ShopItemOptionsEditor.tsx | typedCents(s) ?? NaN; | Math.round(Number(s) * 100);
  * @mutate src/components/shops/ShopItemOptionsEditor.tsx |   if (c < 100 \|\| c > SHOP_ITEM_MAX_PRICE_CENTS) | if (false)
  * @mutate src/components/shops/ShopItemEditor.tsx |  Edits to a live item keep it live, unless you change what kind of item it is or its type.")}</p> |  Changing only the price or stock of a live item keeps it live.")}</p>
  */

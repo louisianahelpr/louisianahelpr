@@ -142,7 +142,7 @@ export const esDeclTop5: Record<keyof typeof enDeclTop5, string> = {
   "dt5.away.pickRange": "Elija un día desde mañana hasta 90 días.",
   "dt5.away.back": "Ya volví",
   "dt5.away.sheetTitle": "Pausar sus anuncios hasta",
-  "dt5.away.sheetBody": "Cada anuncio a la venta se pausa ahora y las ofertas abiertas se cierran. Su página dice cuándo vuelve. Ese día sus anuncios vuelven a publicarse solos.",
+  "dt5.away.sheetBody": "Cada anuncio a la venta se pausa ahora y las ofertas abiertas se cierran. Su página dice cuándo vuelve. Ese día sus anuncios vuelven a publicarse solos. El tiempo de un anuncio destacado sigue corriendo mientras no está.",
   "dt5.away.days": "{n} días",
   "dt5.away.week1": "1 semana",
   "dt5.away.weeks": "{n} semanas",

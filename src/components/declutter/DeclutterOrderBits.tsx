@@ -1,6 +1,7 @@
 /** Self-contained pieces of the paid-order card (split out of DeclutterHandoverViews.tsx to keep it under the size line). */
 import { useQueries } from "@tanstack/react-query";
 import type { ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { ErrorState } from "@/components/ui/ErrorState";
 import type { CartLine } from "@/lib/declutter/api";
 import { fetchItemAddress } from "@/lib/declutter/handover";
@@ -10,6 +11,7 @@ import { PickupStatus } from "./DeclutterPorchHandover";
 import { isFreeClaim, isTradeOrder, type PaidOrder } from "./paidOrders";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
+import "@/lib/i18n/enDeclSell";
 // DEC-383: re-exported so the card imports it beside its other self-contained bits.
 export { CancelFreePickup } from "./DeclutterCancelFreePickup";
 export { SellerMoveHelpr } from "./SellerMoveHelpr";
@@ -106,6 +108,14 @@ export function SellerAfterActions({ order, booking, itemsCents, problemOpen, re
         <OrderTalkButton orderId={order.orderId} side={order.side} trade={isTradeOrder(order)} free={isFreeClaim(order)} quiet />
         {children}
       </div>
+      {/* DSE-06: a paid sale can't be cancelled by the seller, and nothing said what to do when the item broke or is gone. */}
+      {itemsCents > 0 && !problemOpen && !refunded && (
+        <p className="text-ds-13 text-muted-foreground" data-cant-hand-over="">
+          {t("dho.cantHandOver")}{" "}
+          <Link to={`/support?topic=declutter_order&subject=${encodeURIComponent(t("dho.cantHandOverSubject", { item: order.lines[0]?.item_title ?? "", id: order.orderId.slice(0, 8) }))}`}
+            className="font-semibold text-foreground underline underline-offset-2">{t("dho.cantHandOverLink")}</Link>
+        </p>
+      )}
     </div>
   );
 }

@@ -200,7 +200,7 @@ describe("Manage a listing (board 158)", () => {
     for (const t of ["Pause listing", "Mark sold elsewhere", "Take down"]) expect(within(listing).getByText(t)).toBeTruthy();
     const rows = listing.querySelectorAll("li");
     expect(rows.length).toBeGreaterThan(2);
-    expect(rows[rows.length - 1].textContent).toBe("Take downPhotos deleted, can't be undone. Pausing keeps everything.");
+    expect(rows[rows.length - 1].textContent).toBe("Take downIts photos are deleted. You can list it again with new ones. Pausing keeps them.");
   });
 
   it("D1-1: a live listing offers Edit listing, which opens the edit form; a paused one does not", async () => {
@@ -539,5 +539,31 @@ describe("Manage listing in Spanish (F260q)", () => {
     } finally {
       __resetLangForTests();
     }
+  });
+});
+
+/**
+ * DSE-11: "31 listings haven't sold" opened a price box with no item in it, one listing at a time.
+ * DSE-14: a paid bump runs on while a listing is paused or down; the pause words said "nothing lost".
+ * @mutate src/components/declutter/DeclutterManageListing.tsx | onSaved={() => (queue?.next ? queue.next() : | onSaved={() => (false ? undefined :
+ * @mutate src/components/declutter/DeclutterManageListing.tsx |         {view === "price" && (\n          <div className="mb-4 space-y-2" data-price-for={item.id}> |         {false && (\n          <div className="mb-4 space-y-2" data-price-for={item.id}>
+ */
+describe("the price nudge names its listing and goes on to the next", () => {
+  it("DSE-11: the item, where it is in the round, and Save goes to the next one", async () => {
+    const next = vi.fn();
+    wrap(<ManageListingSheet item={item() as never} coverUrl={null} open startOn="price" suggestDrop queue={{ at: 1, total: 31, next }} onOpenChange={() => {}} />);
+    expect(await screen.findByText("Mid-century lamp")).toBeInTheDocument();
+    expect(screen.getByText("1 of 31")).toBeInTheDocument();
+    fireEvent.click(await screen.findByRole("button", { name: "Save price" }));
+    await waitFor(() => expect(calls.some((c) => c[0] === "price")).toBe(true));
+    await waitFor(() => expect(next).toHaveBeenCalledTimes(1));
+    fireEvent.click(screen.getByRole("button", { name: "Skip this one" }));
+    expect(next).toHaveBeenCalledTimes(2);
+  });
+
+  it("DSE-14 / DSE-13: no promise that nothing is lost, and the bump's time is said in the approved words", () => {
+    expect(enListingParts["lp.m.pauseBodyKept"]).toBe("Photos, price and settings stay.");
+    expect(enListingParts["lp.m.bumpRuns"]).toContain("The time keeps running if the item sells, goes on hold or comes down.");
+    expect(enListingParts["lp.m.takeDownBody"]).toBe("Its photos are deleted. You can list it again with new ones. Pausing keeps them.");
   });
 });

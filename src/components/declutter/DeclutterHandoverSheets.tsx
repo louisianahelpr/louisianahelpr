@@ -15,6 +15,7 @@
  * Board 159's "Where exactly?" note (Q2266, migration 20261021023158): optional, sent with the photo, shown
  * to the buyer under it (the buyer reads it only on a paid order). Names, never pronouns.
  */
+import { PorchNoPhotoFinish } from "./PorchNoPhotoFinish";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBuy";
@@ -285,7 +286,10 @@ export function NoShowSheet({
   onConfirm,
   free = false,
   porch = false,
+  moved = false,
 }: {
+  /** The seller moved this porch pickup: if it had been out before, our team looks first, whoever answers. */
+  moved?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   side: "buyer" | "seller";
@@ -314,6 +318,7 @@ export function NoShowSheet({
             <li>{free ? t("dhs.ns.ifNotFree") : t("dhs.ns.ifNotPaid")}</li>
             {/* Audit 12-1 #152 (Low): the "we" voice the rest of the problem copy uses (#34), not "Louisiana Helpr looks". */}
             <li>{free ? t("dhs.ns.bothSidesFree") : t("dhs.ns.bothSidesPaid")}</li>
+            {moved && <li data-no-show-moved="">{t("dhs.ns.moved")}</li>}
             <li className="text-ds-13 text-muted-foreground">{t("dhs.ns.againstSeller")}</li>
           </ul>
         )}
@@ -331,7 +336,8 @@ export function NoShowSheet({
  * (porch_photo_not_in on the server, 20261103202118). "Report a problem" stays below, outside HandoverPanel.
  * Moved out of DeclutterHandoverViews.tsx unchanged (componentSizeRatchet: that view stays at 600 lines).
  */
-export function GotItWaitsForPorchPhoto({ orderId }: { orderId: string }) {
+export function GotItWaitsForPorchPhoto({ orderId, windowOver = false, free = false }: { orderId: string; /** DBU-09: the pickup window ended with no photo. */ windowOver?: boolean; free?: boolean }) {
+  if (windowOver) return <PorchNoPhotoFinish orderId={orderId} side="buyer" free={free} />;
   return (
     <div className="space-y-1">
       <Button type="button" size="sm" className="rounded-full" disabled aria-describedby={`dcl-got-it-wait-${orderId}`}>{t("dhs.gotIt")}</Button>

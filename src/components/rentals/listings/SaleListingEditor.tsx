@@ -60,7 +60,7 @@ function toFields(d: SaleDraft): SaleListingFields {
   return {
     headline: d.headline.trim(),
     description: d.description.trim(),
-    sale_price_cents: dollarsToCents(d.price.replace(/,/g, "")) ?? 0,
+    sale_price_cents: dollarsToCents(d.price) ?? 0,
     beds: Number(d.beds),
     baths: Number(d.baths),
     sq_ft: int(d.sq_ft),

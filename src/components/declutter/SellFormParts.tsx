@@ -3,6 +3,7 @@
  * screen (SellOneScreen, owner 2026-10-29: "ai should always be doing most of the work for declutter listing").
  * Presentational only: the state and server calls are useSellFlowState's.
  */
+import { cleanAmount } from "@/lib/moneyInput";
 import { useState, type ReactNode } from "react";
 import { AddressNeedsExactSpot } from "./AddressNeedsExactSpot";
 import { Button } from "@/components/ui/button";
@@ -72,7 +73,7 @@ export function SellPriceInput({ s }: { s: SellFlow }) {
           aria-label={t("sf.price")}
           inputMode="decimal"
           value={form.price}
-          onChange={(e) => set("price", e.target.value.replace(/[^0-9.]/g, ""))}
+          onChange={(e) => set("price", cleanAmount(e.target.value))}
           // FTUD-225: an empty box with a light hint, never a big "$0" that reads as a price.
           placeholder={t("sf.priceHint")}
           style={{ width: `${Math.max(1, form.price.length || t("sf.priceHint").length) + 0.5}ch` }}
@@ -152,7 +153,7 @@ export function SellDropsCard({ s, offerRules }: { s: SellFlow; offerRules?: Rea
             <FieldLabel htmlFor="sell-floor" text={t("sf.dr.lowest")} />
             <div className="flex h-[52px] items-center gap-1 rounded-[14px] border border-border bg-background px-4 focus-within:border-primary focus-within:ring-2 focus-within:ring-ring">
               <span className="text-ds-15 font-semibold text-[hsl(var(--burnt-sienna))]" aria-hidden>$</span>
-              <input id="sell-floor" inputMode="decimal" value={form.floor} onChange={(e) => set("floor", e.target.value.replace(/[^0-9.]/g, ""))} placeholder={t("sf.dr.lowestPh")}
+              <input id="sell-floor" inputMode="decimal" value={form.floor} onChange={(e) => set("floor", cleanAmount(e.target.value))} placeholder={t("sf.dr.lowestPh")}
                 className="w-full bg-transparent text-ds-15 font-semibold text-[hsl(var(--burnt-sienna))] outline-none focus-visible:outline-none focus-visible:ring-0 placeholder:font-normal placeholder:text-muted-foreground" />
             </div>
             <p className="text-ds-13 text-muted-foreground">{t("sf.dr.onlyYou")}</p>

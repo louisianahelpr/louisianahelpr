@@ -4,7 +4,7 @@
  *
  * @mutate src/components/landing/HeroSection.tsx |     if (!query.trim()) { |     if (false) {
  * @mutate src/components/declutter/OrderSteps.tsx | : checking ? [...words.slice(0, last), "Checking it"] : words; | : words;
- * @mutate src/components/declutter/OrderCardHead.tsx |     default: return t("ho.title.pickup_home"); |     default: return t("dbuy.how.home");
+ * @mutate src/components/declutter/OrderCardHead.tsx | "ho.title.sellerHomeYou" : "ho.title.pickup_home" | "ho.title.sellerHomeYou" : "dbuy.how.home"
  * @mutate src/components/declutter/OrderCardHead.tsx | ${order.status === "refunded" ? "text-muted-foreground line-through" : | ${false ? "text-muted-foreground line-through" :
  * @mutate src/components/declutter/CancelledOrderNote.tsx | data-cancelled-order="">{t("dbuy.cancelled.nothing")}</p>; | data-cancelled-order="">This order was cancelled and refunded to your card, so there's nothing to pick up.</p>;
  * @mutate src/components/declutter/ListedWhatNext.tsx |       secondary={{ label: t("decl.lwn.another"), onClick: () => navigate(SELL_START_PATH) }} |       secondary={undefined}

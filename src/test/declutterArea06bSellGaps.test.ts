@@ -12,7 +12,7 @@
  *  L8  The Sell chooser's More ways are 48px body-size rows, not 13px underlined links.
  *
  * @mutate src/components/declutter/SellingNowRow.tsx | className="text-ds-13 line-clamp-2 [overflow-wrap:anywhere]" data-selling-now-title="" | className="text-ds-13 truncate" data-selling-now-title=""
- * @mutate src/components/declutter/DeclutterListingDefaults.tsx | ${unsaved ? "sticky bottom-safe-nav | ${false ? "sticky bottom-safe-nav
+ * @mutate src/components/declutter/DeclutterListingDefaults.tsx | ${unsaved ? "sticky bottom-2 | ${false ? "sticky bottom-2
  * @mutate src/components/declutter/DeclutterItemView.tsx | {t("dsl.item.publicPage")} |
  * @mutate src/components/declutter/DeclutterItemView.tsx | {it.current_price_cents > 0 && isSeller && forSale && ( | {it.current_price_cents > 0 && forSale && (
  * @mutate src/components/declutter/DeclutterItemView.tsx | {forSale && !(isSeller && it.status === "live") && ( | {forSale && (
@@ -58,7 +58,7 @@ describe("area 06b: Declutter selling gaps", () => {
   });
 
   it("M5: the listing defaults Save row sticks while there are unsaved changes", () => {
-    expect(code(FILES.defaults)).toMatch(/\$\{unsaved \? "sticky bottom-safe-nav/);
+    expect(code(FILES.defaults)).toMatch(/\$\{unsaved \? "sticky bottom-2/);
   });
 
   it("M9: the seller's own item page links their public page and says who pays the fee", () => {

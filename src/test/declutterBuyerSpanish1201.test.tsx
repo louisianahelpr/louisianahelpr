@@ -13,10 +13,10 @@
  * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | <SheetHero title={t("dhs.haveIt")} /> | <SheetHero title="Do you have it?" />
  * @mutate src/components/declutter/DeclutterHandoverSheets.tsx | <li>{free ? t("dhs.ns.bothSidesFree") : t("dhs.ns.bothSidesPaid")}</li> | <li>If they say they were there, Louisiana Helpr looks at both sides.</li>
  * @mutate src/components/declutter/DeclutterOrderBits.tsx | <p className="font-medium text-foreground">{t("dbk.door")}</p> | <p className="font-medium text-foreground">Pickup at the door</p>
- * @mutate src/components/declutter/DeclutterBookingPanel.tsx |       <p data-remind-short="">{movedAlready ? t("dbk.remindShortMoved") : t("dbk.remindShort")}</p> |       <p data-remind-short="">We'll remind you an hour before.</p>
+ * @mutate src/components/declutter/DeclutterBookingPanel.tsx |       <p data-remind-short="">{movedAlready \|\| out ? t("dbk.remindShortMoved") : t("dbk.remindShort")}</p> |       <p data-remind-short="">We'll remind you an hour before.</p>
  * @mutate src/components/declutter/SellerDeliveryOrder.tsx | onClick={() => setAsk("notDelivered")}>{t("dsd.notDelivered")}</Button>} | onClick={() => setAsk("notDelivered")}>It wasn't delivered</Button>}
  * @mutate src/components/declutter/DeclutterTabHeads.tsx |   const title = n > 3 ? t("dsl.strike.many", { n }) : t("dsl.sw.strikesNow", { n }); |   const title = n > 3 ? t("dsl.strike.many", { n }) : `You have ${n} of 3 strikes.`;
- * @mutate src/components/declutter/DeclutterProblemForm.tsx | options={shown.map(([r]) => ({ value: r, label: reasonWords(r) }))} /> | options={shown.map(([r, words]) => ({ value: r, label: words }))} />
+ * @mutate src/components/declutter/DeclutterProblemForm.tsx | t("dpf.r.notThere") : reasonWords(r) }))} /> | "It isn't there" : r }))} />
  * @mutate src/components/declutter/DeclutterProblemForm.tsx | onClick={() => send.mutate()}>{t(send.isPending ? "dpf.sending" : "dpf.send")}</Button> | onClick={() => send.mutate()}>{send.isPending ? "Sending" : "Send"}</Button>
  */
 import { readFileSync } from "node:fs";

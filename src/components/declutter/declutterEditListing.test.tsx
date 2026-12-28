@@ -11,7 +11,7 @@
  * @mutate src/components/declutter/DeclutterEditListing.tsx |   const ready = !mustTick && | const ready =
  * @mutate src/components/declutter/DeclutterEditListing.tsx |   const big = title.trim() !== item.title \|\| description.trim() !== item.description \|\| category !== item.category \|\| photosChanged; |   const big = false;
  * @mutate src/components/declutter/DeclutterEditListing.tsx |  category !== item.category \|\| photosChanged; |  category !== item.category;
- * @mutate src/components/declutter/DeclutterEditListing.tsx |       for (const f of held) await addPhotoSteadily(user!.id, item.id, f, FULL_LISTING_COPY);\n      for (const id of removed) await removePhoto(id); |       for (const id of removed) await removePhoto(id);\n      for (const f of held) await addPhotoSteadily(user!.id, item.id, f, FULL_LISTING_COPY);
+ * @mutate src/components/declutter/DeclutterEditListing.tsx |       for (const f of held) { const id = await | for (const id of removed) await removePhoto(id);\n      for (const f of held) { const id = await
  * @mutate src/components/declutter/DeclutterEditListing.tsx |       if (status === "live" && !photosChanged) return "saved"; |       if (status === "live") return "saved";
  * @mutate src/components/declutter/DeclutterEditListing.tsx |  && photoTotal >= DECLUTTER_MIN_PHOTOS && | &&
  * @mutate src/components/declutter/DeclutterEditListing.tsx |           onRemoveUploaded={(id) => setRemoved((r) => [...r, id])} |           onRemoveUploaded={() => {}}
@@ -34,6 +34,7 @@ vi.mock("@/lib/declutter/api", async (orig) => ({
   // The seller's usual pickup times (b9 place times reads them on the edit form): none saved.
   fetchMyPickupWindows: async () => [],
   fetchPhotos: async () => photoRows.value,
+  setPhotoOrder: async (_id: string, ids: string[]) => { calls.push(`order:${ids.join(",")}`); },
   addPhotoSteadily: async (_u: string, id: string, f: File) => { if (f.name === "bad.jpg") throw new Error("upload_failed"); calls.push(`add:${id}:${f.name}`); return "new"; },
   removePhoto: async (id: string) => { calls.push(`remove:${id}`); },
   requestAiCheckWithRetry: async (id: string) => { calls.push(`check:${id}`); return { checked: true, flagged: false }; },
@@ -123,6 +124,108 @@ describe("D1-1: edit a live listing", () => {
     expect(document.querySelector("[data-edit-listing] select")).toBeNull();
     for (const g of ["Condition", "Size"]) expect(screen.getByRole("radiogroup", { name: g })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Lightly used" })).toHaveAttribute("aria-checked", "true");
+  });
+});
+
+/**
+ * DSE-01: the photo box is emptied right after a pick, and a browser's file list empties with it. Edit listing read the
+ * list later, inside its state update, so picks were dropped with no message. This box behaves as a real one does.
+ * @mutate src/components/declutter/DeclutterSellPhotos.tsx |         const picked = Array.from(e.target.files ?? []);\n        e.target.value = ""; |         e.target.value = "";\n        const picked = Array.from(e.target.files ?? []);
+ * @mutate src/components/declutter/DeclutterSellPhotos.tsx |         if (fits.length < picked.length) toast.error( | if (false) toast.error(
+ * @mutate src/components/declutter/DeclutterEditListing.tsx |  setHeld((h) => h.filter((x) => x !== f)); }\n | }\n
+ */
+describe("DSE-01: no picked photo is lost without a word", () => {
+  function realBox() {
+    const box = document.getElementById("sell-files") as HTMLInputElement;
+    let live: File[] = [];
+    Object.defineProperty(box, "files", { configurable: true, get: () => live });
+    Object.defineProperty(box, "value", { configurable: true, get: () => "", set: () => { live.length = 0; } });
+    return (...names: string[]) => { live = names.map(jpg); fireEvent.change(box); };
+  }
+
+  it("four picks in a row all land", async () => {
+    open();
+    await screen.findByAltText("Photo 1");
+    const pick = realBox();
+    for (const n of ["b.jpg", "c.jpg", "d.jpg", "e.jpg"]) pick(n);
+    expect(await screen.findByAltText("Photo 5")).toBeInTheDocument();
+  });
+
+  it("photos over the limit are said, never just left out", async () => {
+    open();
+    await screen.findByAltText("Photo 1");
+    realBox()(...Array.from({ length: 13 }, (_, i) => `p${i}.jpg`));
+    expect(await screen.findByAltText("Photo 12")).toBeInTheDocument();
+    expect(toast.error).toHaveBeenCalledWith("A listing can have up to 12 photos. 2 of yours didn't fit and weren't added.");
+  });
+
+  it("Save again after a photo failed never adds the ones that went up a second time", async () => {
+    open();
+    await screen.findByAltText("Photo 1");
+    fireEvent.change(document.getElementById("sell-files")!, { target: { files: [jpg("b.jpg"), jpg("bad.jpg")] } });
+    fireEvent.click(screen.getByRole("checkbox", { name: TAX_TICK_LABEL }));
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(calls).toContain("add:i1:b.jpg"));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Save changes" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(editListing).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Save changes" })).toBeEnabled());
+    expect(calls.filter((c) => c === "add:i1:b.jpg")).toHaveLength(1);
+  });
+});
+
+/**
+ * DSE-09: a seller could not pick the cover of a listing that is up; new photos always went last.
+ * @mutate src/components/declutter/DeclutterEditListing.tsx |       if (reordered) { |       if (false) {
+ * @mutate src/components/declutter/DeclutterEditListing.tsx | if (f === coverFile) { coverPhotoId = id; setCoverId(id); setCoverFile(null); } | void id;
+ * @mutate src/components/declutter/DeclutterEditListing.tsx | return id === coverId ? -1 : i < 0 | return i < 0
+ */
+describe("DSE-09: the cover and the order of a live listing's photos", () => {
+  const two = () => { photoRows.value = ["p1", "p2"].map((id, i) => ({ id, item_id: "i1", storage_path: `u1/declutter/i1/${id}.jpg`, position: i })); };
+  const save = () => { fireEvent.click(screen.getByRole("checkbox", { name: TAX_TICK_LABEL })); fireEvent.click(screen.getByRole("button", { name: "Save changes" })); };
+
+  it("a saved photo made the cover is saved with no re-check", async () => {
+    two();
+    const onDone = open();
+    await screen.findByAltText("Photo 2");
+    fireEvent.click(document.querySelector("[data-uploaded-cover]")!);
+    expect(review()).toBe("no");
+    save();
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(calls).toEqual(["edit", "order:p2,p1"]);
+  });
+
+  it("a new photo made the cover goes up, then goes first", async () => {
+    two();
+    const onDone = open();
+    await screen.findByAltText("Photo 2");
+    fireEvent.change(document.getElementById("sell-files")!, { target: { files: [jpg("b.jpg")] } });
+    await screen.findByAltText("Photo 3");
+    fireEvent.click(document.querySelector("[data-held-photo] [data-make-cover]")!);
+    expect(document.querySelectorAll("[data-cover-chip]")).toHaveLength(1);
+    expect(document.querySelector("[data-held-photo] [data-cover-chip]")).not.toBeNull();
+    photoRows.value = [...photoRows.value, { id: "new", item_id: "i1", storage_path: "u1/declutter/i1/b.jpg", position: 2 }];
+    save();
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(calls).toEqual(["edit", "add:i1:b.jpg", "order:new,p1,p2", "check:i1"]);
+  });
+
+  it("the new cover went up and the photo after it failed: it still shows first, and Save again puts it first", async () => {
+    two();
+    const onDone = open();
+    await screen.findByAltText("Photo 2");
+    fireEvent.change(document.getElementById("sell-files")!, { target: { files: [jpg("b.jpg"), jpg("bad.jpg")] } });
+    await screen.findByAltText("Photo 4");
+    fireEvent.click(document.querySelector("[data-held-photo] [data-make-cover]")!);
+    photoRows.value = [...photoRows.value, { id: "new", item_id: "i1", storage_path: "u1/declutter/i1/b.jpg", position: 2 }];
+    save();
+    await waitFor(() => expect(toast.error).toHaveBeenCalled());
+    await waitFor(() => expect(document.querySelector("[data-sell-photos] img")?.getAttribute("src")).toContain("b.jpg"));
+    fireEvent.click(document.querySelector<HTMLElement>("[data-held-photo] button[aria-label^='Remove']")!); // the one that won't go up
+    await waitFor(() => expect(screen.getByRole("button", { name: "Save changes" })).toBeEnabled());
+    fireEvent.click(screen.getByRole("button", { name: "Save changes" }));
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(calls.filter((c) => c.startsWith("order:"))).toEqual(["order:new,p1,p2"]);
   });
 });
 

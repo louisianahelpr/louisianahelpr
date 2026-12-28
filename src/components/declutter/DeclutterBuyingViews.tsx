@@ -23,6 +23,7 @@ import { DeclutterTabBones } from "./DeclutterSkeletons";
 import { ORDER_BUCKETS } from "./OrderSteps";
 import { usePaySettling } from "./DeclutterPaySettling";
 import { DeclutterEmptyCard } from "./DeclutterEmptyCard";
+import { OlderOrdersToggle } from "./OlderOrdersToggle";
 import { ShoppingBag } from "lucide-react";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
@@ -158,6 +159,7 @@ export function BuyingDash({ todo: _todo }: { todo: DeclutterTodo | null }) {
           {/* Q2569: only ended orders, nothing on the way and no offer out: the way back to shopping is above the list. */}
         </section>
       )}
+      {trk.ready && <OlderOrdersToggle side="buyer" />}
       {offers.has && !offers.toAnswer && <OffersSection side="buyer" only={only} />}
       {/* The Free change (Q2487): the free items this member asked for, until the giver picks. */}
       <MyFreeAsks />

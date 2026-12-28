@@ -783,6 +783,8 @@ export const RPC_ERROR_COPY = {
     order_not_paid: DC.order_not_paid,
     problem_open: DC.problem_open,
     reschedule_used: DC.reschedule_used,
+    // DBU-04 review: the buyer can't move a porch pickup to another day once it is out (BookingPanel says it in both languages).
+    seller_set_out: "It's out on the porch, so you can't pick another day. Can't come? Message the seller. They can move it.",
   },
   // Porch pickup day (20261028225038, owner 2026-10-28).
   declutter_book_porch_day: {
@@ -2304,6 +2306,16 @@ export const RPC_ERROR_COPY = {
   },
   // Declutter top 5 #5 (20261120015456): bulk discount and away mode.
   declutter_bulk_discount: {
+    account_restricted: DC.account_restricted,
+    sale_running: DC.sale_running,
+    declutter_strikes_blocked: DC.declutter_strikes_blocked,
+    feature_disabled: DC.feature_disabled,
+    invalid_input: "Pick between 5% and 50% off, for 1 to 100 listings.",
+    not_authenticated: DC.not_authenticated,
+    under_18: DC.under_18,
+  },
+  // DSE-04 review (20261228120821): declutter_bulk_discount, on listings still at the price shown.
+  declutter_bulk_discount_once: {
     account_restricted: DC.account_restricted,
     sale_running: DC.sale_running,
     declutter_strikes_blocked: DC.declutter_strikes_blocked,

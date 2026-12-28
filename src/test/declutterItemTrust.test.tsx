@@ -36,6 +36,7 @@ vi.mock("@/lib/declutter/sellerBadges", async (orig) => ({
 }));
 vi.mock("@/lib/declutter/api", async (orig) => ({
   ...(await orig<typeof import("@/lib/declutter/api")>()),
+  fetchSellerLiveCount: async () => 267,
   fetchSellerItems: async () => { reads.more++; return Array.from({ length: reads.others }, (_, i) => ({ id: `o${i}`, status: "live" })); },
 }));
 

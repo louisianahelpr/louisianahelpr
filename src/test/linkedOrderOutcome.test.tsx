@@ -8,7 +8,7 @@
  *
  * @mutate src/components/declutter/useLinkedOrder.ts | if (mine.some((l) => l.my_side === side)) return; | if (mine.length) return;
  * @mutate src/components/declutter/useLinkedOrder.ts | if (!raw \|\| !lines \|\| noticed.has(raw)) return; | if (!raw \|\| !lines) return;
- * @mutate src/components/declutter/DeclutterTabParts.tsx | useLinkedOrderOutcome(side, cart.data); | void cart.data;
+ * @mutate src/components/declutter/DeclutterTabParts.tsx | useLinkedOrderOutcome(side, cart.settled ? cart.data : undefined); | void cart.data;
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -76,6 +76,6 @@ describe("F403: a linked order the tab cannot show says so", () => {
 
   it("PaidOrders (both tabs) runs the hook on the cart it read", () => {
     const src = blankComments(readFileSync(join(process.cwd(), "src/components/declutter/DeclutterTabParts.tsx"), "utf8"));
-    expect(src).toContain("useLinkedOrderOutcome(side, cart.data);");
+    expect(src).toContain("useLinkedOrderOutcome(side, cart.settled ? cart.data : undefined);");
   });
 });

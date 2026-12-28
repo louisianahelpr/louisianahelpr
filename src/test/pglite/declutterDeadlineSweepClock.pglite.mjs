@@ -43,14 +43,17 @@ CREATE ROLE anon;
 CREATE TABLE public.declutter_items (id uuid PRIMARY KEY, title text DEFAULT 'Oak chair', status text DEFAULT 'reserved', updated_at timestamptz);
 CREATE TABLE public.declutter_offers (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), buyer_id uuid, seller_id uuid, awaiting text DEFAULT 'seller', item_id uuid,
-  status text DEFAULT 'open', respond_by timestamptz, closed_at timestamptz, updated_at timestamptz);
+  status text DEFAULT 'open', respond_by timestamptz, closed_at timestamptz, updated_at timestamptz,
+  saver_offer_id uuid, auto_liker boolean, wanted_id uuid);
 CREATE TABLE public.declutter_offer_events (offer_id uuid, actor_side text, action text);
 CREATE TABLE public.declutter_orders (id uuid PRIMARY KEY, status text DEFAULT 'awaiting_payment', close_reason text, closed_at timestamptz);
 CREATE TABLE public.declutter_cart_items (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(), item_id uuid, buyer_id uuid, seller_id uuid, status text DEFAULT 'in_cart',
   checkout_by timestamptz, created_at timestamptz, reminded_24h_at timestamptz, reminded_2h_at timestamptz,
-  price_cents int DEFAULT 5000, source text DEFAULT 'offer', order_id uuid, closed_at timestamptz);
+  price_cents int DEFAULT 5000, source text DEFAULT 'offer', order_id uuid, closed_at timestamptz, swap_id uuid);
 CREATE TABLE public.user_blocks (blocker_id uuid, blocked_id uuid);
+CREATE TABLE public.profiles (user_id uuid, full_name text);
+CREATE TABLE public.declutter_strikes (user_id uuid, reason text, cart_line_id uuid);
 CREATE TABLE public.declutter_handover_talks (id int PRIMARY KEY, buyer_id uuid, seller_id uuid, opened_at timestamptz, expires_at timestamptz, closed_at timestamptz);
 CREATE TABLE public.calls (what text);
 CREATE FUNCTION public.declutter_notify(p_user uuid, p_type text, p_title text, p_body text, p_link text, p_other uuid DEFAULT NULL) RETURNS void
@@ -64,6 +67,15 @@ CREATE FUNCTION public.declutter_pair_needs_talk(a uuid, b uuid) RETURNS boolean
 CREATE FUNCTION public.declutter_seller_out(u uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
 CREATE FUNCTION public.declutter_reopen_voided_offers(l uuid) RETURNS int LANGUAGE sql AS $$ SELECT 0 $$;
 CREATE FUNCTION public.feature_enabled_for_user(k text, u uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
+CREATE FUNCTION public.declutter_names_hidden(a uuid, b uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
+CREATE FUNCTION public.member_display_name(a text, b text) RETURNS text LANGUAGE sql AS $$ SELECT a $$;
+CREATE FUNCTION public.declutter_notice_about(p uuid) RETURNS void LANGUAGE sql AS $$ SELECT $$;
+CREATE FUNCTION public.declutter_notice_ref(p uuid) RETURNS void LANGUAGE sql AS $$ SELECT $$;
+CREATE FUNCTION public.declutter_end_line_across_block(l uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
+CREATE FUNCTION public.declutter_end_swap(s uuid, u uuid) RETURNS void LANGUAGE sql AS $$ SELECT $$;
+CREATE FUNCTION public.declutter_seller_told_of_checkout(l uuid, s uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
+CREATE FUNCTION public.declutter_member_out(u uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT false $$;
+CREATE FUNCTION public.declutter_review_reminders() RETURNS int LANGUAGE sql AS $$ SELECT 0 $$;
 CREATE FUNCTION public.log_cron_defect(a text, b text, c text) RETURNS void LANGUAGE sql AS $$ INSERT INTO public.calls VALUES ('defect:' || c) $$;
 `);
 const { file, stmt } = newestFunction("declutter_deadline_sweep");

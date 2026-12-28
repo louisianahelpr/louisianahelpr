@@ -4,6 +4,7 @@
  * by shops_set_item_variants, which holds every limit; while an item has lists, its card shows the lowest price
  * ("From $X") and the summed stock.
  */
+import { typedCents } from "@/lib/moneyInput";
 import { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -29,7 +30,7 @@ import {
 } from "@/lib/shops/variants";
 
 /** S042 (Shops audit 11-12): "$1,200" or "1,200" is 120000 cents, as the item editor reads a price. */
-export const optionPriceCents = (s: string) => Math.round(Number(s.replace(/[$,\s]/g, "")) * 100);
+export const optionPriceCents = (s: string) => typedCents(s) ?? NaN;
 /** The words under a combination's price when the server would refuse it ($1 to $5,000), else null. */
 /**
  * S2-009 (Shops audit 2): stock is a whole number from 0 to 9999, or empty (made to order). The box allowed 2.5,

@@ -66,6 +66,7 @@ import { markReviewPrompt } from "@/lib/declutter/reviewPrompt";
 import { REVIEW_ACTION, useReviewAction } from "./useReviewAction";
 import { GotItSheet, GotItWaitsForPorchPhoto, PickedUpSheet, PutItOutSheet } from "./DeclutterHandoverSheets";
 import { GotItPickupPhoto } from "./GotItPickupPhoto";
+import { PorchNoPhotoFinish } from "./PorchNoPhotoFinish";
 import { MeetupPanel, MeetupPlace } from "./DeclutterMeetup";
 import { noShowFrom, pickupTimeOver, porchBuyerWindowEnd, porchDayIsNow, PorchDayPanel, porchPhotoDay, porchPhotoDayOver } from "./DeclutterPorchDay";
 import { AfterSpotConfirmed, OrderPorchPlace } from "./DeclutterPorchPlaces";
@@ -77,8 +78,7 @@ import { orderWhen } from "@/lib/declutter/timeLeft";
 import { CancelFreePickup, DoorPickupTips, MeetupTips, PickupAddresses, SellerAfterActions, SellerMoveHelpr } from "./DeclutterOrderBits";
 import { currentPosition } from "@/lib/declutter/position";
 import { useLinkedOrder, useScrollToLinkedOrder } from "./useLinkedOrder";
-// The delivery screens load on their own (Q178, 2026-10-17): imported statically from two Declutter screens, the shared
-// Helpr task module rode in signed-in-shared and put /posts over its critical-path budget.
+// The delivery screens load on their own (Q178, 2026-10-17): imported statically they put /posts over its budget.
 import { DeliveryDoneStatus, onDay, PickupStatus, PorchOutPhoto, SellerDeliveryMoney, SellerDeliveryStatus } from "./DeclutterPorchHandover";
 import { gotItOpen, gotItOpensAt, refundIsOpen } from "./OrderSteps";
 import { PorchOutTime } from "./DeclutterPorchOutTime";
@@ -204,7 +204,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
   const porchBuyerCard = order.handover === "porch" && order.side === "buyer"; // FTUD-72: its no-show waits for the porch window's end too.
   const porchSeller = order.handover === "porch" && order.side === "seller"; // Q2627: its no-show and Report a problem wait for the porch window's end (noShowFrom).
   const [problemOpen, setProblemOpen] = useState(false);
-  const [atHandover, setAtHandover] = useState(false); // opened from the "I got it" sheet (D2-11)
+  const [atHandover, setAtHandover] = useState(false), [atPorch, setAtPorch] = useState(false); // opened from the "I got it" sheet (D2-11), or under the porch photo (DBU-05)
   // Board 141 (Declutter side, 20261026155251): ask for / answer a refund in the 24 hours after the handover.
   const refundRequests = useFeature("declutter_refund_requests");
   // Audit BUY-31: the buyer's head line is always on screen, so it reads the refund panel's own query (same key).
@@ -230,7 +230,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
   // Audit 1c D3-7: a Helpr delivery's "I got it" opened Details only; it now opens the "Do you have it?" sheet too.
   // Deep audit 11-22 #15: every handover's "I got it" (and a late delivery's "It wasn't delivered") does, so the buyer's
   // most common move is two taps (the card's button, then the sheet's), not three. `n` counts taps: a re-tap re-opens it.
-  const [askFor, setAskFor] = useState<CardAsk | null>(null);
+  const [askFor, setAskFor] = useState<CardAsk | { what: "notPutOut"; n: number } | null>(null);
   const askGot = askFor?.what === "gotIt";
   // Opening Details scrolls to the next action's control; DEC-248's "Something wrong?" opens it at Ask for a refund.
   const { bodyRef, goToRefund } = useOrderControlScroll(open, view);
@@ -246,13 +246,13 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
       <OrderCardHead order={order} userId={userId} paidCents={view?.paidCents} sellerOut={!!handoverRow.data?.seller_out} />
       {/* Boards 71/72: one tracker, where it stands and the money note, from the real handover row
           (delivery has its own, in OrderDeliveryPanel). */}
-      {view && <BuyerOrderHead view={reviewNext ? { ...view, action: REVIEW_ACTION } : view} standing={problem ? null : refundStanding(refundStatus, fullRefund, refund.data?.request)} refundOpen={refundIsOpen(refundStatus)} refundOffered={refundStatus === "offered"} open={open} onOpen={() => setOpen(true)} onClose={() => { setOpen(false); setAskFor(null); }}
-        onProblem={refundRequests && items > 0 ? () => { setOpen(true); goToRefund(); } : items === 0 && otherId ? () => { setOpen(true); setProblemOpen(true); } : undefined} onWasThere={problem ? undefined : () => { setOpen(true); setProblemOpen(true); }}
+      {view && <BuyerOrderHead view={reviewNext ? { ...view, action: REVIEW_ACTION } : tookBack && view.action === "It wasn't put out" ? { ...view, action: null } : view} standing={problem ? null : refundStanding(refundStatus, fullRefund, refund.data?.request)} refundOpen={refundIsOpen(refundStatus)} refundOffered={refundStatus === "offered"} open={open} onOpen={() => setOpen(true)} onClose={() => { setOpen(false); setAskFor(null); }}
+        onProblem={refundRequests && items > 0 ? () => { setOpen(true); goToRefund(); } : items === 0 && otherId ? () => { setOpen(true); setProblemOpen(true); } : undefined} onWasThere={problem || tookBack ? undefined : () => { setOpen(true); setProblemOpen(true); }}
         talk={cancelled ? undefined : <OrderTalkButton orderId={order.orderId} side={order.side} trade={trade} free={isFreeClaim(order)} quiet />} place={order.handover === "meetup" ? <MeetupPlace orderId={order.orderId} /> : <PickupAddresses lines={order.lines} />}
         onAction={() => {
           if (reviewNext) markReviewPrompt(view.orderId);
           setOpen(true);
-          const what = view.action === "I got it" ? "gotIt" : view.action === "It wasn't delivered" ? "notDelivered" : null;
+          const what = view.action === "I got it" ? "gotIt" : view.action === "It wasn't delivered" ? "notDelivered" : view.action === "It wasn't put out" ? "notPutOut" : null;
           setAskFor(what ? (a) => ({ what, n: (a?.n ?? 0) + 1 }) : null);
         }} />}
       {problem && view && <ProblemOpenNote problem={problem} side={order.side} answered={!!handoverRow.data?.no_show_reported_at} delivery={order.handover === "seller_delivery"} otherSideAdded={otherSideAdded} />}
@@ -312,7 +312,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
         <>
           {/* 20261027153244: the seller brings it at the time the buyer picked. */}
           <Suspense fallback={<HelprSpinner />}>
-            <SellerDeliveryOrderPanel orderId={order.orderId} userId={userId} trade={trade} askFor={askFor} onProblem={() => setProblemOpen(true)} problemOpen={!!problem && problem.reporter_side !== "system"} />
+            <SellerDeliveryOrderPanel orderId={order.orderId} userId={userId} trade={trade} askFor={askFor?.what === "notPutOut" ? null : askFor} onProblem={() => setProblemOpen(true)} problemOpen={!!problem && problem.reporter_side !== "system"} />
           </Suspense>
           {!problem && <NoShowAnswer orderId={order.orderId} side={order.side} delivery free={order.lines.every((l) => l.price_cents === 0)} />}
           {!problem && <ProblemForm orderId={order.orderId} side={order.side} stage="delivery" open={problemOpen} onOpenChange={setProblemOpen} trigger={false} />}
@@ -350,9 +350,9 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
               pickup order with a delivery fee is one (CartLine.delivery_cents is kept after the no-Helpr fallback). */}
           {order.side === "buyer" && noHelprFallback(order) && !booking?.slot_start && !problem && <NoHelprChoice orderId={order.orderId} meet={meetsFromChat(order)} />}
           {problem ? null : noShowWaiting ? <BookingPanel order={order} booking={booking} frozen /> : order.handover === "porch" && booking?.pickup_day
-            ? <PorchDayPanel orderId={order.orderId} side={order.side} booking={booking} fallback={<BookingPanel order={order} booking={booking} />}
+            ? <PorchDayPanel orderId={order.orderId} side={order.side} booking={booking} fallback={<BookingPanel order={order} booking={booking} out={order.handover === "porch" && !!handoverRow.data?.set_out_at} />}
                 noDays={<ProblemForm orderId={order.orderId} side={order.side} stage="waiting" />} />
-            : <BookingPanel order={order} booking={booking}
+            : <BookingPanel order={order} booking={booking} out={order.handover === "porch" && !!handoverRow.data?.set_out_at}
                 // DEC-158 (12-03): every buyer who can't book (no open time before the deadline) can report it, not only
                 // porch; an open problem holds the 7-day close, so no strike while Louisiana Helpr looks.
                 noTimes={order.side === "buyer" ? <ProblemForm orderId={order.orderId} side={order.side} stage="waiting" /> : null} />}
@@ -361,17 +361,17 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           {order.handover === "pickup_home" && !problem && !noShowWaiting && <DoorPickupTips side={order.side} />}
           {order.handover === "meetup" && !problem && !noShowWaiting && <MeetupTips side={order.side} /> /* DEC-166: the meetup's own tips */}
           {/* F378: the buyer's "Report it before you tap I got it" has its button; it opens the card's form below. */}
-          {order.handover === "porch" && <PorchOutPhoto orderId={order.orderId} side={order.side} onProblem={problem ? undefined : () => { setAtHandover(true); setProblemOpen(true); }} />}
+          {order.handover === "porch" && <PorchOutPhoto orderId={order.orderId} side={order.side} onProblem={problem ? undefined : () => { setAtPorch(true); setProblemOpen(true); }} />}
           {booking?.slot_start && order.handover === "porch" && order.side === "seller" && <AfterSpotConfirmed orderId={order.orderId}><PorchPanel order={order} userId={userId} booking={booking} who={who} held={!!problem} /></AfterSpotConfirmed>}
-          {booking?.slot_start && <HandoverPanel order={order} userId={userId} slotStart={booking.slot_start} askGot={askGot ? askFor?.n ?? 0 : 0} anyProblem={!!problem} who={who} problemOpen={!!problem && problem.reporter_side !== "system"} onProblem={() => { setAtHandover(true); setProblemOpen(true); }} />}
+          {booking?.slot_start && <HandoverPanel windowOver={porchBuyerCard && pickupTimeOver(booking, Date.now(), false, true)} order={order} userId={userId} slotStart={booking.slot_start} askGot={askGot ? askFor?.n ?? 0 : 0} anyProblem={!!problem} who={who} problemOpen={!!problem && problem.reporter_side !== "system"} onProblem={() => { setAtHandover(true); setProblemOpen(true); }} />}
           {/* Polish audit 11-27 #12: on the seller's open pickup sale, They didn't show and Report a problem join Message the
               buyer in ONE row of text buttons (SellerAfterActions), each with its own rules unchanged. */}
           {(() => {
             const noShow = booking?.slot_start && !problem && !tookBack
-              ? <NoShowButton order={order} slotStart={noShowFrom(booking, porchSeller, porchBuyerCard) ?? booking.slot_start} who={who} quiet={sellerNextFirst} photoDayOver={order.handover === "porch" && porchPhotoDayOver(booking)} porchWindowEnd={porchBuyerCard ? porchBuyerWindowEnd(booking) : null} /> : null;
+              ? <NoShowButton order={order} slotStart={noShowFrom(booking, porchSeller, porchBuyerCard) ?? booking.slot_start} who={who} quiet={sellerNextFirst} photoDayOver={order.handover === "porch" && porchPhotoDayOver(booking)} porchWindowEnd={porchBuyerCard ? porchBuyerWindowEnd(booking) : null} ask={askFor?.what === "notPutOut" ? askFor.n : 0} moved={porchBuyerCard && (booking.seller_reschedules ?? 0) >= 1} /> : null;
             // D2-9 (owner 2026-10-29): no "Report a problem" button until the booked pickup is over (pickupTimeOver). D2-2: none while a problem is open.
-            const report = !problem && !tookBack ? <ProblemForm noShow={noShowKind(order, booking, porchSeller, handoverRow.data, !!problem)} orderId={order.orderId} side={order.side} stage={atHandover ? "handover" : "waiting"} open={problemOpen}
-              onOpenChange={(o) => { setProblemOpen(o); if (!o) setAtHandover(false); }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller, porchBuyerCard)} quiet={sellerNextFirst} /> : null;
+            const report = !problem && !tookBack ? <ProblemForm noShow={noShowKind(order, booking, porchSeller, handoverRow.data, !!problem)} orderId={order.orderId} side={order.side} stage={atPorch ? "porchOut" : atHandover ? "handover" : "waiting"} open={problemOpen}
+              onOpenChange={(o) => { setProblemOpen(o); if (!o) { setAtHandover(false); setAtPorch(false); } }} trigger={!porchOutBuyer && pickupTimeOver(booking, Date.now(), porchSeller, porchBuyerCard)} quiet={sellerNextFirst} /> : null;
             const answer = booking?.slot_start && !problem ? <><NoShowAnswer orderId={order.orderId} side={order.side} delivery={false} porch={order.handover === "porch"} free={order.lines.every((l) => l.price_cents === 0)} />
               <BuyerNoShowAnswer orderId={order.orderId} side={order.side} free={order.lines.every((l) => l.price_cents === 0)} /></> : null;
             return sellerNextFirst
@@ -395,7 +395,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
 }
 
 /** `askGot` (deep audit 11-22 #15): the card's "I got it" tap count; a new one opens "Do you have it?" at once. */
-function HandoverPanel({ order, userId, slotStart, askGot = 0, anyProblem, who, problemOpen, onProblem }: { order: PaidOrder; userId: string; slotStart: string; askGot?: number; anyProblem: boolean; who: string; problemOpen: boolean; onProblem: () => void }) {
+function HandoverPanel({ order, userId, slotStart, windowOver = false, askGot = 0, anyProblem, who, problemOpen, onProblem }: { order: PaidOrder; userId: string; slotStart: string; windowOver?: boolean; askGot?: number; anyProblem: boolean; who: string; problemOpen: boolean; onProblem: () => void }) {
   useLanguage();
   const qc = useQueryClient();
   // BUY-17 (owner 11-03): a porch buyer's "I got it" waits for the porch photo (set_out_at) whatever the day; see
@@ -406,9 +406,8 @@ function HandoverPanel({ order, userId, slotStart, askGot = 0, anyProblem, who, 
   const porchReady = !porchBuyer || !!handoverRow.data?.set_out_at;
   // #6: a free claim has no payment, payout or refund to speak of.
   const free = order.lines.every((l) => l.price_cents === 0);
-  // LEAD-DOOR-PAYLINE: when the seller is paid is said once, in the sale card's money note (sellerPayoutRule, owner
-  // 10-30 "Declutter handover money"). This line said it again and read as "paid 24 hours after Picked up". A free
-  // claim has no money note, so it says what finishes the handover.
+  // LEAD-DOOR-PAYLINE: when the seller is paid is said once, in the card's money note (sellerPayoutRule). A free claim has no
+  // money note, so it says what finishes the handover.
   const rule = (words: string) => free ? <p className="text-ds-13 text-muted-foreground">{words}</p> : null;
   const [photo, setPhoto] = useState<File | null>(null);
   const [asking, setAsking] = useState(false);
@@ -485,7 +484,7 @@ function HandoverPanel({ order, userId, slotStart, askGot = 0, anyProblem, who, 
       : null;
   }
   if (!porchReady) {
-    return <GotItWaitsForPorchPhoto orderId={order.orderId} />;
+    return <GotItWaitsForPorchPhoto orderId={order.orderId} windowOver={windowOver && !!handoverRow.data && !handoverRow.data.no_show_reported_at} free={free} />;
   }
   // Audit 1030 DB-3: at a safe meeting spot or a door pickup "I got it" opens an hour before the booked time, as
   // "I'm here" does (the server refuses it before then: got_it_too_early, 20261030061753; declutter_meetup_rules()
@@ -531,6 +530,7 @@ function PorchPanel({ order, userId, booking, who, held }: { order: PaidOrder; u
   const photoDay = porchPhotoDay(booking);
   const notYet = !posted && !!photoDay && !porchDayIsNow(photoDay);
   const dayOver = porchPhotoDayOver(booking); // DEC-171: after the booked day the server takes no photo and no retake
+  const noPhotoFinish = !held && !!handoverRow.data && !posted && !handoverRow.data.no_show_reported_at && pickupTimeOver(booking, Date.now(), false, true) && <PorchNoPhotoFinish orderId={order.orderId} side="seller" free={free} />; // DBU-09
   const photo = useMutation({
     mutationFn: async ({ file, note }: { file: File; note?: string }) => {
       // The seller's porch photo is taken at the address (since 20261028235709).
@@ -594,7 +594,7 @@ function PorchPanel({ order, userId, booking, who, held }: { order: PaidOrder; u
         onRetake={() => document.getElementById(fileId)?.click()}
         onClose={() => setPreview(null)}
       />
-      </>)}
+      </>)}{noPhotoFinish}
     </div>
   );
 }

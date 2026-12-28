@@ -2,7 +2,7 @@
  * Selling's list of the seller's own listings (MyListingsView) and its row tap target, moved out of
  * DeclutterHomeView.tsx unchanged (component size ratchet, Q184). DeclutterHomeView re-exports MyListingsView.
  */
-import { lazy, Suspense, useMemo, useState, type ReactNode } from "react";
+import { lazy, Suspense, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -124,10 +124,15 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
   const managing = (mine.data ?? []).find((i) => i.id === managingId) ?? null;
   // CMP-5: opened from the "drop the price?" nudge (the row or the notice's link): Change price, about 15% off filled in.
   const [suggestDrop, setSuggestDrop] = useState(false);
-  const openNudge = (id: string) => { setSuggestDrop(true); setManagingId(id); };
+  // DSE-11: the listings the nudge is for, as they were when it opened, so 31 of them are one round, not 31.
+  const [nudgeIds, setNudgeIds] = useState<string[]>([]);
+  const nudgeDue = useRef<() => string[]>(() => []);
+  const openNudge = (id: string) => { setSuggestDrop(true); setNudgeIds([id, ...nudgeDue.current().filter((x) => x !== id)]); setManagingId(id); };
   usePriceNudgeLink(mine.data, openNudge);
   // FTU-0867 / FTU-1204: To do's "drops" row opens the first nudged listing; on the whole tab the To do card carries it.
   const nudge = useSellingNudge(mine.data, myDrops, mineIds.length, openNudge);
+  nudgeDue.current = () => priceNudgeItems(mine.data ?? [], myDrops.data ?? new Map(), nudge.ids).map((i) => i.id);
+  const nudgeAt = managingId ? nudgeIds.indexOf(managingId) : -1;
   // #18: "Take this item off sale?" asks in the app (ConfirmSheet), never window.confirm.
   const [asking, setAsking] = useState<DeclutterItem | null>(null);
   const takeDown = useMutation({
@@ -343,6 +348,7 @@ export function MyListingsView({ userId, haulOn, search = "", onClearSearch }: {
           coverUrl={myCover.get(managing.id) ? photoPublicUrl(myCover.get(managing.id)!) : null}
           startOn={suggestDrop ? "price" : "menu"}
           suggestDrop={suggestDrop}
+          queue={suggestDrop && nudgeAt >= 0 ? { at: nudgeAt + 1, total: nudgeIds.length, next: nudgeIds[nudgeAt + 1] ? () => setManagingId(nudgeIds[nudgeAt + 1]) : null } : null}
           autoOffer={managing.status === "live" && managing.current_price_cents >= 200
             ? <AutoLikerOfferRow item={managing} pct={saverOffers.auto?.get(managing.id) ?? null} /> : undefined}
           open

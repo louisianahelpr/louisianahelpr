@@ -850,12 +850,12 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // DEC-569 (fix queue 12-03 Q1-05, 20261207102543), reviewed at the land of #5169: admin-only. It opens a system
       // declutter_problems row on a flagged sale and sends both sides a notice of type 'declutter_refunds'; it records no
       // refund and moves no money. Any refund comes later from the problem's decision, whose functions are pinned above.
-      declutter_admin_flagged_sale_to_problem: "20261207102543_declutter_admin_sales_waiting_on_a_check.sql 4601e6788f38d726",
+      declutter_admin_flagged_sale_to_problem: "20261228061409_dbu10_dbu15_refund_return_and_free_problem_words.sql fd70a6d7abf0eef2",
       // DEC-572 (20261213071933): admin-only. An unpaid sale: the cart line goes and its awaiting_payment order closes
       // 'not_payable' (record_ai_check's rule: a late payment is refunded in full, the card fee ours). A paid sale: a
       // system declutter_problems row opens and both sides get a 'declutter_refunds' notice. It records no refund and
       // moves no money; any refund comes later from the problem's decision, pinned above.
-      declutter_admin_stop_sale: "20261213071933_dec572_declutter_admin_stop_sale.sql 098daf69ba1646e1",
+      declutter_admin_stop_sale: "20261228061409_dbu10_dbu15_refund_return_and_free_problem_words.sql 03500b1ddc8cf2f6",
       // DEC-492 (20261215195441): admin-only strike tools. They name 'declutter_refunds' only as the member's NOTICE KIND
       // (the same group as "You got a Declutter strike"); they mark a declutter_strikes row and record no refund.
       declutter_admin_decide_strike_appeal: "20261215195441_dec492_declutter_strike_appeals_and_admin_tools.sql be4b754002d31ce5",
@@ -976,9 +976,9 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // T9 (20261031004529): names declutter_refunds only as its notice kind, since the notice moved to that switch; records no refund and moves no money (the seller's answer becomes an open problem, which holds the money).
       // Q2390 p37 (20261103222939): restated with its not-found as PT404 only (ERRCODE only); still records no refund.
       // Q5-16 (money review 12-12): only the admin notice links change ("/admin" -> "/admin?view=declutter"); no refund change.
-      declutter_answer_no_show: "20261211210100_q5_16_declutter_admin_links_free_count_late_pay_notice.sql a89ad99309e41c35",
+      declutter_answer_no_show: "20261228061409_dbu10_dbu15_refund_return_and_free_problem_words.sql 7c5e7884df70f632",
       // DEC-175 (20261215210440): the buyer's answer opens a problem and names 'declutter_refunds' only as a notice kind; no refund.
-      declutter_answer_buyer_no_show: "20261215210440_dec175_buyer_answers_seller_no_show.sql e1a1b598d66643c0", // F508 (11-10): one notice title shortened; the refund call is unchanged
+      declutter_answer_buyer_no_show: "20261228061409_dbu10_dbu15_refund_return_and_free_problem_words.sql 5f6304cc56e4bfc8", // F508 (11-10): one notice title shortened; the refund call is unchanged
       // BUY-2 (20261031133938, owner 10-31; money verdict owed): the buyer's cancel after no Helpr took the delivery. Its
       // only refund is declutter_close_paid_order(o.id, 'buyer_cancelled'), already pinned (keep_card_fee: the buyer bears
       // the card fee, as the owner chose); it refuses once a pickup is booked or a problem is open, and a replay answers already.
@@ -1010,7 +1010,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Q5-16 (money review 12-12): only the 60-day admin notice link changes; no refund change.
       // DEC-175 (20261215210440): a new loop (g) closes the seller's unanswered "missed it again" through the same
       // declutter_close_paid_order('buyer_no_show', ...) call the one tap made; the auto-pay and nudges wait while it runs.
-      declutter_handover_sweep: "20261215210440_dec175_buyer_answers_seller_no_show.sql 46e2945e338ce942", // DEC-482: each row clears the notice order first; every refund path unchanged (Q5-16 before it)
+      declutter_handover_sweep: "20261228061203_dbu09_porch_reminders_say_a_step_that_works.sql f91b7ccc8e72abfa", // 2026-12-28: the 60-day words of a free order only; every refund path unchanged. DEC-482: each row clears the notice order first; every refund path unchanged (Q5-16 before it)
       // Board 141: the ONE refund after the handover. Full = declutter_record_refund (keep_card_fee for the seller's
       // refund; the admin's fault reasons keep their policy) on the payment minus a delivery fee a Helpr earned (B69);
       // part = EXACTLY the offered amount (agreed_part, below the item price, card_fee_cents 0). Refuses a payout
@@ -1046,7 +1046,9 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Returns (20261030071818) add the return fields (way, day, time, collect address, drop-off time); still no write.
       // A3-74 (20261102041000): + the seller's side (note, photos), the problem id and its decide_by; still reads the settled refund row's amount and status only.
       // Q2390 packet 13 (20261103061500): restated ERRCODE-only (not-found answers 404); still reads the settled refund row's amount and status only.
-      declutter_refund_request_view: "20261103061500_homes_declutter_helpr_reads_not_found_is_404.sql cf8ba0d18651a755",
+      // DBU-10 / DBU-15 (20261228061409), reviewed 2026-12-28: words and one display amount in this read, and the notices' money
+      // sentence in the four problem functions above. No refund is recorded or figured differently.
+      declutter_refund_request_view: "20261228061409_dbu10_dbu15_refund_return_and_free_problem_words.sql 1c947dcb6a7ec5b1",
       // D2-3 (20261029225634, lh-authz-rls approve 2026-10-29): the other side's words and photos on an open problem; names declutter_refunds only as its notice kind; records no refund and moves no money.
       // Q2390 p35 (20261103220428): restated with its not-found as PT404 only (ERRCODE only); no refund logic changed.
       // Q5-16 (money review 12-12): only the admin notice link changes; no refund change.

@@ -134,7 +134,7 @@ describe("Q1-16: Declutter item page", () => {
         stages++;
       }
     }
-    expect(stages).toBe(6);
+    expect(stages).toBe(8); // DBU-02 added porchOut (the item is out on the porch) to both sides
     wrap(<ProblemForm orderId="o1" side="buyer" stage="delivery" open onOpenChange={() => undefined} />);
     fireEvent.click(screen.getByRole("radio", { name: "I felt unsafe" }));
     const help = document.querySelector("[data-problem-safety]");

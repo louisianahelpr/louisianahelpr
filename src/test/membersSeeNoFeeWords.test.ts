@@ -210,6 +210,8 @@ export const MEMBER_FEE_COPY_ALLOWED: Record<string, string> = {
   "sql:shop_refund_sweep::'You never posted the ready photo for the order for %s, so the buyer was refunded in full. The card processing cost comes out of your next payout, and it counts as a Shops strike.'": "owner decision 2026-11-09 (UI audit F089, via the lead) and Builder 3's S010 (11-12): the shop is told in these plain words, no number (20261112200351)",
   "sql:shops_cancel_preorder::'A buyer cancelled their preorder for %s. They get a full refund, and the small card processing cost comes out of your next payout.'": "S2-019 (20261112220952, lh-money-escrow should-fix 1): the shop-side notice says it carries the card cost on a preorder refund, in the same F089 words as shops_shop_cancel_order; no number",
   "supabase/functions/_shared/noticeEs.ts::You cancelled an accepted order. The buyer gets everything back, the card processing cost comes out of your next payout, and it counts as a Shops strike.": "FTUD-151 (12-11): the Spanish notice table's lookup key for sql:shops_shop_cancel_order's message (the same owner decision 2026-11-09, F089, \"card processing cost\", no number).",
+  "src/lib/i18n/enDeclRefund.ts::That's what you paid, less the service fee.": OWNER_1107_DECLUTTER_FEE,
+  "src/lib/i18n/enDeclRefund.ts::That's what you paid for the item, less the service fee. The delivery was already made, so it isn't refunded.": OWNER_1107_DECLUTTER_FEE,
   "src/lib/i18n/enDeclTop5.ts::They see {price} (was {was}). That includes the service fee.": `owner decision 2026-11-07 (Declutter's buyer fee is shown): the seller's price-drop preview says the price buyers see already includes the buyer's fee (FTUD batch 12-11), no number`,
   "sql:shops_shop_cancel_order::'You cancelled an accepted order. The buyer gets everything back, the card processing cost comes out of your next payout, and it counts as a Shops strike.'": "owner decision 2026-11-09 (UI audit F089, via the lead) and Builder 3's S010 (11-12): the shop is told in these plain words, no number, as its cancel dialog says (20261112200351)",
   "src/lib/i18n/enPostJob.ts::${amount} (the job budget and service fee)": "poster-fee model: the jobs_poster_fee switch stays off and the poster never pays a fee (owner 2026-10-25), so this line never renders",
@@ -346,7 +348,9 @@ describe("members see no fee words (owner 2026-10-25)", () => {
       && f !== "supabase/functions/_shared/declutterSellerEmail.ts"
       // Area 05 #1 (11-18): the Declutter checkout summary's words, moved to the Declutter checkout dictionary for Spanish
       // (enDeclBuy.ts, split from enDeclPanels.ts in the 11-18 train so the item page skips them).
-      && f !== "src/lib/i18n/enDeclBuy.ts");
+      && f !== "src/lib/i18n/enDeclBuy.ts"
+      // DBU-10 (2026-12-28): the Declutter refund panel's own words.
+      && f !== "src/lib/i18n/enDeclRefund.ts");
     expect(outside, "the 11-07 fee allowance is for Declutter only").toEqual([]);
   });
 

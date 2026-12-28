@@ -167,7 +167,7 @@ describe("the Declutter Free section", () => {
     expect(freeUi).not.toMatch(/delivery"|seller_delivery/);
     // The sell flow's state and server calls (a new listing's one screen and a draft's steps share them).
     const sell = read("src/components/declutter/useSellFlowState.ts");
-    expect(sell).toContain("priceCents: form.free ? 0 : dollarsToCents(form.price)!");
+    expect(sell).toContain("priceCents: from.free ? 0 : dollarsToCents(from.price)!");
   });
 
   it("Browse's Free chip keeps only free items, and /declutter?free=1 opens with it on", () => {

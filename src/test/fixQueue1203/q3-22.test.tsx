@@ -22,7 +22,7 @@
  * @mutate supabase/migrations/20261207173929_job_status_rows_hired_not_on_the_way.sql |   IF NEW.status::text = 'in_progress' AND OLD.status::text = 'accepted' THEN v_content := NULL; END IF; |
  * @mutate supabase/migrations/20261209214117_q4_61_message_alerts_follow_the_chat.sql |   v_email_on := COALESCE(v_email_on, true) AND NOT COALESCE(NEW.is_system, false)\n |   v_email_on := COALESCE(v_email_on, true)\n
  * @mutate supabase/migrations/20261228061342_new_applicant_notice_reads_the_whole_window.sql |     v_link := '/posts?job=' \|\| NEW.job_id::text \|\| '&applicants=1'; |     v_link := '/posts?job=' \|\| NEW.job_id::text;
- * @mutate supabase/migrations/20261207174354_declutter_booked_notice_names_the_item.sql |     CASE WHEN o.handover = 'meetup' THEN CASE v_kind WHEN 'booked' THEN 'Meeting booked' ELSE 'Meeting time changed' END |     CASE WHEN false THEN CASE v_kind WHEN 'booked' THEN 'Meeting booked' ELSE 'Meeting time changed' END
+ * @mutate supabase/migrations/20261228061307_dbu_porch_pickup_one_table_of_states.sql |     CASE WHEN o.handover = 'meetup' THEN CASE v_kind WHEN 'booked' THEN 'Meeting booked' ELSE 'Meeting time changed' END |     CASE WHEN false THEN CASE v_kind WHEN 'booked' THEN 'Meeting booked' ELSE 'Meeting time changed' END
  * @mutate src/pages/home/HomeDashboard.tsx | t(l.arrived ? "home.arrivedAt" : "home.onWaySince", { time: started }) | t("home.started", { time: started })
  *
  * Review (12-07): the new notice words have Spanish (noticeEs.ts), the meetup notices are pickups notices
@@ -263,10 +263,11 @@ describe("Q3-22 notices open the right place", () => {
 
   it("FTU-0813: a meetup's booked notice says meeting, a porch seller is told to post the photo, the link opens the order", () => {
     const { file, body } = fnBody("declutter_book_pickup");
-    expect(file).toBe("20261207174354_declutter_booked_notice_names_the_item.sql");
+    expect(file).toBe("20261228061307_dbu_porch_pickup_one_table_of_states.sql");
     expect(body).toContain("CASE WHEN o.handover = 'meetup' THEN CASE v_kind WHEN 'booked' THEN 'Meeting booked' ELSE 'Meeting time changed' END");
     expect(body).toContain("CASE WHEN o.handover = 'meetup' THEN 'The meeting' ELSE 'Pickup' END");
-    expect(body).toContain("CASE WHEN v_side = 'buyer' AND o.handover = 'porch' THEN ' Put it out by then and post the porch photo.' ELSE '' END");
+    // DBU-04: nothing to ask when the item is already out that day; the buyer is told to wait for the photo.
+    expect(body).toMatch(/CASE WHEN o\.handover <> 'porch' OR v_out THEN ''\s+WHEN v_side = 'buyer' THEN ' Put it out by then and post the porch photo\.'\s+ELSE ' We''ll tell you when it''s out\. Don''t go before then\.' END/);
     expect(body).toContain("|| '&order=' || o.id::text,");
     expect(noticeInSpanish("Lamp: The meeting is Tue Dec 8 at 5:00 PM.")).toBe("Lamp: la reunión es el mar 8 dic a las 5:00 PM.");
     expect(noticeInSpanish("Meeting booked")).toBe("Reunión agendada");

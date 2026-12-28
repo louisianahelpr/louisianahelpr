@@ -2,13 +2,17 @@ import * as React from "react";
 
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { plainAmount } from "@/lib/moneyInput";
 
 /**
- * Strips formatting characters ($, commas, whitespace) from a value so it
- * can be re-parsed. Leaves digits, a single decimal point and a leading
- * minus sign untouched. Callers should still `parseFloat` the result.
+ * Strips formatting characters ($, whitespace) from a value and reads its
+ * comma or point (DSE-15, src/lib/moneyInput.ts: "8,50" is 8.50, "1,000" is
+ * 1000). Leaves digits, a single decimal point and a leading minus sign.
+ * Callers should still `parseFloat` the result.
  */
 function stripFormatting(value: string): string {
+  // With a comma the amount is read or refused, never guessed: "0,125" is not $125.
+  if (value.includes(",")) return plainAmount(value) ?? "";
   // Remove every char that isn't a digit, decimal, or leading minus.
   const cleaned = value.replace(/[^0-9.-]/g, "");
   // Keep only the first decimal point — `1.2.3` → `1.23`.
@@ -191,8 +195,9 @@ const CurrencyInput = React.forwardRef<HTMLInputElement, CurrencyInputProps>(
     };
 
     const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+      // The box keeps a comma while it is typed ("8," on the way to "8,50"); the amount is read from it.
+      setDisplay(event.target.value.replace(/[^0-9.,-]/g, ""));
       const next = stripFormatting(event.target.value);
-      setDisplay(next);
       if (next === "" || next === "-" || next === ".") {
         emit(undefined);
         return;

@@ -5,6 +5,7 @@
  * can change one until it is sent, and never puts one on sale: the seller approves each (or all) on Selling. The job
  * counts as done for the Helpr once they are sent (the server's completion_requires_listings_sent until then).
  */
+import { typedCents } from "@/lib/moneyInput";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -43,7 +44,7 @@ const statusWord = (s: HelprJobListing["status"]) => t(`lfs.st.${s}` as MsgKey);
 /** DEC-522 second review: a listing the seller took over to edit herself (20261203175350 sends none of its fields). */
 const isTakenOver = (r: HelprJobListingRow): r is HelprTakenOverListing => r.status === "taken_over";
 
-const dollars = (s: string) => Math.round(Number(s.replace(/[^0-9.]/g, "")) * 100);
+const dollars = (s: string) => typedCents(s) ?? 0;
 const cents = (n: number) => (n % 100 === 0 ? String(n / 100) : (n / 100).toFixed(2));
 type Err = Error & { userMessage?: string };
 
@@ -135,7 +136,7 @@ function ListingForm({ jobId, helprId, seller, town, editing, onDone, onFailed }
       {/* DEC-548 / FTU-0549: the Sell screen's own photo tiles (previews, remove, drag to reorder), not a bare file box. */}
       <p className="text-ds-13 font-medium">{editing ? t("lfs.addPhotos", { count: editing.photo_count }) : t("lfs.photos")}</p>
       <SellPhotos uploaded={[]} held={photos} uploading={save.isPending ? photos.length : 0}
-        onFiles={(files) => setPhotoList([...photos, ...Array.from(files ?? [])])}
+        onFiles={(files) => setPhotoList([...photos, ...files])}
         onRemoveUploaded={() => {}} onRemoveHeld={(i) => setPhotoList(photos.filter((_, j) => j !== i))}
         onReorderHeld={(from, to) => { const next = [...photos]; next.splice(to, 0, ...next.splice(from, 1)); setPhotoList(next); }}
         tipDone aiPanel={photos.length > 0 ? <SellAiDraftPanel state={ai.state} onRun={ai.run} oneScreen /> : null} />

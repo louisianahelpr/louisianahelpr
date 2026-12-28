@@ -13,7 +13,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { fetchMyCart, fetchMyOffers, type CartLine } from "@/lib/declutter/api";
+import { fetchMyOffers, type CartLine } from "@/lib/declutter/api";
 import { fetchMyRefundTodos, refundTookItBack, REFUNDED_IN_FULL, type RefundTookItBack } from "@/lib/declutter/refundRequests";
 import { useFeatureStatus } from "@/hooks/useFeature";
 import { declutterBuyingTodos } from "@/lib/declutter/declutterTodos";
@@ -28,12 +28,13 @@ import { deliveryRaiseQuery } from "@/lib/declutter/deliveryRaiseQuery";
 import { formatPrice } from "@/lib/declutter/distance";
 import { buyerPriceLabel } from "./BuyerPrice";
 import { endedOnPrefix } from "./DeclutterEndedSales";
-import { porchDayNear, porchDayWords } from "./DeclutterPorchDay";
+import { porchBuyerWindowEnd, porchDayNear, porchDayWords } from "./DeclutterPorchDay";
 import { useMyPaidCents } from "./useMyPaidCents";
 import { fetchMyRefundedCents } from "@/lib/declutter/refundedCents";
 import { useOpenProblemsRead } from "./useOpenProblems";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { fetchOrderPickupTimes, orderPickupTimesKey, orderTimeWords } from "@/lib/declutter/orderPickupTimes";
+import { useCartWithOlder } from "./useCartWithOlder";
 import { getLang, t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclPanels";
 import "@/lib/i18n/enDeclBuy";
@@ -41,7 +42,6 @@ import type { MsgKey } from "@/lib/i18n/en";
 import { buyerPaidOrders, endedLines, finishesByItself, meetsFromChat, openCheckouts } from "./buyingCart";
 import { ORDER_BUCKETS, OrderSteps, gotItOpen, orderBucket, orderStepAt, orderWaitsOnYou, type OrderBucket, type OrderFacts, type OrderHandover } from "./OrderSteps";
 
-// The tracker's pure cart reads and finishesByItself (DEC-165) live in ./buyingCart (split out 12-03, size ratchet).
 export { finishesByItself };
 
 /** One paid order on the buyer's side, as the tracker files it. */
@@ -72,14 +72,13 @@ export function pickupDayHeld(views: ReadonlyMap<string, Pick<BuyerOrderView, "f
   return out;
 }
 
-// B134: a shipped order is its own kind; before it was here it fell back to "pickup_home" and read as a pickup.
 const KINDS: readonly OrderHandover[] = ["porch", "pickup_home", "meetup", "delivery", "seller_delivery", "ship"];
 const kindOf = (h: string | null): OrderHandover => (KINDS as readonly string[]).includes(h ?? "") ? (h as OrderHandover) : "pickup_home";
 
 /** What the order's rows say, per handover kind. Pure: the rule is tested apart from the screen. */
 export function buyerOrderFacts(
   order: { handover: string | null; status: string | null; lines: (Pick<CartLine, "price_cents" | "source"> & Partial<Pick<CartLine, "delivery_cents">>)[] },
-  rows: { slotStart?: string | null; missedAt?: string | null; handover?: Pick<MyHandover, "set_out_at" | "picked_up_at" | "confirmed_at"> & Partial<Pick<MyHandover, "seller_confirmed_at">> | null;
+  rows: { slotStart?: string | null; /** Porch: when the pickup window ends (porchBuyerWindowEnd). */ windowEnd?: string | null; missedAt?: string | null; handover?: Pick<MyHandover, "set_out_at" | "picked_up_at" | "confirmed_at"> & Partial<Pick<MyHandover, "seller_confirmed_at">> | null;
     sellerDelivery?: Pick<SellerDeliveryBooking, "status" | "slot_start" | "delivered_at">
       & Partial<Pick<SellerDeliveryBooking, "proposed_start" | "proposed_by" | "not_delivered_from">> | null;
     task?: Pick<TaskView, "accepted_at" | "picked_up_at" | "delivered_at"> | null;
@@ -101,7 +100,8 @@ export function buyerOrderFacts(
   const tookIt = !!(h?.picked_up_at || h?.confirmed_at);
   switch (handover) {
     case "porch":
-      return { ...base, booked: !!rows.slotStart, out: !!h?.set_out_at, pickedUp: tookIt };
+      return { ...base, booked: !!rows.slotStart, out: !!h?.set_out_at, pickedUp: tookIt,
+        ...(rows.windowEnd && h && !h.set_out_at && !tookIt && now >= Date.parse(rows.windowEnd) ? { late: true, lateAt: rows.windowEnd } : {}) }; // DBU-02
     case "seller_delivery": {
       const sd = rows.sellerDelivery;
       return { ...base, booked: sd?.status === "booked" && !!sd.slot_start, delivered: !!sd?.delivered_at,
@@ -139,7 +139,7 @@ function problemAwaitsBuyer(p: Pick<OrderProblem, "status" | "reporter_side" | "
 export function buyerNextAction(f: OrderFacts): string | null {
   if (f.problem && f.problemAwaitsYou && !f.cancelled) return "Add your side";
   if (!orderWaitsOnYou(f)) return null;
-  if (f.handover === "porch") return f.booked ? "I got it" : "Pick a pickup time";
+  if (f.handover === "porch") return f.booked ? (f.late && !f.out ? "It wasn't put out" : "I got it") : "Pick a pickup time";
   if (f.handover === "pickup_home") return f.booked ? "I got it" : "Book a pickup time";
   if (f.handover === "meetup") return f.booked ? "I got it" : "Book a time to meet";
   // AUD31-3: the seller-delivery panel's own button words.
@@ -172,11 +172,12 @@ export function buyerNextStep(f: OrderFacts, when: string | null, helprName: str
   // A3-19 (lead 11-01 5:01 PM): nothing booked says "by <book_by>"; a checkout time once booked is named, no "by".
   const { chosen, by } = times;
   // DEC-165: once the seller says it changed hands (or the porch photo is in), when the sale finishes by itself.
-  const finishBy = finishes ? t("dbuy.nx.finishesBy", { when: orderWhen(finishes).replace(/\.$/, "") }) : null;
+  const finishBy = finishes ? t("dbuy.nx.finishesBy", { when: orderWhen(finishes) }) : null;
   const sellerSays = (): NextStepValue => ({ who: "you", text: t("dbuy.nx.sellerSaysTap"), by: finishBy, body: t("dbuy.nx.sellerSays") });
   switch (f.handover) {
     case "porch":
       return at === 0 ? you(t("dbuy.act.pickPorch"), by)
+        : at === 1 && f.late && f.lateAt ? info(t("dbuy.nx.porchLate", { when: orderWhen(f.lateAt) }))
         : at === 1 && chosen ? info(t("dbuy.nx.porchChosen", { chosen }))
         : at === 1 ? them(when ? t("dbuy.nx.porchOutFor", { when }) : t("dbuy.nx.porchOutDay"))
           : at === 2 ? you(t("dbuy.nx.porchPick"), finishBy)
@@ -237,7 +238,7 @@ export function buyerNoShowStep(f: Pick<OrderFacts, "done" | "cancelled" | "prob
   row: Pick<MyHandover, "no_show_reported_at" | "no_show_answer_by"> | null | undefined): NextStepValue | null {
   if (!row?.no_show_reported_at || f.done || f.cancelled || f.problem) return null;
   return { who: "info", text: row.no_show_answer_by
-    ? t("dbuy.noShow.until", { by: orderWhen(row.no_show_answer_by).replace(/\.$/, "") })
+    ? t("dbuy.noShow.until", { by: orderWhen(row.no_show_answer_by) })
     : t("dbuy.noShow.waiting") };
 }
 
@@ -282,7 +283,6 @@ const dayLocale = () => (getLang() === "es" ? "es-US" : "en-US");
 
 /** "today", "tomorrow" or "Thu, Oct 30", to sit after "for". */
 const porchDayLower = (day: string) => (porchDayNear(day) ? porchDayWords(day).toLowerCase() : porchDayWords(day)); // FTU-0825: by date, any language
-// Area 05 #15: the same date style as every other line on the card (orderWhen, Central).
 const whenWords = (iso: string) => orderWhen(iso);
 
 export type BuyingTracker = {
@@ -307,7 +307,7 @@ export type BuyingTracker = {
 };
 
 export function useBuyingTracker(): BuyingTracker {
-  const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart });
+  const cart = useCartWithOlder(); // DBU-01: an open order never leaves the list
   const lines = cart.data ?? [];
   const orders = buyerPaidOrders(lines);
   const live = orders.filter((o) => o.status === "paid");
@@ -335,7 +335,7 @@ export function useBuyingTracker(): BuyingTracker {
   const shipRows = useQueries({ queries: shipOrders.map((o) => ({ queryKey: shipTrackingKey(o.orderId), queryFn: () => fetchMyShipTracking(o.orderId) })) });
   const handovers = useQueries({ queries: pickups.map((o) => ({ queryKey: ["declutter", "handover", o.orderId], queryFn: () => fetchMyHandover(o.orderId) })) });
   // F365/F375: a handed-over order's handover row says when the buyer's 24 hours to check it end (the same key).
-  const handedOver = orders.filter((o) => o.status === "handed_over");
+  const handedOver = orders.filter((o) => o.status === "handed_over" && !cart.olderIds.has(o.orderId)); // an old one's 24 hours are long over
   const doneRows = useQueries({ queries: handedOver.map((o) => ({ queryKey: ["declutter", "handover", o.orderId], queryFn: () => fetchMyHandover(o.orderId) })) });
   const sd = live.filter((o) => o.handover === "seller_delivery");
   const sdRows = useQueries({ queries: sd.map((o) => ({ queryKey: ["declutter", "seller-delivery-booking", o.orderId], queryFn: () => fetchSellerDeliveryBooking(o.orderId) })) });
@@ -379,7 +379,7 @@ export function useBuyingTracker(): BuyingTracker {
     const task = tasks[helpr.indexOf(o)]?.data ?? null;
     const facts: OrderFacts = {
       ...buyerOrderFacts(o, {
-        slotStart: slot, missedAt: bookingRow?.buyer_missed_at ?? null,
+        slotStart: slot, windowEnd: bookingRow ? porchBuyerWindowEnd(bookingRow) : null, missedAt: bookingRow?.buyer_missed_at ?? null,
         handover: handovers[pickups.indexOf(o)]?.data ?? null,
         sellerDelivery: sdRow,
         task,
@@ -544,7 +544,7 @@ const ACTION_KEYS: Record<string, MsgKey> = {
   "Book a time to meet": "dbuy.act.bookMeet",
   "Pick a time": "dbuy.act.pickTime",
   "Accept the new time": "dbuy.act.acceptTime",
-  "It wasn't delivered": "dbuy.act.notDelivered",
+  "It wasn't delivered": "dbuy.act.notDelivered", "It wasn't put out": "dns.notPutOut",
   "Add your side": "dbuy.act.addSide", "Leave a review": "dbuy.act.review", // DEC-495: useReviewAction's REVIEW_ACTION
   [SEE_OFFER]: "dbuy.act.seeOffer",
 };

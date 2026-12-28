@@ -22,7 +22,7 @@ import { toast } from "sonner";
 import { useFeature } from "@/hooks/useFeature";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import {
-  addPhotoSteadily, editListing, fetchItem, fetchItemHandovers, fetchPhotos, removePhoto, requestAiCheckWithRetry,
+  addPhotoSteadily, editListing, fetchItem, fetchItemHandovers, fetchPhotos, removePhoto, requestAiCheckWithRetry, setPhotoOrder,
   type DeclutterItem, type DeliverySize, type SellerHandover,
 } from "@/lib/declutter/api";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
@@ -35,7 +35,8 @@ import { useTaxTick } from "./useTaxTick";
 import { SuggestCategory } from "@/components/SuggestCategory";
 import { ChipGroup } from "./DeclutterSellSteps";
 import { CategoryDrillDown } from "./CategoryDrillDown";
-import { MAX_PHOTOS, SellPhotos } from "./DeclutterSellPhotos";
+import { SellPhotos } from "./DeclutterSellPhotos";
+import { moveTo } from "./heldPhotoReorder";
 import { FieldLabel, SELL_INPUT } from "./SellFormParts";
 import { SellHandoverChoices } from "./SellHandoverChoices";
 import { Textarea } from "@/components/ui/textarea";
@@ -91,9 +92,17 @@ export function DeclutterEditListing({ item, onDone, onBack, onDirty }: {
   // DC-8: photo changes wait on the device until Save.
   const [held, setHeld] = useState<File[]>([]);
   const [removed, setRemoved] = useState<string[]>([]);
+  // DSE-09: the order the seller put the saved photos in, and a new photo picked as the cover; saved with everything else.
+  const [order, setOrder] = useState<string[] | null>(null);
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  // The picked cover once it is up: a photo after it can fail, and Save again must still put it first.
+  const [coverId, setCoverId] = useState<string | null>(null);
   useEffect(() => { if (saved.data) setWays(saved.data); }, [saved.data]);
   const free = item.price_cents === 0;
-  const kept = (photos.data ?? []).filter((p) => !removed.includes(p.id));
+  const inOrder = (photos.data ?? []).filter((p) => !removed.includes(p.id));
+  const at = (id: string) => { const i = order?.indexOf(id) ?? -1; return id === coverId ? -1 : i < 0 ? Number.MAX_SAFE_INTEGER : i; };
+  const kept = order || coverId ? [...inOrder].sort((a, b) => at(a.id) - at(b.id)) : inOrder;
+  const reordered = coverFile !== null || coverId !== null || kept.some((p, i) => p.id !== inOrder[i].id);
   const photoTotal = kept.length + held.length;
   const photosChanged = held.length > 0 || removed.length > 0;
   // DC-4: an older listing may still carry a stored 'delivery' tick; it is not a choice any more, so it is not sent.
@@ -101,16 +110,18 @@ export function DeclutterEditListing({ item, onDone, onBack, onDirty }: {
   // The same rule the server runs, so the seller knows before saving (the server decides).
   const big = title.trim() !== item.title || description.trim() !== item.description || category !== item.category || photosChanged;
   const startedWays = (saved.data ?? startWays).slice().sort().join();
-  const dirty = big || condition !== item.condition_stars || size !== item.delivery_size || ways.slice().sort().join() !== startedWays;
+  const dirty = big || reordered || condition !== item.condition_stars || size !== item.delivery_size || ways.slice().sort().join() !== startedWays;
   useEffect(() => { onDirty?.(dirty); }, [dirty, onDirty]);
   useEffect(() => () => onDirty?.(false), [onDirty]);
   const save = useMutation({
     mutationFn: async (): Promise<keyof typeof EDIT_SAVED> => {
       const status = await editListing(item.id, { title: title.trim(), description: description.trim(), category, conditionStars: condition, deliverySize: size, handovers: sentWays });
+      let coverPhotoId: string | null = null; // up in this save; one that went up in an earlier try is coverId (at())
       // New photos first, then the removed ones, so the listing always keeps one (too_few_photos).
       try {
-      for (const f of held) await addPhotoSteadily(user!.id, item.id, f, FULL_LISTING_COPY);
-      for (const id of removed) await removePhoto(id);
+      // DSE-01: each one leaves the waiting list as it goes up, so Save again after a failed photo never adds it twice.
+      for (const f of held) { const id = await addPhotoSteadily(user!.id, item.id, f, FULL_LISTING_COPY); if (f === coverFile) { coverPhotoId = id; setCoverId(id); setCoverFile(null); } setHeld((h) => h.filter((x) => x !== f)); }
+      for (const id of removed) { await removePhoto(id); setRemoved((r) => r.filter((x) => x !== id)); }
       } catch (err) {
         // Audit 11-20 night #1: the words are saved by now. A photo that failed used to skip the automatic check, so a
         // changed listing sat hidden until the server's sweep; the check is still asked for, and the seller is told
@@ -120,6 +131,19 @@ export function DeclutterEditListing({ item, onDone, onBack, onDirty }: {
           await requestAiCheckWithRetry(item.id, { tries: 2 }).catch((e) => report(e, { tags: { source: "DeclutterEditListing.checkAfterPhotoFail" } }));
         }
         throw new EditPhotoFailed();
+      }
+      if (reordered) {
+        // The server wants every photo of the listing exactly once, so they are read again after the adds and removes.
+        const now = await fetchPhotos([item.id]);
+        const cover = coverPhotoId ? now.filter((p) => p.id === coverPhotoId) : [];
+        const rest = now.filter((p) => !cover.includes(p)).sort((a, b) => at(a.id) - at(b.id));
+        try {
+          await setPhotoOrder(item.id, [...cover, ...rest].map((p) => p.id));
+        } catch (err) {
+          // Everything else is saved by now and the check below still has to run, so this is said and the save goes on.
+          report(err, { tags: { source: "DeclutterEditListing.order" } });
+          toast.error(t("lp.ed.orderFailed"));
+        }
       }
       if (status === "live" && !photosChanged) return "saved";
       // A big change: the automatic check judges the new words and photos now (asked twice); the server puts a clean
@@ -157,9 +181,13 @@ export function DeclutterEditListing({ item, onDone, onBack, onDirty }: {
         <SellPhotos
           uploaded={kept}
           held={held}
-          onFiles={(list) => setHeld((h) => [...h, ...Array.from(list ?? [])].slice(0, Math.max(0, MAX_PHOTOS - kept.length)))}
+          onFiles={(picked) => setHeld((h) => [...h, ...picked])}
           onRemoveUploaded={(id) => setRemoved((r) => [...r, id])}
           onRemoveHeld={(i) => setHeld((h) => h.filter((_, j) => j !== i))}
+          onReorderUploaded={(from, to) => { setOrder(moveTo(kept.map((p) => p.id), from, to)); if (to === 0) { setCoverFile(null); setCoverId(null); } }}
+          onReorderHeld={(from, to) => setHeld((h) => moveTo(h, from, to))}
+          onMakeCover={(i) => { setCoverFile(held[i]); setCoverId(null); }}
+          coverHeld={coverFile ? held.indexOf(coverFile) : -1}
           uploading={0}
           aiPanel={null}
         />

@@ -164,7 +164,7 @@ export const enDeclErrors = {
   "de.already_answered": "You already answered. Louisiana Helpr looks at both sides and tells you what it decides.",
   "de.no_return_needed": "The buyer says they never got it, so there is nothing to bring back.",
   "de.drop_off_not_offered": "Your address stays private on this sale, so you pick it up from the buyer.",
-  "de.too_early": "You can report a no-show 15 minutes after the booked time, or for a porch pickup day, once that day is over.",
+  "de.too_early": "You can report a no-show 15 minutes after the booked time, or for a porch pickup, once the pickup time you booked is over.",
   "de.sale_final": "The time to report a problem is over, so this sale is final.",
   "de.invalid_reason": "Pick what went wrong.",
   "de.note_required": "Tell us what happened (up to 1,000 characters).",

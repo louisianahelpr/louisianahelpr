@@ -5,7 +5,8 @@
  *   DEC-375             haul-away opt-in is offered for free items too; the delivery row uses the sheet's text sizes
  *   FTU-0877            Mark sold is a destructive action and says "This can't be undone."
  *   FTU-1212            the sheet's summary lists the ways the seller ticked, not "porch pickup" for all
- *   DEC-368             bulk % off and shop sale write whole dollars (SQL proof: src/test/pglite/declutterWholeDollarSales.pglite.mjs)
+ *   DEC-368             bulk % off and shop sale wrote whole dollars; DSE-04 (12-28) made both the exact percent, since "10% off"
+ *                       took 13% of a real shop's prices (SQL proof: src/test/pglite/dse02Dse04PercentOff.pglite.mjs)
  *
  * @mutate src/components/declutter/DeclutterManageListing.tsx | enabled: item.handovers === undefined }); | enabled: false });
  * @mutate src/components/declutter/DeclutterManageListing.tsx | dropsOn ? t("lp.m.linePaid") : t("lp.m.lineDropsOff") | t("lp.m.linePaid")
@@ -128,12 +129,13 @@ describe("Q5-09 Manage listing and the seller panel", () => {
     } finally { drop.ways = ["porch"]; }
   });
 
-  it("DEC-368: both sale cuts floor to whole dollars and keep the lowest price (each function's NEWEST definition)", () => {
-    // declutter_shop_sale_apply was restated by FTUD H3 (20261212030000); read what the database runs.
+  // @mutate supabase/migrations/20261228061511_dse02_dse04_percent_off_is_that_percent.sql | round(r.current_price_cents * (100 - p_percent_off) / 100.0)::integer) | (floor(r.current_price_cents * (100 - p_percent_off) / 10000.0) * 100)::integer)
+  it("DSE-04 (was DEC-368): both sale cuts take the percent picked, to the cent, and keep a chosen lowest price (each function's NEWEST definition)", () => {
     for (const fn of ["declutter_bulk_discount", "declutter_shop_sale_apply"]) {
       const body = newestFunction(fn).body;
-      expect(body.match(/floor\(r\.current_price_cents \* \(100 - (p_percent_off|v_sale\.percent_off)\) \/ 10000\.0\) \* 100/g)?.length, fn).toBe(1);
-      expect(body, fn).not.toMatch(/round\(r\.current_price_cents/);
+      expect(body.match(/round\(r\.current_price_cents \* \(100 - (p_percent_off|v_sale\.percent_off)\) \/ 100\.0\)::integer/g)?.length, fn).toBe(1);
+      expect(body, fn).not.toMatch(/floor\(r\.current_price_cents/);
+      expect(body, fn).toContain("public.declutter_saver_floor(r.floor_price_cents, r.current_price_cents, r.drop_pct)");
     }
   });
 });

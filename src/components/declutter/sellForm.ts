@@ -155,3 +155,33 @@ export function formProblem(f: FormState, titleTyped = false): string | null {
 /** DEC-326: true when the title in the box is the seller's own words, not what the photo writer last wrote. */
 export const titleIsSellers = (title: string, writerTitle: string | undefined): boolean =>
   title.trim() !== "" && title !== writerTitle;
+
+/**
+ * DSE-08: "Save and finish later" keeps what is there. Post's rules still say what is missing, but a part that can't be
+ * saved yet (an empty price, a name of one letter, no address) keeps what the draft had, and `left` names it. The server
+ * takes nothing else: a draft always has a price and a place.
+ */
+export function draftToSave(form: FormState, saved: FormState): { form: FormState; left: FormProblemCode[] } {
+  let probe = form;
+  const left: FormProblemCode[] = [];
+  for (;;) {
+    // The writer's own note as a title is saved as it is; only Post refuses it.
+    const code = formProblemCode(probe, true);
+    if (!code || left.includes(code)) return { form: probe, left };
+    left.push(code);
+    const row = problemRow(code);
+    probe = row === "title" ? { ...probe, title: saved.title }
+      : row === "price" ? { ...probe, free: saved.free, price: saved.price, floor: saved.floor, drops: saved.drops, dropPct: saved.dropPct }
+        : { ...probe, pickupAddress: saved.pickupAddress, areaLabel: saved.areaLabel };
+  }
+}
+
+/** DSE-07: whether leaving a saved draft would drop something the seller sees as theirs (what the draft had, against the form). */
+export function draftChanged(form: FormState, saved: FormState, sizePicked: boolean): boolean {
+  const priced = (f: FormState) => (f.free ? "free" : [f.price.trim(), f.drops ? `${f.floor.trim()}/${f.dropPct}` : ""].join("|"));
+  return form.title.trim() !== saved.title.trim() || form.description.trim() !== saved.description.trim()
+    || form.category !== saved.category || form.conditionStars !== saved.conditionStars || priced(form) !== priced(saved)
+    || (sizePicked && form.deliverySize !== saved.deliverySize)
+    // A draft with no address of its own is filled in from the seller's saved place: not a change of theirs.
+    || (!!saved.pickupAddress.trim() && form.pickupAddress.trim() !== saved.pickupAddress.trim());
+}

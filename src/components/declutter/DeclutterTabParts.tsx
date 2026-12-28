@@ -10,9 +10,7 @@ import { useOpenProblems } from "./useOpenProblems";
 import { paidOrderIds, salesToHandOverIds } from "./useSalesToHandOver";
 import { useSellerReportsToAnswer } from "./useSellerReportsToAnswer";
 import { useFoldableSales } from "./useFoldableSales";
-import { useQuery } from "@tanstack/react-query";
 import { HandCoins, PackageCheck, type LucideIcon } from "lucide-react";
-import { fetchMyCart } from "@/lib/declutter/api";
 import { declutterTodo } from "@/lib/declutter/tabs";
 import { SectionHeading } from "./DeclutterTabHeads";
 import { t } from "@/lib/i18n/language";
@@ -21,6 +19,7 @@ import "@/lib/i18n/enDeclBuy";
 import "@/lib/i18n/enDeclSellTabs";
 import type { BuyerOrderView } from "./BuyingOrders";
 import { useLinkedOrder, useLinkedOrderOutcome } from "./useLinkedOrder";
+import { useCartWithOlder } from "./useCartWithOlder";
 import { DeclutterEmptyCard } from "./DeclutterEmptyCard";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 
@@ -83,12 +82,13 @@ export function PaidOrders({ side, views, show: showProp, scope, ended = false, 
   /** FTU-0844 / FTU-1185: Selling's whole tab leaves out the empty "Nothing sold yet" card (the To hand over chip keeps it). */
   quietWhenEmpty?: boolean;
 }) {
-  const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart });
+  const cart = useCartWithOlder();
   const lines = (cart.data ?? []).filter((l) => l.my_side === side && (!scope || !l.order_id || scope(l.order_id)));
   const todo = declutterTodo(lines, []);
-  const [showDone, setShowDone] = useState(false);
+  const [unfolded, setShowDone] = useState(false);
+  const showDone = unfolded || cart.olderShown; // DBU-01: "Show older orders" is about finished sales, so they are not folded
   const linked = useLinkedOrder(); // BUY-30: the order a notice opened is never folded away or hidden by a chip
-  useLinkedOrderOutcome(side, cart.data); // F403: a bad or wrong-side link says so instead of a silent empty tab
+  useLinkedOrderOutcome(side, cart.settled ? cart.data : undefined); // F403: a bad or wrong-side link says so instead of a silent empty tab
   // Q2631 (audit 1102c R6): an order on hold for a problem is not "to hand over" (its card says "On hold until the
   // problem is decided."). The same read and key the order cards make (useOpenProblems), so it adds no request.
   // 11-20 #6: the one count (useSalesToHandOver.ts) the Selling to-do and the Pickups chip read too.
@@ -151,7 +151,7 @@ export function PaidOrders({ side, views, show: showProp, scope, ended = false, 
   // Area 06b H1 (design audit 11-18): the fold's words in the member's language.
   const doneCounts = [finishedDone > 0 ? t("dsl.fold.finished", { n: finishedDone }) : null, refundedDone > 0 ? t("dsl.fold.refunded", { n: refundedDone }) : null].filter(Boolean).join(t("dsl.fold.and"));
   const doneKinds = [finishedDone > 0 ? t("dsl.fold.finishedKind") : null, refundedDone > 0 ? t("dsl.fold.refundedKind") : null].filter(Boolean).join(t("dsl.fold.and"));
-  const doneToggle = done.size > 0 && (
+  const doneToggle = done.size > 0 && !cart.olderShown && (
     <InlineTextButton className="text-ds-13 font-medium underline underline-offset-2" aria-expanded={showDone} onClick={() => setShowDone((v) => !v)} data-done-sales-toggle="">
       {showDone ? t("dsl.fold.hide", { kinds: doneKinds }) : t(done.size === 1 ? "dsl.fold.showOne" : "dsl.fold.showMany", { counts: doneCounts })}
     </InlineTextButton>

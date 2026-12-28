@@ -130,10 +130,11 @@ describe("DEC-569: a sold listing that failed its check can be paid or refunded 
   it("DEC-569: the three functions are admin only, closed to anon, and the refund goes through a system problem (newest definitions)", () => {
     const defs = effectiveDefs("supabase/migrations");
     const def = (name: string) => blankSqlComments(defs.get(name)?.stmt ?? "");
-    const mig = blankSqlComments(readFileSync("supabase/migrations/20261207102543_declutter_admin_sales_waiting_on_a_check.sql", "utf8"));
     for (const fn of ["declutter_admin_flagged_sales", "declutter_admin_flagged_sale_looks_fine", "declutter_admin_flagged_sale_to_problem"]) {
       expect(def(fn), fn).toMatch(/has_role\([\s\S]{0,40}'admin'::public\.app_role\)/);
       expect(def(fn), fn).toMatch(/RAISE EXCEPTION 'not_admin' USING ERRCODE = '42501'/);
+      // The file that defines it now closes it to anon too (DBU-15 restated the third one).
+      const mig = blankSqlComments(readFileSync(`supabase/migrations/${defs.get(fn)?.file}`, "utf8"));
       expect(mig).toMatch(new RegExp(`REVOKE ALL ON FUNCTION public\\.${fn}\\([a-z]+\\) FROM PUBLIC, anon;`));
     }
     const toProblem = def("declutter_admin_flagged_sale_to_problem");

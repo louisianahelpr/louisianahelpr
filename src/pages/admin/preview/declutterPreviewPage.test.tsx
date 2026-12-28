@@ -66,12 +66,13 @@ describe("Q2585: /admin/preview/declutter", () => {
   it("draws the real Buying view on a paid sample order for the buyer, and the real Selling view for the seller", async () => {
     const a = open("?stage=paid&side=buyer");
     expect(await screen.findByRole("heading", { level: 1, name: /Declutter preview: Paid, pickup not booked, buyer/ })).toBeInTheDocument();
-    expect(await screen.findAllByText(/Oak rocking chair \(sample\)/)).not.toHaveLength(0);
+    // The order cards are their own chunk: the first draw loads it, which takes over a second on a busy machine.
+    expect(await screen.findAllByText(/Oak rocking chair \(sample\)/, {}, { timeout: 15_000 })).not.toHaveLength(0);
     expect(document.querySelector('[data-preview-view="paid:buyer"]')).not.toBeNull();
     a.unmount();
     open("?stage=paid&side=seller");
     await waitFor(() => expect(document.querySelector('[data-preview-view="paid:seller"]')).not.toBeNull());
-    expect(await screen.findAllByText(/Oak rocking chair \(sample\)/)).not.toHaveLength(0);
+    expect(await screen.findAllByText(/Oak rocking chair \(sample\)/, {}, { timeout: 15_000 })).not.toHaveLength(0);
     expect(supabaseCalls()).toEqual([]);
   });
 

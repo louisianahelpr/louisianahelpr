@@ -286,7 +286,7 @@ describe("a guest's Declutter listing survives sign-up and email verification (o
     expect(routes).toContain("<ProtectedRoute fullProfile allowGuest><DeclutterSellPage /></ProtectedRoute>");
     // Inventory floor: the guest path names each server call it skips.
     const flow = read("src/components/declutter/useSellFlowState.ts");
-    const skips = [/if \(!user \|\| urlItemId \|\| createdId/, /\(\) => \(!user \? null : itemId \?/, /if \(!user\) return;/].filter((re) => re.test(flow));
+    const skips = [/if \(!user \|\| urlItemId \|\| createdId/, /\(\) => \(!user \? null : itemId \?/, /if \(!user \|\| uploading > 0\) return;/].filter((re) => re.test(flow));
     expect(skips.length).toBeGreaterThan(2);
   });
 });

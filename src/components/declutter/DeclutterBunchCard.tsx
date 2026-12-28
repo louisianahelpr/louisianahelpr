@@ -7,6 +7,7 @@
  * (the photo check decides); an item short of photos says what's missing
  * (bunchItemProblem).
  */
+import { typedCents } from "@/lib/moneyInput";
 import { useState } from "react";
 import { Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -62,8 +63,7 @@ interface BunchCardProps {
 
 /** Typed dollars as cents, or null until it is a price a listing could have. */
 function parsedPriceCents(price: string): number | null {
-  const dollars = Number(price.trim());
-  return price.trim() && Number.isFinite(dollars) && dollars > 0 ? Math.round(dollars * 100) : null;
+  return typedCents(price) || null;
 }
 
 /** "Item 3" until it has a name. */

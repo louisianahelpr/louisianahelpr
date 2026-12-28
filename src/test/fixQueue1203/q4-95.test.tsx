@@ -196,7 +196,7 @@ describe("Q4-95 Declutter: after payment, order status and handover", () => {
     expect(set.body).toContain("v_window_end := CASE WHEN o.pickup_slot_start = b.slot_start THEN GREATEST(b.slot_end, o.pickup_slot_end) ELSE b.slot_end END;");
     expect(set.body).toContain("p_until < v_window_end");
     const report = newest("declutter_report_no_show");
-    expect(report.file).toBe("20261215210440_dec175_buyer_answers_seller_no_show.sql"); // DEC-175 restated it; the porch window rule is unchanged
+    expect(report.file).toBe("20261228061307_dbu_porch_pickup_one_table_of_states.sql"); // DEC-175 restated it; the porch window rule is unchanged
     expect(report.body).toMatch(/v_from := GREATEST\(COALESCE\(b\.porch_until,[\s\S]*?CASE WHEN o\.pickup_slot_start = b\.slot_start THEN o\.pickup_slot_end END\);/);
   });
 

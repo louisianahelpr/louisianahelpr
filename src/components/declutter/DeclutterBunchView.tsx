@@ -320,7 +320,8 @@ export default function BunchFlow({ moving = false }: { moving?: boolean }) {
     }
     const added = picked.slice(0, room).map((file) => ({ key: `ph${Date.now().toString(36)}_${++photoSeq}`, file }));
     const { photos: usable, unusable } = await keepCleanablePhotos(added, []);
-    setSortNote(unusablePhotosNote(unusable));
+    const over = picked.length > room ? t("lp.bv.onlyFirst", { room, max: BUNCH_MAX_PHOTOS }) : null; // DSE-01: said, never just left out
+    setSortNote([over, unusablePhotosNote(unusable)].filter(Boolean).join(" ") || null);
     if (usable.length === 0) return;
     setPhotos((ps) => [...ps, ...usable]);
     setItems((its) => addPhotosToItem(its, key, usable.map((p) => p.key)));

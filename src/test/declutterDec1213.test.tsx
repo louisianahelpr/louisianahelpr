@@ -47,6 +47,7 @@
  * @mutate src/lib/declutter/movingSale.ts |   if (!s \|\| !Array.isArray(s.items) \|\| s.items.length === 0) return null; |   return null;
  */
 import { readFileSync } from "node:fs";
+import { readdirSync } from "./helpers/trackedFiles";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -170,9 +171,12 @@ describe("DEC-330: uploaded photos on a draft can be made the cover and reordere
     const body = blankSqlComments(defs.get("declutter_set_photo_order")?.stmt ?? "").replace(/\s+/g, " ");
     expect(body.length).toBeGreaterThan(800);
     expect(body).toContain("WHERE i.id = p_item_id AND i.seller_id = v_uid FOR UPDATE;");
-    expect(body).toContain("IF NOT FOUND OR v_status NOT IN ('draft', 'live') THEN");
+    expect(body).toContain("IF NOT FOUND OR v_status NOT IN ('draft', 'live', 'pending_review') THEN");
     expect(body).toContain("OR cardinality(p_photo_ids) <> v_have OR (SELECT count(DISTINCT x) FROM unnest(p_photo_ids) x) <> v_have");
-    const mig = blankSqlComments(readFileSync(resolve(__dirname, "../../supabase/migrations/20261213071322_declutter_set_photo_order.sql"), "utf8")).replace(/\s+/g, " ");
+    // The constraint is added once, by the migration that first made this function (DSE-09 restated only the function).
+    const dir = resolve(__dirname, "../../supabase/migrations");
+    const first = readdirSync(dir).find((f: string) => f.endsWith("_declutter_set_photo_order.sql"));
+    const mig = blankSqlComments(readFileSync(resolve(dir, first ?? "missing"), "utf8")).replace(/\s+/g, " ");
     expect(mig).toContain("ADD CONSTRAINT declutter_item_photos_position_key UNIQUE (item_id, position) DEFERRABLE INITIALLY IMMEDIATE;");
     expect(mig).toContain("AND conrelid = 'public.declutter_item_photos'::regclass AND NOT condeferrable ) THEN");
     expect(mig).toContain("REVOKE ALL ON FUNCTION public.declutter_set_photo_order(uuid, uuid[]) FROM PUBLIC, anon;");

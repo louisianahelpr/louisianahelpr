@@ -8,6 +8,7 @@
  * Nothing listed that fits: "List it now" opens the shared sell flow, which answers this post once the new listing
  * is live (quickListHref / answerAfterListing, owner 2026-10-30).
  */
+import { cleanAmount } from "@/lib/moneyInput";
 import { ToggleChip } from "@/components/ui/ToggleChip";
 import { lazy, Suspense, useEffect, useState, type ReactNode } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
@@ -232,7 +233,7 @@ function IHaveThisSheet({ post, userId, onClose, startItemId = null }: { post: W
                 <div className="flex h-12 items-center gap-1 rounded-2xl border border-input glass-field px-4 focus-within:ring-2 focus-within:ring-ring">
                   <span aria-hidden className={money}>$</span>
                   <input id="wanted-reply-price" inputMode="decimal" className={`w-full min-w-0 bg-transparent outline-none focus-visible:outline-none focus-visible:ring-0 ${money}`}
-                    value={price} onChange={(e) => setPrice(e.target.value.replace(/[^0-9.]/g, ""))} />
+                    value={price} onChange={(e) => setPrice(cleanAmount(e.target.value))} />
                 </div>
                 <p className={`text-ds-13 ${tooHigh ? "text-destructive-ink" : "text-muted-foreground"}`} role={tooHigh ? "alert" : undefined}>
                   {t("dsl.wr.limit", { price: formatPrice(limit!) })}

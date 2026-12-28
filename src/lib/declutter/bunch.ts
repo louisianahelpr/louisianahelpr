@@ -21,6 +21,7 @@
  * Nothing here is the protection: every write is a declutter_* RPC behind the
  * 'declutter' switch, and the photo tool's mode checks the selling gates.
  */
+import { plainAmount } from "@/lib/moneyInput";
 import { blobToBase64, cleanListingPhoto, unusablePhotosNote } from "@/lib/declutter/photos";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { report } from "@/lib/errorLogger";
@@ -953,7 +954,7 @@ export async function listBunch(
       // The screen lists only ready items; this is the same rule again, so nothing unready is ever made.
       const problem = bunchItemProblem(it);
       if (problem) throw Object.assign(new Error("bunch_item_not_ready"), { userMessage: problem });
-      const dollars = it.price.replace(/[$,\s]/g, "");
+      const dollars = plainAmount(it.price) ?? "";
       const price = it.free ? 0 : Math.round(Number(dollars) * 100);
       const choice = priceChoiceToSave({ free: !!it.free, price: dollars, floor: floorFromPct(dollars, choices.floorPct), drops: choices.drops, dropPct: choices.dropPct });
       if (!choice) throw new Error("invalid_floor_price");

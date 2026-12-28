@@ -5,7 +5,7 @@
  * definitions keep the rules, and the bar, the away card and the public banner behave.
  *
  * @mutate supabase/migrations/20261211003000_declutter_away_back_notice_and_paused_clock.sql |         WHERE id = v_id AND seller_id = p_seller AND status = 'paused'; |         WHERE seller_id = p_seller AND status = 'paused';
- * @mutate supabase/migrations/20261211200300_q5_09_dec368_whole_dollar_sale_prices.sql |     v_cents := greatest(100, (ceil(COALESCE(r.floor_price_cents, 100) / 100.0) * 100)::integer,\n                        (floor(r.current_price_cents * (100 - p_percent_off) / 10000.0) * 100)::integer); |     v_cents := greatest(100,\n                        (floor(r.current_price_cents * (100 - p_percent_off) / 10000.0) * 100)::integer);
+ * @mutate supabase/migrations/20261228061511_dse02_dse04_percent_off_is_that_percent.sql |     v_cents := greatest(100, COALESCE(v_floor, 100), round(r.current_price_cents * |     v_cents := greatest(100, round(r.current_price_cents *
  * @mutate supabase/migrations/20261120015456_declutter_bulk_and_away.sql |     ELSE v_uid <> p_seller_id\n         AND p_seller_id = ANY | ELSE false\n         AND p_seller_id = ANY
  * Post-merge check 11-20 (~/.lh-shots/declutter-top5-1120): #7 bulk Pause asks first; #4 the floating "+ Sell" steps
  * aside while the bar is up; #3 the tick sits beside the photo in the row; #2 "1 week", never "1 weeks"; #13 the away
@@ -46,8 +46,8 @@ describe("Declutter top 5 #5: bulk actions and away mode", () => {
   it("the newest definitions: bulk discount never below the lowest price; away pauses as Pause and returns only what it paused", () => {
     const bulk = flat(newestFunction("declutter_bulk_discount").body);
     expect(bulk).toContain("AND i.seller_id = v_uid AND i.status IN ('live', 'paused') AND i.current_price_cents >= 200");
-    // Q5-09 DEC-368 (20261211200000): whole dollars, never under the lowest price (rounded up to the dollar).
-    expect(bulk).toContain("v_cents := greatest(100, (ceil(COALESCE(r.floor_price_cents, 100) / 100.0) * 100)::integer, (floor(r.current_price_cents * (100 - p_percent_off) / 10000.0) * 100)::integer);");
+    // DSE-02 / DSE-04 (20261228061511): the exact percent, never under a lowest price the seller chose.
+    expect(bulk).toContain("v_floor := public.declutter_saver_floor(r.floor_price_cents, r.current_price_cents, r.drop_pct); v_cents := greatest(100, COALESCE(v_floor, 100), round(r.current_price_cents * (100 - p_percent_off) / 100.0)::integer);");
     const go = flat(newestFunction("declutter_go_away").body);
     expect(go).toContain("PERFORM public.declutter_pause_listing(r.id);");
     const ret = flat(newestFunction("declutter_away_return").body);

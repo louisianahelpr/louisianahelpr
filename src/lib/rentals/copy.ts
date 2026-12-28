@@ -1,3 +1,4 @@
+import { typedCents } from "@/lib/moneyInput";
 import type { JobCategory } from "@/lib/jobCategories";
 import { RENTALS_ERROR_COPY } from "./errorCopy";
 
@@ -118,7 +119,5 @@ export function inviteUrl(origin: string, token: string): string {
 
 /** Dollars typed by a landlord -> cents, or null when blank/invalid. Pure. */
 export function dollarsToCents(input: string): number | null {
-  const t = input.trim().replace(/^\$/, "").replace(/,/g, "");
-  if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
-  return Math.round(Number(t) * 100);
+  return typedCents(input);
 }

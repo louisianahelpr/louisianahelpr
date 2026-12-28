@@ -162,7 +162,7 @@ export const esDeclErrors: Record<keyof typeof enDeclErrors, string> = {
   "de.already_answered": "Ya respondió. Louisiana Helpr revisa ambas partes y le dice lo que decide.",
   "de.no_return_needed": "El comprador dice que nunca lo recibió, así que no hay nada que devolver.",
   "de.drop_off_not_offered": "Su dirección se mantiene privada en esta venta, así que usted lo recoge con el comprador.",
-  "de.too_early": "Puede reportar que alguien no se presentó 15 minutos después de la hora reservada o, en un día de recogida en el porche, cuando ese día termine.",
+  "de.too_early": "Puede reportar que alguien no se presentó 15 minutos después de la hora reservada o, si la recogida es en el porche, cuando termine el horario que reservó.",
   "de.sale_final": "El plazo para reportar un problema terminó, así que esta venta es definitiva.",
   "de.invalid_reason": "Elija qué salió mal.",
   "de.note_required": "Cuéntenos qué pasó (hasta 1,000 caracteres).",

@@ -1,13 +1,12 @@
 /**
  * DBR-05 (audit 2026-12-27): "free toys" saved as words alerted on 12 paid items and no free one; "sofa" missed two couches; an
- * alert was offered for a ZIP code (never fires) and an emoji (matches everything). DBR-13, DBR-15: suggestions that are
- * half a phrase, and $12.50 read as $1,250.
+ * alert was offered for a ZIP code (never fires) and an emoji (matches everything). DBR-13: suggestions that are
+ * half a phrase. (DBR-15, $12.50 read as $1,250: declutterPriceFilterKeyByKey.test.tsx.)
  *
  * @mutate src/lib/savedSearches.ts |   return free ? { ...d, query, extras: { ...(d.extras ?? NO_EXTRAS), freeOnly: true } } : d; |   return d;
  * @mutate src/lib/savedSearches.ts |   return !/^\d{5}$/.test(q) && (q === "" |   return (q === ""
  * @mutate src/lib/declutter/titleSuggest.ts |         if (!endsWell(w[end - 1])) continue; |
  * @mutate src/lib/declutter/titleSuggest.ts | const SPLIT = /[^a-z0-9']+/; | const SPLIT = /[^a-z0-9]+/;
- * @mutate src/components/declutter/DeclutterFilterPanel.tsx | .split(/[.,]/)[0] |
  * @mutate supabase/migrations/20261228122954_declutter_search_drops_every_accent.sql |              ('sofa couch loveseat settee'), |
  * @mutate src/lib/declutter/searchMatch.ts | const MAX_QUERY = 200; | const MAX_QUERY = 200000;
  * @mutate src/lib/declutter/searchMatch.ts | const MAX_LETTERS = 40; | const MAX_LETTERS = 40000;
@@ -21,7 +20,6 @@ import { titleSuggestions } from "@/lib/declutter/titleSuggest";
 import { guestAlertHref } from "@/lib/declutter/guestAlert";
 import { rememberSignupRedirect, takeSignupRedirect, loginUrlFor } from "@/lib/jobIntent";
 import { browseMatchStrength, searchWords } from "@/lib/declutter/searchMatch";
-import { wholeDollars } from "@/components/declutter/DeclutterFilterPanel";
 
 const draft = (query: string, over: Partial<SearchDraft> = {}): SearchDraft => ({ section: "declutter", query, category: null, minDollars: null, maxDollars: null, radiusMiles: null, ...over });
 
@@ -79,8 +77,4 @@ describe("search suggestions are whole phrases", () => {
     expect(titleSuggestions("chairs", ["Chairs 2 Pack"])).toEqual(["chairs 2 pack"]); // never "chairs 2"
     expect(titleSuggestions("oak dre", titles)).toEqual(["oak dresser", "oak dresser drawers"]);
   });
-});
-
-it("DBR-15: cents are cut, a thousands comma is not", () => {
-  expect(["12.50", "12,50", "1,250", "$40", ".99", "abc"].map(wholeDollars)).toEqual(["12", "12", "1250", "40", "", ""]);
 });

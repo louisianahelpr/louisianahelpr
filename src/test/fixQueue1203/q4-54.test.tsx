@@ -20,7 +20,7 @@
  * @mutate src/components/declutter/useReviewAction.ts |   return Number.isFinite(handedAt) && handedAt + REVIEW_WINDOW_MS > now; |   return Number.isFinite(handedAt);
  * @mutate src/components/declutter/useReviewAction.ts |   if (!on \|\| mine.data !== false) return false; |   if (!on) return false;
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           if (reviewNext) markReviewPrompt(view.orderId);\n |
- * @mutate src/components/declutter/DeclutterHandoverViews.tsx | view={reviewNext ? { ...view, action: REVIEW_ACTION } : view} | view={view}
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx | view={reviewNext ? { ...view, action: REVIEW_ACTION } : tookBack | view={tookBack
  * @mutate supabase/migrations/20261209200500_q4_54_no_show_notice_and_refunded_helpr.sql |   IF FOUND AND o.status = 'refunded'\n | IF false\n
  * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql | not the bare Buying tab.\n      format('/declutter?tab=buying&order=%s&review=1', o.id), o.seller_id); | not the bare Buying tab.\n      '/declutter?view=cart', o.seller_id);
  * @mutate supabase/migrations/20261222070202_ftu1456_add_your_bank_notice_words.sql |     format('/declutter?tab=buying&order=%s&review=1', o.id), o.seller_id);\n  END IF; |     '/declutter?view=cart', o.seller_id);\n  END IF;
@@ -214,7 +214,8 @@ describe("Q4-54 Declutter free items and donations", () => {
     const off = renderHook(() => useReviewAction("o1", false), { wrapper: hookWrapper });
     expect(off.result.current).toBe(false);
     const views = src("src/components/declutter/DeclutterHandoverViews.tsx");
-    expect(views).toContain("view={reviewNext ? { ...view, action: REVIEW_ACTION } : view}");
+    // DBU-09 review: with the report taken back, "It wasn't put out" is not offered (the server refuses it).
+    expect(views).toContain(`view={reviewNext ? { ...view, action: REVIEW_ACTION } : tookBack && view.action === "It wasn't put out" ? { ...view, action: null } : view}`);
     expect(views).toContain("if (reviewNext) markReviewPrompt(view.orderId);");
     expect(views).toMatch(/useReviewAction\(order\.orderId, !!view && !view\.action && view\.facts\.done && !view\.facts\.checkOpen && !view\.facts\.cancelled && !problem && !refundStatus && !fullRefund/);
     expect(src("src/components/declutter/BuyingOrders.tsx")).toContain('"Leave a review": "dbuy.act.review"');
@@ -234,7 +235,7 @@ describe("Q4-54 Declutter free items and donations", () => {
 
   it("FTU-1160: the seller's first no-show report tells the buyer how to say they were there (paid and free), in Spanish too", () => {
     const def = effectiveDefs(join(root, "supabase/migrations")).get("declutter_report_no_show");
-    expect(def?.file).toBe("20261215210440_dec175_buyer_answers_seller_no_show.sql"); // DEC-175 restated it (the second report opens the buyer's 24 hours); the first-miss notices are unchanged
+    expect(def?.file).toBe("20261228061307_dbu_porch_pickup_one_table_of_states.sql"); // DEC-175 restated it (the second report opens the buyer's 24 hours); the first-miss notices are unchanged
     const body = def?.stmt ?? "";
     expect(body.match(/If you were there, report it on your order\./g)?.length).toBe(2);
     const paid = "The seller says you did not show up. You can book one new time before your 7-day pickup deadline. Miss again and the sale is cancelled with a strike. If you were there, report it on your order.";

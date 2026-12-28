@@ -4,6 +4,7 @@
  * (lead 11-06: e.g. the cottage-food statements for home food), plus this year's home-kitchen confirmation when it
  * has not been given. The server checks every rule again (shops_quote_custom_request); nothing here is the protection.
  */
+import { typedCents } from "@/lib/moneyInput";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -45,10 +46,7 @@ const dollars = (c: number) => `$${(c / 100).toLocaleString("en-US")}`;
 
 /** "$12.50" -> 1250; null for anything that is not a positive amount with at most 2 decimals. */
 export function quoteCents(raw: string): number | null {
-  const t = raw.trim().replace(/^\$/, "").replace(/,/g, "");
-  if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
-  const c = Math.round(Number(t) * 100);
-  return c > 0 ? c : null;
+  return typedCents(raw) || null;
 }
 
 const LAST_KIND_KEY = "lh.shops.quote.lastKind";

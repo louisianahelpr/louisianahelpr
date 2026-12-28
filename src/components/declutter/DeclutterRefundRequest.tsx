@@ -85,6 +85,8 @@ const fullRefundWhy = (deliveryKeptCents: number) => t(deliveryKeptCents > 0 ? "
  * they paid, the "less" sentence stays.
  */
 const everythingBack = (v: RefundRequestView) => v.never_got_it_refund_cents != null && v.full_refund_cents >= v.never_got_it_refund_cents;
+/** DBU-10: what goes back once the item is returned (the server's own figure); the full refund before that read is live. */
+const returnCents = (v: RefundRequestView) => v.request?.return_refund_cents ?? v.full_refund_cents;
 const everythingWhy = (deliveryKeptCents: number) => t(deliveryKeptCents > 0 ? "drf.everythingItem" : "drf.everything");
 // Audit 11-10 F367/F381/F395: every refund deadline with its date ("Sat, Nov 14, 12:31 PM", Central), never "Sat 12:31 PM".
 const at = orderWhen;
@@ -309,11 +311,12 @@ function DeclutterRefundBuyer({ v, who, problemOpen, tookBack }: { v: RefundRequ
         <div className="space-y-2" data-refund-returning="">
           <NextStep value={returnStep(r, who)} />
           <p className="text-ds-13">
-            {t("drf.agreedYou", { who: cap(who), amount: refundDollars(v.full_refund_cents) })} <span data-full-refund-why="">{everythingBack(v) ? everythingWhy(v.delivery_kept_cents) : fullRefundWhy(v.delivery_kept_cents)}</span>
+            {/* DBU-10: our decision is ours, never "Ann agreed to refund you", and the amount is the one that is sent. */}
+            {r.admin_decided ? t("drf.weDecidedYou", { amount: refundDollars(returnCents(v)) }) : t("drf.agreedYou", { who: cap(who), amount: refundDollars(returnCents(v)) })} <span data-full-refund-why="">{r.return_keeps_fee ? t(r.return_keeps_delivery || v.delivery_kept_cents > 0 ? "drf.lessServiceFeeItem" : "drf.lessServiceFee") : everythingBack(v) ? everythingWhy(v.delivery_kept_cents) : fullRefundWhy(v.delivery_kept_cents)}</span>
             {r.return_way ? "" : ` ${t("drf.giveBackMsg", { who })}`} {t("drf.sentWhenConfirmed", { who })}
           </p>
           <DeclutterReturnBuyer v={v} who={who} />
-          {(r.return_deadline ?? r.return_by) && <p className="text-ds-12 text-muted-foreground">{t("drf.confirmBy", { who, when: at(r.return_deadline ?? r.return_by ?? "") })}</p>}
+          {(r.return_deadline ?? r.return_by) && <p className="text-ds-12 text-muted-foreground">{t(r.admin_decided ? "drf.sentByItself" : "drf.confirmBy", { who, when: at(r.return_deadline ?? r.return_by ?? "") })}</p>}
         </div>
       );
     case "agreed":
@@ -432,7 +435,7 @@ function DeclutterRefundSeller({ v, who }: { v: RefundRequestView; who: string }
     return (
       <div className="space-y-2" data-refund-returning="">
         <NextStep value={sellerReturnStep(r, who)} />
-        <p className="text-ds-13">{t("drf.sellerReturning", { who })}</p>
+        <p className="text-ds-13">{t(r.admin_decided ? "drf.weDecidedSeller" : "drf.sellerReturning", { who, amount: refundDollars(returnCents(v)) })}</p>
         <DeclutterReturnSellerInfo v={v} who={who} />
         {r.return_way && <DeclutterReturnPhotoPick orderId={v.order_id} file={backPhoto} onFile={setBackPhoto} />}
         <Button type="button" variant="primary" size="sm" disabled={back.isPending} onClick={() => setConfirmBack(true)}>{t("drf.gotBack")}</Button>
@@ -448,9 +451,9 @@ function DeclutterRefundSeller({ v, who }: { v: RefundRequestView; who: string }
           onClose={() => setConfirmBack(false)}
           testId="refund-item-back"
         >
-          {t(sellerCovers ? "drf.backBodyCovers" : "drf.backBody", { amount: refundDollars(v.full_refund_cents), who })}
+          {t(sellerCovers ? "drf.backBodyCovers" : "drf.backBody", { amount: refundDollars(returnCents(v)), who })}
         </ConfirmSheet>
-        {(r.return_deadline ?? r.return_by) && <p className="text-ds-12 text-muted-foreground">{t("drf.tapBy", { when: at(r.return_deadline ?? r.return_by ?? "") })}</p>}
+        {(r.return_deadline ?? r.return_by) && <p className="text-ds-12 text-muted-foreground">{t(r.admin_decided ? "drf.sentByItself" : "drf.tapBy", { when: at(r.return_deadline ?? r.return_by ?? "") })}</p>}
       </div>
     );
   }

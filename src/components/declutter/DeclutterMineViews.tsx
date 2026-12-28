@@ -26,6 +26,7 @@ import { isHauledAway, useHauledIds } from "./hauledAway";
 import type { DeclutterTodo } from "@/lib/declutter/tabs";
 import { OffersSection } from "./DeclutterOffersSection";
 import { PaidOrders } from "./DeclutterTabParts";
+import { OlderOrdersToggle } from "./OlderOrdersToggle";
 import { SalesWaiting, useWaitingChipLabel } from "./DeclutterSalesWaiting";
 import { useEndedSales } from "./DeclutterEndedSales";
 import { DeclutterNotice } from "./declutterUi";
@@ -179,6 +180,7 @@ export function SellingDash({ todo, userId, listings, settings, promos, searchin
     {/* Deep audit 11-22 #50: the "To hand over" chip lists the sales its count counts, headed after the chip. */}
     {/* FTU-0844 / FTU-1185: the whole tab leaves out the empty "Nothing sold yet" card; the To hand over chip keeps it. */}
     <PaidOrders side="seller" handOverOnly={only === "sold"} quietWhenEmpty={only === null} />
+    {only === null && <OlderOrdersToggle side="seller" />}
   </>;
   // Deep audit 11-22 #53: searching "lamp" filtered Your listings to one row about 7,000 px down, under the to-dos, the
   // chips and every sale card, so the search looked like it did nothing. While a search is on, only the listings show

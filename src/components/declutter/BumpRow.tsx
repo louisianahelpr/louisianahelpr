@@ -19,6 +19,15 @@ import { BUMP_CHOICES } from "@/lib/declutter/bumpPrices";
 import "@/lib/i18n/enListingParts";
 import { t, useLanguage } from "@/lib/i18n/language";
 
+/** DSE-14: a bump is paid time, and it runs on while the listing is paused, sold or down. Said where a seller does that; nothing with no bump. */
+export function BumpKeepsRunning({ itemId, enabled = true }: { itemId: string; enabled?: boolean }) {
+  useLanguage();
+  const bump = useQuery({ queryKey: ["declutter", "bumped", itemId], queryFn: () => fetchBumpedUntil({ itemId }), enabled });
+  const until = bump.data?.get(itemId) ?? null;
+  if (!until || !isBumped({ bumped_until: until })) return null;
+  return <span className="mt-2 block" data-bump-runs="">{t("lp.m.bumpRuns", { date: bumpUntilText(until) })}</span>;
+}
+
 export function BumpRow({ item, rowClassName }: { item: { id: string; status: string }; rowClassName: string }) {
   useLanguage();
   const qc = useQueryClient();

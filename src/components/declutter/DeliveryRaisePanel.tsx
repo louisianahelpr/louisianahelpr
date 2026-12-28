@@ -6,6 +6,7 @@
  * that payment goes through; a raise the delivery never uses comes back in
  * full. Every rule (who, when, how much) is enforced in SQL; this only explains it.
  */
+import { wholeDollarsBox, wholeDollarsShown, wholeDollarsTyped } from "@/lib/moneyInput";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -78,8 +79,9 @@ export function DeliveryRaisePanel({ orderId }: { orderId: string }) {
   }
   const s = status.data;
   if (!s || (!s.can_raise && s.raises.length === 0)) return null;
-  const cents = Math.round(Number(dollars) * 100);
-  const valid = /^\d+$/.test(dollars) && cents >= RAISE_MIN_CENTS && cents <= s.room_cents;
+  const whole = wholeDollarsTyped(dollars);
+  const cents = Number(whole) * 100;
+  const valid = whole !== "" && cents >= RAISE_MIN_CENTS && cents <= s.room_cents;
   const fee = valid ? raiseCardFeeCents(cents) : 0;
   const busy = raise.isPending || opening;
   return (
@@ -119,7 +121,8 @@ export function DeliveryRaisePanel({ orderId }: { orderId: string }) {
                 id={`raise-${orderId}`}
                 inputMode="numeric"
                 value={dollars}
-                onChange={(e) => setDollars(e.target.value.replace(/[^0-9]/g, "").slice(0, 3))}
+                onChange={(e) => setDollars(wholeDollarsBox(e.target.value, 3))}
+                onBlur={() => setDollars(wholeDollarsShown)}
                 className="text-ds-15 font-semibold tabular-nums text-[hsl(var(--accent-ink))] focus-visible:ring-0"
               />
             </div>

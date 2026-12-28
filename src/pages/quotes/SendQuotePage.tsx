@@ -37,6 +37,7 @@ import type { EnrichedJob } from "@/components/dashboard/types";
 import { QUOTE_HOMES } from "@/lib/quotes/homes";
 import { parseWholeDollars } from "@/components/quotes/QuoteAnswerControls";
 import { QuotePriceStepper } from "@/components/quotes/QuotePriceStepper";
+import { wholeDollarsTyped } from "@/lib/moneyInput";
 
 const TITLE = "Send a quote";
 const NOTE_MAX = 500;
@@ -53,7 +54,7 @@ function SendQuoteForm({ requestId, userId }: { requestId: string; userId: strin
   const [uploading, setUploading] = useState(false);
   const open = useQuery({ queryKey: ["quotes", "open"], queryFn: fetchOpenQuoteRequests });
   const request = open.data?.find((r) => r.id === requestId);
-  const dollarsTyped = parseWholeDollars(price);
+  const dollarsTyped = parseWholeDollars(wholeDollarsTyped(price)); // the same dollars the take-home line is for
   const ready = dollarsTyped != null && note.trim().length > 0 && !uploading
     && (!other || (!!other.date && !!request && suggestionProblem(request, other) === null));
 

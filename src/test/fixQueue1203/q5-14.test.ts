@@ -3,7 +3,7 @@
  *
  * @mutate src/components/declutter/DeclutterPayForSeller.tsx |     : offered.length === 0 ? t("dbuy.co.waitNoWay") // DEC-144 |
  * @mutate src/components/declutter/DeclutterGiftPicker.tsx |   void qc.invalidateQueries({ queryKey: ["gift-cards-received"] }); |
- * @mutate src/components/declutter/DeclutterTradeViews.tsx | max-lg:border-0 max-lg:bg-transparent max-lg:p-0 |
+ * @mutate src/components/declutter/DeclutterTradeViews.tsx | max-lg:border-0 max-lg:!shadow-none max-lg:bg-transparent max-lg:p-0 |
  * @mutate src/components/declutter/DeclutterPayForSeller.tsx | soonestUsableGift(gifts, giftRefused, payCents)?.id | undefined
  * @mutate src/components/declutter/DeclutterPayForSeller.tsx |               navigate(`/declutter?view=cart&paid=1 | 
  * @mutate src/components/declutter/DeclutterPayForSeller.tsx | data-ways-loading="" | 
@@ -34,7 +34,7 @@ describe("Q5-14", () => {
 
   it("DEC-145: phone drops the outer checkout box and the indent; inner radii are not rounder than the card", () => {
     expect(view).not.toContain("rounded-[20px]");
-    expect(view).toContain("max-lg:border-0 max-lg:bg-transparent max-lg:p-0");
+    expect(view).toContain("max-lg:border-0 max-lg:!shadow-none max-lg:bg-transparent max-lg:p-0");
     expect(view).toContain('className="space-y-3 lg:pl-4" data-places-under');
   });
 

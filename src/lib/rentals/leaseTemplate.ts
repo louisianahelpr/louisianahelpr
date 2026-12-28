@@ -1,3 +1,4 @@
+import { typedCents } from "@/lib/moneyInput";
 /**
  * HOMES lease: OUR Louisiana residential lease template, the only lease Homes offers (owner D4,
  * 2026-10-18; docs/specs/lease-template-draft.md APPROVED AS WRITTEN 2026-10-18 ~20:05Z).
@@ -250,9 +251,8 @@ export function cleanLeaseFields(f: LeaseFields): LeaseFields {
 }
 
 function parseMoney(v: string): number | null {
-  const s = v.replace(/[$,\s]/g, "");
-  if (!/^\d{1,7}(\.\d{1,2})?$/.test(s)) return null;
-  return Math.round(Number(s) * 100);
+  const cents = typedCents(v);
+  return cents !== null && cents < 1_000_000_000 ? cents : null;
 }
 
 function money(cents: number): string {

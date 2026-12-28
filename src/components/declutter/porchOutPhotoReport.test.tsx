@@ -6,7 +6,7 @@
  * problem is already open).
  *
  * @mutate src/components/declutter/DeclutterPorchHandover.tsx | {side === "buyer" && onProblem && ( | {false && (
- * @mutate src/components/declutter/DeclutterHandoverViews.tsx | onProblem={problem ? undefined : () => { setAtHandover(true); setProblemOpen(true); }} |
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx | onProblem={problem ? undefined : () => { setAtPorch(true); setProblemOpen(true); }} |
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -51,6 +51,6 @@ describe("F378: Report a problem sits under the porch photo's sentence", () => {
 
   it("the order card wires the button to its one problem form, except while a problem is open", () => {
     const src = blankComments(readFileSync(join(process.cwd(), "src/components/declutter/DeclutterHandoverViews.tsx"), "utf8"));
-    expect(src).toContain('<PorchOutPhoto orderId={order.orderId} side={order.side} onProblem={problem ? undefined : () => { setAtHandover(true); setProblemOpen(true); }} />');
+    expect(src).toContain('<PorchOutPhoto orderId={order.orderId} side={order.side} onProblem={problem ? undefined : () => { setAtPorch(true); setProblemOpen(true); }} />');
   });
 });

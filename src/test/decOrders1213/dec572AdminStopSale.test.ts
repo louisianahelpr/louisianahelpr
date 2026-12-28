@@ -8,7 +8,7 @@
  *
  * @mutate src/components/admin/adminReports/reportedListings.ts |   return !!listing && ["reserved", "sold"].includes(listing.status); |   return !!listing && ["reserved"].includes(listing.status);
  * @mutate src/components/admin/AdminReports.tsx |                     {report.reported_listing_sale_stop_ok && ( |                     {false && (
- * @mutate supabase/migrations/20261213071933_dec572_declutter_admin_stop_sale.sql |       UPDATE public.declutter_orders SET status = 'superseded', close_reason = 'not_payable', closed_at = v_at | UPDATE public.declutter_orders SET status = 'superseded', close_reason = 'superseded', closed_at = v_at
+ * @mutate supabase/migrations/20261228061409_dbu10_dbu15_refund_return_and_free_problem_words.sql |       UPDATE public.declutter_orders SET status = 'superseded', close_reason = 'not_payable', closed_at = v_at | UPDATE public.declutter_orders SET status = 'superseded', close_reason = 'superseded', closed_at = v_at
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -54,7 +54,8 @@ describe("DEC-572: an admin can stop a reported listing's sale once a buyer rese
 
   it("the newest SQL: unpaid closes the order not_payable and removes the listing; paid opens a system problem", () => {
     const d = NEWEST.get("declutter_admin_stop_sale");
-    expect(d?.file).toBe("20261213071933_dec572_declutter_admin_stop_sale.sql");
+    // DBU-15 restated it: only the money sentence in its notices moved.
+    expect(d?.file).toBe("20261228061409_dbu10_dbu15_refund_return_and_free_problem_words.sql");
     const sql = blankSqlComments(d!.stmt);
     expect(sql).toContain("close_reason = 'not_payable'");
     expect(sql).toMatch(/UPDATE public\.declutter_items SET status = 'removed'/);

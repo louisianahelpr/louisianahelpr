@@ -21,6 +21,7 @@ import { CONDITION_LABEL } from "./declutterUi";
 import { DeclutterPlaceBox } from "./DeclutterMilesFrom";
 import { offerAsk, type OriginAsk } from "./DeclutterBrowseBar";
 import { t } from "@/lib/i18n/language";
+import { wholeDollarsBox, wholeDollarsShown, wholeDollarsTyped } from "@/lib/moneyInput";
 import type { MsgKey } from "@/lib/i18n/en";
 import "@/lib/i18n/enDeclutter";
 import "@/lib/i18n/enDeclBrowse";
@@ -121,15 +122,16 @@ function priceRowValue(f: DeclutterFilters): string {
   return range ?? t("decl.sheet.anyPrice");
 }
 
-/** What was typed as whole dollars: the cents go ("12.50" and "12,50" are 12), a thousands comma does not ("1,250"). */
-export function wholeDollars(typed: string): string {
-  return typed.replace(/,(?=\d{3}(?!\d))/g, "").split(/[.,]/)[0].replace(/[^0-9]/g, "").slice(0, 5);
-}
+const boxText = (dollars: number | null) => (dollars === null ? "" : String(dollars));
+const dollarsIn = (typed: string) => (wholeDollarsTyped(typed) === "" ? null : Number(wholeDollarsTyped(typed)));
 
-/** Whole dollars typed into a price box; "" = no bound. */
+/**
+ * Whole dollars typed into a price box; "" = no bound. DBR-15, DSE-15: the box keeps what is typed and the dollars are read
+ * from it ("12.50" is 12, "1,250" is 1250). Only a change from outside (Clear, a saved search) rewrites it.
+ */
 function DollarBox({ label, value, onCommit }: { label: string; value: number | null; onCommit: (v: number | null) => void }) {
-  const [text, setText] = useState(value === null ? "" : String(value));
-  useEffect(() => setText(value === null ? "" : String(value)), [value]);
+  const [text, setText] = useState(boxText(value));
+  useEffect(() => setText((now) => (dollarsIn(now) === value ? now : boxText(value))), [value]);
   return (
     <label className="flex h-12 min-w-0 flex-1 items-center gap-1 rounded-[14px] border border-border bg-card px-3 focus-within:border-primary focus-within:ring-2 focus-within:ring-ring">
       <span className="text-ds-15 text-muted-foreground" aria-hidden>$</span>
@@ -139,11 +141,11 @@ function DollarBox({ label, value, onCommit }: { label: string; value: number | 
         placeholder={label === t("decl.sheet.lowest") ? t("decl.sheet.min") : t("decl.sheet.max")}
         value={text}
         onChange={(e) => {
-          // DBR-15: "12.50" is 12 dollars, never 1250; "1,250" is still 1250.
-          const t = wholeDollars(e.target.value);
-          setText(t);
-          onCommit(t === "" ? null : Number(t));
+          const kept = wholeDollarsBox(e.target.value);
+          setText(kept);
+          onCommit(dollarsIn(kept));
         }}
+        onBlur={() => setText(wholeDollarsShown)}
         className="w-full min-w-0 bg-transparent text-ds-15 text-foreground outline-none focus-visible:outline-none focus-visible:ring-0 placeholder:text-muted-foreground"
       />
     </label>

@@ -6,7 +6,7 @@
  *
  * @mutate src/components/rentals/RentalVisitHelpr.tsx | enabled: on, queryFn | enabled: true, queryFn
  * @mutate src/components/rentals/RentalVisitHelpr.tsx |     mutationFn: () => proposeVisit(jobId, new Date(when).toISOString()), |     mutationFn: async () => undefined,
- * @mutate src/components/rentals/RentalVisitHelpr.tsx |             ? `Rental repair: the tenant OK'd ${fmtDate(v.proposedFor)}.` |             ? `Rental repair: you offered ${fmtDate(v.proposedFor)}. Waiting for the tenant to OK it.`
+ * @mutate src/components/rentals/RentalVisitHelpr.tsx | t(v.confirmedAt ? "hm.vh.ok" : "hm.vh.waiting", | t("hm.vh.waiting",
  * @mutate src/components/rentals/RentalVisitHelprSlot.tsx |       <RentalVisitHelpr jobId={jobId} /> |       {null}
  * @mutate src/components/rentals/RentalVisitHelprSlot.tsx | if (!show \|\| !VISIT_STATUSES.has(jobStatus ?? "")) return null; | if (!show) return null;
  * @mutate src/pages/jobs/AppliedJobCard.tsx | && !!job.helper_confirmed_at} /> | } />
@@ -55,11 +55,11 @@ describe("RentalVisitHelpr", () => {
   it("shows waiting, then the tenant's OK", async () => {
     state.visit = { requestId: "r1", proposedFor: "2026-10-20T15:00:00Z", confirmedAt: null };
     const { unmount } = renderIt();
-    expect(await screen.findByText(/Waiting for the tenant to OK it\./)).toBeTruthy();
+    expect(await screen.findByText(/Waiting for the tenant to answer\./)).toBeTruthy();
     unmount();
     state.visit = { requestId: "r1", proposedFor: "2026-10-20T15:00:00Z", confirmedAt: "2026-10-19T00:00:00Z" };
     renderIt();
-    expect(await screen.findByText(/the tenant OK'd/)).toBeTruthy();
+    expect(await screen.findByText(/the tenant said yes to/)).toBeTruthy();
   });
   it("renders nothing while the switch is off or for a job that came from no request", async () => {
     state.on = false;

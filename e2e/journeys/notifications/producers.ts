@@ -220,6 +220,10 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
     uncovered:
       "Rentals S1 (20261017205605): every caller is a Rentals RPC behind the hidden 'rentals' switch, created OFF, so require_feature refuses the two shared accounts until the switch reaches testers. The rows (landlord told of a new / emergency request and a tenant joining; tenant told of approve / decline; owner told of the ownership check) are proven in src/test/pglite/rentalsMaintenance.pglite.mjs.",
   },
+  "sql:rentals_tell_emergency": {
+    uncovered:
+      "Homes emergency (20261228140254): the landlord's notice, push, text and email; its callers (rentals_report_emergency, rentals_file_request) start with require_feature('rentals'), the hidden switch, so they refuse the shared accounts until the switch reaches testers. Proven in src/test/pglite/homesAudit1227.pglite.mjs (HOM-03).",
+  },
   "sql:rentals_submit_ownership_proof": {
     uncovered:
       "Rentals S3 (20261017223352): the 'Ownership proof waits for review' admin alert; the RPC starts with require_feature('rentals'), the hidden switch created OFF, so it refuses the shared accounts until the switch reaches testers, and a test landlord's upload never pages a real admin (notification_crosses_seed_boundary). Proven in src/test/pglite/rentalsMaintenance.pglite.mjs (one alert per waiting spell to the admin, none to the landlord, the close rule maps it).",

@@ -98,6 +98,8 @@ interface PushPayload {
   media_url?: string
   category?: PushCategory
   time_sensitive?: boolean
+  // HOM-03: an emergency at a rental (public.notice_must_reach). Sent in quiet hours too, and time-sensitive.
+  must_reach?: boolean
 }
 
 function inferCategory(payload: PushPayload): PushCategory | undefined {
@@ -164,7 +166,7 @@ async function sendApnsOne(
   // modes. Requires the host iOS app to declare the
   // `com.apple.developer.usernotifications.time-sensitive` entitlement.
   // Without the entitlement APNs silently ignores the level.
-  const timeSensitive = payload.time_sensitive === true
+  const timeSensitive = payload.time_sensitive === true || payload.must_reach === true
   const apsBody = {
     aps: {
       alert: { title: payload.title, body: payload.body },
@@ -342,7 +344,8 @@ serve(async (req) => {
   if (quietErr) {
     console.warn('Failed to load quiet-hours prefs — failing open', quietErr)
   } else if (quietPrefs?.quiet_start && quietPrefs?.quiet_end) {
-    const inQuiet = isInQuietHours(quietPrefs.quiet_start, quietPrefs.quiet_end, new Date())
+    // HOM-03: an emergency at a rental is never held for quiet hours.
+    const inQuiet = payload.must_reach !== true && isInQuietHours(quietPrefs.quiet_start, quietPrefs.quiet_end, new Date())
     if (inQuiet) quietOperatorAlert = isOperatorNotification(payload.thread_id)
     if (inQuiet && !quietOperatorAlert) {
       console.log('In quiet hours — skipping push', {

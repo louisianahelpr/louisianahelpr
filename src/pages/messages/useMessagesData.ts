@@ -862,7 +862,7 @@ export function useMessagesData({
         // message the user is mid-send on.
         const pending = prev.filter((m) => m.sendStatus !== undefined);
         const arrived = new Set(sorted.map((m) => m.client_id).filter(Boolean));
-        return [...sorted, ...pending.filter((m) => !arrived.has(m.clientId))];
+        return [...sorted, ...pending.filter((m) => !m.clientId || !arrived.has(m.clientId))];
       });
       setHasMoreMessages(data.length === CHAT_PAGE_SIZE);
     }

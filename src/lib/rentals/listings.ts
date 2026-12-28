@@ -13,6 +13,7 @@ import { cleanListingPhoto, LISTING_PHOTO_UPLOAD_TYPES } from "@/lib/declutter/p
 import { IMMUTABLE_OBJECT_CACHE_CONTROL } from "@/lib/storageCacheControl";
 import { removeShopObjects } from "@/lib/shops/storageCleanup";
 import { RentalsCopyError } from "./copy";
+import { BROWSE_PAGE } from "./listingCopy";
 
 type Fns = Database["public"]["Functions"];
 export type RentalListing = Database["public"]["Tables"]["rental_listings"]["Row"];
@@ -82,22 +83,26 @@ function listingsTableNotDeployed(error: unknown): boolean {
   return code === "PGRST205";
 }
 
-export async function fetchBrowseListings(filters: { city?: string; minBeds?: number | null; maxRentCents?: number | null } = {}): Promise<BrowseListing[]> {
+export async function fetchBrowseListings(filters: { city?: string; minBeds?: number | null; maxRentCents?: number | null; offset?: number } = {}): Promise<BrowseListing[]> {
   const res = await supabase.rpc("rentals_browse_listings", {
     p_city: filters.city?.trim() || undefined,
     p_min_beds: filters.minBeds ?? undefined,
     p_max_rent_cents: filters.maxRentCents ?? undefined,
+    p_limit: BROWSE_PAGE,
+    p_offset: filters.offset ?? 0,
   });
   if (res.error && isMissingRpcNamed(res.error, "rentals_browse_listings")) return [];
   return (unwrap(res) ?? []) as BrowseListing[];
 }
 
 /** Homes for sale (Buy). Same not-deployed fallback as Rent. */
-export async function fetchBrowseSaleListings(filters: { city?: string; minBeds?: number | null; maxPriceCents?: number | null } = {}): Promise<BrowseSaleListing[]> {
+export async function fetchBrowseSaleListings(filters: { city?: string; minBeds?: number | null; maxPriceCents?: number | null; offset?: number } = {}): Promise<BrowseSaleListing[]> {
   const res = await supabase.rpc("rentals_browse_sale_listings", {
     p_city: filters.city?.trim() || undefined,
     p_min_beds: filters.minBeds ?? undefined,
     p_max_price_cents: filters.maxPriceCents ?? undefined,
+    p_limit: BROWSE_PAGE,
+    p_offset: filters.offset ?? 0,
   });
   if (res.error && isMissingRpcNamed(res.error, "rentals_browse_sale_listings")) return [];
   return (unwrap(res) ?? []) as BrowseSaleListing[];

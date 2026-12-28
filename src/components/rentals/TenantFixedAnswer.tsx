@@ -2,6 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "react-router-dom";
 import { useFeature } from "@/hooks/useFeature";
 import { fetchFixedAnswerForJob } from "@/lib/rentals/api";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enHomes";
 import { fmtDate } from "./rentalsUi";
 
 /**
@@ -33,13 +35,13 @@ export default function TenantFixedAnswer({ jobId, userId }: { jobId: string; us
     >
       <p className="font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>
         {a.beforeRework
-          ? `Before the rework, your tenant said it was ${a.saysFixed ? "fixed" : "NOT fixed"}`
-          : a.saysFixed ? "Your tenant says it's fixed" : "Your tenant says it's NOT fixed"}
+          ? t(a.saysFixed ? "hm.tf.beforeYes" : "hm.tf.beforeNo")
+          : t(a.saysFixed ? "hm.tf.yes" : "hm.tf.no")}
       </p>
-      {a.beforeRework && <p style={{ color: "hsl(var(--olivewood))" }}>They haven't answered since the Helpr redid the work.</p>}
+      {a.beforeRework && <p style={{ color: "hsl(var(--olivewood))" }}>{t("hm.tf.notSince")}</p>}
       <p style={{ color: "hsl(var(--olivewood))" }}>
-        Answered {fmtDate(a.answeredAt)}{a.note ? `: "${a.note}"` : "."}{" "}
-        <Link className="underline" to={`/rentals/requests/${a.requestId}`}>See the request</Link>
+        {t("hm.tf.answered", { when: fmtDate(a.answeredAt) })}{a.note ? `: "${a.note}"` : "."}{" "}
+        <Link className="underline" to={`/rentals/requests/${a.requestId}`}>{t("hm.tf.see")}</Link>
       </p>
     </div>
   );

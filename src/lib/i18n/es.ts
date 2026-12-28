@@ -59,6 +59,8 @@ import { esJobsTools } from "./esJobsTools";
 import { esJobWorking } from "./esJobWorking";
 import { esMoneyPages } from "./esMoneyPages";
 import { esAccount } from "./esAccount";
+import { esHomes } from "./esHomes";
+import { esHomesTables } from "./esHomesTables";
 import { esJobSteps } from "./esJobSteps";
 import { esJobPoster } from "./esJobPoster";
 import { esNextStep } from "./esNextStep";
@@ -166,6 +168,8 @@ export const es: Record<MsgKey, string> = {
   ...esDeclDeliver,
   ...esDeclReview,
   ...esCheckoutLang,
+  ...esHomes,
+  ...esHomesTables,
   "chat.back": "Volver a las conversaciones",
   "chat.options": "Opciones de la conversación",
   "chat.cancelReply": "Cancelar la respuesta",

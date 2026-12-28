@@ -29,7 +29,7 @@
  * @mutate src/index.css | :root.page-scrolled[data-theme] .page-title-card:has([data-top-bar-guest-logo]) {\n  transition: none !important; | :root.page-scrolled[data-theme] .page-title-card:has([data-top-bar-guest-logo]) {
  * @mutate src/components/sections/SectionScreen.tsx |         {section && (\n          // py/gap | {false && (\n          // py/gap
  * @mutate src/components/sections/AppTopBar.tsx | <h1 className="min-w-0 truncate text-page-title text-foreground" title={title}>{title}</h1> | <h1 className="sr-only">{title}</h1>
- * @mutate src/components/rentals/listings/RentBrowse.tsx | title={preview ? "Coming soon" | title={preview ? "Opens soon"
+ * @mutate src/components/rentals/listings/RentBrowse.tsx | title={t(preview ? "soon.full" | title={t(preview ? "hm.br.noneRent"
  * @mutate src/components/sections/ExploreSwitcher.tsx |     const soon = !unknown && (!on \|\| isPreview(s)); |     const soon = !unknown && (!on);
  * @mutate src/components/sections/SectionScreen.tsx |           <div className={`flex min-h-full flex-col gap-4 pt-1 ${fab ? "pb-[88px]" : "pb-6"}`}>\n |           <div className={`flex flex-col gap-4 pt-1 ${fab ? "pb-[88px]" : "pb-6"}`}>\n            {section && <p role="status">Coming soon – early preview</p>}\n
  */
@@ -158,7 +158,7 @@ describe("the Explore header is steady (owner 2026-10-22/23)", () => {
     expect(code("src/components/shops/ShopsHomeView.tsx")).not.toMatch(/Opens soon|"Coming soon"/);
     for (const f of ["src/components/rentals/listings/RentBrowse.tsx"]) {
       // One word (owner's UI audit 11-09, F139): it said "Opens soon" while the menu, Create and Settings said "Coming soon".
-      expect({ f, comingSoon: /preview \? "Coming soon"/.test(code(f)), opensSoon: /Opens soon/.test(code(f)) }).toEqual({ f, comingSoon: true, opensSoon: false });
+      expect({ f, comingSoon: /preview \? "soon\.full"/.test(code(f)), opensSoon: /Opens soon/.test(code(f)) }).toEqual({ f, comingSoon: true, opensSoon: false });
     }
     // Owner 2026-10-30: Declutter reads as open to everyone who has it (useSectionTabs OPEN_FOR_THOSE_WHO_HAVE_IT),
     // so its Browse never says "Opens soon" (declutterTabs.test.tsx renders the real empty state).

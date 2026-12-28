@@ -7,7 +7,7 @@
  * @mutate src/components/ui/select.tsx |         "flex h-12 w-full min-w-0 appearance-none text-foreground", |         "flex h-10 w-full min-w-0 text-foreground",
  * @mutate src/components/ui/select.tsx |         FIELD_SURFACE_CLS,\n        "pr-9 | "rounded-md border px-3 pr-9
  * @mutate src/components/ui/nativeSelect.tsx |         "flex h-12 w-full min-w-0 appearance-none text-foreground", |         "flex h-10 w-full min-w-0 text-foreground",
- * @mutate src/components/rentals/RentPanel.tsx | <NativeSelect aria-label="How often" | <NativeSelect
+ * @mutate src/components/rentals/RentForms.tsx |         <LabeledBox label={t("hm.rent.howOften")} className="flex-1">\n          <NativeSelect value={frequency} |         <LabeledBox label={t("hm.rent.howOften")} className="flex-1"><b /></LabeledBox><div>\n          <NativeSelect value={frequency}
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
@@ -62,7 +62,8 @@ describe("Q2709 the shared native dropdown", () => {
           const attrs = new Set(n.attributes.properties.filter(ts.isJsxAttribute).map((a) => a.name.getText(sf)));
           let labelled = attrs.has("aria-label") || attrs.has("aria-labelledby") || (attrs.has("id") && /htmlFor=/.test(text));
           for (let p: ts.Node | undefined = n.parent; p && !labelled; p = p.parent) {
-            if (ts.isJsxElement(p) && ["label", "Field"].includes(p.openingElement.tagName.getText(sf))) labelled = true;
+            // LabeledBox (rentals/PropertyForm.tsx) wraps its box in a <label> with the name in it.
+            if (ts.isJsxElement(p) && ["label", "Field", "LabeledBox"].includes(p.openingElement.tagName.getText(sf))) labelled = true;
           }
           if (!labelled) unlabeled.push(where);
         }

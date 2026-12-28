@@ -8,14 +8,14 @@
  * identifiers are not copy. Lower-case "rental" as an adjective ("Rental
  * repair", "Party rentals" in Shops) is not the section name and is allowed.
  *
- * @mutate src/components/rentals/RentalsHomeView.tsx |       <SectionScreen section="homes" title="Homes" subtitle={subtitle} tabs={tabs} globalSearch={false} {...phone}>\n        <HomesBrowse /> |       <SectionScreen section="homes" title="Rentals" subtitle={subtitle} tabs={tabs} globalSearch={false} {...phone}>\n        <HomesBrowse />
+ * @mutate src/components/rentals/RentalsHomeView.tsx |       <SectionScreen section="homes" title={t("nav.homes")} subtitle= |       <SectionScreen section="homes" title="Rentals" subtitle=
  * @mutate supabase/migrations/20261106223223_rentals_admin_alert_failure_logged.sql | for a property. Check it in Admin -> Settings -> Homes: ownership proof | for a property. Check it in Admin -> Settings -> Rentals: ownership proof
  *
  * Server-written words (notifications, alerts) are copy too: the NEWEST
  * definition of every public.rentals_* function (any dollar-quote tag,
  * comments blanked) must carry no SQL string literal with the section word.
  * @mutate src/lib/rentals/errorCopy.ts |   feature_disabled: "Homes isn't open for your account yet.", |   feature_disabled: "Rentals isn't open for your account yet.",
- * @mutate src/pages/rentals/RentalsPage.tsx | label="Loading Homes" | label="Loading your rentals"
+ * @mutate src/lib/i18n/enHomes.ts | "hm.load.homes": "Loading Homes" | "hm.load.homes": "Loading your rentals"
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync, statSync } from "node:fs";

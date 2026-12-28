@@ -1,3 +1,5 @@
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enHomes";
 import { useParams } from "react-router-dom";
 import { RentalsGate } from "@/components/rentals/rentalsUi";
 import { RentalsGateFrame } from "@/components/rentals/RentalsSkeletons";
@@ -7,7 +9,7 @@ import ListingView, { ListingUnavailable, isListingId } from "@/components/renta
 export default function ListingPage() {
   const { id } = useParams();
   return (
-    <RentalsGate title="Home for rent" skeleton={isListingId(id) ? <RentalsGateFrame title="Home for rent" backTo="/rentals" label="Loading the listing" /> : <ListingUnavailable />}>
+    <RentalsGate title={t("hm.lv.home")} skeleton={isListingId(id) ? <RentalsGateFrame title={t("hm.lv.home")} backTo="/rentals" label={t("hm.lv.loading")} /> : <ListingUnavailable />}>
       <ListingView />
     </RentalsGate>
   );

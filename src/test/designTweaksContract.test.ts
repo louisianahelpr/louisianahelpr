@@ -138,7 +138,7 @@ describe("design tweaks (owner 2026-10-18)", () => {
       // Declutter's add action is its own pill (no section "+" in the header since owner 2026-10-28).
       ["src/components/declutter/DeclutterMyListingsView.tsx", /<SectionActionPill className="mt-3" onClick=\{\(\) => navigate\(sectionByKey\("declutter"\)\.add\.path\)\}>/],
       ["src/components/shops/ShopDashboardView.tsx", /<SectionActionPill[\s\S]{0,200}shb\.openShop/],
-      ["src/components/rentals/RentalsHomeView.tsx", /<SectionActionPill[\s\S]{0,120}?Add a property/],
+      ["src/components/rentals/RentalsHomeView.tsx", /<SectionActionPill[\s\S]{0,120}?\{t\("homes\.empty\.addProperty"\)\}/],
       // Jobs' add action is the desktop rail's "+ Create" (owner 2026-10-28: "do we need the post a job since the
       // create is to post"); on a phone the floating create pill, asserted above.
       ["src/components/DesktopSidebarNav.tsx", /data-testid="sidebar-create"/],

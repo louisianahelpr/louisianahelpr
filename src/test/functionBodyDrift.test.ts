@@ -240,7 +240,9 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // (2026-12-28: 37.) SET-08 (20261228053333) makes the push, the texts and the email ask the same switch: its
     // in-place rewrite of fan_out_push_on_notification is the new one (the other two were on the list already).
     // (2026-12-28: 39.) 20261228144647 makes both saved-search functions match the masked place, in place.
-    expect(rewritten.length).toBe(39);
+    // (2026-12-28: 40.) HOM-03 (20261228140254) lets a rental emergency pass the push switch and the text rules, in place:
+    // the text functions join the list (fan_out_push_on_notification was on it).
+    expect(rewritten.length).toBe(40);
     const copy = rewritten.filter(([, d]) => d.rewrites.some((r) => r.startsWith("20260925143327"))).map(([n]) => n);
     expect(copy.sort()).toEqual([]);
   });

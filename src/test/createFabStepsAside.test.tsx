@@ -17,8 +17,7 @@
  * @mutate src/components/sections/createFabHidden.tsx |     if (!active) return; |     void active;
  * @mutate src/components/job-card/ActivityEmptyState.tsx | <>{isPosted && <HideSectionCreateFab />}{ctaButton} | <>{ctaButton}
  * @mutate src/components/NeedsYouBridge.tsx | t.section === "jobs" && t.id.startsWith("p-") | t.section === "jobs"
- * @mutate src/components/rentals/homesTabs.ts | r.landlord_id === uid && r.status === "submitted" | r.landlord_id === uid
- * @mutate src/components/rentals/homesTabs.ts | count: t.value === "own" ? ownNeeds : undefined | count: undefined
+ * @mutate src/components/rentals/homesTabs.ts | count: needs?.[x.value] | count: undefined
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -35,7 +34,6 @@ import { SectionCreateFab } from "@/components/sections/SectionCreateFab";
 import { HideSectionCreateFab, useSectionCreateFabHidden } from "@/components/sections/createFabHidden";
 import { myHomes } from "@/components/rentals/homesTabs";
 import { mineToDoCount } from "@/components/sections/sectionMine";
-import type { MaintenanceRequest } from "@/lib/rentals/api";
 
 afterEach(cleanup);
 const code = (f: string) => blankComments(readFileSync(join(process.cwd(), f), "utf8"));
@@ -72,7 +70,7 @@ describe("1. the floating create pill steps aside while an empty state shows its
       ["src/components/declutter/DeclutterBrowseWanted.tsx", /<HideSectionCreateFab active=\{!guest\} \/>\s*<EmptyStateActions/],
       ["src/components/declutter/DeclutterMyListingsView.tsx", /action=\{<><HideSectionCreateFab \/><SectionActionPill[^\n]*sectionByKey\("declutter"\)\.add\.path/],
       ["src/components/shops/ShopDashboardView.tsx", /<HideSectionCreateFab \/>\}?\s*<SectionActionPill[^\n]*>\{tr\("shb\.openShop"\)\}<\/SectionActionPill>/],
-      ["src/components/rentals/RentalsHomeView.tsx", /<HideSectionCreateFab \/>\s*<Button[^>]*onClick=\{\(\) => setAdding\(true\)\}>\s*Add a property/],
+      ["src/components/rentals/RentalsHomeView.tsx", /<HideSectionCreateFab \/>\s*<Button[^>]*onClick=\{\(\) => setAdding\(true\)\}>\s*\{t\("homes\.empty\.addProperty"\)\}/],
     ];
     expect(sites.length).toBeGreaterThan(5);
     for (const [f, rx] of sites) expect({ f, mounts: rx.test(code(f)) }).toEqual({ f, mounts: true });
@@ -100,13 +98,13 @@ describe("2. My Jobs, My Shops and My Homes count their to-dos, as My Declutter 
     expect(shops).toContain("mine={desktop ? undefined : myShops(shopToDo)}");
   });
 
-  it("Homes: Owning counts the requests waiting for me as the landlord, and the photo's dot follows", () => {
-    const r = (id: string, landlord: string, status: string) => ({ id, landlord_id: landlord, tenant_id: "t", status }) as unknown as MaintenanceRequest;
-    const menu = myHomes([r("1", "me", "submitted"), r("2", "me", "submitted"), r("3", "me", "approved"), r("4", "x", "submitted")], "me");
+  it("Homes: Renting and Owning each count what waits for me there (HOM-25), and the photo's dot follows", () => {
+    // What waits is homesNeeds.tsx's list (src/test/homesAudit1227/owning.test.tsx).
+    const menu = myHomes({ rent: 1, own: 2 });
     expect(menu.title).toBe("My Homes");
-    expect(menu.items.map((i) => [i.key, i.count])).toEqual([["rent", undefined], ["own", 2]]);
-    expect(mineToDoCount(menu)).toBe(2);
-    expect(mineToDoCount(myHomes(undefined, "me"))).toBe(0);
-    expect(code("src/components/rentals/RentalsHomeView.tsx")).toContain("mine: myHomes(data.data?.requests, uid),");
+    expect(menu.items.map((i) => [i.key, i.count])).toEqual([["rent", 1], ["own", 2]]);
+    expect(mineToDoCount(menu)).toBe(3);
+    expect(mineToDoCount(myHomes(undefined))).toBe(0);
+    expect(code("src/components/rentals/RentalsHomeView.tsx")).toContain("mine: myHomes(needs && { rent: needs.tenant.length, own: needs.landlord.length }),");
   });
 });

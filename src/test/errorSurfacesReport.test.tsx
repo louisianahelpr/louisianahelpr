@@ -357,11 +357,8 @@ const EXCUSED_INLINE: Record<string, string> = {
   "components/profile/ProfileSectionError.tsx": "a one-line row inside a Profile sub-section; the profile itself loaded",
   "components/profile/profileEditForm/PhotoNameSection.tsx": "a field hint under the avatar picker",
   "pages/home/QuickApplyHandler.tsx": "a toast (failWith), not a rendered screen",
-  "components/rentals/RentPanel.tsx": "one line inside a home's card where its rent record goes (the Homes screen and the card loaded)",
-  "components/rentals/DepositPanel.tsx": "one line inside a home's card where its deposit record goes (the Homes screen and the card loaded)",
   "components/admin/settings/SmsStatusCard.tsx": "one admin-only <p role=alert> inside the Text alerts card on Admin Settings (the settings page loaded); the failed admin_sms_status read is reported by the QueryCache hook",
   "components/useInAppPhotoViewer.tsx": "the PHOTO_SIGN_FAILED string useSinglePhotoViewer hands to its caller's onFail; every caller shows it as a toast (photo-viewer, owner 11-15); not a screen",
-  "components/rentals/LeasePanel.tsx":"one line inside a home's card where its lease goes (the Homes screen and the card loaded)",
 };
 
 const tsxFiles = walk(SRC).filter((f) => f.endsWith(".tsx"));

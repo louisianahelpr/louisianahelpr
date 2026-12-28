@@ -6,7 +6,7 @@
  * @mutate src/components/sections/SectionGateFrame.tsx | globalSearch={false} showAdd={false} | globalSearch={false}
  * @mutate src/components/sections/SectionGateFrame.tsx | const tabsBone = desktop \|\| section === "homes" \|\| section === "shops"; | const tabsBone = desktop \|\| section === "shops";
  * @mutate src/components/rentals/rentalsUi.tsx |     <AppPage title={invite ? t("homes.gate.inviteTitle") : title} backTo={backTo}> |     <AppPage title={title} backTo={backTo}>
- * @mutate src/components/rentals/RentalsHomeView.tsx |   const tabs = <SectionTabs label="Homes" tabs={HOMES_TABS} value={tab} onChange={setTab} />; |   const tabs = desktop ? <SectionTabs label="Homes" tabs={HOMES_TABS} value={tab} onChange={setTab} /> : undefined;
+ * @mutate src/components/rentals/RentalsHomeView.tsx |   const tabs = <SectionTabs label={t("nav.homes")} tabs={homesTabs()} value={tab} onChange={setTab} />; |   const tabs = desktop ? <SectionTabs label={t("nav.homes")} tabs={homesTabs()} value={tab} onChange={setTab} /> : undefined;
  * @mutate src/components/sections/MySectionSheet.tsx |               <span className="block text-ds-16 font-semibold text-foreground">{tr("nav.you")}</span> |               <span className="block text-ds-16 font-semibold text-foreground">Your profile</span>
  * @mutate src/components/ui/pairLabel.ts |   [/^Mark done and release$/, "Release"], |
  * @mutate src/components/ui/pairLabel.ts |   [/^Marcar como hecho y pagar$/, "Liberar"], |

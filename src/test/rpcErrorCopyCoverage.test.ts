@@ -460,6 +460,14 @@ const UNREACHABLE: Allowlist = {
     feature_disabled: { reason: RENTALS_READ },
     not_authenticated: { reason: ANON_REVOKED, anonRevoked: true },
   },
+  rentals_my_people: {
+    feature_disabled: { reason: RENTALS_READ },
+    not_authenticated: { reason: ANON_REVOKED, anonRevoked: true },
+  },
+  rentals_invite: {
+    feature_disabled: { reason: RENTALS_READ },
+    not_authenticated: { reason: ANON_REVOKED, anonRevoked: true },
+  },
   // Homes -> Rent listings (20261019043000): the browse list and the listing
   // page are reads; a failed read shows the load-error state, and the listing
   // page shows "This listing isn't available." for a listing the caller may not see.

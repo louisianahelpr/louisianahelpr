@@ -1,5 +1,7 @@
 import { typedCents } from "@/lib/moneyInput";
 import type { JobCategory } from "@/lib/jobCategories";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { getPublicSiteUrl } from "@/lib/authRedirects";
 import { RENTALS_ERROR_COPY } from "./errorCopy";
 
 export { RENTALS_ERROR_COPY };
@@ -29,14 +31,17 @@ export class RentalsCopyError extends Error {
 }
 
 /** Shown when a refusal has no mapped words: says what to do next (toastCopy.test.ts "no vague failure"). */
-const RENTALS_FALLBACK_COPY = "Couldn’t do that just now. Check your connection and try again.";
+export const RENTALS_FALLBACK_COPY = "Couldn’t do that just now. Check your connection and try again.";
 
 /** The server RAISEs the code as the error MESSAGE; show it in plain words. */
 export function rentalsErrorMessage(err: unknown): string {
-  if (err instanceof RentalsCopyError && err.words != null) return err.words;
-  const msg = err && typeof err === "object" && "message" in err ? String((err as { message: unknown }).message) : "";
-  const code = msg.trim();
-  return RENTALS_ERROR_COPY[code] ?? RENTALS_FALLBACK_COPY;
+  const raw = err instanceof RentalsCopyError ? err.cause : err;
+  const code = raw && typeof raw === "object" && "message" in raw ? String((raw as { message: unknown }).message).trim() : "";
+  const known = RENTALS_ERROR_COPY[code];
+  const own = err instanceof RentalsCopyError ? err.words : null;
+  // HOM-33: the Spanish is by the server's code. Words written at the call site (a photo type, say) stay as they are.
+  if (own != null && own !== known) return own;
+  return known ? wordInLang(`hm.err.${code}`, known) : wordInLang("hm.err.fallback", RENTALS_FALLBACK_COPY);
 }
 
 /**
@@ -67,6 +72,12 @@ export function maintenanceCategory(value: string) {
   return MAINTENANCE_CATEGORIES.find((c) => c.value === value) ?? MAINTENANCE_CATEGORIES[MAINTENANCE_CATEGORIES.length - 1];
 }
 
+/** The category in the reader's language (the table above stays the English: Post a Job drafts from it). */
+export const categoryLabel = (value: string): string => {
+  const c = maintenanceCategory(value);
+  return wordInLang(`hm.cat.${c.value}`, c.label);
+};
+
 export type Urgency = "emergency" | "soon" | "whenever";
 
 export const URGENCY_LABEL: Record<Urgency, string> = {
@@ -74,6 +85,7 @@ export const URGENCY_LABEL: Record<Urgency, string> = {
   soon: "Soon (in the next few days)",
   whenever: "Whenever (not urgent)",
 };
+export const urgencyLabel = (u: string): string => (u in URGENCY_LABEL ? wordInLang(`hm.urg.${u}`, URGENCY_LABEL[u as Urgency]) : u);
 
 /**
  * Q40 (owner): an emergency first tells the tenant to call 911 or their
@@ -86,6 +98,8 @@ export const EMERGENCY_STEPS: readonly string[] = [
   "Flooding or a burst pipe: shut off the main water valve if you can do it safely.",
   "Sewage backing up: stop using water and call your landlord's emergency number if you have one.",
 ];
+/** The same steps in the reader's language. */
+export const emergencySteps = (): string[] => EMERGENCY_STEPS.map((s, i) => wordInLang(`hm.em.s${i + 1}`, s));
 
 export type DeclineReason = "handle_myself" | "not_my_responsibility" | "already_scheduled" | "other";
 
@@ -97,12 +111,42 @@ export const DECLINE_REASON_LABEL: Record<DeclineReason, string> = {
   other: "Other (explain)",
 };
 
-export const REQUEST_STATUS_LABEL: Record<string, string> = {
-  submitted: "Waiting for the landlord",
-  approved: "Approved",
-  declined: "Declined",
-  withdrawn: "Withdrawn",
+export const declineReasonLabel = (k: string): string =>
+  k in DECLINE_REASON_LABEL ? wordInLang(`hm.no.${k}`, DECLINE_REASON_LABEL[k as DeclineReason]) : k;
+
+export type HomeSide = "landlord" | "tenant";
+/** HOM-45: a repair's state in words for the person reading it, never for an outsider. */
+export const REQUEST_STATUS_LABEL: Record<HomeSide, Record<string, string>> = {
+  landlord: {
+    submitted: "Waiting for you",
+    approved: "Approved",
+    landlord_handling: "You're taking care of it",
+    declined: "You said no",
+    withdrawn: "Your tenant took it back",
+    done: "Done",
+  },
+  tenant: {
+    submitted: "Waiting for your landlord",
+    approved: "Approved",
+    landlord_handling: "Your landlord is taking care of it",
+    declined: "Turned down",
+    withdrawn: "You took it back",
+    done: "Done",
+  },
 };
+export const FIXED_LABEL: Record<HomeSide, { yes: string; no: string }> = {
+  landlord: { yes: "Your tenant says it's fixed", no: "Your tenant says it isn't fixed" },
+  tenant: { yes: "You said it's fixed", no: "You said it isn't fixed" },
+};
+/** The one line for a repair: the tenant's answer once there is one, else its state. */
+export function requestStatusLabel(r: { status: string; tenant_says_fixed: boolean | null }, side: HomeSide): string {
+  if (r.tenant_says_fixed != null && r.status !== "withdrawn" && r.status !== "declined") {
+    const a = r.tenant_says_fixed ? "yes" : "no";
+    return wordInLang(`hm.fixed.${side}.${a}`, FIXED_LABEL[side][a]);
+  }
+  const en = REQUEST_STATUS_LABEL[side][r.status];
+  return en ? wordInLang(`hm.st.${side}.${r.status}`, en) : r.status;
+}
 
 export const OWNERSHIP_STATUS_LABEL: Record<string, string> = {
   needs_proof: "Add ownership proof",
@@ -111,10 +155,17 @@ export const OWNERSHIP_STATUS_LABEL: Record<string, string> = {
   approved: "Approved by Louisiana Helpr",
   rejected: "Proof not accepted",
 };
+export const ownershipStatusLabel = (s: string): string => (s in OWNERSHIP_STATUS_LABEL ? wordInLang(`hm.own.${s}`, OWNERSHIP_STATUS_LABEL[s]) : s);
 
-/** The link a landlord shares with a tenant. Pure. */
-export function inviteUrl(origin: string, token: string): string {
-  return `${origin.replace(/\/+$/, "")}/rentals/invite/${token}`;
+/** "Oak Street duplex, B". A house's one unit called Main adds nothing. */
+export const homeName = (label: string, unit: string | null | undefined): string => (unit && unit !== "Main" ? `${label}, ${unit}` : label);
+
+/**
+ * The link a landlord shares with a tenant. Always the public site's address, never this page's own: inside the iPhone
+ * app that is capacitor://localhost, which opens nothing on the tenant's phone (HOM-01).
+ */
+export function inviteUrl(token: string): string {
+  return `${getPublicSiteUrl()}/rentals/invite/${token}`;
 }
 
 /** Dollars typed by a landlord -> cents, or null when blank/invalid. Pure. */

@@ -6,7 +6,7 @@
  * DEC-473: chat alerts name who wrote and which item (migration 20261211190000; PGlite proof
  * src/test/pglite/q499TalkAlertsNameItem.pglite.mjs).
  *
- * @mutate src/components/mobileNav/useNavUnreadCount.ts | store.count = store.messages + shop + orders; | store.count = store.messages + shop;
+ * @mutate src/components/mobileNav/useNavUnreadCount.ts | store.count = store.messages + shop + orders + homes; | store.count = store.messages + shop + homes;
  * @mutate src/components/mobileNav/useOrderTalksInBadge.ts | return unreadOrderTalks(await m.fetchMyOrderTalks()).length; | return (await m.fetchMyOrderTalks()).length;
  * @mutate src/components/MobileNav.tsx | useOrderTalksInBadge(user); | void user;
  * @mutate src/components/declutter/useMarkTalkRead.ts | if (kind === "order") window.dispatchEvent | if (false) window.dispatchEvent
@@ -78,7 +78,7 @@ describe("Q4-99 DEC-464: unread Declutter order chats join the Messages badge", 
 
   it("DEC-464 the store adds the order chats to what the badge shows, and both navs and the chat-read hook feed it", () => {
     const store = blankComments(readFileSync("src/components/mobileNav/useNavUnreadCount.ts", "utf8"));
-    expect(store).toContain("store.count = store.messages + shop + orders;");
+    expect(store).toContain("store.count = store.messages + shop + orders + homes;");
     for (const f of ["src/components/MobileNav.tsx", "src/components/DesktopSidebarNav.tsx"]) {
       expect(blankComments(readFileSync(f, "utf8"))).toContain("useOrderTalksInBadge(user);");
     }

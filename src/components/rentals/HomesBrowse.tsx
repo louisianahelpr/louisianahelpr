@@ -1,5 +1,7 @@
 import { useSearchParams } from "react-router-dom";
 import { ShieldCheck } from "lucide-react";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enHomes";
 import { HomesListings, type HomesKind } from "./listings/RentBrowse";
 import { SavedHomes } from "./listings/SavedHomes";
 
@@ -35,7 +37,7 @@ function BuyIntro() {
   return (
     <p className="flex items-start gap-2 px-1 text-ds-13 text-muted-foreground">
       <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-      <span>Homes listed by their verified owners. No commission. A title company or attorney handles the closing.</span>
+      <span>{t("hm.br.buyIntro")}</span>
     </p>
   );
 }

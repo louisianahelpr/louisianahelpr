@@ -1,75 +1,14 @@
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { saveSaleListing, type RentalListing, type SaleListingFields } from "@/lib/rentals/listings";
-import { ACCESSIBILITY_LABEL, PARKING_LABEL, SALE_HOW_IT_WORKS } from "@/lib/rentals/listingCopy";
-import { dollarsToCents, rentalsErrorMessage } from "@/lib/rentals/copy";
-import { RentalsCard } from "../rentalsUi";
-import { Checks, Field, Photos, StatusActions } from "./editorParts";
 import { NativeSelect } from "@/components/ui/select";
-
-interface SaleDraft {
-  headline: string;
-  description: string;
-  price: string;
-  beds: string;
-  baths: string;
-  sq_ft: string;
-  lot_sq_ft: string;
-  year_built: string;
-  parking: SaleListingFields["parking"];
-  accessibility: string[];
-}
-
-const EMPTY: SaleDraft = {
-  headline: "",
-  description: "",
-  price: "",
-  beds: "3",
-  baths: "2",
-  sq_ft: "",
-  lot_sq_ft: "",
-  year_built: "",
-  parking: "driveway",
-  accessibility: [],
-};
-
-function fromRow(l: RentalListing): SaleDraft {
-  const s = (n: number | null) => (n == null ? "" : String(n));
-  return {
-    headline: l.headline,
-    description: l.description,
-    price: l.sale_price_cents == null ? "" : String(Number(l.sale_price_cents) / 100),
-    beds: String(Number(l.beds)),
-    baths: String(Number(l.baths)),
-    sq_ft: s(l.sq_ft),
-    lot_sq_ft: s(l.lot_sq_ft),
-    year_built: s(l.year_built),
-    parking: l.parking as SaleDraft["parking"],
-    accessibility: l.accessibility,
-  };
-}
-
-/** The typed form -> the RPC's fields. Blank optional numbers are null; the server checks every range. */
-function toFields(d: SaleDraft): SaleListingFields {
-  const int = (v: string) => (v.trim() === "" ? null : Number(v.replace(/,/g, "")));
-  return {
-    headline: d.headline.trim(),
-    description: d.description.trim(),
-    sale_price_cents: dollarsToCents(d.price) ?? 0,
-    beds: Number(d.beds),
-    baths: Number(d.baths),
-    sq_ft: int(d.sq_ft),
-    lot_sq_ft: int(d.lot_sq_ft),
-    year_built: int(d.year_built),
-    parking: d.parking,
-    accessibility: d.accessibility,
-  };
-}
+import { Textarea } from "@/components/ui/textarea";
+import { saveSaleListing, type RentalListing } from "@/lib/rentals/listings";
+import { listingWords, saleHowItWorks } from "@/lib/rentals/listingCopy";
+import { EMPTY_SALE, saleDraftErrors, saleDraftOf, saleFields, type SaleDraft } from "@/lib/rentals/listingDraft";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enHomes";
+import { LabeledBox } from "../PropertyForm";
+import { RentalsCard } from "../rentalsUi";
+import { Checks, ListingForm, Photos, StatusActions, useListingSave } from "./editorParts";
 
 /**
  * Homes -> Buy: the owner's for-sale listing (20261019061241). One price, no
@@ -78,89 +17,71 @@ function toFields(d: SaleDraft): SaleListingFields {
  * photos, then shows.
  */
 export function SaleEditorForm({ listing, propertyId, uid }: { listing: RentalListing | null; propertyId: string | null; uid: string }) {
-  const [d, setD] = useState<SaleDraft>(listing ? fromRow(listing) : EMPTY);
-  const qc = useQueryClient();
-  const navigate = useNavigate();
-  const set = <K extends keyof SaleDraft>(k: K, v: SaleDraft[K]) => setD((x) => ({ ...x, [k]: v }));
-  const save = useMutation({
-    mutationFn: () => saveSaleListing(listing?.id ?? null, listing ? null : propertyId, toFields(d)),
-    onSuccess: (id) => {
-      qc.invalidateQueries({ queryKey: ["rentals-my-listing", id] });
-      qc.invalidateQueries({ queryKey: ["rentals-home"] });
-      toast.success("Saved.");
-      if (!listing) navigate(`/rentals/listings/${id}/edit`, { replace: true });
-    },
-    onError: (e) => toast.error(rentalsErrorMessage(e)),
+  const { d, set, error, dirty, saving, saveNow } = useListingSave<SaleDraft>({
+    listing,
+    start: listing ? saleDraftOf(listing) : EMPTY_SALE,
+    errorsOf: saleDraftErrors,
+    send: (x) => saveSaleListing(listing?.id ?? null, listing ? null : propertyId, saleFields(x)),
   });
   const flags = listing?.wording_flags ?? [];
   return (
     <div className="max-w-2xl space-y-6">
-      <p className="px-1 text-ds-14 text-muted-foreground">{SALE_HOW_IT_WORKS}</p>
+      <p className="px-1 text-ds-14 text-muted-foreground">{saleHowItWorks()}</p>
       {flags.length > 0 && (
         <p role="alert" className="rounded-2xl border border-destructive p-4 text-ds-14">
-          Rewrite these words before the listing can show: {flags.join(", ")}. Give one price and describe the home, not who may live there.
+          {t("hm.le.saleFlags", { words: flags.join(", ") })}
         </p>
       )}
-      <form
-        className="space-y-6"
-        onSubmit={(e) => {
-          e.preventDefault();
-          save.mutate();
-        }}
-      >
-        <RentalsCard title="The home">
-          <Field label="Headline">
-            <Input value={d.headline} maxLength={80} placeholder="e.g. Three bedroom brick home with a big yard" onChange={(e) => set("headline", e.target.value)} required />
-          </Field>
-          <Field label="Description">
-            <Textarea value={d.description} maxLength={4000} rows={5} placeholder="Rooms, updates, the roof, the yard, what stays with the home." onChange={(e) => set("description", e.target.value)} />
-          </Field>
+      <ListingForm isNew={!listing} saving={saving} saveNow={saveNow}>
+        <RentalsCard title={t("hm.le.theHome")}>
+          <LabeledBox label={t("hm.le.headline")} error={error("headline")}>
+            <Input value={d.headline} maxLength={80} placeholder={t("hm.le.saleHeadlineExample")} onChange={(e) => set("headline", e.target.value)} />
+          </LabeledBox>
+          <LabeledBox label={t("hm.le.description")}>
+            <Textarea value={d.description} maxLength={4000} rows={5} placeholder={t("hm.le.saleDescriptionExample")} onChange={(e) => set("description", e.target.value)} />
+          </LabeledBox>
           <div className="grid grid-cols-2 gap-2">
-            <Field label="Bedrooms">
+            <LabeledBox label={t("hm.le.beds")}>
               <NativeSelect value={d.beds} onChange={(e) => set("beds", e.target.value)}>
                 {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-                  <option key={n} value={String(n)}>{n === 0 ? "Studio" : n}</option>
+                  <option key={n} value={String(n)}>{n === 0 ? t("hm.le.studio") : n}</option>
                 ))}
               </NativeSelect>
-            </Field>
-            <Field label="Bathrooms">
+            </LabeledBox>
+            <LabeledBox label={t("hm.le.baths")}>
               <NativeSelect value={d.baths} onChange={(e) => set("baths", e.target.value)}>
                 {[1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map((n) => (
                   <option key={n} value={String(n)}>{n}</option>
                 ))}
               </NativeSelect>
-            </Field>
-            <Field label="Home sq ft (optional)">
+            </LabeledBox>
+            <LabeledBox label={t("hm.le.homeSqFt")} error={error("sq_ft")}>
               <Input inputMode="numeric" value={d.sq_ft} onChange={(e) => set("sq_ft", e.target.value)} />
-            </Field>
-            <Field label="Lot sq ft (optional)">
+            </LabeledBox>
+            <LabeledBox label={t("hm.le.lotSqFt")} error={error("lot_sq_ft")}>
               <Input inputMode="numeric" value={d.lot_sq_ft} onChange={(e) => set("lot_sq_ft", e.target.value)} />
-            </Field>
-            <Field label="Year built (optional)">
+            </LabeledBox>
+            <LabeledBox label={t("hm.le.yearBuilt")} error={error("year_built")}>
               <Input inputMode="numeric" maxLength={4} value={d.year_built} onChange={(e) => set("year_built", e.target.value)} />
-            </Field>
-            <Field label="Parking">
+            </LabeledBox>
+            <LabeledBox label={t("hm.le.parking")}>
               <NativeSelect value={d.parking} onChange={(e) => set("parking", e.target.value as SaleDraft["parking"])}>
-                {Object.entries(PARKING_LABEL).map(([k, v]) => (
+                {Object.entries(listingWords("parking")).map(([k, v]) => (
                   <option key={k} value={k}>{v}</option>
                 ))}
               </NativeSelect>
-            </Field>
+            </LabeledBox>
           </div>
-          <Checks legend="Accessibility features" options={ACCESSIBILITY_LABEL} value={d.accessibility} onChange={(v) => set("accessibility", v)} />
+          <Checks legend={t("hm.le.access")} options={listingWords("access")} value={d.accessibility} onChange={(v) => set("accessibility", v)} />
         </RentalsCard>
-        <RentalsCard title="Price">
-          <Field label="Price ($)">
-            <Input inputMode="decimal" value={d.price} placeholder="e.g. 245,000" onChange={(e) => set("price", e.target.value)} required />
-          </Field>
-          <p className="text-ds-13 text-muted-foreground">One price, shown as you set it. A title company or attorney handles the closing.</p>
+        <RentalsCard title={t("hm.le.priceTitle")}>
+          <LabeledBox label={t("hm.le.price")} error={error("price")} hint={t("hm.le.priceHint")}>
+            <Input inputMode="decimal" value={d.price} placeholder="245,000" onChange={(e) => set("price", e.target.value)} />
+          </LabeledBox>
         </RentalsCard>
-        <Button type="submit" disabled={save.isPending}>
-          {save.isPending ? "Saving…" : listing ? "Save changes" : "Save and add photos"}
-        </Button>
-      </form>
+      </ListingForm>
       {listing && <Photos listing={listing} uid={uid} />}
-      {listing && <StatusActions listing={listing} />}
+      {listing && <StatusActions listing={listing} dirty={dirty} saving={saving} saveNow={saveNow} />}
     </div>
   );
 }

@@ -22,6 +22,8 @@ export interface UnreadStore {
   setShop: (n: number) => void;
   /** DEC-464: set the unread Declutter order chats (the same chats Messages' Unread chip counts). */
   setOrderTalks?: (n: number) => void;
+  /** HOM-22: set the unread Homes chats (0 while the member has no Homes). */
+  setHomeTalks?: (n: number) => void;
   close: () => void;
 }
 

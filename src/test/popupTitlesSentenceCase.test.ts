@@ -314,7 +314,8 @@ describe("every pop-up title is sentence case", () => {
     // 317 (Shops audit, 12-28): +1 "Remove this photo?", the check before an item's photo is taken off (sed.removePhotoTitle).
     // 321 (messages audit, 2026-12-28): +4 "Send {name} your location?", "Send them your location?",
     // "Delete this message?" (one never sent) and "Block this person?" (the Declutter chats).
-    expect(all.length).toBe(321);
+    // 329 (Homes audit, 2026-12-28): +8 the Homes confirms and sheets that read their title from enHomes.ts.
+    expect(all.length).toBe(329);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

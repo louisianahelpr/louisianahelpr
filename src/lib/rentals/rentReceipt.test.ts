@@ -1,74 +1,58 @@
 /**
- * R5 receipts on the web: the receipt is handed over as a .txt download named as asked, the member is told it
- * downloaded, and a failure is told and reported instead of passing silently.
- * @mutate src/lib/rentals/rentReceipt.ts | document.body.removeChild(a); |
+ * R5 receipts (a PDF since 2026-12-28, HOM-42): the member gets one file named for the day and the payment, is told it
+ * downloaded, and a failure is told and reported instead of passing silently. What the receipt says:
+ * src/test/homesAudit1227/money.test.tsx.
+ * @mutate src/lib/rentals/rentReceipt.ts |     toast.error(t("hm.rec.failed")); |
+ * @mutate src/lib/rentals/rentReceipt.ts |     doc.text(lines, MARGIN, y, { lineHeightFactor: 1.3 }); |
  */
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const toasts: Array<[string, string]> = [];
-const reports: Array<{ err: unknown; opts: { tags?: Record<string, string> } }> = [];
-
-vi.mock("sonner", () => {
-  const toast = Object.assign((m: string) => { toasts.push(["plain", m]); }, {
-    error: (m: string) => { toasts.push(["error", m]); },
-  });
-  return { toast };
-});
-vi.mock("@/lib/errorLogger", () => ({
-  report: (err: unknown, opts: { tags?: Record<string, string> }) => { reports.push({ err, opts }); },
+vi.mock("sonner", () => ({
+  toast: Object.assign((m: string) => { toasts.push(["plain", m]); }, { error: (m: string) => { toasts.push(["error", m]); } }),
 }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: {} }));
+const reports = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/errorLogger", () => ({ report: reports }));
+const share = vi.hoisted(() => vi.fn(async (..._a: unknown[]) => "downloaded"));
+vi.mock("@/lib/nativeShare", () => ({ shareFileNative: share }));
+const drawn: string[] = [];
+vi.mock("@/lib/pdfDocument", () => {
+  const doc = { setFont: () => {}, setFontSize: () => {}, splitTextToSize: (s: string) => [s], text: (s: string | string[]) => { drawn.push([s].flat().join(" ")); } };
+  return {
+    CONTENT_W: 500, INK: 0, MARGIN: 40, MUTED: 0,
+    createLetterheadPdf: async () => ({ doc, ink: () => {}, rule: () => {}, y: 100 }),
+    finishPdf: (_d: unknown, fileName: string) => ({ fileName }),
+  };
+});
 
 import { saveRentReceipt } from "./rentReceipt";
+import type { RentLedger, RentPayment } from "./rent";
 
-const realCreate = URL.createObjectURL;
-const realRevoke = URL.revokeObjectURL;
-let blobs: Blob[] = [];
-let revoked: string[] = [];
-let clicked: Array<{ href: string; download: string; attached: boolean }> = [];
+const PAY: RentPayment = { id: "abcdef12-0000", amount_cents: 90000, paid_on: "2026-11-01", method: "zelle", reported_by: "tenant", status: "confirmed", decline_reason: null,
+  decided_at: "2026-11-02T18:00:00Z", corrections: [], correctable_until: null, disputes: [] };
+const LEDGER: RentLedger = { side: "tenant", tenancy_status: "active", lease_ends_on: null, open: true, open_until: null, plan: null, balance_cents: 0, tenant_name: "Terry T.", landlord_name: "Dana L.",
+  home: { label: "Oak", unit_label: "Main", street_address: "1 Oak St", city: "Lafayette", zip_code: "70501" }, charges: [], payments: [PAY] };
 
 beforeEach(() => {
   toasts.length = 0;
-  reports.length = 0;
-  blobs = [];
-  revoked = [];
-  clicked = [];
-  URL.createObjectURL = ((b: Blob) => { blobs.push(b); return "blob:receipt-1"; }) as typeof URL.createObjectURL;
-  URL.revokeObjectURL = ((u: string) => { revoked.push(u); }) as typeof URL.revokeObjectURL;
-  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (this: HTMLAnchorElement) {
-    clicked.push({ href: this.getAttribute("href") ?? "", download: this.download, attached: document.body.contains(this) });
-  });
-});
-afterEach(() => {
-  vi.restoreAllMocks();
-  vi.useRealTimers();
-  URL.createObjectURL = realCreate;
-  URL.revokeObjectURL = realRevoke;
+  drawn.length = 0;
+  vi.clearAllMocks();
 });
 
-describe("saveRentReceipt on the web", () => {
-  it("downloads the receipt text under the given file name and says so", async () => {
-    vi.useFakeTimers();
-    await saveRentReceipt("rent-receipt-2026-11.txt", "Rent received: $900.00");
-    expect(clicked).toEqual([{ href: "blob:receipt-1", download: "rent-receipt-2026-11.txt", attached: true }]);
-    expect(blobs).toHaveLength(1);
-    expect(blobs[0].type).toBe("text/plain;charset=utf-8");
-    expect(await blobs[0].text()).toBe("Rent received: $900.00");
-    // The link does not stay on the page, and the object URL is released a moment later.
-    expect(document.body.querySelector("a[download]")).toBeNull();
-    expect(revoked).toEqual([]);
-    vi.advanceTimersByTime(1000);
-    expect(revoked).toEqual(["blob:receipt-1"]);
-    expect(toasts).toEqual([["plain", "rent-receipt-2026-11.txt downloaded"]]);
-    expect(reports).toEqual([]);
+describe("saveRentReceipt", () => {
+  it("hands over one PDF with the receipt's lines on it, and says so", async () => {
+    await saveRentReceipt(LEDGER, PAY);
+    expect(share).toHaveBeenCalledTimes(1);
+    expect(share.mock.calls[0][0]).toMatchObject({ fileName: "rent-receipt-2026-11-01-abcdef12.pdf" });
+    for (const line of ["Terry T.", "Dana L.", "1 Oak St, Lafayette, LA 70501", "$900.00"]) expect(drawn).toContain(line);
+    expect(toasts).toEqual([["plain", "Receipt downloaded"]]);
+    expect(reports).not.toHaveBeenCalled();
   });
-  it("tells the member and reports it when the download cannot start", async () => {
-    const boom = new Error("blob storage is full");
-    URL.createObjectURL = (() => { throw boom; }) as typeof URL.createObjectURL;
-    await expect(saveRentReceipt("r.txt", "x")).resolves.toBeUndefined();
-    expect(clicked).toEqual([]);
-    expect(toasts).toEqual([["error", "Couldn’t download the receipt. Try again."]]);
-    expect(reports).toHaveLength(1);
-    expect(reports[0].err).toBe(boom);
-    expect(reports[0].opts.tags).toEqual({ source: "rentReceipt.download" });
+  it("tells the member and reports it when the file can't be made", async () => {
+    share.mockRejectedValueOnce(new Error("storage is full"));
+    await expect(saveRentReceipt(LEDGER, PAY)).resolves.toBeUndefined();
+    expect(toasts).toEqual([["error", "Couldn't make the receipt. Try again."]]);
+    expect(reports).toHaveBeenCalledTimes(1);
   });
 });

@@ -4,8 +4,8 @@
  * database is src/test/pglite/homesTalk.pglite.mjs (3x, Supabase's default anon execute grant emulated).
  *
  * @mutate supabase/migrations/20261106182837_homes_talk.sql |   IF v_owner = v_uid THEN\n    RAISE EXCEPTION 'own_listing' |   IF false THEN\n    RAISE EXCEPTION 'own_listing'
- * @mutate supabase/migrations/20261106182837_homes_talk.sql |   IF public.are_users_blocked(t.member_id, l.owner_id) THEN\n    RAISE EXCEPTION 'talk_blocked' |   IF false THEN\n    RAISE EXCEPTION 'talk_blocked'
- * @mutate supabase/migrations/20261106182837_homes_talk.sql | REVOKE ALL ON FUNCTION public.rentals_send_talk_message(uuid, text) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.rentals_send_talk_message(uuid, text) FROM PUBLIC;
+ * @mutate supabase/migrations/20261228141836_homes_every_home_has_a_chat.sql |   IF public.are_users_blocked(a.member_id, a.owner_id) THEN\n    RAISE EXCEPTION 'talk_blocked' |   IF false THEN\n    RAISE EXCEPTION 'talk_blocked'
+ * @mutate supabase/migrations/20261228141836_homes_every_home_has_a_chat.sql | REVOKE ALL ON FUNCTION public.rentals_send_talk_message(uuid, text) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.rentals_send_talk_message(uuid, text) FROM PUBLIC;
  * @mutate supabase/migrations/20261106182837_homes_talk.sql |   IF v_owner IS NULL OR NOT public.rentals_listing_visible(p_listing_id) THEN | IF v_owner IS NULL THEN
  * @mutate supabase/migrations/20261106182837_homes_talk.sql |   v_reason text := public.contact_leak_reason(NEW.body); |   v_reason text := NULL;
  */
@@ -43,8 +43,9 @@ describe("a member can message a home's owner (Homes A-H1)", () => {
     expect(flat("rentals_open_talk")).toContain("IF v_owner IS NULL OR NOT public.rentals_listing_visible(p_listing_id) THEN RAISE EXCEPTION 'listing_not_found'");
     expect(flat("rentals_open_talk")).toContain("IF v_owner = v_uid THEN RAISE EXCEPTION 'own_listing'");
     expect(flat("rentals_open_talk")).toContain("IF public.are_users_blocked(v_uid, v_owner) THEN RAISE EXCEPTION 'talk_blocked'");
-    expect(flat("rentals_send_talk_message")).toContain("IF NOT public.home_talk_listing_ok(l.id) THEN RAISE EXCEPTION 'talk_closed'");
-    expect(flat("rentals_send_talk_message")).toContain("IF public.are_users_blocked(t.member_id, l.owner_id) THEN RAISE EXCEPTION 'talk_blocked'");
+    expect(flat("rentals_send_talk_message")).toContain("IF a.is_open IS NOT TRUE THEN RAISE EXCEPTION 'talk_closed'");
+    expect(flat("home_talk_about")).toContain("WHEN t.listing_id IS NOT NULL THEN public.home_talk_listing_ok(t.listing_id)");
+    expect(flat("rentals_send_talk_message")).toContain("IF public.are_users_blocked(a.member_id, a.owner_id) THEN RAISE EXCEPTION 'talk_blocked'");
     expect(flat("reject_contact_leak_in_home_talk")).toContain("public.contact_leak_reason(NEW.body)");
     expect(flat("rentals_send_talk_message")).not.toMatch(/declutter_notify\([^;]*v_body/);
   });

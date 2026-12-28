@@ -8,23 +8,27 @@ import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetFooter, SheetHero, SheetPrimaryAction } from "@/components/ui/sheet";
-import { dayLabel } from "@/lib/rentals/rent";
+import { centralDay, dayLabel } from "@/lib/rentals/rent";
 import { report } from "@/lib/errorLogger";
 import { shareFileNative } from "@/lib/nativeShare";
 import type { LeaseSection } from "@/lib/rentals/leaseTemplate";
 import { fetchMyLeases, verifiedLeaseSections, type SignedLease } from "@/lib/rentals/lease";
 import { buildLeasePdf, leaseSignedAtLabel } from "@/lib/rentals/leasePdf";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enHomes";
 import { RENTALS_ITEM_CARD, RentalsCard } from "./rentalsUi";
 
 export const MY_LEASES_KEY = ["rent-my-leases"];
 
+/** The day in Louisiana (HOM-39): a lease signed at 7:30 PM on Dec 27 is Dec 27, though it is already the 28th in UTC. */
 export function dayOf(iso: string | null): string {
-  return iso ? dayLabel(iso.slice(0, 10)) : "";
+  return iso ? dayLabel(centralDay(iso)) : "";
 }
 
 export function LeaseText({ sections }: { sections: LeaseSection[] }) {
   return (
-    <div className="space-y-4 text-sm leading-relaxed" data-testid="lease-text">
+    // The lease is English in every language: the words both people sign.
+    <div className="space-y-4 text-sm leading-relaxed" lang="en" data-testid="lease-text">
       {sections.map((s) => (
         <section key={s.heading} className="space-y-1.5">
           <h3 className="font-semibold">{s.heading}</h3>
@@ -44,11 +48,11 @@ export async function downloadLease(l: SignedLease, homeLabel: string): Promise<
   const v = await verifiedLeaseSections(l);
   if (!v.ok) {
     if (v.reason === "unknown_version") {
-      toast.error("This lease needs the newest app. Update the app and try again.");
+      toast.error(t("hm.lease.newerAppRetry"));
       return;
     }
     report(new Error("lease fingerprint mismatch"), { severity: "error", tags: { source: "rentalsLease.pdfHash" }, context: { lease_id: l.id } });
-    toast.error("This lease’s record doesn’t match its words, so no PDF was made. Contact support.");
+    toast.error(t("hm.lease.noPdf"));
     return;
   }
   try {
@@ -61,23 +65,23 @@ export async function downloadLease(l: SignedLease, homeLabel: string): Promise<
       tenantSignedAt: l.tenant_signed_at,
       homeLabel,
     });
-    const outcome = await shareFileNative({ ...file, title: "Lease", dialogTitle: "Save the lease", source: "rentalsLease", suppressDownloadConfirmation: true });
-    if (outcome === "downloaded") toast("Lease downloaded", { description: file.fileName });
+    const outcome = await shareFileNative({ ...file, title: t("hm.lease.lease"), dialogTitle: t("hm.lease.saveLease"), source: "rentalsLease", suppressDownloadConfirmation: true });
+    if (outcome === "downloaded") toast(t("hm.lease.downloaded"), { description: file.fileName });
   } catch (err) {
     report(err, { severity: "error", tags: { source: "rentalsLease.pdf" } });
-    toast.error("Couldn’t make the PDF. Try again.");
+    toast.error(t("hm.lease.pdfFailed"));
   }
 }
 
 export function SignedRow({ l, homeLabel, onRead, label }: { l: SignedLease; homeLabel: string; onRead: () => void; label?: string }) {
   return (
     <div className="flex items-center justify-between gap-2 text-xs" data-testid="lease-signed">
-      <span className="min-w-0 text-muted-foreground">{label ?? `Signed by both on ${dayOf(l.tenant_signed_at)}`}</span>
+      <span className="min-w-0 text-muted-foreground">{label ?? t("hm.lease.signedByBoth", { when: dayOf(l.tenant_signed_at) })}</span>
       <span className="flex shrink-0 gap-1">
-        <Button type="button" size="sm" variant="outline" className="rounded-full" onClick={onRead}>
-          Read
+        <Button type="button" size="sm" variant="outline" onClick={onRead}>
+          {t("hm.lease.read")}
         </Button>
-        <Button type="button" size="sm" variant="outline" className="rounded-full" onClick={() => void downloadLease(l, homeLabel)}>
+        <Button type="button" size="sm" variant="outline" onClick={() => void downloadLease(l, homeLabel)}>
           PDF
         </Button>
       </span>
@@ -95,15 +99,13 @@ export function ReadSigned({ l, homeLabel }: { l: SignedLease; homeLabel: string
   return (
     <div className="space-y-3">
       <p className="text-xs text-muted-foreground">
-        Signed by {l.landlord_signed_name} ({leaseSignedAtLabel(l.landlord_signed_at)}) and {l.tenant_signed_name} ({leaseSignedAtLabel(l.tenant_signed_at)}).
+        {t("hm.lease.signedBy", { landlord: l.landlord_signed_name, at1: leaseSignedAtLabel(l.landlord_signed_at), tenant: l.tenant_signed_name, at2: leaseSignedAtLabel(l.tenant_signed_at) })}
       </p>
-      {v.isPending && <div className="h-40 animate-pulse rounded-lg bg-muted" role="status" aria-label="Loading the lease" />}
-      {v.isError && <p className="text-sm">Couldn't open the lease. Close and try again.</p>}
+      {v.isPending && <div className="h-40 animate-pulse rounded-lg bg-muted" role="status" aria-label={t("hm.lease.loading")} />}
+      {v.isError && <p className="text-sm">{t("hm.lease.openFailed")}</p>}
       {v.data && !v.data.ok && (
         <p role="alert" className="rounded-lg bg-muted p-2 text-xs" data-testid="lease-verify-warning">
-          {v.data.reason === "unknown_version"
-            ? "This lease needs the newest app. Update the app to read it."
-            : "This lease's record doesn't match its words. Contact support before relying on it."}
+          {v.data.reason === "unknown_version" ? t("hm.lease.newerApp") : t("hm.lease.wordsDiffer")}
         </p>
       )}
       {v.data?.ok && (
@@ -113,7 +115,7 @@ export function ReadSigned({ l, homeLabel }: { l: SignedLease; homeLabel: string
           </div>
           <SheetFooter>
             <SheetPrimaryAction type="button" onClick={() => void downloadLease(l, homeLabel)}>
-              Download PDF
+              {t("hm.lease.downloadPdf")}
             </SheetPrimaryAction>
           </SheetFooter>
         </>
@@ -132,21 +134,21 @@ export function SignedLeases({ shownTenancyIds, side }: { shownTenancyIds: Reado
   const rows = (q.data ?? []).filter((l) => l.side === side && (!l.tenancy_id || !shownTenancyIds.has(l.tenancy_id)));
   if (rows.length === 0) return null;
   return (
-    <RentalsCard title="Past leases" bare>
+    <RentalsCard title={t("hm.lease.past")} bare>
       <div className={`${RENTALS_ITEM_CARD} space-y-2`}>
       {rows.map((l) => (
         <SignedRow
           key={l.id}
           l={l}
           homeLabel={l.home_label ?? "home"}
-          label={`${l.home_label ?? "A home"}: signed ${dayOf(l.tenant_signed_at)}`}
+          label={t("hm.lease.pastRow", { home: l.home_label ?? t("hm.aHome"), when: dayOf(l.tenant_signed_at) })}
           onRead={() => setReading(l)}
         />
       ))}
       </div>
       <Sheet open={reading !== null} onOpenChange={(o) => !o && setReading(null)}>
         <SheetContent side="bottom" className="max-h-[92dvh] overflow-y-auto">
-          <SheetHero title="Signed lease" />
+          <SheetHero title={t("hm.lease.signedLease")} />
           {reading && <ReadSigned l={reading} homeLabel={reading.home_label ?? "home"} />}
         </SheetContent>
       </Sheet>

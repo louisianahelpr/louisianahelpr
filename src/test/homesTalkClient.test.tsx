@@ -5,10 +5,10 @@
  * the admin queue shows its kept copy, never a person; a for-sale thread and page carry the wire-fraud line (D-M1).
  * Server behaviour is src/test/pglite/homesTalk.pglite.mjs and homesTalkReportExport.pglite.mjs.
  *
- * @mutate src/components/rentals/listings/HomeTalk.tsx | {t.listing_kind === "sale" && ( | {false && (
+ * @mutate src/components/rentals/listings/HomeTalk.tsx | {v.listing_kind === "sale" && ( | {false && (
  * @mutate src/components/rentals/listings/HomeTalk.tsx |                     {!m.mine && ( |                     {true && (
  * @mutate src/components/rentals/listings/ListingView.tsx | {!l.is_mine && <HomeMessageButton listingId={l.id} />} | <HomeMessageButton listingId={l.id} />
- * @mutate src/pages/messages/useMessageSections.tsx | if (section === "homes" && live.homes) empty.Lead = HomeTalkLead; | if (false) empty.Lead = HomeTalkLead;
+ * @mutate src/pages/messages/useMessageSections.tsx | if (section === "homes" && homesOn) empty.Lead = HomeTalkLead; | if (false) empty.Lead = HomeTalkLead;
  * @mutate src/lib/rentals/talk.ts |   if (LEAK_SENTENCE.test(msg)) return msg; |   if (false) return msg;
  * @mutate src/components/admin/adminReports/ReportedCopy.tsx | const removable = (report.reported_type.startsWith("declutter_") && !isListing) \|\| isShopReview; | const removable = report.reported_type !== "message";
  * @mutate src/components/admin/adminReports/fetchReports.ts | && r.reported_type !== HOME_TALK_MESSAGE_REPORT && !isJobWordsReport(r.reported_type); | ;
@@ -16,7 +16,7 @@
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
@@ -94,7 +94,7 @@ describe("Homes messages, client (Q2209)", () => {
     expect(screen.getByText("About: Two-bed shotgun near the park")).toBeTruthy();
   });
 
-  it("Messages' Homes list mounts the chat sheet for a tapped row (?talk=) (vacuity: HomeTalk rendered through its parent)", async () => {
+  it("Messages' Homes list: a tapped row opens the chat over the page (?home_talk=; ?talk= is a Shops chat there)", async () => {
     talkMocks.fetchMyHomeTalks.mockResolvedValue([
       { talk_id: TALK, listing_id: "l1", listing_headline: "Two-bed shotgun near the park", side: "member", other_label: "Ruth",
         last_at: "2026-11-06T20:05:00Z", last_mine: false, unread: true },
@@ -103,13 +103,14 @@ describe("Homes messages, client (Q2209)", () => {
     const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     render(
       <QueryClientProvider client={qc}>
-        <MemoryRouter initialEntries={[`/messages?talk=${TALK}`]}>
+        <MemoryRouter initialEntries={["/messages"]}>
           <HomeTalkRows empty={null} />
+          <HomeTalkFromLink param="home_talk" />
         </MemoryRouter>
       </QueryClientProvider>,
     );
-    expect(await screen.findByText("Ruth")).toBeTruthy();
-    // The sheet the list mounts opens on ?talk= and shows the thread.
+    fireEvent.click(await screen.findByText("Ruth"));
+    // useMessageSections mounts the sheet beside the list, so reading a chat under Unread never closes it.
     expect(await screen.findByText("Yes, come Saturday.")).toBeTruthy();
   });
 
@@ -127,11 +128,11 @@ describe("Homes messages, client (Q2209)", () => {
     const lv = src("src/components/rentals/listings/ListingView.tsx");
     expect(lv).toContain("{!l.is_mine && <HomeMessageButton listingId={l.id} />}");
     expect(lv).toContain("<HomeTalkFromLink />");
-    expect(lv).toContain("{sale && <p className=\"px-1 text-ds-14 font-medium\" data-home-wire-line=\"\">{WIRE_FRAUD_LINE}</p>}");
+    expect(lv).toContain("{sale && <p className=\"px-1 text-ds-14 font-medium\" data-home-wire-line=\"\">{wireFraudLine()}</p>}");
   });
 
   it("Messages -> Homes lists the Homes chats while Homes is on", () => {
-    expect(src("src/pages/messages/useMessageSections.tsx")).toContain("if (section === \"homes\" && live.homes) empty.Lead = HomeTalkLead;");
+    expect(src("src/pages/messages/useMessageSections.tsx")).toContain("if (section === \"homes\" && homesOn) empty.Lead = HomeTalkLead;");
   });
 
   it("the report dialog knows home_talk_message, fair housing first", () => {

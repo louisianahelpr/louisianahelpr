@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * PGlite proof for 20261228115053_email_queue_waits_out_an_outage (BDQ-05).
+ * PGlite proof for 20261228115053_email_queue_waits_out_an_outage (BDQ-05) and
+ * 20261228165901_homes_emergency_email_goes_first (HOM-03, section 10).
  *
  *   node src/test/pglite/emailQueueOutage.pglite.mjs
  *   RULE=skip node src/test/pglite/emailQueueOutage.pglite.mjs    # RED without the file
@@ -16,6 +17,8 @@ import os from "node:os";
 const PGLITE_DIR = process.env.PGLITE_DIR ?? `${os.homedir()}/.lh-pglite`;
 const { PGlite } = await import(`${PGLITE_DIR}/node_modules/@electric-sql/pglite/dist/index.js`);
 const MIG = readFileSync(new URL("../../../supabase/migrations/20261228115053_email_queue_waits_out_an_outage.sql", import.meta.url).pathname, "utf8");
+// HOM-03: a rental emergency goes first. HOMES=skip: RED for section 10 only.
+const HOMES = readFileSync(new URL("../../../supabase/migrations/20261228165901_homes_emergency_email_goes_first.sql", import.meta.url).pathname, "utf8");
 
 const JOB = "10000000-0000-0000-0000-000000000001";
 const db = new PGlite();
@@ -36,6 +39,7 @@ CREATE FUNCTION public.read_email_batch(queue_name text, batch_size integer, vt 
   LANGUAGE sql AS $$ SELECT NULL::bigint, 0, NULL::jsonb WHERE false $$;
 `);
 if (process.env.RULE !== "skip") for (let i = 0; i < 3; i++) await db.exec(`BEGIN;\n${MIG}\nCOMMIT;`);
+if (process.env.RULE !== "skip" && process.env.HOMES !== "skip") for (let i = 0; i < 3; i++) await db.exec(`BEGIN;\n${HOMES}\nCOMMIT;`);
 
 let failed = 0, passed = 0;
 const check = (name, ok, extra = "") => {
@@ -198,9 +202,65 @@ await note();
 check("sent: the alert closes itself, and only that one",
   JSON.stringify(await q(`SELECT source, status FROM public.ops_alert_ledger ORDER BY source`)) === JSON.stringify([{ source: "email-sender-waiting", status: "closed" }, { source: "other", status: "open" }]));
 
+// 10. HOM-03: a rental emergency goes ahead of everything, is tried every run, and is never dropped without an alert.
+const emergency = () => add("notification_job_updates", { notice: { title: "Emergency at your rental" } });
+const urgent = async (n = 10) => { try { return await q(`SELECT * FROM public.read_emergency_emails($1, 204)`, [n]); } catch { return []; } };
+await clear();
+await add("recovery", {}, "auth_emails"); await add("declutter_receipt"); await add("notification_declutter_pickups", { notice: { title: "Pickup in 1 hour" } });
+const alarm = await emergency();
+// Down for 2 hours: each run reads the emergencies first, then sign-in, then the rest, two tries a run.
+for (let t = 0; t < 120; t += 5) {
+  let tries = 0;
+  for (const m of await urgent()) { await q(`SELECT public.defer_email('transactional_emails', $1, false)`, [m.msg_id]); tries++; }
+  for (const name of ["auth_emails", "transactional_emails"]) {
+    if (tries >= 2) break;
+    for (const m of await read(name, 2 - tries)) { await q(`SELECT public.defer_email($1, $2, false)`, [name, m.msg_id]); tries++; }
+  }
+  await age(5);
+}
+const firstBack = await urgent();
+check("the first run after 2 hours down reads the emergency before anything else, still good",
+  firstBack.length === 1 && firstBack[0].msg_id === alarm && !stale(firstBack[0]), JSON.stringify(firstBack));
+check("and only the emergency: sign-in and money mail wait their turn", (await urgent()).length === 0);
+await clear(); await add("notification_declutter_pickups", { notice: { title: "Pickup in 1 hour" } }); await add("declutter_receipt"); const second = await emergency();
+check("the worker that is live while this deploys reads it first in its queue too", (await read())[0].msg_id === second);
+await clear(); await emergency(); await age(6 * 1440);
+check("6 days later it still goes", (await read()).filter((m) => !stale(m)).length === 1);
+await age(2 * 1440);
+const [gone] = await read();
+check("past 7 days it goes to the dead pile, which alerts, never quietly", stale(gone) && gone.lapse === "dead", JSON.stringify(gone));
+// Two that fail every time while the sender takes the rest: after three calls back they stop going first.
+await clear(); const broken = [await emergency(), await emergency()];
+for (let i = 0; i < 4; i++) { for (const id of broken) await q(`SELECT public.defer_email('transactional_emails', $1, false)`, [id]); await q(`SELECT public.wake_waiting_emails()`); }
+await age(5); await add("welcome_day_1");
+check("two broken ones never hold everybody else up", (await urgent()).length === 0 && label((await read())[0]) === "welcome_day_1");
+// The least tried first: two that keep failing never stand in front of a new, real one (review, 12-28).
+await clear(); for (const id of [await emergency(), await emergency()]) await q(`SELECT public.defer_email('transactional_emails', $1::bigint, false)`, [id]);
+await q(`UPDATE pgmq.q_transactional_emails SET vt = clock_timestamp()`); const fresh = await emergency();
+check("a new emergency goes before two that keep failing", String((await urgent(1))[0]?.msg_id) === String(fresh));
+await clear(); await add("notification_job_updates", { notice: { title: "Emergency details added" } });
+await add("notification_new_messages", { notice: { title: "Emergency at your rental" } }); // the title alone is not enough
+check("other Homes news is not an emergency, nor is that title on another kind of email", (await urgent()).length === 0
+  && (await q(`SELECT min(r.importance) AS i FROM pgmq.q_transactional_emails m CROSS JOIN LATERAL public.email_queue_rule('transactional_emails', m.message, m.enqueued_at) r`))[0].i === 3);
+for (const [title, hours, type = "job_updates"] of [["Last day for your listing", 12], ["The tenant can't do that time", 24],
+  // Shops: filed beside receipts, which wait 7 days.
+  ["Order due today", 12, "shops_orders"], ["Orders due today", 12, "shops_orders"], ["Your order is for today", 12, "shops_orders"],
+  ["Last day for the ready photo", 12, "shops_orders"], ["Order due tomorrow", 24, "shops_orders"], ["Orders due tomorrow", 24, "shops_orders"],
+  ["Your order is for tomorrow", 24, "shops_orders"], ["Your order isn't ready yet", 24, "shops_orders"], ["This order isn't marked ready", 24, "shops_orders"]]) {
+  await clear(); await add(`notification_${type}`, { notice: { title } }); await age(hours * 60 - 5);
+  const before = stale((await read())[0]);
+  await clear(); await add(`notification_${type}`, { notice: { title } }); await age(hours * 60 + 5);
+  const [late] = await read();
+  check(`${title}: ends after ${hours} h`, !before && stale(late) && late.lapse === "old_news");
+}
+for (const title of ["Order refunded", "Order cancelled", "Payment sent"]) {
+  await clear(); await add("notification_shops_orders", { notice: { title } }); await age(6 * 1440);
+  check(`${title}: money news still waits 7 days`, !stale((await read())[0]));
+}
+
 // 9. Nobody but the server may call any of them.
 const open = await q(`SELECT p.proname FROM pg_proc p WHERE pronamespace = 'public'::regnamespace
-  AND proname IN ('email_queue_rule','read_email_batch','defer_email','wake_waiting_emails','note_email_queue_waiting')
+  AND proname IN ('email_queue_rule','read_email_batch','read_emergency_emails','defer_email','wake_waiting_emails','note_email_queue_waiting')
   AND (has_function_privilege('anon', oid, 'execute') OR has_function_privilege('authenticated', oid, 'execute') OR NOT has_function_privilege('service_role', oid, 'execute'))`);
 check("server only", open.length === 0, JSON.stringify(open));
 

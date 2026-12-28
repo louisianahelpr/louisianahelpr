@@ -1,4 +1,5 @@
-import { typedCents } from "@/lib/moneyInput";
+import { plainAmount, typedCents } from "@/lib/moneyInput";
+import { wordInLang } from "@/lib/i18n/inLang";
 /**
  * HOMES lease: OUR Louisiana residential lease template, the only lease Homes offers (owner D4,
  * 2026-10-18; docs/specs/lease-template-draft.md APPROVED AS WRITTEN 2026-10-18 ~20:05Z).
@@ -188,6 +189,16 @@ export const LEASE_FIELDS: LeaseField[] = [
   { key: "mold_details", label: "Mold details", kind: "text", step: "disclosures", showIf: (f) => yes(f, "flood_disclosure") && is(f, "mold", "Yes") },
 ];
 
+// HOM-33: the FORM's words in the reader's language. The lease itself is always the English text above: it is what both
+// people sign, and the form says so.
+export const leaseFieldLabel = (f: LeaseField): string => wordInLang(`hm.lf.${f.key}`, f.label);
+export const leaseFieldHint = (f: LeaseField): string | undefined => (f.hint ? wordInLang(`hm.lh.${f.key}`, f.hint) : undefined);
+export const leaseOptionKey = (f: LeaseField, o: { value: string }): string => `hm.lo.${f.key}.${o.value.replace(/\W+/g, "_")}`;
+export const leaseOptionLabel = (f: LeaseField, o: { value: string; label: string }): string => wordInLang(leaseOptionKey(f, o), o.label);
+export const leaseStepTitle = (s: (typeof LEASE_STEPS)[number]): string => wordInLang(`hm.ls.${s.id}.title`, s.title);
+export const leaseStepHint = (s: (typeof LEASE_STEPS)[number]): string => wordInLang(`hm.ls.${s.id}.hint`, s.hint);
+export const leaseInitialLabel = (c: { key: string; label: string }): string => wordInLang(`hm.li.${c.key}`, c.label);
+
 const FIELD_BY_KEY = new Map(LEASE_FIELDS.map((f) => [f.key, f]));
 
 /** The form's starting blanks: the template's own suggested values. */
@@ -246,6 +257,9 @@ export function cleanLeaseFields(f: LeaseFields): LeaseFields {
     const v = f[field.key];
     if (!isFieldShown(field, f) || v === undefined) continue;
     out[field.key] = typeof v === "string" ? normalizeLeaseText(v).trim() : v;
+    // An amount is stored the one way the server reads it ("1.200,50" and "$1,200.50" are 1200.50). The lease's words
+    // print the same amount either way, so no signed lease's fingerprint moves.
+    if (field.kind === "money" && typeof v === "string") out[field.key] = plainAmount(v) ?? out[field.key];
   }
   return out;
 }

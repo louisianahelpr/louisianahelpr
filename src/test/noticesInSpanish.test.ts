@@ -36,6 +36,8 @@ const SAMPLE: Record<string, string> = {
   wd: "Thu", time2: "8:00 PM", // Q4-08 review: a deadline, to_char(.., 'FMDy FMHH12:MI AM')
   longdate: "Saturday, Dec 12", // Q5-31 review: the listing-rounds sweep day, to_char(d, 'FMDay, Mon FMDD')
   win: "Sat 12/5, 3–5 PM", // Q3-22 review (FTU-0813): a porch window as declutter_pickup_when writes it
+  sday: "Feb 3, 2027", // HOM-33: a rent or deposit day
+  lines: "\n- Carpet cleaning: $120.00", // HOM-33: what a landlord kept of a deposit
 };
 const fill = (tpl: string, vals: Record<string, string>) => tpl.replace(/\{([a-z0-9]+)\}/g, (_, k: string) => vals[k]);
 
@@ -58,7 +60,7 @@ describe("F260q: server-written notices in Spanish", () => {
   it("every shape is reachable (no earlier shape swallows it) and leaves no token behind", () => {
     expect(NOTICE_SHAPES.length).toBeGreaterThan(150);
     for (const [english, spanish] of NOTICE_SHAPES) {
-      const want = fill(spanish, { ...SAMPLE, date: "vie 6 nov", day: "10 de diciembre", day2: "17 de diciembre", wd: "jue", longdate: "sábado 12 dic", win: "sáb 12/5, 3–5 PM",
+      const want = fill(spanish, { ...SAMPLE, date: "vie 6 nov", day: "10 de diciembre", day2: "17 de diciembre", wd: "jue", longdate: "sábado 12 dic", win: "sáb 12/5, 3–5 PM", sday: "3 feb 2027",
         what: '"Pecan pralines" y 2 más', fee: ", incluida la tarifa única de configuración de la cuenta de $2.99 (se cobra una sola vez por cuenta)",
         next: "La tienda se lo lleva. Abra Tiendas > Pedidos para ver los detalles.", fulltime: "martes 10 de diciembre a las 9:00 AM", fulltime2: "lunes 9 de diciembre a las 12:00 AM" });
       expect(noticeInSpanish(fill(english, SAMPLE)), english).toBe(want);

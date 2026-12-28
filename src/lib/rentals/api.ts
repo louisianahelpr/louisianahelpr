@@ -89,10 +89,42 @@ export async function fetchLiveTenancies(uid: string): Promise<UnitTenancy[]> {
       .from("rental_tenancies")
       .select("id, unit_id, status, accepted_at, invite_expires_at, created_at")
       .eq("landlord_id", uid)
-      .in("status", ["invited", "active"])
+      .in("status", ["invited", "joining", "active"])
       .order("created_at"),
   ) ?? []) as UnitTenancy[];
 }
+/** The person on the other side of one of my homes (HOM-02): first name and last initial, never more. */
+export interface HomePerson {
+  tenancy_id: string;
+  side: "landlord" | "tenant";
+  /** 'joining': they opened the invite and the landlord has not said it is them. */
+  status: "joining" | "active" | "ended";
+  name: string;
+  label: string;
+  unit_label: string;
+  city: string;
+  since: string | null;
+}
+export async function fetchMyPeople(): Promise<HomePerson[]> {
+  const res = await supabase.rpc("rentals_my_people");
+  if (res.error && isMissingRpcNamed(res.error, "rentals_my_people")) return [];
+  return (unwrap(res) ?? []) as HomePerson[];
+}
+/** The landlord's answer about who joined: yes opens the home to them, no closes the link for good. */
+export const confirmTenant = (tenancyId: string, yes: boolean) =>
+  rpcVoid(supabase.rpc("rentals_confirm_tenant", { p_tenancy_id: tenancyId, p_yes: yes }), (e) => rpcErrorMessage("rentals_confirm_tenant", e));
+
+/** What an invite link is, for the member who opened it (HOM-17). A dead link names nothing. */
+export type InviteInfo =
+  | { state: "dead" }
+  | { state: "open" | "waiting" | "joined" | "own"; tenancy_id: string | null; label: string; unit_label: string; city: string; landlord_name: string };
+/** null: an older server that can't say. The page then offers Join as it always did. */
+export async function fetchInvite(token: string): Promise<InviteInfo | null> {
+  const res = await supabase.rpc("rentals_invite", { p_token: token });
+  if (res.error && isMissingRpcNamed(res.error, "rentals_invite")) return null;
+  return unwrap(res) as unknown as InviteInfo;
+}
+
 export interface MyHome {
   tenancy_id: string;
   property_id: string;
@@ -179,6 +211,18 @@ async function uploadOwn(path: string, file: File, allowed: readonly string[], f
 
 export const createProperty = (label: string, street: string, city: string, zip: string) =>
   rpcValue(supabase.rpc("rentals_create_property", { p_label: label, p_street_address: street, p_city: city, p_zip_code: zip }), (e) => rpcErrorMessage("rentals_create_property", e));
+
+/** Fix a property (HOM-28). True: the address changed, so its proof has to be sent again. */
+export const updateProperty = async (propertyId: string, label: string, street: string, city: string, zip: string): Promise<boolean> => {
+  const res = await supabase.rpc("rentals_update_property", { p_property_id: propertyId, p_label: label, p_street_address: street, p_city: city, p_zip_code: zip });
+  return rpcValue(Promise.resolve(res), (e) => rpcErrorMessage("rentals_update_property", e));
+};
+export const removeProperty = (propertyId: string) =>
+  rpcVoid(supabase.rpc("rentals_remove_property", { p_property_id: propertyId }), (e) => rpcErrorMessage("rentals_remove_property", e));
+export const renameUnit = (unitId: string, label: string) =>
+  rpcVoid(supabase.rpc("rentals_rename_unit", { p_unit_id: unitId, p_label: label }), (e) => rpcErrorMessage("rentals_rename_unit", e));
+export const removeUnit = (unitId: string) =>
+  rpcVoid(supabase.rpc("rentals_remove_unit", { p_unit_id: unitId }), (e) => rpcErrorMessage("rentals_remove_unit", e));
 
 export async function submitOwnershipProof(uid: string, propertyId: string, file: File): Promise<void> {
   const path = await uploadOwn(
@@ -311,17 +355,92 @@ export interface NewRequest {
   photos: File[];
 }
 
-export async function fileRequest(uid: string, r: NewRequest): Promise<string> {
-  // Check every photo before uploading any, so a refused one leaves no orphan objects behind.
-  const refused = r.photos.slice(0, 10).find((f) => !isAllowedUploadType(f, RENTALS_REQUEST_PHOTO_TYPES));
+/**
+ * HOM-29: a repair photo as a JPEG with no location in it (the listing photo cleaner, fetched only here). An iPhone's
+ * HEIC sent as it was is a broken picture on the landlord's computer, and it carried where it was taken.
+ */
+async function cleanRequestPhoto(f: File): Promise<File> {
+  const { cleanListingPhoto } = await import("@/lib/declutter/photos");
+  try {
+    return await cleanListingPhoto(f);
+  } catch (e) {
+    const { ListingPhotoError } = await import("@/lib/declutter/errors");
+    throw new RentalsCopyError(e instanceof ListingPhotoError ? e.message : null, e);
+  }
+}
+
+async function uploadRequestPhotos(uid: string, photos: File[]): Promise<string[]> {
+  const picked = photos.slice(0, 10);
+  // Check and clean every photo before uploading any, so a refused one leaves no orphan objects behind.
+  const refused = picked.find((f) => !isAllowedUploadType(f, RENTALS_REQUEST_PHOTO_TYPES));
   if (refused) throw new RentalsCopyError(unsupportedUploadCopy(refused, "a JPEG, PNG, WebP or HEIC photo"), new Error("unsupported_type"));
+  const clean: File[] = [];
+  for (const f of picked) clean.push(await cleanRequestPhoto(f));
   const batch = crypto.randomUUID();
   const paths: string[] = [];
-  for (const f of r.photos.slice(0, 10)) {
-    paths.push(
-      await uploadOwn(`${uid}/rentals/requests/${batch}/${paths.length}-${safeName(f.name)}`, f, RENTALS_REQUEST_PHOTO_TYPES, "a JPEG, PNG, WebP or HEIC photo"),
-    );
+  for (const f of clean) {
+    paths.push(await uploadOwn(`${uid}/rentals/requests/${batch}/${paths.length}-photo.jpg`, f, RENTALS_REQUEST_PHOTO_TYPES, "a JPEG, PNG, WebP or HEIC photo"));
   }
+  return paths;
+}
+
+/** What rentals_tell_emergency says went out to the landlord. `phone` = a phone or browser that takes our alerts. */
+export interface EmergencyTold {
+  at: string;
+  app: boolean;
+  phone: boolean;
+  email: boolean;
+}
+export function readTold(v: unknown): EmergencyTold | null {
+  if (!v || typeof v !== "object") return null;
+  const o = v as Record<string, unknown>;
+  return { at: typeof o.at === "string" ? o.at : "", app: o.app === true, phone: o.phone === true, email: o.email === true };
+}
+
+/** What the landlord reads when an emergency is reported and nothing else is typed yet (the server's own line). */
+const EMERGENCY_NO_DETAILS = "Emergency reported. No details yet.";
+
+/**
+ * HOM-03: the one tap that tells the landlord. `told` is null when an older server took it (it has no answer to give).
+ * The details follow with addRequestDetails.
+ */
+export async function reportEmergency(uid: string, tenancyId: string, category: string): Promise<{ requestId: string; told: EmergencyTold | null }> {
+  const res = await supabase.rpc("rentals_report_emergency", { p_tenancy_id: tenancyId, p_category: category || "other" });
+  // Not deployed yet: the full request, with the server's own line for its words, still tells the landlord now.
+  if (res.error && isMissingRpcNamed(res.error, "rentals_report_emergency")) {
+    const requestId = await fileRequest(uid, {
+      tenancyId, category: category || "other", description: EMERGENCY_NO_DETAILS, urgency: "emergency",
+      accessWindows: "", petsOnSite: false, okToEnterAlone: false, accessNotes: "", photos: [],
+    });
+    return { requestId, told: null };
+  }
+  const data = await rpcValue(Promise.resolve(res), (e) => rpcErrorMessage("rentals_report_emergency", e));
+  const row = data as unknown as { request_id?: string; told?: unknown };
+  if (!row.request_id) throw new Error("empty_response");
+  return { requestId: row.request_id, told: readTold(row.told) };
+}
+
+export type RequestDetails = Omit<NewRequest, "tenancyId" | "urgency">;
+/** The rest of an emergency the landlord already knows about. */
+export async function addRequestDetails(uid: string, requestId: string, r: RequestDetails): Promise<void> {
+  const paths = await uploadRequestPhotos(uid, r.photos);
+  await rpcVoid(
+    supabase.rpc("rentals_add_request_details", {
+      p_request_id: requestId,
+      p_category: r.category,
+      p_description: r.description,
+      p_access_windows: r.accessWindows,
+      p_pets_on_site: r.petsOnSite,
+      p_ok_to_enter_alone: r.okToEnterAlone,
+      p_access_notes: r.accessNotes,
+      p_photo_paths: paths,
+    }),
+    (e) => rpcErrorMessage("rentals_add_request_details", e),
+  );
+}
+
+export async function fileRequest(uid: string, r: NewRequest): Promise<string> {
+  const paths = await uploadRequestPhotos(uid, r.photos);
   return rpcValue(
     supabase.rpc("rentals_file_request", {
       p_tenancy_id: r.tenancyId,
@@ -349,6 +468,12 @@ export const proposeVisit = (jobId: string, at: string) =>
   rpcVoid(supabase.rpc("rentals_propose_visit", { p_job_id: jobId, p_at: at }), (e) => rpcErrorMessage("rentals_propose_visit", e));
 export const confirmVisit = (requestId: string, at: string) =>
   rpcVoid(supabase.rpc("rentals_confirm_visit", { p_request_id: requestId, p_at: at }), (e) => rpcErrorMessage("rentals_confirm_visit", e));
+/** HOM-35: that time doesn't work. The note goes to the Helpr, who offers another. */
+export const declineVisit = (requestId: string, at: string, note: string) =>
+  rpcVoid(supabase.rpc("rentals_decline_visit", { p_request_id: requestId, p_at: at, p_note: note }), (e) => rpcErrorMessage("rentals_decline_visit", e));
+/** HOM-14: the landlord marks a repair done. The tenant is asked if it was fixed. */
+export const closeRequest = (requestId: string) =>
+  rpcVoid(supabase.rpc("rentals_close_request", { p_request_id: requestId }), (e) => rpcErrorMessage("rentals_close_request", e));
 export interface JobVisit {
   requestId: string;
   proposedFor: string | null;

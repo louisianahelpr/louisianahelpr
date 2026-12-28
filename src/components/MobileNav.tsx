@@ -9,6 +9,7 @@ import { prefetchRoute } from "@/lib/routePrefetch";
 import { hapticLight, hapticMedium } from "@/lib/haptics";
 import { useShopTalksInBadge } from "@/components/mobileNav/useShopTalksInBadge";
 import { useOrderTalksInBadge } from "@/components/mobileNav/useOrderTalksInBadge";
+import { useHomeTalksInBadge } from "@/components/mobileNav/useHomeTalksInBadge";
 import { useSectionTabs } from "@/components/mobileNav/useSectionTabs";
 import { useSectionPrefs } from "@/components/sections/useSectionPrefs";
 import { useCreateSheetOpen, setCreateSheetOpen } from "@/components/mobileNav/createSheetStore";
@@ -80,6 +81,7 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
   const { unreadCount } = useNavUnreadCount(user);
   useShopTalksInBadge(user); // S2-016: unread shop chats join the badge
   useOrderTalksInBadge(user); // DEC-464: unread Declutter order chats join the badge
+  useHomeTalksInBadge(user); // HOM-22: unread Homes chats join it, for a member with Homes on
   // BADGE = TO-DO (owner, 2026-10-20): the Explore badge is the number of
   // to-dos on Home (one per job or order that needs you), published by the
   // lazily-mounted NeedsYouBridge. This file reads only the tiny store, never

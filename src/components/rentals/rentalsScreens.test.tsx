@@ -5,57 +5,56 @@
  * what each STATE renders; the backend proof is
  * src/test/pglite/rentalsMaintenance.pglite.mjs.
  *
- * @mutate src/components/rentals/RentalsHomeView.tsx |             <MovedOut items={data.data.endedDeposits.filter((d) => d.side === "landlord")} /> |             <MovedOut items={[]} />
- * @mutate src/components/rentals/RentalsHomeView.tsx | t.unit_id === u.id && t.status === "active").map | t.unit_id === u.id).map
+ * @mutate src/components/rentals/RentalsHomeView.tsx |             <MovedOut items={d.endedDeposits.filter((x) => x.side === "landlord")} people={d.people} /> |             <MovedOut items={[]} people={d.people} />
  * @mutate src/components/rentals/rentalsUi.tsx |   if (enabled) return <>{children}</>; |   return <>{children}</>;
- * @mutate src/components/rentals/MaintenanceRequestForm.tsx |   const showEmergencySteps = urgency === "emergency" && !emergencyAcknowledged; |   const showEmergencySteps = false;
- * @mutate src/components/rentals/MaintenanceRequestView.tsx |                 disabled={!reason \|\| decline.isPending} |                 disabled={decline.isPending}
+ * @mutate src/components/rentals/MaintenanceRequestForm.tsx |   const emergency = urgency === "emergency"; |   const emergency = false;
+ * @mutate src/components/rentals/MaintenanceRequestView.tsx | disabled={!reason \|\| pending} | disabled={pending}
  * @mutate src/components/rentals/MaintenanceRequestView.tsx |         {isLandlord && r.status === "approved" && job.booking === "none" && ( |         {isLandlord && r.status === "approved" && !job.jobId && (
  * @mutate src/components/rentals/MaintenanceRequestView.tsx |               onClick={ageGate("post", () => navigate(`/post-job?maintenance=${r.id}`))} |               onClick={() => navigate(`/post-job?maintenance=${r.id}`)}
- * @mutate src/components/rentals/MaintenanceRequestView.tsx |         {isTenant && r.status === "approved" && workStarted && ( |         {isTenant && r.status === "approved" && !!job.jobId && (
+ * @mutate src/components/rentals/MaintenanceRequestView.tsx | ((r.status === "approved" && workStarted) \|\| | ((r.status === "approved" && !!job.jobId) \|\|
  * @mutate src/components/rentals/rentalsUi.tsx |   if (!settled) return <>{skeleton}</>; |   if (!settled) return null;
  * @mutate src/components/rentals/rentalsUi.tsx |   if (sectionRoot) return <HomesOpensSoon />; |   if (sectionRoot) return null;
  * @mutate src/pages/rentals/RentalsPage.tsx | <RentalsGate sectionRoot skeleton= | <RentalsGate skeleton=
- * @mutate src/pages/rentals/MaintenanceRequestPage.tsx | : <MaintenanceRequestUnavailable />}> | : <RentalsGateFrame title="Repair request" backTo="/rentals" label="Loading the request" />}>
+ * @mutate src/pages/rentals/MaintenanceRequestPage.tsx | : <MaintenanceRequestUnavailable />}> | : <p />}>
  * @mutate src/components/rentals/MaintenanceRequestView.tsx |     enabled: validId && !!uid, |     enabled: !!id && !!uid,
  * @mutate src/components/rentals/RentalsHomeView.tsx |   if (!data.isError && !data.data) return <RentalsHomeSkeleton />; |   if (!data.isError && !data.data) return null;
  * @mutate src/components/rentals/RentalsHomeView.tsx |                   <EndTenancyButton tenancyId={h.tenancy_id} kind="leave" onDone={refresh} /> |                   {null}
- * @mutate src/components/rentals/RentalsHomeView.tsx |                 <EndTenancyButton tenancyId={t.id} kind={t.status === "active" ? "end" : "cancel-invite"} onDone={onChange} /> |                 {null}
+ * @mutate src/components/rentals/UnitTenants.tsx | <EndTenancyButton tenancyId={x.id} kind="end" onDone={onChange} /> | {null}
  * @mutate src/components/rentals/EndTenancyButton.tsx |     mutationFn: () => endTenancy(tenancyId), |     mutationFn: async () => undefined,
  * @mutate src/components/rentals/MaintenanceRequestView.tsx |         {isLandlord && r.status === "approved" && job.booking === "unpaid" && ( |         {false && (
  * @mutate src/components/rentals/MaintenanceRequestView.tsx |   const cancelJob = useMutation({ mutationFn: () => cancelRequestJob(id), | const cancelJob = useMutation({ mutationFn: async () => undefined,
- * @mutate src/components/rentals/MaintenanceRequestView.tsx | r.visit_job_id != null && r.visit_job_id === r.job_id ? r.visit_proposed_for : null; | r.visit_job_id != null ? r.visit_proposed_for : null;
+ * @mutate src/components/rentals/MaintenanceRequestView.tsx | && r.visit_job_id != null && r.visit_job_id === r.job_id; | && r.visit_job_id != null;
  * @mutate src/components/rentals/MaintenanceRequestView.tsx | onClick={() => okVisit.mutate(visitAt)}> | onClick={() => okVisit.mutate(new Date().toISOString())}>
  * @mutate src/components/rentals/HomesBrowse.tsx |   const kind: HomesKind = params.get("kind") === "buy" \|\| params.get("mode") === "buy" ? "buy" : "rent"; |   const kind: HomesKind = params.get("kind") === "buy" ? "buy" : "rent";
- * @mutate src/components/rentals/listings/RentBrowse.tsx |         placeholder={buy ? "Homes for sale: City or ZIP" : "City or ZIP"} |         placeholder="City or ZIP"
+ * @mutate src/components/rentals/listings/RentBrowse.tsx |         placeholder={t(buy ? "hm.br.placeSale" : "hm.br.place")} |         placeholder={t("hm.br.place")}
  * @mutate src/components/rentals/listings/RentBrowse.tsx |   const activeFilters = (buy ? 1 : 0) + | const activeFilters = (buy ? 0 : 0) +
  * @mutate src/components/rentals/listings/RentBrowse.tsx |             city \|\| narrowing | city \|\| activeFilters
  * @mutate src/components/rentals/listings/RentBrowse.tsx |             narrowing > 0 ? ( |             activeFilters > 0 ? (
  * @mutate src/components/rentals/listings/RentBrowse.tsx |                       onKind(k.value); |                       void k;
  * @mutate src/components/rentals/HomesBrowse.tsx | intro={kind === "buy" ? <BuyIntro /> : undefined} | intro={undefined}
- * @mutate src/components/rentals/RentalsHomeView.tsx | function SaleListingLink({ propertyId, approved, listing }: { propertyId: string; approved: boolean; listing: RentalListing \| undefined }) {\n  if (!approved) return null; | function SaleListingLink({ propertyId, approved, listing }: { propertyId: string; approved: boolean; listing: RentalListing \| undefined }) {\n  if (approved \|\| !approved) return null;
+ * @mutate src/components/rentals/PropertyCard.tsx | function SaleListingLink({ propertyId, approved, listing }: { propertyId: string; approved: boolean; listing: RentalListing \| undefined }) {\n  if (!approved) return null; | function SaleListingLink({ propertyId, approved, listing }: { propertyId: string; approved: boolean; listing: RentalListing \| undefined }) {\n  if (approved \|\| !approved) return null;
  * @mutate src/components/rentals/listings/RentBrowse.tsx |       price: priceLine(l.sale_price_cents), |       price: "",
- * @mutate src/components/rentals/RentalsHomeView.tsx |       <span className="font-semibold">Listings removed by Louisiana Helpr.</span> {reason} Contact support if you think this is a mistake. |       {null}
- * @mutate src/components/rentals/HomesBrowse.tsx | No commission. A title company | Price negotiable with the owner. A title company
+ * @mutate src/components/rentals/PropertyCard.tsx |       <span className="font-semibold">{t("hm.prop.takenDown")}</span> {reason} {t("hm.prop.takenDownHelp")} |       {null}
+ * @mutate src/lib/i18n/enHomes.ts | "Homes listed by their verified owners. No commission. | "Homes listed by their verified owners. Price negotiable.
  * @mutate src/components/rentals/listings/RentBrowse.tsx | kind={homes === "buy" ? SALE : RENT} | kind={RENT}
  * @mutate src/components/rentals/RentalsHomeView.tsx |           <HomesBrowse />\n |           {null}\n
  * @mutate src/components/rentals/listings/RentBrowse.tsx |       to={`/rentals/listings/${l.id}`} |       to="/rentals"
  * Landlord ID by admin review (owner 2026-10-19, replacing the paid Stripe check):
  * @mutate src/components/rentals/LandlordIdReview.tsx |         await submitLandlordId(uid, front, back); |         await submitLandlordId(uid, front, null);
  * @mutate src/components/rentals/LandlordIdReview.tsx |   const ready = (!needsId \|\| front !== null) && (!needsProof \|\| proof !== null); |   const ready = !needsProof \|\| proof !== null;
- * @mutate src/components/rentals/LandlordIdReview.tsx |           {id.reviewNote && <p className="text-muted-foreground">Reason: {id.reviewNote}</p>} |           {null}
+ * @mutate src/components/rentals/LandlordIdReview.tsx |           {id.reviewNote && <p className="text-muted-foreground">{t("hm.prop.reason", { why: id.reviewNote })}</p>} |           {null}
  * @mutate src/components/rentals/LandlordIdReview.tsx | => !!id && !id.verified && id.idStatus !== "pending_review"; | => !!id && id.idStatus !== "pending_review" && id.idStatus !== "approved";
- * @mutate src/components/rentals/LandlordIdReview.tsx |         toast.error(`${words} Your ID was sent for review; only the ownership proof didn’t go through.`); |         toast.error(words);
- * @mutate src/components/rentals/listings/RentBrowse.tsx |     const t = setTimeout(() => setCity(place.trim()), SEARCH_SETTLE_MS); |     const t = setTimeout(() => undefined, SEARCH_SETTLE_MS);
+ * @mutate src/components/rentals/LandlordIdReview.tsx |         toast.error(t("hm.id.half", { why: words })); |         toast.error(words);
+ * @mutate src/components/rentals/listings/RentBrowse.tsx |     const id = setTimeout(() => setCity(place.trim()), SEARCH_SETTLE_MS); |     const id = setTimeout(() => undefined, SEARCH_SETTLE_MS);
  * @mutate src/components/rentals/listings/RentBrowse.tsx |                       setMinBeds(b.value); |                       setMinBeds(null);
- * @mutate src/components/rentals/RentalsHomeView.tsx |                     <Link to="/rentals">Browse homes for rent</Link> |                     <span>Browse homes for rent</span>
+ * @mutate src/components/rentals/RentalsHomeView.tsx |                     <Link to="/rentals">{t("hm.browseRent")}</Link> |                     <span>{t("hm.browseRent")}</span>
  * @mutate src/components/rentals/RentalsHomeView.tsx |                action={\n                  !underAge && ( |                action={\n                  (
- * @mutate src/components/rentals/RentalsHomeView.tsx |               !adding && !underAge && data.data.properties.length > 0 && ( |               !adding && !underAge && (
+ * @mutate src/components/rentals/RentalsHomeView.tsx |               !adding && !underAge && d.properties.length > 0 && ( |               !adding && !underAge && (
  * @mutate src/components/rentals/LandlordIdReview.tsx |           setName(f?.name ?? null); |           setName(null);
  * @mutate src/components/rentals/LandlordIdReview.tsx |       <HiddenFileInput\n        accept={accept} |       <input type="file" className=""\n        accept={accept}
  * Q2058 (owner Q42): the Helpr's before/after photos on the request, both sides, once booked:
  * @mutate src/components/rentals/MaintenanceRequestView.tsx |         {job.booking === "booked" && <RequestJobPhotos requestId={r.id} />} |         {null}
- * @mutate src/components/rentals/RequestJobPhotos.tsx |       <Row label="After" photos={photos.filter((p) => p.kind === "after")} /> |       {null}
+ * @mutate src/components/rentals/RequestJobPhotos.tsx |       <Row label={t("hm.jp.after")} alt={t("hm.jp.afterPhoto")} photos={photos.filter((p) => p.kind === "after")} /> |       {null}
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -82,6 +81,7 @@ const state = {
   units: [] as unknown[],
   live: [] as unknown[],
   ended: [] as unknown[],
+  people: [] as unknown[],
   request: null as unknown,
   job: { jobId: null as string | null, booking: "none", jobStatus: null as string | null },
   /** Q2058: the Helpr's proof photos of the request's booked job (rentals_request_job_photos). */
@@ -139,13 +139,27 @@ vi.mock("@/pages/info/NotFound", () => ({ default: () => <p>Page not found</p> }
 vi.mock("./RentPanel", () => ({ RentPanel: ({ tenancyId }: { tenancyId: string }) => <p data-testid="rent-panel">rent {tenancyId}</p> }));
 vi.mock("./DepositPanel", () => ({ DepositPanel: ({ tenancyId }: { tenancyId: string }) => <p data-testid="deposit-panel">deposit {tenancyId}</p> }));
 vi.mock("./LeasePanel", () => ({ LeasePanel: () => null, SignedLeases: () => null }));
-vi.mock("@/lib/rentals/rent", () => ({ fetchMyEndedDeposits: async () => state.ended }));
+vi.mock("@/lib/rentals/rent", async (orig) => ({
+  ...(await orig<typeof import("@/lib/rentals/rent")>()),
+  fetchMyEndedDeposits: async () => state.ended,
+  fetchRentLedger: async () => ({ payments: [] }),
+  fetchDeposit: async () => ({ deposit: null }),
+}));
+vi.mock("@/lib/rentals/lease", () => ({ fetchLease: async () => null, isOpenLease: () => false }));
 vi.mock("@/lib/rentals/api", () => ({
   fetchMyProperties: async () => state.properties,
   fetchUnits: async () => state.units,
   fetchLiveTenancies: async () => state.live,
   endTenancy: vi.fn(async () => undefined),
   fetchMyIdentity: async () => state.identity,
+  fetchMyPeople: async () => state.people,
+  confirmTenant: vi.fn(async () => undefined),
+  updateProperty: vi.fn(async () => false),
+  removeProperty: vi.fn(async () => undefined),
+  renameUnit: vi.fn(async () => undefined),
+  removeUnit: vi.fn(async () => undefined),
+  declineVisit: vi.fn(async () => undefined),
+  closeRequest: vi.fn(async () => undefined),
   submitLandlordId: vi.fn(async () => undefined),
   fetchMyHomes: () => {
     state.homeReads++;
@@ -164,6 +178,9 @@ vi.mock("@/lib/rentals/api", () => ({
   },
   signedFileUrl: async () => "https://signed/x",
   fileRequest: vi.fn(async () => "r1"),
+  reportEmergency: vi.fn(async () => ({ requestId: "r1", told: { at: "2026-12-28T09:00:00Z", app: true, phone: false, email: true } })),
+  addRequestDetails: vi.fn(async () => undefined),
+  readTold: (v: unknown) => v,
   approveRequest: vi.fn(async () => undefined),
   declineRequest: vi.fn(async () => undefined),
   withdrawRequest: vi.fn(async () => undefined),
@@ -200,7 +217,7 @@ vi.mock("@/lib/rentals/listings", () => ({
   listingPhotoUrl: (p: string) => `https://cdn.test/${p}`,
 }));
 
-import { cancelRequestJob, confirmVisit, createProperty, endTenancy, inviteTenant, submitLandlordId, submitOwnershipProof } from "@/lib/rentals/api";
+import { cancelRequestJob, confirmVisit, createProperty, endTenancy, inviteTenant, reportEmergency, submitLandlordId, submitOwnershipProof } from "@/lib/rentals/api";
 import { RentalsCopyError } from "@/lib/rentals/copy";
 import RentalsPage from "@/pages/rentals/RentalsPage";
 import { HOMES_OPENS_SOON_BODY } from "@/components/rentals/rentalsUi";
@@ -253,6 +270,7 @@ beforeEach(() => {
   state.units = [];
   state.live = [];
   state.ended = [];
+  state.people = [];
   state.request = null;
   state.job = { jobId: null, booking: "none", jobStatus: null };
   state.jobPhotos = [];
@@ -481,8 +499,10 @@ describe("Rentals screens", () => {
     expect(screen.getByRole("alert").textContent).toMatch(/call 911/i);
     expect(screen.getByRole("link", { name: "Call 911" }).getAttribute("href")).toBe("tel:911");
     expect(screen.queryByRole("button", { name: "Send to my landlord" })).toBeNull();
+    // HOM-03: the tap itself tells the landlord (src/test/homesAudit1227/emergency.test.tsx).
+    expect(reportEmergency).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: /I'm safe/ }));
-    expect(screen.getByRole("button", { name: "Send to my landlord" })).toBeTruthy();
+    await waitFor(() => expect(reportEmergency).toHaveBeenCalledTimes(1));
   });
 
   // The ID + ownership proof live under Homes > Owning since the section dashboard (2026-10-19).
@@ -627,7 +647,7 @@ describe("Rentals screens", () => {
       fireEvent.change(screen.getByLabelText(/Photo of your ID, front/), { target: { files: [file("front.jpg")] } });
       fireEvent.change(screen.getByLabelText(/Ownership proof/), { target: { files: [file("deed.pdf", "application/pdf")] } });
       fireEvent.click(send);
-      await waitFor(() => expect(toastError).toHaveBeenCalledWith("That file didn't upload. Try adding it again. Your ID was sent for review; only the ownership proof didn’t go through."));
+      await waitFor(() => expect(toastError).toHaveBeenCalledWith("That file didn't upload. Try adding it again. Your ID was sent for review; only the ownership proof didn't go through."));
       toastError.mockRestore();
     });
 
@@ -669,7 +689,7 @@ describe("Rentals screens", () => {
   it("the landlord can only decline after picking a reason (Q46)", async () => {
     state.request = REQ;
     renderAt(`/rentals/requests/${RID}`);
-    const decline = await screen.findByRole("button", { name: "Decline request" });
+    const decline = await screen.findByRole("button", { name: "Send my answer" });
     expect((decline as HTMLButtonElement).disabled).toBe(true);
     fireEvent.click(screen.getByLabelText("Already scheduled"));
     expect((decline as HTMLButtonElement).disabled).toBe(false);
@@ -725,18 +745,18 @@ describe("Rentals screens", () => {
       expect(await screen.findByText("Refund in progress.")).toBeTruthy();
       expect(screen.queryByRole("button", { name: "Post the repair job" })).toBeNull();
     });
-    it("tenant, linked but not funded: 'Approved, not booked yet' and no 'Was it fixed?'", async () => {
+    it("tenant, linked but not funded: 'Approved. No Helpr is booked yet.' and no 'Was it fixed?'", async () => {
       state.request = { ...approved, landlord_id: "l1", tenant_id: "u1" };
       state.job = { jobId: "j1", booking: "none", jobStatus: "open" };
       renderAt(`/rentals/requests/${RID}`);
-      expect(await screen.findByText("Approved, not booked yet.")).toBeTruthy();
+      expect(await screen.findByText("Approved. No Helpr is booked yet.")).toBeTruthy();
       expect(screen.queryByText("Was it fixed?")).toBeNull();
     });
     it("tenant, booked and work started: 'Was it fixed?' shows", async () => {
       state.request = { ...approved, landlord_id: "l1", tenant_id: "u1" };
       state.job = { jobId: "j1", booking: "booked", jobStatus: "in_progress" };
       renderAt(`/rentals/requests/${RID}`);
-      expect(await screen.findByText("A Helpr job is booked for this repair.")).toBeTruthy();
+      expect(await screen.findByText("A Helpr is working on it.")).toBeTruthy();
       expect(screen.getByText("Was it fixed?")).toBeTruthy();
     });
   });
@@ -769,7 +789,7 @@ describe("Rentals screens", () => {
       state.job = { jobId: "j1", booking: "unpaid", jobStatus: "open" };
       state.jobPhotos = PHOTOS;
       renderAt(`/rentals/requests/${RID}`);
-      expect(await screen.findByText("Approved, not booked yet.")).toBeTruthy();
+      expect(await screen.findByText("Approved. No Helpr is booked yet.")).toBeTruthy();
       expect(screen.queryByText("The Helpr's photos")).toBeNull();
       expect(state.jobPhotoReads).toBe(0);
     });
@@ -777,7 +797,7 @@ describe("Rentals screens", () => {
       state.request = booked;
       state.job = { jobId: "j1", booking: "booked", jobStatus: "accepted" };
       renderAt(`/rentals/requests/${RID}`);
-      expect(await screen.findByText("A Helpr job is booked for this repair.")).toBeTruthy();
+      expect(await screen.findByText("A Helpr is booked for this repair.")).toBeTruthy();
       await vi.waitFor(() => expect(state.jobPhotoReads).toBe(1));
       expect(screen.queryByText("The Helpr's photos")).toBeNull();
     });
@@ -792,22 +812,22 @@ describe("Rentals screens", () => {
       state.job = { jobId: "j1", booking: "booked", jobStatus: "accepted" };
       renderAt(`/rentals/requests/${RID}`);
       expect(await screen.findByText(/The Helpr offered/)).toBeTruthy();
-      fireEvent.click(screen.getByRole("button", { name: "OK this time" }));
+      fireEvent.click(screen.getByRole("button", { name: "That works" }));
       await vi.waitFor(() => expect(confirmVisit).toHaveBeenCalledWith(RID, AT));
     });
     it("tenant: an offer made for an earlier job is not shown", async () => {
       state.request = { ...booked, visit_job_id: "j0" };
       state.job = { jobId: "j1", booking: "booked", jobStatus: "accepted" };
       renderAt(`/rentals/requests/${RID}`);
-      expect(await screen.findByText("A Helpr job is booked for this repair.")).toBeTruthy();
+      expect(await screen.findByText("A Helpr is booked for this repair.")).toBeTruthy();
       expect(screen.queryByText(/The Helpr offered/)).toBeNull();
     });
     it("landlord: sees the offer and that the tenant OK'd it, with no OK button", async () => {
       state.request = { ...booked, landlord_id: "u1", tenant_id: "t9", visit_confirmed_at: "2026-10-16T08:00:00Z" };
       state.job = { jobId: "j1", booking: "booked", jobStatus: "accepted" };
       renderAt(`/rentals/requests/${RID}`);
-      expect(await screen.findByText("Your tenant OK'd this time.")).toBeTruthy();
-      expect(screen.queryByRole("button", { name: "OK this time" })).toBeNull();
+      expect(await screen.findByText("Your tenant said yes to this time.")).toBeTruthy();
+      expect(screen.queryByRole("button", { name: "That works" })).toBeNull();
     });
   });
 
@@ -835,7 +855,7 @@ describe("Rentals screens", () => {
         { id: "tx", unit_id: "u9", status: "invited", accepted_at: null, invite_expires_at: "2026-10-01T12:00:00Z", created_at: "2026-09-17T11:00:00Z" },
       ];
       renderAt("/rentals?tab=own");
-      expect(await screen.findByText(/Tenant connected/)).toBeTruthy();
+      expect(await screen.findByText(/Tenant since/)).toBeTruthy();
       expect(screen.getByText(/Invite not used yet/)).toBeTruthy();
       // An invite past its date says so, and can still be cancelled (lh-money-escrow review of 801589ae1 #5).
       expect(screen.getByText(/Invite expired .*never used/)).toBeTruthy();
@@ -857,7 +877,7 @@ describe("Rentals screens", () => {
       ];
       // Main's Renting | Owning tabs: the home rented on Renting, the connected unit on Owning.
       const { unmount } = renderAt("/rentals?tab=own");
-      await screen.findByText(/Tenant connected/);
+      await screen.findByText(/Tenant since/);
       expect(screen.getAllByTestId("rent-panel").map((e) => e.textContent)).toEqual(["rent ta"]);
       unmount();
       renderAt("/rentals?tab=rent");
@@ -874,7 +894,7 @@ describe("Rentals screens", () => {
         { tenancy_id: "old-t", side: "tenant", label: "Pine", unit_label: "", settled: true },
       ];
       const { unmount } = renderAt("/rentals?tab=own");
-      await screen.findByText(/Tenant connected/);
+      await screen.findByText(/Tenant since/);
       expect(screen.getAllByTestId("deposit-panel").map((e) => e.textContent).sort()).toEqual(["deposit old-l", "deposit ta"]);
       const own = screen.getByRole("region", { name: "Properties you own" });
       expect(within(own).getByText(/Elm, B/).closest("[data-testid=moved-out-deposit]")).toBeTruthy();

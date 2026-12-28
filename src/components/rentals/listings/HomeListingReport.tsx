@@ -9,6 +9,8 @@
 import { lazy, Suspense, useState } from "react";
 import { Flag } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enHomes";
 
 const ReportDialog = lazy(() => import("@/components/ReportDialog"));
 
@@ -24,7 +26,7 @@ export function HomeListingReport({ listingId }: { listingId: string }) {
         onClick={() => setOpen(true)}
       >
         <Flag className="h-4 w-4" aria-hidden />
-        Report this listing
+        {t("hm.lv.report")}
       </Button>
       {open && (
         <Suspense fallback={null}>

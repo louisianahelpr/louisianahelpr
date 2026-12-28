@@ -73,6 +73,7 @@ import { MineFaceNote } from "@/components/job-card/MineJobFace";
 import { doneFloorStart, useDoneFloorMinutesLeft } from "@/components/job-card/useDoneFloor";
 import { PageApplySheet, usePageApply } from "./PageApplySheet";
 import { JobProofPhotos } from "@/components/jobs/JobProofPhotos";
+import { JobPhotoAsk } from "@/components/jobs/JobPhotoAsk";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobs";
 import "@/lib/i18n/enJobPoster";
@@ -468,6 +469,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
               <JobProofPhotos beforeUrls={job.proof_before_urls} afterUrls={job.proof_after_urls} />
             </section>
           )}
+          {/* PRO-01: the photo answer stays here so it can be changed at any time. */}{isPoster && job.status === "completed" && (job.is_group_job || (job.proof_after_urls ?? []).some(Boolean)) && <JobPhotoAsk jobId={job.id} />}
           {/* JA-32 (audit 11-01): a crew's roster on the page itself. */}
           {isPoster && job.is_group_job && posterFlows.ready && CREW_ROSTER_STATUSES.has(job.status ?? "") && (
             <section aria-label={t("jobPage.crew")} data-job-crew="" className={`${CARD} p-4`}>

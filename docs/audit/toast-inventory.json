@@ -1,16 +1,16 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1460,
-    "files": 442,
-    "rendering": 1390,
+    "calls": 1461,
+    "files": 443,
+    "rendering": 1391,
     "suppressedByPolicy": 70,
     "byKind": {
       "confirmConsequential": 65,
       "errorToast": 13,
       "successToast": 8,
       "toast": 332,
-      "toast.error": 931,
+      "toast.error": 932,
       "toast.loading": 1,
       "toast.message": 1,
       "toast.success": 79,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 277,
       "template": 68,
-      "dynamic": 1176,
+      "dynamic": 1177,
       "jsx": 1
     }
   },
@@ -15506,6 +15506,16 @@
       "renders": true
     },
     {
+      "file": "src/components/jobs/JobPhotoAsk.tsx",
+      "line": 28,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "userFacingError(e, t(\"jw.photoAsk.failed\"))"
+      },
+      "renders": true
+    },
+    {
       "file": "src/components/jobs/MissedReturnSheet.tsx",
       "line": 52,
       "kind": "toast.error",
@@ -17845,11 +17855,11 @@
     },
     {
       "file": "src/components/profile/publicProfile/PublicJobPhotos.tsx",
-      "line": 76,
+      "line": 82,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(e, \"Couldn’t change that photo on your page. Try again.\")"
+        "text": "userFacingError(e, t(\"yp.pick.failed\"))"
       },
       "renders": true
     },
@@ -30446,7 +30456,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 221,
+      "line": 222,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -30456,7 +30466,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 271,
+      "line": 272,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -30476,7 +30486,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 291,
+      "line": 292,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -30486,7 +30496,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 299,
+      "line": 300,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -30512,7 +30522,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 308,
+      "line": 309,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -30522,7 +30532,7 @@
     },
     {
       "file": "src/pages/posts/CompletionChoiceSheet.tsx",
-      "line": 499,
+      "line": 503,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

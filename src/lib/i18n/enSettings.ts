@@ -88,7 +88,7 @@ export const enSettings = {
   "settings.gettingPaid": "Getting paid",
   "settings.gettingPaidSub": "Where your earnings go. Bank account and payout history.",
   "settings.standingSub": "See any warnings on your account",
-  "settings.sharePhotosWhere": "We may show them on our website, social media and ads to show off good work. We always hide faces, house numbers and street names.",
+  "settings.sharePhotosWhere": "When this is on, photos from your jobs can show on a Helpr's page, but only after the person who posted that job says yes. When it's off, they never show.",
   // Fix queue 1203 Q3-45 (FTU-0605, FTU-1398).
   "settings.sectionsNote": "Off hides a section from your tabs and Home. Nothing is deleted. Turn it back on here.",
   "settings.jobsSettings": "Your job tools",

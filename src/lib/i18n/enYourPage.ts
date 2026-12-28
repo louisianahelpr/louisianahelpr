@@ -132,6 +132,17 @@ export const enYourPage = {
   "yp.pp.workPhotos": "Work photos",
   "yp.pp.iHaveThis": "I have this",
   "yp.pp.loadFailed": "We couldn't load this profile.",
+  // PRO-01 (audit 12-27): picking job photos for your page (PublicJobPhotos).
+  "yp.pick.title": "Photos from your jobs",
+  "yp.pick.lead": "Only you see this. Pick the after photos you'd like on your page. Each one shows only after the person who posted that job says yes.",
+  "yp.pick.show": "Show on my page",
+  "yp.pick.showAria": "Show on my page: {photo}",
+  "yp.pick.waiting": "Not on your page yet. It shows if the person who posted the job says yes.",
+  "yp.pick.checkTitle": "Check this photo first",
+  "yp.pick.checkBody": "Anyone can open your page. Make sure this photo has no house number, faces, street signs or license plates in it.",
+  "yp.pick.checkYes": "It's clear, use it",
+  "yp.pick.checkNo": "Don't use it",
+  "yp.pick.failed": "Couldn’t change that photo on your page. Try again.",
 } as const;
 
 addEnglish(enYourPage);

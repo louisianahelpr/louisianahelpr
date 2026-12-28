@@ -37,6 +37,7 @@ import { report } from "@/lib/errorLogger";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { rpcErrorCode, rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { PhotoProofGroup } from "@/components/PhotoProof";
+import { JobPhotoAsk } from "@/components/jobs/JobPhotoAsk";
 import { backgroundImport } from "@/lib/chunkReload";
 import { formatPriceExact } from "@/lib/format";
 import { NOT_RIGHT_LABEL, releaseActionLabel } from "@/lib/releaseCopy";
@@ -350,6 +351,9 @@ export function CompletionChoiceSheet({
                 />
               </div>
             )}
+
+            {/* PRO-01: the customer is asked before these photos can show on the Helpr's page. Saves on its own. */}
+            <JobPhotoAsk jobId={jobId} enabled={open && (groupJob || afterUrls.length > 0)} className="mb-3" />
 
             <div className="space-y-3">
               {jobTitle && (

@@ -1002,7 +1002,7 @@ export const es: Record<MsgKey, string> = {
   "settings.gettingPaid": "Cómo le pagamos",
   "settings.gettingPaidSub": "Adónde va lo que gana. Cuenta bancaria e historial de pagos.",
   "settings.standingSub": "Vea las advertencias que tenga en su cuenta",
-  "settings.sharePhotosWhere": "Podemos mostrarlas en nuestro sitio web, redes sociales y anuncios para lucir el buen trabajo. Siempre ocultamos caras, números de casa y nombres de calles.",
+  "settings.sharePhotosWhere": "Si está activado, las fotos de sus trabajos pueden aparecer en la página de un Helpr, pero solo después de que el cliente de ese trabajo diga que sí. Si está apagado, nunca aparecen.",
   "settings.sectionsNote": "Apagar una sección la quita de sus pestañas y del Inicio. No se borra nada. Vuelva a encenderla aquí.",
   "settings.jobsSettings": "Sus Herramientas de Trabajo",
   "settings.jobsSettingsSub": "Horario, licencias, Helprs guardados, mascotas",

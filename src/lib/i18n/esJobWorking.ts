@@ -582,4 +582,7 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.crewRemovedPaid": "Ya no está en el equipo. ${amount} de su parte son suyos por su tiempo.",
   "jw.crewAllClosed": "Todos los lugares están cerrados, así que nadie puede tomar este trabajo ahora. Cancélelo para recuperar el resto de su dinero.",
   "jw.crewAllClosedCancel": "Cancelar este trabajo",
+  "jw.photoAsk.title": "¿Su Helpr puede mostrar las fotos de este trabajo?",
+  "jw.photoAsk.body": "Si dice que sí, las fotos de después pueden aparecer en su página pública, donde cualquiera las puede ver. Nunca ponemos su dirección con ellas. Puede cambiarlo cuando quiera.",
+  "jw.photoAsk.failed": "No se pudo guardar. Inténtelo de nuevo.",
 };

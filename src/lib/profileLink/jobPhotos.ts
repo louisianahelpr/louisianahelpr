@@ -1,7 +1,7 @@
 /**
  * Job photos on the shareable profile (owner 11-05, share-profile H4: all three options combined).
- * A job's after photo shows on /u/<handle> only while the poster AND every Helpr booked on the job allow sharing
- * ("Let Helpr share my job photos") AND the Helpr ticked "Show on my page" for it (20261105172514).
+ * A job's after photo shows on /u/<handle> only once that job's customer said yes to it (PRO-01, 20261228061016),
+ * while nobody on the job turned "Let Helpr share my job photos" off, AND the Helpr ticked "Show on my page" for it.
  * A visitor gets a pick id, the job's category and its month; the image comes from the profile-work-photo edge
  * function by that id, never by a storage path.
  */
@@ -22,7 +22,7 @@ export interface MyJobPhoto {
   category: string;
   month: string;
   shown: boolean;
-  /** The poster and every Helpr on the job allow sharing; a ticked photo waits until they do. */
+  /** The job's customer said yes and nobody on it turned sharing off; a ticked photo waits until then. */
   consented: boolean;
 }
 

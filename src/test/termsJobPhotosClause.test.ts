@@ -16,13 +16,16 @@
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+import { readdirSync } from "./helpers/trackedFiles";
 import { resolve } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
+import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 import { SHARE_JOB_PHOTOS_LABEL } from "@/lib/jobPhotosConsent";
 
 const read = (p: string) => blankComments(readFileSync(resolve(__dirname, "../..", p), "utf8"));
 
 describe("job photos clause, opt-out and server helper", () => {
+  const defs = effectiveDefs(resolve(__dirname, "../../supabase/migrations"));
   it("the label is the owner's wording", () => {
     expect(SHARE_JOB_PHOTOS_LABEL).toBe("Let Helpr share my job photos");
   });
@@ -46,9 +49,14 @@ describe("job photos clause, opt-out and server helper", () => {
   });
 
   it("the migration defaults the flag on and keeps the helper admin-only, never anon", () => {
-    const sql = readFileSync(resolve(__dirname, "../../supabase/migrations/20261021001940_job_photos_share_opt_out.sql"), "utf8");
+    const dir = resolve(__dirname, "../../supabase/migrations");
+    // The column's own migration, found by its slug: its functions have newer definitions, read below.
+    const sql = readFileSync(resolve(dir, readdirSync(dir).find((f) => f.endsWith("_job_photos_share_opt_out.sql"))!), "utf8");
     expect(sql).toMatch(/ADD COLUMN IF NOT EXISTS share_job_photos boolean NOT NULL DEFAULT true/);
-    expect(sql).toMatch(/IF NOT public\.has_role\(auth\.uid\(\), 'admin'\) THEN\s*RAISE EXCEPTION 'admin_only'/);
-    expect(sql).toMatch(/REVOKE ALL ON FUNCTION public\.job_photos_shareable\(uuid\) FROM PUBLIC, anon;/);
+    // The helper is read from the migration that defines it last (PRO-01 made it answer no for every job).
+    const def = defs.get("job_photos_shareable")!;
+    expect(def.stmt).toMatch(/IF NOT public\.has_role\(auth\.uid\(\), 'admin'\) THEN\s*RAISE EXCEPTION 'admin_only'/);
+    const home = readFileSync(resolve(__dirname, "../../supabase/migrations", def.file), "utf8");
+    expect(home).toMatch(/REVOKE ALL ON FUNCTION public\.job_photos_shareable\(uuid\) FROM PUBLIC, anon;/);
   });
 });

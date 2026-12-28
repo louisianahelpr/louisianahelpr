@@ -26,6 +26,8 @@ vi.mock("@/components/PhotoProof", () => ({
     <div data-testid="photos">{`before ${beforeUrls.length} after ${afterUrls.length}`}</div>
   ),
 }));
+// The "can your Helpr show these photos?" question has its own test (jobPhotosWaitForTheCustomer).
+vi.mock("@/components/jobs/JobPhotoAsk", () => ({ JobPhotoAsk: () => null }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 vi.mock("@/lib/notifications", () => ({ notifyJobParty: vi.fn() }));
 vi.mock("sonner", async () => (await import("@/test/helpers/sonnerMock")).sonnerMock());

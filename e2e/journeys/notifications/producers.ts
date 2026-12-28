@@ -163,6 +163,7 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
   "sql:expire_pending_direct_offers": {
     uncovered: "called only by the auto-expire-jobs edge function (scheduled) once a direct offer's window has passed; the shortest window is 1 hour",
   },
+  "sql:jobs_new_photo_asks_again": { uncovered: "PRO-01 (20261228095857): tells a job's customer when a photo is added after they said the Helpr may show them; it needs a hired, paid job with proof photos, and a nightly never pays on live Stripe. Proven in src/test/pglite/jobPhotosWaitForCustomer.pglite.mjs" },
   "sql:jobs_offer_target_gone_retires_offer": {
     uncovered: "fires only when the Helpr a pending direct offer names deletes their account (purge or the Q448 FK); asserted in src/test/pglite/personFksQ448.pglite.mjs",
   },

@@ -66,7 +66,7 @@ export function endNear(el: Pick<Element, "scrollHeight" | "scrollTop" | "client
  * HSU-04 (audit 12-27): a message or a sheet over the button is not the page. The button measured against the message, moved
  * out from behind it, then measured against the page and moved back, about five times a second while Home loaded.
  */
-const NOT_THE_PAGE = "[data-sonner-toaster], [data-sonner-toast], [role='dialog']";
+const NOT_THE_PAGE = "[data-sonner-toaster], [data-sonner-toast], [role=dialog]";
 /** The panel that scrolls under the pill: the nearest scrolling ancestor of what is drawn at the pill's spot. */
 function scrollerUnderPill(pill: Element | null): Element | null {
   if (!pill || typeof document.elementsFromPoint !== "function") return null;

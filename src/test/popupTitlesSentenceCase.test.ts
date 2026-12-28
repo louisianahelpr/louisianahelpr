@@ -307,7 +307,8 @@ describe("every pop-up title is sentence case", () => {
     // 308: +1 "Refund by hand", the title of that step when only crew jobs are left (DenyPayoutDialog).
     // 310 (jobs audit, 12-26): +2 "Is the fix done?" (MarkFixDoneConfirm, JOBS-24) and "New date or time for this job"
     // (ScheduleChangeControl); "Hire {name}" is now "Offer the job to {name}".
-    expect(all.length).toBe(310);
+    // 311 (audit, 12-28): +1 the check before a Helpr's photo goes on their public page (yp.pick.checkTitle, PRO-01).
+    expect(all.length).toBe(311);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

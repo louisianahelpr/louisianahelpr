@@ -92,6 +92,7 @@ export const STORAGE_REFERENCE_COLUMNS = [
  * object, each with the reason. Two-way with types.ts in the test.
  */
 export const NOT_STORAGE_COLUMNS = {
+  "jobs.job_photos_ok_at": "a timestamp: when the job's customer said their Helpr may show its photos (20261228061016), not a file reference (the photos are in proof_before_urls and proof_after_urls)",
   "shops.instagram_url": "Shops social pages (20261203192627): the canonical https://www.instagram.com/<handle> link the owner saved (shop_link_normalize), not an object in our storage",
   "shops.facebook_url": "Shops social pages (20261203192627): the canonical https://www.facebook.com/... link the owner saved (shop_link_normalize), not an object in our storage",
   "shops.tiktok_url": "Shops social pages (20261203192627): the canonical https://www.tiktok.com/@<handle> link the owner saved (shop_link_normalize), not an object in our storage",

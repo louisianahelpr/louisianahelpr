@@ -272,8 +272,8 @@ async function deliver(user: any, emailData: any, emailType: string, EmailTempla
   const plan = planEmailChange(user, emailData)
   if (plan.kind === 'refuse') {
     console.error('[auth-email-hook] email change refused: no link for the current address (Secure email change is off)')
-    await noticeToCurrentAddress(user, emailData)
     await alertAuthEmail('secure email change off', 'critical', 'A member asked to change their email and was refused: Supabase sent no link for their current address, so one tap from a mistyped address would have signed a stranger in. Turn on the Secure email change setting in the Supabase dashboard, Authentication, Sign In / Providers, Email. Email changes stay refused until then.')
+    await noticeToCurrentAddress(user, emailData)
     return emailChangeRefused('Email change refused')
   }
   if (plan.kind === 'invalid') {

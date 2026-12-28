@@ -1,3 +1,4 @@
+import { isMissingRpcNamed } from "@/lib/missingRpc";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
@@ -20,8 +21,8 @@ export function useSignupBounced(userId: string | undefined, email: string): boo
       const { data, error } = await supabase.rpc("signup_email_bounced", { p_user_id: userId });
       if (error) {
         done = true;
-        // PGRST202: the page is live a few minutes before the function is.
-        if (error.code !== "PGRST202") report(error, { severity: "warning", tags: { source: "useSignupBounced" } });
+        // The page is live a few minutes before the function is.
+        if (!isMissingRpcNamed(error, "signup_email_bounced")) report(error, { severity: "warning", tags: { source: "useSignupBounced" } });
       } else if (data === true && !done) {
         done = true;
         setBouncedEmail(email);

@@ -39,6 +39,8 @@ describe("auth-email-hook alerts ops on every failure (ED-002)", () => {
     expect(unhandledSupabaseCalls(ok).problems).toEqual([]);
     const read = "const supabase = createClient(u, k)\nconst { data: d1, error: e1 } = await supabase.rpc('f', {})\nif (e1) {}";
     expect(unhandledSupabaseCalls(read).problems).toEqual([]);
+    expect(unhandledSupabaseCalls("if (await isTestRecipient(supabase, to)) return").problems).toEqual([]);
+    expect(unhandledSupabaseCalls("await isTestRecipient(supabase, to)").problems, "its answer is dropped").not.toEqual([]);
     for (const bad of [
       "const supabase = createClient(u, k)\nawait supabase.from('t').insert({})",
       "const supabase = createClient(u, k)\nconst { data } = await supabase.from('t').select()",
@@ -69,6 +71,9 @@ function unhandledSupabaseCalls(code: string): { total: number; problems: string
     for (const m of line.matchAll(/\bsupabase\b/g)) {
       const at = m.index ?? 0;
       if (/\bconst\s+supabase\s*=\s*createClient\(/.test(line)) continue;
+      // isTestRecipient logs its own failed read and falls back to the address alone (_shared/testRecipient.ts, Q840):
+      // its answer is always a yes or a no, so there is no error to drop.
+      if (/\bif \(await isTestRecipient\($/.test(line.slice(0, at))) continue;
       total++;
       // `{ data: D, error: E }` is allowed too: a read needs its data, and E is still checked below (2026-10-25,
       // the scanner-safe link check reads a boolean through rpc()).

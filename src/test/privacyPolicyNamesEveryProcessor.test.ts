@@ -45,6 +45,8 @@ const DISCLOSED: Record<string, string> = {
   "checkout.stripe.com": "Stripe",
   "verify.stripe.com": "Stripe",
   "us.i.posthog.com": "PostHog",
+  // SEQ (20261228064000): the same PostHog, asked to erase a deleted member (_shared/analyticsErasure.ts).
+  "us.posthog.com": "PostHog",
   "sentry.io": "Sentry",
   "cdn.apple-mapkit.com": "MapKit",
   // Q2413 (2026-10-27): the Helpr-delivery drop-off lookup sends the typed address to the Apple Maps

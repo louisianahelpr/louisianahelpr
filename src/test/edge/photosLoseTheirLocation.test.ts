@@ -331,7 +331,10 @@ describe("the other ways in", () => {
     const app = sources("src");
     expect(app.filter(({ code }) => /\.upload\(/.test(code)).length).toBeGreaterThan(20);
     const around = app.filter(({ code }) => /storage\/v1\/(?:object\/(?!public|sign|render)|upload|s3)/.test(code) || /new StorageClient\(|createClient<?[^(]*\(\s*SUPABASE_URL/.test(code)).map((a) => a.file).sort();
-    expect(around, "a new way to storage that photoUploadFetch does not see").toEqual(["src/integrations/supabase/client.ts"]);
+    // chatSpecialMessages.ts (SEQ-04) only reads the address of a photo already in a message; it reaches nothing.
+    const reads = "src/lib/chatSpecialMessages.ts";
+    expect(around, "a new way to storage that photoUploadFetch does not see").toEqual(["src/integrations/supabase/client.ts", reads]);
+    expect(app.find((a) => a.file === reads)!.code).not.toMatch(/fetch\(|XMLHttpRequest|supabase|\bimport\b.*from/);
     expect(app.find((a) => a.file === "src/integrations/supabase/client.ts")!.code).toMatch(/fetchImpl:\s*photoUploadFetch\(/);
   });
 });

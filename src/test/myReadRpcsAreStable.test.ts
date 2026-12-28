@@ -38,6 +38,7 @@ const MY_WRITERS = [
   "rpc_set_my_handle",
   "save_my_job_post_draft",
   "save_my_phone",
+  "set_my_job_photo_choice",
   "shops_close_my_shop",
   "shops_remove_my_special",
   "shops_save_my_pickup_address",

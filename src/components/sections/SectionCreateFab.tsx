@@ -62,11 +62,16 @@ function scrollLeft(el: Pick<Element, "scrollHeight" | "scrollTop" | "clientHeig
 export function endNear(el: Pick<Element, "scrollHeight" | "scrollTop" | "clientHeight">): boolean {
   return el.clientHeight > 0 && scrollLeft(el) <= END_FOLD_PX;
 }
+/**
+ * HSU-04 (audit 12-27): a message or a sheet over the button is not the page. The button measured against the message, moved
+ * out from behind it, then measured against the page and moved back, about five times a second while Home loaded.
+ */
+const NOT_THE_PAGE = "[data-sonner-toaster], [data-sonner-toast], [role='dialog']";
 /** The panel that scrolls under the pill: the nearest scrolling ancestor of what is drawn at the pill's spot. */
 function scrollerUnderPill(pill: Element | null): Element | null {
   if (!pill || typeof document.elementsFromPoint !== "function") return null;
   const r = pill.getBoundingClientRect();
-  const under = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).find((e) => e !== pill && !pill.contains(e));
+  const under = document.elementsFromPoint(r.left + r.width / 2, r.top + r.height / 2).find((e) => e !== pill && !pill.contains(e) && !e.closest(NOT_THE_PAGE));
   for (let e: Element | null = under ?? null; e; e = e.parentElement) {
     const oy = getComputedStyle(e).overflowY;
     if ((oy === "auto" || oy === "scroll") && e.scrollHeight > e.clientHeight + 1) return e;

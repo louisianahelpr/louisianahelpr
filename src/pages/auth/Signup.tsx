@@ -25,6 +25,7 @@ import { hapticMedium, hapticSuccess, hapticError } from "@/lib/haptics";
 import {
   SIGNUP_COOLDOWN_MS,
   SIGNUP_COOLDOWN_KEY,
+  learnPasswordRules,
   passwordProblem,
   isAlreadyRegistered,
   noteSignupRedirect,
@@ -33,12 +34,14 @@ import { SignupStep1 } from "./signup/SignupStep1";
 import { getSignupConfirmRedirect } from "@/lib/authRedirects";
 import { userFacingError } from "@/lib/userFacingError";
 import { isAuthNetworkFailure, isWeakPasswordError, recognizedAuthError, weakPasswordWords } from "@/lib/authErrors";
-import { completeSignupErrorCopy, isSignupAlreadyFinished, isSignupResumedOldAccount, isSignupUnknownAccount, SIGNUP_ALREADY_FINISHED_COPY, SIGNUP_RESUMED_OLD_ACCOUNT_COPY } from "./signup/completeSignupError";
+import { completeSignupErrorCopy, isSignupAlreadyFinished, isSignupResumedOldAccount, isSignupUnknownAccount, saysAccountExists } from "./signup/completeSignupError";
 import { getLang, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enSignupWhy"; // registers signupSubtitle's words (jobIntent.ts) before step 1 draws them
 import { joinName } from "@/lib/splitName";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { clearPendingSignup, readPendingSignup, rememberPendingSignup } from "@/lib/pendingSignup";
+import { clearPendingReferral, readPendingReferral } from "@/lib/pendingReferral";
+import type { PendingNoteKind } from "./signupPending/PendingNote";
 import { PendingSignupCard } from "@/components/auth/PendingSignupCard";
 
 const Signup = () => {
@@ -75,7 +78,8 @@ const Signup = () => {
   // Settable since 2026-09-22: a code heard, read on a flyer or in a comment had no way in when `?ref=` was the only
   // door. The link pre-fills it, normalised on the way in (trim + upper) so a link's code and a typed one look alike.
   const [referralCode, setReferralCode] = useState(
-    (searchParams.get("ref") || "").trim().toUpperCase(),
+    // HSU-09: or the code this device kept from the link: a look at Log in and back dropped it from the address.
+    () => (searchParams.get("ref") || readPendingReferral()).trim().toUpperCase(),
   );
   const [acceptedPolicies, setAcceptedPolicies] = useState(false);
   // Explicit 18+ attestation (legal, real-money platform): the age gate at account creation;
@@ -284,11 +288,14 @@ const Signup = () => {
         const finished = isSignupAlreadyFinished(completionErr); // a resubmit, not a failure (Q1643)
         const resumed = isSignupResumedOldAccount(completionErr); // a second sign-up on an older unconfirmed account (Q2514)
         if (!finished && !resumed) { hapticError(); report(completionErr, { tags: { source: "Signup.completeProfile" } }); }
-        toast[finished || resumed ? "info" : "error"](finished ? SIGNUP_ALREADY_FINISHED_COPY : resumed ? SIGNUP_RESUMED_OLD_ACCOUNT_COPY :
-          `${userFacingError(completionErr, t("signup.finishFailed"))} ${t("signup.accountCreatedConfirm")}`,
-        );
-        rememberPendingSignup(email); // owner 11-20: /signup says "Check your email to finish" until it is verified
-        navigate("/signup-pending", { state: { email } });
+        // HSU-06: these two were toast.info, which toastPolicy.ts silences, so nobody ever read them. Check your email says
+        // them itself now (PendingNote). A real failure stays a toast: it is an error, and those show.
+        const note: PendingNoteKind | undefined = finished ? "finished" : resumed ? "resumed" : undefined;
+        const why = userFacingError(completionErr, t("signup.finishFailed"));
+        const nextMessage = t("signup.accountCreatedConfirm");
+        if (!note) toast.error(saysAccountExists(why) ? why : `${why} ${nextMessage}`);
+        rememberPendingSignup(email, Date.now(), userId); // owner 11-20: /signup says "Check your email to finish" until it is verified
+        navigate("/signup-pending", { state: { email, note, userId } });
         return;
       }
 
@@ -347,8 +354,9 @@ const Signup = () => {
         ...ppoTrackingProps(),
       });
       hapticSuccess();
-      rememberPendingSignup(email); // owner 11-20: /signup says "Check your email to finish" until it is verified
-      navigate("/signup-pending", { state: { email } });
+      rememberPendingSignup(email, Date.now(), userId); // owner 11-20: /signup says "Check your email to finish" until it is verified
+      if (referralRecorded) clearPendingReferral(); // HSU-09: used, so the next person on this device does not get it
+      navigate("/signup-pending", { state: { email, userId } });
     } catch (err: unknown) {
       hapticError();
       // Reported, not just toasted: this catch guards the whole signup funnel
@@ -371,7 +379,9 @@ const Signup = () => {
       // AUD31-53: a server refusal of the password (weak_password: a leaked one, or a rule the client's list does
       // not know) shows its reason under the password field, never as a raw toast.
       if (isWeakPasswordError(err)) {
-        setServerPasswordError(weakPasswordWords(err));
+        // HSU-01: the rules the server names join the page's own, and the line says only what this password lacks.
+        learnPasswordRules(err);
+        setServerPasswordError(passwordProblem(password) ?? weakPasswordWords(err));
         return;
       }
       const authCopy = recognizedAuthError((err as { message?: string } | null | undefined)?.message);

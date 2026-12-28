@@ -61,7 +61,7 @@ export const enLanding = {
   "landing.shell.jobsLineId": "Photo ID checked before anyone hires or heads out. Helprs get paid when it’s done.",
   "landing.shell.declutterTitle": "Finds on Declutter",
   "landing.shell.declutterLine": "Used things from neighbors. Pick it up, meet up, or have a Helpr deliver it.",
-  "landing.shell.noJobsTitle": "New on Declutter",
+  "landing.shell.noJobsTitle": "On Declutter right now",
   "landing.shell.noJobsLine": "No open jobs this minute. Here’s what neighbors are selling.",
   "landing.live.builtHere": "Built and run in Delcambre, Louisiana.",
   "landing.live.getQuotes": "Get quotes",

@@ -13,10 +13,10 @@
  *     rule the list already shows. The owner's single meter (10-21) and the unmet-only list stay.
  *
  * @mutate src/components/auth/PasswordRuleList.tsx |                 {DOT}\n | <svg data-check="" />\n
- * @mutate src/components/auth/PasswordRuleList.tsx |         {PASSWORD_RULES.map((r) => ( | {unmet.map((r) => (
- * @mutate src/components/auth/PasswordStrengthMeter.tsx |   if (!password) return <div className="h-4" aria-hidden data-password-strength-slot="" />; |   if (!password) return null;
+ * @mutate src/components/auth/PasswordRuleList.tsx |         {rules.map((r) => ( | {unmet.map((r) => (
+ * @mutate src/components/auth/PasswordStrengthMeter.tsx |   if (!password \|\| refused) return <div className="h-4" aria-hidden data-password-strength-slot="" />; |   if (!password) return null;
  * @mutate src/pages/auth/signup/signupHelpers.ts | ["", "Weak", "Weak", "Almost", "Strong"][score] | ["", "Weak", "Fair", "Good", "Strong"][score]
- * @mutate src/pages/auth/signup/SignupStep1.tsx | (password ? t("pw.finishRules") : | (password ? passwordProblem(password) ?? "" :
+ * @mutate src/pages/auth/signup/SignupStep1.tsx | password ? t("pw.finishRules") : | password ? passwordProblem(password) ?? "" :
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { act, fireEvent, render } from "@testing-library/react";

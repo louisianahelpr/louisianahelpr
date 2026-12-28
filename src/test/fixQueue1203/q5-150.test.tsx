@@ -80,7 +80,7 @@ describe("Q5-150 copy", () => {
   it("FTU-0022: auth lines say 'log in' like the buttons, and /signup is titled Create account", () => {
     const en = read("src/lib/i18n/enScreens.ts") + read("src/lib/i18n/enFrontDoor.ts") + read("src/lib/authErrors.ts") + read("src/pages/auth/signup/completeSignupError.ts");
     expect(en).toContain("confirm your email, then log in to finish.");
-    expect(en).toContain(`"Your account is already set up: confirm your email, then log in."`);
+    expect(en).toContain(`"Your account is already set up. Your password is still the one you picked the first time."`);
     expect(en).toContain("Try logging in instead.");
     expect(en).toContain("Couldn’t log you in. Give it another try.");
     expect(en).toContain("to finish logging in.");

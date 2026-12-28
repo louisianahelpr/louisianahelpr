@@ -1,4 +1,4 @@
-// @mutate src/pages/auth/SignupPending.tsx |           {resent && ( |           {false && (
+// @mutate src/pages/auth/SignupPending.tsx |           {resent && !bounced && ( |           {false && (
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor, fireEvent, act, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";

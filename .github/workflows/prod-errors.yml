@@ -162,6 +162,14 @@ jobs:
           SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
         run: node scripts/check-auth-captcha-matches-client.mjs
 
+      # HSU-01 (Q2917): Supabase Auth's password rule (a dashboard setting) is the one the sign-up page states.
+      - name: Auth password rule matches the sign-up page
+        if: always()
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: node scripts/check-auth-password-policy.mjs
+
       # ...and people are not being refused for captcha: captcha_failed from
       # two or more networks in the window (our own probes are one address).
       - name: No captcha refusals from several networks

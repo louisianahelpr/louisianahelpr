@@ -102,12 +102,14 @@ describe("Login notice: one short 'Log in to …' line for every gated page (pol
     const step = src("src/pages/auth/signup/SignupStep1.tsx");
     expect(step).toContain("const passwordError = (attempted && !passwordValid) || !!serverPasswordError;");
     expect(step).not.toMatch(/passwordError = \(password\.length > 0/);
-    expect(step).toContain("<PasswordRuleList password={password} />");
+    expect(step).toContain("<PasswordRuleList password={password} ");
   });
 
   it("Sign up's checkboxes line up with the fields (the may-email line is gone, owner 11-30)", () => {
     const step = src("src/pages/auth/signup/SignupStep1.tsx");
-    expect(step.match(/flex items-start gap-3 px-0 py-2/g)?.length).toBe(2);
+    expect(step.match(/flex items-start gap-3 px-0 py-2/g)?.length).toBe(1);
+    // HSU-14: the Terms line's red outline has room inside it; -mx-2 keeps its box on the fields' edge.
+    expect(step.match(/-mx-2 flex items-start gap-3 px-2 py-2/g)?.length).toBe(1);
     expect(step).not.toMatch(/flex items-start gap-3 px-1\.5 py-2/);
     expect(step).not.toContain("signup.mayEmailOnce");
   });

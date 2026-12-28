@@ -6,7 +6,7 @@
  * @mutate src/pages/auth/signup/useSignupDraftField.ts |   const [email, setEmail] = useSignupDraftField("email"); |   const [email, setEmail] = useState("");
  * @mutate src/pages/auth/Signup.tsx |   const [firstName, setFirstName] = useSignupDraftField("firstName"); // F259c: kept over a reload |   const [firstName, setFirstName] = useState("");
  * @mutate src/lib/signupDraft.ts |     if (value) window.sessionStorage.setItem(signupDraftStorageKey(key), value); |     if (value) void value;
- * @mutate src/pages/auth/signup/useSignupDraftField.ts |   const [value, setValue] = useState(() => readSignupDraft(key)); |   const [value, setValue] = useState("");
+ * @mutate src/pages/auth/signup/useSignupDraftField.ts |   const [value, setValue] = useState(() => readSignupDraft(key) \|\| | const [value, setValue] = useState(() => "" \|\|
  * @mutate src/pages/auth/signup/useSignupDraftField.ts |   useEffect(() => () => clearSignupDraft(key), [key]); |   useEffect(() => () => undefined, [key]);
  * @mutate src/pages/auth/Signup.tsx |       clearSignupDraft(); // F259c: the account exists, so the reload draft goes |
  * @mutate src/lib/authSignOut.ts |   clearSignupDraft();\n |
@@ -14,6 +14,7 @@
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { act, renderHook } from "@testing-library/react";
+import { MemoryRouter } from "react-router-dom";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { blankComments } from "@/test/helpers/blankNonCode";
@@ -25,11 +26,11 @@ const code = (rel: string) => blankComments(readFileSync(resolve(__dirname, ".."
 
 describe("F259c: the sign-up draft survives a reload", () => {
   it("a typed email is kept, comes back on a fresh mount (the reload), and is dropped on unmount", () => {
-    const first = renderHook(() => useSignupDraftField("email"));
+    const first = renderHook(() => useSignupDraftField("email"), { wrapper: MemoryRouter });
     act(() => first.result.current[1]("ann@example.com"));
     expect(window.sessionStorage.getItem("lh-signup-draft:email")).toBe("ann@example.com");
     // A reload: the page goes away without React unmounting it, and the storage is still there.
-    const reloaded = renderHook(() => useSignupDraftField("email"));
+    const reloaded = renderHook(() => useSignupDraftField("email"), { wrapper: MemoryRouter });
     expect(reloaded.result.current[0]).toBe("ann@example.com");
     first.unmount();
     reloaded.unmount();

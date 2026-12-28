@@ -1,4 +1,4 @@
-import { LoginAbout, LoginJustLooking } from "./loginAbout";
+import { LoginAbout, LoginJustLooking, LoginLostPhone } from "./loginAbout";
 import { LoginForgotNudge, LoginReturningNoMatch } from "./loginForgotNudge";
 import { clearPendingSignup } from "@/lib/pendingSignup";
 import { Suspense, useEffect, useRef, useState } from "react";
@@ -414,12 +414,12 @@ const Login = () => {
               >
                 {t("login.differentAccount")}
               </button>
+              <LoginLostPhone />
             </form>
           </div>
         ) : (
         <>
-        {/* One column at every width (board 37: AuthShell maxWidth="sm"):
-            the credentials form, then "or" and the providers below it. */}
+        {/* One column at every width (board 37, maxWidth="sm"): the credentials form, then "or" and the providers. */}
         <div className="grid gap-6 w-full [&>*]:min-w-0">
         {/* noValidate: `required` stays on both inputs for semantics, but the
             browser's own validation bubble would intercept the submit and

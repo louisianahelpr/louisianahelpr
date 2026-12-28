@@ -11,7 +11,7 @@
  * @mutate src/pages/home/homeDashboard/HomeMoreRows.tsx | .filter((r) => !skipJobId \|\| r.id !== `job-${skipJobId}`) | .filter(() => true)
  * @mutate src/pages/home/homeDashboard/homeFirstExtras.tsx | t("home.seeMore", { n: rest }) | t("home.seeAll", { n: rest })
  * @mutate src/pages/home/useSaveJob.ts |       if (!vars.saved) return; |       return;
- * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (apply >= 0) out.splice(apply + 1, 0, "skills"); |   if (apply < -1) out.splice(apply + 1, 0, "skills");
+ * @mutate src/pages/home/homeDashboard/GetStartedGuide.tsx |   if (apply >= 0) out.splice(opts.noJobs |   if (apply < -1) out.splice(opts.noJobs
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

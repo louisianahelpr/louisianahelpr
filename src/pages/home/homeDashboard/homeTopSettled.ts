@@ -72,3 +72,34 @@ export function useHoldWhileFirstVisitReads(pending: boolean): boolean {
   if (!pending || timedOut) released.current = true;
   return !released.current;
 }
+
+/**
+ * HSU-03 (audit 12-27): a new member's first visit on a phone scored 0.28 to 0.58 (0.1 is the limit): "Needs you" drew,
+ * vanished, the grey boxes jumped up, then half way down, then Get started appeared. So the first visit is drawn once.
+ * HomeDashboard keeps its first outline until the to-dos and Declutter reads say whether the member is new; for a new
+ * one it then mounts the page out of sight, and this answers true until everything that decides where its blocks sit
+ * is in: their chunk, Get started's ticks, the jobs near them (with few, the items for sale lead), the items, the
+ * money. Never longer than HOME_NEW_MAX_WAIT_MS, and a returning visit never waits here.
+ * Guard: src/test/homeNewMemberDrawsOnce1227.test.tsx.
+ */
+export const HOME_NEW_MAX_WAIT_MS = 5000;
+export function useNewHomeHeld(on: boolean, { sell, jobs, money }: { sell: boolean; jobs: boolean; money: boolean }): boolean {
+  const cache = useQueryClient().getQueryCache();
+  const settled = useSyncExternalStore(
+    (cb) => cache.subscribe(cb),
+    () => ["get-started", ...(jobs ? ["jobs-near-you"] : []), ...(sell ? ["for-sale-near-you"] : [])].every((name) => {
+      const asked = cache.findAll({ queryKey: ["home", name] });
+      return asked.length > 0 && asked.every((q) => q.state.status !== "pending");
+    }),
+  );
+  const [timedOut, setTimedOut] = useState(false);
+  useEffect(() => {
+    if (!on) return;
+    const t = setTimeout(() => setTimedOut(true), HOME_NEW_MAX_WAIT_MS);
+    return () => clearTimeout(t);
+  }, [on]);
+  // Once drawn it stays drawn: a later refetch never hides the page.
+  const drawn = useRef(false);
+  if (on && (timedOut || (settled && !money))) drawn.current = true;
+  return on && !drawn.current;
+}

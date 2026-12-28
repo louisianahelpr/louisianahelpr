@@ -13,7 +13,7 @@
  * `minLength`, `pattern`, `min`) must carry `noValidate`.
  */
 // @mutate src/pages/auth/ResetPassword.tsx |           <form onSubmit={handleSubmit} noValidate className="space-y-4"> |           <form onSubmit={handleSubmit} className="space-y-4">
-// @mutate src/pages/auth/ResetPassword.tsx |               <PasswordRuleList password={password} />\n | \n
+// @mutate src/pages/auth/ResetPassword.tsx |               <PasswordRuleList password={password} refused={refused} />\n | \n
 import { describe, expect, it } from "vitest";
 import { relative } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
@@ -86,7 +86,7 @@ describe("auth forms use the app's inline errors, not the browser's bubble (A3-L
     for (const src of [reset, signup]) expect(src.length).toBeGreaterThan(5000);
     expect(reset).toMatch(/passwordProblem\(password\)/);
     expect(signup).toContain('t("pw.finishRules")');
-    expect(reset).toContain("<PasswordRuleList password={password} />");
-    expect(signup).toContain("<PasswordRuleList password={password} />");
+    expect(reset).toMatch(/<PasswordRuleList password=\{password\} refused=\{[^}]+\} \/>/);
+    expect(signup).toMatch(/<PasswordRuleList password=\{password\} refused=\{[^}]+\} \/>/);
   });
 });

@@ -47,7 +47,6 @@
  * @mutate src/components/mobileNav/mobileNavHelpers.ts |   "/shops": ["/shops/"], |   "/shops": [],
  * @mutate src/components/mobileNav/mobileNavHelpers.ts |   "/rentals": ["/rentals/"], |   "/rentals": [],
  */
-import { saveReservedHeight } from "@/pages/home/homeDashboard/reservedHeight";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, cleanup, fireEvent, act, waitFor } from "@testing-library/react";
 import { MemoryRouter, Routes, Route, useLocation } from "react-router-dom";
@@ -153,6 +152,7 @@ vi.mock("@/lib/shops/api", () => ({ fetchMyShopId: async () => null }));
 import MobileNav from "@/components/MobileNav";
 import { ExploreSwitcher } from "@/components/sections/ExploreSwitcher";
 import HomeDashboard from "@/pages/home/HomeDashboard";
+import { saveReservedHeight } from "@/pages/home/homeDashboard/reservedHeight";
 import { announceTabReselect } from "@/components/mobileNav/tabReselect";
 import { SectionTabs, useSectionTab } from "@/components/sections/SectionTabs";
 import { StatusBoxes, useStatusFilter } from "@/components/sections/StatusBoxes";
@@ -348,6 +348,15 @@ describe("Home", () => {
     noTodos.on = true;
     todoReads.hold = true;
     try {
+      // HSU-03: a first visit keeps the one grey outline until the reads answer, so nothing jumps...
+      const first = wrap(<HomeDashboard />);
+      await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
+      expect(screen.getByTestId("home-top-loading")).toBeTruthy();
+      expect(screen.queryByTestId("next-up")).toBeNull();
+      expect(screen.queryByText("You're all caught up")).toBeNull();
+      first.unmount();
+      // ...and a returning one, whose card has its saved height, says it is checking.
+      saveReservedHeight("next-up:u-shell", 200);
       wrap(<HomeDashboard />);
       await act(async () => { await new Promise((r) => setTimeout(r, 30)); });
       expect(screen.getByTestId("next-up-loading")).toBeTruthy();
@@ -357,6 +366,7 @@ describe("Home", () => {
     } finally {
       todoReads.hold = false;
       noTodos.on = false;
+      localStorage.clear();
     }
   });
 
@@ -410,9 +420,9 @@ describe("Home", () => {
     }
   });
 
-  it("has the Next up card (no stat boxes), no + and no category pill row", () => {
+  it("has the Next up card (no stat boxes), no + and no category pill row", async () => {
     wrap(<HomeDashboard />);
-    expect(screen.getByTestId("next-up")).toBeTruthy();
+    expect(await screen.findByTestId("next-up")).toBeTruthy();
     expect(document.querySelectorAll("[data-stat]").length).toBe(0);
     expect(document.querySelector('[data-testid="section-add"]')).toBeNull();
     expect(document.querySelector(".category-chip-row, [data-category-pill], [aria-label='Categories']")).toBeNull();

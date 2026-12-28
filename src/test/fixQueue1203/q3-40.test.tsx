@@ -9,7 +9,7 @@
  * @mutate src/pages/auth/SignupPending.tsx |               {pendingJob && ( |               {false && (
  * @mutate src/pages/auth/SignupPending.tsx |               <OpenMailButton email={prefillEmail} />\n |
  * @mutate src/pages/auth/SignupPending.tsx | {!keptHere && !pendingItem && <Button | {!pendingItem && <Button
- * @mutate src/pages/auth/SignupPending.tsx | const sayConfirmedHere = () => toast.success( | const sayConfirmedHere = () => void (
+ * @mutate src/pages/auth/SignupPending.tsx | const sayConfirmedHere = () => confirmConsequential( | const sayConfirmedHere = () => void (
  * @mutate src/pages/auth/completeProfile/CheckingProfileCard.tsx | {slow && ( | {false && (
  * @mutate src/pages/auth/signup/SignupStep1.tsx |  {...{ passwordrules: NEW_PASSWORD_RULES }} /> |  />
  */
@@ -228,7 +228,7 @@ describe("Q3-40 Check your email", () => {
     await vi.waitFor(() => expect(navigateMock).toHaveBeenCalled());
     expect(toastFn.success).toHaveBeenCalledWith(
       "Email confirmed. You’re logged in here. Started in the Louisiana Helpr app or another window? Open it and tap Log in.",
-      { id: "email-confirmed" },
+      { id: "email-confirmed", duration: 10_000 },
     );
   });
 

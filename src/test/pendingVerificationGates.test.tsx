@@ -59,7 +59,7 @@ describe("a pending sign-up holds only the final step (owner 11-20)", () => {
     expect(signup).toContain("{pendingSignup && (");
     expect(signup).toContain("{!pendingSignup && (");
     // Both ways a sign-up reaches "Check your email" remember it first.
-    expect(signup.match(/rememberPendingSignup\(email\);[^\n]*\n\s*navigate\("\/signup-pending", \{ state: \{ email \} \}\);/g)?.length).toBe(2);
+    expect(signup.match(/rememberPendingSignup\(email, Date\.now\(\), userId\);[^\n]*\n(?:\s*if \(referralRecorded\)[^\n]*\n)?\s*navigate\("\/signup-pending", \{ state: \{ email(?:, note)?, userId \} \}\);/g)?.length).toBe(2);
     const pending = read("src/pages/auth/SignupPending.tsx");
     expect(pending).toMatch(/if \(sessionUser\?\.email_confirmed_at\) \{[\s\S]{0,200}clearPendingSignup\(\);/);
     expect(pending).toContain("onConfirmed={() => { clearPendingSignup();");

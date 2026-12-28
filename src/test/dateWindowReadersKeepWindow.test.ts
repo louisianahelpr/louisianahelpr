@@ -11,7 +11,7 @@
  * @mutate src/hooks/useDashboardData.ts | return !jobDayHasEnded(jobLastDay(j) ?? j.date_needed, now.getTime()); | return !jobDayHasEnded(j.date_needed, now.getTime());
  * @mutate src/hooks/useDashboardFilters.ts |       const lastDay = jobLastDay(job); |       const lastDay = job.date_needed;
  * @mutate src/components/browseMap/mapJobToEnrichedJob.ts |     date_window_end: job.date_window_end ?? null, |     date_window_end: null,
- * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | hasDateWindow(j) ? jobDayLabel(j) : j.date_needed | j.date_needed
+ * @mutate src/pages/home/homeDashboard/FirstJobHome.tsx | hasDateWindow(j) ? rowPhrase(jobDayLabel(j)) : j.date_needed | j.date_needed
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -56,6 +56,6 @@ describe("Q2408: the map popup and the first-job Home row print the window", () 
     expect(mapJobToEnrichedJob({ ...job, date_window_end: undefined } as MapJob).date_window_end).toBeNull();
   });
   it("FirstJobHome prints jobDayLabel for a window", () => {
-    expect(code("src/pages/home/homeDashboard/FirstJobHome.tsx")).toMatch(/hasDateWindow\(j\) \? jobDayLabel\(j\) : j\.date_needed \? formatShortDate\(j\.date_needed\) : null/);
+    expect(code("src/pages/home/homeDashboard/FirstJobHome.tsx")).toMatch(/hasDateWindow\(j\) \? rowPhrase\(jobDayLabel\(j\)\) : j\.date_needed \? formatShortDate\(j\.date_needed, .*\) : null/);
   });
 });

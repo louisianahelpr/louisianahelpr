@@ -11,6 +11,9 @@
  * had before belonged to another list.
  * @mutate src/components/sections/SectionCreateFab.tsx |       setLift(0);\n      setFolded(false); |       setFolded(false);
  * @mutate src/components/sections/SectionCreateFab.tsx |       setLift(0);\n      setFolded(false); |       setLift(0);
+ *
+ * HSU-04 (audit 12-27): a message over the button is not the list under it.
+ * @mutate src/components/sections/SectionCreateFab.tsx |  && !e.closest(NOT_THE_PAGE)); | );
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -114,6 +117,26 @@ describe("the floating create button moves once, and only when it has to (UI-02)
     act(() => { panel.scrollTop = 250; fireEvent.scroll(panel); });
     await wait(1000);
     expect(spots.length).toBe(before);
+  });
+
+  it("HSU-04: a message that comes and goes over the button while the page loads does not move it", async () => {
+    const { spots, wait } = await open();
+    const page = document.elementsFromPoint;
+    const message = document.createElement("ol");
+    message.setAttribute("data-sonner-toaster", "");
+    message.innerHTML = "<li data-sonner-toast><div>That didn't save</div></li>";
+    document.body.appendChild(message);
+    try {
+      await wait(1100);
+      for (let i = 0; i < 8; i++) {
+        document.elementsFromPoint = i % 2 ? page : () => [message.querySelector("div")!, ...page.call(document, 0, 0)];
+        act(() => { window.dispatchEvent(new Event("resize")); });
+        await wait(250);
+      }
+      expect(spots).toHaveLength(2);
+    } finally {
+      message.remove();
+    }
   });
 
   it("hidden and shown again with nothing under it, it is back at its bottom spot", async () => {

@@ -341,6 +341,12 @@ const HERMETIC: Record<string, Case[]> = {
     { label: "Management API 500", env: { ...MGMT("fail"), LH_WEB_BASE: "@HTTP@/fail" }, says: /could not check auth captcha against the web build: .*\/config\/auth: HTTP 500/ },
     { label: "site and API answer []", env: { ...MGMT("empty"), LH_WEB_BASE: "@HTTP@/empty" }, says: /references no assets\/\*\.js chunk — refusing to report clean/ },
   ],
+  // HSU-01 (prod-errors.yml hourly): the auth config's password rule against the sign-up page's.
+  "scripts/check-auth-password-policy.mjs": [
+    { label: "no credentials", says: /could not check the password rule: SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF are required/ },
+    { label: "Management API 500", env: MGMT("fail"), says: /could not check the password rule: auth config: Management API 500/ },
+    { label: "Management API []", env: MGMT("empty"), says: /auth config has no password_min_length/ },
+  ],
   "scripts/check-captcha-refusals.mjs": [
     { label: "no credentials", says: /could not read the captcha refusals: SUPABASE_ACCESS_TOKEN and SUPABASE_PROJECT_REF are required/ },
     { label: "Management API 500", env: MGMT("fail"), says: /could not read the captcha refusals: logs query: Management API 500/ },

@@ -27,7 +27,7 @@ describe("Home starts the Your page read before the card mounts (home LCP)", () 
     expect(at).toBeGreaterThan(-1);
     expect(home).toMatch(/const myHandle = profile\?\.handle \?\? null;/);
     // Hooks run before the JSX; the topSettled-gated columns are in the JSX.
-    const gate = home.indexOf("{topSettled && <div data-home-columns");
+    const gate = home.indexOf("{topSettled && !firstHeld && <div data-home-columns");
     expect(gate).toBeGreaterThan(-1);
     expect(at).toBeLessThan(gate);
   });

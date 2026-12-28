@@ -52,7 +52,7 @@ export function loginNotice(o: {
       : accountChoice
       ? null // the dialog says it; "That page needs an account" (the /home bounce) would not fit
       : connectName
-      ? `Log in to the account you already have. Next you’ll connect ${connectName} to it, so that button opens this same account from now on.`
+      ? wordInLang("fd.login.connect", "Log in to the account you already have. Next you’ll connect {name} to it, so that button opens this same account from now on.", { name: connectName === "Apple or Google" ? wordInLang("fd.login.appleOrGoogle", connectName) : connectName })
       : o.sessionLost || (o.bouncedFromGatedRoute && o.hadSessionHere)
       ? SESSION_LOST_NOTICE
       : o.signedOutForInactivity

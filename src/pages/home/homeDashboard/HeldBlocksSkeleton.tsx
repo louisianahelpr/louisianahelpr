@@ -1,4 +1,7 @@
 import { Skeleton } from "@/components/ui/skeleton";
+import { HOME_NEEDS_YOU_MIN_PX } from "@/lib/homeSkeleton";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enHome";
 
 /**
  * F204 (lead 11-09): while a first visit holds the blocks under Next up (useHoldWhileFirstVisitReads, up to 10 s on a
@@ -35,5 +38,19 @@ export function HeldBlocksSkeleton({ side = false }: { side?: boolean }) {
         ))}
       </div>
     </div>
+  );
+}
+
+/** The one grey outline under the greeting until Home knows what to draw (homeTopSettled.ts; index.html draws the same first). */
+export function HomeTopLoading() {
+  const { t } = useLanguage();
+  return (
+    <section data-testid="home-top-loading" aria-busy="true" aria-label={t("home.loadingAria")} className="liquid-glass p-card flex flex-col gap-1.5" style={{ minHeight: HOME_NEEDS_YOU_MIN_PX }}>
+      <span className="sr-only">{t("home.loadingSr")}</span>
+      <p aria-hidden className="text-ds-12">&nbsp;</p>
+      <p aria-hidden className="text-ds-18 font-bold leading-snug"><span className="inline-block w-3/4 rounded-md bg-muted animate-pulse">&nbsp;</span></p>
+      <p aria-hidden className="text-ds-14"><span className="inline-block w-1/2 rounded-md bg-muted animate-pulse">&nbsp;</span></p>
+      <div aria-hidden className="h-11 mt-1" />
+    </section>
   );
 }

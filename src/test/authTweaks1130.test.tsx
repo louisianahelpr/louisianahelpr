@@ -13,7 +13,7 @@
  *
  * @mutate src/pages/auth/Login.tsx | : t("login.welcomeNew")}</p> | : ""}</p>
  * @mutate src/pages/auth/signup/SignupStep1.tsx |         <p className="text-ds-14 text-muted-foreground">{subtitle ?? t("signup.subtitle")}</p>\n | \n
- * @mutate src/components/auth/PasswordRuleList.tsx | const unmet = PASSWORD_RULES.filter((r) => !r.test(password)); | const unmet = PASSWORD_RULES.filter((r) => r.test(password) \|\| !r.test(password));
+ * @mutate src/components/auth/PasswordRuleList.tsx | const unmet = unmetPasswordRules(password); | const unmet = rules;
  * @mutate src/components/auth/PasswordRuleList.tsx |       <div data-password-rules="" aria-live="polite" className="col-start-1 row-start-1"> |       <div data-password-rules="" aria-live="polite" className={unmet.length > 0 ? "col-start-1 row-start-1" : "sr-only"}>
  * @mutate src/components/auth/PasswordRuleList.tsx |     <div data-password-rules="" aria-live="polite" | <div data-password-rules=""
  */

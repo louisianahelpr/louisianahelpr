@@ -11,7 +11,8 @@ import { Link } from "react-router-dom";
 export default function AboutSection({ w }: { w: (key: string, english: string) => string }) {
   return (
     <section id="about" aria-labelledby="about-heading" data-testid="landing-about" className="px-5 sm:px-8 lg:px-12 pt-16 sm:pt-20 lg:pt-24 scroll-mt-24">
-      <div className="mx-auto w-full max-w-3xl flex flex-col gap-4">
+      <div className="mx-auto w-full max-w-6xl">
+      <div className="max-w-3xl flex flex-col gap-4">
         <h2 id="about-heading" className="font-display landing-serif text-balance landing-h2" style={{ color: "var(--lp-ink)" }}>
           {w("landing.about.title", "Who we are")}
         </h2>
@@ -24,6 +25,7 @@ export default function AboutSection({ w }: { w: (key: string, english: string) 
             {w("landing.about.contact", "Contact support")}
           </Link>
         </p>
+      </div>
       </div>
     </section>
   );

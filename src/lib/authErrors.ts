@@ -182,7 +182,7 @@ export function describeWeakPassword(raw: string | undefined | null): string {
 export function isWeakPasswordError(error: unknown): boolean {
   if (!error || typeof error !== "object") return false;
   const e = error as { code?: unknown; name?: unknown; message?: unknown };
-  if (e.code === "weak_password") return true;
+  if (e.code === "weak_password" || e.code === "same_password") return true;
   if (e.name === "AuthWeakPasswordError") return true;
   return typeof e.message === "string" && /password (?:is too weak|should )/i.test(e.message);
 }
@@ -195,6 +195,10 @@ export function isWeakPasswordError(error: unknown): boolean {
 export function weakPasswordWords(error: unknown): string {
   const e = (error ?? {}) as { reasons?: unknown; message?: unknown };
   const reasons = Array.isArray(e.reasons) ? e.reasons : [];
+  // HSU-12: GoTrue's "New password should be different from the old password." was shown as it came, in English.
+  if ((error as { code?: unknown } | null)?.code === "same_password" || /different from the old password/i.test(String(e.message ?? ""))) {
+    return wl("fd.auth.samePassword", "That’s already your password. Pick a new one, or log in with it.");
+  }
   if (reasons.includes("pwned")) return wl("fd.auth.pwned", "That password has shown up in a data breach. Pick a different one.");
   return describeWeakPassword(typeof e.message === "string" ? e.message : "") || wl("fd.auth.stronger", "Pick a stronger password.");
 }

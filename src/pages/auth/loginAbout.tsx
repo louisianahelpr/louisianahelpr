@@ -10,6 +10,18 @@ export function LoginAbout({ redirect }: { redirect: string | null }) {
   return <p className="text-ds-14 text-muted-foreground [text-wrap:pretty]" data-login-about="">{shops ? t("login.aboutShops") : t("login.about")}</p>;
 }
 
+/** HSU-16: the way out, on the two-step code screen, for someone whose phone is gone. The words were only in Settings,
+ *  which they cannot open while logged out. */
+export function LoginLostPhone() {
+  const { t } = useLanguage();
+  return (
+    <p className="text-center text-ds-13 font-sans" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-login-lost-phone="">
+      {t("login.mfaLostPhone")}{" "}
+      <Link to="/support?topic=login" className="tap-44 font-semibold underline" style={{ color: "hsl(var(--bark))" }}>{t("login.mfaContact")}</Link>
+    </p>
+  );
+}
+
 /** V-063: the Log in page has no site header, so a visitor who only wants to look gets a way to the public list. */
 export function LoginJustLooking() {
   const { t } = useLanguage();

@@ -646,7 +646,7 @@ export const enJobWorking = {
   // Jobs find audit 12-27 (JFI).
   "jw.page.payAtHire": "When you're hired, the person who posted this job is charged. Helpr then holds the pay, and you're paid 3 days after the job is approved.",
   "jw.page.payHeldRepeats": "The pay for the first visit is already held by Helpr. Each later visit is paid for on its own, a few days before it. You're paid 3 days after each visit is approved.",
-  "jw.page.payAtHireRepeats": "When you're hired, the person who posted this job is charged for the first visit, and Helpr holds that pay. Each later visit is paid for on its own, a few days before it. You're paid 3 days after each visit is approved.",
+  "jw.page.payAtHireRepeats": "When you're hired, the person who posted this job is charged for the first visit. Helpr then holds that pay. Each later visit is paid for on its own, a few days before it. You're paid 3 days after each visit is approved.",
   "jw.visit.beforeStart": "Pick a time before the job starts.",
 } as const;
 

@@ -156,7 +156,10 @@ BEGIN
   BEGIN
     PERFORM public.owner_texts_flush();
   EXCEPTION WHEN OTHERS THEN
-    RAISE WARNING 'sms_dispatch_due: the owner''s waiting texts were not sent: %', SQLERRM;
+    -- The members' texts below still go; error_logs reaches the ops sweep.
+    INSERT INTO public.error_logs (severity, message, tags, context)
+    VALUES ('error', 'the owner''s waiting texts were not sent', jsonb_build_object('source', 'sms_dispatch_due'),
+            jsonb_build_object('sqlstate', SQLSTATE, 'error', SQLERRM));
   END;
   SELECT count(*) INTO v_due FROM public.sms_messages WHERE status = 'pending' AND due_at <= now();
   IF v_due > 0 THEN

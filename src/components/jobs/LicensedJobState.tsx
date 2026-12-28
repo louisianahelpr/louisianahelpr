@@ -19,8 +19,8 @@ export function LicensedJobState({ needs, signedIn }: { needs: 2 | 3; signedIn: 
         icon={BadgeCheck}
         title={needs === 3 ? wordInLang("pub.job.insuredTitle", "This job is for licensed and insured pros") : wordInLang("pub.job.licensedTitle", "This job is for licensed pros")}
         body={needs === 3
-          ? wordInLang("pub.job.insuredBody", "It's open, but only Helprs with a checked license and insurance can see it and apply. Have both? Add them to your profile.")
-          : wordInLang("pub.job.licensedBody", "It's open, but only Helprs with a checked license can see it and apply. Have one? Add it to your profile.")}
+          ? wordInLang("pub.job.insuredBody", "It’s open, but only Helprs with a checked license and insurance can see it and apply. Have both? Add them to your profile.")
+          : wordInLang("pub.job.licensedBody", "It’s open, but only Helprs with a checked license can see it and apply. Have one? Add it to your profile.")}
         action={
           <div className="flex w-full flex-col items-center gap-3">
             <Button variant="primary" size="lg" className="w-full max-w-[280px] rounded-full" onClick={() => navigate(signedIn ? licenses : `/login?redirect=${encodeURIComponent(licenses)}`)}>

@@ -14,7 +14,7 @@ export function openIphoneSettings(): void {
   window.location.href = "app-settings:";
 }
 
-/** The same button on a message ("Location access is off..."); nothing where Settings cannot be opened from here. */
+/** The same button on a message ("... turn it on in Settings"); nothing where Settings cannot be opened from here. */
 export function settingsToastAction(): { action: { label: string; onClick: () => void } } | undefined {
   if (!canOpenIphoneSettings()) return undefined;
   return { action: { label: wordInLang("core.openSettings", "Open Settings"), onClick: openIphoneSettings } };

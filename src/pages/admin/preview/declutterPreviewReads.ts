@@ -39,7 +39,7 @@ export const DECLUTTER_PREVIEW_READ_RPCS: ReadonlySet<string> = new Set([
   "declutter_seller_sold_count", "declutter_seller_sold_items", "declutter_setup_helpr", "declutter_sold_item_card", "declutter_visible_reviews", "declutter_wanted_browse", "declutter_wanted_for_answer",
   "get_public_profile_stats", "get_safe_profiles", "get_user_last_active", "helpr_my_delivery_strikes", "helpr_my_route", "helpr_my_tasks", "helpr_route_suggestions",
   "helpr_task_no_show_report", "helpr_task_pickup_windows", "helpr_task_review_open", "helpr_task_same_pickup_slot", "helpr_task_talk_view",
-  "helpr_task_view", "helpr_tasks_open_count", "helpr_tasks_open_near",
+  "helpr_task_view", "helpr_tasks_open_count", "helpr_tasks_open_near", "my_card_extras",
 ]);
 
 /**

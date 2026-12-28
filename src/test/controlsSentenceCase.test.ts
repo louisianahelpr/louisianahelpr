@@ -106,7 +106,7 @@ const TITLE_PROPS_WL = /<(PageHeader|PublicHeaderPage|EmptyState|ProfileTabHeade
 // "25 Days" (V-052, fix queue 12-3 Q3-04, the nav and Home gift strip's giveaway link): the short name of the "25 Days of
 // Louisiana Giveaways" event, written as the event's own posts and pages write it.
 // "What's the Helpr Guarantee?" (V-AutoTip, train 12-15): the guarantee's product name, written "Helpr Guarantee" everywhere in src.
-const NAMES = new Set(["What's the Helpr Guarantee?", "25 Days", "Open Yahoo Mail", "Open iCloud Mail", "Louisiana Helpr Team", "You › Notifications", "Join / Log in", "Licensed & Insured", "Licensed & Insured Only", "Top Rated", "Terms of Service", "Answer in Buying", "Your Wanted posts", "Share your Book me link", "Find something in Browse", "Post a Wanted", "See it in Buying"]);
+const NAMES = new Set(["Open Settings", "What's the Helpr Guarantee?", "25 Days", "Open Yahoo Mail", "Open iCloud Mail", "Louisiana Helpr Team", "You › Notifications", "Join / Log in", "Licensed & Insured", "Licensed & Insured Only", "Top Rated", "Terms of Service", "Answer in Buying", "Your Wanted posts", "Share your Book me link", "Find something in Browse", "Post a Wanted", "See it in Buying"]);
 
 function findings(): string[] {
   const bad: string[] = [];

@@ -379,7 +379,8 @@ REVOKE ALL ON FUNCTION public.saved_search_new_counts() FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.saved_search_new_counts() TO authenticated, service_role;
 
 -- A search is kept at 200 characters, the length the app cuts it to (SAVED_QUERY_MAX in src/lib/savedSearches.ts).
--- Production on 2026-12-28: 3 rows, none with a query. NOT VALID, so a long one saved before this deploys cannot stop
--- the deploy; job_search_patterns reads only its first 200 characters anyway.
+-- Production on 2026-12-28: 3 rows, none with a query. A long one saved before this deploys is cut first, so it cannot
+-- stop the deploy; job_search_patterns reads only its first 200 characters anyway.
+UPDATE public.saved_searches SET query = left(query, 200) WHERE char_length(query) > 200;
 ALTER TABLE public.saved_searches DROP CONSTRAINT IF EXISTS saved_searches_query_length;
-ALTER TABLE public.saved_searches ADD CONSTRAINT saved_searches_query_length CHECK (query IS NULL OR char_length(query) <= 200) NOT VALID;
+ALTER TABLE public.saved_searches ADD CONSTRAINT saved_searches_query_length CHECK (query IS NULL OR char_length(query) <= 200);

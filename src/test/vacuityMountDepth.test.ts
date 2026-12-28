@@ -39,10 +39,12 @@ const url = (f: string) => pathToFileURL(join(process.cwd(), "scripts", "vacuity
 type Gap = { module: string; parents: string[] };
 type Graph = Map<string, Set<string>>;
 let findMountGaps: (mountedBy: Graph, renderedByTests: Graph, depth?: number, roots?: Set<string>) => Gap[];
-let scanMountWiring: (opts?: { rendered?: Graph }) => Gap[];
+type MountGraph = { mountedBy: Graph; renderedByTests: Graph };
+let scanMountWiring: (opts?: { rendered?: Graph; graph?: MountGraph }) => Gap[];
+let mountGraph: () => MountGraph;
 
 beforeAll(async () => {
-  ({ findMountGaps, scanMountWiring } = await import(/* @vite-ignore */ url("scan.mjs")));
+  ({ findMountGaps, scanMountWiring, mountGraph } = await import(/* @vite-ignore */ url("scan.mjs")));
 });
 
 /** chain[0] is the component a test renders; chain[i+1] mounts chain[i]. */
@@ -101,9 +103,9 @@ describe("mount-wiring depth", () => {
     expect(findMountGaps(m, r, 3, new Set()).map((g) => g.module)).toEqual(["Root"]);
   });
 
-  // One real-tree scan (~7 s alone, far longer beside other files) shared by the two cases below.
-  let realScan: Gap[] | null = null;
-  const real = () => (realScan ??= scanMountWiring());
+  // One reading of the real tree, shared by the cases below: read three times over, it ran past its 120 s on 2026-12-28.
+  let tree: MountGraph | null = null;
+  const real = (rendered?: Graph) => scanMountWiring({ rendered, graph: (tree ??= mountGraph()) });
 
   it("on the real tree App.tsx's direct children are no gaps", () => {
     const gaps = real().map((g) => g.module);
@@ -112,7 +114,7 @@ describe("mount-wiring depth", () => {
     // Other tests may cover those five by rendering a parent, so also ask with one of them the only module a test
     // renders: then nothing but the real APP_ROOTS list can clear it.
     const mod = "src/components/SignedInChrome.tsx";
-    expect(scanMountWiring({ rendered: new Map([[mod, new Set(["t"])]]) }).map((g) => g.module)).toEqual([]);
+    expect(real(new Map([[mod, new Set(["t"])]])).map((g) => g.module)).toEqual([]);
   }, 120_000);
 
   it("on the real tree SellItForMe is not a gap, and the scan reads the real tree", () => {
@@ -120,7 +122,7 @@ describe("mount-wiring depth", () => {
     // The tree can honestly hold no gap, so an empty list proves nothing: with SellItForMe the only module a test
     // renders, the same scan of the same tree must report it (none of its real parents is covered).
     const mod = "src/components/declutter/SellItForMe.tsx";
-    expect(scanMountWiring({ rendered: new Map([[mod, new Set(["t"])]]) }).map((g) => g.module)).toEqual([mod]);
+    expect(real(new Map([[mod, new Set(["t"])]])).map((g) => g.module)).toEqual([mod]);
     expect(gaps.map((g) => g.module)).not.toContain("src/components/declutter/SellItForMe.tsx");
   }, 120_000);
 

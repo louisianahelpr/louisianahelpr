@@ -363,6 +363,8 @@ export const NOTIFICATION_PRODUCERS: Record<string, ProducerCoverage> = {
   "edge:stalled-completion-reminder": { uncovered: SCHEDULED_EDGE },
   // Q768: the turnover notice needs a test-owned STR calendar whose iCal feed has a checkout this week; no journey account has one.
   "edge:str-ical-sync": { uncovered: SCHEDULED_EDGE },
+  "edge:str-ical-sync/changes": { uncovered: SCHEDULED_EDGE },
+  "sql:sweep_credential_expiry": { uncovered: "PRF (20261228063352): the daily sweep that tells a Helpr their license or insurance ran out, and the customers of jobs still ahead; a nightly never holds a credential that expires. Proven in src/test/pglite/profileRules1227.pglite.mjs" },
   "edge:stripe-connect": {
     uncovered: "writes on Connect onboarding steps; the shared helper's Connect account is already onboarded and is load-bearing for every money leg",
   },

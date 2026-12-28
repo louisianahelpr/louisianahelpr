@@ -458,6 +458,7 @@ describe("Q139: a restated notification producer keeps the links the database wr
       "20261226052723_crew_payout_notice_once.sql",
       "20261226064431_backout_reopens_the_applicants.sql",
       "20261228053333_notice_switches_agree.sql",
+      "20261228144647_saved_searches_match_the_town_not_the_street.sql",
     ]);
     expect(tuples).toBeGreaterThan(28);
     expect(unparsed.sort()).toEqual([...NOT_LINK_REWRITES].sort());

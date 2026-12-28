@@ -47,8 +47,8 @@ export function OwnerAlertsCard() {
               <p className="text-ds-15 font-semibold text-foreground [overflow-wrap:anywhere]">{a.says}</p>
               <p className="text-ds-13 text-foreground">{a.count === 1 ? "Once" : `${a.count} times`}, last on {formatTimestamp(a.last_seen)}. {a.todo}</p>
               <div className="flex flex-wrap gap-2">
-                <Button size="sm" disabled={busy === a.id} onClick={() => void handled(a)}>{busy === a.id ? "Clearing…" : "Mark Handled"}</Button>
                 <Button size="sm" variant="outline" onClick={() => void copy(a)}>Copy Details</Button>
+                <Button size="sm" disabled={busy === a.id} onClick={() => void handled(a)}>{busy === a.id ? "Clearing…" : "Mark Handled"}</Button>
               </div>
             </li>
           ))}

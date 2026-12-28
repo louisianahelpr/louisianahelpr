@@ -295,6 +295,9 @@ const EXEMPT: Record<string, string> = {
   "create-payment/index.ts::stripe.checkout.sessions.retrieve(job.stripe_session_id)#3": OUTER,
   "create-payment/index.ts::stripe.checkout.sessions.retrieve(job.stripe_session_id)#4": OUTER,
   "create-payment/index.ts::stripe.checkout.sessions.retrieve(job.stripe_session_id)#5": OUTER,
+  // admin_refund_quote (ADM-01, 2026-12-28): reads what is left to refund, before anything is sent.
+  "create-payment/index.ts::stripe.checkout.sessions.retrieve(job.stripe_session_id)#6": OUTER,
+  "create-payment/index.ts::stripe.paymentIntents.retrieve(quotePiId)": OUTER,
   "create-payment/index.ts::stripe.checkout.sessions.retrieve(previousSessionId)#2": REREAD,
   "create-payment/index.ts::stripe.checkout.sessions.retrieve(qJob.stripe_session_id)": READ_ONLY_QUOTE,
   "create-payment/index.ts::stripe.paymentIntents.retrieve(qPiId)": READ_ONLY_QUOTE,

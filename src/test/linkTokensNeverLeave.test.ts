@@ -275,6 +275,8 @@ describe("every parameter our servers put in a link is decided", () => {
     // ids and labels of the page to open
     "job", "job_id", "item", "order", "user", "userId", "uid", "id", "teamThread", "parentJobId", "quickApply", "rebook", "offerTo", "finish", "turnover",
     "gift_card", "buy", "select", "left_job", "refund", "visit_refund", "subject", "from", "resume", "connect", "type",
+    // which admin screen to open, in the owner's own list of what waits (_shared/ownerWaiting.ts)
+    "view",
     // return notes
     "boosted", "boost_cancelled", "tipped", "tip_to",
     // our own servers' addresses (email-tracking, image sizes, map and place lookups), never a page of the app

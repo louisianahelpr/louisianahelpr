@@ -40,7 +40,10 @@ const HOOK = "src/hooks/useSignOutAction.ts";
 //    a session reaching /login still owes its two-step code with no factor to
 //    ask for (V-065 review, fail closed like Login's handleLogin): nobody
 //    pressed anything. Its pressed "Not you? Log out" uses useSignOutAction.
+//  - CoverWayOut.tsx: "Log in again" on a lock cover that will not go away. Outside the app's own providers, so no hook;
+//    it turns itself off while it works and always ends on /login.
 const NOT_A_LOG_OUT_BUTTON = [
+  "src/components/appLock/CoverWayOut.tsx",
   "src/components/auth/LoginAlreadySignedIn.tsx",
   "src/hooks/useDeleteAccount.ts",
   "src/hooks/useSessionTimeout.ts",

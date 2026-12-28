@@ -1638,7 +1638,7 @@ export default defineConfig(({ mode, command }) => ({
             },
             {
               name: "earnings-reads",
-              test: /[\\/]src[\\/](?:components[\\/]profile[\\/]earningsTab[\\/]useEarningsData|lib[\\/]otherEarnings)\.ts$/,
+              test: /[\\/]src[\\/](?:components[\\/]profile[\\/]earningsTab[\\/]useEarningsData|lib[\\/](?:otherEarnings|bankDays))\.ts$/,
               priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false /* deps stay where they are, as in signed-in-shared */,
@@ -1798,6 +1798,12 @@ export default defineConfig(({ mode, command }) => ({
               minSize: 0,
               includeDependenciesRecursively: false
             },
+            // Declutter's Browse draws with one of each (its Filters sheet's Back, a saved search's words). In the Jobs page's
+            // first screen they cost every Declutter visitor that whole screen again (+35 KB gz, 2026-12-28).
+            ...Object.entries({
+              "filters-back": /[\\/]src[\\/]hooks[\\/]useFiltersSheetEntry\.ts$/,
+              "category-groups": /[\\/]src[\\/]lib[\\/]jobCategoryGroups\.ts$/,
+            }).map(([name, test]) => ({ name, test, priority: 18 /* above the Declutter groups (17.x) */, minSize: 0,includeDependenciesRecursively: false })),
             // The signed-in-deep modules the public Declutter item page reaches (bootReach.mjs declutterItemSplit,
             // B67): in signed-in-deep they put that whole chunk (~33 KB gz) on every cold item page. Above its
             // priority so it wins them.

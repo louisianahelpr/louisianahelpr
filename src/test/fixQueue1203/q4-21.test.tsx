@@ -212,7 +212,7 @@ describe("Q4-21: Home, the first-job Home and saving a job", () => {
     expect(failed).toBeGreaterThan(0);
     expect(caught).toBeGreaterThan(failed);
     expect(home.slice(failed, caught)).toContain('title={t("home.todosFailed")}');
-    expect(src("src/pages/home/homeDashboard/useHomeSummary.ts")).toContain("todosFailed: !!(posted.loadError || applied.loadError),");
+    expect(src("src/pages/home/homeDashboard/useHomeSummary.ts")).toContain("todosFailed: offlineUnread || !!(posted.loadError || applied.loadError),");
     expect(enHome["home.todosFailed"]).toBe("We couldn't check your to-dos.");
     expect(esHome["home.todosFailed"]).toBeTruthy();
   });

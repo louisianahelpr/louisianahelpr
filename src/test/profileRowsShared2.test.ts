@@ -47,7 +47,7 @@ describe("more profile rows and links are the shared controls (Q2709)", () => {
     expect(grp).not.toMatch(/<button\b|hover:bg-secondary/);
     const tab = read("src/components/profile/SettingsTab.tsx");
     expect(tab).toMatch(/<ListRow variant="flush" data-settings-row=\{testId\}/);
-    expect(tab).toMatch(/const cls = "w-full min-h-\[56px\] flex items-center gap-3 px-4 py-3 text-left";/);
+    expect(tab).toMatch(/const cls = `w-full min-h-\[56px\] flex items-center gap-3 px-4 py-3 text-left\$\{rightWraps/);
     expect(tab).not.toMatch(/<button\b/);
   });
 });

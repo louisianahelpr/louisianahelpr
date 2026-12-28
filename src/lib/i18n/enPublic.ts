@@ -360,7 +360,7 @@ export const enPublic = {
   // PRO-23 (audit 12-27): the last English lines on /u/<handle>.
   "pub.pp.sections": "Profile sections",
   "pub.pp.thisMember": "this member",
-  "pub.pp.nothingYet": "{First} hasn't posted anything yet.",
+  "pub.pp.nothingYet": "{First} hasn’t posted anything yet.",
   "pub.pp.team": "Louisiana Helpr team",
   "pub.pp.newOnHelpr": "New on Helpr",
   "pub.pp.messageSupport": "Message support",
@@ -504,9 +504,9 @@ export const enPublic = {
   "pub.job.payShare": "Your share of a job for {n} Helprs.",
   "pub.job.payVisitShare": "Your share for each visit. {n} Helprs in all.",
   "pub.job.licensedTitle": "This job is for licensed pros",
-  "pub.job.licensedBody": "It's open, but only Helprs with a checked license can see it and apply. Have one? Add it to your profile.",
+  "pub.job.licensedBody": "It’s open, but only Helprs with a checked license can see it and apply. Have one? Add it to your profile.",
   "pub.job.insuredTitle": "This job is for licensed and insured pros",
-  "pub.job.insuredBody": "It's open, but only Helprs with a checked license and insurance can see it and apply. Have both? Add them to your profile.",
+  "pub.job.insuredBody": "It’s open, but only Helprs with a checked license and insurance can see it and apply. Have both? Add them to your profile.",
   "pub.job.addLicense": "Add a license",
   "pub.helprs.neighbor": "A neighbor",
   // GRO-12 / GRO-14 (audit 12-27): on Find a Helpr and on the town pages.

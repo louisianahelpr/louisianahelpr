@@ -15,8 +15,9 @@ const defs = effectiveDefs(join(__dirname, "..", "..", "supabase", "migrations")
 describe("referral bonus: both people must finish a job first", () => {
   it("the job-completed trigger settles each party through referral_settle_for", () => {
     const body = blankSqlComments(defs.get("check_referral_bonus")?.stmt ?? "");
-    expect(body).toMatch(/referral_settle_for\(NEW\.helper_id, NEW\.id\)/);
-    expect(body).toMatch(/referral_settle_for\(NEW\.customer_id, NEW\.id\)/);
+    // PRO-03 (20261228063349): the Helpr, every crew member and the customer, each once.
+    expect(body).toMatch(/unnest\(public\.job_booked_helpr_ids\(NEW\.id\) \|\| NEW\.customer_id\)/);
+    expect(body).toMatch(/referral_settle_for\(v_member, NEW\.id\)/);
     expect(body).not.toMatch(/INSERT INTO public\.referral_credits/);
   });
 

@@ -324,7 +324,7 @@ function ProfileBody({ p, signedIn, isMe, ctaReady, viewerId = null, guestShell 
           <Link to="/profile?tab=profile" className="font-semibold text-foreground underline">{wordInLang("pub.pp.addSkills", "add your skills")}</Link>.
         </p>
       ) : (
-        <p className={`text-center text-ds-14 text-muted-foreground${desktopEmpty ? " lg:hidden" : ""}`}>{wordInLang("pub.pp.nothingYet", `${unnamed ? "This member" : first} hasn't posted anything yet.`, { First: first.charAt(0).toUpperCase() + first.slice(1) })}</p>
+        <p className={`text-center text-ds-14 text-muted-foreground${desktopEmpty ? " lg:hidden" : ""}`}>{wordInLang("pub.pp.nothingYet", `${unnamed ? "This member" : first} hasn’t posted anything yet.`, { First: first.charAt(0).toUpperCase() + first.slice(1) })}</p>
       ))}
 
       {/* Profile leftovers 11-05: "See the whole sale" lands here now; the same moving-sale banner /user draws. */}

@@ -15,7 +15,7 @@ import { t } from "@/lib/i18n/language";
  * Wanted is off for them. Its own component
  * so the switch reads happen only where the group can show.
  */
-export function DeclutterNotificationGroup({ renderRow, off, dailyMax = null }: { renderRow: (row: Row) => ReactNode; off: number;
+export function DeclutterNotificationGroup({ renderRow, status, dailyMax = null }: { renderRow: (row: Row) => ReactNode; status: string;
   /** #16: the "most a day" choices, once their columns are deployed. */
   dailyMax?: ReactNode;
 }) {
@@ -25,7 +25,7 @@ export function DeclutterNotificationGroup({ renderRow, off, dailyMax = null }: 
   const { ref: heading } = useShowFollowScroll<HTMLDivElement>("declutter", declutterOn);
   if (!declutterOn) return null;
   return (
-    <NotificationGroupSection group="declutter" label={t("np.dc.title")} off={off} description={t("np.dc.body")} headerRef={heading} testId="declutter-notification-group">
+    <NotificationGroupSection group="declutter" label={t("np.dc.title")} status={status} description={t("np.dc.body")} headerRef={heading} testId="declutter-notification-group">
       {declutterRows.map((r) => renderRow(r))}
       {dailyMax}
     </NotificationGroupSection>

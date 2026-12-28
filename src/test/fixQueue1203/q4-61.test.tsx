@@ -154,7 +154,7 @@ describe("JOB-609: texts follow the Job reminders switches", () => {
     const fn = newest("sms_claim_due");
     expect(fn.file).toBe(migration("_q4_98_declutter_checkout_texts_open_the_step.sql")); // Q4-98 restated it verbatim plus the link, over Q4-61's switches
     const reminder = fn.body.indexOf("FROM public.job_reminder_kind(n.type, n.title, n.message) k");
-    const category = fn.body.indexOf("FROM public.notification_type_pref_map WHERE type = n.type");
+    const category = fn.body.indexOf("v_pref_col := public.notification_pref_column(n.type, n.title)");
     expect(reminder).toBeGreaterThan(0);
     expect(category).toBeGreaterThan(reminder);
     expect(fn.body).toMatch(/IF v_rem_kind IS NOT NULL AND v_rem_always IS TRUE THEN\s+NULL;/);

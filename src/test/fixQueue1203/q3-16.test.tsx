@@ -26,7 +26,7 @@
  * @mutate src/components/notificationPanel/NotificationListStates.tsx |         {isOnline() ? t("notif.loadFailedOurSide") : t("notif.loadFailedOffline")} |         {t("notif.loadFailedOurSide")}
  * @mutate src/pages/messages/useMessageSections.tsx |     else if (section === "declutter" && hasLiveListing) { |     else if (false) {
  * @mutate src/components/notificationPanel/notificationPanelHelpers.tsx | n.type === "job_match" && n.title === JOB_POSTED_BROADCAST_TITLE && | n.type === "job_match" &&
- * @mutate src/lib/i18n/enNotifPrefs.ts | "Warnings about payments and payouts, disputes, account holds, application results and replies from our support team." | "Disputes, account holds, expired jobs and last-chance review reminders."
+ * @mutate src/lib/i18n/enNotifPrefs.ts | "Warnings about payments and payouts, account holds, application results and replies from our support team." | "Disputes, account holds, expired jobs and last-chance review reminders."
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -55,7 +55,7 @@ import { foldByJob, isJobPostedBroadcast, JOBS_POSTED_HREF } from "@/components/
 import { JobFoldToggle } from "@/components/notificationPanel/JobFoldToggle";
 import { NotificationListEmpty, NotificationLoadFailed } from "@/components/notificationPanel/NotificationListStates";
 import { PushDeviceHint } from "@/components/notificationPreferences/PushDeviceHint";
-import { NotificationSummary, offSwitchCount, summaryOffCount } from "@/components/notificationPreferences/NotificationSummary";
+import { NotificationSummary, summaryOffCount } from "@/components/notificationPreferences/NotificationSummary";
 import { ALL_PRESENT } from "@/components/notificationPreferences/deployLagColumns";
 import { defaultPrefs, rows } from "@/components/notificationPreferences/constants";
 import type { Notification } from "@/components/notificationPanel/types";
@@ -256,17 +256,18 @@ describe("Q3-16 Notification settings", () => {
 
   it("V-358: one line under the title says all set, or how many the member turned off, and to turn alerts on below", () => {
     // A new account (every default) is all set; Helpr on the way by email starts off for everyone and is not counted.
-    expect(offSwitchCount(defaultPrefs, rows, (k) => defaultPrefs[k] === true)).toBe(0);
+    expect(summaryOffCount(ALL_PRESENT, (k) => defaultPrefs[k] === true)).toBe(0);
+    // SET-10: a main switch that is off is said in words, not counted.
     const off: Prefs = { ...defaultPrefs, reviews: false, email_reviews: false, push_enabled: false };
-    expect(offSwitchCount(off, rows, (k) => off[k] === true)).toBe(3);
+    expect(summaryOffCount(ALL_PRESENT, (k) => off[k] === true)).toBe(2);
     // No push device: the push card below needs the member, so the line never says nothing below needs changing.
-    render(<NotificationSummary off={0} noPushDevice />);
-    expect(screen.getByTestId("notif-summary").textContent).toBe("Every switch below is on. Turn on alerts below so you don't miss a job.");
+    render(<NotificationSummary off={0} pushOn emailOn noPushDevice />);
+    expect(screen.getByTestId("notif-summary").textContent).toBe("Your alerts are on the usual settings. Turn on alerts below so you don't miss a job.");
     cleanup();
-    render(<NotificationSummary off={0} noPushDevice={false} />);
+    render(<NotificationSummary off={0} pushOn emailOn noPushDevice={false} />);
     expect(screen.getByTestId("notif-summary").textContent).toBe("You're all set. Nothing below needs changing.");
     cleanup();
-    render(<NotificationSummary off={3} noPushDevice={false} />);
+    render(<NotificationSummary off={3} pushOn emailOn noPushDevice={false} />);
     expect(screen.getByTestId("notif-summary").textContent).toBe("You turned off 3 alerts below.");
     expect(enNotifPrefs["np.summary.turnOnPush"]).toBe("Turn on alerts below so you don't miss a job.");
     expect(esNotifPrefs["np.summary.turnOnPush"]).toBe("Active las alertas abajo para no perderse ningún trabajo.");
@@ -274,19 +275,19 @@ describe("Q3-16 Notification settings", () => {
     for (const v of [enNotifPrefs, esNotifPrefs].flatMap((m) => Object.entries(m)).filter(([k]) => k.startsWith("np.summary.")).map(([, v]) => v)) {
       expect(v).not.toMatch(/above|arriba/);
     }
-    expect(src("src/components/NotificationPreferences.tsx")).toContain("<NotificationSummary off={summaryOffCount(prefs, columns, shownOn)} noPushDevice={pushTokenCount === 0} />");
+    expect(src("src/components/NotificationPreferences.tsx")).toContain("<NotificationSummary off={summaryOffCount(columns, shownOn)} pushOn={prefs.push_enabled} emailOn={emailMasterEnabled} noPushDevice={pushTokenCount === 0} />");
     // The summary line comes before the push card on the page.
     const page = src("src/components/NotificationPreferences.tsx");
     expect(page.indexOf("<NotificationSummary")).toBeLessThan(page.indexOf("<PushDeviceHint"));
   });
 
   it("V-358 review: Declutter, Shops, Job reminders and quote reminders switches count too", () => {
-    expect(summaryOffCount(defaultPrefs, ALL_PRESENT, (k) => defaultPrefs[k] === true)).toBe(0);
+    expect(summaryOffCount(ALL_PRESENT, (k) => defaultPrefs[k] === true)).toBe(0);
     const off: Prefs = { ...defaultPrefs, declutter_offers: false, email_shops_orders: false, remind_two_hours: false, email_quote_reminders: false };
-    expect(summaryOffCount(off, ALL_PRESENT, (k) => off[k] === true)).toBe(4);
+    expect(summaryOffCount(ALL_PRESENT, (k) => off[k] === true)).toBe(4);
     // A group whose columns are not deployed yet is not shown, so its switches are not counted.
     const noDeclutter = { ...ALL_PRESENT, declutter_offers: false };
-    expect(summaryOffCount(off, noDeclutter, (k) => off[k] === true)).toBe(3);
+    expect(summaryOffCount(noDeclutter, (k) => off[k] === true)).toBe(3);
   });
 
   it("FTU-0489 V-363: every main row says what it sends, in both languages; strikes and Declutter are explained", () => {
@@ -303,10 +304,10 @@ describe("Q3-16 Notification settings", () => {
 
   it("FTU-0489 review: Account and safety alerts names what that switch really sends, in both languages", () => {
     // FTU-0488 (Q4-48): info/success notices (support replies) moved here, so the line names them.
-    const en = "Warnings about payments and payouts, disputes, account holds, application results and replies from our support team.";
+    const en = "Warnings about payments and payouts, account holds, application results and replies from our support team.";
     expect(rows.find((r) => r.key === "system_alerts")?.description).toBe(en);
     expect(enNotifPrefs["np.d.system_alerts"]).toBe(en);
-    expect(esNotifPrefs["np.d.system_alerts"]).toBe("Avisos sobre pagos y depósitos, disputas, suspensiones de cuenta, resultados de solicitudes y respuestas de nuestro equipo de ayuda.");
+    expect(esNotifPrefs["np.d.system_alerts"]).toBe("Avisos sobre pagos y depósitos, suspensiones de cuenta, resultados de solicitudes y respuestas de nuestro equipo de ayuda.");
     // Expired jobs go to Job updates and the last review reminder to Reviews (_shared/notificationTypes.ts), not here.
     const routes = src("supabase/functions/_shared/notificationTypes.ts");
     expect(routes).toMatch(/expired:\s*\{ prefCol: 'email_job_updates'/);

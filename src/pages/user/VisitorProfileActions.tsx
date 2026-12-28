@@ -7,6 +7,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { MoreVertical, Flag, Ban } from "lucide-react";
 import SaveHelperButton from "@/components/SaveHelperButton";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enMessages"; // registers msg.reportUser and msg.blockUser
 
 /**
  * Q806: a visitor's title-row actions on someone's public profile (Save + the More options menu), moved verbatim out
@@ -18,6 +20,7 @@ export function VisitorProfileActions({ userId, currentUserId, onReport, onBlock
   onReport: () => void;
   onBlock: () => void;
 }) {
+  const { t } = useLanguage();
   return (
             <>
               {/* NO MESSAGE BUTTON HERE AT ALL (owner: "remove the message
@@ -45,10 +48,10 @@ export function VisitorProfileActions({ userId, currentUserId, onReport, onBlock
                 <DropdownMenuContent align="end">
                   {/* Design audit area 09 L16: 44px rows (the menu's default rows measured about 32px). */}
                   <DropdownMenuItem onClick={onReport} className="min-h-11">
-                    <Flag className="w-4 h-4 mr-2" /> Report user
+                    <Flag className="w-4 h-4 mr-2" /> {t("msg.reportUser")}
                   </DropdownMenuItem>
                   <DropdownMenuItem onClick={onBlock} className="min-h-11">
-                    <Ban className="w-4 h-4 mr-2" /> Block user
+                    <Ban className="w-4 h-4 mr-2" /> {t("msg.blockUser")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>

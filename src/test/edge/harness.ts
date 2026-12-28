@@ -654,6 +654,13 @@ function rewriteExternalImports(src: string): string {
     /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/accountPurge\.ts["'];?/g,
     `import {$1} from "../../../supabase/functions/_shared/accountPurge.ts";`,
   );
+  // SET-09: send-push-notification runs with its REAL APNs token, log and web push helpers, and the real Spanish words.
+  out = out.replace(/from\s+["'](?:\.\.\/)+_shared\/(jwt|notificationLog|webPush|noticeEs)\.ts["']/g, 'from "../../../supabase/functions/_shared/$1.ts"');
+  // SET-01: what a deleted account loses; no imports, so the REAL module (both delete functions).
+  out = out.replace(
+    /import\s+\{([^}]*)\}\s+from\s+["'](?:\.\.\/)+_shared\/accountHoldings\.ts["'];?/g,
+    `import {$1} from "../../../supabase/functions/_shared/accountHoldings.ts";`,
+  );
   // Sign in with Apple (Q1791): `_shared/appleSignIn.ts` imports only `./jwt.ts`, which has
   // none, so apple-token-store runs the REAL exchange and identity check (fetch is stubbed).
   out = out.replace(

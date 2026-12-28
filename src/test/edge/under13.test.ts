@@ -16,6 +16,7 @@
  * @mutate supabase/functions/_shared/under13.ts |     await alert(userId, reason);\n    return { status: "waiting_on_money", reason, firstTime: true }; |     return { status: "waiting_on_money", reason, firstTime: true };
  * @mutate supabase/functions/_shared/under13.ts |   if (active.active) { |   if (false) {
  * @mutate supabase/functions/_shared/under13.ts |     return purge.reason === "rpc_not_deployed" |     return false
+ * @mutate supabase/functions/_shared/under13.ts |     holding = { ok: false, detail: caughtMessage(e) }; |     throw e;
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -35,6 +36,8 @@ vi.mock("../../../supabase/functions/_shared/slack-alerts.ts", () => ({ postSlac
 // Imported by computed path: the app's tsc must not follow these Deno modules into accountPurge.
 const AGE = "../../../supabase/functions/_shared/under13Age";
 const DEL = "../../../supabase/functions/_shared/under13";
+const SLACK = "../../../supabase/functions/_shared/slack-alerts";
+const { postSlackOpsAlert } = (await import(/* @vite-ignore */ SLACK)) as { postSlackOpsAlert: (input: Record<string, unknown>) => Promise<boolean> };
 const { isUnder13 } = (await import(/* @vite-ignore */ AGE)) as { isUnder13: (dob: unknown, now?: Date) => boolean };
 const { deleteUnder13Account } = (await import(/* @vite-ignore */ DEL)) as {
   // deno-lint-ignore no-explicit-any
@@ -118,6 +121,16 @@ describe("deleteUnder13Account", () => {
     expect(deleted).toEqual(["u-1"]);
     expect(updates).toEqual([]);
     expect(alert).not.toHaveBeenCalled();
+  });
+
+  it("SET-01: a gift card read that throws never stops the delete, and the team is told it could not be read", async () => {
+    // fakeAdmin has no .in(): the holdings read throws.
+    const { admin, deleted } = fakeAdmin();
+    vi.mocked(postSlackOpsAlert).mockClear();
+    expect(await deleteUnder13Account(admin, "u-9", vi.fn(async () => {}))).toEqual({ status: "deleted" });
+    expect(deleted).toEqual(["u-9"]);
+    expect(postSlackOpsAlert).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(vi.mocked(postSlackOpsAlert).mock.calls[0])).toContain("could not be read");
   });
 
   it("money in flight, first time: locked, personal fields blanked, ONE alert; nothing deleted", async () => {

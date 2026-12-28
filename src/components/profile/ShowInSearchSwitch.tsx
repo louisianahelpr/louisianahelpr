@@ -8,6 +8,7 @@ import { useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import { supabase } from "@/integrations/supabase/client";
+import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { unwrapMutation } from "@/lib/mutationResult";
 import { report } from "@/lib/errorLogger";
 import "@/lib/i18n/enAccount";
@@ -17,6 +18,7 @@ export function ShowInSearchSwitch({ userId, initial }: { userId: string; initia
   const [on, setOn] = useState(initial);
   const [saving, setSaving] = useState(false);
   const id = useId();
+  const { refresh } = useCurrentUser();
   useLanguage();
   // The profile can refresh after first paint: follow it unless a write is in flight.
   useEffect(() => {
@@ -32,6 +34,8 @@ export function ShowInSearchSwitch({ userId, initial }: { userId: string; initia
         { action: "save your search engine setting", context: { next } },
       );
       setOn(next);
+      // SET-13: the kept profile still held the old choice, so leaving Settings and coming back showed it again.
+      void refresh();
     } catch (err) {
       report(err, { severity: "error", tags: { source: "ShowInSearchSwitch" } });
       toast.error(t("acct.saveFailed"));

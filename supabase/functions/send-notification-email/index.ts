@@ -340,7 +340,14 @@ serve(async (req) => {
       && 'email_enabled' in (prefs as Record<string, unknown>)
       && (prefs as any).email_enabled !== true
 
-    if (!prefs || masterOff || !(prefs as any)[prefColumn]) {
+    // SET-07: the page calls some job reminders "Always on" ("Confirm you'll be there": without it the job goes to
+    // somebody else), and they went to nobody when "Changes to my jobs" email was off and there was no push. They are
+    // emailed whatever that switch says, as they are pushed; with every email turned off, only when no push can reach
+    // the member.
+    const heldBack = !prefs || masterOff || !(prefs as any)[prefColumn]
+    const sendAnyway = heldBack && prefs != null && await isAlwaysOnReminder(supabase, title, message)
+      && (!masterOff || !(await pushReachesMember(supabase, user_id, prefs)))
+    if (heldBack && !sendAnyway) {
       await logSkip('skipped', masterOff ? 'preference_off_master' : 'preference_off')
       // `pref_column` / `category` travel back so the caller can name the exact
       // switch the user has to flip. "Email is off for Work Status" is a fix
@@ -619,3 +626,21 @@ serve(async (req) => {
     })
   }
 })
+
+/** One of the job reminders a job can't work without (job_reminder_types.always_on). False when it can't be told. */
+// deno-lint-ignore no-explicit-any
+async function isAlwaysOnReminder(supabase: any, title: string, message: string): Promise<boolean> {
+  const { data, error } = await supabase.rpc('always_on_job_reminder', { p_title: title, p_message: message })
+  if (error) console.error('always_on_job_reminder failed; the switch decides:', error.message)
+  return !error && data === true
+}
+
+/** Push is on and at least one phone or browser is registered. A failed count is "no": then the email goes. */
+// deno-lint-ignore no-explicit-any
+async function pushReachesMember(supabase: any, userId: string, prefs: Record<string, unknown>): Promise<boolean> {
+  if (prefs.push_enabled !== true) return false
+  const [tokens, browsers] = await Promise.all(['push_tokens', 'push_subscriptions'].map((table) =>
+    supabase.from(table).select('id').eq('user_id', userId).limit(1)))
+  if (tokens.error || browsers.error) console.error('device check failed:', (tokens.error ?? browsers.error).message)
+  return ((tokens.data ?? []).length > 0) || ((browsers.data ?? []).length > 0)
+}

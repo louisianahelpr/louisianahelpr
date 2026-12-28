@@ -65,6 +65,8 @@ vi.mock("@/lib/appLock", () => ({
 let loginRows: unknown[] = [];
 vi.mock("@/integrations/supabase/client", () => ({
   supabase: {
+    // SET-04: the live log-ins; "not deployed" here, so the rows below are read.
+    rpc: async () => ({ data: null, error: { code: "PGRST202", message: "Could not find the function public.my_signed_in_devices" } }),
     from: () => ({
       select: () => ({
         order: () => ({ limit: async () => ({ data: loginRows, error: null }) }),

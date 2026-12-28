@@ -433,7 +433,7 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       },
       {
         q: "¿Puedo eliminar mi cuenta?",
-        a: "Sí. Vaya a Perfil › Ajustes y baje hasta el final: \"Eliminar la cuenta\" está debajo de Cerrar sesión. Le pedimos su contraseña, o un código que le enviamos por correo, para confirmar que es usted. Primero termine o cancele lo que siga en curso: un trabajo, una venta o compra en Declutter, o un pedido de Shops. No podemos eliminar una cuenta mientras todavía se esté reteniendo dinero o vaya en camino a usted. ¿Solo quiere un descanso de vender? Mejor active el modo ausente en Declutter › Vendiendo. Guardamos los registros de las transacciones según la ley de Luisiana, pero borramos sus datos personales.",
+        a: "Sí. Vaya a Perfil › Ajustes y baje hasta el final: \"Eliminar la cuenta\" está debajo de Cerrar sesión. Le pedimos su contraseña, o un código que le enviamos por correo, para confirmar que es usted. Primero termine o cancele lo que siga en curso: un trabajo, una venta o compra en Declutter, o un pedido de Shops. No podemos eliminar una cuenta mientras todavía se esté reteniendo dinero o vaya en camino a usted. Use primero el dinero de sus tarjetas de regalo: se pierde con la cuenta. ¿Solo quiere un descanso de vender? Mejor active el modo ausente en Declutter › Vendiendo. Guardamos los registros de las transacciones según la ley de Luisiana, pero borramos sus datos personales.",
       },
       {
         q: "¿Cómo hago más grandes el texto y los botones?",
@@ -446,6 +446,11 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
       {
         q: "Olvidé mi contraseña",
         a: "En Iniciar sesión, toque ¿Olvidó su contraseña? y le enviamos por correo un enlace para poner una nueva.",
+      },
+      {
+        q: "¿Cómo cambio mi nombre o mi número de teléfono?",
+        anchor: "name-phone",
+        a: "Vaya a Perfil › Ajustes › Editar perfil. Ahí están su nombre, foto, teléfono y zona. Toque Guardar al terminar.\n\nSi recibe alertas por texto, siguen llegando a su número anterior hasta que las cambie: toque Cambiarlas a otro número debajo del teléfono y le enviaremos un código al número nuevo.",
       },
     ],
   },

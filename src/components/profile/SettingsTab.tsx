@@ -265,7 +265,7 @@ export function SettingsTab({
 
       <Group title="Your account">
         {/* Only what Edit profile can change (app audit A3-C4: the name is shown there, not editable). Guard: src/test/settingsProfileHintMatchesForm.test.ts. */}
-        <Row testId="profile" label={TAB_TITLES.profile} sub="Photo, about you, what you help with" onClick={() => onSelectTab("profile")} />
+        <Row testId="profile" label={TAB_TITLES.profile} sub="Name, photo, phone, area, what you help with" onClick={() => onSelectTab("profile")} />
         {/* Fix queue 1203 V-318: where earnings go (bank account, payout setup and history live on Money). */}
         <Row testId="getting-paid" label="Getting paid" sub="Where your earnings go. Bank account and payout history." onClick={() => onSelectTab("earnings")} />
         {/* LEAD-PROFILE-LINK (owner 2026-10-31): the one shareable link; fetched only when opened. */}

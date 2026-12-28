@@ -5,7 +5,7 @@
  *
  * @mutate supabase/migrations/20261221210904_shops_notices_name_and_open_the_order.sql | '/declutter?tab=deliver' \|\| CASE WHEN t.source_kind = 'declutter_delivery' THEN '&delivery_talk=' \|\| t.id::text ELSE '' END | '/declutter?tab=deliver'
  * @mutate supabase/migrations/20261212072719_declutter_chat_push_switch_in_type_map.sql |          'Unread message', 'messages') |          'Unread message', 'declutter_sales')
- * @mutate supabase/migrations/20261212174946_push_carries_notification_id.sql |     SELECT COALESCE(title_pref_columns ->> NEW.title, pref_column) INTO pref_col |     SELECT pref_column INTO pref_col
+ * @mutate supabase/migrations/20261228053333_notice_switches_agree.sql |            m.title_pref_columns ->> p_title,\n |            NULL::text,\n
  * @mutate supabase/functions/_shared/notificationTypes.ts | ? NOTIFICATION_TYPE_MAP.message.prefCol : null | ? null : null
  * @mutate supabase/functions/send-notification-email/index.ts |     const prefColumn = declutterChatEmailPrefCol(type, title) ?? mapping.prefCol |     const prefColumn = mapping.prefCol
  * @mutate supabase/functions/_shared/noticeEs.ts |   ['{name} wrote to you about "{q}". Reply when you get a chance.', '{name} le escribió sobre "{q}". Responda cuando pueda.'], |
@@ -49,7 +49,9 @@ describe("FTUD-147: Declutter chat alerts follow New messages", () => {
   it("the newest push gate reads a title's own switch from the type map", () => {
     const b = body("fan_out_push_on_notification");
     expect(b.length).toBeGreaterThan(1000);
-    expect(b).toMatch(/SELECT COALESCE\(title_pref_columns ->> NEW\.title, pref_column\) INTO pref_col\s+FROM public\.notification_type_pref_map\s+WHERE type = NEW\.type;/);
+    // 20261228053333: through notification_pref_column, which reads the same rule (texts ask it too).
+    expect(b).toMatch(/pref_col := public\.notification_pref_column\(NEW\.type, NEW\.title\);/);
+    expect(body("notification_pref_column")).toMatch(/COALESCE\(\s*m\.title_pref_columns ->> p_title,/);
   });
 
   it("the type map files each of the four chat titles under the messages switch", () => {

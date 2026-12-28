@@ -43,7 +43,7 @@ export const enSettings = {
   "settings.savedSearchesSub": "Get a heads-up when something new matches a search you saved",
   // Your account
   "settings.editProfile": "Edit profile",
-  "settings.editProfileSub": "Photo, about you, what you help with",
+  "settings.editProfileSub": "Name, photo, phone, area, what you help with",
   "settings.security": "Account and security",
   "settings.securitySub": "Email, password, sign-in",
   "settings.id": "ID check",

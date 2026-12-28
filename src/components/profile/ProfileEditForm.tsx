@@ -15,6 +15,7 @@ import { useParishForZip, UNKNOWN_ZIP_MESSAGE } from "@/hooks/useParishForZip";
 import { t, useLanguage } from "@/lib/i18n/language";
 import { SKILL_GROUPS } from "@/lib/jobCategoryGroups";
 import { CategoryIcon } from "@/components/job/CategoryIcon";
+import { TextAlertsNumberNote } from "@/components/profile/TextAlertsNumberNote";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import type { ProfileEditFormProps } from "@/components/profile/profileEditForm/types";
 import { usePortfolio } from "@/components/profile/profileEditForm/usePortfolio";
@@ -313,6 +314,7 @@ export function ProfileEditForm({
                 <Lock className="w-3.5 h-3.5 shrink-0 mt-[2px]" aria-hidden />
                 <span className="min-w-0">{wordInLang("pef.phonePrivate", "Never shown to neighbors. We use it to fill in text alerts and Stripe's bank form for you.")}</span>
               </p>
+              <TextAlertsNumberNote phone={phone} />
             </div>
             {/* ZIP is a FIXED 6.25rem column, City takes the rest. ZIP now carries
                 the same valid ✓ as Phone and City (owner, 2026-09-12). A one-third

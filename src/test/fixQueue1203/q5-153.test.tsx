@@ -3,7 +3,7 @@
  *
  * @mutate src/components/ChatPresence.tsx |   if (!isOnline) return null; |   if (isOnline) return null;
  * @mutate src/components/NotificationPanelView.tsx |                                   aria-hidden="true"\n                                  className="w-2 h-2 rounded-full flex-shrink-0" |                                   role="status"\n                                  className="w-2 h-2 rounded-full flex-shrink-0"
- * @mutate src/components/notificationPreferences/constants.tsx | icon: <Megaphone className="w-3.5 h-3.5" />, group: "News" }, | icon: <Megaphone className="w-3.5 h-3.5" />, group: "Account" },
+ * @mutate src/components/notificationPreferences/constants.tsx | icon: <Megaphone className="w-3.5 h-3.5" />, group: "News", noPushSwitch: true }, | icon: <Megaphone className="w-3.5 h-3.5" />, group: "Account", noPushSwitch: true },
  * @mutate src/components/inbox/InboxButton.tsx |   const badge = here ? 0 : total; |   if (here) return null;\n  const badge = total;
  * @mutate src/components/messages/HiddenUnreadBar.tsx | t("msg.hiddenUnreadN", { n: count }) | `${count} unread conversations aren't in Active`
  * @mutate src/components/messages/useConversationListState.ts | toast(t("msg.selectCap", { n: MAX_SELECT })); | toast(`You can select up to ${MAX_SELECT} conversations.`);
@@ -154,7 +154,7 @@ describe("Q5-153", () => {
     expect(send).not.toMatch(/bell icon/);
     expect(emailSkipCopy({ status: "skipped", reason: "email_disabled", pref_column: "email_enabled" } as Parameters<typeof emailSkipCopy>[0]))
       .toBe("the Email switch on the All notifications row is off");
-    expect(en["np.test.none"]).toBe("Push isn't on for this phone yet, so the test comes by email and to your Inbox.");
+    expect(en["np.test.none"]).toBe("Push isn't on yet, so the test comes by email and to your Inbox.");
     expect(es["np.test.none"]).toMatch(/Buzón/);
     expect(en["np.d.admin_activity"]).toContain("Always in your Inbox");
     expect(es["np.d.admin_activity"]).toContain("su Buzón");

@@ -41,7 +41,7 @@ vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 vi.mock("@/components/AppPage", () => ({ default: ({ title, children }: { title?: ReactNode; children: ReactNode }) => <main><h1>{title}</h1>{children}</main> }));
 vi.mock("@/hooks/usePageMeta", () => ({ usePageMeta: (m: unknown) => meta(m) }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: null, isReady: true }) }));
-vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ profile: null, isLoading: false }) }));
+vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ profile: null, isLoading: false, refresh: vi.fn() }) }));
 
 const PAGE = { handle: "eli-b", name: "Eli B.", photo_url: null, member_since: "2025-03-01T12:00:00Z", stats: {}, listings: [], jobs: [], helpr: { jobs_done: 0, categories: [], reviews: [] }, wanted: [] };
 

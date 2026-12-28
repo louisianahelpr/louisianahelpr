@@ -105,7 +105,8 @@ export function useSellerDefaultsPrefill(
 
   /** Called once a new listing is posted: what the seller chose becomes next time's start. A free listing is skipped. */
   async function rememberChoices(keepUp: boolean, freeAfterDays: number | null): Promise<void> {
-    if (!userId || form.free) return;
+    // SET-02: when the saved row could not be read, these are only the app's defaults: never saved over the member's own.
+    if (!userId || form.free || saved.isError) return;
     const d: SellerDefaults = {
       keepUp,
       drops: form.drops,

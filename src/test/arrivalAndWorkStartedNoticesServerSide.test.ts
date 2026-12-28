@@ -44,7 +44,7 @@ describe("JOB-276: the arrival and work-started notices are the database's", () 
 
   it("the poster's or Helpr's email still goes: both titles are on the emailed list", () => {
     const t = flat("jobs_notice_email_type");
-    expect(t).toContain("p_type = 'success' AND p_title = 'Arrival confirmed' THEN p_type");
-    expect(t).toContain("p_type = 'info' AND p_title LIKE '% started work' THEN p_type");
+    expect(t).toContain("p_type = 'success' AND p_title = 'Arrival confirmed' THEN 'work_status'");
+    expect(t).toContain("p_type = 'info' AND p_title LIKE '% started work' THEN 'work_status'");
   });
 });

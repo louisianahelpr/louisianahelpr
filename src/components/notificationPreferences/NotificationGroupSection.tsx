@@ -4,14 +4,14 @@ import { groupsStartOpen } from "./groupsStartOpen";
 
 /**
  * V-358 review (fix queue Q3-16): one group of switches on Notification settings (Messages, Jobs, Money, Account,
- * News, Job reminders, Declutter, Shops) under a header that folds it and says how many of its switches are off.
+ * News, Job reminders, Declutter, Shops) under a header that folds it and says what is off in it.
  * Folded rows stay in the page, hidden, so nothing a member set is dropped and the switches keep their state.
  * `headerRef`, `testId` and `highlighted` belong to the header block, the target of a ?show= link.
  */
-export function NotificationGroupSection({ group, label, off, description, headerRef, testId, highlighted = false, children }: {
+export function NotificationGroupSection({ group, label, status, description, headerRef, testId, highlighted = false, children }: {
   group: string;
   label?: string;
-  off: number;
+  status: string;
   description?: ReactNode;
   headerRef?: Ref<HTMLDivElement>;
   testId?: string;
@@ -29,7 +29,7 @@ export function NotificationGroupSection({ group, label, off, description, heade
         data-testid={testId}
         data-highlighted={highlighted ? "" : undefined}
       >
-        <NotificationGroupHeader group={group} label={label} off={off} open={open} onToggle={() => setOpen((o) => !o)} controls={bodyId} />
+        <NotificationGroupHeader group={group} label={label} status={status} open={open} onToggle={() => setOpen((o) => !o)} controls={bodyId} />
         {description && (
           <p className="font-sans -mt-1.5 text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
             {description}

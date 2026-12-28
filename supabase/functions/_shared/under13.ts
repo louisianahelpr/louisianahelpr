@@ -15,6 +15,8 @@
 // then delete"), stamped under_13_waiting_since so it is never repeated; the
 // sweep then skips it quietly until the money clears.
 
+import { caughtMessage } from "./caughtMessage.ts";
+import { dollars, readAccountHoldings, type HoldingsResult } from "./accountHoldings.ts";
 import { closeUnpaidShopPages, findActiveWork, purgeAccount } from "./accountPurge.ts";
 import { postSlackOpsAlert } from "./slack-alerts.ts";
 
@@ -92,6 +94,15 @@ export async function deleteUnder13Account(
     return { status: "waiting_on_money", reason, firstTime: true };
   }
 
+  // SET-01: gift card money goes with the account. The law requires this delete, so it is never held up for it, but the
+  // team is told the amount: someone paid for that gift.
+  let holding: HoldingsResult;
+  try {
+    holding = await readAccountHoldings(admin, userId);
+  } catch (e) {
+    // A read that throws must not stop a delete the law requires: the team is told it could not be read.
+    holding = { ok: false, detail: caughtMessage(e) };
+  }
   const purge = await purgeAccount(admin, userId);
   if (!purge.ok) {
     return purge.reason === "rpc_not_deployed"
@@ -100,7 +111,21 @@ export async function deleteUnder13Account(
   }
   const { error: deleteError } = await admin.auth.admin.deleteUser(userId);
   if (deleteError) return { status: "failed", detail: `deleteUser: ${deleteError.message}` };
+  if (!holding.ok || holding.holdings.gift_cents > 0) await alertGiftMoneyLost(userId, holding);
   return { status: "deleted" };
+}
+
+/** SET-01: an under-13 account was deleted with gift card money still on it (or the read failed, so nobody knows). */
+async function alertGiftMoneyLost(userId: string, holding: HoldingsResult): Promise<void> {
+  await postSlackOpsAlert({
+    kind: "custom",
+    severity: "warning",
+    title: "Under-13 account deleted with gift card money on it",
+    message: holding.ok
+      ? `The account held ${dollars(holding.holdings.gift_cents)} in unspent gift cards. Decide with the owner whether the sender gets it back.`
+      : `Whether the account held gift card money could not be read (${holding.detail}). Check gift_cards for cards that lost their recipient today.`,
+    fields: { user_id: userId },
+  });
 }
 
 /** The ONE admin alert for an under-13 account that cannot be deleted while money is in flight. */

@@ -13,7 +13,7 @@
  * Red before (this branch at 969524fd2b): the check was a delete without a phrase (400 "Invalid confirmation"), and
  * the payout answered code 'shops' with no side.
  *
- * @mutate supabase/functions/delete-own-account/index.ts |     if (checkOnly) {\n      return new Response(JSON.stringify({ ok: true }), { |     if (false) {\n      return new Response(JSON.stringify({ ok: true }), {
+ * @mutate supabase/functions/delete-own-account/index.ts |     if (checkOnly) {\n      return new Response(JSON.stringify({ ok: true, holdings: holding.holdings }), { |     if (false) {\n      return new Response(JSON.stringify({ ok: true, holdings: holding.holdings }), {
  * @mutate supabase/functions/delete-own-account/index.ts |     if (!checkOnly && confirmation !== "DELETE MY ACCOUNT") { |     if (confirmation !== "DELETE MY ACCOUNT") {
  * @mutate supabase/functions/delete-own-account/index.ts |     const pages = checkOnly ? { ok: true } : await closeUnpaidShopPages(supabaseAdmin, user.id); |     const pages = await closeUnpaidShopPages(supabaseAdmin, user.id);
  * @mutate supabase/functions/delete-own-account/index.ts | { countUnpaidShopPages: !checkOnly } | { countUnpaidShopPages: true }
@@ -124,7 +124,8 @@ describe("FTU-0609: delete-own-account { check: true } is a read-only refusal ch
   it("FTU-0609: nothing blocks: 200 { ok: true }, and nothing is written, closed, purged or deleted", async () => {
     const { res, body } = await call({ check: true });
     expect(res.status).toBe(200);
-    expect(body).toEqual({ ok: true });
+    // SET-01: with what the account holds, none here.
+    expect(body).toEqual({ ok: true, holdings: { gift_cents: 0, referral_cents: 0, open_posts: 0, live_listings: 0, boosts: 0 } });
     expect(scenario.writes).toEqual([]);
     expect((scenario.rpcCalls ?? []).map((c) => c.name)).not.toContain("purge_account");
   });

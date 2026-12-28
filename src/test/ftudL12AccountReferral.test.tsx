@@ -7,9 +7,9 @@
  * FTUD-364 is src/test/ftudL12BoughtWhatNextReferral.test.tsx.
  *
  * @mutate src/lib/i18n/enAccount.ts |   "acct.goneName": "Former member", |   "acct.goneName": "A deleted account",
- * @mutate src/components/profile/DeleteAccountDialog.tsx |   if (checkClear) return ["deleteAccount.nothingOpen", "deleteAccount.whatMembership"]; |   if (false) return ["deleteAccount.nothingOpen", "deleteAccount.whatMembership"];
+ * @mutate src/components/profile/DeleteAccountDialog.tsx |   if (checkClear) return [ |   if (false) return [
  * @mutate src/components/profile/DeleteAccountDialog.tsx |   if (refused) return ["deleteAccount.whatMembership"]; |   if (false) return ["deleteAccount.whatMembership"];
- * @mutate src/hooks/useDeleteAccount.ts |       if (!res?.error) { setCheckClear(true); return; } |       if (!res?.error) return;
+ * @mutate src/hooks/useDeleteAccount.ts | setCheckClear(true); return; } | return; }
  * @mutate src/lib/i18n/enScreens.ts |   "deleteAccount.erasedCredit": "Any referral bonus you haven't cashed out", |   "deleteAccount.erasedCredit": "Any referral credit you haven't spent",
  * @mutate src/lib/i18n/enSettings.ts |   "settings.referralsSub": "Invite friends and earn $5 cash", |   "settings.referralsSub": "Invite friends and earn credits",
  * @mutate src/hooks/useDataExport.ts |       const file = { read_me: exportReadMe(payload), ...payload }; |       const file = { ...payload };

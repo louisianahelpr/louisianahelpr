@@ -141,7 +141,7 @@ export const esCardLines: Record<keyof typeof enCardLines, string> = {
   "cl.holdRestReleased": "Se liberó el resto de la retención",
   "cl.holdReleased": "Retención de la tarjeta liberada, no hay nada más que pagar",
   "cl.refundOnItsWay": "Reembolso en camino, dentro de una hora",
-  "cl.holdBeingReleased": "La retención de tu tarjeta se libera dentro de una hora",
+  "cl.holdBeingReleased": "La retención de su tarjeta se libera dentro de una hora",
   "cl.ageDays": "hace {n} días",
   "cl.ageWeeks": "hace {n} semanas",
   // Fix queue 12-03 Q3-27 JOB-457: an open Helpr Guarantee request

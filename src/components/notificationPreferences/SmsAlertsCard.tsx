@@ -19,11 +19,16 @@ import {
   smsConsentBeforeLinks,
   formatUsPhone,
   normalizeUsPhone,
+  CHANGE_TEXT_NUMBER_PARAM,
   parseSmsConsent,
+  type SmsConsent,
   smsConfirmWaitingFresh,
 } from "@/lib/smsConsent";
 import { fetchSmsConsent, smsConsentLoadErrorMessage, smsConsentQueryKey } from "@/lib/smsConsentQuery";
 
+
+/** The number texts really go to, or null while they are off. */
+const optedInTo = (c: SmsConsent | undefined): string | null => (c?.sms_opt_in ? c.phone_e164 : null);
 
 /**
  * Text alerts (owner, 2026-10-20), behind the `sms_alerts` switch.
@@ -71,6 +76,7 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
   });
 
   // The profile's number, shown the way the box formats it; only a valid US number, never half a one.
+  const changingRef = useRef(false);
   const [phone, setPhone] = useState(() => formatUsPhone(normalizeUsPhone(prefillPhone ?? "")));
   const [agreed, setAgreed] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -80,7 +86,7 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
   const [codeError, setCodeError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (consent?.phone_e164) setPhone(formatUsPhone(consent.phone_e164));
+    if (consent?.phone_e164 && !changingRef.current) setPhone(formatUsPhone(consent.phone_e164));
   }, [consent?.phone_e164]);
   // The profile can arrive after the card mounts: fill an untouched empty box once.
   const prefilled = formatUsPhone(normalizeUsPhone(prefillPhone ?? ""));
@@ -102,6 +108,17 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
   // that asks first. src/components/notificationPreferences/smsAlertsNoSilentOptOut.test.tsx.
   const [justConfirmed, setJustConfirmed] = useState(false);
   const [askStop, setAskStop] = useState(false);
+  // SET-05: move texts to a new number. The old one keeps getting them until the new one is confirmed. Edit profile links
+  // here (?text_number=change) when the phone saved there is not the one texts go to.
+  const [changing, setChanging] = useState(() => !inPrompt && typeof window !== "undefined" && new URLSearchParams(window.location.search).get(CHANGE_TEXT_NUMBER_PARAM) === "change");
+  changingRef.current = changing;
+  // SET-05: the number texts go to moved while this card was open: say so, and close the form.
+  const textsGoTo = optedInTo(consent);
+  const lastTextsTo = useRef(textsGoTo);
+  useEffect(() => {
+    if (lastTextsTo.current && textsGoTo && lastTextsTo.current !== textsGoTo) { setChanging(false); setJustConfirmed(true); }
+    lastTextsTo.current = textsGoTo;
+  }, [textsGoTo]);
   const wasWaiting = useRef(false);
   useEffect(() => {
     if (wasWaiting.current && optedIn) setJustConfirmed(true);
@@ -156,6 +173,7 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
       queryClient.setQueryData(smsConsentQueryKey(user.id), next);
       setAgreed(false);
       setAskStop(false);
+      setChanging(false);
       // One call (the suppressed-toast count only goes down: src/test/declutterHandoverConfirmationsShow.test.ts).
       toast.success(
         optIn ? t("np.sms.checkPhone")
@@ -193,6 +211,91 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
       setSaving(false);
     }
   };
+
+  // The number box, the consent box and the button: to turn texts on, and (SET-05) to move them to a new number.
+  const moving = changing && optedIn;
+  const numberForm = (
+    <>
+      <div className="space-y-1.5">
+        <Label htmlFor={phoneId} className="text-ds-13 font-semibold">{t(moving ? "np.sms.newPhone" : "np.sms.phone")}</Label>
+        <Input
+          id={phoneId}
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel-national"
+          placeholder={t("np.sms.phonePlaceholder")}
+          value={phone}
+          onChange={(e) => setPhone(e.target.value)}
+          aria-invalid={phone.length > 0 && !validPhone}
+          aria-describedby={`${phoneId}-example`}
+        />
+        {/* V-360 (visual audit 12-03): a sample number inside the box read as one already saved, maybe someone
+            else's. The box asks for theirs in the shared grey; the sample sits under it, marked as one. */}
+        <p id={`${phoneId}-example`} className="text-ds-12 text-muted-foreground" data-sms-phone-example="">
+          {t("np.sms.phoneExample")}
+        </p>
+      </div>
+      <div className="flex items-start gap-3">
+        <Checkbox
+          id={consentId}
+          checked={agreed}
+          onCheckedChange={(v) => setAgreed(v === true)}
+          className="mt-0.5"
+          aria-describedby={`${consentId}-text`}
+        />
+        <label id={`${consentId}-text`} htmlFor={consentId} className="min-h-11 flex-1 text-ds-13 leading-snug" style={{ color: "hsl(var(--ink-deep) / 0.85)" }}>
+          {smsConsentBeforeLinks(getLang())}{" "}
+          <Link to="/terms" className="underline underline-offset-2">{SMS_CONSENT_LINK_WORDS[getLang()][0]}</Link> {SMS_CONSENT_LINK_WORDS[getLang()][1]}{" "}
+          <Link to="/privacy" className="underline underline-offset-2">{SMS_CONSENT_LINK_WORDS[getLang()][2]}</Link>.
+        </label>
+      </div>
+      <Button
+        variant="primary"
+        className="w-full"
+        disabled={!agreed || !validPhone || saving || sameStoppedNumber || !enabled || validPhone === textsGoTo}
+        onClick={() => { void save(true); }}
+      >
+        {moving ? t("np.sms.textMeCode") : t("np.sms.turnOn")}
+      </Button>
+      {(!agreed || !validPhone) && (
+        <p className="text-ds-12 text-muted-foreground" data-sms-turn-on-hint="">{t(moving ? "np.sms.changeHint" : "np.sms.turnOnHint")}</p>
+      )}
+    </>
+  );
+  // The code from the confirmation text.
+  const codeBox = (
+    <div className="space-y-1.5">
+      <Label htmlFor={codeId} className="text-ds-13 font-semibold">{t("np.sms.codeLabel")}</Label>
+      <div className="flex gap-2">
+        <Input
+          id={codeId}
+          className="flex-1"
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          maxLength={4}
+          placeholder="1234"
+          value={code}
+          onChange={(e) => { setCode(e.target.value.replace(/\D/g, "").slice(0, 4)); setCodeError(null); }}
+          aria-invalid={codeError !== null}
+          aria-describedby={codeError ? `${codeId}-error` : undefined}
+        />
+        <Button variant="primary" disabled={saving || code.length !== 4} onClick={() => { void confirmCode(); }}>
+          {t("np.sms.confirm")}
+        </Button>
+      </div>
+      {codeError && (
+        <p id={`${codeId}-error`} role="alert" className="text-ds-13" style={{ color: "hsl(var(--destructive-ink))" }}>
+          {codeError}
+        </p>
+      )}
+    </div>
+  );
+
+  // Shown to everyone who waits for a code, never only when the number is taken (sms_claim_confirmation then sends
+  // nothing): the line says what to do without telling anyone that a number is on another account.
+  const noText = (
+    <p className="text-ds-13" data-sms-no-text="" style={{ color: "hsl(var(--ink-deep) / 0.7)" }}>{t("np.sms.noText")}</p>
+  );
 
   return (
     <section
@@ -259,34 +362,11 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
               {t("np.sms.weTexted")} <span className="font-semibold whitespace-nowrap">{formatUsPhone(pendingPhone)}</span>.{" "}
               {t("np.sms.reply")} <span className="font-semibold">YES</span> {t("np.sms.replyRest")}
             </p>
-            <div className="space-y-1.5">
-              <Label htmlFor={codeId} className="text-ds-13 font-semibold">{t("np.sms.codeLabel")}</Label>
-              <div className="flex gap-2">
-                <Input
-                  id={codeId}
-                  className="flex-1"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  maxLength={4}
-                  placeholder="1234"
-                  value={code}
-                  onChange={(e) => { setCode(e.target.value.replace(/\D/g, "").slice(0, 4)); setCodeError(null); }}
-                  aria-invalid={codeError !== null}
-                  aria-describedby={codeError ? `${codeId}-error` : undefined}
-                />
-                <Button variant="primary" disabled={saving || code.length !== 4} onClick={() => { void confirmCode(); }}>
-                  {t("np.sms.confirm")}
-                </Button>
-              </div>
-              {codeError && (
-                <p id={`${codeId}-error`} role="alert" className="text-ds-13" style={{ color: "hsl(var(--destructive-ink))" }}>
-                  {codeError}
-                </p>
-              )}
-            </div>
+            {codeBox}
             <p className="text-ds-13" style={{ color: "hsl(var(--ink-deep) / 0.7)" }}>
               {t("np.sms.nothingElse")}
             </p>
+            {noText}
             <Button variant="outline" className="w-full" disabled={saving} onClick={() => { void save(false); }}>
               {t("np.sms.cancelReq")}
             </Button>
@@ -309,10 +389,20 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
             <p className="text-ds-14" style={{ color: "hsl(var(--ink-deep))" }}>
               {t("np.sms.goTo")} <span className="font-semibold whitespace-nowrap">{formatUsPhone(consent?.phone_e164 ?? null)}</span>.
             </p>
-            <p className="text-ds-13" style={{ color: "hsl(var(--ink-deep) / 0.7)" }}>
+            {/* While a new number is being typed, only that shows: the long lines pushed the box off a phone's screen. */}
+            {!changing && <p className="text-ds-13" style={{ color: "hsl(var(--ink-deep) / 0.7)" }}>
               {t("np.sms.what")}
-            </p>
-            {askStop ? (
+            </p>}
+            {/* SET-06: which switches stop a text (sms_claim_due), said where texts are turned on and off. */}
+            {!inPrompt && !changing && <p className="text-ds-13" data-sms-follow="" style={{ color: "hsl(var(--ink-deep) / 0.7)" }}>{t("np.sms.follow")}</p>}
+            {changing && enabled ? (
+              <div className="space-y-3" data-sms-change-form="">
+                {numberForm}
+                <Button variant="outline" className="w-full" disabled={saving} onClick={() => { setChanging(false); setAgreed(false); setPhone(formatUsPhone(consent?.phone_e164 ?? null)); }}>
+                  {t("np.sms.keepNumber")}
+                </Button>
+              </div>
+            ) : askStop ? (
               <div className="rounded-xl p-3 space-y-2" style={{ background: "hsl(var(--ink-deep) / 0.05)" }} role="group" aria-label={t("np.sms.stopQ")}>
                 <p className="text-ds-14 font-semibold" style={{ color: "hsl(var(--ink-deep))" }}>{t("np.sms.stopQ")}</p>
                 <p className="text-ds-13" style={{ color: "hsl(var(--ink-deep) / 0.75)" }}>{t("np.sms.stopBody")}</p>
@@ -327,6 +417,29 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
                 </div>
               </div>
             ) : (
+              <>
+              {/* SET-05: a new number is waiting for its code. The two links under it still change it or stop all texts. */}
+              {pendingPhone && (
+                <div className="rounded-xl p-3 space-y-3" style={{ background: "hsl(var(--ink-deep) / 0.05)" }} data-sms-new-number="">
+                  <p className="text-ds-14" style={{ color: "hsl(var(--ink-deep))" }}>
+                    {t("np.sms.weTexted")} <span className="font-semibold whitespace-nowrap">{formatUsPhone(pendingPhone)}</span>. {t("np.sms.newWaiting")}
+                  </p>
+                  {codeBox}
+                  {noText}
+                </div>
+              )}
+              <div className="flex flex-wrap items-center gap-x-5">
+              {enabled && (
+                <Button
+                  type="button"
+                  variant="link"
+                  size="sm"
+                  className="px-0 font-sans text-ds-13 font-semibold underline underline-offset-2"
+                  onClick={() => { setPhone(""); setChanging(true); }}
+                >
+                  {t("np.sms.changeNumber")}
+                </Button>
+              )}
               <Button
                 type="button"
                 variant="link"
@@ -338,6 +451,8 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
               >
                 {t("np.sms.turnOff")}
               </Button>
+              </div>
+              </>
             )}
           </>
         ) : (
@@ -351,50 +466,7 @@ export default function SmsAlertsCard({ inPrompt = false, onAllSet, atTop = fals
             <p className="text-ds-13" data-sms-what="" style={{ color: "hsl(var(--ink-deep) / 0.7)" }}>
               {t("np.sms.what")}
             </p>
-            <div className="space-y-1.5">
-              <Label htmlFor={phoneId} className="text-ds-13 font-semibold">{t("np.sms.phone")}</Label>
-              <Input
-                id={phoneId}
-                type="tel"
-                inputMode="tel"
-                autoComplete="tel-national"
-                placeholder={t("np.sms.phonePlaceholder")}
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-                aria-invalid={phone.length > 0 && !validPhone}
-                aria-describedby={`${phoneId}-example`}
-              />
-              {/* V-360 (visual audit 12-03): a sample number inside the box read as one already saved, maybe someone
-                  else's. The box asks for theirs in the shared grey; the sample sits under it, marked as one. */}
-              <p id={`${phoneId}-example`} className="text-ds-12 text-muted-foreground" data-sms-phone-example="">
-                {t("np.sms.phoneExample")}
-              </p>
-            </div>
-            <div className="flex items-start gap-3">
-              <Checkbox
-                id={consentId}
-                checked={agreed}
-                onCheckedChange={(v) => setAgreed(v === true)}
-                className="mt-0.5"
-                aria-describedby={`${consentId}-text`}
-              />
-              <label id={`${consentId}-text`} htmlFor={consentId} className="min-h-11 flex-1 text-ds-13 leading-snug" style={{ color: "hsl(var(--ink-deep) / 0.85)" }}>
-                {smsConsentBeforeLinks(getLang())}{" "}
-                <Link to="/terms" className="underline underline-offset-2">{SMS_CONSENT_LINK_WORDS[getLang()][0]}</Link> {SMS_CONSENT_LINK_WORDS[getLang()][1]}{" "}
-                <Link to="/privacy" className="underline underline-offset-2">{SMS_CONSENT_LINK_WORDS[getLang()][2]}</Link>.
-              </label>
-            </div>
-            <Button
-              variant="primary"
-              className="w-full"
-              disabled={!agreed || !validPhone || saving || sameStoppedNumber || !enabled}
-              onClick={() => { void save(true); }}
-            >
-              {t("np.sms.turnOn")}
-            </Button>
-            {(!agreed || !validPhone) && (
-              <p className="text-ds-12 text-muted-foreground" data-sms-turn-on-hint="">{t("np.sms.turnOnHint")}</p>
-            )}
+            {numberForm}
           </>
         )}
       </div>

@@ -120,7 +120,6 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 
-const EMAIL_COLUMNS = rows.map((r) => r.emailKey);
 
 beforeEach(() => {
   storedRow = startingRow();
@@ -148,18 +147,8 @@ describe("email master switch preserves per-category choices", () => {
     await waitFor(() => expect(writes.length).toBe(1));
 
     expect(writes[0].email_enabled).toBe(false);
-    // The heart of it. Every category column in the payload must still carry
-    // the value it had; the master is a gate, not a bulk edit.
-    const before = startingRow();
-    for (const col of EMAIL_COLUMNS) {
-      // Promotions email is written only by its own switch (Q2299: it can be
-      // never chosen, NULL), so it is not in this payload at all.
-      if (col === "email_promotions") {
-        expect(writes[0], "email_promotions was written by the master").not.toHaveProperty(col);
-        continue;
-      }
-      expect(writes[0][col], `${col} was rewritten by the master`).toBe(before[col]);
-    }
+    // The heart of it. The master is a gate, not a bulk edit: SET-02, the write names that one column and no other.
+    expect(writes[0]).toEqual({ user_id: "u1", email_enabled: false });
   });
 
   it("an off → on cycle leaves an opted-out category opted out", async () => {
@@ -211,11 +200,7 @@ describe("email master switch preserves per-category choices", () => {
     fireEvent.click(pushMaster());
     await waitFor(() => expect(writes.length).toBe(1));
 
-    const before = startingRow();
-    expect(writes[0].push_enabled).toBe(false);
-    for (const r of rows) {
-      expect(writes[0][r.key], `${r.key} was rewritten by the push master`).toBe(before[r.key]);
-    }
+    expect(writes[0]).toEqual({ user_id: "u1", push_enabled: false });
   });
 
   it("greys the category switches while the master is off instead of clearing them", async () => {
@@ -244,7 +229,7 @@ describe("email master switch preserves per-category choices", () => {
 //
 // lh-silent-failure review, 2026-10-21, note 2: on a failed
 // notification_preferences read the screen toasted, then showed the
-// defaults with every switch live, and both writers upsert the WHOLE row, so
+// defaults with every switch live, and both writers sent the WHOLE row then, so
 // the first press saved the defaults over every setting the member had.
 describe("when the saved settings cannot be read", () => {
   const mountFailed = async () => {
@@ -283,7 +268,8 @@ describe("when the saved settings cannot be read", () => {
 
     fireEvent.click(emailMaster());
     await waitFor(() => expect(writes.length).toBe(1));
-    expect(writes[0].email_messages).toBe(false);
+    expect(writes[0]).toEqual({ user_id: "u1", email_enabled: false });
+    expect(storedRow.email_messages).toBe(false);
   });
 });
 
@@ -322,7 +308,7 @@ describe("the signed-in account changes while the screen is open (Q2320)", () =>
     fireEvent.click(pushMaster());
     await waitFor(() => expect(writes.length).toBe(1));
     expect(writes[0].user_id).toBe("u2");
-    expect(writes[0].email_messages, "u1's opt-out was carried into u2").toBe(true);
+expect(Object.keys(writes[0]).sort(), "u1's settings were carried into u2").toEqual(["push_enabled", "user_id"]);
   });
 
   it("signing out forgets the account: nothing can be written for it", async () => {
@@ -357,7 +343,7 @@ describe("a new member with no saved row", () => {
 // @mutate src/components/NotificationPreferences.tsx |   const locked = !loaded \|\| loadFailed; |   const locked = !loaded;
 // @mutate src/components/NotificationPreferences.tsx |         setLoadFailed(true);\n        setLoaded(true);\n        return;\n |
 // Treat a missing row as a failed load and every new member is locked out.
-// @mutate src/components/NotificationPreferences.tsx |       setLoadFailed(false);\n      if (data) { |       setLoadFailed(!data);\n      if (data) {
+// @mutate src/components/NotificationPreferences.tsx |       setLoadFailed(false);\n      readOnce.current = user.id; |       setLoadFailed(!data);\n      readOnce.current = user.id;
 // A retry that never re-reads leaves the member stuck on the placeholder.
 // @mutate src/components/NotificationPreferences.tsx |   }, [authReady, authUserId, loadAttempt]); |   }, [authReady, authUserId]);
 

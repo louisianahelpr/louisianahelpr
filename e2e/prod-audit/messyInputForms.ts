@@ -1162,6 +1162,9 @@ export const GAPS: Record<string, string> = {
   // genuinely dead (no control opened it) and was deleted (owner, 2026-09-23).
   "src/components/profile/DeleteAccountDialog.tsx":
     "opened only by a control NEVER_PRESS refuses (/delete (my )?account/) — the shared accounts are a sign-in dependency for the suite",
+  // SET-01: the "You'd lose $40" box, rendered only inside DeleteAccountDialog.
+  "src/components/profile/DeleteHoldingsNotice.tsx":
+    "rendered only inside DeleteAccountDialog, which only a control NEVER_PRESS refuses (/delete (my )?account/) opens; it holds one checkbox and no text box, and the server checks the amount again",
   // A3-I5 (owner 2026-10-29): DeleteAccountDialog's "is it really you?" step, rendered only inside that dialog.
   "src/components/profile/DeleteAccountReauth.tsx":
     "rendered only inside DeleteAccountDialog, which only a control NEVER_PRESS refuses (/delete (my )?account/) opens; its password box goes only to Supabase sign-in, and its code box (maxLength 10) only to the emailed-code check, both answered by the server",

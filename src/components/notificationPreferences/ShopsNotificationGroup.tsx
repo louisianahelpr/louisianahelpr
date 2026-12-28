@@ -13,14 +13,14 @@ import { t } from "@/lib/i18n/language";
  * ride the Jobs "Job offers" switch. Shown only to a member who has Shops; its own component so the switch read
  * happens only where the group can show.
  */
-export function ShopsNotificationGroup({ renderRow, off }: { renderRow: (row: Row) => ReactNode; off: number }) {
+export function ShopsNotificationGroup({ renderRow, status }: { renderRow: (row: Row) => ReactNode; status: string }) {
   const shopsOn = useFeature("shops");
   // SHO-498: My shop's Notifications row links here with ?show=shops: follow the group while the rows above it load,
   // and stop as soon as the member scrolls, touches or types (useShowFollowScroll, FTU-0487).
   const { ref: heading } = useShowFollowScroll<HTMLDivElement>("shops", shopsOn);
   if (!shopsOn) return null;
   return (
-    <NotificationGroupSection group="shops" label={t("np.g.Shops")} off={off} description={t("np.shops.body")} headerRef={heading} testId="shops-notification-group">
+    <NotificationGroupSection group="shops" label={t("np.g.Shops")} status={status} description={t("np.shops.body")} headerRef={heading} testId="shops-notification-group">
       {shopsRows.map((r) => renderRow(r))}
     </NotificationGroupSection>
   );

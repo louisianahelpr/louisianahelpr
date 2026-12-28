@@ -18521,6 +18521,10 @@ export type Database = {
       }
     }
     Functions: {
+      always_on_job_reminder: {
+        Args: { p_message: string; p_title: string }
+        Returns: boolean
+      }
       crew_backout_closes_at: {
         Args: { p_date: string; p_start: string }
         Returns: string
@@ -18658,6 +18662,20 @@ export type Database = {
       }
       end_idle_admin_sessions: { Args: never; Returns: number }
       final_warning_ends_at: { Args: { p_user_id: string }; Returns: string }
+      my_signed_in_devices: {
+        Args: never
+        Returns: {
+          ip_address: string
+          is_this_device: boolean
+          last_used_at: string
+          signed_in_at: string
+          user_agent: string
+        }[]
+      }
+      notification_pref_column: {
+        Args: { p_title: string; p_type: string }
+        Returns: string
+      }
       pick_new_date_by_words: { Args: { p_from: string }; Returns: string }
       poster_finish_job_refusal: { Args: { p_job_id: string; p_now?: string; p_user_id: string }; Returns: string }
       redeem_gift_card_for_declutter_order: {

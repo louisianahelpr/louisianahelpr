@@ -5,7 +5,7 @@ import { t } from "@/lib/i18n/language";
  * The second line of an Active sessions row (Account and security).
  *
  * Q2649 (account audit 1102d row 8): the row of the device in use read "Last seen Oct 20" while it was signed in
- * right then (login_history only records sign-ins, so its newest row can be weeks old), and the parts were joined
+ * right then (it read login_history then, which only records sign-ins, so its newest row can be weeks old), and the parts were joined
  * by a margin, not a space ("Oct 20· 22 sign-ins" to a screen reader and to copy-paste). The device in use says
  * "Active now"; every part is joined by " · ".
  */
@@ -16,6 +16,8 @@ export function sessionSeenWords(opts: {
   /** Fix queue 1203 V-404: Account and security no longer passes it ("31 sign-ins" read like a break-in). */
   count?: number;
   now?: number;
+  /** SET-04: the time is a past log-in, not the last use (the list falls back to login_history). */
+  loggedIn?: boolean;
 }): string {
   const now = opts.now ?? Date.now();
   const lastSeen = new Date(opts.lastSeenAt);
@@ -26,7 +28,7 @@ export function sessionSeenWords(opts: {
     minsAgo < 60 * 24 ? `${Math.floor(minsAgo / 60)}h ago` :
     minsAgo < 60 * 24 * 7 ? `${Math.floor(minsAgo / (60 * 24))}d ago` :
     lastSeen.toLocaleDateString("en-US", { month: "short", day: "numeric" });
-  const parts = [opts.isThisDevice ? "Active now" : `Last seen ${when}`];
+  const parts = [opts.isThisDevice ? "Active now" : `${opts.loggedIn ? "Logged in" : "Last seen"} ${when}`];
   if (opts.ipAddress) parts.push(opts.ipAddress);
   if (opts.count !== undefined && opts.count > 1) parts.push(`${opts.count} sign-ins`);
   return parts.join(" · ");
@@ -49,6 +51,8 @@ export function sessionSeenInLang(words: string, lang: "en" | "es"): string {
       if (part === "Active now") return t("sec.seen.active");
       const seen = part.match(/^Last seen (.+)$/);
       if (seen) return t("sec.seen.last", { when: when(seen[1]) });
+      const logged = part.match(/^Logged in (.+)$/);
+      if (logged) return t("sec.seen.loggedIn", { when: when(logged[1]) });
       const n = part.match(/^(\d+) sign-ins$/);
       return n ? t("sec.seen.signIns", { n: n[1] }) : part;
     })

@@ -154,6 +154,8 @@ export interface Row {
       Email column (this text is its tooltip and screen-reader label) instead of
       a switch that would do nothing. */
   noEmailSwitch?: string;
+  /** SET-16: set when nothing is pushed under this kind: a dash in the Push column instead of a switch that does nothing. */
+  noPushSwitch?: boolean;
   /** F103: the header this row sits under in the main list (Messages, Jobs, Money, Account). */
   group?: "Messages" | "Jobs" | "Money" | "Account" | "News";
 }

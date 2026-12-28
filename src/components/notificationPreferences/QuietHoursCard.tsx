@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enNotifPrefs";
 import { Label } from "@/components/ui/label";
@@ -19,6 +20,10 @@ export function QuietHoursCard({ prefs, quietEnabled, toggleQuiet, patchPrefs, l
   savingKey: string | null;
   loaded: boolean;
 }) {
+  // SET-03: a time still being typed when quiet hours are switched off is dropped, not saved over the switch.
+  const on = useRef(quietEnabled);
+  on.current = quietEnabled;
+  const saveTime = (patch: Partial<Prefs>) => { if (on.current) void patchPrefs(patch, "quiet_hours"); };
   return (
     <>
     {/* Quiet hours — when on, non-critical pushes are suppressed
@@ -111,8 +116,8 @@ export function QuietHoursCard({ prefs, quietEnabled, toggleQuiet, patchPrefs, l
       {quietEnabled && (
         <div className="mt-2 flex items-start gap-3 pl-[2.375rem]">
           <div className="flex-1 flex items-center gap-2 flex-wrap">
-            <QuietTimeInput label={t("np.quiet.from")} ariaLabel={t("np.quietStartAria")} value={prefs.quiet_start ?? "22:00"} onChange={(v) => void patchPrefs({ quiet_start: v }, "quiet_hours")} disabled={locked || !prefs.push_enabled || saving} />
-            <QuietTimeInput label={t("np.quiet.to")} ariaLabel={t("np.quietEndAria")} value={prefs.quiet_end ?? "07:00"} onChange={(v) => void patchPrefs({ quiet_end: v }, "quiet_hours")} disabled={locked || !prefs.push_enabled || saving} />
+            <QuietTimeInput label={t("np.quiet.from")} ariaLabel={t("np.quietStartAria")} value={prefs.quiet_start ?? "22:00"} onSave={(v) => saveTime({ quiet_start: v })} disabled={locked || !prefs.push_enabled} />
+            <QuietTimeInput label={t("np.quiet.to")} ariaLabel={t("np.quietEndAria")} value={prefs.quiet_end ?? "07:00"} onSave={(v) => saveTime({ quiet_end: v })} disabled={locked || !prefs.push_enabled} />
           </div>
           {/* Visual donut — translates the start/end times into a 24hr
               arc so it's immediately clear *which* hours are muted.

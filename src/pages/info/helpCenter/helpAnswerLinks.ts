@@ -26,6 +26,7 @@ export const HELP_ANSWER_LINK_QUESTIONS: ReadonlyArray<{ topic: string; q: strin
   { topic: "Payments & how your money is held", q: "What does Louisiana Helpr charge?", links: [FEES] },
   { topic: "Account & Settings", q: "How do I change my email or password?", links: [{ to: "/profile?tab=security", key: "fd.help.ans.security", en: "Open Account and security", membersOnly: true }] },
   { topic: "Account & Settings", q: "Can I delete my account?", links: [SETTINGS] },
+  { topic: "Account & Settings", q: "How do I change my name or phone number?", links: [SETTINGS] },
   { topic: "Account & Settings", q: "How do I make the text and buttons bigger?", links: [SETTINGS] },
 ];
 

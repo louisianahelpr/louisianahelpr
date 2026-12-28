@@ -1,14 +1,14 @@
 /**
  * App audit 2026-10-29 (A3-C4): You > Settings > "Edit profile" promised
  * "Photo, name, about you", but Edit profile shows the name without a field to
- * change it. The hint under the row may name only what the form can edit.
+ * change it then (it has had one since FTU-1388). The hint under the row may name only what the form can edit.
  *
  * Inventory from source: each part of the row's `sub` (comma list) must map to
  * a field the edit form really renders (ProfileEditForm.tsx and its
  * profileEditForm/ sections, comments blanked). An unknown part fails, so a new
  * word in the hint needs a field behind it.
  */
-// @mutate src/components/profile/SettingsTab.tsx | sub="Photo, about you, what you help with" | sub="Photo, name, about you"
+// @mutate src/components/profile/SettingsTab.tsx | sub="Name, photo, phone, area, what you help with" | sub="Name, photo, birthday"
 import { describe, expect, it } from "vitest";
 import { blankComments } from "./helpers/blankNonCode";
 import { readSource, walkSource } from "./helpers/walkSource";
@@ -25,7 +25,7 @@ const label = (id: string, words: string) => new RegExp(`<Label htmlFor="${id}"[
 /** Each word the hint may use, and the field in the edit form that makes it true. */
 const FIELD_FOR: Record<string, RegExp> = {
   photo: /type="file"[^>]*accept="image/,
-  name: /<Input[^>]*\bid="(?:firstName|lastName|fullName|full_name)"/,
+  name: /<Input[^>]*\bid="profile-first-name"/,
   "about you": label("bio", "About you"),
   "what you help with": label("skills", "I can help with"),
   area: label("location", "Area"),

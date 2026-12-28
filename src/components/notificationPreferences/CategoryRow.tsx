@@ -31,7 +31,7 @@ export function CategoryRow({
           data-notif-row={item.key}
           data-highlighted={highlighted ? "" : undefined}
           className={`${NOTIF_ROW_GRID} px-3 min-[360px]:px-4 py-2.5 shrink-0 transition-[opacity,background-color] duration-500 ${
-            prefs.push_enabled || (!item.noEmailSwitch && emailMasterEnabled && emailShownOn) ? "" : "opacity-85"
+            (!item.noPushSwitch && prefs.push_enabled) || (!item.noEmailSwitch && emailMasterEnabled && emailShownOn) ? "" : "opacity-85"
           } ${saving ? "opacity-80 cursor-wait" : ""}`}
           style={{
             borderBottom: "0.5px solid hsl(var(--olivewood) / 0.08)",
@@ -58,6 +58,13 @@ export function CategoryRow({
             </div>
           </div>
           <div className={`flex items-center gap-3 min-[360px]:gap-6 shrink-0 ml-1.5 min-[360px]:ml-2 ${NOTIF_ROW_SWITCHES}`}>
+            {/* SET-16: nothing is pushed under this kind, so a dash, as in the Email column below. */}
+            {item.noPushSwitch ? (
+              <div className="w-[51px] flex justify-center" title={t("np.emailOnly")} data-no-push="">
+                <span className="font-sans text-ds-14" style={{ color: "hsl(var(--olivewood) / 0.7)" }} aria-hidden>—</span>
+                <span className="sr-only">{t("np.emailOnlyFor", { label: notifPrefLabel(item.key, item.label) })}</span>
+              </div>
+            ) : (
             <SwitchSlot
               loaded={loaded}
               savingKey={savingKey}
@@ -67,6 +74,7 @@ export function CategoryRow({
               ariaLabel={t("np.rowPushAria", { label: notifPrefLabel(item.key, item.label) })}
               savingId={item.key}
             />
+            )}
             {/* Reads and disables exactly the way the App column does: the
                 switch shows category AND master, and the master being off
                 greys the row rather than rewriting it. That symmetry is the

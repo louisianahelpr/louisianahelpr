@@ -114,6 +114,7 @@ const UNREACHABLE: Allowlist = {
   // Job visits (20261209235000): EXECUTE on all four is revoked from anon. get_job_visits' read shows no words at all
   // (a failed read hides the visit panel; JobVisitPanel).
   get_job_visits: { not_authenticated: { reason: ANON_REVOKED } },
+  my_signed_in_devices: { not_authenticated: { reason: ANON_REVOKED } },
   request_job_visit: { not_authenticated: { reason: ANON_REVOKED } },
   answer_job_visit: { not_authenticated: { reason: ANON_REVOKED } },
   cancel_job_visit: { not_authenticated: { reason: ANON_REVOKED } },

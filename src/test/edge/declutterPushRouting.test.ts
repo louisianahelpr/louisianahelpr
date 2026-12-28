@@ -59,7 +59,11 @@ describe("Declutter push routing", () => {
 
   it("the push gate reads each notice's switch from the type map, with no type hard-coded past it", () => {
     const fan = blankSqlComments(DEFS.get("fan_out_push_on_notification")?.stmt ?? "");
-    expect(fan).toMatch(/FROM\s+public\.notification_type_pref_map\s+WHERE\s+type\s*=\s*NEW\.type/i);
+    // 20261228053333: through notification_pref_column, which reads the map.
+    expect(fan).toMatch(/pref_col := public\.notification_pref_column\(NEW\.type, NEW\.title\)/);
+    const col = blankSqlComments(DEFS.get("notification_pref_column")?.stmt ?? "");
+    expect(col).toMatch(/FROM\s+public\.notification_type_pref_map\s+m\s+WHERE\s+m\.type\s*=\s*p_type/i);
+    expect(col).not.toMatch(/declutter/i);
     expect(fan).toMatch(/push_enabled\s+IS\s+NOT\s+TRUE/i);
     expect(fan).not.toMatch(/declutter/i);
   });

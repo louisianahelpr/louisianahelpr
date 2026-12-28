@@ -183,7 +183,7 @@ describe("Fix queue 1203 Q4-07: other You pages", () => {
     expect(enAccount["sec.whereLoggedIn"]).toBe("Where you're logged in");
     expect(enAccount["sec.whereLoggedInBody"]).toContain("Don't recognize a device?");
     const sec = read("src/components/profile/SecurityTab.tsx");
-    expect(sec).toContain('{t("sec.whereLoggedIn")}');
+    expect(sec).toContain('{t(sessionsLive ? "sec.whereLoggedIn" : "sec.recentLogins")}'); // SET-04
     expect(sec).not.toContain("count: group.count");
     const NOW = Date.UTC(2026, 11, 3, 12);
     expect(sessionSeenWords({ isThisDevice: false, lastSeenAt: NOW - 3 * 86_400_000, now: NOW })).toBe("Last seen 3d ago");

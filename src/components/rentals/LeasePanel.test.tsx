@@ -6,10 +6,10 @@
  * sends the right call (lead review of the lease #3 #5 #7 #8).
  *
  * @mutate src/components/rentals/LeasePanel.tsx |   const ready = consent && name.trim().length >= 2 && initials.all; |   const ready = consent && name.trim().length >= 2;
- * @mutate src/components/rentals/LeasePanel.tsx |             disabled={send.isPending \|\| missing.length > 0 \|\| name.trim().length < 2 \|\| !consent \|\| !initials.all} |             disabled={send.isPending \|\| name.trim().length < 2}
+ * @mutate src/components/rentals/LeaseEditor.tsx |             disabled={send.isPending \|\| fixList.length > 0 \|\| name.trim().length < 2 \|\| !consent \|\| !initials.all} |             disabled={send.isPending \|\| name.trim().length < 2}
  * @mutate src/components/rentals/LeasePanel.tsx |   if (r.tenancy_status === "ended" && r.signed.length === 0) return null; |   if (false) return null;
  * @mutate src/components/rentals/LeasePanel.tsx |     mutationFn: () => requestLeaseChanges(lease.id, note), |     mutationFn: () => requestLeaseChanges(lease.id, ""),
- * @mutate src/components/rentals/LeasePanel.tsx |     mutationFn: () => sendSavedLease(tenancyId, fields, name, consent, initials.keys), |     mutationFn: () => sendSavedLease(tenancyId, {}, name, consent, initials.keys),
+ * @mutate src/components/rentals/LeaseEditor.tsx |     mutationFn: () => sendSavedLease(tenancyId, fields, name, consent, initials.keys), |     mutationFn: () => sendSavedLease(tenancyId, {}, name, consent, initials.keys),
  * @mutate src/components/rentals/LeasePanel.tsx |       open.body_sha256 !== signing.body_sha256 \|\| |       false \|\|
  * @mutate src/components/rentals/LeasePanel.tsx |   const signedNow = signing !== null ? r.signed.find((l) => l.id === signing.id) ?? null : null; |   const signedNow = null as SignedLease \| null;
  * @mutate src/components/rentals/LeasePanel.tsx |   const sections = verified.data?.ok ? verified.data.sections : null; |   const sections = verified.data && "sections" in verified.data ? verified.data.sections : leaseSections(lease.template_version, lease.fields);

@@ -20,6 +20,7 @@ import type { DeepLinkPerson } from "@/pages/messages/messagesData/personOnlyLin
 import { fetchMyOrderTalks, MY_ORDER_TALKS_KEY } from "@/lib/declutter/orderTalk";
 import { ORDER_TALKS_UNREAD_EVENT, orderTalksToDo, unreadOrderTalks } from "@/lib/declutter/orderTalkUnread";
 import { fetchShopTalkSummary, SHOP_TALKS_SUMMARY_KEY, SHOP_TALKS_UNREAD_EVENT } from "@/lib/shops/talkUnread";
+import { HOME_TALKS_UNREAD_EVENT } from "@/lib/rentals/talkUnread";
 import {
   coerceInboxFilter,
   messageSectionTabs,
@@ -48,12 +49,25 @@ function ShopTalkUnreadLead({ empty, query }: { empty: ReactNode; query?: string
 // Q2209 (audit 11-05 A-H1): Messages -> Homes lists the member's Homes chats (HomeTalkInbox), in its own chunk the
 // same way: only a member with Homes on the Homes chip loads it.
 const HomeTalkRows = lazy(() => import("@/components/messages/HomeTalkInbox").then((m) => ({ default: m.HomeTalkRows })));
-function HomeTalkLead({ empty }: { empty: ReactNode }) {
-  return <Suspense fallback={null}><HomeTalkRows empty={empty} /></Suspense>;
+function HomeTalkLead({ empty, query }: { empty: ReactNode; query?: string }) {
+  return <Suspense fallback={null}><HomeTalkRows empty={empty} query={query} /></Suspense>;
 }
+// HOM-22 (homes audit 12-27): Homes chats sit above the threads under All and (unread ones) Unread, as Shops' do.
+function HomeTalkUnreadLead({ empty, query }: { empty: ReactNode; query?: string }) {
+  return <Suspense fallback={null}><HomeTalkRows empty={empty} onlyUnread query={query} /></Suspense>;
+}
+/** A member with both: Homes above Shops. The empty state is the last one's, so it is never drawn twice. */
+function BothTalksLead({ empty, query }: { empty: ReactNode; query?: string }) {
+  return <><HomeTalkLead empty={empty ? <></> : null} query={query} /><ShopTalkLead empty={empty} query={query} /></>;
+}
+function BothTalksUnreadLead({ empty, query }: { empty: ReactNode; query?: string }) {
+  return <><HomeTalkUnreadLead empty={empty ? <></> : null} query={query} /><ShopTalkUnreadLead empty={empty} query={query} /></>;
+}
+// The Homes chat sheet sits on the page for the same reason as the Shops one below (?home_talk=).
+const HomeTalkFromLink = lazy(() => import("@/components/rentals/listings/HomeTalk").then((m) => ({ default: m.HomeTalkFromLink })));
 // SHO-385 (Shops audit 12-03): the shop chat sheet for ?talk= sits on the page, not inside the row list. Under Unread
 // the list drops a chat once it is read (and the whole Lead goes at unread 0), which closed the sheet a second after it
-// opened. Its own chunk, loaded only while a ?talk= is open. Never under Homes: HomeTalkRows uses ?talk= for its chats.
+// opened. Its own chunk, loaded only while a ?talk= is open. Never under Homes: an old Homes link's ?talk= is a Homes chat.
 const ShopTalkFromLink = lazy(() => import("@/components/shops/ShopTalk").then((m) => ({ default: m.ShopTalkFromLink })));
 
 /**
@@ -123,6 +137,19 @@ export function useMessageSections(conversations: Conversation[], allConversatio
   const shopSummary = useQuery({ queryKey: SHOP_TALKS_SUMMARY_KEY, queryFn: () => fetchShopTalkSummary(), enabled: shopsChats, staleTime: 30_000 });
   const hasShopTalks = shopsChats && (shopSummary.data?.total ?? 0) > 0;
   const shopUnread = shopsChats ? shopSummary.data?.unread ?? 0 : 0;
+  // HOM-22: the member's Homes chats (HomeTalkRows' own key, so one read), only with the rentals switch on.
+  const homeTalks = useQuery({
+    queryKey: ["rentals", "my-talks"],
+    queryFn: async () => ((await loadModule(() => import("@/lib/rentals/talk"))) ?? (await untilReload())).fetchMyHomeTalks(),
+    enabled: homesOn,
+    staleTime: 30_000,
+  });
+  const hasHomeTalks = homesOn && (homeTalks.data?.length ?? 0) > 0;
+  const homeUnread = homesOn ? (homeTalks.data ?? []).filter((r) => r.unread).length : 0;
+  const homesAnswered = homesOn && !!homeTalks.data;
+  useEffect(() => {
+    if (homesAnswered) window.dispatchEvent(new CustomEvent(HOME_TALKS_UNREAD_EVENT, { detail: { unread: homeUnread } }));
+  }, [homesAnswered, homeUnread, homeTalks.dataUpdatedAt]);
   // The badge takes each fresh count from here (opening a chat refreshes this query), not only on its own reads.
   const freshShopUnread = shopSummary.data?.unread;
   useEffect(() => {
@@ -136,7 +163,7 @@ export function useMessageSections(conversations: Conversation[], allConversatio
   // Owner 2026-10-21: no chip for a section that isn't open yet (Declutter / Shops / Homes while their switch is
   // off), unless the member already has threads there, so no thread is ever unreachable by its chip.
   const tabs = messageSectionTabs(visible.map((s) => s.key), prefs.order, jobThreads).filter(
-    (k) => live[k] || conversations.some((c) => threadSection(c) === k) || (k === "declutter" && hasOrderTalks) || (k === "shops" && hasShopTalks),
+    (k) => live[k] || conversations.some((c) => threadSection(c) === k) || (k === "declutter" && hasOrderTalks) || (k === "shops" && hasShopTalks) || (k === "homes" && hasHomeTalks),
   );
   // A3-L8 (app audit 2026-10-29): a lone section chip ("Jobs" while it is the
   // only section) shows exactly what All shows, so it is not drawn; a
@@ -168,7 +195,7 @@ export function useMessageSections(conversations: Conversation[], allConversatio
 
   // Audit 1122 #138: an unread order chat counts, and lists under Unread, like an unread job thread.
   const orderTalkUnread = unreadOrderTalks(orderTalks.data ?? []);
-  const unread = conversations.filter((c) => c.unread > 0).length + shopUnread + orderTalkUnread.length;
+  const unread = conversations.filter((c) => c.unread > 0).length + shopUnread + homeUnread + orderTalkUnread.length;
   // Vinted vs Declutter 12-11 #11: order chats whose next step is the member's (a reply owed, or a sale to hand over).
   const orderTalkTodo = orderTalksToDo(orderTalks.data ?? []);
   const chips: { value: InboxFilter; label: string }[] = [
@@ -210,16 +237,17 @@ export function useMessageSections(conversations: Conversation[], allConversatio
     // Q1947: Shops lists the member's shop chats the same way (shops_my_talks needs the switch, so only while it's on).
     if (section === "shops" && shopsOn) empty.Lead = ShopTalkLead;
     // Q2209: Homes the same way (rentals_my_talks needs the rentals switch, so only while it's on).
-    if (section === "homes" && live.homes) empty.Lead = HomeTalkLead;
+    if (section === "homes" && homesOn) empty.Lead = HomeTalkLead;
   }
   // Q2663 (account audit 1102d row 23): Unread with nothing unread said "No messages yet", even beside a full
   // All tab. It says what is true and goes back to All.
   // V-268 (visual audit 12-3): a member with no conversations at all was told "You're all caught up" and sent to an
   // All that is just as empty. Then Unread shows the inbox's own "No messages yet" (Post a job / Find jobs) instead.
-  const noChatsAtAll = conversations.length === 0 && (allConversations?.length ?? 0) === 0 && !hasOrderTalks && !hasShopTalks;
+  const noChatsAtAll = conversations.length === 0 && (allConversations?.length ?? 0) === 0 && !hasOrderTalks && !hasShopTalks && !hasHomeTalks;
   if (section === "unread" && shown.length === 0 && orderTalkUnread.length === 0 && !noChatsAtAll) {
     empty = { icon: MailCheck, title: t("msg.noUnread"), body: t("msg.noUnreadBody"), action: { label: t("msg.seeAll"), to: "/messages" } };
-    if (shopUnread > 0) empty.Lead = ShopTalkUnreadLead;
+    if (homeUnread > 0) empty.Lead = shopUnread > 0 ? BothTalksUnreadLead : HomeTalkUnreadLead;
+    else if (shopUnread > 0) empty.Lead = ShopTalkUnreadLead;
   }
   // #11: nothing waiting on the member says so and goes back to All.
   if (section === "todo" && orderTalkTodo.length === 0) {
@@ -228,8 +256,8 @@ export function useMessageSections(conversations: Conversation[], allConversatio
   // S2-016: shop chats sit above the threads under All (every one) and Unread (unread ones), as the Shops chip lists
   // them; with no threads they take the inbox's empty state's place.
   const sectionLead =
-    section === "all" && hasShopTalks ? ShopTalkLead
-      : section === "unread" && shopUnread > 0 && !empty ? ShopTalkUnreadLead
+    section === "all" ? (hasHomeTalks ? (hasShopTalks ? BothTalksLead : HomeTalkLead) : hasShopTalks ? ShopTalkLead : null)
+      : section === "unread" && !empty ? (homeUnread > 0 ? (shopUnread > 0 ? BothTalksUnreadLead : HomeTalkUnreadLead) : shopUnread > 0 ? ShopTalkUnreadLead : null)
         : null;
   // V-255: a `?userId=` link to someone the member has no chat with leads the All inbox with who they are and why.
   const personUnderAll = section === "all" ? deepLinkPerson : null;
@@ -253,7 +281,9 @@ export function useMessageSections(conversations: Conversation[], allConversatio
           : null;
   const talkSheet = shopsOn && section !== "homes" && params.get("talk")
     ? <Suspense fallback={null}><ShopTalkFromLink /></Suspense>
-    : null;
+    : homesOn && (params.get("home_talk") || (section === "homes" && params.get("talk")))
+      ? <Suspense fallback={null}><HomeTalkFromLink param={params.get("home_talk") ? "home_talk" : "talk"} /></Suspense>
+      : null;
   return {
     section, strip, talkSheet, conversations: shown, allConversations: shownAll, sectionEmpty: empty, orderTalks: orderTalkInbox, inboxLead,
     archivedView: section === "archived", setSection,

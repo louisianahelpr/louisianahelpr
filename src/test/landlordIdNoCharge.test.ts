@@ -115,6 +115,7 @@ describe("landlord ID: free, admin-reviewed, private (owner 2026-10-19)", () => 
   it("the ID photos are kept 30 days after the decision (owner 2026-10-19), one constant", () => {
     expect(LANDLORD_ID_RETENTION_DAYS).toBe(30);
     const home = code("src/components/rentals/LandlordIdReview.tsx");
-    expect(home).toContain("We delete the photo {LANDLORD_ID_RETENTION_DAYS} days after it's checked.");
+    expect(home).toContain('{t("hm.id.private", { n: LANDLORD_ID_RETENTION_DAYS })}');
+    expect(code("src/lib/i18n/enHomes.ts")).toContain("We delete the photo {n} days after it's checked.");
   });
 });

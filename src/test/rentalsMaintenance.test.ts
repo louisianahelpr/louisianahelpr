@@ -23,7 +23,7 @@
  */
 // @mutate supabase/migrations/20261017205605_rentals_maintenance_requests.sql | VALUES ('rentals', 'off', | VALUES ('rentals', 'testers',
 // @mutate supabase/migrations/20261103141808_q2390_invite_setup_fee_no_show_faqs_return_offer_not_found_is_404.sql |   IF v_status <> 'approved' THEN\n    RAISE EXCEPTION 'ownership_not_approved' |   IF false THEN\n    RAISE EXCEPTION 'ownership_not_approved'
-// @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql |   v_auto := p_urgency <> 'emergency' AND v_p.auto_approve_limit_cents IS NOT NULL; |   v_auto := v_p.auto_approve_limit_cents IS NOT NULL;
+// @mutate supabase/migrations/20261228140254_homes_emergency_tells_the_landlord.sql |   v_auto := p_urgency <> 'emergency' AND v_p.auto_approve_limit_cents IS NOT NULL; |   v_auto := v_p.auto_approve_limit_cents IS NOT NULL;
 // @mutate supabase/migrations/20261017205605_rentals_maintenance_requests.sql |   IF public.member_under_18(v_uid) THEN |   IF false THEN
 // @mutate supabase/migrations/20261017205605_rentals_maintenance_requests.sql | REVOKE ALL ON FUNCTION public.rentals_notify(uuid, text, text, text, boolean, boolean) FROM PUBLIC, anon, authenticated; | REVOKE ALL ON FUNCTION public.rentals_notify(uuid, text, text, text, boolean, boolean) FROM PUBLIC, anon;
 // Owner decision 2026-10-17: the landlord never learns which admin reviewed the proof.
@@ -196,7 +196,7 @@ describe("Rentals S1: hidden, gated maintenance requests (20261017205605)", () =
     expect(flat(body("rentals_admin_review_property"))).toContain("INSERT INTO public.admin_audit_log");
     const decline = flat(body("rentals_decline_request"));
     expect(decline).toContain("IF p_reason_code IS NULL OR p_reason_code NOT IN");
-    expect(decline).toContain("WHERE id = p_request_id AND landlord_id = v_uid AND status = 'submitted'");
+    expect(decline).toContain("WHERE id = p_request_id AND landlord_id = v_uid AND status IN ('submitted', 'approved') FOR UPDATE");
     const file = flat(body("rentals_file_request"));
     expect(file).toContain("v_auto := p_urgency <> 'emergency' AND v_p.auto_approve_limit_cents IS NOT NULL;");
     expect(file).toContain("v_leak := public.contact_leak_reason(");
@@ -233,7 +233,7 @@ describe("Rentals S1: hidden, gated maintenance requests (20261017205605)", () =
     expect(flat(body("rentals_request_job_state"))).toContain("WHERE r.id = p_request_id AND (r.tenant_id = v_uid OR r.landlord_id = v_uid)");
     // Review fixes (lh-authz-rls of 3e84eea25): tenant deletion ends the tenancy; tenants never read the
     // property row; submitted proof/photos are locked; caps serialized; ID re-checked on invite.
-    expect(flat(body("rentals_end_tenancy_on_tenant_delete"))).toContain("IF NEW.tenant_id IS NULL AND OLD.tenant_id IS NOT NULL AND NEW.status = 'active' THEN NEW.status := 'ended';");
+    expect(flat(body("rentals_end_tenancy_on_tenant_delete"))).toContain("IF NEW.tenant_id IS NULL AND OLD.tenant_id IS NOT NULL AND NEW.status IN ('active', 'joining') THEN");
     expect(flat(MIG)).toContain("BEFORE UPDATE OF tenant_id ON public.rental_tenancies");
     const sub = flat(body("is_submitted_credential_object"));
     expect(sub).toContain("rp.ownership_proof_path = p_name AND rp.ownership_status IN ('pending_review', 'approved')");

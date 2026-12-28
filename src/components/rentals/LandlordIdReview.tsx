@@ -19,6 +19,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { submitLandlordId, submitOwnershipProof, type MyIdentity } from "@/lib/rentals/api";
 import { rentalsErrorMessage } from "@/lib/rentals/copy";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enHomes";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { LANDLORD_ID_RETENTION_DAYS } from "../../../supabase/functions/_shared/landlordIdRetention";
 
@@ -47,7 +49,7 @@ export function IdStatusNotice({ id }: { id: MyIdentity }) {
   if (id.idStatus === "pending_review") {
     return (
       <Notice icon={Clock}>
-        <p>Your ID is with our team for review. We'll let you know here when it's checked.</p>
+        <p>{t("hm.id.waiting")}</p>
       </Notice>
     );
   }
@@ -56,18 +58,17 @@ export function IdStatusNotice({ id }: { id: MyIdentity }) {
     <Notice icon={again ? ShieldAlert : ShieldCheck}>
       {again ? (
         <>
-          <p className="font-semibold">We need a new photo of your ID.</p>
-          {id.reviewNote && <p className="text-muted-foreground">Reason: {id.reviewNote}</p>}
+          <p className="font-semibold">{t("hm.id.again")}</p>
+          {id.reviewNote && <p className="text-muted-foreground">{t("hm.prop.reason", { why: id.reviewNote })}</p>}
         </>
       ) : (
-        <p>Every landlord on Louisiana Helpr is ID-verified. Send a photo of your ID with your ownership proof. It's free.</p>
+        <p>{t("hm.id.every")}</p>
       )}
       {!setupPaused && <p className="text-muted-foreground">
-        Or{" "}
+        {t("hm.id.or")}{" "}
         <Link to="/profile?tab=earnings" className="font-medium underline underline-offset-2">
-          add your bank
+          {t("hm.id.addBank")}
         </Link>
-        : Stripe's ID check there counts too.
       </p>}
     </Notice>
   );
@@ -92,7 +93,7 @@ function FileField({ label, accept, onPick, disabled }: { label: string; accept:
       <span className="min-w-0 flex-1">
         <span className="block">{label}</span>
         <span className="block truncate text-ds-13 text-muted-foreground" title={name ?? undefined}>
-          {name ?? "Tap to choose a file"}
+          {name ?? t("hm.id.choose")}
         </span>
       </span>
       <HiddenFileInput
@@ -140,13 +141,13 @@ export function SendForReview({
       if (needsProof && proof && propertyId) await submitOwnershipProof(uid, propertyId, proof);
     },
     onSuccess: () => {
-      toast.success("Sent. Our team will check it.");
+      toast(t("hm.id.sent"));
       onSent();
     },
     onError: (e) => {
       const words = rentalsErrorMessage(e);
       if (idSent.current) {
-        toast.error(`${words} Your ID was sent for review; only the ownership proof didn’t go through.`);
+        toast.error(t("hm.id.half", { why: words }));
       } else {
         toast.error(words);
       }
@@ -166,20 +167,20 @@ export function SendForReview({
     >
       {needsId && (
         <>
-          <FileField label="Photo of your ID, front (driver's license, state ID or passport)" accept="image/jpeg,image/png,image/webp,image/heic" onPick={setFront} disabled={send.isPending} />
-          <FileField label="Back of your ID (optional)" accept="image/jpeg,image/png,image/webp,image/heic" onPick={setBack} disabled={send.isPending} />
+          <FileField label={t("hm.id.front")} accept="image/jpeg,image/png,image/webp,image/heic" onPick={setFront} disabled={send.isPending} />
+          <FileField label={t("hm.id.back")} accept="image/jpeg,image/png,image/webp,image/heic" onPick={setBack} disabled={send.isPending} />
         </>
       )}
       {needsProof && (
-        <FileField label="Ownership proof: a deed, tax bill or parish assessor page with your name" accept="image/jpeg,image/png,application/pdf" onPick={setProof} disabled={send.isPending} />
+        <FileField label={t("hm.id.proof")} accept="image/jpeg,image/png,application/pdf" onPick={setProof} disabled={send.isPending} />
       )}
       {needsId && (
         <p className="text-ds-13 text-muted-foreground">
-          Only our review team sees your ID. We delete the photo {LANDLORD_ID_RETENTION_DAYS} days after it's checked.
+          {t("hm.id.private", { n: LANDLORD_ID_RETENTION_DAYS })}
         </p>
       )}
       <Button type="submit" className="w-full sm:w-auto" disabled={!ready || send.isPending}>
-        {send.isPending ? "Sending…" : "Send for review"}
+        {send.isPending ? t("hm.req.sending") : t("hm.id.send")}
       </Button>
     </form>
   );

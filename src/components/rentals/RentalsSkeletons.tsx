@@ -25,6 +25,8 @@ import AppPage from "@/components/AppPage";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { SectionScreen } from "@/components/sections/SectionScreen";
 import { Skeleton } from "@/components/ui/skeleton";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enHomes";
 import { RentalsCard } from "./rentalsUi";
 import { LISTING_GRID, ListingCardBone } from "./listings/listingBones";
 
@@ -39,9 +41,9 @@ export function RentalsHomeSkeleton() {
   // Phone (owner 11-08, the Vinted header): the search row's bone sits in the bar. The tabs row's bone shows on every
   // width (V-482: the phone draws the Browse | Renting | Owning row too).
   return (
-    <SectionScreen section="homes" title="Homes" search={desktop ? undefined : <Skeleton className="h-11 w-full rounded-full" aria-hidden />}
+    <SectionScreen section="homes" title={t("nav.homes")} search={desktop ? undefined : <Skeleton className="h-11 w-full rounded-full" aria-hidden />}
       tabs={<Skeleton className="h-11 w-full rounded-ds-md" aria-hidden />}>
-      <div className="space-y-4" role="status" aria-label="Loading Homes">
+      <div className="space-y-4" role="status" aria-label={t("hm.load.homes")}>
         <div className="space-y-4">
           {desktop && <Skeleton className="h-10 w-full rounded-full" aria-hidden />}
           <div className={LISTING_GRID}>
@@ -49,10 +51,10 @@ export function RentalsHomeSkeleton() {
             <ListingCardBone />
           </div>
         </div>
-        <RentalsCard title="Homes you rent" bare>
+        <RentalsCard title={t("hm.homesYouRent")} bare>
           <Skeleton className="h-24 w-full rounded-2xl" aria-hidden />
         </RentalsCard>
-        <RentalsCard title="Properties you own" bare>
+        <RentalsCard title={t("hm.propertiesYouOwn")} bare>
           <Skeleton className="h-24 w-full rounded-2xl" aria-hidden />
         </RentalsCard>
       </div>
@@ -78,8 +80,8 @@ export function RentalsGateFrame({ title, backTo, label }: { title: string; back
 /** /rentals/requests/:id while the request loads (switch on): the request card. */
 export function MaintenanceRequestSkeleton() {
   return (
-    <AppPage title="Repair request" backTo="/rentals">
-      <div role="status" aria-label="Loading the request">
+    <AppPage title={t("hm.req.formLabel")} backTo="/rentals">
+      <div role="status" aria-label={t("hm.load.request")}>
         <Skeleton className="h-64 w-full rounded-2xl" aria-hidden />
       </div>
     </AppPage>
@@ -101,8 +103,8 @@ export function isRequestId(id: string | undefined): id is string {
  */
 export function MaintenanceRequestUnavailable() {
   return (
-    <AppPage title="Repair request" backTo="/rentals">
-      <p className="text-sm">This request isn't available.</p>
+    <AppPage title={t("hm.req.formLabel")} backTo="/rentals">
+      <p className="text-sm">{t("hm.rq.gone")}</p>
     </AppPage>
   );
 }

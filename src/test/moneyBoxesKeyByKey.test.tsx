@@ -8,7 +8,7 @@
  * @mutate src/components/declutter/SellerDeliverySettings.tsx | setRate(wholeDollarsBox(e.target.value, 3)) | setRate(e.target.value.replace(/\D/g, "").slice(0, 3))
  * @mutate src/components/declutter/SellerDeliverySettings.tsx | setFreeOver(wholeDollarsBox(e.target.value, 5)) | setFreeOver(e.target.value.replace(/\D/g, "").slice(0, 5))
  * @mutate src/components/ui/currency-input.tsx |   if (value.includes(",")) return plainAmount(value) ?? ""; |   if (value.includes(",") && plainAmount(value)) return plainAmount(value)!;
- * @mutate src/components/rentals/listings/SaleListingEditor.tsx | dollarsToCents(d.price) ?? 0, | dollarsToCents(d.price.replace(/,/g, "")) ?? 0,
+ * @mutate src/lib/rentals/listingDraft.ts |     sale_price_cents: typedCents(d.price) as number, |     sale_price_cents: typedCents(d.price.replace(/,/g, "")) as number,
  */
 import { useState } from "react";
 import { readFileSync } from "node:fs";
@@ -53,6 +53,7 @@ import { SELLER_DELIVERY_RULES } from "@/lib/declutter/sellerDelivery";
 import { QuotePriceStepper } from "@/components/quotes/QuotePriceStepper";
 import { CurrencyInput } from "@/components/ui/currency-input";
 import { SaleEditorForm } from "@/components/rentals/listings/SaleListingEditor";
+import { enHomes } from "@/lib/i18n/enHomes";
 
 /** One key at a time: each key is added to what the box shows now, as a keyboard does. */
 function typeKeys(box: HTMLElement, keys: string) {
@@ -110,11 +111,21 @@ describe("a price typed one key at a time", () => {
     expect(last).toBe(dollars);
   });
 
-  it.each([["250000,50", 25_000_050], ["250000.50", 25_000_050], ["245,000", 24_500_000], ["0,125", 0]])("a home's price: %s is %i cents", async (keys, cents) => {
+  const sale = (keys: string) => {
     inClient(<SaleEditorForm listing={null} propertyId="p1" uid="u1" />);
-    typeKeys(screen.getByPlaceholderText("e.g. 245,000"), keys);
+    fireEvent.change(screen.getByLabelText("Headline"), { target: { value: "Brick home near the park" } });
+    typeKeys(screen.getByPlaceholderText("245,000"), keys);
     fireEvent.submit(document.querySelector("form")!);
+  };
+  it.each([["250000,50", 25_000_050], ["250000.50", 25_000_050], ["245,000", 24_500_000]])("a home's price: %s is %i cents", async (keys, cents) => {
+    sale(keys);
     await waitFor(() => expect(state.sale.map((f) => (f as SaleListingFields).sale_price_cents)).toEqual([cents]));
+  });
+  // HOM-07: it was saved as a price of 0. Now nothing is sent and the box says why.
+  it("a home's price that can't be read is asked again, never saved as 0", async () => {
+    sale("0,125");
+    expect(await screen.findByText(enHomes["hm.le.bad.money"])).toBeTruthy();
+    expect(state.sale).toEqual([]);
   });
 
   it("every other price box keeps the separator at each key (sell, manage, Wanted, lowest price)", () => {

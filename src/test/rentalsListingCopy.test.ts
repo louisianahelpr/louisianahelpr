@@ -5,7 +5,7 @@
  *
  * @mutate src/lib/rentals/listingCopy.ts |   lawn_care: "Lawn care",\n | \n
  * @mutate src/lib/rentals/listingCopy.ts | export const VOUCHERS_LABEL: Record<string, string> = { yes: "Housing vouchers accepted", ask: "Ask about housing vouchers" }; | export const VOUCHERS_LABEL: Record<string, string> = { yes: "Housing vouchers accepted", ask: "Ask about housing vouchers", no: "No vouchers" };
- * @mutate src/lib/rentals/listingCopy.ts |   if (status === "live" && !listingShowing(status, expiresAt, now)) return "Expired, renew to show it again"; |   if (false) return "";
+ * @mutate src/lib/rentals/listingCopy.ts |   if (status === "live" && !listingShowing(status, expiresAt, now)) return wordInLang( |   if (false) return wordInLang(
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";

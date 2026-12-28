@@ -1,7 +1,7 @@
 import { RoundIconButton } from "@/components/ui/RoundIconButton";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Heart, Home } from "lucide-react";
 import { toast } from "sonner";
 import { userFacingError } from "@/lib/userFacingError";
@@ -16,7 +16,7 @@ import { chipStyles } from "@/components/dashboard/JobFilters";
 import { hapticLight } from "@/lib/haptics";
 import { fetchBrowseListings, fetchBrowseSaleListings, listingPhotoUrl } from "@/lib/rentals/listings";
 import { useRefreshOnExpiredRef } from "./useRefreshOnExpiredRef";
-import { availableLine, factsLine, priceLine, rentLine } from "@/lib/rentals/listingCopy";
+import { BROWSE_PAGE, availableLine, factsLine, priceLine, rentLine } from "@/lib/rentals/listingCopy";
 import { fetchSavedHomeIds, setSavedHome } from "@/lib/rentals/savedHomes";
 import { PhotoPlaceholder } from "@/components/ui/PhotoPlaceholder";
 import { dollarsToCents } from "@/lib/rentals/copy";
@@ -24,6 +24,7 @@ import { BrowseEndCard } from "@/components/sections/BrowseEndCard";
 import { SectionSearchRow } from "@/components/sections/SectionSearchRow";
 import { useSectionPreview } from "@/components/sections/ExploreSwitcher";
 import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enHomes";
 import "@/lib/i18n/enRentalsGate";
 
 /**
@@ -81,7 +82,7 @@ export function ListingCard({ l, kind, saved, onSave }: { l: CardRow; kind: "ren
             <PhotoPlaceholder icon={Home} seed={kind} className="h-full w-full" />
           )}
           {l.is_mine && (
-            <span className="absolute left-2 top-2 rounded-full bg-card px-2.5 py-1 text-ds-12 font-semibold shadow-sm">Your listing</span>
+            <span className="absolute left-2 top-2 rounded-full bg-card px-2.5 py-1 text-ds-12 font-semibold shadow-sm">{t("hm.br.yours")}</span>
           )}
         </span>
         <span className="block min-w-0 space-y-0.5 px-0.5 pt-2.5">
@@ -107,7 +108,7 @@ function SaveHomeButton({ saved, onSave }: { saved: boolean; onSave: (saved: boo
     <RoundIconButton
       data-save-home=""
       aria-pressed={saved}
-      aria-label={saved ? "Saved. Tap to remove from Saved homes" : "Save this home"}
+      aria-label={saved ? t("hm.br.unsave") : t("hm.br.save")}
       onClick={() => {
         hapticLight();
         onSave(!saved);
@@ -145,7 +146,7 @@ export function useSavedHomes() {
     },
     onError: (e, _v, ctx) => {
       qc.setQueryData(["rentals-saved-ids"], ctx?.before);
-      toast.error(userFacingError(e, "Couldn’t save that home. Try again."));
+      toast.error(userFacingError(e, t("hm.br.saveFailed")));
     },
     onSettled: () => {
       void qc.invalidateQueries({ queryKey: ["rentals-saved-ids"] });
@@ -160,7 +161,7 @@ export function useSavedHomes() {
 }
 
 const BEDS = [
-  { value: null, label: "Any" },
+  { value: null, label: "" },
   { value: 1, label: "1+" },
   { value: 2, label: "2+" },
   { value: 3, label: "3+" },
@@ -173,19 +174,13 @@ const SEARCH_SETTLE_MS = 350;
 /** What differs between Rent and Buy; everything else is one screen. */
 interface BrowseKind {
   key: "rent" | "sale";
-  noun: string;
-  priceFilterTitle: string;
-  priceFilterLabel: string;
-  fetch: (f: { city: string; minBeds: number | null; maxCents: number | null }) => Promise<CardRow[]>;
+  fetch: (f: { city: string; minBeds: number | null; maxCents: number | null; offset: number }) => Promise<CardRow[]>;
 }
 
 const RENT: BrowseKind = {
   key: "rent",
-  noun: "homes for rent",
-  priceFilterTitle: "Most rent per month",
-  priceFilterLabel: "Most rent per month, in dollars",
-  fetch: async ({ city, minBeds, maxCents }) =>
-    (await fetchBrowseListings({ city, minBeds, maxRentCents: maxCents })).map((l) => ({
+  fetch: async ({ city, minBeds, maxCents, offset }) =>
+    (await fetchBrowseListings({ city, minBeds, maxRentCents: maxCents, offset })).map((l) => ({
       ...l,
       price: rentLine(l.rent_cents, l.rent_frequency),
       when: availableLine(l.available_on),
@@ -194,11 +189,8 @@ const RENT: BrowseKind = {
 
 const SALE: BrowseKind = {
   key: "sale",
-  noun: "homes for sale",
-  priceFilterTitle: "Most price",
-  priceFilterLabel: "Most price, in dollars",
-  fetch: async ({ city, minBeds, maxCents }) =>
-    (await fetchBrowseSaleListings({ city, minBeds, maxPriceCents: maxCents })).map((l) => ({
+  fetch: async ({ city, minBeds, maxCents, offset }) =>
+    (await fetchBrowseSaleListings({ city, minBeds, maxPriceCents: maxCents, offset })).map((l) => ({
       ...l,
       price: priceLine(l.sale_price_cents),
       when: null,
@@ -208,10 +200,10 @@ const SALE: BrowseKind = {
 /** Rent (default) or Buy, chosen in the filter sheet (owner, 2026-10-19). */
 export type HomesKind = "rent" | "buy";
 
-const KINDS: { value: HomesKind; label: string }[] = [
-  { value: "rent", label: "Rent" },
-  { value: "buy", label: "Buy" },
-];
+const KINDS = [
+  { value: "rent", label: "hm.br.rent" },
+  { value: "buy", label: "hm.br.buy" },
+] as const;
 
 /**
  * Homes > Browse: one screen for Rent and Buy. Rent or Buy is the FIRST choice
@@ -220,8 +212,6 @@ const KINDS: { value: HomesKind; label: string }[] = [
  * Buy is on, the search row says so ("Homes for sale: City or ZIP") and the
  * filter button counts it. `intro` is Buy's verified-owners line.
  */
-const HOME_NOUN = ["home", "homes"] as const;
-
 export function HomesListings({ homes, onKind, intro }: { homes: HomesKind; onKind: (k: HomesKind) => void; intro?: ReactNode }) {
   return <ListingsBrowse key={homes} kind={homes === "buy" ? SALE : RENT} onKind={onKind} intro={intro} />;
 }
@@ -237,18 +227,25 @@ function ListingsBrowse({ kind, onKind, intro }: { kind: BrowseKind; onKind: (k:
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filtersButtonRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    const t = setTimeout(() => setCity(place.trim()), SEARCH_SETTLE_MS);
-    return () => clearTimeout(t);
+    const id = setTimeout(() => setCity(place.trim()), SEARCH_SETTLE_MS);
+    return () => clearTimeout(id);
   }, [place]);
   const maxCents = maxRent.trim() ? dollarsToCents(maxRent) : null;
+  const unreadMax = maxRent.trim() !== "" && maxCents === null;
   const applied = { city, minBeds, maxCents };
-  const q = useQuery({
+  // HOM-18: 30 at a time, newest first. The end card shows only when a page comes back short.
+  const q = useInfiniteQuery({
     queryKey: [kind.key === "rent" ? "rentals-browse" : "rentals-browse-sale", applied],
-    queryFn: () => kind.fetch(applied),
+    queryFn: ({ pageParam }) => kind.fetch({ ...applied, offset: pageParam }),
+    initialPageParam: 0,
+    getNextPageParam: (last, pages) => (last.length < BROWSE_PAGE ? undefined : pages.length * BROWSE_PAGE),
   });
+  // A home listed while someone scrolls pushes the rest down a place: each home is still drawn once.
+  const seen = new Set<string>();
+  const rows = q.data?.pages.flat().filter((l) => !seen.has(l.id) && !!seen.add(l.id));
   // The hearts load with the list (one paint); a failed read shows empty hearts, never blocks Browse.
   const saved = useSavedHomes();
-  const listReady = !!q.data && !saved.ids.isLoading;
+  const listReady = !!rows && !saved.ids.isLoading;
   // The filters that NARROW the list (bedrooms, price): what the empty state's words and its
   // Clear filters button are about. Buy is a choice of list, not a narrowing.
   const narrowing = (minBeds != null ? 1 : 0) + (maxCents != null ? 1 : 0);
@@ -260,13 +257,13 @@ function ListingsBrowse({ kind, onKind, intro }: { kind: BrowseKind; onKind: (k:
     if (buy) onKind("rent");
   };
   return (
-    <section aria-label={kind.key === "rent" ? "Homes for rent" : "Homes for sale"} className="flex min-h-0 flex-1 flex-col gap-4">
+    <section aria-label={t(buy ? "hm.br.forSale" : "hm.br.forRent")} className="flex min-h-0 flex-1 flex-col gap-4">
       <SectionSearchRow
-        searchLabel={`Search ${kind.noun}`}
+        searchLabel={t(buy ? "hm.br.searchSale" : "hm.br.searchRent")}
         value={place}
         onChange={setPlace}
         onSubmit={() => setCity(place.trim())}
-        placeholder={buy ? "Homes for sale: City or ZIP" : "City or ZIP"}
+        placeholder={t(buy ? "hm.br.placeSale" : "hm.br.place")}
         filterCount={activeFilters}
         filtersOpen={filtersOpen}
         onFilters={() => setFiltersOpen(!filtersOpen)}
@@ -280,24 +277,24 @@ function ListingsBrowse({ kind, onKind, intro }: { kind: BrowseKind; onKind: (k:
           className="inline-flex min-h-11 items-center gap-2 self-start px-1 text-ds-14 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-full"
         >
           <Heart className="h-4 w-4 text-[hsl(var(--accent-ink))]" fill="currentColor" aria-hidden />
-          Saved homes
-          <span className="text-muted-foreground">{saved.ids.data?.size}</span>
+          {/* No number here: some saved homes may not be listed any more (HOM-37). The list has the count of what it shows. */}
+          {t("hm.br.saved")}
         </Link>
       )}
       <FilterSheet
         open={filtersOpen}
         onOpenChange={setFiltersOpen}
         anchorRef={filtersButtonRef}
-        title="Filter homes"
-        resultNoun={HOME_NOUN}
+        title={t("hm.br.filter")}
+        resultNoun={[t("hm.br.home"), t("hm.br.homes")]}
         activeFilterCount={activeFilters}
         onClearAll={clearFilters}
         sections={[
           {
             key: "kind",
-            title: "Homes to",
+            title: t("hm.br.homesTo"),
             content: (
-              <div role="group" aria-label="Rent or buy" className={chipStyles.chipRow}>
+              <div role="group" aria-label={t("hm.br.rentOrBuy")} className={chipStyles.chipRow}>
                 {KINDS.map((k) => (
                   <FilterChip
                     key={k.value}
@@ -307,7 +304,7 @@ function ListingsBrowse({ kind, onKind, intro }: { kind: BrowseKind; onKind: (k:
                       onKind(k.value);
                     }}
                   >
-                    {k.label}
+                    {t(k.label)}
                   </FilterChip>
                 ))}
               </div>
@@ -315,9 +312,9 @@ function ListingsBrowse({ kind, onKind, intro }: { kind: BrowseKind; onKind: (k:
           },
           {
             key: "beds",
-            title: "Bedrooms",
+            title: t("hm.le.beds"),
             content: (
-              <div role="group" aria-label="Bedrooms" className={chipStyles.chipRow}>
+              <div role="group" aria-label={t("hm.le.beds")} className={chipStyles.chipRow}>
                 {BEDS.map((b) => (
                   <FilterChip
                     key={b.label}
@@ -327,7 +324,7 @@ function ListingsBrowse({ kind, onKind, intro }: { kind: BrowseKind; onKind: (k:
                       setMinBeds(b.value);
                     }}
                   >
-                    {b.label}
+                    {b.label || t("hm.br.any")}
                   </FilterChip>
                 ))}
               </div>
@@ -335,42 +332,48 @@ function ListingsBrowse({ kind, onKind, intro }: { kind: BrowseKind; onKind: (k:
           },
           {
             key: "rent",
-            title: kind.priceFilterTitle,
+            title: t(buy ? "hm.br.mostPrice" : "hm.br.mostRent"),
             content: (
-              <Input
-                aria-label={kind.priceFilterLabel}
-                placeholder="Any amount"
-                inputMode="decimal"
-                value={maxRent}
-                onChange={(e) => setMaxRent(e.target.value)}
-              />
+              <>
+                <Input
+                  aria-label={t(buy ? "hm.br.mostPriceAria" : "hm.br.mostRentAria")}
+                  placeholder={t("hm.br.anyAmount")}
+                  inputMode="decimal"
+                  value={maxRent}
+                  aria-invalid={unreadMax ? true : undefined}
+                  aria-describedby={unreadMax ? "homes-most-error" : undefined}
+                  onChange={(e) => setMaxRent(e.target.value)}
+                />
+                {/* Never a filter that quietly does nothing. */}
+                {unreadMax && <p id="homes-most-error" role="alert" className="mt-1 text-ds-13 text-destructive-ink">{t("hm.rent.badAmount")}</p>}
+              </>
             ),
           },
         ]}
       />
-      {q.isError ? (
+      {q.isError && !rows ? (
         <ErrorState onRetry={() => q.refetch()} />
-      ) : !listReady || !q.data ? (
-        <div role="status" aria-label={`Loading ${kind.noun}`} className={LISTING_GRID}>
+      ) : !listReady || !rows ? (
+        <div role="status" aria-label={t("hm.br.loading")} className={LISTING_GRID}>
           <ListingCardBone />
           <ListingCardBone />
         </div>
-      ) : q.data.length === 0 ? (
+      ) : rows.length === 0 ? (
         // Owner 11-01 (B107): the shared Browse empty state, in the same spot as Shops, Declutter and Jobs.
         <BrowseEmptyState
           icon={Home}
-          title={preview ? "Coming soon" : `No ${kind.noun} here yet`}
+          title={t(preview ? "soon.full" : buy ? "hm.br.noneSale" : "hm.br.noneRent")}
           // V-479 (fix queue 12-03 Q3-08): with no search, the line says WHY it is empty (a tester's Homes is not open to
           // everyone yet; otherwise nobody has listed one), never "match", which read as a search that found nothing.
           body={
             city || narrowing
-              ? `No ${kind.noun} match yet. Try another city or fewer filters.`
+              ? t(buy ? "hm.br.noMatchSale" : "hm.br.noMatchRent")
               : t(preview ? (buy ? "homes.empty.previewSale" : "homes.empty.previewRent") : buy ? "homes.empty.newSale" : "homes.empty.newRent")
           }
           action={
             narrowing > 0 ? (
               <Button type="button" variant="outline" size="sm" onClick={() => { setMinBeds(null); setMaxRent(""); }}>
-                Clear filters
+                {t("hm.br.clear")}
               </Button>
             ) : preview && !buy && !city ? (
               <Button asChild variant="outline" size="sm">
@@ -381,13 +384,20 @@ function ListingsBrowse({ kind, onKind, intro }: { kind: BrowseKind; onKind: (k:
         />
       ) : (
         <div className={LISTING_GRID}>
-          {q.data.map((l) => (
+          {rows.map((l) => (
             <ListingCard key={l.id} l={l} kind={kind.key} saved={saved.isSaved(l.id)} onSave={(v) => saved.setSaved(l.id, v)} />
           ))}
         </div>
       )}
       {/* No distance filter in Homes and no listing alerts yet: just the friendly end. */}
-      {!q.isError && q.data && q.data.length > 0 && <BrowseEndCard />}
+      {rows && rows.length > 0 && listReady && (q.hasNextPage ? (
+        <div className="flex flex-col items-center gap-2">
+          {q.isFetchNextPageError && <p role="alert" className="text-ds-13 text-destructive-ink">{t("hm.br.moreFailed")}</p>}
+          <Button type="button" variant="outline" disabled={q.isFetchingNextPage} onClick={() => void q.fetchNextPage()}>
+            {q.isFetchingNextPage ? t("hm.br.moreLoading") : t("hm.br.more")}
+          </Button>
+        </div>
+      ) : <BrowseEndCard />)}
     </section>
   );
 }

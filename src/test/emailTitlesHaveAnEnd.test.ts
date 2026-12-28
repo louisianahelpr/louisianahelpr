@@ -9,9 +9,10 @@
  * newest email_queue_rule. If not, add it to src/test/fixtures/emailTitlesWithoutAnEnd.json: it then waits as its type
  * does (money 7 days, other news 3 days, job matches and price drops 1 day).
  *
- * @mutate supabase/migrations/20261228115053_email_queue_waits_out_an_outage.sql | WHEN v_title IN ('Pay soon to keep your item', | WHEN v_title IN (
- * @mutate supabase/migrations/20261228115053_email_queue_waits_out_an_outage.sql |                        '2 hours left to check out', '2 hours left to choose a pickup', |                        '2 hours left to check out',
- * @mutate supabase/migrations/20261228115053_email_queue_waits_out_an_outage.sql |  OR v_title LIKE '% has arrived' |
+ * @mutate supabase/migrations/20261228165901_homes_emergency_email_goes_first.sql |     IF v_label = 'notification_job_updates' AND v_title = 'Emergency at your rental' THEN |     IF v_title = 'Emergency at your rental' THEN
+ * @mutate supabase/migrations/20261228165901_homes_emergency_email_goes_first.sql | WHEN v_title IN ('Pay soon to keep your item', | WHEN v_title IN (
+ * @mutate supabase/migrations/20261228165901_homes_emergency_email_goes_first.sql |                        '2 hours left to check out', '2 hours left to choose a pickup', |                        '2 hours left to check out',
+ * @mutate supabase/migrations/20261228165901_homes_emergency_email_goes_first.sql |  OR v_title LIKE '% has arrived' |
  * @mutate src/test/helpers/emailTitles.ts |   for (const [t, by] of sqlTitles(root)) if (!out.has(t)) out.set(t, [...by][0]); |
  */
 import { describe, expect, it } from "vitest";
@@ -78,5 +79,19 @@ describe("a notice email knows when it stops helping", () => {
     ["Your Helpr can't get to you", "24 hours"], ["Your item is on its way", "12 hours"], ["The seller says you didn't come", "24 hours"],
     ["The shop says you didn't come", "24 hours"], ["No pickup time was open", null],
     ["Payment received", null], ["Your payout was sent", null], ["Job cancelled", null],
+    ["Last day for your listing", "12 hours"], ["The tenant can't do that time", "24 hours"], ["Your listing ends soon", null],
+    ["Order due today", "12 hours"], ["Last day for the ready photo", "12 hours"], ["Your order is for tomorrow", "24 hours"],
+    ["This order isn't marked ready", "24 hours"], ["Order refunded", null], ["Declutter handover quiet 60 days", null],
   ])("%s: %s", (title, end) => expect(endOf(title)).toBe(end));
+
+  it("a rental emergency comes before everything and is never dropped quietly (HOM-03)", () => {
+    // The title the database really writes; its place in the queue is proven in emailQueueOutage.pglite.mjs, section 10.
+    expect(found.has("Emergency at your rental")).toBe(true);
+    // The worker names the same two marks.
+    expect(readFileSync(join(ROOT, "supabase/functions/process-email-queue/index.ts"), "utf8"))
+      .toContain("(payload.label || payload.template_name) === 'notification_job_updates' && payload.notice?.title === 'Emergency at your rental'");
+    const first = /IF v_label = 'notification_job_updates' AND v_title = 'Emergency at your rental' THEN\s+RETURN QUERY SELECT -1, [^;]*, 'dead'::text;\s+RETURN;/.exec(rule);
+    expect(first).not.toBeNull();
+    expect(first!.index).toBeLessThan(rule.indexOf("v_ends := CASE"));
+  });
 });

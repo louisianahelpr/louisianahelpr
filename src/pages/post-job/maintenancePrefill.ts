@@ -78,7 +78,10 @@ export function buildMaintenancePrefill(row: RequestRow): MaintenancePrefill {
   // PUBLIC description (browse shows it to anyone): the problem and pets only.
   // When someone may come in and whether the tenant is home go in the PRIVATE
   // access notes only the booked Helpr reads (lh-authz-rls review #4).
-  const lines = [row.description, "", "Rental repair.", row.pets_on_site ? "Pets are on site." : ""].filter(
+  // HOM-34: the word "emergency" comes along. The tenant's photos never do: the inside of someone's home is not for a
+  // public job post (PRO-01). The landlord is told both on the request page before posting.
+  const emergency = row.urgency === "emergency";
+  const lines = [row.description, "", emergency ? "Emergency rental repair." : "Rental repair.", row.pets_on_site ? "Pets are on site." : ""].filter(
     (l, i) => l !== "" || i === 1,
   );
   const privateNotes = [
@@ -89,7 +92,7 @@ export function buildMaintenancePrefill(row: RequestRow): MaintenancePrefill {
   ].filter(Boolean);
   return {
     category: cat.jobCategory,
-    title: fit(`${shortLabel} repair`, 32),
+    title: emergency && Array.from(`Emergency: ${shortLabel}`).length <= 32 ? `Emergency: ${shortLabel}` : fit(`${shortLabel} repair`, 32),
     description: fit(lines.join("\n"), 1000),
     budget: "",
     autoApproveLimit: row.approved_budget_cents != null ? String(row.approved_budget_cents / 100) : null,

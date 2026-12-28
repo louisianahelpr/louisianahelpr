@@ -6,47 +6,30 @@ import { Button } from "@/components/ui/button";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { endTenancy } from "@/lib/rentals/api";
 import { rentalsErrorMessage } from "@/lib/rentals/copy";
+import { confirmConsequential } from "@/lib/toastPolicy";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enHomes";
 
 /**
  * Rentals: end a tenancy (rentals_end_tenancy; either side, active -> ended,
- * invited -> revoked). Three uses, one control: a tenant leaves a home, a
- * landlord cuts off a former tenant (who could otherwise keep filing
- * requests), and a landlord cancels an unused invite link. One-way, so it
- * asks first. Past requests stay readable on both sides (they are snapshots).
+ * invited or joining -> revoked). Four uses, one control: a tenant leaves a home,
+ * a landlord cuts off a former tenant (who could otherwise keep filing
+ * requests), a landlord cancels an unused invite link, and a person who asked to
+ * join takes it back. One-way, so it asks first. Past requests stay readable on
+ * both sides (they are snapshots).
  */
-type Kind = "leave" | "end" | "cancel-invite";
-const WORDS: Record<Kind, { button: string; title: string; description: string; confirm: string; done: string }> = {
-  leave: {
-    button: "Leave this home",
-    title: "Leave This Home?",
-    description: "You won't be able to send repair requests for it. Your past requests stay here. To connect again, your landlord sends a new invite.",
-    confirm: "Leave home",
-    done: "You've left this home.",
-  },
-  end: {
-    button: "End tenancy",
-    title: "End This Tenancy?",
-    description: "Your tenant won't be able to send repair requests for this unit. Past requests stay here. To connect again, send a new invite.",
-    confirm: "End tenancy",
-    done: "Tenancy ended.",
-  },
-  "cancel-invite": {
-    button: "Cancel invite",
-    title: "Cancel This Invite?",
-    description: "The link stops working. Nobody has used it yet.",
-    confirm: "Cancel invite",
-    done: "Invite cancelled.",
-  },
-};
+type Kind = "leave" | "end" | "cancel-invite" | "take-back";
+const KEY = { leave: "leave", end: "end", "cancel-invite": "cancel", "take-back": "takeBack" } as const;
 
 export function EndTenancyButton({ tenancyId, kind, onDone }: { tenancyId: string; kind: Kind; onDone: () => void }) {
   const [open, setOpen] = useState(false);
-  const w = WORDS[kind];
+  const k = KEY[kind];
   const m = useMutation({
     mutationFn: () => endTenancy(tenancyId),
     onSuccess: () => {
       setOpen(false);
-      toast.success(w.done);
+      // The other person is told (rentals_end_tenancy); a cancelled link only leaves this screen.
+      if (kind === "leave" || kind === "end") confirmConsequential(t(`hm.end.${KEY[kind]}.done`));
       onDone();
     },
     onError: (e) => toast.error(rentalsErrorMessage(e)),
@@ -54,24 +37,25 @@ export function EndTenancyButton({ tenancyId, kind, onDone }: { tenancyId: strin
   // One call per control: a second tap landing as the first succeeds would be
   // refused (tenancy_not_found) and toast an error after "ended" (lh-money-escrow review of 801589ae1 #6).
   const done = m.isPending || m.isSuccess;
+  const words = t(`hm.end.${k}.button`);
   return (
     <>
-      {kind === "leave" ? (
+      {kind === "leave" || kind === "take-back" ? (
         // Quiet, like Delete Account in Profile: the card's one main action stays "Request a repair".
         <InlineTextButton className="text-sm text-muted-foreground underline-offset-4 disabled:opacity-50" disabled={done} onClick={() => setOpen(true)}>
-          {w.button}
+          {words}
         </InlineTextButton>
       ) : (
         <Button type="button" size="sm" variant="outline" disabled={done} onClick={() => setOpen(true)}>
-          {w.button}
+          {words}
         </Button>
       )}
       <BrandConfirmDialog
         open={open}
         onOpenChange={(next) => { if (!m.isPending) setOpen(next); }}
-        title={w.title}
-        description={w.description}
-        primaryLabel={m.isPending ? "Working…" : w.confirm}
+        title={t(`hm.end.${k}.title`)}
+        description={t(`hm.end.${k}.body`)}
+        primaryLabel={m.isPending ? t("hm.working") : t(`hm.end.${k}.confirm`)}
         primaryTone="sienna"
         primaryDisabled={done}
         primaryHaptic="warning"
@@ -79,7 +63,7 @@ export function EndTenancyButton({ tenancyId, kind, onDone }: { tenancyId: strin
           e.preventDefault();
           if (!done) m.mutate();
         }}
-        secondaryLabel="Keep it"
+        secondaryLabel={t("hm.end.keep")}
       />
     </>
   );

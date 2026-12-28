@@ -24,6 +24,10 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 
+// HOM-29: a repair photo is re-encoded before it goes up (no canvas in jsdom; the cleaner has its own tests).
+const cleaned = vi.hoisted(() => vi.fn(async (f: File) => new File(["clean"], f.name.replace(/\.\w+$/, ".jpg"), { type: "image/jpeg" })));
+vi.mock("@/lib/declutter/photos", () => ({ cleanListingPhoto: cleaned }));
+
 import { fileRequest, signedFileUrl, submitOwnershipProof } from "./api";
 import { RentalsCopyError, rentalsErrorMessage } from "./copy";
 
@@ -65,8 +69,9 @@ describe("Rentals uploads and signed links", () => {
   it("uploads accepted photos into the tenant's own folder, cached a year, then files the request", async () => {
     await fileRequest(UID, request([file("sink.jpg", "image/jpeg")]));
     expect(upload).toHaveBeenCalledTimes(1);
+    expect(cleaned).toHaveBeenCalledTimes(1);
     const [path, , opts] = upload.mock.calls[0] as unknown as [string, File, Record<string, unknown>];
-    expect(path).toMatch(new RegExp(`^${UID}/rentals/requests/[0-9a-f-]{36}/0-sink\\.jpg$`));
+    expect(path).toMatch(new RegExp(`^${UID}/rentals/requests/[0-9a-f-]{36}/0-photo\\.jpg$`)); // never the phone's own file name
     expect(opts).toEqual({ upsert: false, contentType: "image/jpeg", cacheControl: "31536000" });
     expect(rpc).toHaveBeenCalledWith("rentals_file_request", expect.objectContaining({ p_photo_paths: [path] }));
   });

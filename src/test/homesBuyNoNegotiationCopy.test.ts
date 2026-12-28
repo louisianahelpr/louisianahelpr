@@ -9,14 +9,17 @@
  * title company or attorney closes). Behaviour (the server flags seller text
  * like "OBO"): src/test/pglite/homesSaleListings.pglite.mjs.
  *
- * @mutate src/components/rentals/listings/SaleListingEditor.tsx | One price, shown as you set it. | One price, negotiable with buyers.
+ * The screens' own words live in enHomes.ts since 2026-12-28 (hm.br.*, hm.le.*, hm.lv.*), so those keys are read too.
+ *
+ * @mutate src/lib/i18n/enHomes.ts | One price, shown as you set it. | One price, negotiable with buyers.
  * @mutate src/lib/rentals/listingCopy.ts | No commission. A title company or attorney handles the closing."; | A title company handles the closing.";
- * @mutate src/components/rentals/HomesBrowse.tsx | Homes listed by their verified owners. No commission. | Homes listed by owners and agents. No commission.
+ * @mutate src/lib/i18n/enHomes.ts | Homes listed by their verified owners. No commission. | Homes listed by owners and agents. No commission.
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import ts from "typescript";
+import { enHomes } from "@/lib/i18n/enHomes";
 import { RENTALS_ERROR_COPY } from "@/lib/rentals/errorCopy";
 import { RPC_ERROR_COPY } from "@/lib/lifecycleErrorCopy";
 
@@ -78,6 +81,12 @@ describe("Homes -> Buy copy: no negotiating, no commission", () => {
     expect(hits).toEqual([]);
   });
 
+  it("the Buy screens' words in the dictionary: none bargains or names an agent or a commission", () => {
+    const words = Object.entries(enHomes).filter(([k]) => /^hm\.(br|le|lv)\./.test(k));
+    expect(words.length).toBeGreaterThan(120);
+    expect(words.filter(([, w]) => bargainHits(w)).map(([k]) => k)).toEqual([]);
+  });
+
   it("the Buy error words carry no bargaining word either", () => {
     const words = [
       ...BUY_ERROR_KEYS.map((k) => RENTALS_ERROR_COPY[k]),
@@ -89,8 +98,9 @@ describe("Homes -> Buy copy: no negotiating, no commission", () => {
 
   it("the Buy list and the for-sale page say how it works: verified owner(s), no commission, a title company or attorney closes", () => {
     const how = /verified owners?\. No commission\. A title company or attorney handles the closing\./;
-    expect(copyStrings("HomesBrowse.tsx", read("src/components/rentals/HomesBrowse.tsx")).some((s) => how.test(s))).toBe(true);
+    expect(enHomes["hm.br.buyIntro"]).toMatch(how);
+    expect(read("src/components/rentals/HomesBrowse.tsx")).toContain('{t("hm.br.buyIntro")}');
     expect(copyStrings("listingCopy.ts", read("src/lib/rentals/listingCopy.ts")).some((s) => how.test(s))).toBe(true);
-    expect(read("src/components/rentals/listings/ListingView.tsx")).toMatch(/\{sale && <p[^>]*>\{SALE_HOW_IT_WORKS\}<\/p>\}/);
+    expect(read("src/components/rentals/listings/ListingView.tsx")).toMatch(/\{sale && <p[^>]*>\{saleHowItWorks\(\)\}<\/p>\}/);
   });
 });

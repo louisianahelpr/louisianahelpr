@@ -30,6 +30,13 @@ export const HOME_TALK_RPC_ERROR_COPY = {
     own_listing: TC.own_listing,
     talk_blocked: TC.talk_blocked,
   },
+  rentals_open_home_talk: {
+    account_restricted: RC.account_restricted,
+    feature_disabled: RC.feature_disabled,
+    not_authenticated: RC.not_authenticated,
+    talk_blocked: TC.talk_blocked,
+    tenancy_not_found: RC.tenancy_not_found,
+  },
   rentals_talk_view: {
     feature_disabled: RC.feature_disabled,
     not_authenticated: RC.not_authenticated,

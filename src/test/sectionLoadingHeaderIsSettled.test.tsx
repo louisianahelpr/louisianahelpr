@@ -16,7 +16,7 @@
  *   - Jobs (no switch): the /jobs route skeleton against JobsSection's own header (its lists stubbed).
  *
  * @mutate src/pages/shops/ShopsPage.tsx | <ShopsGate title={t("nav.shops")} skeleton={<SectionGateFrame section="shops" label={t("shb.loading")} />} allowOpenOrders | <ShopsGate title={t("nav.shops")} allowOpenOrders
- * @mutate src/pages/rentals/RentalsPage.tsx | <RentalsGate sectionRoot skeleton={<SectionGateFrame section="homes" label="Loading Homes" />}> | <RentalsGate sectionRoot skeleton={<AppPage title="Homes"><p>Loading Homes</p></AppPage>}>
+ * @mutate src/pages/rentals/RentalsPage.tsx | <RentalsGate sectionRoot skeleton={<SectionGateFrame section="homes" label={t("hm.load.homes")} />}> | <RentalsGate sectionRoot skeleton={<AppPage title="Homes"><p>Loading Homes</p></AppPage>}>
  * @mutate src/components/JobsSectionSkeleton.tsx |       <PageTitleBar\n        title="Jobs" |       <PageTitleBar\n        title="Jobs"\n        back={{ backTo: "/home" }}
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -141,8 +141,8 @@ describe("a section's loading frame draws exactly its settled header (owner 2026
       expect(calls.length, s.key).toBeGreaterThan(0);
       for (const c of calls) {
         // SHO-014: Shops' title is the dock's own word in the member's language (nav.shops: "Shops" / "Tiendas"), the
-        // same word its loading frame (SectionGateFrame) draws.
-        expect(c, s.key).toContain(s.key === "shops" ? `section="shops" title={t("nav.shops")}` : `section="${s.key}" title="${s.label}"`);
+        // same word its loading frame (SectionGateFrame) draws. Homes' the same way (HOM-33: nav.homes, "Homes" / "Casas").
+        expect(c, s.key).toContain(s.key === "shops" || s.key === "homes" ? `section="${s.key}" title={t("nav.${s.key}")}` : `section="${s.key}" title="${s.label}"`);
         expect(c, s.key).not.toMatch(/\b(back|backTo|actions)=/);
       }
     }

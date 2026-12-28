@@ -3,12 +3,12 @@
  * returned + kept = the deposit, final, reminders) is proven by src/test/pglite/homesDepositTracker.pglite.mjs;
  * this pins the screen: what each side sees and that each control sends the right call.
  *
- * @mutate src/components/rentals/DepositPanel.tsx |       return setDeposit(tenancyId, cents, on); |       return setDeposit(tenancyId, 0, on);
+ * @mutate src/components/rentals/DepositPanel.tsx |     mutationFn: () => setDeposit(tenancyId, cents ?? 0, on), |     mutationFn: () => setDeposit(tenancyId, 0, on),
  * @mutate src/components/rentals/DepositPanel.tsx |         returned, |         amountCents,
- * @mutate src/components/rentals/DepositPanel.tsx |   const valid = returned >= 0 && rows.every((r, i) => r.reason.trim().length >= 3 && (kept[i] ?? 0) > 0); |   const valid = true;
+ * @mutate src/components/rentals/DepositPanel.tsx |   const valid = returned >= 0 && used.every((r) => problem(r) === null) && on !== ""; |   const valid = true;
  * @mutate src/components/rentals/DepositPanel.tsx |           {r.can_record ? ( |           {true ? (
  * @mutate src/components/rentals/DepositPanel.tsx |           ) : status === "ended" ? ( |           ) : true ? (
- * @mutate src/components/rentals/DepositPanel.tsx |   if (r.forwarding_address) return <p className="text-xs">Send it to: {r.forwarding_address}</p>; |   if (r.has_forwarding_address) return <p className="text-xs">Send it to: {r.forwarding_address}</p>;
+ * @mutate src/components/rentals/DepositPanel.tsx |   if (r.forwarding_address) return <p | if (r.has_forwarding_address) return <p
  * @mutate src/components/rentals/DepositPanel.tsx |           {side === "tenant" && <AddressBlock r={r} tenancyId={tenancyId} onDone={done} />} |           {null}
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -74,7 +74,7 @@ describe("DepositPanel (D6 track only)", () => {
     renderPanel();
     expect(await screen.findByText("Your landlord hasn't recorded a deposit yet.")).toBeTruthy();
     expect(screen.queryByRole("form", { name: "Record the deposit" })).toBeNull();
-    const form = screen.getByRole("form", { name: "Forwarding address" });
+    const form = screen.getByRole("form", { name: "Where to send your deposit" });
     expect(screen.getByTestId("address-share-line").textContent).toBe("Your landlord sees it once you end the tenancy here.");
     fireEvent.change(within(form).getByLabelText("Forwarding address"), { target: { value: "500 New Home Rd, Baton Rouge LA 70801" } });
     fireEvent.click(within(form).getByRole("button", { name: "Save address" }));
@@ -85,7 +85,7 @@ describe("DepositPanel (D6 track only)", () => {
     state.rec = R({ side: "landlord", can_record: true });
     renderPanel();
     const form = await screen.findByRole("form", { name: "Record the deposit" });
-    fireEvent.change(within(form).getByLabelText("Deposit amount in dollars"), { target: { value: "1200" } });
+    fireEvent.change(within(form).getByLabelText("Deposit ($)"), { target: { value: "1200" } });
     fireEvent.change(within(form).getByLabelText("Day you received it"), { target: { value: "2026-10-01" } });
     fireEvent.click(within(form).getByRole("button", { name: "Record deposit" }));
     await waitFor(() => expect(setDeposit).toHaveBeenCalledWith("t1", 120000, "2026-10-01"));
@@ -102,7 +102,7 @@ describe("DepositPanel (D6 track only)", () => {
     state.rec = R({ deposit: D(), lease_ends_on: "2027-06-30" });
     renderPanel();
     expect(await screen.findByText(/\$1,200\.00, received Oct 1, 2026\. Louisiana law: returned within one month/)).toBeTruthy();
-    const form = screen.getByRole("form", { name: "Forwarding address" });
+    const form = screen.getByRole("form", { name: "Where to send your deposit" });
     fireEvent.change(within(form).getByLabelText("Forwarding address"), { target: { value: "500 New Home Rd, Baton Rouge LA 70801" } });
     fireEvent.click(within(form).getByRole("button", { name: "Save address" }));
     await waitFor(() => expect(setForwardingAddress).toHaveBeenCalledWith("t1", "500 New Home Rd, Baton Rouge LA 70801"));
@@ -132,12 +132,21 @@ describe("DepositPanel (D6 track only)", () => {
     const form = screen.getByRole("form", { name: "Settle the deposit" });
     fireEvent.click(within(form).getByRole("button", { name: "Keep part of it" }));
     const send = within(form).getByRole("button", { name: "Send the statement" }) as HTMLButtonElement;
+    // HOM-40: a row nobody typed in blocks nothing; half a row does, and says what is missing.
+    expect(send.disabled).toBe(false);
+    fireEvent.change(within(form).getByLabelText("Reason kept 1"), { target: { value: "Carpet" } });
     expect(send.disabled).toBe(true);
+    expect(within(form).getByText("Enter the amount you're keeping for this.")).toBeTruthy();
     fireEvent.change(within(form).getByLabelText("Reason kept 1"), { target: { value: "Carpet cleaning" } });
     fireEvent.change(within(form).getByLabelText("Amount kept 1"), { target: { value: "250" } });
     expect(within(form).getByText("$950.00")).toBeTruthy();
     fireEvent.change(within(form).getByLabelText("Day you returned it"), { target: { value: "2026-10-18" } });
     fireEvent.click(send);
+    // HOM-06: final, so it asks first, naming both amounts.
+    expect(settleDeposit).not.toHaveBeenCalled();
+    const ask = await screen.findByRole("alertdialog");
+    expect(ask.textContent).toContain("returned $950.00 on Oct 18, 2026 and kept $250.00");
+    fireEvent.click(within(ask).getByRole("button", { name: "Send the statement" }));
     await waitFor(() => expect(settleDeposit).toHaveBeenCalledWith("t1", 95000, [{ reason: "Carpet cleaning", amount_cents: 25000 }], "2026-10-18"));
   });
 

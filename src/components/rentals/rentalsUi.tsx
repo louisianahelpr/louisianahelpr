@@ -1,4 +1,4 @@
-import { t } from "@/lib/i18n/language";
+import { getLang, t } from "@/lib/i18n/language";
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useFeature, useFeatureStatus } from "@/hooks/useFeature";
@@ -138,8 +138,11 @@ export function RentalsCard({ title, children, action, bare = false }: { title: 
 /** The one card surface for a thing on a Homes screen (flat: hairline, no shadow, no box inside it). */
 export const RENTALS_ITEM_CARD = "rounded-2xl border border-border bg-card p-4";
 
+/** The id of a home's card on /rentals, which a notice's ?home=<tenancy> and "Needs you" go to. */
+export const homeAnchor = (tenancyId: string): string => `home-${tenancyId}`;
+
 export function fmtDate(iso: string | null | undefined): string {
   if (!iso) return "";
-  return new Date(iso).toLocaleString("en-US", { timeZone: "America/Chicago", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
+  return new Date(iso).toLocaleString(getLang() === "es" ? "es-US" : "en-US", { timeZone: "America/Chicago", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
 }
 

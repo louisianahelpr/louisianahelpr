@@ -1,95 +1,84 @@
 /**
- * The tenant's maintenance request form (Q38: category, description, photos,
- * urgency, when someone may come in, pets on site, OK to enter without me,
- * private gate/lock notes). Q40: choosing "Emergency" first shows what to do
- * RIGHT NOW (911 / the utility); only after "I'm safe, tell my landlord" is
- * the request sent. The app never sends a Helpr on its own.
+ * The tenant's repair request form (Q38: category, description, photos, urgency, when someone may come in, pets on
+ * site, OK to enter without me, private gate/lock notes).
+ *
+ * An EMERGENCY (Q40, HOM-03): what to do right now first (911, the utility), then ONE tap, "I'm safe. Tell my landlord
+ * now", tells the landlord with nothing left to type. The screen then says what really went out, and asks for the
+ * details after (EmergencyReport.tsx). The app never sends a Helpr on its own.
  */
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
-import { fileRequest } from "@/lib/rentals/api";
-import { EMERGENCY_STEPS, MAINTENANCE_CATEGORIES, URGENCY_LABEL, rentalsErrorMessage, type Urgency } from "@/lib/rentals/copy";
-import { NativeSelect } from "@/components/ui/select";
-
-// The private user-documents bucket takes JPEG/PNG/WebP/HEIC/PDF up to 10 MB
-// (storage.buckets, measured on prod 2026-10-15): no video yet.
-const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+import { fileRequest, reportEmergency, type EmergencyTold } from "@/lib/rentals/api";
+import { URGENCY_LABEL, emergencySteps, rentalsErrorMessage, urgencyLabel, type Urgency } from "@/lib/rentals/copy";
+import { confirmConsequential } from "@/lib/toastPolicy";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enHomes";
+import { CategorySelect, DetailFields, EMPTY_DETAILS, EmergencyDetailsForm, EmergencyToldCard, type DetailValues } from "./EmergencyReport";
 
 export function MaintenanceRequestForm({ tenancyId, uid, onFiled }: { tenancyId: string; uid: string; onFiled: () => void }) {
   const [open, setOpen] = useState(false);
   const [category, setCategory] = useState("");
-  const [description, setDescription] = useState("");
   const [urgency, setUrgency] = useState<Urgency | "">("");
-  const [accessWindows, setAccessWindows] = useState("");
-  const [petsOnSite, setPetsOnSite] = useState(false);
-  const [okToEnterAlone, setOkToEnterAlone] = useState(false);
-  const [accessNotes, setAccessNotes] = useState("");
-  const [photos, setPhotos] = useState<File[]>([]);
-  const [emergencyAcknowledged, setEmergencyAcknowledged] = useState(false);
+  const [details, setDetails] = useState<DetailValues>(EMPTY_DETAILS);
+  const [reported, setReported] = useState<{ requestId: string; told: EmergencyTold | null } | null>(null);
 
-  const m = useMutation({
-    mutationFn: () =>
-      fileRequest(uid, {
-        tenancyId,
-        category,
-        description,
-        urgency: urgency as Urgency,
-        accessWindows,
-        petsOnSite,
-        okToEnterAlone,
-        accessNotes,
-        photos,
-      }),
+  const close = () => {
+    setOpen(false);
+    setCategory("");
+    setUrgency("");
+    setDetails(EMPTY_DETAILS);
+    setReported(null);
+  };
+  const send = useMutation({
+    mutationFn: () => fileRequest(uid, { tenancyId, category, urgency: urgency as Urgency, ...details }),
     onSuccess: () => {
-      toast.success(urgency === "emergency" ? "Your landlord was alerted." : "Request sent to your landlord.");
-      setOpen(false);
-      setDescription("");
-      setPhotos([]);
-      setEmergencyAcknowledged(false);
+      confirmConsequential(t("hm.req.sent"));
+      close();
       onFiled();
     },
     onError: (e) => toast.error(rentalsErrorMessage(e)),
+  });
+  const tell = useMutation({
+    mutationFn: () => reportEmergency(uid, tenancyId, category),
+    onSuccess: (r) => {
+      setReported(r);
+      onFiled();
+    },
   });
 
   if (!open) {
     return (
       <Button type="button" size="sm" onClick={() => setOpen(true)}>
-        Request a repair
+        {t("hm.req.open")}
       </Button>
     );
   }
+  if (reported) {
+    return (
+      <div className="space-y-3">
+        <EmergencyToldCard told={reported.told} />
+        <EmergencyDetailsForm uid={uid} requestId={reported.requestId} category={category} onSent={() => { close(); onFiled(); }} onLater={close} />
+      </div>
+    );
+  }
 
-  const showEmergencySteps = urgency === "emergency" && !emergencyAcknowledged;
-
+  const emergency = urgency === "emergency";
   return (
     <form
       className="space-y-3"
-      aria-label="Repair request"
+      aria-label={t("hm.req.formLabel")}
       onSubmit={(e) => {
         e.preventDefault();
-        if (!category || !urgency) return toast.error("Choose what’s wrong and how urgent it is.");
-        if (showEmergencySteps) return;
-        m.mutate();
+        if (!category || !urgency) return toast.error(t("hm.req.pickBoth"));
+        if (emergency) return;
+        send.mutate();
       }}
     >
-      <label className="block text-sm">
-        <span className="block mb-1 font-medium">What's wrong?</span>
-        <NativeSelect value={category} onChange={(e) => setCategory(e.target.value)} required>
-          <option value="">Choose one</option>
-          {MAINTENANCE_CATEGORIES.map((c) => (
-            <option key={c.value} value={c.value}>
-              {c.label}
-            </option>
-          ))}
-        </NativeSelect>
-      </label>
+      <CategorySelect value={category} onChange={setCategory} />
       <fieldset className="space-y-1">
-        <legend className="text-sm font-medium mb-1">How urgent?</legend>
+        <legend className="text-sm font-medium mb-1">{t("hm.req.howUrgent")}</legend>
         {(Object.keys(URGENCY_LABEL) as Urgency[]).map((u) => (
           <label key={u} className="flex min-h-11 items-center gap-2 text-sm">
             <input
@@ -98,74 +87,43 @@ export function MaintenanceRequestForm({ tenancyId, uid, onFiled }: { tenancyId:
               name={`urgency-${tenancyId}`}
               value={u}
               checked={urgency === u}
-              onChange={() => {
-                setUrgency(u);
-                setEmergencyAcknowledged(false);
-              }}
+              onChange={() => setUrgency(u)}
             />
-            {URGENCY_LABEL[u]}
+            {urgencyLabel(u)}
           </label>
         ))}
       </fieldset>
 
-      {showEmergencySteps ? (
+      {emergency ? (
         <div role="alert" className="rounded-xl border-2 border-destructive p-3 space-y-2">
-          <p className="font-semibold">Stay safe first</p>
+          <p className="font-semibold">{t("hm.em.title")}</p>
           <ul className="list-disc pl-5 text-sm space-y-1">
-            {EMERGENCY_STEPS.map((s) => (
+            {emergencySteps().map((s) => (
               <li key={s}>{s}</li>
             ))}
           </ul>
           <Button asChild size="sm" variant="destructive">
-            <a href="tel:911">Call 911</a>
+            <a href="tel:911">{t("hm.em.call911")}</a>
           </Button>
-          <Button type="button" size="sm" variant="outline" className="block" onClick={() => setEmergencyAcknowledged(true)}>
-            I'm safe. Tell my landlord now
+          {/* HOM-03: this tap IS the alert. Nothing is left to fill in before the landlord hears. */}
+          <Button type="button" size="wrap" className="w-full" disabled={tell.isPending} onClick={() => tell.mutate()}>
+            {tell.isPending ? t("hm.em.telling") : t("hm.em.tell")}
           </Button>
+          {tell.isError && (
+            <p className="text-sm font-semibold text-destructive-ink" data-testid="emergency-not-sent">
+              {t("hm.em.failed", { why: rentalsErrorMessage(tell.error) })} {t("hm.em.callThem")}
+            </p>
+          )}
         </div>
       ) : (
         <>
-          <label className="block text-sm">
-            <span className="block mb-1 font-medium">Describe the problem</span>
-            <Textarea rows={3} maxLength={2000} value={description} onChange={(e) => setDescription(e.target.value)} required minLength={10} />
-          </label>
-          <label className="block text-sm">
-            <span className="block mb-1 font-medium">Photos (up to 10)</span>
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/webp,image/heic"
-              multiple
-              onChange={(e) => {
-                const files = Array.from(e.target.files ?? []);
-                const tooBig = files.find((f) => f.size > MAX_PHOTO_BYTES);
-                if (tooBig) toast.error(`${tooBig.name} is over 10 MB.`);
-                setPhotos(files.filter((f) => f.size <= MAX_PHOTO_BYTES).slice(0, 10));
-              }}
-            />
-          </label>
-          <label className="block text-sm">
-            <span className="block mb-1 font-medium">When may someone come in?</span>
-            <Input maxLength={300} placeholder="e.g. weekdays after 5pm" value={accessWindows} onChange={(e) => setAccessWindows(e.target.value)} />
-          </label>
-          <label className="flex min-h-11 items-center gap-2 text-sm">
-            <Checkbox checked={petsOnSite} onCheckedChange={(v) => setPetsOnSite(v === true)} />
-            Pets are at home
-          </label>
-          <label className="flex min-h-11 items-center gap-2 text-sm">
-            <Checkbox checked={okToEnterAlone} onCheckedChange={(v) => setOkToEnterAlone(v === true)} />
-            OK to enter without me
-          </label>
-          <label className="block text-sm">
-            <span className="block mb-1 font-medium">Gate or lock info (private)</span>
-            <Input maxLength={500} value={accessNotes} onChange={(e) => setAccessNotes(e.target.value)} />
-            <span className="block text-xs text-muted-foreground mt-1">Only your landlord and the booked Helpr see this.</span>
-          </label>
+          <DetailFields value={details} onChange={setDetails} />
           <div className="flex gap-2">
             <Button type="button" size="sm" variant="outline" onClick={() => setOpen(false)}>
-              Cancel
+              {t("hm.req.cancel")}
             </Button>
-            <Button type="submit" size="sm" disabled={m.isPending}>
-              {m.isPending ? "Sending…" : "Send to my landlord"}
+            <Button type="submit" size="sm" disabled={send.isPending}>
+              {send.isPending ? t("hm.req.sending") : t("hm.req.send")}
             </Button>
           </div>
         </>

@@ -7,10 +7,10 @@
  *   2. the badge: the shared unread store adds unread shop chats to unread message threads (setShop), keeps that
  *      part when the message part changes, and the navs fill it (useShopTalksInBadge).
  *
- * @mutate src/pages/messages/useMessageSections.tsx | (k === "declutter" && hasOrderTalks) \|\| (k === "shops" && hasShopTalks), | (k === "declutter" && hasOrderTalks),
- * @mutate src/pages/messages/useMessageSections.tsx | const unread = conversations.filter((c) => c.unread > 0).length + shopUnread + orderTalkUnread.length; | const unread = conversations.filter((c) => c.unread > 0).length + orderTalkUnread.length;
- * @mutate src/pages/messages/useMessageSections.tsx |     section === "all" && hasShopTalks ? ShopTalkLead | section === "all" && false ? ShopTalkLead
- * @mutate src/components/mobileNav/useNavUnreadCount.ts |     store.count = store.messages + shop + orders; |     store.count = store.messages + orders;
+ * @mutate src/pages/messages/useMessageSections.tsx | (k === "declutter" && hasOrderTalks) \|\| (k === "shops" && hasShopTalks) \|\| | (k === "declutter" && hasOrderTalks) \|\|
+ * @mutate src/pages/messages/useMessageSections.tsx | const unread = conversations.filter((c) => c.unread > 0).length + shopUnread + homeUnread + orderTalkUnread.length; | const unread = conversations.filter((c) => c.unread > 0).length + homeUnread + orderTalkUnread.length;
+ * @mutate src/pages/messages/useMessageSections.tsx | : hasShopTalks ? ShopTalkLead : null) | : null)
+ * @mutate src/components/mobileNav/useNavUnreadCount.ts |     store.count = store.messages + shop + orders + homes; |     store.count = store.messages + orders + homes;
  * @mutate src/components/mobileNav/useShopTalksInBadge.ts |       s.setShop(shown); |       void shown;
  * @mutate src/pages/messages/useMessageSections.tsx | window.dispatchEvent(new CustomEvent(SHOP_TALKS_UNREAD_EVENT | void (new CustomEvent(SHOP_TALKS_UNREAD_EVENT
  */

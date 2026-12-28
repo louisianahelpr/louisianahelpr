@@ -1,21 +1,20 @@
 import type { SectionMineMenu } from "@/components/sections/sectionMine";
 import type { MaintenanceRequest } from "@/lib/rentals/api";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enHomes";
 
 /** Homes' own lists: one word each, Browse always first (owner, 2026-10-19). Desktop: the tabs row; phone: "My Homes". */
-export const HOMES_TABS = [
-  { value: "rent", label: "Renting" },
-  { value: "own", label: "Owning" },
-] as const;
-export const HOMES_TAB_VALUES = HOMES_TABS.map((t) => t.value);
+export const HOMES_TAB_VALUES = ["rent", "own"] as const;
+export const homesTabs = () => HOMES_TAB_VALUES.map((value) => ({ value, label: t(value === "rent" ? "hm.tab.rent" : "hm.tab.own") }));
+
 /**
- * The phone's "My Homes" sheet under the photo (the Vinted header, owner 11-08). Owning carries the repair requests
- * waiting for my answer as the landlord (Owning's "Needs you" box: submitted, landlord_id = me), from the page's own
- * rentals-home read; Renting has nothing waiting on the member.
+ * The phone's "My Homes" sheet under the photo (the Vinted header, owner 11-08). Each list carries what waits for the
+ * member there (homesNeeds.tsx): undefined while it is being read.
  */
-export function myHomes(requests: readonly MaintenanceRequest[] | undefined, uid: string): SectionMineMenu {
-  const ownNeeds = requests ? requests.filter((r) => r.landlord_id === uid && r.status === "submitted").length : undefined;
-  return { title: "My Homes", items: HOMES_TABS.map((t) => ({ key: t.value, label: t.label, to: `/rentals?tab=${t.value}`, count: t.value === "own" ? ownNeeds : undefined })) };
+export function myHomes(needs: { rent: number; own: number } | undefined): SectionMineMenu {
+  return { title: t("hm.myHomes"), items: homesTabs().map((x) => ({ key: x.value, label: x.label, to: `/rentals?tab=${x.value}`, count: needs?.[x.value] })) };
 }
-export const RENT_GROUPS = ["waiting", "approved", "closed"] as const;
+export const RENT_GROUPS = ["needs", "waiting", "approved", "closed"] as const;
 export const OWN_GROUPS = ["needs", "repairs", "properties"] as const;
-export const requestGroup = (r: MaintenanceRequest) => (r.status === "submitted" ? "waiting" : r.status === "approved" ? "approved" : "closed");
+export const requestGroup = (r: MaintenanceRequest) =>
+  (r.status === "submitted" ? "waiting" : r.status === "approved" || r.status === "landlord_handling" ? "approved" : "closed");

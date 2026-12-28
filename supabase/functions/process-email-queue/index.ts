@@ -31,6 +31,14 @@ const DEFAULT_TRANSACTIONAL_TTL_MINUTES = 10_080
 // How long one run keeps reading new batches (both queues together). The cron's
 // net.http_post waits 90 s; a batch already started is finished even past this.
 const DRAIN_BUDGET_MS = 45_000
+// The rental-emergency pass in front of everything (HOM-03): how long it may take, and how many failures end it.
+const EMERGENCY_BUDGET_MS = 15_000
+const EMERGENCY_FAILURES = 2
+
+/** The same two marks public.email_queue_rule asks for (src/test/emailTitlesHaveAnEnd.test.ts holds them equal). */
+function isRentalEmergency(payload: { label?: unknown; template_name?: unknown; notice?: { title?: unknown } | null }): boolean {
+  return (payload.label || payload.template_name) === 'notification_job_updates' && payload.notice?.title === 'Emergency at your rental'
+}
 
 function isRateLimited(error: unknown): boolean {
   if (error && typeof error === 'object' && 'status' in error) {
@@ -134,8 +142,17 @@ serve(async (req) => {
     return null
   }
 
-  // 2. Process auth_emails first, then transactional_emails — both via Resend
-  for (const queue of ['auth_emails', 'transactional_emails']) {
+  // 2. Process auth_emails first, then transactional_emails — both via Resend. Before both, one pass over
+  // transactional_emails for a rental emergency only (HOM-03): someone's home is flooding, so it waits for nothing.
+  // That pass is one batch, EMERGENCY_BUDGET_MS and EMERGENCY_FAILURES at most, and never ends the run: an emergency
+  // that fails every time is tried again next run, and sign-in codes and receipts still go out in this one.
+  let firstPass = true
+  let emergencyFailures = 0
+  const triedEmergencies = new Set<number>()
+  for (const queue of ['transactional_emails', 'auth_emails', 'transactional_emails']) {
+    const emergencies = firstPass
+    firstPass = false
+    const passStartedAt = Date.now()
     const dlq = `${queue}_dlq`
 
     // ── The visibility timeout has to cover the WHOLE batch ─────────────────
@@ -175,13 +192,13 @@ serve(async (req) => {
     // cron_run_log, function logs; read-only). A short batch means the queue is
     // empty; the budget keeps one run inside the cron's 90 s HTTP timeout.
     while (Date.now() - runStartedAt < DRAIN_BUDGET_MS) {
-      const { data: messages, error: readError } = await supabase.rpc('read_email_batch', {
-        queue_name: queue,
-        batch_size: batchSize,
-        vt: vtSeconds,
-      })
+      const { data: messages, error: readError } = emergencies
+        ? await supabase.rpc('read_emergency_emails', { batch_size: batchSize, vt: vtSeconds })
+        : await supabase.rpc('read_email_batch', { queue_name: queue, batch_size: batchSize, vt: vtSeconds })
 
       if (readError) {
+        // A database without the function yet: emergencies are read with the rest of their queue, below.
+        if (emergencies && rpcNotDeployed(readError)) break
         // A queue this run never even looked at is not a quiet queue, and
         // `continue` alone made the two indistinguishable: the run went on to
         // answer 200 `{ processed: 0 }`, which reads as "no mail to send". If
@@ -197,6 +214,15 @@ serve(async (req) => {
       for (let i = 0; i < messages.length; i++) {
         const msg = messages[i]
         const payload = msg.message
+
+        if (emergencies) {
+          if (Date.now() - passStartedAt >= EMERGENCY_BUDGET_MS) break
+          triedEmergencies.add(msg.msg_id)
+        } else if (triedEmergencies.has(msg.msg_id) || (emergencyFailures >= EMERGENCY_FAILURES && isRentalEmergency(payload))) {
+          // It had its turn, or emergencies are failing in this run: a success wakes waiting mail, and reading them again
+          // here would end the run in front of everybody's receipts. The read has hidden it until the next run.
+          continue
+        }
 
         // A reserved-domain recipient (example.com, *.test, ...) can never be
         // delivered and Resend rejects it with a permanent 422. Retrying it five
@@ -460,7 +486,9 @@ serve(async (req) => {
               defects.defects,
             )
           }
-          if (senderTroubleInARow >= SENDER_DOWN_AFTER) {
+          if (emergencies) {
+            if (++emergencyFailures >= EMERGENCY_FAILURES) break
+          } else if (senderTroubleInARow >= SENDER_DOWN_AFTER) {
             return cronResult(
               'process-email-queue',
               { processed: totalProcessed, dropped_old_news: droppedOldNews, stopped: 'sender_down' },
@@ -474,8 +502,11 @@ serve(async (req) => {
           await new Promise((r) => setTimeout(r, sendDelayMs))
         }
       }
+      if (emergencies) break
       if (messages.length < batchSize) break
     }
+    // What went wrong with an emergency says nothing yet about the sender: the other mail finds that out itself.
+    if (emergencies) senderTroubleInARow = 0
   }
 
   return cronResult('process-email-queue', { processed: totalProcessed, dropped_old_news: droppedOldNews }, defects.defects)

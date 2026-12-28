@@ -6,6 +6,8 @@ import { Input } from "@/components/ui/input";
 import { useFeature } from "@/hooks/useFeature";
 import { fetchVisitForJob, proposeVisit } from "@/lib/rentals/api";
 import { rentalsErrorMessage } from "@/lib/rentals/copy";
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enHomes";
 import { fmtDate } from "./rentalsUi";
 
 /**
@@ -33,24 +35,20 @@ export default function RentalVisitHelpr({ jobId }: { jobId: string }) {
   const v = q.data;
   if (!on || !v) return null;
   return (
-    <section aria-label="Visit time" className="rounded-ds-sm bg-secondary/30 p-2 min-w-0 space-y-1.5">
+    <section aria-label={t("hm.rq.visit.title")} className="rounded-ds-sm bg-secondary/30 p-2 min-w-0 space-y-1.5">
       <p className="text-ds-11 text-foreground">
-        {v.proposedFor
-          ? v.confirmedAt
-            ? `Rental repair: the tenant OK'd ${fmtDate(v.proposedFor)}.`
-            : `Rental repair: you offered ${fmtDate(v.proposedFor)}. Waiting for the tenant to OK it.`
-          : "Rental repair: offer the tenant a visit time."}
+        {v.proposedFor ? t(v.confirmedAt ? "hm.vh.ok" : "hm.vh.waiting", { when: fmtDate(v.proposedFor) }) : t("hm.vh.offer")}
       </p>
       <div className="flex gap-2 items-center">
         <Input
           type="datetime-local"
-          aria-label="Visit time to offer"
+          aria-label={t("hm.vh.time")}
           value={when}
           onChange={(e) => setWhen(e.target.value)}
           className="h-8 min-w-0 text-ds-11"
         />
         <Button type="button" size="sm" disabled={!when || offer.isPending} onClick={() => offer.mutate()}>
-          {v.proposedFor ? "Offer a new time" : "Offer this time"}
+          {t(v.proposedFor ? "hm.vh.offerNew" : "hm.vh.offerThis")}
         </Button>
       </div>
     </section>

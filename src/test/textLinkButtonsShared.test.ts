@@ -24,7 +24,7 @@
  * @mutate src/components/shops/ShopOrderCard.tsx | {t("sho.pickupFailed")}{" "}\n        <InlineTextButton className="underline" onClick={() => void q.refetch()}> | {t("sho.pickupFailed")}{" "}\n        <button type="button" className="underline" onClick={() => void q.refetch()}>
  * @mutate src/components/shops/ShopOrderCard.tsx | {t("sho.workFailed")}{" "}\n        <InlineTextButton className="underline" onClick={() => void q.refetch()}> | {t("sho.workFailed")}{" "}\n        <button type="button" className="underline" onClick={() => void q.refetch()}>
  * @mutate src/pages/user/ReviewsSection.tsx | <InlineTextButton\n                onClick={() => {\n                  onSetReviewCategoryFilter(null); | <button\n                onClick={() => {\n                  onSetReviewCategoryFilter(null);
- * @mutate src/components/rentals/LeasePanel.tsx | <InlineTextButton className="underline" onClick={() => setStep( | <button type="button" className="underline" onClick={() => setStep(
+ * @mutate src/components/rentals/LeaseEditor.tsx | <InlineTextButton className="underline" onClick={() => setStep( | <button type="button" className="underline" onClick={() => setStep(
  * @mutate src/components/job-card/NudgeConfirmLink.tsx | <InlineTextButton\n          disabled={busy} | <button type="button"\n          disabled={busy}
  * @mutate src/components/JobConfirmation.tsx | <InlineTextButton\n            onClick={() => { setShowConfirmDialog(false); onCantMakeIt(); }} | <button type="button"\n            onClick={() => { setShowConfirmDialog(false); onCantMakeIt(); }}
  * @mutate src/components/PhotoProof.tsx | <InlineTextButton onClick={() => setViewOpen(true)} | <button type="button" onClick={() => setViewOpen(true)}
@@ -56,7 +56,7 @@ const CASES: [string, number][] = [
   ["src/components/shops/ShopDailyCap.tsx", 1],
   ["src/components/shops/ShopOrderCard.tsx", 1],
   ["src/pages/user/ReviewsSection.tsx", 3],
-  ["src/components/rentals/LeasePanel.tsx", 1],
+  ["src/components/rentals/LeaseEditor.tsx", 1],
   ["src/components/job-card/NudgeConfirmLink.tsx", 1],
   ["src/components/JobConfirmation.tsx", 1],
   ["src/components/PhotoProof.tsx", 1],

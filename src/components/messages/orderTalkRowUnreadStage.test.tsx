@@ -7,7 +7,7 @@
  *
  * @mutate src/components/messages/DeclutterOrderTalkInbox.tsx |       {row.unread && <span | {false && <span
  * @mutate src/components/messages/DeclutterOrderTalkInbox.tsx |   if (!row.open \|\| !row.stage) return null; |   return null;
- * @mutate src/pages/messages/useMessageSections.tsx | + shopUnread + orderTalkUnread.length; | + shopUnread;
+ * @mutate src/pages/messages/useMessageSections.tsx | + shopUnread + homeUnread + orderTalkUnread.length; | + shopUnread + homeUnread;
  * @mutate src/pages/messages/useMessageSections.tsx |       : section === "unread" && orderTalkUnread.length > 0 |       : false
  */
 import { afterEach, describe, expect, it } from "vitest";

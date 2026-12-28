@@ -7,7 +7,8 @@
  */
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
-import { rentalsErrorMessage } from "./copy";
+import { wordInLang } from "@/lib/i18n/inLang";
+import { RENTALS_ERROR_COPY, rentalsErrorMessage } from "./copy";
 import { HOME_TALK_ERROR_COPY, rpcErrorMessage } from "./talkRpcErrorCopy";
 
 // The words, per RPC, live in ./talkRpcErrorCopy (rpcErrorCopyCoverage reads them there).
@@ -17,12 +18,14 @@ export { HOME_TALK_ERROR_COPY };
 const LEAK_SENTENCE = /does not allow contact details in Homes messages\.$/;
 
 export function homeTalkErrorMessage(err: unknown): string {
-  // The call site's own words for its RPC (rpcData below), when it named one.
-  const own = err && typeof err === "object" && "userMessage" in err ? (err as { userMessage: unknown }).userMessage : null;
-  if (typeof own === "string" && own) return own;
   const msg = err && typeof err === "object" && "message" in err ? String((err as { message: unknown }).message).trim() : "";
   if (LEAK_SENTENCE.test(msg)) return msg;
-  return HOME_TALK_ERROR_COPY[msg] ?? rentalsErrorMessage(err);
+  // By the server's code first, so a Spanish reader gets the Spanish (HOM-33).
+  if (msg in HOME_TALK_ERROR_COPY) return wordInLang(`hm.te.${msg}`, HOME_TALK_ERROR_COPY[msg]);
+  if (msg in RENTALS_ERROR_COPY) return rentalsErrorMessage(err);
+  // Else the call site's own words for its RPC (rpcData below), when it named one.
+  const own = err && typeof err === "object" && "userMessage" in err ? (err as { userMessage: unknown }).userMessage : null;
+  return typeof own === "string" && own ? own : rentalsErrorMessage(err);
 }
 
 function rpcData<T>(result: { data: T; error: { message: string } | null }, words: (e: unknown) => string | null = () => null): T {
@@ -37,6 +40,8 @@ function rpcData<T>(result: { data: T; error: { message: string } | null }, word
   return result.data;
 }
 
+type HomeTalkKind = "rent" | "sale" | "home";
+
 interface HomeTalkMessage {
   id: string;
   mine: boolean;
@@ -46,9 +51,11 @@ interface HomeTalkMessage {
 
 interface HomeTalkView {
   talk_id: string;
-  listing_id: string;
+  /** What the chat is about: a listing, or (kind "home") a tenancy, whose home's name is then the headline. */
+  listing_id: string | null;
+  tenancy_id?: string | null;
   listing_headline: string;
-  listing_kind: "rent" | "sale";
+  listing_kind: HomeTalkKind;
   side: "member" | "owner";
   /** The owner's first name for the member; the member's first name for the owner (fair housing: nothing more). */
   other_label: string;
@@ -59,8 +66,10 @@ interface HomeTalkView {
 
 export interface HomeTalkRow {
   talk_id: string;
-  listing_id: string;
+  listing_id: string | null;
+  tenancy_id?: string | null;
   listing_headline: string;
+  listing_kind?: HomeTalkKind;
   side: "member" | "owner";
   other_label: string;
   last_at: string;
@@ -73,6 +82,11 @@ export const MY_HOME_TALKS_KEY = ["rentals", "my-talks"] as const;
 /** The caller's thread about a listing, made on first use (never on your own listing). */
 export async function openHomeTalk(listingId: string): Promise<string> {
   return rpcData(await supabase.rpc("rentals_open_talk", { p_listing_id: listingId }), (e) => rpcErrorMessage("rentals_open_talk", e)) as string;
+}
+
+/** The chat between a landlord and a tenant about their home (HOM-23), made on first use. Either side opens the same one. */
+export async function openTenancyTalk(tenancyId: string): Promise<string> {
+  return rpcData(await supabase.rpc("rentals_open_home_talk", { p_tenancy_id: tenancyId }), (e) => rpcErrorMessage("rentals_open_home_talk", e)) as string;
 }
 
 export async function fetchHomeTalk(talkId: string): Promise<HomeTalkView> {
@@ -96,3 +110,4 @@ export async function markHomeTalkRead(talkId: string): Promise<void> {
 
 /** Audit 11-05 D-M1 (owner row 33): for-sale closings are a prime target for wire scams. */
 export const WIRE_FRAUD_LINE = "Never wire money from a message. Call your title company at a number you looked up yourself.";
+export const wireFraudLine = (): string => wordInLang("hm.lc.wire", WIRE_FRAUD_LINE);

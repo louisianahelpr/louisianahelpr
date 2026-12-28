@@ -16,7 +16,7 @@
  */
 export type SmsKind =
   | "message" | "job_offer" | "application" | "starting_soon" | "reschedule"
-  | "dispute" | "job_cancelled" | "money_problem" | "payment_problem" | "job_update" | "needs_you" | "confirm_day" | "confirm";
+  | "dispute" | "job_cancelled" | "money_problem" | "payment_problem" | "job_update" | "needs_you" | "confirm_day" | "home_emergency" | "confirm";
 
 export const SMS_KIND_PHRASES: Record<SmsKind, string> = {
   message: "You have a new message.",
@@ -39,6 +39,8 @@ export const SMS_KIND_PHRASES: Record<SmsKind, string> = {
   // JOB-632 (audit 12-03): the day-before confirm asks ("Still on for tomorrow?", "Confirm you'll be there", "Please
   // confirm"); a missed confirm reposts the job, so the text says what is due. Migration 20261217110650.
   confirm_day: "Confirm your job is still on.",
+  // HOM-03 (audit 12-27): a tenant reported an emergency. Migration 20261228140254.
+  home_emergency: "Emergency at your rental.",
   confirm: "",
 };
 const PHRASES = SMS_KIND_PHRASES;
@@ -89,6 +91,8 @@ const SMS_FIXED_LINKS = new Set(["/shops/dashboard", "/declutter?tab=buying", "/
 export function smsLinkPath(kind: SmsKind, jobId: unknown, link?: unknown): string {
   if (kind === "message") return "/messages";
   if (kind === "money_problem") return "/profile?tab=earnings";
+  // HOM-03: the landlord's own list, where the emergency waits first.
+  if (kind === "home_emergency") return "/rentals?tab=own";
   // MNO-06 (messages audit 12-27): the job's own page, which works for both sides. /jobs?job= opened the Helpr's Working
   // list first, so a poster looked at an empty page for up to 6 seconds before their job came up.
   // MSG-10: it has the pay button too, and My Posts leaves out a job whose payment failed.

@@ -7373,38 +7373,72 @@ export type Database = {
           },
         ]
       }
+      home_talk_reminder_sends: {
+        Row: {
+          message_id: string
+          rung: number
+          sent_at: string
+          talk_id: string
+          user_id: string
+        }
+        Insert: {
+          message_id: string
+          rung: number
+          sent_at?: string
+          talk_id: string
+          user_id: string
+        }
+        Update: {
+          message_id?: string
+          rung?: number
+          sent_at?: string
+          talk_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       home_talks: {
         Row: {
           created_at: string
           id: string
-          listing_id: string
+          listing_id: string | null
           member_id: string
           member_notified_at: string | null
           member_read_at: string | null
           owner_notified_at: string | null
           owner_read_at: string | null
+          tenancy_id: string | null
         }
         Insert: {
           created_at?: string
           id?: string
-          listing_id: string
+          listing_id?: string | null
           member_id: string
           member_notified_at?: string | null
           member_read_at?: string | null
           owner_notified_at?: string | null
           owner_read_at?: string | null
+          tenancy_id?: string | null
         }
         Update: {
           created_at?: string
           id?: string
-          listing_id?: string
+          listing_id?: string | null
           member_id?: string
           member_notified_at?: string | null
           member_read_at?: string | null
           owner_notified_at?: string | null
           owner_read_at?: string | null
+          tenancy_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "home_talks_tenancy_id_fkey"
+            columns: ["tenancy_id"]
+            isOneToOne: false
+            referencedRelation: "rental_tenancies"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "home_talks_listing_id_fkey"
             columns: ["listing_id"]
@@ -9929,7 +9963,11 @@ export type Database = {
           decided_at: string | null
           decline_reason_code: string | null
           decline_reason_text: string | null
+          closed_at: string | null
+          visit_declined_at: string | null
           description: string
+          details_pending: boolean
+          emergency_told: Json | null
           id: string
           job_id: string | null
           landlord_id: string | null
@@ -9963,7 +10001,11 @@ export type Database = {
           decided_at?: string | null
           decline_reason_code?: string | null
           decline_reason_text?: string | null
+          closed_at?: string | null
+          visit_declined_at?: string | null
           description: string
+          details_pending?: boolean
+          emergency_told?: Json | null
           id?: string
           job_id?: string | null
           landlord_id?: string | null
@@ -9997,7 +10039,11 @@ export type Database = {
           decided_at?: string | null
           decline_reason_code?: string | null
           decline_reason_text?: string | null
+          closed_at?: string | null
+          visit_declined_at?: string | null
           description?: string
+          details_pending?: boolean
+          emergency_told?: Json | null
           id?: string
           job_id?: string | null
           landlord_id?: string | null
@@ -13060,6 +13106,8 @@ export type Database = {
           created_at: string
           deposit_cents: number | null
           description: string
+          end_told_for: string | null
+          end_told_stage: number | null
           expires_at: string | null
           headline: string
           id: string
@@ -13097,6 +13145,8 @@ export type Database = {
           created_at?: string
           deposit_cents?: number | null
           description?: string
+          end_told_for?: string | null
+          end_told_stage?: number | null
           expires_at?: string | null
           headline: string
           id?: string
@@ -13134,6 +13184,8 @@ export type Database = {
           created_at?: string
           deposit_cents?: number | null
           description?: string
+          end_told_for?: string | null
+          end_told_stage?: number | null
           expires_at?: string | null
           headline?: string
           id?: string
@@ -13380,6 +13432,7 @@ export type Database = {
         Row: {
           amount_cents: number
           created_at: string
+          earliest_start_on: string | null
           first_due_on: string
           frequency: string
           grace_days: number
@@ -13392,6 +13445,7 @@ export type Database = {
         Insert: {
           amount_cents: number
           created_at?: string
+          earliest_start_on?: string | null
           first_due_on: string
           frequency: string
           grace_days?: number
@@ -13404,6 +13458,7 @@ export type Database = {
         Update: {
           amount_cents?: number
           created_at?: string
+          earliest_start_on?: string | null
           first_due_on?: string
           frequency?: string
           grace_days?: number
@@ -24594,6 +24649,17 @@ export type Database = {
           read_ct: number
         }[]
       }
+      read_emergency_emails: {
+        Args: { batch_size: number; vt: number }
+        Returns: {
+          enqueued_at: string
+          good_until: string
+          lapse: string
+          message: Json
+          msg_id: number
+          read_ct: number
+        }[]
+      }
       reap_stranded_instant_payouts: { Args: never; Returns: Json }
       record_app_open: {
         Args: { p_app_version?: string; p_platform: string }
@@ -24843,6 +24909,85 @@ export type Database = {
       rentals_end_tenancy: {
         Args: { p_tenancy_id: string }
         Returns: undefined
+      }
+      home_talk_about: {
+        Args: { p_talk_id: string }
+        Returns: {
+          headline: string
+          is_open: boolean
+          kind: string
+          listing_id: string
+          member_id: string
+          owner_id: string
+          tenancy_id: string
+        }[]
+      }
+      home_talk_link: { Args: { p_talk_id: string }; Returns: string }
+      rentals_check_address: {
+        Args: { p_city: string; p_label: string; p_street_address: string; p_zip_code: string }
+        Returns: undefined
+      }
+      rentals_close_request: { Args: { p_request_id: string }; Returns: undefined }
+      rentals_confirm_tenant: { Args: { p_tenancy_id: string; p_yes: boolean }; Returns: undefined }
+      rentals_decline_visit: { Args: { p_at: string; p_note: string; p_request_id: string }; Returns: undefined }
+      rentals_invite: { Args: { p_token: string }; Returns: Json }
+      rentals_lease_bad_terms: { Args: { p_fields: Json }; Returns: string[] }
+      rentals_lease_cents: { Args: { p_typed: string }; Returns: number }
+      rentals_lease_day: { Args: { p_typed: string }; Returns: string }
+      rentals_listing_end_notices: { Args: never; Returns: number }
+      rentals_monthly_cents: { Args: { p_cents: number; p_frequency: string }; Returns: number }
+      rentals_my_people: {
+        Args: never
+        Returns: {
+          city: string
+          label: string
+          name: string
+          side: string
+          since: string
+          status: string
+          tenancy_id: string
+          unit_label: string
+        }[]
+      }
+      rentals_open_home_talk: { Args: { p_tenancy_id: string }; Returns: string }
+      rentals_place_in_use: { Args: { p_property_id: string; p_unit_id: string }; Returns: boolean }
+      rentals_place_matches: { Args: { p_city: string; p_typed: string; p_zip: string }; Returns: boolean }
+      rentals_remove_property: { Args: { p_property_id: string }; Returns: undefined }
+      rentals_remove_unit: { Args: { p_unit_id: string }; Returns: undefined }
+      rentals_rename_unit: { Args: { p_label: string; p_unit_id: string }; Returns: undefined }
+      rentals_request_has_live_job: { Args: { p_job_id: string }; Returns: boolean }
+      rentals_town_key: { Args: { p_town: string }; Returns: string }
+      rentals_unwaive_rent_charge: { Args: { p_charge_id: string }; Returns: undefined }
+      rentals_update_property: {
+        Args: { p_city: string; p_label: string; p_property_id: string; p_street_address: string; p_zip_code: string }
+        Returns: boolean
+      }
+      rentals_zip_ok: { Args: { p_zip: string }; Returns: boolean }
+      sweep_home_talk_reminders: { Args: { p_now?: string }; Returns: number }
+      rentals_add_request_details: {
+        Args: {
+          p_access_notes: string
+          p_access_windows: string
+          p_category: string
+          p_description: string
+          p_ok_to_enter_alone: boolean
+          p_pets_on_site: boolean
+          p_photo_paths: string[]
+          p_request_id: string
+        }
+        Returns: undefined
+      }
+      rentals_report_emergency: {
+        Args: { p_category: string; p_tenancy_id: string }
+        Returns: Json
+      }
+      rentals_tell_emergency: {
+        Args: { p_label: string; p_landlord: string; p_request_id: string }
+        Returns: Json
+      }
+      notice_must_reach: {
+        Args: { p_title: string; p_type: string }
+        Returns: boolean
       }
       rentals_file_request: {
         Args: {
@@ -25140,6 +25285,7 @@ export type Database = {
         Args: { p_tenancy_id: string }
         Returns: Json
       }
+      rentals_rent_earliest_start: { Args: { p_tenancy_id: string }; Returns: string }
       rentals_rent_next_due: {
         Args: { p_first: string; p_frequency: string; p_on_or_after: string }
         Returns: string

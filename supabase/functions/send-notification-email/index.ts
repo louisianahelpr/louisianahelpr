@@ -346,8 +346,11 @@ serve(async (req) => {
     // emailed whatever that switch says, as they are pushed; with every email turned off, only when no push can reach
     // the member.
     const heldBack = !prefs || masterOff || !(prefs as any)[prefColumn]
-    const sendAnyway = heldBack && prefs != null && await isAlwaysOnReminder(supabase, title, message)
-      && (!masterOff || !(await pushReachesMember(supabase, user_id, prefs)))
+    // HOM-03: an emergency at a rental (rentals_tell_emergency sends must_reach) is emailed whatever the switches say.
+    // Only our own server can call this function, and a bounced or complained address is still never mailed (below).
+    const mustReach = (body as { must_reach?: unknown }).must_reach === true
+    const sendAnyway = mustReach || (heldBack && prefs != null && await isAlwaysOnReminder(supabase, title, message)
+      && (!masterOff || !(await pushReachesMember(supabase, user_id, prefs))))
     if (heldBack && !sendAnyway) {
       await logSkip('skipped', masterOff ? 'preference_off_master' : 'preference_off')
       // `pref_column` / `category` travel back so the caller can name the exact

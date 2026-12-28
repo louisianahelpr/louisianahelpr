@@ -299,6 +299,15 @@ const NOT_LINK_REWRITES = new Set([
   "20261221210906_shops_unread_chats_in_the_badge_read.sql", // my_badge_reads: adds a count, no link
   "20261228084053_one_tap_one_alert_and_night_cancels.sql", // one alert for Running late, a night text, how to stop a reminder
   "20261228102835_declutter_chats_report_and_block.sql", // not links: a reported Declutter message is called a message
+  // Homes audit 12-27: rows of (function, old text, new text) run in a loop this replay cannot read. No stored link is
+  // rewritten by the first five; 20261228141838 gives every Homes notice its side of the page (/rentals?tab=own|rent).
+  // Both are proven on the real functions in src/test/pglite/homesAudit1227.pglite.mjs (HOM-16 reads every Homes function).
+  "20261228141430_homes_landlord_sees_who_joined.sql",
+  "20261228141830_homes_rent_changes_keep_the_record.sql",
+  "20261228141833_homes_search_and_listing_life.sql",
+  "20261228141836_homes_every_home_has_a_chat.sql",
+  "20261228141837_homes_lease_terms_and_receipt_names.sql",
+  "20261228141838_homes_notices_open_the_right_place.sql",
 ]);
 
 const INSERTS_NOTIFICATION = /\binsert\s+into\s+(?:public\.)?notifications\b/i;
@@ -460,6 +469,8 @@ describe("Q139: a restated notification producer keeps the links the database wr
       "20261226052723_crew_payout_notice_once.sql",
       "20261226064431_backout_reopens_the_applicants.sql",
       "20261228053333_notice_switches_agree.sql",
+      // Not links: a rental emergency passes the push switch, quiet hours and the text caps (HOM-03).
+      "20261228140254_homes_emergency_tells_the_landlord.sql",
       "20261228144647_saved_searches_match_the_town_not_the_street.sql",
     ]);
     expect(tuples).toBeGreaterThan(28);

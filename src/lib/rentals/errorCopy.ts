@@ -109,4 +109,15 @@ export const RENTALS_ERROR_COPY: Record<string, string> = {
   lease_signed_is_final: "A signed lease is final and can't be changed.",
   lease_incomplete: "Fill in every blank of the lease before you sign it.",
   lease_initials_required: "Tick each clause marked to initial before you sign.",
+  // The Homes audit of 12-27 (20261228141830 to 20261228141837).
+  lease_terms_impossible: "Some answers in this lease can't be right, like an end date before the start. Fix them before you sign.",
+  rent_starts_too_early: "The rent for that time is already on the record. Start the new schedule on the next due date or later.",
+  charge_not_restorable: "You forgave this more than 30 days ago, so it stays forgiven.",
+  bad_property_name: "Give the property a name of 2 to 60 letters.",
+  bad_property_address: "Enter the street address and the city.",
+  zip_not_in_louisiana: "That isn't a Louisiana ZIP code. Homes on Louisiana Helpr are in Louisiana.",
+  address_is_approved: "This address is approved, so it can't change. Contact support if it's wrong.",
+  place_in_use: "Someone has joined here, or it has a listing, so it can't be removed.",
+  bad_unit_name: "Give the unit a name of up to 40 letters.",
+  repair_has_a_job: "This repair has a job. Finish or cancel the job first.",
 };

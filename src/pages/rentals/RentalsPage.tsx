@@ -1,3 +1,5 @@
+import { t } from "@/lib/i18n/language";
+import "@/lib/i18n/enHomes";
 import { RentalsGate } from "@/components/rentals/rentalsUi";
 import { SectionGateFrame } from "@/components/sections/SectionGateFrame";
 import RentalsHomeView from "@/components/rentals/RentalsHomeView";
@@ -10,7 +12,7 @@ export default function RentalsPage() {
   // FTU-0903: the same noindex head the server answers /rentals with before JavaScript (publicPageMeta.mjs).
   usePageMeta(NOINDEX_PAGE_META["/rentals"]);
   return (
-    <RentalsGate sectionRoot skeleton={<SectionGateFrame section="homes" label="Loading Homes" />}>
+    <RentalsGate sectionRoot skeleton={<SectionGateFrame section="homes" label={t("hm.load.homes")} />}>
       <RentalsHomeView />
     </RentalsGate>
   );

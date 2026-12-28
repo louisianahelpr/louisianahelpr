@@ -3,11 +3,11 @@
  * act, validation, the sweep, late fees, balance) is proven by src/test/pglite/homesRentTracker.pglite.mjs;
  * this pins the screen: what each side sees and that each control sends the right call.
  *
- * @mutate src/components/rentals/RentPanel.tsx |       return addRentPayment(tenancyId, cents, paidOn, method); |       return addRentPayment(tenancyId, 0, paidOn, method);
- * @mutate src/components/rentals/RentPanel.tsx |     mutationFn: (received: boolean) => decideRentPayment(p.id, received, received ? undefined : reason.trim()), |     mutationFn: (received: boolean) => decideRentPayment(p.id, true, undefined),
+ * @mutate src/components/rentals/RentForms.tsx |     mutationFn: () => addRentPayment(tenancyId, cents ?? 0, paidOn, method), |     mutationFn: () => addRentPayment(tenancyId, 0, paidOn, method),
+ * @mutate src/components/rentals/RentForms.tsx |     mutationFn: (received: boolean) => decideRentPayment(p.id, received, received ? undefined : reason.trim()), |     mutationFn: (received: boolean) => decideRentPayment(p.id, true, undefined),
  * @mutate src/components/rentals/RentPanel.tsx |           {p.status === "confirmed" && ( |           {p.status !== "declined" && (
  * @mutate src/components/rentals/RentPanel.tsx |             {l.side === "landlord" && l.open && !c.waived && ( |             {!c.waived && (
- * @mutate src/components/rentals/RentPanel.tsx |       {warning && ( |       {false && (
+ * @mutate src/components/rentals/RentForms.tsx |       {warning && ( |       {false && (
  * @mutate src/components/rentals/RentPanel.tsx |       {l.side === "landlord" && l.tenancy_status === "active" && (editing \|\| !l.plan) && ( |       {(editing \|\| !l.plan) && (
  * @mutate src/components/rentals/RentPanel.tsx |   const mayFix = l.open && l.side === "landlord" && p.correctable_until != null; |   const mayFix = l.side === "landlord";
  * @mutate src/components/rentals/RentPanel.tsx |   const mayDispute = l.open && l.side === "tenant" && canDispute(p); |   const mayDispute = l.side === "tenant";
@@ -85,11 +85,11 @@ describe("RentPanel (D2 pay direct)", () => {
     renderPanel();
     expect((await screen.findByTestId("rent-balance")).textContent).toBe("You owe$1,200.00");
     expect(screen.getByText(/\$1,200\.00 every month · next due Nov 1, 2026/)).toBeTruthy();
-    expect(screen.getByText(/Late fee \$50\.00 if rent is still open more than 3 days after the due date\. Paid directly to the landlord by Zelle, Check\./)).toBeTruthy();
+    expect(screen.getByText(/Late fee \$50\.00 if rent is still open more than 3 days after the due date\. You pay your landlord directly: Zelle, Check\./)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "I paid" }));
     const form = screen.getByRole("form", { name: "I paid" });
-    fireEvent.change(within(form).getByLabelText("Amount paid in dollars"), { target: { value: "500" } });
-    fireEvent.change(within(form).getByLabelText("Date paid"), { target: { value: "2026-10-02" } });
+    fireEvent.change(within(form).getByLabelText("Amount paid ($)"), { target: { value: "500" } });
+    fireEvent.change(within(form).getByLabelText("Day it was paid"), { target: { value: "2026-10-02" } });
     fireEvent.change(within(form).getByLabelText("How it was paid"), { target: { value: "check" } });
     fireEvent.click(within(form).getByRole("button", { name: "Send to landlord" }));
     await waitFor(() => expect(addRentPayment).toHaveBeenCalledWith("t1", 50000, "2026-10-02", "check"));
@@ -109,7 +109,7 @@ describe("RentPanel (D2 pay direct)", () => {
     expect(await screen.findByText("1 payment is waiting for your landlord to confirm.")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "History and receipts" }));
     expect(screen.getByText("Check · Not received: The check bounced.")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: /^Waive/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /^Forgive/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Rent received" })).toBeNull();
     // a waiting payment cannot be disputed (only one turned down, taken back or changed); the declined one can
     expect(screen.getAllByRole("button", { name: "Dispute" })).toHaveLength(1);
@@ -128,23 +128,21 @@ describe("RentPanel (D2 pay direct)", () => {
     expect(buttons).toHaveLength(1);
     fireEvent.click(buttons[0]);
     expect(saveRentReceipt).toHaveBeenCalledTimes(1);
-    const [name, text] = saveRentReceipt.mock.calls[0] as [string, string];
-    expect(name).toBe("rent-receipt-2026-10-01-abcdef12.txt");
-    expect(text).toContain("Receipt no.: ABCDEF12");
-    expect(text).toContain("Home: Oak house, Main, Lafayette 70501");
-    expect(text).toContain("Amount: $1,200.00");
-    expect(text).toContain("Paid by: Zelle, directly to the landlord");
+    // The receipt's own words: src/test/homesAudit1227/money.test.tsx (HOM-42).
+    const [ledger, payment] = saveRentReceipt.mock.calls[0] as [RentLedger, { id: string }];
+    expect(ledger.home?.label).toBe("Oak house");
+    expect(payment.id).toBe("abcdef12-0000-0000-0000-000000000000");
   });
 
   it("landlord, no schedule: the form; a late fee over 10% warns (never blocks); save sends cents and the ways to pay", async () => {
     state.ledger = L({ side: "landlord", plan: null, charges: [], balance_cents: 0 });
     renderPanel();
     const form = await screen.findByRole("form", { name: "Rent schedule" });
-    fireEvent.change(within(form).getByLabelText("Rent amount in dollars"), { target: { value: "1000" } });
+    fireEvent.change(within(form).getByLabelText("Rent ($)"), { target: { value: "1000" } });
     fireEvent.change(within(form).getByLabelText("How often"), { target: { value: "biweekly" } });
     fireEvent.change(within(form).getByLabelText(/First due date/), { target: { value: "2099-01-05" } });
     fireEvent.change(within(form).getByLabelText("Grace days"), { target: { value: "2" } });
-    fireEvent.change(within(form).getByLabelText("Late fee in dollars"), { target: { value: "150" } });
+    fireEvent.change(within(form).getByLabelText("Late fee ($)"), { target: { value: "150" } });
     expect(within(form).getByRole("alert").textContent).toContain("more than 10% of the rent");
     const save = within(form).getByRole("button", { name: "Save rent schedule" }) as HTMLButtonElement;
     expect(save.disabled).toBe(true);
@@ -168,23 +166,28 @@ describe("RentPanel (D2 pay direct)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Not received" }));
     const send = screen.getByRole("button", { name: "Send" }) as HTMLButtonElement;
     expect(send.disabled).toBe(true);
-    fireEvent.change(screen.getByLabelText("Why it wasn't received"), { target: { value: "Nothing arrived." } });
+    fireEvent.change(screen.getByLabelText("Why wasn't it received?"), { target: { value: "Nothing arrived." } });
     fireEvent.click(send);
     await waitFor(() => expect(decideRentPayment).toHaveBeenLastCalledWith("p1", false, "Nothing arrived."));
     // a payment still waiting (not received) has nothing to fix
     expect(screen.queryByRole("button", { name: "Fix" })).toBeNull();
   });
 
-  it("landlord: records a payment and waives a charge (kept on the record)", async () => {
+  it("landlord: records a payment and forgives a charge, after asking (kept on the record)", async () => {
     state.ledger = L({ side: "landlord" });
     renderPanel();
     fireEvent.click(await screen.findByRole("button", { name: "Record a payment" }));
     const form = screen.getByRole("form", { name: "Record a payment" });
-    fireEvent.change(within(form).getByLabelText("Amount paid in dollars"), { target: { value: "1200" } });
+    fireEvent.change(within(form).getByLabelText("Amount paid ($)"), { target: { value: "1200" } });
     fireEvent.click(within(form).getByRole("button", { name: "Record payment" }));
     await waitFor(() => expect(addRentPayment).toHaveBeenCalledWith("t1", 120000, expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/), "zelle"));
     fireEvent.click(screen.getByRole("button", { name: "History and receipts" }));
-    fireEvent.click(screen.getByRole("button", { name: "Waive rent due Oct 1, 2026" }));
+    fireEvent.click(screen.getByRole("button", { name: "Forgive Rent due Oct 1, 2026" }));
+    // HOM-06: forgiving names the amount and asks first.
+    expect(waiveRentCharge).not.toHaveBeenCalled();
+    const ask = await screen.findByRole("alertdialog");
+    expect(ask.textContent).toContain("Forgive $1,200.00?");
+    fireEvent.click(within(ask).getByRole("button", { name: "Forgive it" }));
     await waitFor(() => expect(waiveRentCharge).toHaveBeenCalledWith("c1"));
   });
 
@@ -198,7 +201,7 @@ describe("RentPanel (D2 pay direct)", () => {
     const { unmount } = renderPanel();
     fireEvent.click(await screen.findByText("History and receipts"));
     fireEvent.click(screen.getByRole("button", { name: "Fix" }));
-    fireEvent.change(screen.getByLabelText("Correct amount in dollars"), { target: { value: "300" } });
+    fireEvent.change(screen.getByLabelText("Correct amount ($)"), { target: { value: "300" } });
     const save = screen.getByRole("button", { name: "Save correction" }) as HTMLButtonElement;
     expect(save.disabled).toBe(true);
     fireEvent.change(screen.getByLabelText("Why it changes"), { target: { value: "It was $300." } });
@@ -215,7 +218,7 @@ describe("RentPanel (D2 pay direct)", () => {
     expect(screen.getByText("Zelle · Taken back by the landlord: Transfer returned.")).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Fix" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Dispute" }));
-    fireEvent.change(screen.getByLabelText("Why you dispute it"), { target: { value: "My bank shows it went through." } });
+    fireEvent.change(screen.getByLabelText("What happened?"), { target: { value: "My bank shows it went through." } });
     fireEvent.click(screen.getByRole("button", { name: "Send dispute" }));
     await waitFor(() => expect(disputeRentPayment).toHaveBeenCalledWith("p9", "My bank shows it went through."));
   });

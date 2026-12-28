@@ -33,6 +33,9 @@ export function notificationActionLabel(link: string | null | undefined, title?:
   if (path.startsWith("/post-job") && /[?&]rebook=/.test(link ?? "")) return "Post it again";
   // FTU-0574: Home opening one job (a match's ?job=, a quick apply's ?quickApply=) is about that job.
   if (path.startsWith("/home") && /[?&](job|quickApply)=/.test(link ?? "")) return "See the job";
+  // HOM-16 (homes audit 12-27): a Homes notice opens the repair, or the member's own side of Homes.
+  if (path.startsWith("/rentals/requests/")) return "See the repair request";
+  if (path.startsWith("/rentals")) return "Open Homes";
   if (path.startsWith("/profile") && /[?&]tab=earnings\b/.test(link ?? "")) return "See your earnings";
   if (path.startsWith("/profile") && /[?&]tab=payment\b/.test(link ?? "")) return "Add your bank";
   return "Open Louisiana Helpr";
@@ -70,6 +73,7 @@ const ACTION_BY_TITLE: Record<string, string> = {
   "Verify your ID before you head out": "Verify my ID",
   "Verify your ID to get paid": "Verify my ID",
   "Please retake your ID photos": "Retake my ID photos",
+  "Emergency at your rental": "See the emergency",
 };
 
 /**
@@ -77,6 +81,9 @@ const ACTION_BY_TITLE: Record<string, string> = {
  * the English label notificationActionLabel returns; one with no entry stays English. Brand names stay as they are.
  */
 const ACTION_LABEL_ES: Record<string, string> = {
+  "See the emergency": "Ver la emergencia",
+  "See the repair request": "Ver la solicitud de reparación",
+  "Open Homes": "Abrir Casas",
   "Confirm I'm still on": "Confirmar que sí voy",
   "Add your side": "Agregar mi versión",
   "Answer the request": "Responder la solicitud",

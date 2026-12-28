@@ -4,7 +4,7 @@
  *
  * @mutate src/components/rentals/listings/RentBrowse.tsx | : t(preview ? (buy ? "homes.empty.previewSale" : "homes.empty.previewRent") : buy ? "homes.empty.newSale" : "homes.empty.newRent") | : `No ${kind.noun} match yet. New homes show up here as owners list them.`
  * @mutate src/components/rentals/listings/RentBrowse.tsx | ) : preview && !buy && !city ? ( | ) : false ? (
- * @mutate src/components/rentals/RentalsHomeView.tsx | title="Homes" subtitle={subtitle} tabs={tabs} globalSearch={false} | title="Homes" tabs={tabs} globalSearch={false}
+ * @mutate src/components/rentals/RentalsHomeView.tsx | title={t("nav.homes")} subtitle={subtitle} tabs={tabs} globalSearch={false} | title={t("nav.homes")} tabs={tabs} globalSearch={false}
  * @mutate src/lib/i18n/enRentalsGate.ts | "Houses and apartments from local owners in Louisiana. Free to browse." | ""
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | <span className="gg-side-sub" data-gift-side-holiday-hub-sub="">{G.sideHolidayHubSub}</span> |
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx | <span className="gg-side-n" title={G.sideCount(n, noun === "gifts")}> | <span className="gg-side-n">
@@ -94,7 +94,7 @@ describe("Q3-08 round 2", () => {
     await ensureLangLoaded();
     render(<HomesSubtitle />);
     expect(screen.getByText("Casas y apartamentos de dueños locales en Luisiana. Ver es gratis.")).toBeTruthy();
-    expect(code("src/components/rentals/RentalsHomeView.tsx")).toContain('title="Homes" subtitle={subtitle} tabs={tabs} globalSearch={false}');
+    expect(code("src/components/rentals/RentalsHomeView.tsx")).toContain('title={t("nav.homes")} subtitle={subtitle} tabs={tabs} globalSearch={false}');
     expect(code("src/components/rentals/RentalsHomeView.tsx")).toContain("const subtitle = <HomesSubtitle />;");
   });
 

@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { InlineTextButton } from "@/components/ui/InlineTextButton";
 import { useSignOutAction } from "@/hooks/useSignOutAction";
 import { postAuthDestination } from "@/lib/jobIntent";
+import { holdLinkSecrets } from "@/lib/linkSecrets";
 import { clearPendingSignup } from "@/lib/pendingSignup";
 import { splitName } from "@/lib/splitName";
 import { useLanguage } from "@/lib/i18n/language";
@@ -31,7 +32,7 @@ export default function LoginAlreadySignedInCard({ user, forget }: { user: User;
   const { signingOut, signOut } = useSignOutAction();
   const goOn = () => {
     clearPendingSignup(); // signed in, so no sign-up on this device is waiting on its email
-    navigate(postAuthDestination("/home"), { replace: true });
+    navigate(holdLinkSecrets(postAuthDestination("/home")), { replace: true });
   };
   const logOut = () => {
     forget();

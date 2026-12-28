@@ -1,6 +1,6 @@
 import { useLocation } from "react-router-dom";
 import { SpeedInsights } from "@vercel/speed-insights/react";
-import { redactInviteToken } from "@/lib/redactInviteToken";
+import { bareAddress } from "@/lib/redactInviteToken";
 
 /**
  * The route PATTERN Speed Insights groups a visit under, so `/user/abc` and `/user/xyz` aggregate into one row, and a
@@ -20,8 +20,8 @@ export function speedInsightsRoute(pathname: string): string {
 // state and buckets every visit under "Unknown" in the dashboard, which
 // makes per-route slicing of LCP/INP/CLS impossible. Moved out of
 // App.tsx 2026-10-07 (component-size ratchet, Q1028). Each vital's `url`
-// goes through redactInviteToken too, as PostHog's and Sentry's do.
+// goes through bareAddress: no query, no fragment, no token in the path (SEQ-01).
 export const SpeedInsightsRouted = () => {
   const location = useLocation();
-  return <SpeedInsights route={speedInsightsRoute(location.pathname)} beforeSend={(e) => ({ ...e, url: redactInviteToken(e.url) })} />;
+  return <SpeedInsights route={speedInsightsRoute(location.pathname)} beforeSend={(e) => ({ ...e, url: bareAddress(e.url) })} />;
 };

@@ -5,6 +5,7 @@
  * the network or the phone's location.
  *
  * @mutate src/components/VercelInsights.tsx | <MetaPixelRoutes /> | <></>
+ * @mutate src/components/VercelInsights.tsx | pathname + search + hash; | pathname;
  * @mutate src/components/EnRouteWatchMount.tsx | if (!user \|\| !settled) return null; | return null;
  * @mutate src/components/EnRouteWatchMount.tsx | if (!user \|\| !settled) return null; | if (!user) return null;
  * @mutate src/prerender/guideShells.tsx | page.includes("data-gift-theme-row-wait") | page.includes("never-there")
@@ -44,6 +45,17 @@ describe("pieces the app mounts from a parent", () => {
   it("VercelInsights mounts the Meta Pixel's route listener", () => {
     at("/gift-guides?ref=x", <VercelInsights />);
     expect(st.routes).toEqual(["/gift-guides?ref=x"]);
+  });
+
+  it("SEQ-01: an address that holds a secret, in its path or its query, is announced so a running replay stops", () => {
+    const heard = vi.fn();
+    window.addEventListener("helpr:secret-address", heard);
+    at("/login?redirect=%2Fdeclutter", <VercelInsights />);
+    expect(heard).not.toHaveBeenCalled();
+    at("/login?redirect=%2Frentals%2Finvite%2Ffake0token", <VercelInsights />);
+    at("/rentals/invite/fake0token", <VercelInsights />);
+    expect(heard).toHaveBeenCalledTimes(2);
+    window.removeEventListener("helpr:secret-address", heard);
   });
 
   it("the on-the-way watcher is mounted for the signed-in member once the page's reads are in", async () => {

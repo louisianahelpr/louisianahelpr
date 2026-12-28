@@ -24,6 +24,8 @@ import { useLanguage } from "@/lib/i18n/language";
 import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { useAgeGate } from "@/hooks/useAgeGate";
 import { Button } from "@/components/ui/button";
+import { holdLinkSecrets, spendLinkSecret } from "@/lib/linkSecrets";
+import { useHeldLink } from "@/pages/auth/useHeldLink";
 import { ConfirmLinkPanel } from "./signupPending/ConfirmLinkPanel";
 import { OpenMailButton } from "./signupPending/OpenMailButton";
 import { CONFIRM_LINK_RESUME_PATHS, confirmLinkFromApp, confirmLinkItem, confirmLinkJob, confirmLinkResume, readConfirmLink } from "../../../supabase/functions/_shared/confirmLink";
@@ -56,6 +58,7 @@ const SignupPending = () => {
 
   const location = useLocation();
   const navigate = useNavigate();
+  const heldLink = useHeldLink("auth");
   const { t: tv } = useLanguage();
   // FTU-1572: a sign-up made in the app has its confirm link open here in Safari (the AASA excludes this page). Once
   // the account is confirmed, this browser sends the person back to the app instead of on into the website.
@@ -139,6 +142,7 @@ const SignupPending = () => {
       if (sessionUser?.email_confirmed_at) {
         // Owner 11-20: the sign-up is verified, so /signup no longer says "Check your email to finish" (safeStorage never throws).
         clearPendingSignup();
+        spendLinkSecret("auth");
         try {
           sessionStorage.removeItem(PENDING_EMAIL_KEY);
         } catch {
@@ -154,7 +158,7 @@ const SignupPending = () => {
         // 11-07: GoTrue's own link (switch off) lands here with the sign-up's redirect_to query, so the job or the
         // Declutter item it carried is read here too.
         if (sendBackToApp()) { setBackToApp(true); return; }
-        navigate(postAuthDestination(confirmedFallback(), confirmLinkJob(location.search), confirmLinkItem(location.search)), { replace: true });
+        navigate(holdLinkSecrets(postAuthDestination(confirmedFallback(), confirmLinkJob(location.search), confirmLinkItem(location.search))), { replace: true });
         return;
       }
       // Signed in but unconfirmed: `email_confirmed_at` is baked into the
@@ -290,7 +294,9 @@ const SignupPending = () => {
   // email link that carries a token_hash opens this page and spends the token
   // only on the person's tap, so a mail scanner's pre-fetch cannot use it up.
   // An expired or already-used link lands here too, with a way to get a new one.
-  const confirmLink = readConfirmLink(location.search, location.hash);
+  // SEQ-01: the token was taken out of the address before the page ran (src/lib/linkSecrets.ts). Someone who has just
+  // signed up here (router state) waits for a new email, whatever older link this tab was opened with.
+  const confirmLink = readConfirmLink((routerEmail ? null : heldLink) ?? location.search, location.hash);
   // FTU-0015 (audit 12-3): the link may open in a different browser than the sign-up; say it worked here, and where to go.
   // FTU-0002: the AASA now opens the ?token_hash= link in the app, where "Started in the app? Open it" makes no sense.
   const sayConfirmedHere = () => toast.success(isInNativeApp() ? wl("fd.pend.confirmedInApp", "Email confirmed. You’re logged in.")
@@ -319,10 +325,11 @@ const SignupPending = () => {
         <div className="liquid-glass auth-card p-card space-y-section">
           {/* FTU-0014: the heading lives in ConfirmLinkPanel so it follows the panel's state (One more tap / expired). */}
           <ConfirmLinkPanel
+            key={confirmLink.kind === "token" ? confirmLink.tokenHash : "expired"}
             token={confirmLink.kind === "token" ? { tokenHash: confirmLink.tokenHash, type: confirmLink.type } : null}
             email={prefillEmail}
             setEmail={setPrefillEmail}
-            onConfirmed={() => { clearPendingSignup(); sayConfirmedHere(); navigate(postAuthDestination(confirmedFallback(), confirmLinkJob(location.search), confirmLinkItem(location.search)), { replace: true }); }}
+            onConfirmed={() => { clearPendingSignup(); sayConfirmedHere(); navigate(holdLinkSecrets(postAuthDestination(confirmedFallback(), confirmLinkJob(location.search), confirmLinkItem(location.search))), { replace: true }); }}
             // FTU-1572: an app sign-up confirmed in a browser says go back to the app instead (this later prop wins).
             {...backToAppProps}
             onResend={handleResend}

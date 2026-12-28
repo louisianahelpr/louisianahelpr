@@ -104,7 +104,7 @@ function DealCard({ deal, today }: { deal: Deal; today: string }) {
     <li className="gg-deal gg-store-card" data-gift-deal={deal.brand}>
       <GiftOut href={deal.href} className="gg-deal-photo">
         {deal.image && photoOk ? (
-          <img loading="lazy" decoding="async" src={deal.image} alt={deal.item ?? ""} width={200} height={200} referrerPolicy="no-referrer-when-downgrade" onError={() => setPhotoOk(false)} />
+          <img loading="lazy" decoding="async" src={deal.image} alt={deal.item ?? ""} width={200} height={200} referrerPolicy="strict-origin" onError={() => setPhotoOk(false)} />
         ) : (
           <b aria-hidden="true">{deal.brand}</b>
         )}

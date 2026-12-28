@@ -29,6 +29,8 @@ import {
 import { PasswordStrengthMeter } from "@/components/auth/PasswordStrengthMeter";
 import { PasswordRuleList } from "@/components/auth/PasswordRuleList";
 import { recoveryTokenHash } from "@/lib/recoveryLink";
+import { spendLinkSecret } from "@/lib/linkSecrets";
+import { useHeldLink } from "@/pages/auth/useHeldLink";
 
 
 // How long a recovery fragment may take to become a session before the link
@@ -39,7 +41,14 @@ const DONE_REDIRECT_MS = 4000;
 // V-075: someone who opened this page with no link gets the email box itself.
 const ForgotPassword = lazy(() => import("./ForgotPassword"));
 
+/** SEQ-01: the link's token, taken out of the address before the page ran. A second link (in the app) starts over. */
 const ResetPassword = () => {
+  const link = useHeldLink("auth");
+  const tokenHash = recoveryTokenHash(link ?? window.location.search);
+  return <ResetPasswordForm key={tokenHash ?? "none"} linkToken={tokenHash} />;
+};
+
+const ResetPasswordForm = ({ linkToken }: { linkToken: string | null }) => {
   // usePageMeta, not usePageTitle: this was the one funnel page shipping a
   // bare <title> with no description/canonical/OG, so a shared or indexed
   // reset link had no card and no canonical. Matches ForgotPassword.
@@ -60,7 +69,7 @@ const ResetPassword = () => {
   // FTU-0017: the scanner-safe reset link (auth-email-hook) opens this page as ?token_hash=<hash>&type=recovery. A GET
   // only draws "Continue"; the member's own tap spends the one-time token (verifyOtp), so a mail scanner's pre-fetch
   // can no longer burn it. Read once at mount.
-  const [tokenHash] = useState(() => recoveryTokenHash(window.location.search));
+  const [tokenHash] = useState(linkToken);
   // While the link's token is unclaimed, an already signed-in browser's session must not unlock the form (FTU-0026):
   // only the claim below does.
   const claimPendingRef = useRef(tokenHash !== null);
@@ -208,7 +217,13 @@ const ResetPassword = () => {
     setClaiming(true);
     const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" });
     setClaiming(false);
-    // The token is spent (or dead) either way: drop it from the address bar and history.
+    // The request never reached the server, so the token is still good: keep it for the next tap or a refresh.
+    if (error && isAuthNetworkFailure(error)) {
+      toast.error(authConnectionTrouble());
+      return;
+    }
+    // The token is spent (or dead) either way: forget it, and drop it from the address bar if it is there.
+    spendLinkSecret("auth");
     window.history.replaceState(null, "", window.location.pathname);
     if (error || !data?.session) {
       setLinkError(/used|invalid/i.test(error?.message ?? "") && !/expired/i.test(error?.message ?? "") ? "used" : "expired");

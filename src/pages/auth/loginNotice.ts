@@ -1,4 +1,5 @@
 import type { OAuthRedirectError } from "@/lib/oauthRedirectError";
+import { heldLinkSecret } from "@/lib/linkSecrets";
 import { SELL_ONE_PATH } from "@/lib/declutter/sellChooser";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { getLang } from "@/lib/i18n/language";
@@ -156,7 +157,7 @@ export function gatedPageNotice(redirect: string | null | undefined, reason?: st
     const params = new URL(redirect, "https://x.invalid").searchParams;
     // Audit 12-1 #65: the gift-card email's claim link greeted a brand-new recipient with "Log in to see your
     // profile." and nothing about the gift, though the email says the link helps them create an account.
-    if (params.get("tab") === "gift_card" && params.get("claim")) return GIFT_CLAIM_NOTICE;
+    if (params.get("tab") === "gift_card" && (heldLinkSecret("gift") || params.get("claim"))) return GIFT_CLAIM_NOTICE;
     const tab = params.get("tab");
     const tabLine = tab ? PROFILE_TAB_LINES[tab] : undefined;
     if (tabLine) return tabLine;

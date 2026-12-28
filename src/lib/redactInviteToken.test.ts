@@ -1,12 +1,13 @@
 /**
- * @mutate src/lib/redactInviteToken.ts |   return (typeof value === "string" ? value.replace(INVITE, "$1[redacted]").replace(SANTA, "$1[redacted]") : value) as T; |   return value;
- * @mutate src/lib/redactInviteToken.ts | .replace(SANTA, "$1[redacted]") : value) as T; | : value) as T;
- * @mutate src/components/VercelInsights.tsx | export const redactVercelEvent: BeforeSend = (event) => ({ ...event, url: redactInviteToken(event.url) }); | export const redactVercelEvent: BeforeSend = (event) => event;
+ * @mutate src/lib/redactInviteToken.ts | value.replace(PATH_TOKEN, "$1[redacted]") | value
+ * @mutate src/lib/redactInviteToken.ts | \|gift-guides(?:\/\|%2F)secret-santa(?:\/\|%2F)[a-f0-9]{10}) | )
+ * @mutate src/components/VercelInsights.tsx | export const redactVercelEvent: BeforeSend = (event) => ({ ...event, url: bareAddress(event.url) }); | export const redactVercelEvent: BeforeSend = (event) => event;
  * @mutate src/components/SpeedInsightsRouted.tsx |   if (pathname.startsWith("/gift-guides/secret-santa/")) return "/gift-guides/secret-santa/:code/:token"; |   if (pathname.startsWith("/gift-guides/secret-santa/")) return pathname;
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { redactInviteProps, redactInviteToken } from "./redactInviteToken";
+import { redactInviteToken } from "./redactInviteToken";
+import { redactInviteProps } from "./posthog";
 import { redactVercelEvent } from "@/components/VercelInsights";
 import { speedInsightsRoute } from "@/components/SpeedInsightsRouted";
 
@@ -43,7 +44,7 @@ describe("invite tokens never reach analytics or error reports", () => {
     const sentry = readFileSync("src/lib/sentry.ts", "utf8");
     expect(sentry).toContain("beforeBreadcrumb(crumb) {");
     expect(sentry).toContain("redactInviteToken(");
-    expect(readFileSync("src/lib/errorLogger.ts", "utf8")).toContain("redactInviteToken(u.origin + u.pathname)");
+    expect(readFileSync("src/lib/errorLogger.ts", "utf8")).toContain("bareAddress(url).slice(0, URL_MAX_CHARS)");
     expect(readFileSync("src/lib/analytics.ts", "utf8")).toContain("url: redactInviteToken(window.location.pathname)");
   });
   it("Vercel Web Analytics and Speed Insights never see a reveal or invite token (holiday audit D M5)", () => {
@@ -57,6 +58,6 @@ describe("invite tokens never reach analytics or error reports", () => {
     expect(speedInsightsRoute("/gift-guides/list/abc123def456")).toBe("/gift-guides/list/:code");
     expect(speedInsightsRoute("/user/abc")).toBe("/user/:userId");
     expect(speedInsightsRoute("/gift-guides/secret-santa")).toBe("/gift-guides/secret-santa");
-    expect(readFileSync("src/components/SpeedInsightsRouted.tsx", "utf8")).toContain("beforeSend={(e) => ({ ...e, url: redactInviteToken(e.url) })}");
+    expect(readFileSync("src/components/SpeedInsightsRouted.tsx", "utf8")).toContain("beforeSend={(e) => ({ ...e, url: bareAddress(e.url) })}");
   });
 });

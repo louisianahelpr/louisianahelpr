@@ -14,6 +14,7 @@ import {
   type UnsubscribeLink,
   type UnsubscribeOutcome,
 } from "@/lib/emailUnsubscribe";
+import { useHeldLink } from "@/pages/auth/useHeldLink";
 import { StopAllEmailsForm } from "./unsubscribe/StopAllEmailsForm";
 
 /**
@@ -88,9 +89,15 @@ type Stage = "ask" | "unsubscribed" | "resubscribed" | "confirmed";
 
 const muted = { color: "hsl(var(--olivewood) / 0.8)" };
 
+/** SEQ-01: the signed link, taken out of the address before the page ran. A second link (in the app) starts over. */
 const Unsubscribe = () => {
-  usePageMeta(NOINDEX_PAGE_META["/unsubscribe"]);
   const { search } = useLocation();
+  const held = useHeldLink("unsub");
+  return <UnsubscribeCard key={held ?? "none"} search={held ?? search} />;
+};
+
+const UnsubscribeCard = ({ search }: { search: string }) => {
+  usePageMeta(NOINDEX_PAGE_META["/unsubscribe"]);
   // Read ONCE, then dropped from the address bar: the signed link is a
   // credential that can change consent, and a page URL is what analytics
   // pageviews and error reports record (lh-authz-rls review of Q1655, #1;

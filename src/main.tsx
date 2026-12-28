@@ -1,14 +1,11 @@
-// FIRST import, on purpose: arms the splash safety net before any module with a
-// top-level await evaluates (NB-009).
+// FIRST import, on purpose: arms the splash safety net before any module with a top-level await evaluates (NB-009).
 import "./lib/splashSafetyNet";
-// SECOND, on purpose (OA-018): reads a failed web Apple/Google sign-in's
-// error off the URL before the Supabase client or the router can see or drop
-// it, and hands it to Login. See src/lib/oauthRedirectError.ts.
+// SECOND, on purpose (OA-018): reads a failed web Apple/Google sign-in's error off the URL before the Supabase client or
+// the router can see or drop it, and hands it to Login. See src/lib/oauthRedirectError.ts.
 import "./lib/oauthRedirectError";
-// THIRD, on purpose (Q1596): records whether the landing URL carried a sign-in
-// token (never the token) before the Supabase client detects and strips it, so
-// a later session-loss report can say so. See src/lib/authLanding.ts (the report
-// itself, src/lib/authDiagnostics.ts, loads with the sign-out watch below).
+// THIRD, on purpose (Q1596): records whether the landing URL carried a sign-in token (never the token) before the Supabase
+// client detects and strips it, so a later session-loss report can say so. See src/lib/authLanding.ts (the report itself,
+// src/lib/authDiagnostics.ts, loads with the sign-out watch below).
 import { landingAuthHint, noteAuthEventForDiagnostics } from "./lib/authLanding";
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
@@ -26,20 +23,23 @@ import { bounceToNativeAppIfReturning } from "./lib/nativeReturnBounce";
 import { purgeApiCache, purgeApiCacheOnControllerChange } from "./lib/apiCachePurge";
 import { hasPersistedAuthToken as tokenProbeAtBoot } from "./lib/persistedAuthToken";
 import { installLargeTitles } from "./lib/largeTitles";
+import { cleanLandingAddress } from "./lib/linkSecrets";
 import { adoptBrowseShell, adoptGuideShell } from "./boot/browseShellHandoff";
 import { clearGreetingName } from "./lib/homeGreetingShell.mjs";
 
-// Build identifier — exposed on window so a deploy with only doc/cosmetic
-// changes still produces a new bundle hash, evicting stale CacheFirst
-// entries on returning clients (mobile PWA installs). Also useful for
-// support diagnostics: ask a user to read window.HELPR_BUILD to confirm
-// they're on the latest.
+// Build identifier, on window so a deploy with only doc or cosmetic changes still produces a new bundle hash, evicting
+// stale CacheFirst entries on returning clients (mobile PWA installs). Support can also ask a user to read
+// window.HELPR_BUILD to confirm they're on the latest.
 declare global {
   interface Window {
     HELPR_BUILD?: string;
     __lhEntryRan?: number;
   }
 }
+// SEQ-01, before anything else this file does: a one-time token in the address (password reset, sign-up confirm, gift
+// claim, unsubscribe) goes to memory and leaves the address bar, so no analytics, ad or error script ever reads it.
+// Every import above only defines things; authLanding has already noted what KIND of link this was.
+cleanLandingAddress();
 // Q2818: tells index.html's boot watchdog that the entry module ran (every import above evaluated). With every boot
 // script arrived and this unset, the module graph is dead and the watchdog reloads at 8 s instead of 20 s.
 window.__lhEntryRan = Date.now();

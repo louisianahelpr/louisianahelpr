@@ -9,6 +9,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { functionErrorBody, functionErrorMessage } from "@/lib/supabaseResult";
+import { spendLinkSecret } from "@/lib/linkSecrets";
+import { useLinkSecret } from "@/pages/auth/useHeldLink";
 import { hapticSuccess } from "@/lib/haptics";
 import { errorToast } from "@/lib/toast";
 import { report } from "@/lib/errorLogger";
@@ -150,8 +152,10 @@ export function useGiftClaimAndReturn({ authLoading, userId }: { authLoading: bo
     [queryClient],
   );
 
+  // SEQ-01: held in memory, taken out of the address before the page ran (src/lib/linkSecrets.ts).
+  const heldClaim = useLinkSecret("gift");
   useEffect(() => {
-    const claimToken = searchParams.get("claim");
+    const claimToken = new URLSearchParams(heldClaim ?? "").get("claim") ?? searchParams.get("claim");
     if (!claimToken) return;
     // Wait for the session to resolve — on a cold start `user` is briefly null
     // while ProtectedRoute settles; acting now would misread "not signed in".
@@ -167,12 +171,13 @@ export function useGiftClaimAndReturn({ authLoading, userId }: { authLoading: bo
       // because the URL is stripped below, clearing it cannot re-trigger the
       // effect. The card's own "Claim This Gift" button is the real retry.
       if (!ok) claimedTokenRef.current = null;
-      // Strip ?claim so a refresh / back-nav doesn't replay it — and so the
-      // bearer token stops riding in the URL (and in analytics pageviews).
+      // Forget the token so a refresh / back-nav doesn't replay it, and drop it from the address if it is there.
+      spendLinkSecret("gift");
+      if (!searchParams.has("claim")) return;
       searchParams.delete("claim");
       setSearchParams(searchParams, { replace: true });
     })();
-  }, [searchParams, setSearchParams, authLoading, user?.id, claimGift]);
+  }, [heldClaim, searchParams, setSearchParams, authLoading, user?.id, claimGift]);
 
   return { claiming, claimGift, wrongEmail };
 }

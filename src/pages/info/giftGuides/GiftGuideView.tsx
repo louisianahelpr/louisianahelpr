@@ -111,7 +111,7 @@ export function PickThumb({ pick, size: sizeProp, eager }: { pick: CatalogPick; 
     return (
       <span className="gg-photo">
         <img
-          className="gg-thumb" loading={eager ? "eager" : "lazy"} decoding="async" src={sized.src} alt={G.photoAlt(pick.name)} aria-hidden="true" width={size} height={size} referrerPolicy="no-referrer-when-downgrade"
+          className="gg-thumb" loading={eager ? "eager" : "lazy"} decoding="async" src={sized.src} alt={G.photoAlt(pick.name)} aria-hidden="true" width={size} height={size} referrerPolicy="strict-origin"
           {...(sized.srcSet ? { srcSet: sized.srcSet, sizes: sizeProp ? `${sizeProp}px` : GUIDE_THUMB_SIZES } : {})}
           ref={(img) => { if (img?.currentSrc && photoFailed(img, size)) fail(); }}
           onLoad={(e) => { if (photoFailed(e.currentTarget, size)) fail(); }}

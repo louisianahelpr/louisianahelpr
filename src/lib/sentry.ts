@@ -43,6 +43,7 @@ import {
   setUser,
   setTag,
   addBreadcrumb,
+  addEventProcessor,
   addIntegration,
   getReplay,
   captureException as sentryCaptureException,
@@ -55,7 +56,7 @@ import {
 import { resolveSentryRelease } from "./sentryRelease";
 import { isAutomatedBrowser, isKnownCrawler } from "./automatedBrowser";
 import { attachColdLaunchSink } from "./coldLaunchPhases";
-import { redactInviteToken } from "./redactInviteToken";
+import { bareAddress, carriesSecretToken, redactInviteToken, SECRET_ADDRESS_EVENT } from "./redactInviteToken";
 import { loadModule } from "@/lib/loadModule";
 import { isEnvironmentNoiseMessage } from "@/lib/clientNoise";
 
@@ -106,6 +107,12 @@ const RELEASE = resolveSentryRelease({
   viteRelease: import.meta.env.VITE_SENTRY_RELEASE as string | undefined,
   buildCommit: typeof __APP_COMMIT_FULL__ !== "undefined" ? __APP_COMMIT_FULL__ : undefined,
 });
+
+/** Every value of a bag, nested ones too, as posthog.ts does it (and why it is written twice). */
+export function redactInviteProps<P extends object>(props: P): P {
+  return JSON.parse(JSON.stringify(props), (_k, v: unknown) =>
+    typeof v !== "string" ? v : /^([a-z][\w+.-]*:\/)?\/\S*$/i.test(v) ? bareAddress(v) : redactInviteToken(v)) as P;
+}
 
 let initialized = false;
 
@@ -310,15 +317,22 @@ export function initSentry() {
           return null;
         }
         if (isBenignEvent(event)) return null;
-        // Rentals invite links carry a join token (redactInviteToken.ts).
-        if (event.request?.url) event.request.url = redactInviteToken(event.request.url);
-        if (event.transaction) event.transaction = redactInviteToken(event.transaction);
+        // SEQ-01: no address leaves with its query, its fragment or a token (redactInviteToken.ts).
+        if (event.request) {
+          if (event.request.url) event.request.url = bareAddress(event.request.url);
+          delete event.request.query_string;
+          if (event.request.headers) event.request.headers = redactInviteProps(event.request.headers);
+        }
+        if (event.transaction) event.transaction = bareAddress(event.transaction);
+        if (event.extra) event.extra = redactInviteProps(event.extra);
+        if (event.message) event.message = redactInviteToken(event.message);
+        for (const ex of event.exception?.values ?? []) if (ex.value) ex.value = redactInviteToken(ex.value);
         return event;
       },
       beforeBreadcrumb(crumb) {
         if (crumb.data) {
           for (const k of ["from", "to", "url"]) {
-            if (typeof crumb.data[k] === "string") crumb.data[k] = redactInviteToken(crumb.data[k]);
+            if (typeof crumb.data[k] === "string") crumb.data[k] = bareAddress(crumb.data[k]);
           }
         }
         if (crumb.message) crumb.message = redactInviteToken(crumb.message);
@@ -326,6 +340,16 @@ export function initSentry() {
       },
     });
     initialized = true;
+    window.addEventListener(SECRET_ADDRESS_EVENT, stopReplay);
+    // SEQ-01: a replay's own record lists every address it saw, and beforeSend never sees that record.
+    try {
+      addEventProcessor((event) => {
+        const seen = event as { urls?: unknown };
+        if (Array.isArray(seen.urls)) seen.urls = seen.urls.map((u) => (typeof u === "string" ? bareAddress(u) : u));
+        if (event.request?.url) event.request.url = bareAddress(event.request.url);
+        return event;
+      });
+    } catch { /* ignore */ }
     try { setTag("automated", automated ? "true" : "false"); } catch { /* ignore */ }
     markColdLaunchStart();
     // Phases recorded before Sentry loaded (Q178: nothing imports this SDK
@@ -357,6 +381,8 @@ export function initSentry() {
             if (!m) return; // a recovery reload is under way
             // A test profile signed in before the idle tick: never start.
             if (replayBlocked) return;
+            // A recording holds the page's whole address, so none starts on a page whose address is a secret (SEQ-01).
+            if (carriesSecretToken(window.location.href)) return;
             const { replayIntegration } = m;
             try {
               addIntegration(
@@ -364,6 +390,8 @@ export function initSentry() {
                   maskAllText: true,
                   blockAllMedia: false,
                   block: REPLAY_BLOCKED_MEDIA,
+                  // Page moves and requests noted inside the recording: the same addresses as the breadcrumbs above.
+                  beforeAddRecordingEvent: (e) => redactInviteProps(e),
                 }),
               );
             } catch {
@@ -511,6 +539,11 @@ let replayBlocked = false;
  * (src/lib/replayTestProfile.ts) when the signed-in profile is_seed.
  */
 export function blockReplayForTestProfile() {
+  stopReplay();
+}
+
+/** The same, for a page whose address is itself a secret (SEQ-01; ReplayOffOnTokenPages in VercelInsights.tsx). */
+function stopReplay() {
   replayBlocked = true;
   if (!initialized) return;
   try {

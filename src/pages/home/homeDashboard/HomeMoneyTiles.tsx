@@ -7,7 +7,7 @@ import "@/lib/i18n/enMoneyTiles";
 import type { HomeMoney } from "./homeMoney";
 import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { GlassTileButton } from "@/components/ui/GlassTileButton";
-import { MoneyTilesLoading } from "./MoneyTilesLoading";
+import { MoneyTilesLoading, keepMoneyTileHeight } from "./MoneyTilesLoading";
 
 /** "Fri, Oct 23": the day the approved money reaches the member's wallet, in Louisiana time like every other pay day. */
 const walletDay = (iso: string) => new Date(iso).toLocaleDateString(getLang() === "es" ? "es-US" : "en-US", { timeZone: "America/Chicago", weekday: "short", month: "short", day: "numeric" });
@@ -120,7 +120,7 @@ export function HomeMoneyTiles({
   if (placement === "money" && money.pending && !money.coming && !money.held) return <MoneyTilesLoading />;
   if (placement === "money" && !money.failed && !money.coming && !money.held && !stack) {
     return (
-      <div data-home-money="money" className="grid grid-cols-2 gap-3">
+      <div ref={keepMoneyTileHeight} data-home-money="money" className="grid grid-cols-2 gap-3">
         <MoneyTile kind="coming" span="col-span-2" label={comingLabel} cents={0} caption={nothingCaption}
           disabled={!!onOpen && openKind === "coming"}
           onClick={() => (onOpen ? onOpen("coming") : navigate("/profile?tab=earnings"))} />
@@ -135,6 +135,7 @@ export function HomeMoneyTiles({
   const where = placement === "main" ? "xl:hidden" : placement === "side" ? "hidden xl:grid xl:mb-2" : "";
   return (
     <div
+      ref={placement === "money" && !money.pending ? keepMoneyTileHeight : undefined}
       data-home-money={placement}
       className={`grid grid-cols-2 gap-3 ${where}`}
     >

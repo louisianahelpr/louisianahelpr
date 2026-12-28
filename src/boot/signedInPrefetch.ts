@@ -8,6 +8,7 @@
 import { startDeclutterPrefetch } from "./declutterPrefetch";
 import { startHomePrefetch } from "./homePrefetch";
 import { startJobsPrefetch } from "./jobsPrefetch";
+import { startJobPagePrefetch } from "./jobPagePrefetch";
 import { startDeclutterItemPrefetch } from "./declutterItemPrefetch";
 import { startActivityCoresPrefetch } from "./activityCoresPrefetch";
 import { startProfilePrefetch } from "./profilePrefetch";
@@ -27,6 +28,7 @@ export function startSignedInPrefetch(pathname: string): void {
   startDeclutterPrefetch(pathname);
   startHomePrefetch(pathname);
   startJobsPrefetch(pathname);
+  startJobPagePrefetch(pathname);
   startDeclutterItemPrefetch(pathname);
   startActivityCoresPrefetch(pathname);
   startProfilePrefetch(pathname, location.search);

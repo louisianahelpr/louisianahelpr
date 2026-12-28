@@ -105,7 +105,11 @@ export function transformedImageUrl(
   // Flip this back by setting VITE_SUPABASE_IMAGE_TRANSFORM=1 once the add-on
   // is on; the sizing logic below is left intact for that day.
   if (import.meta.env.VITE_SUPABASE_IMAGE_TRANSFORM !== "1") return publicUrl;
+  return renderCopyUrl(publicUrl, options);
+}
 
+/** The render/image address for a public Storage photo; anything it cannot rewrite comes back unchanged. */
+function renderCopyUrl(publicUrl: string, options: ImageTransformOptions): string {
   let url: URL;
   try {
     url = new URL(publicUrl);
@@ -244,12 +248,13 @@ export interface BuildImageUrlOptions {
 /**
  * Build the final `<img src>` to ship to the DOM.
  *
- * - **Native (Capacitor iOS/Android)**: returns the original URL unchanged.
- *   There is no Vercel edge inside the Capacitor wrapper — a `/_vercel/image`
- *   path would 404. We still skip the Supabase transform too, because
- *   resizing on phones with cellular data is dominated by Supabase's
- *   per-request render cold-starts. Native callers that want the Supabase
- *   resize layer can call `transformedImageUrl` directly.
+ * - **Native (Capacitor iOS/Android)**: there is no Vercel edge inside the
+ *   Capacitor wrapper (a `/_vercel/image` path would 404), so a sized photo
+ *   from public Storage is asked for as Supabase's own small copy, the address
+ *   Declutter's cards use (SPQ-25: until 2026-12-28 the app downloaded every
+ *   profile picture at its original size, up to 5 MB). Anything else is
+ *   returned unchanged. Every caller that draws the result falls back to the
+ *   original when the copy fails (UserAvatar, OptimizedImage).
  * - **Web (Vercel-served)**: if the URL is a Supabase Storage public-object
  *   URL, applies `transformedImageUrl` first so Supabase renders a
  *   right-sized JPEG, then wraps that through `/_vercel/image` for AVIF/WebP
@@ -263,8 +268,12 @@ export function buildImageUrl(
 ): string {
   if (!src) return "";
 
-  // Native: do not route through Vercel's edge — there is no edge.
-  if (Capacitor.isNativePlatform()) return src;
+  // Native: no Vercel edge to route through, so the small copy comes from Supabase itself. With a width alone the photo
+  // keeps its own shape ("contain"): "cover" would crop it to its original height.
+  if (Capacitor.isNativePlatform()) {
+    if (!options.width || !src.includes(PUBLIC_OBJECT_SEGMENT)) return src;
+    return renderCopyUrl(src, { ...options, resize: options.resize ?? (options.height ? "cover" : "contain") });
+  }
 
   // Nor on any other host that is serving `dist/` itself — the local preview
   // every Playwright project runs against, a LAN dev box, a self-hosted copy.

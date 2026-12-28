@@ -196,7 +196,7 @@ const UserAvatar = React.forwardRef<
   const [edgeFailedFor, setEdgeFailedFor] = React.useState<string | null>(null);
   const imageSrc =
     src && pixelSize && edgeFailedFor !== src
-      ? buildImageUrl(src, { width: pixelSize })
+      ? buildImageUrl(src, { width: pixelSize, height: pixelSize })
       : src ?? undefined;
 
   // Row recycling: a conversation list re-renders the same <UserAvatar> with a

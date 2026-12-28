@@ -54,7 +54,7 @@ afterEach(() => {
 });
 
 describe("the small copy (Q2707 avatar part: prod originals 3,228 B-4,777,736 B, the edge copy at w=96 412-2,751 B, 2026-11-05)", () => {
-  // @mutate src/components/UserAvatar.tsx |       ? buildImageUrl(src, { width: pixelSize }) |       ? src
+  // @mutate src/components/UserAvatar.tsx |       ? buildImageUrl(src, { width: pixelSize, height: pixelSize }) |       ? src
   // @mutate src/components/UserAvatar.tsx |       setEdgeFailedFor(src);\n      return; |       void setEdgeFailedFor;
   it("asks the edge for a sized copy on the web, then the original, then the monogram", () => {
     vi.stubGlobal("location", { hostname: "www.louisianahelpr.com" });

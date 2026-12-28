@@ -88,9 +88,10 @@ export const ENTRY_ROUTE_CHUNKS: Record<string, { guest: Array<() => Promise<unk
     guest: [signup],
     signedIn: [signup],
   },
+  // profileRoute: Home's bottom tabs on a phone (accountPageChunksFor there).
   "/home": {
     guest: [protectedRoute],
-    signedIn: [homeDashboard, protectedRoute],
+    signedIn: [homeDashboard, protectedRoute, profileRoute],
   },
   // Messages' preload list (103 files) moved to profileRoute's boot chunk (11-10): in the entry it cost every visitor
   // bytes on every load, and after #4297's sponsor chunks the entry stood at 5.4 KB gz, over its 5 KB band. A cold

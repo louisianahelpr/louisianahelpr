@@ -45,6 +45,10 @@ export function accountPageChunksFor(pathname: string, search: string): Array<()
   }
   // /messages (11-10): its 103-file preload list left the entry for this chunk (routePreload.ts), the same trade as /admin.
   if (path === "/messages") return [() => import("@/pages/messages/Messages")];
+  // SPQ-14 (2026-12-28): Home's bottom tabs were asked for only once the app had run (4.6 s on a slow phone) and drew at
+  // 8.1 to 8.6 s, behind the page's other files, with no way to Jobs or Declutter meanwhile. The same file, sooner; a
+  // screen wide enough for the side rail has no bottom tabs.
+  if (path === "/home") return window.matchMedia("(min-width: 900px)").matches ? [] : [() => import("@/components/MobileNav")];
   // The You landing's hand-over from the entry's reads (src/boot/profilePrefetch.ts): it loads only on this route now
   // (src/lib/profileBootTake.ts, lead 11-14), so it starts here beside the page and the landing waits no extra round.
   const landing = new URLSearchParams(search).get("tab") ? [] : [() => import("@/lib/profileBootPrefetch")];
@@ -59,5 +63,12 @@ export function profileTabChunksFor(search: string): Array<() => Promise<unknown
   if (tab === "notifications") {
     return [() => import("@/components/NotificationPreferences"), () => import("@/components/notificationPreferences/SmsAlertsCard")];
   }
+  // SPQ-13 (2026-12-28): these drew empty grey boxes for one to three seconds more, their code asked for only once the
+  // whole You page had arrived (Settings, a fixed list of words: title 8.1 s, rows 9.6 to 10 s on a slow phone).
+  if (tab === "settings") return [() => import("@/components/profile/SettingsTab")];
+  if (tab === "security") return [() => import("@/components/profile/SecurityTab")];
+  if (tab === "profile") return [() => import("@/components/profile/ProfileEditForm")];
+  if (tab === "accessibility") return [() => import("@/components/profile/AccessibilityTab")];
+  if (tab === "schedule") return [() => import("@/components/profile/ScheduleTab")];
   return [];
 }

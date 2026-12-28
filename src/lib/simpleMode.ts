@@ -56,6 +56,8 @@ const SIMPLE_MODE_CLASS = "senior-mode";
 export const IOS_DEFAULT_BODY_PX = 17;
 /** First rung that means "this person asked for bigger text", not just a nudge. */
 const ENLARGED_BODY_PX = 20;
+/** iOS's accessibility sizes start at 28 px (1.65 times); its largest ordinary size is 23 (1.35). */
+const LARGEST_TEXT_SCALE = 1.5;
 /**
  * Plausible Dynamic Type band. iOS body runs 14px (xSmall) to 53px (AX5); the
  * margin either side is slack, not a claim about a rung that exists.
@@ -307,6 +309,9 @@ export function syncSeniorMode(input: {
 function applyClass(on: boolean): void {
   if (typeof document === "undefined") return;
   document.documentElement.classList.toggle(SIMPLE_MODE_CLASS, on);
+  // SPQ-09: the phone's largest text sizes get the bigger of the two steps (index.css data-text-step).
+  if (on && (osBodyPx() ?? 0) >= IOS_DEFAULT_BODY_PX * LARGEST_TEXT_SCALE) document.documentElement.setAttribute("data-text-step", "2");
+  else document.documentElement.removeAttribute("data-text-step");
 }
 
 export function setSimpleMode(on: boolean): void {

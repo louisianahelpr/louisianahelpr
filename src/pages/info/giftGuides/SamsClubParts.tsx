@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { biggerGuideText } from "./biggerGuideText";
 import { giftGuides as G } from "@/content/giftGuides";
 import { guideBySlug } from "@/content/giftGuideCatalog";
 import { SAMS_BF_SLUG, SAMS_BF_WORDS as W, SAMS_MEMBERSHIP } from "@/content/samsClubBlackFriday1125";
@@ -27,7 +28,7 @@ const SAMS_CSS = `
 export function SamsJoinCard() {
   return (
     <>
-      <style>{SAMS_CSS}</style>
+      <style>{SAMS_CSS}{biggerGuideText(SAMS_CSS)}</style>
       <p className="gg-sams-tip" data-gift-sams-join="">
         {W.tip}{" "}
         <GiftOut href={SAMS_MEMBERSHIP.href} data-gift-sams-join-link="">
@@ -44,7 +45,7 @@ export function SamsBlackFridayFeature() {
   if (!g) return null;
   return (
     <>
-      <style>{SAMS_CSS}</style>
+      <style>{SAMS_CSS}{biggerGuideText(SAMS_CSS)}</style>
       <Link to={`/gift-guides/${SAMS_BF_SLUG}`} className="gg-sams-feature" data-gift-sams-feature="">
         <span>{W.featureTitle}</span>
         <span aria-hidden="true">›</span>

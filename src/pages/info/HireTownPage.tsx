@@ -161,9 +161,6 @@ function TownPage({ service, town }: { service: TownPageService; town: TownPageT
             <Link to="/jobs" className="font-semibold underline underline-offset-2" style={ink}>{wordInLang("pub.town.findJobs", "Find jobs")}</Link>
           </p>
         </section>
-        <Suspense fallback={null}>
-          <TownHelprs skill={skillChipLabel(service.category as JobCategory)} town={town.name} onListed={setListed} />
-        </Suspense>
         {/* GRO-12: three boxes for someone who does not know how to post it; its line's height is held while it loads. */}
         <div className="min-h-11"><Suspense fallback={null}><TellUsNeed key={town.slug} town={town.name} left /></Suspense></div>
         <section aria-labelledby="town-how" className="space-y-3">
@@ -185,6 +182,11 @@ function TownPage({ service, town }: { service: TownPageService; town: TownPageT
             <Link to="/safety" className="font-semibold underline underline-offset-2" style={ink}>{wordInLang("pub.town.safetyLink", "How we keep it safe")}</Link>
           </p>
         </section>
+        {/* SPQ-12 (2026-12-28): the list comes about two seconds after the words on a slow phone. Above How it works it
+            pushed that off the screen while someone was reading it; here it arrives below what they are reading. */}
+        <Suspense fallback={null}>
+          <TownHelprs skill={skillChipLabel(service.category as JobCategory)} town={town.name} onListed={setListed} />
+        </Suspense>
         {/* V-156 (audit 12-03): two labelled groups, short chips that sit side by side on a phone, and only towns that
             really are nearby (no group at all when there are none, so nothing reads empty). */}
         {nearby.length > 0 && (

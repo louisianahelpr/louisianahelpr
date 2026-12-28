@@ -247,7 +247,7 @@ describe("deals days: one page per day (owner 11-21)", () => {
     for (const a of c.querySelectorAll("[data-gift-deal] a")) expect(a.getAttribute("rel")).toBe("sponsored noopener");
     expect(c.querySelector("[data-gift-price], .gg-price")).toBeNull();
     // Owner 2026-11-21 ("remove this"): no intro paragraph, "#ad" line or helper line on the deals page.
-    // @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx |       <style>{DEALS_CSS + CARD_CSS}</style> |       <style>{DEALS_CSS + CARD_CSS}</style><p data-gift-deals-ad="">#ad</p>
+    // @mutate src/pages/info/giftGuides/GiftGuideDeals.tsx | {biggerGuideText(DEALS_CSS + CARD_CSS)}</style> | {biggerGuideText(DEALS_CSS + CARD_CSS)}</style><p data-gift-deals-ad="">#ad</p>
     expect(c.querySelector("[data-gift-deals-ad], [data-gift-deals-help], .gg-deals-intro")).toBeNull();
     expect(c.textContent).not.toMatch(/big sales are here|#ad|Codes copy with a tap/);
   });

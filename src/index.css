@@ -3094,6 +3094,11 @@ button,
   background: hsl(var(--burnt-sienna) / 0.12);
   color: hsl(var(--burnt-sienna));
 }
+/* SPQ-17 (audit 2026-12-28): the rust that prices are written in is 4.22 to 1 on a dark card (4.5 is needed), and white
+   on it 3.62. About 45 places write it as text, so the dark theme answers for all of them: the money ink search prices
+   already use, and a deeper rust under white. Light is unchanged. Guard: src/test/rustReadsInDark1228.test.ts. */
+:root[data-theme="dark"] :is(.text-\[hsl\(var\(--burnt-sienna\)\)\], .segmented-count-attention) { color: hsl(var(--accent-ink)); }
+:root[data-theme="dark"] .bg-\[hsl\(var\(--burnt-sienna\)\)\].text-white { background-color: hsl(19 70% 40%); }
 
 .segmented-count-selected {
   /* olivewood is the ink opposite parchment in both themes, so this pushes the
@@ -4201,6 +4206,20 @@ html.senior-mode .text-ds-12 { font-size: 16px !important; line-height: 1.5 !imp
 html.senior-mode .text-ds-13 { font-size: 16px !important; line-height: 1.5 !important; }
 html.senior-mode .text-ds-14 { font-size: 16px !important; line-height: 1.5 !important; }
 html.senior-mode .text-ds-15 { font-size: 20px !important; line-height: 1.45 !important; }
+/* SPQ-08 (audit 2026-12-28): Tailwind's own small sizes and the chip rows never grew, so the strike warning, "Your
+   public profile is hidden right now" and the Inbox filters stayed at 13px beside words of 16. */
+html.senior-mode :is(.text-xs, .text-sm) { font-size: 16px !important; line-height: 1.5 !important; }
+html.senior-mode :is(.chip-row, .category-chip-row) > button { font-size: 16px !important; }
+/* A tag on a photo takes two lines, never "Open to t..." (SPQ-08). */
+html.senior-mode [data-photo-tags] > span { white-space: normal; overflow: visible; line-height: 1.15 !important; border-radius: 12px; }
+/* SPQ-09: a phone set to one of its largest text sizes (iOS's accessibility sizes, 1.5 times normal and up) got the same
+   step as everyone, about a fifth bigger. simpleMode.ts marks it, and each size goes one further up the five-size scale:
+   small words 11 or 13 to 20, reading text 16 to 20, titles 20 to 28. Pinch to zoom
+   (capacitor.config.ts zoomEnabled) goes further for anyone who needs it. */
+html.senior-mode[data-text-step="2"] :is(.text-ds-9, .text-ds-10):not([data-dock-label]) { font-size: 16px !important; }
+html.senior-mode[data-text-step="2"] :is(.text-ds-11, .text-ds-12, .text-ds-13, .text-ds-14, .text-ds-16, .text-ds-17, .text-ds-18, .text-xs, .text-sm, .text-base) { font-size: 20px !important; }
+html.senior-mode[data-text-step="2"] :is(.chip-row, .category-chip-row) > button { font-size: 20px !important; }
+html.senior-mode[data-text-step="2"] :is(.text-ds-20, .text-ds-22, .text-ds-24) { font-size: 28px !important; }
 /* F462 (whole-app audit 11-10): the bottom bar's tab names stay at their 11px under Bigger text. At 13px "Declutter"
    and "Messages" touched at 375 (five one-line names, never cut, F147); 11px is the size the dock's pixel check
    proves fits at 320 and 375 (e2e nav-hide-on-scroll "dock labels"). The icons and the rest of the page still grow.
@@ -5127,6 +5146,26 @@ label[for].bg-card,
   border-color: hsl(var(--border)) !important;
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow, 0 0 #0000) !important;
 }
+/* SPQ-05 (audit 2026-12-28): ONE keyboard outline for everything whose own shadow hides the focus ring. The ring is a
+   box-shadow, and T2 above (or an inline box-shadow) replaces it, so Log out, the chat's + and microphone, a Helpr's or
+   seller's card, the folded Done and Cancelled rows and the Post a job search box looked the same with focus on them.
+   Drawn inside the edge, so a scrolling row or a rounded card never cuts it. The fields and chips of the rule above keep
+   their own ring. A box that holds a field takes it when its own classes ask for a ring on focus-within.
+   Guard: src/test/oneKeyboardOutline.test.ts. */
+.liquid-glass:focus-visible,
+.bg-card:not(input, textarea, select, button[role="radio"], button[aria-pressed]):focus-visible,
+[data-feed-card]:focus-visible,
+[data-activity-card]:focus-visible,
+.chip-row > button:focus-visible,
+.category-chip-row > button:focus-visible,
+[style*="box-shadow"]:not(input, textarea, select):focus-visible,
+.liquid-glass[class*="focus-within:ring"]:focus-within,
+.bg-card[class*="focus-within:ring"]:focus-within {
+  outline: 2px solid hsl(var(--ring)) !important;
+  outline-offset: -2px !important;
+}
+/* SPQ-04: a page's heading takes focus when the page changes, so a screen reader reads it. Nothing to press: no ring. */
+[data-focus-landed]:focus { outline: none !important; box-shadow: none !important; }
 .page-panel { box-shadow: none !important; background-color: transparent !important; }
 /* Signed-out Jobs and Declutter (owner 12-21): the tab row sits in the panel's top corners, and the panel's unseen
    rounded corner cut into the filter count. The panel has no color or edge of its own, so squaring it changes nothing else. */
@@ -5786,4 +5825,28 @@ html.has-online-pill [data-app-page-scroll] {
   [data-mine-face-col] { position: relative; min-height: 2.75rem; }
   [data-mine-face-col] [data-mine-face-thumb] { position: absolute; left: 0; top: 0; }
   [data-mine-face-col] [data-mine-face-open] { padding-left: 3.5rem; }
+}
+
+/* SPQ-22 (audit 2026-12-28): a computer screen zoomed to 400% is about 256px tall. A pop-up's pinned buttons left 40px for
+   its fields, and the round Sell button sat on the account picture. There the buttons scroll with the form and the round
+   button steps aside (the bottom bar's + stays). Below every phone, held sideways or not. */
+@media (max-height: 319px) {
+  :is([role="dialog"], [role="alertdialog"]) .sticky { position: static !important; }
+  [data-testid="section-create-fab"] { display: none !important; }
+}
+
+/* SPQ-10 (audit 2026-12-28): Windows high contrast throws away every fill and shadow, which is all that told a chosen tab
+   from the others, and a green button from plain text. What is chosen takes the system's own highlight colors, a filled
+   button gets an edge, and keyboard focus a line of its own. */
+@media (forced-colors: active) {
+  .btn-grad-primary, .bg-primary:is(button, a) { outline: 1px solid ButtonText; outline-offset: -1px; }
+  :is(button, a, [role]):is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current="page"]) {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    border-color: Highlight !important;
+    outline: 1px solid Highlight;
+  }
+  :is(button, a, [role]):is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current="page"]),
+  :is(button, a, [role]):is([aria-selected="true"], [aria-pressed="true"], [aria-checked="true"], [aria-current="page"]) * { color: HighlightText !important; }
+  :focus-visible { outline: 3px solid CanvasText !important; outline-offset: 1px !important; }
 }

@@ -19,7 +19,6 @@ import {
   STALLED_APPROVE_DISABLED_REASON,
 } from "../../../../../supabase/functions/_shared/stalledCompletion";
 import { PosterConfirmationPrimary } from "./PosterConfirmationPrimary";
-import { SellForMeListingsWaiting } from "@/components/declutter/SellForMeListingsWaiting";
 import { isSellForMeJob } from "@/lib/declutter/sellForMe";
 import { posterStalledNotice, recentArrivalNearMiss, type PosterStepCtx } from "./posterStepContract";
 import { workIsBackWithHelper } from "@/components/job-card/activityFilters";
@@ -31,6 +30,8 @@ import { RefundAskChip } from "@/components/refund/RefundAskChip";
 import { useRefundWaiting } from "@/components/refund/useRefundWaiting";
 import { AUTO_APPROVE_LABEL } from "@/lib/autoApproveLabel";
 
+// Only a Sell it for me job draws it, and it brings Declutter's selling code (SPQ-03).
+const SellForMeListingsWaiting = lazy(() => import("@/components/declutter/SellForMeListingsWaiting").then((m) => ({ default: m.SellForMeListingsWaiting })));
 const RefundRequestDialog = lazy(() => import("@/components/refund/RefundRequestDialog").then((m) => ({ default: m.RefundRequestDialog })));
 
 /**
@@ -240,7 +241,7 @@ export function InProgressStep(ctx: PosterStepCtx) {
             onConfirmWorking={onConfirmWorking}
           />
           {/* FTUD-106: a Sell it for me job points at its listings before Approve and release. */}
-          {isSellForMeJob(job.category) && <SellForMeListingsWaiting job={job} />}
+          {isSellForMeJob(job.category) && <Suspense fallback={null}><SellForMeListingsWaiting job={job} /></Suspense>}
           {/* The "Is the Helpr working?" prompt was REMOVED here (owner,
               2026-09-11: "not needed. these are also on the tracker"). It
               labelled the "Confirm they're working" button that sits directly

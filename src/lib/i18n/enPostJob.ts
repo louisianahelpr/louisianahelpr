@@ -338,7 +338,7 @@ export const enPostJob = {
   // JOB-070 / FTU-0285: the Repeats picker sits in More options, below the date at the top of the step.
   "postJob.rep.pickStart": "Pick the start date at the top of this step, and we'll list every visit.",
   "postJob.rep.starts": "Starts {date}.",
-  "postJob.photos.reorderHint": "Drag to reorder. The first photo is your cover.",
+  "postJob.photos.reorderHint": "Hold and drag to reorder. The first photo is your cover.",
   "postJob.photos.cover": "Cover",
   "postJob.f.row.whoApplies": "Who can apply",
   "postJob.f.whoLicensed": "Licensed",

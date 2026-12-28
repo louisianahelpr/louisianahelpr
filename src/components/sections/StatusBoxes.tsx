@@ -3,6 +3,7 @@ import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import type { ReactNode } from "react";
 import { ChoiceChip } from "@/components/ui/ChoiceChip";
+import { ResultsAnnouncer } from "@/components/ui/ResultsAnnouncer";
 
 export interface StatusBoxDef<K extends string> {
   key: K;
@@ -157,6 +158,10 @@ export function StatusBoxes<K extends string>({
       </div>
       {end}
       </div>
+      {/* The empty line below says it itself. All without a known length only names itself. */}
+      <ResultsAnnouncer text={active
+        ? (emptyLine && active.count === 0 ? null : wordInLang("said.filter", "{name}: {n}", { name: active.label, n: active.count }))
+        : allCount === undefined ? allLabel : wordInLang("said.filter", "{name}: {n}", { name: allLabel, n: allCount })} />
       {emptyLine && active && active.count === 0 && (
         <p className="text-ds-13 text-muted-foreground px-1" aria-live="polite">
           {nothingIn[0]}<b className="text-foreground">{active.label}</b>{nothingIn[1]}

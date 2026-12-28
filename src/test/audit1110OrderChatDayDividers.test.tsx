@@ -49,7 +49,7 @@ describe("F424: the order chat has the job chat's Today / Yesterday dividers", (
       </QueryClientProvider>,
     );
     expect(await screen.findByText("See you then.")).toBeTruthy();
-    const dividers = screen.getAllByRole("separator").filter((el) => el.hasAttribute("data-order-talk-day"));
+    const dividers = screen.getAllByRole("listitem").filter((el) => el.hasAttribute("data-order-talk-day"));
     expect(dividers.map((d) => d.textContent?.trim())).toEqual(["Yesterday", "Today"]);
     const clock = new Date(MSGS[2].created_at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
     expect(screen.getAllByText(`You · ${clock}`).length).toBe(1);

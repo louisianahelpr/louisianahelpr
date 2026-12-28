@@ -8,8 +8,8 @@ import { buildImageUrl, type BuildImageUrlOptions } from "@/lib/imageUrl";
  * AVIF/WebP re-encoding, browser-aware format negotiation, right-sizing, and
  * long-lived edge caching in front of Supabase egress. On native
  * (Capacitor iOS/Android) there is no Vercel server in front of the wrapped
- * `dist/`, so the source URL is passed through unchanged — calls keep
- * working inside the WKWebView.
+ * `dist/`, so the photo is Supabase's own small copy. If the copy fails to
+ * load, the original is drawn.
  *
  * Defaults that matter:
  *   - `loading="lazy"` and `decoding="async"` — the usual "scroll into view"
@@ -89,9 +89,11 @@ const OptimizedImage = React.forwardRef<HTMLImageElement, OptimizedImageProps>(
       [width, height, quality],
     );
 
+    // The small copy failed for this photo: draw the original instead of a broken box.
+    const [copyFailedFor, setCopyFailedFor] = React.useState<string | null>(null);
     const finalSrc = React.useMemo(
-      () => buildImageUrl(src, transformOptions),
-      [src, transformOptions],
+      () => (src && copyFailedFor === src ? src : buildImageUrl(src, transformOptions)),
+      [src, copyFailedFor, transformOptions],
     );
 
     const resolvedLoading = priority ? "eager" : loading ?? "lazy";
@@ -124,6 +126,10 @@ const OptimizedImage = React.forwardRef<HTMLImageElement, OptimizedImageProps>(
     };
 
     const handleError: React.ReactEventHandler<HTMLImageElement> = (e) => {
+      if (src && finalSrc !== src) {
+        setCopyFailedFor(src);
+        return;
+      }
       // Reveal a broken/failed image rather than leaving it stuck at opacity 0.
       if (fadeIn) setLoaded(true);
       onError?.(e);

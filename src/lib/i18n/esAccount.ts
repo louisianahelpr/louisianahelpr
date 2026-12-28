@@ -601,6 +601,8 @@ export const esAccount: Record<keyof typeof enAccount, string> = {
   "sch.blocked": "Ocupado",
   "sch.blockedJob": "Ocupado: trabajo en curso",
   "sch.bookedDay": "Reservado: tiene un trabajo este día",
+  "sch.dayOneJob": "1 trabajo",
+  "sch.dayNJobs": "{n} trabajos",
   // JOB-251: one day marked off on Schedule.
   "sch.dayOff": "Marcado como no disponible",
   "sch.dayOffSet": "No estoy disponible este día",

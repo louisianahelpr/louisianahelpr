@@ -26,6 +26,7 @@ import { clusterCannotSplit, clusterElement, pinElement, PIN_HEIGHT } from "@/co
 import { fitToPins, laRegion } from "@/components/browseMap/MapLayers";
 import { colorSchemeFor, getMapKit, regionFromBounds, type MKAnnotation, type MKMap } from "@/components/browseMap/mapkitRuntime";
 import { useMapFollowsTheme } from "@/components/browseMap/useMapLayersSync";
+import { usePinFocusability } from "@/components/browseMap/usePinFocusability";
 import { IconActionButton } from "@/components/dashboard/IconActionButton";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enDeclBrowse";
@@ -181,6 +182,9 @@ export default function DeclutterMap({
     }
     // placedKey stands for `placed` (a new array every render).
   }, [placedKey, mapReady]);
+
+  // SPQ-06: a pin under a bubble leaves the Tab order and the screen reader, as on the Jobs map (308 hidden stops live).
+  usePinFocusability(mapRef, mapReady, placedKey);
 
   useEffect(() => {
     if (selectedId && !placed.some((p) => p.item.id === selectedId)) setSelectedId(null);

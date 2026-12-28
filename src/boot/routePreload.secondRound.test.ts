@@ -86,9 +86,40 @@ describe("a signed-in page's own chunks start beside the app, not a round later"
     expect(accountPageChunksFor("/admin", "")).toHaveLength(2);
   });
 
+  // SPQ-13 (2026-12-28): Settings' fixed list drew 1.5 s after its page, its code asked for only once the page had run.
+  // @mutate src/boot/profileRoute.ts |   if (tab === "settings") return [() => import("@/components/profile/SettingsTab")]; |
+  it("Settings, Security, Edit profile, Color and text, and Schedule start with Profile, by the names ProfileTabPanels loads", async () => {
+    const { profileTabChunksFor } = await import("./profileRoute");
+    const { readFileSync } = await import("node:fs");
+    const panels = readFileSync("src/pages/profile/ProfileTabPanels.tsx", "utf8");
+    const boot = readFileSync("src/boot/profileRoute.ts", "utf8");
+    for (const [tab, file] of [["settings", "SettingsTab"], ["security", "SecurityTab"], ["profile", "ProfileEditForm"], ["accessibility", "AccessibilityTab"], ["schedule", "ScheduleTab"]]) {
+      expect(profileTabChunksFor(`?tab=${tab}`), tab).toHaveLength(1);
+      const spec = `import("@/components/profile/${file}")`;
+      expect(boot).toContain(`if (tab === "${tab}") return [() => ${spec}];`);
+      expect(panels).toContain(spec);
+    }
+  });
+
+  // SPQ-14 (2026-12-28): Home's bottom tabs drew about 3 s after its header on a slow phone.
+  // @mutate src/boot/profileRoute.ts | matchMedia("(min-width: 900px)").matches ? [] : [() => import("@/components/MobileNav")] | matchMedia("(min-width: 900px)").matches ? [] : []
+  // @mutate src/boot/routePreload.ts |     signedIn: [homeDashboard, protectedRoute, profileRoute], |     signedIn: [homeDashboard, protectedRoute],
+  it("Home's bottom tabs start beside Home on a phone, and not where the side rail is", async () => {
+    const { accountPageChunksFor } = await import("./profileRoute");
+    const { ENTRY_ROUTE_CHUNKS } = await import("./routePreload");
+    const wide = (on: boolean) => vi.stubGlobal("matchMedia", (q: string) => ({ matches: on && q.includes("900px") }));
+    wide(false);
+    expect(accountPageChunksFor("/home", "")).toHaveLength(1);
+    wide(true);
+    expect(accountPageChunksFor("/home", "")).toHaveLength(0);
+    vi.unstubAllGlobals();
+    expect(ENTRY_ROUTE_CHUNKS["/home"].signedIn).toHaveLength(3);
+    expect(ENTRY_ROUTE_CHUNKS["/home"].signedIn[2]).toBe(ENTRY_ROUTE_CHUNKS["/profile"].signedIn[0]);
+  });
+
   it("other tabs start nothing extra", async () => {
     const { profileTabChunksFor } = await import("./profileRoute");
-    expect(profileTabChunksFor("?tab=security")).toHaveLength(0);
+    expect(profileTabChunksFor("?tab=legal")).toHaveLength(0);
     expect(profileTabChunksFor("")).toHaveLength(0);
   });
 });

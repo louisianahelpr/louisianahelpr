@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
+import { biggerGuideText } from "./biggerGuideText";
 import { Link } from "react-router-dom";
 import { BUNDLED_CODES_FILE, giftGuides as G, type DiscountCodesFile } from "@/content/giftGuides";
 import { DEALS_COVER, DEALS_SLUG, DEALS_TINT, codesDay, dealCode, dealName, dealEnds, dealsFeatured, dealsIn, dealsTitle, eventOrder, eventPhase, isSteal, liveDeals, louisianaDay, stealSections, type Deal, type DealEvent } from "@/content/giftGuideDeals.mjs";
@@ -253,7 +254,7 @@ export function GiftGuideDeals({ day, now }: { day: DealEvent; now?: Date }) {
   const stores = list.filter((d) => !isSteal(d));
   return (
     <div data-gift-deals-page="" data-gift-deal-day-page={day.id} data-gift-deal-phase={eventPhase(day, today)}>
-      <style>{DEALS_CSS + CARD_CSS}</style>
+      <style>{DEALS_CSS + CARD_CSS}{biggerGuideText(DEALS_CSS + CARD_CSS)}</style>
       {/* Owner 2026-11-21 ("remove this"): no intro, "#ad" or helper line here, and no day line under the banner
           ("Fri, Nov 27. Plenty of these sales are on already"); each card says when it starts and ends. The footer's
           affiliate disclosure stays. */}
@@ -305,7 +306,7 @@ export function DealsFeature({ now }: { now?: Date }) {
   if (!dealsFeatured(today)) return null;
   return (
     <>
-      <style>{DEALS_CSS}</style>
+      <style>{DEALS_CSS}{biggerGuideText(DEALS_CSS)}</style>
       <Link to={`/gift-guides/${eventOrder(today)[0].id}`} className="gg-deals-feature" data-gift-deals-feature="">
         <img src={DEALS_COVER} alt="" width={88} height={88} decoding="async" />
         <span>

@@ -20,6 +20,8 @@ export const esMessages: Record<keyof typeof enMessages, string> = {
   "msg.ot.yourOrder": "Su pedido",
   "msg.ot.ended": "Chat cerrado",
   "msg.ot.unread": "Mensaje sin leer",
+  "msg.row.unreadOne": "1 mensaje sin leer",
+  "msg.row.unreadN": "{n} mensajes sin leer",
   "msg.ot.stage.paid": "Falta recoger",
   "msg.ot.stage.handed_over": "Recogido",
   "msg.ot.stage.refunded": "Reembolsado",

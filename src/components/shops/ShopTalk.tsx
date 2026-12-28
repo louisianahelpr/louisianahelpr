@@ -375,7 +375,7 @@ function ShopTalkSheet({ talkId, onClose, initialDraft = "", quote = false, abou
                 // SHO-393: day dividers, the job and Declutter chats' bubble look, and who · when (plus Report on the
                 // other side's message) on a small line under the bubble, never inside it.
                 (i === 0 || dayKey(t.messages[i - 1].created_at) !== dayKey(m.created_at)) && (
-                  <li key={`day-${m.id}`} role="separator" aria-label={tr("msg.shop.date", { day: dateDividerLabel(new Date(m.created_at)) })} data-shop-talk-day=""
+                  <li key={`day-${m.id}`} aria-label={tr("msg.shop.date", { day: dateDividerLabel(new Date(m.created_at)) })} data-shop-talk-day=""
                     className="pt-2 text-center text-ds-10 font-semibold uppercase tracking-wider text-muted-foreground">
                     {dateDividerLabel(new Date(m.created_at))}
                   </li>

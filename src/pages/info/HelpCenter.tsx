@@ -8,6 +8,7 @@ import { FieldClearButton } from "@/components/ui/FieldClearButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SearchIconButton } from "@/components/ui/SearchIconButton";
+import { ResultsAnnouncer, saidResults } from "@/components/ui/ResultsAnnouncer";
 import FaqRow from "@/components/marketing/FaqRow";
 import { questionAnchor, targetedQuestionIndex } from "@/lib/helpSuggestions";
 // The card that closes every legal policy tab. Shared, not copied, so the
@@ -418,6 +419,7 @@ const HelpCenter = () => {
   const searching = query.trim().length > 0;
   const sections = filterFaqSections(allSections, query);
   const problems = filterProblems(es?.COMMON_PROBLEMS_ES ?? COMMON_PROBLEMS, query);
+  const found = problems.length + sections.reduce((n, s) => n + s.items.length, 0);
   // V-640: a visitor who is not signed in. A browser that has held a session waits for auth to answer, so a member's
   // Getting started never flashes open on a cold load.
   const { user, isReady } = useAuthReady();
@@ -497,7 +499,9 @@ const HelpCenter = () => {
           <div className="space-y-3 sm:space-y-4">
             {(searching ? sections : sections.slice(1)).map((s) => renderTopic(s))}
             {searching && problems.length > 0 && <CommonProblems problems={problems} setupFeeLabel={setupFeeLabel} es={es} />}
-            {searching && sections.length === 0 && problems.length === 0 && (
+            {/* Answers and problem cards together; no match says itself, below. */}
+            <ResultsAnnouncer text={searching && found > 0 ? saidResults(query.trim(), found) : null} />
+            {searching && found === 0 && (
               <p role="status" data-help-no-match="" className="rounded-[20px] border border-border bg-card px-5 py-4 text-ds-15 font-sans text-muted-foreground">
                 {/* Design audit areas 11-18 #21: curly quotes. */}
                 {es ? wl("fd.help.noMatch", `No answers match “${query.trim()}”. Try other words, or contact support below.`, { q: query.trim() }) : <>No answers match &ldquo;{query.trim()}&rdquo;. Try other words, or contact support below.</>}

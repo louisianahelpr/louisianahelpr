@@ -45,7 +45,7 @@
  * @mutate src/components/messages/ConversationRow.tsx | const UNREAD_MARK = {\n  background: "hsl(var(--bark))", | const UNREAD_MARK = {\n  background: "hsl(var(--info-tint))",
  * @mutate src/components/messages/ConversationRow.tsx | const NAME_WEIGHT_UNREAD = 700; | const NAME_WEIGHT_UNREAD = 600;
  * @mutate src/components/messages/ConversationRow.tsx | className="absolute -top-0.5 -left-0.5 w-2.5 h-2.5 rounded-full" | className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full"
- * @mutate src/components/messages/ConversationRow.tsx | role="status"\n            data-testid="unread-mark" | data-testid="unread-mark"
+ * @mutate src/components/messages/ConversationRow.tsx | aria-hidden\n            data-testid="unread-mark" | data-testid="unread-mark"
  */
 import { describe, expect, it, afterEach, vi } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
@@ -156,8 +156,8 @@ function convo(over: Partial<Conversation> & { jobId: string }): Conversation {
 interface RowSignals {
   markDecl: string | null;
   markClass: string;
-  markRole: string | null;
-  markLabel: string | null;
+  markHidden: boolean;
+  buttonSays: string;
   markLeadsName: boolean;
   markInsideAvatarBox: boolean;
   chipDecl: string | null;
@@ -180,8 +180,8 @@ function readRow(c: Conversation): RowSignals {
   return {
     markDecl: mark?.style.background || null,
     markClass: mark?.className ?? "",
-    markRole: mark?.getAttribute("role") ?? null,
-    markLabel: mark?.getAttribute("aria-label") ?? null,
+    markHidden: mark?.getAttribute("aria-hidden") === "true",
+    buttonSays: name.closest("button")?.textContent ?? "",
     // DOCUMENT_POSITION_FOLLOWING (4) — the name comes after the mark.
     markLeadsName: !!mark && (mark.compareDocumentPosition(name) & 4) !== 0,
     markInsideAvatarBox: !!mark && !!avatarBox && avatarBox.contains(mark),
@@ -253,9 +253,10 @@ function auditInbox(statuses: string[], dark: boolean, unreadCount = 3): string[
       bad.push(`${status}: the mark is not inset from the leading edge (${unread.markClass})`);
 
     // 5. The screen-reader contract.
-    if (unread.markRole !== "status") bad.push(`${status}: the mark lost role="status"`);
-    if (unread.markLabel !== `${unreadCount} unread message${unreadCount === 1 ? "" : "s"}`)
-      bad.push(`${status}: the mark's aria-label is "${unread.markLabel}"`);
+    // SPQ-18 (2026-12-28): the words are in the row's own button, so its name says it; the mark is for the eye.
+    if (!unread.markHidden) bad.push(`${status}: the mark is read out on its own`);
+    if (!unread.buttonSays.startsWith(`${unreadCount} unread message${unreadCount === 1 ? "" : "s"}. `))
+      bad.push(`${status}: the row's button starts "${unread.buttonSays.slice(0, 40)}"`);
   }
 
   if (unreadRowsSeen === 0)

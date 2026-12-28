@@ -111,7 +111,6 @@ describe("FTU-0307: the reorder line", () => {
         onImageSelect={() => {}}
         onRemoveImage={() => {}}
         onReorderImages={() => {}}
-        reducedMotion
       />,
     );
 
@@ -123,7 +122,7 @@ describe("FTU-0307: the reorder line", () => {
 
   it("two photos: the line shows", () => {
     const { container } = grid(2);
-    expect(container.querySelector("[data-photo-reorder-hint]")?.textContent).toBe("Drag to reorder. The first photo is your cover.");
+    expect(container.querySelector("[data-photo-reorder-hint]")?.textContent).toBe("Hold and drag to reorder. The first photo is your cover.");
   });
 });
 

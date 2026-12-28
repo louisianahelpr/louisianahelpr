@@ -161,7 +161,7 @@ function HandoverTalkSheet({ talkId, onClose }: { talkId: string; onClose: () =>
                 const mine = m.sender_id === user?.id;
                 return [
                   (i === 0 || dayKey(messages[i - 1].created_at) !== dayKey(m.created_at)) && (
-                    <li key={`day-${m.id}`} role="separator" aria-label={tr("cp.ot.date", { day: dateDividerLabel(new Date(m.created_at)) })} data-handover-talk-day=""
+                    <li key={`day-${m.id}`} aria-label={tr("cp.ot.date", { day: dateDividerLabel(new Date(m.created_at)) })} data-handover-talk-day=""
                       className="pt-2 text-center text-ds-10 font-semibold uppercase tracking-wider text-muted-foreground">
                       {dateDividerLabel(new Date(m.created_at))}
                     </li>

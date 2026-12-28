@@ -77,4 +77,8 @@ export const esSearch: Record<keyof typeof enSearch, string> = {
   "srch.ss.view": "Ver",
   "srch.ss.saveFailed": "No pudimos guardar su búsqueda. Inténtelo otra vez.",
   "srch.ss.saved": "Búsqueda guardada",
+  "said.filter": "{name}: {n}",
+  "said.oneFor": "1 resultado para “{q}”",
+  "said.nFor": "{n} resultados para “{q}”",
+  "said.nShown": "Se muestran {n}",
 } as const;

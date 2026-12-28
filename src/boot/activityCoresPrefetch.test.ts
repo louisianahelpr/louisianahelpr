@@ -15,7 +15,7 @@
 // @mutate src/boot/activityCoresPrefetch.ts |     answers = { posted: onFirstUse(() => read(["posted"])), applied: read(["applied"]) }; |     answers = { posted: onFirstUse(() => read()), applied: read() };
 // @mutate src/boot/activityCoresPrefetch.ts |     const postedLean = read(["posted_lean"]); |     const postedLean = read(["posted"]);
 // @mutate src/boot/activityCoresPrefetch.ts |   return path === "/posts" \|\| (path === "/jobs" && new URLSearchParams(search).get("tab") === "posted"); |   return path === "/posts";
-// @mutate src/entry.ts | \|jobs\|posts\|profile)? | \|jobs\|profile)?
+// @mutate src/entry.ts | {36})?\|posts\|profile)? | {36})?\|profile)?
 // @mutate src/boot/activityCoresPrefetch.ts |   if (path === "/home") return true; |
 // @mutate src/boot/activityCoresPrefetch.ts |   if (path === "/posts") return true; |
 // @mutate src/boot/activityCoresPrefetch.ts |   if (isHomePath(pathname) && !onFastLink()) return; |

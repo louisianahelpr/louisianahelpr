@@ -149,9 +149,10 @@ describe("buildImageUrl", () => {
     restoreHost();
   });
 
-  it("returns the original URL unchanged on native platforms", () => {
+  // SPQ-25 (2026-12-28): a sized Storage photo is Supabase's own copy there; src/test/smallPhotoCopies.test.tsx.
+  it("never asks a native app for the Vercel edge", () => {
     isNativePlatformMock.mockReturnValue(true);
-    expect(buildImageUrl(PUBLIC, { width: 88 })).toBe(PUBLIC);
+    expect(buildImageUrl(PUBLIC, { width: 88 })).not.toContain("/_vercel/image");
     expect(buildImageUrl("https://example.com/x.png", { width: 88 })).toBe(
       "https://example.com/x.png",
     );

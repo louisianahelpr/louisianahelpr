@@ -21,7 +21,9 @@ const rpc = vi.fn();
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: (...a: unknown[]) => rpc(...a) } }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 
-import { ACTIVITY_CORES_SHARE_MS, fetchActivityCores, forgetActivityCoresRead } from "./activityCores";
+// @mutate src/lib/activityCores.ts |   if (part === "applied" && !boot) return appliedAlone(userId); |
+// @mutate src/lib/activityCores.ts |         both = !sent; |
+import { ACTIVITY_CORES_SHARE_MS, fetchActivityCores, fetchLeanPostedCores, forgetActivityCoresRead } from "./activityCores";
 
 const PAYLOAD = {
   posted_jobs: [], poster_applications: [], offer_targets: [], my_applications: [],
@@ -79,6 +81,37 @@ describe("one cores answer serves both cores (B46, Q1158)", () => {
     const [p, a] = await Promise.all([fetchActivityCores(A, "posted"), fetchActivityCores(A, "applied")]);
     expect(p).toBe(a);
     expect(rpc).toHaveBeenCalledTimes(1);
+  });
+
+  /** What each request asked for: undefined is the whole read, every job ever posted. */
+  const asked = () => rpc.mock.calls.map((c) => (c[1] as { p_parts?: string[] }).p_parts);
+
+  // SPQ-15 (2026-12-28): the REQUESTS Home sends, not only which function it calls. 816 posted jobs came down beside the
+  // lean read on every page load, because the applied core sent the whole read.
+  it("Home's two reads never ask for every job ever posted", async () => {
+    rpc.mockImplementation(async (_: string, a: { p_parts?: string[] }) => ({ data: { ...PAYLOAD, posted_lean: a.p_parts?.[0] === "posted_lean" }, error: null }));
+    await Promise.all([fetchLeanPostedCores(A), fetchActivityCores(A, "applied")]);
+    expect(asked()).toEqual([["posted_lean"], ["applied"]]);
+  });
+
+  it("Activity, where both cores ask together, still sends one request, whichever asks first", async () => {
+    const [a, p] = await Promise.all([fetchActivityCores(A, "applied"), fetchActivityCores(A, "posted")]);
+    expect(a).toEqual(PAYLOAD);
+    expect(p).toBe(a);
+    expect(asked()).toEqual([undefined]);
+  });
+
+  it("the posted core asking a moment after the applied one reads its own part only", async () => {
+    await fetchActivityCores(A, "applied");
+    expect(await fetchActivityCores(A, "posted")).toEqual(PAYLOAD);
+    expect(asked()).toEqual([["applied"], ["posted"]]);
+  });
+
+  it("an applied read that fails is handed to no one", async () => {
+    rpc.mockImplementationOnce(async () => ({ data: null, error: { code: "PGRST202", message: "x" } }));
+    expect(await fetchActivityCores(A, "applied")).toBeNull();
+    expect(await fetchActivityCores(A, "posted")).toEqual(PAYLOAD);
+    expect(asked()).toEqual([["applied"], undefined]);
   });
 
   it("the two fetchers name their own part", () => {

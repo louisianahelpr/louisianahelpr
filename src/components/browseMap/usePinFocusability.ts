@@ -8,7 +8,8 @@ import type { MapJob } from "./config";
  * spot the code used to sit, so the effects run in the same order as before.
  */
 
-export function usePinFocusability(mapRef: RefObject<MKMap | null>, mapReady: boolean, visibleJobs: MapJob[]) {
+/** `pins`: what the map lists (the jobs, or Declutter's items); a new list runs it again. */
+export function usePinFocusability(mapRef: RefObject<MKMap | null>, mapReady: boolean, pins: unknown) {
   /**
    * Keep only the pins a user can actually reach in the tab order.
    *
@@ -66,7 +67,7 @@ export function usePinFocusability(mapRef: RefObject<MKMap | null>, mapReady: bo
       obs.disconnect();
       map.removeEventListener("region-change-end", schedule);
     };
-  }, [visibleJobs, mapReady, syncPinFocusability]);
+  }, [pins, mapReady, syncPinFocusability]);
 }
 
 export function useHoveredPinHighlight(

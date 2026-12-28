@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { biggerGuideText } from "./biggerGuideText";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { guidePicksVersion, loadGuidePicks, subscribeGuidePicks } from "@/content/giftGuideCatalog";
@@ -103,7 +104,7 @@ export function AnyStoreAdd({ person, disabled = false, extra, actions = planAct
   };
   return (
     <div className="gg-anystore" data-anystore={person.id}>
-      <style>{ANY_STORE_CSS}</style>
+      <style>{ANY_STORE_CSS}{biggerGuideText(ANY_STORE_CSS)}</style>
       <form className="gg-anystore-row" onSubmit={submit}>
         <Input aria-label={WISH.anyLabel(person.name)} placeholder={WISH.anyPlaceholder} value={text} maxLength={2000} disabled={disabled || full}
           onChange={(e) => { setText(e.target.value); setLink(null); setMatches(null); }} data-anystore-input={person.id} />

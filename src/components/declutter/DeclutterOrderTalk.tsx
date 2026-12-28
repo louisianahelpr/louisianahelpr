@@ -221,7 +221,7 @@ function OrderTalkSheet({ orderId, onClose, me }: { orderId: string; onClose: ()
               {t.messages.length === 0 && <li className="text-ds-13 text-muted-foreground">{tr("cp.ot.none")}</li>}
               {t.messages.map((m, i) => [
                 (i === 0 || dayKey(t.messages[i - 1].created_at) !== dayKey(m.created_at)) && (
-                  <li key={`day-${m.id}`} role="separator" aria-label={tr("cp.ot.date", { day: dateDividerLabel(new Date(m.created_at)) })} data-order-talk-day=""
+                  <li key={`day-${m.id}`} aria-label={tr("cp.ot.date", { day: dateDividerLabel(new Date(m.created_at)) })} data-order-talk-day=""
                     className="pt-2 text-center text-ds-10 font-semibold uppercase tracking-wider text-muted-foreground">
                     {dateDividerLabel(new Date(m.created_at))}
                   </li>

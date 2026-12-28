@@ -101,6 +101,9 @@ export const SOURCE_EXEMPT: Record<string, string> = {
     "build-commit meta tag to time a rollback and its restore. A local build cannot show which deployment prod serves.",
   "scripts/check-live-update-current.mjs":
     "asks whether the live update iPhones download from the website still works with the live database (IOS-01): two or three small files, hourly, no page load",
+  "scripts/probes/link-tokens-stay-home.probe.mjs":
+    "SEQ-01: run by hand, never by a workflow. It answers requests for the production origin from dist/ (the ad and " +
+    "analytics scripts only behave as they do for members on the real host); with --live it opens each kind of emailed link once.",
   "scripts/ota/build-ota.mjs":
     "OTA_ORIGIN is written into the signed iOS live-update manifest as the base of each file URL (docs/OTA_UPDATES.md); " +
     "the script only reads dist/ and public/ on disk and never requests the site.",

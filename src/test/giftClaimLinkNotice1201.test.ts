@@ -4,7 +4,7 @@
  * walk2 12-1 keeps the front-door wording that also names the way in for someone new), and the Create account tab
  * beside it keeps the claim link through signupUrlFor's ?redirect=.
  *
- * @mutate src/pages/auth/loginNotice.ts |     if (params.get("tab") === "gift_card" && params.get("claim")) return GIFT_CLAIM_NOTICE; |
+ * @mutate src/pages/auth/loginNotice.ts |     if (params.get("tab") === "gift_card" && (heldLinkSecret("gift") \|\| params.get("claim"))) return GIFT_CLAIM_NOTICE; |
  */
 import { afterEach, describe, expect, it } from "vitest";
 import { GIFT_CLAIM_NOTICE, loginNotice, loginNoticeInLang } from "@/pages/auth/loginNotice";

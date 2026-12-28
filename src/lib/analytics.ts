@@ -12,7 +12,7 @@ import { automationReason } from "@/lib/automatedBrowser";
 import { backgroundImport } from "@/lib/chunkReload";
 import { postRows } from "@/lib/restInsert";
 import { sessionKnown, whenSessionKnown } from "@/lib/sessionKnown";
-import { redactInviteToken } from "@/lib/redactInviteToken";
+import { bareAddress, redactInviteToken } from "@/lib/redactInviteToken";
 
 type AnalyticsEventRow = {
   event: string;
@@ -233,7 +233,7 @@ export function track(event: EventName, props: Record<string, unknown> = {}) {
     user_id: resolveUserId(),
     properties: automation ? { ...base, automated: true, automation } : base,
     url: redactInviteToken(window.location.pathname),
-    referrer: redactInviteToken(document.referrer) || null,
+    referrer: bareAddress(document.referrer) || null,
     platform: (window as { Capacitor?: { getPlatform?: () => string } }).Capacitor?.getPlatform?.() ?? "web",
   };
   // Before the app's Keychain restore lands the session is unreadable, not

@@ -15,6 +15,7 @@
  * @mutate src/components/MetaPixelRoutes.tsx | metaPixelRoute(pathname, search); | metaPixelRoute(pathname);
  * @mutate src/lib/metaPixel.ts |   if (onSecretPage(win)) {\n    state = "idle"; |   if (false) {\n    state = "idle";
  * @mutate src/lib/metaPixel.ts |   if (onSecretPage(win)) {\n    state = "waiting"; |   if (false) {\n    state = "waiting";
+ * @mutate src/lib/metaPixel.ts |   return keys.some((k) => !AD_PARAM.test(k)) \|\| /[=?&]/.test(win.location.hash); |   return false;
  * @mutate src/lib/metaPixel.ts |     carriesSecretToken(win.document.referrer ?? "") \|\| |     false \|\|
  * @mutate src/lib/metaPixel.ts |     installBaseCode(win, () => initAndCount(win)); |     installBaseCode(win, () => {}); initAndCount(win);
  */
@@ -310,5 +311,58 @@ describe("Meta Pixel: never on a page whose address holds a reveal or invite tok
     }
     expect(carriesSecretToken("/gift-guides/secret-santa")).toBe(false);
     expect(carriesSecretToken("/gift-guides/her")).toBe(false);
+  });
+});
+
+/**
+ * SEQ-01 (12-27): fbevents.js sends the whole address and cannot be told not to, so on an address with a parameter of
+ * ours it is never asked: the page is counted by one image request that names the path and nothing else.
+ */
+describe("Meta Pixel: never our own query", () => {
+  // eslint-disable-next-line no-restricted-syntax -- a test of what the website sends; it never leaves this process
+  const HERE = window.location.origin;
+  const sent: string[] = [];
+  class FakeImage { set src(v: string) { sent.push(v); } }
+  beforeEach(() => { sent.length = 0; vi.stubGlobal("Image", FakeImage); });
+  afterEach(() => { vi.unstubAllGlobals(); window.history.replaceState(null, "", "/"); });
+  const go = (address: string) => {
+    window.history.replaceState(null, "", address);
+    metaPixelRoute(window.location.pathname, window.location.search);
+  };
+
+  it("counts the path once, without loading fbevents.js, and starts it on the next clean page", () => {
+    go("/login?redirect=%2Fprofile%3Ftab%3Dsecurity");
+    runIdle();
+    expect(fbScripts()).toHaveLength(0);
+    expect(sent).toHaveLength(1);
+    const q = new URL(sent[0]).searchParams;
+    expect([q.get("id"), q.get("ev"), q.get("dl")]).toEqual([META_PIXEL_ID, "PageView", `${HERE}/login`]);
+    expect(sent[0]).not.toMatch(/redirect|security/);
+    go("/gift-guides");
+    runIdle();
+    loadFb();
+    expect(pageViews()).toBe(1);
+    // Started: a later address with a query still goes without it.
+    go("/profile?tab=earnings");
+    expect(pageViews()).toBe(1);
+    expect(sent).toHaveLength(2);
+    expect(new URL(sent[1]).searchParams.get("dl")).toBe(`${HERE}/profile`);
+  });
+
+  it("a query that appears while fbevents.js loads is not sent either", () => {
+    go("/gift-guides");
+    runIdle();
+    go("/search?q=lost+dog");
+    loadFb();
+    expect(w.fbq?.queue).toEqual([]);
+    expect(sent.map((s) => new URL(s).searchParams.get("dl"))).toEqual([`${HERE}/search`]);
+  });
+
+  it("Meta's click id, campaign labels and a page anchor go through fbevents.js as before", () => {
+    go("/gift-guides?fbclid=abc&utm_source=fb#deals");
+    runIdle();
+    loadFb();
+    expect(pageViews()).toBe(1);
+    expect(sent).toEqual([]);
   });
 });

@@ -184,7 +184,7 @@ export default function SwipeGifts() {
   useEffect(() => {
     if (!nextImage) return;
     const img = new Image();
-    img.referrerPolicy = "no-referrer-when-downgrade";
+    img.referrerPolicy = "strict-origin";
     img.src = nextImage;
   }, [nextImage]);
   useEffect(() => {

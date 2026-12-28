@@ -18,7 +18,7 @@ import { onModuleUnavailable } from "@/lib/loadModule";
 import { isAutomatedBrowser, isKnownCrawler, isServerRuntime } from "@/lib/automatedBrowser";
 import { announcePermissionDenied, holdDenial, isPermissionDenied, isSessionLossNoise, isSignedInNoise, isSignedOutNoise, releaseHeldDenials } from "@/lib/permissionDenied";
 import { isTwoStepRequired } from "@/lib/twoStep";
-import { redactInviteToken } from "@/lib/redactInviteToken";
+import { bareAddress, redactInviteToken } from "@/lib/redactInviteToken";
 import { isEnvironmentNoiseMessage } from "@/lib/clientNoise";
 import { isNetworkFailure } from "@/lib/networkFailure";
 
@@ -35,8 +35,6 @@ const FLUSH_DEBOUNCE_MS = 250;
 const SECRET_PATTERNS: Array<{ pattern: RegExp; replacement: string }> = [
   { pattern: /[Bb]earer\s+[A-Za-z0-9._\-+/=]+/g, replacement: "Bearer <redacted>" },
   { pattern: /eyJ[A-Za-z0-9._-]{20,}/g, replacement: "<redacted-jwt>" },
-  { pattern: /\?token=[^&\s"']+/g, replacement: "?token=<redacted>" },
-  { pattern: /\?code=[^&\s"']+/g, replacement: "?code=<redacted>" },
   { pattern: /sb_secret_[A-Za-z0-9._-]+/g, replacement: "sb_secret_<redacted>" },
 ];
 
@@ -66,20 +64,13 @@ function redact(input: string | null | undefined): string | null {
   for (const { pattern, replacement } of SECRET_PATTERNS) {
     out = out.replace(pattern, replacement);
   }
-  return out;
+  return redactInviteToken(out); // SEQ-01: every link token (?token=, ?code=, token_hash, claim, a nested redirect)
 }
 
-// Strip query string from a URL string while keeping origin + pathname.
-// Avoids leaking ?token=... / ?code=... into error_logs.url.
+// The page's address as error_logs.url keeps it: no query, no fragment, no token (SEQ-01: the one rule every
+// outside service gets too, src/lib/redactInviteToken.ts).
 function sanitizeUrl(url: string | null | undefined): string | null {
-  if (!url) return null;
-  try {
-    const u = new URL(url, typeof window !== "undefined" ? window.location.origin : "https://localhost");
-    return redactInviteToken(u.origin + u.pathname).slice(0, URL_MAX_CHARS);
-  } catch {
-    // Not a URL, just a pathname or filename — strip ?query manually.
-    return redactInviteToken(url.split("?")[0]).slice(0, URL_MAX_CHARS);
-  }
+  return url ? bareAddress(url).slice(0, URL_MAX_CHARS) : null;
 }
 
 // Conservative dev-environment detection. Errors from local dev should

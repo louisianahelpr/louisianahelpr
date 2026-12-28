@@ -40,7 +40,7 @@ function WishThumb({ item }: { item: WishItem }) {
   if (item.image && !failed) {
     return (
       <span className="gg-photo">
-        <img className="gg-thumb" loading="lazy" decoding="async" src={item.image} alt="" width={52} height={52} referrerPolicy="no-referrer-when-downgrade" onError={() => setFailed(true)} />
+        <img className="gg-thumb" loading="lazy" decoding="async" src={item.image} alt="" width={52} height={52} referrerPolicy="strict-origin" onError={() => setFailed(true)} />
       </span>
     );
   }

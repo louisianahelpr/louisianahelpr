@@ -29,12 +29,19 @@
  * are turned off with Meta's documented `fbq('set', 'autoConfig', false, id)` before init, so a visitor who goes Back to
  * a token page after the pixel started sends nothing from it.
  *
+ * Never our own query either (SEQ-01, 12-27): fbevents.js reads the address itself and cannot be handed a shorter one,
+ * and a query can hold a token, an email or where a sign-in was headed. On an address with any parameter that is not
+ * Meta's click id or a campaign label, fbevents.js is not asked: the PageView goes as one plain image request with the
+ * page's path and nothing else (`countBare`).
+ *
  * The privacy notice Meta's Business Tools Terms require is the "Meta Pixel" row on /legal?tab=privacy.
  * Guards: src/lib/metaPixel.test.tsx, src/test/metaPixelNeverInIndexHtml.test.ts.
  */
 import { Capacitor } from "@capacitor/core";
 import { automationReason, isLocalDevOrigin } from "@/lib/automatedBrowser";
-import { redactInviteToken } from "@/lib/redactInviteToken";
+import { bareAddress, carriesSecretToken } from "@/lib/redactInviteToken";
+
+export { carriesSecretToken };
 
 export const META_PIXEL_ID = "2088408795197912";
 export const FBEVENTS_SRC = "https://connect.facebook.net/en_US/fbevents.js";
@@ -63,6 +70,7 @@ type PixelWindow = Window & {
 let state: "idle" | "scheduled" | "loading" | "waiting" | "started" = "idle";
 /** The router's latest path, and the path the last PageView counted. */
 let routerPath: string | null = null;
+let routerSearch = "";
 let lastPath: string | null = null;
 
 /** The website, a person's browser, a real origin. False in the app, under automation and on localhost. */
@@ -76,16 +84,10 @@ export function metaPixelAllowed(): boolean {
   return automationReason() === null && !isLocalDevOrigin();
 }
 
-/** True when this address (path, query or hash, literal or URL-encoded) holds a reveal or invite token. */
-export function carriesSecretToken(url: string): boolean {
-  return redactInviteToken(url) !== url;
-}
-
 /**
  * Would fbevents.js send a token right now? It sends the address as dl= and document.referrer as rl=. Our
- * Referrer-Policy (strict-origin-when-cross-origin) keeps the whole previous address for a same-site page load, so a
- * full load away from a token page (the session timeout's /login, a Cmd-click on a reveal page's link) carries the
- * token in the referrer for that whole document: the pixel then never starts in it (lane review of the LT-1 fix, #1).
+ * Referrer-Policy is strict-origin since SEQ-01, so the referrer is a site name and no page. This still reads it: a
+ * page served without our headers would carry the whole previous address (lane review of the LT-1 fix, #1).
  */
 function onSecretPage(win: PixelWindow, routerUrl?: string): boolean {
   return (
@@ -93,6 +95,27 @@ function onSecretPage(win: PixelWindow, routerUrl?: string): boolean {
     carriesSecretToken(win.document.referrer ?? "") ||
     (routerUrl !== undefined && carriesSecretToken(routerUrl))
   );
+}
+
+/** The parameters fbevents.js may see: Meta's own click id, other networks' ids and campaign labels. */
+const AD_PARAM = /^(?:fbclid|gclid|gbraid|wbraid|msclkid|ttclid|utm_[a-z]+)$/i;
+
+/** Does the page's address hold anything of ours after the path? (An anchor like #deals is not a parameter.) */
+function hasOwnQuery(win: PixelWindow, routerSearch: string): boolean {
+  const keys = [...new URLSearchParams(win.location.search).keys(), ...new URLSearchParams(routerSearch).keys()];
+  return keys.some((k) => !AD_PARAM.test(k)) || /[=?&]/.test(win.location.hash);
+}
+
+/** One PageView for the path alone, as fbevents.js would send it but without the query. */
+function countBare(win: PixelWindow, path: string): void {
+  if (path === lastPath) return;
+  lastPath = path;
+  const q = new URLSearchParams({
+    id: META_PIXEL_ID, ev: "PageView", dl: bareAddress(win.location.origin + path), rl: bareAddress(win.document.referrer ?? ""), if: "false", ts: String(Date.now()),
+  });
+  const fbp = /(?:^|;\s*)_fbp=([\w.-]+)/.exec(win.document.cookie)?.[1];
+  if (fbp) q.set("fbp", fbp);
+  new Image().src = `https://www.facebook.com/tr?${q.toString()}`;
 }
 
 /** Meta's base code, as code: the fbq stub and the async fbevents.js tag, which calls `onReady` once it has loaded. */
@@ -131,14 +154,21 @@ function initAndCount(win: PixelWindow): void {
     state = "waiting";
     return;
   }
+  const path = routerPath ?? win.location.pathname;
+  if (hasOwnQuery(win, routerSearch)) {
+    state = "waiting";
+    countBare(win, path);
+    return;
+  }
   state = "started";
   try {
     const fbq = win.fbq;
     if (!fbq) return;
     fbq("set", "autoConfig", false, META_PIXEL_ID);
     fbq("init", META_PIXEL_ID);
-    fbq("track", "PageView");
-    lastPath = routerPath ?? win.location.pathname;
+    // Counted already without its query, and the query is gone now: the same page is not a second view.
+    if (path !== lastPath) fbq("track", "PageView");
+    lastPath = path;
   } catch {
     /* advertising measurement must never break the page */
   }
@@ -154,6 +184,12 @@ function start(win: PixelWindow): void {
   // The visitor may have opened a reveal or invite link while the page went idle: wait for a page without one.
   if (onSecretPage(win)) {
     state = "idle";
+    return;
+  }
+  // Our own parameters in the address: fbevents.js is not loaded for this page, only its path is counted.
+  if (hasOwnQuery(win, routerSearch)) {
+    state = "idle";
+    countBare(win, routerPath ?? win.location.pathname);
     return;
   }
   state = "loading";
@@ -185,6 +221,7 @@ export function metaPixelRoute(pathname: string, search = ""): void {
   // A reveal or invite token in the address (or the referrer): never start the pixel here and never count this page.
   if (onSecretPage(win, `${pathname}${search}`)) return;
   routerPath = pathname;
+  routerSearch = search;
   if (state === "idle") {
     state = "scheduled";
     whenLoadedAndIdle(win, () => start(win));
@@ -197,6 +234,10 @@ export function metaPixelRoute(pathname: string, search = ""): void {
   }
   // Not started yet: the PageView at start covers whichever page the visitor is on by then.
   if (state !== "started" || pathname === lastPath) return;
+  if (hasOwnQuery(win, search)) {
+    countBare(win, pathname);
+    return;
+  }
   lastPath = pathname;
   try {
     win.fbq?.("track", "PageView");
@@ -209,5 +250,6 @@ export function metaPixelRoute(pathname: string, search = ""): void {
 export function resetMetaPixelForTests(): void {
   state = "idle";
   routerPath = null;
+  routerSearch = "";
   lastPath = null;
 }

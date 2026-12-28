@@ -5,6 +5,8 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { loginNotice, loginNoticeInLang, takeOneShotFlag } from "./loginNotice";
 import { hadSessionOnThisBrowser } from "@/lib/hadSession";
 import { postAuthDestination, rememberSignupRedirect, signupUrlFor } from "@/lib/jobIntent";
+import { holdLinkSecrets } from "@/lib/linkSecrets";
+import { withHeldGift } from "@/pages/auth/useHeldLink";
 import { rememberReferralFromUrl } from "@/lib/pendingReferral";
 import { Link, useNavigate, useSearchParams, useLocation } from "react-router-dom";
 import { AuthCardMarkRow } from "@/components/auth/AuthCardHead";
@@ -88,7 +90,7 @@ const Login = () => {
   // unmounts nothing but resolves in a second handler.
   const pendingRedirect = searchParams.get("redirect");
   useEffect(() => {
-    rememberSignupRedirect(pendingRedirect);
+    rememberSignupRedirect(withHeldGift(pendingRedirect));
     // A `?ref=` on a log-in link (an Apple/Google sign-up can start here): keep it for the Referrals card.
     rememberReferralFromUrl(window.location.search);
   }, [pendingRedirect]);
@@ -297,7 +299,7 @@ const Login = () => {
     // lib/jobIntent. Shared with the MFA path below, which is why the target lives in storage rather than in this
     // closure. Owner 11-20: signed in, so no sign-up on this device is waiting on its email (clearPendingSignup).
     clearPendingSignup();
-    navigate(postAuthDestination(postLoginDest), { replace: true });
+    navigate(holdLinkSecrets(postAuthDestination(postLoginDest)), { replace: true });
   };
 
   const handleVerifyMfa = async (e: React.FormEvent) => {

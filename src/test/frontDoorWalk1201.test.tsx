@@ -8,7 +8,7 @@
  *   #24 / #100 Check your email and its expired-link panel had no English / Español line; the panel's buttons were
  *       not the 48px authMain buttons of Log in. #101 the Contact support link pre-filled an English subject.
  *   #65 the gift-card email's claim link, opened signed out, said "Log in to see your profile" and never named the gift.
- * @mutate src/pages/auth/loginNotice.ts |     if (params.get("tab") === "gift_card" && params.get("claim")) return GIFT_CLAIM_NOTICE; |
+ * @mutate src/pages/auth/loginNotice.ts |     if (params.get("tab") === "gift_card" && (heldLinkSecret("gift") \|\| params.get("claim"))) return GIFT_CLAIM_NOTICE; |
  *   #98 Finish your profile: "Public — shown…" kept an em dash and "you're in" a straight apostrophe.
  *   #104 a missing job's deep link titled itself "Job" over a Spanish body.
  * @mutate src/pages/jobs/JobDetail.tsx | job.title : w("jobPage.title", "Job"); | job.title : "Job";

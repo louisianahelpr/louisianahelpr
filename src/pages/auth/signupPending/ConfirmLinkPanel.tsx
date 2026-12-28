@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AuthCardHead } from "@/components/auth/AuthCardHead";
 import { report } from "@/lib/errorLogger";
+import { spendLinkSecret } from "@/lib/linkSecrets";
 import { useLanguage } from "@/lib/i18n/language";
 // Round 2 (12-01): Spanish where the app is in Spanish (enFrontDoor.ts / esFrontDoor.ts `fd.confirm.*`); English inline.
 import { wordInLang as wl } from "@/lib/i18n/inLang";
@@ -16,7 +17,8 @@ import { isSpentOrExpired, type ConfirmLinkType } from "../../../../supabase/fun
  * link that ran out (lead, 2026-10-25; supabase/functions/_shared/confirmLink.ts
  * says why). Opening the page spends nothing: only the tap below POSTs the
  * token (supabase.auth.verifyOtp). On success the page's own poll takes the
- * now-confirmed session into the app; `onConfirmed` drops the token from the URL.
+ * now-confirmed session into the app; the token
+ * itself is held in memory, never in the address (SEQ-01, src/lib/linkSecrets.ts).
  *
  * An expired or already-used link shows what happened and one way forward each:
  * already confirmed, Log in; otherwise a new link to the address (the page's
@@ -44,10 +46,12 @@ export function ConfirmLinkPanel({ token, email, setEmail, onConfirmed, onResend
     try {
       const { error } = await supabase.auth.verifyOtp({ token_hash: token.tokenHash, type: token.type });
       if (!error) {
+        spendLinkSecret("auth");
         onConfirmed();
         return;
       }
       if (isSpentOrExpired(error)) {
+        spendLinkSecret("auth");
         setState("expired");
         return;
       }

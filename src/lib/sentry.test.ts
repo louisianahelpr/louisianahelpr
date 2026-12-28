@@ -10,6 +10,7 @@ const setUserMock = vi.fn();
 const captureExceptionMock = vi.fn();
 const addIntegrationMock = vi.fn();
 const setTagMock = vi.fn();
+const addEventProcessorMock = vi.fn();
 const replayStopMock = vi.fn(async (_opts?: unknown) => {});
 const getReplayMock = vi.fn((): { stop: typeof replayStopMock } | undefined => undefined);
 
@@ -24,6 +25,7 @@ vi.mock("@sentry/react", () => ({
   // but the symbol must exist for the named import to resolve.
   addIntegration: (...args: unknown[]) => addIntegrationMock(...args),
   setTag: (...args: unknown[]) => setTagMock(...args),
+  addEventProcessor: (...args: unknown[]) => addEventProcessorMock(...args),
   getReplay: () => getReplayMock(),
   // Stub the integration helpers — the real ones return objects but the
   // init mock doesn't actually wire them so just return placeholders.
@@ -63,6 +65,7 @@ beforeEach(() => {
   captureExceptionMock.mockReset();
   addIntegrationMock.mockReset();
   setTagMock.mockReset();
+  addEventProcessorMock.mockReset();
   replayStopMock.mockClear();
   getReplayMock.mockReset();
   getReplayMock.mockReturnValue(undefined);
@@ -614,6 +617,9 @@ describe("Session Replay in automated browsers (Q275)", () => {
 // gate above cannot see it; the boot path calls blockReplayForTestProfile()
 // once the signed-in profile reads is_seed.
 // @mutate src/lib/sentry.ts |             if (replayBlocked) return; |             void replayBlocked;
+// @mutate src/lib/sentry.ts |     window.addEventListener(SECRET_ADDRESS_EVENT, stopReplay); |
+// @mutate src/lib/sentry.ts |             if (carriesSecretToken(window.location.href)) return; |
+// @mutate src/lib/sentry.ts |         if (event.request?.url) event.request.url = bareAddress(event.request.url); |
 // @mutate src/lib/sentry.ts |     void getReplay()?.stop({ flush: false }) |     void getReplay()?.stop({ flush: true })
 describe("Session Replay for a test profile (Q379)", () => {
   async function initProdDeferred() {
@@ -653,6 +659,44 @@ describe("Session Replay for a test profile (Q379)", () => {
       getReplayMock.mockReturnValue({ stop: replayStopMock });
       mod.blockReplayForTestProfile();
       expect(replayStopMock).toHaveBeenCalledWith({ flush: false });
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("SEQ-01: a running replay stops when the app opens a page whose address is a secret", async () => {
+    try {
+      const { runIdle } = await initProdDeferred();
+      await runIdle();
+      getReplayMock.mockReturnValue({ stop: replayStopMock });
+      replayStopMock.mockClear();
+      window.dispatchEvent(new Event("helpr:secret-address"));
+      expect(replayStopMock).toHaveBeenCalledWith({ flush: false });
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("SEQ-01: a replay's own record keeps no query in any address it names", async () => {
+    const { initSentry } = await loadFresh();
+    initSentry();
+    const clean = addEventProcessorMock.mock.calls[0][0] as (e: unknown) => unknown;
+    const at = "https://www.louisianahelpr.com/login?redirect=%2Frentals%2Finvite%2Ffake0token";
+    expect(clean({ urls: [at], request: { url: at } })).toEqual({
+      urls: ["https://www.louisianahelpr.com/login"],
+      request: { url: "https://www.louisianahelpr.com/login" },
+    });
+    expect(clean({ message: "no address" })).toEqual({ message: "no address" });
+  });
+
+  it("SEQ-01: none starts on a page whose address is a secret", async () => {
+    placeAt("https://www.louisianahelpr.com/rentals/invite/fake0token0fake0token0");
+    try {
+      const { runIdle } = await initProdDeferred();
+      await runIdle();
+      expect(addIntegrationMock).not.toHaveBeenCalled();
     } finally {
       vi.unstubAllEnvs();
       vi.unstubAllGlobals();

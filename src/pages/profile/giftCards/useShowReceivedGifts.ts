@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { heldLinkSecret } from "@/lib/linkSecrets";
 
 /** The id of the Gift card tab's "Gift cards sent to you" block. */
 export const GIFT_RECEIVED_ID = "gift-cards-received";
@@ -16,8 +17,8 @@ export const GIFT_RECEIVED_HREF = "/profile?tab=gift_card&show=received";
 export function useShowReceivedGifts(ready: boolean): boolean {
   const [params] = useSearchParams();
   // FTU-1342 (fix queue 12-03 Q3-20): a gift's emailed claim link (?claim=) shows the cards too. Read once at mount:
-  // useGiftClaimAndReturn strips the param while it claims, and the list loads after that.
-  const [fromClaim] = useState(() => !!params.get("claim"));
+  // useGiftClaimAndReturn forgets the token once it has claimed, and the list loads after that.
+  const [fromClaim] = useState(() => !!heldLinkSecret("gift") || !!params.get("claim"));
   const wanted = params.get("show") === "received" || fromClaim;
   const done = useRef(false);
   useEffect(() => {

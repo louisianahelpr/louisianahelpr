@@ -4,6 +4,7 @@ import { clearGreetingName } from "@/lib/homeGreetingShell.mjs";
 import { queryClient } from "@/lib/queryClient";
 import { removePersistedClient } from "@/lib/queryPersister";
 import { clearSavedBunch, clearSavedSellOne } from "@/lib/declutter/bunchSaved";
+import { forgetHeldLinks } from "@/lib/linkSecrets";
 import { clearPlannerDevice } from "@/lib/giftPlannerDevice";
 import { clearPendingSetupLink } from "@/lib/declutter/setupLinkPending";
 import { clearPersistedAuthToken } from "@/lib/persistedAuthToken";
@@ -309,6 +310,7 @@ export async function signOutWithPushCleanup(requested?: SignOutOptions) {
   // The gift planner kept on this device (people's names, budgets, what was bought): never the next person's
   // (security review of #4791). Synchronous, cannot throw.
   clearPlannerDevice();
+  forgetHeldLinks(); // SEQ-01: a reset, confirm or unsubscribe link opened here. Cannot throw.
   // In-memory first: synchronous, so it is done before anything can hang.
   try {
     queryClient.clear();

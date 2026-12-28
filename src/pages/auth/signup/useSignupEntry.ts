@@ -8,6 +8,8 @@ import { track, AhaEvent } from "@/lib/analytics";
 import { ppoTrackingProps } from "@/lib/ppoAttribution";
 import { rememberReferralFromUrl } from "@/lib/pendingReferral";
 import { rememberJobIntent, rememberSignupRedirect, postAuthDestination } from "@/lib/jobIntent";
+import { holdLinkSecrets } from "@/lib/linkSecrets";
+import { withHeldGift } from "@/pages/auth/useHeldLink";
 
 export function useSignupEntry(searchParams: URLSearchParams, navigate: NavigateFunction) {
   const { user, isReady } = useAuthReady();
@@ -29,11 +31,11 @@ export function useSignupEntry(searchParams: URLSearchParams, navigate: Navigate
   // order, and the bounce reads the value this one writes.
   useEffect(() => {
     if (pendingJobId) rememberJobIntent(pendingJobId);
-    rememberSignupRedirect(pendingRedirect); rememberReferralFromUrl(window.location.search); // ?ref= survives an Apple/Google sign-up
+    rememberSignupRedirect(withHeldGift(pendingRedirect)); rememberReferralFromUrl(window.location.search); // ?ref= survives an Apple/Google sign-up
   }, [pendingJobId, pendingRedirect]);
   // An already-authenticated visitor is bounced into the app (after isReady, never on the null snapshot).
   useEffect(() => {
-    if (isReady && user) navigate(postAuthDestination(), { replace: true });
+    if (isReady && user) navigate(holdLinkSecrets(postAuthDestination()), { replace: true });
   }, [isReady, user, navigate]);
   // Funnel event: user landed on signup page (top of activation funnel)
   useEffect(() => {

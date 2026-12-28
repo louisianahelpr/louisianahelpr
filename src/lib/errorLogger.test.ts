@@ -35,13 +35,13 @@ describe("errorLogger._redact", () => {
 
   it("redacts ?token= query params", () => {
     const input = "Failed to verify https://app.example.com/auth?token=abc123def456";
-    expect(_redact(input)).toContain("?token=<redacted>");
+    expect(_redact(input)).toContain("?token=[redacted]");
     expect(_redact(input)).not.toContain("abc123def456");
   });
 
   it("redacts ?code= query params", () => {
     const input = "/oauth/callback?code=4/0AeaY...super-secret";
-    expect(_redact(input)).toContain("?code=<redacted>");
+    expect(_redact(input)).toContain("?code=[redacted]");
     expect(_redact(input)).not.toContain("super-secret");
   });
 
@@ -207,7 +207,7 @@ describe("report() applies the scrubbing to the row it persists", () => {
     expect(row.message).toContain("Bearer <redacted>");
     expect(row.message).not.toContain("SUPERSECRETSIG");
     // The caller's own context strings go through the same pass.
-    expect(row.context.callbackUrl).toBe("https://app.example.com/auth?token=<redacted>");
+    expect(row.context.callbackUrl).toBe("https://app.example.com/auth?token=[redacted]");
     // window.location.href carried ?token= — the row keeps origin + path only.
     expect(row.url).toBe("https://www.louisianahelpr.com/home");
     // Belt and braces: the secret appears nowhere in the serialised row.

@@ -65,7 +65,7 @@ describe("a pending sign-up holds only the final step (owner 11-20)", () => {
     expect(pending).toContain("onConfirmed={() => { clearPendingSignup();");
     // The card's button arrives with `resend` and sends once.
     expect(pending).toMatch(/if \(!resendAsked \|\| resendOnArrival\.current \|\| !prefillEmail\) return;\s*resendOnArrival\.current = true;\s*void handleResend\(\);/);
-    expect(read("src/pages/auth/Login.tsx")).toMatch(/clearPendingSignup\(\);[^\n]*\n\s*navigate\(postAuthDestination\(postLoginDest\)/);
+    expect(read("src/pages/auth/Login.tsx")).toMatch(/clearPendingSignup\(\);[^\n]*\n\s*navigate\(holdLinkSecrets\(postAuthDestination\(postLoginDest\)\)/);
   });
 
   it("while waiting they can browse and start a post: /signup-pending links to jobs, a new job post and Declutter, all open to guests", () => {

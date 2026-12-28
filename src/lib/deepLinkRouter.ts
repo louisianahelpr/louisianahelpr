@@ -36,6 +36,8 @@ import { Browser } from "@capacitor/browser";
 import { track, AhaEvent } from "@/lib/analytics";
 import { report } from "@/lib/errorLogger";
 import { normalizeDeepLinkUrl, NATIVE_RETURN_SCHEME } from "@/lib/deepLinkRoute";
+import { holdLinkSecrets } from "@/lib/linkSecrets";
+import { bareAddress } from "@/lib/redactInviteToken";
 import { claimDeepLinkLaunch } from "@/lib/nativeLaunchMutex";
 
 type DeepLinkSource = "launch" | "appUrlOpen";
@@ -123,10 +125,10 @@ async function routeIncomingUrl(
       // a parallel useEffect) doesn't override the deep link with the default
       // post-auth route.
       claimDeepLinkLaunch();
-      navigate(internal);
+      navigate(holdLinkSecrets(internal)); // SEQ-01: the page gets the token from memory, never from the address
     }
   } catch (err) {
-    report(err, { tags: { source: "appUrlOpen" }, context: { url: rawUrl, via: source } });
+    report(err, { tags: { source: "appUrlOpen" }, context: { url: bareAddress(rawUrl), via: source } });
   }
 }
 

@@ -17,6 +17,12 @@ function postPushedFromHistory(state: unknown): number | null {
   return typeof v === "number" && Number.isInteger(v) && v > 0 ? v : null;
 }
 
+/** The router's number for the browser entry on screen (it writes `idx` in history.state), or null where there is none. */
+function historyIndex(): number | null {
+  const v = (window.history.state as { idx?: unknown } | null)?.idx;
+  return typeof v === "number" ? v : null;
+}
+
 /** The screen depth a history entry was pushed for, or null when this flow did not push it. */
 export function postStepFromHistory(state: unknown): number | null {
   const v = (state as Record<string, unknown> | null | undefined)?.[TAG];
@@ -54,13 +60,14 @@ export function usePostStepHistory(depth: number, stepBack: () => void) {
   useEffect(() => {
     back.current = stepBack;
   });
-  const prev = useRef<{ depth: number; key: string } | null>(null);
+  const prev = useRef<{ depth: number; key: string; index: number | null } | null>(null);
   // The depth an entry this flow did not push stands for: where the form was when it arrived on that entry.
   const base = useRef(depth);
   useEffect(() => {
     const tag = postStepFromHistory(location.state);
     const last = prev.current;
-    prev.current = { depth, key: location.key };
+    const index = historyIndex();
+    prev.current = { depth, key: location.key, index };
     if (!last) {
       base.current = depth;
       // This entry and the ones below it that this flow pushed are all in-app on the same page: go back by that
@@ -71,7 +78,11 @@ export function usePostStepHistory(depth: number, stepBack: () => void) {
       return;
     }
     const moved = last.key !== location.key;
-    if (moved && navigationType === "POP") {
+    // IPH-01: App.tsx draws <Routes location={...}>, and under it useNavigationType always answers "POP". So any new
+    // address on this page read as Back: Stripe's cancel link stepped Review back two screens. The router's own entry
+    // number says which way it went; the type is only for a router that keeps none (tests).
+    const popped = index !== null && last.index !== null ? index < last.index || (tag !== null && tag > depth) : navigationType === "POP";
+    if (moved && popped) {
       const t = tag ?? base.current;
       if (t < depth) back.current();
       // Forward onto an entry this flow pushed: the form cannot jump ahead, so return to the entry it came from

@@ -25,6 +25,9 @@ vi.mock("@/integrations/supabase/client", () => ({
   },
 }));
 
+// The same visit, reloaded: the only case that goes back to a page (a real opening: updateRestartAsksForFaceId.test.ts).
+vi.mock("@/lib/appLock", () => ({ isContinuedAppSession: true }));
+
 import { resolveNativeLaunchRoute } from "./nativeLaunchRoute";
 
 beforeEach(() => {

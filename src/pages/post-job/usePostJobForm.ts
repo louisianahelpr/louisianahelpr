@@ -12,7 +12,7 @@ import { guestPostSignupUrl, wantsDraftResume } from "@/lib/guestPostDraft";
 import { useSectionsOpen } from "@/components/landing/useSectionsOpen";
 import { taxKindFor } from "@/lib/salesTax";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { useDeclutterIntent } from "./useDeclutterIntent";
+import { KEPT_POST, useDeclutterIntent } from "./useDeclutterIntent";
 import { DRAFT_CHECKOUT_JOB_KEY, useDraftJob } from "@/hooks/useDraftJob";
 import { safeStorage } from "@/lib/safeStorage";
 import { defaultRequirePhotoProof } from "@/lib/photoProofDefaults";
@@ -556,21 +556,38 @@ export function usePostJobForm() {
   // JOB-049: back from Stripe's page without paying (/post-job?checkout=cancelled&left_job=). Close that page first,
   // then reopen Review from the kept draft with a line that nothing was charged, never the first screen.
   const [checkoutCancelled, setCheckoutCancelled] = useState(false);
+  /** IPH-01: the page was shut and the server could not be asked, so Review says neither "charged" nor "not charged". */
+  const [checkoutUnchecked, setCheckoutUnchecked] = useState(false);
+  // Off to pay again: the last visit's note goes, so the next one is new (and is brought into view again).
+  useEffect(() => {
+    if (!redirecting) return;
+    setCheckoutCancelled(false);
+    setCheckoutUnchecked(false);
+  }, [redirecting]);
   const cancelReturnDone = useRef(false);
   useEffect(() => {
     const ret = readCheckoutCancelReturn(searchParams);
+    // In the app this same form stays mounted, so the poster can back out twice: each return is asked about.
+    if (!ret) cancelReturnDone.current = false;
     if (cancelReturnDone.current || !ret || !user || !draftLoaded) return;
     cancelReturnDone.current = true;
+    // In the app Review is still open under Stripe's page, photos and all: it is kept, not rebuilt from the draft.
+    const stillOnReview = step === "checkout";
     void (async () => {
       const outcome = ret.jobId ? await expireCancelledCheckout(ret.jobId) : "unknown";
+      // They went somewhere else while the server answered: never pull them back. The next visit asks again.
+      const leftPostJob = !window.location.pathname.startsWith("/post-job");
+      if (leftPostJob) return;
       if (outcome === "paid" && ret.jobId) {
         navigate(`/payment-success?job_id=${encodeURIComponent(ret.jobId)}`, { replace: true });
         return;
       }
-      setCheckoutCancelled(true);
+      setCheckoutCancelled(outcome !== "unknown");
+      setCheckoutUnchecked(outcome === "unknown");
       // JOB-074: nothing was paid, so the 30-second "You recently submitted one" guard must not refuse paying now.
       safeStorage.removeItem(POST_JOB_COOLDOWN_KEY);
-      if (hasDraft) {
+      if (stillOnReview) setConfirmed(true);
+      else if (hasDraft) {
         if (loadDraftAndContinue()) setStep("checkout");
         else setFormPage(1);
         setConfirmed(true); // FTU-1707: ticked before they went to pay; the same post comes back ticked.
@@ -578,7 +595,8 @@ export function usePostJobForm() {
       const next = new URLSearchParams(searchParams);
       next.delete("checkout");
       next.delete("left_job");
-      setSearchParams(next, { replace: true, state: location.state });
+      // KEPT_POST: this is still the same post, though the address lost the link it was opened from (usePostJobKey).
+      setSearchParams(next, { replace: true, state: { ...((location.state as object | null) ?? {}), [KEPT_POST]: true } });
     })();
   }, [user, draftLoaded, hasDraft, searchParams, loadDraftAndContinue]);
 
@@ -649,14 +667,19 @@ export function usePostJobForm() {
   // JOB-109: pay inside the site, for the people the embedded_checkout switch covers (the server decides again).
   const embeddedCheckoutOn = useFeature("embedded_checkout");
   const checkoutPage = useCheckoutPage();
-  const { handleReview, handleSubmit } = useJobSubmit({
+  const { handleReview, handleSubmit, paymentPageOpened } = useJobSubmit({
+    onLeftCheckout: (outcome) => {
+      setCheckoutCancelled(outcome === "expired");
+      setCheckoutUnchecked(outcome === "unknown");
+    },
     openEmbeddedCheckout: asksForEmbeddedCheckout(embeddedCheckoutOn) ? checkoutPage.open : undefined,
     zipNotFound,
     posterFeeOn,
     // JOB-096: a paid checkout sheet's helpr:// bounce closes the sheet (which lands here too) and opens
     // payment-success itself; don't push it a second time. Replace: Back from a paid job never reopens its form.
+    // IPH-01: and only from Post a Job itself. The answer can land after the poster went on to another screen.
     goToPaidJob: (jobId: string) => {
-      if (window.location.pathname.startsWith("/payment-success")) return;
+      if (!window.location.pathname.startsWith("/post-job")) return;
       navigate(`/payment-success?job_id=${encodeURIComponent(jobId)}`, { replace: true });
     },
     saving,
@@ -866,6 +889,8 @@ export function usePostJobForm() {
     // overlay / status
     saving,
     redirecting,
+    paymentPageOpened,
+    checkoutUnchecked,
     uploading,
     uploadProgress,
     // open-job preflight

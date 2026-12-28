@@ -5,6 +5,11 @@ import { usePayoutSetupPaused } from "@/hooks/usePayoutSetupPaused";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enMoneyPages";
 
+function connectParam(searchParams: URLSearchParams): "success" | "refresh" | null {
+  const v = searchParams.get("connect");
+  return v === "success" || v === "refresh" ? v : null;
+}
+
 /**
  * The one-shot "back from Stripe" line at the top of You › Money (FTU-0670 / DEC-291).
  *
@@ -16,10 +21,11 @@ import "@/lib/i18n/enMoneyPages";
 export function ConnectReturnBanner() {
   const { t } = useLanguage();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [connectReturn] = useState<"success" | "refresh" | null>(() => {
-    const v = searchParams.get("connect");
-    return v === "success" || v === "refresh" ? v : null;
-  });
+  // Read whenever it arrives (IPH-02): in the app Money is still open under Stripe's page, so the param comes to a
+  // page that is already mounted. Kept after it leaves the address, until the next return says something else.
+  const arrived = connectParam(searchParams);
+  const [connectReturn, setConnectReturn] = useState(arrived);
+  if (arrived && arrived !== connectReturn) setConnectReturn(arrived);
   // After the first paint: react-router ignores a navigate during render, so the param used to stay on the URL.
   const hasParam = searchParams.has("connect");
   useEffect(() => {

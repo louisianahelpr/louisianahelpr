@@ -24,6 +24,7 @@ import { useHomeDerive, useNeedsYouTodos } from "./useNeedsYouTodos";
 import { deriveComingUp, notInNeedsYou, withPickupTimes, type ComingUpItem } from "./comingUp";
 import "@/lib/i18n/enHome";
 import { useLanguage } from "@/lib/i18n/language";
+import { useOnlineStatus } from "@/lib/useOnlineStatus";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { inProgressJobIds, useContinueDays } from "@/hooks/useContinueDays";
 import type { HomeActiveSource } from "./homeActive";
@@ -164,6 +165,10 @@ export function useHomeSummary(user: SupaUser | null) {
   // Coming up's day words and titles are written in the member's language: a change of language, or its words
   // arriving (the Spanish chunk loads after the switch), re-derives them.
   const wordsKey = useLanguage().t("home.day.today");
+  // IPH-11 (audit 2026-12-27): no signal and my jobs never read. Those reads are paused, neither failed nor on their way,
+  // so Home said "Nothing scheduled yet", which it could not know, and "Checking your to-dos" without end.
+  const { online } = useOnlineStatus();
+  const offlineUnread = !online && (posted.loading || applied.loading); // an unread list comes back as [], not undefined
   return useMemo(() => {
     const now = Date.now();
     const pj = posted.postedJobs ?? [];
@@ -188,7 +193,7 @@ export function useHomeSummary(user: SupaUser | null) {
     }, now);
     const thisWeek = upcoming.filter((c) => c.at < now + 7 * DAY).length;
     // A failed read is not "nothing booked" (spec v2 §1.5): Home says it could not load instead.
-    const upcomingFailed = posted.loadError || applied.loadError || cart.isError || bookings.isError || orders.isError || shopOrders.isError;
+    const upcomingFailed = offlineUnread || posted.loadError || applied.loadError || cart.isError || bookings.isError || orders.isError || shopOrders.isError;
 
     const items = declutter.data ?? [];
     const myOrders = (orders.data ?? []).filter((o) => o.status === "held" || o.status === "accepted");
@@ -204,9 +209,11 @@ export function useHomeSummary(user: SupaUser | null) {
       loading: (posted.loading && applied.loading) || !derive,
       // Q2706 (B98): the to-do reads have not answered yet, so Next up cannot say "all caught up" (a false empty
       // state that then jumped to "Next up · 1 of 9", half of /home's layout shift). A failed read is not loading.
-      todosLoading: todosLoading && !(posted.loadError || applied.loadError),
+      todosLoading: todosLoading && !offlineUnread && !(posted.loadError || applied.loadError),
       // FTU-0077 (fix queue 12-03): a to-do read failed, so an empty list means nothing; Needs you says it could not check.
-      todosFailed: !!(posted.loadError || applied.loadError),
+      todosFailed: offlineUnread || !!(posted.loadError || applied.loadError),
+      /** IPH-11: with no signal and nothing read, both cards say "You're offline", the error card's own words. */
+      offlineUnread,
       // V-086 (Q3-05 review): a pickup left out of Coming up keeps its booked day and time on its Needs you row.
       todos: withPickupTimes(todos, upcoming),
       /** FTU-0086 (fix queue 12-03): jobs I applied to; the quiet-day "Jobs near you" leaves them out, like the chip count. */
@@ -277,5 +284,5 @@ export function useHomeSummary(user: SupaUser | null) {
         homes: countLine([[props.length, wordInLang("home.c.property", "property"), wordInLang("home.c.properties", "properties")]]),
       },
     };
-  }, [posted.postedJobs, posted.pendingApplicantCounts, posted.helperNames, posted.loading, posted.loadError, applied.appliedApps, applied.loading, applied.loadError, declutter.data, declutter.isLoading, declutterSettled, orders.data, orders.isError, todos, todosLoading, homes.data, declutterOn, cart.data, cart.isError, bookings.data, bookings.isError, shopOrders.data, shopOrders.isError, jobsNear.data, jobsNear.isError, declutterNear.data, declutterNear.isError, continueDays, derive, wordsKey]);
+  }, [posted.postedJobs, posted.pendingApplicantCounts, posted.helperNames, posted.loading, posted.loadError, applied.appliedApps, applied.loading, applied.loadError, declutter.data, declutter.isLoading, declutterSettled, orders.data, orders.isError, todos, todosLoading, homes.data, declutterOn, cart.data, cart.isError, bookings.data, bookings.isError, shopOrders.data, shopOrders.isError, jobsNear.data, jobsNear.isError, declutterNear.data, declutterNear.isError, continueDays, derive, wordsKey, offlineUnread]);
 }

@@ -39,6 +39,7 @@ import { normalizeDeepLinkUrl, NATIVE_RETURN_SCHEME } from "@/lib/deepLinkRoute"
 import { holdLinkSecrets } from "@/lib/linkSecrets";
 import { bareAddress } from "@/lib/redactInviteToken";
 import { claimDeepLinkLaunch } from "@/lib/nativeLaunchMutex";
+import { endExternalPage } from "@/lib/externalPageReturn";
 
 type DeepLinkSource = "launch" | "appUrlOpen";
 
@@ -53,10 +54,47 @@ export const LAUNCH_TWIN_WINDOW_MS = 10_000;
 let lastRouted: { url: string; source: DeepLinkSource; at: number } | null = null;
 let routingStarted = false;
 
-/** Test seam: forget the de-duplication state and the started flag. */
-export function resetDeepLinkRouterForTests(): void {
+/**
+ * IPH-05 (audit 2026-12-27): getLaunchUrl() answers the LAST link opened for as long as the app runs, and iOS drops and
+ * reloads the page under a running app. Each reload followed that old link again: out of Messages to an item seen an
+ * hour ago, or to "Your job is live" for a job paid for earlier. A launch link is followed once per run of the app.
+ *
+ * sessionStorage lives exactly as long as the running app does (appLock.ts, detectContinuedAppSession). It holds a
+ * fingerprint, never the link: a link can carry a one-time token.
+ */
+const FOLLOWED_KEY = "lh_followed_link";
+
+function fingerprint(url: string): string {
+  let a = 0xdeadbeef;
+  let b = 0x41c6ce57;
+  for (let i = 0; i < url.length; i++) {
+    a = Math.imul(a ^ url.charCodeAt(i), 2654435761);
+    b = Math.imul(b ^ url.charCodeAt(i), 1597334677);
+  }
+  return `${url.length}.${(a >>> 0).toString(36)}.${(b >>> 0).toString(36)}`;
+}
+
+function alreadyFollowed(url: string): boolean {
+  try {
+    return sessionStorage.getItem(FOLLOWED_KEY) === fingerprint(url);
+  } catch {
+    return false; // storage refused: follow it, as before
+  }
+}
+
+function rememberFollowed(url: string): void {
+  try {
+    sessionStorage.setItem(FOLLOWED_KEY, fingerprint(url));
+  } catch {
+    // Storage refused: a reload may follow this link again, as before.
+  }
+}
+
+/** Test seam: forget the de-duplication state and the started flag, as a new page does. `newRun`: as a new run of the app does. */
+export function resetDeepLinkRouterForTests({ newRun = true }: { newRun?: boolean } = {}): void {
   lastRouted = null;
   routingStarted = false;
+  if (newRun) sessionStorage.removeItem(FOLLOWED_KEY);
 }
 
 /**
@@ -86,7 +124,9 @@ async function routeIncomingUrl(
   try {
     if (!rawUrl) return;
     if (isLaunchTwin(rawUrl, source, Date.now())) return;
+    if (source === "launch" && alreadyFollowed(rawUrl)) return;
     lastRouted = { url: rawUrl, source, at: Date.now() };
+    rememberFollowed(rawUrl);
 
     // Parse for analytics (host + raw path) even if we end up ignoring the
     // URL — we still want to know how often foreign-host links reach the
@@ -117,6 +157,10 @@ async function routeIncomingUrl(
           report(err, { tags: { source: "nativeReturn.browserClose" } });
         }
       }
+      // close() tells nobody (only Done and a swipe send browserFinished), so the screen that opened the sheet is told
+      // here: IPH-01, "Opening secure checkout…" stayed up until the app was force-quit. Before navigate(), so the
+      // link's own page is the last word on where the member lands.
+      endExternalPage("link");
     }
 
     const internal = normalizeDeepLinkUrl(rawUrl);

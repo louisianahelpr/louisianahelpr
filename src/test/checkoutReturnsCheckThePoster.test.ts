@@ -80,6 +80,9 @@ const OWNER_CHECK: Record<string, RegExp> = {
   // checkout return and claims no payment to anyone.
   order: /my_side === "buyer"|if \(params\.get\("paid"\)\) return null;|trackFunnel\("returned_from_stripe"|linked=\{o\.order_id === linked\}|p\.get\("order"\) === orderId && p\.get\("review"\) === "1"|\(rows \?\? \[\]\)\.find\(\(r\) => r\.id === linked\)/,
 };
+// The job tip's ?tipped=<job id> needs isJobPoster (useTipReturn). A delivery tip's return is the bare ?tipped=1
+// (declutter-checkout): it names no job and no order, and useDeliveryTipReturn reads only that exact value.
+OWNER_CHECK.tipped = /\bisJobPoster\(|params\.get\("tipped"\) === "1"/;
 const ownerCheck = (param: string) => OWNER_CHECK[param] ?? /\bisJobPoster\(/;
 
 const srcFiles = trackedFiles("src").filter((f) => /\.tsx?$/.test(f) && !/\.(test|spec)\.tsx?$/.test(f));

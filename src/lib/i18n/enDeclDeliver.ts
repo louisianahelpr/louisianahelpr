@@ -266,6 +266,7 @@ export const enDeclDeliver = {
   "ddw.tip.loadErr": "We couldn't load your tip.",
   "ddw.tip.yours": "Your tip",
   "ddw.tip.thanks": "You tipped {who} {amount}. Thank you.",
+  "ddw.tip.paidBack": "Your tip went through. Thank you!",
   "ddw.tip.add": "Add a tip",
   "ddw.tip.q": "Add a tip for {who}?",
   "ddw.tip.optional": "Optional. {who} receives the whole tip.",

@@ -97,6 +97,68 @@ describe("useAuthReady — cold start", () => {
   });
 });
 
+// The Face ID lock comes down for "nobody is signed in", never for "we stopped waiting" (useNobodySignedIn, 2026-12-28).
+// @mutate src/hooks/useAuthReady.ts | markReady(session, timedOut \|\| failed); | markReady(session, false);
+// @mutate src/hooks/useAuthReady.ts | failed: !!result.error }; | failed: false };
+// @mutate src/hooks/useAuthReady.ts |         if (!initialized) emitAuthSnapshot({ ...authSnapshot, isReady: true, gaveUp: true }); |         if (!initialized) emitAuthSnapshot({ ...authSnapshot, isReady: true });
+describe("useAuthReady — no user: signed out, or gave up waiting", () => {
+  const seen = async (ms = 0) => {
+    const { useAuthReady } = await loadHook();
+    const { result } = renderHook(() => useAuthReady());
+    if (ms) await act(async () => { await vi.advanceTimersByTimeAsync(ms); });
+    await vi.waitFor(() => expect(result.current.isReady).toBe(true));
+    expect(result.current.user).toBeNull();
+    return result;
+  };
+
+  it("an answer of 'no session' is signed out; no signal, or no answer, is not, until the sign-in or a sign-out arrives", async () => {
+    getSessionMock.mockResolvedValue({ data: { session: null }, error: null });
+    expect((await seen()).current.gaveUp).toBe(false);
+
+    vi.resetModules();
+    getSessionMock.mockResolvedValue({ data: { session: null }, error: { name: "AuthRetryableFetchError", message: "Load failed" } });
+    const offline = await seen();
+    expect(offline.current.gaveUp).toBe(true);
+    act(() => { capturedAuthCallback?.("TOKEN_REFRESHED", fakeSession); });
+    await waitFor(() => expect(offline.current.user).toEqual(fakeUser));
+    expect(offline.current.gaveUp).toBeFalsy();
+    act(() => { capturedAuthCallback?.("SIGNED_OUT", null); });
+    await waitFor(() => expect(offline.current.user).toBe(null));
+    expect(offline.current.gaveUp).toBeFalsy();
+  });
+
+  // @mutate src/hooks/useAuthReady.ts | gaveUp: !session && gaveUp && !signedOut }); | gaveUp: !session && gaveUp });
+  it("a sign-out that arrived first stays a sign-out when the answer never comes", async () => {
+    vi.useFakeTimers();
+    try {
+      getSessionMock.mockReturnValue(new Promise(() => {}));
+      const { useAuthReady } = await loadHook();
+      const { result } = renderHook(() => useAuthReady());
+      await act(async () => { await vi.advanceTimersByTimeAsync(100); });
+      act(() => { capturedAuthCallback?.("SIGNED_OUT", null); });
+      expect(result.current).toMatchObject({ isReady: true, user: null });
+      await act(async () => { await vi.advanceTimersByTimeAsync(16_000); });
+      expect(result.current.gaveUp, "the next log-in would be asked for Face ID after the password").toBeFalsy();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("no answer: gave up at 2.5 seconds, or at 15 with a saved sign-in in the browser's storage", async () => {
+    vi.useFakeTimers();
+    try {
+      getSessionMock.mockReturnValue(new Promise(() => {}));
+      expect((await seen(2800)).current.gaveUp).toBe(true);
+      vi.resetModules();
+      localStorage.setItem("sb-x-auth-token", "{}");
+      expect((await seen(15_100)).current.gaveUp).toBe(true);
+    } finally {
+      localStorage.clear();
+      vi.useRealTimers();
+    }
+  });
+});
+
 describe("useAuthReady — auth state changes", () => {
   it("transitions to ready+user when onAuthStateChange fires SIGNED_IN", async () => {
     getSessionMock.mockResolvedValue({ data: { session: null } });

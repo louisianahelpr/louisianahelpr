@@ -14,6 +14,7 @@ import { initNative, hideSplash, isNativePlatform, isNativeIos } from "./lib/nat
 import { installGlobalErrorHandlers, report } from "./lib/errorLogger";
 import { USER_ERROR_SCREEN } from "./lib/currentScreen";
 import { hydrate as hydrateStorage } from "./lib/safeStorage";
+import { drawAfterWaitingUpdate } from "./lib/drawAfterWaitingUpdate";
 import { backgroundImport, handleVitePreloadError, scrubRecoveryReloadMarker, trackFailedAssetLoads, trackPageLeaving } from "./lib/chunkReload";
 import { blockReplayIfTestProfile } from "./lib/replayTestProfile";
 import { initSimpleMode } from "./lib/simpleMode";
@@ -242,15 +243,14 @@ for (const page of ["home", "jobs", "messages", "declutter"]) {
   if (document.documentElement.getAttribute("data-lh-app-shell") !== page) document.getElementById(`lh-${page}-shell`)?.remove();
 }
 
+const draw = () => createRoot(document.getElementById("root")!).render(<App />);
 if (bounceToNativeAppIfReturning()) {
   // A scheme navigation is in flight; rendering now would only paint a screen
   // that is about to be replaced. If the scheme doesn't resolve the browser
   // stays put and the render below still runs on the next tick.
-  setTimeout(() => {
-    createRoot(document.getElementById("root")!).render(<App />);
-  }, 0);
+  setTimeout(draw, 0);
 } else {
-  createRoot(document.getElementById("root")!).render(<App />);
+  drawAfterWaitingUpdate(draw);
 }
 // Suppress success/info toasts before any code can fire one. Failures still
 // surface — see src/lib/toastPolicy.ts for why the split exists.

@@ -128,6 +128,32 @@ describe("declutter-checkout: bump", () => {
     expect(isRoutedTestCheckout({ id: "cs_test_bump", mode: "payment", metadata: params.metadata })).toBe(true);
   });
 
+  // Review of 2026-12-28: the row was drawn again after paying (a new attempt id) and Stripe's notice had not landed yet.
+  // @mutate supabase/functions/declutter-checkout/index.ts |   if (await anyPagePaid(stripe.checkout.sessions, pageIds(bumpRows), mode)) return json({ error: "bump_already_paid" }, 409); |
+  // @mutate supabase/functions/declutter-checkout/index.ts |     .not("stripe_session_id", "is", null) // as the tip's read\n |
+  // @mutate supabase/functions/declutter-checkout/index.ts |     .is("paid_at", null) // paid but never applied |     // paid but never applied
+  // @mutate supabase/functions/declutter-checkout/index.ts |   if (bumpRowsErr) { |   if (false) {
+  it("a new attempt for a bump paid moments ago, not recorded yet: already paid, no second page; an unpaid one opens a page", async () => {
+    ready();
+    scenario.reads.declutter_bumps = { rows: [{ stripe_session_id: "cs_test_first" }] };
+    stripeMock.checkout.sessions.retrieve.mockResolvedValue({ id: "cs_test_first", status: "complete" });
+    const res = await call();
+    expect(res.status).toBe(409);
+    expect(JSON.parse(await res.text()).error).toBe("bump_already_paid");
+    expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
+    const read = scenario.readQueries.find((r) => r.table === "declutter_bumps")!;
+    expect(read.filters.filter((f) => f.op === "eq").map((f) => [f.column, f.value])).toEqual([["item_id", ITEM], ["seller_id", SELLER], ["days", 7], ["status", "pending"]]);
+    expect(read.filters, "refused tries can push the paid page out of the five").toContainEqual({ op: "not", column: "stripe_session_id", value: null, operator: "is" });
+    expect(read.filters, "a bump paid after the item sold still says 'already went through' once it is relisted").toContainEqual({ op: "is", column: "paid_at", value: null });
+
+    stripeMock.checkout.sessions.retrieve.mockResolvedValue({ id: "cs_test_first", status: "expired" });
+    expect((await call()).status).toBe(200);
+    scenario.reads.declutter_bumps = { error: { message: "boom" } };
+    stripeMock.checkout.sessions.create.mockClear();
+    expect((await call()).status, "opened a page on a guess").toBe(503);
+    expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
+  });
+
   it("an open page of the other kind is closed before a new attempt can open one (no two payable pages)", async () => {
     ready({ stripe_session_id: "cs_test_old" });
     stripeMock.checkout.sessions.retrieve.mockResolvedValue({ id: "cs_test_old", status: "open", ui_mode: "embedded", client_secret: "cs_test_old_secret" });
@@ -179,8 +205,28 @@ describe("stripe-webhook: a bump page completed", () => {
     expect(rpcs("declutter_bump_paid")).toHaveLength(0);
   });
 
+  const notes = () => scenario.writes.filter((w) => w.table === "declutter_bumps");
   it("a page SQL refuses pages staff to refund", async () => {
     await deliver({}, { result: "amount_mismatch" });
     expect(titles().some((t) => /bump paid but not applied/.test(t))).toBe(true);
+    expect(notes()).toHaveLength(0);
+  });
+
+  // Review of 2026-12-28: the row stayed "waiting for payment", so once the item was relisted a new bump was refused as
+  // "already went through" for 24 hours, though it had given no time.
+  // @mutate supabase/functions/stripe-webhook/handlers/declutterCheckout.ts |   if (answer.result === "item_gone") { |   if (false) {
+  it("paid after the item sold or came down: its row says the day it was paid, and staff are still asked to refund", async () => {
+    await deliver({}, { result: "item_gone" });
+    expect(notes()).toHaveLength(1);
+    expect(notes()[0].payload).toEqual({ paid_at: expect.any(String) });
+    expect(notes()[0].filters).toEqual(expect.arrayContaining([
+      expect.objectContaining({ op: "eq", column: "id", value: BUMP }), expect.objectContaining({ op: "eq", column: "stripe_session_id", value: "cs_live_bump" }),
+      expect.objectContaining({ op: "eq", column: "status", value: "pending" }),
+    ]));
+    expect(titles().filter((t) => /bump paid but not applied/.test(t))).toHaveLength(1);
+    // The note failing never costs the refund alert.
+    scenario.writeErrors.declutter_bumps = { message: "boom" };
+    await deliver({}, { result: "item_gone" });
+    expect(titles().filter((t) => /bump paid but not applied/.test(t))).toHaveLength(2);
   });
 });

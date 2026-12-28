@@ -118,10 +118,9 @@ const PublicLayout = ({
     const statusBarCap = (
       <div
         aria-hidden
-        style={{
-          paddingTop: "var(--safe-area-top, 0px)",
-          background: "hsl(var(--surface-band))",
-        }}
+        data-status-bar-cap=""
+        className="bg-premium-page" // IPH-13: the page's own color behind the clock, never a band of another one
+        style={{ paddingTop: "var(--safe-area-top, 0px)" }}
       />
     );
     return (

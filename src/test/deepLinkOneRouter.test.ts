@@ -24,6 +24,7 @@
  * RED proofs are the @mutate lines below; each was run against this file.
  */
 // @mutate src/lib/deepLinkRouter.ts | if (isLaunchTwin(rawUrl, source, Date.now())) return; | void isLaunchTwin;
+// @mutate src/lib/deepLinkRouter.ts |     if (source === "launch" && alreadyFollowed(rawUrl)) return; |
 // @mutate src/lib/deepLinkRouter.ts | if (launch?.url) await routeIncomingUrl(launch.url, "launch", navigate); | if (launch?.url) navigate(launch.url);
 // @mutate src/lib/deepLinkRouter.ts | if ((err as { message?: unknown } \| null)?.message !== "No active window to close!") { | {
 // @mutate src/App.tsx | <Route path="/payment-success" | <Route path="/payment-successx"
@@ -189,6 +190,35 @@ describe("2. the launch URL and its appUrlOpen twin route once", () => {
     urlListener!({ url: LINK });
     await settle();
     expect(navigate).toHaveBeenCalledTimes(2);
+  });
+
+  // IPH-05 (audit 2026-12-27): six 'launch' rows for one member in 10 minutes on Oct 8, each off /support to an old link.
+  it("the page reloads under a running app: the old launch link is not followed again, a new tap of it is, and a new run is", async () => {
+    const mod = await boot();
+    launchUrl = LINK;
+    await mod.startDeepLinkRouting(navigate);
+    expect(navigate).toHaveBeenCalledTimes(1);
+    mod.resetDeepLinkRouterForTests({ newRun: false }); // iOS dropped the page; getLaunchUrl() still answers LINK
+    await mod.startDeepLinkRouting(navigate);
+    expect(navigate, "an old link pulled the member off their page").toHaveBeenCalledTimes(1);
+    urlListener!({ url: LINK });
+    await settle();
+    expect(navigate).toHaveBeenCalledTimes(2);
+    mod.resetDeepLinkRouterForTests();
+    await mod.startDeepLinkRouting(navigate);
+    expect(navigate).toHaveBeenCalledTimes(3);
+  });
+
+  it("a link opened while the app ran is not followed again by a reload either, and only its fingerprint is kept", async () => {
+    const mod = await boot();
+    await mod.startDeepLinkRouting(navigate);
+    urlListener!({ url: LINK });
+    await settle();
+    launchUrl = LINK; // AppPlugin remembers it as the last one
+    mod.resetDeepLinkRouterForTests({ newRun: false });
+    await mod.startDeepLinkRouting(navigate);
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify({ ...sessionStorage })).not.toContain("payment-success");
   });
 
   it("starts once per process", async () => {

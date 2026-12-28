@@ -29,6 +29,7 @@ import {
 import { currentWebPushEndpointOnUse, removeWebPushSubscriptionOnUse, subscribeWebPushOnUse } from "@/lib/webPushSupport";
 import { claimDeepLinkLaunch } from "@/lib/nativeLaunchMutex";
 import { startDeepLinkRouting } from "@/lib/deepLinkRouter";
+import { whenAppUncovered } from "@/lib/appLockCover";
 import { captureJobRef } from "@/lib/jobLinkRef";
 import { rememberPendingSave } from "@/lib/jobIntent";
 
@@ -349,11 +350,14 @@ export function useNativePushSetup() {
             import("@/lib/i18n/language"), import("@/lib/i18n/noticeEs"), import("@/lib/i18n/enNotifications"),
           ]);
           const say = (text: string | undefined) => (text && getLang() === "es" ? noticeInSpanish(text) : text);
-          toast(say(notification.title) || t("notif.toastNew"), {
-            description: say(notification.body) || undefined,
-            action: hasInternalLink
-              ? { label: t("notif.view"), onClick: () => navigate(linkWithRef as string) }
-              : undefined,
+          // IPH-08: with the Face ID lock up it waits, and shows once the app is open again.
+          whenAppUncovered(() => {
+            toast(say(notification.title) || t("notif.toastNew"), {
+              description: say(notification.body) || undefined,
+              action: hasInternalLink
+                ? { label: t("notif.view"), onClick: () => navigate(linkWithRef as string) }
+                : undefined,
+            });
           });
         });
 

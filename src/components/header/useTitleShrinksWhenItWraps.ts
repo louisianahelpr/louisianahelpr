@@ -20,7 +20,7 @@ export function useTitleShrinksWhenItWraps<T extends HTMLElement>(enabled: boole
   useLayoutEffect(() => {
     const el = ref.current;
     if (!enabled || !el) return;
-    const check = () => {
+    const measure = () => {
       el.classList.remove(TITLE_WRAPS_CLASS);
       el.style.removeProperty("font-size");
       const line = parseFloat(getComputedStyle(el).lineHeight);
@@ -35,16 +35,30 @@ export function useTitleShrinksWhenItWraps<T extends HTMLElement>(enabled: boole
       const size = parseFloat(getComputedStyle(el).fontSize);
       if (Number.isFinite(size)) el.style.setProperty("font-size", `${Math.max(MIN_TITLE_PX, Math.floor((size * room) / needs))}px`, "important");
     };
+    // IPH-14 (audit 2026-12-27): index.css eases a page title's size (.page-title-card h1), so a size taken off to
+    // measure was still the old one: one measuring said "it fits", the next "it wraps", and with "Bigger text" on the
+    // title flipped between two sizes many times a second. No easing while it is measured.
+    const check = () => {
+      el.style.setProperty("transition", "none", "important");
+      measure();
+      void getComputedStyle(el).fontSize; // the new size is taken at once, before the easing is back
+      el.style.removeProperty("transition");
+    };
     check();
     if (typeof ResizeObserver === "undefined") return;
-    let width = el.parentElement?.clientWidth ?? 0;
+    // Measured again when the row, the buttons beside the title, or the title's own column changes width (its font or
+    // "Bigger text" can arrive late). The column's width follows the size set here, so the widths are noted AFTER it is
+    // set: our own change never calls for another measuring.
+    const row = el.parentElement?.parentElement;
+    const watched = row ? [row, ...row.children] : [el.parentElement ?? el];
+    const widths = () => watched.map((e) => Math.round(e.getBoundingClientRect().width)).join(",");
+    let settled = widths();
     const ro = new ResizeObserver(() => {
-      const next = el.parentElement?.clientWidth ?? 0;
-      if (next === width) return; // only the row's width changes what fits (our own class changes the height)
-      width = next;
+      if (widths() === settled) return;
       check();
+      settled = widths();
     });
-    ro.observe(el.parentElement ?? el);
+    for (const e of watched) ro.observe(e);
     return () => ro.disconnect();
   }, [enabled, title]);
   return ref;

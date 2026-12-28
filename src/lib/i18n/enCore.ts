@@ -68,6 +68,8 @@ export const enCore = {
   // The shared confirm sheet's default way out (DeclutterConfirmSheet), on every Declutter screen.
   "core.notNow": "Not now",
   "core.tryAgain": "Try again",
+  "core.openSettings": "Open Settings", // IPH-12: this app's page in the iPhone's Settings (iphoneSettings.ts)
+  "core.pageNotOpened": "Couldn't open that page. Try again.", // IPH-04: our own page in the app's browser (ownPageLinks.ts)
   "core.skipToContent": "Skip to content", // audit 11-30 High #1: App.tsx's keyboard skip link
   // App lock and update-required covers (FTU-1582, FTU-1139, FTU-1583): boot words, both covers can be React's first screen.
   "lock.title": "Louisiana Helpr is locked",
@@ -76,6 +78,7 @@ export const enCore = {
   "lock.signedInAs": "Signed in as",
   "lock.unlockWith": "Unlock with {method}",
   "lock.unlock": "Unlock",
+  "lock.logInAgain": "Log in again",
   "lock.unlocking": "Unlocking…",
   "lock.failedNamed": "Didn't unlock. Tap Unlock with {method} to try again, or use your iPhone passcode.",
   "lock.failed": "Didn't unlock. Tap Unlock to try again, or use your iPhone passcode.",

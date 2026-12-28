@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
 
 /**
  * A Declutter link this Post a Job was opened from, read ONCE per mount (Q1963).
@@ -30,6 +31,24 @@ export function useDeclutterIntent(searchParams: URLSearchParams): DeclutterInte
 }
 
 /** The form's key: a different Declutter link (or none) is a different post. */
-export function postJobIntentKey(searchParams: URLSearchParams): string {
+function postJobIntentKey(searchParams: URLSearchParams): string {
   return `${searchParams.get("declutterOrder") ?? ""}|${searchParams.get("haulAway") ?? ""}`;
+}
+
+/** History-state tag: this address belongs to the post that was already open (back from Stripe's payment page). */
+export const KEPT_POST = "keptPost";
+
+/**
+ * The key PostJob gives its form. Stripe's cancel link (/post-job?checkout=cancelled&left_job=) carries no Declutter
+ * link, so in the app, where the form is still open under the payment page, it read as a different post: a haul-away
+ * or Add a Helpr job was thrown away, and those have no draft to come back from (IPH-01). That return, and the clean
+ * address after it, keep the key. Tapping Post carries no tag, so it still opens a fresh post.
+ */
+export function usePostJobKey(): string {
+  const [searchParams] = useSearchParams();
+  const { state } = useLocation();
+  const key = useRef(postJobIntentKey(searchParams));
+  const samePost = searchParams.get("checkout") === "cancelled" || (state as Record<string, unknown> | null)?.[KEPT_POST] === true;
+  if (!samePost) key.current = postJobIntentKey(searchParams);
+  return key.current;
 }

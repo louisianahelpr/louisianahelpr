@@ -58,6 +58,10 @@ function usePickedPetNames(ids: string[]): string[] {
   return ids.map((id) => all.find((p) => p.id === id)?.name ?? "").filter(Boolean);
 }
 
+/** IPH-01: back from Stripe the poster is down at the Pay button; what happened is said at the top, so it is brought into
+ *  view once, when it appears (a module function, so the ref runs on mount only). */
+const bringIntoView = (note: HTMLElement | null) => note?.scrollIntoView?.({ block: "center" });
+
 export function CheckoutStepView({ form }: CheckoutStepViewProps) {
   const { t: tr } = useLanguage();
   const petNames = usePickedPetNames(form.selectedPetIds ?? []);
@@ -126,7 +130,11 @@ export function CheckoutStepView({ form }: CheckoutStepViewProps) {
       )}
       {/* JOB-049: back from Stripe's page without paying. */}
       {form.checkoutCancelled && (
-        <p className="font-sans text-ds-13 text-foreground" role="status" data-testid="checkout-cancelled-note">{tr("postJob.leftCheckout")}</p>
+        <p ref={bringIntoView} className="font-sans text-ds-13 text-foreground" role="status" data-testid="checkout-cancelled-note">{tr("postJob.leftCheckout")}</p>
+      )}
+      {/* IPH-01: the payment page is gone and the server could not be asked, so neither answer is claimed. */}
+      {form.checkoutUnchecked && !form.checkoutCancelled && (
+        <p ref={bringIntoView} className="font-sans text-ds-13 text-foreground" role="status" data-testid="checkout-unchecked-note">{tr("postJob.leftUnchecked")}</p>
       )}
       {/* First post (B59): the Helpr Guarantee, said plainly, from one shared constant. */}
       <FirstPostGuarantee oneHelpr={!form.isGroupJob} firstPost={form.isFirstPost === true} />

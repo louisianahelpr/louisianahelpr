@@ -355,6 +355,7 @@ export const enPostJob = {
   "postJob.f.editRow": "Change {row}",
   // Fix queue 12-03 Q1-14 (JOB-049): back from Stripe's page without paying.
   "postJob.leftCheckout": "You left the payment page. Nothing was charged, and your job isn't posted yet.",
+  "postJob.leftUnchecked": "We couldn't check your payment yet. If you already paid, don't pay again. Look for your job in Posts in a minute.",
   "postJob.draftLeftCheckout": "You weren't charged. Tap to review it and pay.",
   "postJob.draftUnpaidTitle": "“{job}” isn't posted yet",
   "postJob.draftOpenCheckout": "We haven't received a payment for it. Tap to review it and pay.",
@@ -430,6 +431,8 @@ export const enPostJob = {
   "postJob.co.processing": "Processing…",
   "postJob.co.opening": "Opening secure checkout…",
   "postJob.co.keepOpen": "Please don't close this page",
+  "postJob.co.noPage": "Not seeing the payment page?",
+  "postJob.co.backToJob": "Go back to my job",
   "postJob.co.checkingGift": "Checking your gift…",
   "postJob.co.giftPost": "Post job, covered by your gift",
   "postJob.co.giftUnavailable": "We couldn't apply your gift card to this job. It may already be used, expired, or sent to a different account. The total below is the full price.",

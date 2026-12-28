@@ -50,8 +50,9 @@ export function DeliveryTipPanel({ taskId, helprFirstName, bare = false }: { tas
       setOpening(true);
       try {
         await checkoutPage.open(page, () => {
+          // The same attempt stays: this runs whether they paid or not, and a new one here was a second $5 page before
+          // the first was recorded. The server then says "already went through", or the page closed (onError below).
           setOpening(false);
-          attempt.current = crypto.randomUUID();
           void qc.invalidateQueries({ queryKey: ["declutter", "delivery-tips", taskId] });
         });
       } catch (err) {
@@ -63,7 +64,11 @@ export function DeliveryTipPanel({ taskId, helprFirstName, bare = false }: { tas
     onError: (err) => {
       // That attempt's page closed (expired, or closed as the other kind of page): the next Tip is a new attempt.
       if ((err as { message?: unknown } | null)?.message === "tip_page_closed") attempt.current = crypto.randomUUID();
-      if (declutterErrorMessage(err) === waitsOnIdWords()) setWaitsOnId(true);
+      // Paid already, and not recorded yet: good news, not an error, and their tip is read again.
+      if ((err as { message?: unknown } | null)?.message === "tip_already_paid") {
+        toast(declutterErrorMessage(err));
+        void qc.invalidateQueries({ queryKey: ["declutter", "delivery-tips", taskId] });
+      } else if (declutterErrorMessage(err) === waitsOnIdWords()) setWaitsOnId(true);
       else toast.error(declutterErrorMessage(err));
     },
   });

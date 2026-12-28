@@ -16,6 +16,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { report } from "@/lib/errorLogger";
 import { toast } from "sonner";
 import { queryKeys } from "@/lib/queryKeys";
+import { useOnlineStatus } from "@/lib/useOnlineStatus";
 import { ARCHIVE_CHANGED_EVENT, isArchived } from "@/lib/archivedConversations";
 import { CLEARED_CHANGED_EVENT, clearedBefore } from "@/lib/clearedConversations";
 import {
@@ -304,10 +305,14 @@ export function useMessagesData({
 
   // Only true on a genuinely cold cache — a warm cache resolves `data` on the
   // first render, so a revisit never shows the skeleton.
+  // IPH-11 (audit 2026-12-27): offline with nothing kept, the read is paused, not on its way. The inbox stayed grey boxes
+  // for as long as the phone had no signal; its error card says "You're offline" and reloads by itself.
+  const { online } = useOnlineStatus();
+  const offlineEmpty = !online && conversationsPending && !allConversations;
   const loading =
-    conversationsPending && !allConversations && !identityStalled;
+    conversationsPending && !allConversations && !identityStalled && !offlineEmpty;
   // A stalled identity is a load failure from the user's point of view.
-  const loadError = conversationsError || (identityStalled && !resolvedUserId);
+  const loadError = conversationsError || (identityStalled && !resolvedUserId) || offlineEmpty;
 
   // `useState`-shaped setter over the query cache, so every existing optimistic
   // caller keeps working verbatim (see the hook doc-comment).

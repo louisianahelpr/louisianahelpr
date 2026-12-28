@@ -8,6 +8,7 @@ import { useScreenPanelBand } from "@/components/ui/anchoredPanel";
 import { isPushSupported, registerServiceWorker, getPushPermission } from "@/lib/pushNotifications";
 import { useRequestPushPermissionOutcome } from "@/lib/nativePush";
 import { readPushPermission, pushDeclineNeedsSettingsHint } from "@/lib/pushPermissionNudge";
+import { canOpenIphoneSettings } from "@/lib/iphoneSettings";
 import { Capacitor } from "@capacitor/core";
 import { toast } from "sonner";
 import { hapticLight } from "@/lib/haptics";
@@ -262,6 +263,7 @@ function useNotificationPanelModel({ triggerClassName, defaultOpen = false, with
       setPushEnabled(true);
     } else if (outcome === "refused" && pushDeclineNeedsSettingsHint(await readPushPermission())) {
       // Never after "Not now" in our rationale dialog ("dismissed"): they just chose it.
+      if (canOpenIphoneSettings()) { setPushBlocked(true); return; } // the card itself says it, with the button
       toast.error(
         Capacitor.isNativePlatform()
           ? t("notif.pushOffDevice")
@@ -417,6 +419,27 @@ function useNotificationPanelModel({ triggerClassName, defaultOpen = false, with
   };
 
   const showPushRow = pushSupported && !pushEnabled;
+  // IPH-12: iOS already has a no, and never asks twice: the card says so and its button opens Settings. Read again on
+  // every return, so it goes away once alerts were turned on there.
+  const [pushBlocked, setPushBlocked] = useState(false);
+  useEffect(() => {
+    if (!canOpenIphoneSettings() || !showPushRow) return;
+    let live = true;
+    const read = () => {
+      if (document.visibilityState !== "visible") return;
+      void readPushPermission().then((p) => {
+        if (!live) return;
+        setPushBlocked(p === "denied");
+        if (p === "granted") setPushEnabled(true);
+      });
+    };
+    read();
+    document.addEventListener("visibilitychange", read);
+    return () => {
+      live = false;
+      document.removeEventListener("visibilitychange", read);
+    };
+  }, [showPushRow]);
 
   return {
     anchorRef,
@@ -451,6 +474,7 @@ function useNotificationPanelModel({ triggerClassName, defaultOpen = false, with
     setOpen,
     setOpenFolds,
     showPushRow,
+    pushBlocked,
     titleId,
     triggerClassName,
     triggerRef,

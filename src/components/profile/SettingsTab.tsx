@@ -99,7 +99,7 @@ export function accountLines(email: string | null | undefined, identities: { pro
   return lines.length ? lines : null;
 }
 
-function Row({ label: englishLabel, badge, sub: englishSub, subLines, onClick, right, testId, danger = false, busy = false }: { label: string; badge?: ReactNode; sub?: string; subLines?: string[] | null; onClick?: () => void; right?: ReactNode; testId?: string; danger?: boolean; busy?: boolean }) {
+function Row({ label: englishLabel, badge, sub: englishSub, subLines, onClick, right, rightWraps = false, testId, danger = false, busy = false }: { /** IPH-14: a wide control goes under the label when the two do not fit side by side, never over it. */ rightWraps?: boolean; label: string; badge?: ReactNode; sub?: string; subLines?: string[] | null; onClick?: () => void; right?: ReactNode; testId?: string; danger?: boolean; busy?: boolean }) {
   const word = useSettingsWord();
   const label = word(englishLabel);
   const sub = englishSub === undefined ? undefined : word(englishSub);
@@ -108,7 +108,7 @@ function Row({ label: englishLabel, badge, sub: englishSub, subLines, onClick, r
   );
   const body = (
     <>
-      <span className="flex-1 min-w-0">
+      <span className={rightWraps ? "flex-[1_0_auto] max-w-full" : "flex-1 min-w-0"}>
         {badge ? <span className="flex items-center gap-2">{name}{badge}</span> : name}
         {subLines
           ? subLines.map((l, i) => <span key={i} data-sub-line="" className="block text-ds-13 text-muted-foreground mt-0.5 truncate" title={l}>{l}</span>)
@@ -117,7 +117,7 @@ function Row({ label: englishLabel, badge, sub: englishSub, subLines, onClick, r
       {right ?? (onClick && <ChevronRight className="w-4 h-4 shrink-0 text-muted-foreground" aria-hidden />)}
     </>
   );
-  const cls = "w-full min-h-[56px] flex items-center gap-3 px-4 py-3 text-left";
+  const cls = `w-full min-h-[56px] flex items-center gap-3 px-4 py-3 text-left${rightWraps ? " flex-wrap" : ""}`;
   return onClick ? (
     <ListRow variant="flush" data-settings-row={testId} onClick={onClick} aria-busy={busy || undefined} className={`glass-press ${cls} transition-colors`}>
       {body}
@@ -218,7 +218,7 @@ export function SettingsTab({
         {/* Polish audit 11-27 #134: "Bigger text and buttons" lives only on the Color and text screen this row opens (it
             was a second switch here). Guard: src/test/biggerTextOnePlace1127.test.tsx. */}
         {/* Spanish language option (2026-10-29): the ONE shared switch, remembered on this device. Guard: src/test/settingsLanguageSwitch.test.tsx. */}
-        <Row testId="language" label={t("lang.label")} right={<LanguageToggle variant="segmented" />} />
+        <Row testId="language" label={t("lang.label")} rightWraps right={<LanguageToggle variant="segmented" />} />
       </Group>
 
       {/* FTU-0605 (fix queue 1203): says what Off does (it hides the section from the tabs and Home, useSectionPrefs). */}

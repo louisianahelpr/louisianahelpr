@@ -31,6 +31,7 @@ import { BundleRequestsSection, useBuyerBundleAskCount } from "./DeclutterBundle
 import { TradeOffersSection } from "./DeclutterTradeOffers";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useMyTrades } from "./useMyTrades";
+import { useDeliveryTipReturn } from "./useDeliveryTipReturn";
 import "@/lib/i18n/enDeclutter";
 import { t } from "@/lib/i18n/language";
 import type { MsgKey } from "@/lib/i18n/en";
@@ -67,6 +68,7 @@ function useBuyerOffers(): { has: boolean | null; toAnswer: boolean } {
  * says so once.
  */
 export function BuyingDash({ todo: _todo }: { todo: DeclutterTodo | null }) {
+  useDeliveryTipReturn();
   const [asked, toggle] = useStatusFilter(BUCKET_KEYS);
   const trk = useBuyingTracker();
   const chips = bucketChips(trk.counts).map((c) => ({ ...c, label: t(`decl.mv.bk.${c.key}` as MsgKey) }));

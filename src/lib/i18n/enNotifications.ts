@@ -24,6 +24,8 @@ export const enNotifications = {
   "notif.showingNewest": "Showing your {count} most recent updates. Mark all read also clears older ones.",
   // V-291: "push notifications" was techy, and the only way in sat under the whole list.
   "notif.turnOnPush": "Turn on phone alerts",
+  "notif.pushOffHere": "Phone alerts are off for Louisiana Helpr. Turn on Notifications in Settings.",
+  "notif.pushOffRow": "Phone alerts are off. Open Settings",
   "notif.pushWhy": "Get a phone alert when someone messages you or a payment comes in.",
   // V-285: says what it does (the rest of the message opens in place).
   "notif.more": "Read more",

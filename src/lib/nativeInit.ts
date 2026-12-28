@@ -58,6 +58,17 @@ export async function initNative() {
     );
   }
 
+  // IPH-04: Terms, Rules, Privacy and every other new-window link to our own pages open over the screen, in the
+  // in-app browser (iOS drops them silently otherwise). Not awaited: it must not wait on the bridge calls below.
+  void loadModule(() => import("./ownPageLinks"))
+    .then((m) => m?.openOwnPagesInApp())
+    .catch((err: unknown) => console.warn("[links] could not load the in-app page links", err));
+
+  // IPH-07: pop-ups move up with the keyboard. The same: not awaited.
+  void loadModule(() => import("./popupKeyboard"))
+    .then((m) => m?.keepPopupsAboveKeyboard())
+    .catch((err: unknown) => console.warn("[keyboard] pop-ups will not move with it", err));
+
   await clearNativeWebCaches();
 
   // Initialize @capgo/capacitor-social-login so the Apple/Google sign-in

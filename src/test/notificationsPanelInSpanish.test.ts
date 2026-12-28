@@ -7,7 +7,7 @@
  *
  * @mutate src/components/NotificationPanelView.tsx |           title={t("notif.title")} |           title="Notifications"
  * @mutate src/components/NotificationPanelView.tsx |               { key: "all", label: t("notif.all") }, |               { key: "all", label: "All" },
- * @mutate src/components/NotificationPanelView.tsx | <BellRing className="w-4 h-4" /> {t("notif.turnOnPush")} | <BellRing className="w-4 h-4" /> Turn on push notifications
+ * @mutate src/components/NotificationPanelView.tsx | <BellRing className="w-4 h-4" /> {pushBlocked ? t("notif.pushOffRow") : t("notif.turnOnPush")} | <BellRing className="w-4 h-4" /> Turn on push notifications
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";

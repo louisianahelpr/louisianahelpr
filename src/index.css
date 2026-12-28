@@ -5023,6 +5023,12 @@ html.senior-mode *::after {
   object-fit: contain;
 }
 
+/* IPH-08 (audit 2026-12-27): with the Face ID lock (or its cover) up, no toast is drawn or read aloud on top of it.
+   src/lib/appLockCover.ts sets the attribute. */
+html[data-app-covered] [data-sonner-toaster] {
+  visibility: hidden !important;
+}
+
 /* UI-01 (audit 12-25): the same launch mark while a route's code is on its way, once the wait has lasted 600 ms
    (RouteSuspenseFallback.tsx sets the delay). Size, place, colours and motion are index.html's #boot-loader's, and its
    two keyframes are used by name, so the boot loader and this read as one loader that stays until the page is there. */
@@ -5333,6 +5339,26 @@ html.page-scrolled .sticky-title-row-name { opacity: 1; }
   .phone-scrim {
     -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
     background-color: hsl(0 0% 0% / 0.28) !important;
+  }
+}
+
+/* IPH-07 (audit 2026-12-27): in the app, a pop-up sits on top of the keyboard and is no taller than what is left of the
+   screen; its content scrolls. src/lib/popupKeyboard.ts sets both. Only while the keyboard is up, and !important over a
+   caller's own height or place (.sheet-floor included), so no pop-up can be left behind it. */
+html[data-keyboard-up] .popup-centred {
+  bottom: var(--keyboard-h, 0px) !important;
+  max-height: calc(100dvh - var(--keyboard-h, 0px) - var(--safe-area-top, 0px) - 8px) !important;
+}
+/* Room above the box in use for its label and for a title row that stays put. */
+html[data-keyboard-up] .popup-centred :is(input, textarea, select, [contenteditable="true"]) { scroll-margin-top: 96px; }
+@media (min-width: 640px) {
+  html[data-keyboard-up] .popup-centred {
+    bottom: auto !important;
+    max-height: calc(100dvh - var(--keyboard-h, 0px) - var(--safe-area-top, 0px) - 2rem) !important;
+  }
+  /* The centre of what is left, not of the whole screen. A stepped dialog hangs from the top already. */
+  html[data-keyboard-up] .popup-centred:not(.popup-stepped) {
+    top: calc((100dvh - var(--keyboard-h, 0px) + var(--safe-area-top, 0px)) / 2) !important;
   }
 }
 

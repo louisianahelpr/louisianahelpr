@@ -4,7 +4,7 @@
  * OFF (the default), backgrounding left the live screen — a chat, a payout,
  * an ID upload — in the snapshot iOS writes to disk.
  *
- * @mutate src/components/AppLockGate.tsx |           if (!userRef.current) return;\n          setCovered(true); |           if (!isAppLockEnabled() \|\| !userRef.current) return;\n          setCovered(true);
+ * @mutate src/components/AppLockGate.tsx |           if (!userRef.current) return leftWithNobody();\n          setCovered(true); |           if (!isAppLockEnabled() \|\| !userRef.current) return;\n          setCovered(true);
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, act, cleanup } from "@testing-library/react";

@@ -148,6 +148,8 @@ describe("no read runs inside Vite's dynamic-import wrapper", () => {
       "src/lib/authSignOut.ts": 4, // error-logger sends; the online pill handoff + Home continue-days clears (an empty module = it never loaded this run, so it holds nothing)
       "src/components/inbox/InboxButton.tsx": 1, // the Inbox (owner 11-15): arrival chime/push holder; loadModule answers null only while a stale-chunk reload is on its way, and the remounted icon holds it then
       "src/components/admin/adminRailBadges.ts": 2, // m?.fetchX picks the queue fetcher; an empty module gives undefined and the query waits on untilReload(), so nothing is dropped (knip reads the member off the import here)
+      "src/components/appLock/CoverWayOut.tsx": 1, // the lock cover's "Log in again": without the sign-out piece it still goes to /login as a fresh start, and that start asks for Face ID
+      "src/lib/nativeInit.ts": 2, // app only: our own pages' links and pop-ups above the keyboard; loadModule answers null only while a stale-chunk reload is on its way, and that start loads both
       "src/lib/celebrate.ts": 1, // confetti: a decoration, nothing is lost
       "src/lib/i18n/language.ts": 1, // resets `loading`: the next call loads Spanish
       "src/content/giftGuidesLang.ts": 1, // round 2 (12-01): the guides' Spanish words; resets `loading` like language.ts, the guides stay English and the next call loads them

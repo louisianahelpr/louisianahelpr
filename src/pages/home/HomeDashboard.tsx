@@ -328,7 +328,7 @@ function HomeDashboardScreen() {
                     {next.action}
                   </Button>
                 </>
-              ) : summary.todosLoading || money.pending || (!!firstJob?.isNew && summary.declutterPending) ? (
+              ) : !summary.offlineUnread && (summary.todosLoading || money.pending || (!!firstJob?.isNew && summary.declutterPending)) ? (
                 /* Q2706 (B98): the to-dos are still loading. Never "all caught up" before the reads answer; hold the
                    to-do card's own size (title, meta, the 44px action row) so nothing moves when it lands. */
                 <>
@@ -362,7 +362,7 @@ function HomeDashboardScreen() {
                   <ErrorState
                     variant="inline"
                     title={t("home.todosFailed")}
-                    body={t("home.todosFailedBody")}
+                    body={summary.offlineUnread ? undefined : t("home.todosFailedBody")}
                     onRetry={() => void queryClient.refetchQueries({ type: "active", predicate: (q) => q.state.status === "error" })}
                   />
                 </Suspense>
@@ -440,7 +440,7 @@ function HomeDashboardScreen() {
                 <ErrorState
                   variant="inline"
                   title={t("home.comingUpFailed")}
-                  body={t("home.comingUpFailedBody")}
+                  body={summary.offlineUnread ? undefined : t("home.comingUpFailedBody")}
                   onRetry={() => void queryClient.refetchQueries({ type: "active", predicate: (q) => q.state.status === "error" })}
                 />
               </Suspense>

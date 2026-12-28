@@ -27,6 +27,7 @@ import { quickActionFor, CHOOSE_PICKUP_LABEL, SET_UP_PAYOUTS_LABEL } from "@/com
 import { PayoutSetupPillGate } from "@/components/notificationPanel/PayoutSetupPillGate";
 import type { NotificationPanelModel } from "./NotificationPanel";
 import { useLanguage } from "@/lib/i18n/language";
+import { openIphoneSettings } from "@/lib/iphoneSettings";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 // The Spanish notice shapes arrive with the Spanish words (es.ts chunk), never on the English path.
 import { spanishNotice as noticeInSpanish } from "@/lib/i18n/language";
@@ -65,6 +66,7 @@ export function NotificationPanelView({
   setOpen,
   setOpenFolds,
   showPushRow,
+  pushBlocked,
   titleId,
   triggerClassName,
   triggerRef,
@@ -155,10 +157,10 @@ export function NotificationPanelView({
     <div data-notif-push-card="" className="mt-3 mb-1 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card px-4 py-3">
       <div className="flex min-w-0 grow-[999] basis-72 items-center gap-3">
         <BellRing className="w-5 h-5 shrink-0" style={{ color: "hsl(var(--bark))" }} aria-hidden />
-        <p className="min-w-0 flex-1 font-sans text-ds-14 leading-snug" style={{ color: "hsl(var(--ink-deep))" }}>{t("notif.pushWhy")}</p>
+        <p className="min-w-0 flex-1 font-sans text-ds-14 leading-snug" style={{ color: "hsl(var(--ink-deep))" }}>{pushBlocked ? t("notif.pushOffHere") : t("notif.pushWhy")}</p>
       </div>
-      <Button type="button" variant="primary" size="sm" onClick={enablePush} className="grow rounded-full">
-        {t("notif.turnOnPush")}
+      <Button type="button" variant="primary" size="sm" onClick={pushBlocked ? openIphoneSettings : enablePush} className="grow rounded-full">
+        {t(pushBlocked ? "core.openSettings" : "notif.turnOnPush")}
       </Button>
     </div>
   ) : null;
@@ -173,14 +175,14 @@ export function NotificationPanelView({
   ) : undefined;
   const pushRow = showPushRow ? (
     <ListRow variant="flush"
-      onClick={enablePush}
+      onClick={pushBlocked ? openIphoneSettings : enablePush}
       className={`min-h-11 px-0 py-0 text-center ${inline ? "" : "shrink-0 "}w-full h-11 inline-flex items-center justify-center gap-1.5 text-ds-12 font-sans font-semibold border-t border-[hsl(var(--olivewood)/0.12)] ctl-tint`}
       style={{
         color: "hsl(var(--bark))",
         marginBottom: inline ? undefined : "var(--safe-area-bottom, 0px)",
       }}
     >
-      <BellRing className="w-4 h-4" /> {t("notif.turnOnPush")}
+      <BellRing className="w-4 h-4" /> {pushBlocked ? t("notif.pushOffRow") : t("notif.turnOnPush")}
     </ListRow>
   ) : null;
   const body = (

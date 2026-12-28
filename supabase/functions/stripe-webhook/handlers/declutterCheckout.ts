@@ -110,6 +110,14 @@ async function settleBump(
   const answer = data as BumpPaidAnswer | null;
   if (!answer || typeof answer !== "object" || !("result" in answer)) throw new Error(`declutter_bump_paid gave no answer for bump ${meta.bump_id}`);
   logStep("Declutter bump settled", { bump: meta.bump_id, result: answer.result });
+  if (answer.result === "item_gone") {
+    // The listing had sold or come down. The row stays 'pending' (it gave no time) with the day it was paid, so a bump of
+    // the relisted item is a new one, never "that already went through". A failed note only brings that answer back for
+    // 24 hours (declutter-checkout): the refund alert below matters more, so it is still sent.
+    const { error: noteErr } = await supabase.from("declutter_bumps").update({ paid_at: new Date().toISOString() })
+      .eq("id", meta.bump_id).eq("stripe_session_id", session.id).eq("status", "pending").is("paid_at", null);
+    if (noteErr) logStep("Declutter bump: paid but not applied, and not noted on its row", { bump: meta.bump_id, error: noteErr.message });
+  }
   if (answer.result !== "paid" && answer.result !== "already") {
     await postSlackOpsAlert({
       kind: "money_at_risk",

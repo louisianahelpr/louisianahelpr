@@ -2814,10 +2814,14 @@ serve(async (req) => {
         console.error(JSON.stringify({ event: "tip_open_page_read_failed", job_id: jobId, detail: String(pendingTipsErr.message ?? pendingTipsErr).slice(0, 200) }));
         return new Response(JSON.stringify({ error: TIP_TRY_AGAIN }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 503 });
       }
+      // This same tip paid moments ago, its row still pending because Stripe's notice has not landed (recentTips above
+      // sees it only once it is recorded): answered as paid, never a second page unasked.
       const closedTipPages = await closeOtherKindOpenPages(stripe.checkout.sessions,
-        ((pendingTips ?? []) as Array<{ stripe_session_id?: string | null }>).map((r) => r.stripe_session_id), stripeMode, surface, "tip_page");
-      // Paid is not an error: the tip went through (answered like Declutter's { paid: true }), never shown again.
-      if (closedTipPages === "paid") return new Response(JSON.stringify({ paid: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 });
+        ((pendingTips ?? []) as Array<{ stripe_session_id?: string | null }>).map((r) => r.stripe_session_id), stripeMode, surface, "tip_page",
+        undefined, body.confirmAnother !== true);
+      // Paid is not an error, and nothing was charged now: `recent` (JOB-366) makes the app say a tip went through moments
+      // ago and ask before another, instead of saying that THIS one went through.
+      if (closedTipPages === "paid") return new Response(JSON.stringify({ paid: true, recent: true }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 200 });
       if (closedTipPages === "try_again") return new Response(JSON.stringify({ error: TIP_TRY_AGAIN }), { headers: { ...corsHeaders, "Content-Type": "application/json" }, status: 503 });
 
       // A tip is a DESTINATION charge (transfer_data to the Helpr's account):

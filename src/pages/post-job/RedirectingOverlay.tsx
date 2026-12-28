@@ -1,5 +1,7 @@
 import { createPortal } from "react-dom";
 import { HelprSpinner } from "@/components/ui/HelprSpinner";
+import { Button } from "@/components/ui/button";
+import { leaveExternalPage } from "@/lib/openExternalUrl";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
@@ -17,7 +19,10 @@ import { wordInLang } from "@/lib/i18n/inLang";
  * is to stop a second tap. It looked correct in code and in a screenshot,
  * because what it covers IS the page content column.
  */
-export function RedirectingOverlay() {
+export function RedirectingOverlay({ pageOpened = false }: {
+  /** In the app, Stripe's page has opened over this. Seen after that, this has no page in front of it: offer the way back. */
+  pageOpened?: boolean;
+}) {
   if (typeof document === "undefined") return null;
   return createPortal(
     (
@@ -34,7 +39,16 @@ export function RedirectingOverlay() {
       <p className="font-display font-bold text-ds-15" style={{ color: "hsl(var(--ink-deep))" }}>
         {wordInLang("postJob.co.opening", "Opening secure checkout…")}
       </p>
+      {pageOpened ? (
+        <>
+          <p className="text-ds-13 text-muted-foreground">{wordInLang("postJob.co.noPage", "Not seeing the payment page?")}</p>
+          <Button type="button" variant="outline" onClick={leaveExternalPage} data-testid="checkout-wait-back">
+            {wordInLang("postJob.co.backToJob", "Go back to my job")}
+          </Button>
+        </>
+      ) : (
       <p className="text-ds-11 text-muted-foreground">{wordInLang("postJob.co.keepOpen", "Please don't close this page")}</p>
+      )}
     </div>
     ),
     document.body,

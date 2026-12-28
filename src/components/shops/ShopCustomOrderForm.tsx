@@ -129,10 +129,12 @@ export default function ShopCustomOrderForm({ request, onDone }: { request: Cust
         ...(how === "shop" ? { delivery: dropoff, shopDeliveryCents: deliveryCents } : {}),
         ...(how === "helpr" && helprCents !== null ? { delivery: dropoff, helprCents } : {}),
       });
-      await openExternalUrl(url, () => {
+      await openExternalUrl(url, (how) => {
         setOpening(false);
         void qc.invalidateQueries({ queryKey: ["shops", "my-orders"] });
         void qc.invalidateQueries({ queryKey: ["shops", "custom-requests"] });
+        // Stripe's own way back opens the right page itself (IPH-01), as in ShopOrderSheet.
+        if (how === "link") return;
         onDone();
         navigate("/shops/orders");
       });

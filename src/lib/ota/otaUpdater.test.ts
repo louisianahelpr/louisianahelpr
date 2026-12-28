@@ -46,6 +46,8 @@ const manifest = (bundle = NEWER) => ({
 });
 const steps = () => track.mock.calls.filter((c) => c[0] === "app_live_update").map((c) => c[1] as { step: string; reason?: string; version?: string });
 
+const waiting = () => JSON.parse(localStorage.getItem("helpr_ota_waiting") ?? "null") as { id: string; version: string } | null;
+
 /** A fresh launch: module state gone, the phone's storage kept. */
 async function launch() {
   vi.resetModules();
@@ -85,7 +87,10 @@ describe("a live update", () => {
   it("downloads a newer bundle, queues it, and says so", async () => {
     await (await launch()).initOta();
     await settle();
-    expect(plugin.next).toHaveBeenCalledWith({ id: "b-1" });
+    // IPH-06: it waits for its moment (otaRestart.ts). next() would install it the next time the app is left.
+    expect(waiting()).toEqual({ id: "b-1", version: `ota-${NEWER}` });
+    expect(plugin.next).not.toHaveBeenCalled();
+    expect(plugin.set).not.toHaveBeenCalled();
     expect(steps().map((s) => s.step)).toEqual(["downloading", "queued"]);
   });
 
@@ -141,7 +146,7 @@ describe("a live update", () => {
       const failed = steps().filter((s) => s.step === "failed");
       expect(failed, what).toHaveLength(1);
       expect(failed[0].reason, what).toMatch(reason);
-      expect(plugin.next, what).not.toHaveBeenCalled();
+      expect(waiting(), what).toBeNull();
     }
   });
 
@@ -177,7 +182,7 @@ describe("a live update", () => {
     await (await launch()).initOta();
     await settle();
     expect(plugin.download).toHaveBeenCalledTimes(1);
-    expect(plugin.next).toHaveBeenCalledWith({ id: "b-2" });
+    expect(waiting()?.id).toBe("b-2");
   });
 
   it("IOS-03: nothing to install is told apart from an update it could not get", async () => {

@@ -324,7 +324,13 @@ function ShopOrderSheetBody({ shopId, hours, areaLabel }: { shopId: string; hour
       });
       // SHO-212: My orders' "order sent" return clears this shop's saved order.
       markShopCartSent(shopId);
-      await openExternalUrl(url, () => {
+      await openExternalUrl(url, (how) => {
+        // Stripe's own way back opens the right page itself (IPH-01): only a page the buyer shut needs the order read.
+        if (how === "link") {
+          setOpening(false);
+          void qc.invalidateQueries({ queryKey: ["shops", "my-orders"] });
+          return;
+        }
         void afterPaymentPage(orderId, preorder ? "preorder" : "1");
       });
     } catch (err) {

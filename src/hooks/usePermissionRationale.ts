@@ -14,7 +14,7 @@
  *   }
  */
 import { useState, useCallback } from "react";
-import { isNativePlatform } from "@/lib/nativeInit";
+import { isNativeIos, isNativePlatform } from "@/lib/nativeInit";
 // FTU-0115 (12-03): perm.* (the explainer's words, English and Spanish) is registered by PermissionRationaleDialog.tsx,
 // the lazy sheet that shows them, not here: this hook sits in Home's first-load chunk (browse-home-shared).
 // For the same reason the English words (COPY) and the sheet's word picking live in permissionRationaleCopy.ts.
@@ -44,7 +44,9 @@ export interface State {
   /**
    * Apple guideline 5.1.1(iv) (iOS pre-build check, 11-20): in the native iOS app a pre-permission sheet may not offer
    * a way to decline or leave on our own screen. One "Continue", which always raises the OS prompt (its Allow /
-   * Don't Allow is the choice); no "Not now", no X, no Escape or outside tap.
+   * Don't Allow is the choice); no "Not now", no X, no Escape or outside tap. Apple's design guide says the same
+   * (Human Interface Guidelines, Privacy, read 2026-12-28): "Include only one button and make it clear that it opens
+   * the system alert", titled "a term like 'Continue' or 'Next'", never "Allow", with no close or cancel.
    */
   continueOnly?: boolean;
 }
@@ -115,31 +117,56 @@ function markConfirmed(kind: PermissionKind) {
  */
 const LOCATION_KINDS: ReadonlySet<PermissionKind> = new Set(["location", "declutter_location", "shops_location"]);
 
+/** What the phone or browser has already answered. "denied" is only told apart on iOS, which asks once and never again. */
+type OsAnswer = "granted" | "denied" | "undecided";
+
+/** The iPhone and iPad app: the only place Apple's rule (IPH-09, `continueOnly` above) applies. */
+const inIosApp = () => isNativePlatform && isNativeIos;
+
 async function webGeolocationGranted(): Promise<boolean> {
   const status = await navigator.permissions?.query({ name: "geolocation" as PermissionName });
   return status?.state === "granted";
 }
 
-async function nativeLocationGranted(): Promise<boolean> {
+async function nativeLocationAnswer(): Promise<OsAnswer> {
   // Destructured, never awaited as the plugin object (thenable assimilation).
   const { Geolocation } = await import("@capacitor/geolocation");
   const p = await Geolocation.checkPermissions();
-  return p.location === "granted" || p.coarseLocation === "granted";
+  if (p.location === "granted" || p.coarseLocation === "granted") return "granted";
+  return inIosApp() && p.location === "denied" ? "denied" : "undecided";
 }
+
+/** iOS only: what it already answered for the kinds that are not a plain location read. */
+async function iosAnswer(kind: PermissionKind): Promise<OsAnswer> {
+  if (kind === "en_route") return nativeLocationAnswer();
+  if (kind === "notifications") {
+    const { PushNotifications } = await import("@capacitor/push-notifications");
+    return decided((await PushNotifications.checkPermissions()).receive);
+  }
+  if (kind === "camera" || kind === "photos") {
+    const { Camera } = await import("@capacitor/camera");
+    return decided((await Camera.checkPermissions())[kind]);
+  }
+  return "undecided";
+}
+const decided = (state: string): OsAnswer =>
+  state === "granted" || state === "limited" ? "granted" : state === "denied" ? "denied" : "undecided";
 
 /**
  * Null when there is nothing to ask (not a location kind, or no permissions
  * API on this browser), so those callers keep the synchronous path below.
- * A probe that throws reads as "not granted": the explainer shows, which is
+ * A probe that throws reads as "undecided": the explainer shows, which is
  * the conservative direction (it can only ask more, never skip it).
  */
-function osAlreadyGranted(kind: PermissionKind): Promise<boolean> | null {
-  if (!LOCATION_KINDS.has(kind)) return null;
-  if (!isNativePlatform && (typeof navigator === "undefined" || !navigator.permissions?.query)) return null;
-  return (isNativePlatform ? nativeLocationGranted() : webGeolocationGranted()).catch((err: unknown) => {
-    console.warn("[permissions] could not read the location permission; explaining first", err);
-    return false;
-  });
+function osAnswer(kind: PermissionKind): Promise<OsAnswer> | null {
+  const unread = (err: unknown): OsAnswer => {
+    console.warn("[permissions] could not read the permission; explaining first", err);
+    return "undecided";
+  };
+  if (!LOCATION_KINDS.has(kind)) return inIosApp() ? iosAnswer(kind).catch(unread) : null;
+  if (isNativePlatform) return nativeLocationAnswer().catch(unread);
+  if (typeof navigator === "undefined" || !navigator.permissions?.query) return null;
+  return webGeolocationGranted().then((yes): OsAnswer => (yes ? "granted" : "undecided")).catch(unread);
 }
 
 /**
@@ -170,13 +197,18 @@ export function usePermissionRationale() {
           return false;
         }
       }
-      const probe = osAlreadyGranted(kind);
+      const probe = osAnswer(kind);
       if (!probe) return explainThenRun(kind, runNativeCall);
-      const granted = await probe;
-      if (granted) {
+      const answer = await probe;
+      // JOB-261: "I'm on my way" says that sharing goes on with the screen off. With location already allowed no Apple
+      // question follows, so that sheet is our own notice, and it keeps its way out.
+      if (answer === "granted" && kind === "en_route") return explainThenRun(kind, runNativeCall, undefined, undefined, false);
+      if (answer !== "undecided") {
         // The OS already said yes (A2-C23): nothing to explain, and later
-        // asks take the fast path above.
-        markConfirmed(kind);
+        // asks take the fast path above. A no on iOS (IPH-12): its question
+        // never comes again, so a sheet leading to it would lead nowhere; the
+        // call fails at once and the caller says where the setting is.
+        if (answer === "granted") markConfirmed(kind);
         try {
           await runNativeCall();
           return true;
@@ -204,7 +236,7 @@ export function explainPermission(
   run: () => Promise<void> | void,
   opts?: { onShown?: () => void; words?: RationaleWords; continueOnly?: boolean },
 ): Promise<boolean> {
-  return explainThenRun(kind, run, opts?.onShown, opts?.words, opts?.continueOnly === true);
+  return explainThenRun(kind, run, opts?.onShown, opts?.words, opts?.continueOnly);
 }
 
 /**
@@ -223,8 +255,12 @@ export function __markRationaleShown(): void {
   }
 }
 
-/** Open the explainer; on a yes, record it and run the OS call. */
-function explainThenRun(kind: PermissionKind, runNativeCall: () => Promise<void> | void, onShown?: () => void, words?: RationaleWords, continueOnly = false): Promise<boolean> {
+/**
+ * Open the explainer; on a yes, record it and run the OS call.
+ * In the iOS app the sheet is Continue-only unless a caller has checked that no Apple question follows (IPH-09): the
+ * rule holds here, for every ask, and is not an option each caller has to remember.
+ */
+function explainThenRun(kind: PermissionKind, runNativeCall: () => Promise<void> | void, onShown?: () => void, words?: RationaleWords, continueOnly = inIosApp()): Promise<boolean> {
   return new Promise((resolve) => {
     setState({
       open: true,

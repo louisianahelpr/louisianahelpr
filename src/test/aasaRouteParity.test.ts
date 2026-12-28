@@ -2,6 +2,8 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { normalizeDeepLinkUrl } from "@/lib/deepLinkRoute";
+import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
+import { blankSqlComments } from "./helpers/blankNonCode";
 
 /**
  * Every path the AASA claims must be servable BY THE WEB, not just by the app.
@@ -78,6 +80,21 @@ const isRegistered = (pathname: string) => matchers.some((re) => re.test(pathnam
  */
 const SAMPLE_SEGMENT = "sample-id";
 const concrete = (claim: string) => claim.replace(/\*/g, SAMPLE_SEGMENT);
+
+/** Addresses the database links to that no claim covers, each with why ("x" stands for an id). */
+// @two-way src/test/aasaRouteParity.test.ts:toEqual(Object.keys(OPENS_IN_THE_BROWSER).sort())
+const NOT_OPEN_YET = "the section is not open to the public yet (docs/NOT-LAUNCHED.md); claiming it is its launch's job";
+const OPENS_IN_THE_BROWSER: Record<string, string> = {
+  "/account-banned": "an account state, not a place: the app itself sends a banned member there",
+  "/rentals": NOT_OPEN_YET,
+  "/rentals/listings/x": NOT_OPEN_YET,
+  "/rentals/requests/x": NOT_OPEN_YET,
+  "/shops": NOT_OPEN_YET,
+  "/shops/dashboard": NOT_OPEN_YET,
+  "/shops/mine": NOT_OPEN_YET,
+  "/shops/orders": NOT_OPEN_YET,
+  "/shops/x": NOT_OPEN_YET,
+};
 
 // @mutate src/App.tsx | <Route path="/jobs/:id" | <Route path="/jobsx/:id"
 describe("AASA ↔ router parity", () => {
@@ -157,6 +174,27 @@ describe("AASA ↔ router parity", () => {
     const launched = ["/declutter", "/declutter/item/*", "/declutter/sell", "/u/*", "/book/*", "/tips/*", "/search", "/helprs"];
     expect(launched.filter((p) => !claims.includes(p))).toEqual([]);
     expect(claims.filter((p) => p.startsWith("/shops"))).toEqual([]);
+  });
+
+  /**
+   * IPH-10 (audit 2026-12-27): quotes opened to everyone and their emails link to /quotes/send/<id> and
+   * /quotes?request=, which nothing here claimed, so the taps opened Safari, often signed out. The lists above are kept
+   * by hand; this reads the links the DATABASE writes (the last definition of every function) and holds each one to
+   * a claim, an exclusion, or a reason below. Exact both ways.
+   */
+  // @mutate public/.well-known/apple-app-site-association |           "/quotes/send/*",\n | \n
+  it("IPH-10: every address a database function links to opens the app, or is listed with why it does not", () => {
+    const apple = (pattern: string) => new RegExp(`^${pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*")}$`);
+    const claimed = (path: string) => paths.some((p) => apple(p.replace(/^NOT /, "")).test(path));
+    const linked = new Set<string>();
+    for (const def of effectiveDefs(resolve(repoRoot, "supabase/migrations")).values()) {
+      for (const m of blankSqlComments(def.stmt).matchAll(/'(\/[a-z][a-z0-9_-]*(?:\/[a-z0-9_-]+)*\/?)(?=['?#])/g)) {
+        if (isRegistered(m[1].replace(/\/$/, "/x"))) linked.add(m[1].replace(/\/$/, "/x"));
+      }
+    }
+    expect(linked.size).toBeGreaterThan(15);
+    expect(linked.has("/quotes/send/x")).toBe(true);
+    expect([...linked].filter((p) => !claimed(p)).sort()).toEqual(Object.keys(OPENS_IN_THE_BROWSER).sort());
   });
 
   it("the excluded auth paths stay excluded", () => {

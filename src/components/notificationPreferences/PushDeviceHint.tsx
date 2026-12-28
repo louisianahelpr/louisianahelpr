@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { useRequestPushPermissionOutcome } from "@/lib/nativePush";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { readPushPermission } from "@/lib/pushPermissionNudge";
+import { canOpenIphoneSettings, openIphoneSettings } from "@/lib/iphoneSettings";
 
 /**
  * No phone or browser registered for push (owner 2026-11-01): say how to get alerts at the TOP of the
@@ -84,6 +85,10 @@ export function PushDeviceHint() {
           <p role="status" data-testid="push-device-hint-result">
             {Capacitor.isNativePlatform() ? wordInLang("np.push.blockedPhone", PUSH_HINT_BLOCKED_PHONE) : wordInLang("np.push.blockedBrowser", PUSH_HINT_BLOCKED_BROWSER)}
           </p>
+        )}
+        {/* IPH-12: the way there, not only its name. */}
+        {state === "blocked" && canOpenIphoneSettings() && (
+          <Button variant="primary" size="sm" className="w-full" onClick={openIphoneSettings}>{wordInLang("core.openSettings", "Open Settings")}</Button>
         )}
       </div>
     </section>

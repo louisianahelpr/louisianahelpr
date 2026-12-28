@@ -4,7 +4,7 @@ import { clearPrefillMarks } from "./prefillOnce";
 import { lifecycleErrorMessage } from "@/lib/lifecycleErrors";
 import { isPosterIdRefusal, openPosterIdCheckFor, posterIdAtOfferCopy } from "@/lib/posterIdAtOffer";
 import { isUnder18Refusal, UNDER_18_POST_COPY } from "@/lib/ageGate";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { track, AhaEvent } from "@/lib/analytics";
@@ -37,6 +37,7 @@ import {
   formatDollarsWhole,
 } from "@/lib/moneyLimits";
 import { openExternalUrl } from "@/lib/openExternalUrl";
+import { isNativePlatform } from "@/lib/nativeInit";
 import { isOwnPaymentReturnUrl } from "./ownPaymentReturn";
 import { usePageRestored } from "@/hooks/usePageRestored";
 import { hostedEscrowPage, requestEscrowCheckout, type EscrowCheckoutOptions } from "@/lib/escrowCheckout";
@@ -49,7 +50,8 @@ import { CONNECTION_TROUBLE_COPY, isNetworkFailure } from "@/lib/networkFailure"
 import { endSentence } from "@/lib/endSentence";
 import { NEVER_PAID_STATUSES } from "@/lib/neverPaidStatuses";
 import { DRAFT_CHECKOUT_JOB_KEY } from "@/hooks/useDraftJob";
-import { expireCancelledCheckout } from "./checkoutCancelReturn";
+import { expireCancelledCheckout, type LeftCheckout } from "./checkoutCancelReturn";
+import type { ExternalPageEnd } from "@/lib/externalPageReturn";
 import { LISTED_PAYMENT_STATUSES } from "../../../supabase/functions/_shared/listedPaymentStatus";
 
 /** Q1922: a haul-away's items some of which could not be put back on sale after a failed booking. */
@@ -429,6 +431,8 @@ export interface UseJobSubmitParams {
   posterFeeOn?: boolean;
   /** JOB-096 follow-up: the checkout sheet closed on a job that is paid; show its payment-success page. */
   goToPaidJob?: (jobId: string) => void;
+  /** IPH-01: the poster shut the payment page unpaid ("expired"), or the server could not be asked ("unknown"). */
+  onLeftCheckout?: (outcome: "expired" | "unknown") => void;
 }
 
 /** The 30-second double-post guard's stamp (set after the insert). JOB-074: cleared when the poster backs out of checkout. */
@@ -599,7 +603,9 @@ export function useJobSubmit(params: UseJobSubmitParams) {
   // Stripe: in the app the sheet closes on this same mounted page (Done, or the cancel link's helpr:// bounce, which
   // reuses the route), and on the web Back can restore the page from the back-forward cache with the overlay up.
   // Either way the hand-off is over, so the form is usable again (Declutter's M2 fix, usePageRestored).
+  const [paymentPageOpened, setPaymentPageOpened] = useState(false);
   const backFromCheckout = () => {
+    setPaymentPageOpened(false);
     setRedirecting(false);
     setSaving(false);
     submittingRef.current = false;
@@ -616,16 +622,25 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     if (params.goToPaidJob) params.goToPaidJob(jobId);
     else window.location.assign(`/payment-success?job_id=${encodeURIComponent(jobId)}`);
   };
+  // What became of the checkout the poster just left. The SERVER decides (expire_checkout): it reads the job and then
+  // Stripe itself, so a payment whose webhook has not landed yet still reads "paid", and an unpaid page is closed for
+  // good. When it can't be asked, the job row is the second-best answer.
+  const leftCheckoutOutcome = async (jobId: string): Promise<LeftCheckout> => {
+    const outcome = await expireCancelledCheckout(jobId);
+    return outcome === "unknown" && (await jobIsFunded(jobId)) === true ? "paid" : outcome;
+  };
   // The app's checkout sheet closed (JOB-096): a fresh tick of the box before paying again, as after a failed hand-off.
   // openExternalUrl's onReturn is a refetch, not "cancelled": a poster who paid and tapped Done before the helpr://
-  // bounce came back here with the job looking unpaid. So the job this sheet was paying for is read, and a paid (or
-  // held) one goes to its payment-success page instead. Read unpaid (the webhook may still be on its way), the attempt
-  // stays put and the press-time read below catches it.
-  const onCheckoutSheetClosed = (jobId: string) => {
+  // bounce came back here with the job looking unpaid. So the page comes back at once, the server is asked, and a paid
+  // job goes to its payment-success page instead. "link" (IPH-01): Stripe's own way back opened a page for this
+  // already (payment-success, or the cancel return, which asks the same question), so nothing here navigates.
+  const onCheckoutSheetClosed = (jobId: string, how: ExternalPageEnd = "closed") => {
     backFromCheckout();
     setConfirmed(false);
-    void jobIsFunded(jobId).then((funded) => {
-      if (funded === true) goToPaidJob(jobId);
+    if (how === "link") return;
+    void leftCheckoutOutcome(jobId).then((outcome) => {
+      if (outcome === "paid") goToPaidJob(jobId);
+      else params.onLeftCheckout?.(outcome);
     });
   };
   /**
@@ -781,9 +796,9 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     const sig = JSON.stringify({ ...sigFields, accessNotes });
     const prior = attemptRef.current;
     // JOB-096 review: back from a checkout. Its job may have been paid since the sheet closed (the webhook can land
-    // after the poster taps Done): read it again now, and a paid one goes to its payment-success page, never to a
+    // after the poster taps Done): ask again now, and a paid one goes to its payment-success page, never to a
     // second checkout or a second job.
-    if (prior?.jobId && prior === handedOffRef.current && (await jobIsFunded(prior.jobId)) === true) {
+    if (prior?.jobId && prior === handedOffRef.current && (await leftCheckoutOutcome(prior.jobId)) === "paid") {
       attemptRef.current = null;
       handedOffRef.current = null;
       setSaving(false);
@@ -1360,10 +1375,13 @@ export function useJobSubmit(params: UseJobSubmitParams) {
       // Kept aside before the sheet opens, so a sheet that closes at once still has it to put back.
       handedOffRef.current = attemptRef.current;
       let sheetClosed = false;
-      await openExternalUrl(paymentUrl, () => {
+      await openExternalUrl(paymentUrl, (how) => {
         sheetClosed = true;
-        onCheckoutSheetClosed(jobId);
+        onCheckoutSheetClosed(jobId, how);
       });
+      // IPH-01: in the app the payment page is now up, over the wait. Whoever sees the wait from here on has no
+      // payment page in front of it, however it went away, so the wait offers the way back itself.
+      if (isNativePlatform && !sheetClosed) setPaymentPageOpened(true);
       // Handed off. Cleared only AFTER the redirect opened: if openExternalUrl
       // throws, the catch below keeps this attempt, so the retry pays for the
       // same job rather than posting a second one. It is kept aside, not
@@ -1392,5 +1410,5 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     }
   };
 
-  return { handleReview, handleSubmit };
+  return { handleReview, handleSubmit, paymentPageOpened };
 }

@@ -47,7 +47,10 @@
           "/fees",
           "/safety",
           "/terms",
-          "/privacy"
+          "/privacy",
+          "/quotes",
+          "/quotes/send/*",
+          "/quotes/request/*"
         ],
         "components": [
           {
@@ -116,7 +119,10 @@
           { "/": "/fees", "comment": "Fees page. FTU-1580." },
           { "/": "/safety", "comment": "Safety page. FTU-1580." },
           { "/": "/terms", "comment": "Terms, linked from email footers. Claimed for the same reason /legal is. FTU-1580." },
-          { "/": "/privacy", "comment": "Privacy, linked from email footers. Claimed for the same reason /legal is. FTU-1580." }
+          { "/": "/privacy", "comment": "Privacy, linked from email footers. Claimed for the same reason /legal is. FTU-1580." },
+          { "/": "/quotes", "comment": "A price came in, or a quote changed (/quotes?request=, emailed by quote_notify_to). IPH-10 (2026-12-28): quotes are open to everyone, and these taps opened Safari, often signed out." },
+          { "/": "/quotes/send/*", "comment": "Send a price (/quotes/send/:id, emailed by deliver_quote_request_alert). IPH-10." },
+          { "/": "/quotes/request/*", "comment": "A quote request and the prices on it (/quotes/request/:id). IPH-10." }
         ]
       }
     ]

@@ -21,7 +21,8 @@
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import type { ReactNode } from "react";
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
+import { setConnectivity } from "@/lib/connectivity";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { NavigateFunction } from "react-router-dom";
 import type { Conversation } from "@/components/messages/types";
@@ -177,6 +178,30 @@ describe("useMessagesData — inbox caching", () => {
     await waitFor(() => expect(result.current.loadError).toBe(true));
     expect(result.current.loading).toBe(false);
     expect(result.current.conversations).toEqual([]);
+  });
+
+  // IPH-11 (audit 2026-12-27): opened with no signal and nothing kept, the inbox was grey boxes for as long as it lasted.
+  // @mutate src/pages/messages/useMessagesData.ts |   const offlineEmpty = !online && conversationsPending && !allConversations; |   const offlineEmpty = false as boolean;
+  it("offline with nothing kept says so (the error card's offline words); kept threads still show; back online it loads", async () => {
+    let arrive: (c: Conversation[]) => void = () => {};
+    fetchConversationsMock.mockImplementation(() => new Promise((r) => { arrive = r; }));
+    setConnectivity(false);
+    try {
+      const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+      const { result } = renderMessagesData(client);
+      expect(result.current.loading).toBe(false);
+      expect(result.current.loadError).toBe(true);
+      act(() => setConnectivity(true));
+      expect(result.current.loading).toBe(true);
+      expect(result.current.loadError).toBe(false);
+      await act(async () => { arrive([CONVO]); });
+      await waitFor(() => expect(result.current.conversations).toEqual([CONVO]));
+      act(() => setConnectivity(false));
+      expect(result.current.loadError).toBe(false);
+      expect(result.current.conversations).toEqual([CONVO]);
+    } finally {
+      act(() => setConnectivity(true));
+    }
   });
 
   it("setConversations writes through to the cache so optimistic edits survive a remount", async () => {

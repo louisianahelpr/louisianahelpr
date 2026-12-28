@@ -10,8 +10,8 @@
  * @mutate src/components/shops/ShopCustomOrderForm.tsx |       toast.error(shopsErrorMessage(err));\n      setOpening(false); |       setOpening(false);
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { CustomRequest } from "@/lib/shops/customRequests";
 
@@ -22,9 +22,9 @@ vi.mock("@/integrations/supabase/client", () => ({
     functions: { invoke: db.invoke },
   },
 }));
-const opened = vi.hoisted(() => ({ urls: [] as string[] }));
+const opened = vi.hoisted(() => ({ urls: [] as string[], back: null as null | ((how: "closed" | "link") => void) }));
 vi.mock("@/lib/openExternalUrl", () => ({
-  openExternalUrl: async (url: string) => { opened.urls.push(url); },
+  openExternalUrl: async (url: string, onReturn?: (how: "closed" | "link") => void) => { opened.urls.push(url); opened.back = onReturn ?? null; },
 }));
 vi.mock("@/components/DatePickerField", () => ({
   DatePickerField: ({ id, value, onChange, placeholder }: { id: string; value: string; onChange: (v: string) => void; placeholder?: string }) => (
@@ -115,6 +115,20 @@ describe("ordering a shop's price", () => {
     expect(body).toMatchObject({ action: "order", shop_id: "sh1", custom_request_id: "req-1", ready_date: "2026-11-10", note: "",
       terms: { cancel_policy: "until_accept", ready_tap_cancel: "from_day_before" } });
     expect(body).not.toHaveProperty("lines");
+  });
+
+  // @mutate src/components/shops/ShopCustomOrderForm.tsx |         if (how === "link") return;\n |
+  it.each([["the buyer shut Stripe's page: their orders open", "closed", "/shops/orders", 1], ["Stripe's own way back opens the page: this form opens none", "link", "/", 0]] as const)("IPH-01: %s", async (_what, how, at, done) => {
+    const onDone = vi.fn();
+    const At = () => <i data-testid="at">{useLocation().pathname}</i>;
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><ShopCustomOrderForm request={request()} onDone={onDone} /><At /></MemoryRouter></QueryClientProvider>);
+    fireEvent.change(await screen.findByLabelText("Ready date"), { target: { value: "2026-11-10" } });
+    fireEvent.click(go());
+    await waitFor(() => expect(opened.urls).toHaveLength(1));
+    act(() => opened.back!(how));
+    expect(screen.getByTestId("at").textContent).toBe(at);
+    expect(onDone).toHaveBeenCalledTimes(done);
+    expect(go().disabled).toBe(false);
   });
 
   it("shows the price and the cancel rule before paying, and the payment line of the request's plan", async () => {

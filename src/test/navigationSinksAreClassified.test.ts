@@ -111,6 +111,7 @@ const CLASSIFIED: Record<string, string> = {
   "components/auth/InAppBrowserHelp.tsx::out.href": "built only by openInRealBrowser (src/lib/inAppBrowser.ts) from this page's own https address: x-safari-https:// or an intent: naming Chrome, never a value from the address itself",
   "components/admin/AdminStagePreviews.tsx::p.href": "STAGE_PREVIEWS: a fixed list of in-app /admin/preview/... paths in the same file",
   "pages/info/giftGuides/fun/SwipeGifts.tsx::card.href": "GiftOut's prop (a swipe card is a guide pick, our content file); GiftOut forces the https:// scheme",
+  "lib/ownPageLinks.ts::url": "ownPageInNewWindow in the same file: null unless the link has this app's own protocol and host, then a const https://www.louisianahelpr.com with that link's path; no other site can come out of it",
   "pages/info/giftGuides/fun/SwipeSavedGrid.tsx::p.href": "PickLink's prop (FTU-1501: a saved swipe card is a guide pick, our content file); PickLink hands it only to GiftOut, which forces the https:// scheme",
   "pages/info/giftGuides/fun/SecretSantaReveal.tsx::i.href": "GiftOut's prop (a gift idea saved on this device for a Secret Santa match, from a swipe card = a guide pick); santaIdeasOnDevice keeps only https:// links on every read, and GiftOut forces the https:// scheme",
   "pages/info/giftGuides/fun/GiftPlanner.tsx::i.href": "a planner idea's link, copied from a wish-list gift; cleanPlan (src/content/giftGuideFun1120.ts) keeps an idea's href only when it starts with https://, on every read from storage or the account",

@@ -24,12 +24,15 @@
  */
 import { Browser } from "@capacitor/browser";
 import { isNativePlatform } from "@/lib/nativeInit";
+import { endExternalPage, waitForExternalPage, type ExternalPageEnd } from "@/lib/externalPageReturn";
 
 /**
  * Send the user to an external URL, then run `onReturn` when they come back.
  *
- * Native: opens an in-app browser sheet. `onReturn` fires when the sheet is
- * dismissed — by the user tapping Done, or by us closing it.
+ * Native: opens an in-app browser sheet. `onReturn` runs ONCE when the sheet is
+ * gone: "closed" when the person tapped Done, "link" when a helpr:// return
+ * shut it (deepLinkRouter.ts, externalPageReturn.ts) and is about to open its
+ * own page, so a caller must not navigate for that one.
  * Web: a normal navigation. `onReturn` never fires because the page is gone;
  * the return trip is the browser landing on `success_url`.
  *
@@ -39,7 +42,7 @@ import { isNativePlatform } from "@/lib/nativeInit";
  */
 export async function openExternalUrl(
   url: string,
-  onReturn?: () => void,
+  onReturn?: (how: ExternalPageEnd) => void,
 ): Promise<void> {
   if (!isNativePlatform) {
     window.location.href = url;
@@ -48,11 +51,14 @@ export async function openExternalUrl(
 
   // Listener is registered BEFORE open() so a very fast dismiss can't land
   // between the two and leave the caller waiting for a callback that never comes.
+  // It is dropped on EVERY way out (IPH-03): left behind, it ran on the next sheet the member closed.
   let handle: { remove: () => Promise<void> } | undefined;
+  let stopWaiting: (() => void) | undefined;
   if (onReturn) {
-    handle = await Browser.addListener("browserFinished", () => {
+    handle = await Browser.addListener("browserFinished", () => endExternalPage("closed"));
+    stopWaiting = waitForExternalPage((how) => {
       void handle?.remove();
-      onReturn();
+      onReturn(how);
     });
   }
 
@@ -62,7 +68,15 @@ export async function openExternalUrl(
     // The sheet failed to present, so `browserFinished` will never fire and the
     // listener would leak for the life of the session. Drop it and rethrow so
     // the caller's own catch shows its error copy and clears its pending state.
+    stopWaiting?.();
     await handle?.remove();
     throw err;
   }
+}
+
+/** The person chose to come back from our side ("Go back to my job"): the wait ends, and a sheet still up is shut. */
+export function leaveExternalPage(): void {
+  endExternalPage("closed");
+  // Nothing open is the usual case here, and the plugin refuses then: there is nothing left to shut.
+  if (isNativePlatform) Browser.close().catch(() => undefined);
 }

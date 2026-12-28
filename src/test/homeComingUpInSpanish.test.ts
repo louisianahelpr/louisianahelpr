@@ -7,7 +7,7 @@
  * @mutate src/pages/home/homeDashboard/comingUp.ts | if (days === 0) return t("home.day.today"); | if (days === 0) return "Today";
  * @mutate src/pages/home/homeDashboard/comingUp.ts | title: t(verb, { what }), | title: `${verb} ${what}`,
  * @mutate src/pages/home/homeDashboard/comingUp.ts | const locale = () => (getLang() === "es" ? "es-US" : "en-US"); | const locale = () => "en-US";
- * @mutate src/pages/home/homeDashboard/useHomeSummary.ts |  continueDays, derive, wordsKey]); |  continueDays, derive]);
+ * @mutate src/pages/home/homeDashboard/useHomeSummary.ts |  continueDays, derive, wordsKey, offlineUnread]); |  continueDays, derive, offlineUnread]);
  */
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -61,6 +61,6 @@ describe("Home's Coming up follows the member's language (F260q)", () => {
   it("the Home summary re-derives the rows when the words change", () => {
     const hook = blankComments(readFileSync("src/pages/home/homeDashboard/useHomeSummary.ts", "utf8"));
     expect(hook).toContain('const wordsKey = useLanguage().t("home.day.today");');
-    expect(hook).toMatch(/continueDays, derive, wordsKey\]\);/);
+    expect(hook).toMatch(/continueDays, derive, wordsKey, offlineUnread\]\);/);
   });
 });

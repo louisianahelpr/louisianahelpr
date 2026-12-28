@@ -37,7 +37,7 @@
  * @mutate src/components/shops/ShopCancelPolicyPicker.tsx |       {policy.data === "until_handover" && <ReadyTapCancelPicker shopId={shopId} />} |       <ReadyTapCancelPicker shopId={shopId} />
  * @mutate src/components/shops/ShopReadyTapCancelPicker.tsx |             onChange={(c) => { if (c !== pick.shown && !save.isPending) { pick.pick(c as ReadyTapCancel); save.mutate(c as ReadyTapCancel); } }} |           onChange={() => undefined}
  * @mutate src/components/shops/ShopReadyTapCancelPicker.tsx |             value={pick.shown} |           value="from_day_before"
- * @mutate src/components/shops/ShopOrderSheet.tsx |       await openExternalUrl(url, () => { |       await (async (..._a: unknown[]) => undefined)(url, () => {
+ * @mutate src/components/shops/ShopOrderSheet.tsx |       await openExternalUrl(url, (how) => { |       await (async (..._a: unknown[]) => undefined)(url, (how: string) => {
  * @mutate src/lib/shops/orders.ts |   if (!terms.open_weekdays.includes(new Date(isoToUtc(iso)).getUTCDay())) return "closed"; |   if (false) return "closed";
  * @mutate src/lib/shops/orders.ts |   if (terms.full_days.includes(iso)) return "full"; |   if (false) return "full";
  * @mutate src/components/shops/ShopMyOrdersView.tsx |               {o.status === "held" && ( |               {o.status !== "declined" && (

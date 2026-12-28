@@ -5,7 +5,7 @@
  * new bump stacks on the running one, declutter_bump_paid). The amount is SQL's; the webhook is the only "paid".
  * Not in the iPhone app: paid boosts sell on the website only (roadmap F5, Apple's rules; IOS-04, MON-01).
  */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -30,6 +30,8 @@ export function BumpRow({ item, rowClassName }: { item: { id: string; status: st
   const [opening, setOpening] = useState(false);
   // One id per tap of a choice: a retry of the same tap is one page, a new tap a new one.
   const attempt = useRef<{ days: BumpDays; id: string } | null>(null);
+  // The bump they paid for is on: the next tap is a new one, on purpose.
+  useEffect(() => { attempt.current = null; }, [until]);
   const send = useMutation({
     mutationFn: (days: BumpDays) => {
       if (attempt.current?.days !== days) attempt.current = { days, id: crypto.randomUUID() };
@@ -39,8 +41,9 @@ export function BumpRow({ item, rowClassName }: { item: { id: string; status: st
       setOpening(true);
       try {
         await checkoutPage.open(page, () => {
+          // The same attempt stays, paid or not (as the delivery tip): a new one here was a second bump to pay for
+          // before the first was recorded.
           setOpening(false);
-          attempt.current = null;
           void qc.invalidateQueries({ queryKey: ["declutter"] });
         });
       } catch (err) {
@@ -49,7 +52,9 @@ export function BumpRow({ item, rowClassName }: { item: { id: string; status: st
       }
     },
     onError: (err) => {
-      if ((err as { message?: unknown } | null)?.message === "bump_page_closed") attempt.current = null;
+      // Closed, or paid: that attempt is over. The next tap is a new one, and the server knows one paid moments ago.
+      const code = (err as { message?: unknown } | null)?.message;
+      if (code === "bump_page_closed" || code === "bump_already_paid") attempt.current = null;
       toast.error(declutterErrorMessage(err));
     },
   });

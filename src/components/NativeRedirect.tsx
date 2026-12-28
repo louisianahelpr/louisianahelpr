@@ -1,6 +1,8 @@
 import { Navigate } from "react-router-dom";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { guestHomePath } from "@/lib/guestHomePath";
+import { isContinuedAppSession } from "@/lib/appLock";
+import { readRestorableRoute } from "@/lib/lastRoute";
 
 /**
  * Native-only redirect for the marketing landing route. Lives in its own
@@ -31,7 +33,11 @@ const NativeRedirect = () => {
   // holds until the real destination paints its own skeleton.
   if (isLoading) return <div className="min-h-screen bg-premium-page" />;
   // Owner 12-12: a guest opens on Declutter unless this device picked Jobs (guestHomePath).
-  return <Navigate to={user ? "/home" : guestHomePath()} replace />;
+  // IPH-06: started over at "/" within the same visit (a live update took over), a member goes back to the page they
+  // were on. This redirect used to go to /home first, which overwrote that page before NativeLaunchRouter read it. A
+  // real restart still opens on Home (owner: "If I close the app completely it should open back on home").
+  const back = isContinuedAppSession ? readRestorableRoute() : null;
+  return <Navigate to={user ? back ?? "/home" : guestHomePath()} replace />;
 };
 
 export default NativeRedirect;

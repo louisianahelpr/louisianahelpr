@@ -1,6 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
+import { useAppCovered } from "@/lib/appLockCover";
+import { CoverWayOut } from "./appLock/CoverWayOut";
+import { useLockState } from "./appLock/useLockState";
+import { useNobodySignedIn } from "./appLock/useNobodySignedIn";
 import {
   getBiometryLabel,
   isBiometricPromptOpen,
@@ -50,7 +54,7 @@ import { useLanguage } from "@/lib/i18n/language";
  * lib/appLock.ts for the full analysis.
  */
 export function AppLockGate({ children }: { children: React.ReactNode }) {
-  const { user: authUser, isReady: authReady } = useAuthReady();
+  const { user: authUser, isReady: authReady, gaveUp } = useAuthReady();
   const supported = isAppLockSupported();
 
   // DEV harness only — see APP_LOCK_DEMO in lib/appLock.ts. The gate is a no-op
@@ -66,7 +70,7 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
   // cold start shouldLockOnFreshStart() returns true; on a WKWebView
   // content-process reload inside the grace window it returns false, which is
   // the entire fix.
-  const [locked, setLocked] = useState(() => supported && shouldLockOnFreshStart());
+  const { locked, setLocked, lockedNow } = useLockState(() => supported && shouldLockOnFreshStart());
   const [covered, setCovered] = useState(false);
   const [checking, setChecking] = useState(false);
   // FTU-1139: the last prompt came back false (cancelled, or Face ID and the
@@ -122,7 +126,7 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
     return () => {
       cancelled = true;
     };
-  }, [supported]);
+  }, [supported, setLocked]);
 
   // Which biometric will the OS actually offer? Labelling only — the button
   // falls back to a neutral "Unlock" rather than guessing.
@@ -187,27 +191,9 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
       promptOpen.current = false;
       setChecking(false);
     }
-  }, []);
+  }, [setLocked]);
 
-  // Signed out — nothing to lock.
-  //
-  // Gated on `isReady`, not just on `user`. `useAuthReady` reports
-  // `{ user: null, isReady: false }` for the first few milliseconds of every
-  // launch while it restores the session; treating that as "signed out" used
-  // to unlock the app before auth resolved, after which nothing ever put the
-  // cover back — the cold-start prompt only fires on a locked render.
-  useEffect(() => {
-    if (!supported || !isReady) return;
-    if (user) return;
-    setLocked(false);
-    setCovered(false);
-    // Explicit sign-out must not bank grace time for whoever signs in next.
-    clearBackgroundedAt();
-    // Signing back IN on this same launch must not then demand a biometric:
-    // the user just proved themselves with a password or an OAuth round-trip,
-    // which is strictly stronger than the lock.
-    hasAutoPrompted.current = true;
-  }, [supported, isReady, user]);
+  const leftWithNobody = useNobodySignedIn({ supported, hydrated, isReady, signedIn: Boolean(user), gaveUp: Boolean(gaveUp) }, { lockedNow, setLocked, setCovered, hasAutoPrompted });
 
   // Cold start: prompt as soon as we know there's a session to protect.
   //
@@ -284,13 +270,12 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
         //
         //    NB-015: the SHIELD goes up here for every signed-in user, lock on
         //    or off. iOS writes the app-switcher snapshot to disk around this
-        //    event, and the screens behind it are chats, payouts and ID
-        //    uploads. Only the grace clock is the lock's business. (pause is
-        //    real backgrounding, so this brings back no Control Centre flash.)
+        //    event, and the screens behind it are chats, payouts and ID uploads.
+        //    Only the grace clock is the lock's business, and never while it is up (useLockState).
         await add("pause", () => {
-          if (!userRef.current) return;
+          if (!userRef.current) return leftWithNobody();
           setCovered(true);
-          if (isAppLockEnabled()) recordBackgroundedAt();
+          if (isAppLockEnabled() && !lockedNow()) recordBackgroundedAt();
         });
 
         // 3. resume — willEnterForeground. Fires BEFORE didBecomeActive, so
@@ -300,13 +285,12 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
             setCovered(false);
             return;
           }
-          if (shouldLockOnResume(readBackgroundedAt())) {
+          if (lockedNow() || shouldLockOnResume(readBackgroundedAt())) {
             setLocked(true);
             setCovered(false);
             void attemptUnlock({ auto: true });
           } else {
-            // Inside the grace window — drop the cover without a prompt.
-            setLocked(false);
+            // Unlocked when they left, and inside the grace window: drop the cover without a prompt.
             setCovered(false);
             clearBackgroundedAt();
           }
@@ -320,7 +304,7 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
       cancelled = true;
       removers.forEach((remove) => remove());
     };
-  }, [supported, attemptUnlock]);
+  }, [supported, attemptUnlock, setLocked, lockedNow, leftWithNobody]);
 
   // Keep the lock panel visible to assistive tech.
   //
@@ -347,6 +331,8 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
     mo.observe(el, { attributes: true, attributeFilter: ["aria-hidden"] });
     return () => mo.disconnect();
   }, [lockVisible]);
+
+  useAppCovered(supported && (locked || covered), Boolean(user)); // IPH-08: no toast over the cover
 
   if (!supported) return <>{children}</>;
 
@@ -413,6 +399,7 @@ export function AppLockGate({ children }: { children: React.ReactNode }) {
           bg-premium-page is a CLASS, not a design token — there is no
           `--premium-page` variable, so an inline hsl(var(--premium-page))
           would render transparent and leak account data behind the lock. */}
+      {showShield && <CoverWayOut />}
       {createPortal(
         showShield ? (
         // Wordless privacy shield. aria-hidden + no focusable content: it is a

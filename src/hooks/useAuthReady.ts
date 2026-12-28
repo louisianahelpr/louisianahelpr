@@ -20,8 +20,12 @@ const DEBUG_AUTH =
   typeof window !== "undefined" &&
   new URLSearchParams(window.location.search).has("debug_auth");
 
-/** `owesTwoStep`: signed in with the password, 6-digit code still owed (src/lib/twoStep.ts). */
-type AuthSnapshot = { user: User | null; isReady: boolean; owesTwoStep: boolean };
+/**
+ * `owesTwoStep`: signed in with the password, 6-digit code still owed (src/lib/twoStep.ts).
+ * `gaveUp`: no user because we stopped waiting, or could not ask, not because nobody is signed in: a saved sign-in may
+ * still arrive. The app lock reads it (useNobodySignedIn).
+ */
+type AuthSnapshot = { user: User | null; isReady: boolean; owesTwoStep: boolean; gaveUp?: boolean };
 
 let authSnapshot: AuthSnapshot = { user: null, isReady: false, owesTwoStep: false };
 let authBootstrapStarted = false;
@@ -177,7 +181,7 @@ const loadClient = (): Promise<SupabaseClientType | null> => {
  * snapshot {isReady:true,hasUser:false} -> ProtectedRoute redirect ->
  * onAuthStateChange {event:TOKEN_REFRESHED, hasSession:true}.
  */
-const getSessionWithTimeout = async (): Promise<{ session: Session | null; timedOut: boolean }> => {
+const getSessionWithTimeout = async (): Promise<{ session: Session | null; timedOut: boolean; failed?: boolean }> => {
   const TIMED_OUT = Symbol("auth-bootstrap-timeout");
   try {
     const result = await Promise.race([
@@ -190,7 +194,8 @@ const getSessionWithTimeout = async (): Promise<{ session: Session | null; timed
 
     if (result === TIMED_OUT) return { session: null, timedOut: true };
     if (!result) return { session: null, timedOut: false };
-    return { session: result.data.session ?? null, timedOut: false };
+    // An error with no session (no signal, an expired token that could not be refreshed) keeps the saved sign-in.
+    return { session: result.data.session ?? null, timedOut: false, failed: !!result.error };
   } catch (err) {
     // Not silent: `getSession()` throwing is abnormal (a corrupt or
     // unreadable stored session), and it is indistinguishable from a clean
@@ -198,7 +203,7 @@ const getSessionWithTimeout = async (): Promise<{ session: Session | null; timed
     // /login with nothing recorded. Report it, then fall through to the
     // signed-out answer, which is the only safe one available here.
     report(err, { severity: "warning", tags: { area: "auth", op: "bootstrapGetSession" } });
-    return { session: null, timedOut: false };
+    return { session: null, timedOut: false, failed: true };
   }
 };
 
@@ -213,9 +218,12 @@ export const useAuthReady = () => {
       authBootstrapStarted = true;
       let initialized = false;
 
-      const markReady = (session: Session | null) => {
+      const markReady = (session: Session | null, gaveUp: boolean) => {
         initialized = true;
-        emitAuthSnapshot({ user: session?.user ?? null, isReady: true, owesTwoStep: owesTwoStep(session) });
+        // A sign-out that arrived first is an answer: a late timeout does not turn it back into a guess, or the next
+        // log-in would be asked for Face ID on top of the password.
+        const signedOut = authSnapshot.isReady && !authSnapshot.user && !authSnapshot.gaveUp;
+        emitAuthSnapshot({ user: session?.user ?? null, isReady: true, owesTwoStep: owesTwoStep(session), gaveUp: !session && gaveUp && !signedOut });
       };
 
       void loadClient().then((client) => client?.auth.onAuthStateChange((event, session) => {
@@ -241,7 +249,7 @@ export const useAuthReady = () => {
       // will tell us (SIGNED_IN / INITIAL_SESSION / TOKEN_REFRESHED).
       let restoreInFlight = false;
 
-      void getSessionWithTimeout().then(({ session, timedOut }) => {
+      void getSessionWithTimeout().then(({ session, timedOut, failed = false }) => {
         if (DEBUG_AUTH) {
           console.log("[auth] getSession", {
             hasSession: !!session,
@@ -258,7 +266,7 @@ export const useAuthReady = () => {
           if (DEBUG_AUTH) console.log("[auth] restore in flight — deferring ready");
           return;
         }
-        if (session || !initialized || !authSnapshot.user) markReady(session);
+        if (session || !initialized || !authSnapshot.user) markReady(session, timedOut || failed);
       });
 
       // Last-resort net. Two horizons on purpose: a visitor with NO stored
@@ -269,12 +277,12 @@ export const useAuthReady = () => {
       // out; the fast path is unchanged for everyone else.
       window.setTimeout(() => {
         if (!initialized && !restoreInFlight) {
-          emitAuthSnapshot({ ...authSnapshot, isReady: true });
+          emitAuthSnapshot({ ...authSnapshot, isReady: true, gaveUp: true });
         }
       }, AUTH_BOOTSTRAP_TIMEOUT_MS + 250);
 
       window.setTimeout(() => {
-        if (!initialized) emitAuthSnapshot({ ...authSnapshot, isReady: true });
+        if (!initialized) emitAuthSnapshot({ ...authSnapshot, isReady: true, gaveUp: true });
       }, AUTH_RESTORE_GRACE_MS);
     }
 

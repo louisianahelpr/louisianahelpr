@@ -482,10 +482,9 @@ const Legal = () => {
     const statusBarCap = (
       <div
         aria-hidden
-        style={{
-          paddingTop: "var(--safe-area-top, 0px)",
-          background: "hsl(var(--surface-band))",
-        }}
+        data-status-bar-cap=""
+        className="bg-premium-page" // IPH-13, as in PublicLayout
+        style={{ paddingTop: "var(--safe-area-top, 0px)" }}
       />
     );
     return (

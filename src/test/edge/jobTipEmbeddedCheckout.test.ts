@@ -101,6 +101,22 @@ describe("create-payment tip: phase W embedded page on the website", () => {
     }
   });
 
+  // Review of 2026-12-28: the tip prompt was opened again after paying (a new attempt id) before Stripe's notice landed.
+  // @mutate supabase/functions/create-payment/index.ts |       if (closedTipPages === "paid") return new Response(JSON.stringify({ paid: true, recent: true }), |       if (closedTipPages === "paid") return new Response(JSON.stringify({ paid: true }),
+  // @mutate supabase/functions/create-payment/index.ts |         undefined, body.confirmAnother !== true); |         undefined, false);
+  // @mutate supabase/functions/create-payment/index.ts |         undefined, body.confirmAnother !== true); |         undefined, true);
+  it("the same tip paid moments ago, not recorded yet: said as paid, no second page; 'add another' opens one", async () => {
+    setup({ switchOn: false, pending: [{ stripe_session_id: "cs_live_first" }] });
+    live = { cs_live_first: "complete" };
+    stripeMock.checkout.sessions.create.mockResolvedValue({ id: "cs_live_tip", status: "open", url: "https://checkout.stripe.test/tip" });
+    const res = await tip({ native: true, tipAttemptId: "0b6f6a8e-9a51-4c43-9d5e-3f1b7a6c2d11" });
+    // recent: the app says a tip went through moments ago and asks, instead of saying a second one did.
+    expect(res).toEqual({ status: 200, body: { paid: true, recent: true } });
+    expect(created()).toHaveLength(0);
+    expect(tipInserts()).toHaveLength(0);
+    expect((await tip({ native: true, confirmAnother: true })).body).toEqual({ url: "https://checkout.stripe.test/tip" });
+  });
+
   it("website + switch on: an embedded page on the same destination charge, its own key", async () => {
     setup({ switchOn: true });
     stripeMock.checkout.sessions.create.mockResolvedValue({ id: "cs_live_tip", status: "open", ui_mode: "embedded", url: null, client_secret: "cs_live_tip_secret_q" });
@@ -152,7 +168,7 @@ describe("create-payment tip: phase W embedded page on the website", () => {
     stripeMock.checkout.sessions.expire.mockRejectedValue(new Error("refused"));
     const res = await tip({ embedded: true, native: false });
     expect(res.status).toBe(200);
-    expect(res.body).toEqual({ paid: true });
+    expect(res.body).toEqual({ paid: true, recent: true });
     expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
   });
 

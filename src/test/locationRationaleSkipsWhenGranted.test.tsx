@@ -10,8 +10,8 @@
  * probed; any other kind still explains first.
  *
  * @mutate src/hooks/usePermissionRationale.ts |   return status?.state === "granted"; |   return false;
- * @mutate src/hooks/usePermissionRationale.ts |     return p.location === "granted" \|\| p.coarseLocation === "granted"; |     return false;
- * @mutate src/hooks/usePermissionRationale.ts | const granted = await probe; | const granted = (await probe) && false;
+ * @mutate src/hooks/usePermissionRationale.ts |   if (p.location === "granted" \|\| p.coarseLocation === "granted") return "granted"; |
+ * @mutate src/hooks/usePermissionRationale.ts | const answer = await probe; | const answer = (await probe, "undecided" as OsAnswer);
  * @mutate src/hooks/usePermissionRationale.ts | const LOCATION_KINDS: ReadonlySet<PermissionKind> = new Set(["location", "declutter_location", "shops_location"]); | const LOCATION_KINDS: ReadonlySet<PermissionKind> = new Set(["location", "declutter_location", "shops_location", "camera"]);
  */
 import { act, renderHook } from "@testing-library/react";
@@ -22,6 +22,7 @@ vi.mock("@/lib/nativeInit", () => ({
   get isNativePlatform() {
     return native.on;
   },
+  isNativeIos: false,
 }));
 vi.mock("@capacitor/geolocation", () => ({
   Geolocation: { checkPermissions: async () => native.perm },

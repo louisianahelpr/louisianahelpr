@@ -12,6 +12,7 @@
  */
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enMessages";
+import { settingsToastAction } from "@/lib/iphoneSettings";
 
 async function photoToFile(
   path: string | undefined,
@@ -37,13 +38,14 @@ const message = (err: unknown) => (err instanceof Error ? err.message : String(e
  * backed out). A denied permission points at Settings, since iOS asks only once
  * and "try again" would silently fail forever; `isError` is false for it.
  */
-export function pickerFailure(err: unknown, kind: "photos" | "camera"): { copy: string; isError: boolean } | null {
+export function pickerFailure(err: unknown, kind: "photos" | "camera"): { copy: string; isError: boolean; options?: ReturnType<typeof settingsToastAction> } | null {
   const m = message(err);
   if (CANCELLED.test(m)) return null; // NB-007 cancel is silent
   if (DENIED.test(m)) {
     return {
       copy: t(kind === "camera" ? "msg.cam.cameraOff" : "msg.cam.photosOff"), // NB-007 denied
       isError: false,
+      options: settingsToastAction(), // IPH-12: with the button that opens it
     };
   }
   return {

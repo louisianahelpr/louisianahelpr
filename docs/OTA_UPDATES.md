@@ -29,8 +29,11 @@ stats URLs are blanked in `capacitor.config.ts`, so it never contacts Capgo.
 3. **Downloads in the background**, file by file. The plugin's native code hashes every file
    against its signed sha256 and refuses a mismatch. Files identical to the store build's own
    copy are reused, not downloaded, so an update only fetches what changed.
-4. **Applies when the app next goes to the background, or on the next cold start**, whichever
-   comes first (`next()`; plugin 8.54.2 installs the queued bundle in `appMovedToBackground`).
+4. **Waits for a moment nobody is in the middle of anything** (`src/lib/ota/otaRestart.ts`,
+   IPH-06, 2026-12-28): the next real restart, before the first screen is drawn, or the return after
+   30 minutes or more away, and then only when no link or alert is steering, nothing is typed, no
+   lock is up and no payment page is open. It never uses the plugin's `next()`: plugin 8.54.2
+   installs that the first time the app is left, however briefly, and starts it over at `/`.
    The one exception: a phone stopped at "Update Louisiana Helpr to continue" because its bundle is
    too old for the database (`client_compat_floor()`) gets the published update at once and restarts
    into it (`applyPublishedUpdateNow()`); the App Store button shows only when there is none.

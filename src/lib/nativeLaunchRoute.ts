@@ -18,6 +18,7 @@
 import { loadModule } from "@/lib/loadModule";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { readRestorableRoute } from "@/lib/lastRoute";
+import { isContinuedAppSession } from "@/lib/appLock";
 import { guestHomePath } from "@/lib/guestHomePath";
 
 // The Supabase client is loaded, not imported: this module is on the boot path, and the client
@@ -85,7 +86,9 @@ export async function resolveNativeLaunchRoute(
     // to send the user to /home every time they glanced at a
     // notification. See lastRoute.ts for the freshness window that keeps a
     // genuine next-morning cold start landing on the dashboard.
-    const restored = readRestorableRoute();
+    // Only within the same visit (IPH-06): the window alone also covered an app closed and opened again two minutes
+    // later (owner: "If I close the app completely it should open back on home"). Same rule as NativeRedirect.
+    const restored = isContinuedAppSession ? readRestorableRoute() : null;
     if (restored) return restored;
 
     // Otherwise /home. ProtectedRoute will re-route to

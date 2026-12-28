@@ -163,7 +163,7 @@ const PhotoProof = ({ jobId, type, existingUrls, onUploaded, triggerLabel, chip,
     } catch (err) {
       const failure = pickerFailure(err, "photos");
       if (failure?.isError) report(err, { tags: { source: "PhotoProof.handleNativeAdd" } });
-      if (failure) toast.error(failure.copy);
+      if (failure) toast.error(failure.copy, failure.options);
     }
   };
 

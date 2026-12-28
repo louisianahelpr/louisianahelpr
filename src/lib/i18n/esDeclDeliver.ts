@@ -255,6 +255,7 @@ export const esDeclDeliver: Record<keyof typeof enDeclDeliver, string> = {
   "ddw.tip.loadErr": "No pudimos cargar su propina.",
   "ddw.tip.yours": "Su propina",
   "ddw.tip.thanks": "Le dio a {who} una propina de {amount}. Gracias.",
+  "ddw.tip.paidBack": "Su propina se envió. ¡Gracias!",
   "ddw.tip.add": "Dar una propina",
   "ddw.tip.q": "¿Quiere darle una propina a {who}?",
   "ddw.tip.optional": "Es opcional. {who} recibe toda la propina.",

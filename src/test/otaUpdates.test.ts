@@ -264,6 +264,9 @@ describe("OTA stays off the website and off Capgo's cloud", () => {
     expect(statics.length).toBeGreaterThan(5);
     expect(statics.filter((m) => m.includes("/ota/") || m.includes("capacitor-updater"))).toEqual([]);
     expect(lazyGuards).toEqual(["isNativeIos"]);
+    // The restart into a waiting update (IPH-06) is loaded lazily too: otaRestart.test.ts runs it.
+    const boot = readFileSync(join(__dirname, "..", "lib", "drawAfterWaitingUpdate.ts"), "utf8");
+    expect(boot.match(/^import .*$/gm)?.filter((l) => /ota|capacitor-updater/.test(l))).toEqual([]);
   });
 
   it("capacitor.config.ts runs the plugin in manual mode with every Capgo URL blanked", () => {

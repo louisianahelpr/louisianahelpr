@@ -227,7 +227,7 @@ const DialogContent = React.forwardRef<
         // keyframes write `transform` and would clobber a transform-based one
         // mid-animation — so the opt-out has to move the same property.
         // Phone: the sheet runs from 7vh to the bottom edge. Desktop: the card hangs from 7vh.
-        stepped && "top-[7vh] sm:top-[7vh] sm:[translate:-50%_0]",
+        stepped && "popup-stepped top-[7vh] sm:top-[7vh] sm:[translate:-50%_0]",
         className,
       )}
       // Radix warns once per open when a Content has no `Description` and no

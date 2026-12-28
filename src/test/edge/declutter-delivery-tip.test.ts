@@ -131,6 +131,32 @@ describe("declutter-checkout: delivery_tip", () => {
     expect(rpcs("helpr_task_tip_attach")[0]?.args).toEqual({ p_tip_id: TIP, p_session_id: "cs_live_tip" });
   });
 
+  // Review of 2026-12-28: the panel was drawn again after paying (a new attempt id) and Stripe's notice had not landed yet.
+  // @mutate supabase/functions/declutter-checkout/index.ts |   if (await anyPagePaid(stripe.checkout.sessions, pageIds(tipRows), mode)) return json({ error: "tip_already_paid" }, 409); |
+  // @mutate supabase/functions/declutter-checkout/index.ts |     .not("stripe_session_id", "is", null) // a refused try |     // a refused try
+  // @mutate supabase/functions/declutter-checkout/index.ts |   if (tipRowsErr) { |   if (false) {
+  // @mutate supabase/functions/_shared/embeddedCheckout.ts |     if ((await sessions.retrieve(id)).status === "complete") return true; |     if ((await sessions.retrieve(id)).status === "open") return true;
+  it("a new attempt for a tip paid moments ago, not recorded yet, whatever its amount: already paid, no second page", async () => {
+    ready();
+    scenario.reads.helpr_task_tips = { rows: [{ stripe_session_id: null }, { stripe_session_id: "cs_live_first" }] };
+    stripeMock.checkout.sessions.retrieve.mockResolvedValue({ id: "cs_live_first", status: "complete" });
+    const res = await call();
+    expect(res.status).toBe(409);
+    expect(JSON.parse(await res.text()).error).toBe("tip_already_paid");
+    expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
+    const read = scenario.readQueries.find((r) => r.table === "helpr_task_tips")!;
+    expect(read.filters.filter((f) => f.op === "eq").map((f) => [f.column, f.value])).toEqual([["task_id", TASK], ["tipper_id", BUYER], ["payment_status", "pending"]]);
+    // Only five are read, newest first: tries that never got a page are left out, or five of them hide the paid one.
+    expect(read.filters, "refused tries can push the paid page out of the five").toContainEqual({ op: "not", column: "stripe_session_id", value: null, operator: "is" });
+
+    stripeMock.checkout.sessions.retrieve.mockResolvedValue({ id: "cs_live_first", status: "open" });
+    expect((await call()).status, "a page nobody paid stops no new tip").toBe(200);
+    scenario.reads.helpr_task_tips = { error: { message: "boom" } };
+    stripeMock.checkout.sessions.create.mockClear();
+    expect((await call()).status, "opened a page on a guess").toBe(500);
+    expect(stripeMock.checkout.sessions.create).not.toHaveBeenCalled();
+  });
+
   it("owner #3706: a Helpr with no payout account still gets the tip, held: the same charge, on the platform, no application fee", async () => {
     ready({ profiles: [{ user_id: HELPR, stripe_account_id: null }] });
     scenario.rpc.helpr_task_tip_start = { ...started, held: true };

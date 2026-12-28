@@ -159,6 +159,9 @@ type SessionsApi = {
  * `alsoClose` (optional) names an OPEN page of the SAME kind that must close too: one made for this intent with other
  * details (the gift's note or card design), which the caller's new idempotency key will not reuse.
  *
+ * `paidCounts` (optional, the job tip): a page already paid, its row not told yet, answers "paid" at once, so the same
+ * payment asked for again is never a second page.
+ *
  * A failed read throws (the caller's 500): never "paid", never a page.
  */
 export async function closeOtherKindOpenPages(
@@ -168,10 +171,12 @@ export async function closeOtherKindOpenPages(
   surface: CheckoutSurface,
   event: string,
   alsoClose?: (page: SessionLike) => boolean,
+  paidCounts = false,
 ): Promise<"go" | "paid" | "try_again"> {
   for (const id of new Set(ids)) {
     if (!id || sessionIdMode(id) !== mode) continue;
     const page = await sessions.retrieve(id);
+    if (paidCounts && page.status === "complete") return "paid";
     if (page.status !== "open" || !(isOtherKind(page, surface) || alsoClose?.(page) === true)) continue;
     try {
       await sessions.expire(id);
@@ -187,6 +192,20 @@ export async function closeOtherKindOpenPages(
     }
   }
   return "go";
+}
+
+/**
+ * Was one of these pages already paid? A payment is recorded when Stripe's notice reaches us, seconds after it is made;
+ * until then its row still says "pending", and a payer asking again (a new attempt id: the screen was drawn again)
+ * would be given a second page for what they just paid. Stripe itself knows at once. A failed read throws: no new page
+ * is opened on a guess.
+ */
+export async function anyPagePaid(sessions: SessionsApi, ids: Array<string | null | undefined>, mode: StripeMode): Promise<boolean> {
+  for (const id of new Set(ids)) {
+    if (!id || sessionIdMode(id) !== mode) continue;
+    if ((await sessions.retrieve(id)).status === "complete") return true;
+  }
+  return false;
 }
 
 /** How many pages one request may make while Stripe keeps replaying closed ones (each a deterministic `:after:` key). */

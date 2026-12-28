@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { useMapKitJs } from "@/hooks/useMapKitJs";
 import { usePermissionRationale } from "@/hooks/usePermissionRationale";
 import { hapticLight } from "@/lib/haptics";
+import { settingsToastAction } from "@/lib/iphoneSettings";
 
 /** The fields of a MapKit reverse-geocode place this pill reads (Q806: no `any`). */
 interface MapKitPlaceLike {
@@ -255,6 +256,7 @@ export function CurrentLocationPill({ onResolved }: CurrentLocationPillProps) {
         denied
           ? "Location access is off. Turn it on in Settings, or type the address instead."
           : "Couldn’t get your location. Try again or type it in.",
+        denied ? settingsToastAction() : undefined,
       );
       return;
     }

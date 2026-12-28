@@ -16,6 +16,8 @@ export const esNotifications: Record<keyof typeof enNotifications, string> = {
   "notif.landHere": "Aquí aparecen las ofertas, las ventas, las novedades de trabajos y los pagos. Los chats están en Mensajes.",
   "notif.showingNewest": "Se muestran sus {count} novedades más recientes. Marcar todo como leído también borra las anteriores.",
   "notif.turnOnPush": "Activar avisos en el teléfono",
+  "notif.pushOffHere": "Los avisos en el teléfono están apagados para Louisiana Helpr. Active Notificaciones en Ajustes.",
+  "notif.pushOffRow": "Avisos del teléfono apagados. Abrir Ajustes",
   "notif.pushWhy": "Reciba un aviso en el teléfono cuando alguien le escriba o llegue un pago.",
   "notif.more": "Leer más",
   "notif.less": "Ver menos",

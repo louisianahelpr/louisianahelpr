@@ -5,9 +5,8 @@ import { useNoIndex } from "@/hooks/useNoIndex";
 import { useKeyboardInset } from "@/hooks/useKeyboardInset";
 import { resetLargeTitles } from "@/lib/largeTitles";
 import { usePostJobForm } from "./usePostJobForm";
-import { useSearchParams } from "react-router-dom";
 import { useLanguage } from "@/lib/i18n/language";
-import { postJobIntentKey } from "./useDeclutterIntent";
+import { usePostJobKey } from "./useDeclutterIntent";
 import { RedirectingOverlay } from "./RedirectingOverlay";
 import { EntryChoice } from "./EntryChoice";
 import { FormStep } from "./FormStep";
@@ -93,7 +92,7 @@ const PostJob = () => {
     // Guard: src/test/compactHeaderKeepsBack1127.test.ts.
     // D-002 (12-21): a guest's first screen has nothing behind it, so only the later steps show the back arrow.
     <AppPage title={header.title} onBack={form.handlePostJobBack} focusedFlow stickyHeader topLevelForGuests={form.step === "entry" && !form.entryPanel}>
-      {form.redirecting && <RedirectingOverlay />}
+      {form.redirecting && <RedirectingOverlay pageOpened={form.paymentPageOpened} />}
       {form.checkoutSheet}
       {form.step === "entry" ? (
         <div className="space-y-section">
@@ -118,8 +117,8 @@ const PostJob = () => {
  * is a different post: remount the form, which re-reads the link once (useDeclutterIntent).
  */
 const PostJobRoute = () => {
-  const [searchParams] = useSearchParams();
-  return <PostJob key={postJobIntentKey(searchParams)} />;
+  const key = usePostJobKey();
+  return <PostJob key={key} />;
 };
 
 export default PostJobRoute;

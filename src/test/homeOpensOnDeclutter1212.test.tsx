@@ -8,7 +8,7 @@
  *   3. The lead is "Louisiana’s local marketplace." ("El mercado local de Luisiana."), now in the How it works sheet.
  *
  * @mutate src/lib/guestHomePath.ts | === "jobs" ? "/browse" : "/declutter"; | === "jobs" ? "/browse" : "/browse";
- * @mutate src/components/NativeRedirect.tsx | <Navigate to={user ? "/home" : guestHomePath()} replace /> | <Navigate to={user ? "/home" : "/browse"} replace />
+ * @mutate src/components/NativeRedirect.tsx | <Navigate to={user ? back ?? "/home" : guestHomePath()} replace /> | <Navigate to={user ? back ?? "/home" : "/browse"} replace />
  * @mutate src/components/mobileNav/mobileNavHelpers.ts |   return path === "/home" ? guestHomePath() : | return path === "/home" ? "/browse" :
  * @mutate src/pages/explore/Explore.tsx | last === "jobs" ? "/browse" : "/declutter" | last === "declutter" ? "/declutter" : "/browse"
  * @mutate src/components/sections/GuestSectionSwitch.tsx | : () => writeLastSection(undefined, v)} | : undefined}

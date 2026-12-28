@@ -14,6 +14,7 @@ import { useVoiceDictation } from "@/hooks/useVoiceDictation";
 import { useVoiceRecorder } from "@/hooks/useVoiceRecorder";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { pickImagesNative, pickerFailure, takePhotoNative } from "@/lib/nativeCamera";
+import { settingsToastAction } from "@/lib/iphoneSettings";
 import { report } from "@/lib/errorLogger";
 import { assertWritable } from "@/hooks/useImpersonation";
 import {
@@ -191,7 +192,7 @@ export const RichMessageInput = ({
       } catch (err) {
         const failure = pickerFailure(err, "camera");
         if (failure?.isError) report(err, { tags: { source: "RichMessageInput.pickFromCamera" } });
-        if (failure) toast.error(failure.copy);
+        if (failure) toast.error(failure.copy, failure.options);
       }
       return;
     }
@@ -207,7 +208,7 @@ export const RichMessageInput = ({
       } catch (err) {
         const failure = pickerFailure(err, "photos");
         if (failure?.isError) report(err, { tags: { source: "RichMessageInput.pickFromLibrary" } });
-        if (failure) toast.error(failure.copy);
+        if (failure) toast.error(failure.copy, failure.options);
       }
       return;
     }
@@ -270,7 +271,7 @@ export const RichMessageInput = ({
           // 2026-09-14/15). 6 decimals is ~0.1 m.
           onSend(`📍 Location: ${latitude.toFixed(6)},${longitude.toFixed(6)}`, undefined, { isLocationShare: true });
         } catch {
-          toast.error(t("msg.locationDenied"));
+          toast.error(t("msg.locationDenied"), settingsToastAction());
         }
         return;
       }

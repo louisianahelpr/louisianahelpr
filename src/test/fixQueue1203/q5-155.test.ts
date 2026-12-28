@@ -85,7 +85,7 @@ describe("Q5-155 App Store, iOS and site config", () => {
     const want = ["/gift-guides", "/gift-guides/*", "/declutter/move", "/declutter/wanted/new", "/declutter/settings", "/jobs/*",
       "/profile/security", "/settings", "/fees", "/safety", "/terms", "/privacy"];
     expect(want.filter((p) => !claims.includes(p))).toEqual([]);
-    // Kept in the browser on purpose.
-    for (const p of claims) expect(p).not.toMatch(/^\/(25days|unsubscribe|sms-opt-in|shops|rentals|quotes)/);
+    // Kept in the browser on purpose. (Quotes opened to everyone, and their emails open the app: IPH-10, 2026-12-28.)
+    for (const p of claims) expect(p).not.toMatch(/^\/(25days|unsubscribe|sms-opt-in|shops|rentals)/);
   });
 });

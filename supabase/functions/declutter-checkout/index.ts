@@ -92,7 +92,7 @@ import { NONTAXABLE_TAX_CODE } from "../_shared/salesTax.ts";
 import { threeDSecureOptions } from "../_shared/threeDSecure.ts";
 import { requireFeature } from "../_shared/featureSwitch.ts";
 import { insideStartWindow, paidCheckoutLines } from "../_shared/paidCheckoutLines.ts";
-import { checkoutSurface, pageAnswer, pageServes, surfaceKeySuffix, surfaceRedirects } from "../_shared/embeddedCheckout.ts";
+import { anyPagePaid, checkoutSurface, pageAnswer, pageServes, surfaceKeySuffix, surfaceRedirects } from "../_shared/embeddedCheckout.ts";
 import { geocodeDropoff, plausibleAddress, type AppleMapsAccess } from "../_shared/geocodeDropoff.ts";
 import { type RouteStore, routeInBackground, storeRoutedMiles } from "../_shared/appleRoutes.ts";
 import { mapkitKeyFromEnv, signMapkitJwt } from "../_shared/mapkitJwt.ts";
@@ -1181,6 +1181,17 @@ async function deliveryTip(body: Record<string, unknown>, user: { id: string; em
     if (prior.status === "complete") return json({ error: "tip_already_paid" }, 409);
     return json({ error: "tip_page_closed" }, 409);
   }
+  // A new attempt (the panel was drawn again): a tip on this delivery paid moments ago and not recorded yet is THE tip.
+  // Any amount: once it is recorded the app offers no second one.
+  const { data: tipRows, error: tipRowsErr } = await admin.from("helpr_task_tips").select("stripe_session_id")
+    .eq("task_id", taskId).eq("tipper_id", user.id).eq("payment_status", "pending").gte("created_at", lastDayIso())
+    .not("stripe_session_id", "is", null) // a refused try leaves a row with no page: it must not push the paid one out of the five
+    .order("created_at", { ascending: false }).limit(5);
+  if (tipRowsErr) {
+    console.error(`[declutter-checkout] tip: earlier tips read failed for task ${taskId}: ${tipRowsErr.message}`);
+    return json({ error: "tip_check_failed" }, 500);
+  }
+  if (await anyPagePaid(stripe.checkout.sessions, pageIds(tipRows), mode)) return json({ error: "tip_already_paid" }, 409);
   const q = tipChargeBreakdown(tipCents);
   let payerCustomer: string | undefined;
   try {
@@ -1258,6 +1269,10 @@ async function deliveryTip(body: Record<string, unknown>, user: { id: string; em
   return json({ ...answer, tip_id: tip.tip_id });
 }
 
+/** A Checkout page lives at most 24 hours, so an older unpaid row has nothing left to ask Stripe about. */
+const lastDayIso = () => new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+const pageIds = (rows: unknown) => ((rows ?? []) as Array<{ stripe_session_id?: string | null }>).map((r) => r.stripe_session_id);
+
 type BumpStart = { bump_id: string; amount_cents: number; days: number; title: string; status: string; stripe_session_id: string | null };
 
 /** VD-10: the seller bumps their own live listing (see the header). The amount is SQL's, never the request's. */
@@ -1310,6 +1325,18 @@ async function bump(body: Record<string, unknown>, user: { id: string; email?: s
     }
     return json({ error: "bump_page_closed" }, 409);
   }
+  // A new attempt: the same bump paid moments ago and not recorded yet is this one, not a second (once it is recorded,
+  // another bump is the seller's own choice and adds time).
+  const { data: bumpRows, error: bumpRowsErr } = await admin.from("declutter_bumps").select("stripe_session_id")
+    .eq("item_id", itemId).eq("seller_id", user.id).eq("days", row.days).eq("status", "pending").gte("created_at", lastDayIso())
+    .not("stripe_session_id", "is", null) // as the tip's read
+    .is("paid_at", null) // paid but never applied (the item had sold or come down; staff refund it): the webhook says so
+    .order("created_at", { ascending: false }).limit(5);
+  if (bumpRowsErr) {
+    console.error(`[declutter-checkout] bump: earlier bumps read failed for item ${itemId}: ${bumpRowsErr.message}`);
+    return json({ error: TRY_AGAIN }, 503);
+  }
+  if (await anyPagePaid(stripe.checkout.sessions, pageIds(bumpRows), mode)) return json({ error: "bump_already_paid" }, 409);
   let bumpPayer: string | undefined;
   try {
     bumpPayer = (await storedStripeCustomer(admin, user.id, mode)) ?? undefined;

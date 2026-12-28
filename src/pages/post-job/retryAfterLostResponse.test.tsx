@@ -26,7 +26,7 @@
 // @mutate src/pages/post-job/useJobSubmit.ts | if (error && (error as { code?: string }).code === "23505") { | if (false) {
 // @mutate src/pages/post-job/useJobSubmit.ts | const outcomeUnknown = !paymentData?.error && isNetworkFailure(paymentError); | const outcomeUnknown = false;
 // @mutate src/pages/post-job/useJobSubmit.ts | if (attempt.jobId) { | if (false) {
-// @mutate src/pages/post-job/useJobSubmit.ts | let sheetClosed = false;\n      await openExternalUrl(paymentUrl, () => { | let sheetClosed = false;\n      attemptRef.current = null;\n      await openExternalUrl(paymentUrl, () => {
+// @mutate src/pages/post-job/useJobSubmit.ts | let sheetClosed = false;\n      await openExternalUrl(paymentUrl, (how) => { | let sheetClosed = false;\n      attemptRef.current = null;\n      await openExternalUrl(paymentUrl, (how) => {
 // @mutate src/pages/post-job/useJobSubmit.ts | const sig = JSON.stringify({ ...sigFields, accessNotes }); | const sig = JSON.stringify(buildPayload());
 // @mutate src/pages/post-job/useJobSubmit.ts | ? connectionTroubleCopy()\n              // JOB-052 | ? String(error?.message)\n              // JOB-052
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -112,7 +112,9 @@ vi.mock("@/integrations/supabase/client", () => {
       from,
       auth: { getUser: async () => ({ data: { user: { id: POSTER } } }) },
       functions: {
-        invoke: async (_fn: string, { body }: { body: { jobId: string } }) => {
+        invoke: async (_fn: string, { body }: { body: { jobId: string; action?: string } }) => {
+          // The ask about the checkout the poster left (IPH-01) closes a page; it never opens one.
+          if (body.action === "expire_checkout") return { data: { expired: true }, error: null };
           server.paymentCalls.push(body.jobId);
           const job = server.jobs.find((r) => r.id === body.jobId);
           if (server.refuseNextPayment) {

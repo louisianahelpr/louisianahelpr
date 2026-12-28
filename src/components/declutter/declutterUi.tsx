@@ -8,6 +8,7 @@ import { useFeature } from "@/hooks/useFeature";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuthReady } from "@/hooks/useAuthReady";
 import { definitelyGuest } from "@/lib/persistedAuthToken";
+import { useOnlineStatus } from "@/lib/useOnlineStatus";
 import { featureSwitchSettled } from "@/lib/featureSwitchQuery";
 import { DeclutterGuestGate } from "./DeclutterGuest";
 import { fetchHasAgreedSales, type DeclutterStatus, type DeliverySize } from "@/lib/declutter/api";
@@ -21,6 +22,9 @@ import "@/lib/i18n/enDeclutter";
 // Drawn only when Declutter is not open to this member (rare since it opened to everyone, 10-30), so the Not found page
 // loads on its own and never rides every Declutter page's first load (/declutter/item's critical-path budget, 11-14).
 const NotFound = lazy(() => loadModule(() => import("@/pages/info/NotFound")).then((m) => m ?? untilReload()));
+
+/** The gate's own offline card: drawn only with no signal and nothing kept, so it loads on its own too. */
+const DeclutterOffline = lazy(() => loadModule(() => import("./DeclutterOffline")).then((m) => m ?? untilReload()));
 
 /** A listing's status words (F260q: decl.st.<status> in the member's language). */
 const statusLabel = (status: DeclutterStatus) => tr(`decl.st.${status}` as MsgKey);
@@ -104,7 +108,10 @@ export function DeclutterNotice({ title, children, tone = "info" }: { title: str
  * of the 404 for a tester; a settled "off" is the 404, exactly as if the
  * route did not exist. Never the protection: every RPC refuses too.
  */
-export function DeclutterGate({ children, skeleton, agreedSales }: { children: ReactNode; skeleton: ReactNode; agreedSales?: ReactNode }) {
+export function DeclutterGate({ children, skeleton: bones, agreedSales }: { children: ReactNode; skeleton: ReactNode; agreedSales?: ReactNode }) {
+  const { online } = useOnlineStatus();
+  // IPH-11 (audit 2026-12-27): offline, the answer this gate waits for is not on its way, so it says so.
+  const skeleton = online ? bones : <Suspense fallback={bones}><DeclutterOffline /></Suspense>;
   const enabled = useFeature("declutter");
   const { user, isReady } = useAuthReady();
   const qc = useQueryClient();

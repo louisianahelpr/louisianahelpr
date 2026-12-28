@@ -15,8 +15,8 @@
 //   parse + verify    -> shape, signature (fail closed), min native build, newer
 //   download          -> per-file; the plugin hashes each file natively, reuses
 //                        any file the store build already has, refuses a mismatch
-//   next({ id })      -> the plugin applies it when the app next goes to the
-//                        background, or on the next cold start
+//   setWaitingUpdate() -> applied on the next real restart, or after a long
+//                        time away (./otaRestart.ts, IPH-06)
 //
 // Each step that did something, and each one that failed with its reason, is an
 // `app_live_update` analytics event (IOS-06: a phone sat on a 15-day-old bundle
@@ -25,6 +25,7 @@
 // First-party fallbacks for iOS 15 (its own file; this module is the one that always loads in the iPhone app only).
 import "../olderIosFallbacks";
 import { track } from "../analytics";
+import { nextLoadIsAFreshStart } from "../appLock";
 import {
   OTA_MANIFEST_URL,
   decideOtaUpdate,
@@ -33,6 +34,7 @@ import {
   toPluginManifest,
   verifyOtaManifest,
 } from "./otaManifest";
+import { restartAfterLongAbsence, setWaitingUpdate } from "./otaRestart";
 import { raceVisibleDeadlineAbortable } from "../visibleDeadline";
 
 export const OTA_RESUME_THROTTLE_MS = 6 * 60 * 60 * 1000;
@@ -164,7 +166,8 @@ async function getPublishedUpdate(): Promise<CheckResult> {
       });
       note("queued", { version });
     }
-    await CapacitorUpdater.next({ id: bundle.id });
+    // Never next(): the plugin would install it the next time the app is left, for however short a moment (IPH-06).
+    setWaitingUpdate({ id: bundle.id, version: manifest.version });
     remember(OTA_QUEUED_KEY, manifest.version);
     return { outcome: "ready", id: bundle.id };
   } catch (err) {
@@ -196,8 +199,11 @@ export async function applyPublishedUpdateNow(): Promise<"restarting" | "none" |
   if (check.outcome !== "ready") return check.outcome;
   try {
     const { CapacitorUpdater } = await import("@capgo/capacitor-updater");
+    // The app starts over on a screen that hides the lock (ForceUpdateScreen): it asks for Face ID, as any opening does.
+    nextLoadIsAFreshStart(true);
     await CapacitorUpdater.set({ id: check.id });
   } catch (err) {
+    nextLoadIsAFreshStart(false);
     // Sent as an app_live_update event; the screen offers another try.
     note("failed", { reason: `restart: ${errorText(err)}` });
     return "failed";
@@ -225,7 +231,14 @@ export async function initOta(): Promise<void> {
   void checkForUpdate();
   try {
     const { App } = await import("@capacitor/app");
+    let leftAt: number | null = null;
+    await App.addListener("pause", () => {
+      leftAt = Date.now();
+    });
     await App.addListener("resume", () => {
+      const awayMs = leftAt === null ? 0 : Date.now() - leftAt;
+      leftAt = null;
+      restartAfterLongAbsence(awayMs).catch((err: unknown) => console.warn("[ota] could not restart after a long absence", err));
       if (Date.now() - lastCheckAt >= OTA_RESUME_THROTTLE_MS) void checkForUpdate();
     });
   } catch (err) {

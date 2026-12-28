@@ -270,6 +270,7 @@ export function readBackgroundedAt(): number | null {
 /** sessionStorage key. Deliberately NOT safeStorage: the whole value of this
  *  key is that it does NOT survive the app process dying. */
 const APP_SESSION_MARKER_KEY = "helpr_app_lock_session";
+const FRESH_START = "0";
 
 /**
  * Is this JS context a CONTINUATION of an app process that was already
@@ -299,14 +300,15 @@ const APP_SESSION_MARKER_KEY = "helpr_app_lock_session";
  * cannot see its own write — and then frozen for the life of the context.
  */
 function detectContinuedAppSession(): boolean {
-  let marked = false;
+  let marker: string | null = null;
   try {
-    marked = sessionStorage.getItem(APP_SESSION_MARKER_KEY) === "1";
+    marker = sessionStorage.getItem(APP_SESSION_MARKER_KEY);
     sessionStorage.setItem(APP_SESSION_MARKER_KEY, "1");
   } catch {
     // Private mode / storage disabled — no signal, fall through to nav type.
   }
-  if (marked) return true;
+  if (marker === FRESH_START) return false; // said so by the page before it: beats the navigation type too
+  if (marker === "1") return true;
 
   try {
     const entries = performance.getEntriesByType(
@@ -321,6 +323,25 @@ function detectContinuedAppSession(): boolean {
 
 export const isContinuedAppSession: boolean =
   typeof window === "undefined" ? false : detectContinuedAppSession();
+
+// The app was really opened: the time it was left at belongs to the run before, and is spent here, before anything else
+// can start over. A new version that never got as far as the lock and was rolled back is a reload to the old one, which
+// would otherwise read that time and open without Face ID.
+if (typeof window !== "undefined" && !isContinuedAppSession && isAppLockSupported()) clearBackgroundedAt();
+
+/**
+ * IPH-06: a really restarted app may start over once more, into a downloaded update (drawAfterWaitingUpdate.ts). That
+ * second start is still the app being opened: it asks for Face ID and opens on Home. Said before it (`true`), and taken
+ * back when it did not happen (`false`), so an ordinary reload later is the same visit again.
+ */
+export function nextLoadIsAFreshStart(fresh: boolean): void {
+  if (fresh) clearBackgroundedAt();
+  try {
+    sessionStorage.setItem(APP_SESSION_MARKER_KEY, fresh ? FRESH_START : "1");
+  } catch {
+    // Storage refused: no marker was ever written either, so the next start already counts as fresh.
+  }
+}
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Decisions.

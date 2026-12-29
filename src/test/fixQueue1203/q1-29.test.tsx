@@ -315,7 +315,9 @@ describe("fix queue 12-03 Q1-29: crew jobs", () => {
     expect(crewLeaveDescription({ status: "in_progress", title: "x" }, true)).toMatch(/Turning it down isn't a strike\.$/);
     expect(enJobWorking["jw.crewLeaveInProgress"]).toBe(crewLeaveDescription({ status: "in_progress", title: "x" }, false));
     expect(esJobWorking["jw.crewLeaveInProgress"]).toMatch(/El resto del equipo sigue\./);
-    expect(card).toContain('description={crewLeaveDescription(job, step === "confirm")}');
+    // The dialog is CrewLeaveDialog's, on the card and the job page alike (W-CREWOFFERPAGE).
+    expect(card).toContain('turningDown={step === "confirm"}');
+    expect(readFileSync(resolve(process.cwd(), "src/pages/jobs/appliedJobCard/CrewLeaveDialog.tsx"), "utf8")).toContain("description={crewLeaveDescription(job, turningDown)}");
   });
 
   it("JOB-495: taking a member off a crew goes through one server call that tells them; the browser writes no notice", async () => {

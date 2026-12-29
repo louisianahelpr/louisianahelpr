@@ -41,6 +41,15 @@ describe("A3-33: the member's own step", () => {
     expect(crewMemberLine(null, "in_progress", "Dana")).toBeNull();
   });
 
+  // @mutate src/components/tracker/crewMemberLine.ts |       return slot.response_deadline && Date.parse(slot.response_deadline) > Date.now() |       return false
+  it("W-CREWOFFERPAGE: an offered spot says by when; past it, or with none, the tracker's own line stands", () => {
+    const at = (h: number) => new Date(Date.now() + h * 3_600_000).toISOString();
+    const offered = (deadline: string | null) => crewMemberLine(s({ helper_confirmed_at: null, response_deadline: deadline }), "accepted", "Dana");
+    expect(offered(at(20))).toMatchObject({ who: "you", text: "Accept your spot on the crew", by: expect.stringMatching(/^by \w{3} \d{1,2}:\d{2} [AP]M$/) });
+    expect(offered(at(-1))).toBeNull();
+    expect(offered(null)).toBeNull();
+  });
+
   // @mutate src/components/tracker/crewMemberLine.ts |     if (report?.aboutMe && !report.answered) { |     if (false) {
   // @mutate src/components/tracker/crewMemberLine.ts |   if (jobStatus === "disputed") { |   if (false) {
   it("W-CREWDISP: an open report says whose move it is and that the pay is on hold, never 'waiting to confirm your work'", () => {

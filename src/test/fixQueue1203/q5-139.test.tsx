@@ -60,16 +60,17 @@ afterEach(() => {
 
 describe("Q5-136 Jobs", () => {
   it("FTU-0344 FTU-0538: turning down a crew spot says it isn't a strike; leaving keeps 'Stay on crew' beside 'Leave crew'", () => {
-    const src = code("src/pages/jobs/appliedJobCard/CrewMemberSection.tsx");
+    expect(code("src/pages/jobs/appliedJobCard/CrewMemberSection.tsx")).toContain('turningDown={step === "confirm"}');
+    const src = code("src/pages/jobs/appliedJobCard/CrewLeaveDialog.tsx");
     // Q1-29 review (JOB-498) moved the dialog sentence into crewLeaveCopy.ts (no hiring promise on an in_progress
     // crew); the turn-down still adds the no-strike line, and leaving does not.
-    expect(src).toContain('description={crewLeaveDescription(job, step === "confirm")}');
+    expect(src).toContain('description={crewLeaveDescription(job, turningDown)}');
     expect(code("src/pages/jobs/appliedJobCard/crewLeaveCopy.ts")).toContain('turningDown ? `${base} ${wordInLang("jw.crewDeclineNoStrike", "Turning it down isn\'t a strike.")}` : base');
     for (const status of ["open", "accepted", "in_progress"]) {
       expect(crewLeaveDescription({ status, title: "Move" }, true)).toMatch(/ Turning it down isn't a strike\.$/);
       expect(crewLeaveDescription({ status, title: "Move" }, false)).not.toContain("strike");
     }
-    expect(src).toContain('secondaryLabel={step === "confirm" ? "Cancel" : wordInLang("jw.crewStay", "Stay on crew")}');
+    expect(src).toContain('secondaryLabel={turningDown ? "Cancel" : wordInLang("jw.crewStay", "Stay on crew")}');
     expect(src).not.toContain('secondaryLabel="Cancel"');
     expect(key("jw.crewDeclineNoStrike")).toBe("Turning it down isn't a strike.");
     expect(key("jw.crewStay")).toBe("Stay on crew");

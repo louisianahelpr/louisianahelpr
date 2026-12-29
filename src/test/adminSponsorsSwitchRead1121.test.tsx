@@ -4,6 +4,7 @@
  * says it could not check, with Try again; only a settled, answered "off" says switched off.
  *
  * @mutate src/pages/admin/sponsors/AdminSponsorsPage.tsx |         {!allowed && sw.settled && !sw.failed ? ( |         {!allowed && sw.settled ? (
+ * @mutate src/pages/admin/sponsors/AdminSponsorsPage.tsx | (allowed ? dataQ.isPending \|\| !backend : !sw.settled && !sw.failed) | allowed && (dataQ.isPending \|\| !backend)
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -31,6 +32,12 @@ describe("admin sponsors: a failed switch read is not 'switched off' (holiday au
     expect(screen.queryByText("The 25 Days page is switched off")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
     expect(sw.value.tryAgain).toHaveBeenCalledTimes(1);
+  });
+  it("while the switch is still being read it says Loading, never a page with only a title (ui-sweep 52498521540)", () => {
+    sw.value = { on: false, settled: false, lastAnswer: null, failed: false, tryAgain: vi.fn() };
+    draw();
+    expect(screen.getByRole("status")).toHaveTextContent("Loading…");
+    expect(screen.queryByText("The 25 Days page is switched off")).toBeNull();
   });
   it("an answered off still says switched off", () => {
     sw.value = { on: false, settled: true, lastAnswer: false, failed: false, tryAgain: vi.fn() };

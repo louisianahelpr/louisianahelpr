@@ -42,6 +42,11 @@ export function dropFirstRows(list: ChatList): void {
   held.delete(list);
 }
 
+/** Signing out: nothing read for this member stays in memory. */
+export function forgetFirstRows(): void {
+  held.clear();
+}
+
 /**
  * Messages' read of a chat list under `key`. Only its FIRST read may take the badge's rows. Every later one has a reason
  * (a chat was read, a message sent), and the badge may have read just before it: a message arrives in an open chat, the

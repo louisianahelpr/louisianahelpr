@@ -1075,8 +1075,10 @@ describe("the group a card sits in says the same as its line", () => {
   // Exact both ways: a state that comes to agree leaves the list.
   // The day passed: the poster's to chase or close, whoever finishes it (jobIsOverdue). crew_not_out: the roster is read
   // by the card, after the list is grouped.
+  // @two-way src/test/collapsedStatusSentence.test.tsx:expect(wrong).toEqual(POSTER_KNOWN);
   const POSTER_KNOWN = ["crew_not_out: you in waiting", "crew_overdue: them in needs_you", "overdue_unfinished: them in needs_you"];
   // Arrived, not confirmed: the line is the card's guess without its tracking row; the group is the arrival rule (item 10).
+  // @two-way src/test/collapsedStatusSentence.test.tsx:expect(wrong).toEqual(HELPR_KNOWN);
   const HELPR_KNOWN = ["working: you in waiting", "arrival_unconfirmed: you in waiting"];
   it("poster: waiting on them is never Needs you, waiting on me always is", () => {
     const wrong = Object.entries(POSTER_FIXTURES).flatMap(([id, f]) => {

@@ -17,7 +17,7 @@
  * @mutate supabase/migrations/20261222070102_admin_report_push.sql |   IF public.has_role(p_actor, 'admin') THEN\n    RETURN 'admin'; |   IF false THEN\n    RETURN 'admin';
  * @mutate supabase/migrations/20261112061000_admin_activity_bell.sql |   IF NOT coalesce(NEW.is_seed, false) THEN\n    PERFORM public.admin_activity_notice(NEW.user_id, |   IF true THEN\n    PERFORM public.admin_activity_notice(NEW.user_id,
  * @mutate supabase/migrations/20261112061000_admin_activity_bell.sql | DROP TRIGGER IF EXISTS trg_admin_activity_shop_order ON public.shop_orders;\nCREATE TRIGGER trg_admin_activity_shop_order\n  AFTER UPDATE OF held_at ON public.shop_orders\n  FOR EACH ROW EXECUTE FUNCTION public.admin_activity_on_shop_order(); | SELECT 1;
- * @mutate supabase/migrations/20261112061000_admin_activity_bell.sql | EXCEPTION WHEN OTHERS THEN\n  RAISE WARNING 'admin_activity_on_job: %', SQLERRM;\n  RETURN NULL;\n |
+ * @mutate supabase/migrations/20261229051030_enum_words_that_exist.sql | EXCEPTION WHEN OTHERS THEN\n  RAISE WARNING 'admin_activity_on_job: %', SQLERRM;\n  RETURN NULL;\n |
  * @mutate supabase/migrations/20261112061000_admin_activity_bell.sql | ADD COLUMN IF NOT EXISTS email_admin_activity boolean NOT NULL DEFAULT false; | ADD COLUMN IF NOT EXISTS email_admin_activity boolean NOT NULL DEFAULT true;
  * @mutate supabase/migrations/20261222070102_admin_report_push.sql | WHEN p_kind = 'report' THEN 'admin_report' ELSE | WHEN p_kind = 'report' THEN 'admin_activity' ELSE
  * @mutate supabase/migrations/20261222070102_admin_report_push.sql | ADD COLUMN IF NOT EXISTS admin_report boolean NOT NULL DEFAULT true; | ADD COLUMN IF NOT EXISTS admin_report boolean NOT NULL DEFAULT false;

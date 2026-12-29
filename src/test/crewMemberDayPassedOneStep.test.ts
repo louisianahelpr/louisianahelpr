@@ -8,7 +8,7 @@
  * page's tracker reads the same stamped job, and past the day the page's line is the card's sentence.
  *
  * @mutate src/components/job-card/jobStatusLine.ts |   if (job.is_group_job && (job as { crew_member_stamps?: boolean }).crew_member_stamps === true) return "overdue_not_started"; |
- * @mutate src/lib/crewLifecycle.ts |     crew_member_stamps: true, |
+ * @mutate src/lib/crewProgress.ts |     crew_member_stamps: true, |
  * @mutate src/components/tracker/crewMemberLine.ts |   if (dayPassed && (step === "set_out" \|\| step === "arrive")) return null; |
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | <JobTracker job={!isPoster && onCrew ? withCrewSlotStamps(dayJob, crewSlot.data) : isPoster ? withCrewProgress(dayJob, posterFlows.crewRoster) : dayJob} side= | <JobTracker job={dayJob} side=
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | crewMemberLine(crewSlot.data, job.status, posterFirst, jobIsOverdue(job), | crewMemberLine(crewSlot.data, job.status, posterFirst, false,

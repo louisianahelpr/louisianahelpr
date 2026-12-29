@@ -10,7 +10,7 @@
  *   - the latest definition (comments blanked) filters BOTH keys by p_application_job_columns, and fetchActivityCores
  *     and the entry prefetch send it.
  *
- * @mutate src/lib/activityCores.ts | ...POSTED_JOB_COLUMNS, ...JOB_PRIVATE_COLUMNS, ...JOB_SERIES_STATE_COLUMNS, "tax_kind", "date_window_end", | ...POSTED_JOB_COLUMNS, ...JOB_SERIES_STATE_COLUMNS, "tax_kind", "date_window_end",
+ * @mutate src/lib/activityCores.ts | ...POSTED_JOB_COLUMNS, ...JOB_PRIVATE_COLUMNS, ...JOB_SERIES_STATE_COLUMNS, "tax_kind", | ...POSTED_JOB_COLUMNS, ...JOB_SERIES_STATE_COLUMNS, "tax_kind",
  * @mutate src/lib/activityCores.ts |         p_application_job_columns: [...APPLICATION_JOB_COLUMNS], |         p_application_job_columns: undefined,
  * @mutate supabase/migrations/20261221201003_activity_cores_refund_requests.sql | jsonb_agg(CASE WHEN p_application_job_columns IS NULL THEN to_jsonb(d) ELSE ( | jsonb_agg(CASE WHEN true THEN to_jsonb(d) ELSE (
  * @mutate supabase/migrations/20261221201003_activity_cores_refund_requests.sql | jsonb_agg(CASE WHEN p_application_job_columns IS NULL THEN to_jsonb(j) ELSE ( | jsonb_agg(CASE WHEN true THEN to_jsonb(j) ELSE (

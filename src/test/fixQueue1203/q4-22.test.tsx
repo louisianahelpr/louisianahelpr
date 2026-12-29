@@ -33,7 +33,7 @@
  * @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantsStates.tsx | ${onBoost ? "Share the link or boost it" : "Share the link"} | Share the link or boost it
  * @mutate src/pages/jobs/appliedJobCard/steps/EnRouteStep.tsx |         canSayLate ? <JobActionChip | false ? <JobActionChip
  * @mutate src/components/job-card/RunningLateSheet.tsx | an alert right away saying you're about {lateWords(minutes)} late. | an alert right away with your new arrival time.
- * @mutate src/pages/jobs/jobPage/ReportJobControl.tsx | const label = hired ? t("rep.listingAria") : "Report this job"; | const label = "Report this job";
+ * @mutate src/pages/jobs/jobPage/ReportJobControl.tsx | const label = hired ? t("rep.listingAria") : wordInLang("jw.reportJobAria", "Report this job"); | const label = "Report this job";
  * @mutate src/pages/jobs/jobPage/ReportJobControl.tsx | note={hired && cardShowsReportProblem(job) ? { | note={false ? {
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | posterFirst={posterFirst} hired={isHired} job={job} /> | posterFirst={posterFirst} job={job} />
  * @mutate src/pages/posts/PostedJobCard.tsx | consequenceText={t("jp.fixCheckIt")} | consequenceText="Accept the fix, or dispute. If you haven't answered by then, Helpr support steps in."

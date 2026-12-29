@@ -723,7 +723,7 @@ export async function fetchAppliedActivity(userId: string): Promise<AppliedActiv
 async function fetchMyCrewSlots(userId: string, jobIds: string[]): Promise<Map<string, CrewMemberStamps>> {
   if (jobIds.length === 0) return new Map();
   const res = await supabase.from("group_job_helpers")
-    .select("job_id, helper_confirmed_at, helper_on_the_way_at, helper_arrived_at, helper_arrival_verified_at, poster_confirmed_arrival_at, helper_completed_at, response_deadline")
+    .select("job_id, helper_confirmed_at, helper_on_the_way_at, helper_arrival_verified_at, helper_arrived_at, poster_confirmed_arrival_at, helper_completed_at, response_deadline")
     .eq("helper_id", userId).in("job_id", jobIds);
   if (res.error) {
     report(res.error, { severity: "warning", tags: { source: "useActivityData.myCrewSlots" } });

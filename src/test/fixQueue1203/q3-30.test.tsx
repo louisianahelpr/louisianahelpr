@@ -3,7 +3,7 @@
  * each named by its id.
  *
  * @mutate src/lib/crewLifecycle.ts | proof_after_urls, poster_confirmed_completion_at, response_deadline"; | proof_after_urls, poster_confirmed_completion_at";
- * @mutate src/lib/crewLifecycle.ts |     ...(slot.response_deadline ? { response_deadline: slot.response_deadline } : {}),\n |
+ * @mutate src/lib/crewProgress.ts |     ...(slot.response_deadline ? { response_deadline: slot.response_deadline } : {}),\n |
  * @mutate src/components/job-card/jobStatusLine.ts |     case "confirm_spot":\n | case "never_a_wait":\n
  * @mutate src/components/tracker/crewPosterStep.ts | answerBy.getTime() > now ? instantLabel(answerBy.getTime()) : slotLabel | false ? instantLabel(answerBy.getTime()) : slotLabel
  * @mutate src/hooks/useActivityData.ts | helper_completed_at, poster_confirmed_completion_at, response_deadline") | helper_completed_at, poster_confirmed_completion_at")

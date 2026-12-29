@@ -17,7 +17,7 @@
  * @mutate src/components/declutter/SellerPayoutPrompt.tsx | t(laterSales === 1 ? "dpo.allAfterHandoverOne" : "dpo.allAfterHandover") | t("dpo.allAfterHandover")
  * @mutate src/components/declutter/SellerPayoutPrompt.tsx | laterSales={before.length} | laterSales={2}
  * @mutate src/components/declutter/DeclutterPorchHandover.tsx |   if (h.isError && part === "money") return null; |
- * @mutate src/components/profile/earningsTab/salesComing.ts |   if (cents <= 0) return money; |   return money;
+ * @mutate src/components/profile/earningsTab/salesComing.ts |   if (sales.cents <= 0) return money; |   return money;
  * @mutate src/components/profile/EarningsTab.tsx |   const hasSales = (salePayouts ?? []).length > 0 \|\| !!salesBeforeHandover; |   const hasSales = (salePayouts ?? []).length > 0;
  * @mutate src/components/profile/earningsTab/salesComing.ts |   const laterCents = before && before.cents > 0 ? before.cents : 0; |   const laterCents = 0;
  * @mutate src/components/profile/earningsTab/EarningsSummaryCard.tsx |   const sellerOnly = hasSales && jobCount === 0 && tipCount === 0; |   const sellerOnly = false;
@@ -25,7 +25,7 @@
  * @mutate src/components/declutter/DeclutterPorchHandover.tsx |   const debt = Math.min(byOrder.get(orderId) ?? 0, grossCents - share); |   const debt = Math.min(debtOpen, grossCents - share);
  * @mutate src/components/declutter/declutterSaleMoney.ts |       const delivery = l.handover === "seller_delivery" ? Math.max(0, l.delivery_cents ?? 0) : 0; |       const delivery = 0;
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |       {!cancelled && order.side === "seller" && items > 0 && <ManagerSaleShareGate | {done && order.side === "seller" && items > 0 && <ManagerSaleShareGate
- * @mutate src/components/profile/earningsTab/salesComing.ts |   const sales = { cents, count, titles, | const sales = { cents, count: titles.length, titles,
+ * @mutate src/components/profile/earningsTab/salesComing.ts |   return { cents, count, titles, |   return { cents, count: titles.length, titles,
  * @mutate src/pages/home/homeDashboard/HomeMoneyTiles.tsx |     const one = c.sales.count <= 1; |     const one = c.sales.titles.length <= 1;
  * @mutate src/components/declutter/SellerPayoutPrompt.tsx |     titles.push(...(named?.length ? named : p.items ?? [])); |     titles.push(...(named?.length ? named : p.title ? [p.title] : []));
  * @mutate src/lib/i18n/enDeclPayout.ts | "We hold the money safely until you add your bank. | "We hold the money safely until then.

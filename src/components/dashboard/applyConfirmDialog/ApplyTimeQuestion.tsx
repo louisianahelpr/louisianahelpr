@@ -72,7 +72,7 @@ export function ApplyTimeQuestion({
   const value = given && given.jobId === job.id ? given : null;
   const suggesting = value !== null;
   const problem = suggestionProblem(job, value);
-  // W-REDFIRST (walk 12-29): "Other time" opens on the job's own day and time, so the red line came up before anything
+  // W-REDFIRST (walk 12-29): suggesting a time opens on the job's own day and time, so the red line came up before anything
   // was picked. Until the first pick it is a plain hint; Apply stays off either way.
   const [pickedFor, setPickedFor] = useState<string | null>(null);
   const untouched = problem === "same_as_job" && pickedFor !== job.id;

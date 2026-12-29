@@ -6,9 +6,9 @@
  * approval", since the slot read never selected poster_confirmed_completion_at. crewMemberLine reads the member's
  * own row through crewMemberStep; the page passes it as the tracker's step (JobPage.test.tsx "A3-33").
  *
- * @mutate src/components/tracker/crewMemberLine.ts |       return { who: "them", text: `Waiting on ${poster} to confirm you arrived` }; |       return null;
+ * @mutate src/components/tracker/crewMemberLine.ts |       return { who: "them", text: wordInLang("jl.crewWaitArrived", `Waiting on ${poster} to confirm you arrived`, { name: poster }) }; |       return null;
  * @mutate src/components/tracker/crewMemberLine.ts |       return slot.poster_confirmed_completion_at |       return false
- * @mutate src/components/tracker/crewMemberLine.ts |       return { who: "you", text: "Mark your part done when you finish" }; |       return null;
+ * @mutate src/components/tracker/crewMemberLine.ts |       return { who: "you", text: wordInLang("jl.crewFinish", "Mark your part done when you finish") }; |       return null;
  * @mutate src/pages/jobs/appliedJobCard/CrewMemberSection.tsx | wordInLang("jw.crewDoneWait", "Your part is done. The person who posted this job confirms your work next."), | wordInLang("jw.crewDoneWait", "Your part is done. The job is finished once every crew member marks theirs."),
  * @mutate src/lib/crewLifecycle.ts | proof_before_urls, proof_after_urls, poster_confirmed_completion_at, response_deadline"; | proof_before_urls, proof_after_urls, response_deadline";
  */

@@ -2,8 +2,8 @@
  * press-every-control's "clean" reload puts the device back the way the row found it (#2353).
  *
  * Run 52477147777: on /home (incomplete) the presser pressed Get started's "Hide", which the app keeps on the device, and
- * the next 10 controls of the card (8 steps, Fees, Safety) then FAILED "control not found on a freshly loaded page", in
- * both legs that walk the row: 20 controls. The app was right; the reload carried the press over.
+ * the next 10 controls (2026-12-28) of the card (8 steps, Fees, Safety) then FAILED "control not found on a freshly loaded page", in
+ * both legs that walk the row: 20 controls (2026-12-28). The app was right; the reload carried the press over.
  *
  * @mutate scripts/audit/press-every-control.mjs | if (deviceState && page.url().startsWith(BASE)) await page.evaluate(restoreDeviceState, deviceState).catch(() => {}); |
  * @mutate scripts/audit/press-every-control.mjs | !(k in saved)) localStorage.removeItem(k); | !(k in saved)) void k;

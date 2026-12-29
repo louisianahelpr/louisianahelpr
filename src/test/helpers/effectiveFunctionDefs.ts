@@ -95,12 +95,12 @@ function splitArgs(list: string): string[] {
 }
 
 /** Number of arguments in a function's call signature (OUT parameters excluded). */
-function signatureArgCount(list: string): number {
+export function signatureArgCount(list: string): number {
   return splitArgs(list).filter((a) => !/^out\s/i.test(a)).length;
 }
 
 /** Argument count of a CREATE FUNCTION statement's signature, or null when unparsable. */
-function defArgCount(stmt: string): number | null {
+export function defArgCount(stmt: string): number | null {
   const code = blankSqlComments(stmt);
   const open = code.indexOf("(");
   if (open === -1) return null;

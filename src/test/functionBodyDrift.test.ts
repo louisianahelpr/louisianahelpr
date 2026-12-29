@@ -256,7 +256,8 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // (2026-12-28: 93.) 20261228191408: enforce_dispute_opener_column_whitelist refuses when its flag was never raised.
     // (2026-12-28: 94.) JWO-23 (20261228154153): report_continue_day_missed reads its note for danger.
     // (2026-12-28: 95.) 20261229014615: notify_ops_dispute_answer_safety posts to Slack once in 15 minutes.
-    expect(rewritten.length).toBe(95);
+    // (2026-12-29: 96.) 20261229035727: shops_mark_ready names the later day from the kept no-show moment.
+    expect(rewritten.length).toBe(96);
     const copy = rewritten.filter(([, d]) => d.rewrites.some((r) => r.startsWith("20260925143327"))).map(([n]) => n);
     expect(copy.sort()).toEqual([]);
   });

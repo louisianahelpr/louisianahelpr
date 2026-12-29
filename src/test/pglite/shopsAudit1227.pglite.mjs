@@ -154,10 +154,38 @@ await section("SMA-01: a buyer told late that it is ready first gets a full open
   await openOn(0, 2);
   const tapped = await order({ readyInDays: 0 });
   const fromTap = async (clock) => (await one(`SELECT (public.shop_no_show_from($1, ('${await day(0)} ${clock}'::timestamp AT TIME ZONE 'America/Chicago')) AT TIME ZONE 'America/Chicago')::text AS t`, [tapped])).t;
-  check((await fromTap("16:59")) === `${await day(1)} 00:00:00`, "ready a minute before closing on the day: once that day is over", await fromTap("16:59"));
   for (const clock of ["17:00", "23:50"]) check((await fromTap(clock)) === `${await day(3)} 00:00:00`, `ready at ${clock}, after closing: the next open day (in 2 days) comes first`, await fromTap(clock));
   await openOn();
-  check((await fromTap("23:50")) === `${await day(1)} 00:00:00`, "a shop with no hours that day has no closing time: the end of the day", await fromTap("23:50"));
+  check((await fromTap("21:00")) === `${await day(1)} 00:00:00`, "a shop with no hours that day has no closing time: the end of the day", await fromTap("21:00"));
+
+  // 20261229035727: just before closing is too late to come. Fixed dates, so the answer never depends on when this runs.
+  const hours = async (byWeekday) => {
+    await db.query("DELETE FROM public.shop_hours WHERE shop_id = $1", [SHOP]);
+    for (const [weekday, opens, closes] of byWeekday) await insert("shop_hours", { shop_id: SHOP, weekday, opens_local: opens, closes_local: closes });
+  };
+  const clockOrder = await order({ readyInDays: 0 });
+  const tapAt = async (readyDate, at) => {
+    await db.query("UPDATE public.shop_orders SET ready_date = $2 WHERE id = $1", [clockOrder, readyDate]);
+    return (await one("SELECT (public.shop_no_show_from($1, $2::timestamp AT TIME ZONE 'America/Chicago') AT TIME ZONE 'America/Chicago')::text AS t", [clockOrder, at])).t;
+  };
+  const TUE = 2, WED = 3, FRI = 5, SAT = 6, SUN = 0;
+  await hours([[TUE, "09:00", "17:00"], [FRI, "09:00", "17:00"]]);
+  for (const [at, from, what] of [
+    ["2027-03-01 12:00", "2027-03-03", "the day before"],
+    ["2027-03-02 09:00", "2027-03-03", "as the shop opens"],
+    ["2027-03-02 15:00", "2027-03-03", "two hours before it closes"],
+    ["2027-03-02 15:01", "2027-03-06", "less than two hours before it closes"],
+    ["2027-03-02 16:59", "2027-03-06", "a minute before it closes"],
+    ["2027-03-02 17:00", "2027-03-06", "as it closes"],
+  ]) {
+    const got = await tapAt("2027-03-02", at);
+    check(got === `${from} 00:00:00`, `ready Tuesday, open Tuesday and Friday 9 to 5, marked ready ${what}: a no-show from ${from}`, got);
+  }
+  await hours([[TUE, "09:00", "10:30"], [WED, "09:00", "17:00"]]);
+  check((await tapAt("2027-03-02", "2027-03-02 08:30")) === "2027-03-03 00:00:00", "a shop open an hour and a half, marked ready before it opens: the buyer had all of it", await tapAt("2027-03-02", "2027-03-02 08:30"));
+  check((await tapAt("2027-03-02", "2027-03-02 09:15")) === "2027-03-04 00:00:00", "...and marked ready once it is open: the next open day", await tapAt("2027-03-02", "2027-03-02 09:15"));
+  await hours([[SAT, "09:00", "17:00"], [SUN, "09:00", "17:00"]]);
+  check((await tapAt("2027-03-13", "2027-03-13 16:30")) === "2027-03-15 00:00:00", "the night the clocks change: the whole next open day still counts", await tapAt("2027-03-13", "2027-03-13 16:30"));
   // The buyer hears until when, the moment it is marked ready after closing. (The shop closed two minutes ago.)
   if ((await one("SELECT (now() AT TIME ZONE 'America/Chicago')::time > time '00:10' AS ok")).ok) {
     await openOn(0, 2);

@@ -10,13 +10,14 @@ export type SaleBeforeHandover = { orderId: string; cents: number; itemsCents: n
  * DEC-289 review: `cents` is the sale card's preHandoverSellerCents, items + the seller's delivery pay
  * (declutter_complete_handover's v_rate: o.delivery_cents on a seller_delivery order, once per order), so the card,
  * the prompt and You › Money say one figure. `itemsCents` is the items alone (a manager's share is over the items).
+ * `openProblems`: the order ids with an open problem, whose money is held (openProblemOrders.ts), are left out.
  * Oldest first (the earliest checkout_by of its lines): the order a fee debt is taken from first (preHandoverDebtByOrder).
  */
-export function declutterSalesBeforeHandover(cart: CartLine[], payouts: MyPayout[]): SaleBeforeHandover[] {
+export function declutterSalesBeforeHandover(cart: CartLine[], payouts: MyPayout[], openProblems: readonly string[]): SaleBeforeHandover[] {
   const hasRow = new Set(payouts.map((p) => p.order_id));
   const byOrder = new Map<string, SaleBeforeHandover & { since: number }>();
   for (const l of cart) {
-    if (l.my_side !== "seller" || l.status !== "paid" || l.order_status !== "paid" || !l.order_id || hasRow.has(l.order_id)) continue;
+    if (l.my_side !== "seller" || l.status !== "paid" || l.order_status !== "paid" || !l.order_id || hasRow.has(l.order_id) || openProblems.includes(l.order_id)) continue;
     if (l.price_cents <= 0) continue;
     const at = Date.parse(l.checkout_by);
     let s = byOrder.get(l.order_id);

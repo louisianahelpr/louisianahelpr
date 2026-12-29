@@ -6,7 +6,7 @@ import { fetchOtherEarnings, type OtherEarning } from "@/lib/otherEarnings";
 import type { PayoutLedgerRow, StripePayoutData } from "./types";
 import { functionInvokeError, unwrap } from "@/lib/supabaseResult";
 import { earnedSalePayoutsKey, fetchMyEarnedSalePayouts, type SalePayout } from "@/lib/declutter/salePayouts";
-import { readSettled, useSalesBeforeHandover, useSalesBeforeHandoverSettled } from "./useSalesBeforeHandover";
+import { readSettled, useOpenProblemOrders, useSalesBeforeHandover, useSalesBeforeHandoverSettled } from "./useSalesBeforeHandover";
 
 /**
  * One warning per read and failure (B77, 2026-11-01): ProfileTabPanels starts these reads before the tab's chunk
@@ -104,8 +104,10 @@ export function useEarningsData(helperId: string) {
   const salesBeforeHandover = useSalesBeforeHandover(helperId, sales.data);
   // Q3-24 review (FTU-1345): both sales reads have answered, so "no sales" is a fact and not a read still in flight;
   // `salesKnown`: both succeeded. EarningsTab holds its arrival gates on salesSettled.
+  // W-MONEY3: which sales a problem holds. A failed read shows as the sales read's own failure, with its retry.
+  const problems = useOpenProblemOrders(!!helperId);
   const beforeHandover = useSalesBeforeHandoverSettled(helperId);
-  const salesSettled = !helperId || (readSettled(sales) && beforeHandover.settled);
+  const salesSettled = !helperId || (readSettled(sales) && readSettled(problems) && beforeHandover.settled);
   const salesKnown = sales.data !== undefined && beforeHandover.answered;
 
   // JOB-336: cancellation fees, crew block fees and delivery pay, which Earned left out. An app ahead of the database
@@ -139,7 +141,7 @@ export function useEarningsData(helperId: string) {
   // a ledger that will actually load holds the page's arrival gate.
   return {
     stripeData, stripeLoading, stripeError, ledgerError, ledgerPending: !!helperId && ledgerPending, payoutLedger, refreshing, handleRefresh,
-    salePayouts: sales.data, salesError: sales.isError, refetchSales: () => { void sales.refetch(); },
+    salePayouts: sales.data, salesError: sales.isError || problems.isError, refetchSales: () => { void sales.refetch(); void problems.refetch(); }, openProblemOrders: problems.data,
     salesBeforeHandover, salesSettled, salesKnown, otherEarnings: other.data,
   };
 }

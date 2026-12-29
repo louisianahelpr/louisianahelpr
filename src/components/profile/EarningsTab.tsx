@@ -122,7 +122,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // OWN-8 (owner 2026-12-11): bank transfers free at $100 or more, $2.25 under. OFF until the Terms are approved.
   const bankTransfers = useFeature("bank_transfer_fee");
 
-  const { stripeData, stripeLoading, stripeError, ledgerError, ledgerPending, payoutLedger, refreshing, handleRefresh, salePayouts, salesError, refetchSales, salesBeforeHandover, salesSettled, salesKnown, otherEarnings = [] } = useEarningsData(helperId);
+  const { stripeData, stripeLoading, stripeError, ledgerError, ledgerPending, payoutLedger, refreshing, handleRefresh, salePayouts, salesError, refetchSales, openProblemOrders, salesBeforeHandover, salesSettled, salesKnown, otherEarnings = [] } = useEarningsData(helperId);
   // FTU-1464: the server's own answer (payout_waits_on_identity) for a connected account; false while the ID switch is
   // off, so no read then (useTipWaitsOnId).
   const waitsOnId = useTipWaitsOnId(user?.id, !!stripeData?.connected);
@@ -131,7 +131,7 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   // and the paid sales not handed over yet; the Earned card treats either as a seller's sales.
   // DEC-293 review: the tile's account test is Home's (useHomeMoney: a Stripe account exists), not payouts-enabled, so a
   // seller whose bank Stripe is still checking is not told to add a payout account here while Home says it goes out.
-  const moneyWithSales = withSalesComing(money, salePayouts ?? [], !!profile?.stripe_account_id, salesBeforeHandover ?? null);
+  const moneyWithSales = withSalesComing(money, salePayouts ?? [], !!profile?.stripe_account_id, salesBeforeHandover ?? null, openProblemOrders);
   const hasSales = (salePayouts ?? []).length > 0 || !!salesBeforeHandover;
   const salesPayoutChecking = usePayoutChecking(!payoutAccountReady(profile) && (salePayouts ?? []).some((r) => r.status === "pending"));
   // Latched: the card advances the last-seen marker as it opens, so the gate then reads false.

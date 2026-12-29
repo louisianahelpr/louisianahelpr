@@ -90,7 +90,7 @@ describe("Q3-20", () => {
   it("FTU-0665: one pending Declutter sale and no jobs reads 'On its way $40.00', not nothing", () => {
     const money: HomeMoney = { coming: null, held: null };
     const sale = { id: "p1", status: "pending", amount_cents: 4_000, attempts: 0, title: "Oak rocking chair", items: ["Oak rocking chair"] } as unknown as SalePayout;
-    const out = withSalesComing(money, [sale], false);
+    const out = withSalesComing(money, [sale], false, null, []);
     expect(out.coming?.cents).toBe(4_000);
     expect(out.coming?.hasPayoutAccount).toBe(false);
     expect(out.coming?.sales?.count).toBe(1);

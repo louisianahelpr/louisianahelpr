@@ -20,8 +20,8 @@ export type SalesBeforeHandover = { cents: number; count: number; titles: string
  * Selling tab's cart read, less the manager's share and an open card-fee debt: declutterPromptAmounts), with the
  * items it is for. Null when nothing waits on a handover.
  */
-export function salesBeforeHandoverNet(cart: CartLine[], payouts: MyPayout[], shares: OrderManagerShare[], owed: FeeOwed[]): SalesBeforeHandover | null {
-  const before = declutterSalesBeforeHandover(cart, payouts);
+export function salesBeforeHandoverNet(cart: CartLine[], payouts: MyPayout[], shares: OrderManagerShare[], owed: FeeOwed[], openProblems: readonly string[]): SalesBeforeHandover | null {
+  const before = declutterSalesBeforeHandover(cart, payouts, openProblems);
   if (before.length === 0) return null;
   const shareCents = before.reduce((n, b) => {
     const s = shares.find((x) => x.order_id === b.orderId);
@@ -43,8 +43,10 @@ export function salesBeforeHandoverNet(cart: CartLine[], payouts: MyPayout[], sh
  * (`before`: salesBeforeHandoverNet). `sales` counts and names them for the caption; `afterHandoverCents` is the part that waits
  * on a handover, so the caption can say so.
  */
-export function withSalesComing(money: HomeMoney, rows: SalePayout[], payoutReady: boolean, before: SalesBeforeHandover | null = null): HomeMoney {
-  const sales = salesComingOf(rows, before);
+export function withSalesComing(money: HomeMoney, rows: SalePayout[], payoutReady: boolean, before: SalesBeforeHandover | null, openProblems: readonly string[] | undefined): HomeMoney {
+  // Not known which sales have a problem open (loading, or the read failed): no figure, never one that counts held money.
+  if (!openProblems) return money;
+  const sales = salesComingOf(rows, before, openProblems);
   if (sales.cents <= 0) return money;
   const cents = sales.cents;
   if (money.coming) return { ...money, coming: { ...money.coming, cents: money.coming.cents + cents, sales } };
@@ -56,8 +58,8 @@ export function withSalesComing(money: HomeMoney, rows: SalePayout[], payoutRead
  * sum of a member's sale money still to come, for You › Money and Home both, over the same rows
  * (fetchMyEarnedSalePayouts: their sales, their manager shares, their shop's orders).
  */
-export function salesComingOf(rows: SalePayout[], before: SalesBeforeHandover | null): { cents: number; count: number; titles: string[]; afterHandoverCents?: number } {
-  const toSend = rows.filter(saleStillToSend);
+export function salesComingOf(rows: SalePayout[], before: SalesBeforeHandover | null, openProblems: readonly string[]): { cents: number; count: number; titles: string[]; afterHandoverCents?: number } {
+  const toSend = rows.filter((r) => saleStillToSend(r) && !openProblems.includes(r.order_id));
   const laterCents = before && before.cents > 0 ? before.cents : 0;
   const cents = toSend.reduce((n, r) => n + r.amount_cents, 0) + laterCents;
   // Q4-31 review: one sale per payout row and per order before its handover (not per item), and each sale's own item

@@ -23,6 +23,8 @@ import { blankComments } from "@/test/helpers/blankNonCode";
 const state = { cart: [] as unknown[], payouts: [] as unknown[], allowed: true };
 
 // DEC-289 (fix queue 12-03): the seller's open fee debts and manager shares are read for "You get"; none here.
+// W-MONEY3: no sale here has an open problem (moneyToComeIsOneFigure.test.ts has the ones that do).
+vi.mock("@/lib/declutter/openProblemOrders", () => ({ fetchOpenProblemOrders: async () => [], openProblemOrdersKey: ["declutter", "problems", "open-orders"] }));
 vi.mock("@/components/money/payoutProblems", async (orig) => ({ ...(await orig<object>()), useFeesOwed: () => ({ data: [] }) }));
 vi.mock("@/hooks/usePayoutSetupHireAllowed", () => ({ usePayoutSetupHireAllowed: () => state.allowed }));
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupBlock: () => null, usePayoutSetupPaused: () => false }));
@@ -90,7 +92,7 @@ describe("Declutter payout prompt: only when Declutter money waits", () => {
     ];
     expect(cases.length).toBeGreaterThan(8);
     for (const [name, cart, payouts, cents] of cases) {
-      expect(declutterMoneyWaiting(cart as never, payouts as never).cents, name).toBe(cents);
+      expect(declutterMoneyWaiting(cart as never, payouts as never, []).cents, name).toBe(cents);
     }
   });
 
@@ -104,11 +106,11 @@ describe("Declutter payout prompt: only when Declutter money waits", () => {
   it("every item in the money is named or counted, and a paid-out sale is not", () => {
     const two = { ...SOLD, line_id: "l2", item_id: "i2", item_title: "Lamp", order_id: "o2" };
     const three = { ...SOLD, line_id: "l3", item_id: "i3", item_title: "Rug", order_id: "o2" };
-    expect(declutterMoneyWaiting([SOLD, two, three] as never, []).titles).toEqual(["Oak rocking chair", "Lamp", "Rug"]);
-    expect(declutterMoneyWaiting([SOLD, two] as never, [{ ...PAYOUT, status: "succeeded" }] as never).titles).toEqual(["Lamp"]);
+    expect(declutterMoneyWaiting([SOLD, two, three] as never, [], []).titles).toEqual(["Oak rocking chair", "Lamp", "Rug"]);
+    expect(declutterMoneyWaiting([SOLD, two] as never, [{ ...PAYOUT, status: "succeeded" }] as never, []).titles).toEqual(["Lamp"]);
     // Two payout rows still to send: each row's own items are named, not only the first row's.
     const rows = [{ ...PAYOUT, order_id: "o7", items: ["Desk"] }, { ...PAYOUT, order_id: "o8", items: ["Rug", "Lamp"] }];
-    expect(declutterMoneyWaiting([] as never, rows as never)).toEqual({ cents: 6400, titles: ["Desk", "Rug", "Lamp"] });
+    expect(declutterMoneyWaiting([] as never, rows as never, [])).toEqual({ cents: 6400, titles: ["Desk", "Rug", "Lamp"] });
     const words: [string[], string][] = [
       [["A"], "A"], [["A", "B"], "A and B"], [["A", "B", "C"], "A, B and C"], [["A", "B", "C", "D"], "A, B and 2 more"], [["A", "B", "C", "D", "E"], "A, B and 3 more"],
     ];

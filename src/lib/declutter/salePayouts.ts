@@ -111,7 +111,7 @@ async function fetchMyManagerSharePayouts(userId: string): Promise<SalePayout[]>
   }));
 }
 
-type ShopPayoutRow = { order_id: string; items_cents: number; debt_cents: number; amount_cents: number; status: MyPayout["status"]; executed_at: string | null; setup_fee_cents?: number | null };
+type ShopPayoutRow = { order_id: string; items_cents: number; debt_cents: number; amount_cents: number; status: MyPayout["status"]; executed_at: string | null; setup_fee_cents?: number | null; attempts?: number };
 type ShopPayoutLine = { order_id: string; title: string | null; quantity: number | null };
 
 /**
@@ -123,7 +123,7 @@ type ShopPayoutLine = { order_id: string; title: string | null; quantity: number
 async function fetchMyShopPayouts(): Promise<SalePayout[]> {
   const rows = ((unwrap(
     // RLS: only the payouts of orders to the caller's own shop (its one policy, 20261018211820); no admin policy.
-    await supabase.from("shop_payouts").select("order_id, items_cents, debt_cents, amount_cents, status, executed_at, setup_fee_cents"),
+    await supabase.from("shop_payouts").select("order_id, items_cents, debt_cents, amount_cents, status, executed_at, setup_fee_cents, attempts"),
   ) ?? []) as unknown as ShopPayoutRow[]).filter((r) => r.status !== "nothing_due");
   if (rows.length === 0) return [];
   const lines = (unwrap(
@@ -138,7 +138,7 @@ async function fetchMyShopPayouts(): Promise<SalePayout[]> {
     const title = ls.length === 0 ? "Shop order" : ls.length > 1 ? `${name} and ${ls.length - 1} more` : (first?.quantity ?? 1) > 1 ? `${first?.quantity} × ${name}` : name;
     return {
       order_id: r.order_id, items_cents: r.items_cents, delivery_cents: 0, refunded_cents: 0, debt_cents: r.debt_cents,
-      amount_cents: r.amount_cents, status: r.status, executed_at: r.executed_at, setup_fee_cents: r.setup_fee_cents ?? undefined,
+      amount_cents: r.amount_cents, status: r.status, executed_at: r.executed_at, setup_fee_cents: r.setup_fee_cents ?? undefined, attempts: r.attempts,
       title, line_at: null, items: ls.map((l) => (l.title ?? "").trim()).filter(Boolean), shop: true as const,
     };
   });

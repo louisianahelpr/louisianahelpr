@@ -116,7 +116,7 @@ export async function reconcileDeclutter(
   const helprPayouts = await recent<TaskPayout>("helpr_task_payouts", "id, is_seed, task_id, status, amount_cents, stripe_transfer_id", "executed_at");
   const refundCols = "id, is_seed, order_id, status, refund_cents, gift_refund_cents, stripe_refund_ref";
   const refunds = await recent<Refund>("declutter_refunds", `${refundCols}, payment_livemode, stripe_payment_intent_id`, "executed_at");
-  const deliveryRefunds = await recent<Refund>("declutter_delivery_refunds", `${refundCols}, settled_by_hand_ref`, "executed_at");
+  const deliveryRefunds = await recent<Refund>("declutter_delivery_refunds", `${refundCols}, settled_by_hand_ref, stripe_payment_intent_id`, "executed_at");
   const raises = (await recent<Raise>("declutter_delivery_raises",
     "id, is_seed, order_id, task_id, status, livemode, paid_cents, stripe_payment_intent_id, payout_transfer_id, refund_cents, stripe_refund_ref", "paid_at"))
     .filter((r) => r.livemode !== false);
@@ -298,7 +298,7 @@ export async function reconcileDeclutter(
     }
     return sum;
   };
-  const checkRefund = (table: string, r: Seeded, onCard: number, id: string | null, byHand: { piId?: string | null; own?: boolean } = {}) => {
+  const checkRefund = (table: string, r: Seeded, onCard: number, id: string | null, byHand: { piId?: string | null; settledOnPayment?: string | null } = {}) => {
     // An all-gift refund went back to the gift balance; Stripe was never asked.
     if (onCard === 0) return;
     if (!id) {
@@ -321,8 +321,11 @@ export async function reconcileDeclutter(
       if (re === undefined) return;
       // 'pending' is a refund on its way (bank payments take days); failed and canceled never arrive.
       const moving = re?.status === "succeeded" || re?.status === "pending";
-      // One a person made and recorded for this row may be for more than it owes, never for less.
-      if (moving && (Number(re?.amount) === onCard || (byHand.own && Number(re?.amount) > onCard))) return;
+      // One a person made and recorded for this row may be for more than it owes, never for less, and only on this row's own
+      // payment: the id of another buyer's bigger refund, typed in by mistake, gave this buyer nothing.
+      const refunded = typeof re?.payment_intent === "string" ? re.payment_intent : re?.payment_intent?.id;
+      const onItsPayment = !!byHand.settledOnPayment && refunded === byHand.settledOnPayment;
+      if (moving && (Number(re?.amount) === onCard || (onItsPayment && Number(re?.amount) > onCard))) return;
       out.refundMismatch.push(hit(table, r, {
         refund: id, recorded_cents: onCard, stripe_status: re?.status ?? "missing", stripe_refund_cents: re?.amount ?? null,
       }));
@@ -332,7 +335,7 @@ export async function reconcileDeclutter(
     for (const r of list) {
       if (r.status !== "succeeded" || r.payment_livemode === false) continue;
       checkRefund(table, r, Number(r.refund_cents) - Number(r.gift_refund_cents ?? 0), r.stripe_refund_ref,
-        table === "declutter_refunds" ? { piId: r.stripe_payment_intent_id } : { own: !!r.settled_by_hand_ref && r.settled_by_hand_ref === r.stripe_refund_ref });
+        table === "declutter_refunds" ? { piId: r.stripe_payment_intent_id } : { settledOnPayment: r.settled_by_hand_ref && r.settled_by_hand_ref === r.stripe_refund_ref ? r.stripe_payment_intent_id : null });
     }
   }
   // A raise an admin settled by hand has no mark on its own row (admin_payout_settle_by_hand); the settle ledger has it.
@@ -346,7 +349,9 @@ export async function reconcileDeclutter(
     for (const x of settled.rows) raisesByHand.add(`${x.row_id}:${x.stripe_ref}`);
   }
   for (const r of raisesBack) {
-    checkRefund("declutter_delivery_raises", r, Number(r.refund_cents ?? 0), r.stripe_refund_ref, { own: raisesByHand.has(`${r.id}:${r.stripe_refund_ref}`) });
+    checkRefund("declutter_delivery_raises", r, Number(r.refund_cents ?? 0), r.stripe_refund_ref, {
+      settledOnPayment: raisesByHand.has(`${r.id}:${r.stripe_refund_ref}`) ? r.stripe_payment_intent_id : null,
+    });
   }
   for (const o of orders) if (o.setup_fee_state === "refunded") checkRefund("declutter_orders", o, Number(o.setup_fee_cents ?? 0), o.setup_fee_refund_id);
 

@@ -13,7 +13,9 @@
  * @mutate supabase/functions/_shared/declutterReconcile.ts | - Number(o.gift_cents ?? 0) | - 0
  * @mutate supabase/functions/_shared/declutterReconcile.ts | !missing.length && sent === Number(p.amount_cents) | !missing.length
  * @mutate supabase/functions/_shared/declutterReconcile.ts | if (onCard === 0) return; |
- * @mutate supabase/functions/_shared/declutterReconcile.ts | if (moving && (Number(re?.amount) === onCard \|\| (byHand.own && Number(re?.amount) > onCard))) return; | if (moving) return;
+ * @mutate supabase/functions/_shared/declutterReconcile.ts | if (moving && (Number(re?.amount) === onCard \|\| (onItsPayment && Number(re?.amount) > onCard))) return; | if (moving) return;
+ * @mutate supabase/functions/_shared/declutterReconcile.ts | !!byHand.settledOnPayment && refunded === byHand.settledOnPayment; | !!byHand.settledOnPayment;
+ * @mutate supabase/functions/_shared/declutterReconcile.ts | !!byHand.settledOnPayment && refunded === byHand.settledOnPayment; | (refunded ?? null) === (byHand.settledOnPayment ?? null);
  * @mutate supabase/functions/_shared/declutterReconcile.ts | if (!paidOut.has(o.id)) | if (false)
  * @mutate supabase/functions/_shared/declutterReconcile.ts | return scan.rows.filter(judged); | return scan.rows;
  * @mutate supabase/functions/_shared/declutterReconcile.ts | if (given === undefined \|\| given >= onCard) return; | if (given === undefined) return;
@@ -22,10 +24,10 @@
  * @mutate supabase/functions/_shared/declutterReconcile.ts | [...refundBatch, ...from(restReads, last.rest)] | [...from(restReads, last.rest), ...refundBatch]
  * @mutate supabase/functions/_shared/declutterReconcile.ts | for (const h of hands.rows) if (!other.has(h.stripe_refund_id)) | for (const h of hands.rows)
  * @mutate supabase/functions/_shared/declutterReconcile.ts | ["declutter_delivery_refunds", "stripe_refund_ref"], ["declutter_orders", "setup_fee_refund_id"] | ["declutter_delivery_refunds", "stripe_refund_ref"]
- * @mutate supabase/functions/_shared/declutterReconcile.ts | (byHand.own && Number(re?.amount) > onCard) | false
- * @mutate supabase/functions/_shared/declutterReconcile.ts | (byHand.own && Number(re?.amount) > onCard) | Number(re?.amount) > onCard
- * @mutate supabase/functions/_shared/declutterReconcile.ts | { own: raisesByHand.has(`${r.id}:${r.stripe_refund_ref}`) } | {}
- * @mutate supabase/functions/_shared/declutterReconcile.ts | { own: raisesByHand.has(`${r.id}:${r.stripe_refund_ref}`) } | { own: true }
+ * @mutate supabase/functions/_shared/declutterReconcile.ts | (onItsPayment && Number(re?.amount) > onCard) | false
+ * @mutate supabase/functions/_shared/declutterReconcile.ts | (onItsPayment && Number(re?.amount) > onCard) | Number(re?.amount) > onCard
+ * @mutate supabase/functions/_shared/declutterReconcile.ts | raisesByHand.has(`${r.id}:${r.stripe_refund_ref}`) ? | false ?
+ * @mutate supabase/functions/_shared/declutterReconcile.ts | raisesByHand.has(`${r.id}:${r.stripe_refund_ref}`) ? | true ?
  * @mutate supabase/functions/_shared/declutterReconcile.ts | .not("body->scanned->declutter", "is", null) |
  * @mutate supabase/functions/_shared/declutterReconcile.ts |     if (last.refunds \|\| last.rest) out.scanned.resume = last; |
  * @mutate supabase/functions/_shared/declutterReconcile.ts |     if (days > MAX_ROUND_DAYS) { |     if (false) {
@@ -195,13 +197,23 @@ describe("money-reconciliation: Declutter against Stripe (BDQ-07)", () => {
   });
 
   it("a delivery refund settled by hand may be for more than it owes, never for less; one of ours must match", async () => {
-    const delivery = (over: Record<string, unknown>) => refund({ id: "dref-1", refund_cents: 800, stripe_refund_ref: "re_d", ...over });
-    const gave = (amount: number) => stripeMock.refunds.retrieve.mockResolvedValue({ id: "re_d", status: "succeeded", amount });
+    const delivery = (over: Record<string, unknown>) => refund({ id: "dref-1", refund_cents: 800, stripe_refund_ref: "re_d", stripe_payment_intent_id: "pi_d", ...over });
+    const gave = (amount: number, from: unknown = "pi_d") => stripeMock.refunds.retrieve.mockResolvedValue({ id: "re_d", status: "succeeded", amount, payment_intent: from });
     seed({ deliveryRefunds: [delivery({ settled_by_hand_ref: "re_d" })] });
     gave(1000);
     expect(ids((await run()).b)).toEqual([]);
     gave(700);
     expect(ids((await run()).b)).toEqual(["declutter_refund_disagrees_with_stripe:dref-1"]);
+    // Another buyer's bigger refund, typed in by mistake: this buyer got nothing back.
+    for (const other of ["pi_other", null, undefined]) {
+      stripeMock.refunds.retrieve.mockResolvedValue({ id: "re_d", status: "succeeded", amount: 1000, payment_intent: other });
+      expect(ids((await run()).b)).toEqual(["declutter_refund_disagrees_with_stripe:dref-1"]);
+    }
+    gave(1000, { id: "pi_d" }); // Stripe may send the whole payment
+    expect(ids((await run()).b)).toEqual([]);
+    seed({ deliveryRefunds: [delivery({ settled_by_hand_ref: "re_d", stripe_payment_intent_id: null })] });
+    stripeMock.refunds.retrieve.mockResolvedValue({ id: "re_d", status: "succeeded", amount: 1000, payment_intent: null });
+    expect(ids((await run()).b), "no payment on either side proves nothing").toEqual(["declutter_refund_disagrees_with_stripe:dref-1"]);
     seed({ deliveryRefunds: [delivery({ settled_by_hand_ref: null })] });
     gave(1000);
     expect(ids((await run()).b)).toEqual(["declutter_refund_disagrees_with_stripe:dref-1"]);
@@ -209,14 +221,17 @@ describe("money-reconciliation: Declutter against Stripe (BDQ-07)", () => {
 
   // 2026-12-29: a raise carries no settled_by_hand mark of its own, so one refunded by hand for more was reported for 35 days.
   it("a delivery pay raise settled by hand follows the same rule, read from the settle ledger", async () => {
-    const raise = { id: "raise-1", is_seed: false, order_id: "ord-1", task_id: "task-1", status: "refunded", livemode: true, paid_cents: null, stripe_payment_intent_id: null, payout_transfer_id: null, refund_cents: 500, stripe_refund_ref: "re_r" };
-    const gave = (amount: number) => stripeMock.refunds.retrieve.mockResolvedValue({ id: "re_r", status: "succeeded", amount });
+    const raise = { id: "raise-1", is_seed: false, order_id: "ord-1", task_id: "task-1", status: "refunded", livemode: true, paid_cents: 500, stripe_payment_intent_id: "pi_r", payout_transfer_id: null, refund_cents: 500, stripe_refund_ref: "re_r" };
+    charges({ pi_r: { status: "succeeded", amount_received: 500 } });
+    const gave = (amount: number, from: string | null = "pi_r") => stripeMock.refunds.retrieve.mockResolvedValue({ id: "re_r", status: "succeeded", amount, payment_intent: from });
     const settled = (rows: Record<string, unknown>[]) => { scenario.reads.payout_settlements = { rows: rows as never[] }; };
     seed({ raises: [raise] });
     settled([{ id: "s1", row_kind: "raise_refund", row_id: "raise-1", stripe_ref: "re_r" }]);
     gave(800);
     expect(ids((await run()).b)).toEqual([]);
     gave(400);
+    expect(ids((await run()).b)).toEqual(["declutter_refund_disagrees_with_stripe:raise-1"]);
+    gave(800, "pi_other"); // another buyer's bigger refund
     expect(ids((await run()).b)).toEqual(["declutter_refund_disagrees_with_stripe:raise-1"]);
     gave(800);
     for (const rows of [[], [{ id: "s1", row_kind: "raise_refund", row_id: "raise-1", stripe_ref: "re_other" }]]) {

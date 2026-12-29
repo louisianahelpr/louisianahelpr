@@ -2120,6 +2120,10 @@ async function main() {
              * it before calling it gone; a control that never comes back still fails below.
              */
             await target.first().waitFor({ state: "attached", timeout: SETTLED_MOUNT_MS }).catch(() => {});
+            // ...and it may settle in another place than it was listed at. The search by identity above ran before it was
+            // drawn; Home's late blocks failed 60 presses in run 52287263142 with their words on the screen.
+            const settledAt = (await target.count()) ? null : reAddress(await enumerate(item.step.scope), meta);
+            if (settledAt) { item.step.path = settledAt.path; target = locate(item.step); entry.relocated = true; }
           }
           if (!(await target.count())) {
             entry.result = "FAIL"; entry.why = "control not found on a freshly loaded page (transient or non-deterministic DOM)";

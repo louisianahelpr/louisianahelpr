@@ -4,7 +4,9 @@
  *
  * @mutate src/pages/jobs/appliedJobCard/helperFaceAction.ts |   if (!job.helper_dayof_confirmed_at \|\| job.helper_completed_at) return null; |   if (job.helper_completed_at) return null;
  * @mutate src/pages/jobs/appliedJobCard/helperFaceAction.ts |   if (job.status === "revision_requested" \|\| job.status === "disputed") return null; |
- * @mutate src/components/job-card/helperStepRequest.ts |   return req.step === step && Date.now() - req.at < REQUEST_TTL_MS; |   return Date.now() - req.at < REQUEST_TTL_MS;
+ * @mutate src/components/job-card/helperStepRequest.ts |   return fresh && req.step === step; |   return fresh;
+ * @mutate src/components/job-card/helperStepRequest.ts |   if (fresh && at(step) < at(req.step)) return false;\n |
+ * @mutate src/components/JobTrackingView.tsx | onClick={() => { dropHelperStepRequest(jobId); runNext(); }} | onClick={runNext}
  * @mutate src/components/JobTrackingView.tsx |         if (trackingSettled && !ctaDisabled && takeHelperStepRequest(jobId, nextStatus.key)) queueMicrotask(runNext); |         if (trackingSettled && takeHelperStepRequest(jobId, nextStatus.key)) queueMicrotask(runNext);
  * @mutate src/pages/jobs/AppliedJobCard.tsx | open: () => { if (!isExpanded) toggleExpandedJobId(app.job_id); }, | open: () => toggleExpandedJobId(app.job_id),
  * @mutate src/pages/jobs/appliedJobCard/helperFaceAction.ts |   if (wait === "arrival_unconfirmed" \|\| wait === "overdue_arrival_unconfirmed") return null; |
@@ -13,7 +15,7 @@ import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { helperFaceAction, helperFaceNextStep } from "@/pages/jobs/appliedJobCard/helperFaceAction";
-import { requestHelperStep, takeHelperStepRequest } from "@/components/job-card/helperStepRequest";
+import { dropHelperStepRequest, requestHelperStep, takeHelperStepRequest } from "@/components/job-card/helperStepRequest";
 
 const code = (f: string) => readFileSync(resolve(__dirname, "../..", f), "utf8");
 const T = "2026-10-31T13:00:00Z";
@@ -44,13 +46,27 @@ describe("Helpr face: the real next step, taken through the tracker", () => {
     expect(helperFaceAction({ isMinimalCard: false, isOffered: false, owesReview: false, review: () => {}, manage, step: null })).toMatchObject({ label: "Manage job", tone: "secondary" });
   });
 
-  it("a request for another step is dropped, and old requests expire", () => {
-    requestHelperStep("j2", "done");
+  // W-STEPDROP: the list's saved copy draws an earlier step first; the fresh read then draws the step that was asked for.
+  it("an earlier step drawn first keeps the request; the step itself takes it once", () => {
+    const order = ["on_the_way", "arrived", "working", "done"];
+    for (const asked of order) {
+      requestHelperStep("j2", asked);
+      for (const earlier of order.slice(0, order.indexOf(asked))) expect(takeHelperStepRequest("j2", earlier), `${asked} after ${earlier}`).toBe(false);
+      expect(takeHelperStepRequest("j2", asked), asked).toBe(true);
+      expect(takeHelperStepRequest("j2", asked)).toBe(false);
+    }
+  });
+
+  it("a tracker past the step drops it, so does the Helpr's own press, and old requests expire", () => {
+    requestHelperStep("j2", "arrived");
     expect(takeHelperStepRequest("j2", "working")).toBe(false);
+    expect(takeHelperStepRequest("j2", "arrived")).toBe(false);
+    requestHelperStep("j2", "done");
+    dropHelperStepRequest("j2");
     expect(takeHelperStepRequest("j2", "done")).toBe(false);
     vi.useFakeTimers();
     requestHelperStep("j3", "done");
-    vi.advanceTimersByTime(11_000);
+    vi.advanceTimersByTime(31_000);
     expect(takeHelperStepRequest("j3", "done")).toBe(false);
     vi.useRealTimers();
   });
@@ -59,7 +75,7 @@ describe("Helpr face: the real next step, taken through the tracker", () => {
     const src = code("src/components/JobTracking.tsx") + "\n" + code("src/components/JobTrackingView.tsx"); // Q806: JSX in the view
     // A greyed draw does not use the request up (owner 11-01: the after photo's upload asks for Done before the row is re-read).
     expect(src).toMatch(/if \(trackingSettled && !ctaDisabled && takeHelperStepRequest\(jobId, nextStatus\.key\)\) queueMicrotask\(runNext\);/);
-    expect(src).toMatch(/onClick=\{runNext\}/);
+    expect(src).toContain("onClick={() => { dropHelperStepRequest(jobId); runNext(); }}");
     expect(src).toMatch(/disabled=\{ctaDisabled\}/);
     expect(code("src/pages/jobs/AppliedJobCard.tsx")).toMatch(/open: \(\) => \{ if \(!isExpanded\) toggleExpandedJobId\(app\.job_id\); \}/);
     expect(code("src/pages/jobs/AppliedJobCard.tsx")).toMatch(/step: \(isConfirmed \|\| isActive\) && !isCrewLive && !job\.is_group_job \? helperFaceNextStep\(lineJob, initialTracking, cardLine\.id\) : null/);

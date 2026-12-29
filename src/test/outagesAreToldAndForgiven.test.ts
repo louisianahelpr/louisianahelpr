@@ -37,6 +37,10 @@ function cronCommand(job: string): string {
 }
 
 describe("an outage is told once and forgiven", () => {
+  it("reads the real migrations (inventory floor)", () => {
+    expect(defs.size).toBeGreaterThan(1_000);
+  });
+
   it("a stop is reported once per start, only when it was not clean", () => {
     const sql = body("sweep_server_restart");
     expect(sql).toMatch(/IF v_oldest < v_start THEN\s+RETURN/);

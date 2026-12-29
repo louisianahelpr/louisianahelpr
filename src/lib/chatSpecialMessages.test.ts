@@ -54,6 +54,7 @@ describe("only the app's own place and photo messages are drawn specially", () =
   it("the server's patterns are these ones (PGlite proof: src/test/pglite/audit1227Security.pglite.mjs)", () => {
     const sql = readFileSync("supabase/migrations/20261228061000_refuse_fake_special_messages.sql", "utf8");
     const src = readFileSync("src/lib/chatSpecialMessages.ts", "utf8");
+    expect(sql.length, "the real migration was read").toBeGreaterThan(1_000);
     const ts = /const LOCATION = \/(.*)\/u;/.exec(src)![1].replace(/\(\?:/g, "(").replace(/\\\//g, "/").replace(/\((-\?[^)]*)\)/g, "$1");
     expect(sql).toContain(`'${ts}'`);
     expect(sql).toContain("^📷 https://fncmgoasalhdgfwzhsqa\\.supabase\\.co/storage/v1/object/");

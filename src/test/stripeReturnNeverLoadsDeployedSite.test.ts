@@ -30,6 +30,7 @@
  */
 // @mutate scripts/probes/mint-funded-seed-jobs.prod.mjs |       if (req.isNavigationRequest() && !req.frame().parentFrame() && !stripe) { |       if (false) {
 // @mutate e2e/prod-audit/fundedOpenJob.ts |   const answer = await answerStripeReturn(page); |   const answer = { stop: async () => {} };
+// @mutate e2e/stripeCheckoutForm.mjs |   for (const l of controls) if (await l.first().isVisible().catch(() => false)) return true; |   for (const l of controls) if (await l.first().isVisible().catch(() => false)) { await l.first().click(); return true; }
 // @mutate e2e/stripeCheckoutCard.ts |   const stripeReturn = await answerStripeReturn(page); |   const stripeReturn = { stop: async () => {} };
 import { describe, expect, it } from "vitest";
 import fs from "node:fs";
@@ -100,6 +101,25 @@ function answersDirectly(fn: ts.Node): boolean {
   return calls.includes("isNavigationRequest") && calls.includes("fulfill");
 }
 
+/** What a function that only LOOKS at the form may call: nothing on this list can press a button or hand one out. */
+const LOOKS = new Set(["locator", "getByRole", "getByTestId", "first", "isVisible", "catch"]);
+
+/** A look, not a press (stripeFormDrawnIn): it asks isVisible, calls nothing outside LOOKS, and answers true or false only. */
+function onlyLooks(fn: Fn): boolean {
+  const calls = callsIn(fn);
+  if (!fn.body || !ts.isBlock(fn.body) || !calls.includes("isVisible") || calls.some((c) => !LOOKS.has(c))) return false;
+  let ok = true;
+  const v = (x: ts.Node) => {
+    if (ts.isReturnStatement(x) && enclosingFns(x)[0] === fn) {
+      const k = x.expression?.kind;
+      if (k !== ts.SyntaxKind.TrueKeyword && k !== ts.SyntaxKind.FalseKeyword) ok = false;
+    }
+    ts.forEachChild(x, v);
+  };
+  v(fn.body);
+  return ok;
+}
+
 function fnName(fn: Fn): string | null {
   if ((ts.isFunctionDeclaration(fn) || ts.isMethodDeclaration(fn)) && fn.name && ts.isIdentifier(fn.name)) return fn.name.text;
   const p = fn.parent;
@@ -158,7 +178,8 @@ export function unansweredPayers(sources: Source[]): { sites: string[]; unanswer
   for (const { rel, sf } of sources) {
     const v = (x: ts.Node) => {
       const literal = (ts.isStringLiteral(x) || ts.isNoSubstitutionTemplateLiteral(x)) && x.text === SUBMIT;
-      if (literal || (ts.isCallExpression(x) && PRESSERS.has(calleeName(x)))) {
+      const look = literal && enclosingFns(x).length === 1 && onlyLooks(enclosingFns(x)[0]);
+      if ((literal && !look) || (ts.isCallExpression(x) && PRESSERS.has(calleeName(x)))) {
         const at = `${rel}:${sf.getLineAndCharacterOfPosition(x.getStart(sf)).line + 1}`;
         sites.push(at);
         // A press at module top level (an .mjs probe's top-level await) has
@@ -215,6 +236,20 @@ describe("the check is able to fail", () => {
       { rel: "call.mjs", text: `for (const u of us) { await page.goto(u); await clickStripeSubmit(page); }` },
     ]);
     expect(unansweredPayers(world).unanswered).toEqual(["a.ts:1", "b.ts:1", "top.mjs:1", "call.mjs:1"]);
+  });
+
+  it("a function that only looks at the button is not a press; one that presses or hands the button out is", () => {
+    const world = load([
+      { rel: "look.mjs", text: `export async function drawn(root) { for (const l of [root.getByTestId("${SUBMIT}")]) if (await l.first().isVisible().catch(() => false)) return true; return false; }` },
+      { rel: "looks-then-presses.mjs", text: `export async function drawn(root) { const l = root.getByTestId("${SUBMIT}"); if (await l.isVisible()) { await l.click(); return true; } return false; }` },
+      { rel: "hands-out.mjs", text: `export async function drawn(root) { const l = root.getByTestId("${SUBMIT}"); if (await l.isVisible()) return l; return false; }` },
+      { rel: "computed.mjs", text: `export async function drawn(root) { const l = root.getByTestId("${SUBMIT}"); if (await l.isVisible()) { await l["click"](); return true; } return false; }` },
+    ]);
+    expect(unansweredPayers(world)).toEqual({
+      sites: ["looks-then-presses.mjs:1", "hands-out.mjs:1", "computed.mjs:1"],
+      unanswered: ["looks-then-presses.mjs:1", "hands-out.mjs:1", "computed.mjs:1"],
+    });
+    expect(WORLD.some(({ sf }) => callsIn(sf).includes("stripeFormDrawnIn")), "the look the exemption is for is still used").toBe(true);
   });
 
   it("green for each answered shape", () => {

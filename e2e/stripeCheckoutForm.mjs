@@ -200,6 +200,24 @@ export async function waitForStripeFormDrawn(page, timeout = 60_000, every = 500
   }
 }
 
+/**
+ * Is any control of Stripe's form drawn in this page or frame right now: a card field, the Card choice, or Pay? A LOOK,
+ * never a press (slow-network asks whether the form came, and stops there). stripeReturnNeverLoadsDeployedSite.test.ts
+ * holds it to that: it answers true or false and calls nothing that could press.
+ */
+export async function stripeFormDrawnIn(root) {
+  const controls = [
+    root.locator(FIELDS.page.card),
+    root.locator(FIELDS.embedded.card),
+    root.getByRole("textbox", { name: "Card number" }),
+    root.getByTestId(STRIPE_CARD_METHOD_ITEM),
+    root.getByTestId("hosted-payment-submit-button"),
+    root.getByTestId("payment-form-submit-button"),
+  ];
+  for (const l of controls) if (await l.first().isVisible().catch(() => false)) return true;
+  return false;
+}
+
 export async function openCardFields(page, attempts = 3) {
   const form = await stripeForm(page);
   if (form.embedded) return openEmbeddedCardFields(page, form.root, attempts);

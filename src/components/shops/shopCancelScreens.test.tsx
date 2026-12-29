@@ -354,6 +354,21 @@ describe("ml-sho-04: cancel screens", () => {
     expect(screen.queryByRole("button", { name: "Buyer didn't show" })).toBeNull();
   });
 
+  // 20261229035727: a tap just before closing, or after it, on the ready day itself. The card said "from tomorrow".
+  // @mutate src/components/shops/ShopOrderCancel.tsx | (lateByMoment && !isServiceOrder(order)) | false
+  it("marked ready too close to closing today, the card names the later day; in time, it still says tomorrow", async () => {
+    const midnight = (days: number) => new Date(Date.parse(`${today}T06:00:00Z`) + days * 86_400_000).toISOString();
+    orders.fetchShopOrders.mockResolvedValue([order({ id: "tap", ready_date: today })]);
+    const from = (iso: string) => handover.fetchHandovers.mockImplementation((async (ids: string[]) => new Map(ids.map((id) => [id, { order_id: id, ready_at: `${today}T21:59:00Z`, no_show_from: iso, problem_at: null }]))) as never);
+    from(midnight(4));
+    renderAt("/shops/dashboard", <ShopDashboardPage />);
+    expect((await screen.findByTestId("shop-no-show-soon")).textContent).toMatch(/^You marked it ready late, so the buyer gets one full day you're open to come\./);
+    cleanup();
+    from(midnight(1));
+    renderAt("/shops/dashboard", <ShopDashboardPage />);
+    expect((await screen.findByTestId("shop-no-show-soon")).textContent).toMatch(/from tomorrow/);
+  });
+
   it("SMA-01: a late order not marked ready is told the buyer gets a full day after the tap", async () => {
     orders.fetchShopOrders.mockResolvedValue([order({ id: "late", ready_date: "2020-01-02" })]);
     renderAt("/shops/dashboard", <ShopDashboardPage />);

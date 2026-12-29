@@ -488,6 +488,8 @@ describe("Q139: a restated notification producer keeps the links the database wr
       "20261228191408_an_unset_setting_never_opens_a_door.sql",
       // Not links: the words about a missed return leave the rows both sides read; Slack once in 15 minutes.
       "20261229014615_missed_return_words_are_private.sql",
+      // Not links: when the ready notice names a later day (Shops).
+      "20261229035727_shop_ready_near_closing_is_late.sql",
     ]);
     expect(tuples).toBeGreaterThan(28);
     expect(unparsed.sort()).toEqual([...NOT_LINK_REWRITES].sort());

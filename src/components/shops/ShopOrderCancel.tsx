@@ -326,8 +326,11 @@ export function ShopCancelOrder({ order }: { order: ShopOrder }) {
   // SHO-317: a shop that delivers went to the buyer; nobody came to pick anything up.
   const shopDelivered = order.fulfillment === "shop_delivers";
   // SMA-22: a shop that goes to the buyer reads words about going there, never "if the buyer doesn't come".
+  // Marked ready on the day itself but close to closing or after it (20261229035727): already "from <a later day>", never
+  // "from tomorrow". In time, the moment is the Louisiana midnight that ends the ready day: before noon UTC the day after.
+  const lateByMoment = !!noShowFrom && Date.parse(noShowFrom) > Date.parse(`${order.ready_date}T12:00:00Z`) + 86_400_000;
   const noShowSoon = markedReady || isServiceOrder(order)
-    ? today > order.ready_date && noShowFrom
+    ? noShowFrom && (today > order.ready_date || (lateByMoment && !isServiceOrder(order)))
       ? t(shopDelivered ? "sho.cx.noShowLateFromDelivery" : "sho.cx.noShowLateFrom", { date: handoverDay(louisianaToday(Date.parse(noShowFrom))) })
       : t(atHome ? "sho.cx.noShowTomorrowHome" : shopDelivered ? "sho.cx.noShowTomorrowDelivery" : "sho.cx.noShowTomorrow")
     : today > order.ready_date

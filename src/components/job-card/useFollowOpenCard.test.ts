@@ -13,7 +13,7 @@ const JOB = "job-1";
 const app = (job: Record<string, unknown>) =>
   ({ id: "app-1", job_id: JOB, status: "accepted", job: { id: JOB, payment_status: "held", ...job } }) as unknown as AppliedApp;
 const submitted = app({ status: "in_progress", helper_completed_at: "2026-11-03T22:00:00Z", poster_completed_at: null });
-const revision = app({ status: "revision_requested", helper_completed_at: null });
+const revision = app({ status: "revision_requested", helper_completed_at: null, revision_requested_at: "2026-08-02T00:00:00Z" });
 
 describe("an open card follows its job into its new bucket", () => {
   it("fixtures sit in the buckets the journey saw", () => {

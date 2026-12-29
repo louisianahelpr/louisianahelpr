@@ -4,6 +4,7 @@ import { jobStartDateTime } from "@/lib/dateUtils";
 import { hasDateWindow, jobLastDay } from "@/lib/jobDateWindow";
 import { hasStartTime } from "@/lib/anyTimeThatDay";
 import { noShowOpensAt } from "@/lib/noShowOpens";
+import { asCrewMember } from "@/lib/crewProgress";
 import { useExpiryClock } from "@/lib/useExpiryClock";
 import { isDirectOffer, offerClock } from "@/components/job-card/offerClock";
 import type { Job, AppliedApp } from "@/components/job-card/activityConstants";
@@ -419,9 +420,10 @@ export function postedActivityBucket(
   // JOB-205: a job under way on a continue day follows that day's next step (Home's rule).
   const onDay = continueDayBucket(j as { status?: string | null; active_continue_day?: ContinueDay | null }, "poster", now);
   if (onDay) return onDay;
-  // Work submitted and not yet approved, a revision I asked for, or an open
-  // dispute — all three are a decision sitting with me.
-  if (j.status === "revision_requested" || j.status === "disputed") return "needs_you";
+  // An open dispute, or a fix sent back to me, is a decision sitting with me; a fix the Helpr is still making is theirs
+  // (W-FIXNEEDS: the card said "Hallie is making the fix" under Needs you, and the badge counted it).
+  if (j.status === "revision_requested") return workIsBackWithHelper(j) ? "waiting" : "needs_you";
+  if (j.status === "disputed") return "needs_you";
   if (submissionAwaitingPoster(j)) return "needs_you";
   // The day came and went and the job never resolved. Whatever the status
   // underneath — nobody applied, nobody confirmed, nobody finished — the next
@@ -516,7 +518,9 @@ export const postedCardCanHide = (j: Parameters<typeof postedActivityBucket>[0],
 export const workingCardCanHide = (app: AppliedApp): boolean => ["done", "cancelled"].includes(appliedActivityBucket(app));
 
 /** Which bucket a job I APPLIED to belongs in. */
-export function appliedActivityBucket(app: AppliedApp): ActivityBucket {
+export function appliedActivityBucket(card: AppliedApp): ActivityBucket {
+  // W-NEEDS: a crew member's bucket is read off their own part, as their card's line is (asCrewMember).
+  const app = asCrewMember(card);
   const jobStatus = app.job?.status;
   // The poster backed out and the Helpr has not tapped Got It (Q1575).
   if ((app.job as { backout_notice?: unknown } | null)?.backout_notice) return "needs_you";
@@ -564,7 +568,8 @@ export function appliedActivityBucket(app: AppliedApp): ActivityBucket {
   // An offer held for me, or a revision the poster asked for — my move, and the
   // offer is the one that expires if I do nothing.
   if (needsHelperResponse(app)) return "needs_you";
-  if (jobStatus === "revision_requested") return "needs_you";
+  // W-FIXNEEDS (walk 12-29): "You sent the fix. Waiting on E2E to check it" sat in Needs you and its badge.
+  if (jobStatus === "revision_requested") return workIsBackWithHelper(app.job) ? "needs_you" : "waiting";
   // An open dispute carries a required action for the helper (Respond to
   // Dispute) — their move, not a quiet scheduled state.
   if (jobStatus === "disputed") return "needs_you";
@@ -590,6 +595,8 @@ export function appliedActivityBucket(app: AppliedApp): ActivityBucket {
     // Underway: the job has started (Q1574).
     return "needs_you";
   }
+  // W-NEEDS: a crew spot offered to me is held for me until response_deadline, as a single offer is.
+  if (app.status === "accepted" && app.job.is_group_job === true && (app.job as { crew_member_stamps?: boolean }).crew_member_stamps && !app.job.helper_confirmed_at) return "needs_you";
   if (app.status === "accepted") {
     // A booking whose day has passed and which never even started.
     if (jobIsOverdue({ ...app.job, status: jobStatus })) return "needs_you";

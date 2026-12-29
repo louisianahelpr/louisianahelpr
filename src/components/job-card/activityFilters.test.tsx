@@ -352,13 +352,21 @@ describe("Activity — whose move is it", () => {
       }),
     ).toBe("needs_you");
 
-    // The revision itself is still the poster's move while it is open.
+    // While the Helpr is making the fix it is theirs, as the card's line says (W-FIXNEEDS); once sent, the poster's.
     expect(
       postedActivityBucket({
         status: "revision_requested",
         helper_completed_at: submitted,
         revision_requested_at: sentBack,
       }),
+    ).toBe("waiting");
+    expect(
+      postedActivityBucket({
+        status: "revision_requested",
+        helper_completed_at: submitted,
+        revision_requested_at: sentBack,
+        revision_completed_at: resubmitted,
+      } as Parameters<typeof postedActivityBucket>[0]),
     ).toBe("needs_you");
 
     // A job that never had a revision is unchanged by any of this.

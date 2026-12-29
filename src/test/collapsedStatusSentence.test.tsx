@@ -130,6 +130,7 @@ import {
   type HelperWait,
   type PosterWait,
 } from "@/components/job-card/jobStatusLine";
+import { appliedActivityBucket, postedActivityBucket } from "@/components/job-card/activityFilters";
 import { JobStatusStrip } from "@/components/job-card/JobStatusStrip";
 import { AppliedJobCard } from "@/pages/jobs/AppliedJobCard";
 import { deriveAppliedJobCardState } from "@/pages/jobs/appliedJobCard/appliedJobCardHelpers";
@@ -1060,3 +1061,50 @@ describe("BOTH cards mount it, collapsed only", () => {
     expect(document.querySelector("[data-job-rail-compact]"), "the dots are back on My Jobs").toBeNull();
   });
 });
+
+/**
+ * W-NEEDS / W-FIXNEEDS (walk 12-29): "You sent the fix. Waiting on E2E to check it" and a crew member's "With E2E for
+ * approval" sat under NEEDS YOU and in its badge; a crew spot with 24 hours to answer sat under Active with no badge.
+ * Every state both tables know: a line that waits on the OTHER person is never filed under Needs you, and a line that
+ * asks THIS person is.
+ * @mutate src/components/job-card/activityFilters.ts | if (jobStatus === "revision_requested") return workIsBackWithHelper(app.job) ? "needs_you" : "waiting"; | if (jobStatus === "revision_requested") return "needs_you";
+ * @mutate src/components/job-card/activityFilters.ts | if (j.status === "revision_requested") return workIsBackWithHelper(j) ? "waiting" : "needs_you"; | if (j.status === "revision_requested") return "needs_you";
+ * @mutate src/components/job-card/activityFilters.ts |   const app = asCrewMember(card); |   const app = card;
+ */
+describe("the group a card sits in says the same as its line", () => {
+  // Exact both ways: a state that comes to agree leaves the list.
+  // The day passed: the poster's to chase or close, whoever finishes it (jobIsOverdue). crew_not_out: the roster is read
+  // by the card, after the list is grouped.
+  const POSTER_KNOWN = ["crew_not_out: you in waiting", "crew_overdue: them in needs_you", "overdue_unfinished: them in needs_you"];
+  // Arrived, not confirmed: the line is the card's guess without its tracking row; the group is the arrival rule (item 10).
+  const HELPR_KNOWN = ["working: you in waiting", "arrival_unconfirmed: you in waiting"];
+  it("poster: waiting on them is never Needs you, waiting on me always is", () => {
+    const wrong = Object.entries(POSTER_FIXTURES).flatMap(([id, f]) => {
+      const line = posterStatusLine(f.job, f.pending ?? 0, undefined, f.completion);
+      const box = postedActivityBucket(f.job, f.pending ?? 0);
+      return (line.tone === "them" && box === "needs_you") || (line.tone === "you" && box !== "needs_you") ? [`${id}: ${line.tone} in ${box}`] : [];
+    });
+    expect(wrong).toEqual(POSTER_KNOWN);
+  });
+  it("Helpr: the same", () => {
+    const wrong = Object.entries(HELPER_FIXTURES).flatMap(([id, app]) => {
+      const line = helperStatusLine(app);
+      const box = appliedActivityBucket(app);
+      return (line.tone === "them" && box === "needs_you") || (line.tone === "you" && box !== "needs_you") ? [`${id}: ${line.tone} in ${box}`] : [];
+    });
+    expect(wrong).toEqual(HELPR_KNOWN);
+  });
+  it("a crew member's card is filed by their own part (crew_slot)", () => {
+    const none = { helper_confirmed_at: null, helper_on_the_way_at: null, helper_arrived_at: null, helper_arrival_verified_at: null, poster_confirmed_arrival_at: null, helper_completed_at: null };
+    const on = (jobOver: Record<string, unknown>, slot: Record<string, unknown>) => makeApp({}, { is_group_job: true, helper_id: null, ...jobOver, crew_slot: { ...none, ...slot } });
+    const done = on({ status: "in_progress" }, { helper_confirmed_at: ago(30), helper_on_the_way_at: ago(3), helper_arrived_at: ago(2), poster_confirmed_arrival_at: ago(2), helper_completed_at: ago(1) });
+    expect(helperStatusLine(done).id).toBe("submitted");
+    expect(appliedActivityBucket(done)).toBe("waiting");
+    const offered = on({ status: "accepted", date_needed: TOMORROW }, { response_deadline: ago(-20) });
+    expect(helperStatusLine(offered).id).toBe("confirm_spot");
+    expect(appliedActivityBucket(offered)).toBe("needs_you");
+    expect(appliedActivityBucket(on({ status: "accepted", date_needed: jobLocalDateISO(5) }, { helper_confirmed_at: ago(1) }))).toBe("scheduled");
+    expect(appliedActivityBucket(on({ status: "in_progress" }, { helper_confirmed_at: ago(30), helper_on_the_way_at: ago(1) }))).toBe("needs_you");
+  });
+});
+

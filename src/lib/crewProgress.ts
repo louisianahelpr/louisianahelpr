@@ -42,3 +42,49 @@ export function withCrewProgress<J extends { is_group_job?: boolean | null }>(jo
     },
   };
 }
+
+/** A crew member's own roster stamps (group_job_helpers), as their card, page and bucket read them. */
+export interface CrewMemberStamps {
+  helper_confirmed_at: string | null;
+  helper_on_the_way_at: string | null;
+  helper_arrived_at: string | null;
+  helper_arrival_verified_at: string | null;
+  poster_confirmed_arrival_at: string | null;
+  helper_completed_at: string | null;
+  response_deadline?: string | null;
+}
+
+/**
+ * The job AS THIS MEMBER LIVES IT: the job row with their own roster stamps in
+ * place of the job's scalar ones (which belong to nobody on a crew). Lets the
+ * shared single-Helpr readers (the collapsed card's status line) describe a
+ * crew member's own step without a crew copy of each of them.
+ */
+export function withCrewSlotStamps<J extends object>(job: J, slot: CrewMemberStamps | null | undefined): J {
+  if (!slot) return job;
+  return {
+    ...job,
+    // Walk 3 (12-01): says these stamps are THIS member's own, so a reader can tell "has not set out" from "a crew's
+    // job row carries no stamps" (helperOverdue in jobStatusLine.ts).
+    crew_member_stamps: true,
+    helper_confirmed_at: slot.helper_confirmed_at,
+    helper_on_the_way_at: slot.helper_on_the_way_at,
+    helper_arrived_at: slot.helper_arrived_at,
+    helper_arrival_verified_at: slot.helper_arrival_verified_at,
+    poster_confirmed_arrival_at: slot.poster_confirmed_arrival_at,
+    helper_completed_at: slot.helper_completed_at,
+    // JOB-504: the member's own answer-by, so the collapsed strip's "Accept your spot" carries its clock.
+    ...(slot.response_deadline ? { response_deadline: slot.response_deadline } : {}),
+  };
+}
+
+/**
+ * W-NEEDS (walk 12-29): an application whose crew job is read as this member lives it, from the roster row the Jobs list
+ * attached (`crew_slot`, useActivityData). The bucket, the badge and Home read the job row, which carries nobody's
+ * stamps on a crew: a member whose part was done sat in Needs you, and a spot waiting on their answer sat in Active.
+ */
+export function asCrewMember<A extends { job?: object | null }>(app: A): A {
+  const job = app.job as (object & { is_group_job?: boolean | null; crew_slot?: CrewMemberStamps | null; crew_member_stamps?: boolean }) | null | undefined;
+  if (!job || job.is_group_job !== true || !job.crew_slot || job.crew_member_stamps) return app;
+  return { ...app, job: withCrewSlotStamps(job, job.crew_slot) };
+}

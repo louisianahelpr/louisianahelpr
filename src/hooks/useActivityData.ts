@@ -1,3 +1,4 @@
+import type { CrewMemberStamps } from "@/lib/crewProgress";
 import { useEffect, useCallback, useMemo } from "react";
 import { guaranteeClaimMap, withGuaranteeClaim } from "@/lib/guarantee/cardClaim";
 import { refundRequestMap, withRefundRequest } from "@/lib/refundRequests/cardRequest";
@@ -646,6 +647,8 @@ export async function fetchAppliedActivity(userId: string): Promise<AppliedActiv
     // JOBS-12: a job closed to this Helpr has no row above; its title and date come from their own applications.
     const helprClaims = guaranteeClaimMap(cores?.helpr_guarantee_claims);
     const helprRefunds = refundRequestMap(cores?.helpr_refund_requests);
+    // W-NEEDS: my own roster row on each crew job I'm on, so its bucket and the badge follow my part (asCrewMember).
+    const crewSlots = await fetchMyCrewSlots(userId, apps.filter((a) => a.status === "accepted" && jobMap.get(a.job_id)?.is_group_job === true).map((a) => a.job_id));
     const closedLabels = await fetchClosedJobLabels(apps.some((a) => !jobMap.has(a.job_id)));
     const activeDays = activeContinueDayByJob(cores?.active_continue_days);
     appliedApps = apps.map((a) => {
@@ -653,7 +656,7 @@ export async function fetchAppliedActivity(userId: string): Promise<AppliedActiv
       // JOB-468: an open refund request waiting on my answer rides on its job.
       const job = row && withRefundRequest(row, helprRefunds);
       // JOB-457: an open Helpr Guarantee request on the job rides on it (the buckets and the card's line read it).
-      return { ...a, job: job ? withGuaranteeClaim({ ...onContinueDay(job, continueDays, activeDays), ...appliedSeries.get(job.id) }, helprClaims) : null, closed_job_label: job ? null : closedLabels.get(a.job_id) ?? null };
+      return { ...a, job: job ? withGuaranteeClaim({ ...onContinueDay(job, continueDays, activeDays), ...appliedSeries.get(job.id), ...(crewSlots.has(job.id) ? { crew_slot: crewSlots.get(job.id) } : {}) }, helprClaims) : null, closed_job_label: job ? null : closedLabels.get(a.job_id) ?? null };
     });
   }
 
@@ -714,6 +717,19 @@ export async function fetchAppliedActivity(userId: string): Promise<AppliedActiv
     ),
     helperReviewedJobIds: new Set((helperReviewsRes.data ?? []).map((r) => r.job_id)),
   };
+}
+
+/** My roster rows on these crew jobs, by job. A failed read is reported and leaves the job row's own bucket. */
+async function fetchMyCrewSlots(userId: string, jobIds: string[]): Promise<Map<string, CrewMemberStamps>> {
+  if (jobIds.length === 0) return new Map();
+  const res = await supabase.from("group_job_helpers")
+    .select("job_id, helper_confirmed_at, helper_on_the_way_at, helper_arrived_at, helper_arrival_verified_at, poster_confirmed_arrival_at, helper_completed_at, response_deadline")
+    .eq("helper_id", userId).in("job_id", jobIds);
+  if (res.error) {
+    report(res.error, { severity: "warning", tags: { source: "useActivityData.myCrewSlots" } });
+    return new Map();
+  }
+  return new Map((res.data ?? []).map((r) => [r.job_id, r]));
 }
 
 // ---------------------------------------------------------------------------

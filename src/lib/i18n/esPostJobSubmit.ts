@@ -3,6 +3,7 @@ import type { enPostJobSubmit } from "./enPostJobSubmit";
 
 export const esPostJobSubmit: Record<keyof typeof enPostJobSubmit, string> = {
   "pjs.keptUnchecked": "No pudimos comprobar si usted ya pagó, así que no abrimos otra página de pago. Inténtelo de nuevo en un momento.",
+  "pjs.jobGone": "Este trabajo ya no existe, así que no hay nada que pagar. Busque en Publicaciones, o presione el botón otra vez para publicarlo como un trabajo nuevo.",
   "pjs.haulNotBack": "Algunos artículos siguen fuera de venta. Vuelva a ponerlos desde Vendiendo en Declutter.",
   "pjs.notLinked": "Su trabajo se publicó, pero no está vinculado a la solicitud de reparación",
   "pjs.notLinkedBody": "Su inquilino no lo verá en su solicitud. Avísele cuando haya reservado un Helpr.",

@@ -6,7 +6,9 @@ import { getNotificationServerSnapshot, getNotificationSnapshot, subscribeNotifi
 import { loadModule } from "@/lib/loadModule";
 import { HOME_TALKS_UNREAD_EVENT } from "@/lib/rentals/talkUnread";
 import { getFront, getFrontServer, subscribeFront } from "./useShopTalksInBadge";
+import type { HomeTalkRow } from "@/lib/rentals/talk";
 import { stores } from "./navUnreadStore";
+import { offerFirstRows, takeFirstRows } from "@/lib/firstRowsHandoff";
 
 /** Lazy: the Homes chat code stays off the first-paint path, and loads only for a member with Homes on. */
 const homeTalkModule = () => loadModule(() => import("@/lib/rentals/talk"));
@@ -18,18 +20,26 @@ const homeTalkModule = () => loadModule(() => import("@/lib/rentals/talk"));
  * come-back-to-front count), and Messages hands over its own fresh count (HOME_TALKS_UNREAD_EVENT), so opening a chat
  * clears it at once. A failed read keeps what the badge had. The shape is useOrderTalksInBadge's.
  */
-const reads = new Map<string, { key: string; promise: Promise<number> }>();
+interface SharedRead { bell: number | null; front: number; promise: Promise<number> }
+const reads = new Map<string, SharedRead>();
 
 function sharedHomeUnread(userId: string, bell: number | null, front: number): Promise<number> {
-  const key = `${bell ?? "-"}:${front}`;
   const prev = reads.get(userId);
-  if (prev && prev.key === key) return prev.promise;
+  // A read started before the bell had counted (null) also answers the bell's first count: on every signed-in page the
+  // bell counts about a second later, and that used to read the whole chat list a second time (useShopTalksInBadge's rule).
+  if (prev && prev.front === front && (prev.bell === bell || prev.bell === null || bell === null)) {
+    if (prev.bell === null) prev.bell = bell;
+    return prev.promise;
+  }
+  // Messages may be reading the same list already. Only for the badge's first read: a later one has a reason (a new
+  // notice, back to the front) that rows from before it would miss.
+  const first = prev ? null : takeFirstRows<HomeTalkRow[]>("home", "badge", userId);
   const promise = (async () => {
     const m = await homeTalkModule();
     if (!m) throw new Error("home chat code unavailable");
-    return (await m.fetchMyHomeTalks()).filter((r) => r.unread).length;
+    return (await (first ?? offerFirstRows("home", "badge", userId, m.fetchMyHomeTalks()))).filter((r) => r.unread).length;
   })();
-  const entry = { key, promise };
+  const entry: SharedRead = { bell, front, promise };
   reads.set(userId, entry);
   promise.catch(() => { if (reads.get(userId) === entry) reads.delete(userId); });
   return promise;
@@ -53,7 +63,7 @@ export function useHomeTalksInBadge(user: User | null | undefined): void {
     const onMessages = (e: Event) => {
       const unread = (e as CustomEvent<{ unread?: unknown } | null>).detail?.unread;
       if (typeof unread !== "number") return;
-      reads.set(userId, { key: `${bellTotal ?? "-"}:${front}`, promise: Promise.resolve(unread) });
+      reads.set(userId, { bell: bellTotal, front, promise: Promise.resolve(unread) });
       setN(unread);
     };
     window.addEventListener(HOME_TALKS_UNREAD_EVENT, onMessages);

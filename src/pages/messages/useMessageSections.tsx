@@ -17,7 +17,9 @@ import type { OrderTalkInbox } from "@/components/messages/DeclutterOrderTalkInb
 import type { SectionEmpty } from "@/components/messages/SectionInboxEmpty";
 import { deepLinkPersonLead } from "@/components/messages/DeepLinkPersonNotice";
 import type { DeepLinkPerson } from "@/pages/messages/messagesData/personOnlyLink";
-import { fetchMyOrderTalks, MY_ORDER_TALKS_KEY } from "@/lib/declutter/orderTalk";
+import { fetchMyOrderTalks, MY_ORDER_TALKS_KEY, type OrderTalkListRow } from "@/lib/declutter/orderTalk";
+import { offerFirstRows, takeFirstRows } from "@/lib/firstRowsHandoff";
+import type { HomeTalkRow } from "@/lib/rentals/talk";
 import { ORDER_TALKS_UNREAD_EVENT, orderTalksToDo, unreadOrderTalks } from "@/lib/declutter/orderTalkUnread";
 import { fetchShopTalkSummary, SHOP_TALKS_SUMMARY_KEY, SHOP_TALKS_UNREAD_EVENT } from "@/lib/shops/talkUnread";
 import { HOME_TALKS_UNREAD_EVENT } from "@/lib/rentals/talkUnread";
@@ -82,6 +84,8 @@ const ShopTalkFromLink = lazy(() => import("@/components/shops/ShopTalk").then((
 export function useMessageSections(conversations: Conversation[], allConversations: Conversation[] | undefined, deepLinkPerson: DeepLinkPerson | null = null) {
   const [params, setParams] = useSearchParams();
   const { prefs, visible } = useSectionPrefs();
+  const { user } = useCurrentUser();
+  const uid = user?.id ?? "";
   const shopsOn = useFeature("shops");
   const homesOn = useFeature("rentals");
   // F133 (owner UI audit 11-09: "Filter chips include Shops and Homes, which are Coming soon. Hide those chips until
@@ -96,9 +100,10 @@ export function useMessageSections(conversations: Conversation[], allConversatio
   } as const;
 
   const jobThreads = useMemo(() => conversations.filter((c) => threadSection(c) === "jobs").length, [conversations]);
+  // This page's first read and the Messages badge's are one read, whichever starts it (firstRowsHandoff.ts), so the list comes down once.
   // D2-1: Declutter's order chats (DeclutterOrderTalkInbox, same query key, so one request). A paid sale carries on
   // with the switch off (row 62), so a member who has one keeps the Declutter chip that lists it.
-  const orderTalks = useQuery({ queryKey: MY_ORDER_TALKS_KEY, queryFn: fetchMyOrderTalks, staleTime: 30_000 });
+  const orderTalks = useQuery({ queryKey: MY_ORDER_TALKS_KEY, queryFn: () => takeFirstRows<OrderTalkListRow[]>("order", "page", uid) ?? offerFirstRows("order", "page", uid, fetchMyOrderTalks()), staleTime: 30_000 });
   const hasOrderTalks = (orderTalks.data?.length ?? 0) > 0;
   // Walk 3 (12-1) DB3-5: an order chat is listed only once someone has written in it, so a buyer with paid orders
   // and no message yet read "No Declutter messages yet" over "Browse Declutter", with nothing pointing at the order
@@ -114,8 +119,6 @@ export function useMessageSections(conversations: Conversation[], allConversatio
   // FTU-0472 (audit 12-3): a seller with live listings expected buyer chats here, but questions are answered on the
   // item and offers are in Selling, so the empty Declutter chip points there. The seller's own listings key (one read
   // with Selling), in the Declutter reads' own chunk; only while the Declutter chip is empty and no order is paid.
-  const { user } = useCurrentUser();
-  const uid = user?.id ?? "";
   const myListings = useQuery({
     queryKey: ["declutter", "mine", uid],
     queryFn: async () => ((await loadModule(() => import("@/lib/declutter/myReads"))) ?? (await untilReload())).fetchMyItems(uid),
@@ -140,7 +143,7 @@ export function useMessageSections(conversations: Conversation[], allConversatio
   // HOM-22: the member's Homes chats (HomeTalkRows' own key, so one read), only with the rentals switch on.
   const homeTalks = useQuery({
     queryKey: ["rentals", "my-talks"],
-    queryFn: async () => ((await loadModule(() => import("@/lib/rentals/talk"))) ?? (await untilReload())).fetchMyHomeTalks(),
+    queryFn: async () => takeFirstRows<HomeTalkRow[]>("home", "page", uid) ?? offerFirstRows("home", "page", uid, loadModule(() => import("@/lib/rentals/talk")).then(async (m) => (m ?? (await untilReload())).fetchMyHomeTalks())),
     enabled: homesOn,
     staleTime: 30_000,
   });

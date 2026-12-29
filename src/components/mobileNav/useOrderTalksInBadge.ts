@@ -4,7 +4,9 @@ import { useChromeReadsMayStart } from "@/hooks/usePageReadsSettled";
 import { getNotificationServerSnapshot, getNotificationSnapshot, subscribeNotifications } from "@/components/notificationPanel/notificationStore";
 import { ORDER_TALKS_UNREAD_EVENT, unreadOrderTalks } from "@/lib/declutter/orderTalkUnread";
 import { getFront, getFrontServer, subscribeFront } from "./useShopTalksInBadge";
+import type { OrderTalkListRow } from "@/lib/declutter/orderTalk";
 import { stores } from "./navUnreadStore";
+import { dropFirstRows, offerFirstRows, takeFirstRows } from "@/lib/firstRowsHandoff";
 import { loadModule } from "@/lib/loadModule";
 
 /** Lazy: the order chat code stays off the first-paint path. */
@@ -19,19 +21,27 @@ const orderTalkModule = () => loadModule(() => import("@/lib/declutter/orderTalk
  * answers (ORDER_TALKS_UNREAD_EVENT), and read again when a chat is opened and marked read (the same event, bare).
  * No React Query here: the navs mount in places without a query client. A failed read keeps what the badge had.
  */
-const reads = new Map<string, { key: string; promise: Promise<number> }>();
+interface SharedRead { bell: number | null; front: number; promise: Promise<number> }
+const reads = new Map<string, SharedRead>();
 
 function sharedOrderUnread(userId: string, bell: number | null, front: number, force: boolean): Promise<number> {
-  const key = `${bell ?? "-"}:${front}`;
   const prev = reads.get(userId);
-  if (!force && prev && prev.key === key) return prev.promise;
+  // A read started before the bell had counted (null) also answers the bell's first count: on every signed-in page the
+  // bell counts about a second later, and that used to read the whole chat list a second time (useShopTalksInBadge's rule).
+  if (!force && prev && prev.front === front && (prev.bell === bell || prev.bell === null || bell === null)) {
+    if (prev.bell === null) prev.bell = bell;
+    return prev.promise;
+  }
   // The module alone, then the read (no read inside Vite's import() wrapper; null while a recovery reload runs).
+  // Messages may be reading the same list already. Only for the badge's first read: a later one has a reason (a new
+  // notice, back to the front) that rows from before it would miss.
+  const first = prev || force ? null : takeFirstRows<OrderTalkListRow[]>("order", "badge", userId);
   const promise = (async () => {
     const m = await orderTalkModule();
     if (!m) throw new Error("order chat code unavailable");
-    return unreadOrderTalks(await m.fetchMyOrderTalks()).length;
+    return unreadOrderTalks(await (first ?? offerFirstRows("order", "badge", userId, m.fetchMyOrderTalks()))).length;
   })();
-  const entry = { key, promise };
+  const entry: SharedRead = { bell, front, promise };
   reads.set(userId, entry);
   promise.catch(() => { if (reads.get(userId) === entry) reads.delete(userId); });
   return promise;
@@ -55,10 +65,11 @@ export function useOrderTalksInBadge(user: User | null | undefined): void {
     const onChat = (e: Event) => {
       const unread = (e as CustomEvent<{ unread?: unknown } | null>).detail?.unread;
       if (typeof unread === "number") {
-        reads.set(userId, { key: `${bellTotal ?? "-"}:${front}`, promise: Promise.resolve(unread) });
+        reads.set(userId, { bell: bellTotal, front, promise: Promise.resolve(unread) });
         setN(unread);
       } else {
         reads.delete(userId);
+        dropFirstRows("order");
         setAgain((x) => x + 1);
       }
     };

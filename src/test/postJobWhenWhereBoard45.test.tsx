@@ -53,7 +53,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { useState } from "react";
 import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { renderHook, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { blankComments } from "./helpers/blankNonCode";
 
 vi.mock("@/hooks/useMapKitJs", async (importOriginal) => ({
@@ -69,6 +69,7 @@ vi.mock("@/components/postjob/CityAutocomplete", () => ({
 }));
 
 import { LogisticsSection } from "@/components/postjob/LogisticsSection";
+import { useWeekWindowFollowsDay } from "@/components/postjob/useWeekWindowFollowsDay";
 import { dayStrip, DAY_STRIP_LENGTH, TIME_CHIPS, timeChipsFor } from "@/components/postjob/whenChoices";
 import { savedAddressFrom, savedAddressesFrom, SAVED_PLACES_MAX, type SavedAddress } from "@/pages/post-job/useSavedJobAddress";
 import { todayYmd } from "@/lib/jobDate";
@@ -445,6 +446,24 @@ describe("Q2408 Any day this week works", () => {
     fireEvent.click(within(screen.getByRole("radiogroup", { name: /date|day|starts/i })).getByRole("radio", { name: later.long }));
     expect(seen.dateNeeded).toBe(later.iso);
     expect(seen.dateWindowEnd).toBe(weekWindowEnd(later.iso));
+  });
+
+  // @mutate src/components/postjob/useWeekWindowFollowsDay.ts |       putAside.current = true;\n |
+  it("W-ANYDAY: Repeats (or a crew) puts the week aside and One-time brings it back, with the day picked by then", () => {
+    let end: string | null = weekWindowEnd("2037-10-20");
+    const set = (v: string | null) => { end = v; };
+    const { rerender } = renderHook((p: { day: string; ok: boolean; flexible: boolean }) => useWeekWindowFollowsDay(p.day, end, p.ok, set, false, p.flexible),
+      { initialProps: { day: "2037-10-20", ok: true, flexible: true } });
+    const go = (day: string, ok: boolean, flexible = true) => { rerender({ day, ok, flexible }); rerender({ day, ok, flexible }); return end; };
+    expect(go("2037-10-20", false)).toBeNull();
+    expect(go("2037-10-20", true)).toBe(weekWindowEnd("2037-10-20"));
+    go("2037-10-20", false);
+    expect(go("2037-10-22", true)).toBe(weekWindowEnd("2037-10-22"));
+    // A set time chosen while it repeats is one day's answer.
+    go("2037-10-22", false);
+    expect(go("2037-10-22", true, false)).toBeNull();
+    // Turned off by hand, it stays off.
+    expect(go("2037-10-22", true)).toBeNull();
   });
 
   it("a repeating job never offers it", () => {

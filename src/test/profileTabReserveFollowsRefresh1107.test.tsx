@@ -59,10 +59,10 @@ describe("Q2773 refresh 11-07: profile tab placeholders match what replaces them
     expect(Math.abs(median(shapeRows("subscription")) - 44)).toBeLessThanOrEqual(ROW_BUDGET);
   });
 
-  it("security (11-14): six rows, median 104px (two-step's two-line heading)", () => {
+  it("security (12-29): seven rows, median 124px (the email card, and the Delete account row)", () => {
     const rows = shapeRows("security");
-    expect(rows.length).toBe(6);
-    expect(Math.abs(median(rows) - 104)).toBeLessThanOrEqual(ROW_BUDGET);
+    expect(rows.length).toBe(7);
+    expect(Math.abs(median(rows) - 124)).toBeLessThanOrEqual(ROW_BUDGET);
   });
 
   it("receipts (11-14): one screenful, never the 137px 'nothing paid yet' block", () => {

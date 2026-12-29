@@ -8223,7 +8223,7 @@
       "url": "/profile?tab=notifications",
       "persona": "customer",
       "base": "http://127.0.0.1:4173",
-      "capturedAt": 3902,
+      "capturedAt": 2862,
       "stage": {
         "waves": 0,
         "ended": "captured"
@@ -8231,15 +8231,19 @@
       "finalUrl": "/profile?tab=notifications",
       "loadingPng": "/home/runner/work/louisianahelpr/louisianahelpr/docs/audit/loading-states/customer_profile_tab_notifications.loading.png",
       "loading": {
-        "found": 71,
+        "found": 46,
         "docH": 812,
         "landmarks": {
           "main#main-content > div > div > div > div > div > div:nth-of-type(1) > div > div > div:nth-of-type(2) > h1": {
-            "y": 18.6,
-            "h": 30.8
+            "y": 12,
+            "h": 48
           },
           "testid:help-entry": {
-            "y": 12,
+            "y": 14,
+            "h": 44
+          },
+          "testid:top-bar-inbox": {
+            "y": 14,
             "h": 44
           },
           "div#root > nav": {
@@ -8251,7 +8255,7 @@
         "clusters": [
           {
             "path": "main#main-content > div > div > div",
-            "placeholderCount": 71,
+            "placeholderCount": 8,
             "probe": {
               "px": 187.5,
               "py": 20,
@@ -8261,7 +8265,7 @@
               "x": 20,
               "y": 0,
               "w": 335,
-              "h": 1356
+              "h": 1927
             },
             "containerRect": {
               "x": 0,
@@ -8269,21 +8273,129 @@
               "w": 375,
               "h": 812
             },
-            "rows": 2,
-            "rowH": 1288,
+            "rows": 7,
+            "rowH": 100,
             "rect": {
               "x": 0,
               "y": 0,
               "w": 375,
               "h": 812
             },
-            "scrollH": 1372,
-            "elements": 126,
+            "scrollH": 1943,
+            "elements": 87,
             "textLeaves": 1,
-            "media": 17,
-            "controls": 2,
-            "placeholders": 71,
-            "text": "Notifications"
+            "media": 5,
+            "controls": 3,
+            "placeholders": 46,
+            "text": "Notification settings"
+          },
+          {
+            "path": "main#main-content > div > div > div",
+            "placeholderCount": 6,
+            "probe": {
+              "px": 187.5,
+              "py": 20,
+              "containerW": 335
+            },
+            "rowRect": {
+              "x": 20,
+              "y": 0,
+              "w": 335,
+              "h": 1927
+            },
+            "containerRect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "rows": 7,
+            "rowH": 100,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "scrollH": 1943,
+            "elements": 87,
+            "textLeaves": 1,
+            "media": 5,
+            "controls": 3,
+            "placeholders": 46,
+            "text": "Notification settings"
+          },
+          {
+            "path": "main#main-content > div > div > div",
+            "placeholderCount": 2,
+            "probe": {
+              "px": 187.5,
+              "py": 20,
+              "containerW": 335
+            },
+            "rowRect": {
+              "x": 20,
+              "y": 0,
+              "w": 335,
+              "h": 1927
+            },
+            "containerRect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "rows": 7,
+            "rowH": 100,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "scrollH": 1943,
+            "elements": 87,
+            "textLeaves": 1,
+            "media": 5,
+            "controls": 3,
+            "placeholders": 46,
+            "text": "Notification settings"
+          },
+          {
+            "path": "main#main-content > div > div > div",
+            "placeholderCount": 30,
+            "probe": {
+              "px": 187.5,
+              "py": 20,
+              "containerW": 333
+            },
+            "rowRect": {
+              "x": 20,
+              "y": 0,
+              "w": 335,
+              "h": 1927
+            },
+            "containerRect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "rows": 7,
+            "rowH": 100,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "scrollH": 1943,
+            "elements": 87,
+            "textLeaves": 1,
+            "media": 5,
+            "controls": 3,
+            "placeholders": 46,
+            "text": "Notification settings"
           }
         ]
       },
@@ -8296,99 +8408,104 @@
         "docH": 812,
         "landmarks": {
           "main#main-content > div > div > div > div > div > div > div:nth-of-type(1) > div > div > div:nth-of-type(2) > h1": {
-            "y": 18.6,
-            "h": 30.8
+            "y": 12,
+            "h": 48
           },
           "testid:help-entry": {
-            "y": 12,
+            "y": 14,
             "h": 44
           },
-          "testid:sms-alerts-card": {
-            "y": 68,
-            "h": 355
+          "testid:top-bar-inbox": {
+            "y": 14,
+            "h": 44
           },
-          "h2#\\:rm\\:-title": {
-            "y": 83.6,
-            "h": 18.8
+          "testid:notif-prefs-intro": {
+            "y": 72,
+            "h": 56.5
+          },
+          "testid:notif-summary": {
+            "y": 140.5,
+            "h": 37.7
           },
           "testid:push-device-hint": {
-            "y": 436,
-            "h": 91.8
+            "y": 190.2,
+            "h": 162.4
+          },
+          "h2#push-device-hint-title": {
+            "y": 205.8,
+            "h": 18.8
+          },
+          "testid:push-device-hint-result": {
+            "y": 301.9,
+            "h": 37.7
+          },
+          "testid:sms-alerts-card": {
+            "y": 364.6,
+            "h": 643
+          },
+          "h2#\\:ri\\:-title": {
+            "y": 380.2,
+            "h": 18.8
+          },
+          "main#main-content > div > div > div > div > div > div > div:nth-of-type(3) > div:nth-of-type(4) > h2": {
+            "y": 1347.1,
+            "h": 44
+          },
+          "main#main-content > div > div > div > div > div > div > div:nth-of-type(3) > div:nth-of-type(6) > h2": {
+            "y": 1396.1,
+            "h": 44
+          },
+          "main#main-content > div > div > div > div > div > div > div:nth-of-type(3) > div:nth-of-type(8) > h2": {
+            "y": 1445.1,
+            "h": 44
+          },
+          "main#main-content > div > div > div > div > div > div > div:nth-of-type(3) > div:nth-of-type(10) > h2": {
+            "y": 1494.1,
+            "h": 44
+          },
+          "main#main-content > div > div > div > div > div > div > div:nth-of-type(3) > div:nth-of-type(12) > h2": {
+            "y": 1543.1,
+            "h": 44
           },
           "testid:job-reminders-group": {
-            "y": 1586.5,
-            "h": 87.7
+            "y": 1592.1,
+            "h": 106.8
           },
           "div[data-testid=\"job-reminders-group\"] > h2": {
-            "y": 1598.5,
-            "h": 18.8
-          },
-          "testid:job-reminder-dayof_confirm": {
-            "y": 1674.1,
-            "h": 108.5
-          },
-          "testid:job-reminder-confirm_be_there": {
-            "y": 1782.6,
-            "h": 108.5
-          },
-          "testid:job-reminder-job_reposted": {
-            "y": 1891.1,
-            "h": 89.7
-          },
-          "testid:job-reminder-job_cancelled": {
-            "y": 1980.8,
-            "h": 108.5
-          },
-          "testid:job-reminder-support_step_in": {
-            "y": 2089.3,
-            "h": 108.5
-          },
-          "testid:job-reminder-payout_hired": {
-            "y": 2197.8,
-            "h": 108.5
-          },
-          "testid:job-reminder-payout_money": {
-            "y": 2306.3,
-            "h": 108.5
-          },
-          "testid:job-reminder-morning_of": {
-            "y": 2414.8,
-            "h": 140.4
-          },
-          "testid:job-reminder-two_hours": {
-            "y": 2555.2,
-            "h": 92.6
-          },
-          "testid:job-reminder-starting_soon": {
-            "y": 2647.7,
-            "h": 73.7
-          },
-          "testid:job-reminder-head_out": {
-            "y": 2721.4,
-            "h": 169.3
-          },
-          "testid:job-reminder-finish_job": {
-            "y": 2890.8,
-            "h": 108.5
-          },
-          "testid:job-reminder-payout_followups": {
-            "y": 2999.3,
-            "h": 108.5
+            "y": 1592.1,
+            "h": 44
           },
           "testid:declutter-notification-group": {
-            "y": 3369.7,
-            "h": 71.7
+            "y": 1776.3,
+            "h": 74.9
           },
           "div[data-testid=\"declutter-notification-group\"] > h2": {
-            "y": 3381.7,
-            "h": 18.8
+            "y": 1776.3,
+            "h": 44
+          },
+          "testid:shops-notification-group": {
+            "y": 1851.2,
+            "h": 90.8
+          },
+          "div[data-testid=\"shops-notification-group\"] > h2": {
+            "y": 1851.2,
+            "h": 44
           },
           "div#root > nav": {
             "y": 748,
             "h": 64
           }
         },
-        "shifts": [],
+        "shifts": [
+          {
+            "t": 3095.9000000000233,
+            "v": 0.00022208740809046565
+          },
+          {
+            "t": 3335.79999999993,
+            "v": 0.004197763736885956
+          }
+        ],
         "clusters": [
           {
             "found": true,
@@ -8396,7 +8513,7 @@
               "x": 20,
               "y": 0,
               "w": 335,
-              "h": 4336.8
+              "h": 1943
             },
             "containerRect": {
               "x": 8,
@@ -8404,26 +8521,116 @@
               "w": 359,
               "h": 812
             },
-            "rows": 3,
-            "rowH": 355,
+            "rows": 7,
+            "rowH": 100,
             "rect": {
               "x": 8,
               "y": 0,
               "w": 359,
               "h": 812
             },
-            "scrollH": 4449,
-            "elements": 596,
-            "textLeaves": 98,
-            "media": 40,
-            "controls": 55,
+            "scrollH": 2055,
+            "elements": 175,
+            "textLeaves": 43,
+            "media": 5,
+            "controls": 19,
             "placeholders": 0,
-            "text": "NotificationsText alertsOffMobile numberText me alerts from Louisiana Helpr about my jobs, offers and new messages at this number. Message frequency varies. Msg"
+            "text": "Notification settings99+Everything always shows in your Inbox. Choose what also reaches you as a push alert or an email. Text alerts are a separate opt-in below"
+          },
+          {
+            "found": true,
+            "rowRect": {
+              "x": 20,
+              "y": 0,
+              "w": 335,
+              "h": 1943
+            },
+            "containerRect": {
+              "x": 8,
+              "y": 0,
+              "w": 359,
+              "h": 812
+            },
+            "rows": 7,
+            "rowH": 100,
+            "rect": {
+              "x": 8,
+              "y": 0,
+              "w": 359,
+              "h": 812
+            },
+            "scrollH": 2055,
+            "elements": 175,
+            "textLeaves": 43,
+            "media": 5,
+            "controls": 19,
+            "placeholders": 0,
+            "text": "Notification settings99+Everything always shows in your Inbox. Choose what also reaches you as a push alert or an email. Text alerts are a separate opt-in below"
+          },
+          {
+            "found": true,
+            "rowRect": {
+              "x": 20,
+              "y": 0,
+              "w": 335,
+              "h": 1943
+            },
+            "containerRect": {
+              "x": 8,
+              "y": 0,
+              "w": 359,
+              "h": 812
+            },
+            "rows": 7,
+            "rowH": 100,
+            "rect": {
+              "x": 8,
+              "y": 0,
+              "w": 359,
+              "h": 812
+            },
+            "scrollH": 2055,
+            "elements": 175,
+            "textLeaves": 43,
+            "media": 5,
+            "controls": 19,
+            "placeholders": 0,
+            "text": "Notification settings99+Everything always shows in your Inbox. Choose what also reaches you as a push alert or an email. Text alerts are a separate opt-in below"
+          },
+          {
+            "found": true,
+            "rowRect": {
+              "x": 20,
+              "y": 0,
+              "w": 335,
+              "h": 1943
+            },
+            "containerRect": {
+              "x": 8,
+              "y": 0,
+              "w": 359,
+              "h": 812
+            },
+            "rows": 7,
+            "rowH": 100,
+            "rect": {
+              "x": 8,
+              "y": 0,
+              "w": 359,
+              "h": 812
+            },
+            "scrollH": 2055,
+            "elements": 175,
+            "textLeaves": 43,
+            "media": 5,
+            "controls": 19,
+            "placeholders": 0,
+            "text": "Notification settings99+Everything always shows in your Inbox. Choose what also reaches you as a push alert or an email. Text alerts are a separate opt-in below"
           }
         ]
       },
-      "clsTotal": 0,
-      "clsDuringSwap": 0,
+      "clsTotal": 0.0044,
+      "clsDuringSwap": 0.0044,
       "clusters": [
         {
           "path": "main#main-content > div > div > div",
@@ -8431,13 +8638,13 @@
             "x": 20,
             "y": 0,
             "w": 335,
-            "h": 1356
+            "h": 1927
           },
           "realBox": {
             "x": 20,
             "y": 0,
             "w": 335,
-            "h": 4336.8
+            "h": 1943
           },
           "skeletonContainer": {
             "x": 0,
@@ -8451,54 +8658,210 @@
             "w": 359,
             "h": 812
           },
-          "deltaRowPx": 2980.8,
+          "deltaRowPx": 16,
           "deltaContainerPx": 0,
           "rows": [
-            2,
-            3
+            7,
+            7
           ],
           "rowH": [
-            1288,
-            355
+            100,
+            100
           ],
-          "deltaRowH": -933,
+          "deltaRowH": 0,
           "media": [
-            17,
-            40
+            5,
+            5
           ],
           "controls": [
-            2,
-            55
+            3,
+            19
           ],
           "textLeaves": [
             1,
-            98
+            43
           ],
-          "placeholderCount": 71,
-          "shapeMatch": false
+          "placeholderCount": 8,
+          "shapeMatch": true
+        },
+        {
+          "path": "main#main-content > div > div > div",
+          "skeletonBox": {
+            "x": 20,
+            "y": 0,
+            "w": 335,
+            "h": 1927
+          },
+          "realBox": {
+            "x": 20,
+            "y": 0,
+            "w": 335,
+            "h": 1943
+          },
+          "skeletonContainer": {
+            "x": 0,
+            "y": 0,
+            "w": 375,
+            "h": 812
+          },
+          "realContainer": {
+            "x": 8,
+            "y": 0,
+            "w": 359,
+            "h": 812
+          },
+          "deltaRowPx": 16,
+          "deltaContainerPx": 0,
+          "rows": [
+            7,
+            7
+          ],
+          "rowH": [
+            100,
+            100
+          ],
+          "deltaRowH": 0,
+          "media": [
+            5,
+            5
+          ],
+          "controls": [
+            3,
+            19
+          ],
+          "textLeaves": [
+            1,
+            43
+          ],
+          "placeholderCount": 6,
+          "shapeMatch": true
+        },
+        {
+          "path": "main#main-content > div > div > div",
+          "skeletonBox": {
+            "x": 20,
+            "y": 0,
+            "w": 335,
+            "h": 1927
+          },
+          "realBox": {
+            "x": 20,
+            "y": 0,
+            "w": 335,
+            "h": 1943
+          },
+          "skeletonContainer": {
+            "x": 0,
+            "y": 0,
+            "w": 375,
+            "h": 812
+          },
+          "realContainer": {
+            "x": 8,
+            "y": 0,
+            "w": 359,
+            "h": 812
+          },
+          "deltaRowPx": 16,
+          "deltaContainerPx": 0,
+          "rows": [
+            7,
+            7
+          ],
+          "rowH": [
+            100,
+            100
+          ],
+          "deltaRowH": 0,
+          "media": [
+            5,
+            5
+          ],
+          "controls": [
+            3,
+            19
+          ],
+          "textLeaves": [
+            1,
+            43
+          ],
+          "placeholderCount": 2,
+          "shapeMatch": true
+        },
+        {
+          "path": "main#main-content > div > div > div",
+          "skeletonBox": {
+            "x": 20,
+            "y": 0,
+            "w": 335,
+            "h": 1927
+          },
+          "realBox": {
+            "x": 20,
+            "y": 0,
+            "w": 335,
+            "h": 1943
+          },
+          "skeletonContainer": {
+            "x": 0,
+            "y": 0,
+            "w": 375,
+            "h": 812
+          },
+          "realContainer": {
+            "x": 8,
+            "y": 0,
+            "w": 359,
+            "h": 812
+          },
+          "deltaRowPx": 16,
+          "deltaContainerPx": 0,
+          "rows": [
+            7,
+            7
+          ],
+          "rowH": [
+            100,
+            100
+          ],
+          "deltaRowH": 0,
+          "media": [
+            5,
+            5
+          ],
+          "controls": [
+            3,
+            19
+          ],
+          "textLeaves": [
+            1,
+            43
+          ],
+          "placeholderCount": 30,
+          "shapeMatch": true
         }
       ],
-      "worstDeltaRowPx": 2980.8,
-      "worstDeltaRowH": -933,
-      "worstDeltaRows": 1,
-      "shapeMismatches": 1,
-      "clustersMeasured": 1,
+      "worstDeltaRowPx": 16,
+      "worstDeltaRowH": null,
+      "worstDeltaRows": 0,
+      "shapeMismatches": 0,
+      "clustersMeasured": 4,
       "maxLandmarkShiftPx": 0,
       "landmarkMoves": [],
-      "landmarksCompared": 2,
+      "landmarksCompared": 3,
       "docHDelta": 0,
       "status": "measured",
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
         "Failed to load resource: the server responded with a status of 404 (Not Found)"
       ],
-      "requests": 22
+      "requests": 26
     },
     {
       "url": "/profile?tab=notifications",
       "persona": "helper",
       "base": "http://127.0.0.1:4173",
-      "capturedAt": 3930,
+      "capturedAt": 2945,
       "stage": {
         "waves": 0,
         "ended": "captured"
@@ -8506,15 +8869,19 @@
       "finalUrl": "/profile?tab=notifications",
       "loadingPng": "/home/runner/work/louisianahelpr/louisianahelpr/docs/audit/loading-states/helper_profile_tab_notifications.loading.png",
       "loading": {
-        "found": 71,
+        "found": 46,
         "docH": 812,
         "landmarks": {
           "main#main-content > div > div > div > div > div > div:nth-of-type(1) > div > div > div:nth-of-type(2) > h1": {
-            "y": 18.6,
-            "h": 30.8
+            "y": 12,
+            "h": 48
           },
           "testid:help-entry": {
-            "y": 12,
+            "y": 14,
+            "h": 44
+          },
+          "testid:top-bar-inbox": {
+            "y": 14,
             "h": 44
           },
           "div#root > nav": {
@@ -8526,7 +8893,7 @@
         "clusters": [
           {
             "path": "main#main-content > div > div > div",
-            "placeholderCount": 71,
+            "placeholderCount": 8,
             "probe": {
               "px": 187.5,
               "py": 20,
@@ -8536,7 +8903,7 @@
               "x": 20,
               "y": 0,
               "w": 335,
-              "h": 1356
+              "h": 1927
             },
             "containerRect": {
               "x": 0,
@@ -8544,21 +8911,129 @@
               "w": 375,
               "h": 812
             },
-            "rows": 2,
-            "rowH": 1288,
+            "rows": 7,
+            "rowH": 100,
             "rect": {
               "x": 0,
               "y": 0,
               "w": 375,
               "h": 812
             },
-            "scrollH": 1372,
-            "elements": 126,
+            "scrollH": 1943,
+            "elements": 87,
             "textLeaves": 1,
-            "media": 17,
-            "controls": 2,
-            "placeholders": 71,
-            "text": "Notifications"
+            "media": 5,
+            "controls": 3,
+            "placeholders": 46,
+            "text": "Notification settings"
+          },
+          {
+            "path": "main#main-content > div > div > div",
+            "placeholderCount": 6,
+            "probe": {
+              "px": 187.5,
+              "py": 20,
+              "containerW": 335
+            },
+            "rowRect": {
+              "x": 20,
+              "y": 0,
+              "w": 335,
+              "h": 1927
+            },
+            "containerRect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "rows": 7,
+            "rowH": 100,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "scrollH": 1943,
+            "elements": 87,
+            "textLeaves": 1,
+            "media": 5,
+            "controls": 3,
+            "placeholders": 46,
+            "text": "Notification settings"
+          },
+          {
+            "path": "main#main-content > div > div > div",
+            "placeholderCount": 2,
+            "probe": {
+              "px": 187.5,
+              "py": 20,
+              "containerW": 335
+            },
+            "rowRect": {
+              "x": 20,
+              "y": 0,
+              "w": 335,
+              "h": 1927
+            },
+            "containerRect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "rows": 7,
+            "rowH": 100,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "scrollH": 1943,
+            "elements": 87,
+            "textLeaves": 1,
+            "media": 5,
+            "controls": 3,
+            "placeholders": 46,
+            "text": "Notification settings"
+          },
+          {
+            "path": "main#main-content > div > div > div",
+            "placeholderCount": 30,
+            "probe": {
+              "px": 187.5,
+              "py": 20,
+              "containerW": 333
+            },
+            "rowRect": {
+              "x": 20,
+              "y": 0,
+              "w": 335,
+              "h": 1927
+            },
+            "containerRect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "rows": 7,
+            "rowH": 100,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "scrollH": 1943,
+            "elements": 87,
+            "textLeaves": 1,
+            "media": 5,
+            "controls": 3,
+            "placeholders": 46,
+            "text": "Notification settings"
           }
         ]
       },
@@ -8571,99 +9046,104 @@
         "docH": 812,
         "landmarks": {
           "main#main-content > div > div > div > div > div > div > div:nth-of-type(1) > div > div > div:nth-of-type(2) > h1": {
-            "y": 18.6,
-            "h": 30.8
+            "y": 12,
+            "h": 48
           },
           "testid:help-entry": {
-            "y": 12,
+            "y": 14,
             "h": 44
           },
-          "testid:sms-alerts-card": {
-            "y": 68,
-            "h": 355
+          "testid:top-bar-inbox": {
+            "y": 14,
+            "h": 44
           },
-          "h2#\\:rh\\:-title": {
-            "y": 83.6,
-            "h": 18.8
+          "testid:notif-prefs-intro": {
+            "y": 72,
+            "h": 56.5
+          },
+          "testid:notif-summary": {
+            "y": 140.5,
+            "h": 37.7
           },
           "testid:push-device-hint": {
-            "y": 436,
-            "h": 91.8
+            "y": 190.2,
+            "h": 162.4
+          },
+          "h2#push-device-hint-title": {
+            "y": 205.8,
+            "h": 18.8
+          },
+          "testid:push-device-hint-result": {
+            "y": 301.9,
+            "h": 37.7
+          },
+          "testid:sms-alerts-card": {
+            "y": 364.6,
+            "h": 643
+          },
+          "h2#\\:rs\\:-title": {
+            "y": 380.2,
+            "h": 18.8
+          },
+          "main#main-content > div > div > div > div > div > div > div:nth-of-type(3) > div:nth-of-type(4) > h2": {
+            "y": 1347.1,
+            "h": 44
+          },
+          "main#main-content > div > div > div > div > div > div > div:nth-of-type(3) > div:nth-of-type(6) > h2": {
+            "y": 1396.1,
+            "h": 44
+          },
+          "main#main-content > div > div > div > div > div > div > div:nth-of-type(3) > div:nth-of-type(8) > h2": {
+            "y": 1445.1,
+            "h": 44
+          },
+          "main#main-content > div > div > div > div > div > div > div:nth-of-type(3) > div:nth-of-type(10) > h2": {
+            "y": 1494.1,
+            "h": 44
+          },
+          "main#main-content > div > div > div > div > div > div > div:nth-of-type(3) > div:nth-of-type(12) > h2": {
+            "y": 1543.1,
+            "h": 44
           },
           "testid:job-reminders-group": {
-            "y": 1586.5,
-            "h": 87.7
+            "y": 1592.1,
+            "h": 106.8
           },
           "div[data-testid=\"job-reminders-group\"] > h2": {
-            "y": 1598.5,
-            "h": 18.8
-          },
-          "testid:job-reminder-dayof_confirm": {
-            "y": 1674.1,
-            "h": 108.5
-          },
-          "testid:job-reminder-confirm_be_there": {
-            "y": 1782.6,
-            "h": 108.5
-          },
-          "testid:job-reminder-job_reposted": {
-            "y": 1891.1,
-            "h": 89.7
-          },
-          "testid:job-reminder-job_cancelled": {
-            "y": 1980.8,
-            "h": 108.5
-          },
-          "testid:job-reminder-support_step_in": {
-            "y": 2089.3,
-            "h": 108.5
-          },
-          "testid:job-reminder-payout_hired": {
-            "y": 2197.8,
-            "h": 108.5
-          },
-          "testid:job-reminder-payout_money": {
-            "y": 2306.3,
-            "h": 108.5
-          },
-          "testid:job-reminder-morning_of": {
-            "y": 2414.8,
-            "h": 140.4
-          },
-          "testid:job-reminder-two_hours": {
-            "y": 2555.2,
-            "h": 92.6
-          },
-          "testid:job-reminder-starting_soon": {
-            "y": 2647.7,
-            "h": 73.7
-          },
-          "testid:job-reminder-head_out": {
-            "y": 2721.4,
-            "h": 169.3
-          },
-          "testid:job-reminder-finish_job": {
-            "y": 2890.8,
-            "h": 108.5
-          },
-          "testid:job-reminder-payout_followups": {
-            "y": 2999.3,
-            "h": 108.5
+            "y": 1592.1,
+            "h": 44
           },
           "testid:declutter-notification-group": {
-            "y": 3369.7,
-            "h": 71.7
+            "y": 1776.3,
+            "h": 74.9
           },
           "div[data-testid=\"declutter-notification-group\"] > h2": {
-            "y": 3381.7,
-            "h": 18.8
+            "y": 1776.3,
+            "h": 44
+          },
+          "testid:shops-notification-group": {
+            "y": 1851.2,
+            "h": 90.8
+          },
+          "div[data-testid=\"shops-notification-group\"] > h2": {
+            "y": 1851.2,
+            "h": 44
           },
           "div#root > nav": {
             "y": 748,
             "h": 64
           }
         },
-        "shifts": [],
+        "shifts": [
+          {
+            "t": 3302.9000000000233,
+            "v": 0.00022208740809046565
+          },
+          {
+            "t": 3439.3000000000466,
+            "v": 0.004197763736885956
+          }
+        ],
         "clusters": [
           {
             "found": true,
@@ -8671,7 +9151,7 @@
               "x": 20,
               "y": 0,
               "w": 335,
-              "h": 4336.8
+              "h": 1943
             },
             "containerRect": {
               "x": 8,
@@ -8679,26 +9159,116 @@
               "w": 359,
               "h": 812
             },
-            "rows": 3,
-            "rowH": 355,
+            "rows": 7,
+            "rowH": 100,
             "rect": {
               "x": 8,
               "y": 0,
               "w": 359,
               "h": 812
             },
-            "scrollH": 4449,
-            "elements": 596,
-            "textLeaves": 98,
-            "media": 40,
-            "controls": 55,
+            "scrollH": 2055,
+            "elements": 175,
+            "textLeaves": 43,
+            "media": 5,
+            "controls": 19,
             "placeholders": 0,
-            "text": "NotificationsText alertsOffMobile numberText me alerts from Louisiana Helpr about my jobs, offers and new messages at this number. Message frequency varies. Msg"
+            "text": "Notification settings99+Everything always shows in your Inbox. Choose what also reaches you as a push alert or an email. Text alerts are a separate opt-in below"
+          },
+          {
+            "found": true,
+            "rowRect": {
+              "x": 20,
+              "y": 0,
+              "w": 335,
+              "h": 1943
+            },
+            "containerRect": {
+              "x": 8,
+              "y": 0,
+              "w": 359,
+              "h": 812
+            },
+            "rows": 7,
+            "rowH": 100,
+            "rect": {
+              "x": 8,
+              "y": 0,
+              "w": 359,
+              "h": 812
+            },
+            "scrollH": 2055,
+            "elements": 175,
+            "textLeaves": 43,
+            "media": 5,
+            "controls": 19,
+            "placeholders": 0,
+            "text": "Notification settings99+Everything always shows in your Inbox. Choose what also reaches you as a push alert or an email. Text alerts are a separate opt-in below"
+          },
+          {
+            "found": true,
+            "rowRect": {
+              "x": 20,
+              "y": 0,
+              "w": 335,
+              "h": 1943
+            },
+            "containerRect": {
+              "x": 8,
+              "y": 0,
+              "w": 359,
+              "h": 812
+            },
+            "rows": 7,
+            "rowH": 100,
+            "rect": {
+              "x": 8,
+              "y": 0,
+              "w": 359,
+              "h": 812
+            },
+            "scrollH": 2055,
+            "elements": 175,
+            "textLeaves": 43,
+            "media": 5,
+            "controls": 19,
+            "placeholders": 0,
+            "text": "Notification settings99+Everything always shows in your Inbox. Choose what also reaches you as a push alert or an email. Text alerts are a separate opt-in below"
+          },
+          {
+            "found": true,
+            "rowRect": {
+              "x": 20,
+              "y": 0,
+              "w": 335,
+              "h": 1943
+            },
+            "containerRect": {
+              "x": 8,
+              "y": 0,
+              "w": 359,
+              "h": 812
+            },
+            "rows": 7,
+            "rowH": 100,
+            "rect": {
+              "x": 8,
+              "y": 0,
+              "w": 359,
+              "h": 812
+            },
+            "scrollH": 2055,
+            "elements": 175,
+            "textLeaves": 43,
+            "media": 5,
+            "controls": 19,
+            "placeholders": 0,
+            "text": "Notification settings99+Everything always shows in your Inbox. Choose what also reaches you as a push alert or an email. Text alerts are a separate opt-in below"
           }
         ]
       },
-      "clsTotal": 0,
-      "clsDuringSwap": 0,
+      "clsTotal": 0.0044,
+      "clsDuringSwap": 0.0044,
       "clusters": [
         {
           "path": "main#main-content > div > div > div",
@@ -8706,13 +9276,13 @@
             "x": 20,
             "y": 0,
             "w": 335,
-            "h": 1356
+            "h": 1927
           },
           "realBox": {
             "x": 20,
             "y": 0,
             "w": 335,
-            "h": 4336.8
+            "h": 1943
           },
           "skeletonContainer": {
             "x": 0,
@@ -8726,48 +9296,204 @@
             "w": 359,
             "h": 812
           },
-          "deltaRowPx": 2980.8,
+          "deltaRowPx": 16,
           "deltaContainerPx": 0,
           "rows": [
-            2,
-            3
+            7,
+            7
           ],
           "rowH": [
-            1288,
-            355
+            100,
+            100
           ],
-          "deltaRowH": -933,
+          "deltaRowH": 0,
           "media": [
-            17,
-            40
+            5,
+            5
           ],
           "controls": [
-            2,
-            55
+            3,
+            19
           ],
           "textLeaves": [
             1,
-            98
+            43
           ],
-          "placeholderCount": 71,
-          "shapeMatch": false
+          "placeholderCount": 8,
+          "shapeMatch": true
+        },
+        {
+          "path": "main#main-content > div > div > div",
+          "skeletonBox": {
+            "x": 20,
+            "y": 0,
+            "w": 335,
+            "h": 1927
+          },
+          "realBox": {
+            "x": 20,
+            "y": 0,
+            "w": 335,
+            "h": 1943
+          },
+          "skeletonContainer": {
+            "x": 0,
+            "y": 0,
+            "w": 375,
+            "h": 812
+          },
+          "realContainer": {
+            "x": 8,
+            "y": 0,
+            "w": 359,
+            "h": 812
+          },
+          "deltaRowPx": 16,
+          "deltaContainerPx": 0,
+          "rows": [
+            7,
+            7
+          ],
+          "rowH": [
+            100,
+            100
+          ],
+          "deltaRowH": 0,
+          "media": [
+            5,
+            5
+          ],
+          "controls": [
+            3,
+            19
+          ],
+          "textLeaves": [
+            1,
+            43
+          ],
+          "placeholderCount": 6,
+          "shapeMatch": true
+        },
+        {
+          "path": "main#main-content > div > div > div",
+          "skeletonBox": {
+            "x": 20,
+            "y": 0,
+            "w": 335,
+            "h": 1927
+          },
+          "realBox": {
+            "x": 20,
+            "y": 0,
+            "w": 335,
+            "h": 1943
+          },
+          "skeletonContainer": {
+            "x": 0,
+            "y": 0,
+            "w": 375,
+            "h": 812
+          },
+          "realContainer": {
+            "x": 8,
+            "y": 0,
+            "w": 359,
+            "h": 812
+          },
+          "deltaRowPx": 16,
+          "deltaContainerPx": 0,
+          "rows": [
+            7,
+            7
+          ],
+          "rowH": [
+            100,
+            100
+          ],
+          "deltaRowH": 0,
+          "media": [
+            5,
+            5
+          ],
+          "controls": [
+            3,
+            19
+          ],
+          "textLeaves": [
+            1,
+            43
+          ],
+          "placeholderCount": 2,
+          "shapeMatch": true
+        },
+        {
+          "path": "main#main-content > div > div > div",
+          "skeletonBox": {
+            "x": 20,
+            "y": 0,
+            "w": 335,
+            "h": 1927
+          },
+          "realBox": {
+            "x": 20,
+            "y": 0,
+            "w": 335,
+            "h": 1943
+          },
+          "skeletonContainer": {
+            "x": 0,
+            "y": 0,
+            "w": 375,
+            "h": 812
+          },
+          "realContainer": {
+            "x": 8,
+            "y": 0,
+            "w": 359,
+            "h": 812
+          },
+          "deltaRowPx": 16,
+          "deltaContainerPx": 0,
+          "rows": [
+            7,
+            7
+          ],
+          "rowH": [
+            100,
+            100
+          ],
+          "deltaRowH": 0,
+          "media": [
+            5,
+            5
+          ],
+          "controls": [
+            3,
+            19
+          ],
+          "textLeaves": [
+            1,
+            43
+          ],
+          "placeholderCount": 30,
+          "shapeMatch": true
         }
       ],
-      "worstDeltaRowPx": 2980.8,
-      "worstDeltaRowH": -933,
-      "worstDeltaRows": 1,
-      "shapeMismatches": 1,
-      "clustersMeasured": 1,
+      "worstDeltaRowPx": 16,
+      "worstDeltaRowH": null,
+      "worstDeltaRows": 0,
+      "shapeMismatches": 0,
+      "clustersMeasured": 4,
       "maxLandmarkShiftPx": 0,
       "landmarkMoves": [],
-      "landmarksCompared": 2,
+      "landmarksCompared": 3,
       "docHDelta": 0,
       "status": "measured",
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
         "Failed to load resource: the server responded with a status of 404 (Not Found)"
       ],
-      "requests": 22
+      "requests": 26
     },
     {
       "url": "/profile?tab=notifications",
@@ -13253,7 +13979,7 @@
       "url": "/profile?tab=auto_tip",
       "persona": "customer",
       "base": "http://127.0.0.1:4173",
-      "capturedAt": 37306,
+      "capturedAt": 2887,
       "stage": {
         "waves": 0,
         "ended": "captured"
@@ -13265,11 +13991,15 @@
         "docH": 812,
         "landmarks": {
           "main#main-content > div > div > div > div > div > div:nth-of-type(1) > div > div > div:nth-of-type(2) > h1": {
-            "y": 18.6,
-            "h": 30.8
+            "y": 12,
+            "h": 48
           },
           "testid:help-entry": {
-            "y": 12,
+            "y": 14,
+            "h": 44
+          },
+          "testid:top-bar-inbox": {
+            "y": 14,
             "h": 44
           },
           "div#root > nav": {
@@ -13291,7 +14021,7 @@
               "x": 20,
               "y": 0,
               "w": 335,
-              "h": 356
+              "h": 362.7
             },
             "containerRect": {
               "x": 0,
@@ -13299,8 +14029,8 @@
               "w": 375,
               "h": 812
             },
-            "rows": 2,
-            "rowH": 288,
+            "rows": 3,
+            "rowH": 72,
             "rect": {
               "x": 0,
               "y": 0,
@@ -13308,12 +14038,12 @@
               "h": 812
             },
             "scrollH": 812,
-            "elements": 23,
-            "textLeaves": 1,
+            "elements": 24,
+            "textLeaves": 2,
             "media": 0,
-            "controls": 2,
+            "controls": 3,
             "placeholders": 3,
-            "text": "After a job"
+            "text": "Tips and approvalsOptional. For when you hire someone. Skip it if you only do jobs."
           }
         ]
       },
@@ -13326,19 +14056,23 @@
         "docH": 812,
         "landmarks": {
           "main#main-content > div > div > div > div > div > div > div:nth-of-type(1) > div > div > div:nth-of-type(2) > h1": {
-            "y": 18.6,
-            "h": 30.8
+            "y": 12,
+            "h": 48
           },
           "testid:help-entry": {
-            "y": 12,
+            "y": 14,
+            "h": 44
+          },
+          "testid:top-bar-inbox": {
+            "y": 14,
             "h": 44
           },
           "h2#auto-tip-heading": {
-            "y": 85,
+            "y": 138.7,
             "h": 18.8
           },
           "h2#instant-release-heading": {
-            "y": 228,
+            "y": 419.5,
             "h": 18.8
           },
           "div#root > nav": {
@@ -13346,7 +14080,12 @@
             "h": 64
           }
         },
-        "shifts": [],
+        "shifts": [
+          {
+            "t": 3127.9000000001397,
+            "v": 0.00022208740809046565
+          }
+        ],
         "clusters": [
           {
             "found": true,
@@ -13354,7 +14093,7 @@
               "x": 20,
               "y": 0,
               "w": 335,
-              "h": 309.2
+              "h": 539.8
             },
             "containerRect": {
               "x": 8,
@@ -13362,8 +14101,8 @@
               "w": 359,
               "h": 812
             },
-            "rows": 2,
-            "rowH": 241,
+            "rows": 3,
+            "rowH": 72,
             "rect": {
               "x": 8,
               "y": 0,
@@ -13371,17 +14110,17 @@
               "h": 812
             },
             "scrollH": 812,
-            "elements": 35,
-            "textLeaves": 6,
+            "elements": 41,
+            "textLeaves": 10,
             "media": 0,
-            "controls": 4,
+            "controls": 6,
             "placeholders": 0,
-            "text": "After a jobTip automatically after each jobCharged after the job is finished, never before.Your Helpr gets 100% of every tip. If you haven't saved a card, we'll"
+            "text": "Tips and approvals99+Optional. For when you hire someone. Skip it if you only do jobs.Tip automatically after each jobTurned on, it tips 15% of the job price ($"
           }
         ]
       },
-      "clsTotal": 0,
-      "clsDuringSwap": 0,
+      "clsTotal": 0.0002,
+      "clsDuringSwap": 0.0002,
       "clusters": [
         {
           "path": "main#main-content > div > div > div",
@@ -13389,13 +14128,13 @@
             "x": 20,
             "y": 0,
             "w": 335,
-            "h": 356
+            "h": 362.7
           },
           "realBox": {
             "x": 20,
             "y": 0,
             "w": 335,
-            "h": 309.2
+            "h": 539.8
           },
           "skeletonContainer": {
             "x": 0,
@@ -13409,48 +14148,48 @@
             "w": 359,
             "h": 812
           },
-          "deltaRowPx": -46.8,
+          "deltaRowPx": 177.1,
           "deltaContainerPx": 0,
           "rows": [
-            2,
-            2
+            3,
+            3
           ],
           "rowH": [
-            288,
-            241
+            72,
+            72
           ],
-          "deltaRowH": -47,
+          "deltaRowH": 0,
           "media": [
             0,
             0
           ],
           "controls": [
-            2,
-            4
-          ],
-          "textLeaves": [
-            1,
+            3,
             6
           ],
+          "textLeaves": [
+            2,
+            10
+          ],
           "placeholderCount": 3,
-          "shapeMatch": false
+          "shapeMatch": true
         }
       ],
-      "worstDeltaRowPx": -46.8,
-      "worstDeltaRowH": -47,
+      "worstDeltaRowPx": 177.1,
+      "worstDeltaRowH": null,
       "worstDeltaRows": 0,
-      "shapeMismatches": 1,
+      "shapeMismatches": 0,
       "clustersMeasured": 1,
       "maxLandmarkShiftPx": 0,
       "landmarkMoves": [],
-      "landmarksCompared": 2,
+      "landmarksCompared": 3,
       "docHDelta": 0,
       "status": "measured",
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
         "Failed to load resource: the server responded with a status of 404 (Not Found)"
       ],
-      "requests": 16
+      "requests": 20
     },
     {
       "url": "/profile?tab=auto_tip",
@@ -13469,7 +14208,7 @@
       "url": "/profile?tab=auto_tip",
       "persona": "helper",
       "base": "http://127.0.0.1:4173",
-      "capturedAt": 3790,
+      "capturedAt": 2874,
       "stage": {
         "waves": 0,
         "ended": "captured"
@@ -13481,11 +14220,15 @@
         "docH": 812,
         "landmarks": {
           "main#main-content > div > div > div > div > div > div:nth-of-type(1) > div > div > div:nth-of-type(2) > h1": {
-            "y": 18.6,
-            "h": 30.8
+            "y": 12,
+            "h": 48
           },
           "testid:help-entry": {
-            "y": 12,
+            "y": 14,
+            "h": 44
+          },
+          "testid:top-bar-inbox": {
+            "y": 14,
             "h": 44
           },
           "div#root > nav": {
@@ -13507,7 +14250,7 @@
               "x": 20,
               "y": 0,
               "w": 335,
-              "h": 356
+              "h": 362.7
             },
             "containerRect": {
               "x": 0,
@@ -13515,8 +14258,8 @@
               "w": 375,
               "h": 812
             },
-            "rows": 2,
-            "rowH": 288,
+            "rows": 3,
+            "rowH": 72,
             "rect": {
               "x": 0,
               "y": 0,
@@ -13524,12 +14267,12 @@
               "h": 812
             },
             "scrollH": 812,
-            "elements": 23,
-            "textLeaves": 1,
+            "elements": 24,
+            "textLeaves": 2,
             "media": 0,
-            "controls": 2,
+            "controls": 3,
             "placeholders": 3,
-            "text": "After a job"
+            "text": "Tips and approvalsOptional. For when you hire someone. Skip it if you only do jobs."
           }
         ]
       },
@@ -13542,19 +14285,23 @@
         "docH": 812,
         "landmarks": {
           "main#main-content > div > div > div > div > div > div > div:nth-of-type(1) > div > div > div:nth-of-type(2) > h1": {
-            "y": 18.6,
-            "h": 30.8
+            "y": 12,
+            "h": 48
           },
           "testid:help-entry": {
-            "y": 12,
+            "y": 14,
+            "h": 44
+          },
+          "testid:top-bar-inbox": {
+            "y": 14,
             "h": 44
           },
           "h2#auto-tip-heading": {
-            "y": 85,
+            "y": 138.7,
             "h": 18.8
           },
           "h2#instant-release-heading": {
-            "y": 228,
+            "y": 419.5,
             "h": 18.8
           },
           "div#root > nav": {
@@ -13562,7 +14309,12 @@
             "h": 64
           }
         },
-        "shifts": [],
+        "shifts": [
+          {
+            "t": 3117.6999999999534,
+            "v": 0.00022208740809046565
+          }
+        ],
         "clusters": [
           {
             "found": true,
@@ -13570,7 +14322,7 @@
               "x": 20,
               "y": 0,
               "w": 335,
-              "h": 309.2
+              "h": 539.8
             },
             "containerRect": {
               "x": 8,
@@ -13578,8 +14330,8 @@
               "w": 359,
               "h": 812
             },
-            "rows": 2,
-            "rowH": 241,
+            "rows": 3,
+            "rowH": 72,
             "rect": {
               "x": 8,
               "y": 0,
@@ -13587,17 +14339,17 @@
               "h": 812
             },
             "scrollH": 812,
-            "elements": 35,
-            "textLeaves": 6,
+            "elements": 41,
+            "textLeaves": 10,
             "media": 0,
-            "controls": 4,
+            "controls": 6,
             "placeholders": 0,
-            "text": "After a jobTip automatically after each jobCharged after the job is finished, never before.Your Helpr gets 100% of every tip. If you haven't saved a card, we'll"
+            "text": "Tips and approvals99+Optional. For when you hire someone. Skip it if you only do jobs.Tip automatically after each jobTurned on, it tips 15% of the job price ($"
           }
         ]
       },
-      "clsTotal": 0,
-      "clsDuringSwap": 0,
+      "clsTotal": 0.0002,
+      "clsDuringSwap": 0.0002,
       "clusters": [
         {
           "path": "main#main-content > div > div > div",
@@ -13605,13 +14357,13 @@
             "x": 20,
             "y": 0,
             "w": 335,
-            "h": 356
+            "h": 362.7
           },
           "realBox": {
             "x": 20,
             "y": 0,
             "w": 335,
-            "h": 309.2
+            "h": 539.8
           },
           "skeletonContainer": {
             "x": 0,
@@ -13625,48 +14377,48 @@
             "w": 359,
             "h": 812
           },
-          "deltaRowPx": -46.8,
+          "deltaRowPx": 177.1,
           "deltaContainerPx": 0,
           "rows": [
-            2,
-            2
+            3,
+            3
           ],
           "rowH": [
-            288,
-            241
+            72,
+            72
           ],
-          "deltaRowH": -47,
+          "deltaRowH": 0,
           "media": [
             0,
             0
           ],
           "controls": [
-            2,
-            4
-          ],
-          "textLeaves": [
-            1,
+            3,
             6
           ],
+          "textLeaves": [
+            2,
+            10
+          ],
           "placeholderCount": 3,
-          "shapeMatch": false
+          "shapeMatch": true
         }
       ],
-      "worstDeltaRowPx": -46.8,
-      "worstDeltaRowH": -47,
+      "worstDeltaRowPx": 177.1,
+      "worstDeltaRowH": null,
       "worstDeltaRows": 0,
-      "shapeMismatches": 1,
+      "shapeMismatches": 0,
       "clustersMeasured": 1,
       "maxLandmarkShiftPx": 0,
       "landmarkMoves": [],
-      "landmarksCompared": 2,
+      "landmarksCompared": 3,
       "docHDelta": 0,
       "status": "measured",
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
         "Failed to load resource: the server responded with a status of 404 (Not Found)"
       ],
-      "requests": 16
+      "requests": 20
     },
     {
       "url": "/profile?tab=wrapped",
@@ -19763,7 +20515,7 @@
       "url": "/jobs",
       "persona": "helper",
       "base": "http://127.0.0.1:4173",
-      "capturedAt": 2068,
+      "capturedAt": 2835,
       "stage": {
         "waves": 0,
         "ended": "captured"
@@ -19771,60 +20523,65 @@
       "finalUrl": "/jobs",
       "loadingPng": "/home/runner/work/louisianahelpr/louisianahelpr/docs/audit/loading-states/helper_jobs.loading.png",
       "loading": {
-        "found": 4,
+        "found": 8,
         "docH": 812,
         "landmarks": {
           "testid:app-top-bar": {
             "y": 0,
-            "h": 64
+            "h": 54
           },
           "header[data-testid=\"app-top-bar\"] > h1": {
-            "y": 16,
+            "y": 14,
             "h": 32
           },
-          "testid:top-bar-bell": {
-            "y": 10,
+          "testid:app-top-bar-search": {
+            "y": 8,
             "h": 44
           },
-          "testid:top-bar-messages": {
-            "y": 10,
-            "h": 44
-          },
-          "testid:top-bar-create": {
-            "y": 10,
+          "testid:top-bar-inbox": {
+            "y": 8,
             "h": 44
           },
           "testid:top-bar-profile": {
-            "y": 10,
+            "y": 8,
             "h": 44
           },
           "testid:section-tabs": {
-            "y": 68,
+            "y": 58,
             "h": 45
-          },
-          "testid:section-settings": {
-            "y": 68,
-            "h": 44
           },
           "div#root > nav": {
             "y": 748,
             "h": 64
+          },
+          "testid:section-create-fab": {
+            "y": 604,
+            "h": 48
           }
         },
-        "shifts": [],
+        "shifts": [
+          {
+            "t": 1450.4000000001397,
+            "v": 0.005762883512501314
+          },
+          {
+            "t": 2627.3000000000466,
+            "v": 0.002217767963308986
+          }
+        ],
         "clusters": [
           {
             "path": "main#main-content > div > div > div",
-            "placeholderCount": 4,
+            "placeholderCount": 2,
             "probe": {
               "px": 187.5,
               "py": 20,
-              "containerW": 335
+              "containerW": 343
             },
             "rowRect": {
-              "x": 20,
+              "x": 16,
               "y": 0,
-              "w": 335,
+              "w": 343,
               "h": 812
             },
             "containerRect": {
@@ -19834,7 +20591,7 @@
               "h": 812
             },
             "rows": 2,
-            "rowH": 687,
+            "rowH": 701,
             "rect": {
               "x": 0,
               "y": 0,
@@ -19842,16 +20599,124 @@
               "h": 812
             },
             "scrollH": 812,
-            "elements": 41,
+            "elements": 62,
             "textLeaves": 5,
             "media": 1,
-            "controls": 10,
-            "placeholders": 4,
-            "text": "Jobs?BrowsePostedWorkingLoading jobs near you…"
+            "controls": 7,
+            "placeholders": 8,
+            "text": "Jobs?BrowsePostedWorkingLoading jobs near you…​$000​​$000​​$000​​$000​"
+          },
+          {
+            "path": "main#main-content > div > div > div",
+            "placeholderCount": 2,
+            "probe": {
+              "px": 187.5,
+              "py": 20,
+              "containerW": 343
+            },
+            "rowRect": {
+              "x": 16,
+              "y": 0,
+              "w": 343,
+              "h": 812
+            },
+            "containerRect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "rows": 2,
+            "rowH": 701,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "scrollH": 812,
+            "elements": 62,
+            "textLeaves": 5,
+            "media": 1,
+            "controls": 7,
+            "placeholders": 8,
+            "text": "Jobs?BrowsePostedWorkingLoading jobs near you…​$000​​$000​​$000​​$000​"
+          },
+          {
+            "path": "main#main-content > div > div > div",
+            "placeholderCount": 2,
+            "probe": {
+              "px": 187.5,
+              "py": 20,
+              "containerW": 343
+            },
+            "rowRect": {
+              "x": 16,
+              "y": 0,
+              "w": 343,
+              "h": 812
+            },
+            "containerRect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "rows": 2,
+            "rowH": 701,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "scrollH": 812,
+            "elements": 62,
+            "textLeaves": 5,
+            "media": 1,
+            "controls": 7,
+            "placeholders": 8,
+            "text": "Jobs?BrowsePostedWorkingLoading jobs near you…​$000​​$000​​$000​​$000​"
+          },
+          {
+            "path": "main#main-content > div > div > div",
+            "placeholderCount": 2,
+            "probe": {
+              "px": 187.5,
+              "py": 20,
+              "containerW": 343
+            },
+            "rowRect": {
+              "x": 16,
+              "y": 0,
+              "w": 343,
+              "h": 812
+            },
+            "containerRect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "rows": 2,
+            "rowH": 701,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "scrollH": 812,
+            "elements": 62,
+            "textLeaves": 5,
+            "media": 1,
+            "controls": 7,
+            "placeholders": 8,
+            "text": "Jobs?BrowsePostedWorkingLoading jobs near you…​$000​​$000​​$000​​$000​"
           }
         ]
       },
-      "shiftsAtLoading": 0,
+      "shiftsAtLoading": 0.0079806514758103,
       "placeholdersLeft": [],
       "placeholdersLeftCount": 0,
       "loadedPng": "/home/runner/work/louisianahelpr/louisianahelpr/docs/audit/loading-states/helper_jobs.loaded.png",
@@ -19861,73 +20726,78 @@
         "landmarks": {
           "testid:app-top-bar": {
             "y": 0,
-            "h": 64
+            "h": 54
           },
           "header[data-testid=\"app-top-bar\"] > h1": {
-            "y": 16,
+            "y": 14,
             "h": 32
           },
-          "testid:top-bar-bell": {
-            "y": 10,
+          "testid:app-top-bar-search": {
+            "y": 8,
             "h": 44
           },
-          "testid:top-bar-messages": {
-            "y": 10,
-            "h": 44
-          },
-          "testid:top-bar-create": {
-            "y": 10,
+          "testid:top-bar-inbox": {
+            "y": 8,
             "h": 44
           },
           "testid:top-bar-profile": {
-            "y": 10,
+            "y": 8,
             "h": 44
           },
           "testid:section-tabs": {
-            "y": 68,
+            "y": 58,
             "h": 45
           },
-          "testid:section-settings": {
-            "y": 68,
-            "h": 44
+          "div > div > div > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(1) > div > div > div:nth-of-type(5) > div > div > div > div > div > div > h2": {
+            "y": 236.4,
+            "h": 22
           },
-          "testid:job-card-media": {
-            "y": 142,
-            "h": 72
-          },
-          "div > div > div:nth-of-type(1) > div:nth-of-type(1) > div > div > div > div > div > div > div > div > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > h2": {
-            "y": 165.9,
-            "h": 40
-          },
-          "testid:job-card-poster": {
-            "y": 247.4,
-            "h": 20
-          },
-          "div > div > div:nth-of-type(1) > div:nth-of-type(2) > div > div > div > div > div > div > div > div > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > h2": {
-            "y": 326.9,
-            "h": 40
-          },
-          "div > div > div:nth-of-type(1) > div:nth-of-type(3) > div > div > div > div > div > div > div > div > div:nth-of-type(2) > div:nth-of-type(2) > div:nth-of-type(1) > h2": {
-            "y": 487.9,
-            "h": 40
+          "div > div > div > div:nth-of-type(3) > div:nth-of-type(1) > div:nth-of-type(2) > div > div:nth-of-type(2) > div:nth-of-type(5) > div > div > div > div > div > div > h2": {
+            "y": 348.8,
+            "h": 22
           },
           "testid:browse-end-card": {
-            "y": 612,
-            "h": 322.1
+            "y": 409.3,
+            "h": 120.5
           },
           "div#root > nav": {
             "y": 748,
             "h": 64
+          },
+          "testid:section-create-fab": {
+            "y": 604,
+            "h": 48
           }
         },
-        "shifts": [],
+        "shifts": [
+          {
+            "t": 1450.4000000001397,
+            "v": 0.005762883512501314
+          },
+          {
+            "t": 2627.3000000000466,
+            "v": 0.002217767963308986
+          },
+          {
+            "t": 2844.3000000000466,
+            "v": 0.002217767963308986
+          },
+          {
+            "t": 3134,
+            "v": 0.0004185493460166468
+          },
+          {
+            "t": 3927.7000000001863,
+            "v": 0.002217767963308986
+          }
+        ],
         "clusters": [
           {
             "found": true,
             "rowRect": {
-              "x": 20,
+              "x": 16,
               "y": 0,
-              "w": 335,
+              "w": 343,
               "h": 812
             },
             "containerRect": {
@@ -19937,7 +20807,7 @@
               "h": 812
             },
             "rows": 2,
-            "rowH": 687,
+            "rowH": 701,
             "rect": {
               "x": 0,
               "y": 0,
@@ -19945,30 +20815,120 @@
               "h": 812
             },
             "scrollH": 812,
-            "elements": 196,
-            "textLeaves": 31,
-            "media": 5,
-            "controls": 14,
+            "elements": 115,
+            "textLeaves": 29,
+            "media": 1,
+            "controls": 12,
             "placeholders": 0,
-            "text": "Jobs99+3HHBrowsePostedWorkingView CleaningRecommendedSEED Deep clean a kitchen$113Lafayette·Sat, Dec 5EPE2EView HandymanProd audit applicant fixture$21Baton Rou"
+            "text": "Jobs99+HHBrowsePostedWorkingOpen a job to see the details and apply.Apply free. If you're picked, you accept the offer, do the job, and get paid 3 days after it"
+          },
+          {
+            "found": true,
+            "rowRect": {
+              "x": 16,
+              "y": 0,
+              "w": 343,
+              "h": 812
+            },
+            "containerRect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "rows": 2,
+            "rowH": 701,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "scrollH": 812,
+            "elements": 115,
+            "textLeaves": 29,
+            "media": 1,
+            "controls": 12,
+            "placeholders": 0,
+            "text": "Jobs99+HHBrowsePostedWorkingOpen a job to see the details and apply.Apply free. If you're picked, you accept the offer, do the job, and get paid 3 days after it"
+          },
+          {
+            "found": true,
+            "rowRect": {
+              "x": 16,
+              "y": 0,
+              "w": 343,
+              "h": 812
+            },
+            "containerRect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "rows": 2,
+            "rowH": 701,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "scrollH": 812,
+            "elements": 115,
+            "textLeaves": 29,
+            "media": 1,
+            "controls": 12,
+            "placeholders": 0,
+            "text": "Jobs99+HHBrowsePostedWorkingOpen a job to see the details and apply.Apply free. If you're picked, you accept the offer, do the job, and get paid 3 days after it"
+          },
+          {
+            "found": true,
+            "rowRect": {
+              "x": 16,
+              "y": 0,
+              "w": 343,
+              "h": 812
+            },
+            "containerRect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "rows": 2,
+            "rowH": 701,
+            "rect": {
+              "x": 0,
+              "y": 0,
+              "w": 375,
+              "h": 812
+            },
+            "scrollH": 812,
+            "elements": 115,
+            "textLeaves": 29,
+            "media": 1,
+            "controls": 12,
+            "placeholders": 0,
+            "text": "Jobs99+HHBrowsePostedWorkingOpen a job to see the details and apply.Apply free. If you're picked, you accept the offer, do the job, and get paid 3 days after it"
           }
         ]
       },
-      "clsTotal": 0,
-      "clsDuringSwap": 0,
+      "clsTotal": 0.0128,
+      "clsDuringSwap": 0.0049,
       "clusters": [
         {
           "path": "main#main-content > div > div > div",
           "skeletonBox": {
-            "x": 20,
+            "x": 16,
             "y": 0,
-            "w": 335,
+            "w": 343,
             "h": 812
           },
           "realBox": {
-            "x": 20,
+            "x": 16,
             "y": 0,
-            "w": 335,
+            "w": 343,
             "h": 812
           },
           "skeletonContainer": {
@@ -19990,41 +20950,197 @@
             2
           ],
           "rowH": [
-            687,
-            687
+            701,
+            701
           ],
           "deltaRowH": 0,
           "media": [
             1,
-            5
+            1
           ],
           "controls": [
-            10,
-            14
+            7,
+            12
           ],
           "textLeaves": [
             5,
-            31
+            29
           ],
-          "placeholderCount": 4,
-          "shapeMatch": false
+          "placeholderCount": 2,
+          "shapeMatch": true
+        },
+        {
+          "path": "main#main-content > div > div > div",
+          "skeletonBox": {
+            "x": 16,
+            "y": 0,
+            "w": 343,
+            "h": 812
+          },
+          "realBox": {
+            "x": 16,
+            "y": 0,
+            "w": 343,
+            "h": 812
+          },
+          "skeletonContainer": {
+            "x": 0,
+            "y": 0,
+            "w": 375,
+            "h": 812
+          },
+          "realContainer": {
+            "x": 0,
+            "y": 0,
+            "w": 375,
+            "h": 812
+          },
+          "deltaRowPx": 0,
+          "deltaContainerPx": 0,
+          "rows": [
+            2,
+            2
+          ],
+          "rowH": [
+            701,
+            701
+          ],
+          "deltaRowH": 0,
+          "media": [
+            1,
+            1
+          ],
+          "controls": [
+            7,
+            12
+          ],
+          "textLeaves": [
+            5,
+            29
+          ],
+          "placeholderCount": 2,
+          "shapeMatch": true
+        },
+        {
+          "path": "main#main-content > div > div > div",
+          "skeletonBox": {
+            "x": 16,
+            "y": 0,
+            "w": 343,
+            "h": 812
+          },
+          "realBox": {
+            "x": 16,
+            "y": 0,
+            "w": 343,
+            "h": 812
+          },
+          "skeletonContainer": {
+            "x": 0,
+            "y": 0,
+            "w": 375,
+            "h": 812
+          },
+          "realContainer": {
+            "x": 0,
+            "y": 0,
+            "w": 375,
+            "h": 812
+          },
+          "deltaRowPx": 0,
+          "deltaContainerPx": 0,
+          "rows": [
+            2,
+            2
+          ],
+          "rowH": [
+            701,
+            701
+          ],
+          "deltaRowH": 0,
+          "media": [
+            1,
+            1
+          ],
+          "controls": [
+            7,
+            12
+          ],
+          "textLeaves": [
+            5,
+            29
+          ],
+          "placeholderCount": 2,
+          "shapeMatch": true
+        },
+        {
+          "path": "main#main-content > div > div > div",
+          "skeletonBox": {
+            "x": 16,
+            "y": 0,
+            "w": 343,
+            "h": 812
+          },
+          "realBox": {
+            "x": 16,
+            "y": 0,
+            "w": 343,
+            "h": 812
+          },
+          "skeletonContainer": {
+            "x": 0,
+            "y": 0,
+            "w": 375,
+            "h": 812
+          },
+          "realContainer": {
+            "x": 0,
+            "y": 0,
+            "w": 375,
+            "h": 812
+          },
+          "deltaRowPx": 0,
+          "deltaContainerPx": 0,
+          "rows": [
+            2,
+            2
+          ],
+          "rowH": [
+            701,
+            701
+          ],
+          "deltaRowH": 0,
+          "media": [
+            1,
+            1
+          ],
+          "controls": [
+            7,
+            12
+          ],
+          "textLeaves": [
+            5,
+            29
+          ],
+          "placeholderCount": 2,
+          "shapeMatch": true
         }
       ],
       "worstDeltaRowPx": 0,
       "worstDeltaRowH": null,
       "worstDeltaRows": 0,
-      "shapeMismatches": 1,
-      "clustersMeasured": 1,
+      "shapeMismatches": 0,
+      "clustersMeasured": 4,
       "maxLandmarkShiftPx": 0,
       "landmarkMoves": [],
-      "landmarksCompared": 9,
+      "landmarksCompared": 8,
       "docHDelta": 0,
       "status": "measured",
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
         "Failed to load resource: the server responded with a status of 404 (Not Found)"
       ],
-      "requests": 29
+      "requests": 46
     },
     {
       "url": "/jobs",
@@ -20291,7 +21407,7 @@
       "url": "/posts",
       "persona": "helper",
       "base": "http://127.0.0.1:4173",
-      "capturedAt": 40709,
+      "capturedAt": 3013,
       "stage": {
         "waves": 0,
         "ended": "captured"
@@ -20304,42 +21420,51 @@
         "landmarks": {
           "testid:app-top-bar": {
             "y": 0,
-            "h": 64
+            "h": 54
           },
           "header[data-testid=\"app-top-bar\"] > h1": {
-            "y": 16,
+            "y": 14,
             "h": 32
           },
-          "testid:top-bar-bell": {
-            "y": 10,
+          "testid:app-top-bar-search": {
+            "y": 8,
             "h": 44
           },
-          "testid:top-bar-messages": {
-            "y": 10,
-            "h": 44
-          },
-          "testid:top-bar-create": {
-            "y": 10,
+          "testid:top-bar-inbox": {
+            "y": 8,
             "h": 44
           },
           "testid:top-bar-profile": {
-            "y": 10,
+            "y": 8,
             "h": 44
           },
           "testid:section-tabs": {
-            "y": 68,
+            "y": 58,
             "h": 45
-          },
-          "testid:section-settings": {
-            "y": 68,
-            "h": 44
           },
           "div#root > nav": {
             "y": 748,
             "h": 64
+          },
+          "testid:section-create-fab": {
+            "y": 652,
+            "h": 48
           }
         },
-        "shifts": [],
+        "shifts": [
+          {
+            "t": 1366,
+            "v": 0.005762883512501314
+          },
+          {
+            "t": 2571,
+            "v": 0.002217767963308986
+          },
+          {
+            "t": 2787.899999999907,
+            "v": 0.002217767963308986
+          }
+        ],
         "clusters": [
           {
             "path": "main#main-content > div > div > div",
@@ -20347,12 +21472,12 @@
             "probe": {
               "px": 187.5,
               "py": 20,
-              "containerW": 335
+              "containerW": 343
             },
             "rowRect": {
-              "x": 20,
+              "x": 16,
               "y": 0,
-              "w": 335,
+              "w": 343,
               "h": 812
             },
             "containerRect": {
@@ -20362,7 +21487,7 @@
               "h": 812
             },
             "rows": 2,
-            "rowH": 625,
+            "rowH": 631,
             "rect": {
               "x": 0,
               "y": 0,
@@ -20370,16 +21495,16 @@
               "h": 812
             },
             "scrollH": 812,
-            "elements": 47,
+            "elements": 43,
             "textLeaves": 5,
             "media": 2,
-            "controls": 8,
+            "controls": 6,
             "placeholders": 10,
             "text": "Jobs?BrowsePostedWorking"
           }
         ]
       },
-      "shiftsAtLoading": 0,
+      "shiftsAtLoading": 0.010198419439119285,
       "placeholdersLeft": [],
       "placeholdersLeftCount": 0,
       "loadedPng": "/home/runner/work/louisianahelpr/louisianahelpr/docs/audit/loading-states/helper_posts.loaded.png",
@@ -20389,49 +21514,70 @@
         "landmarks": {
           "testid:app-top-bar": {
             "y": 0,
-            "h": 64
+            "h": 54
           },
           "header[data-testid=\"app-top-bar\"] > h1": {
-            "y": 16,
+            "y": 14,
             "h": 32
           },
-          "testid:top-bar-bell": {
-            "y": 10,
+          "testid:app-top-bar-search": {
+            "y": 8,
             "h": 44
           },
-          "testid:top-bar-messages": {
-            "y": 10,
-            "h": 44
-          },
-          "testid:top-bar-create": {
-            "y": 10,
+          "testid:top-bar-inbox": {
+            "y": 8,
             "h": 44
           },
           "testid:top-bar-profile": {
-            "y": 10,
+            "y": 8,
             "h": 44
           },
           "testid:section-tabs": {
-            "y": 68,
+            "y": 58,
             "h": 45
           },
-          "testid:section-settings": {
-            "y": 68,
-            "h": 44
+          "testid:activity-bucket-groups": {
+            "y": 225,
+            "h": 46
           },
           "div#root > nav": {
             "y": 748,
             "h": 64
+          },
+          "testid:section-create-fab": {
+            "y": 604,
+            "h": 48
           }
         },
-        "shifts": [],
+        "shifts": [
+          {
+            "t": 1366,
+            "v": 0.005762883512501314
+          },
+          {
+            "t": 2571,
+            "v": 0.002217767963308986
+          },
+          {
+            "t": 2787.899999999907,
+            "v": 0.002217767963308986
+          },
+          {
+            "t": 3224.5,
+            "v": 0.0003160474653595088
+          },
+          {
+            "t": 3856.7999999998137,
+            "v": 0.002217767963308986
+          }
+        ],
         "clusters": [
           {
             "found": true,
             "rowRect": {
-              "x": 20,
+              "x": 16,
               "y": 0,
-              "w": 335,
+              "w": 343,
               "h": 812
             },
             "containerRect": {
@@ -20441,7 +21587,7 @@
               "h": 812
             },
             "rows": 2,
-            "rowH": 687,
+            "rowH": 631,
             "rect": {
               "x": 0,
               "y": 0,
@@ -20449,30 +21595,30 @@
               "h": 812
             },
             "scrollH": 812,
-            "elements": 50,
-            "textLeaves": 10,
-            "media": 2,
-            "controls": 10,
+            "elements": 58,
+            "textLeaves": 17,
+            "media": 1,
+            "controls": 14,
             "placeholders": 0,
-            "text": "Jobs99+3HHBrowsePostedWorkingNothing posted yetPost a job and Helprs near you can apply.Post a job"
+            "text": "Jobs99+HHBrowsePostedWorkingAll · 2Needs youWaitingUpcomingDoneCancelled or expired · 2Hide finished jobsCancelled or expired2"
           }
         ]
       },
-      "clsTotal": 0,
-      "clsDuringSwap": 0,
+      "clsTotal": 0.0127,
+      "clsDuringSwap": 0.0025,
       "clusters": [
         {
           "path": "main#main-content > div > div > div",
           "skeletonBox": {
-            "x": 20,
+            "x": 16,
             "y": 0,
-            "w": 335,
+            "w": 343,
             "h": 812
           },
           "realBox": {
-            "x": 20,
+            "x": 16,
             "y": 0,
-            "w": 335,
+            "w": 343,
             "h": 812
           },
           "skeletonContainer": {
@@ -20494,41 +21640,46 @@
             2
           ],
           "rowH": [
-            625,
-            687
+            631,
+            631
           ],
-          "deltaRowH": 62,
+          "deltaRowH": 0,
           "media": [
             2,
-            2
+            1
           ],
           "controls": [
-            8,
-            10
+            6,
+            14
           ],
           "textLeaves": [
             5,
-            10
+            17
           ],
           "placeholderCount": 10,
-          "shapeMatch": false
+          "shapeMatch": true
         }
       ],
       "worstDeltaRowPx": 0,
-      "worstDeltaRowH": 62,
+      "worstDeltaRowH": null,
       "worstDeltaRows": 0,
-      "shapeMismatches": 1,
+      "shapeMismatches": 0,
       "clustersMeasured": 1,
-      "maxLandmarkShiftPx": 0,
-      "landmarkMoves": [],
-      "landmarksCompared": 9,
+      "maxLandmarkShiftPx": 48,
+      "landmarkMoves": [
+        {
+          "el": "testid:section-create-fab",
+          "dy": -48
+        }
+      ],
+      "landmarksCompared": 8,
       "docHDelta": 0,
       "status": "measured",
       "consoleErrors": [
         "Failed to load resource: the server responded with a status of 404 (Not Found)",
         "Failed to load resource: the server responded with a status of 404 (Not Found)"
       ],
-      "requests": 20
+      "requests": 23
     },
     {
       "url": "/posts",
@@ -25323,7 +26474,7 @@
       "url": "/shops/test",
       "persona": "customer",
       "base": "http://127.0.0.1:4173",
-      "capturedAt": 5507,
+      "capturedAt": 3573,
       "stage": {
         "waves": 1,
         "ended": "captured"
@@ -25331,7 +26482,7 @@
       "finalUrl": "/shops/test",
       "loadingPng": "/home/runner/work/louisianahelpr/louisianahelpr/docs/audit/loading-states/customer_shops_test.loading.png",
       "loading": {
-        "found": 3,
+        "found": 1,
         "docH": 812,
         "landmarks": {
           "main#main-content > div > div > div > div > div > div > div:nth-of-type(1) > div > div > div:nth-of-type(2) > h1": {
@@ -25342,16 +26493,25 @@
             "y": 12,
             "h": 44
           },
+          "testid:top-bar-inbox": {
+            "y": 12,
+            "h": 44
+          },
           "div#root > nav": {
             "y": 748,
             "h": 64
           }
         },
-        "shifts": [],
+        "shifts": [
+          {
+            "t": 2877.1999999999534,
+            "v": 0.00022499939333640707
+          }
+        ],
         "clusters": [
           {
             "path": "main#main-content > div > div > div > div",
-            "placeholderCount": 3,
+            "placeholderCount": 1,
             "probe": {
               "px": 187.5,
               "py": 20,
@@ -25361,7 +26521,7 @@
               "x": 20,
               "y": 0,
               "w": 335,
-              "h": 413
+              "h": 493.3
             },
             "containerRect": {
               "x": 8,
@@ -25370,7 +26530,7 @@
               "h": 812
             },
             "rows": 2,
-            "rowH": 345,
+            "rowH": 425,
             "rect": {
               "x": 8,
               "y": 0,
@@ -25378,16 +26538,16 @@
               "h": 812
             },
             "scrollH": 812,
-            "elements": 24,
-            "textLeaves": 1,
+            "elements": 23,
+            "textLeaves": 2,
             "media": 0,
-            "controls": 2,
-            "placeholders": 3,
-            "text": "Shop"
+            "controls": 3,
+            "placeholders": 1,
+            "text": "Shop99+This shop link isn't working.The shop may have closed, or the link may be wrong. Find another local shop.Browse shopsGo home"
           }
         ]
       },
-      "shiftsAtLoading": 0,
+      "shiftsAtLoading": 0.00022499939333640707,
       "placeholdersLeft": [],
       "placeholdersLeftCount": 0,
       "loadedPng": "/home/runner/work/louisianahelpr/louisianahelpr/docs/audit/loading-states/customer_shops_test.loaded.png",
@@ -25396,10 +26556,14 @@
         "docH": 812,
         "landmarks": {
           "main#main-content > div > div > div > div > div > div > div:nth-of-type(1) > div > div > div:nth-of-type(2) > h1": {
-            "y": 18.6,
-            "h": 30.8
+            "y": 22,
+            "h": 24
           },
           "testid:help-entry": {
+            "y": 12,
+            "h": 44
+          },
+          "testid:top-bar-inbox": {
             "y": 12,
             "h": 44
           },
@@ -25408,7 +26572,12 @@
             "h": 64
           }
         },
-        "shifts": [],
+        "shifts": [
+          {
+            "t": 2877.1999999999534,
+            "v": 0.00022499939333640707
+          }
+        ],
         "clusters": [
           {
             "found": true,
@@ -25416,7 +26585,7 @@
               "x": 20,
               "y": 0,
               "w": 335,
-              "h": 437.3
+              "h": 493.3
             },
             "containerRect": {
               "x": 8,
@@ -25425,7 +26594,7 @@
               "h": 812
             },
             "rows": 2,
-            "rowH": 369,
+            "rowH": 425,
             "rect": {
               "x": 8,
               "y": 0,
@@ -25433,16 +26602,16 @@
               "h": 812
             },
             "scrollH": 812,
-            "elements": 32,
-            "textLeaves": 4,
+            "elements": 35,
+            "textLeaves": 6,
             "media": 1,
-            "controls": 3,
+            "controls": 5,
             "placeholders": 0,
-            "text": "ShopThis shop isn't availableCouldn't do that just now. Check your connection and try again.Go to Dashboard"
+            "text": "Shop not found99+This shop link isn't working.Couldn’t do that just now. Check your connection and try again.Browse shopsGo home"
           }
         ]
       },
-      "clsTotal": 0,
+      "clsTotal": 0.0002,
       "clsDuringSwap": 0,
       "clusters": [
         {
@@ -25451,13 +26620,13 @@
             "x": 20,
             "y": 0,
             "w": 335,
-            "h": 413
+            "h": 493.3
           },
           "realBox": {
             "x": 20,
             "y": 0,
             "w": 335,
-            "h": 437.3
+            "h": 493.3
           },
           "skeletonContainer": {
             "x": 8,
@@ -25471,41 +26640,46 @@
             "w": 359,
             "h": 812
           },
-          "deltaRowPx": 24.3,
+          "deltaRowPx": 0,
           "deltaContainerPx": 0,
           "rows": [
             2,
             2
           ],
           "rowH": [
-            345,
-            369
+            425,
+            425
           ],
-          "deltaRowH": 24,
+          "deltaRowH": 0,
           "media": [
             0,
             1
           ],
           "controls": [
-            2,
-            3
+            3,
+            5
           ],
           "textLeaves": [
-            1,
-            4
+            2,
+            6
           ],
-          "placeholderCount": 3,
-          "shapeMatch": false
+          "placeholderCount": 1,
+          "shapeMatch": true
         }
       ],
-      "worstDeltaRowPx": 24.3,
-      "worstDeltaRowH": 24,
+      "worstDeltaRowPx": 0,
+      "worstDeltaRowH": null,
       "worstDeltaRows": 0,
-      "shapeMismatches": 1,
+      "shapeMismatches": 0,
       "clustersMeasured": 1,
-      "maxLandmarkShiftPx": 0,
-      "landmarkMoves": [],
-      "landmarksCompared": 3,
+      "maxLandmarkShiftPx": 3.4,
+      "landmarkMoves": [
+        {
+          "el": "main#main-content > div > div > div > div > div > div > div:nth-of-type(1) > div > div > div:nth-of-type(2) > h1",
+          "dy": 3.4
+        }
+      ],
+      "landmarksCompared": 4,
       "docHDelta": 0,
       "status": "measured",
       "consoleErrors": [
@@ -28823,6 +29997,28 @@
         "anon /declutter/how-it-works"
       ],
       "replaced": []
+    },
+    {
+      "at": "2026-12-29T06:38:23.678Z",
+      "base": "http://127.0.0.1:4173",
+      "surfaces": [
+        "customer /profile?tab=notifications",
+        "helper /profile?tab=notifications",
+        "customer /profile?tab=auto_tip",
+        "helper /profile?tab=auto_tip",
+        "helper /jobs",
+        "helper /posts",
+        "customer /shops/test"
+      ],
+      "replaced": [
+        "customer /profile?tab=notifications",
+        "helper /profile?tab=notifications",
+        "customer /profile?tab=auto_tip",
+        "helper /profile?tab=auto_tip",
+        "helper /jobs",
+        "helper /posts",
+        "customer /shops/test"
+      ]
     }
   ]
 }

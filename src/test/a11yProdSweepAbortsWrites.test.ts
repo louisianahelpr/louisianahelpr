@@ -21,6 +21,8 @@
  * @mutate e2e/a11y-prod/abortProdWrites.ts | /^\/storage\/v1\/object\/sign\/[^/?#]+/ | /^\/storage\/v1\/object\/(upload\/)?sign\b/
  * @mutate e2e/a11y-prod/abortProdWrites.ts |   await ctx.route(SENTRY_INGEST, (route) => route.abort("blockedbyclient")); |
  * @mutate e2e/a11y-prod/readOnlyRpcs.ts | return m ? (m[1].toLowerCase() as Volatility) : "volatile"; | return m ? (m[1].toLowerCase() as Volatility) : "stable";
+ * @mutate e2e/a11y-prod/readOnlyRpcs.ts | if (!def \|\| file < def.file \|\| (file === def.file && a.index < def.index)) continue; | if (!def) continue;
+ * @mutate e2e/a11y-prod/readOnlyRpcs.ts |       out.set(a.name, a.volatility); |
  */
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -28,7 +30,7 @@ import { join } from "node:path";
 import { afterAll, describe, expect, it } from "vitest";
 import { blankComments, blankSqlComments } from "./helpers/blankNonCode";
 import { READ_ONLY_FUNCTIONS, SENTRY_INGEST, writeVerdict } from "../../e2e/a11y-prod/abortProdWrites";
-import { readOnlyRpcNames, rpcVolatility, volatilityOf } from "../../e2e/a11y-prod/readOnlyRpcs";
+import { readOnlyRpcNames, rpcVolatility, volatilityAlters, volatilityOf } from "../../e2e/a11y-prod/readOnlyRpcs";
 
 const DIR = join(process.cwd(), "e2e", "a11y-prod");
 const specs = readdirSync(DIR).filter((f) => f.endsWith(".spec.ts"));
@@ -141,11 +143,36 @@ describe("the RPC allow-list is the STABLE/IMMUTABLE set, from the newest defini
     // Replays every migration once: seconds, more on a busy runner.
   }, 60_000);
 
-  it("no migration changes volatility with ALTER FUNCTION (the parser reads only CREATE)", () => {
-    const mig = join(process.cwd(), "supabase", "migrations");
-    const hits = readdirSync(mig)
-      .filter((f) => f.endsWith(".sql"))
-      .filter((f) => /alter\s+function[^;]*\b(stable|immutable|volatile)\b/i.test(blankSqlComments(readFileSync(join(mig, f), "utf8"))));
-    expect(hits).toEqual([]);
+  it("reads ALTER FUNCTION ... STABLE|VOLATILE in order: a later CREATE undoes it, another overload's never opens a function", () => {
+    const dir = mkdtempSync(join(tmpdir(), "rpcalter-"));
+    try {
+      const fn = (n: string, args = "") => `create or replace function public.${n}(${args}) returns int language sql as $$ select 1 $$;`;
+      writeFileSync(join(dir, "20260101000000_a.sql"), [fn("opened", "a uuid, b date"), fn("restated"), fn("overload", "a int"), fn("commented"), fn("same_file_undone"),
+        "create function public.closed() returns int language sql stable as $$ select 1 $$;",
+        "alter function public.same_file_undone() stable;", fn("same_file_undone")].join("\n"));
+      writeFileSync(join(dir, "20260102000000_b.sql"), `do $do$ begin alter function public.opened(uuid, date) stable; end $do$;
+        alter function public.restated() stable; alter function public.overload(int, int) stable; alter function public.closed() volatile;
+        -- alter function public.commented() stable;`);
+      writeFileSync(join(dir, "20260103000000_c.sql"), fn("restated"));
+      expect([...readOnlyRpcNames(dir)]).toEqual(["opened"]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
+
+  it("every ALTER FUNCTION that changes volatility is in the one shape the parser reads", () => {
+    const mig = join(process.cwd(), "supabase", "migrations");
+    let read = 0;
+    const missed: string[] = [];
+    for (const f of readdirSync(mig).filter((n) => n.endsWith(".sql"))) {
+      const sql = readFileSync(join(mig, f), "utf8");
+      const all = blankSqlComments(sql).match(/alter\s+function[^;]*\b(stable|immutable|volatile)\b/gi)?.length ?? 0;
+      const parsed = volatilityAlters(sql).length;
+      read += parsed;
+      if (all !== parsed) missed.push(`${f}: ${all} written, ${parsed} read`);
+    }
+    expect(missed).toEqual([]);
+    expect(read).toBeGreaterThan(0);
+    expect(rpcVolatility().get("get_helper_earnings_export")).toBe("stable");
+  }, 60_000);
 });

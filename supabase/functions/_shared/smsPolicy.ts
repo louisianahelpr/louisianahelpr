@@ -148,13 +148,18 @@ export function ownerSupportText(appUrl: string, teamThreadUserId?: unknown): st
  * ADM-05 (audit 2026-12-27): the owner's text for a member report or a new dispute. The same rules as the support text:
  * fixed words and a link to the screen that lists it, one segment. null = not one of these (a support message).
  */
-export function ownerAlertText(appUrl: string, kind: unknown): string | null {
+export function ownerAlertText(appUrl: string, kind: unknown, jobId?: unknown): string | null {
   const [words, view] = kind === "report" ? ["A member sent a report", "?view=reports"]
     : kind === "safety" ? ["A member reported a safety problem", "?view=reports"]
     // The same danger, said in a job dispute: the case is on the Disputes page, not under Reports.
     : kind === "safety_dispute" ? ["A member reported a safety problem", "?view=disputes"]
     // Or in the note about a return that didn't happen: that case is under Stuck jobs.
     : kind === "safety_stalled" ? ["A member reported a safety problem", "?view=stalled"]
+    // Q2919: said while leaving, cancelling or asking about a job (the job itself opens: there is no list of these), or in a
+    // Declutter or Shops problem (their problems are at the top of those pages).
+    : kind === "safety_jobs" ? ["A member reported a safety problem", `?view=jobs${typeof jobId === "string" && UUID_RE.test(jobId) ? `&job=${jobId.toLowerCase()}` : ""}`]
+    : kind === "safety_declutter" ? ["A member reported a safety problem", "?view=declutter"]
+    : kind === "safety_shops" ? ["A member reported a safety problem", "?view=shops"]
     : kind === "dispute" ?["New job dispute", "?view=disputes"]
     // The ordinary reports that came in between 9 PM and 8 AM, in one text at 8 AM (owner_texts_flush).
     : kind === "overnight" ? ["New reports came in overnight", "?view=reports"] : [null, null];

@@ -65,7 +65,7 @@ serve(async (req) => {
     return json(401, { error: 'Unauthorized' })
   }
 
-  let payload: { drain?: unknown; confirm_user_id?: unknown; owner_support_text?: unknown; owner_alert?: unknown; owner_overnight?: unknown; team_thread_user_id?: unknown }
+  let payload: { drain?: unknown; confirm_user_id?: unknown; owner_support_text?: unknown; owner_alert?: unknown; owner_alert_job?: unknown; owner_overnight?: unknown; team_thread_user_id?: unknown }
   try {
     payload = ((await req.json()) ?? {}) as typeof payload
   } catch {
@@ -183,7 +183,7 @@ serve(async (req) => {
     // The claim logged why (no number, Twilio not set up); nothing to send.
     if (claim.action !== 'send' || !claim.sms_id || !claim.phone) return json(200, { sent: false, reason: claim.reason ?? 'unknown' })
     const { sid, errorCode } = await postToTwilio(claim.phone,
-      ownerAlertText(getAppUrl(), overnight !== null ? 'overnight' : payload.owner_alert) ?? ownerSupportText(getAppUrl(), payload.team_thread_user_id))
+      ownerAlertText(getAppUrl(), overnight !== null ? 'overnight' : payload.owner_alert, payload.owner_alert_job) ?? ownerSupportText(getAppUrl(), payload.team_thread_user_id))
     // Only now is what waited off the list: a text Twilio refused is asked for again at the next run. Tried twice, because a
     // list that isn't cleared is the same text once more.
     if (sid && overnight !== null) {

@@ -492,6 +492,8 @@ describe("Q139: a restated notification producer keeps the links the database wr
       "20261229035727_shop_ready_near_closing_is_late.sql",
       // Not links: the photos in a report about one crew member.
       "20261229040221_crew_report_photos_reach_who_they_are_about.sql",
+      // Not links to a member: a danger said outside a dispute reaches the owner (Q2919).
+      "20261229040948_danger_words_outside_a_dispute.sql",
     ]);
     expect(tuples).toBeGreaterThan(28);
     expect(unparsed.sort()).toEqual([...NOT_LINK_REWRITES].sort());

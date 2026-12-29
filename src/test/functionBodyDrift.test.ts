@@ -259,7 +259,8 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // (2026-12-29: 96.) 20261229035727: shops_mark_ready names the later day from the kept no-show moment.
     // (2026-12-29: 98.) 20261229040221: rpc_report_crew_member_problem and rpc_add_dispute_evidence keep the photos about one
     // crew member beside the words.
-    expect(rewritten.length).toBe(98);
+    // (2026-12-29: 99.) Q2919 (20261229040948): helper_abort_job reads the reason for leaving for danger.
+    expect(rewritten.length).toBe(99);
     const copy = rewritten.filter(([, d]) => d.rewrites.some((r) => r.startsWith("20260925143327"))).map(([n]) => n);
     expect(copy.sort()).toEqual([]);
   });
@@ -315,7 +316,8 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     expect(e.state).toBe("defined");
     // 20261030220537 rewrote it again (no "escrow"), keeping 20260925143327's copy; JOB-408 (20261215233411) re-creates
     // it from that live body; JOB-417 (20261222200204) restates it with the poster's 24 hours; JOBS-04 (20261226064431) restates its last line.
-    expect(e.version).toBe("20261226064431");
+    // Q2919 (20261229040948) adds the danger check to it in place.
+    expect(e.version).toBe("20261229040948");
     expect(e.body).not.toContain("in escrow");
     expect(e.body).toContain("Tell the person who posted it why you can''t finish.");
     expect(e.body).not.toContain("Tell the poster why you can''t finish.");

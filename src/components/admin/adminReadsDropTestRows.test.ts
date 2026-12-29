@@ -58,6 +58,7 @@ const NO_TEST_ROWS: Record<string, string> = {
   [`${A}adminJobs/adminCancelJob.ts`]: "writes only (admin_cancel_job on the one job already on screen, JOB-562)",
   [`${A}adminJobs/EndSeriesSection.tsx`]: "acts on the one series of a job already on screen (rpc_admin_end_recurring_series)",
   [`${A}adminJobs/notifyJobParty.ts`]: "writes a notice to a party of a job already on screen",
+  [`${A}adminJobs/JobSaidWords.tsx`]: "what the two people wrote about the one job the admin opened, by its id (Q2919); AdminJobs' own read already leaves test jobs out",
   [`${A}adminJobs/useAdminJobDeepLink.ts`]: "reads the one job a ?job= link names, by id (JOB-571); AdminJobs' own read already leaves test jobs out",
   [`${A}adminJobs/useResolvedFlags.ts`]: "reads only job ids admins marked reviewed (JOB-572), matched against AdminJobs' list, which already drops test jobs",
   [`${A}adminJobs/useApplicantCounts.ts`]: "head-only counts of applications for the job ids AdminJobs already filtered",

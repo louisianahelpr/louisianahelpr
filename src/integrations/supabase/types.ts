@@ -24435,6 +24435,10 @@ export type Database = {
         Returns: undefined
       }
       dispute_words_are_safety: { Args: { p_words: string }; Returns: boolean }
+      notify_ops_case_safety: {
+        Args: { p_case: string; p_sure?: boolean; p_test?: boolean; p_uid: string; p_view: string; p_words: string }
+        Returns: undefined
+      }
       notify_ops_dispute_answer_safety: {
         Args: { _answer: string; _before: string; _job_id: string; _uid: string; _where?: string }
         Returns: undefined

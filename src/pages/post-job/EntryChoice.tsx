@@ -77,6 +77,9 @@ export const ENTRY_BASE_CARD_COUNT = 3;
  * and price ("Clean the kitchen · $45. Continue the request...") when the draft has a title; an untitled draft keeps
  * the plain line. `budget` is the form's string field, so a blank or non-number adds nothing.
  */
+/** W-DRAFTPHOTO: only a draft that had photos or a video asks for them again. */
+export const draftHadMedia = (d: { photoCount?: number; hasVideo?: boolean }): boolean => (d.photoCount ?? 0) > 0 || d.hasVideo === true;
+
 export function draftCardLine(draft: { title: string; budget: string }, line: string): string {
   const title = draft.title.trim();
   if (!title) return line;
@@ -519,7 +522,7 @@ export function EntryChoice({ form }: EntryChoiceProps) {
             : draftCheckout === "open"
             ? t("postJob.draftOpenCheckout")
             // Audit 11-21 (P25): a guest cannot add a video, so their draft line asks only for the photos again.
-            : draftCardLine(form.draft, t(form.isGuest ? "postJob.draftBodyGuest" : "postJob.draftBody")),
+            : draftCardLine(form.draft, draftHadMedia(form.draft) ? t(form.isGuest ? "postJob.draftBodyGuest" : "postJob.draftBody") : t("postJob.draftBodyPlain")),
           capped(() => {
             if (draftCheckout === "bank") return navigate("/posts");
             if (form.checkoutCancelled || draftCheckout === "open") return form.openUnpaidPost(checkoutJob?.id ?? null);

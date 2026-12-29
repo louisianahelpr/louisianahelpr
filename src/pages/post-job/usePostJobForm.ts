@@ -43,6 +43,7 @@ import { prefillOpensDetails } from "./usePrefillOpensDetails";
 import { prefillOpensWhen } from "@/lib/bookAgain";
 import { DEFAULT_QUOTE_WINDOW, type QuoteWindowHours } from "@/lib/quotes/api";
 import type { PriceMode } from "@/components/quotes/PostJobQuoteChoice";
+import { keepsOlderDraft, type DraftGuard } from "./draftGuard";
 import { MATCHMAKER_PARAM } from "@/lib/matchmakerLink";
 import { useRecentPostedJobs, usePostedBefore } from "@/hooks/useRecentPostedJobs";
 
@@ -87,8 +88,6 @@ export function usePostJobForm() {
   /** JPO-19: the Declutter items or order of the kept post a finish link opened, tied to it on the server. */
   const [keptLinks, setKeptLinks] = useState<{ jobId: string; itemIds: string[]; orderId: string | null } | null>(null);
   const noDraft = linkNoDraft || !!keptLinks;
-  const saveDraft = useCallback<typeof saveAnyDraft>((d) => { if (!noDraft) { saveAnyDraft(d); setDraftSavedThisVisit(true); } }, [noDraft, saveAnyDraft]);
-  const flushDraft = useCallback(() => { if (!noDraft) flushAnyDraft(); }, [noDraft, flushAnyDraft]);
   const [saving, setSaving] = useState(false);
   const [redirecting, setRedirecting] = useState(false);
   // Preflight open-job count — checked at mount so the user learns
@@ -105,6 +104,16 @@ export function usePostJobForm() {
   // Declutter's "Sell it for me" (`sellForMe`, src/lib/declutter/sellForMe.ts), and the moving sale's
   // "Hire a Helpr for moving day" (`movingDay`, src/lib/declutter/movingDayJob.ts).
   const skipEntry = !!(searchParams.get(SELL_FOR_ME_PARAM) || searchParams.get("rebook") || searchParams.get(FINISH_POST_PARAM) || searchParams.get("offerTo") || searchParams.get("declutterOrder") || searchParams.get("maintenance") || searchParams.get("turnover") || searchParams.get("haulAway") || searchParams.get(MATCHMAKER_PARAM) || searchParams.get(MOVING_DAY_PARAM));
+  // W-DRAFT (walk 12-29): one tap on a category or a template wiped the saved draft, because the autosave wrote the new,
+  // still empty form over it. The draft on this account stays until the new job has words of the poster's own.
+  const draftGuard = useRef<DraftGuard>({ holdsIt: skipEntry, template: null });
+  const saveDraft = useCallback<typeof saveAnyDraft>((d) => {
+    if (noDraft || keepsOlderDraft(draftGuard.current, d, !draftLoaded || hasDraft)) return;
+    draftGuard.current.holdsIt = true;
+    saveAnyDraft(d);
+    setDraftSavedThisVisit(true);
+  }, [noDraft, saveAnyDraft, draftLoaded, hasDraft]);
+  const flushDraft = useCallback(() => { if (!noDraft) flushAnyDraft(); }, [noDraft, flushAnyDraft]);
   const [step, setStep] = useState<Step>(skipEntry ? "form" : "entry");
   // Which form PAGE is showing: 1 the groups / a group's categories (screens 2-3 of 7), 2 Details (4),
   // 3 Price (5), 4 When and where (6); Review (7) is the checkout step. Numbers: postJobScreens.ts.
@@ -597,6 +606,7 @@ export function usePostJobForm() {
     setOfferResponseHours,
     setPriceMode,
     setQuoteWindowHours,
+    draftGuard,
   });
   startFromLinkRef.current = startFromLink;
   // JPO-04: photos and video are never in a draft. A draft that had them says so instead of posting without them.

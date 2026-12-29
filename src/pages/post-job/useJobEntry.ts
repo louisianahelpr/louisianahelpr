@@ -12,6 +12,7 @@ import { readDraftExtras, type PostTaxKind } from "./draftExtras";
 import type { QuoteWindowHours } from "@/lib/quotes/api";
 import { fetchOfferHelperName } from "./offerHelperName";
 import { clearPrefillMarks } from "./prefillOnce";
+import type { DraftGuard } from "./draftGuard";
 
 /**
  * useJobEntry — owns the "populate the form from an external source"
@@ -68,6 +69,8 @@ export interface UseJobEntryParams {
   setOfferResponseHours?: (v: number) => void;
   setPriceMode?: (v: "price" | "quotes") => void;
   setQuoteWindowHours?: (v: QuoteWindowHours) => void;
+  /** W-DRAFT: whether the form is the saved draft, and the words a template put in it (draftGuard.ts). */
+  draftGuard?: { current: DraftGuard };
   /** JOB-092: the town the AI-built job's words name (When and where offers it over the last job's address). */
   setAiTown?: (v: string | null) => void;
 }
@@ -223,6 +226,7 @@ export function useJobEntry(params: UseJobEntryParams) {
     }
 
     setDraftConsumed(true);
+    if (params.draftGuard?.current) params.draftGuard.current.holdsIt = true;
     prefilledFrom.current = "draft";
   };
 
@@ -239,6 +243,7 @@ export function useJobEntry(params: UseJobEntryParams) {
     setIsFlexibleSchedule(false); setDateWindowEnd?.(null); setIsUrgent(false); setUrgentFee("5");
     setCredentialTier(0); setIncludeMaterials(false); setMaterialsNote("");
     prefilledFrom.current = null;
+    if (params.draftGuard) params.draftGuard.current = { holdsIt: false, template: null };
     params.setAiTown?.(null);
     setAiRepeats(false);
     resetOtherFields?.();
@@ -253,6 +258,8 @@ export function useJobEntry(params: UseJobEntryParams) {
   const startFromLink = ({ keepsOffer = false }: { keepsOffer?: boolean } = {}) => {
     resetJobFields(false, keepsOffer);
     clearAddress();
+    // A reload of a link opens the saved draft as that link's job (JOB-063), so a link's job is always kept in it.
+    if (params.draftGuard?.current) params.draftGuard.current.holdsIt = true;
     prefilledFrom.current = "link";
   };
   const clearAddress = () => { setStreetAddress(""); setCity(params.homeTown ?? ""); setAddrState("LA"); setZipCode(""); };
@@ -338,6 +345,7 @@ export function useJobEntry(params: UseJobEntryParams) {
     setBudget("");
     // estimatedHours is stored as a stringified hours number, not minutes.
     setEstimatedHours((sample.typical_duration_minutes / 60).toString());
+    if (params.draftGuard?.current) params.draftGuard.current.template = { title: sample.title, description: sample.description };
     prefilledFrom.current = "template";
     track("sample_job_template_selected", { template_id: sample.id });
   };

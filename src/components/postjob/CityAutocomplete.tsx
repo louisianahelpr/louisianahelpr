@@ -10,6 +10,7 @@
 // (the same lightweight pattern the signup skill picker uses) — no
 // cmdk / Command primitive dependency.
 
+import { wordInLang } from "@/lib/i18n/inLang";
 import { ListRow } from "@/components/ui/ListRow";
 import { useEffect, useMemo, useState } from "react";
 import { MapPin } from "lucide-react";
@@ -116,7 +117,7 @@ export function CityAutocomplete({ id, value, onChange, className, required = fa
         // opens when the query has matches, so it doesn't fight the native
         // suggestion bar.
         autoComplete="address-level2"
-        aria-label="City"
+        aria-label={wordInLang("postJob.w.cityAria", "City")}
         // role="combobox" + aria-autocomplete/expanded/controls/activedescendant
         // all come from the hook: aria-expanded et al. are only valid on
         // role="combobox" (axe `aria-allowed-attr`), and activedescendant is

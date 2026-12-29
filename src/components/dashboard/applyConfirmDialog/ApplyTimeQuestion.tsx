@@ -1,4 +1,4 @@
-import { useEffect, useId } from "react";
+import { useEffect, useId, useState } from "react";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { ChoicePill } from "@/components/ui/ChoicePill";
 import { FLEXIBLE_TIME_LABEL, jobStartTimeLabel } from "@/lib/jobDate";
@@ -72,6 +72,10 @@ export function ApplyTimeQuestion({
   const value = given && given.jobId === job.id ? given : null;
   const suggesting = value !== null;
   const problem = suggestionProblem(job, value);
+  // W-REDFIRST (walk 12-29): "Other time" opens on the job's own day and time, so the red line came up before anything
+  // was picked. Until the first pick it is a plain hint; Apply stays off either way.
+  const [pickedFor, setPickedFor] = useState<string | null>(null);
+  const untouched = problem === "same_as_job" && pickedFor !== job.id;
   const today = platformToday();
   // Q2408 (review): once a window's first day is gone (a past day, or today with its start 15 minutes away or less),
   // "Yes, that works" would book a day accept refuses (job_starts_too_soon). Then only the days still ahead in the
@@ -132,7 +136,7 @@ export function ApplyTimeQuestion({
               min={firstOpenDay ?? (windowed && job.date_needed! > today ? job.date_needed! : today)}
               max={windowed ? job.date_window_end! : addDays(today, 90)}
               value={value.date}
-              onChange={(e) => onChange({ ...value, date: e.target.value })}
+              onChange={(e) => { setPickedFor(job.id); onChange({ ...value, date: e.target.value }); }}
               className="min-h-11 w-full min-w-0 rounded-xl border border-border bg-card px-3 text-ds-16"
               data-testid="apply-time-date"
             />
@@ -144,12 +148,17 @@ export function ApplyTimeQuestion({
               type="time"
               min={suggestionMinTime(value.date) ?? undefined}
               value={value.time ?? ""}
-              onChange={(e) => onChange({ ...value, time: e.target.value || null })}
+              onChange={(e) => { setPickedFor(job.id); onChange({ ...value, time: e.target.value || null }); }}
               className="min-h-11 w-full min-w-0 rounded-xl border border-border bg-card px-3 text-ds-16"
               data-testid="apply-time-time"
             />
           </label>
-          {problem && (
+          {untouched && (
+            <p className="col-span-2 text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }} data-testid="apply-time-hint">
+              {wordInLang("jh.ap.pickOther", "Pick the day or start time that works for you.")}
+            </p>
+          )}
+          {problem && !untouched && (
             <p className="col-span-2 text-ds-12 text-destructive-ink" role="alert" data-testid="apply-time-problem">
               {problem === "same_as_job"
                 ? wordInLang("jh.ap.timeSameAsJob", "That's the job's own day and time. Pick a different one, or choose \"Yes, that works\".")

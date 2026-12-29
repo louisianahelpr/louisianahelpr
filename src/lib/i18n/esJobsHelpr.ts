@@ -216,6 +216,7 @@ export const esJobsHelpr: Record<keyof typeof enJobsHelpr, string> = {
   "jh.ap.askHere": "¿Tiene una pregunta sobre el trabajo? Hágala aquí. Puede escribirle a la persona que lo publicó cuando le escriba o le ofrezca el trabajo.",
   "jh.s.appliedView": "Ya aplicó · Ver la postulación",
   "jh.ap.timeSameAsJob": "Ese es el mismo día y hora del trabajo. Elija otro, o marque \"Sí, me funciona\".",
+  "jh.ap.pickOther": "Elija el día o la hora que le sirva.",
   "jh.ap.timeTooSoon": "Elija una hora con al menos 2 horas de anticipación.",
   "jh.s.yourPostManage": "Esta es su publicación · Administrarla",
   "jh.ap.noDetails": "No pudimos cargar los detalles de este trabajo. Aun así puede postularse.",

@@ -230,6 +230,7 @@ export const enJobsHelpr = {
   "jh.ap.askHere": "Got a question about the job? Ask it here. You can message the person who posted it once they write to you or offer you the job.",
   "jh.s.appliedView": "Applied · View application",
   "jh.ap.timeSameAsJob": "That's the job's own day and time. Pick a different one, or choose \"Yes, that works\".",
+  "jh.ap.pickOther": "Pick the day or start time that works for you.",
   "jh.ap.timeTooSoon": "Pick a time at least 2 hours from now.",
   "jh.s.yourPostManage": "This is your post · Manage it",
   "jh.ap.noDetails": "We couldn't load this job's details. You can still apply.",

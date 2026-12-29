@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { lazy, Suspense, useState } from "react";
 import { Flag } from "lucide-react";
 import { IconActionButton } from "@/components/dashboard/IconActionButton";
@@ -37,7 +38,7 @@ export function ReportJobControl({ jobId, posterId, posterFirst, hired = false, 
   const [reportOpen, setReportOpen] = useState(false);
   const [blockOpen, setBlockOpen] = useState(false);
   const name = posterFirst ?? "the person who posted it";
-  const label = hired ? t("rep.listingAria") : "Report this job";
+  const label = hired ? t("rep.listingAria") : wordInLang("jw.reportJobAria", "Report this job");
   return (
     <>
       {/* FTU-0528 (audit 12-03): for the hired Helpr this flag reports the LISTING; a pay or work problem is the job

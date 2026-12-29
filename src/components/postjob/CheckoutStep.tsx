@@ -447,7 +447,8 @@ export function CheckoutStep({
           (owner 2026-10-18), also used by automatic charges; a repeating job forces the save (useJobSubmit), so on+locked. */}
       {/* JOB-100: under a card hold the card is kept for the hire whatever the switch says, so "It's charged only
           when you pay" was false; the row says so and offers next time. A repeating job keeps its own line. */}
-      {setSaveCardForFuture && (
+      {/* W-SAVECARD: a gift card that covers all of it uses no card, so there is none to save (a repeating job still needs one). */}
+      {setSaveCardForFuture && (!giftCoversEverything || isRecurring) && (
         <label
           htmlFor="save-card"
           className="flex items-center justify-between gap-3 rounded-ds-md liquid-glass p-card cursor-pointer"

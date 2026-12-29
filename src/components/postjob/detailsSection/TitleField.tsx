@@ -104,16 +104,16 @@ export function TitleField({ title, setTitle, category }: TitleFieldProps) {
       </div>
       {overLimit && (
         <p id="title-too-long" className="text-ds-11" style={{ color: "hsl(var(--destructive-ink))" }}>
-          Shorten this to {TITLE_MAX} characters — it's {title.length - TITLE_MAX} too long.
+          {tr("postJob.title.tooLong", { max: TITLE_MAX, over: title.length - TITLE_MAX })}
         </p>
       )}
       {!overLimit && leak && <FieldError id="title-contact-leak">{leak}</FieldError>}
       {!overLimit && !leak && cut && (
-        <p data-title-paste-cut="" className="text-ds-11 text-muted-foreground">Titles can be {TITLE_MAX} characters, so the end of what you pasted was cut.</p>
+        <p data-title-paste-cut="" className="text-ds-11 text-muted-foreground">{tr("postJob.title.cut", { max: TITLE_MAX })}</p>
       )}
       {/* FTU-0309: typing stopped at the limit with only the counter changing; say why, and where the rest goes. */}
       {!overLimit && !leak && !cut && title.length === TITLE_MAX && (
-        <p data-title-at-max="" className="text-ds-11 text-muted-foreground">Titles can be {TITLE_MAX} characters. Put the rest in the description.</p>
+        <p data-title-at-max="" className="text-ds-11 text-muted-foreground">{tr("postJob.title.atMax", { max: TITLE_MAX })}</p>
       )}
     </div>
   );

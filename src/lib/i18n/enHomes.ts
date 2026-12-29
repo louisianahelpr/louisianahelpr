@@ -16,6 +16,8 @@ export const enHomes = {
   "hm.req.describe": "Describe the problem",
   "hm.req.whoReads": "If your landlord posts a job for this, Helprs can read these words. Leave out names, phone numbers and door codes. Your photos aren't shown to the public.",
   "hm.req.photos": "Photos (up to 10)",
+  "hm.req.photosAdd": "Add photos",
+  "hm.req.photosAdded": "{n} photos added",
   "hm.req.photoTooBig": "{name} is over 10 MB.",
   "hm.req.when": "When may someone come in?",
   "hm.req.whenExample": "For example: weekdays after 5 PM",
@@ -114,6 +116,7 @@ export const enHomes = {
   "hm.chat.with": "Message {name}",
   // What waits for the member.
   "hm.need.emergency": "Emergency: {what}. Answer now",
+  "hm.need.emergencyPlain": "Emergency at this home. Answer now",
   "hm.need.repair": "Answer a repair request: {what}",
   "hm.need.notFixed": "Your tenant says it isn't fixed: {what}",
   "hm.need.details": "Say what happened in your emergency",

@@ -110,8 +110,7 @@ export function usePostJobForm() {
   const saveDraft = useCallback<typeof saveAnyDraft>((d) => {
     if (noDraft || keepsOlderDraft(draftGuard.current, d, !draftLoaded || hasDraft)) return;
     draftGuard.current.holdsIt = true;
-    saveAnyDraft(d);
-    setDraftSavedThisVisit(true);
+    saveAnyDraft(d); setDraftSavedThisVisit(true);
   }, [noDraft, saveAnyDraft, draftLoaded, hasDraft]);
   const flushDraft = useCallback(() => { if (!noDraft) flushAnyDraft(); }, [noDraft, flushAnyDraft]);
   const [step, setStep] = useState<Step>(skipEntry ? "form" : "entry");

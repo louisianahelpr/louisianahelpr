@@ -23,12 +23,10 @@ const ROOT = resolve(__dirname, "../..");
 
 /**
  * Raw file pickers not yet on PhotoPickButton. Countdown list: never add.
- * MaintenanceRequestForm (Homes rentals): several photos at once, not a camera step; outside #49.
+ * Empty since the repair form's box became a button (walk 12-29).
  */
 // @two-way src/test/noRawFilePicker.test.tsx:the legacy list only shrinks
-const LEGACY = new Set([
-  "src/components/rentals/EmergencyReport.tsx", // the repair form's own box, moved here with its fields (HOM-03); it takes up to 10 photos, PhotoPickButton takes one
-]);
+const LEGACY = new Set<string>([]);
 
 /** Each JSX `<input ...>` tag, braces counted so `onChange={(e) => { ... }}` never ends the tag early. */
 function inputTags(src: string): string[] {

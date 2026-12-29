@@ -1,7 +1,9 @@
 import { Label } from "@/components/ui/label";
 import { useEffect } from "react";
 import { ImagePlus, X, Plus } from "lucide-react";
+import "@/lib/i18n/enPostJob";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
 import { createLazyModule } from "@/lib/lazyModule";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 
@@ -36,6 +38,7 @@ export function PhotoUpload({
   uploadProgressByIndex,
   onReorderImages,
 }: PhotoUploadProps) {
+  const { t } = useLanguage();
   const ReorderGrid = reorderGrid.use();
   const wantsReorder = !!onReorderImages && imagePreviews.length > 0;
   useEffect(() => {
@@ -46,12 +49,12 @@ export function PhotoUpload({
       <div className="space-y-0.5">
         <div className="flex items-center justify-between gap-2">
           <Label>
-            Photos{" "}
-            <span className="font-normal text-muted-foreground">(optional, up to 5)</span>
+            {t("postJob.photo.label")}{" "}
+            <span className="font-normal text-muted-foreground">{t("postJob.photo.opt")}</span>
           </Label>
           {imageFiles.length > 0 && (
             <span className="text-ds-11 tabular-nums text-muted-foreground">
-              {imageFiles.length}/5 photos
+              {t("postJob.photo.count", { n: imageFiles.length })}
             </span>
           )}
         </div>
@@ -152,7 +155,7 @@ export function PhotoUpload({
               <HiddenFileInput
                 accept="image/*"
                 multiple
-                aria-label={imageFiles.length === 0 ? "Add a photo (optional)" : "Add another photo"}
+                aria-label={t(imageFiles.length === 0 ? "postJob.photo.add" : "postJob.photo.another")}
                 onChange={onImageSelect}
               />
             </label>

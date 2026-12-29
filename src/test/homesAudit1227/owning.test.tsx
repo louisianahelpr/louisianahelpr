@@ -84,6 +84,12 @@ describe("Needs you lists what waits (HOM-25)", () => {
     ]));
     expect(result.current?.tenant).toEqual([]);
   });
+  // @mutate src/components/rentals/homesNeeds.tsx | urgent && (r.details_pending \|\| r.category === "other") ? | false ?
+  it("landlord: an emergency sent before its details never reads 'Something else'", () => {
+    const text = (o: object) => needs({ requests: [REQ({ urgency: "emergency", ...o })] }).result.current?.landlord[0].text;
+    expect(text({ category: "other", details_pending: true })).toBe("Emergency at this home. Answer now");
+    expect(text({ category: "plumbing", details_pending: false })).toMatch(/^Emergency: Plumbing/);
+  });
   it("tenant: a lease to sign and a repair that says done", async () => {
     reads.lease = { h1: { open: { id: "L", status: "sent", template_version: "v", fields: {} }, signed: [] } };
     const { result } = needs({

@@ -11,6 +11,7 @@ import { hapticLight } from "@/lib/haptics";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import "@/lib/i18n/enPostJob";
 import { t } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
  * "Which pet is this for?" — the START of the pet-care flow, which did not
@@ -41,6 +42,9 @@ type PetLite = {
   breed: string | null;
   photo_url: string | null;
 };
+
+/** "Catahoula · dog": the breed as its owner wrote it, the kind of animal in the reader's language. */
+const kind = (p: PetLite) => [p.breed, wordInLang(`jobCard.pet.${p.species}`, p.species)].filter(Boolean).join(" · ");
 
 export function PetPicker({
   selectedIds,
@@ -77,9 +81,9 @@ export function PetPicker({
   if (!user) {
     return (
       <div className="space-y-1" data-testid="pet-picker-guest">
-        <p className="text-ds-13 font-medium" style={{ color: "hsl(var(--ink-deep))" }}>Which pet is this for?</p>
+        <p className="text-ds-13 font-medium" style={{ color: "hsl(var(--ink-deep))" }}>{t("postJob.pet.which")}</p>
         <p className="font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          You can add your pet&rsquo;s details after you sign up, and send them to your Helpr.
+          {t("postJob.pet.guest")}
         </p>
       </div>
     );
@@ -89,7 +93,7 @@ export function PetPicker({
     <div className="space-y-2">
       <div className="flex items-center justify-between gap-3">
         <p className="text-ds-13 font-medium" style={{ color: "hsl(var(--ink-deep))" }}>
-          Which pet is this for?
+          {t("postJob.pet.which")}
         </p>
         <Link
           to="/profile?tab=pets"
@@ -97,7 +101,7 @@ export function PetPicker({
           className="text-ds-13 font-medium inline-flex min-h-11 items-center gap-1 px-1 btn-press"
           style={{ color: "hsl(var(--bark))" }}
         >
-          <Plus className="w-3.5 h-3.5" aria-hidden /> Add a pet
+          <Plus className="w-3.5 h-3.5" aria-hidden /> {t("postJob.pet.add")}
         </Link>
       </div>
       <BrandConfirmDialog
@@ -112,17 +116,15 @@ export function PetPicker({
 
       {isError ? (
         <p className="font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          We couldn&rsquo;t load your pets. You can still post, and add their details in the description.
+          {t("postJob.pet.failed")}
         </p>
       ) : !pets ? (
         <p className="font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          Loading your pets…
+          {t("postJob.pet.loading")}
         </p>
       ) : pets.length === 0 ? (
         <p className="font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-          You haven&rsquo;t added a pet yet. Adding one lets you send their feeding
-          schedule, vet and any medications straight to the Helpr — once, instead
-          of typing it out on every post.
+          {t("postJob.pet.none")}
         </p>
       ) : (
         <>
@@ -168,11 +170,11 @@ export function PetPicker({
                       {p.name}
                     </span>
                     <span
-                      title={[p.breed, p.species].filter(Boolean).join(" · ")}
+                      title={kind(p)}
                       className="block font-sans text-ds-11 truncate"
                       style={{ color: "hsl(var(--olivewood) / 0.8)" }}
                     >
-                      {[p.breed, p.species].filter(Boolean).join(" · ")}
+                      {kind(p)}
                     </span>
                   </span>
                   {on && (
@@ -187,8 +189,7 @@ export function PetPicker({
             })}
           </div>
           <p className="font-sans text-ds-11" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            The Helpr you pick sees their feeding schedule, medications, vet and
-            emergency contact once the job is theirs — nobody else does.
+            {t("postJob.pet.privacy")}
           </p>
         </>
       )}

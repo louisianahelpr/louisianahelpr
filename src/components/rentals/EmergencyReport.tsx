@@ -6,6 +6,8 @@
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { Camera } from "lucide-react";
+import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -50,10 +52,13 @@ export function DetailFields({ value, onChange }: { value: DetailValues; onChang
       <LabeledBox label={t("hm.req.describe")} hint={t("hm.req.whoReads")}>
         <Textarea rows={3} maxLength={2000} value={value.description} onChange={(e) => set("description", e.target.value)} required minLength={10} />
       </LabeledBox>
+      {/* A button in the app's own look, never the browser's "Choose Files" box (walk 12-29, noRawFilePicker). */}
       <label className="block text-sm">
         <span className="block mb-1 font-medium">{t("hm.req.photos")}</span>
-        <input
-          type="file"
+        <span className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-ds-14 font-semibold text-foreground focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
+          <Camera className="h-4 w-4" aria-hidden />
+          {value.photos.length > 0 ? t("hm.req.photosAdded", { n: value.photos.length }) : t("hm.req.photosAdd")}
+        <HiddenFileInput
           accept="image/jpeg,image/png,image/webp,image/heic"
           multiple
           onChange={(e) => {
@@ -63,6 +68,7 @@ export function DetailFields({ value, onChange }: { value: DetailValues; onChang
             set("photos", files.filter((f) => f.size <= MAX_PHOTO_BYTES).slice(0, 10));
           }}
         />
+        </span>
       </label>
       <label className="block text-sm">
         <span className="block mb-1 font-medium">{t("hm.req.when")}</span>

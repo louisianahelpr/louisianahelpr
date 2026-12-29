@@ -9,6 +9,7 @@ import { formatJobDate } from "@/lib/dateUtils";
 import { visitLocal } from "@/lib/jobVisits";
 import { addDaysYmd, jobLastDay } from "@/lib/jobDateWindow";
 import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enJobWorking";
 
 /** The server's own window: 1 hour to 30 days out (job_visit_parse_time). */
 const DAYS = 30;
@@ -43,7 +44,7 @@ export function pickedLabel(local: string): string {
   const [d, t] = local.split(" ");
   const [h, m] = t.split(":").map(Number);
   const hour = h % 12 === 0 ? 12 : h % 12;
-  return `${formatJobDate(d)} at ${hour}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+  return `${formatJobDate(d)}${wordInLang("jh.ap.at", " at ")}${hour}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
 }
 
 /**
@@ -102,7 +103,7 @@ export function VisitTimesSheet({
       setNote("");
     } catch (e) {
       // Shown to the member in the sheet (role="alert"), which stays open so they can change the time and send again.
-      setError(e instanceof Error ? e.message : "Couldn't send that. Try again.");
+      setError(e instanceof Error ? e.message : wordInLang("jw.visit.sendFailed", "Couldn't send that. Try again."));
     } finally {
       setBusy(false);
     }
@@ -121,24 +122,24 @@ export function VisitTimesSheet({
         <SheetHero title={title} />
         <p className="text-ds-13 text-muted-foreground">{intro}</p>
         <div className="mt-4 space-y-3">
-          <p className="text-ds-14 font-semibold">Day</p>
-          <div role="radiogroup" aria-label="Day for the visit" className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide">
+          <p className="text-ds-14 font-semibold">{wordInLang("jw.visit.day", "Day")}</p>
+          <div role="radiogroup" aria-label={wordInLang("jw.visit.dayAria", "Day for the visit")} className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 scrollbar-hide">
             {days.map((d) => (
               <ChoicePill key={d} selected={date === d} className="shrink-0" onClick={() => setDate(d)}>
                 {formatJobDate(d)}
               </ChoicePill>
             ))}
           </div>
-          <TimePickerWheel value={time} onChange={setTime} ariaLabel="Visit time" />
+          <TimePickerWheel value={time} onChange={setTime} ariaLabel={wordInLang("jw.visit.timeAria", "Visit time")} />
           {tooLate && <p role="status" data-visit-too-late="" className="text-ds-13 text-muted-foreground">{wordInLang("jw.visit.beforeStart", "Pick a time before the job starts.")}</p>}
           {max > 1 && (
             <div data-visit-picked="" className="space-y-2">
-              <p className="text-ds-14 font-semibold">Times you can come ({slots.length} of {max})</p>
+              <p className="text-ds-14 font-semibold">{wordInLang("jw.visit.times", `Times you can come (${slots.length} of ${max})`, { n: slots.length, max })}</p>
               {picked.length > 0 && (
                 <ul className="flex flex-wrap gap-2">
                   {picked.map((p) => (
                     <li key={p}>
-                      <RemoveFilterChip aria-label={`Remove ${pickedLabel(p)}`} onClick={() => setPicked((all) => all.filter((x) => x !== p))}>
+                      <RemoveFilterChip aria-label={wordInLang("jw.visit.removeAria", `Remove ${pickedLabel(p)}`, { when: pickedLabel(p) })} onClick={() => setPicked((all) => all.filter((x) => x !== p))}>
                         {pickedLabel(p)}
                       </RemoveFilterChip>
                     </li>
@@ -147,22 +148,22 @@ export function VisitTimesSheet({
               )}
               {canAdd && current && (
                 <Button type="button" variant="outline" size="sm" className="rounded-full" onClick={() => setPicked((all) => [...all, current])}>
-                  Add another time
+                  {wordInLang("jw.visit.addTime", "Add another time")}
                 </Button>
               )}
             </div>
           )}
           {withNote && (
             <label className="block space-y-1">
-              <span className="text-ds-14 font-semibold">Note (optional)</span>
+              <span className="text-ds-14 font-semibold">{wordInLang("jw.visit.note", "Note (optional)")}</span>
               <Textarea value={note} maxLength={300} rows={2} onChange={(e) => setNote(e.target.value)}
-                placeholder="What you'd like to look at" />
+                placeholder={wordInLang("jw.visit.notePh", "What you'd like to look at")} />
             </label>
           )}
           {error && <p role="alert" className="text-ds-13 text-destructive-ink">{error}</p>}
           <SheetFooter>
             <SheetPrimaryAction disabled={busy || slots.length === 0} onClick={() => void send()}>
-              {busy ? "Sending…" : sendLabel}
+              {busy ? wordInLang("jw.sending", "Sending…") : sendLabel}
             </SheetPrimaryAction>
           </SheetFooter>
         </div>

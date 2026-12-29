@@ -16,6 +16,8 @@
  * @mutate e2e/slow-network/steps.ts | { id: "browse", route: "/browse", write: null }, | { id: "browse", route: "/browse-all", write: null },
  * @mutate e2e/slow-network/slow-network.spec.ts | button[type="submit"]:not([data-lh-shell] *) | button[type="submit"]
  * @mutate e2e/slow-network/slow-network.spec.ts |     await closeErrorToasts(page); // the offline press's own message, still over the button\n |
+ * @mutate e2e/slow-network/slow-network.spec.ts |     else await retry.click();\n | \n
+ * @mutate e2e/slow-network/slow-network.spec.ts | .not.toBeChecked({ timeout: 60_000 }); | .toBeVisible();
  * @mutate .github/workflows/slow-network.yml | --project=slow-network --workers=1 | --project=slow-network
  */
 import { describe, it, expect } from "vitest";
@@ -44,6 +46,10 @@ describe("the presses reach the app's own buttons (#3454)", () => {
     expect(read("index.html")).toMatch(/id="lh-login-shell"[^>]*data-lh-shell[\s\S]*?type="submit"/);
     expect(SPEC).toContain(`page.locator('button[type="submit"]:not([data-lh-shell] *)')`);
     expect(SPEC.match(/button\[type="submit"\]/g)).toHaveLength(1);
+  });
+  it("a kept message is retried, never typed a second time, and Pay is pressed only once the cleared tick is back", () => {
+    expect(SPEC).toMatch(/if \(await t\.box\.inputValue\(\)\) await t\.send\.click\(\);\s+else await retry\.click\(\);/);
+    expect(SPEC).toMatch(/not\.toBeChecked\(\{ timeout: 60_000 \}\);\s+await consent\.click\(\);/);
   });
   it("a press after an offline message closes that message first", () => {
     const presses = SPEC.split("await loseNextResponse(").slice(1).map((b) => b.split("\ntest(")[0]).filter((b) => /await submit\.click\(\)/.test(b));

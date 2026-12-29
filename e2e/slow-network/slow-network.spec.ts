@@ -587,10 +587,13 @@ test(stepTitle("message", "drop"), async ({ browser, request, journey }) => {
   });
   await test.step("insert response lost, user taps Retry: exactly one message", async () => {
     journey.allowReport(/message|fetch|network|failed/i, "deliberate: the message insert response is dropped on the wire");
-    await loseNextResponse(t.page, `${SUPABASE_URL}/rest/v1/messages**`);
-    if (!(await t.box.inputValue())) await t.box.fill(text);
-    await t.send.click();
+    const lost = await loseNextResponse(t.page, `${SUPABASE_URL}/rest/v1/messages**`);
     const retry = t.page.getByRole("button", { name: /Retry sending|tap to (retry|try again)/i }).first();
+    // The offline press either left the words in the box or took them as a "Not sent" message. Typing them again beside
+    // that message is a SECOND message, and both then landed, each once (52471932841: two rows, two send keys).
+    if (await t.box.inputValue()) await t.send.click();
+    else await retry.click();
+    await expect.poll(() => lost.at, { message: "the send never reached the server", timeout: 60_000 }).toBeGreaterThan(0);
     await expect(retry, "a lost send left no retry affordance (silent)").toBeVisible({ timeout: 60_000 });
     await retry.click();
     await expectExactlyOnce(request, t.poster, q, "messages row");
@@ -644,10 +647,16 @@ test(stepTitle("pay-start", "drop"), async ({ browser, request, journey }) => {
   // "Processing…" shows and is cleared ~2s later (run 35931277278 read it
   // ticked, skipped the tick, and then waited on a button that never re-armed).
   await expect(page.getByRole("button", { name: /Processing/i }), "the pay attempt never settled after a lost create-payment response (hang)").toHaveCount(0, { timeout: 60_000 });
-  if (!(await consent.isChecked())) await consent.click();
+  // Wait for the app to clear it, never read it once: a tick read just before the clear left the next press asking for the
+  // tick, and no second payment start ever reached the server (52471932841, production logs 07:34 to 07:36Z).
+  await expect(consent, "a failed payment start never cleared the consent").not.toBeChecked({ timeout: 60_000 });
+  await consent.click();
+  await expect(consent).toBeChecked();
   await expect(submit, "the pay button never came back after a lost create-payment response (hang)").toBeEnabled({ timeout: 60_000 });
   await closeErrorToasts(page);
+  const secondStart = page.waitForRequest((r) => r.url().includes("/functions/v1/create-payment") && r.method() === "POST", { timeout: 60_000 });
   await submit.click();
+  await secondStart;
   await expect.poll(() => paymentFormShown(page), { message: "the retry never reached Stripe's payment form", timeout: 120_000 }).toBe(true);
   // Idempotency: the retry must pay for the SAME job, not post a second one
   // whose first Checkout Session stays live for a job the client deleted.

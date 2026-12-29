@@ -38,12 +38,11 @@ export const CORES_JOB_COLUMNS = [
   "revision_count", "revision_deadline", "revision_note", "revision_requested_at", "sales_tax_amount",
   "sales_tax_rate", "scope_video_url", "special_requirements", "start_time", "status", "stripe_payment_intent_id",
   "stripe_session_id", "title", "updated_at", "urgent_fee", "zip_code", "materials_note", "onboarding_fee_amount",
-  "poster_marked_done_at",
+  "poster_marked_done_at", "date_window_end",
 ];
 /** Copy of APPLICATION_JOB_COLUMNS (src/lib/activityCores.ts: the posted list plus six; the test holds them equal). */
 export const CORES_APPLICATION_JOB_COLUMNS = [
   ...CORES_JOB_COLUMNS, "offered_to_helper_id", "series_ended_on", "series_split_ok", "series_ban_cancelled_at", "tax_kind",
-  "date_window_end",
 ];
 /** Copy of APPLICATION_READABLE_COLUMN_LIST (src/lib/applicationColumns.ts; the test holds them equal). */
 export const CORES_APPLICATION_COLUMNS = [

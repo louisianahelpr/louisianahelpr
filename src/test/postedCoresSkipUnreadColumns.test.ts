@@ -69,6 +69,14 @@ const LISTS = new Set(["src/lib/activityCores.ts", "src/lib/jobColumns.ts", "src
 const SPENT = ["src/components/profile/earningsTab/usePosterSpendData.ts", "src/components/profile/earningsTab/SpentSection.tsx"];
 const OWN_READ = new Set(SPENT.map((f) => `${f}: card_charged_at`));
 
+/**
+ * What the old direct read adds to the readable list (fetchPostedActivity's own select). W-APPDATE (walk 12-29): it asked
+ * for date_window_end and the cores read did not, so an "any day this week" job was its first day alone on the Applicants
+ * sheet, and late the day after it, for everyone the cores read serves.
+ * @mutate src/lib/activityCores.ts | "poster_marked_done_at", "date_window_end"] | "poster_marked_done_at"]
+ */
+const DIRECT_EXTRAS = (/readJobsAheadOfDb\(`\$\{JOB_READABLE_COLUMNS\}, ([a-z_, ]+)`/.exec(readFileSync(resolve(ROOT, "src/hooks/useActivityData.ts"), "utf8"))?.[1] ?? "").split(", ");
+
 describe("the posted cores read skips only columns no reader names (Q2706)", () => {
   const { starts, files } = readerClosure();
 
@@ -96,9 +104,11 @@ describe("the posted cores read skips only columns no reader names (Q2706)", () 
   });
 
   it("skips only real readable columns, and keeps every other one", () => {
-    const readable = new Set<string>([...JOB_READABLE_COLUMN_LIST, "materials_note", "onboarding_fee_amount", "poster_marked_done_at"]);
+    const readable = new Set<string>([...JOB_READABLE_COLUMN_LIST, ...DIRECT_EXTRAS]);
     for (const col of POSTED_CORES_UNREAD_COLUMNS) expect(readable.has(col), col).toBe(true);
     expect(POSTED_JOB_COLUMNS.length).toBe(readable.size - POSTED_CORES_UNREAD_COLUMNS.length);
+    expect(DIRECT_EXTRAS.length).toBeGreaterThan(3);
+    for (const col of DIRECT_EXTRAS) expect(POSTED_JOB_COLUMNS, col).toContain(col);
     for (const col of ["id", "status", "title", "customer_id", "helper_id", "created_at"]) expect(POSTED_JOB_COLUMNS).toContain(col);
   });
 });

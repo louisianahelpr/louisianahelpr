@@ -37,8 +37,9 @@ export const POSTED_CORES_UNREAD_COLUMNS: readonly string[] = [
   "start_reminder_sent_at",
 ];
 
-/** The posted core's job columns: the readable list plus the three fetchPostedActivity has always added, less the unread ones. */
-export const POSTED_JOB_COLUMNS: readonly string[] = [...JOB_READABLE_COLUMN_LIST, "materials_note", "onboarding_fee_amount", "poster_marked_done_at"]
+/** The posted core's job columns: the readable list plus the three fetchPostedActivity has always added, less the unread ones. date_window_end
+ *  too (W-APPDATE): without it an "any day this week" job read as its first day on Applicants and was late a day after it. */
+export const POSTED_JOB_COLUMNS: readonly string[] = [...JOB_READABLE_COLUMN_LIST, "materials_note", "onboarding_fee_amount", "poster_marked_done_at", "date_window_end"]
   .filter((c) => !POSTED_CORES_UNREAD_COLUMNS.includes(c));
 
 /**
@@ -53,7 +54,7 @@ export const POSTED_JOB_COLUMNS: readonly string[] = [...JOB_READABLE_COLUMN_LIS
 // quote_unhireable_cancelled_at (20261209211846): server-owned refund marker, ahead of db, no client reads it.
 export const APPLICATION_CORES_UNREAD_COLUMNS: readonly string[] = [...POSTED_CORES_UNREAD_COLUMNS, "last_edit_notice_at", "quote_unhireable_cancelled_at", "job_photos_ok_at", "card_charged_at"];
 export const APPLICATION_JOB_COLUMNS: readonly string[] = [
-  ...POSTED_JOB_COLUMNS, ...JOB_PRIVATE_COLUMNS, ...JOB_SERIES_STATE_COLUMNS, "tax_kind", "date_window_end",
+  ...POSTED_JOB_COLUMNS, ...JOB_PRIVATE_COLUMNS, ...JOB_SERIES_STATE_COLUMNS, "tax_kind",
 ];
 
 interface ActivityCoresPayload {

@@ -315,9 +315,6 @@
     "src/components/refund/RefundRequestPanel.tsx": {
       "button": 2
     },
-    "src/components/rentals/EmergencyReport.tsx": {
-      "input": 1
-    },
     "src/components/rentals/MaintenanceRequestForm.tsx": {
       "input": 1
     },

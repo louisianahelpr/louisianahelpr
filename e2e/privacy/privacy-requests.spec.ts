@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { randomBytes } from "node:crypto";
-import type { APIRequestContext, Page } from "@playwright/test";
+import type { APIRequestContext, Page, Response } from "@playwright/test";
 import { LATEST_TERMS_VERSION } from "../../src/lib/consent";
 import { strongTestPassword } from "../../src/test/strongTestPassword";
 import {
@@ -204,6 +204,14 @@ test.beforeAll(async () => {
   }
 });
 
+/**
+ * The delete itself, not the question before it: the dialog first asks the same function `{ check: true }`, what the
+ * member would lose, and that 200 was read as the delete's answer (privacy-journey 52470600408, 2026-12-29, #5131).
+ */
+const isTheDelete = (r: Response) =>
+  r.url().includes("/functions/v1/delete-own-account") && r.request().method() === "POST"
+  && !/"check"\s*:\s*true/.test(r.request().postData() ?? "");
+
 test("privacy requests: create -> export -> delete -> purged, on a disposable seed account", async ({ browser, request }) => {
   test.setTimeout(10 * 60_000);
 
@@ -346,7 +354,7 @@ test("privacy requests: create -> export -> delete -> purged, on a disposable se
     // Last check before the irreversible press: fresh from the database, fail closed.
     await requireDisposable(request, userId);
     const [res] = await Promise.all([
-      page.waitForResponse((r) => r.url().includes("/functions/v1/delete-own-account") && r.request().method() === "POST", { timeout: 90_000 }),
+      page.waitForResponse(isTheDelete, { timeout: 90_000 }),
       page.getByRole("button", { name: "Delete my account" }).click(),
     ]);
     reauth.off();
@@ -489,7 +497,7 @@ test("privacy requests: an INCOMPLETE profile deletes itself from /complete-prof
           await page.getByLabel("Your password").fill(PASSWORD);
           await disposable();
           const [res] = await Promise.all([
-            page.waitForResponse((r) => r.url().includes("/functions/v1/delete-own-account") && r.request().method() === "POST", { timeout: 90_000 }),
+            page.waitForResponse(isTheDelete, { timeout: 90_000 }),
             page.getByRole("button", { name: "Delete my account" }).click(),
           ]);
           reauth.off();

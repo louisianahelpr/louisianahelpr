@@ -122,6 +122,16 @@ describe("privacy journey covers every purge step (Q70)", () => {
   });
 });
 
+// @mutate e2e/privacy/privacy-requests.spec.ts | test(r.request().postData() ?? ""); | test("");
+describe("the journey reads the delete's own answer (#5131)", () => {
+  it("skips the question the dialog asks the same function first", () => {
+    expect(read("src/hooks/useDeleteAccount.ts")).toContain('invoke("delete-own-account", { body: { check: true } })');
+    const spec = read("e2e/privacy/privacy-requests.spec.ts");
+    expect(spec).toContain('&& !/"check"\\s*:\\s*true/.test(r.request().postData() ?? "")');
+    expect(spec.match(/page\.waitForResponse\(isTheDelete/g)).toHaveLength(2);
+  });
+});
+
 describe("assertDisposable fails closed (Q70)", () => {
   const tag = "abc123def456";
   const now = Date.now();

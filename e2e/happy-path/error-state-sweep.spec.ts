@@ -95,7 +95,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { homedir } from "node:os";
 import AxeBuilder from "@axe-core/playwright";
-import { SCRIPTLESS_FRAMES } from "../axeFrames";
+import { SCRIPTLESS_FRAMES, SCRIPTLESS_FRAME_NOISE } from "../axeFrames";
 import type { Page } from "@playwright/test";
 import { AXE_TAGS } from "./axeTags";
 import { onlyShellSwitchReadFailed } from "./errorStateExcuse";
@@ -290,6 +290,7 @@ const HARNESS_NOISE = [
   /Service Worker registration blocked by Playwright/i,
   /Download the React DevTools/i,
   /\[vite\] connect/i,
+  ...SCRIPTLESS_FRAME_NOISE,
 ];
 
 /**
@@ -383,7 +384,7 @@ async function auditFailingScreen(
   });
   page.on("pageerror", (e) => {
     const msg = String(e.message);
-    if (isDeliberateFailureNoise(msg)) return;
+    if (isDeliberateFailureNoise(msg) || SCRIPTLESS_FRAME_NOISE.some((rx) => rx.test(msg))) return;
     consoleIssues.push(`uncaught: ${msg.slice(0, 140)}`);
   });
   page.on("response", (r) => {

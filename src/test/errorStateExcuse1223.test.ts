@@ -2,13 +2,17 @@
 // fails (#4733). This keeps that excuse exactly that narrow.
 //
 // @mutate e2e/happy-path/errorStateExcuse.ts | if (!Object.prototype.hasOwnProperty.call(NO_SWITCH_CONTENT, screen)) return false; | ;
-// @mutate e2e/happy-path/errorStateExcuse.ts | reads.every((r) => r === SWITCH_READ) | reads.includes(SWITCH_READ)
+// @mutate e2e/happy-path/errorStateExcuse.ts | reads.every((r) => r === SWITCH_READ \|\| shell.includes(r)) | reads.includes(SWITCH_READ)
+// @mutate e2e/happy-path/errorStateExcuse.ts |     shellReads: ["rpc/features_open_to_everyone"],\n |
+// @mutate e2e/happy-path/errorStateExcuse.ts |   if (FORM_ONLY.has(screen)) return true;\n |
 // @mutate e2e/happy-path/errorStateExcuse.ts | reads.length > 0 && | true &&
 // @mutate src/pages/info/GiftGuides.tsx | import { usePageMeta } from "@/hooks/usePageMeta"; | import { usePageMeta } from "@/hooks/usePageMeta"; import "@/hooks/useFeature";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, normalize } from "node:path";
 import { describe, expect, it } from "vitest";
+import { blankComments } from "./helpers/blankNonCode";
 import {
+  FORM_ONLY,
   NO_SWITCH_CONTENT,
   SWITCH_READ,
   onlyShellSwitchReadFailed,
@@ -51,6 +55,27 @@ describe("error-state sweep: the switch-read excuse", () => {
 
   it("excuses a named screen when only the switch read failed", () => {
     expect(onlyShellSwitchReadFailed("gift-guides", { [SWITCH_READ]: 3 })).toBe(true);
+  });
+
+  it("excuses the shell reads each screen names, on that screen only (ui-sweep 52498521540)", () => {
+    expect(onlyShellSwitchReadFailed("gift-guides", { "rpc/features_open_to_everyone": 3 })).toBe(true);
+    expect(onlyShellSwitchReadFailed("admin-preview-onboarding", { "rpc/features_open_to_everyone": 3 })).toBe(false);
+    expect(onlyShellSwitchReadFailed("gift-guides", { member_section_prefs: 1 })).toBe(false);
+    for (const [, { page, shellReads = [] }] of Object.entries(NO_SWITCH_CONTENT)) {
+      expect(shellReads.length).toBeGreaterThan(0);
+      const src = blankComments(readFileSync(page, "utf8"));
+      // Read by the page itself, not merely answered by the preview's made-up backend.
+      for (const r of shellReads) expect(src).not.toMatch(new RegExp(`(?:from|rpc)\\("${r.replace("rpc/", "")}"`));
+    }
+  });
+
+  it("the name step shows nothing it fetched: its one read of its own is the notice that is silent on purpose", () => {
+    expect([...FORM_ONLY]).toHaveLength(2);
+    for (const s of FORM_ONLY) expect(onlyShellSwitchReadFailed(s, { applications: 4, notifications: 1 })).toBe(true);
+    const page = readFileSync("src/pages/auth/CompleteProfile.tsx", "utf8");
+    expect(page).not.toMatch(/\buseQuery\(|\.rpc\(/);
+    expect(page).toContain("userFacingError(");
+    expect(readFileSync("src/pages/auth/completeProfile/CompleteProfileIntro.tsx", "utf8")).toContain('Fails CLOSED to "no notice"');
   });
 
   it("still reports any other failed read, any other screen, and a failure with no read named", () => {

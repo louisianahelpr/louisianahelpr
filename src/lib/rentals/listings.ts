@@ -110,7 +110,11 @@ export async function fetchBrowseSaleListings(filters: { city?: string; minBeds?
 
 /** One listing for its page; null when it is not there for this caller (paused, expired, removed, or someone else's draft). */
 export async function fetchListing(id: string): Promise<ListingDetail | null> {
-  const rows = unwrap(await supabase.rpc("rentals_listing", { p_listing_id: id })) as ListingDetail[] | null;
+  const res = await supabase.rpc("rentals_listing", { p_listing_id: id });
+  // Its only PT404 is listing_not_found (20261103061500): an answer, not a failed read, so the page says the home is
+  // gone instead of offering a Try again that can never work. Every other error still throws.
+  if (res.error?.code === "PT404") return null;
+  const rows = unwrap(res) as ListingDetail[] | null;
   return rows?.[0] ?? null;
 }
 

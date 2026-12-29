@@ -7,6 +7,10 @@
  * @mutate src/lib/rentals/listings.ts |   return code === "PGRST205"; |   return false;
  * @mutate src/lib/rentals/listings.ts |   if (res.error && isMissingRpcNamed(res.error, "rentals_browse_listings")) return []; |   if (res.error && res.error.code === "PGRST202") return [];
  * @mutate src/lib/rentals/listings.ts |   if (res.error && isMissingRpcNamed(res.error, "rentals_browse_listings")) return []; |   if (false) return [];
+ *
+ * One listing (a11y-webkit-prod 52529210361): an old link's PT404 listing_not_found is "gone" (null), never a failed read.
+ * @mutate src/lib/rentals/listings.ts |   if (res.error?.code === "PT404") return null; |   if (false) return null;
+ * @mutate src/lib/rentals/listings.ts |   if (res.error?.code === "PT404") return null; |   if (res.error) return null;
  */
 import { describe, expect, it, vi } from "vitest";
 
@@ -28,7 +32,7 @@ vi.mock("@/integrations/supabase/client", () => {
   };
 });
 
-import { fetchBrowseListings, fetchMyListings, listingRefExpired } from "./listings";
+import { fetchBrowseListings, fetchListing, fetchMyListings, listingRefExpired } from "./listings";
 
 describe("listings before deploy", () => {
   it("a missing function or table reads as no listings", async () => {
@@ -50,6 +54,17 @@ describe("listings before deploy", () => {
     await expect(fetchBrowseListings()).rejects.toBeTruthy();
     state.tableError = { code: "XX000", message: "boom" };
     await expect(fetchMyListings("u1")).rejects.toBeTruthy();
+  });
+});
+
+describe("one listing by its link", () => {
+  it("a listing that is not there is null; a failed or refused read still throws", async () => {
+    state.rpcError = { code: "PT404", message: "listing_not_found" };
+    expect(await fetchListing("10000000-0000-4000-8000-00000000dead")).toBeNull();
+    for (const [code, message] of [["42501", "feature_disabled"], ["57014", "canceling statement due to statement timeout"], ["", "TypeError: Failed to fetch"]]) {
+      state.rpcError = { code, message };
+      await expect(fetchListing("10000000-0000-4000-8000-00000000dead"), message).rejects.toBeTruthy();
+    }
   });
 });
 

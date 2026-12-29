@@ -3,12 +3,13 @@
  * poster's release before the Helpr marked the job done, so "Close and release" on a disputed job the Helpr never
  * marked done closes the case and says the Helpr is paid once they mark it done and the poster approves, instead of
  * a release that would come back as "the payment didn't release, contact support".
+ * Since W-NOWITHDRAW (walk 12-29) the button before the Helpr's done says what it does: "Take it back".
  *
  * @mutate src/pages/posts/postedJobCard/PostedJobActions.tsx |       if (!job.helper_completed_at) { |       if (false) {
  * @mutate src/pages/posts/postedJobCard/PostedJobActions.tsx | : t("jp.disputeClosedWaitsForDone")); | : "Dispute closed. Your Helpr is paid once they mark the job done and you approve it.");
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 const { rpcMock, invokeMock, consequential, toastError } = vi.hoisted(() => ({
@@ -71,6 +72,15 @@ async function closeAndRelease() {
   await act(async () => { fireEvent.click(await screen.findByRole("button", { name: /^Release payment$/i })); });
 }
 
+/** Before the Helpr's done there is nothing to release: the card and its confirm say "Take it back", in the reader's language. */
+async function takeItBack(label = "Take it back") {
+  expect(screen.queryByRole("button", { name: /Close and release|Release payment/i })).toBeNull();
+  fireEvent.click(document.querySelector<HTMLElement>("[data-job-step-primary] button")!);
+  const dialog = await screen.findByRole("alertdialog");
+  expect(rpcMock, "it asks first").not.toHaveBeenCalled();
+  await act(async () => { fireEvent.click(within(dialog).getByRole("button", { name: label })); });
+}
+
 describe("Q4-67 JOB-288: closing a dispute before the Helpr marked done", () => {
   beforeEach(() => {
     rpcMock.mockReset().mockResolvedValue({ data: null, error: null });
@@ -81,7 +91,7 @@ describe("Q4-67 JOB-288: closing a dispute before the Helpr marked done", () => 
 
   it("JOB-288: the case closes, no release is sent, and the poster is told when the Helpr gets paid", async () => {
     const { onActionComplete } = renderCard(null);
-    await closeAndRelease();
+    await takeItBack();
     await waitFor(() => expect(rpcMock).toHaveBeenCalledWith("rpc_withdraw_dispute", { _job_id: "job-1" }));
     await waitFor(() => expect(consequential).toHaveBeenCalledWith("Dispute closed. Your Helpr is paid once they mark the job done and you approve it."));
     expect(invokeMock).not.toHaveBeenCalled();
@@ -92,11 +102,12 @@ describe("Q4-67 JOB-288: closing a dispute before the Helpr marked done", () => 
   it("JOB-288 review: a Spanish poster reads the dispute-closed line in Spanish", async () => {
     const { setLang, ensureLangLoaded, __resetLangForTests } = await import("@/lib/i18n/language");
     const { esJobPoster } = await import("@/lib/i18n/esJobPoster");
+    const { esJobWorking } = await import("@/lib/i18n/esJobWorking");
     setLang("es");
     await ensureLangLoaded();
     try {
       renderCard(null);
-      await closeAndRelease();
+      await takeItBack(esJobWorking["jw.crewTakeBack"]);
       await waitFor(() => expect(consequential).toHaveBeenCalledWith(esJobPoster["jp.disputeClosedWaitsForDone"]));
       expect(String(consequential.mock.calls[0][0])).toMatch(/^Disputa cerrada\./);
     } finally {

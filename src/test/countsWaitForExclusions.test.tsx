@@ -18,7 +18,7 @@ const reads = vi.hoisted(() => ({ n: 0 }));
 vi.mock("@/integrations/supabase/client", () => {
   const q: Record<string, unknown> = {};
   for (const m of ["select", "neq", "or", "lte", "gte", "gt", "eq", "in", "not"]) q[m] = () => q;
-  q.then = (ok: (v: unknown) => unknown) => Promise.resolve({ count: 4, error: null, status: 200 }).then(ok);
+  q.then = (ok: (v: unknown) => unknown) => Promise.resolve({ count: 4, error: null }).then(ok);
   return { supabase: { from: () => { reads.n++; return q; } } };
 });
 import { useDashboardJobsCount } from "@/hooks/useDashboardJobsCount";

@@ -101,6 +101,8 @@ interface UseDashboardFiltersOptions {
    * (`savedShownCount`), not how many were ever saved.
    */
   savedJobIds?: ReadonlySet<string>;
+  /** False until the viewer's applied and blocked sets are read (or that read failed): the counts wait for them. */
+  exclusionsRead?: boolean;
   /**
    * FTU-0357: turns "Only saved jobs" off. It lives in the caller's state, so Clear all reaches it through this.
    */
@@ -114,7 +116,7 @@ const NO_DAYS: readonly string[] = [];
 const filterKeyOf = (read: (key: string) => string): string =>
   ["q", "cat", "min", "max", "loc", "exp", "when", "avail", "boost", "urgent"].map((k) => read(k).trim()).join("\u0000");
 
-export function useDashboardFilters({ allJobs, userId, profile, helperAvailability, effectiveFee, appliedJobIds = EMPTY_ID_SET as Set<string>, blockedUserIds = EMPTY_ID_SET as Set<string>, dismissedJobIds = EMPTY_ID_SET, savedOnlyJobIds = null, savedJobIds = EMPTY_ID_SET, onClearSavedOnly }: UseDashboardFiltersOptions) {
+export function useDashboardFilters({ allJobs, userId, profile, helperAvailability, effectiveFee, appliedJobIds = EMPTY_ID_SET as Set<string>, blockedUserIds = EMPTY_ID_SET as Set<string>, dismissedJobIds = EMPTY_ID_SET, savedOnlyJobIds = null, savedJobIds = EMPTY_ID_SET, exclusionsRead = true, onClearSavedOnly }: UseDashboardFiltersOptions) {
   // The live viewer-exclusion object the list filters with — same fields, same
   // values the header count is keyed on and the map is handed.
   const viewerExclusions = useMemo<ViewerFeedExclusions>(
@@ -546,7 +548,7 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
     blockedUserIds: blockedIdsKey,
     dismissedJobIds: dismissedIdsKey,
     savedOnlyJobIds: savedOnlyIdsKey,
-  });
+  }, exclusionsRead);
 
   // The saved count (Q1739): saved jobs STILL SHOWN to this viewer, read from
   // the server with the same culls as the header count and none of the
@@ -572,7 +574,7 @@ export function useDashboardFilters({ allJobs, userId, profile, helperAvailabili
     blockedUserIds: blockedIdsKey,
     dismissedJobIds: dismissedIdsKey,
     savedOnlyJobIds: savedAllIdsKey,
-  });
+  }, exclusionsRead);
 
   const nearbyJobs = useMemo(() => {
     const userLocation = profile?.location?.toLowerCase() || "";

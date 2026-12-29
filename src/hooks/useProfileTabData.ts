@@ -77,13 +77,13 @@ const profileKey = (userId: string, section: string) =>
 
 /**
  * Helper stats (completed jobs, posted jobs, average rating, review count).
- * Always enabled once the user is known — the landing tab needs it on first
- * paint, mirroring the prior `loadStats(cachedUser.id)` call.
+ * Only while a tab that shows them is open (`enabled`): the landing and Reviews. Every other tab opened from a link
+ * sent these four reads for a landing nobody was looking at (loading-states-refresh 52422297028: 62 opened tabs).
  */
-export function useProfileStats(userId: string | undefined) {
+export function useProfileStats(userId: string | undefined, enabled: boolean) {
   return useQuery<ProfileStats>({
     queryKey: profileKey(userId ?? "", "stats"),
-    enabled: !!userId,
+    enabled: !!userId && enabled,
     queryFn: async () => {
       const id = userId!;
       const [helperJobsRes, reviewsRes, postedRes, publicStatsRes] = await Promise.all([

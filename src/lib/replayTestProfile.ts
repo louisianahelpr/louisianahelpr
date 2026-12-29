@@ -9,6 +9,9 @@
  * every test account carries (measured 2026-09-25: all 54 mailinator accounts
  * are is_seed), so the boot path reads it once per sign-in and blocks replay.
  *
+ * `known` hands over the row the page has already read (src/lib/signedInProfileRow.ts), so the flag costs no read of its
+ * own; the read below is for a page that never reads the profile.
+ *
  * A failed read keeps replay as it was: it is the real user's session that a
  * wrong "block" would lose, and replay is diagnostics, not a user-facing path.
  */
@@ -21,7 +24,13 @@ export async function blockReplayIfTestProfile(
   client: ProfileReader,
   userId: string,
   block: () => void,
+  known?: (userId: string) => Promise<{ is_seed?: boolean | null } | null>,
 ): Promise<boolean> {
+  const row = known ? await known(userId) : null;
+  if (row && typeof row.is_seed === "boolean") {
+    if (row.is_seed) block();
+    return row.is_seed;
+  }
   const { data, error } = await client
     .from("profiles")
     .select("is_seed")

@@ -139,7 +139,8 @@ const MobileNav = forwardRef<HTMLElement>((_props, ref) => {
   // The open tabs plus the top row's Messages and You (owner 11-14); a closed section's chunk is never warmed.
   useWarmTabChunks(dockHidden, [...dock.filter((i) => !i.closed).map((i) => i.path), "/messages", "/profile"]);
 
-  useWarmPostedJobs(!dockHidden, user?.id);
+  // Only where Post a job is one tap away: Jobs (its pill), Home, or an open "+ Create" sheet. It ran on every page.
+  useWarmPostedJobs(!dockHidden && (createOpen || location.pathname === "/jobs" || location.pathname === "/home"), user?.id);
 
   useWarmAvatar(profile?.avatar_url); // the top bar's photo, from memory on its first frame
 

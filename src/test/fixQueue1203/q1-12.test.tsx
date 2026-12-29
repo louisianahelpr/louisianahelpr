@@ -264,7 +264,10 @@ describe("Q1-12", () => {
     expect(screen.getByRole("link", { name: "Back to Homes" }).getAttribute("href")).toBe("/rentals?tab=own"); // Homes audit 12-27: straight to their homes
     // Review 12-05: the on-screen button label is quoted, so a reader can tell where it starts, in both languages.
     expect(screen.getByText('Every listing starts from one of your homes. Go to Homes and tap "List this unit for rent".')).toBeTruthy();
-    expect((es as Record<string, string>)["rent.pickHomeBody"]).toBe('Cada anuncio empieza con una de sus casas. Vaya a Casas y toque "List this unit for rent".');
+    // Walk 12-29: the quoted label is the button as each language draws it, so it is read from the button's own key.
+    expect((en as Record<string, string>)["rent.pickHomeBody"]).toContain(`"${(en as Record<string, string>)["hm.unit.list"]}"`);
+    expect((es as Record<string, string>)["rent.pickHomeBody"]).toBe('Cada anuncio empieza con una de sus casas. Vaya a Casas y toque "Anunciar esta unidad en alquiler".');
+    expect((es as Record<string, string>)["hm.unit.list"]).toBe("Anunciar esta unidad en alquiler");
     // Spanish names the area "Casas" everywhere (nav.homes), so the empty state does too.
     expect((es as Record<string, string>)["rent.backToHomes"]).toBe("Volver a Casas");
     expect((es as Record<string, string>)["nav.homes"]).toBe("Casas");

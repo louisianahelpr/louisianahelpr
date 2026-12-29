@@ -335,7 +335,19 @@ export async function reconcileDeclutter(
         table === "declutter_refunds" ? { piId: r.stripe_payment_intent_id } : { own: !!r.settled_by_hand_ref && r.settled_by_hand_ref === r.stripe_refund_ref });
     }
   }
-  for (const r of raises) if (r.status === "refunded") checkRefund("declutter_delivery_raises", r, Number(r.refund_cents ?? 0), r.stripe_refund_ref);
+  // A raise an admin settled by hand has no mark on its own row (admin_payout_settle_by_hand); the settle ledger has it.
+  const raisesBack = raises.filter((r) => r.status === "refunded");
+  const raisesByHand = new Set<string>();
+  if (raisesBack.length) {
+    const settled = await scanAllIn<{ row_id: string; stripe_ref: string | null }>("payout_settlements (raises)", raisesBack.map((r) => r.id), (chunk, countOpt) =>
+      admin.from("payout_settlements").select("id, row_id, stripe_ref", countOpt).eq("row_kind", "raise_refund").order("id", { ascending: true }).in("row_id", chunk));
+    const cap = scanDefect("payout_settlements (raises)", settled);
+    if (cap) out.caps.push(cap);
+    for (const x of settled.rows) raisesByHand.add(`${x.row_id}:${x.stripe_ref}`);
+  }
+  for (const r of raisesBack) {
+    checkRefund("declutter_delivery_raises", r, Number(r.refund_cents ?? 0), r.stripe_refund_ref, { own: raisesByHand.has(`${r.id}:${r.stripe_refund_ref}`) });
+  }
   for (const o of orders) if (o.setup_fee_state === "refunded") checkRefund("declutter_orders", o, Number(o.setup_fee_cents ?? 0), o.setup_fee_refund_id);
 
   const all = refundReads.length + restReads.length;

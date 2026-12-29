@@ -24,6 +24,8 @@
  * @mutate supabase/functions/_shared/declutterReconcile.ts | ["declutter_delivery_refunds", "stripe_refund_ref"], ["declutter_orders", "setup_fee_refund_id"] | ["declutter_delivery_refunds", "stripe_refund_ref"]
  * @mutate supabase/functions/_shared/declutterReconcile.ts | (byHand.own && Number(re?.amount) > onCard) | false
  * @mutate supabase/functions/_shared/declutterReconcile.ts | (byHand.own && Number(re?.amount) > onCard) | Number(re?.amount) > onCard
+ * @mutate supabase/functions/_shared/declutterReconcile.ts | { own: raisesByHand.has(`${r.id}:${r.stripe_refund_ref}`) } | {}
+ * @mutate supabase/functions/_shared/declutterReconcile.ts | { own: raisesByHand.has(`${r.id}:${r.stripe_refund_ref}`) } | { own: true }
  * @mutate supabase/functions/_shared/declutterReconcile.ts | .not("body->scanned->declutter", "is", null) |
  * @mutate supabase/functions/_shared/declutterReconcile.ts |     if (last.refunds \|\| last.rest) out.scanned.resume = last; |
  * @mutate supabase/functions/_shared/declutterReconcile.ts |     if (days > MAX_ROUND_DAYS) { |     if (false) {
@@ -203,6 +205,24 @@ describe("money-reconciliation: Declutter against Stripe (BDQ-07)", () => {
     seed({ deliveryRefunds: [delivery({ settled_by_hand_ref: null })] });
     gave(1000);
     expect(ids((await run()).b)).toEqual(["declutter_refund_disagrees_with_stripe:dref-1"]);
+  });
+
+  // 2026-12-29: a raise carries no settled_by_hand mark of its own, so one refunded by hand for more was reported for 35 days.
+  it("a delivery pay raise settled by hand follows the same rule, read from the settle ledger", async () => {
+    const raise = { id: "raise-1", is_seed: false, order_id: "ord-1", task_id: "task-1", status: "refunded", livemode: true, paid_cents: null, stripe_payment_intent_id: null, payout_transfer_id: null, refund_cents: 500, stripe_refund_ref: "re_r" };
+    const gave = (amount: number) => stripeMock.refunds.retrieve.mockResolvedValue({ id: "re_r", status: "succeeded", amount });
+    const settled = (rows: Record<string, unknown>[]) => { scenario.reads.payout_settlements = { rows: rows as never[] }; };
+    seed({ raises: [raise] });
+    settled([{ id: "s1", row_kind: "raise_refund", row_id: "raise-1", stripe_ref: "re_r" }]);
+    gave(800);
+    expect(ids((await run()).b)).toEqual([]);
+    gave(400);
+    expect(ids((await run()).b)).toEqual(["declutter_refund_disagrees_with_stripe:raise-1"]);
+    gave(800);
+    for (const rows of [[], [{ id: "s1", row_kind: "raise_refund", row_id: "raise-1", stripe_ref: "re_other" }]]) {
+      settled(rows);
+      expect(ids((await run()).b)).toEqual(["declutter_refund_disagrees_with_stripe:raise-1"]);
+    }
   });
 
   describe("more than one run can compare", () => {

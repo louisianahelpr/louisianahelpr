@@ -34,6 +34,7 @@ export const IGNORED_PATHS = [
   /^docs\/OPEN\.md$/, /^docs\/archive\//, /^docs\/SCOREBOARD\.md$/, /^docs\/GUARD-BURNDOWN\.md$/,
   /^docs\/audit\//, /^docs\/reviews\//, /(^|\/)package-lock\.json$/, /^src\/integrations\/supabase\/types\.ts$/,
   /^scripts\/audit\/.*\.json$/, /baseline\.json$/, /findings\.jsonl$/, /^public\/sitemap\.xml$/,
+  /^public\/ota\//, // live-update bundles: built from the source beside them, a new set each release
   /\.(png|jpe?g|webp|gif|ico|pdf|zip|gz|tgz|bundle)$/i,
 ];
 export const isIgnoredPath = (f) => IGNORED_PATHS.some((re) => re.test(f));

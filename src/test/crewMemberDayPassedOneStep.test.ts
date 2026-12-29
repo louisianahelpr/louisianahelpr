@@ -11,7 +11,7 @@
  * @mutate src/lib/crewLifecycle.ts |     crew_member_stamps: true, |
  * @mutate src/components/tracker/crewMemberLine.ts |   if (dayPassed && (step === "set_out" \|\| step === "arrive")) return null; |
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | <JobTracker job={!isPoster && onCrew ? withCrewSlotStamps(dayJob, crewSlot.data) : isPoster ? withCrewProgress(dayJob, posterFlows.crewRoster) : dayJob} side= | <JobTracker job={dayJob} side=
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | crewMemberLine(crewSlot.data, job.status, posterFirst, jobIsOverdue(job)) : null)} /> | crewMemberLine(crewSlot.data, job.status, posterFirst) : null)} />
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | crewMemberLine(crewSlot.data, job.status, posterFirst, jobIsOverdue(job), | crewMemberLine(crewSlot.data, job.status, posterFirst, false,
  */
 import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -79,6 +79,6 @@ describe("a crew member past the day: one step on the card and the page", () => 
   it("the job page's tracker reads the member's stamped job and tells the line the day passed", () => {
     const src = blankComments(readFileSync(resolve(process.cwd(), "src/pages/jobs/jobPage/JobPage.tsx"), "utf8"));
     expect(src).toContain("<JobTracker job={!isPoster && onCrew ? withCrewSlotStamps(dayJob, crewSlot.data) : isPoster ? withCrewProgress(dayJob, posterFlows.crewRoster) : dayJob} side=");
-    expect(src).toContain("crewMemberLine(crewSlot.data, job.status, posterFirst, jobIsOverdue(job))");
+    expect(src).toContain("crewMemberLine(crewSlot.data, job.status, posterFirst, jobIsOverdue(job),");
   });
 });

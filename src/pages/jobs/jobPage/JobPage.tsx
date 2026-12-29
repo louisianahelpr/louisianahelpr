@@ -88,6 +88,7 @@ import { crewPosterStep } from "@/components/tracker/crewPosterStep";
 import { crewMemberLine, withCrewSlotStamps } from "@/components/tracker/crewMemberLine";
 import { withCrewProgress } from "@/lib/crewProgress";
 import { useCrewSlot } from "@/hooks/useCrewSlot";
+import { useCrewSides } from "@/components/job-card/crewSidesData";
 import { offerIsOut } from "./useWithdrawOffer";
 import { RefundsSwitchProvider } from "@/components/refund/RefundsSwitch";
 import { RefundRequestPanel } from "@/components/refund/RefundRequestPanel";
@@ -112,6 +113,9 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const offeredToMe = useOfferedToMe(id, !isPoster && q.data?.job.direct_offer_status === "pending");
   // A3-33 (audit 11-01): a crew member's own roster row (the Working card's read, shared by its query key).
   const crewSlot = useCrewSlot(id, userId, !isPoster && onCrew);
+  // W-CREWDISP: an open report on a crew job: is it about this member, and have they answered? (their own row, RLS)
+  const crewReport = useCrewSides(id, !isPoster && onCrew && q.data?.job.status === "disputed").data?.[0] ?? null;
+  const reportAboutMe = !!crewReport?.report_words && !crewReport.answer;
   const cardReconfirm = useCardReconfirm(q.data?.job, isPoster); // JOB-110: a hold only the poster can place again
   // CMP-4: the booked Helpr's instant booking (Confirm / Decline, the 2-hour countdown), the Working offer card's own.
   // Instant book is off for everyone (owner 11-01, switch 'instant_book'): no Book now list, no booking card.
@@ -279,7 +283,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   // in working, it leads and the other sits beside it. JA-30: while a dispute is open "See the case" opens the case itself
   // (DisputeTimelineDialog); owner pick 11-08 (JP2): it is the primary while no step of the page's own is due, Message beside it.
   const seeCase: RowAction | null = party && (isPoster || isHired) && (job.status === "disputed" || !!job.has_active_dispute)
-    ? { key: "see-case", label: t(isHired && job.has_active_dispute ? "jobPage.addYourSide" : "jobPage.seeCase"), go: () => setCaseOpen(true) } : null;
+    ? { key: "see-case", label: reportAboutMe ? t("jobPage.answerReport") : t(isHired && job.has_active_dispute ? "jobPage.addYourSide" : "jobPage.seeCase"), go: () => setCaseOpen(true) } : null;
   const { row: hiredRow, leaveInMenu } = (() => {
     if (!hiredFace) return { row: null, leaveInMenu: false };
     const msg: RowAction | null = job.customer_id && !job.is_group_job ? { key: "message", label: threadClosed ? t("jp.seeChat") : `Message ${posterFirst ?? "them"}`, go: messagePoster, inMenu: threadClosed } : null;
@@ -447,7 +451,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             crewMember={!isPoster && onCrew ? { confirmed: crewConfirmed } : undefined}
             continueStep={continueDay.step ?? dateChange.step ?? (isPoster && noShowLead ? noArrivalStep(job as unknown as Job, pending, helperFirst)
               : isPoster && job.is_group_job ? crewPosterStep(posterFlows.crewRoster, posterFlows.crewNames ?? {}, job)
-              : !isPoster && onCrew ? crewMemberLine(crewSlot.data, job.status, posterFirst, jobIsOverdue(job)) : null)} />
+              : !isPoster && onCrew ? crewMemberLine(crewSlot.data, job.status, posterFirst, jobIsOverdue(job), crewReport && { aboutMe: !!crewReport.report_words, answered: !!crewReport.answer }) : null)} />
           {/* JA-34 (audit 11-01): the card's own clock ("28m until the job starts"), so the page knows what its card knows. */}
           {(isPoster || isHired) && job.status === "accepted" && <CountdownRows variant="bare" clocks={collapsedClocks({ ...job, status: job.status }, isPoster)} />}
           {repost.inline}{isHired && <HelprIdNeededLine job={job} />}{/* FTU-0322 */}{isHired && <HelprPayoutHeldNotice job={job} hired />}{/* FTU-1738 */}

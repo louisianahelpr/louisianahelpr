@@ -586,7 +586,7 @@ export const enJobWorking = {
   "jw.crewTakeBackBody": "Your crew carries on as if you never reported it. Each part that's done is approved and paid on its own day, the same as before.",
   "jw.crewKeepReport": "Keep it open",
   "jw.crewTakenBack": "Report taken back. Your crew carries on.",
-  "jw.crewHeldFinish": "A problem was reported on this job, and our team is deciding. You can still finish your part. Pay is on hold until then.",
+  "jw.crewHeldFinish": "A problem was reported on this job. You can still finish your part. Pay is on hold until it's settled.",
   "jw.crewDoneBy": "Your part is done. The person who posted this job confirms your work next. If they don't by {when}, it's approved on its own.",
   "jw.crewDoneWait": "Your part is done. The person who posted this job confirms your work next.",
   "jw.crewHow4": "If someone doesn't come, tap No-show 30 minutes after the start. They aren't paid.",

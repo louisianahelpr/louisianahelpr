@@ -113,6 +113,8 @@ vi.mock("@/lib/cardHoldRead", async (orig) => ({ ...(await orig<typeof import("@
 // JWO-18 / JWO-21: when the chat closes, and the paid tips (src/test/jobPageTipAndClosedChat.test.tsx covers both).
 vi.mock("@/lib/messagingLockout", async (orig) => ({ ...(await orig<typeof import("@/lib/messagingLockout")>()), fetchMessagingClosesAt: async () => new Map<string, string>() }));
 vi.mock("@/pages/messages/messagesData/threadMoneyReads", () => ({ readJobTips: async () => ({ data: [], error: null }), readJobGiftCards: async () => ({ data: [], error: null }) }));
+const crewSides = vi.hoisted(() => ({ rows: [] as Array<Record<string, unknown>> }));
+vi.mock("@/components/job-card/crewSidesData", async (orig) => ({ ...(await orig<typeof import("@/components/job-card/crewSidesData")>()), useCrewSides: () => ({ data: crewSides.rows }) }));
 vi.mock("@/hooks/useCrewSlot", () => ({ useCrewSlot: () => ({ data: state.crewSlot }) }));
 vi.mock("./useJobPage", () => ({
   useOfferedToMe: () => state.offeredToMe,
@@ -2754,7 +2756,7 @@ describe("Q2599: the Helpr's Posted page is one column", () => {
  * W-RESCHED (walk 12-29): the poster asked to move Thu to Sat; the Helpr opened the job from the notice and the page said
  * only "Confirm on Wed", nothing to answer. The poster's own page said nothing of the request they had made.
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | {dateChange.open && <PageScheduleChange | {false && <PageScheduleChange
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | continueStep={continueDay.step ?? dateChange.step ?? ( | continueStep={continueDay.step ?? (
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | continueDay.step ?? dateChange.step ?? ( | continueDay.step ?? (
  * @mutate src/pages/jobs/jobPage/PageScheduleChange.tsx | step: open && data?.responder_id === userId ? | step: open ?
  */
 describe("job page, a new date asked for", () => {
@@ -2794,5 +2796,27 @@ describe("job page, a new date asked for", () => {
     renderPage(ME);
     await act(async () => {});
     expect(document.querySelector("[data-job-schedule-change]")).toBeNull();
+  });
+});
+
+/**
+ * W-CREWDISP (walk 12-29): a report about one crew member. Her page said "Waiting on E2E to confirm your work" and its
+ * button "Add photos"; nothing said there was a report to answer.
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | label: reportAboutMe ? t("jobPage.answerReport") : | label:
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | crewReport && { aboutMe: !!crewReport.report_words, answered: !!crewReport.answer } | null
+ */
+describe("job page, a crew member's part was reported", () => {
+  it("the member it is about is told to answer, and the button opens the case", async () => {
+    crewSides.rows = [{ helper_id: ME, report_words: "A new scratch", answer: null, report_photos: [], name: "Hallie H." }];
+    onTestFinished(() => { crewSides.rows = []; });
+    state.job = row({ customer_id: POSTER, helper_id: null, is_group_job: true, helpers_needed: 2, status: "disputed", has_active_dispute: true });
+    state.party = true;
+    state.onCrew = true;
+    state.crewConfirmed = true;
+    state.crewSlot = { id: "s", job_id: "j", helper_id: ME, status: "accepted", helper_confirmed_at: "t", helper_on_the_way_at: "t", helper_arrived_at: "t", poster_confirmed_arrival_at: "t", helper_completed_at: "t" };
+    renderPage(ME);
+    expect(document.querySelector('[data-job-steps] [data-next-step="you"]')?.textContent).toMatch(/answer the report about your part.*Pay is on hold/is);
+    await pressWhenOffered("Answer the report");
+    expect(await screen.findByTestId("dispute-case")).toBeTruthy();
   });
 });

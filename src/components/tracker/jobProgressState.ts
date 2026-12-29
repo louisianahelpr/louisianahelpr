@@ -59,6 +59,8 @@ export type ProgressJob = {
   has_active_dispute?: boolean | null;
   /** When the parties' own window to settle a dispute ends and Louisiana Helpr support decides (JA-30). */
   dispute_deadline?: string | null;
+  /** 'escalated' once our team has it. */
+  dispute_status?: string | null;
   /** isExpiredListing reads these: an auto-expired listing is never shown as cancelled (JA-23). */
   cancellation_reason?: string | null;
   cancelled_by?: string | null;
@@ -488,7 +490,11 @@ function lineRules(job: ProgressJob, o: ProgressOpts): JobProgressState {
     const by = !Number.isNaN(decideMs) && decideMs > now ? whenDated(decideMs) : null;
     // Q2600 (Jobs audit 1102b row 14): a short title, with the explanation as body text under it (a full sentence).
     // Guard: src/test/disputeLineTitleAndBody.test.tsx.
-    return { ...at(null, false, "Under review", t("jl.disputeNext"), held), body: by ? t("jl.disputeBodyBy", { when: by }) : t("jl.disputeBody") };
+    // W-NOWITHDRAW (walk 12-29): that time is the two people's own to settle it; our team decides after it (or once one of
+    // them asks). The page promised "an answer by Thu" while the dispute sheet said our team only starts then.
+    const settling = !!by && job.dispute_status !== "escalated";
+    if (settling) return { ...at(null, false, "Under review", t("jl.disputeOpen"), held), body: t("jl.disputeBodyBy", { when: by }) };
+    return { ...at(null, false, "Under review", t("jl.disputeNext"), held), body: t("jl.disputeBody") };
   }
 
   if (status === "open" && !job.helper_id) {

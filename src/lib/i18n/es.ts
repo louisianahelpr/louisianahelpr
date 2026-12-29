@@ -868,6 +868,7 @@ export const es: Record<MsgKey, string> = {
   "jobPage.showLess": "Ver menos",
   "jobPage.where": "Dónde va el trabajo",
   "jobPage.seeCase": "Ver la disputa",
+  "jobPage.answerReport": "Responder al reporte",
   "jobPage.addYourSide": "Agregar fotos",
   "jobPage.photos": "Fotos del trabajo",
   "jobPage.crew": "Su equipo",

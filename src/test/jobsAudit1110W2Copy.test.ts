@@ -131,7 +131,7 @@ describe("audit 11-10 W2: Jobs in-app copy", () => {
     const p = jobProgress({ ...DONE_BASE, status: "disputed", helper_id: "h", helper_confirmed_at: "t", payment_status: "held",
       helper_completed_at: "2037-10-21T14:30:00Z", dispute_deadline: "2037-10-24T15:00:00Z" } as never,
       { viewer: "helpr", otherFirst: "Dana", threadHelprId: "h", now: new Date("2037-10-22T15:00:00Z") });
-    expect(p.body).toContain("with an answer by Sat, Oct 24 at 10:00 AM.");
+    expect(p.body).toContain("until Sat, Oct 24 at 10:00 AM to settle it");
   });
 
   it("F283: the on-the-way stamp is a bare time today and carries its day otherwise", () => {

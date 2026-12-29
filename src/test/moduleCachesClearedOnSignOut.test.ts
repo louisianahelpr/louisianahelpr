@@ -26,6 +26,7 @@ type Kind =
   | { kind: "not-user-data"; why: string };
 
 const CLASSIFIED: Record<string, Kind> = {
+  "src/lib/firstRowsHandoff.ts:held": { kind: "cleared-on-sign-out", reset: "forgetFirstRows" },
   "src/lib/linkSecrets.ts:memory": { kind: "cleared-on-sign-out", reset: "forgetHeldLinks" },
   "src/lib/declutter/browseKept.ts:keptByEntry": { kind: "not-user-data", why: "which row Declutter Browse drew above its grid, by history entry (DBR-01, 12-27), so Back finds the same page; device-kept category looks, read only by that entry's own random key" },
   "src/lib/offerDaySaid.ts:said": { kind: "cleared-on-sign-out", reset: "forgetOfferDays" },

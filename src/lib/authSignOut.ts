@@ -1,3 +1,4 @@
+import { forgetFirstRows } from "@/lib/firstRowsHandoff";
 import { supabase } from "@/integrations/supabase/client";
 import { clearRememberedRoute } from "@/lib/lastRoute";
 import { clearGreetingName } from "@/lib/homeGreetingShell.mjs";
@@ -180,6 +181,8 @@ export async function signOutWithPushCleanup(requested?: SignOutOptions) {
   clearRememberedRoute();
   // Q1158: the first name the desktop Home greeting reads is this account's; the next one never sees it.
   clearGreetingName();
+  // The chat rows one screen hands to the next (firstRowsHandoff.ts).
+  forgetFirstRows();
   // Q1942: an Add a Helpr order link left for PaymentSuccess to retry (ids only) is this account's, never the next.
   clearPendingSetupLink();
   // F259c: a sign-up draft (names, email) left in this tab is never the next person's.

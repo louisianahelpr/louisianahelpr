@@ -39,6 +39,8 @@ export interface ImageTransformOptions {
   resize?: ImageResizeMode;
   /** JPEG/WebP quality, 20-100. Defaults to 75 — visually fine for thumbnails. */
   quality?: number;
+  /** The most the screen's pixel ratio may multiply the size by. Defaults to MAX_DPR. */
+  maxDpr?: number;
 }
 
 // Supabase clamps width/height to 1-2500 and quality to 20-100. We mirror
@@ -52,22 +54,28 @@ const MAX_QUALITY = 100;
 // box would otherwise request a 3000px image, defeating the optimization.
 const MAX_DPR = 2;
 
+/**
+ * A profile photo is a small box, so on a 3x iPhone it can have every pixel the screen draws: 72 px asks for 216, not 144.
+ * UserAvatar and the top bar's warm-up pass it (the same address, or the warm-up warms nothing).
+ */
+export const AVATAR_MAX_DPR = 3;
+
 const PUBLIC_OBJECT_SEGMENT = "/storage/v1/object/public/";
 const RENDER_IMAGE_SEGMENT = "/storage/v1/render/image/public/";
 
-function dpr(): number {
+function dpr(max = MAX_DPR): number {
   const ratio =
     typeof globalThis !== "undefined" &&
     typeof globalThis.devicePixelRatio === "number" &&
     globalThis.devicePixelRatio > 0
       ? globalThis.devicePixelRatio
       : 1;
-  return Math.min(ratio, MAX_DPR);
+  return Math.min(ratio, max);
 }
 
-function clampDimension(value: number): number {
+function clampDimension(value: number, maxDpr?: number): number {
   // Scale by DPR so the image stays crisp on retina screens, then clamp.
-  const scaled = Math.round(value * dpr());
+  const scaled = Math.round(value * dpr(maxDpr));
   return Math.max(1, Math.min(scaled, MAX_DIMENSION));
 }
 
@@ -120,12 +128,12 @@ function renderCopyUrl(publicUrl: string, options: ImageTransformOptions): strin
 
   url.pathname = url.pathname.replace(PUBLIC_OBJECT_SEGMENT, RENDER_IMAGE_SEGMENT);
 
-  const { width, height, resize = "cover", quality = 75 } = options;
+  const { width, height, resize = "cover", quality = 75, maxDpr } = options;
   if (typeof width === "number") {
-    url.searchParams.set("width", String(clampDimension(width)));
+    url.searchParams.set("width", String(clampDimension(width, maxDpr)));
   }
   if (typeof height === "number") {
-    url.searchParams.set("height", String(clampDimension(height)));
+    url.searchParams.set("height", String(clampDimension(height, maxDpr)));
   }
   url.searchParams.set("resize", resize);
   url.searchParams.set(
@@ -243,6 +251,8 @@ export interface BuildImageUrlOptions {
   resize?: ImageResizeMode;
   /** Encode quality 20-100. Defaults to 75. */
   quality?: number;
+  /** The most the screen's pixel ratio may multiply the size by. Defaults to MAX_DPR. */
+  maxDpr?: number;
 }
 
 /**
@@ -290,6 +300,7 @@ export function buildImageUrl(
     height: options.height,
     resize: options.resize,
     quality: options.quality,
+    maxDpr: options.maxDpr,
   });
 
   // Final defence: if the Supabase-side transform somehow produced something
@@ -298,7 +309,7 @@ export function buildImageUrl(
   if (isAlreadyVercelTransformed(sourceUrl)) return sourceUrl;
 
   const width = options.width
-    ? snapToAllowedWidth(Math.max(1, Math.round(options.width * dpr())))
+    ? snapToAllowedWidth(Math.max(1, Math.round(options.width * dpr(options.maxDpr))))
     : VERCEL_ALLOWED_WIDTHS[VERCEL_ALLOWED_WIDTHS.length - 1];
   const quality = Math.max(
     MIN_QUALITY,

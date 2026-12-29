@@ -25,6 +25,7 @@
  * @mutate scripts/audit/press-every-control.mjs |             (after.prints ?? 0) > (before.prints ?? 0) ? "opened the print dialog" :\n |
  * @mutate scripts/audit/press-every-control.mjs |     prints: window.__lhPrints \|\| 0, |     prints: 0,
  * @mutate scripts/audit/press-every-control.mjs |             await target.first().waitFor({ state: "attached", timeout: SETTLED_MOUNT_MS }).catch(() => {}); |             void SETTLED_MOUNT_MS;
+ * @mutate scripts/audit/press-every-control.mjs |             const settledAt = (await target.count()) ? null : reAddress(await enumerate(item.step.scope), meta); |             const settledAt = null;
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
@@ -91,6 +92,10 @@ describe("press-every-control run 43584967592's reds (each class)", () => {
     expect(cap).toBeGreaterThan(0);
     expect(SETTLED_MOUNT_MS).toBeGreaterThan(cap);
     const wait = press.indexOf('await target.first().waitFor({ state: "attached", timeout: SETTLED_MOUNT_MS })');
+    // 52287263142 (Home): what settled in another place is looked for again by identity, after the wait and before failing.
+    const again = press.indexOf("const settledAt = (await target.count()) ? null : reAddress(await enumerate(item.step.scope), meta);");
+    expect(again).toBeGreaterThan(wait);
+    expect(again).toBeLessThan(press.indexOf('entry.why = "control not found on a freshly loaded page'));
     const fail = press.indexOf('entry.why = "control not found on a freshly loaded page');
     expect(wait).toBeGreaterThan(-1);
     expect(fail).toBeGreaterThan(wait);

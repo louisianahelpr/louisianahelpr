@@ -55,6 +55,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { parseRewriteTuples, pgRegexpReplace } from "../lib/functionRewrites.mjs";
+import { blankSqlComments } from "../lib/blankSqlComments.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const MIG_DIR = path.join(ROOT, "supabase/migrations");
@@ -149,7 +150,7 @@ function parenList(text, open) {
  * A rewrite tuple is a `rewrite` event on every overload of its function.
  * @returns {{kind: "create"|"drop"|"rewrite", name: string, sig: string|null, body?: string, at: number, ord?: number, pattern?: string, replacement?: string, flags?: string}[]}
  */
-export function extractFunctionEvents(text) {
+export function extractFunctionEvents(text, file = "") {
   const events = [];
   const createRe = /CREATE\s+(?:OR\s+REPLACE\s+)?(?:FUNCTION|PROCEDURE)\s+(?:"?public"?\.)?"?([a-z_][a-z0-9_]*)"?\s*\(/gi;
   for (let m; (m = createRe.exec(text)); ) {
@@ -179,7 +180,9 @@ export function extractFunctionEvents(text) {
     events.push({ kind: "drop", name: m[1].toLowerCase(), sig: args ? normalizeSignature(args.list) : null, at: m.index });
   }
   // In-place rewrites run when their DO block runs: all at once, in `ord` order.
-  const tuples = parseRewriteTuples(text).filter((t) => !inLineComment(text, t.index));
+  // Read off the comment-blanked text, as the repo's guards do: a commented-out row changes nothing, and a row with a comment
+  // inside it, which the row pattern does not match, stops the check instead of being left out of what prod should run.
+  const tuples = parseRewriteTuples(text, blankSqlComments(text), file);
   const rewriteAt = tuples.length ? Math.min(...tuples.map((t) => t.index)) : 0;
   for (const t of tuples) {
     events.push({ kind: "rewrite", name: t.fn, sig: null, ord: t.ord, pattern: t.pattern, replacement: t.replacement, flags: t.flags, at: rewriteAt });
@@ -199,7 +202,7 @@ export function expectedFunctions(migDir = MIG_DIR) {
   for (const f of files) {
     const version = f.slice(0, 14);
     const text = fs.readFileSync(path.join(migDir, f), "utf8");
-    for (const e of extractFunctionEvents(text)) {
+    for (const e of extractFunctionEvents(text, f)) {
       if (e.kind === "rewrite") {
         for (const [key, v] of expected) {
           if (v.name !== e.name || v.state !== "defined") continue;

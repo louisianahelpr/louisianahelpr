@@ -7,8 +7,8 @@
 // @mutate src/lib/activityCoresTake.ts |   w[KEY] = undefined; |
 // @mutate src/lib/activityCoresTake.ts | if (!s \|\| s.userId !== userId \|\| now - s.at > ACTIVITY_CORES_PREFETCH_MAX_AGE_MS) return null;\n  w[KEY] = undefined; | if (!s \|\| now - s.at > ACTIVITY_CORES_PREFETCH_MAX_AGE_MS) return null;\n  w[KEY] = undefined;
 // @mutate src/lib/activityCores.ts |   const boot = takeActivityCoresPrefetch(userId); |   const boot = null as ReturnType<typeof takeActivityCoresPrefetch>;
-// @mutate src/lib/activityCores.ts |     return hasKeys(early, PART_KEYS[which]) ? early : readWhole(); |     return early ? (early as ActivityCoresPayload) : readWhole();
-// @mutate src/lib/activityCores.ts |     return hasKeys(early, PART_KEYS[which]) ? early : readWhole(); |     return isPayload(early) ? early : readWhole();
+// @mutate src/lib/activityCores.ts |       if (!hasKeys(early, PART_KEYS[which])) return readAgain(which); |       if (!early) return readAgain(which);
+// @mutate src/lib/activityCores.ts |       if (!hasKeys(early, PART_KEYS[which])) return readAgain(which); |       if (!hasKeys(early, KEYS)) return readAgain(which);
 // @mutate src/lib/activityCores.ts |  const merged = { ...applied, ...posted, ...(days ? { open_continue_days: days } : {}) } as ActivityCoresPayload; |  const merged = { ...applied, ...posted } as ActivityCoresPayload;
 // @mutate src/lib/activityCores.ts |       return part ? inFlight.parts[part] : inFlight.whole; |       return inFlight.whole;
 // @mutate src/boot/activityCoresPrefetch.ts |     answers = { posted: onFirstUse(() => read(["posted"])), applied: read(["applied"]) }; |     answers = { posted: read(["posted"]), applied: read(["applied"]) };

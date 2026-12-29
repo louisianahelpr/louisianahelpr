@@ -42,7 +42,7 @@ vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: 
 vi.mock("@/hooks/useProfileTabData", () => ({ useProfileEarnings: () => ({ data: { jobs: [] }, isError: false }) }));
 vi.mock("@/hooks/useFirstPayoutFee", () => ({ useFirstPayoutFeeDollars: () => 0, useFirstPayoutFeeKnown: () => true }));
 vi.mock("@/components/profile/earningsTab/usePosterSpendData", () => ({ usePosterSpendData: () => ({ data: st.spend, isError: false }) }));
-vi.mock("@/lib/declutter/salePayouts", () => ({ fetchMySalePayouts: async () => {
+vi.mock("@/lib/declutter/salePayouts", () => ({ fetchMyEarnedSalePayouts: async () => {
   if (st.salesHang) return new Promise(() => {});
   if (st.salesFail) throw new Error("read failed");
   return st.payouts;
@@ -134,7 +134,7 @@ describe("fix queue 12-03 Q4-31 (Home)", () => {
     }
   });
 
-  it("Q4-31 review (DEC-293): Home counts sales, not items: two unsent payouts read '2 Declutter sales'", async () => {
+  it("Q4-31 review (DEC-293): Home counts sales, not items: two unsent payouts read '2 sales'", async () => {
     const before = st.payouts;
     st.payouts = [
       { order_id: "o1", amount_cents: 4000, status: "pending", attempts: 0, executed_at: null, title: "Desk and 1 more", items: ["Desk", "Lamp"] },
@@ -145,7 +145,7 @@ describe("fix queue 12-03 Q4-31 (Home)", () => {
       await waitFor(() => expect(result.current.coming?.cents).toBe(5000));
       expect(result.current.coming?.sales).toMatchObject({ count: 2, titles: ["Desk", "Lamp", "Rug"] });
       render(<HomeMoneyTiles money={result.current} placement="main" />, { wrapper });
-      expect(screen.getByText("From 2 Declutter sales. Kept for you until you add your bank.")).toBeTruthy();
+      expect(screen.getByText("From 2 sales. Kept for you until you add your bank.")).toBeTruthy();
     } finally {
       st.payouts = before;
     }
@@ -208,7 +208,7 @@ describe("fix queue 12-03 Q4-31 (Home)", () => {
       "@/components/money/payoutProblems": sales,
       "@/lib/declutter/managerMode": sales,
     };
-    expect((`${money}\n${sales}`.match(/\bimport\("/g) ?? []).length).toBeGreaterThan(6);
+    expect((`${money}\n${sales}`.match(/\bimport\("/g) ?? []).length).toBeGreaterThan(5);
     for (const [m, code] of Object.entries(where)) {
       expect(code).toContain(`import("${m}")`);
       for (const file of [money, sales]) expect(file).not.toMatch(new RegExp(`^import (?!type )[^\\n]*from "${m.replace(/[\\^$.*+?()[\]{}|/]/g, "\\$&")}"`, "m"));

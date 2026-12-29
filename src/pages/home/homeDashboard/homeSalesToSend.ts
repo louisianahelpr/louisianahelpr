@@ -15,25 +15,17 @@ type HomeSales = { cents: number; count: number; titles: string[]; afterHandover
 // `sellerPaid` is homeMoney.ts's hasPaidSale(cart), passed in: an import of homeMoney here would make this chunk's
 // preload list name Home's money chunk and everything it imports.
 export async function fetchSalesToSend(uid: string, managerOn: boolean, cart: CartLine[] | null, sellerPaid: boolean): Promise<HomeSales> {
-  const [{ fetchMySalePayouts }, { saleStillToSend }, { salesBeforeHandoverNet }, { fetchFeesOwed }] = await Promise.all([
+  const [{ fetchMyEarnedSalePayouts }, { salesBeforeHandoverNet, salesComingOf }, { fetchFeesOwed }] = await Promise.all([
     import("@/lib/declutter/salePayouts"),
-    import("@/lib/declutter/payoutWords"),
     import("@/components/profile/earningsTab/salesComing"),
     import("@/components/money/payoutProblems"),
   ]);
   const shareRead: Promise<OrderManagerShare[]> = managerOn && sellerPaid ? managerModeApi().then((m) => (m ? m.fetchOrderManagerShares() : untilReload())) : Promise.resolve([]);
   const [all, shares, owed] = await Promise.all([
-    fetchMySalePayouts(uid),
+    fetchMyEarnedSalePayouts(uid),
     shareRead.catch((): OrderManagerShare[] => []),
     sellerPaid ? fetchFeesOwed(uid).catch((): FeeOwed[] => []) : Promise.resolve([] as FeeOwed[]),
   ]);
-  const rows = all.filter(saleStillToSend);
-  const before = cart ? salesBeforeHandoverNet(cart, all, shares, owed) : null;
-  const laterCents = before && before.cents > 0 ? before.cents : 0;
-  return {
-    cents: rows.reduce((n, r) => n + r.amount_cents, 0) + laterCents,
-    count: rows.length + (before && laterCents > 0 ? before.count : 0),
-    titles: [...rows.flatMap((r) => r.items ?? []), ...(before && laterCents > 0 ? before.titles : [])],
-    ...(laterCents > 0 ? { afterHandoverCents: laterCents } : {}),
-  };
+  // W-MONEY3: the same rows and the same sum You › Money shows (salesComingOf).
+  return salesComingOf(all, cart ? salesBeforeHandoverNet(cart, all, shares, owed) : null);
 }

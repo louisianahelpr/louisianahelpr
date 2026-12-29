@@ -195,10 +195,10 @@ describe("the tiles (boards 7, 11)", () => {
       render(<MemoryRouter><HomeMoneyTiles money={{ coming: coming({ cents, at: null, hasPayoutAccount: false, sales, ...over }), held: null }} placement="money" /></MemoryRouter>);
       return screen.getAllByRole("button")[0].textContent ?? "";
     };
-    expect(at(23028, 19000)).toMatch(/^Coming to you.*From 14 Declutter sales\. Add your bank now\. \$190\.00 of it goes out after the handover\.$/);
-    expect(at(23028, 23028)).toContain("From 14 Declutter sales. Add your bank now. Each one goes out after its handover.");
+    expect(at(23028, 19000)).toMatch(/^Coming to you.*From 14 sales\. Add your bank now\. \$190\.00 of it goes out after the handover\.$/);
+    expect(at(23028, 23028)).toContain("From 14 sales. Add your bank now. Each one goes out after its handover.");
     expect(at(30000, 19000)).toContain("Add your bank now. $190.00 of it goes out after the handover.");
-    expect(at(23028, 0)).toMatch(/^Heading to your bank.*From 14 Declutter sales\. Kept for you until you add your bank\.$/);
+    expect(at(23028, 0)).toMatch(/^Heading to your bank.*From 14 sales\. Kept for you until you add your bank\.$/);
     expect(at(23028, 23028, { hasPayoutAccount: true })).toMatch(/^Coming to you.*Each one goes out after its handover\.$/);
   });
 

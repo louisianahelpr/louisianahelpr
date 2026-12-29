@@ -2,7 +2,7 @@
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
     "calls": 1477,
-    "files": 460,
+    "files": 461,
     "rendering": 1418,
     "suppressedByPolicy": 59,
     "byKind": {
@@ -18,8 +18,8 @@
     },
     "copyPiecesByForm": {
       "literal": 242,
-      "template": 64,
-      "dynamic": 1233,
+      "template": 62,
+      "dynamic": 1235,
       "jsx": 1
     }
   },
@@ -15572,7 +15572,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 158,
+      "line": 161,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -15582,7 +15582,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 163,
+      "line": 166,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -15592,7 +15592,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 168,
+      "line": 171,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -15602,7 +15602,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 428,
+      "line": 441,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15612,7 +15612,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 435,
+      "line": 448,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -15622,7 +15622,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 442,
+      "line": 455,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15675,7 +15675,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 449,
+      "line": 462,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15685,7 +15685,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 460,
+      "line": 473,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15695,7 +15695,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 466,
+      "line": 479,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15705,7 +15705,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 470,
+      "line": 483,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -15715,7 +15715,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 501,
+      "line": 514,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -15725,7 +15725,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 590,
+      "line": 603,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15735,7 +15735,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 601,
+      "line": 614,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15745,7 +15745,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 607,
+      "line": 620,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15755,7 +15755,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 616,
+      "line": 629,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -15765,7 +15765,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 620,
+      "line": 633,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -15775,7 +15775,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 653,
+      "line": 666,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -15785,7 +15785,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 660,
+      "line": 673,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -15795,7 +15795,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 673,
+      "line": 686,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -15805,7 +15805,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 688,
+      "line": 701,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -15815,7 +15815,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 696,
+      "line": 709,
       "kind": "toast.warning",
       "title": {
         "form": "literal",
@@ -15825,7 +15825,7 @@
     },
     {
       "file": "src/components/job-card/activityActions/useOfferHandlers.ts",
-      "line": 720,
+      "line": 733,
       "kind": "toast",
       "title": {
         "form": "literal",
@@ -16119,7 +16119,7 @@
     },
     {
       "file": "src/components/jobs/jobVisits/JobVisitPanel.tsx",
-      "line": 71,
+      "line": 75,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -16129,7 +16129,7 @@
     },
     {
       "file": "src/components/jobs/jobVisits/JobVisitPanel.tsx",
-      "line": 75,
+      "line": 79,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -16139,21 +16139,107 @@
     },
     {
       "file": "src/components/jobs/jobVisits/JobVisitPanel.tsx",
-      "line": 127,
+      "line": 132,
       "kind": "toast",
       "title": {
-        "form": "template",
-        "text": "Sent. ${posterFirst || \"They\"}'ll pick a time."
+        "form": "dynamic",
+        "text": "wordInLang(\"jw.visit.asked\", `Sent. ${posterFirst || they} will pick a time.`, { name: posterFirst || they })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(english, vars)",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? fill(english, vars) : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(english, vars)",
+                "from": "src/lib/i18n/language.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/jobs/jobVisits/JobVisitPanel.tsx",
-      "line": 244,
+      "line": 249,
       "kind": "toast",
       "title": {
-        "form": "template",
-        "text": "Sent. ${name} will answer."
+        "form": "dynamic",
+        "text": "wordInLang(\"jw.visit.suggestSent\", `Sent. ${name} will answer.`, { name })",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(english, vars)",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? fill(english, vars) : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(english, vars)",
+                "from": "src/lib/i18n/language.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
@@ -19732,7 +19818,7 @@
     },
     {
       "file": "src/components/rentals/EmergencyReport.tsx",
-      "line": 62,
+      "line": 67,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19759,7 +19845,7 @@
     },
     {
       "file": "src/components/rentals/EmergencyReport.tsx",
-      "line": 133,
+      "line": 139,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -19786,7 +19872,7 @@
     },
     {
       "file": "src/components/rentals/EmergencyReport.tsx",
-      "line": 136,
+      "line": 142,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24285,7 +24371,7 @@
     },
     {
       "file": "src/components/schedule/ScheduleChangeControl.tsx",
-      "line": 71,
+      "line": 73,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -24295,7 +24381,7 @@
     },
     {
       "file": "src/components/schedule/ScheduleChangeControl.tsx",
-      "line": 72,
+      "line": 74,
       "kind": "toast.warning",
       "title": {
         "form": "dynamic",
@@ -24305,7 +24391,7 @@
     },
     {
       "file": "src/components/schedule/ScheduleChangeControl.tsx",
-      "line": 76,
+      "line": 78,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -27805,7 +27891,7 @@
     },
     {
       "file": "src/hooks/useActivityData.ts",
-      "line": 1225,
+      "line": 1241,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -30966,38 +31052,8 @@
       "renders": true
     },
     {
-      "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
-      "line": 183,
-      "kind": "confirmConsequential",
-      "title": {
-        "form": "dynamic",
-        "text": "message"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
-      "line": 184,
-      "kind": "toast.success",
-      "title": {
-        "form": "dynamic",
-        "text": "message"
-      },
-      "renders": false
-    },
-    {
-      "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
-      "line": 196,
-      "kind": "toast.error",
-      "title": {
-        "form": "dynamic",
-        "text": "copy ?? fallback"
-      },
-      "renders": true
-    },
-    {
-      "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
-      "line": 242,
+      "file": "src/pages/jobs/appliedJobCard/CrewLeaveDialog.tsx",
+      "line": 41,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -31006,8 +31062,8 @@
       "renders": true
     },
     {
-      "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
-      "line": 252,
+      "file": "src/pages/jobs/appliedJobCard/CrewLeaveDialog.tsx",
+      "line": 51,
       "kind": "toast.warning",
       "title": {
         "form": "dynamic",
@@ -31042,6 +31098,36 @@
             ]
           }
         ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
+      "line": 179,
+      "kind": "confirmConsequential",
+      "title": {
+        "form": "dynamic",
+        "text": "message"
+      },
+      "renders": true
+    },
+    {
+      "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
+      "line": 180,
+      "kind": "toast.success",
+      "title": {
+        "form": "dynamic",
+        "text": "message"
+      },
+      "renders": false
+    },
+    {
+      "file": "src/pages/jobs/appliedJobCard/CrewMemberSection.tsx",
+      "line": 192,
+      "kind": "toast.error",
+      "title": {
+        "form": "dynamic",
+        "text": "copy ?? fallback"
       },
       "renders": true
     },
@@ -35254,7 +35340,7 @@
     },
     {
       "file": "src/pages/post-job/usePostJobForm.ts",
-      "line": 68,
+      "line": 69,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -35264,7 +35350,7 @@
     },
     {
       "file": "src/pages/post-job/usePostJobForm.ts",
-      "line": 437,
+      "line": 445,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -35317,7 +35403,7 @@
     },
     {
       "file": "src/pages/post-job/usePostJobForm.ts",
-      "line": 1036,
+      "line": 1045,
       "kind": "toast",
       "title": {
         "form": "template",

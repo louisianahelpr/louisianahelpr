@@ -194,7 +194,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/guarantee/HelprGuaranteePanel.tsx` | textarea×2 |  |  | guarantee-note · guarantee-note-hint · guarantee-photos · guarantee-reject · guarantee-reject-hint |
 | `src/components/jobs/ContinueDaySheet.tsx` | textarea×1 |  | 300 | Day to finish |
 | `src/components/jobs/JobPhotoAsk.tsx` | checkbox/switch/radio×1 |  |  |  |
-| `src/components/jobs/jobVisits/VisitTimesSheet.tsx` | textarea×1 |  | 300 | Day for the visit · What you |
+| `src/components/jobs/jobVisits/VisitTimesSheet.tsx` | textarea×1 |  | 300 |  |
 | `src/components/jobs/MissedReturnSheet.tsx` | textarea×1 |  | 1000 |  |
 | `src/components/refund/RefundAnswerDialog.tsx` | input×2, date/calendar×2 | date, time |  |  |
 | `src/components/refund/RefundRequestDialog.tsx` | textarea×1 |  | 1000 | refund-amount · refund-amount-of · refund-reason · refund-reason-hint |
@@ -219,7 +219,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/components/postjob/CityAutocomplete.tsx` | input×1 | text | 100 | City |
+| `src/components/postjob/CityAutocomplete.tsx` | input×1 | text | 100 |  |
 | `src/hooks/useComboboxKeyboard.ts` | input×1 | search |  |  |
 | `src/pages/auth/CompleteProfile.tsx` | input×3, textarea×1, checkbox/switch/radio×1 | text | 5 | complete-profile-names · firstName · lastName · city · zipCode · bio · bio-contact-leak · accept-policies |
 | `src/pages/auth/completeProfile/ConsentStep.tsx` | checkbox/switch/radio×2 |  |  | complete-profile-consent-step · accept-policies · accept-policies-label · legal-in-english · age-confirm · age-confirm-label |
@@ -550,7 +550,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/components/dashboard/applyConfirmDialog/ApplyTimeQuestion.tsx` | input×2, date/calendar×2 | date, time |  | apply-time-question · apply-time-window · apply-time-yes · apply-time-suggest · apply-time-date · apply-time-time · apply-time-problem |
+| `src/components/dashboard/applyConfirmDialog/ApplyTimeQuestion.tsx` | input×2, date/calendar×2 | date, time |  | apply-time-question · apply-time-window · apply-time-yes · apply-time-suggest · apply-time-date · apply-time-time · apply-time-hint · apply-time-problem |
 | `src/components/quotes/QuotePriceStepper.tsx` | input×1 | text |  | quote-price · Your price in whole dollars |
 | `src/pages/quotes/SendQuotePage.tsx` | textarea×1 |  |  | The job · quote-price-help · quote-note · What you · quote-note-help · Photos added · Remove this photo · quote-photos |
 
@@ -584,7 +584,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 
 | File | Controls | input types | maxLength | hints |
 |---|---|---|---|---|
-| `src/components/rentals/EmergencyReport.tsx` | input×3, textarea×1, checkbox/switch/radio×2 | file, text | 2000, 300, 500 | emergency-not-reached · emergency-told |
+| `src/components/rentals/EmergencyReport.tsx` | input×2, textarea×1, checkbox/switch/radio×2 | text | 2000, 300, 500 | emergency-not-reached · emergency-told |
 | `src/components/rentals/MaintenanceRequestView.tsx` | input×2, textarea×2 | radio, text | 500, 200 | decline-reason · request-status · tenant-job-line |
 
 ## /reset-password

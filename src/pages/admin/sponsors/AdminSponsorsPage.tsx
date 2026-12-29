@@ -137,7 +137,7 @@ export default function AdminSponsorsPage() {
             </p>
           </Panel>
         ) : null}
-        {allowed && (dataQ.isPending || !backend) ? <p className="py-10 text-center text-muted-foreground" role="status">Loading…</p> : null}
+        {(allowed ? dataQ.isPending || !backend : !sw.settled && !sw.failed) ? <p className="py-10 text-center text-muted-foreground" role="status">Loading…</p> : null}
         {allowed && dataQ.isError ? (
           <Panel title="Couldn't load sponsors">
             <ReportErrorScreen source="AdminSponsorsPage" title="Couldn't load sponsors" />

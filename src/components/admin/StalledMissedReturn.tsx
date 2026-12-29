@@ -7,7 +7,7 @@ import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
 import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
 
-type MissedReport = { reporter_side: "poster" | "helpr"; note: string | null; photos: string[]; created_at: string; resolved_at: string | null };
+type MissedReport = { reporter_side: "poster" | "helpr"; created_at: string; resolved_at: string | null; missed_return_words: { note: string | null; photos: string[] } | null };
 
 /**
  * Owner decision #4 (11-08): on a Stuck jobs row, what the poster ("Didn't come back", photos + note) or the Helpr
@@ -20,13 +20,16 @@ export function StalledMissedReturn({ jobId }: { jobId: string }) {
     queryKey: ["admin-missed-return", jobId],
     queryFn: async () =>
       (unwrap(
-        await supabase.from("job_missed_returns").select("reporter_side, note, photos, created_at, resolved_at")
+        await supabase.from("job_missed_returns").select("reporter_side, created_at, resolved_at, missed_return_words(note, photos)")
           .eq("job_id", jobId).order("created_at", { ascending: false }).limit(1),
       ) as MissedReport[] | null)?.[0] ?? null,
     staleTime: 30_000,
   });
+  // The words are for the writer and admins only (missed_return_words, 20261229014615): null when nothing was written.
+  const note = q.data?.missed_return_words?.note;
+  const photos = q.data?.missed_return_words?.photos ?? [];
   // The poster's photos, signed in the shared batch (proofPhotoStorage.ts); an unsigned one shows as text, not a link.
-  const urls = useProofPhotoUrls(q.data?.photos ?? []);
+  const urls = useProofPhotoUrls(photos);
   const { open: openPhoto, viewer } = useInAppPhotoViewer(urls, urls.map((_, i) => `Missed-day photo ${i + 1}`));
   if (q.isError) {
     return (
@@ -44,10 +47,10 @@ export function StalledMissedReturn({ jobId }: { jobId: string }) {
         {r.reporter_side === "poster" ? "Poster: the Helpr didn't come back" : "Helpr: can't come back"} · {formatTimestamp(r.created_at)}
         {r.resolved_at ? " · reviewed" : ""}
       </p>
-      {r.note && <p className="text-muted-foreground break-words">“{r.note}”</p>}
-      {r.photos.length > 0 && (
+      {note && <p className="text-muted-foreground break-words">“{note}”</p>}
+      {photos.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {r.photos.map((p, i) => (
+          {photos.map((p, i) => (
             urls[i] ? (
               <PhotoOpenButton key={p} onClick={() => openPhoto(i)} className="min-h-11 font-semibold text-foreground underline underline-offset-2">
                 Photo {i + 1}

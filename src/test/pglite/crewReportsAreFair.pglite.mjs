@@ -300,7 +300,7 @@ check("someone still to finish: taking it back changes nothing else", !(await jo
     await quiet("INSERT INTO public.job_continue_days(job_id, proposed_by, new_date, new_start_time, status) VALUES ($1, $2, current_date - 2, '09:00', 'set')", [SOLO, ELI]);
     await db.exec("DELETE FROM public.zz_texts; DELETE FROM public.zz_slack; DELETE FROM private.support_text_throttle");
     const r = await as(who, "SELECT public.report_continue_day_missed($1, $2, '{}'::text[]) AS r", [SOLO, note]);
-    return { r, ...(await out()), kept: await one("SELECT note FROM public.job_missed_returns WHERE job_id = $1", [SOLO]) };
+    return { r, ...(await out()), kept: await one("SELECT w.note FROM public.missed_return_words w JOIN public.job_missed_returns m ON m.id = w.report_id WHERE m.job_id = $1", [SOLO]) };
   };
   for (const [name, who, note, secret] of [["the Helpr, in English", ELI, "The poster pulled a gun on me.", /\bgun\b/i], ["the poster, in Spanish", POSTER, "Me amenazó con un cuchillo.", /cuchillo|amenaz/i]]) {
     const t = await missed(who, note);

@@ -60,6 +60,9 @@ describe("A3-33: the member's own step", () => {
     // Answered, or about someone else with their own part done: the tracker's own dispute line.
     expect(crewMemberLine(done, "disputed", "Dana", false, { aboutMe: true, answered: true })).toBeNull();
     expect(crewMemberLine(done, "disputed", "Dana", false, { aboutMe: false, answered: false })).toBeNull();
+    // @mutate src/components/tracker/crewMemberLine.ts |     if (!slot.helper_confirmed_at) return null;\n |
+    const deadline = new Date(Date.now() + 72_000_000).toISOString();
+    expect(crewMemberLine(s({ helper_confirmed_at: null, response_deadline: deadline }), "disputed", "Dana", false, null)).toBeNull();
     // Still at work: their own step stays, and says the pay is on hold.
     const working = crewMemberLine(s(), "disputed", "Dana", false, null);
     expect(working).toMatchObject({ who: "you", text: "Tap I'm on my way when you leave" });

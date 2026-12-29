@@ -36,6 +36,8 @@ export function crewMemberLine(
     if (report?.aboutMe && !report.answered) {
       return { who: "you", text: wordInLang("jl.crewAnswerReport", "Answer the report about your part"), body: wordInLang("jl.crewReportHold", "A problem was reported about your part. Say what happened and add photos. Pay is on hold until it's settled.") };
     }
+    // A spot not accepted yet cannot be accepted on a disputed job (the server refuses it), so there is no step to offer.
+    if (!slot.helper_confirmed_at) return null;
     const mine = crewMemberLine(slot, "in_progress", posterFirst, dayPassed);
     return mine?.who === "you" && !slot.helper_completed_at
       ? { ...mine, body: wordInLang("jl.crewReportCarryOn", "A problem was reported on this job. You can still finish your part. Pay is on hold until it's settled.") }

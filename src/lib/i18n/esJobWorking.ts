@@ -601,6 +601,7 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.visit.note": "Nota (opcional)",
   "jw.visit.notePh": "Qué le gustaría ver",
   "jw.reportJobAria": "Reportar este trabajo",
+  "jw.page.reportFailed": "No pudimos cargar el reporte de este trabajo",
   "jw.page.seeOffer": "Ver la oferta",
   "jw.page.noShowHow": "Cómo funcionan las faltas por no llegar",
   "jw.page.dayNote": "Nota con el nuevo día: {note}",

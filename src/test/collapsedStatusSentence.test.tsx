@@ -1102,6 +1102,9 @@ describe("the group a card sits in says the same as its line", () => {
     const done = on({ status: "in_progress" }, { helper_confirmed_at: ago(30), helper_on_the_way_at: ago(3), helper_arrived_at: ago(2), poster_confirmed_arrival_at: ago(2), helper_completed_at: ago(1) });
     expect(helperStatusLine(done).id).toBe("submitted");
     expect(appliedActivityBucket(done)).toBe("waiting");
+    // @mutate src/components/job-card/activityFilters.ts | crew_report_about_me === false ? "waiting" : "needs_you" | crew_report_about_me === undefined ? "waiting" : "needs_you"
+    const reported = (about: boolean | undefined) => appliedActivityBucket(on({ status: "disputed", crew_report_about_me: about }, { helper_confirmed_at: ago(30) }));
+    expect([reported(false), reported(true), reported(undefined)]).toEqual(["waiting", "needs_you", "needs_you"]);
     const offered = on({ status: "accepted", date_needed: TOMORROW }, { response_deadline: ago(-20) });
     expect(helperStatusLine(offered).id).toBe("confirm_spot");
     expect(appliedActivityBucket(offered)).toBe("needs_you");

@@ -114,6 +114,8 @@ export function helperFaceAction(s: {
   step?: HelperFaceStep | null;
   /** The card's own line id (helperCardLine): the confirm and the dispute buttons follow it. */
   wait?: string;
+  /** The day-before confirm is owed now (agreedJobStage), whatever the line says first. */
+  confirmOwed?: boolean;
   /** The job: the confirm button opens the card and asks its JobConfirmation (faceActionRequest). */
   jobId?: string;
   /** The dispute's timeline and evidence. */
@@ -135,7 +137,8 @@ export function helperFaceAction(s: {
   if (s.isPending) return { label: "View application", onClick: s.manage, tone: "secondary" };
   // THE BUTTON DOES WHAT THE LINE ASKS (owner, 2026-10-23, card critique items 1 and 15).
   const jobId = s.jobId;
-  if (s.wait === "confirm_day" && jobId) return { label: "Confirm you'll be at the job", onClick: () => { requestFaceAction(jobId, "confirm"); (s.open ?? s.manage)(); }, tone: "primary", step: "confirm" };
+  // A new time asked for takes the line (new_time_asked) and is answered on the card; the confirm still owed keeps its button.
+  if ((s.wait === "confirm_day" || (s.wait === "new_time_asked" && s.confirmOwed)) && jobId) return { label: "Confirm you'll be at the job", onClick: () => { requestFaceAction(jobId, "confirm"); (s.open ?? s.manage)(); }, tone: "primary", step: "confirm" };
   if ((s.wait === "dispute" || s.wait === "dispute_escalated") && s.viewDispute) return { label: "See the dispute", onClick: s.viewDispute, tone: "secondary" };
   const step = s.step;
   if (step?.key === "done" && s.continueDayNote) {

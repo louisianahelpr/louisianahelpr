@@ -1,3 +1,4 @@
+import { agreedJobStage } from "@/components/job-card/activityFilters";
 import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enJobWorking";
 import { useLanguage } from "@/lib/i18n/language";
@@ -256,7 +257,7 @@ function AppliedJobCardInner({
   const baseFace = helperFaceAction({
     isMinimalCard, isOffered, isPending, message: (isConfirmed || isActive || isDisputed) && !job.is_group_job && posterId ? { name: posterFirstName(app.posterName) || "them", onClick: () => navigate(`/messages?jobId=${job.id}&userId=${posterId}`) } : undefined,
     owesReview: isCompleted && !isFullyDone && canLeaveReview && !helperReviewedJobIds.has(app.job_id),
-    posterId, review: (id) => onHelperReview(app.job_id, id, app.posterName || ""), wait: cardLine.id, jobId: job.id, viewDispute: () => onViewDispute(job),
+    posterId, review: (id) => onHelperReview(app.job_id, id, app.posterName || ""), wait: cardLine.id, confirmOwed: isConfirmed && !job.is_group_job && agreedJobStage(lineJob, "helper") === "confirm_owed", jobId: job.id, viewDispute: () => onViewDispute(job),
     manage: () => toggleExpandedJobId(app.job_id), open: () => { if (!isExpanded) toggleExpandedJobId(app.job_id); },
     step: (isConfirmed || isActive) && !isCrewLive && !job.is_group_job ? helperFaceNextStep(lineJob, initialTracking, cardLine.id) : null,
     doneFloorMinutes,

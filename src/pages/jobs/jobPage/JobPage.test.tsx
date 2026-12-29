@@ -113,8 +113,8 @@ vi.mock("@/lib/cardHoldRead", async (orig) => ({ ...(await orig<typeof import("@
 // JWO-18 / JWO-21: when the chat closes, and the paid tips (src/test/jobPageTipAndClosedChat.test.tsx covers both).
 vi.mock("@/lib/messagingLockout", async (orig) => ({ ...(await orig<typeof import("@/lib/messagingLockout")>()), fetchMessagingClosesAt: async () => new Map<string, string>() }));
 vi.mock("@/pages/messages/messagesData/threadMoneyReads", () => ({ readJobTips: async () => ({ data: [], error: null }), readJobGiftCards: async () => ({ data: [], error: null }) }));
-const crewSides = vi.hoisted(() => ({ rows: [] as Array<Record<string, unknown>> }));
-vi.mock("@/components/job-card/crewSidesData", async (orig) => ({ ...(await orig<typeof import("@/components/job-card/crewSidesData")>()), useCrewSides: () => ({ data: crewSides.rows }) }));
+const crewSides = vi.hoisted(() => ({ rows: [] as Array<Record<string, unknown>>, failed: false }));
+vi.mock("@/components/job-card/crewSidesData", async (orig) => ({ ...(await orig<typeof import("@/components/job-card/crewSidesData")>()), useCrewSides: (_id: string, on: boolean) => ({ data: crewSides.failed ? undefined : crewSides.rows, isError: on && crewSides.failed, refetch: () => {} }) }));
 vi.mock("@/hooks/useCrewSlot", () => ({ useCrewSlot: () => ({ data: state.crewSlot }) }));
 vi.mock("./useJobPage", () => ({
   useOfferedToMe: () => state.offeredToMe,
@@ -1027,7 +1027,7 @@ describe("job page, the hired Helpr", () => {
   // Polish audit 11-27 #112: waiting for the poster's approval, the Helpr's page offered "Open in Jobs" as the second
   // sticky button though the page IS the job (back covers it). Now Message is the only other action; no "Open in Jobs"
   // in the bar or in More options.
-  // @mutate src/pages/jobs/jobPage/JobPage.tsx | const waitingApproval = !!job.helper_completed_at && !job.poster_completed_at; | const waitingApproval = false;
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx | const waitingApproval = !!job.helper_completed_at && !job.poster_completed_at && !disputed; | const waitingApproval = false;
   it("waiting for approval: no Open in Jobs anywhere, Message stays (#112)", async () => {
     state.job = row({ customer_id: POSTER, helper_id: ME, status: "in_progress", helper_confirmed_at: "2026-10-20T12:00:00Z",
       poster_confirmed_arrival_at: "2026-10-21T12:00:00Z", helper_completed_at: new Date().toISOString() });
@@ -2818,6 +2818,22 @@ describe("job page, a crew member's part was reported", () => {
     expect(document.querySelector('[data-job-steps] [data-next-step="you"]')?.textContent).toMatch(/answer the report about your part.*Pay is on hold/is);
     await pressWhenOffered("Answer the report");
     expect(await screen.findByTestId("dispute-case")).toBeTruthy();
+  });
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx | {crewReports.isError && ( | {false && (
+  it("a report that did not load says so", () => {
+    crewSides.failed = true;
+    onTestFinished(() => { crewSides.failed = false; });
+    state.job = row({ customer_id: POSTER, helper_id: null, is_group_job: true, helpers_needed: 2, status: "disputed", has_active_dispute: true });
+    state.party = true; state.onCrew = true; state.crewConfirmed = true;
+    renderPage(ME);
+    expect(document.querySelector("[data-crew-report-error]")?.textContent).toContain("We couldn't load the report on this job");
+  });
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx | !!job.helper_completed_at && !job.poster_completed_at && !disputed; | !!job.helper_completed_at && !job.poster_completed_at;
+  it("a Helpr whose finished job is disputed still reaches their card, where a report they opened is taken back", () => {
+    state.job = row({ customer_id: POSTER, helper_id: ME, status: "disputed", payment_status: "escrow", has_active_dispute: true, helper_completed_at: "2026-10-28T15:00:00Z" });
+    state.party = true;
+    renderPage(ME);
+    expect(pageActions()).toContain("Open in Jobs");
   });
 });
 

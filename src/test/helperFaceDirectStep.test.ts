@@ -81,6 +81,14 @@ describe("Helpr face: the real next step, taken through the tracker", () => {
     expect(code("src/pages/jobs/AppliedJobCard.tsx")).toMatch(/step: \(isConfirmed \|\| isActive\) && !isCrewLive && !job\.is_group_job \? helperFaceNextStep\(lineJob, initialTracking, cardLine\.id\) : null/);
   });
 
+  // @mutate src/pages/jobs/appliedJobCard/helperFaceAction.ts | (s.wait === "new_time_asked" && s.confirmOwed) | false
+  it("a new time asked for the day before keeps the confirm button while it is owed", () => {
+    const face = (confirmOwed: boolean) => helperFaceAction({ isMinimalCard: false, isOffered: false, owesReview: false, review: () => {}, manage: () => {}, wait: "new_time_asked", confirmOwed, jobId: "j1", step: null });
+    expect(face(true)?.label).toBe("Confirm you'll be at the job");
+    expect(face(false)?.label).toBe("Manage job");
+    expect(code("src/pages/jobs/AppliedJobCard.tsx")).toContain('agreedJobStage(lineJob, "helper") === "confirm_owed"');
+  });
+
   it("no Start working while the card's own line says it is locked on the arrival rule (lead review 2026-10-22)", () => {
     const arrived = { ...base, helper_on_the_way_at: T, helper_arrived_at: T };
     expect(helperFaceNextStep(arrived, null, "start_working")?.label).toBe("Start working");

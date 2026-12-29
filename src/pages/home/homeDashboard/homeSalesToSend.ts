@@ -15,17 +15,20 @@ type HomeSales = { cents: number; count: number; titles: string[]; afterHandover
 // `sellerPaid` is homeMoney.ts's hasPaidSale(cart), passed in: an import of homeMoney here would make this chunk's
 // preload list name Home's money chunk and everything it imports.
 export async function fetchSalesToSend(uid: string, managerOn: boolean, cart: CartLine[] | null, sellerPaid: boolean): Promise<HomeSales> {
-  const [{ fetchMyEarnedSalePayouts }, { salesBeforeHandoverNet, salesComingOf }, { fetchFeesOwed }] = await Promise.all([
+  const [{ fetchMyEarnedSalePayouts }, { salesBeforeHandoverNet, salesComingOf }, { fetchFeesOwed }, { fetchOpenProblemOrders }] = await Promise.all([
     import("@/lib/declutter/salePayouts"),
     import("@/components/profile/earningsTab/salesComing"),
     import("@/components/money/payoutProblems"),
+    import("@/lib/declutter/openProblemOrders"),
   ]);
   const shareRead: Promise<OrderManagerShare[]> = managerOn && sellerPaid ? managerModeApi().then((m) => (m ? m.fetchOrderManagerShares() : untilReload())) : Promise.resolve([]);
-  const [all, shares, owed] = await Promise.all([
+  const [all, shares, owed, openProblems] = await Promise.all([
     fetchMyEarnedSalePayouts(uid),
     shareRead.catch((): OrderManagerShare[] => []),
     sellerPaid ? fetchFeesOwed(uid).catch((): FeeOwed[] => []) : Promise.resolve([] as FeeOwed[]),
+    // Not caught: with this read failed Home shows no sale money rather than money a problem holds.
+    fetchOpenProblemOrders(),
   ]);
   // W-MONEY3: the same rows and the same sum You › Money shows (salesComingOf).
-  return salesComingOf(all, cart ? salesBeforeHandoverNet(cart, all, shares, owed) : null);
+  return salesComingOf(all, cart ? salesBeforeHandoverNet(cart, all, shares, owed, openProblems) : null, openProblems);
 }

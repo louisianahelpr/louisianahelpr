@@ -5,7 +5,7 @@
  * tile opened the payout setup) while Home said "It goes out once the sale is final". Its own file: EarningsTab needs
  * the page's own reads mocked.
  *
- * @mutate src/components/profile/EarningsTab.tsx | withSalesComing(money, salePayouts ?? [], !!profile?.stripe_account_id, salesBeforeHandover ?? null) | withSalesComing(money, salePayouts ?? [], payoutAccountReady(profile), salesBeforeHandover ?? null)
+ * @mutate src/components/profile/EarningsTab.tsx | withSalesComing(money, salePayouts ?? [], !!profile?.stripe_account_id, salesBeforeHandover ?? null, openProblemOrders) | withSalesComing(money, salePayouts ?? [], payoutAccountReady(profile), salesBeforeHandover ?? null, openProblemOrders)
  */
 import { describe, expect, it, vi } from "vitest";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -59,7 +59,7 @@ const stripeData: StripePayoutData = { connected: true, payouts_enabled: false, 
 const PENDING_SALE = { order_id: "o1", items_cents: 4000, delivery_cents: 0, refunded_cents: 0, debt_cents: 0, amount_cents: 4000, status: "pending", executed_at: null, attempts: 0, title: "Oak chair", items: ["Oak chair"] };
 let earningsData: Record<string, unknown> = {};
 // Q3-24 review: both sales reads answered (EarningsTab holds its gates on them).
-vi.mock("@/components/profile/earningsTab/useEarningsData", () => ({ useEarningsData: () => ({ salesSettled: true, salesKnown: true, ...earningsData }) }));
+vi.mock("@/components/profile/earningsTab/useEarningsData", () => ({ useEarningsData: () => ({ salesSettled: true, salesKnown: true, openProblemOrders: [], ...earningsData }) }));
 
 import { EarningsTab } from "@/components/profile/EarningsTab";
 

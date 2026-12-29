@@ -9,6 +9,7 @@ import type { MyPayout } from "@/lib/declutter/payoutReads";
 import { fetchMySalePayouts, salePayoutsKey } from "@/lib/declutter/salePayouts";
 import { PAYOUT_TRIES } from "@/lib/declutter/payoutWords";
 import { shareCentsOf, useOrderManagerShares } from "@/lib/declutter/managerMode";
+import { useOpenProblemOrders } from "@/components/profile/earningsTab/useSalesBeforeHandover";
 import { useFeesOwed } from "@/components/money/payoutProblems";
 import { declutterPromptAmounts, declutterSalesBeforeHandover } from "@/components/declutter/declutterSaleMoney";
 import { useStartPayoutSetup } from "@/hooks/useStartPayoutSetup";
@@ -29,18 +30,19 @@ import "@/lib/i18n/enDeclPayout";
  *     so a sale handed over and never paid out (no payout account) dropped out of this prompt after a month while the
  *     money still waited. Payout rows come from fetchMySalePayouts (all time, titled).
  *   - then each paid sale not handed over yet (a paid cart line on a paid order, never a free claim): the sale's price.
- *     W-MONEY3: a handed-over order with no payout row is one with a problem open: the server writes the row at the
- *     handover, or when the problem is settled. It was counted here as "ready to send", $35 that Home and Money left out.
+ *   - W-MONEY3: never an order with an open problem (`openProblems`), before or after its handover: its money is held
+ *     (declutter_report_problem leaves the payout row 'pending'). A handed-over sale is counted by its payout row, which
+ *     declutter_complete_handover writes at every paid handover, so one with no row yet is not guessed at.
  * A payout sent (succeeded), held, given up on or with nothing due counts nothing.
  * `titles` names every item in that money (audit 1030 DC-14: the banner summed two sales but named only the first).
  */
-export function declutterMoneyWaiting(cart: CartLine[], payouts: (MyPayout & { items?: string[] })[]): { cents: number; titles: string[] } {
+export function declutterMoneyWaiting(cart: CartLine[], payouts: (MyPayout & { items?: string[] })[], openProblems: readonly string[]): { cents: number; titles: string[] } {
   const withRow = new Set(payouts.map((p) => p.order_id));
   const lines = new Map<string, { cents: number; titles: string[] }>();
   for (const l of cart) {
     if (l.my_side !== "seller" || l.status !== "paid" || !l.order_id || l.price_cents <= 0) continue;
-    const waitsOnAnswer = l.order_status === "handed_over" && !withRow.has(l.order_id);
-    if ((l.order_status !== "paid" && l.order_status !== "handed_over") || waitsOnAnswer) continue;
+    if (l.order_status !== "paid" && !(l.order_status === "handed_over" && withRow.has(l.order_id))) continue;
+    if (openProblems.includes(l.order_id)) continue;
     const s = lines.get(l.order_id) ?? { cents: 0, titles: [] };
     s.cents += l.price_cents;
     s.titles.push(l.item_title);
@@ -52,7 +54,7 @@ export function declutterMoneyWaiting(cart: CartLine[], payouts: (MyPayout & { i
   for (const p of payouts) {
     hasRow.add(p.order_id);
     const toSend = (p.status === "pending" || p.status === "failed") && p.amount_cents > 0 && (p.attempts ?? 0) < PAYOUT_TRIES;
-    if (!toSend) continue;
+    if (!toSend || openProblems.includes(p.order_id)) continue;
     cents += p.amount_cents;
     const named = lines.get(p.order_id)?.titles;
     // Q4-31 review: the row's own item titles, never its shortened English label ("Desk and 2 more") as one item.
@@ -104,10 +106,12 @@ function DeclutterMoneyPrompt() {
   // DEC-289: the manager shares (no request while declutter_manager is off) and the seller's open fee debts.
   const shares = useOrderManagerShares();
   const owed = useFeesOwed();
-  if (!cart.data || !payouts.data) return null;
-  const waiting = declutterMoneyWaiting(cart.data, payouts.data);
+  const problems = useOpenProblemOrders(!!userId);
+  // Unknown or failed: no figure, never one that counts money a problem holds.
+  if (!cart.data || !payouts.data || !problems.data) return null;
+  const waiting = declutterMoneyWaiting(cart.data, payouts.data, problems.data);
   if (waiting.cents <= 0) return null;
-  const before = declutterSalesBeforeHandover(cart.data, payouts.data);
+  const before = declutterSalesBeforeHandover(cart.data, payouts.data, problems.data);
   const shareCents = before.reduce((n, b) => {
     const s = (shares.data ?? []).find((x) => x.order_id === b.orderId);
     return n + (s ? shareCentsOf(s, b.itemsCents, b.count) : 0);

@@ -5,8 +5,8 @@
  * @mutate src/pages/home/homeDashboard/homeMoney.ts |   if (salesOn && profile && sales && sales.cents > 0 && !salesQ.isError) { |   if (false) {
  * @mutate src/pages/home/HomeDashboard.tsx |   const money = useHomeMoney(user, { withSales: true }); |   const money = useHomeMoney(user);
  * @mutate src/pages/home/homeDashboard/homeMoney.ts |   const salesHold = salesOn && hasPaidSale(cartQ.data) && salesQ.data === undefined && !salesQ.isError; |   const salesHold = false;
- * @mutate src/pages/home/homeDashboard/homeSalesToSend.ts | cart ? salesBeforeHandoverNet(cart, all, shares, owed) : null); | null);
- * @mutate src/pages/home/homeDashboard/homeSalesToSend.ts | cart ? salesBeforeHandoverNet(cart, all, shares, owed) : null); | cart ? salesBeforeHandoverNet(cart, all, [], []) : null);
+ * @mutate src/pages/home/homeDashboard/homeSalesToSend.ts | cart ? salesBeforeHandoverNet(cart, all, shares, owed, openProblems) : null, | null,
+ * @mutate src/pages/home/homeDashboard/homeSalesToSend.ts | cart ? salesBeforeHandoverNet(cart, all, shares, owed, openProblems) : null, | cart ? salesBeforeHandoverNet(cart, all, [], [], openProblems) : null,
  * @mutate src/pages/home/homeDashboard/homeSalesToSend.ts |   const shareRead: Promise<OrderManagerShare[]> = managerOn && sellerPaid ? | const shareRead: Promise<OrderManagerShare[]> = false ?
  * @mutate src/pages/home/homeDashboard/homeMoney.ts | ...(sales.afterHandoverCents ? { afterHandoverCents: sales.afterHandoverCents } : {}) | ...{}
  * @mutate src/lib/declutter/payoutWords.ts |   return (r.status === "pending" \|\| r.status === "failed") && r.amount_cents > 0 && (r.attempts ?? 0) < PAYOUT_TRIES; |   return r.amount_cents > 0;
@@ -36,6 +36,8 @@ const st = vi.hoisted(() => ({
   manager: false,
 }));
 
+// W-MONEY3: no sale here has an open problem (moneyToComeIsOneFigure.test.ts has the ones that do).
+vi.mock("@/lib/declutter/openProblemOrders", () => ({ fetchOpenProblemOrders: async () => [], openProblemOrdersKey: ["declutter", "problems", "open-orders"] }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: vi.fn(), from: vi.fn(), functions: { invoke: vi.fn() } } }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: { stripe_account_id: null, subscription_tier: "free" }, isLoading: false }) }));
@@ -162,7 +164,7 @@ describe("fix queue 12-03 Q4-31 (Home)", () => {
       expect(a.result.current.coming?.sales).toEqual({ cents: 6000, count: 1, titles: ["Pine dresser"], afterHandoverCents: 6000 });
       // You › Money's own sum over the same rows (withSalesComing over salesBeforeHandoverNet) says the same.
       const { withSalesComing, salesBeforeHandoverNet } = await import("@/components/profile/earningsTab/salesComing");
-      const money = withSalesComing({ coming: null, held: null }, [], false, salesBeforeHandoverNet([sold] as never, [], [], []));
+      const money = withSalesComing({ coming: null, held: null }, [], false, salesBeforeHandoverNet([sold] as never, [], [], [], []), []);
       expect(money.coming?.cents).toBe(6000);
       const r = render(<HomeMoneyTiles money={a.result.current} placement="main" />, { wrapper });
       expect(screen.getByText("$60.00")).toBeTruthy();

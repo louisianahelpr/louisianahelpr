@@ -46,6 +46,8 @@ const st = vi.hoisted(() => ({
   handoverFails: false, shares: [] as unknown[], grants: [] as unknown[], owed: [] as unknown[], cart: [] as unknown[], payouts: [] as unknown[], booking: null as unknown, checking: false, checkingAsked: [] as boolean[], start: vi.fn(async () => {}),
 }));
 
+// W-MONEY3: no sale here has an open problem (moneyToComeIsOneFigure.test.ts has the ones that do).
+vi.mock("@/lib/declutter/openProblemOrders", () => ({ fetchOpenProblemOrders: async () => [], openProblemOrdersKey: ["declutter", "problems", "open-orders"] }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: vi.fn(), from: vi.fn(), functions: { invoke: vi.fn() } } }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: {}, isLoading: false }) }));
@@ -159,13 +161,13 @@ describe("fix queue 12-03 Q4-31", () => {
   });
 
   it("DEC-275: a payout still owed counts even after its cart line left the 30-day cart; a given-up one does not", () => {
-    const owed = declutterMoneyWaiting([] as never, [PAYOUT] as never);
+    const owed = declutterMoneyWaiting([] as never, [PAYOUT] as never, []);
     expect(owed).toEqual({ cents: 4000, titles: ["Blue mug"] });
-    expect(declutterMoneyWaiting([] as never, [{ ...PAYOUT, attempts: 12 }] as never).cents).toBe(0);
-    expect(declutterMoneyWaiting([] as never, [{ ...PAYOUT, status: "held_for_review" }] as never).cents).toBe(0);
+    expect(declutterMoneyWaiting([] as never, [{ ...PAYOUT, attempts: 12 }] as never, []).cents).toBe(0);
+    expect(declutterMoneyWaiting([] as never, [{ ...PAYOUT, status: "held_for_review" }] as never, []).cents).toBe(0);
     // A cart line with no payout row yet still counts its price; one with a row counts the row once.
-    expect(declutterMoneyWaiting([SOLD] as never, [PAYOUT] as never)).toEqual({ cents: 8000, titles: ["Blue mug", "Oak chair"] });
-    expect(declutterMoneyWaiting([SOLD] as never, [{ ...PAYOUT, order_id: "o1", amount_cents: 3800 }] as never)).toEqual({ cents: 3800, titles: ["Oak chair"] });
+    expect(declutterMoneyWaiting([SOLD] as never, [PAYOUT] as never, [])).toEqual({ cents: 8000, titles: ["Blue mug", "Oak chair"] });
+    expect(declutterMoneyWaiting([SOLD] as never, [{ ...PAYOUT, order_id: "o1", amount_cents: 3800 }] as never, [])).toEqual({ cents: 3800, titles: ["Oak chair"] });
     // The prompt reads every payout row (Money > Earned's all-time read), not the cart's payouts.
     expect(src("src/components/declutter/SellerPayoutPrompt.tsx")).toContain("queryKey: salePayoutsKey(userId), queryFn: () => fetchMySalePayouts(userId)");
   });
@@ -336,14 +338,14 @@ describe("fix queue 12-03 Q4-31", () => {
     const none: HomeMoney = { coming: null, held: null, pending: false, failed: false };
     function MoneyTop() {
       const before = useSalesBeforeHandover("u1", []);
-      return <HomeMoneyTiles money={withSalesComing(none, [], true, before)} placement="money" />;
+      return <HomeMoneyTiles money={withSalesComing(none, [], true, before, [])} placement="money" />;
     }
     wrap(<MoneyTop />);
     expect(await screen.findByText("$55.00")).toBeInTheDocument();
     // A Helpr-delivered sale (pickup_home with a Helpr fee) pays the seller the items only.
-    expect(declutterSalesBeforeHandover([{ ...delivered, handover: "pickup_home" }] as never, [])).toEqual([{ orderId: "o1", cents: 4500, itemsCents: 4500, count: 1 }]);
+    expect(declutterSalesBeforeHandover([{ ...delivered, handover: "pickup_home" }] as never, [], [])).toEqual([{ orderId: "o1", cents: 4500, itemsCents: 4500, count: 1 }]);
     // Two lines of one delivered order count the delivery once.
-    expect(declutterSalesBeforeHandover([delivered, { ...delivered, line_id: "l2", price_cents: 500 }] as never, [])).toEqual([{ orderId: "o1", cents: 6000, itemsCents: 5000, count: 2 }]);
+    expect(declutterSalesBeforeHandover([delivered, { ...delivered, line_id: "l2", price_cents: 500 }] as never, [], [])).toEqual([{ orderId: "o1", cents: 6000, itemsCents: 5000, count: 2 }]);
   });
 
   it("DEC-289 review: the manager's sale split shows from paid, not only after the handover", () => {
@@ -402,25 +404,25 @@ describe("fix queue 12-03 Q4-31", () => {
       { ...PAYOUT, order_id: "o3", title: "Rug", items: ["Rug"], attempts: 12 },
     ] as never;
     const none = { coming: null, held: null, pending: false, failed: false };
-    const m = withSalesComing(none, rows, false);
+    const m = withSalesComing(none, rows, false, null, []);
     expect(m.coming).toMatchObject({ cents: 4000, hasPayoutAccount: false, sales: { cents: 4000, count: 1, titles: ["Oak chair"] } });
-    expect(withSalesComing(none, [] as never, false)).toBe(none);
+    expect(withSalesComing(none, [] as never, false, null, [])).toBe(none);
     const a = wrap(<HomeMoneyTiles money={m} placement="money" />);
     expect(screen.getByText("$40.00")).toBeInTheDocument();
     expect(screen.getByText("From Oak chair. Kept for you until you add your bank.")).toBeInTheDocument();
     a.unmount();
-    const b = wrap(<HomeMoneyTiles money={withSalesComing(none, rows, true)} placement="money" />);
+    const b = wrap(<HomeMoneyTiles money={withSalesComing(none, rows, true, null, [])} placement="money" />);
     expect(screen.getByText("From Oak chair. It goes out once the sale is final.")).toBeInTheDocument();
     b.unmount();
     // Several sales: "once each sale is final", never the singular "the sale".
     const two = [...(rows as unknown as object[]), { ...PAYOUT, order_id: "o4", title: "Desk", items: ["Desk"] }] as never;
-    const b2 = wrap(<HomeMoneyTiles money={withSalesComing(none, two, true)} placement="money" />);
+    const b2 = wrap(<HomeMoneyTiles money={withSalesComing(none, two, true, null, [])} placement="money" />);
     expect(screen.getByText("From 2 sales. It goes out once each sale is final.")).toBeInTheDocument();
     expect(screen.queryByText(/once the sale is final/)).toBeNull();
     b2.unmount();
     // With job pay too: one sum, and a caption true for both.
     const jobs = { ...none, coming: { cents: 2500, at: "2026-12-10T00:00:00Z", overdue: false, severalDates: false, hasPayoutAccount: true } };
-    const c = wrap(<HomeMoneyTiles money={withSalesComing(jobs, rows, true)} placement="money" />);
+    const c = wrap(<HomeMoneyTiles money={withSalesComing(jobs, rows, true, null, [])} placement="money" />);
     expect(screen.getByText("$65.00")).toBeInTheDocument();
     expect(screen.getByText("From your jobs and sales")).toBeInTheDocument();
     c.unmount();
@@ -444,7 +446,7 @@ describe("fix queue 12-03 Q4-31", () => {
     // The same read and sums EarningsTab uses for its top tile and Earned card (useEarningsData's salesBeforeHandover).
     function MoneyTop({ rows, ready }: { rows: SalePayout[]; ready: boolean }) {
       const before = useSalesBeforeHandover("u1", rows);
-      const money = withSalesComing(none, rows, ready, before);
+      const money = withSalesComing(none, rows, ready, before, []);
       const hasSales = rows.length > 0 || !!before;
       return <><HomeMoneyTiles money={money} placement="money" /><EarningsSummaryCard {...props} hasSales={hasSales} /></>;
     }
@@ -477,7 +479,7 @@ describe("fix queue 12-03 Q4-31", () => {
     expect(tab).toMatch(/hasSales=\{hasSales\}/);
     expect(tab).toContain("const hasSales = (salePayouts ?? []).length > 0 || !!salesBeforeHandover;");
     // DEC-293 review: Home's account rule (a Stripe account exists), pinned on the mounted page in q4-31-money.test.tsx.
-    expect(tab).toContain("withSalesComing(money, salePayouts ?? [], !!profile?.stripe_account_id, salesBeforeHandover ?? null)");
+    expect(tab).toContain("withSalesComing(money, salePayouts ?? [], !!profile?.stripe_account_id, salesBeforeHandover ?? null, openProblemOrders)");
     expect(src("src/components/profile/earningsTab/useEarningsData.ts")).toMatch(/salesBeforeHandover = useSalesBeforeHandover\(helperId, sales\.data\)/);
     for (const k of ["mt.saleAfterHandover", "mt.salesAfterHandover"] as const) {
       expect(enMoneyTiles[k], k).toBeTruthy();
@@ -489,28 +491,28 @@ describe("fix queue 12-03 Q4-31", () => {
     const none: HomeMoney = { coming: null, held: null, pending: false, failed: false };
     // One paid order with two items, not handed over yet: one sale, named, in the singular.
     const lamp = { ...SOLD, line_id: "l2", item_id: "i2", item_title: "Lamp", price_cents: 1000 };
-    const before = salesBeforeHandoverNet([SOLD, lamp] as never, [], [], []);
+    const before = salesBeforeHandoverNet([SOLD, lamp] as never, [], [], [], []);
     expect(before).toEqual({ cents: 5000, count: 1, titles: ["Oak chair", "Lamp"] });
-    const a = wrap(<HomeMoneyTiles money={withSalesComing(none, [], true, before)} placement="money" />);
+    const a = wrap(<HomeMoneyTiles money={withSalesComing(none, [], true, before, [])} placement="money" />);
     expect(screen.getByText("From Oak chair and 1 more. It goes out after the handover.")).toBeInTheDocument();
     expect(screen.queryByText(/2 sales/)).toBeNull();
     a.unmount();
     // One payout row for a three-item sale: one sale, named from its items, never "Desk and 2 more" as an item.
     const desk = [{ ...PAYOUT, order_id: "o5", title: "Desk and 2 more", items: ["Desk", "Lamp", "Rug"] }] as never;
-    const m = withSalesComing(none, desk, true);
+    const m = withSalesComing(none, desk, true, null, []);
     expect(m.coming?.sales).toMatchObject({ count: 1, titles: ["Desk", "Lamp", "Rug"] });
     const b = wrap(<HomeMoneyTiles money={m} placement="money" />);
     expect(screen.getByText("From Desk and 2 more. It goes out once the sale is final.")).toBeInTheDocument();
     b.unmount();
     // A row with no item titles (label "Declutter sale") names nothing in the prompt and reads "your Declutter sale".
     const unnamed = [{ ...PAYOUT, order_id: "o6", title: "Declutter sale", items: [] }] as never;
-    expect(declutterMoneyWaiting([] as never, unnamed)).toEqual({ cents: 4000, titles: [] });
-    expect(declutterMoneyWaiting([] as never, desk).titles).toEqual(["Desk", "Lamp", "Rug"]);
-    const c = wrap(<HomeMoneyTiles money={withSalesComing(none, unnamed, true)} placement="money" />);
+    expect(declutterMoneyWaiting([] as never, unnamed, [])).toEqual({ cents: 4000, titles: [] });
+    expect(declutterMoneyWaiting([] as never, desk, []).titles).toEqual(["Desk", "Lamp", "Rug"]);
+    const c = wrap(<HomeMoneyTiles money={withSalesComing(none, unnamed, true, null, [])} placement="money" />);
     expect(screen.getByText("From your Declutter sale. It goes out once the sale is final.")).toBeInTheDocument();
     c.unmount();
     // A row and an unhanded order: two sales, the plural.
-    const d = wrap(<HomeMoneyTiles money={withSalesComing(none, desk, true, before)} placement="money" />);
+    const d = wrap(<HomeMoneyTiles money={withSalesComing(none, desk, true, before, [])} placement="money" />);
     expect(screen.getByText("From 2 sales. It goes out once each sale is final.")).toBeInTheDocument();
     d.unmount();
     expect(esMoneyTiles["mt.saleItemsMore"]).toBe("{item} y {n} más");

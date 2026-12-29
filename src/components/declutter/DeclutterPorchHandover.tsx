@@ -54,6 +54,7 @@ import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { shareCentsOf, useMyManagerGrants, useOrderManagerShares } from "@/lib/declutter/managerMode";
 import { useFeesOwed } from "@/components/money/payoutProblems";
 import { fetchMyCart } from "@/lib/declutter/myReads";
+import { useOpenProblemOrders } from "@/components/profile/earningsTab/useSalesBeforeHandover";
 import { fetchMySalePayouts, salePayoutsKey } from "@/lib/declutter/salePayouts";
 import { declutterSalesBeforeHandover, preHandoverDebtByOrder, type SaleBeforeHandover } from "./declutterSaleMoney";
 import type { MsgKey } from "@/lib/i18n/en";
@@ -419,7 +420,8 @@ function useSalesBeforeHandoverList(on: boolean): SaleBeforeHandover[] {
   const userId = user?.id ?? "";
   const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart, enabled: on && !!userId });
   const payouts = useQuery({ queryKey: salePayoutsKey(userId), queryFn: () => fetchMySalePayouts(userId), enabled: on && !!userId });
-  return on && cart.data && payouts.data ? declutterSalesBeforeHandover(cart.data, payouts.data) : [];
+  const problems = useOpenProblemOrders(on && !!userId);
+  return on && cart.data && payouts.data && problems.data ? declutterSalesBeforeHandover(cart.data, payouts.data, problems.data) : [];
 }
 
 /**

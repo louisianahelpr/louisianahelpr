@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { SalePayout } from "@/lib/declutter/salePayouts";
 // The small module, not the whole Declutter api (the Money chunk stays light).
 import { fetchMyCart } from "@/lib/declutter/myReads";
+import { fetchOpenProblemOrders, openProblemOrdersKey } from "@/lib/declutter/openProblemOrders";
 import { useOrderManagerShares } from "@/lib/declutter/managerMode";
 import { useFeesOwed } from "@/components/money/payoutProblems";
 import { salesBeforeHandoverNet, type SalesBeforeHandover } from "./salesComing";
@@ -13,9 +14,13 @@ import { salesBeforeHandoverNet, type SalesBeforeHandover } from "./salesComing"
  */
 export function useSalesBeforeHandover(userId: string, salePayouts: SalePayout[] | undefined): SalesBeforeHandover | null {
   const { cart, shares, owed } = useBeforeHandoverReads(userId);
-  if (!cart.data || !salePayouts) return null;
-  return salesBeforeHandoverNet(cart.data, salePayouts, shares.data ?? [], owed.data ?? []);
+  const problems = useOpenProblemOrders(!!userId);
+  if (!cart.data || !salePayouts || !problems.data) return null;
+  return salesBeforeHandoverNet(cart.data, salePayouts, shares.data ?? [], owed.data ?? [], problems.data);
 }
+
+/** The orders whose money a problem holds, one read for every sum (openProblemOrders.ts). */
+export const useOpenProblemOrders = (enabled: boolean) => useQuery({ queryKey: openProblemOrdersKey, queryFn: fetchOpenProblemOrders, enabled });
 
 function useBeforeHandoverReads(userId: string) {
   const cart = useQuery({ queryKey: ["declutter", "my-cart"], queryFn: fetchMyCart, enabled: !!userId });

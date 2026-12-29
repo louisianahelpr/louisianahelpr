@@ -12,7 +12,7 @@
  * @mutate src/components/profile/EarningsTab.tsx | streakState.settled && !ledgerPending && salesSettled); | streakState.settled && !ledgerPending);
  * @mutate src/components/profile/EarningsTab.tsx | {earnedFailed ? null : !salesSettled ? <EarningsSummaryBones /> : brandNew ? | {earnedFailed ? null : brandNew ?
  * @mutate src/components/profile/EarningsTab.tsx | tips.length === 0 && salesKnown && (salePayouts | tips.length === 0 && (salePayouts
- * @mutate src/components/profile/earningsTab/useEarningsData.ts | const salesSettled = !helperId \|\| (readSettled(sales) && beforeHandover.settled); | const salesSettled = true;
+ * @mutate src/components/profile/earningsTab/useEarningsData.ts | const salesSettled = !helperId \|\| (readSettled(sales) && readSettled(problems) && beforeHandover.settled); | const salesSettled = true;
  * @mutate src/components/profile/earningsTab/useSalesBeforeHandover.ts | return { settled: readSettled(cart) && readSettled(shares) && readSettled(owed), | return { settled: true,
  * @mutate src/components/profile/earningsTab/EarningsPageSkeleton.tsx |                     {wordInLang("mny.payNeedsHire", PAYOUT_SETUP_NEEDS_HIRE_COPY)} |                     {PAYOUT_SETUP_NEEDS_HIRE_COPY}
  * @mutate src/components/payouts/PayoutSetupPausedNotice.tsx | {wordInLang("mny.payNeedsHire", PAYOUT_SETUP_NEEDS_HIRE_COPY)} | {PAYOUT_SETUP_NEEDS_HIRE_COPY}

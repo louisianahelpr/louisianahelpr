@@ -2064,7 +2064,7 @@ export default defineConfig(({ mode, command }) => ({
             // 47676198813). Its own chunk; its two imports (the Supabase client, supabaseResult) stay where they are.
             {
               name: "payout-reads",
-              test: /[\\/]src[\\/]lib[\\/]declutter[\\/]payoutReads\.ts$/,
+              test: /[\\/]src[\\/]lib[\\/]declutter[\\/](?:payoutReads|openProblemOrders)\.ts$/,
               priority: 19,
               minSize: 0,
               includeDependenciesRecursively: false

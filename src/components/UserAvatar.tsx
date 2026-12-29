@@ -8,7 +8,7 @@ import {
   isPlaceholderAvatarUrl,
   type AvatarPhotoRejection,
 } from "@/lib/avatarImage";
-import { buildImageUrl } from "@/lib/imageUrl";
+import { AVATAR_MAX_DPR, buildImageUrl } from "@/lib/imageUrl";
 import { recordAvatarVerdict } from "@/lib/avatarVerdicts";
 import { cn } from "@/lib/utils";
 
@@ -196,7 +196,7 @@ const UserAvatar = React.forwardRef<
   const [edgeFailedFor, setEdgeFailedFor] = React.useState<string | null>(null);
   const imageSrc =
     src && pixelSize && edgeFailedFor !== src
-      ? buildImageUrl(src, { width: pixelSize, height: pixelSize })
+      ? buildImageUrl(src, { width: pixelSize, height: pixelSize, maxDpr: AVATAR_MAX_DPR })
       : src ?? undefined;
 
   // Row recycling: a conversation list re-renders the same <UserAvatar> with a

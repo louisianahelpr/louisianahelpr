@@ -13,7 +13,7 @@
  * @mutate src/components/ui/optimized-image.tsx |         setCopyFailedFor(src); |
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 
 const native = vi.fn(() => false);
 vi.mock("@capacitor/core", async (orig) => {
@@ -24,6 +24,7 @@ vi.mock("@capacitor/core", async (orig) => {
 import { HelperWorkPhotos } from "@/components/profile/HelperWorkPhotos";
 import UserAvatar from "@/components/UserAvatar";
 import { OptimizedImage } from "@/components/ui/optimized-image";
+import { useWarmAvatar } from "@/components/mobileNav/useDockWarmups";
 import { buildImageUrl } from "@/lib/imageUrl";
 
 const PHOTO = "https://abc123.supabase.co/storage/v1/object/public/avatars/member/work-1.jpg";
@@ -101,6 +102,32 @@ describe("the phone app's small pictures", () => {
     expect(img().src).toContain(COPY);
     fireEvent.error(img());
     expect(img().src).toBe(PHOTO);
+  });
+
+  // 2026-12-29: a 3x iPhone got a 2x copy, so every face was soft. The top bar's warm-up asks for the same address.
+  // @mutate src/components/UserAvatar.tsx | height: pixelSize, maxDpr: AVATAR_MAX_DPR } | height: pixelSize }
+  // @mutate src/components/mobileNav/useDockWarmups.ts | height: 72, maxDpr: AVATAR_MAX_DPR } | height: 72 }
+  // @mutate src/lib/imageUrl.ts | export const AVATAR_MAX_DPR = 3; | export const AVATAR_MAX_DPR = 4;
+  it("a profile photo is as sharp as a 3x screen, and never more; a job photo stays at 2x", () => {
+    const warmed: string[] = [];
+    vi.stubGlobal("Image", class { set src(v: string) { warmed.push(v); } });
+    try {
+      for (const [screenRatio, times] of [[1, 1], [2, 2], [3, 3], [4, 3]]) {
+        Object.defineProperty(globalThis, "devicePixelRatio", { value: screenRatio, configurable: true });
+        const { container, unmount } = render(<UserAvatar userId="u1" src={PHOTO} name="Ann B" pixelSize={72} />);
+        const src = container.querySelector("img")!.src;
+        expect(new URL(src).searchParams.get("width"), `${screenRatio}x`).toBe(String(72 * times));
+        expect(new URL(src).searchParams.get("height"), `${screenRatio}x`).toBe(String(72 * times));
+        warmed.length = 0;
+        renderHook(() => useWarmAvatar(PHOTO)).unmount();
+        expect(warmed).toEqual([src]);
+        unmount();
+      }
+      Object.defineProperty(globalThis, "devicePixelRatio", { value: 3, configurable: true });
+      expect(new URL(buildImageUrl(PHOTO, { width: 100, height: 100 })).searchParams.get("width")).toBe("200");
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it("a job photo does the same", () => {

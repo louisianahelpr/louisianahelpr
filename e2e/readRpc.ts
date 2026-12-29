@@ -27,10 +27,11 @@ export const READ_RPC_PREFIX = /^\/rest\/v1\/rpc\/(get_|list_|count_|search_|adm
 
 /**
  * Read-NAMED but VOLATILE, verified `pg_proc.provolatile = 'v'` on prod
- * 2026-09-20: each records something as a side effect (an export, a
- * rate-limited search), so the name alone is not enough to let it through.
+ * 2026-09-20: it records something as a side effect (a rate-limited search),
+ * so the name alone is not enough to let it through. The Earnings file was
+ * here too until 20261229040413 declared it STABLE: it only ever read.
  */
-export const READ_NAMED_BUT_VOLATILE = new Set(["get_helper_earnings_export", "search_profiles_by_name"]);
+export const READ_NAMED_BUT_VOLATILE = new Set(["search_profiles_by_name"]);
 
 /**
  * Reads whose NAME does not follow the prefix convention, each verified

@@ -34,7 +34,11 @@ DECLARE
   -- A child, and a child in Spanish.
   c_kid text := '(step)?(son|daughter|kid|kiddo|child|children|baby|babies|toddler|newborn|grandson|granddaughter|grandkid|grandbaby|niece|nephew|little girl|little boy|little one|teenager)s?';
   c_hijo text := '(hij[oa]|niet[oa]|sobrin[oa]|niñ[oa]|beb[eé])s?';
+  -- Family, who can be sick, or be the one doing it.
+  c_family text := '(step ?|grand)?(husband|wife|spouse|partner|boyfriend|girlfriend|fianc[eé]e?|mom|mama|mother|dad|daddy|father|ma|pa|brother|sister|parents|uncle|aunt|cousin|in.?laws?|roommate)s?';
+  c_familia text := '(espos[oa]|marido|novi[oa]|pareja|mam[aá]|pap[aá]|madre|padre|abuel(o|a|ito|ita)|herman[oa]|t[ií][oa]|prim[oa]|sueg(ro|ra))s?';
   v_left text;
+  v_who text;
 BEGIN
   IF NOT public.dispute_words_are_safety(p_words) THEN
     RETURN false;
@@ -53,12 +57,21 @@ BEGIN
   v_left := regexp_replace(v_left, '(^\s*(sorry|hi|hey|hello|unfortunately|so sorry|i''m sorry)?[,.]?\s*|[.!\n]\s*|\mi(''ve| have)? )(just |really |also |accidentally |badly )*(hurt|hurting|injured) my (own |lower |upper |left |right |bad )*(back|knee|ankle|shoulder|hand|wrist|foot|leg|arm|hip|neck|finger|head|elbow|toe|rib)s?\M', ' ', 'gi');
   v_left := regexp_replace(v_left, '\mblood (pressure|work|test|sugar|clot|draw)s?\M', ' ', 'gi');
   -- Spanish.
-  v_left := regexp_replace(v_left, '\m((una?|unas|mi) )?emergencias? (familiar|m[eé]dica|personal|dental|de salud|de familia|de trabajo|en (la |mi )?casa|en el trabajo|con mi familia)(es|s)?\M|\m(tengo|tuve|surgi[oó]|hubo|por) una emergencia\M|\msala de emergencias?\M', ' ', 'gi');
+  v_left := regexp_replace(v_left, '\m((una?|unas|mi) )?emergencias? (familiar|m[eé]dica|personal|dental|de salud|de familia|de trabajo|en (la |mi )?casa|en el trabajo|con mi familia)(es|s)?\M|\m((se )?(me|nos) )?(tengo|tuve|surgi[oó]|hubo|por) una emergencia\M|\msala de emergencias?\M', ' ', 'gi');
   v_left := regexp_replace(v_left, '\m(mis?|nuestr[oa]s?) ' || c_hijo || '( menor| mayor| pequeñ[oa])? (se )?(est[aá]n?|estuvo|enferm[oó]|enfermaron|puso|amaneci[oó]|tienen?|tuvo)( muy| un poco| con| una?| en)*( el| la)?( (enferm[oa]s?|mal[oa]?s?|fiebre|gripe|gripa|calentura|tos|covid|v[oó]mitos?|cita|hospital|cirug[ií]a|graduaci[oó]n|cumpleaños|juego))?\M', ' ', 'gi');
   v_left := regexp_replace(v_left, '\m(tengo|ten[ií]a|tuve|debo|necesito|voy) (que )?(a )?(ir )?(a )?(recoger|buscar|llevar|cuidar|por|quedarme con) (a )?(mis?|nuestr[oa]s?) ' || c_hijo || '\M|\mse (me )?enferm[oó] mi ' || c_hijo || '\M', ' ', 'gi');
   v_left := regexp_replace(v_left, '\mme (lastim[eé]|golpe[eé]) (la|el|mi|una?) (espalda|rodilla|tobillo|hombro|mano|muñeca|pie|pierna|brazo|cadera|cuello|dedo|cabeza|codo|costilla)s?\M|\m(presi[oó]n|examen|an[aá]lisis|prueba|muestra) (de )?(la )?sangre\M|\mgolpe de calor\M', ' ', 'gi');
 
+  -- Anybody else still in it counts, whatever they did: no list of verbs holds them all ("I hurt my arm, he twisted it"). Taken
+  -- out first: somebody who is only sick or needs them, and "call me". In doubt it texts ("please tell the owner sorry").
+  v_who := regexp_replace(v_left, '\m(he|she|they)(''s|''re)?( (is|are|was|were|has|have|had))?( (a|an|the|very|really|still|also|so|in|at|high|running|feeling|bad))* (sick|ill|fever|flu|cold|hospital|doctor|surgery)\M(?! in the head)|\m((he|she|they) )?(needs?|call|text|message|excuse|forgive|contact) (me|us)\M|\mlet (me|us) know\M', ' ', 'gi');
+  v_who := regexp_replace(v_who, '\mmy ' || c_family || '( (is|are|was|were|has|have|had|just|got|a|an|the|very|really|in|at|having|bad))* ?(sick|ill|fever|hospital|surgery|stroke|heart attack|baby|labor|passed( away)?|died|dying|(in|at) the(?=\s*($|[.,!])))\M', ' ', 'gi');
+  v_who := regexp_replace(v_who, '\mmis? ' || c_familia || ' (se )?(est[aá]n?|muy|en|el|tiene|tuvo|una?|falleci[oó]|muri[oó]|enferm[oó]|enferm[oa]s?|hospital|fiebre|cirug[ií]a|grave|mal| )+\M|\mme (siento|sent[ií]|duele\w*|disculpo|enferm[eé]|voy|fui|lastim[eé]|golpe[eé]|ca[ií]|sacaron)\M|\mll[aá]m[ea]n?me\M', ' ', 'gi');
+
   RETURN public.dispute_words_are_safety(v_left)
+    OR v_who ~* ('\m(he|hes|him|his|she|shes|her|hers|they|theyre|them|their|som\w*one|som\w*body|hubby|me|us|(home ?|house|land ?)?(poster|owner|lord|lady)|client|customer|helpr|helper|man|men|guys?|dudes?|woman|women|lady|boy|person|people|stranger|neighbou?r|boss|coworker|dogs?|ex)\M'
+       || '|\maway from\M|\mout of (here|there|th(is|at|e) (house|home|place|car|truck))\M|\m(got|get|getting|being|been) \w+(ed|own|en)\M|\m(my|her|his|the|a) ' || c_family || '\M'
+       || '|\m(él|ella|ellos|ellas|alguien|alguno|nos|le|les|tipo|tipa|vecin[oa]s?|client[ea]s?|dueñ[oa]s?|duen[oa]s?|hombres?|señor(a|es)?|senor(a|es)?|mujer|perr[oa]s?|jefe|padrastro|madrastra|lejos de|(de|con) el(?! (doctor|dentista|m[eé]dico|pediatra))|el (no|me|se|la|lo|es|est[aá]|tiene|quiere|dice|dijo))\M|\m(mis?|su|la|el) ' || c_familia || '\M')
     OR v_left ~* ('\m(bit|bites?|bitten|biting|slap|kicked|kicks|kicking|push|shov|spit|spat|tackl|yell|scream|shout|curs(ed|ing)|insult|drunk|creep|unsafe|uncomfortable|trapp|robb|stole|fight|fought|pepper spray|tase[rd]|gas leak|carbon monoxide|call 911|help me|send help'
        || '|hit by|(was|were|got|been|being) (hit|beaten|grabbed|chased)|(won.?t|wouldn.?t|didn.?t|not) let (me|us)|lock(ed|ing)? (me|us)|(threw|throwing|swung) \w+( \w+)? at (me|us)'
        -- Somebody else is to blame for it: "hurt my arm when he grabbed it", "in the hospital because of the poster".

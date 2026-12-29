@@ -74,6 +74,8 @@
     "e2e/prod-audit/searchTrigger.ts",
     // src/test/errorStateExcuse1223.test.ts imports the error-state sweep's one excuse.
     "e2e/happy-path/errorStateExcuse.ts",
+    // src/test/emptyRpcShape.test.ts holds the mock's empty answers to the generated types.
+    "e2e/happy-path/emptyRpcShape.ts",
     // src/test/consentFirewallLetsEventThrough.test.ts runs the prod-audit consent exception.
     "e2e/prod-audit/consentAcceptance.ts",
     // src/test/slowNetworkCoversEverySteps.test.ts (Q68) imports the step list.

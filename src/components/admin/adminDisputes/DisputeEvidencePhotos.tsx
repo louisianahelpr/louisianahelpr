@@ -1,6 +1,29 @@
 import { useProofPhotoUrls, PENDING_PHOTO_SRC } from "@/hooks/useProofPhotoUrls";
 import { useInAppPhotoViewer } from "@/components/useInAppPhotoViewer";
 import { PhotoOpenButton } from "@/components/ui/PhotoOpenButton";
+import { ReportErrorScreen } from "@/components/ui/ReportErrorScreen";
+import { useCrewSides, withReportPhotos } from "@/components/job-card/crewSidesData";
+import { partitionEvidenceUrls } from "@/lib/evidenceUrl";
+
+/**
+ * A crew's case. A report about one member keeps its photos beside the words (crew_dispute_sides.report_photos,
+ * 20261229040221), not on the dispute the whole crew reads, so the admin's card adds them here.
+ */
+export function CrewEvidencePhotos({ jobId, onDispute }: { jobId: string; onDispute: string[] }) {
+  const sides = useCrewSides(jobId, true);
+  const { trusted, withheld } = partitionEvidenceUrls(withReportPhotos(onDispute, sides.data));
+  return (
+    <>
+      <DisputeEvidencePhotos trusted={trusted} withheld={withheld} />
+      {sides.isError && (
+        <>
+          <ReportErrorScreen source="CrewEvidencePhotos" title="Report photos failed to load" />
+          <p role="alert" className="text-ds-12 text-destructive-ink">Couldn’t load the photos in the report about a crew member. Refresh to try again.</p>
+        </>
+      )}
+    </>
+  );
+}
 
 /** The dispute's evidence photos, from DisputeCard (its size limit). `trusted` and `withheld` are partitionEvidenceUrls' answer. */
 export function DisputeEvidencePhotos({ trusted, withheld }: { trusted: string[]; withheld: number }) {

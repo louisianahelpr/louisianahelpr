@@ -26,6 +26,7 @@
 export const STORAGE_REFERENCE_COLUMNS = [
   { table: "applications", column: "attachment_urls", array: true, bucket: "application-attachments", writer: "src/pages/jobs/AppliedJobsTab.tsx (path)" },
   { table: "disputes", column: "evidence_urls", array: true, bucket: "proof-photos", writer: "src/components/DisputeTimelineDialog.tsx (path)" },
+  { table: "crew_dispute_sides", column: "report_photos", array: true, bucket: "proof-photos", writer: "rpc_report_crew_member_problem and rpc_add_dispute_evidence (20261229040221), the poster's photos about one crew member (src/components/DisputeDialog.tsx and DisputeTimelineDialog.tsx upload them; path <uid>/disputes/<jobId>/<file>)" },
   { table: "group_job_helpers", column: "proof_before_urls", array: true, bucket: "proof-photos", writer: "group-job proof upload (path)" },
   { table: "group_job_helpers", column: "proof_after_urls", array: true, bucket: "proof-photos", writer: "group-job proof upload (path)" },
   { table: "helper_credentials", column: "document_url", array: false, bucket: "user-documents", writer: "src/components/profile/CredentialsTab.tsx (path)" },

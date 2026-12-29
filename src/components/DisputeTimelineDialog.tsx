@@ -56,7 +56,7 @@ import { disputeSupportSubject } from "@/lib/supportSubject";
 import type { DisputeRow } from "./disputeTimelineRow";
 import { DisputeAnswerBox } from "@/components/disputeTimeline/DisputeAnswerBox";
 import { CrewReportSides } from "@/components/job-card/CrewReportSides";
-import { disputeReasonShown } from "@/components/job-card/crewSidesData";
+import { crewReportPhotos, disputeReasonShown } from "@/components/job-card/crewSidesData";
 import { fetchGuaranteeClaim } from "@/lib/guarantee";
 import { readJobsAheadOfDb } from "@/lib/jobColumns";
 import { getLang, useLanguage } from "@/lib/i18n/language";
@@ -102,15 +102,14 @@ export const DisputeTimelineDialog = ({
   const supportLink = `/support?topic=report&subject=${encodeURIComponent(disputeSupportSubject({ id: jobId, title: jobTitle }))}`;
   const [loading, setLoading] = useState(true);
   const [dispute, setDispute] = useState<DisputeRow | null>(null);
-  // Which side of the job the viewer is on, so the decision reads "back to
-  // you" or "you take home" (board 142). null = unknown or a crew member: both
-  // amounts are shown, labelled, exactly as before.
+  // Which side of the job the viewer is on, so the decision reads "back to you" or "you take home" (board 142).
+  // null = unknown or a crew member: both amounts are shown, labelled, exactly as before.
   const [side, setSide] = useState<"poster" | "helpr" | null>(null);
-  // JWO-23: a crew's dispute: each member's side is their own (CrewReportSides).
+  // JWO-23: a crew's dispute: each member's side is their own (CrewReportSides), and so are the photos about them.
   const [isCrew, setIsCrew] = useState(false);
-  // The job's payment state, so "the payment stays held" shows only while it
-  // really is (escrow). A dispute can be filed on an unfunded job, or sit on a
-  // chargeback (lh-money-escrow review, 2026-10-21).
+  const [crewPhotos, setCrewPhotos] = useState<string[]>([]);
+  // The job's payment state, so "the payment stays held" shows only while it really is (escrow). A dispute can be
+  // filed on an unfunded job, or sit on a chargeback (lh-money-escrow review, 2026-10-21).
   const [paymentStatus, setPaymentStatus] = useState<string | null>(null);
   // JOB-471: who has it now. jobs.dispute_status says whether our team has it (escalated); dispute_deadline is the
   // settle-it-yourselves clock while it does not.
@@ -120,17 +119,15 @@ export const DisputeTimelineDialog = ({
   const [setupFeeKept, setSetupFeeKept] = useState<boolean | null>(null);
   // JOB-459: a dispute with no opener that came from a Helpr Guarantee request: its photos live on the request.
   const [guaranteePhotos, setGuaranteePhotos] = useState<string[] | null>(null);
-  // A failed dispute read shows an error, never an "under review" view built
-  // from nothing (lh-silent-failure review, 2026-10-21).
+  // A failed dispute read shows an error, never an "under review" view built from nothing (review, 2026-10-21).
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [evidenceFiles, setEvidenceFiles] = useState<File[]>([]);
   const [submitting, setSubmitting] = useState(false);
 
-  // Load the formal disputes row when present. Falls back gracefully
-  // when the table doesn't exist yet (PGRST205) or no row matches —
-  // the legacy jobs.dispute_* fields drive the read-only view in that
-  // case.
+  // Load the formal disputes row when present. Falls back gracefully when the table doesn't exist yet (PGRST205) or
+  // no row matches: the legacy jobs.dispute_* fields drive the read-only view in that case.
+  // The photos about one crew member are added below (crewReportPhotos).
   useEffect(() => {
     if (!open) return;
     let cancelled = false;
@@ -189,6 +186,9 @@ export const DisputeTimelineDialog = ({
         if (cancelled) return;
       }
       setGuaranteePhotos(claimPhotos);
+      const aboutOne = row && job?.is_group_job === true ? await crewReportPhotos(jobId) : [];
+      if (cancelled) return;
+      setCrewPhotos(aboutOne);
       setLoading(false);
     })();
     return () => {
@@ -349,7 +349,7 @@ export const DisputeTimelineDialog = ({
   // Only this project's signed proof-photo URLs render as a link or image; any
   // other string a party stored is counted and withheld (src/lib/evidenceUrl.ts).
   const { trusted: evidenceUrls, withheld: withheldEvidence } = partitionEvidenceUrls(
-    [...(guaranteePhotos ?? []), ...(dispute?.evidence_urls?.length ? dispute.evidence_urls : (legacy?.evidence_urls ?? []))],
+    [...new Set([...(guaranteePhotos ?? []), ...(dispute?.evidence_urls?.length ? dispute.evidence_urls : (legacy?.evidence_urls ?? [])), ...crewPhotos])],
   );
   // Stored as a storage path, signed here for the life of this dialog. Same
   // length and order as `evidenceUrls`, so the two zip; a legacy full URL

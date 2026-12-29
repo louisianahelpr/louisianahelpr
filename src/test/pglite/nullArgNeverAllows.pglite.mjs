@@ -172,6 +172,9 @@ CREATE TABLE public.rental_listings (id uuid PRIMARY KEY, unit_id uuid, property
   kind text NOT NULL DEFAULT 'rent', removed_by_admin boolean NOT NULL DEFAULT false);
 -- Q2058 (20261106215556): is_tenant_repair_photo reads the repair request; the class SQL's fixture inserts one
 -- (the columns it writes).
+CREATE TABLE IF NOT EXISTS public.disputes (id uuid PRIMARY KEY, job_id uuid, opener_id uuid, reason text, status text);
+-- 20261229040221: crew_report_photo_is_about_me reads one member's side of a report; the fixture inserts one.
+CREATE TABLE public.crew_dispute_sides (dispute_id uuid, job_id uuid, helper_id uuid, report_words text, report_photos text[]);
 CREATE TABLE public.maintenance_requests (id uuid PRIMARY KEY, tenancy_id uuid, unit_id uuid, property_id uuid, tenant_id uuid,
   landlord_id uuid, property_label text, unit_label text, property_address text, category text, description text,
   urgency text, status text, job_id uuid);
@@ -412,7 +415,7 @@ const ALLOW = ["can_message_in_job", "can_review_job", "can_send_message_in_job"
   "home_talk_listing_ok",
   // Q2058 (20261106215556): the tenant's repair-photo read; after feature_enabled_for_user, the photo list and the
   // tenant's window, which its SQL body calls.
-  "rentals_request_tenant_window_open", "is_tenant_repair_photo",
+  "rentals_request_tenant_window_open", "is_tenant_repair_photo", "crew_report_photo_is_about_me",
   // Payout setup only after a hire (20261025162003); after feature_enabled_for_user and job_payment_is_funded, which its SQL body calls.
   "payout_setup_hire_allowed", "referral_member_has_completed_job",
   // JPO-09 (20261228084542): may an "any day" offer still be booked for the day shown; after its callees in HELPERS.

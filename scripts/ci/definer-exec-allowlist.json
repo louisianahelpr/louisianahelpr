@@ -328,6 +328,7 @@
     "helper_cancel_booking(uuid)": "client",
     "helper_mark_on_the_way(uuid, double precision, double precision)": "client",
     "is_caller_banned()": "policy",
+    "crew_report_photo_is_about_me(text)": "policy",
     "is_crew_member_of_job_folder(text)": "policy",
     "is_party_to_job_folder(text)": "policy",
     "is_series_party(uuid)": "policy",

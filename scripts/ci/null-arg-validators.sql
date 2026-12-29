@@ -175,7 +175,8 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('rentals_listing_photo_deletable','allow',   'TRUE = the caller may delete this listing-photos object (own folder, readable, attached to nothing; 20261019071203)'),
   ('rentals_request_tenant_window_open','allow', 'TRUE = this member is the tenant of this repair request and its tenancy is active or ended under 90 days ago (Q2058, 20261106215556)'),
   ('is_tenant_repair_photo',        'allow',    'TRUE = the caller may read this proof-photos object as the tenant of a repair request linked to its booked job (Q2058, 20261106215556)'),
-  ('application_email_should_wait', 'action',   'VOLATILE: paces a poster''s applicant emails (counts or stamps); a NULL user answers false = send now, never a held email (20261025182522)'),
+  ('crew_report_photo_is_about_me', 'allow',    'TRUE = the caller may read this proof-photos object as the crew member a report''s photos are about (20261229040221)'),
+  ('application_email_should_wait', 'action',  'VOLATILE: paces a poster''s applicant emails (counts or stamps); a NULL user answers false = send now, never a held email (20261025182522)'),
   ('job_match_email_should_wait',   'action',   'VOLATILE: paces a member''s job-match emails to one a day; a NULL user answers false = send now (20261025182522)'),
   ('scanner_safe_confirm_link_for', 'deny',     'TRUE = send the scanner-safe link; a NULL user answers FALSE, so the email keeps GoTrue''s own link (20261025190000)'),
   ('declutter_set_item_seller_delivery', 'action', 'VOLATILE: a seller turns seller delivery on or off for one own item and gets the new setting back; a NULL item or setting raises item_not_found (20261027153244)'),
@@ -440,6 +441,7 @@ INSERT INTO q140_case (fn, sub, args, null_at) VALUES
   ('rentals_listing_photo_access',  '00000000-0000-4000-8140-00000000000d', ARRAY['''00000000-0000-4000-8140-00000000000d/rental-listings/00000000-0000-4000-8140-000000000304/x.jpg''', '''select'''], ARRAY[1,2]),
   ('rentals_request_tenant_window_open', NULL, ARRAY['''00000000-0000-4000-8140-000000000305''::uuid', '''00000000-0000-4000-8140-00000000000a''::uuid'], ARRAY[1,2]),
   ('is_tenant_repair_photo',        '00000000-0000-4000-8140-00000000000a', ARRAY['''00000000-0000-4000-8140-000000000101/00000000-0000-4000-8140-00000000000b/q140.jpg'''], ARRAY[1]),
+  ('crew_report_photo_is_about_me', '00000000-0000-4000-8140-00000000000b', ARRAY['''00000000-0000-4000-8140-00000000000a/disputes/00000000-0000-4000-8140-000000000101/q2919.jpg'''], ARRAY[1]),
   -- The same object is attached to nothing, so D may delete it.
   ('rentals_listing_photo_deletable','00000000-0000-4000-8140-00000000000d', ARRAY['''00000000-0000-4000-8140-00000000000d/rental-listings/00000000-0000-4000-8140-000000000304/x.jpg'''], ARRAY[1]),
   -- Slice 5 (the 'delivery' fixture step): O is B's paid delivery order from seller A, whose windows cover
@@ -750,6 +752,16 @@ BEGIN
           EXECUTE $q$UPDATE public.jobs
                         SET proof_before_urls = ARRAY['00000000-0000-4000-8140-000000000101/00000000-0000-4000-8140-00000000000b/q140.jpg']
                       WHERE id = '00000000-0000-4000-8140-000000000101'$q$;
+        END IF;
+        -- 20261229040221: A's report about B's part of J has one photo, so crew_report_photo_is_about_me(that path) is TRUE for B.
+        IF to_regprocedure('public.crew_report_photo_is_about_me(text)') IS NOT NULL THEN
+          EXECUTE $q$INSERT INTO public.disputes (id, job_id, opener_id, reason, status)
+                   VALUES ('00000000-0000-4000-8140-000000000306', '00000000-0000-4000-8140-000000000101',
+                           '00000000-0000-4000-8140-00000000000a', 'q2919 one part of this job', 'withdrawn')$q$;
+          EXECUTE $q$INSERT INTO public.crew_dispute_sides (dispute_id, job_id, helper_id, report_words, report_photos)
+                   VALUES ('00000000-0000-4000-8140-000000000306', '00000000-0000-4000-8140-000000000101',
+                           '00000000-0000-4000-8140-00000000000b', 'q2919 the gutters are still full',
+                           ARRAY['00000000-0000-4000-8140-00000000000a/disputes/00000000-0000-4000-8140-000000000101/q2919.jpg'])$q$;
         END IF;
         -- Homes public link (20261019062540): visible to anyone only once Homes is open to everyone.
         IF to_regclass('public.feature_switches') IS NOT NULL THEN

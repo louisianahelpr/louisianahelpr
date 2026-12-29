@@ -490,6 +490,8 @@ describe("Q139: a restated notification producer keeps the links the database wr
       "20261229014615_missed_return_words_are_private.sql",
       // Not links: when the ready notice names a later day (Shops).
       "20261229035727_shop_ready_near_closing_is_late.sql",
+      // Not links: the photos in a report about one crew member.
+      "20261229040221_crew_report_photos_reach_who_they_are_about.sql",
     ]);
     expect(tuples).toBeGreaterThan(28);
     expect(unparsed.sort()).toEqual([...NOT_LINK_REWRITES].sort());

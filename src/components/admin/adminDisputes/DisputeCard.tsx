@@ -16,7 +16,7 @@ import { ADMIN_DELETED_ACCOUNT_LABEL } from "@/lib/deletedPerson";
 import { EarlierDisputes } from "./EarlierDisputes";
 import { DisputeAppRecord, DisputeSides } from "./DisputeAppRecord";
 import { CrewDecision } from "./CrewDecision";
-import { DisputeEvidencePhotos } from "./DisputeEvidencePhotos";
+import { CrewEvidencePhotos, DisputeEvidencePhotos } from "./DisputeEvidencePhotos";
 import { useViewerIsJobParty } from "../useViewerIsJobParty";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobPoster";
@@ -123,9 +123,8 @@ export const DisputeCard = ({
   const record = disputeRecords[job.id];
   // The record's evidence when it has any, else the legacy job array — the same
   // precedence as before, filtered to URLs the app will actually load.
-  const evidence = partitionEvidenceUrls(
-    record?.evidence_urls?.length ? record.evidence_urls : (job.dispute_evidence_urls ?? []),
-  );
+  const onDispute = record?.evidence_urls?.length ? record.evidence_urls : (job.dispute_evidence_urls ?? []);
+  const evidence = partitionEvidenceUrls(onDispute);
   // JOB-564: the admin looking is this job's poster, Helpr or on its crew.
   const viewerIsParty = useViewerIsJobParty(job) === true;
   // A decision on record whose money never moved. The card MUST say so: the
@@ -226,7 +225,7 @@ export const DisputeCard = ({
         <DisputeSides job={job} record={record} posterName={posterName} helperName={helperName} />
         <DisputeAppRecord job={job} />
 
-        <DisputeEvidencePhotos trusted={evidence.trusted} withheld={evidence.withheld} />
+        {crewJob ? <CrewEvidencePhotos jobId={job.id} onDispute={onDispute} /> : <DisputeEvidencePhotos trusted={evidence.trusted} withheld={evidence.withheld} />}
 
         {record?.decided_at && (
           <div className="p-3 rounded-ds-sm bg-primary/5 border border-primary/20">

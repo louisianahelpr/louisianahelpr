@@ -36,6 +36,29 @@ export const REWRITE_TUPLE =
 export const TEXT_TUPLE =
   /\(\s*(\d+)\s*,\s*'(?:public\.)?(\w+)(?:\s*\([^')]*\))?'\s*,\s*(\$\w*\$)([\s\S]*?)\3\s*,\s*(\$\w*\$)([\s\S]*?)\5\s*\)/g;
 
+const REGEX_CALL = /regexp_replace\s*\(/i;
+const TEXT_CALL = /\breplace\s*\(\s*\w+\s*,\s*r\.old_text\s*,\s*r\.new_text\s*\)/i;
+/** What a rewrite row opens with, in any shape: (ord, 'fn', or with no number, ('fn', $tag$. */
+const ROW_START = /\(\s*(?:(\d+)\s*,\s*'([^'\n]*)'\s*,|'([^'\n]*)'\s*,\s*\$\w*\$)/g;
+
+/**
+ * 2026-12-29: a row in a shape neither pattern reads was left out in silence, so the nightly check expected the body before
+ * it and called prod hand-patched. Every row of a DO block that edits live definitions is read, or named here.
+ */
+function stopAtUnreadRows(code, file) {
+  for (const b of code.matchAll(/\bDO\s+(?:LANGUAGE\s+\w+\s+)?(\$\w*\$)([\s\S]*?)\1/gi)) {
+    const block = b[2];
+    if (!/pg_get_functiondef\s*\(/i.test(block) || !/\bEXECUTE\b/i.test(block)) continue;
+    const read = [];
+    if (REGEX_CALL.test(block)) read.push(...block.matchAll(REWRITE_TUPLE));
+    if (TEXT_CALL.test(block)) read.push(...block.matchAll(TEXT_TUPLE));
+    for (const m of block.matchAll(ROW_START)) {
+      if (read.some((r) => m.index >= r.index && m.index < r.index + r[0].length)) continue;
+      throw new Error(`${file}: rewrite row ${m[1] ?? "(no number)"} (${m[2] ?? m[3]}) is in a shape this reader does not know; write it as (ord, 'fn', $p$pattern$p$, $q$replacement$q$, 'flags') beside regexp_replace, or as plain text beside replace(v_def, r.old_text, r.new_text)`);
+    }
+  }
+}
+
 /**
  * Rewrite tuples of one migration, sorted by `ord`. `code` is the migration
  * with comments BLANKED (same length, same offsets); `sql` is the raw text.
@@ -47,7 +70,8 @@ export const TEXT_TUPLE =
 export function parseRewriteTuples(sql, code = sql, file = "") {
   if (!/pg_get_functiondef\s*\(/i.test(code)) return [];
   const out = [];
-  if (/regexp_replace\s*\(/i.test(code)) {
+  stopAtUnreadRows(code, file);
+  if (REGEX_CALL.test(code)) {
     for (const m of code.matchAll(REWRITE_TUPLE)) {
       const raw = sql.slice(m.index, m.index + m[0].length);
       const r = new RegExp(REWRITE_TUPLE.source).exec(raw);
@@ -55,7 +79,7 @@ export function parseRewriteTuples(sql, code = sql, file = "") {
       out.push({ file, ord: Number(r[1]), fn: r[2].toLowerCase(), pattern: r[3], replacement: r[4], flags: r[5], index: m.index });
     }
   }
-  if (/\breplace\s*\(\s*\w+\s*,\s*r\.old_text\s*,\s*r\.new_text\s*\)/i.test(code)) {
+  if (TEXT_CALL.test(code)) {
     for (const m of code.matchAll(TEXT_TUPLE)) {
       const raw = sql.slice(m.index, m.index + m[0].length);
       const r = new RegExp(TEXT_TUPLE.source).exec(raw);

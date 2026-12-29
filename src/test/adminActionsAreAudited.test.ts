@@ -88,6 +88,8 @@ const SQL_EXEMPT: Readonly<Record<string, string>> = {
     "not an admin action: the jobs AFTER UPDATE notice trigger; has_role(NEW.cancelled_by, 'admin') only picks the wording 'by our team' in the Job cancelled notice (F176, 20261109231855).",
   prevent_self_escalation:
     "BEFORE trigger on user_roles that REFUSES a non-admin role write; the admin grant it lets through is audited by admin-user-actions grant_admin / audit_role_changes.",
+  words_say_danger:
+    "not an admin action: a trigger that reads a MEMBER's words for danger; has_role(v_uid, 'admin') only SKIPS words an admin wrote, and it writes nothing but error_logs (Q2919, 20261229040948).",
   declutter_record_item_view:
     "not an admin action: any member or guest records a view of a live item; has_role('admin') only SKIPS an admin's own view so it never counts (owner request 11-05, 20261105163501).",
 };

@@ -34,13 +34,18 @@
 // @mutate scripts/e2e/wait-shared-accounts.mjs | if (Object.keys(out).length === 0) throw new Error(`the ${branch} | if (false) throw new Error(`the ${branch}
 // @mutate scripts/e2e/wait-shared-accounts.mjs | if (gitBlobSha(local) === e.sha) text = local; | text = local;
 // @mutate scripts/e2e/wait-shared-accounts.mjs | const d = await nextDecision(me, inventory, merged, deps); | const d = await nextDecision(me, inventory, inventory, deps);
+// @mutate scripts/e2e/wait-shared-accounts.mjs |   const first = yieldsTo(me, runs, inventory); |   const first = null;
+// @mutate scripts/e2e/wait-shared-accounts.mjs |     && decide({ id: r.id, created_at: r.created_at }, runs, inventory).go) ?? null; |   ) ?? null;
+// @mutate scripts/e2e/wait-shared-accounts.mjs |   const newer = supersededBy(me, runs); |   const newer = null;
+// @mutate scripts/e2e/wait-shared-accounts.mjs | r.path === me.path && older(me, r) | r.path === me.path
+// @mutate .github/workflows/vacuity.yml | needs.wait-accounts-4.result == 'success' && needs.wait-accounts-4.outputs.superseded != 'true' | needs.wait-accounts-4.result == 'success'
 import { describe, expect, it } from "vitest";
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { parse } from "yaml";
 import {
   decide, defaultBranchInventory, drivesAccounts, gitBlobSha, lockedJobs, lockedJobsInText, LOCK, mergeInventories, nextDecision,
-  queueMember, rateLimitWaitMs, STALE_RUN_MS,
+  queueMember, rateLimitWaitMs, STALE_RUN_MS, supersededBy,
 } from "../../scripts/e2e/wait-shared-accounts.mjs";
 import { STALE_RUN_MS as CANARY_STALE_RUN_MS } from "../../scripts/canary/shared-accounts-busy.mjs";
 
@@ -165,6 +170,8 @@ const inv = {
     key: `press-${n}`,
     name: `Press every control (leg ${n} of 6, shards ${2 * n - 1} and ${2 * n}, 375, prod)`,
   })),
+  ".github/workflows/vacuity.yml": [1, 2].map((n) => ({ key: `vacuity-e2e-${n}`, name: `Playwright guards shown able to fail (leg ${n} of 9)` })),
+  ".github/workflows/feature-switch-audience.yml": [{ key: "audience", name: "Hidden switches stay hidden from an ordinary account" }],
   ".github/workflows/e2e-journeys.yml": [
     { key: "journeys", name: "Journeys (journeys)" },
     { key: "journeys-webkit", name: "Journeys (journeys-webkit)" },
@@ -236,6 +243,62 @@ describe("Q743: wait-shared-accounts decide()", () => {
       { name: "Press every control (leg 2 of 6, shards 3 and 4, 375, prod)", status: "pending" },
     ]);
     expect(decide(me, [pressLegPending], inv).go).toBe(false);
+  });
+
+  // 2026-12-28: three release pushes' browser legs held the accounts all day; feature-switch-audience died waiting (#5411).
+  const LEG = "Playwright guards shown able to fail (leg 1 of 9)";
+  const pushRun = (id: number, at: string, jobs: { name: string; status: string; conclusion?: string }[]) => ({ ...run(id, at, "vacuity.yml", jobs), event: "push" });
+  const release = pushRun(10, "2026-12-28T15:57:00Z", [
+    { name: LEG, status: "completed", conclusion: "failure" },
+    { name: "Wait for the shared accounts (queue, e2e leg 2 of 9)", status: "in_progress" },
+  ]);
+  const legTwo = { id: 10, created_at: release.created_at, path: release.path, event: "push" };
+  const nightly = run(20, "2026-12-28T21:38:00Z", "feature-switch-audience.yml", [{ name: "Wait for the shared accounts (queue)", status: "in_progress" }]);
+
+  it("a waiting run gets in between two browser legs, and it does go", () => {
+    expect(decide(legTwo, [release, nightly], inv)).toMatchObject({ go: false, why: expect.stringContaining("letting feature-switch-audience.yml") });
+    expect(decide({ id: 20, created_at: nightly.created_at }, [release, nightly], inv).go).toBe(true);
+    // Nobody waiting: the next leg goes.
+    expect(decide(legTwo, [release], inv).go).toBe(true);
+  });
+
+  it("never waits for a run that is itself held up, so no two runs wait on each other", () => {
+    const heldUp = run(15, "2026-12-28T17:00:00Z", "e2e-journeys.yml", [{ name: "What can run", status: "in_progress" }]);
+    expect(decide({ id: 20, created_at: nightly.created_at }, [release, heldUp, nightly], inv).go).toBe(false);
+    expect(decide(legTwo, [release, nightly, { ...heldUp, created_at: "2026-12-28T17:00:00Z" }], inv).go).toBe(true);
+    // Two that both let others pass, both between legs: the older one goes, the other waits for it.
+    const press = run(12, "2026-12-28T16:30:00Z", "press-every-control.yml", [
+      { name: "Press every control (leg 1 of 6, shards 1 and 2, 375, prod)", status: "completed", conclusion: "success" },
+      { name: "Wait for the shared accounts (queue, leg 2)", status: "in_progress" },
+    ]);
+    expect(decide(legTwo, [release, press], inv).go).toBe(true);
+    expect(decide({ id: 12, created_at: press.created_at, path: press.path }, [release, press], inv).go).toBe(false);
+  });
+
+  it("a newer push with browser legs replaces the older push's unstarted ones, never the other way round", async () => {
+    const newer = pushRun(30, "2026-12-28T18:58:00Z", [{ name: "Wait for the shared accounts (queue)", status: "in_progress" }]);
+    const newerMe = { id: 30, created_at: newer.created_at, path: newer.path, event: "push" };
+    expect(supersededBy(legTwo, [release, newer])?.id).toBe(30);
+    expect(supersededBy(newerMe, [release, newer])).toBeNull();
+    // A newer push with no browser legs replaces nothing, and neither does or is a scheduled full set.
+    const noLegs = pushRun(31, "2026-12-28T20:08:00Z", [{ name: "Wait for the shared accounts (queue)", status: "completed", conclusion: "skipped" }]);
+    expect(supersededBy(legTwo, [release, noLegs])).toBeNull();
+    expect(supersededBy({ ...legTwo, event: "schedule" }, [release, newer])).toBeNull();
+    expect(supersededBy(legTwo, [release, { ...newer, event: "schedule" }])).toBeNull();
+    const d = await nextDecision(legTwo, inv, inv, { loadDefault: async () => inv, snapshotRuns: async () => [release, newer] });
+    expect(d).toMatchObject({ go: true, superseded: true });
+  });
+
+  it("every browser leg of vacuity.yml is skipped when its own waiter was replaced", () => {
+    const jobs = (parse(readFileSync(join(WF_DIR, "vacuity.yml"), "utf8")) as { jobs: Record<string, Job & { outputs?: Record<string, string> }> }).jobs;
+    const legs = Object.entries(jobs).filter(([, j]) => groupOf(j) === LOCK);
+    expect(legs.length).toBeGreaterThan(8);
+    for (const [key, j] of legs) {
+      const waiter = needsOf(j).find((n) => isWaiter(jobs[n]))!;
+      expect(j.if, key).toContain(`needs.${waiter}.outputs.superseded != 'true'`);
+      expect(jobs[waiter].outputs?.superseded, waiter).toBe("${{ steps.queue.outputs.superseded }}");
+      expect((jobs[waiter].steps ?? []).find((st) => String(st.run ?? "").includes(WAITER)), waiter).toMatchObject({ id: "queue" });
+    }
   });
 
   it("a matrix leg waiting for the lock counts as waiting", () => {

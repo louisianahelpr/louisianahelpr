@@ -191,6 +191,8 @@ jobs:
     permissions:
       actions: read
       contents: read
+    outputs:
+      superseded: ${{ steps.queue.outputs.superseded }} # a newer push took over the browser legs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -199,6 +201,7 @@ jobs:
             scripts/e2e/wait-shared-accounts.mjs
           sparse-checkout-cone-mode: false
       - name: Wait until joining the shared-accounts lock bumps no waiting job
+        id: queue
         run: node scripts/e2e/wait-shared-accounts.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -245,7 +248,11 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund --legacy-peer-deps
+        # npm install may rewrite package-lock.json; a dirty target is never mutated, so the lockfile's own guards were
+        # skipped and a push that changed only them proved nothing (run 52434979361). Put the committed file back.
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          git checkout -- package-lock.json
 
       - name: Install Playwright browsers
         # The harness preflight fails when playwright.config.ts asks for a
@@ -397,7 +404,7 @@ jobs:
     # accounts for a leg GitHub cancels with no result.
     name: Playwright guards shown able to fail (leg 1 of 9)
     needs: [scope, wait-accounts]
-    if: needs.scope.outputs.have_e2e == 'true'
+    if: needs.scope.outputs.have_e2e == 'true' && needs.wait-accounts.outputs.superseded != 'true'
     runs-on: ubuntu-latest
     # actions: read for the deploy wait (it lists this commit's deploy runs).
     permissions:
@@ -430,7 +437,11 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund --legacy-peer-deps
+        # npm install may rewrite package-lock.json; a dirty target is never mutated, so the lockfile's own guards were
+        # skipped and a push that changed only them proved nothing (run 52434979361). Put the committed file back.
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          git checkout -- package-lock.json
 
       - name: Install Playwright browsers
         # Same reason as the vacuity job's install: the harness preflight fails
@@ -584,6 +595,8 @@ jobs:
     permissions:
       actions: read
       contents: read
+    outputs:
+      superseded: ${{ steps.queue.outputs.superseded }} # a newer push took over the browser legs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -592,6 +605,7 @@ jobs:
             scripts/e2e/wait-shared-accounts.mjs
           sparse-checkout-cone-mode: false
       - name: Wait until joining the shared-accounts lock bumps no waiting job
+        id: queue
         run: node scripts/e2e/wait-shared-accounts.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -600,7 +614,7 @@ jobs:
     # Leg 2 of 9 of vacuity-e2e (Q1270); see that job for every step's reason.
     name: Playwright guards shown able to fail (leg 2 of 9)
     needs: [scope, wait-accounts-2]
-    if: ${{ !cancelled() && needs.wait-accounts-2.result == 'success' }}
+    if: ${{ !cancelled() && needs.wait-accounts-2.result == 'success' && needs.wait-accounts-2.outputs.superseded != 'true' }}
     runs-on: ubuntu-latest
     # actions: read for the deploy wait (it lists this commit's deploy runs).
     permissions:
@@ -633,7 +647,11 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund --legacy-peer-deps
+        # npm install may rewrite package-lock.json; a dirty target is never mutated, so the lockfile's own guards were
+        # skipped and a push that changed only them proved nothing (run 52434979361). Put the committed file back.
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          git checkout -- package-lock.json
 
       - name: Install Playwright browsers
         # Same reason as the vacuity job's install: the harness preflight fails
@@ -761,6 +779,8 @@ jobs:
     permissions:
       actions: read
       contents: read
+    outputs:
+      superseded: ${{ steps.queue.outputs.superseded }} # a newer push took over the browser legs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -769,6 +789,7 @@ jobs:
             scripts/e2e/wait-shared-accounts.mjs
           sparse-checkout-cone-mode: false
       - name: Wait until joining the shared-accounts lock bumps no waiting job
+        id: queue
         run: node scripts/e2e/wait-shared-accounts.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -777,7 +798,7 @@ jobs:
     # Leg 3 of 9 of vacuity-e2e (Q1270); see that job for every step's reason.
     name: Playwright guards shown able to fail (leg 3 of 9)
     needs: [scope, wait-accounts-3]
-    if: ${{ !cancelled() && needs.wait-accounts-3.result == 'success' }}
+    if: ${{ !cancelled() && needs.wait-accounts-3.result == 'success' && needs.wait-accounts-3.outputs.superseded != 'true' }}
     runs-on: ubuntu-latest
     # actions: read for the deploy wait (it lists this commit's deploy runs).
     permissions:
@@ -810,7 +831,11 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund --legacy-peer-deps
+        # npm install may rewrite package-lock.json; a dirty target is never mutated, so the lockfile's own guards were
+        # skipped and a push that changed only them proved nothing (run 52434979361). Put the committed file back.
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          git checkout -- package-lock.json
 
       - name: Install Playwright browsers
         # Same reason as the vacuity job's install: the harness preflight fails
@@ -938,6 +963,8 @@ jobs:
     permissions:
       actions: read
       contents: read
+    outputs:
+      superseded: ${{ steps.queue.outputs.superseded }} # a newer push took over the browser legs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -946,6 +973,7 @@ jobs:
             scripts/e2e/wait-shared-accounts.mjs
           sparse-checkout-cone-mode: false
       - name: Wait until joining the shared-accounts lock bumps no waiting job
+        id: queue
         run: node scripts/e2e/wait-shared-accounts.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -954,7 +982,7 @@ jobs:
     # Leg 4 of 9 of vacuity-e2e (Q1270); see that job for every step's reason.
     name: Playwright guards shown able to fail (leg 4 of 9)
     needs: [scope, wait-accounts-4]
-    if: ${{ !cancelled() && needs.wait-accounts-4.result == 'success' }}
+    if: ${{ !cancelled() && needs.wait-accounts-4.result == 'success' && needs.wait-accounts-4.outputs.superseded != 'true' }}
     runs-on: ubuntu-latest
     # actions: read for the deploy wait (it lists this commit's deploy runs).
     permissions:
@@ -987,7 +1015,11 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund --legacy-peer-deps
+        # npm install may rewrite package-lock.json; a dirty target is never mutated, so the lockfile's own guards were
+        # skipped and a push that changed only them proved nothing (run 52434979361). Put the committed file back.
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          git checkout -- package-lock.json
 
       - name: Install Playwright browsers
         # Same reason as the vacuity job's install: the harness preflight fails
@@ -1115,6 +1147,8 @@ jobs:
     permissions:
       actions: read
       contents: read
+    outputs:
+      superseded: ${{ steps.queue.outputs.superseded }} # a newer push took over the browser legs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1123,6 +1157,7 @@ jobs:
             scripts/e2e/wait-shared-accounts.mjs
           sparse-checkout-cone-mode: false
       - name: Wait until joining the shared-accounts lock bumps no waiting job
+        id: queue
         run: node scripts/e2e/wait-shared-accounts.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -1131,7 +1166,7 @@ jobs:
     # Leg 5 of 9 of vacuity-e2e (Q1270); see that job for every step's reason.
     name: Playwright guards shown able to fail (leg 5 of 9)
     needs: [scope, wait-accounts-5]
-    if: ${{ !cancelled() && needs.wait-accounts-5.result == 'success' }}
+    if: ${{ !cancelled() && needs.wait-accounts-5.result == 'success' && needs.wait-accounts-5.outputs.superseded != 'true' }}
     runs-on: ubuntu-latest
     # actions: read for the deploy wait (it lists this commit's deploy runs).
     permissions:
@@ -1164,7 +1199,11 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund --legacy-peer-deps
+        # npm install may rewrite package-lock.json; a dirty target is never mutated, so the lockfile's own guards were
+        # skipped and a push that changed only them proved nothing (run 52434979361). Put the committed file back.
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          git checkout -- package-lock.json
 
       - name: Install Playwright browsers
         # Same reason as the vacuity job's install: the harness preflight fails
@@ -1292,6 +1331,8 @@ jobs:
     permissions:
       actions: read
       contents: read
+    outputs:
+      superseded: ${{ steps.queue.outputs.superseded }} # a newer push took over the browser legs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1300,6 +1341,7 @@ jobs:
             scripts/e2e/wait-shared-accounts.mjs
           sparse-checkout-cone-mode: false
       - name: Wait until joining the shared-accounts lock bumps no waiting job
+        id: queue
         run: node scripts/e2e/wait-shared-accounts.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -1308,7 +1350,7 @@ jobs:
     # Leg 6 of 9 of vacuity-e2e (Q1270); see that job for every step's reason.
     name: Playwright guards shown able to fail (leg 6 of 9)
     needs: [scope, wait-accounts-6]
-    if: ${{ !cancelled() && needs.wait-accounts-6.result == 'success' }}
+    if: ${{ !cancelled() && needs.wait-accounts-6.result == 'success' && needs.wait-accounts-6.outputs.superseded != 'true' }}
     runs-on: ubuntu-latest
     # actions: read for the deploy wait (it lists this commit's deploy runs).
     permissions:
@@ -1341,7 +1383,11 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund --legacy-peer-deps
+        # npm install may rewrite package-lock.json; a dirty target is never mutated, so the lockfile's own guards were
+        # skipped and a push that changed only them proved nothing (run 52434979361). Put the committed file back.
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          git checkout -- package-lock.json
 
       - name: Install Playwright browsers
         # Same reason as the vacuity job's install: the harness preflight fails
@@ -1469,6 +1515,8 @@ jobs:
     permissions:
       actions: read
       contents: read
+    outputs:
+      superseded: ${{ steps.queue.outputs.superseded }} # a newer push took over the browser legs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1477,6 +1525,7 @@ jobs:
             scripts/e2e/wait-shared-accounts.mjs
           sparse-checkout-cone-mode: false
       - name: Wait until joining the shared-accounts lock bumps no waiting job
+        id: queue
         run: node scripts/e2e/wait-shared-accounts.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -1485,7 +1534,7 @@ jobs:
     # Leg 7 of 9 of vacuity-e2e (Q1270); see that job for every step's reason.
     name: Playwright guards shown able to fail (leg 7 of 9)
     needs: [scope, wait-accounts-7]
-    if: ${{ !cancelled() && needs.wait-accounts-7.result == 'success' }}
+    if: ${{ !cancelled() && needs.wait-accounts-7.result == 'success' && needs.wait-accounts-7.outputs.superseded != 'true' }}
     runs-on: ubuntu-latest
     # actions: read for the deploy wait (it lists this commit's deploy runs).
     permissions:
@@ -1518,7 +1567,11 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund --legacy-peer-deps
+        # npm install may rewrite package-lock.json; a dirty target is never mutated, so the lockfile's own guards were
+        # skipped and a push that changed only them proved nothing (run 52434979361). Put the committed file back.
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          git checkout -- package-lock.json
 
       - name: Install Playwright browsers
         # Same reason as the vacuity job's install: the harness preflight fails
@@ -1646,6 +1699,8 @@ jobs:
     permissions:
       actions: read
       contents: read
+    outputs:
+      superseded: ${{ steps.queue.outputs.superseded }} # a newer push took over the browser legs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1654,6 +1709,7 @@ jobs:
             scripts/e2e/wait-shared-accounts.mjs
           sparse-checkout-cone-mode: false
       - name: Wait until joining the shared-accounts lock bumps no waiting job
+        id: queue
         run: node scripts/e2e/wait-shared-accounts.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -1662,7 +1718,7 @@ jobs:
     # Leg 8 of 9 of vacuity-e2e (Q1270); see that job for every step's reason.
     name: Playwright guards shown able to fail (leg 8 of 9)
     needs: [scope, wait-accounts-8]
-    if: ${{ !cancelled() && needs.wait-accounts-8.result == 'success' }}
+    if: ${{ !cancelled() && needs.wait-accounts-8.result == 'success' && needs.wait-accounts-8.outputs.superseded != 'true' }}
     runs-on: ubuntu-latest
     # actions: read for the deploy wait (it lists this commit's deploy runs).
     permissions:
@@ -1695,7 +1751,11 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund --legacy-peer-deps
+        # npm install may rewrite package-lock.json; a dirty target is never mutated, so the lockfile's own guards were
+        # skipped and a push that changed only them proved nothing (run 52434979361). Put the committed file back.
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          git checkout -- package-lock.json
 
       - name: Install Playwright browsers
         # Same reason as the vacuity job's install: the harness preflight fails
@@ -1837,6 +1897,8 @@ jobs:
     permissions:
       actions: read
       contents: read
+    outputs:
+      superseded: ${{ steps.queue.outputs.superseded }} # a newer push took over the browser legs
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -1845,6 +1907,7 @@ jobs:
             scripts/e2e/wait-shared-accounts.mjs
           sparse-checkout-cone-mode: false
       - name: Wait until joining the shared-accounts lock bumps no waiting job
+        id: queue
         run: node scripts/e2e/wait-shared-accounts.mjs
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -1853,7 +1916,7 @@ jobs:
     # Leg 9 of 9 of vacuity-e2e (Q1270); see that job for every step's reason.
     name: Playwright guards shown able to fail (leg 9 of 9)
     needs: [scope, wait-accounts-9]
-    if: ${{ !cancelled() && needs.wait-accounts-9.result == 'success' }}
+    if: ${{ !cancelled() && needs.wait-accounts-9.result == 'success' && needs.wait-accounts-9.outputs.superseded != 'true' }}
     runs-on: ubuntu-latest
     # actions: read for the deploy wait (it lists this commit's deploy runs).
     permissions:
@@ -1886,7 +1949,11 @@ jobs:
           cache: "npm"
 
       - name: Install dependencies
-        run: npm install --no-audit --no-fund --legacy-peer-deps
+        # npm install may rewrite package-lock.json; a dirty target is never mutated, so the lockfile's own guards were
+        # skipped and a push that changed only them proved nothing (run 52434979361). Put the committed file back.
+        run: |
+          npm install --no-audit --no-fund --legacy-peer-deps
+          git checkout -- package-lock.json
 
       - name: Install Playwright browsers
         # Same reason as the vacuity job's install: the harness preflight fails

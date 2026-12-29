@@ -40,7 +40,7 @@
  * (src/test/sharedAccountLockQueues.test.ts).
  */
 import { createHash } from "node:crypto";
-import { readFileSync, readdirSync } from "node:fs";
+import { appendFileSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 export const LOCK = "prod-lifecycle-shared-accounts";
@@ -191,8 +191,10 @@ export async function nextDecision(me, own, merged, { loadDefault, snapshotRuns 
       return { go: false, why: `the default branch's workflow list is unreadable, so a job this ref cannot see may be waiting (fail closed): ${e instanceof Error ? e.message : e}`, merged: null };
     }
   }
-  const d = decide(me, await snapshotRuns(merged), merged);
-  return { ...d, merged };
+  const runs = await snapshotRuns(merged);
+  const newer = supersededBy(me, runs);
+  if (newer) return { go: true, superseded: true, why: `a newer push's run ${newer.html_url} replaces this run's remaining browser legs`, merged };
+  return { ...decide(me, runs, merged), merged };
 }
 
 /** Does an API job (display name, matrix suffix included) belong to a locked job? */
@@ -209,7 +211,40 @@ export function matchesLocked(apiName, locked) {
  * src/test/sharedAccountLockJobsAreShort.test.ts). Between two of its legs
  * other runs may go first; every leg re-queues through its own waiter.
  */
-export const YIELDS_BETWEEN_LEGS = new Set([".github/workflows/press-every-control.yml"]);
+export const YIELDS_BETWEEN_LEGS = new Set([".github/workflows/press-every-control.yml", ".github/workflows/vacuity.yml"]);
+
+const WAITER_JOB = /^Wait for the shared accounts/;
+
+/**
+ * STACKED PUSH RUNS (2026-12-28): three release pushes each queued nine browser legs, about six hours of the accounts
+ * apiece, and the nightlies behind them died waiting (feature-switch-audience 52391052238, #5411). A newer push's run
+ * that has browser legs of its own replaces the legs an older push run has not started: the older waiter says so and
+ * its leg is skipped. Its file-only half still finishes, and a leg already holding the accounts runs to its end. What
+ * only the older push changed is proven again by the weekly full set.
+ * Not a concurrency group: a job has one, and these legs' is the accounts lock itself.
+ */
+export function supersededBy(me, runs) {
+  if (me.event !== "push" || !PUSH_DRIVERS.has(me.path)) return null;
+  return runs.find((r) => r.id !== me.id && r.event === "push" && r.path === me.path && older(me, r)
+    && r.jobs.some((j) => WAITER_JOB.test(j.name) && j.conclusion !== "skipped")) ?? null;
+}
+
+/**
+ * Letting others pass between legs has to be done by the leg itself: its own waiter starts seconds after the last leg
+ * ends, and the others look only every two minutes, so it always won. Before a later leg joins, it lets through any run
+ * that could join right now. Only one that could: a run held up by something else is not waited for, so two runs can
+ * never wait on each other. Between two workflows that both let others pass, the older goes first.
+ */
+function yieldsTo(me, runs, inventory) {
+  if (!YIELDS_BETWEEN_LEGS.has(me.path)) return null;
+  const started = (run) => run.jobs.some((j) => matchesLocked(j.name, inventory[run.path] ?? []) && j.status === "completed" && j.conclusion !== "skipped");
+  const mine = runs.find((r) => r.id === me.id);
+  if (!mine || !started(mine)) return null;
+  return runs.find((r) => r.id !== me.id
+    && r.jobs.some((j) => WAITER_JOB.test(j.name) && j.status === "in_progress")
+    && (!(YIELDS_BETWEEN_LEGS.has(r.path) && started(r)) || older(r, me))
+    && decide({ id: r.id, created_at: r.created_at }, runs, inventory).go) ?? null;
+}
 
 // A run created this long before us cannot still be a real queue member: its
 // wait job dies at 350 min and its longest lock job (prod-audit) at 180, so a
@@ -224,7 +259,7 @@ const stale = (run, me) => Date.parse(me.created_at) - Date.parse(run.created_at
 const older = (a, b) => (a.created_at === b.created_at ? a.id < b.id : a.created_at < b.created_at);
 
 /**
- * The pure decision. `me` = { id, created_at }; `runs` = other in-flight runs of
+ * The pure decision. `me` = { id, created_at, path? } (path: to let others pass between legs); `runs` = other in-flight runs of
  * locked workflows, each { id, created_at, name, path, html_url, jobs: [{ name, status }] }.
  * Returns { go: boolean, why: string }.
  */
@@ -252,6 +287,8 @@ export function decide(me, runs, inventory) {
       return { go: false, why: `older run ${run.name} ${run.html_url} is between two locked legs` };
     }
   }
+  const first = yieldsTo(me, runs, inventory);
+  if (first) return { go: false, why: `between legs, letting ${first.name} ${first.html_url} go first` };
   return { go: true, why: "no job waiting for the lock and no older run ahead" };
 }
 
@@ -315,6 +352,7 @@ async function snapshot(repo, token, inventory) {
       created_at: r.created_at,
       name: r.name,
       path: r.path.split("@")[0],
+      event: r.event,
       html_url: r.html_url,
       jobs: jobs.map((j) => ({ name: j.name, status: j.status, conclusion: j.conclusion })),
     });
@@ -350,7 +388,7 @@ async function main() {
     console.log(`::warning title=Shared-accounts queue unreadable::${e instanceof Error ? e.message : e}; joining the lock without the queue check.`);
     return;
   }
-  const me = { id: runId, created_at: meRun.created_at };
+  const me = { id: runId, created_at: meRun.created_at, path: String(meRun.path ?? "").split("@")[0], event: meRun.event };
   let failures = 0;
   let last = "";
   let merged = null;
@@ -366,6 +404,7 @@ async function main() {
       if (merged) failures = 0;
       if (d.why !== last) console.log(`${new Date().toISOString()} ${d.go ? "GO" : "wait"}: ${d.why}`);
       last = d.why;
+      if (d.superseded && process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, "superseded=true\n");
       if (d.go) return;
     } catch (e) {
       if (e?.waitMs != null) {

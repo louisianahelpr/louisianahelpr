@@ -367,7 +367,7 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
     setInlineApplicants(prev => { const copy = { ...prev }; delete copy[selectedJob.id]; return copy; });
     // W-CREWNEXT: accept_group_application answers with the roster (slots_filled, slots_total, roster_complete).
     const roster = isGroupJob && Array.isArray(hired) ? hired[0] as unknown as { slots_filled?: number; slots_total?: number } | undefined : undefined;
-    const total = roster?.slots_total ?? Number(selectedJob.helpers_needed ?? 2);
+    const total = roster?.slots_total ?? (selectedJob.is_group_job ? Number(selectedJob.helpers_needed ?? 2) : 1);
     const crew = isGroupJob ? { filled: roster?.slots_filled ?? 1, total } : null;
     // Q997 (owner, 2026-10-07): the poster is told the payment is held.
     // Opened once the "Applicant hired" moment has faded, so it never lands

@@ -240,7 +240,7 @@ export function LogisticsSection({
     // Need it today is its own choice (Q2615): the week then starts tomorrow (the effect below moves the end).
     if (isToday && strip[1]) pickDay(strip[1].iso);
   };
-  useWeekWindowFollowsDay(dateNeeded, dateWindowEnd, windowOk, setDateWindowEnd, !windowAllowed);
+  useWeekWindowFollowsDay(dateNeeded, dateWindowEnd, windowOk, setDateWindowEnd, !windowAllowed, isFlexibleSchedule);
   const needItToday = () => {
     if (!sameDayStart) return;
     anyTimePicked.current = false;

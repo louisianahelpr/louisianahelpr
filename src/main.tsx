@@ -371,17 +371,19 @@ void hydrateStorage();
           { initSentry, setSentryUser, blockReplayForTestProfile },
           { initPostHog, identifyUser, resetUser, optOutTestProfile },
           { supabase },
+          { signedInProfileRow },
         ] = await Promise.all([
           backgroundImport(() => import("./lib/sentry"), "sentry"),
           backgroundImport(() => import("./lib/posthog"), "posthog"),
           backgroundImport(() => import("./integrations/supabase/client"), "boot-analytics-client"),
+          backgroundImport(() => import("./lib/signedInProfileRow"), "boot-analytics-profile"),
         ]);
         // Q379: a test profile (is_seed) records no Session Replay.
         const replayPolicy = (userId: string) => {
           blockReplayIfTestProfile(supabase, userId, () => {
             blockReplayForTestProfile();
             optOutTestProfile();
-          }).catch(() => {
+          }, signedInProfileRow).catch(() => {
             /* a failed is_seed read leaves replay on — diagnostics only, never break boot */
           });
         };

@@ -53,7 +53,7 @@ describe("the saved count (Q1739)", () => {
 
   it("is read with the header count's culls and none of the viewer's filters", () => {
     const code = blankComments(readFileSync(join(root, "src/hooks/useDashboardFilters.ts"), "utf8"));
-    const call = code.match(/const \{ data: savedShownCount \} = useDashboardJobsCount\(\{([\s\S]*?)\}\);/);
+    const call = code.match(/const \{ data: savedShownCount \} = useDashboardJobsCount\(\{([\s\S]*?)\}, exclusionsRead\);/);
     expect(call, "useDashboardFilters no longer reads savedShownCount from useDashboardJobsCount").not.toBeNull();
     const body = call![1];
     expect(body).toMatch(/savedOnlyJobIds:\s*savedAllIdsKey/);
@@ -128,7 +128,7 @@ describe("an empty saved-only list (Q1739)", () => {
 });
 
 // @mutate src/pages/home/Dashboard.tsx | serverCount: filters.totalMatchingCount, hasNextPage | serverCount: null, hasNextPage
-// @mutate src/pages/home/Dashboard.tsx | appliedJobIds, blockedUserIds, dismissedJobIds, savedJobIds, | appliedJobIds, blockedUserIds, dismissedJobIds,
+// @mutate src/pages/home/Dashboard.tsx | appliedJobIds, blockedUserIds, exclusionsRead, dismissedJobIds, savedJobIds, | appliedJobIds, blockedUserIds, exclusionsRead, dismissedJobIds,
 // @mutate src/hooks/useDashboardFilters.ts |     savedOnlyJobIds: savedAllIdsKey, |     savedOnlyJobIds: savedOnlyIdsKey,
 // @mutate src/hooks/useDashboardFilters.ts |     selectedCategory: null, |     selectedCategory,
 // @mutate src/pages/home/useSavedOnlyPaging.ts |   if (i.listedCount >= i.serverCount) return false; |

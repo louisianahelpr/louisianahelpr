@@ -1,11 +1,13 @@
 import { useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@/lib/queryKeys";
 import { isConstrainedNetwork, prefetchRoute, whenPageSettled } from "@/lib/routePrefetch";
 
 /**
  * Warm caches for the screens a Dashboard user is most likely to tap next:
- * Referrals, Activity (My Posts / My Jobs), and the Jobs route chunk.
+ * Activity (My Posts / My Jobs), the payout status, and the Jobs route chunk.
+ *
+ * NOT REFERRALS (2026-12-29, request budgets). Every /jobs load read the invite tab's four sources (and could write a
+ * new invite code) for a tab almost nobody opens next; the tab reads them itself when it opens.
  *
  * Uses queryClient.prefetchQuery so React Query stores the result against the
  * same keys the actual screens will read — making subsequent navigations feel
@@ -62,17 +64,11 @@ export function usePrefetchUserData(userId: string | undefined) {
       prefetchRoute("/jobs");
       prefetchRoute("/profile");
       void Promise.all([
-        import("@/hooks/useReferralData"),
         import("@/hooks/useActivityData"),
         import("@/lib/payoutSetupQueries"),
-      ]).then(([{ fetchReferralData }, { prefetchActivityCores }, { prefetchPayoutSetup }]) => {
+      ]).then(([{ prefetchActivityCores }, { prefetchPayoutSetup }]) => {
         if (cancelled) return;
         // Data caches — 60s staleTime means revisits are instant.
-        queryClient.prefetchQuery({
-          queryKey: queryKeys.referral.byUser(userId),
-          queryFn: () => fetchReferralData(userId),
-          staleTime: 60 * 1000,
-        });
         // Both Activity tabs' CORE queries (the per-tab first-paint data). The
         // deferred detail queries are keyed on the core result, so they can't be
         // warmed from here — and nothing waits on them to paint.

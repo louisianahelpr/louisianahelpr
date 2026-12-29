@@ -120,7 +120,7 @@ describe("VN-14 badge inputs", () => {
 
   it("own Profile landing reads the same helper-side inputs for the same person", async () => {
     const pub = renderHook(() => useUserProfileData(USER, "viewer-1"), { wrapper });
-    const own = renderHook(() => useProfileStats(USER), { wrapper });
+    const own = renderHook(() => useProfileStats(USER, true), { wrapper });
     await waitFor(() => expect(pub.result.current.data?.profile).toBeTruthy());
     await waitFor(() => expect(own.result.current.data).toBeTruthy());
     expect(own.result.current.data!.helperBadgeStats).toEqual({ completedJobs: 2, avgRating: 5, reviewCount: 1 });

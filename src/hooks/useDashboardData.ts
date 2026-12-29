@@ -214,7 +214,7 @@ export function useDashboardData() {
 
   // Lightweight per-user context (settings + availability + applied jobs + blocks).
   // Cached separately so it doesn't re-fetch when the next page of jobs loads.
-  const { data: ctx, isLoading: ctxLoading, isFetching: ctxFetching } = useQuery({
+  const { data: ctx, isLoading: ctxLoading, isFetching: ctxFetching, status: ctxStatus } = useQuery({
     queryKey: queryKeys.dashboard.context(user?.id),
     queryFn: () => fetchDashboardContext(user?.id ?? null),
     enabled: !!user && !userLoading,
@@ -730,6 +730,8 @@ export function useDashboardData() {
     // reads these (the list's exclusion object, the count's query key).
     appliedJobIds: ctx?.appliedJobIds ?? NO_IDS,
     blockedUserIds: ctx?.blockedUserIds ?? NO_IDS,
+    /** The two sets above are the real ones, or their read failed and they never will be (the header count waits). */
+    exclusionsRead: !!ctx || ctxStatus === "error",
     recommendedJobs,
     refresh,
     // True once the open-jobs feed fetch has failed (first page).

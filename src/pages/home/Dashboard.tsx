@@ -95,7 +95,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
     user, profile, isAdmin, loading, helprTier, allJobs, platformFee,
     helperAvailability, recommendedJobs, refresh, loadError, feedPhase,
     fetchNextPage, hasNextPage, isFetchingNextPage,
-    appliedJobIds, blockedUserIds, jobsUpdatedAt,
+    appliedJobIds, blockedUserIds, exclusionsRead, jobsUpdatedAt,
   } = useDashboardData();
 
   // Sentinel for infinite scroll (see useLoadMoreSentinel).
@@ -160,7 +160,7 @@ const Dashboard = ({ embeddedHeader }: { embeddedHeader: (browse?: { end?: React
     effectiveFee: platformFee,
     // Threaded into the header count so it excludes what the feed hides (B1), and into `filteredJobs`
     // so the list, the count and the map share the exclusions (2026-09-19); savedJobIds: the bookmark count (Q1739).
-    appliedJobIds, blockedUserIds, dismissedJobIds, savedJobIds,
+    appliedJobIds, blockedUserIds, exclusionsRead, dismissedJobIds, savedJobIds,
     savedOnlyJobIds: exclusions.savedOnlyJobIds,
     onClearSavedOnly: clearSavedOnly,
   });

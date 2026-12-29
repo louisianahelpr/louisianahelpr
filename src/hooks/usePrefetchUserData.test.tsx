@@ -97,12 +97,14 @@ describe("usePrefetchUserData", () => {
     expect(prefetchPayoutSetupMock).not.toHaveBeenCalled();
   });
 
-  it("prefetches referral + activity data with the userId when provided", async () => {
+  // 2026-12-29 (request budgets): the invite tab's four reads ran on every /jobs load; only that tab needs them.
+  it("prefetches the activity data with the userId, and never the invite tab's reads", async () => {
     const { wrapper } = makeWrapper();
     renderHook(() => usePrefetchUserData("user-1"), { wrapper });
 
-    await vi.waitFor(() => expect(fetchReferralMock).toHaveBeenCalledWith("user-1"));
-    expect(prefetchActivityCoresMock).toHaveBeenCalledWith(expect.anything(), "user-1");
+    await vi.waitFor(() => expect(prefetchActivityCoresMock).toHaveBeenCalledWith(expect.anything(), "user-1"));
+    await new Promise((r) => setTimeout(r, 20));
+    expect(fetchReferralMock).not.toHaveBeenCalled();
   });
 
   it("prefetches the 3 likely-next-nav route chunks, and only those", () => {
@@ -136,7 +138,7 @@ describe("usePrefetchUserData", () => {
 
     // After 400ms timeout: fired
     expect(prefetchRouteMock).toHaveBeenCalledTimes(3);
-    await vi.waitFor(() => expect(fetchReferralMock).toHaveBeenCalledWith("user-1"));
+    await vi.waitFor(() => expect(prefetchActivityCoresMock).toHaveBeenCalledWith(expect.anything(), "user-1"));
     vi.useRealTimers();
   });
 
@@ -159,8 +161,7 @@ describe("usePrefetchUserData", () => {
     expect(prefetchPayoutSetupMock).not.toHaveBeenCalled();
 
     settle!();
-    await vi.waitFor(() => expect(fetchReferralMock).toHaveBeenCalledWith("user-1"));
-    expect(prefetchActivityCoresMock).toHaveBeenCalledWith(expect.anything(), "user-1");
+    await vi.waitFor(() => expect(prefetchActivityCoresMock).toHaveBeenCalledWith(expect.anything(), "user-1"));
     expect(prefetchRouteMock).toHaveBeenCalledTimes(3);
     expect(prefetchPayoutSetupMock).toHaveBeenCalledTimes(1);
   });
@@ -203,11 +204,11 @@ describe("usePrefetchUserData", () => {
       { wrapper, initialProps: { uid: "user-1" as string | undefined } },
     );
 
-    await vi.waitFor(() => expect(fetchReferralMock).toHaveBeenCalledWith("user-1"));
+    await vi.waitFor(() => expect(prefetchActivityCoresMock).toHaveBeenCalledWith(expect.anything(), "user-1"));
 
     rerender({ uid: "user-2" });
-    await vi.waitFor(() => expect(fetchReferralMock).toHaveBeenCalledWith("user-2"));
-    expect(fetchReferralMock).toHaveBeenCalledTimes(2);
+    await vi.waitFor(() => expect(prefetchActivityCoresMock).toHaveBeenCalledWith(expect.anything(), "user-2"));
+    expect(prefetchActivityCoresMock).toHaveBeenCalledTimes(2);
   });
 });
 

@@ -21,7 +21,7 @@ export function useProfileTabQueries(userId: string | undefined, tab: Tab) {
   // through its own inline <ProfileSectionError /> (driven by `.isError`)
   // rather than a page-level banner — so one section failing never blanks
   // the core profile (name, avatar) that loaded fine.
-  const statsQuery = useProfileStats(userId);
+  const statsQuery = useProfileStats(userId, tab === "landing" || tab === "reviews");
   // Reviews feed the reviews tab only — the landing's 2-review hero
   // preview was removed, so fetching on the landing bought nothing.
   const reviewsQuery = useProfileReviews(userId, tab === "reviews");

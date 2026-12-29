@@ -56,7 +56,7 @@ describe("signed-in /jobs' first screen skips the warm-up and other screens' cod
       expect(reach.has(f), `${f} is on /jobs' static reach`).toBe(false);
     }
     const hook = blankComments(readFileSync(resolve(ROOT, "src/hooks/usePrefetchUserData.ts"), "utf8"));
-    for (const spec of ["@/hooks/useActivityData", "@/hooks/useReferralData", "@/lib/payoutSetupQueries"]) {
+    for (const spec of ["@/hooks/useActivityData", "@/lib/payoutSetupQueries"]) {
       expect(hook, spec).toContain(`import("${spec}")`);
     }
   });

@@ -213,7 +213,11 @@ export async function fetchDashboardJobsCount(filters: DashboardJobsCountFilters
   return result.count ?? 0;
 }
 
-export function useDashboardJobsCount(filters: DashboardJobsCountFilters) {
+/**
+ * `enabled` false while the viewer's own exclusions are still being read: they are part of the key, so a count asked
+ * before them is thrown away and asked again (three HEAD reads on every /jobs load, 2026-12-29).
+ */
+export function useDashboardJobsCount(filters: DashboardJobsCountFilters, enabled = true) {
   const {
     userId, selectedCategory, searchQuery, minBudget, maxBudget,
     urgentOnly, boostedOnly, expiresWithin, jobWhen = "", earlyAccessTier, membershipsOn = true,
@@ -229,7 +233,8 @@ export function useDashboardJobsCount(filters: DashboardJobsCountFilters) {
     queryFn: () => fetchDashboardJobsCount(filters),
     // A guest (no userId) never reaches the header this feeds (Dashboard.tsx
     // is an authed-only route), but the RLS-safe view still answers fine
-    // without one — no `enabled` gate needed.
+    // without one, so `enabled` is only the caller's wait for the exclusions.
+    enabled,
     staleTime: 30 * 1000,
   });
 }

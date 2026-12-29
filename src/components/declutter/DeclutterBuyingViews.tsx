@@ -133,7 +133,9 @@ export function BuyingDash({ todo: _todo }: { todo: DeclutterTodo | null }) {
       )}
       {showCart && <Suspense fallback={<DeclutterTabBones />}><CartView /></Suspense>}
       {/* Audit 11-10 F374: the chip on narrows the offers and trade offers too (buyingBucket), not only the orders. */}
-      {offers.has && offers.toAnswer && <OffersSection side="buyer" only={only} />}
+      {/* One key in both places: answering the last offer moves this list down, and it must stay the same list, or the
+          question an accept opens (close the Wanted post?) goes before it is answered (e2e-journeys 52516102489). */}
+      {offers.has && offers.toAnswer && <OffersSection key="offers" side="buyer" only={only} />}
       {/* Q2268: the buyer's asks for several items, and what the seller answered. */}
       <BundleRequestsSection side="buyer" userId={user?.id ?? null} />
       {/* Declutter trades slice 3: the buyer's trade offers from the last 7 days, with Take it back while open. */}
@@ -160,7 +162,7 @@ export function BuyingDash({ todo: _todo }: { todo: DeclutterTodo | null }) {
         </section>
       )}
       {trk.ready && <OlderOrdersToggle side="buyer" />}
-      {offers.has && !offers.toAnswer && <OffersSection side="buyer" only={only} />}
+      {offers.has && !offers.toAnswer && <OffersSection key="offers" side="buyer" only={only} />}
       {/* The Free change (Q2487): the free items this member asked for, until the giver picks. */}
       <MyFreeAsks />
       {/* SS-5: the items the member hearted, so they can be found again. */}

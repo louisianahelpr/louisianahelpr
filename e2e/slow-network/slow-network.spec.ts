@@ -17,7 +17,7 @@ import { ensureFundedOpenJob } from "../prod-audit/fundedOpenJob";
 import { COLD_LOAD_BUDGET_MS, HANG_MS, NETWORK_3G, PROGRESS_GRACE_MS, stepTitle } from "./steps";
 import { FORM_PASSWORD, answerPasswordGrantWithMintedSession, mintedSignInAvailable } from "../helpers/mintedPasswordGrant";
 import { searchFeed } from "../feedSearch";
-import { STRIPE_CARD_FIELD, STRIPE_CARD_METHOD_ITEM, STRIPE_EMBEDDED_FORM_FRAME } from "../stripeCheckoutForm.mjs";
+import { STRIPE_EMBEDDED_FORM_FRAME, stripeFormDrawnIn } from "../stripeCheckoutForm.mjs";
 
 /**
  * Q68 — SLOW AND PATCHY NETWORKS (rural Louisiana).
@@ -106,19 +106,13 @@ const loginButton = (page: Page) => page.locator('button[type="submit"]:not([dat
 /**
  * The payment form is really there: Stripe's own page, or (JOB-109, 2026-12-24: a member the embedded_checkout switch
  * covers, which the test accounts are) Stripe's form drawn inside the "Pay securely" sheet: a card field, the Card
- * choice that opens one, or Pay (stripeCheckoutForm.mjs waits for the same three). An open sheet with none of them does
+ * choice that opens one, or Pay (stripeFormDrawnIn). An open sheet with none of them does
  * not count: on a slow phone that is exactly the hang this looks for.
  */
 async function paymentFormShown(page: Page): Promise<boolean> {
   if (new URL(page.url()).hostname === "checkout.stripe.com") return true;
   const sheet = page.frameLocator("[data-embedded-checkout] iframe").first();
-  for (const form of [sheet, sheet.frameLocator(STRIPE_EMBEDDED_FORM_FRAME).first()]) {
-    const controls = [
-      form.locator(`${STRIPE_CARD_FIELD}, input[name="number"]`), form.getByRole("textbox", { name: "Card number" }),
-      form.getByTestId(STRIPE_CARD_METHOD_ITEM), form.getByTestId("hosted-payment-submit-button"), form.getByTestId("payment-form-submit-button"),
-    ];
-    for (const c of controls) if (await c.first().isVisible().catch(() => false)) return true;
-  }
+  for (const form of [sheet, sheet.frameLocator(STRIPE_EMBEDDED_FORM_FRAME).first()]) if (await stripeFormDrawnIn(form)) return true;
   return false;
 }
 

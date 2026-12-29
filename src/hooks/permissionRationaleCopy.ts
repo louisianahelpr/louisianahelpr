@@ -3,6 +3,7 @@
  * sheet shows (an ask in context, the guest line, iOS "Continue"). Read only by the lazy PermissionRationaleDialog,
  * so none of it rides Home's first load: usePermissionRationale.ts (browse-home-shared) holds only the ask's state.
  */
+import { isNativePlatform } from "@/lib/nativeInit";
 import { useLanguage } from "@/lib/i18n/language";
 import { usePermissionRationaleState, type PermissionKind } from "@/hooks/usePermissionRationale";
 
@@ -14,6 +15,8 @@ export interface RationaleCopy {
    *  (the location rows: "saved to your profile"). A guest has no profile, so the sheet never says it to them. */
   guestBody?: string;
   cta: string;
+  /** W-LOCWORDS: the words in a browser, where the position stops when the tab does. */
+  webBody?: string;
 }
 
 const COPY: Record<PermissionKind, RationaleCopy> = {
@@ -42,7 +45,7 @@ const COPY: Record<PermissionKind, RationaleCopy> = {
     // database keeps: get_helper_distances_from_job returns a BAND, never a
     // distance (migration 20260907051731). FTU-1730: except en route, when the poster's TrackingMap follows the
     // Helpr's live job_tracking pin (OnTheWayNow.tsx), so the sheet says so instead of "never your exact location".
-    body: "We use your location to show jobs near you, rank them by how close they are, and, if you're hired, show the person who hired you that you're on the way. It's only checked while you're using the app, and your most recent location is saved to your profile so nearby jobs still work next time. While you're on your way to a job, the person who hired you sees where you are on a map until you arrive. The rest of the time, people only see a rough distance, never your exact location, unless you send it to them in a chat.",
+    body: "We use your location to show jobs near you, rank them by how close they are, and, if you're hired, show the person who hired you that you're on the way. Your most recent location is saved to your profile so nearby jobs still work next time. It's only checked while you're using the app, except on the way to a job: from I'm on my way until you tap I've arrived, the person who hired you sees where you are on a map. The rest of the time, people only see a rough distance, never your exact location, unless you send it to them in a chat.",
     guestBody: "We use your location to show jobs near you and rank them by how close they are. It's only checked while you're using the app. Other people only ever see a rough distance range, never your exact location.",
     cta: "Share location",
   },
@@ -72,6 +75,7 @@ const COPY: Record<PermissionKind, RationaleCopy> = {
     icon: "📍",
     title: "Share where you are on the way",
     body: "While you're on the way, the person who hired you sees where you are on a map, even with your screen off. Sharing stops when you tap I've arrived.",
+    webBody: "While you're on the way, the person who hired you sees where you are on a map. Keep Helpr open: sharing stops if you close it, and when you tap I've arrived.",
     cta: "Share location",
   },
   contacts: {
@@ -110,6 +114,7 @@ function spanishCopy(kind: PermissionKind, tr: ReturnType<typeof useLanguage>["t
     title: tr(`perm.${kind}.title`),
     body: tr(`perm.${kind}.body`),
     guestBody: guest,
+    webBody: kind === "en_route" ? tr("perm.en_route.webBody") : undefined,
     cta: tr(`perm.${kind}.cta`),
   };
 }
@@ -120,7 +125,8 @@ export function usePermissionRationaleSheet() {
   // FTU-0115: re-render when the language (or the Spanish dictionary) changes.
   const { lang, t } = useLanguage();
   // FTU-0115 (12-03): a Spanish member's sheet reads perm.* (esPermission.ts); English stays COPY's own words.
-  const kindCopy = state.kind ? (lang === "es" ? spanishCopy(state.kind, t) : COPY[state.kind]) : null;
+  const words = state.kind ? (lang === "es" ? spanishCopy(state.kind, t) : COPY[state.kind]) : null;
+  const kindCopy = words?.webBody && !isNativePlatform ? { ...words, body: words.webBody } : words;
   // Owner 11-20: an ask in context keeps the kind's icon and button, with its own question and line.
   // An ask in context brings its own line, so the kind's guest line (#46) does not replace it.
   const base = kindCopy ? (state.words ? { ...kindCopy, ...state.words, guestBody: undefined } : kindCopy) : null;

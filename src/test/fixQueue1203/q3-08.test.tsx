@@ -2,7 +2,7 @@
  * Fix queue 12-03, packet Q3-08 (rentalsUi, printables, the location explainer, the Create sheet, the Help panel).
  * One test per finding, each named by its id.
  *
- * @mutate src/lib/i18n/enPermission.ts | While you're on your way to a job, the person who hired you sees where you are on a map until you arrive. The rest of the time, people only see a rough distance, never your exact location, unless you send it to them in a chat." | Other people only ever see a rough distance range, never your exact location."
+ * @mutate src/lib/i18n/enPermission.ts | from I'm on my way until you tap I've arrived, the person who hired you sees where you are on a map. The rest of the time, people only see a rough distance, never your exact location, unless you send it to them in a chat." | Other people only ever see a rough distance range, never your exact location."
  * @mutate src/components/create/CreateSheet.tsx | data-create-invite={s.key}>{t(`cz.inv.${s.key}` as MsgKey)}</p> | data-create-invite={s.key}></p>
  * @mutate src/components/help/HelpEntryPanel.tsx |             to="/help" |             to="/support"
  * @mutate src/components/help/HelpEntryPanel.tsx | {wordInLang("acct.help.contactSupport", "Contact support")} | Contact support
@@ -88,7 +88,7 @@ describe("Q3-08", () => {
     const en = enPermission["perm.location.body"];
     expect(en).toContain("While you're on your way to a job, the person who hired you sees where you are on a map until you arrive.");
     expect(en).not.toContain("Other people only ever see a rough distance range, never your exact location.");
-    expect(esPermission["perm.location.body"]).toContain("Mientras va de camino a un trabajo, la persona que lo contrató ve dónde está en un mapa hasta que llegue.");
+    expect(esPermission["perm.location.body"]).toContain("desde que toca Voy en camino hasta que toca Ya llegué, la persona que lo contrató ve dónde está en un mapa.");
     // A guest never shares a live position, so the guest line keeps its promise.
     expect(enPermission["perm.location.guestBody"]).toContain("never your exact location");
     expect(code("src/hooks/permissionRationaleCopy.ts")).toContain(en);

@@ -12,6 +12,8 @@
 // Proven able to fail 2026-09-26 (issue #1802): without the rewrite replay the
 // detector expects the pre-rewrite bodies, and the parity and copy tests red.
 // @mutate scripts/audit/function-body-drift.mjs | const body = pgRegexpReplace(v.body, e.pattern, e.replacement, e.flags); | const body = v.body;
+// Proven able to fail 2026-12-28: read off the raw text, a row with a comment inside is left out and nothing says so.
+// @mutate scripts/audit/function-body-drift.mjs | parseRewriteTuples(text, blankSqlComments(text), file) | parseRewriteTuples(text)
 import { describe, expect, it } from "vitest";
 import { join } from "node:path";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
@@ -257,6 +259,16 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     expect(rewritten.length).toBe(95);
     const copy = rewritten.filter(([, d]) => d.rewrites.some((r) => r.startsWith("20260925143327"))).map(([n]) => n);
     expect(copy.sort()).toEqual([]);
+  });
+
+  it("a rewrite row with a comment inside stops the check; a commented-out one changes nothing", () => {
+    const block = (row: string) => `DO $do$ BEGIN FOR r IN SELECT * FROM (VALUES\n${row}\n) AS t LOOP v := pg_get_functiondef(o); EXECUTE regexp_replace(v, r.pat, r.rep, r.flags); END LOOP; END $do$;`;
+    const rewrites = (row: string) => extractFunctionEvents(block(row), "1.sql").filter((e: { kind: string }) => e.kind === "rewrite").map((e: { name: string }) => e.name);
+    const row = "(1, 'f', $p$a$p$, $q$b$q$, '')";
+    expect(rewrites(row)).toEqual(["f"]);
+    expect(rewrites(row.replace("$q$b$q$", "$q$b -- why$q$"))).toEqual(["f"]);
+    for (const inside of ["-- why\n", "/* why */ "]) expect(() => rewrites(row.replace("$q$", `${inside}$q$`))).toThrow(/1\.sql: a comment inside rewrite row 1 \(f\) hides it/);
+    for (const off of [`-- ${row}`, `/* ${row} */`]) expect(rewrites(off)).toEqual([]);
   });
 
   it("the detector expects the same post-rewrite body the repo-side guards read, for every rewritten function", () => {

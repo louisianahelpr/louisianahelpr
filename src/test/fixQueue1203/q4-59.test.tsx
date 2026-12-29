@@ -74,8 +74,14 @@ describe("Q4-59: day of the job", () => {
     });
     await act(async () => {});
     const sheet = screen.getByRole("alertdialog");
-    expect(sheet.textContent).toContain("even with your screen off");
-    expect(sheet.textContent).toContain("Sharing stops when you tap I've arrived.");
+    // W-LOCWORDS (walk 12-29): this is a browser, where nothing is shared with the screen off; the app's words say it is.
+    // @mutate src/hooks/permissionRationaleCopy.ts | words?.webBody && !isNativePlatform ? | false ?
+    expect(sheet.textContent).toContain("Keep Helpr open");
+    expect(sheet.textContent).not.toContain("even with your screen off");
+    expect(enPermission["perm.en_route.body"]).toContain("even with your screen off");
+    expect(enPermission["perm.en_route.body"]).toContain("Sharing stops when you tap I've arrived.");
+    // The next sheet, on I've arrived, never denies what this one said.
+    for (const d of [enPermission["perm.location.body"], esPermission["perm.location.body"]]) expect(d).toMatch(/only checked while you're using the app, except on the way|Solo se revisa mientras usa la app, excepto de camino/);
     expect(sheet.textContent).not.toContain("only checked while you're using the app");
     for (const part of ["title", "body", "cta"] as const) {
       const key = `perm.en_route.${part}` as keyof typeof enPermission;

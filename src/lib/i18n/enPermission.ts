@@ -14,7 +14,7 @@ export const enPermission = {
   "perm.photos.body": "Pick existing photos from your library to show job details, completed work, or your portfolio. Helpr never reads photos you don't pick.",
   "perm.photos.cta": "Choose from library",
   "perm.location.title": "Location",
-  "perm.location.body": "We use your location to show jobs near you, rank them by how close they are, and, if you're hired, show the person who hired you that you're on the way. It's only checked while you're using the app, and your most recent location is saved to your profile so nearby jobs still work next time. While you're on your way to a job, the person who hired you sees where you are on a map until you arrive. The rest of the time, people only see a rough distance, never your exact location, unless you send it to them in a chat.",
+  "perm.location.body": "We use your location to show jobs near you, rank them by how close they are, and, if you're hired, show the person who hired you that you're on the way. Your most recent location is saved to your profile so nearby jobs still work next time. It's only checked while you're using the app, except on the way to a job: from I'm on my way until you tap I've arrived, the person who hired you sees where you are on a map. The rest of the time, people only see a rough distance, never your exact location, unless you send it to them in a chat.",
   "perm.location.guestBody": "We use your location to show jobs near you and rank them by how close they are. It's only checked while you're using the app. Other people only ever see a rough distance range, never your exact location.",
   "perm.location.cta": "Share location",
   "perm.declutter_location.title": "Location",
@@ -38,6 +38,7 @@ export const enPermission = {
   "perm.shops_location.cta": "Share location",
   "perm.en_route.title": "Share where you are on the way",
   "perm.en_route.body": "While you're on the way, the person who hired you sees where you are on a map, even with your screen off. Sharing stops when you tap I've arrived.",
+  "perm.en_route.webBody": "While you're on the way, the person who hired you sees where you are on a map. Keep Helpr open: sharing stops if you close it, and when you tap I've arrived.",
   "perm.en_route.cta": "Share location",
 } as const;
 

@@ -28,16 +28,19 @@ import "@/lib/i18n/enDeclPayout";
  *     attempts < PAYOUT_TRIES), whether or not its cart line is still in the cart. declutter_my_cart stops at 30 days,
  *     so a sale handed over and never paid out (no payout account) dropped out of this prompt after a month while the
  *     money still waited. Payout rows come from fetchMySalePayouts (all time, titled).
- *   - then each paid sale (a paid cart line on a paid or handed-over order, never a free claim) with no payout row yet:
- *     the sale's price.
+ *   - then each paid sale not handed over yet (a paid cart line on a paid order, never a free claim): the sale's price.
+ *     W-MONEY3: a handed-over order with no payout row is one with a problem open: the server writes the row at the
+ *     handover, or when the problem is settled. It was counted here as "ready to send", $35 that Home and Money left out.
  * A payout sent (succeeded), held, given up on or with nothing due counts nothing.
  * `titles` names every item in that money (audit 1030 DC-14: the banner summed two sales but named only the first).
  */
 export function declutterMoneyWaiting(cart: CartLine[], payouts: (MyPayout & { items?: string[] })[]): { cents: number; titles: string[] } {
+  const withRow = new Set(payouts.map((p) => p.order_id));
   const lines = new Map<string, { cents: number; titles: string[] }>();
   for (const l of cart) {
     if (l.my_side !== "seller" || l.status !== "paid" || !l.order_id || l.price_cents <= 0) continue;
-    if (l.order_status !== "paid" && l.order_status !== "handed_over") continue;
+    const waitsOnAnswer = l.order_status === "handed_over" && !withRow.has(l.order_id);
+    if ((l.order_status !== "paid" && l.order_status !== "handed_over") || waitsOnAnswer) continue;
     const s = lines.get(l.order_id) ?? { cents: 0, titles: [] };
     s.cents += l.price_cents;
     s.titles.push(l.item_title);

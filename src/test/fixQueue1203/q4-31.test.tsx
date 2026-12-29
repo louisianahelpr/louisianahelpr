@@ -415,14 +415,14 @@ describe("fix queue 12-03 Q4-31", () => {
     // Several sales: "once each sale is final", never the singular "the sale".
     const two = [...(rows as unknown as object[]), { ...PAYOUT, order_id: "o4", title: "Desk", items: ["Desk"] }] as never;
     const b2 = wrap(<HomeMoneyTiles money={withSalesComing(none, two, true)} placement="money" />);
-    expect(screen.getByText("From 2 Declutter sales. It goes out once each sale is final.")).toBeInTheDocument();
+    expect(screen.getByText("From 2 sales. It goes out once each sale is final.")).toBeInTheDocument();
     expect(screen.queryByText(/once the sale is final/)).toBeNull();
     b2.unmount();
     // With job pay too: one sum, and a caption true for both.
     const jobs = { ...none, coming: { cents: 2500, at: "2026-12-10T00:00:00Z", overdue: false, severalDates: false, hasPayoutAccount: true } };
     const c = wrap(<HomeMoneyTiles money={withSalesComing(jobs, rows, true)} placement="money" />);
     expect(screen.getByText("$65.00")).toBeInTheDocument();
-    expect(screen.getByText("From your jobs and Declutter sales")).toBeInTheDocument();
+    expect(screen.getByText("From your jobs and sales")).toBeInTheDocument();
     c.unmount();
     // The Earned card for a seller with no jobs and no tips (DEC-293, 2026-12-05): no "· 0 jobs", no "$0.00 in tips" column.
     const props = { loading: false, range: "lifetime" as const, onRangeChange: () => {}, earnedDollars: 0, jobCount: 0, saleCount: 0, tipsDollars: 0, tipCount: 0, inProgressCount: 0 };
@@ -493,7 +493,7 @@ describe("fix queue 12-03 Q4-31", () => {
     expect(before).toEqual({ cents: 5000, count: 1, titles: ["Oak chair", "Lamp"] });
     const a = wrap(<HomeMoneyTiles money={withSalesComing(none, [], true, before)} placement="money" />);
     expect(screen.getByText("From Oak chair and 1 more. It goes out after the handover.")).toBeInTheDocument();
-    expect(screen.queryByText(/2 Declutter sales/)).toBeNull();
+    expect(screen.queryByText(/2 sales/)).toBeNull();
     a.unmount();
     // One payout row for a three-item sale: one sale, named from its items, never "Desk and 2 more" as an item.
     const desk = [{ ...PAYOUT, order_id: "o5", title: "Desk and 2 more", items: ["Desk", "Lamp", "Rug"] }] as never;
@@ -511,7 +511,7 @@ describe("fix queue 12-03 Q4-31", () => {
     c.unmount();
     // A row and an unhanded order: two sales, the plural.
     const d = wrap(<HomeMoneyTiles money={withSalesComing(none, desk, true, before)} placement="money" />);
-    expect(screen.getByText("From 2 Declutter sales. It goes out once each sale is final.")).toBeInTheDocument();
+    expect(screen.getByText("From 2 sales. It goes out once each sale is final.")).toBeInTheDocument();
     d.unmount();
     expect(esMoneyTiles["mt.saleItemsMore"]).toBe("{item} y {n} más");
     expect(esMoneyTiles["mt.yourSale"]).toBe("su venta de Declutter");

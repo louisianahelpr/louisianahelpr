@@ -47,7 +47,7 @@ export const enMoneyTiles = {
   // Fix queue 12-03 Q4-21 (V-083).
   "mt.holdingFor": "We're holding this safely for {title}",
   "mt.getsPaidAfter": "{name} gets paid after you confirm the job is done",
-  "mt.salesN": "{n} Declutter sales",
+  "mt.salesN": "{n} sales",
   "mt.saleSoon": "From {items}. It goes out once the sale is final.",
   "mt.saleKept": "From {items}. Kept for you until you add your bank.",
   // Audit 12-27 (MOQ-07): no bank yet, and the handover hasn't happened.
@@ -55,7 +55,7 @@ export const enMoneyTiles = {
   "mt.bankThenSome": "Add your bank now. {amount} of it goes out after the handover.",
   "mt.bankThenSale": "From {items}. Add your bank now. It goes out after the handover.",
   "mt.bankThenSales": "From {items}. Add your bank now. Each one goes out after its handover.",
-  "mt.jobsAndSales": "From your jobs and Declutter sales",
+  "mt.jobsAndSales": "From your jobs and sales",
   "mt.salesSoon": "From {items}. It goes out once each sale is final.",
   "mt.saleAfterHandover": "From {items}. It goes out after the handover.",
   "mt.salesAfterHandover": "From {items}. Each one goes out after its handover.",

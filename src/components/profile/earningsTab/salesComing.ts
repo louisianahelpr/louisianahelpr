@@ -44,15 +44,25 @@ export function salesBeforeHandoverNet(cart: CartLine[], payouts: MyPayout[], sh
  * on a handover, so the caption can say so.
  */
 export function withSalesComing(money: HomeMoney, rows: SalePayout[], payoutReady: boolean, before: SalesBeforeHandover | null = null): HomeMoney {
+  const sales = salesComingOf(rows, before);
+  if (sales.cents <= 0) return money;
+  const cents = sales.cents;
+  if (money.coming) return { ...money, coming: { ...money.coming, cents: money.coming.cents + cents, sales } };
+  return { ...money, coming: { cents, at: null, overdue: false, severalDates: false, hasPayoutAccount: payoutReady, sales } };
+}
+
+/**
+ * W-MONEY3 (walk 12-29): Home said $367.00 from 17 sales and Money $367.28 from 18: Home left out a shop order. The one
+ * sum of a member's sale money still to come, for You › Money and Home both, over the same rows
+ * (fetchMyEarnedSalePayouts: their sales, their manager shares, their shop's orders).
+ */
+export function salesComingOf(rows: SalePayout[], before: SalesBeforeHandover | null): { cents: number; count: number; titles: string[]; afterHandoverCents?: number } {
   const toSend = rows.filter(saleStillToSend);
   const laterCents = before && before.cents > 0 ? before.cents : 0;
   const cents = toSend.reduce((n, r) => n + r.amount_cents, 0) + laterCents;
-  if (cents <= 0) return money;
   // Q4-31 review: one sale per payout row and per order before its handover (not per item), and each sale's own item
   // titles (never a row's shortened English label), so the caption counts sales and names a single one.
   const count = toSend.length + (laterCents > 0 && before ? before.count : 0);
   const titles = [...toSend.flatMap((r) => r.items ?? []), ...(laterCents > 0 && before ? before.titles : [])];
-  const sales = { cents, count, titles, ...(laterCents > 0 ? { afterHandoverCents: laterCents } : {}) };
-  if (money.coming) return { ...money, coming: { ...money.coming, cents: money.coming.cents + cents, sales } };
-  return { ...money, coming: { cents, at: null, overdue: false, severalDates: false, hasPayoutAccount: payoutReady, sales } };
+  return { cents, count, titles, ...(laterCents > 0 ? { afterHandoverCents: laterCents } : {}) };
 }

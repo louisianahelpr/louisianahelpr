@@ -117,6 +117,7 @@ export const POSTER_STEP: Record<PosterWait, Entry> = {
   // JOB-457: a Helpr Guarantee fix on a done job: the job is at its last step.
   guarantee_check: at(8),
   refund_waiting: UNDER_WAY,
+  new_time_asked: booked,
   dispute: DISPUTE,
   dispute_escalated: DISPUTE,
   dispute_settling: DISPUTE,
@@ -177,6 +178,7 @@ export const HELPER_STEP: Record<HelperWait, Entry> = {
   guarantee_answer: at(8),
   guarantee_fix: at(8),
   refund_answer: UNDER_WAY,
+  new_time_asked: booked,
 };
 
 function stepForWait(entry: Entry, job: StampJob, nowMs: number): WaitStep {

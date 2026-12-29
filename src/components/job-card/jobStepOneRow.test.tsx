@@ -1118,7 +1118,7 @@ describe("on the job page, the card hands over its actions minus Message", () =>
 
   // L29 (happy-path smoke 11-01): a Message primary standing in for the Message chip was handed to the page as the
   // card's lead, so the page drew its own Message AND the card's: "Message | Message".
-  // @mutate src/components/job-card/JobStepCard.tsx | const menuPrimaries = menu && primaryChipKey !== "message" ? primaryButtons(ownPrimary) : []; | const menuPrimaries = menu ? primaryButtons(ownPrimary) : [];
+  // @mutate src/components/job-card/JobStepCard.tsx | const menuOffers = menu && primaryChipKey !== "message" ? primaryButtons(ownPrimary) : []; | const menuOffers = menu ? primaryButtons(ownPrimary) : [];
   it("a Message primary (primaryChipKey message) is not offered as the card's lead: the page has its own Message", async () => {
     const { JobStepMenuContext } = await import("./jobStepMenu");
     const { JobStepPrimaryButton } = await import("./JobActionRow");

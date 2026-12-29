@@ -154,6 +154,8 @@ export const esCardLines: Record<keyof typeof enCardLines, string> = {
   "cl.h.guarantee_answer": "Necesita un arreglo · respóndales",
   "cl.h.guarantee_fix": "Arréglelo y luego toque Mark fixed",
   "cl.p.refund_waiting": "Esperando respuesta del reembolso",
+  "cl.p.new_time_asked": "Responda a la nueva fecha u hora",
+  "cl.h.new_time_asked": "Responda a la nueva fecha u hora",
   "cl.h.refund_answer": "Responda un reembolso",
   "cl.pn.refund_waiting": "Esperando que {name} responda a su solicitud de reembolso",
   "cl.rf.answerBy": "Reembolso de {amount} · responda antes del {when}",

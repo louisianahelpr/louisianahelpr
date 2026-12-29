@@ -581,6 +581,7 @@ export const enJobWorking = {
   "jw.crewTakeBackAria": "Take this report back. Your crew carries on",
   "jw.takeBackAria": "Take this report back. The job carries on",
   "jw.takeBackBody": "The job carries on as if you never reported it. Your payment stays on hold until your Helpr marks it done and you approve.",
+  "jw.sc.answerNew": "Answer the new date or time",
   "jw.crewTakeBackTitle": "Take this report back?",
   "jw.crewTakeBackBody": "Your crew carries on as if you never reported it. Each part that's done is approved and paid on its own day, the same as before.",
   "jw.crewKeepReport": "Keep it open",

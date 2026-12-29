@@ -70,6 +70,7 @@ import { useCaseOpen } from "./useCaseOpen";
 import { useThreadClosed } from "./useThreadClosed";
 import { JobTipLine } from "./JobTipLine";
 import { useHelprPageExits } from "./useHelprPageExits";
+import { PageScheduleChange, usePageScheduleChange } from "./PageScheduleChange";
 import { MineFaceNote } from "@/components/job-card/MineJobFace";
 import { doneFloorStart, useDoneFloorMinutesLeft } from "@/components/job-card/useDoneFloor";
 import { PageApplySheet, usePageApply } from "./PageApplySheet";
@@ -151,6 +152,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const sos = useHelprSos(q.data?.job, !isPoster, onCrew ? crewSlot.data ?? null : undefined); // #71; JOB-257 crew slot
   const helprExits = useHelprPageExits({ job: q.data?.job, userId, hired: !isPoster, onCancelled: () => navigate("/jobs") });
   const helprMore = useHelprPageMore({ job: q.data?.job, userId, hired: !isPoster, posterName: posterCard.data?.name ?? "", onChanged: () => void q.refetch() }); // FTU-0514
+  const dateChange = usePageScheduleChange(q.data?.job, userId, isPoster ? "poster" : q.data?.job.helper_id === userId ? "helper" : null);
   const arrival = usePageConfirmArrival(isPoster ? q.data?.job : null, helperFirst ?? "");
   // Q2668: the hired Helpr's "Mark it done" on a job sent back for a fix (the Working card's own resolve_revision).
   const fixDone = usePageMarkFixDone(isPoster ? null : id, posterFirst, () => void q.refetch());
@@ -443,7 +445,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
             pendingApplicants={isPoster && applicants.data ? pending : undefined}
             offerOut={offerOut} offerUntil={offerUntil} noShowRepostedOn={noShowRepostedOn} approveLeft={approveLeft} helprCancelled={helprCancelled}
             crewMember={!isPoster && onCrew ? { confirmed: crewConfirmed } : undefined}
-            continueStep={continueDay.step ?? (isPoster && noShowLead ? noArrivalStep(job as unknown as Job, pending, helperFirst)
+            continueStep={continueDay.step ?? dateChange.step ?? (isPoster && noShowLead ? noArrivalStep(job as unknown as Job, pending, helperFirst)
               : isPoster && job.is_group_job ? crewPosterStep(posterFlows.crewRoster, posterFlows.crewNames ?? {}, job)
               : !isPoster && onCrew ? crewMemberLine(crewSlot.data, job.status, posterFirst, jobIsOverdue(job)) : null)} />
           {/* JA-34 (audit 11-01): the card's own clock ("28m until the job starts"), so the page knows what its card knows. */}
@@ -451,6 +453,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
           {repost.inline}{isHired && <HelprIdNeededLine job={job} />}{/* FTU-0322 */}{isHired && <HelprPayoutHeldNotice job={job} hired />}{/* FTU-1738 */}
         </section>
         )}
+        {dateChange.open && <PageScheduleChange job={job} userId={userId} side={isPoster ? "poster" : "helper"} otherFirst={isPoster ? helperFirst : posterFirst} />}
         {cardReconfirm.note}
         {noApplicantsCard && <NoApplicantsYet job={job} onBoost={posterFlows.canBoost && !jobIsUnfundedDraft(job) ? posterFlows.boost : null} />}
 

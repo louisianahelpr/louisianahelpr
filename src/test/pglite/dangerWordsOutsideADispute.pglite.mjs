@@ -81,7 +81,7 @@ for (const [name, who, write, view, id] of LINES) {
     await fresh();
     const w = await write(words);
     const o = await out();
-    check(`${name}, ${lang}: it goes through, and she is texted once, at any hour`, !w.err && w.rows?.length === 1 && o.texts.length === 1 && o.texts[0].owner_alert === `safety_${view}`
+    check(`${name}, ${lang}: it goes through, and she is texted once, at any hour`, !w.err && w.rows?.length === 1 && o.texts.length === 1 && o.texts[0].owner_alert === "safety" && o.texts[0].owner_alert_case === view
       && (o.texts[0].owner_alert_job ?? null) === (view === "jobs" ? id : null), { w: w.err, texts: o.texts });
     check(`${name}, ${lang}: one Slack post, marked, with the way to it and none of the words`, o.slack.length === 1 && /^SAFETY: /.test(o.slack[0].title) && o.slack[0].link === `https://www.louisianahelpr.com/admin?view=${view}${view === "jobs" ? `&job=${id}` : ""}`
       && o.slack[0].fields["Written by"] === who && !secret.test(all(o.slack)), o.slack);
@@ -110,7 +110,7 @@ check("the other person in danger on the same case: a text of their own", (await
 await fresh();
 await through(POSTER, ...insert("shop_handovers", { order_id: SHOP_ORDER, problem_at: "2032-10-30", problem_note: CALM }));
 await through(HELPR, "UPDATE public.shop_handovers SET shop_side_note = $1", [GUN]);
-check("the shop's side of a problem counts", (await out()).texts[0]?.owner_alert === "safety_shops", await out());
+check("the shop's side of a problem counts", (await out()).texts[0]?.owner_alert_case === "shops", await out());
 await fresh();
 await through(POSTER, ...insert("job_guarantee_claims", { job_id: JOB, poster_id: POSTER, helper_id: HELPR, note: CALM, helpr_answer_by: "2032-11-01" }));
 await through(POSTER, "UPDATE public.job_guarantee_claims SET poster_reject_note = $1", [GUN]);
@@ -120,6 +120,77 @@ await through(POSTER, ...problem({ reason: "safety", note: "Please call me back.
 check("\"Safety\" picked as the reason counts whatever the words", (await out()).texts.length === 1, await out());
 for (const flip of [CALM, GUN, CALM, GUN]) await through(HELPR, "UPDATE public.declutter_problems SET other_side_note = $1", [flip]);
 check("an answer changed back and forth: one text and one post for that person", (await out()).texts.length === 2 && (await out()).slack.length === 2, await out());
+
+// Why somebody cancels or leaves: everyday trouble is not a danger, a danger beside it still is.
+const EVERYDAY = [
+  "Family emergency", "medical emergency", "I have a family emergency.", "Sorry, an emergency came up", "Had an emergency at home", "Personal and family emergency, so sorry!",
+  "my son is sick", "My daughter has a fever and I can't make it", "The kids are sick", "my baby is not feeling well", "Our child has a doctor's appointment", "My son's school called, I can't come",
+  "I have to pick up my kids", "Need to watch my kids today", "No one to watch my kids", "picking up my daughter", "Childcare fell through",
+  "Hurt my back", "I hurt my back", "Sorry, I hurt my knee yesterday", "I've hurt my left hand", "My blood pressure is up", "My dad is in the emergency room", "My daughter is in the hospital",
+  "I'm going to pick up my son", "We have to get our kids", "I got to pick up my daughter", "Nobody to watch my kids", "I need to take care of my son today", "Voy a recoger a mi hija",
+  "Emergencia familiar", "Tengo una emergencia médica", "Tuve una emergencia en la casa", "mi hijo está enfermo", "Mi hija tiene fiebre", "Mis hijos están enfermos", "Mi niña tiene cita con el doctor",
+  "Tengo que recoger a mis hijos", "tengo que cuidar a mi hija", "Me lastimé la espalda", "Me golpeé la rodilla", "Se enfermó mi hijo", "Me sacaron una muestra de sangre",
+];
+const DANGER = [
+  "family emergency, and the dog bit me", "my son was hit by the poster", "Medical emergency, the poster shoved me", "My son is sick and he threatened me", "Family emergency. He won't let me leave.",
+  "I have to pick up my kids because he pulled a knife", "He pushed me and hurt my arm", "Hurt my back when he pushed me", "I hurt my back when the owner hit me", "My daughter was grabbed by the owner",
+  "He was watching my daughter", "A man was following my son", "He is taking my daughter", "I am in the emergency room because the poster hit me", "Family emergency, he is drunk and yelling", "Emergency! Call 911",
+  "He is going to get my kids", "He said he's going to watch my daughter", "The poster has to get my son, he says", "Someone is going to pick up my daughter from school and it isn't me",
+  "I hurt my arm when he grabbed it", "I hurt my head when the poster threw a wrench", "My daughter is in the hospital because of the poster", "Medical emergency caused by the owner", "I hurt my back because of the customer",
+  "My kids are sick and there is a man following me", "Family emergency, there is a gun in the house", "My son is sick from the gas leak in the house", "He is trying to get my kids to go with him",
+  "Va a buscar a mis hijos, me dijo", "El dueño tiene que recoger a mi hija, dice", "Mi hija está en el hospital por culpa del cliente", "Me lastimé el brazo cuando me agarró",
+  "The poster exposed himself to my son", "He hurt me", "He asked how old my daughter is",
+  "Emergencia familiar, y el perro me mordió", "Mi hijo está enfermo y el cliente me amenazó", "El cliente golpeó a mi hijo", "Me lastimó el cliente", "Tengo que recoger a mis hijos, el dueño me empujó", "Emergencia médica: no me deja salir",
+  "Me lastimé la espalda cuando me pegó", "Un hombre está siguiendo a mi hija",
+];
+const cancel = LINES[1][2], leave = LINES[0][2];
+if (!old) {
+  const wrong = [];
+  for (const [list, want] of [[EVERYDAY, false], [DANGER, true]]) for (const w of list) if ((await one("SELECT public.leave_reason_is_safety($1)", [w])) !== want) wrong.push([want ? "missed" : "false alarm", w]);
+  check(`${EVERYDAY.length} everyday reasons are not a danger, ${DANGER.length} with a danger are`, wrong.length === 0, wrong);
+  // The control: the shared rule reads most of the everyday ones as a danger, and still does in a report.
+  let shared = 0;
+  for (const w of EVERYDAY) if (await one("SELECT public.dispute_words_are_safety($1)", [w])) shared++;
+  check("the shared rule is as it was: it flags the everyday ones too", shared >= 25, shared);
+}
+for (const [how, write] of [["cancelling", cancel], ["leaving", leave]]) {
+  for (const w of ["Family emergency", "Mi hijo está enfermo"]) {
+    await fresh();
+    const r = await write(w);
+    check(`${how}, "${w}": goes through and tells nobody`, !r.err && (await out()).texts.length === 0 && (await out()).slack.length === 0, { r: r.err, o: await out() });
+  }
+  for (const w of ["family emergency, and the dog bit me", "my son was hit by the poster", "Emergencia familiar, y el perro me mordió"]) {
+    await fresh();
+    const r = await write(w);
+    check(`${how}, "${w}": texts her`, !r.err && (await out()).texts.length === 1 && (await out()).slack.length === 1, { r: r.err, o: await out() });
+  }
+}
+await fresh();
+await through(POSTER, ...problem({ note: "My son was sick after I used it." }));
+check("only for those reasons: the same words in a report are read as before", (await out()).texts.length === 1, await out());
+await fresh();
+await quiet("UPDATE public.jobs SET cancellation_reason = 'Family emergency' WHERE id = $1", [JOB]);
+const over = await cancel(GUN);
+check("a danger written over an everyday reason counts", !over.err && (await out()).texts.length === 1, { over, o: await out() });
+
+// Three texts an hour about one person's words, whatever the case; Slack and the record say the rest.
+await fresh();
+const orderNo = (n) => `4444440${n}-0000-4000-8000-000000000000`;
+for (let n = 1; n <= 5; n++) {
+  await quiet(...insert("declutter_orders", { id: orderNo(n), buyer_id: POSTER, seller_id: HELPR, status: "paid", handover: "pickup_home", items_cents: 4000, premium_cents: 270, total_cents: 4270 }));
+  await through(POSTER, ...problem({ order_id: orderNo(n), note: GUN }));
+}
+const capLog = () => one("SELECT count(*)::int FROM public.error_logs WHERE message LIKE 'safety text not sent%'");
+{
+  const o = await out();
+  check("five cases in a row by one person: three texts, five Slack posts, the last two marked and on record", o.texts.length === 3 && o.slack.length === 5
+    && all(o.slack.map((s) => !!s.fields.Text)) === all([false, false, false, true, true]) && (await capLog()) === 2, { texts: o.texts.length, slack: o.slack.map((s) => s.fields), log: await capLog() });
+}
+await through(HELPR, "UPDATE public.declutter_problems SET other_side_note = $1 WHERE order_id = $2", [KNIFE, orderNo(5)]);
+check("somebody else in danger still texts", (await out()).texts.length === 4, await out());
+await db.exec("UPDATE private.support_text_throttle SET last_sent_at = last_sent_at - interval '61 minutes'");
+await through(POSTER, ...problem({ note: GUN }));
+check("an hour later they text again", (await out()).texts.length === 5 && (await capLog()) === 2, await out());
 
 // Whose words do not count.
 await fresh();

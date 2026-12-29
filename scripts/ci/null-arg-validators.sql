@@ -307,6 +307,7 @@ INSERT INTO q140_class (fn, kind, why) VALUES
   ('message_attachment_locked',     'deny',     'TRUE refuses deleting a locked message''s attachment (20261030144615); EXISTS, so a NULL path is FALSE, never NULL'),
   ('message_delete_locked',         'deny',     'TRUE refuses a member deleting the message (20261030144615); EXISTS and COALESCE, so NULL arguments are FALSE, never NULL'),
   ('dispute_words_are_safety',      'action', 'VOLATILE because it logs a failed check. JWO-23 (20261228154153): do a dispute''s words say someone may be in danger, for the owner''s alert; NULL (nothing written) is FALSE, a check that fails is TRUE and logged; service_role only'),
+  ('leave_reason_is_safety',        'action', 'VOLATILE because it logs a failed check. Q2919 (20261229040948): does a reason to cancel or leave a job say someone may be in danger, everyday trouble aside; NULL (nothing written) is FALSE, a check that fails is TRUE and logged; service_role only'),
   ('crew_finish_after_hold',        'action',   'JWO-23 (20261228154153): service-only, called when a crew report is taken back (writes; true = everyone had finished, so the crew is marked finished)'),
   ('mark_crew_dispute_executed',    'action',   'service-only crew dispute close (writes; true = closed a crew_fanout decision, Q728)'),
   ('ops_alert_close',               'action',   'RPC'),

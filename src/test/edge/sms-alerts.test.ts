@@ -107,7 +107,7 @@ describe("send-sms-notification", () => {
     });
 
     // ADM-05: a member report and a new dispute reach her the same way.
-    // @mutate supabase/functions/send-sms-notification/index.ts | ownerAlertText(getAppUrl(), overnight !== null ? 'overnight' : payload.owner_alert, payload.owner_alert_job) ?? |
+    // @mutate supabase/functions/send-sms-notification/index.ts | ownerAlertText(getAppUrl(), overnight !== null ? 'overnight' : payload.owner_alert, payload.owner_alert_job, payload.owner_alert_case) ?? |
     it.each([
       ["report", "Helpr: A member sent a report. Look here: https://www.louisianahelpr.com/admin?view=reports"],
       ["safety", "Helpr: A member reported a safety problem. Look here: https://www.louisianahelpr.com/admin?view=reports"],
@@ -115,10 +115,6 @@ describe("send-sms-notification", () => {
       ["safety_dispute", "Helpr: A member reported a safety problem. Look here: https://www.louisianahelpr.com/admin?view=disputes"],
       ["safety_stalled", "Helpr: A member reported a safety problem. Look here: https://www.louisianahelpr.com/admin?view=stalled"],
       ["dispute", "Helpr: New job dispute. Look here: https://www.louisianahelpr.com/admin?view=disputes"],
-      // Q2919: said outside a dispute.
-      ["safety_declutter", "Helpr: A member reported a safety problem. Look here: https://www.louisianahelpr.com/admin?view=declutter"],
-      ["safety_shops", "Helpr: A member reported a safety problem. Look here: https://www.louisianahelpr.com/admin?view=shops"],
-      ["safety_jobs", "Helpr: A member reported a safety problem. Look here: https://www.louisianahelpr.com/admin?view=jobs"],
       ["anything typed", "New Helpr support message https://www.louisianahelpr.com/admin?view=support"],
     ])("owner_alert %s sends its own fixed words", async (kind, words) => {
       scenario.rpc.sms_claim_owner_support = { action: "send", sms_id: "sms-9", phone: "+12255550142" };
@@ -130,14 +126,19 @@ describe("send-sms-notification", () => {
     });
 
     // @mutate supabase/functions/_shared/smsPolicy.ts | typeof jobId === "string" && UUID_RE.test(jobId) ? `&job= | typeof jobId === "string" ? `&job=
+    // @mutate supabase/functions/_shared/smsPolicy.ts | (caseIn === "jobs" \|\| caseIn === "declutter" \|\| caseIn === "shops") ? | (caseIn === "jobs") ?
+    // Q2919: said outside a dispute. The kind is 'safety', which a version without the page beside it still words rightly.
     it.each([
-      [NOTIF, `?view=jobs&job=${NOTIF}`],
-      ["the poster pulled a gun", "?view=jobs"],
-    ])("a danger said about a job opens that job, and only a real id is ever in the link (%s)", async (job, link) => {
+      ["jobs", NOTIF, `?view=jobs&job=${NOTIF}`],
+      ["jobs", "the poster pulled a gun", "?view=jobs"],
+      ["declutter", undefined, "?view=declutter"],
+      ["shops", undefined, "?view=shops"],
+      ["the poster pulled a gun", undefined, "?view=reports"],
+    ])("a danger said about a case opens its page (%s), and only a real id is ever in the link", async (where, job, link) => {
       scenario.rpc.sms_claim_owner_support = { action: "send", sms_id: "sms-9", phone: "+12255550142" };
       scenario.rpc.sms_record_result = true;
       const fn = await loadSend(TWILIO_ENV);
-      await fn.fetch(fn.request({ headers: { Authorization: "Bearer service-key" }, body: { ...OWNER, owner_alert: "safety_jobs", owner_alert_job: job } }));
+      await fn.fetch(fn.request({ headers: { Authorization: "Bearer service-key" }, body: { ...OWNER, owner_alert: "safety", owner_alert_case: where, owner_alert_job: job } }));
       const text = new URLSearchParams(String(fetchCalls[0].init?.body)).get("Body")!;
       expect(text).toBe(`Helpr: A member reported a safety problem. Look here: https://www.louisianahelpr.com/admin${link}`);
       expect(text.length).toBeLessThan(160);

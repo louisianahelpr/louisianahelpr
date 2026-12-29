@@ -24215,6 +24215,7 @@ export type Database = {
           name: string
         }[]
       }
+      leave_reason_is_safety: { Args: { p_words: string }; Returns: boolean }
       lift_ban_settlement_review: {
         Args: { p_admin_id: string; p_ban_status?: string; p_user_id: string }
         Returns: Json

@@ -10,6 +10,8 @@
  *
  * Guard: src/test/chatBadgeOneReadPerPage.test.tsx.
  */
+import type { QueryClient } from "@tanstack/react-query";
+
 export type ChatList = "order" | "home";
 type Reader = "badge" | "page";
 
@@ -38,4 +40,15 @@ export function takeFirstRows<T>(list: ChatList, by: Reader, userId: string): Pr
 /** A chat was read or written: rows from before that are never handed out. */
 export function dropFirstRows(list: ChatList): void {
   held.delete(list);
+}
+
+/**
+ * Messages' read of a chat list under `key`. Only its FIRST read may take the badge's rows. Every later one has a reason
+ * (a chat was read, a message sent), and the badge may have read just before it: a message arrives in an open chat, the
+ * bell moves, the badge reads it as unread, the chat is marked read, and the refetch took those older rows, so the chat
+ * stayed bold (DEC-462).
+ */
+export function readRowsForPage<T>(qc: QueryClient, key: readonly unknown[], list: ChatList, userId: string, read: () => Promise<T>): Promise<T> {
+  const first = qc.getQueryState(key)?.data === undefined;
+  return (first ? takeFirstRows<T>(list, "page", userId) : null) ?? offerFirstRows(list, "page", userId, read());
 }

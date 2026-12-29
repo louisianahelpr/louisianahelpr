@@ -14,12 +14,17 @@
  * @mutate src/lib/firstRowsHandoff.ts |   held.delete(list);\n  if (!entry | if (!entry
  * @mutate src/lib/firstRowsHandoff.ts | entry.userId !== userId | false
  * @mutate src/lib/firstRowsHandoff.ts | Date.now() - entry.answeredAt > FRESH_MS | false
- * @mutate src/pages/messages/useMessageSections.tsx | takeFirstRows<OrderTalkListRow[]>("order", "page", uid) ?? | 
- * @mutate src/pages/messages/useMessageSections.tsx | takeFirstRows<HomeTalkRow[]>("home", "page", uid) ?? | 
  * @mutate src/components/mobileNav/useOrderTalksInBadge.ts | const first = prev \|\| force ? null | const first = false ? null
+ * @mutate src/pages/messages/useMessageSections.tsx | readRowsForPage(qc, MY_ORDER_TALKS_KEY, "order", uid, fetchMyOrderTalks) | fetchMyOrderTalks()
+ * @mutate src/pages/messages/useMessageSections.tsx | readRowsForPage(qc, ["rentals", "my-talks"], "home", uid, async () => | (async (f: () => Promise<unknown>) => f())(async () =>
+ * @mutate src/lib/firstRowsHandoff.ts | first ? takeFirstRows<T>(list, "page", userId) : null | takeFirstRows<T>(list, "page", userId)
+ * @mutate src/lib/firstRowsHandoff.ts | first ? takeFirstRows<T>(list, "page", userId) : null | null
+ * @mutate src/components/mobileNav/useOrderTalksInBadge.ts | bell !== null && unreadNoticeSince(prev.at) | false
+ * @mutate src/components/mobileNav/useHomeTalksInBadge.ts | bell !== null && unreadNoticeSince(prev.at) | false
  * @mutate src/lib/firstRowsHandoff.ts | entry.by === by \|\| |
  */
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
+import { QueryClient, QueryObserver } from "@tanstack/react-query";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { User } from "@supabase/supabase-js";
 import { readFileSync } from "node:fs";
@@ -37,9 +42,9 @@ vi.mock("@/hooks/usePageReadsSettled", async (io) => ({ ...(await io<object>()),
 import { useOrderTalksInBadge, __resetOrderTalksBadgeReads } from "@/components/mobileNav/useOrderTalksInBadge";
 import { useHomeTalksInBadge, __resetHomeTalksBadgeReads } from "@/components/mobileNav/useHomeTalksInBadge";
 import { useShopTalksInBadge, __resetShopTalksBadgeReads } from "@/components/mobileNav/useShopTalksInBadge";
-import { __resetNotificationStore, setNotificationUser, setUnreadTotal } from "@/components/notificationPanel/notificationStore";
+import { __resetNotificationStore, setNotificationUser, setNotifications, setUnreadTotal } from "@/components/notificationPanel/notificationStore";
 import { ORDER_TALKS_UNREAD_EVENT } from "@/lib/declutter/orderTalkUnread";
-import { dropFirstRows, offerFirstRows, takeFirstRows } from "@/lib/firstRowsHandoff";
+import { dropFirstRows, offerFirstRows, readRowsForPage, takeFirstRows } from "@/lib/firstRowsHandoff";
 
 const USER = { id: "u-chat-badge" } as User;
 const HOOKS = {
@@ -126,6 +131,38 @@ describe("Messages takes the badge's read once", () => {
     await waitFor(() => expect(calls.order).toBe(1));
   });
 
+  it.each(["order", "home"] as const)("%s: the page takes the badge's rows on its first read only; a refetch reads the server", async (list) => {
+    const qc = new QueryClient();
+    const key = ["chats", list];
+    const server = vi.fn(async () => ["read"]);
+    const observer = new QueryObserver(qc, { queryKey: key, queryFn: () => readRowsForPage(qc, key, list, USER.id, server) });
+    void offerFirstRows(list, "badge", USER.id, Promise.resolve(["from the badge"]));
+    const stop = observer.subscribe(() => {});
+    await waitFor(() => expect(qc.getQueryData(key)).toEqual(["from the badge"]));
+    expect(server).not.toHaveBeenCalled();
+    // A message arrived in the open chat: the badge read it as unread, then the chat was marked read.
+    void offerFirstRows(list, "badge", USER.id, Promise.resolve(["still unread"]));
+    await qc.invalidateQueries({ queryKey: key });
+    expect(server).toHaveBeenCalledTimes(1);
+    expect(qc.getQueryData(key)).toEqual(["read"]);
+    stop();
+    qc.clear();
+  });
+
+  it.each(["useOrderTalksInBadge", "useHomeTalksInBadge"] as const)("%s: a notice newer than the read makes the bell's first count read again, once", async (name) => {
+    const hook = HOOKS[name];
+    renderHook(() => hook.use(USER));
+    renderHook(() => hook.use(USER));
+    await waitFor(() => expect(hook.n()).toBe(1));
+    act(() => {
+      setNotifications([{ id: "n1", read: false, created_at: new Date(Date.now() + 1_000).toISOString() } as never]);
+      setUnreadTotal(1);
+    });
+    await waitFor(() => expect(hook.n()).toBe(2));
+    await settle();
+    expect(hook.n()).toBe(2);
+  });
+
   it("a reader never takes back its own rows", () => {
     void offerFirstRows("home", "page", USER.id, Promise.resolve([]));
     expect(takeFirstRows("home", "page", USER.id)).toBeNull();
@@ -139,7 +176,7 @@ describe("Messages takes the badge's read once", () => {
 
   it("Messages asks for the badge's rows before its own read", () => {
     const src = blankComments(readFileSync("src/pages/messages/useMessageSections.tsx", "utf8"));
-    expect(src).toContain('takeFirstRows<OrderTalkListRow[]>("order", "page", uid) ?? offerFirstRows("order", "page", uid, fetchMyOrderTalks())');
-    expect(src).toContain('takeFirstRows<HomeTalkRow[]>("home", "page", uid) ?? offerFirstRows("home", "page", uid, loadModule(');
+    expect(src).toContain('readRowsForPage(qc, MY_ORDER_TALKS_KEY, "order", uid, fetchMyOrderTalks)');
+    expect(src).toContain('readRowsForPage(qc, ["rentals", "my-talks"], "home", uid, async () =>');
   });
 });

@@ -228,7 +228,7 @@ export const esJobPoster: Record<keyof typeof enJobPoster, string> = {
   "jp.wn.sent": "Usted envió la oferta",
   "jp.wn.crewSpot": "Queda 1 lugar libre",
   "jp.wn.crewSpots": "Quedan {n} lugares libres",
-  "jp.wn.crewSpotsDetail": "Elija al resto de su equipo entre quienes aplicaron. El trabajo sigue publicado hasta llenar todos los lugares.",
+  "jp.wn.crewSpotsDetail": "Elija al resto de su equipo entre quienes se postularon. El trabajo sigue publicado hasta llenar todos los lugares.",
   "jp.wn.crewArrivedOn": "{date}: confirme que llegó cada Helpr",
   "jp.wn.crewArrived": "Ese día: confirme que llegó cada Helpr",
   "jp.wn.crewOtw": "Verá cuando cada uno vaya en camino",

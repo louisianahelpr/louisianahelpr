@@ -10,7 +10,7 @@
 // @mutate src/lib/activityCores.ts |   if (inFlight?.userId === userId && !(part && inFlight.served.has(part))) { |   if (inFlight?.userId === userId) {
 // @mutate src/lib/activityCores.ts |     const fresh = inFlight.doneAt === null \|\| Date.now() - inFlight.doneAt <= ACTIVITY_CORES_SHARE_MS; |     const fresh = inFlight.doneAt === null;
 // @mutate src/lib/activityCores.ts |     const fresh = inFlight.doneAt === null \|\| Date.now() - inFlight.doneAt <= ACTIVITY_CORES_SHARE_MS; |     const fresh = true;
-// @mutate src/lib/activityCores.ts |     if (!payload) inFlight = null; |     if (!payload) return;
+// @mutate src/lib/activityCores.ts |   if (!payload) inFlight = null; |   if (!payload) return;
 // @mutate src/hooks/useActivityData.ts |   const cores = await fetchActivityCores(userId, "applied"); |   const cores = await fetchActivityCores(userId, "posted");
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
@@ -21,7 +21,9 @@ const rpc = vi.fn();
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: (...a: unknown[]) => rpc(...a) } }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 
-// @mutate src/lib/activityCores.ts |   if (part === "applied" && !boot) return appliedAlone(userId); |
+// @mutate src/lib/activityCores.ts |   if (part === "applied") return appliedAlone(userId); |
+// @mutate src/lib/activityCores.ts |       get posted() { return ask("posted"); }, |       posted: ask("posted"),
+// @mutate src/lib/activityCores.ts |     if (oneAnswer \|\| whole \|\| (asked[other] && !good.has(other) && !alone.has(other))) return (whole ??= readCores()); |     return (whole ??= readCores());
 // @mutate src/lib/activityCores.ts |         both = !sent; |
 import { ACTIVITY_CORES_SHARE_MS, fetchActivityCores, fetchLeanPostedCores, forgetActivityCoresRead } from "./activityCores";
 
@@ -105,6 +107,41 @@ describe("one cores answer serves both cores (B46, Q1158)", () => {
     await fetchActivityCores(A, "applied");
     expect(await fetchActivityCores(A, "posted")).toEqual(PAYLOAD);
     expect(asked()).toEqual([["applied"], ["posted"]]);
+  });
+
+  // 2026-12-29: with the entry's reads (src/boot/activityCoresPrefetch.ts) SPQ-15 was still there. /home's posted part is
+  // empty on purpose, and asking for the applied part took both, so the whole list came down on every fast link.
+  const boot = (posted: Promise<unknown>, applied: Promise<unknown>) => {
+    (window as unknown as Record<string, unknown>).__lhActivityCoresPrefetch = { at: Date.now(), userId: A, posted, applied };
+  };
+  it("Home with the entry's reads sends nothing more for the applied part", async () => {
+    boot(Promise.resolve(null), Promise.resolve(PAYLOAD));
+    expect(await fetchActivityCores(A, "applied")).toEqual(PAYLOAD);
+    await new Promise((r) => setTimeout(r, 0));
+    expect(asked()).toEqual([]);
+    // The posted part asked later is its own part, never the applied rows again.
+    expect(await fetchActivityCores(A, "posted")).toEqual(PAYLOAD);
+    expect(asked()).toEqual([["posted"]]);
+  });
+
+  it("a Posted link's whole list starts only when it is asked for, however long after the first cards", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const started = vi.fn();
+    const lazy = { then: (ok: (v: unknown) => unknown) => { started(); return Promise.resolve(PAYLOAD).then(ok); }, catch: () => { started(); return Promise.resolve(PAYLOAD); } };
+    boot(lazy as unknown as Promise<unknown>, Promise.resolve(PAYLOAD));
+    await fetchActivityCores(A, "applied");
+    await Promise.resolve();
+    expect(started).not.toHaveBeenCalled();
+    vi.setSystemTime(Date.now() + ACTIVITY_CORES_SHARE_MS + 1);
+    expect(await fetchActivityCores(A, "posted")).toEqual(PAYLOAD);
+    expect(started).toHaveBeenCalled();
+    expect(asked()).toEqual([]);
+  });
+
+  it("when neither of the entry's reads worked, both parts asked together are one whole read", async () => {
+    boot(Promise.resolve(null), Promise.resolve(null));
+    await Promise.all([fetchActivityCores(A, "applied"), fetchActivityCores(A, "posted")]);
+    expect(asked()).toEqual([undefined]);
   });
 
   it("an applied read that fails is handed to no one", async () => {

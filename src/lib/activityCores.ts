@@ -18,7 +18,7 @@ import { JOB_PRIVATE_COLUMNS, JOB_READABLE_COLUMN_LIST, JOB_SERIES_STATE_COLUMNS
 import { APPLICATION_READABLE_COLUMN_LIST } from "@/lib/applicationColumns";
 import { isNetworkFailure } from "@/lib/networkFailure";
 import { isMissingRpcNamed } from "@/lib/missingRpc";
-import { takeActivityCoresPrefetch, takeLeanPostedPrefetch } from "@/lib/activityCoresTake";
+import { takeActivityCoresPrefetch, takeLeanPostedPrefetch, type ActivityCoresPrefetchAnswers } from "@/lib/activityCoresTake";
 
 /**
  * Readable job columns that NO reader of the posted rows names (Q2706, Builder 3 11-05). The posted core feeds
@@ -128,6 +128,8 @@ let inFlight: {
   doneAt: number | null;
   /** The parts this read has already been handed to: a part asking AGAIN is a refetch and always reads afresh. */
   served: Set<ActivityCorePart>;
+  /** This part's request has not been sent yet, so its answer is new however long ago the other part's landed. */
+  unsent?: (part: ActivityCorePart) => boolean;
 } | null = null;
 
 function hasKeys(v: unknown, keys: (keyof ActivityCoresPayload)[]): v is ActivityCoresPayload {
@@ -164,7 +166,7 @@ export function fetchActivityCores(userId: string, part?: ActivityCorePart): Pro
   // to this part (the other core's query). A part that already took this read is refetching: it reads afresh.
   if (inFlight?.userId === userId && !(part && inFlight.served.has(part))) {
     const fresh = inFlight.doneAt === null || Date.now() - inFlight.doneAt <= ACTIVITY_CORES_SHARE_MS;
-    if (fresh) {
+    if (fresh || (part && inFlight.unsent?.(part))) {
       if (part) inFlight.served.add(part);
       return part ? inFlight.parts[part] : inFlight.whole;
     }
@@ -172,28 +174,75 @@ export function fetchActivityCores(userId: string, part?: ActivityCorePart): Pro
   // B100 (Q2708): a cold Posted / Working link sent this same read from the entry (src/boot/activityCoresPrefetch.ts);
   // taken once, for this member. An answer not in its part's shape falls through to ONE shared whole read below.
   const boot = takeActivityCoresPrefetch(userId);
-  if (part === "applied" && !boot) return appliedAlone(userId);
-  let whole: Promise<ActivityCoresPayload | null> | null = null;
-  const readWhole = () => (whole ??= readCores());
-  const partRead = (which: ActivityCorePart): Promise<ActivityCoresPayload | null> => (boot ? (async () => {
-    const early = await boot[which].catch(() => null);
-    return hasKeys(early, PART_KEYS[which]) ? early : readWhole();
-  })() : readWhole());
-  const parts = { posted: partRead("posted"), applied: partRead("applied") };
-  const merged = Promise.all([parts.posted, parts.applied]).then(([a, b]) => mergeParts(a, b));
-  const entry: NonNullable<typeof inFlight> = { userId, parts, whole: merged, doneAt: null, served: new Set(part ? [part] : []) };
+  if (boot) return fromBoot(userId, boot, part);
+  if (part === "applied") return appliedAlone(userId);
+  const whole = readCores();
+  const entry: NonNullable<typeof inFlight> = { userId, parts: { posted: whole, applied: whole }, whole, doneAt: null, served: new Set(part ? [part] : []) };
   inFlight = entry;
-  // Registered on each part's own promise before any caller awaits it, so the bookkeeping is done by the time a caller
-  // resumes. Only good answers are shared after they land; a null (failed or old database) is never handed on.
-  let settled = 0;
-  const settle = (payload: ActivityCoresPayload | null) => {
-    if (inFlight !== entry) return;
-    if (!payload) inFlight = null;
-    else if (++settled === 2) entry.doneAt = Date.now();
+  void whole.then((payload) => settle(entry, payload));
+  return whole;
+}
+
+/** Registered before any caller awaits. Only a good answer is shared after it lands; a null (failed or old database) is never handed on. */
+function settle(entry: NonNullable<typeof inFlight>, payload: ActivityCoresPayload | null, last = true): void {
+  if (inFlight !== entry) return;
+  if (!payload) inFlight = null;
+  else if (last) entry.doneAt = Date.now();
+}
+
+/**
+ * The entry's reads (src/boot/activityCoresPrefetch.ts), each part's taken only when that part is ASKED for.
+ *
+ * 2026-12-29 (request budgets): both parts used to be taken as soon as either was asked. On /home the entry leaves the
+ * posted part empty on purpose (Home reads the lean one), so Home's applied read found it empty and sent the WHOLE read:
+ * every job the member ever posted, a second time, on every fast link (SPQ-15 fixed only the load without an entry
+ * read). On a Posted link it started the whole list beside the first cards, which the entry holds back (Q2705).
+ *
+ * An answer not in its part's shape is read again: one whole read when both parts are asked, else that part alone.
+ */
+function fromBoot(userId: string, boot: ActivityCoresPrefetchAnswers, part?: ActivityCorePart): Promise<ActivityCoresPayload | null> {
+  const oneAnswer = boot.posted === boot.applied;
+  const asked: Partial<Record<ActivityCorePart, Promise<ActivityCoresPayload | null>>> = {};
+  let whole: Promise<ActivityCoresPayload | null> | null = null;
+  const good = new Set<ActivityCorePart>();
+  const alone = new Set<ActivityCorePart>();
+  let open = 0;
+  const readAgain = (which: ActivityCorePart) => {
+    const other: ActivityCorePart = which === "posted" ? "applied" : "posted";
+    if (oneAnswer || whole || (asked[other] && !good.has(other) && !alone.has(other))) return (whole ??= readCores());
+    alone.add(which);
+    return readCores(which);
   };
-  void parts.posted.then(settle);
-  void parts.applied.then(settle);
-  return part ? parts[part] : merged;
+  const ask = (which: ActivityCorePart): Promise<ActivityCoresPayload | null> => {
+    const had = asked[which];
+    if (had) return had;
+    open++;
+    const p = (async () => {
+      const early = await boot[which].catch(() => null);
+      if (!hasKeys(early, PART_KEYS[which])) return readAgain(which);
+      good.add(which);
+      return early;
+    })();
+    asked[which] = p;
+    void p.then((payload) => settle(entry, payload, --open === 0));
+    return p;
+  };
+  const entry: NonNullable<typeof inFlight> = {
+    userId,
+    parts: {
+      get posted() { return ask("posted"); },
+      get applied() { return ask("applied"); },
+    },
+    get whole() {
+      return Promise.all([ask("posted"), ask("applied")]).then(([a, b]) => mergeParts(a, b));
+    },
+    doneAt: null,
+    served: new Set(part ? [part] : []),
+    // The entry never sends a separate posted part itself: it goes out when asked (or there is none to take).
+    unsent: (which) => which === "posted" && !oneAnswer && !asked.posted,
+  };
+  inFlight = entry;
+  return part ? entry.parts[part] : entry.whole;
 }
 
 /**
@@ -232,11 +281,7 @@ function appliedAlone(userId: string): Promise<ActivityCoresPayload | null> {
     served: new Set<ActivityCorePart>(["applied"]),
   };
   inFlight = entry;
-  void applied.then((payload) => {
-    if (inFlight !== entry) return;
-    if (payload) entry.doneAt = Date.now();
-    else inFlight = null;
-  });
+  void applied.then((payload) => settle(entry, payload));
   return applied;
 }
 

@@ -444,6 +444,7 @@ export const WRITES_NOT_COMMITTED = {
   "scripts/inline-shell-css.mjs": "dist/index.html (build output: the landing shell's own CSS inlined in its head, Q2705)",
   "scripts/prerender-static-pages.mjs": "scripts/generated/static-pages.js (gitignored build output, like og-shell.js; api/share.ts imports it)",
   "scripts/canary/shared-accounts-busy.mjs": "GITHUB_OUTPUT only (the Q61 canary's stand-down verdict)",
+  "scripts/e2e/wait-shared-accounts.mjs": "GITHUB_OUTPUT only (superseded=true when a newer push took over vacuity.yml's browser legs), never a repo file",
   "scripts/vacuity/scope.mjs": "Q551: GITHUB_OUTPUT only (vacuity.yml's `scope` job: have_e2e / e2e_count / unit_count), never a repo file",
   "scripts/check-changed.mjs": "docs/audit/prepush-skips.log (untracked local log)",
   "scripts/check-gitleaksignore.mjs": "redacted gitleaks report to an os.tmpdir() dir, deleted before exit",

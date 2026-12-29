@@ -14,6 +14,8 @@
  * @mutate e2e/slow-network/slow-network.spec.ts | await expectExactlyOnce(request, t.poster, q, "messages row"); | // removed
  * @mutate e2e/slow-network/slow-network.spec.ts | await throttle3g(ctx, page);\n  // Stops at Stripe's door | // Stops at Stripe's door
  * @mutate e2e/slow-network/steps.ts | { id: "browse", route: "/browse", write: null }, | { id: "browse", route: "/browse-all", write: null },
+ * @mutate e2e/slow-network/slow-network.spec.ts | button[type="submit"]:not([data-lh-shell] *) | button[type="submit"]
+ * @mutate e2e/slow-network/slow-network.spec.ts |     await closeErrorToasts(page); // the offline press's own message, still over the button\n |
  * @mutate .github/workflows/slow-network.yml | --project=slow-network --workers=1 | --project=slow-network
  */
 import { describe, it, expect } from "vitest";
@@ -36,6 +38,21 @@ function specTests(): Array<{ step: string; mode: string; body: string }> {
     body: SPEC.slice(m.index!, i + 1 < hits.length ? hits[i + 1].index : SPEC.length),
   }));
 }
+
+describe("the presses reach the app's own buttons (#3454)", () => {
+  it("Log in is never the inert copy the HTML draws first", () => {
+    expect(read("index.html")).toMatch(/id="lh-login-shell"[^>]*data-lh-shell[\s\S]*?type="submit"/);
+    expect(SPEC).toContain(`page.locator('button[type="submit"]:not([data-lh-shell] *)')`);
+    expect(SPEC.match(/button\[type="submit"\]/g)).toHaveLength(1);
+  });
+  it("a press after an offline message closes that message first", () => {
+    const presses = SPEC.split("await loseNextResponse(").slice(1).map((b) => b.split("\ntest(")[0]).filter((b) => /await submit\.click\(\)/.test(b));
+    expect(presses.length).toBeGreaterThan(1);
+    for (const lost of presses) {
+      expect(lost.slice(0, lost.indexOf("await submit.click()"))).toContain("await closeErrorToasts(page);");
+    }
+  });
+});
 
 describe("slow-network covers every core journey step, two ways", () => {
   const tests = specTests();

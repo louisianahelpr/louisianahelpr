@@ -17,6 +17,7 @@ import { ensureFundedOpenJob } from "../prod-audit/fundedOpenJob";
 import { COLD_LOAD_BUDGET_MS, HANG_MS, NETWORK_3G, PROGRESS_GRACE_MS, stepTitle } from "./steps";
 import { FORM_PASSWORD, answerPasswordGrantWithMintedSession, mintedSignInAvailable } from "../helpers/mintedPasswordGrant";
 import { searchFeed } from "../feedSearch";
+import { STRIPE_CARD_FIELD, STRIPE_CARD_METHOD_ITEM, STRIPE_EMBEDDED_FORM_FRAME } from "../stripeCheckoutForm.mjs";
 
 /**
  * Q68 — SLOW AND PATCHY NETWORKS (rural Louisiana).
@@ -99,14 +100,26 @@ async function closeErrorToasts(page: Page) {
   await expect(page.locator("[data-sonner-toast][data-type=error]"), "the error toasts close when their X is tapped").toHaveCount(0, { timeout: 10_000 });
 }
 
+/** The page's own Log in button. The HTML draws an inert copy of /login (data-lh-shell) until the app takes over: 52466566408 met both. */
+const loginButton = (page: Page) => page.locator('button[type="submit"]:not([data-lh-shell] *)');
+
 /**
  * The payment form is really there: Stripe's own page, or (JOB-109, 2026-12-24: a member the embedded_checkout switch
- * covers, which the test accounts are) Stripe's card fields drawn inside the "Pay securely" sheet. An open sheet with
- * no card field in it does not count: on a slow phone that is exactly the hang this looks for.
+ * covers, which the test accounts are) Stripe's form drawn inside the "Pay securely" sheet: a card field, the Card
+ * choice that opens one, or Pay (stripeCheckoutForm.mjs waits for the same three). An open sheet with none of them does
+ * not count: on a slow phone that is exactly the hang this looks for.
  */
 async function paymentFormShown(page: Page): Promise<boolean> {
   if (new URL(page.url()).hostname === "checkout.stripe.com") return true;
-  return page.frameLocator("[data-embedded-checkout] iframe").first().getByRole("textbox", { name: "Card number" }).isVisible();
+  const sheet = page.frameLocator("[data-embedded-checkout] iframe").first();
+  for (const form of [sheet, sheet.frameLocator(STRIPE_EMBEDDED_FORM_FRAME).first()]) {
+    const controls = [
+      form.locator(`${STRIPE_CARD_FIELD}, input[name="number"]`), form.getByRole("textbox", { name: "Card number" }),
+      form.getByTestId(STRIPE_CARD_METHOD_ITEM), form.getByTestId("hosted-payment-submit-button"), form.getByTestId("payment-form-submit-button"),
+    ];
+    for (const c of controls) if (await c.first().isVisible().catch(() => false)) return true;
+  }
+  return false;
 }
 
 // ─── progress ─────────────────────────────────────────────────────────────────
@@ -273,7 +286,7 @@ test(stepTitle("sign-in", "3g"), async ({ browser, journey }) => {
   await waitShowsProgress(page, "cold load /login", () => page.goto("/login", { waitUntil: "commit" }), visible(page.locator("#email")), { coldLoad: true });
   await page.locator("#email").fill(creds.email);
   await page.locator("#password").fill(creds.password);
-  await waitShowsProgress(page, "Log in", () => page.locator('button[type="submit"]').click(), async () => /\/(home|complete-profile)/.test(page.url()));
+  await waitShowsProgress(page, "Log in", () => loginButton(page).click(), async () => /\/(home|complete-profile)/.test(page.url()));
   await assertHealthy(page, "signed in on 3G", { settleMs: 60_000 });
   await journey.milestone(page, "signin-3g");
   await ctx.close();
@@ -290,7 +303,7 @@ test(stepTitle("sign-in", "drop"), async ({ browser, journey }) => {
 
   await test.step("offline when pressing Log in: says so", async () => {
     await ctx.setOffline(true);
-    await page.locator('button[type="submit"]').click();
+    await loginButton(page).click();
     await expectOfflineSaid(page, "Log in while offline");
     await ctx.setOffline(false);
   });
@@ -308,10 +321,10 @@ test(stepTitle("sign-in", "drop"), async ({ browser, journey }) => {
     await page.goto("/login");
     await page.locator("#email").fill(creds.email);
     await page.locator("#password").fill(creds.password);
-    await page.locator('button[type="submit"]').click();
+    await loginButton(page).click();
     await expect(page.getByText(OFFLINE_COPY).first(), "a lost sign-in response left no message").toBeVisible({ timeout: 30_000 });
-    await expect(page.locator('button[type="submit"]')).toBeEnabled({ timeout: 30_000 });
-    await page.locator('button[type="submit"]').click();
+    await expect(loginButton(page)).toBeEnabled({ timeout: 30_000 });
+    await loginButton(page).click();
     await page.waitForURL(/\/(home|complete-profile)/, { timeout: 60_000 });
     await assertHealthy(page, "signed in after a lost response");
   });
@@ -417,6 +430,7 @@ test(stepTitle("post", "drop"), async ({ browser, request, journey }) => {
   await test.step("insert response lost, user presses again: exactly one job", async () => {
     journey.allowReport(/job|post|fetch|network|failed/i, "deliberate: the job insert response is dropped on the wire");
     await loseNextResponse(page, `${SUPABASE_URL}/rest/v1/jobs**`);
+    await closeErrorToasts(page); // the offline press's own message, still over the button
     await submit.click();
     await expect(submit, "the post button never came back after a lost response (hang)").toBeEnabled({ timeout: 60_000 });
     // Q270: the lost response is a rejected fetch while navigator.onLine is

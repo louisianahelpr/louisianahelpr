@@ -42,6 +42,8 @@
 // @mutate src/lib/nativePush.ts | if (event === "SIGNED_IN") void syncNativeRegistration("signin"); | void event;
 // @mutate src/lib/nativePush.ts | track("push_token_buffered", { platform }); | void platform;
 // @mutate src/lib/nativePush.ts |             if (gate?.isOpenChatLink(link as string)) return; |             void gate;
+// @mutate src/lib/nativePush.ts | typeof kind === "string" ? kind === "message" : hasInternalLink | hasInternalLink
+// @mutate src/lib/nativePush.ts | typeof kind === "string" ? kind === "message" : hasInternalLink && (link as string).startsWith("/messages?") | kind === "message"
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act, waitFor } from "@testing-library/react";
 import { MemoryRouter, useNavigate } from "react-router-dom";
@@ -225,6 +227,31 @@ describe("a push for the chat being read (MNO-27)", () => {
     expect(await shown("/messages?jobId=j1&userId=marie")).toBe(1);
     setOpenChat({ jobId: "team:me", otherUserId: "staff-1" });
     expect(await shown("/messages?teamThread=me&userId=staff-2")).toBe(0);
+  });
+});
+
+describe("a push that opens a chat, for a Spanish member (2026-12-29)", () => {
+  // Any push with a chat link counted as the other person's own words, so the app's notices about a chat stayed English.
+  it("the app's words are Spanish, a person's own words never change, and an older push without a type goes by its link", async () => {
+    await bootAtRootWithLaunchRedirect();
+    await waitFor(() => expect(pushListeners.pushNotificationReceived).toBeTypeOf("function"));
+    const { setLang, ensureLangLoaded } = await import("@/lib/i18n/language");
+    const { toast } = await import("sonner");
+    setLang("es");
+    await ensureLangLoaded();
+    const shown = async (title: string, body: string, type: string | null, link: string) => {
+      vi.mocked(toast).mockClear();
+      await act(async () => { await pushListeners.pushNotificationReceived({ title, body, data: { link, ...(type ? { aps: { "thread-id": type } } : {}) } }); });
+      const [said, more] = vi.mocked(toast).mock.calls[0] as [string, { description?: string }];
+      return [said, more.description];
+    };
+    try {
+      expect(await shown("New message about your home", "Did you get your item?", "info", "/messages?section=homes&home_talk=t1")).toEqual(["Nuevo mensaje sobre su casa", "¿Recibió su artículo?"]);
+      expect(await shown("Ana P.", "Did you get your item?", "message", "/messages?jobId=j1&userId=ana")).toEqual(["Ana P.", "Did you get your item?"]);
+      expect(await shown("Ana P.", "Did you get your item?", null, "/messages?jobId=j1&userId=ana")).toEqual(["Ana P.", "Did you get your item?"]);
+    } finally {
+      setLang("en");
+    }
   });
 });
 

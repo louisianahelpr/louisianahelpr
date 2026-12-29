@@ -357,7 +357,11 @@ export function useNativePushSetup() {
           const [{ t, getLang }, { noticeInSpanish }] = await Promise.all([
             import("@/lib/i18n/language"), import("@/lib/i18n/noticeEs"), import("@/lib/i18n/enNotifications"),
           ]);
-          const theirs = sendersOwnWords(hasInternalLink && (link as string).startsWith("/messages?"), notification.title);
+          // The notice's own type (send-push-notification puts it in aps thread-id) says whether a person wrote it, as on the
+          // website. The app's notices open a chat too ("New message about your home"), and a chat link alone kept those in English.
+          const kind = (notification.data?.aps as Record<string, unknown> | undefined)?.["thread-id"];
+          const fromPerson = typeof kind === "string" ? kind === "message" : hasInternalLink && (link as string).startsWith("/messages?");
+          const theirs = sendersOwnWords(fromPerson, notification.title);
           const say = (text: string | undefined) => (text && getLang() === "es" ? noticeInSpanish(text, theirs) : text);
           // IPH-08: with the Face ID lock up it waits, and shows once the app is open again.
           whenAppUncovered(() => {

@@ -181,7 +181,7 @@ describe("F260q: server-written notices in Spanish", () => {
 
   it("the foreground push toast and the web's background notification follow the language too", () => {
     const push = blankComments(readFileSync("src/lib/nativePush.ts", "utf8"));
-    expect(push).toContain('const theirs = sendersOwnWords(hasInternalLink && (link as string).startsWith("/messages?"), notification.title);');
+    expect(push).toContain("const theirs = sendersOwnWords(fromPerson, notification.title);"); // run for real in nativePush.bootRegister.test.tsx
     expect(push).toContain('const say = (text: string | undefined) => (text && getLang() === "es" ? noticeInSpanish(text, theirs) : text);');
     expect(push).toContain('toast(say(notification.title) || t("notif.toastNew"), {');
     expect(push).toContain("description: say(notification.body) || undefined,");

@@ -1,6 +1,6 @@
 // @mutate src/pages/post-job/useJobFormEffects.ts |         beginLink(`job:${rebookId}`); |         void beginLink;
 // @mutate src/pages/post-job/useJobFormEffects.ts | if (notes && wantedJob.current === rebookId) setSpecialRequirements(notes); | if (notes) setSpecialRequirements(notes);
-// @mutate src/pages/post-job/useJobEntry.ts |     clearAddress();\n    prefilledFrom.current = "link"; |     clearAddress();
+// @mutate src/pages/post-job/useJobEntry.ts |     prefilledFrom.current = "link"; |
 // @mutate src/pages/post-job/useJobEntry.ts |     if (prefilledFrom.current) resetJobFields();\n    if (data.title) |     if (data.title)
 // @mutate src/lib/postDraftDevice.ts |   return !!d?.owner && d.owner !== GUEST && authUserChangedFrom(d.owner); |   return false;
 /**

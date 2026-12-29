@@ -13,7 +13,7 @@
  *   - a refused read degrades to the first date (never throws the screen).
  */
 // @mutate src/hooks/useActivityData.ts |       ...onContinueDay(withRefundRequest(j, posterRefunds), continueDays, postedActiveDays), |       ...withRefundRequest(j, posterRefunds),
-// @mutate src/hooks/useActivityData.ts | job: job ? withGuaranteeClaim({ ...onContinueDay(job, continueDays, activeDays), ...appliedSeries.get(job.id) }, helprClaims) | job: job ? withGuaranteeClaim({ ...job, ...appliedSeries.get(job.id) }, helprClaims)
+// @mutate src/hooks/useActivityData.ts | job: job ? withGuaranteeClaim({ ...onContinueDay(job, continueDays, activeDays), ...appliedSeries.get(job.id), | job: job ? withGuaranteeClaim({ ...job, ...appliedSeries.get(job.id),
 // @mutate src/hooks/useActivityData.ts |   if (j.status !== "in_progress") return j;\n  const dated = jobOnContinueDay(j, days[j.id]); |   const dated = jobOnContinueDay(j, days[j.id]);
 // @mutate src/lib/continueDayReads.ts |           .is("closed_at", null), |           .not("job_id", "is", null),
 // @mutate src/lib/continueDayReads.ts |           .eq("status", "set") |           .in("status", ["proposed", "set"])

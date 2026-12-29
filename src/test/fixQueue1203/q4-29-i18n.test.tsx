@@ -3,7 +3,7 @@
  * and both buttons) and the "Referral code" card were English for a member who picked Español. The tour's half was
  * fixed earlier (q4-29.test.tsx / newMemberHome1114); this file holds the sheet and the card.
  *
- * @mutate src/hooks/permissionRationaleCopy.ts |   const kindCopy = state.kind ? (lang === "es" ? spanishCopy(state.kind, t) : COPY[state.kind]) : null; |   const kindCopy = state.kind ? COPY[state.kind] : null;
+ * @mutate src/hooks/permissionRationaleCopy.ts |   const words = state.kind ? (lang === "es" ? spanishCopy(state.kind, t) : COPY[state.kind]) : null; |   const words = state.kind ? COPY[state.kind] : null;
  * @mutate src/hooks/permissionRationaleCopy.ts |   const notNow = lang === "es" ? t("perm.notNow") : "Not now"; |   const notNow = "Not now";
  * @mutate src/hooks/permissionRationaleCopy.ts | { ...base, cta: lang === "es" ? t("perm.continue") : "Continue" } | { ...base, cta: "Continue" }
  * @mutate src/components/referral/EnterReferralCodeCard.tsx |         {t("referral.title")} |         Referral code

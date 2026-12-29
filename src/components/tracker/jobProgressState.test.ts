@@ -26,7 +26,7 @@
 // JOB-614 (12-03): a Helpr who confirmed reads the setting-out line, never "Waiting on <poster> to confirm".
 // @mutate src/components/tracker/jobProgressState.ts |       return at(3, false, "Confirmed", helprSetOutLine(job, status, now), held); |       return at(3, false, "Confirmed", t("jl.waitConfirm", { name: otherLow }), held);
 // @mutate src/components/tracker/jobProgressState.ts | const posterBy = when(posterConfirmClosesMs(job.date_needed, job.start_time)); | const posterBy = when(due);
-// @mutate src/pages/jobs/jobPage/useJobPage.ts | has_active_dispute, dispute_deadline, cancellation_reason, cancelled_by, | has_active_dispute, dispute_deadline,
+// @mutate src/pages/jobs/jobPage/useJobPage.ts | has_active_dispute, dispute_deadline, dispute_status, cancellation_reason, cancelled_by, | has_active_dispute, dispute_deadline,
 import { describe, it, expect, beforeAll, afterAll, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

@@ -1502,7 +1502,7 @@ describe("a crew member's own job page (A2-B8)", () => {
   });
 
   // A3-33 (audit 11-01): the member's page says THEIR step, read off their own roster row.
-  // @mutate src/pages/jobs/jobPage/JobPage.tsx |               : !isPoster && onCrew ? crewMemberLine(crewSlot.data, job.status, posterFirst, jobIsOverdue(job)) : null)} /> |               : null)} />
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx |               : !isPoster && onCrew ? crewMemberLine( |               : false ? crewMemberLine(
   it("A3-33: a crew member's page reads their own step from their roster row", async () => {
     state.job = row({ status: "in_progress", is_group_job: true, helpers_needed: 2, helper_id: null });
     state.party = true;
@@ -2029,7 +2029,7 @@ describe("one row of buttons at every stage (B93)", () => {
 
   // F287 (audit 11-10): a paid job's Helpr page said only "Approved and paid out to you." beside Message and an
   // "Open in Jobs" that only went back to the list. Now it names what was sent and when, and drops Open in Jobs.
-  // @mutate src/pages/jobs/jobPage/JobPage.tsx | job.status === "cancelled" \|\| job.payment_status === "released" \|\| waitingApproval ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action] | job.status === "cancelled" ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action]
+  // @mutate src/pages/jobs/jobPage/JobPage.tsx | job.status === "cancelled" \|\| job.payment_status === "released" \|\| waitingApproval \|\| crewOffer ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action] | job.status === "cancelled" ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action]
   // @mutate src/pages/jobs/jobPage/JobPageParts.tsx |       {paid && job.payment_status === "released" ? <PaidOutLine jobId={job.id} fallback={paid} /> |       {paid && false ? <PaidOutLine jobId={job.id} fallback={paid} />
   it("F287: a paid job says 'Paid out $X on <when>' and offers no Open in Jobs", async () => {
     state.paidOut = { cents: 8340, at: "2026-11-09T20:10:00Z" };
@@ -2061,7 +2061,7 @@ describe("one row of buttons at every stage (B93)", () => {
  * @mutate src/components/tracker/jobProgressState.ts |   if (status === "in_progress" && !job.is_group_job && (job.proof_after_urls |   if (false && status === "in_progress" && !job.is_group_job && (job.proof_after_urls
  * @mutate src/pages/jobs/jobPage/JobPage.tsx |   const offerOut = isPoster && offerIsOut(job); |   const offerOut = false;
  * @mutate src/pages/jobs/jobPage/posterPageActions.tsx |  && job.direct_offer_status !== "pending"; | ;
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | msg, (faceIs === "step" && !!hiredFace.step && !hiredFace.disabled) \|\| job.status === "cancelled" \|\| job.payment_status === "released" \|\| waitingApproval ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action] | msg, (faceIs === "step" && !!hiredFace.step && !hiredFace.disabled) \|\| job.payment_status === "released" \|\| waitingApproval ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action]
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | msg, (faceIs === "step" && !!hiredFace.step && !hiredFace.disabled) \|\| job.status === "cancelled" \|\| job.payment_status === "released" \|\| waitingApproval \|\| crewOffer ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action] | msg, (faceIs === "step" && !!hiredFace.step && !hiredFace.disabled) \|\| job.payment_status === "released" \|\| waitingApproval \|\| crewOffer ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action]
  */
 describe("job page layout V2 (owner 11-01, mockups 4 and 5)", () => {
   const LONG = "Mow and weed eat an empty lot in New Iberia. The edge of the bank near the water has become overgrown and needs to be weed eaten.";
@@ -2192,7 +2192,7 @@ describe("job page: the booked job's clock, as its card shows it (JA-34)", () =>
  * @mutate src/pages/jobs/jobPage/JobPage.tsx | const seeCase: RowAction \| null = party && (isPoster \|\| isHired) && | const seeCase: RowAction \| null = false && party && (isPoster \|\| isHired) &&
  * F291a (audit 11-10): the hired Helpr's name for it is "Add photos" (Area 04 #16, 11-18: was "Add your side", but the case
  * sheet takes photos only, no written side); the poster's stays.
- * @mutate src/pages/jobs/jobPage/JobPage.tsx | label: t(isHired && job.has_active_dispute ? "jobPage.addYourSide" : "jobPage.seeCase") | label: t("jobPage.seeCase")
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | t(isHired && job.has_active_dispute ? "jobPage.addYourSide" : "jobPage.seeCase") | t("jobPage.seeCase")
  */
 describe("job page, a disputed job (JA-30)", () => {
   it("both parties get the case button (the Helpr's 'Add photos', the poster's 'See the dispute'), which opens the dispute's own case view", async () => {

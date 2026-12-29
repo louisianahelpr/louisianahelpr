@@ -31,10 +31,10 @@
  * @mutate supabase/migrations/20261103032330_series_claim_takes_helpr_schedule_lock.sql |         PERFORM set_config('app.series_claim_rpc', '1', true);\n        INSERT INTO public.applications | INSERT INTO public.applications
  * @mutate supabase/migrations/20261103032330_series_claim_takes_helpr_schedule_lock.sql |         PERFORM set_config('app.series_claim_rpc', '0', true); | NULL;
  * @mutate supabase/migrations/20261104084501_apply_and_notices_read_date_window.sql |   IF current_setting('app.series_claim_rpc', true) = '1' THEN\n    RETURN NEW;\n  END IF;\n\n  -- C12 | -- C12
- * @mutate supabase/migrations/20261221202002_series_offer_candidates.sql |   IF v_job.recurring_helper_id IS NULL THEN |   IF false THEN
- * @mutate supabase/migrations/20261221202002_series_offer_candidates.sql |                        AND w.status::text = 'completed'\n                      FOR SHARE |                       FOR SHARE
- * @mutate supabase/migrations/20261221202002_series_offer_candidates.sql |                       WHERE w.customer_id = v_uid AND w.helper_id = p_helper_id | WHERE w.helper_id = p_helper_id
- * @mutate supabase/migrations/20261221202002_series_offer_candidates.sql |                   WHERE a.job_id = v_job.id AND a.helper_id = p_helper_id AND a.status <> 'withdrawn') | WHERE a.job_id = v_job.id AND a.helper_id = p_helper_id)
+ * @mutate supabase/migrations/20261229051030_enum_words_that_exist.sql |   IF v_job.recurring_helper_id IS NULL THEN |   IF false THEN
+ * @mutate supabase/migrations/20261229051030_enum_words_that_exist.sql |                        AND w.status::text = 'completed'\n                      FOR SHARE |                       FOR SHARE
+ * @mutate supabase/migrations/20261229051030_enum_words_that_exist.sql |                       WHERE w.customer_id = v_uid AND w.helper_id = p_helper_id | WHERE w.helper_id = p_helper_id
+ * @mutate supabase/migrations/20261229051030_enum_words_that_exist.sql |                   WHERE a.job_id = v_job.id AND a.helper_id = p_helper_id) | WHERE a.job_id = v_job.id)
  */
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -76,9 +76,9 @@ describe("recurring split days (Q407 4-6)", () => {
 
   it("Q415 (a): dates go only to an applicant who did not withdraw or a Helpr who completed a job for THIS poster", () => {
     const { file, body } = newestFunction("offer_series_dates");
-    expect(file).toBe("20261221202002_series_offer_candidates.sql"); // JOB-500 / JOB-520 (2026-12-21) restated it
+    expect(file).toBe("20261229051030_enum_words_that_exist.sql"); // W-SEEN: a withdrawn application is a deleted row, so having one is the test
     const flat = body.replace(/\s+/g, " ");
-    expect(flat).toContain("WHERE a.job_id = v_job.id AND a.helper_id = p_helper_id AND a.status <> 'withdrawn'");
+    expect(flat).toContain("WHERE a.job_id = v_job.id AND a.helper_id = p_helper_id)");
     expect(flat).toContain("WHERE w.customer_id = v_uid AND w.helper_id = p_helper_id AND w.status::text = 'completed'");
     expect(flat).toContain("RAISE EXCEPTION 'not_an_applicant'");
     // JOB-520: nothing before the first hire; a one-Helpr series only a date its Helpr gave up.

@@ -14,7 +14,7 @@
  * @mutate supabase/functions/_shared/notification-templates.ts |         message: `${who} picked you for "${jobTitle(f)}". Next: accept ${by ? `by ${by}` : "soon"}, or the offer expires.`, |         message: `You've been selected for "${jobTitle(f)}". Respond soon or the offer expires.`,
  * @mutate supabase/functions/_shared/notification-templates.ts |   return `/jobs/${f.job.id}`; |   return `/jobs?job=${f.job.id}`;
  * @mutate supabase/functions/_shared/notification-templates.ts | Next: find another job in Browse.`, | Next: find another job in Find work.`,
- * @mutate supabase/migrations/20261221202002_series_offer_candidates.sql | on the job''s card in Working. | from My Jobs.
+ * @mutate supabase/migrations/20261229051030_enum_words_that_exist.sql | on the job''s card in Working. | from My Jobs.
  * @mutate supabase/migrations/20261228084542_hire_any_day_of_the_window_and_edit_notices.sql |       '/jobs/' \|\| NEW.id::text, |       '/jobs?job=' \|\| NEW.id::text,
  * @mutate supabase/migrations/20261228084542_hire_any_day_of_the_window_and_edit_notices.sql | offered you "' \|\| NEW.title \|\| '". Next: accept' | offered you a job: "' \|\| NEW.title \|\| '" for $' \|\| NEW.budget \|\| '. Next: accept'
  *

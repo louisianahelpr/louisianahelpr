@@ -7,7 +7,7 @@
  *
  * @mutate src/components/job-card/jobStatusLine.ts |       if (job.is_group_job && (job.status === "in_progress" \|\| jobIsOverdue(job))) { |       if (false) {
  * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx |     !job.is_group_job && // report_helper_no_show refuses a crew: no one helper_id (JOBS-4). |     // removed
- * @mutate src/components/tracker/jobStepFromWait.ts |   crew_overdue: OVERDUE_AT(6), |   crew_overdue: NO_SHOW,
+ * @mutate src/components/tracker/jobStepFromWait.ts |   crew_overdue: CREW_OVERDUE, |   crew_overdue: NO_SHOW,
  */
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";

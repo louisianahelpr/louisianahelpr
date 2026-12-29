@@ -169,7 +169,7 @@ export default function PhotoReorderGrid({
           <HiddenFileInput
             accept="image/*"
             multiple
-            aria-label="Add another photo"
+            aria-label={wordInLang("postJob.photo.another", "Add another photo")}
             onChange={onImageSelect}
           />
         </label>

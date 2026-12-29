@@ -578,7 +578,8 @@ function lineRules(job: ProgressJob, o: ProgressOpts): JobProgressState {
     const slot = o.rescheduled ? slotLabel(job.date_needed, job.start_time) : "";
     if (!Number.isNaN(opens) && now < opens) {
       // JA-5 (audit 11-01): the day, never "Opens Mon 12:00 AM" (a midnight time reads like a system stamp).
-      const day = new Date(opens).toLocaleString(locale(), { timeZone: "America/Chicago", weekday: "short" });
+      // W-ONMON: a week or more away it carries the date ("On Mon" read on a Monday was four weeks off).
+      const day = new Date(opens).toLocaleString(locale(), { timeZone: "America/Chicago", weekday: "short", ...(opens - now >= 6 * 86_400_000 ? { month: "short" as const, day: "numeric" as const } : {}) });
       // F442 (audit 11-10): say WHAT is confirmed. F270: "Hallie confirms on Thu" over a clock "until you can confirm"
       // left the poster asking who confirms; both do (the note under it says so), so the poster's line says "You both".
       const wait = poster ? t("jl.bothConfirmOn", { day }) : t("jl.confirmOn", { day });

@@ -77,6 +77,7 @@ import { PageApplySheet, usePageApply } from "./PageApplySheet";
 import { JobProofPhotos } from "@/components/jobs/JobProofPhotos";
 import { JobPhotoAsk } from "@/components/jobs/JobPhotoAsk";
 import { useLanguage } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enJobs";
 import "@/lib/i18n/enJobPoster";
 import "@/lib/i18n/enJobWorking";
@@ -334,7 +335,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
     void queryClient.invalidateQueries({ queryKey: [...queryKeys.jobs.all, "page-offered-to-me", job.id] });
   };
   // Shown only while the Working row is read, or if it has none for this job: the old way to the offer.
-  const seeOffer = <Button variant="primary" size="lg" className="w-full rounded-full text-ds-16" onClick={() => navigate(highlight)}>See the offer</Button>;
+  const seeOffer = <Button variant="primary" size="lg" className="w-full rounded-full text-ds-16" onClick={() => navigate(highlight)}>{wordInLang("jw.page.seeOffer", "See the offer")}</Button>;
   // Everyone else's one button: Apply, View application, Open in working.
   const primary: ViewerPrimary | null = isPoster || hiredFace
     ? null
@@ -497,7 +498,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
               next step waits for the count (hideNext above). */}
           {isPoster && open && applicants.isError && (
             <div data-applicants-error="">
-              <ErrorState variant="inline" title="We couldn't load your applicants" body={t("jobPage.checkConnection")} onRetry={() => void applicants.refetch()} />
+              <ErrorState variant="inline" title={wordInLang("jw.page.applicantsFailed", "We couldn't load your applicants")} body={t("jobPage.checkConnection")} onRetry={() => void applicants.refetch()} />
             </div>
           )}
         </div>
@@ -516,10 +517,10 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
                 while every other stage is one full-width card. */}
             {!isPoster && job.customer_id && <PostedBy posterId={job.customer_id} />}
             {/* Reported as a no-show (closed_reason 'no_show'): where the strikes are explained. */}
-            {myApplication.data?.closed_reason === "no_show" && <Link to={`/rules#${NO_SHOW_ROW_ANCHOR}`} className="text-ds-14 font-medium text-primary underline underline-offset-2">How no-show strikes work</Link>}
+            {myApplication.data?.closed_reason === "no_show" && <Link to={`/rules#${NO_SHOW_ROW_ANCHOR}`} className="text-ds-14 font-medium text-primary underline underline-offset-2">{wordInLang("jw.page.noShowHow", "How no-show strikes work")}</Link>}
             {/* The note sent with a new day is shown here to the two parties only, never in a notice (Q223). */}
             {continueDay.row?.note && (
-              <p data-continue-day-note="" className="text-ds-14 text-muted-foreground break-words">Note with the new day: {continueDay.row.note}</p>
+              <p data-continue-day-note="" className="text-ds-14 text-muted-foreground break-words">{wordInLang("jw.page.dayNote", `Note with the new day: ${continueDay.row.note}`, { note: continueDay.row.note })}</p>
             )}
             {/* Q2694 (audit 1102e row 6): an open refund request on the page itself, both sides (amount, reason, answer-by;
                 the Helpr's Answer opens Accept / Say no), the Working and Posted cards' own panel behind the same switch. */}

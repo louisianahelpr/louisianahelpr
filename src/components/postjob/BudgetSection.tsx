@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { CurrencyInput } from "@/components/ui/currency-input";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -141,7 +142,7 @@ export function BudgetSection({
   return (
     <SectionCard
       stepNumber={stepNumber}
-      title="Budget"
+      title={wordInLang("postJob.sec.budget", "Budget")}
       icon={DollarSign}
       complete={budgetComplete}
     >

@@ -86,7 +86,7 @@ afterEach(() => {
 describe("Q3-08", () => {
   it("FTU-1730: the signed-in location explainer says the hirer sees the Helpr on a map while en route (English, Spanish, and the hook's own copy)", () => {
     const en = enPermission["perm.location.body"];
-    expect(en).toContain("While you're on your way to a job, the person who hired you sees where you are on a map until you arrive.");
+    expect(en).toContain("from I'm on my way until you tap I've arrived, the person who hired you sees where you are on a map.");
     expect(en).not.toContain("Other people only ever see a rough distance range, never your exact location.");
     expect(esPermission["perm.location.body"]).toContain("desde que toca Voy en camino hasta que toca Ya llegué, la persona que lo contrató ve dónde está en un mapa.");
     // A guest never shares a live position, so the guest line keeps its promise.

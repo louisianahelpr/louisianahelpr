@@ -68,7 +68,8 @@ export function useHomesNeeds(d: NeedsInput | undefined, uid: string): { tenant:
   for (const r of d.requests) {
     if (r.landlord_id === uid && r.status === "submitted") {
       const urgent = r.urgency === "emergency";
-      landlord.push(repair(r, "answer", t(urgent ? "hm.need.emergency" : "hm.need.repair", { what: categoryLabel(r.category) }), urgent));
+      // An emergency goes out before its details: until they come there is no kind to name ("Emergency: Something else").
+      landlord.push(repair(r, "answer", urgent && (r.details_pending || r.category === "other") ? t("hm.need.emergencyPlain") : t(urgent ? "hm.need.emergency" : "hm.need.repair", { what: categoryLabel(r.category) }), urgent));
     } else if (r.landlord_id === uid && r.status === "landlord_handling" && r.tenant_says_fixed === false) {
       landlord.push(repair(r, "notfixed", t("hm.need.notFixed", { what: categoryLabel(r.category) })));
     }

@@ -104,7 +104,7 @@ const ENTRY_COLUMN = "flex flex-col gap-3 lg:mx-auto lg:w-full lg:max-w-3xl";
 function EntryChoiceSkeleton({ draftCard, links, grid }: { draftCard: boolean; links: number; grid: ReactNode }) {
   return (
     <div className="flex flex-col gap-3" role="status" aria-busy="true" data-testid="entry-choice-skeleton">
-      <span className="sr-only">Loading…</span>
+      <span className="sr-only">{wordInLang("postJob.loading", "Loading…")}</span>
       {draftCard && (
         <div data-entry-bone="" className="rounded-2xl border border-border bg-card p-card flex items-center" style={{ minHeight: "104px" }} aria-hidden>
           <div className="flex items-center gap-4 w-full">

@@ -2,6 +2,9 @@ import { X, Video } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { HiddenFileInput } from "@/components/ui/HiddenFileInput";
 
+import "@/lib/i18n/enPostJob";
+import { useLanguage } from "@/lib/i18n/language";
+
 interface VideoScopeProps {
   scopeVideoUrl?: string | null;
   onVideoSelect: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -15,14 +18,15 @@ export function VideoScope({
   onVideoSelect,
   onClearVideo,
 }: VideoScopeProps) {
+  const { t } = useLanguage();
   return (
     <div className="mt-4">
       <Label className="mb-2 block">
-        Video{" "}
-        <span className="font-normal text-muted-foreground">(optional, 30s max)</span>
+        {t("postJob.video.label")}{" "}
+        <span className="font-normal text-muted-foreground">{t("postJob.video.opt")}</span>
       </Label>
       <p className="text-ds-11 font-sans leading-snug mb-2" style={{ color: "hsl(var(--olivewood) / 0.85)" }}>
-        A short clip shows Helprs the job up front, so there are fewer surprises.
+        {t("postJob.video.why")}
       </p>
       {scopeVideoUrl ? (
         <div className="relative rounded-ds-md overflow-hidden aspect-video bg-black">
@@ -31,7 +35,7 @@ export function VideoScope({
             <button
               type="button"
               onClick={onClearVideo}
-              aria-label="Remove video"
+              aria-label={t("postJob.video.remove")}
               className="absolute top-1 right-1 w-9 h-9 rounded-full flex items-center justify-center"
               style={{ background: "rgba(0,0,0,0.5)" }}
             >
@@ -46,7 +50,7 @@ export function VideoScope({
         >
           <Video className="w-6 h-6 mx-auto mb-1" style={{ color: "hsl(var(--bark) / 0.5)" }} />
           <span className="font-sans text-ds-12" style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
-            Upload a video (30s max)
+            {t("postJob.video.upload")}
           </span>
           <HiddenFileInput accept="video/*" onChange={onVideoSelect} />
         </label>

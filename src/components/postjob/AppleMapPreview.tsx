@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useEffect, useRef, useState } from "react";
 import { useMapKitJs } from "@/hooks/useMapKitJs";
 import { composeJobAddress } from "@/lib/geocode";
@@ -167,10 +168,10 @@ export function AppleMapPreview({ street, city, state, zipCode }: AppleMapPrevie
       >
         <MapPinOff className="w-5 h-5" style={{ color: "hsl(var(--olivewood) / 0.7)" }} aria-hidden="true" />
         <p className="text-ds-11" style={{ color: "hsl(var(--olivewood))" }}>
-          Map preview isn’t available right now.
+          {wordInLang("postJob.map.none", "Map preview isn’t available right now.")}
         </p>
         <p className="text-ds-10 text-muted-foreground">
-          Your address is still saved and your Helpr will still get directions.
+          {wordInLang("postJob.map.saved", "Your address is still saved and your Helpr will still get directions.")}
         </p>
       </div>
     );
@@ -184,7 +185,7 @@ export function AppleMapPreview({ street, city, state, zipCode }: AppleMapPrevie
     <div
       ref={containerRef}
       role="img"
-      aria-label="Map preview of the entered address"
+      aria-label={wordInLang("postJob.map.aria", "Map preview of the entered address")}
       className="w-full h-32 rounded-2xl overflow-hidden"
       style={{
         border: "0.5px solid hsl(var(--olivewood) / 0.22)",

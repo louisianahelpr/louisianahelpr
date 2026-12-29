@@ -54,6 +54,9 @@ const CARD = "rounded-2xl border border-border bg-card p-4 lg:border-0 lg:p-0 lg
  * read 34px on a phone beside a 3-line title); rust stays for warnings. */
 const MONEY = "text-[hsl(var(--ink-deep))]";
 
+/** JobProgressState words that only say the job is up or offered. */
+const BEFORE_HIRE_WORDS: ReadonlySet<string> = new Set(["Posted", "Offered"]);
+
 /**
  * The job page's tracker is THE one tracker (owner, 2026-10-21): the same four segments and next line as
  * chat and the job cards (jobProgress). A Helpr browsing an open job is not on it yet: no tracker for them.
@@ -112,7 +115,9 @@ export function JobTracker({ job, side, trackingStatus = null, pendingApplicants
   return (
     <div data-job-tracker="" className="space-y-3">
       {step && <NextStep value={step} />}
-      <JobProgress progress={step || hideNext ? { ...progress, next: "" } : progress} />
+      {/* W-POSTEDWORD (walk 12-29): before a hire there is no bar, so with the step said above a lone "Posted" or
+          "Offered" was left under it. */}
+      <JobProgress progress={step || hideNext ? { ...progress, next: "", ...(step && BEFORE_HIRE_WORDS.has(progress.word) ? { word: "" } : {}) } : progress} />
     </div>
   );
 }

@@ -67,10 +67,10 @@ export default function ShopSetupCard({ shopId }: { shopId: string }) {
                 <span className="sr-only">{t("shb.setup.done")}</span>
               </p>
             ) : (
-              <ListRow className="btn-press items-start justify-start" onClick={() => navigate(s.to)}>
-                <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: "hsl(var(--alert-ink))" }} aria-hidden />
+              <ListRow variant="flush" className="btn-press min-h-11 items-start gap-2 px-0 py-2.5" onClick={() => navigate(s.to)}>
+                <span className="flex h-5 w-4 shrink-0 items-center justify-center" aria-hidden><span className="h-2 w-2 rounded-full" style={{ backgroundColor: "hsl(var(--alert-ink))" }} /></span>
                 <span className="min-w-0">
-                  <span className="block text-ds-16 font-medium text-primary">{t(s.label)}</span>
+                  <span className="block text-ds-13 font-medium text-primary">{t(s.label)}</span>
                   {s.hint && <span className="block text-ds-13 text-muted-foreground">{t(s.hint)}</span>}
                 </span>
               </ListRow>

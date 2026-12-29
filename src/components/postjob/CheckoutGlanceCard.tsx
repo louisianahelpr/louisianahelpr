@@ -117,7 +117,7 @@ export function CheckoutGlanceCard({
           {rowLabel("groups", tr("postJob.f.row.category"), "text-ds-12 w-20 shrink-0 pt-0.5")}
           <div className="flex-1 min-w-0 text-right">
             <span
-              className="inline-block px-2 py-0.5 rounded-full text-ds-10 font-semibold capitalize"
+              className="inline-block px-2 py-0.5 rounded-full text-ds-10 font-semibold"
               style={{
                 background: "hsl(var(--bark) / 0.09)",
                 color: "hsl(var(--bark))",

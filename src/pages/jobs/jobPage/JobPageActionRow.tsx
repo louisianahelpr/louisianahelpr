@@ -19,6 +19,7 @@
  *
  * Guard: src/pages/jobs/jobPage/JobPage.test.tsx ("one row of buttons").
  */
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { MoreHorizontal } from "lucide-react";
@@ -180,7 +181,7 @@ export function JobPageActionRow({
     : secondAction ? <ActionButton key="second" a={secondAction} pair={pair} /> : null;
   const cells = (stepRight ? [second, leadNode] : [leadNode, second]).filter(Boolean);
   const more = menuCount > 0 ? (
-    <Button key="more" type="button" variant={menuHost ? "ghost" : "outline"} size={menuHost ? "iconCompact" : "iconMd"} aria-label="More options" aria-haspopup="dialog" data-row-more={tag}
+    <Button key="more" type="button" variant={menuHost ? "ghost" : "outline"} size={menuHost ? "iconCompact" : "iconMd"} aria-label={wordInLang("jw.page.more", "More options")} aria-haspopup="dialog" data-row-more={tag}
       className={menuHost ? "shrink-0 rounded-full" : "!flex-none shrink-0 rounded-full"} onClick={() => setOpen(true)}>
       <MoreHorizontal className="h-5 w-5" aria-hidden />
     </Button>
@@ -189,7 +190,7 @@ export function JobPageActionRow({
   return (
     <>
       {cells.length > 0 || !menuHost ? (
-        <StickyActionBar label="Job actions" data-job-bar={tag} spacer={false}>
+        <StickyActionBar label={wordInLang("jw.page.actions", "Job actions")} data-job-bar={tag} spacer={false}>
           {/* A3-13 (audit 11-01): from md up each button is capped at 240px and the row sits right (step last), not
               ~547px a button across the page at 1440. The pair caps its columns, not the row (onePageColumn). */}
           <div data-job-row={tag} data-row-lead-alone={cardLeadAlone ? "" : undefined} className={cardLeadAlone ? LONE_CARD_LEAD_ROW : `flex w-full items-center gap-2 [&>[data-row-cell]]:min-w-0 [&>[data-row-cell]]:flex-1 md:justify-end md:[&>[data-row-cell]]:max-w-[240px]`}>
@@ -203,7 +204,7 @@ export function JobPageActionRow({
       {menuCount > 0 && (
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetContent side="bottom" data-row-options={tag}>
-            <SheetHero title="More options" />
+            <SheetHero title={wordInLang("jw.page.more", "More options")} />
             {/* One tap runs an action and closes the list. */}
             <div className="flex flex-col gap-2 pb-2" onClick={() => setOpen(false)}>
               {/* JOB-221 (audit 12-03): the card's MORE_ORDER here too. Talking, getting there and the job's own asks,

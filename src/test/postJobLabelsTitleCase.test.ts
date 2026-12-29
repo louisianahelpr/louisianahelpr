@@ -103,7 +103,7 @@ describe("Post a job labels are sentence case (owner override 2026-10-20)", () =
   });
 
   it("finds labels to check", () => {
-    expect(collectLabels().length).toBeGreaterThan(15);
+    expect(collectLabels().length).toBeGreaterThan(12);
   });
 
   it("every static label in the post-job flow is sentence case", () => {

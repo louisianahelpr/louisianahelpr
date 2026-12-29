@@ -248,6 +248,11 @@ describe("Q4-06 suggested time", () => {
   it("JOB-144: 'Other time' left on the job's own time says so and keeps Apply off", () => {
     const onApply = vi.fn();
     render(<Sheet start={{ jobId: "job-1", date: "2099-01-10", time: "09:00" }} onApply={onApply} />);
+    // W-REDFIRST: a plain hint until something is picked, the red line once a pick changes nothing. Apply is off either way.
+    expect(screen.getByTestId("apply-time-hint")).toBeTruthy();
+    expect(applyButton()).toBeDisabled();
+    fireEvent.change(screen.getByTestId("apply-time-time"), { target: { value: "10:00" } });
+    fireEvent.change(screen.getByTestId("apply-time-time"), { target: { value: "09:00" } });
     expect(screen.getByTestId("apply-time-problem").textContent).toBe("That's the job's own day and time. Pick a different one, or choose \"Yes, that works\".");
     expect(applyButton()).toBeDisabled();
     fireEvent.change(screen.getByTestId("apply-time-time"), { target: { value: "13:00" } });

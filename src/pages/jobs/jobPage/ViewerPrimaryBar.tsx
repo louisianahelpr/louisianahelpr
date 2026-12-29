@@ -2,6 +2,7 @@
  * The job page's one button for anyone who is not the poster or the hired Helpr (Apply, View application, Open in
  * Jobs, Browse jobs), in the same sticky bar as the other rows (JP2). Out of JobPage.tsx for its 600-line cap.
  */
+import { wordInLang } from "@/lib/i18n/inLang";
 import { Button } from "@/components/ui/button";
 import { StickyActionBar } from "@/components/ui/StickyActionBar";
 import { MessagePosterBack } from "@/pages/jobs/appliedJobCard/MessagePosterBack";
@@ -13,7 +14,7 @@ export type WaitingOn = { jobId: string; posterId: string; viewerId: string; pos
 
 export function ViewerPrimaryBar({ primary, waitingOn }: { primary: ViewerPrimary; waitingOn?: WaitingOn | null }) {
   return (
-    <StickyActionBar label="Job actions" data-job-bar="viewer" spacer={false}>
+    <StickyActionBar label={wordInLang("jw.page.actions", "Job actions")} data-job-bar="viewer" spacer={false}>
       {waitingOn && <MessagePosterBack as="button" {...waitingOn} />}
       <Button variant="primary" size="lg" className="w-full rounded-full text-ds-16" onClick={primary.go} {...(primary.gated ?? {})}>
         {primary.label}

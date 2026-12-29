@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useEffect } from "react";
 import { Briefcase, Camera } from "lucide-react";
 import { OptionalExtras } from "./OptionalExtras";
@@ -56,7 +57,7 @@ export function DetailsSection({
   return (
     <SectionCard
       stepNumber={stepNumber}
-      title="Details"
+      title={wordInLang("postJob.sec.details", "Details")}
       icon={Briefcase}
       complete={detailsComplete}
     >

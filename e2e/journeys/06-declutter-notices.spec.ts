@@ -159,7 +159,9 @@ test.describe("Declutter notices", () => {
     await sellerPage.goto(alertLink);
     const answer = sellerPage.locator("[data-i-have-this]");
     await expect(answer).toBeVisible({ timeout: 30_000 });
-    await expect(answer.getByRole("radio", { name: new RegExp(RUN) })).toBeChecked();
+    // The chair by name: this seller's listings no longer wait for a review, so the fixture's side table, tagged with
+    // the same run, is live and offered here too (e2e-journeys 52498542610).
+    await expect(answer.getByRole("radio", { name: new RegExp(`rocking chair.*${RUN}`) })).toBeChecked();
     await assertHealthy(sellerPage, "I have this, opened from the alert");
     await answer.locator("#wanted-reply-price").fill("38");
     await journey.milestone(sellerPage, "wanted-i-have-this");

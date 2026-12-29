@@ -16,6 +16,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { AXE_TAGS } from "./axeTags";
 import { SEED_TABLES, SEED_RPCS } from "./seedData";
 import { HEAVY_TABLES } from "./seedDataHeavy";
+import { emptyRpcAnswer } from "./emptyRpcShape";
 import { assertFreshBundle } from "./assertFreshBundle";
 import { rebuiltUnderUsMessage } from "../../src/test/staleBundle";
 import { LATEST_TERMS_VERSION } from "../../src/lib/consent";
@@ -622,8 +623,7 @@ function handleRest(
   const table = parts[0] ?? "";
   const tables = seed === "heavy" ? HEAVY_TABLES : SEED_TABLES;
 
-  // RPC calls — return null which most RPCs in the codebase tolerate as
-  // "no rows" via `data ?? []` or `?? null` patterns.
+  // RPC calls — no seeded answer means "nothing there", in production's shape (emptyRpcShape.ts).
   if (table === "rpc") {
     const rpcName = parts[1] ?? "";
     // Seeded answers (see SEED_RPCS in ./seedData). Each is DERIVED from the
@@ -643,7 +643,7 @@ function handleRest(
       }
       return { status: 200, body: answer(args, { tables, userId: user?.id ?? null }) };
     }
-    return { status: 200, body: null };
+    return { status: 200, body: emptyRpcAnswer(rpcName) };
   }
 
   // profiles SELECT by user_id → return the fake profile so the "Big 7"

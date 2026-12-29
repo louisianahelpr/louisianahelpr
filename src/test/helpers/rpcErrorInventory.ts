@@ -247,17 +247,32 @@ export function codesReachableFrom(rpc: string, defs: Map<string, FunctionDef>, 
  * branch ('not_authenticated') cannot be reached through the API.
  */
 export function anonExecuteRevoked(fn: string, migrationsDir: string): boolean {
-  const files = readdirSync(migrationsDir).filter((f) => f.endsWith(".sql")).sort();
   const stmt = new RegExp(`\\b(GRANT|REVOKE)\\b[^;]*?ON\\s+FUNCTION\\s+(?:public\\.)?${fn}\\s*\\([^;]*;`, "gi");
   let last: "GRANT" | "REVOKE" | null = null;
-  for (const f of files) {
-    const sql = stripSqlComments(readFileSync(join(migrationsDir, f), "utf8"));
-    for (const m of sql.matchAll(stmt)) {
-      if (/\banon\b/i.test(m[0])) last = m[1].toUpperCase() as "GRANT" | "REVOKE";
-    }
-    if (/GRANT[^;]*ON\s+ALL\s+FUNCTIONS\s+IN\s+SCHEMA\s+public[^;]*\banon\b/i.test(sql)) last = "GRANT";
+  for (const { statements, allFunctions } of anonGrants(migrationsDir)) {
+    for (const s of statements) for (const m of s.matchAll(stmt)) last = m[1].toUpperCase() as "GRANT" | "REVOKE";
+    if (allFunctions) last = "GRANT";
   }
   return last === "REVOKE";
+}
+
+/**
+ * Each migration's GRANT and REVOKE statements that name anon, in order, read ONCE: asked per function it read and
+ * stripped every migration again (24 functions, 19 s here and past 90 s in CI's coverage run, 2026-12-28).
+ */
+const grantsOf = new Map<string, { statements: string[]; allFunctions: boolean }[]>();
+function anonGrants(migrationsDir: string): { statements: string[]; allFunctions: boolean }[] {
+  const known = grantsOf.get(migrationsDir);
+  if (known) return known;
+  const read = readdirSync(migrationsDir).filter((f) => f.endsWith(".sql")).sort().map((f) => {
+    const sql = stripSqlComments(readFileSync(join(migrationsDir, f), "utf8"));
+    return {
+      statements: [...sql.matchAll(/\b(?:GRANT|REVOKE)\b[^;]*;/gi)].map((m) => m[0]).filter((s) => /\banon\b/i.test(s)),
+      allFunctions: /GRANT[^;]*ON\s+ALL\s+FUNCTIONS\s+IN\s+SCHEMA\s+public[^;]*\banon\b/i.test(sql),
+    };
+  });
+  grantsOf.set(migrationsDir, read);
+  return read;
 }
 
 export type Allowlist = Record<string, Record<string, { reason: string; anonRevoked?: true }>>;

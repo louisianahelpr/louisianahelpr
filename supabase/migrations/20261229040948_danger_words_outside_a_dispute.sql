@@ -216,7 +216,7 @@ DECLARE
   v_sure boolean := false;
   i integer;
 BEGIN
-  IF v_uid IS NULL OR public.has_role(v_uid, 'admin'::app_role) THEN
+  IF public.is_server_context() OR public.has_role(v_uid, 'admin'::app_role) THEN
     RETURN NULL;
   END IF;
   FOR i IN 2 .. TG_NARGS - 1 LOOP

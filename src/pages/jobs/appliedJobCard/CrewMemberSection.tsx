@@ -440,7 +440,7 @@ export function CrewMemberSection({
             </p>
             {held && (
               <p className="text-ds-13 text-muted-foreground" data-crew-held="">
-                {wordInLang("jw.crewHeldFinish", "A problem was reported on this job, and our team is deciding. You can still finish your part. Pay is on hold until then.")}
+                {wordInLang("jw.crewHeldFinish", "A problem was reported on this job. You can still finish your part. Pay is on hold until it's settled.")}
               </p>
             )}
             {step !== "confirm" && userId && <CrewRoster jobId={app.job_id} userId={userId} />}

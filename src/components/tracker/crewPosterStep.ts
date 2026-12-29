@@ -11,6 +11,8 @@
  *      (JOB-504: the member's own group_job_helpers.response_deadline; the job's start only when the row has none)
  *   4. everyone confirmed, nobody set out -> "Waiting on your crew to head out · starts 9:00 AM" on the day (JOBS-10)
  *   5. the start has passed and nobody has left -> message them, or report a no-show and from when (JWO-10)
+ * While a problem is reported (disputed) there is nothing to confirm, so null: the tracker's own dispute line stands
+ * (W-CREWDISP, walk 12-29: it said "Next: confirm your Helpr's work", a button that is not there then).
  * Otherwise null, and the tracker keeps its own words. Drawn by <NextStep> through JobTracker's step override.
  * Guard: src/test/crewPosterStep.test.ts.
  */
@@ -38,28 +40,26 @@ export interface CrewRosterRow {
 export function crewPosterStep(
   roster: readonly CrewRosterRow[] | null | undefined,
   names: Readonly<Record<string, string>>,
-  job: { date_needed?: string | null; start_time?: string | null },
+  job: { date_needed?: string | null; start_time?: string | null; status?: string | null; has_active_dispute?: boolean | null },
   now: number = Date.now(),
 ): NextStepValue | null {
+  if (job.status === "disputed" || job.has_active_dispute) return null;
   const hired = (roster ?? []).filter((r) => r.status === "accepted");
   if (hired.length === 0) return null;
-  const first = (r: CrewRosterRow) => ((r.helper_id ? names[r.helper_id] : "") ?? "").trim().split(/\s+/)[0] || "a Helpr";
+  const first = (r: CrewRosterRow) => ((r.helper_id ? names[r.helper_id] : "") ?? "").trim().split(/\s+/)[0] || wordInLang("jl.crewAHelpr", "a Helpr");
   // JOB-494: a GPS-verified arrival owes the poster nothing, so it is never "Confirm Yusef arrived".
   const arrived = hired.find(
     (r) => r.helper_arrived_at && !r.poster_confirmed_arrival_at && !r.helper_arrival_verified_at && !r.helper_completed_at,
   );
-  if (arrived) return { who: "you", text: `Confirm ${first(arrived)} arrived` };
+  if (arrived) return { who: "you", text: wordInLang("jl.crewConfirmArrived", `Confirm ${first(arrived)} arrived`, { name: first(arrived) }) };
   const done = hired.find((r) => r.helper_completed_at && !r.poster_confirmed_completion_at);
-  if (done) {
-    const n = first(done);
-    return { who: "you", text: n === "a Helpr" ? "Confirm your Helpr's work" : `Confirm ${n}'s work` };
-  }
+  if (done) return { who: "you", text: wordInLang("jl.crewConfirmWork", `Confirm ${first(done)}'s work`, { name: first(done) }) };
   const start = job.date_needed ? jobStartDateTime(job.date_needed, job.start_time ?? null) : null;
   const unconfirmed = hired.find((r) => !r.helper_confirmed_at);
   if (unconfirmed && start && now < start.getTime()) {
     const answerBy = unconfirmed.response_deadline ? new Date(unconfirmed.response_deadline) : null;
     const by = answerBy && Number.isFinite(answerBy.getTime()) && answerBy.getTime() > now ? instantLabel(answerBy.getTime()) : slotLabel(job.date_needed, job.start_time);
-    return { who: "them", text: `Waiting on ${first(unconfirmed)} to confirm their spot`, by: `by ${by}` };
+    return { who: "them", text: wordInLang("jl.crewWaitSpot", `Waiting on ${first(unconfirmed)} to confirm their spot`, { name: first(unconfirmed) }), by: wordInLang("jl.crewBy", `by ${by}`, { when: by }) };
   }
   // JOBS-10: everyone is in and nobody has set out. On the day it is the crew's move; before it, there is nothing to do.
   const setOut = hired.some((r) => r.helper_on_the_way_at || r.helper_arrived_at || r.helper_arrival_verified_at || r.helper_completed_at);

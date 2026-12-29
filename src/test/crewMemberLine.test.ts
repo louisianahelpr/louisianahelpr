@@ -18,6 +18,8 @@ import { resolve } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
 import { crewMemberLine } from "@/components/tracker/crewMemberLine";
 import { CREW_SLOT_COLUMNS } from "@/lib/crewLifecycle";
+import { enJobLines } from "@/lib/i18n/enJobLines";
+import { esJobLines } from "@/lib/i18n/esJobLines";
 
 const s = (over: Record<string, string | null> = {}) => ({
   helper_confirmed_at: "t", helper_on_the_way_at: null, helper_arrived_at: null, poster_confirmed_arrival_at: null,
@@ -37,6 +39,40 @@ describe("A3-33: the member's own step", () => {
     expect(crewMemberLine(s({ helper_arrived_at: "t", poster_confirmed_arrival_at: "t", helper_completed_at: "t", poster_confirmed_completion_at: "t" }), "in_progress", "Dana"))
       .toEqual({ who: "info", text: "Dana confirmed your work" });
     expect(crewMemberLine(null, "in_progress", "Dana")).toBeNull();
+  });
+
+  // @mutate src/components/tracker/crewMemberLine.ts |     if (report?.aboutMe && !report.answered) { |     if (false) {
+  // @mutate src/components/tracker/crewMemberLine.ts |   if (jobStatus === "disputed") { |   if (false) {
+  it("W-CREWDISP: an open report says whose move it is and that the pay is on hold, never 'waiting to confirm your work'", () => {
+    const done = s({ helper_arrived_at: "t", poster_confirmed_arrival_at: "t", helper_completed_at: "t" });
+    const about = crewMemberLine(done, "disputed", "Dana", false, { aboutMe: true, answered: false });
+    expect(about).toMatchObject({ who: "you", text: "Answer the report about your part" });
+    expect(about?.body).toMatch(/Pay is on hold/);
+    // Answered, or about someone else with their own part done: the tracker's own dispute line.
+    expect(crewMemberLine(done, "disputed", "Dana", false, { aboutMe: true, answered: true })).toBeNull();
+    expect(crewMemberLine(done, "disputed", "Dana", false, { aboutMe: false, answered: false })).toBeNull();
+    // Still at work: their own step stays, and says the pay is on hold.
+    const working = crewMemberLine(s(), "disputed", "Dana", false, null);
+    expect(working).toMatchObject({ who: "you", text: "Tap I'm on my way when you leave" });
+    expect(working?.body).toMatch(/You can still finish your part\. Pay is on hold/);
+  });
+
+  // W-ESCREW: every line both crew readers can say is in the Spanish dictionary, read off their own source.
+  it("every crew line has its Spanish, with the same blanks", () => {
+    let n = 0;
+    for (const f of ["crewMemberLine.ts", "crewPosterStep.ts"]) {
+      const src = blankComments(readFileSync(resolve(__dirname, "../components/tracker", f), "utf8"));
+      for (const [, body] of src.matchAll(/(?:text|by|body):\s*([^\n]*)/g)) expect(body, f).not.toMatch(/^["`]/);
+      for (const [, key] of src.matchAll(/wordInLang\("(jl\.[A-Za-z]+)"/g)) {
+        n++;
+        const [en, es] = [enJobLines[key as keyof typeof enJobLines], esJobLines[key as keyof typeof esJobLines]];
+        expect(en, key).toBeTruthy();
+        expect(es, key).toBeTruthy();
+        expect(es, key).not.toBe(en);
+        expect([...es.matchAll(/\{\w+\}/g)].map(String).sort(), key).toEqual([...en.matchAll(/\{\w+\}/g)].map(String).sort());
+      }
+    }
+    expect(n).toBeGreaterThan(22);
   });
 
   it("the slot read selects the poster's work confirm, so the member can see it", () => {

@@ -6,7 +6,7 @@
  * your Helpr's work" (singular) at the end. crewPosterStep reads the roster in the order the poster acts; the page
  * passes it as the tracker's step (JobPage.test.tsx "a crew job"), and a crew's approval is plural (jobNextStep).
  *
- * @mutate src/components/tracker/crewPosterStep.ts |   if (arrived) return { who: "you", text: `Confirm ${first(arrived)} arrived` }; |
+ * @mutate src/components/tracker/crewPosterStep.ts |   if (arrived) return { who: "you", text: wordInLang("jl.crewConfirmArrived", `Confirm ${first(arrived)} arrived`, { name: first(arrived) }) }; |
  * @mutate src/components/tracker/crewPosterStep.ts |   const done = hired.find((r) => r.helper_completed_at && !r.poster_confirmed_completion_at); |   const done = hired.find((r) => r.helper_completed_at);
  * @mutate src/components/tracker/crewPosterStep.ts |   if (unconfirmed && start && now < start.getTime()) { |   if (unconfirmed) {
  * @mutate src/components/tracker/crewPosterStep.ts |   const hired = (roster ?? []).filter((r) => r.status === "accepted"); |   const hired = roster ?? [];
@@ -53,6 +53,14 @@ describe("A3-32: the crew's next step, from the roster", () => {
       who: "you", text: "Message your crew, or report who didn't come", by: "nobody has said they're on the way",
     });
     expect(crewPosterStep(crew, names, { ...job, start_time: null }, AFTER)).toBeNull();
+  });
+
+  // @mutate src/components/tracker/crewPosterStep.ts |   if (job.status === "disputed" \|\| job.has_active_dispute) return null; |
+  it("W-CREWDISP: with a problem reported there is nothing to confirm, so the tracker's dispute line stands", () => {
+    const done = [m(YUSEF, { helper_arrived_at: "t", poster_confirmed_arrival_at: "t", helper_completed_at: "t" }), m(MARCUS)];
+    expect(crewPosterStep(done, names, { ...job, status: "in_progress" }, AFTER)?.text).toBe("Confirm Yusef's work");
+    expect(crewPosterStep(done, names, { ...job, status: "disputed" }, AFTER)).toBeNull();
+    expect(crewPosterStep(done, names, { ...job, status: "in_progress", has_active_dispute: true }, AFTER)).toBeNull();
   });
 
   it("under way: a member waiting on the poster's arrival confirm comes first, then a member's work", () => {

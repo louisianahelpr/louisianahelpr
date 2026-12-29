@@ -10,6 +10,8 @@
  * Guard: src/test/crewMemberLine.test.ts.
  */
 import type { NextStepValue } from "@/components/ui/NextStep";
+import { wordInLang } from "@/lib/i18n/inLang";
+import "@/lib/i18n/enJobLines";
 import { crewMemberStep, type CrewSlot } from "@/lib/crewLifecycle";
 
 // Walk 3 (12-01): the job page hands its tracker the member's OWN roster stamps (the Working card's rule), so the bar
@@ -23,27 +25,41 @@ export function crewMemberLine(
   /** Walk 3 (12-01): the job's day has passed (jobIsOverdue). Before arriving, the tracker's own line then stands: it is
    *  the Working card's sentence ("Day passed — tap I'm on my way"), so the page and the card say the same thing. */
   dayPassed = false,
+  /** W-CREWDISP: whether the open report is about THIS member (crew_dispute_sides, their own row) and still unanswered. */
+  report: { aboutMe: boolean; answered: boolean } | null = null,
 ): NextStepValue | null {
   if (!slot) return null;
-  const poster = (posterFirst ?? "").trim() || "the person who posted this job";
+  if (jobStatus === "disputed") {
+    // The pay of the whole crew is on hold. The member the report is about answers it; one still at work carries on
+    // (the crew's own steps stay open, 20261228154153 F1); anyone else reads the tracker's dispute line.
+    if (report?.aboutMe && !report.answered) {
+      return { who: "you", text: wordInLang("jl.crewAnswerReport", "Answer the report about your part"), body: wordInLang("jl.crewReportHold", "A problem was reported about your part. Say what happened and add photos. Pay is on hold until it's settled.") };
+    }
+    const mine = crewMemberLine(slot, "in_progress", posterFirst, dayPassed);
+    return mine?.who === "you" && !slot.helper_completed_at
+      ? { ...mine, body: wordInLang("jl.crewReportCarryOn", "A problem was reported on this job. You can still finish your part. Pay is on hold until it's settled.") }
+      : null;
+  }
+  const named = (posterFirst ?? "").trim();
+  const poster = named || wordInLang("jl.crewThePoster", "the person who posted this job");
   const step = crewMemberStep(slot, jobStatus);
   if (dayPassed && (step === "set_out" || step === "arrive")) return null;
   switch (step) {
     case "confirm":
       return null;
     case "waiting_for_crew":
-      return { who: "them", text: "You're on the crew. Waiting for the rest of the crew to be hired" };
+      return { who: "them", text: wordInLang("jl.crewWaitRest", "You're on the crew. Waiting for the rest of the crew to be hired") };
     case "set_out":
-      return { who: "you", text: "Tap I'm on my way when you leave" };
+      return { who: "you", text: wordInLang("jl.crewSetOut", "Tap I'm on my way when you leave") };
     case "arrive":
-      return { who: "you", text: "Tap I've arrived when you get there" };
+      return { who: "you", text: wordInLang("jl.crewArrive", "Tap I've arrived when you get there") };
     case "awaiting_poster":
-      return { who: "them", text: `Waiting on ${poster} to confirm you arrived` };
+      return { who: "them", text: wordInLang("jl.crewWaitArrived", `Waiting on ${poster} to confirm you arrived`, { name: poster }) };
     case "finish":
-      return { who: "you", text: "Mark your part done when you finish" };
+      return { who: "you", text: wordInLang("jl.crewFinish", "Mark your part done when you finish") };
     case "done":
       return slot.poster_confirmed_completion_at
-        ? { who: "info", text: `${poster === "the person who posted this job" ? "The person who posted this job" : poster} confirmed your work` }
-        : { who: "them", text: `You marked your part done. Waiting on ${poster} to confirm your work` };
+        ? { who: "info", text: named ? wordInLang("jl.crewWorkConfirmed", `${named} confirmed your work`, { name: named }) : wordInLang("jl.crewWorkConfirmedAnon", "The person who posted this job confirmed your work") }
+        : { who: "them", text: wordInLang("jl.crewWaitWork", `You marked your part done. Waiting on ${poster} to confirm your work`, { name: poster }) };
   }
 }

@@ -552,7 +552,7 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.crewTakeBackBody": "Su equipo sigue como si usted nunca lo hubiera reportado. Cada parte terminada se aprueba y se paga en su propio día, igual que antes.",
   "jw.crewKeepReport": "Dejarlo abierto",
   "jw.crewTakenBack": "Reporte retirado. Su equipo sigue trabajando.",
-  "jw.crewHeldFinish": "Se reportó un problema en este trabajo y nuestro equipo está decidiendo. Usted todavía puede terminar su parte. El pago queda retenido hasta entonces.",
+  "jw.crewHeldFinish": "Se reportó un problema en este trabajo. Usted todavía puede terminar su parte. El pago queda retenido hasta que se resuelva.",
   "jw.crewDoneBy": "Su parte está hecha. Ahora la persona que publicó el trabajo confirma su trabajo. Si no lo hace antes del {when}, se aprueba solo.",
   "jw.crewDoneWait": "Su parte está hecha. Ahora la persona que publicó el trabajo confirma su trabajo.",
   "jw.crewHow4": "Si alguien no viene, toque \"No-show\" 30 minutos después del inicio. No se le paga.",

@@ -68,7 +68,7 @@ function signIn(expiresInS = 3600) {
 describe("the Posted / Working lists' read starts from the entry (B100)", () => {
   it("sends the body fetchActivityCores sends", async () => {
     expect(CORES_JOB_COLUMNS).toEqual(
-      [...JOB_READABLE_COLUMN_LIST, "materials_note", "onboarding_fee_amount", "poster_marked_done_at"].filter((c) => !cores.POSTED_CORES_UNREAD_COLUMNS.includes(c)),
+      [...JOB_READABLE_COLUMN_LIST, "materials_note", "onboarding_fee_amount", "poster_marked_done_at", "date_window_end"].filter((c) => !cores.POSTED_CORES_UNREAD_COLUMNS.includes(c)),
     );
     expect(CORES_JOB_COLUMNS).toEqual([...cores.POSTED_JOB_COLUMNS]);
     expect(CORES_APPLICATION_COLUMNS).toEqual([...APPLICATION_READABLE_COLUMN_LIST]);

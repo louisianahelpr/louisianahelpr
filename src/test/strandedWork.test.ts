@@ -19,6 +19,7 @@
 // @mutate scripts/lib/strandedContent.mjs | <= base),\n    })).filter( | >= 0),\n    })).filter(
 // @mutate scripts/stranded-work.mjs | withoutLandedLater(git, streamGit, MAIN_REF(), [...branches, ...closedResults.filter((r) => r.stranded)]); | [...branches, ...closedResults.filter((r) => r.stranded)];
 // @mutate scripts/lib/strandedContent.mjs |   /^docs\/OPEN\.md$/, |
+// @mutate scripts/lib/strandedContent.mjs |   /^public\/ota\//, |
 // @mutate scripts/stranded-work.mjs |     stale: accepted.filter((a) => !itemKeys.has(key(a)) && !freshIds.has(a.id)), |     stale: [],
 // @mutate scripts/stranded-work.mjs |     if (status.some((l) => !l.startsWith("?? "))) { |     if (false) {
 // @mutate scripts/stranded-work.mjs |     const fresh = tipHours < STRANDED_AFTER_HOURS \|\| |     const fresh = false \|\|
@@ -161,6 +162,8 @@ describe("strandedContent: on main by content, not by SHA or subject", () => {
     const index = buildMainIndex(git, "origin/main");
     expect(unlandedContent(git, "open-md-only", "origin/main", index).stranded).toBe(false);
     expect(isIgnoredPath("docs/SCOREBOARD.md")).toBe(true);
+    // Seven release branches read as 2,958 to 3,039 stranded lines each on 2026-12-29: old live-update bundles.
+    expect(isIgnoredPath("public/ota/ios/files/00250570d08f9fb73e47357a7599e904")).toBe(true);
     expect(isIgnoredPath("src/lib/x.ts")).toBe(false);
   });
   it("a deletion that never landed is stranded", () => {

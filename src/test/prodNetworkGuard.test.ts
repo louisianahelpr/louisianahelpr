@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import {
@@ -43,10 +43,24 @@ describe("prodNetworkGuard (Q55a)", () => {
   it("refuses the planted leak: real loadArchives()/loadPins() for user-1, unmocked", async () => {
     const { loadArchives } = await import("@/lib/archivedConversations");
     const { loadPins } = await import("@/lib/pinnedConversations");
+    const { resetServerTroubleForTests } = await import("@/lib/serverTrouble");
     // Exactly the calls prod logged. Both modules swallow the network error
     // and fall back to their local mirror, so the only evidence is the record.
-    await loadArchives("user-1").catch(() => undefined);
-    await loadPins("user-1").catch(() => undefined);
+    // The client sends a refused read three more times over 7 s, and after three refusals in a row serverTrouble.ts
+    // holds the next read back for a random wait: on an unlucky draw the pins never left (CI, 2026-12-28). So the
+    // retries' clock is run forward, and each read starts with a server that has not failed yet.
+    vi.useFakeTimers();
+    try {
+      for (const load of [loadArchives, loadPins]) {
+        resetServerTroubleForTests();
+        const done = load("user-1").catch(() => undefined);
+        await vi.advanceTimersByTimeAsync(10_000);
+        await done;
+      }
+    } finally {
+      resetServerTroubleForTests(); // and nothing is left to be sent after this test
+      vi.useRealTimers();
+    }
     const leaks = takeRecordedLeaks();
     expect(leaks.some((l) => /thread_archives/.test(l) && /user-1/.test(l))).toBe(true);
     expect(leaks.some((l) => /thread_pins/.test(l) && /user-1/.test(l))).toBe(true);

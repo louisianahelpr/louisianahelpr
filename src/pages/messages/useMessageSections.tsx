@@ -7,7 +7,7 @@ import { useSearchParams } from "react-router-dom";
 import { MailCheck } from "lucide-react";
 import { sectionByKey, type SectionKey } from "@/components/sections/sectionsConfig";
 import { useSectionPrefs } from "@/components/sections/useSectionPrefs";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { useFeature } from "@/hooks/useFeature";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
@@ -17,9 +17,8 @@ import type { OrderTalkInbox } from "@/components/messages/DeclutterOrderTalkInb
 import type { SectionEmpty } from "@/components/messages/SectionInboxEmpty";
 import { deepLinkPersonLead } from "@/components/messages/DeepLinkPersonNotice";
 import type { DeepLinkPerson } from "@/pages/messages/messagesData/personOnlyLink";
-import { fetchMyOrderTalks, MY_ORDER_TALKS_KEY, type OrderTalkListRow } from "@/lib/declutter/orderTalk";
-import { offerFirstRows, takeFirstRows } from "@/lib/firstRowsHandoff";
-import type { HomeTalkRow } from "@/lib/rentals/talk";
+import { fetchMyOrderTalks, MY_ORDER_TALKS_KEY } from "@/lib/declutter/orderTalk";
+import { readRowsForPage } from "@/lib/firstRowsHandoff";
 import { ORDER_TALKS_UNREAD_EVENT, orderTalksToDo, unreadOrderTalks } from "@/lib/declutter/orderTalkUnread";
 import { fetchShopTalkSummary, SHOP_TALKS_SUMMARY_KEY, SHOP_TALKS_UNREAD_EVENT } from "@/lib/shops/talkUnread";
 import { HOME_TALKS_UNREAD_EVENT } from "@/lib/rentals/talkUnread";
@@ -86,6 +85,7 @@ export function useMessageSections(conversations: Conversation[], allConversatio
   const { prefs, visible } = useSectionPrefs();
   const { user } = useCurrentUser();
   const uid = user?.id ?? "";
+  const qc = useQueryClient();
   const shopsOn = useFeature("shops");
   const homesOn = useFeature("rentals");
   // F133 (owner UI audit 11-09: "Filter chips include Shops and Homes, which are Coming soon. Hide those chips until
@@ -103,7 +103,7 @@ export function useMessageSections(conversations: Conversation[], allConversatio
   // This page's first read and the Messages badge's are one read, whichever starts it (firstRowsHandoff.ts), so the list comes down once.
   // D2-1: Declutter's order chats (DeclutterOrderTalkInbox, same query key, so one request). A paid sale carries on
   // with the switch off (row 62), so a member who has one keeps the Declutter chip that lists it.
-  const orderTalks = useQuery({ queryKey: MY_ORDER_TALKS_KEY, queryFn: () => takeFirstRows<OrderTalkListRow[]>("order", "page", uid) ?? offerFirstRows("order", "page", uid, fetchMyOrderTalks()), staleTime: 30_000 });
+  const orderTalks = useQuery({ queryKey: MY_ORDER_TALKS_KEY, queryFn: () => readRowsForPage(qc, MY_ORDER_TALKS_KEY, "order", uid, fetchMyOrderTalks), staleTime: 30_000 });
   const hasOrderTalks = (orderTalks.data?.length ?? 0) > 0;
   // Walk 3 (12-1) DB3-5: an order chat is listed only once someone has written in it, so a buyer with paid orders
   // and no message yet read "No Declutter messages yet" over "Browse Declutter", with nothing pointing at the order
@@ -143,7 +143,7 @@ export function useMessageSections(conversations: Conversation[], allConversatio
   // HOM-22: the member's Homes chats (HomeTalkRows' own key, so one read), only with the rentals switch on.
   const homeTalks = useQuery({
     queryKey: ["rentals", "my-talks"],
-    queryFn: async () => takeFirstRows<HomeTalkRow[]>("home", "page", uid) ?? offerFirstRows("home", "page", uid, loadModule(() => import("@/lib/rentals/talk")).then(async (m) => (m ?? (await untilReload())).fetchMyHomeTalks())),
+    queryFn: () => readRowsForPage(qc, ["rentals", "my-talks"], "home", uid, async () => ((await loadModule(() => import("@/lib/rentals/talk"))) ?? (await untilReload())).fetchMyHomeTalks()),
     enabled: homesOn,
     staleTime: 30_000,
   });

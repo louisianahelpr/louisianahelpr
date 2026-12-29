@@ -1,7 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { User } from "@supabase/supabase-js";
 import { useChromeReadsMayStart } from "@/hooks/usePageReadsSettled";
-import { getNotificationServerSnapshot, getNotificationSnapshot, subscribeNotifications } from "@/components/notificationPanel/notificationStore";
+import { getNotificationServerSnapshot, getNotificationSnapshot, subscribeNotifications, unreadNoticeSince } from "@/components/notificationPanel/notificationStore";
 import { ORDER_TALKS_UNREAD_EVENT, unreadOrderTalks } from "@/lib/declutter/orderTalkUnread";
 import { getFront, getFrontServer, subscribeFront } from "./useShopTalksInBadge";
 import type { OrderTalkListRow } from "@/lib/declutter/orderTalk";
@@ -21,14 +21,16 @@ const orderTalkModule = () => loadModule(() => import("@/lib/declutter/orderTalk
  * answers (ORDER_TALKS_UNREAD_EVENT), and read again when a chat is opened and marked read (the same event, bare).
  * No React Query here: the navs mount in places without a query client. A failed read keeps what the badge had.
  */
-interface SharedRead { bell: number | null; front: number; promise: Promise<number> }
+interface SharedRead { bell: number | null; front: number; at: number; promise: Promise<number> }
 const reads = new Map<string, SharedRead>();
 
 function sharedOrderUnread(userId: string, bell: number | null, front: number, force: boolean): Promise<number> {
   const prev = reads.get(userId);
   // A read started before the bell had counted (null) also answers the bell's first count: on every signed-in page the
   // bell counts about a second later, and that used to read the whole chat list a second time (useShopTalksInBadge's rule).
-  if (!force && prev && prev.front === front && (prev.bell === bell || prev.bell === null || bell === null)) {
+  // Not when that count brings an unread notice newer than the read: its message may have landed just after it.
+  if (!force && prev && prev.front === front && (prev.bell === bell || prev.bell === null || bell === null)
+    && !(prev.bell === null && bell !== null && unreadNoticeSince(prev.at))) {
     if (prev.bell === null) prev.bell = bell;
     return prev.promise;
   }
@@ -41,7 +43,7 @@ function sharedOrderUnread(userId: string, bell: number | null, front: number, f
     if (!m) throw new Error("order chat code unavailable");
     return unreadOrderTalks(await (first ?? offerFirstRows("order", "badge", userId, m.fetchMyOrderTalks()))).length;
   })();
-  const entry: SharedRead = { bell, front, promise };
+  const entry: SharedRead = { bell, front, at: Date.now(), promise };
   reads.set(userId, entry);
   promise.catch(() => { if (reads.get(userId) === entry) reads.delete(userId); });
   return promise;
@@ -65,7 +67,7 @@ export function useOrderTalksInBadge(user: User | null | undefined): void {
     const onChat = (e: Event) => {
       const unread = (e as CustomEvent<{ unread?: unknown } | null>).detail?.unread;
       if (typeof unread === "number") {
-        reads.set(userId, { bell: bellTotal, front, promise: Promise.resolve(unread) });
+        reads.set(userId, { bell: bellTotal, front, at: Date.now(), promise: Promise.resolve(unread) });
         setN(unread);
       } else {
         reads.delete(userId);

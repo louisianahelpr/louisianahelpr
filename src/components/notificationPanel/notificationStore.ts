@@ -106,5 +106,8 @@ export const markNotificationsLoaded = () => {
   emit({ ...state, listLoaded: true });
 };
 
+/** An unread notice made after `at` (device clock): something arrived since a read that started then. */
+export const unreadNoticeSince = (at: number): boolean => state.notifications.some((n) => !n.read && Date.parse(n.created_at) > at);
+
 /** Test-only reset. Module state outlives a test file otherwise. */
 export const __resetNotificationStore = () => { state = EMPTY; };

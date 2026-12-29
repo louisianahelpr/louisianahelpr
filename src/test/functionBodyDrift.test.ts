@@ -272,6 +272,28 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     for (const off of [`-- ${row}`, `/* ${row} */`]) expect(rewrites(off)).toEqual([]);
   });
 
+  // @mutate scripts/lib/functionRewrites.mjs |   stopAtUnreadRows(code, file); |   void [stopAtUnreadRows, file];
+  it("a rewrite row in a shape nobody reads stops both readers and is named (2026-12-29)", () => {
+    const block = (rows: string, call: string) => `DO $do$ BEGIN FOR r IN SELECT * FROM (VALUES\n${rows}\n) AS t LOOP v := pg_get_functiondef(o); EXECUTE ${call}; END LOOP; END $do$;`;
+    const regex = "regexp_replace(v, r.pat, r.rep, r.flags)", text = "replace(v, r.old_text, r.new_text)";
+    const good = "(1, 'f', $p$a (2, 'x', b$p$, $q$c$q$, '')";
+    const read = (rows: string, call: string) => () => extractFunctionEvents(block(rows, call), "1.sql");
+    expect(read(good, regex)).not.toThrow(); // a row's own text may hold what looks like one
+    expect(read("(1, 'public.f(uuid)', $a$x$a$, $b$y$b$)", text)).not.toThrow();
+    for (const [name, rows, call, says] of [
+      ["quoted strings", `${good},\n(2, 'g', 'a', 'b', '')`, regex, "2 (g)"],
+      ["other tags", `${good},\n(2, 'g', $x$a$x$, $y$b$y$, '')`, regex, "2 (g)"],
+      ["one column more", `${good},\n(2, 'g', $p$a$p$, $q$b$q$, '', true)`, regex, "2 (g)"],
+      ["a signature beside regexp_replace", "(3, 'public.g(uuid)', $p$a$p$, $q$b$q$, '')", regex, "3 (public.g(uuid))"],
+      ["no number", "('g', $p$a$p$, $q$b$q$)", regex, "(no number) (g)"],
+      ["a call by other names", "(4, 'g', $a$x$a$, $b$y$b$)", "replace(v, r.was, r.now)", "4 (g)"],
+    ]) {
+      expect(read(rows, call), name).toThrow(`1.sql: rewrite row ${says} is in a shape this reader does not know`);
+    }
+    expect(read("(2, 'g', 'a', 'b')", "format('GRANT EXECUTE ON FUNCTION %s TO service_role', r.g)")).toThrow(/2 \(g\)/);
+    expect(() => extractFunctionEvents("SELECT pg_get_functiondef(o); DO $$ BEGIN PERFORM f((2, 'g', 'a')); END $$;")).not.toThrow();
+  });
+
   it("the detector expects the same post-rewrite body the repo-side guards read, for every rewritten function", () => {
     const mismatched: string[] = [];
     for (const [name, def] of rewritten) {

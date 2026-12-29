@@ -24437,7 +24437,7 @@ export type Database = {
       }
       dispute_words_are_safety: { Args: { p_words: string }; Returns: boolean }
       notify_ops_case_safety: {
-        Args: { p_case: string; p_sure?: boolean; p_test?: boolean; p_uid: string; p_view: string; p_words: string }
+        Args: { p_case: string; p_quiet?: boolean; p_sure?: boolean; p_test?: boolean; p_uid: string; p_view: string; p_words: string }
         Returns: undefined
       }
       notify_ops_dispute_answer_safety: {

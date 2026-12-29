@@ -101,10 +101,13 @@ describe("Messages takes the badge's read once", () => {
     renderHook(() => useOrderTalksInBadge(USER));
     await settle();
     cleanup();
-    void offerFirstRows("order", "badge", USER.id, Promise.resolve(["old"]));
     renderHook(() => useOrderTalksInBadge(USER));
-    act(() => { window.dispatchEvent(new CustomEvent(ORDER_TALKS_UNREAD_EVENT)); });
-    expect(await takeFirstRows("order", "page", USER.id)).not.toEqual(["old"]);
+    await settle();
+    void offerFirstRows("order", "badge", USER.id, Promise.resolve(["old"]));
+    act(() => {
+      window.dispatchEvent(new CustomEvent(ORDER_TALKS_UNREAD_EVENT)); // a chat was read
+      expect(takeFirstRows("order", "page", USER.id)).toBeNull();
+    });
     vi.useFakeTimers({ toFake: ["Date"] });
     await offerFirstRows("home", "badge", USER.id, Promise.resolve([]));
     await Promise.resolve();

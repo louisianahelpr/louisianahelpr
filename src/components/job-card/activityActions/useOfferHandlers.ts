@@ -45,6 +45,8 @@ export interface OfferHandlersDeps extends OptimisticJobCache {
   checkHelperAwardEligibility: ReturnType<typeof useStripeConnectCheck>["checkHelperAwardEligibility"];
   selectedJob: Job | null;
   setSelectedJob: (job: Job | null) => void;
+  /** The offered job's applicants as the poster's list holds them. */
+  applications?: readonly EnrichedApplication[];
   setApplications: React.Dispatch<React.SetStateAction<EnrichedApplication[]>>;
   setInlineApplicants: React.Dispatch<React.SetStateAction<Record<string, EnrichedApplication[]>>>;
   deadlineDialogApp: EnrichedApplication | null;
@@ -83,6 +85,7 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
     rollbackActivity,
     selectedJob,
     setSelectedJob,
+    applications = [],
     setApplications,
     setInlineApplicants,
     deadlineDialogApp,
@@ -248,7 +251,7 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
     // day/time and hires in one transaction (20261023134752). The plain accept is
     // refused for them (suggested_time_not_agreed), so this is the only way.
     const agreesToSuggestion = !isGroupJob && !!deadlineDialogApp.suggested_date;
-    const { error } = isGroupJob
+    const { data: hired, error } = isGroupJob
       ? await supabase.rpc("accept_group_application", {
           p_application_id: deadlineDialogApp.id,
           p_deadline: deadline,
@@ -362,10 +365,14 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
     setSelectedJob(null);
     setApplications([]);
     setInlineApplicants(prev => { const copy = { ...prev }; delete copy[selectedJob.id]; return copy; });
+    // W-CREWNEXT: accept_group_application answers with the roster (slots_filled, slots_total, roster_complete).
+    const roster = isGroupJob && Array.isArray(hired) ? hired[0] as { slots_filled?: number; slots_total?: number } | undefined : undefined;
+    const total = roster?.slots_total ?? Number(selectedJob.helpers_needed ?? 2);
+    const crew = isGroupJob ? { filled: roster?.slots_filled ?? 1, total } : null;
     // Q997 (owner, 2026-10-07): the poster is told the payment is held.
     // Opened once the "Applicant hired" moment has faded, so it never lands
     // under it (measured 2026-10-07: the check overlay covered the sentence).
-    setPaymentHeldWho({ name: deadlineDialogApp.profiles?.full_name ?? null, dateNeeded: day ?? selectedJob.date_needed ?? null, startTime: selectedJob.start_time ?? null, cardHeld: selectedJob.payment_status === "held" });
+    setPaymentHeldWho({ name: deadlineDialogApp.profiles?.full_name ?? null, dateNeeded: day ?? selectedJob.date_needed ?? null, startTime: selectedJob.start_time ?? null, cardHeld: selectedJob.payment_status === "held", crew });
     window.setTimeout(() => setPaymentHeldSide("poster"), SUCCESS_MOMENT_LIFETIME_MS + 250);
     await refresh();
     // The poster's OWN view after hiring. Same defect as the links above:
@@ -374,6 +381,12 @@ export function createOfferHandlers(deps: OfferHandlersDeps) {
     // single source of truth for the bucket the job is actually in now
     // (accepted + unconfirmed → "Waiting", or "Needs you" if its day has
     // already passed) instead of naming one.
+    if (crew && crew.filled < crew.total) {
+      // A crew with a spot open is still listed, so it sits with the applicants left to pick from, not under Waiting.
+      const left = applications.filter((a) => a.status === "pending" && a.id !== deadlineDialogApp.id).length;
+      setStatusFilter(postedActivityBucket({ ...selectedJob, status: "open" }, left));
+      return;
+    }
     setStatusFilter(
       postedActivityBucket({
         status: "accepted",

@@ -125,7 +125,8 @@ describe("the press sweep's network gate aborts every write an ungated press set
     expect(kind("PATCH", "/rest/v1/profiles")).toBe("write");
     expect(kind("DELETE", "/rest/v1/saved_searches")).toBe("write");
     expect(kind("POST", "/rest/v1/rpc/get_ranked_open_jobs")).toBe("read");
-    expect(kind("POST", "/rest/v1/rpc/get_helper_earnings_export")).toBe("write"); // read-named but VOLATILE
+    expect(kind("POST", "/rest/v1/rpc/search_profiles_by_name")).toBe("write"); // read-named but VOLATILE
+    expect(kind("POST", "/rest/v1/rpc/get_helper_earnings_export")).toBe("read"); // the Earnings file, STABLE since 2026-12-29
     expect(kind("POST", "/rest/v1/rpc/end_recurring_series")).toBe("write");
     expect(kind("POST", "/rest/v1/error_logs")).toBe("side-effect");
     expect(kind("POST", "/functions/v1/stripe-connect", '{"action":"status"}')).toBe("read");

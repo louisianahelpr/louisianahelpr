@@ -266,7 +266,6 @@ rpc_exempt(fn, why) AS (
   ('shops_admin_give_strike', 'admin-only (body checks has_role admin first; Shops M4 gives one admin strike per order and side, audited)'),
   ('admin_payout_settle_by_hand', 'admin-only (body checks has_role admin; held-for-review payout recorded as settled by hand)'),
   -- No user-visible write.
-  ('get_helper_earnings_export', 'read-only; VOLATILE only by default'),
   ('search_profiles_by_name', 'a read; its only write is its own rate-limit log'),
   ('rpc_record_application_attempt', 'writes only application_rate_log; the apply it precedes is ban-gated'),
   -- Allowed by product decision.

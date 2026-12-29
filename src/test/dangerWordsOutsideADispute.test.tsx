@@ -6,7 +6,11 @@
  * If this fails: a new column of a member's own words about a case needs words_say_danger, or a line in docs/OPEN.md Q2919.
  *
  * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql | public.words_say_danger('declutter', 'order_id', 'note', 'other_side_note', 'buyer_side_note'); | public.words_say_danger('declutter', 'order_id', 'note', 'buyer_side_note');
- * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |   PERFORM public.notify_ops_case_safety('jobs', v_job.id, v_uid, v_reason, |   PERFORM public.notify_ops_case_safety('jobs', v_job.id, v_uid, NULL,
+ * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |   PERFORM public.notify_ops_case_safety('jobs', v_job.id, v_uid, CASE WHEN public.leave_reason_is_safety(v_reason) THEN v_reason END, |   PERFORM public.notify_ops_case_safety('jobs', v_job.id, v_uid, NULL,
+ * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |   RETURN public.dispute_words_are_safety(v_left)\n    OR v_left |   RETURN v_left
+ * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |        AND (TG_TABLE_NAME <> 'jobs' OR public.leave_reason_is_safety(v_new ->> TG_ARGV[i])) THEN |        THEN
+ * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql | interval '1 hour') >= 3 THEN | interval '1 hour') >= 3000 THEN
+ * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |         VALUES ('warning', 'safety text not sent: 3 an hour for one person', |         VALUES ('info', 'x',
  * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |   IF p_test IS TRUE OR public.is_test_subject(p_uid) THEN |   IF false THEN
  * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql | 'Someone may be in danger. Read it in Admin > ' | p_words \|\| 'Someone may be in danger. Read it in Admin > '
  * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |     VALUES ('safety:' \|\| p_view |     VALUES ('case:' \|\| p_view
@@ -60,7 +64,26 @@ describe("the database", () => {
       const later = /UPDATE OF ([\w ,]+)/.exec(on)?.[1].split(",").map((c) => c.trim());
       if (later) expect(later.sort(), table).toEqual([...(got[2] as string[])].sort());
     }
-    expect(body("helper_abort_job")).toContain("PERFORM public.notify_ops_case_safety('jobs', v_job.id, v_uid, v_reason,");
+    expect(body("helper_abort_job")).toContain("PERFORM public.notify_ops_case_safety('jobs', v_job.id, v_uid, CASE WHEN public.leave_reason_is_safety(v_reason) THEN v_reason END,");
+  });
+
+  it("everyday reasons to cancel or leave are read by their own rule, which only ever takes away from the shared one", () => {
+    const leave = body("leave_reason_is_safety");
+    expect(leave).toContain("IF NOT public.dispute_words_are_safety(p_words) THEN RETURN false;");
+    expect(leave).toMatch(/RETURN public\.dispute_words_are_safety\(v_left\) OR v_left ~\*/);
+    expect(leave).toMatch(/EXCEPTION WHEN OTHERS THEN .* RETURN true; END;/);
+    // For the cancel reason alone, now and before; every other table keeps the shared rule.
+    const watch = body("words_say_danger");
+    expect(watch).toContain("AND (TG_TABLE_NAME <> 'jobs' OR public.leave_reason_is_safety(v_new ->> TG_ARGV[i])) THEN");
+    expect([...defs].filter(([name, d]) => name !== "leave_reason_is_safety" && blankSqlComments(d.stmt).includes("leave_reason_is_safety(")).map(([name]) => name).sort()).toEqual(["helper_abort_job", "words_say_danger"]);
+  });
+
+  it("three texts an hour for one person, and the fourth is said in Slack and on record", () => {
+    const send = body("notify_ops_case_safety");
+    expect(send).toContain("AND s.last_sent_at > now() - interval '1 hour') >= 3 THEN");
+    expect(send).toContain("'safety text not sent: 3 an hour for one person'");
+    expect(send).toContain("CASE WHEN v_capped THEN jsonb_build_object('Text',");
+    expect(send.indexOf("'safety text not sent")).toBeLessThan(send.indexOf("net.http_post("));
   });
 
   it("one shared sender: tests told nobody, the words sent nowhere, a text any hour and outside the twelve", () => {

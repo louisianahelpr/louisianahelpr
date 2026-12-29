@@ -148,7 +148,9 @@ export function ownerSupportText(appUrl: string, teamThreadUserId?: unknown): st
  * ADM-05 (audit 2026-12-27): the owner's text for a member report or a new dispute. The same rules as the support text:
  * fixed words and a link to the screen that lists it, one segment. null = not one of these (a support message).
  */
-export function ownerAlertText(appUrl: string, kind: unknown, jobId?: unknown): string | null {
+export function ownerAlertText(appUrl: string, alert: unknown, jobId?: unknown, caseIn?: unknown): string | null {
+  // Q2919: a danger said outside a report or dispute comes as 'safety' and names its page beside it (notify_ops_case_safety).
+  const kind = alert === "safety" && (caseIn === "jobs" || caseIn === "declutter" || caseIn === "shops") ? `safety_${caseIn}` : alert;
   const [words, view] = kind === "report" ? ["A member sent a report", "?view=reports"]
     : kind === "safety" ? ["A member reported a safety problem", "?view=reports"]
     // The same danger, said in a job dispute: the case is on the Disputes page, not under Reports.

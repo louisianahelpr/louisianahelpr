@@ -18,6 +18,63 @@
 -- MONEY: none. REPLAY-SAFE. Proof: src/test/pglite/dangerWordsOutsideADispute.pglite.mjs.
 -- Guard: src/test/dangerWordsOutsideADispute.test.tsx.
 
+-- Why somebody cancels or leaves is mostly everyday trouble: "family emergency", "my son is sick", "I have to pick up my
+-- kids", "hurt my back". The shared rule reads emergency, a child and hurt as a danger, which is right in a report and would
+-- text her at 3 AM here. For THESE reasons only, those phrases are taken out, whole, and the rest is read by the same rule.
+-- Only the whole everyday phrase goes: "my son was hit by the poster" keeps "my son". And when something was taken out, what
+-- is left may be said in words the shared rule does not know ("...and the dog bit me", "...he shoved me"): those count too.
+-- So this never finds a danger the shared rule did not, and in doubt it texts.
+CREATE OR REPLACE FUNCTION public.leave_reason_is_safety(p_words text)
+RETURNS boolean
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $function$
+DECLARE
+  -- A child, and a child in Spanish.
+  c_kid text := '(step)?(son|daughter|kid|kiddo|child|children|baby|babies|toddler|newborn|grandson|granddaughter|grandkid|grandbaby|niece|nephew|little girl|little boy|little one|teenager)s?';
+  c_hijo text := '(hij[oa]|niet[oa]|sobrin[oa]|niñ[oa]|beb[eé])s?';
+  v_left text;
+BEGIN
+  IF NOT public.dispute_words_are_safety(p_words) THEN
+    RETURN false;
+  END IF;
+  v_left := translate(p_words, '’‘', '''''');
+  -- An emergency of one's own.
+  v_left := regexp_replace(v_left, '\m((a|an|my|our|some|sudden|unexpected|last minute) )*(family|medical|personal|health|dental|work|home|house|household|car|vet|pet|plumbing|childcare)(( and | or |/)(family|medical|personal|health|work|home))? emergenc(y|ies)\M', ' ', 'gi');
+  v_left := regexp_replace(v_left, '\m(have|has|had|having|got|due to|because of|for) an emergency\M|\man emergency (came up|has come up|come up|at home|at work|at my house)\M|\memergency (at home|at work|room|surgery|c-section|vet|dentist|dental|appointment)\M', ' ', 'gi');
+  -- A child who is sick, busy, or needs a ride.
+  v_left := regexp_replace(v_left, '\m(my|our|the) ' || c_kid || '( is| are| was| were| got| has| have| had| woke up| came down with|''s)( been)?( now| very| really| so| also| still| both| just| a little)?( feeling| running| home| having)?( with)?'
+    || ' (a |an |the |his |her |their )?(high |bad |stomach |ear |school |soccer |football |dance |baseball |doctor''?s? |dentist |dental )?(sick|ill|unwell|under the weather|not feeling well|throwing up|fever|flu|cold|covid|strep|bug|virus|infection|graduating|graduation|appointment|game|recital|birthday|practice|meeting|surgery|in the hospital|at the hospital|at the doctor)\M', ' ', 'gi');
+  -- Only the writer's own errand: "he is going to get my kids" stays.
+  v_left := regexp_replace(v_left, '(\m(i|we)(''m|''re|''ve|''ll| am| are| will| can| was| were)?( just| also| really)?( (have|had|need|needed|got|gotta|must|going|gonna))?( got)?( to)? |(^|[.,!\n]|\m(and|but|so|sorry))\s*(have|had|need|needed|got|gotta)( to)? |\m(nobody|no one)( is| was)?( available)?( to| can| could)? |^\s*|[.!\n]\s*)(go )?(pick(ing)? up|drop(ping)?( off)?|get|watch|take care of|taking care of|care for|babysit(ting)?|stay(ing)?( home)? with) (my|our|the) ' || c_kid || '\M( up| off)?', ' ', 'gi');
+  v_left := regexp_replace(v_left, '\m(my|our) ' || c_kid || '''?s?''? (school|daycare|teacher|doctor|dentist|babysitter|sitter|birthday|graduation|recital|game|practice|wedding|surgery|appointment)\M|\m(child ?care|child support)\M', ' ', 'gi');
+  -- One's own body. "He pushed me and hurt my arm" keeps it: somebody else is doing it.
+  v_left := regexp_replace(v_left, '(^\s*(sorry|hi|hey|hello|unfortunately|so sorry|i''m sorry)?[,.]?\s*|[.!\n]\s*|\mi(''ve| have)? )(just |really |also |accidentally |badly )*(hurt|hurting|injured) my (own |lower |upper |left |right |bad )*(back|knee|ankle|shoulder|hand|wrist|foot|leg|arm|hip|neck|finger|head|elbow|toe|rib)s?\M', ' ', 'gi');
+  v_left := regexp_replace(v_left, '\mblood (pressure|work|test|sugar|clot|draw)s?\M', ' ', 'gi');
+  -- Spanish.
+  v_left := regexp_replace(v_left, '\m((una?|unas|mi) )?emergencias? (familiar|m[eé]dica|personal|dental|de salud|de familia|de trabajo|en (la |mi )?casa|en el trabajo|con mi familia)(es|s)?\M|\m(tengo|tuve|surgi[oó]|hubo|por) una emergencia\M|\msala de emergencias?\M', ' ', 'gi');
+  v_left := regexp_replace(v_left, '\m(mis?|nuestr[oa]s?) ' || c_hijo || '( menor| mayor| pequeñ[oa])? (se )?(est[aá]n?|estuvo|enferm[oó]|enfermaron|puso|amaneci[oó]|tienen?|tuvo)( muy| un poco| con| una?| en)*( el| la)?( (enferm[oa]s?|mal[oa]?s?|fiebre|gripe|gripa|calentura|tos|covid|v[oó]mitos?|cita|hospital|cirug[ií]a|graduaci[oó]n|cumpleaños|juego))?\M', ' ', 'gi');
+  v_left := regexp_replace(v_left, '\m(tengo|ten[ií]a|tuve|debo|necesito|voy) (que )?(a )?(ir )?(a )?(recoger|buscar|llevar|cuidar|por|quedarme con) (a )?(mis?|nuestr[oa]s?) ' || c_hijo || '\M|\mse (me )?enferm[oó] mi ' || c_hijo || '\M', ' ', 'gi');
+  v_left := regexp_replace(v_left, '\mme (lastim[eé]|golpe[eé]) (la|el|mi|una?) (espalda|rodilla|tobillo|hombro|mano|muñeca|pie|pierna|brazo|cadera|cuello|dedo|cabeza|codo|costilla)s?\M|\m(presi[oó]n|examen|an[aá]lisis|prueba|muestra) (de )?(la )?sangre\M|\mgolpe de calor\M', ' ', 'gi');
+
+  RETURN public.dispute_words_are_safety(v_left)
+    OR v_left ~* ('\m(bit|bites?|bitten|biting|slap|kicked|kicks|kicking|push|shov|spit|spat|tackl|yell|scream|shout|curs(ed|ing)|insult|drunk|creep|unsafe|uncomfortable|trapp|robb|stole|fight|fought|pepper spray|tase[rd]|gas leak|carbon monoxide|call 911|help me|send help'
+       || '|hit by|(was|were|got|been|being) (hit|beaten|grabbed|chased)|(won.?t|wouldn.?t|didn.?t|not) let (me|us)|lock(ed|ing)? (me|us)|(threw|throwing|swung) \w+( \w+)? at (me|us)'
+       -- Somebody else is to blame for it: "hurt my arm when he grabbed it", "in the hospital because of the poster".
+       || '|(caused by|because of|by) (him|them|the (poster|owner|client|customer|helpr|helper|man|guy|woman|dog))\M|(when|because) the (poster|owner|client|customer|helpr|helper|man|guy|woman|dog)\M|\mwhen (he|she|they)\M'
+       || '|por culpa|(cuando|porque) (el|la) (client|dueñ|hombre|señor|mujer|perr)'
+       || '|mordi|muerd|empuj|pate[oó]|peg[oó]\M|pegaron|grit|insult|borrach|escup|encerr|rob[oó]\M|robaron|ay[uú]d(a|en)me|auxilio|no me dej)');
+EXCEPTION WHEN OTHERS THEN
+  INSERT INTO public.error_logs (severity, message, tags, context)
+  VALUES ('error', 'a reason for leaving could not be checked for danger', jsonb_build_object('source', 'leave_reason_is_safety'),
+          jsonb_build_object('sqlstate', SQLSTATE, 'error', SQLERRM));
+  RETURN true;
+END;
+$function$;
+REVOKE ALL ON FUNCTION public.leave_reason_is_safety(text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.leave_reason_is_safety(text) TO service_role;
+
 CREATE OR REPLACE FUNCTION public.notify_ops_case_safety(p_view text, p_case uuid, p_uid uuid, p_words text, p_test boolean DEFAULT false, p_sure boolean DEFAULT false)
 RETURNS void
 LANGUAGE plpgsql
@@ -29,6 +86,8 @@ DECLARE
   v_key text;
   v_text text;
   v_slack text;
+  v_who text := COALESCE(p_uid::text, 'nobody');
+  v_capped boolean := false;
   v_what text := CASE p_view WHEN 'jobs' THEN 'SAFETY: what somebody wrote about a job'
                              WHEN 'shops' THEN 'SAFETY: a Shops order problem' ELSE 'SAFETY: a Declutter problem' END;
 BEGIN
@@ -55,13 +114,32 @@ BEGIN
     ON CONFLICT (conversation_key) DO UPDATE SET last_sent_at = now()
       WHERE t.last_sent_at <= now() - interval '15 minutes'
     RETURNING t.conversation_key INTO v_text;
+    -- At most 3 of these texts an hour about one person's words, whatever the case: one member can't ring her phone all night.
+    -- Past that Slack still says it, marked, and it is on record. One at a time per person, so two at once can't both be third.
+    IF v_text IS NOT NULL THEN
+      PERFORM pg_advisory_xact_lock(hashtextextended('case-safety-texts:' || v_who, 0));
+      IF (SELECT count(*) FROM private.support_text_throttle s
+           WHERE s.conversation_key LIKE 'safety:sent:' || v_who || ':%' AND s.last_sent_at > now() - interval '1 hour') >= 3 THEN
+        v_text := NULL;
+        v_capped := true;
+        INSERT INTO public.error_logs (severity, message, tags, context)
+        VALUES ('warning', 'safety text not sent: 3 an hour for one person', jsonb_build_object('source', 'notify_ops_case_safety'),
+                jsonb_build_object('view', p_view, 'case_id', p_case::text, 'written_by', v_who));
+      ELSE
+        INSERT INTO private.support_text_throttle (conversation_key, last_sent_at)
+        VALUES ('safety:sent:' || v_who || ':' || gen_random_uuid()::text, now());
+      END IF;
+    END IF;
   EXCEPTION WHEN OTHERS THEN
     v_text := 'unread';
+    v_capped := false;
   END;
   IF v_text IS NOT NULL THEN
     BEGIN
+      -- 'safety' is a kind the text sender already knows: until its next version is live (functions deploy a few minutes after
+      -- the database) the text says a safety problem was reported and opens Reports. owner_alert_case then picks the page.
       PERFORM public.owner_text_send('safety_' || p_view,
-        jsonb_build_object('owner_support_text', true, 'owner_alert', 'safety_' || p_view)
+        jsonb_build_object('owner_support_text', true, 'owner_alert', 'safety', 'owner_alert_case', p_view)
           || CASE WHEN p_view = 'jobs' THEN jsonb_build_object('owner_alert_job', p_case) ELSE '{}'::jsonb END, true);
     EXCEPTION WHEN OTHERS THEN
       -- The Slack post below still goes.
@@ -101,7 +179,8 @@ BEGIN
         'title',    v_what,
         'message',  'Someone may be in danger. Read it in Admin > ' || initcap(p_view) || ' now.',
         'fields',   jsonb_build_object('Job, order or strike ID', p_case::text,
-                                       'Written by', COALESCE(p_uid::text, 'unknown'), 'Safety', 'yes'),
+                                       'Written by', COALESCE(p_uid::text, 'unknown'), 'Safety', 'yes')
+          || CASE WHEN v_capped THEN jsonb_build_object('Text', 'not sent: 3 this hour about this person already') ELSE '{}'::jsonb END,
         'link',     'https://www.louisianahelpr.com/admin?view=' || p_view || CASE WHEN p_view = 'jobs' THEN '&job=' || p_case::text ELSE '' END));
   EXCEPTION WHEN OTHERS THEN
     RAISE WARNING 'notify_ops_case_safety: Slack alert not posted for %: %', p_case, SQLERRM;
@@ -137,7 +216,10 @@ BEGIN
   END IF;
   FOR i IN 2 .. TG_NARGS - 1 LOOP
     IF (v_new ->> TG_ARGV[i]) IS DISTINCT FROM (v_old ->> TG_ARGV[i]) AND (v_new ->> TG_ARGV[i]) IS NOT NULL
-       AND NOT (COALESCE(v_old ->> TG_ARGV[i], '') <> '' AND public.dispute_words_are_safety(v_old ->> TG_ARGV[i])) THEN
+       -- Why a job was cancelled: everyday trouble is not a danger (leave_reason_is_safety), before or now.
+       AND NOT (COALESCE(v_old ->> TG_ARGV[i], '') <> '' AND CASE WHEN TG_TABLE_NAME = 'jobs' THEN public.leave_reason_is_safety(v_old ->> TG_ARGV[i])
+                                                                  ELSE public.dispute_words_are_safety(v_old ->> TG_ARGV[i]) END)
+       AND (TG_TABLE_NAME <> 'jobs' OR public.leave_reason_is_safety(v_new ->> TG_ARGV[i])) THEN
       v_words := v_words || E'\n' || (v_new ->> TG_ARGV[i]);
     END IF;
   END LOOP;
@@ -215,7 +297,7 @@ BEGIN
            $q$  PERFORM set_config('app.helper_cancel_rpc', '0', true);
 
   -- ADDED 20261229040948 (Q2919): a danger in the reason for leaving, before any work started.
-  PERFORM public.notify_ops_case_safety('jobs', v_job.id, v_uid, v_reason,
+  PERFORM public.notify_ops_case_safety('jobs', v_job.id, v_uid, CASE WHEN public.leave_reason_is_safety(v_reason) THEN v_reason END,
     COALESCE((SELECT j.is_seed IS TRUE OR public.is_test_subject(j.customer_id) FROM public.jobs j WHERE j.id = v_job.id), false));$q$, '')
     ) AS t(ord, fn, pat, rep, flags)
     ORDER BY ord

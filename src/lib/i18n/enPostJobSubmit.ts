@@ -7,6 +7,7 @@ import { addEnglish } from "./enRegistry";
 
 export const enPostJobSubmit = {
   "pjs.keptUnchecked": "We couldn't check whether you already paid, so we didn't open a new payment page. Try again in a moment.",
+  "pjs.jobGone": "This job isn't there anymore, so there's nothing to pay for. Look in Posts, or press the button again to post it as a new job.",
   "pjs.haulNotBack": "Some items are still off sale. Put them back from Selling in Declutter.",
   "pjs.notLinked": "Your job posted, but it isn’t linked to the repair request",
   "pjs.notLinkedBody": "Your tenant won’t see it on their request. Tell them once a Helpr is booked.",

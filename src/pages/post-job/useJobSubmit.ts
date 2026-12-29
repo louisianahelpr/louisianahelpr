@@ -339,6 +339,16 @@ async function findJobByKey(userId: string, key: string): Promise<string | null>
   return data?.id ?? null;
 }
 
+/** True only when the read worked and the poster's own job is not there. A read that failed is not "gone". */
+async function jobIsGone(jobId: string): Promise<boolean> {
+  const { data, error } = await supabase.from("jobs").select("id").eq("id", jobId).maybeSingle();
+  if (error) {
+    report(error, { tags: { source: "PostJob.jobIsGone" }, context: { job_id: jobId } });
+    return false;
+  }
+  return data === null;
+}
+
 /**
  * useJobSubmit — owns the review-gate, pre-submit checks, and the full
  * job-insert → payment-redirect flow. Pure structural extraction from
@@ -880,6 +890,15 @@ export function useJobSubmit(params: UseJobSubmitParams) {
     const left = leftJob ? await leftCheckoutOutcome(leftJob) : null;
     // Review N11: a kept job came from an earlier visit, so its old payment page may be open somewhere, or paid with the
     // word still on its way. With no answer, no second page is opened for it and no copy is posted beside it.
+    // Deleted while Review was open (another device, or its time ran out): there is nothing to check or pay for, and "try
+    // again in a moment" would never end. The form stays as it is, so the next press posts it as a new job.
+    if (left === "unknown" && prior?.kept && leftJob && (await jobIsGone(leftJob))) {
+      forgetUnpaidJob();
+      toast.error(wordInLang("pjs.jobGone", "This job isn't there anymore, so there's nothing to pay for. Look in Posts, or press the button again to post it as a new job."), { duration: 10000 });
+      setSaving(false);
+      submittingRef.current = false;
+      return;
+    }
     if (left === "unknown" && prior?.kept) {
       toast.error(wordInLang("pjs.keptUnchecked", "We couldn't check whether you already paid, so we didn't open a new payment page. Try again in a moment."));
       setSaving(false);

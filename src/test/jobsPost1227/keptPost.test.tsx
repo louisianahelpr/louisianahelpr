@@ -22,7 +22,7 @@ import type { ReactNode } from "react";
 type Row = Record<string, unknown>;
 const s = vi.hoisted(() => ({
   jobs: [] as Row[], pets: [] as Row[], uploads: [] as string[], updates: [] as Row[], pays: [] as string[],
-  payFails: false, stripe: "" as "" | "paid" | "down", asked: [] as string[], origin: null as unknown, targets: null as unknown, readError: null as null | { code: string }, user: { id: "u1" } as { id: string } | null, undone: [] as string[],
+  payFails: false, stripe: "" as "" | "paid" | "down" | "gone", asked: [] as string[], origin: null as unknown, targets: null as unknown, readError: null as null | { code: string }, user: { id: "u1" } as { id: string } | null, undone: [] as string[],
 }));
 vi.mock("@/integrations/supabase/client", () => {
   const build = (table: string) => {
@@ -72,6 +72,8 @@ vi.mock("@/integrations/supabase/client", () => {
             // "paid": Stripe took the money and our row does not say so yet. "down": nobody answers.
             if (s.stripe === "paid") return { data: { paid: true }, error: null };
             if (s.stripe === "down") return { data: null, error: Object.assign(new Error("Failed to send a request to the Edge Function"), { name: "FunctionsFetchError" }) };
+            // The server's own answer for a job that is not there: 404 "Job not found".
+            if (s.stripe === "gone") return { data: null, error: Object.assign(new Error("Edge Function returned a non-2xx status code"), { name: "FunctionsHttpError", context: new Response(JSON.stringify({ error: "Job not found" }), { status: 404 }) }) };
             if (j && j.payment_status === "held") return { data: { paid: true }, error: null };
             if (j) { j.payment_status = "abandoned"; j.stripe_session_id = null; }
             return { data: { expired: true }, error: null };
@@ -399,5 +401,24 @@ describe("Review N11: a second finish link in a form that is still open", () => 
     await press(r);
     expect(s.pays).toHaveLength(1);
     expect(s.jobs).toHaveLength(1);
+  });
+
+  // 2026-12-29: it said "couldn't check whether you already paid, try again in a moment", at every press, for good.
+  // @mutate src/pages/post-job/useJobSubmit.ts |     if (left === "unknown" && prior?.kept && leftJob && (await jobIsGone(leftJob))) { |     if (false) {
+  // @mutate src/pages/post-job/useJobSubmit.ts |   return data === null; |   return true;
+  it.each([["as it was", null], ["edited", "Walk my dog twice"]])("the job was deleted while Review is open (%s): it says so and where to go, and the next press posts it as a new job", async (_how, title) => {
+    s.jobs.push(JOB());
+    const r = open("/post-job?finish=j1");
+    await review(r);
+    if (title) act(() => r.current.f.setTitle(title));
+    s.jobs.length = 0;
+    s.stripe = "gone";
+    await press(r);
+    expect(vi.mocked(toast.error).mock.calls.slice(-1)[0]?.[0]).toBe("This job isn't there anymore, so there's nothing to pay for. Look in Posts, or press the button again to post it as a new job.");
+    expect([s.pays, s.jobs, r.current.f.saving]).toEqual([[], [], false]);
+    s.stripe = "";
+    await press(r);
+    expect(s.jobs.map((j) => j.title)).toEqual([title ?? "Walk my dog"]);
+    expect(s.pays).toEqual([s.jobs[0].id]);
   });
 });

@@ -4,7 +4,7 @@
  * FTU-0391: the no-show ladder says who reviews it the way the rest of the app does, "Helpr support".
  * FTU-1142: the empty saved-Helprs title is a title, so it has no trailing period.
  *
- * @mutate src/lib/i18n/enPostJobSubmit.ts | in Posts | in your posted jobs
+ * @mutate src/lib/i18n/enPostJobSubmit.ts | Find it in Posts | Find it in your posted jobs
  * @mutate src/lib/i18n/enAccount.ts | while Helpr support reviews it | while an admin reviews it
  * @mutate src/lib/i18n/enPostJobSubmit.ts | "No saved Helprs yet" | "No saved Helprs yet."
  */

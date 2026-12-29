@@ -22,8 +22,9 @@
  *                   runs 38611385251 and 38645447224) and could never stay
  *                   green, so it is tracked by name:
  *                     - a NEW name fails: a migration added an index nothing
- *                       uses, or an index fell out of use. Fix it, or add the
- *                       name with the reason in the baseline's note;
+ *                       uses. Fix it, or add the name with the reason in the
+ *                       baseline's note. An index older than the baseline is a
+ *                       notice instead: indexesBefore() says why;
  *                     - a name that LEAVES passes and prints the line to remove
  *                       (traffic used it; not a code change, not a regression);
  *                     - the code-driven way a name leaves (a migration DROPs or
@@ -50,7 +51,7 @@
  * read, the run is empty, or an unused_index finding names no index (fails
  * closed).
  */
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { apiBase } from "./lib/apiBase.mjs";
@@ -62,6 +63,29 @@ export const SET_CLASSES = ["unused_index"];
 
 export function loadBaseline(root = ROOT) {
   return JSON.parse(readFileSync(join(root, "scripts/ci/performance-advisor-baseline.json"), "utf8"));
+}
+
+/**
+ * Indexes the repo already had when the baseline was `measured`: created by a migration no newer than that minute.
+ * Postgres forgets which indexes were used when it restarts after a crash (2026-12-20, 2026-12-28 08:22Z), and every
+ * one of these not scanned since then reads as unused again: 129 names one week, 25 the next (#5338), no code change.
+ * So such a name is a notice. A name a NEWER migration made, or one no migration made, still fails.
+ */
+export function indexesBefore(measured, dir = join(ROOT, "supabase/migrations")) {
+  const stamp = String(measured).replace(/\D/g, "").slice(0, 12);
+  if (stamp.length !== 12) throw new Error(`the baseline's "measured" is not a minute: ${measured}`);
+  const old = new Set();
+  const newer = new Set();
+  const re = /^[ \t]*create\s+index\s+(?:concurrently\s+)?(?:if\s+not\s+exists\s+)?"?(\w+)"?\s+on\b/gim;
+  for (const f of readdirSync(dir).filter((n) => n.endsWith(".sql"))) {
+    const isOld = f.replace(/\D/g, "").slice(0, 12) <= stamp;
+    const sql = readFileSync(join(dir, f), "utf8");
+    for (const m of sql.matchAll(re)) (isOld ? old : newer).add(m[1]);
+    // Made in a loop over a list of names (20260907071400): the name is a quoted string there.
+    if (isOld) for (const m of sql.matchAll(/'(idx_\w+|\w+_idx)'/g)) old.add(m[1]);
+  }
+  for (const n of newer) old.delete(n);
+  return old;
 }
 
 /** The lints array out of either result shape; throws on anything else. */
@@ -109,12 +133,13 @@ export function namesOf(lints) {
 }
 
 /**
- * @returns {{ over: string[], under: string[], departed: string[], total: number }}
- *   over/under fail the run; departed is printed and passes.
+ * @param {Set<string>} [oldIndexes] indexesBefore(baseline.measured)
+ * @returns {{ over: string[], under: string[], departed: string[], reset: string[], total: number }}
+ *   over/under fail the run; departed and reset are printed and pass.
  */
-export function compare(lints, baseline) {
+export function compare(lints, baseline, oldIndexes = new Set()) {
   const want = baseline.counts ?? {};
-  const out = { over: [], under: [], departed: [], total: 0 };
+  const out = { over: [], under: [], departed: [], reset: [], total: 0 };
   for (const c of SET_CLASSES) {
     if (c in want) throw new Error(`${c} is tracked by name; it may not also sit in "counts"`);
     if (!Array.isArray(baseline[c])) throw new Error(`the baseline has no "${c}" name list`);
@@ -135,6 +160,10 @@ export function compare(lints, baseline) {
   for (const c of SET_CLASSES) {
     const known = new Set(baseline[c]);
     for (const k of [...seen[c]].sort()) {
+      if (!known.has(k) && oldIndexes.has(k.split(".")[2])) {
+        out.reset.push(`${c}: ${k} reads as unused again: the usage counters start over when the database restarts`);
+        continue;
+      }
       if (!known.has(k)) out.over.push(`${c}: NEW ${k}: an index nothing scans (drop it, or add it to "${c}" with the reason)`);
     }
     if (seen[c].size === 0 && known.size > 0) {
@@ -180,7 +209,8 @@ async function main() {
   }
   let r;
   try {
-    r = compare(lints, loadBaseline());
+    const baseline = loadBaseline();
+    r = compare(lints, baseline, indexesBefore(baseline.measured));
   } catch (err) {
     console.log(`::error title=performance advisor::could not grade the performance advisor: ${err instanceof Error ? err.message : "grading failed"}`);
     return 2;
@@ -189,10 +219,11 @@ async function main() {
     console.log("::error title=performance advisor::the advisor run holds zero findings — refusing to report clean");
     return 2;
   }
-  console.log(`performance advisor: ${r.total} finding(s); ${r.over.length} over baseline, ${r.under.length} under, ${r.departed.length} unused index(es) now used`);
+  console.log(`performance advisor: ${r.total} finding(s); ${r.over.length} over baseline, ${r.under.length} under, ${r.departed.length} unused index(es) now used, ${r.reset.length} older index(es) not used since the last restart`);
   for (const o of r.over) console.log(`::error title=performance advisor over baseline::${o} (scripts/ci/performance-advisor-baseline.json, Q1321)`);
   for (const u of r.under) console.log(`::error title=performance advisor under baseline::${u} (scripts/ci/performance-advisor-baseline.json, Q1321)`);
   for (const d of r.departed) console.log(`::notice title=performance advisor: index now used::${d} (scripts/ci/performance-advisor-baseline.json; not a failure)`);
+  for (const x of r.reset) console.log(`::notice title=performance advisor: index not used since a restart::${x} (not a failure)`);
   return r.over.length || r.under.length ? 1 : 0;
 }
 

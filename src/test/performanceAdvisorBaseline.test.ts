@@ -22,6 +22,8 @@
  * auth_db_connections_absolute 1.
  */
 // @mutate scripts/check-performance-advisor.mjs |       if (!known.has(k)) out.over.push( |       if (false) out.over.push(
+// @mutate scripts/check-performance-advisor.mjs |       if (!known.has(k) && oldIndexes.has(k.split(".")[2])) { |       if (false) {
+// @mutate scripts/check-performance-advisor.mjs |   for (const n of newer) old.delete(n); |   for (const n of newer) old.add(n);
 // @mutate scripts/check-performance-advisor.mjs |       if (!seen[c].has(k)) out.departed.push( |       if (!seen[c].has(k)) out.under.push(
 // @mutate scripts/check-performance-advisor.mjs |     else if (n < b) out.under.push( |     else if (false) out.under.push(
 // @mutate scripts/check-performance-advisor.mjs |     else if (n > b) out.over.push( |     else if (false) out.over.push(
@@ -40,14 +42,15 @@ import { readdirSync } from "./helpers/trackedFiles";
 type Finding = { detail?: string; metadata?: Record<string, unknown> };
 type Lint = { name: string; level?: string; findings?: Finding[]; count?: number; detail?: string };
 type Baseline = { counts: Record<string, number>; unused_index: string[]; measured: string; note: string };
-type Result = { over: string[]; under: string[]; departed: string[]; total: number };
+type Result = { over: string[]; under: string[]; departed: string[]; reset: string[]; total: number };
 type Mod = {
   SET_CLASSES: string[];
   loadBaseline: () => Baseline;
   lintsOf: (b: unknown) => Lint[];
   countsOf: (l: Lint[]) => Record<string, number>;
   unusedIndexKey: (f: Finding) => string;
-  compare: (l: Lint[], b: Baseline) => Result;
+  compare: (l: Lint[], b: Baseline, old?: Set<string>) => Result;
+  indexesBefore: (measured: string, dir?: string) => Set<string>;
 };
 const REPO = resolve(__dirname, "../..");
 const load = async () => (await import(/* @vite-ignore */ resolve(REPO, "scripts/check-performance-advisor.mjs"))) as Mod;
@@ -103,6 +106,23 @@ describe("performance advisor baseline (Q1321, Q1816): unused_index by exact nam
     expect(r.over).toEqual([]);
     expect(r.under).toEqual([]);
     expect(r.departed).toEqual([`unused_index: ${gone} left the set (real traffic scanned it): remove the line "${gone}" from "unused_index"`]);
+  });
+
+  it("a database restart is not a new index: an older index reading unused again passes, a newer or unknown one fails (#5338)", async () => {
+    const m = await load();
+    const b = m.loadBaseline();
+    const old = m.indexesBefore(b.measured);
+    expect(old.size).toBeGreaterThan(300);
+    // Reported as NEW by run 52277320288, two hours after the 2026-12-28 08:22Z restart.
+    const back = ["public.jobs.idx_jobs_category", "public.shops.shops_pin_idx", "public.user_blocks.idx_user_blocks_blocker", "public.user_bans.idx_user_bans_user_id"];
+    const r = m.compare(runOf([...b.unused_index, ...back], b.counts), b, old);
+    expect(r.over).toEqual([]);
+    expect(r.reset).toHaveLength(back.length);
+    // Made after `measured` (20261228141836), or by no migration at all: still a failure when nobody named it.
+    const made = "public.home_talk_reminder_sends.home_talk_reminder_sends_day_idx";
+    expect(b.unused_index).toContain(made);
+    const bare = { ...b, unused_index: b.unused_index.filter((k) => k !== made) };
+    expect(m.compare(runOf([...b.unused_index, "public.jobs.by_hand_idx"], b.counts), bare, old).over).toHaveLength(2);
   });
 
   it("the whole unused_index class vanishing fails (an advisor change, not traffic)", async () => {

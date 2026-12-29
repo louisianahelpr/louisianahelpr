@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { takeHelperStepRequest } from "@/components/job-card/helperStepRequest";
+import { dropHelperStepRequest, takeHelperStepRequest } from "@/components/job-card/helperStepRequest";
 import { GpsBenefitLine } from "@/components/GpsBenefitLine";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { TrackerConfirmNote } from "@/components/TrackerConfirmNote";
@@ -521,7 +521,7 @@ export function JobTrackingView(m: JobTrackingModel) {
             // Done asks first — see the dialog below. Every other step is a
             // reversible statement about where the helper is; this one moves
             // money and cannot be taken back from here.
-            onClick={runNext}
+            onClick={() => { dropHelperStepRequest(jobId); runNext(); }}
             // SAME OBJECT, SAME DISABLED STATE (jobRowControlSameness). The
             // before-photo gate adds a reason, not a new kind of control: a
             // control that LOOKED pressable and then failed on tap with a toast

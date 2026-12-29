@@ -11,7 +11,7 @@
 // awaited biometric check), so two clicks in one frame both fired. The server
 // does not refuse a concurrent duplicate release, so the client guard matters.
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, act, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, act, fireEvent, waitFor, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 const rpcMock = vi.fn();
@@ -77,6 +77,9 @@ function doubleClick(button: HTMLElement) {
   });
 }
 
+/** The confirm pop-up's own button (the card's "Take it back" has the same words). */
+const confirmButton = async (name: RegExp) => within(await screen.findByRole("alertdialog")).getByRole("button", { name });
+
 const settle = () => new Promise((r) => setTimeout(r, 20));
 
 describe("dispute release — same-frame double click sends one request", () => {
@@ -85,7 +88,7 @@ describe("dispute release — same-frame double click sends one request", () => 
     invokeMock.mockReset();
   });
 
-  it("PostedJobActions: Resolve & Pay → Release Payment", async () => {
+  it("PostedJobActions: Take it back (work not marked done) asks first, sends one request, and moves no money", async () => {
     const job = {
       id: "job-1", title: "Fence", budget: 100, status: "disputed",
       customer_id: "poster-1", helper_id: "helper-1",
@@ -105,11 +108,16 @@ describe("dispute release — same-frame double click sends one request", () => 
         />
       </MemoryRouter>,
     );
-    fireEvent.click(screen.getByRole("button", { name: /Close and release|Close this dispute and release/i }));
-    doubleClick(await screen.findByRole("button", { name: /^Release payment$/i }));
+    // W-NOWITHDRAW: nothing is released before the Helpr's done (JOB-288), so it says "Take it back", never "release".
+    expect(screen.queryByRole("button", { name: /release/i })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /^Take it back/ }));
+    const confirm = await confirmButton(/^Take it back$/);
+    expect(rpcMock).not.toHaveBeenCalled();
+    doubleClick(confirm);
     await waitFor(() => expect(rpcMock).toHaveBeenCalled());
     await settle();
-    expect(rpcMock).toHaveBeenCalledTimes(1);
+    expect(rpcMock.mock.calls).toEqual([["rpc_withdraw_dispute", { _job_id: "job-1" }]]);
+    expect(invokeMock, "no release goes out before the Helpr's done").not.toHaveBeenCalled();
   });
 
   /*
@@ -130,7 +138,7 @@ describe("dispute release — same-frame double click sends one request", () => 
    * The double-click test above cannot see this: it only ever proves the guard
    * ENGAGES. A guard that never disengages passes it perfectly.
    */
-  it("PostedJobActions: a failed Resolve & Pay can be retried", async () => {
+  it("PostedJobActions: a failed Take it back can be retried", async () => {
     const job = {
       id: "job-1", title: "Fence", budget: 100, status: "disputed",
       customer_id: "poster-1", helper_id: "helper-1",
@@ -153,8 +161,8 @@ describe("dispute release — same-frame double click sends one request", () => 
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: /Close and release|Close this dispute and release/i }));
-    fireEvent.click(await screen.findByRole("button", { name: /^Release payment$/i }));
+    fireEvent.click(screen.getByRole("button", { name: /^Take it back/ }));
+    fireEvent.click(await confirmButton(/^Take it back$/));
     await waitFor(() => expect(rpcMock).toHaveBeenCalledTimes(1));
     await settle();
 
@@ -164,15 +172,16 @@ describe("dispute release — same-frame double click sends one request", () => 
     // or the open flag flips back inside the same unmount and renders nothing.
     await act(async () => { await new Promise((r) => setTimeout(r, 300)); });
     await act(async () => {
-      fireEvent.click(screen.getByRole("button", { name: /Close and release|Close this dispute and release/i }));
+      fireEvent.click(screen.getByRole("button", { name: /^Take it back/ }));
       await new Promise((r) => setTimeout(r, 300));
     });
-    fireEvent.click(await screen.findByRole("button", { name: /^Release payment$/i }));
+    fireEvent.click(await confirmButton(/^Take it back$/));
     await settle();
     expect(
       rpcMock.mock.calls.length,
       "a failed Resolve & Pay latched the re-entry ref, so every later attempt is a silent no-op",
-    ).toBeGreaterThan(1);
+    ).toBe(2);
+    expect(invokeMock).not.toHaveBeenCalled();
   });
 
   // JOB-215: the close used to land first and the release second, so a refused release left the case closed
@@ -205,6 +214,16 @@ describe("dispute release — same-frame double click sends one request", () => 
     expect(rpcMock, "the dispute must not be closed on its own first").not.toHaveBeenCalled();
     expect(invokeMock.mock.calls).toEqual([["create-payment", { body: { action: "resolve_dispute_release", jobId: "job-1" } }]]);
     expect(vi.mocked(toast.error).mock.calls.slice(-1)[0]?.[0]).toMatch(/still open and nothing was paid/);
+
+    // The refused release can be tried again: the guard lets go on this path too, and the retry is one request.
+    await act(async () => { await new Promise((r) => setTimeout(r, 300)); });
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: /Close and release|Close this dispute and release/i }));
+      await new Promise((r) => setTimeout(r, 300));
+    });
+    doubleClick(await screen.findByRole("button", { name: /^Release payment$/i }));
+    await settle();
+    expect(invokeMock).toHaveBeenCalledTimes(2);
   });
 
   it("AdminDisputes: Quick Release → Release Payment", async () => {

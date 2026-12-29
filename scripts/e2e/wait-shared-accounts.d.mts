@@ -16,6 +16,7 @@ export interface InFlightRun {
   created_at: string;
   name: string;
   path: string;
+  event?: string;
   html_url: string;
   jobs: { name: string; status: string; conclusion?: string | null }[];
 }
@@ -27,7 +28,7 @@ export function matchesLocked(apiName: string, locked: LockedJob[]): boolean;
 export function drivesAccounts(run: { event: string; path?: string; display_title?: string | null }): boolean;
 export const PUSH_DRIVERS: Set<string>;
 /** May the run `me` join the lock now? */
-export function decide(me: { id: number; created_at: string }, runs: InFlightRun[], inventory: Inventory): { go: boolean; why: string };
+export function decide(me: { id: number; created_at: string; path?: string }, runs: InFlightRun[], inventory: Inventory): { go: boolean; why: string };
 /** ms to wait out a GitHub API rate limit, or null when the response is not one. */
 export function rateLimitWaitMs(
   res: { status: number; headers?: Record<string, string>; body?: string },
@@ -47,8 +48,11 @@ type ApiRead = (path: string, token: string) => Promise<any>;
 export function defaultBranchInventory(repo: string, token: string, dir?: string, read?: ApiRead): Promise<Inventory>;
 /** One poll: load the default branch's inventory (fail closed), then decide. */
 export function nextDecision(
-  me: { id: number; created_at: string },
+  me: { id: number; created_at: string; path?: string; event?: string },
   own: Inventory,
   merged: Inventory | null,
   deps: { loadDefault: () => Promise<Inventory>; snapshotRuns: (inv: Inventory) => Promise<InFlightRun[]> },
-): Promise<{ go: boolean; why: string; merged: Inventory | null }>;
+): Promise<{ go: boolean; superseded?: boolean; why: string; merged: Inventory | null }>;
+/** The newer push run whose browser legs replace the ones `me` has not started, or null. */
+export function supersededBy(me: { id: number; created_at: string; path?: string; event?: string }, runs: InFlightRun[]): InFlightRun | null;
+export const YIELDS_BETWEEN_LEGS: Set<string>;

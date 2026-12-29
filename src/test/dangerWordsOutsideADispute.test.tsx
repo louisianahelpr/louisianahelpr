@@ -6,14 +6,16 @@
  * If this fails: a new column of a member's own words about a case needs words_say_danger, or a line in docs/OPEN.md Q2919.
  *
  * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql | public.words_say_danger('declutter', 'order_id', 'note', 'other_side_note', 'buyer_side_note'); | public.words_say_danger('declutter', 'order_id', 'note', 'buyer_side_note');
- * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |   PERFORM public.notify_ops_case_safety('jobs', v_job.id, v_uid, CASE WHEN public.leave_reason_is_safety(v_reason) THEN v_reason END, |   PERFORM public.notify_ops_case_safety('jobs', v_job.id, v_uid, NULL,
- * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |   RETURN public.dispute_words_are_safety(v_left)\n    OR v_who |   RETURN v_who
- * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |        AND (TG_TABLE_NAME <> 'jobs' OR public.leave_reason_is_safety(v_new ->> TG_ARGV[i])) THEN |        THEN
+ * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |   PERFORM public.notify_ops_case_safety('jobs', v_job.id, v_uid, v_reason, |   PERFORM public.notify_ops_case_safety('jobs', v_job.id, v_uid, NULL,
+ * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |  ' ', 'gi') ~ '\w'; |  ' ', 'gi') ~ '\d';
+ * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |     false, public.leave_reason_is_safety(v_reason) IS FALSE);$q$ |     false, true);$q$
+ * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql | THEN 'safety:quiet:' ELSE | THEN 'safety:slack:' ELSE
+ * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |     TG_TABLE_NAME = 'jobs' AND public.leave_reason_is_safety(v_words) IS FALSE); |     true);
  * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql | interval '1 hour') >= 3 THEN | interval '1 hour') >= 3000 THEN
  * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |         VALUES ('warning', 'safety text not sent: 3 an hour for one person', |         VALUES ('info', 'x',
  * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |   IF p_test IS TRUE OR public.is_test_subject(p_uid) THEN |   IF false THEN
  * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql | 'Someone may be in danger. Read it in Admin > ' | p_words \|\| 'Someone may be in danger. Read it in Admin > '
- * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |     VALUES ('safety:' \|\| p_view |     VALUES ('case:' \|\| p_view
+ * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |     SELECT 'safety:' \|\| p_view |     SELECT 'case:' \|\| p_view
  * @mutate src/components/admin/adminJobs/JobDetailDialog.tsx |             <JobSaidWords jobId={detailJob.id} cancelled={detailJob.cancellation_reason ?? null} /> |
  * @mutate src/components/admin/adminJobs/JobSaidWords.tsx |           ...(unwrap(refunds) ?? []).map( |           ...([] as { reason: string; created_at: string }[]).map(
  * @mutate src/components/admin/adminJobs/JobSaidWords.tsx |         if (live) setFailed(true); |
@@ -64,17 +66,18 @@ describe("the database", () => {
       const later = /UPDATE OF ([\w ,]+)/.exec(on)?.[1].split(",").map((c) => c.trim());
       if (later) expect(later.sort(), table).toEqual([...(got[2] as string[])].sort());
     }
-    expect(body("helper_abort_job")).toContain("PERFORM public.notify_ops_case_safety('jobs', v_job.id, v_uid, CASE WHEN public.leave_reason_is_safety(v_reason) THEN v_reason END,");
+    expect(body("helper_abort_job")).toContain("PERFORM public.notify_ops_case_safety('jobs', v_job.id, v_uid, v_reason,");
+    expect(body("helper_abort_job")).toContain("false, public.leave_reason_is_safety(v_reason) IS FALSE);");
   });
 
   it("everyday reasons to cancel or leave are read by their own rule, which only ever takes away from the shared one", () => {
     const leave = body("leave_reason_is_safety");
     expect(leave).toContain("IF NOT public.dispute_words_are_safety(p_words) THEN RETURN false;");
-    expect(leave).toMatch(/RETURN public\.dispute_words_are_safety\(v_left\) OR v_who ~\* .* OR v_left ~\*/); // anybody else still named counts
+    expect(leave).toMatch(/RETURN regexp_replace\(v_left, '[^;]*', ' ', 'gi'\) ~ '\\w';/); // any word left counts: no list of dangers
     expect(leave).toMatch(/EXCEPTION WHEN OTHERS THEN .* RETURN true; END;/);
     // For the cancel reason alone, now and before; every other table keeps the shared rule.
     const watch = body("words_say_danger");
-    expect(watch).toContain("AND (TG_TABLE_NAME <> 'jobs' OR public.leave_reason_is_safety(v_new ->> TG_ARGV[i])) THEN");
+    expect(watch).toContain("TG_TABLE_NAME = 'jobs' AND public.leave_reason_is_safety(v_words) IS FALSE);");
     expect([...defs].filter(([name, d]) => name !== "leave_reason_is_safety" && blankSqlComments(d.stmt).includes("leave_reason_is_safety(")).map(([name]) => name).sort()).toEqual(["helper_abort_job", "words_say_danger"]);
   });
 
@@ -82,7 +85,7 @@ describe("the database", () => {
     const send = body("notify_ops_case_safety");
     expect(send).toContain("AND s.last_sent_at > now() - interval '1 hour') >= 3 THEN");
     expect(send).toContain("'safety text not sent: 3 an hour for one person'");
-    expect(send).toContain("CASE WHEN v_capped THEN jsonb_build_object('Text',");
+    expect(send).toContain("WHEN v_capped THEN jsonb_build_object('Text',");
     expect(send.indexOf("'safety text not sent")).toBeLessThan(send.indexOf("net.http_post("));
   });
 
@@ -91,14 +94,17 @@ describe("the database", () => {
     expect(send).toContain("IF p_test IS TRUE OR public.is_test_subject(p_uid) THEN");
     expect(send.match(/\bp_words\b/g), "the argument and the check: nothing sent holds them").toHaveLength(2);
     // The text and the post each have a key, 15 minutes long; 'safety:%' is outside the hourly count.
-    expect([...send.matchAll(/VALUES \('(safety:[a-z:]*)' \|\| p_view \|\| ':' \|\| p_case::text/g)].map((m) => m[1])).toEqual(["safety:", "safety:slack:"]);
+    expect(send).toContain("SELECT 'safety:' || p_view || ':' || p_case::text || ':' || COALESCE(p_uid::text, 'nobody'), now() WHERE p_quiet IS NOT TRUE");
+    // Everyday trouble posts under its own key, so it can't hold back a danger on the same case.
+    expect(send).toContain("VALUES (CASE WHEN p_quiet IS TRUE THEN 'safety:quiet:' ELSE 'safety:slack:' END || p_view || ':' || p_case::text");
+    expect(send).toMatch(/IF p_quiet IS TRUE THEN INSERT INTO public\.error_logs .*?'safety text not sent: reads as everyday trouble'/);
     expect(send.match(/WHERE t\.last_sent_at <= now\(\) - interval '15 minutes'/g)).toHaveLength(2);
     expect(body("owner_alert_text")).toContain("conversation_key NOT LIKE 'safety:%'");
     // At any hour, and every kind it can send has its own link in the text.
     expect(send).toMatch(/PERFORM public\.owner_text_send\('safety_' \|\| p_view, .*?, true\);/);
     const policy = blankComments(readFileSync("supabase/functions/_shared/smsPolicy.ts", "utf8"));
     for (const view of ["jobs", "declutter", "shops"]) expect(policy).toContain(`kind === "safety_${view}" ?`);
-    for (const fn of ["notify_ops_case_safety(text, uuid, uuid, text, boolean, boolean)", "words_say_danger()"]) expect(sql).toContain(`REVOKE ALL ON FUNCTION public.${fn} FROM PUBLIC, anon, authenticated;`);
+    for (const fn of ["notify_ops_case_safety(text, uuid, uuid, text, boolean, boolean, boolean)", "words_say_danger()"]) expect(sql).toContain(`REVOKE ALL ON FUNCTION public.${fn} FROM PUBLIC, anon, authenticated;`);
   });
 });
 

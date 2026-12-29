@@ -14,7 +14,7 @@ const STAMP = "20261229040948";
 const old = process.env.OLD === "1";
 const db = await allMigrationsDb({ before: STAMP });
 let fails = 0, checks = 0;
-const check = (name, ok, got) => { checks++; if (!ok) fails++; console.log(`${ok ? "PASS" : "FAIL"} ${name}${ok ? "" : `: got ${JSON.stringify(got)?.slice(0, 600)}`}`); };
+const check = (name, ok, got) => { checks++; if (!ok) fails++; console.log(`${ok ? "PASS" : "FAIL"} ${name}${ok ? "" : `: got ${JSON.stringify(got)?.slice(0, 3000)}`}`); };
 const rows = async (sql, params) => (await db.query(sql, params)).rows;
 const one = async (sql, params) => Object.values((await rows(sql, params))[0] ?? { x: null })[0];
 const attempt = async (sql, params) => { try { return { rows: await rows(sql, params) }; } catch (e) { return { err: e.message }; } };
@@ -51,7 +51,7 @@ const out = async () => ({
 });
 const insert = (table, row) => [`INSERT INTO public.${table} (${Object.keys(row).join(", ")}) VALUES (${Object.keys(row).map((_, i) => `$${i + 1}`).join(", ")}) RETURNING *`, Object.values(row)];
 const fresh = async (seed = false, job = {}) => {
-  await db.exec(`SET session_replication_role = replica; DELETE FROM public.zz_texts; DELETE FROM public.zz_slack; DELETE FROM private.support_text_throttle; DELETE FROM public.notifications; DELETE FROM public.user_violations;
+  await db.exec(`SET session_replication_role = replica; DELETE FROM public.error_logs; DELETE FROM public.zz_texts; DELETE FROM public.zz_slack; DELETE FROM private.support_text_throttle; DELETE FROM public.notifications; DELETE FROM public.user_violations;
     DELETE FROM public.job_revisions; DELETE FROM public.refund_requests; DELETE FROM public.job_guarantee_claims; DELETE FROM public.declutter_problems; DELETE FROM public.declutter_strikes; DELETE FROM public.shop_handovers;
     DELETE FROM public.declutter_orders; DELETE FROM public.shop_orders; DELETE FROM public.jobs; SET session_replication_role = origin`);
   await quiet(...insert("jobs", { id: JOB, title: "Rake leaves", description: "x", category: "assembly", budget: 100, location: "1 Oak St", customer_id: POSTER, helper_id: HELPR, status: "in_progress", payment_status: "escrow",
@@ -124,13 +124,14 @@ check("an answer changed back and forth: one text and one post for that person",
 // Why somebody cancels or leaves: everyday trouble is not a danger, a danger beside it still is.
 const EVERYDAY = [
   "Family emergency", "medical emergency", "I have a family emergency.", "Sorry, an emergency came up", "Had an emergency at home", "Personal and family emergency, so sorry!",
-  "my son is sick", "My daughter has a fever and I can't make it", "The kids are sick", "my baby is not feeling well", "Our child has a doctor's appointment", "My son's school called, I can't come",
-  "I have to pick up my kids", "Need to watch my kids today", "No one to watch my kids", "picking up my daughter", "Childcare fell through",
-  "Hurt my back", "I hurt my back", "Sorry, I hurt my knee yesterday", "I've hurt my left hand", "My blood pressure is up", "My dad is in the emergency room", "Family emergency, my mom is sick", "Family emergency, my grandmother passed away", "Medical emergency, my husband is in the hospital",
-  "My son is sick and he needs me", "My son is sick, he has a high fever", "Medical emergency, please call me", "Family emergency, let me know if we can move it", "Emergencia familiar, mi mamá está enferma", "Emergencia familiar, mi abuela falleció", "Me surgió una emergencia", "Emergencia médica, me siento mal", "My daughter is in the hospital",
+  "my son is sick", "My daughter has a fever and I can't make it", "The kids are sick", "my baby is not feeling well", "Our child has a doctor's appointment",
+  "I have to pick up my kids", "Need to watch my kids today", "No one to watch my kids", "picking up my daughter",
+  "Hurt my back", "I hurt my back", "Sorry, I hurt my knee yesterday", "I've hurt my left hand",
+  "Me surgió una emergencia", "My daughter is in the hospital",
   "I'm going to pick up my son", "We have to get our kids", "I got to pick up my daughter", "Nobody to watch my kids", "I need to take care of my son today", "Voy a recoger a mi hija",
-  "Emergencia familiar", "Tengo una emergencia médica", "Tuve una emergencia en la casa", "mi hijo está enfermo", "Mi hija tiene fiebre", "Mis hijos están enfermos", "Mi niña tiene cita con el doctor",
-  "Tengo que recoger a mis hijos", "tengo que cuidar a mi hija", "Me lastimé la espalda", "Me golpeé la rodilla", "Se enfermó mi hijo", "Me sacaron una muestra de sangre",
+  "Emergencia familiar", "Tengo una emergencia médica", "Tuve una emergencia en la casa", "mi hijo está enfermo", "Mi hija tiene fiebre", "Mis hijos están enfermos",
+  "Tengo que recoger a mis hijos", "tengo que cuidar a mi hija", "Me lastimé la espalda", "Me golpeé la rodilla", "Se enfermó mi hijo",
+  "So sorry, I have a medical emergency and can't make it today", "Family emergency, I need to cancel. Thank you!", "Lo siento, tengo una emergencia familiar y no puedo ir hoy",
 ];
 const DANGER = [
   "family emergency, and the dog bit me", "my son was hit by the poster", "Medical emergency, the poster shoved me", "My son is sick and he threatened me", "Family emergency. He won't let me leave.",
@@ -155,24 +156,32 @@ const DANGER = [
   "tengo una emergencia medica el senor me jalo del pelo", "me lastime la mano el cliente la piso", "emergencia familiar el no se quiere ir de mi casa", "EMERGENCIA FAMILIAR MI ESPOSO NO SUELTA LAS LLAVES", "mi hija esta enferma su padrastro le dio algo", "emergencia familiar me tiene del brazo",
   // Nobody named at all.
   "Hurt my back, got thrown down the stairs", "Family emergency, being followed", "Medical emergency, got burned on purpose", "I have to get my kids out of that house", "Emergency at home, somone is in my closet", "FAMILY EMERGENCY HUBBY LOCKED DOORS AND TOOK KEYS",
+  "Family emergency, door is locked from the outside", "Family emergency, held here against my will", "Family emergency, hiding in the bathroom please hurry", "Medical emergency, I think my drink was spiked",
+  "medical emergency cant breathe hands around my neck", "Medical emergency, followed home from the job", "Hurt my wrist, was tied up in the basement", "Hurt my arm, was dragged down the driveway",
+  "I have to pick up my kids, not safe at this house", "My son is sick from something in the juice here", "emergency at home, husbend has a gn", "emergencia familiar estoy escondida en el bano",
+  "tengo una emergencia no puedo salir de la casa", "emergencia medica pusieron algo en la bebida", "mi hija esta enferma tocaron sus partes", "Emergencia familiar, mi hija esta con el",
 ];
-// Everyday too, and she is texted all the same: somebody else is named. Known and accepted; one that stops being flagged leaves this list.
-const FLAGGED_ANYWAY = ["Family emergency, please tell the owner sorry", "My son is sick and his school called", "My daughter has a fever and she can't go to school", "Family emergency, my flight got delayed"];
+// Everyday too, and she is texted all the same: any word left that is not harmless filler texts. Known and accepted; one that stops being flagged leaves this list.
+const FLAGGED_ANYWAY = ["Family emergency, please tell the owner sorry", "My son is sick and his school called", "My daughter has a fever and she can't go to school", "Family emergency, my flight got delayed",
+  "My son's school called, I can't come", "Childcare fell through", "My blood pressure is up", "My dad is in the emergency room", "Family emergency, my mom is sick", "Family emergency, my grandmother passed away", "Medical emergency, my husband is in the hospital", "My son is sick and he needs me", "My son is sick, he has a high fever", "Medical emergency, please call me", "Family emergency, let me know if we can move it", "Emergencia familiar, mi mamá está enferma", "Emergencia familiar, mi abuela falleció", "Emergencia médica, me siento mal", "Mi niña tiene cita con el doctor", "Me sacaron una muestra de sangre"];
 const cancel = LINES[1][2], leave = LINES[0][2];
 if (!old) {
   const wrong = [];
   for (const [list, want] of [[EVERYDAY, false], [DANGER, true], [FLAGGED_ANYWAY, true]]) for (const w of list) if ((await one("SELECT public.leave_reason_is_safety($1)", [w])) !== want) wrong.push([want ? "missed" : "false alarm", w]);
-  check(`${EVERYDAY.length} everyday reasons are not a danger, ${DANGER.length} with a danger are, and ${FLAGGED_ANYWAY.length} name somebody and count too`, wrong.length === 0, wrong);
+  check(`${EVERYDAY.length} everyday reasons are not a danger, ${DANGER.length} with a danger are, and ${FLAGGED_ANYWAY.length} say more and count too`, wrong.length === 0, wrong);
   // The control: the shared rule reads most of the everyday ones as a danger, and still does in a report.
   let shared = 0;
   for (const w of EVERYDAY) if (await one("SELECT public.dispute_words_are_safety($1)", [w])) shared++;
   check("the shared rule is as it was: it flags the everyday ones too", shared >= 25, shared);
 }
+const quietLog = () => one("SELECT count(*)::int FROM public.error_logs WHERE message LIKE '%reads as everyday trouble'");
 for (const [how, write] of [["cancelling", cancel], ["leaving", leave]]) {
   for (const w of ["Family emergency", "Mi hijo está enfermo"]) {
     await fresh();
     const r = await write(w);
-    check(`${how}, "${w}": goes through and tells nobody`, !r.err && (await out()).texts.length === 0 && (await out()).slack.length === 0, { r: r.err, o: await out() });
+    const o = await out();
+    check(`${how}, "${w}": goes through, no text, one marked Slack post, one log row`, !r.err && o.texts.length === 0 && o.slack.length === 1 && o.slack[0].fields.Text === "not sent, reads as everyday trouble" && o.slack[0].severity === "warning" && o.slack[0].kind === "custom"
+      && !all(o).includes(w) && (await quietLog()) === 1, { r: r.err, o, log: await quietLog() });
   }
   for (const w of ["family emergency, and the dog bit me", "my son was hit by the poster", "Emergencia familiar, y el perro me mordió"]) {
     await fresh();
@@ -186,7 +195,13 @@ check("only for those reasons: the same words in a report are read as before", (
 await fresh();
 await quiet("UPDATE public.jobs SET cancellation_reason = 'Family emergency' WHERE id = $1", [JOB]);
 const over = await cancel(GUN);
+const send = (words, quietly) => through(POSTER, "SELECT public.notify_ops_case_safety('jobs', $1, $2, $3, false, false, $4)", [JOB, POSTER, words, quietly]);
 check("a danger written over an everyday reason counts", !over.err && (await out()).texts.length === 1, { over, o: await out() });
+await fresh();
+await send("Family emergency", true); await send("Family emergency", true);
+check("everyday trouble twice: one post in 15 minutes, a log row each time", (await out()).texts.length === 0 && (await out()).slack.length === 1 && (await quietLog()) === 2, await out());
+await send(GUN, false);
+check("...and it holds back nothing: a danger by the same person on the same job right after texts and posts", (await out()).texts.length === 1 && (await out()).slack.length === 2 && (await out()).slack[1].severity === "critical", await out());
 
 // Three texts an hour about one person's words, whatever the case; Slack and the record say the rest.
 await fresh();
@@ -236,7 +251,7 @@ const blind = await through(POSTER, ...problem({ note: CALM }));
 check("the word check broken: the report is saved and she is texted", !blind.err && (await out()).texts.length === 1, { blind, o: await out() });
 await db.exec(rule);
 await fresh();
-await db.exec("CREATE OR REPLACE FUNCTION public.notify_ops_case_safety(p_view text, p_case uuid, p_uid uuid, p_words text, p_test boolean DEFAULT false, p_sure boolean DEFAULT false) RETURNS void LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'down'; END $$");
+await db.exec("CREATE OR REPLACE FUNCTION public.notify_ops_case_safety(p_view text, p_case uuid, p_uid uuid, p_words text, p_test boolean DEFAULT false, p_sure boolean DEFAULT false, p_quiet boolean DEFAULT false) RETURNS void LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'down'; END $$");
 const lost = await through(POSTER, ...problem({ note: GUN }));
 check("anything else broken: the member's report still goes through, and the error is on record", !lost.err && (old || (await one("SELECT count(*)::int FROM public.error_logs WHERE tags->>'source' = 'words_say_danger'")) === 1), lost);
 

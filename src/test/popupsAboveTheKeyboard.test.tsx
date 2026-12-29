@@ -86,6 +86,7 @@ describe("every pop-up is the shape the rule reads", () => {
 
   it("the rule lifts it and caps it, over anything a caller set", () => {
     const css = blankCssComments(readFileSync("src/index.css", "utf8"));
+    expect(css.length, "the real stylesheet was read").toBeGreaterThan(50_000);
     const phone = /html\[data-keyboard-up\] \.popup-centred \{([^}]*)\}/.exec(css)?.[1] ?? "";
     expect(phone).toMatch(/bottom: var\(--keyboard-h, 0px\) !important;/);
     expect(phone).toMatch(/max-height: calc\(100dvh - var\(--keyboard-h, 0px\)[^;]*\) !important;/);

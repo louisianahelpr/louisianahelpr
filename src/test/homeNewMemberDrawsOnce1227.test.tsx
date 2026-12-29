@@ -79,6 +79,7 @@ describe("HSU-03: a new member's first visit is drawn once", () => {
 
   it("Home keeps its first outline until then, with the page mounted out of sight so its reads can run", () => {
     const home = blankComments(readFileSync("src/pages/home/HomeDashboard.tsx", "utf8"));
+    expect(home.length, "the real page was read").toBeGreaterThan(5_000);
     expect(home).toContain("useHoldWhileFirstVisitReads(firstVisit && (!topSettled || summary.todosLoading || summary.declutterPending))");
     expect(home).toContain("{(!topSettled || firstHeld || newHeld) && <HomeTopLoading />}");
     expect(home).toMatch(/\{topSettled && !firstHeld && <div data-home-columns className="[^"]+" style=\{newHeld \? \{ display: "none" \} : undefined\}>/);

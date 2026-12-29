@@ -62,6 +62,8 @@ describe("a job counts in the range its pay was sent in", () => {
   it("Lifetime is untouched, and the page prices the range from the range's payouts", () => {
     const jobs = [job("x")], ledger = [sent("x", "2026-12-24T18:00:00Z", 9000)];
     expect(paidWithin(jobs, ledger, null)).toEqual({ jobs, ledger });
-    expect(readFileSync("src/components/profile/EarningsTab.tsx", "utf8")).toContain("earnedDollarsWithLedger(rangeJobs, helperFeeFallbackPct, firstPayoutFee, rangeLedger)");
+    const page = readFileSync("src/components/profile/EarningsTab.tsx", "utf8");
+    expect(page.length, "the real page was read").toBeGreaterThan(5_000);
+    expect(page).toContain("earnedDollarsWithLedger(rangeJobs, helperFeeFallbackPct, firstPayoutFee, rangeLedger)");
   });
 });

@@ -1212,6 +1212,38 @@ export const SNAPSHOT = ({ overlaySel }) => {
   };
 };
 
+/**
+ * A PRESS THAT IS REMEMBERED ON THE DEVICE MUST NOT DECIDE THE NEXT PRESS'S SCREEN (#2353).
+ *
+ * Run 52477147777 (and every whole run since the "Get started" card landed on Home, 2026-11-14) failed 10 controls in
+ * each of two legs on /home (incomplete): "control not found on a freshly loaded page". The card's "Hide" sits in its
+ * header, so it is pressed before the steps under it. Hide is kept on the device (localStorage helpr_get_started_<id>
+ * dismissed), so every later "clean" load drew Home without the card: 8 steps and 2 links gone. The app was right (a
+ * person who hides the card wants it hidden); the check's load was not clean. So each reload first puts this device's
+ * localStorage back to what it held after the row's first load. The Supabase session (sb-*) is left as it is: its
+ * refresh token rotates, and an older one would sign the persona out.
+ *
+ * Both run in the page. Guard: src/test/pressReloadsRestoreTheDevice.test.ts.
+ */
+export function readDeviceState() {
+  const out = {};
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && !k.startsWith("sb-")) out[k] = localStorage.getItem(k);
+    }
+  } catch { return null; /* storage blocked: nothing to put back */ }
+  return out;
+}
+export function restoreDeviceState(saved) {
+  try {
+    const now = [];
+    for (let i = 0; i < localStorage.length; i++) now.push(localStorage.key(i));
+    for (const k of now) if (k && !k.startsWith("sb-") && !(k in saved)) localStorage.removeItem(k);
+    for (const [k, v] of Object.entries(saved)) if (localStorage.getItem(k) !== v) localStorage.setItem(k, v);
+  } catch { /* storage blocked: nothing was kept either */ }
+}
+
 async function main() {
   const BASE = (process.env.BASE ?? "http://127.0.0.1:4173").replace(/\/$/, "");
   const OUT = process.env.OUT ?? resolve(REPO, "test-results/press-every-control");
@@ -1704,7 +1736,10 @@ async function main() {
        * a run that never ends. The verdict is taken from the FIRST load anyway.
        */
       let healExhausted = false;
+      /** This device's localStorage after the row's first load; put back before every later one (restoreDeviceState). */
+      let deviceState = null;
       const load = async () => {
+        if (deviceState && page.url().startsWith(BASE)) await page.evaluate(restoreDeviceState, deviceState).catch(() => {});
         // After the first load the screen is re-entered at the URL it RESTED
         // on: a route that redirects on state (/jobs/:id → the list that owns
         // the job) can land somewhere else on a second visit, and then no DOM
@@ -1718,6 +1753,7 @@ async function main() {
         // screen; `lastHeal` is what the boot verdict is judged against.
         lastHeal = healExhausted ? { healing: false, healed: true, waitedMs: 0 } : await awaitSelfHeal(page, { timeout: SELF_HEAL_MS });
         if (lastHeal.healing && !lastHeal.healed) healExhausted = true;
+        deviceState ??= await page.evaluate(readDeviceState).catch(() => null);
       };
       /** Wait (bounded) until a stepwise redirect has stopped moving; see landingSettled. */
       const awaitLandedUrl = async (maxMs = 12_000) => {

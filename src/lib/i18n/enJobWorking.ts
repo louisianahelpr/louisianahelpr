@@ -635,6 +635,7 @@ export const enJobWorking = {
   "jw.visit.note": "Note (optional)",
   "jw.visit.notePh": "What you'd like to look at",
   "jw.reportJobAria": "Report this job",
+  "jw.page.reportFailed": "We couldn't load the report on this job",
   "jw.page.seeOffer": "See the offer",
   "jw.page.noShowHow": "How no-show strikes work",
   "jw.page.dayNote": "Note with the new day: {note}",

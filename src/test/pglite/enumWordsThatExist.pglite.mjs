@@ -47,10 +47,10 @@ CREATE TYPE public.application_status AS ENUM (${words("application_status")});
 CREATE TYPE public.job_status AS ENUM (${words("job_status")});
 CREATE TABLE public.jobs (id uuid primary key, title text, customer_id uuid, helper_id uuid, recurring_helper_id uuid, budget numeric default 50,
   status public.job_status default 'open', recurrence_days int[], recurrence_weeks int, parent_job_id uuid, date_needed date, series_ended_on date,
-  series_split_ok boolean, is_seed boolean default false, is_auto_created boolean default false, updated_at timestamptz default now());
+  series_split_ok boolean, is_group_job boolean default false, cancellation_reason text, is_seed boolean default false, is_auto_created boolean default false, updated_at timestamptz default now());
 CREATE TABLE public.applications (id uuid primary key default gen_random_uuid(), job_id uuid, helper_id uuid,
   status public.application_status default 'pending', poster_viewed_at timestamptz, created_at timestamptz default now());
-CREATE TABLE public.notifications (id uuid primary key default gen_random_uuid(), user_id uuid, job_id uuid, title text, message text, type text, link text);
+CREATE TABLE public.notifications (id uuid primary key default gen_random_uuid(), user_id uuid, job_id uuid, title text, message text, type text, link text, created_at timestamptz default now());
 CREATE TABLE public.profiles (user_id uuid, full_name text, ban_status text, auto_suspended_until timestamptz);
 CREATE TABLE public.series_visit_holds (parent_job_id uuid, visit_date date);
 CREATE TABLE public.recurring_visit_releases (parent_job_id uuid, visit_date date);
@@ -93,6 +93,12 @@ r = await as(P, `SELECT * FROM series_offer_candidates('${S}')`);
 check("the people to offer dates to load: the turned-down applicant", r.rows.length === 1 && Object.values(r.rows[0])[0] === X, r.err ?? r.rows);
 r = await as(P, `SELECT offer_series_dates('${S}', '${X}') v`);
 check("the dates can be offered to them", r.rows[0]?.v.open_dates === 3, r.err ?? r.rows);
+await as(P, `SELECT offer_series_dates('${S}', '${X}') v`);
+const rings = async () => (await db.query("SELECT count(*)::int n FROM notifications WHERE title = 'Visit dates offered to you'")).rows[0].n;
+check("a second tap the same day rings them once", (await rings()) === 1, await rings());
+await db.exec("UPDATE notifications SET created_at = now() - interval '2 days'");
+await as(P, `SELECT offer_series_dates('${S}', '${X}') v`);
+check("another day rings again", (await rings()) === 2, await rings());
 r = await as(P, `SELECT offer_series_dates('${S}', '${Z}') v`);
 check("not to someone with no application (never applied, or withdrew)", /not_an_applicant/.test(r.err ?? ""), r);
 r = await as(X, `SELECT offer_series_dates('${S}', '${X}') v`);
@@ -100,7 +106,9 @@ check("not by anyone but the poster", /not_authorized/.test(r.err ?? ""), r);
 
 await db.exec(`DELETE FROM bell; UPDATE jobs SET status = 'accepted', helper_id = '${H}' WHERE id = '${J}'; UPDATE jobs SET status = 'completed' WHERE id = '${J}'; UPDATE jobs SET status = 'cancelled' WHERE id = '${S}';`);
 const bell = (await db.query("SELECT kind FROM bell")).rows.map((x) => x.kind).join();
-check("the admin bell rings for a hire, a finish and a cancel", bell === "job_hired,job_done,job_cancelled", bell);
+check("the admin bell rings for an offer, a finish and a cancel", bell === "job_offer,job_done,job_cancelled", bell);
+await db.exec(`DELETE FROM bell; INSERT INTO jobs (id, title, customer_id) VALUES ('aaaaaaaa-0000-0000-0000-000000000003', 'Old', '${P}'); DELETE FROM bell; UPDATE jobs SET status = 'cancelled', cancellation_reason = 'Job listing expired: no Helpr hired' WHERE title = 'Old';`);
+check("not for a listing that expired on its own", (await db.query("SELECT 1 FROM bell")).rows.length === 0);
 const acl = (await db.query(`SELECT proname, has_function_privilege('anon', oid, 'EXECUTE') a, has_function_privilege('authenticated', oid, 'EXECUTE') u FROM pg_proc WHERE proname IN ('mark_applications_viewed','offer_series_dates','series_offer_candidates','admin_activity_on_job') ORDER BY 1`)).rows;
 check("signed-out callers run none; members run the three they need", acl.every((x) => !x.a && x.u === (x.proname !== "admin_activity_on_job")), acl);
 console.log(fails ? `\n${fails} FAILED` : "\nall passed");

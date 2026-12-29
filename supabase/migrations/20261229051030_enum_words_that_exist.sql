@@ -6,7 +6,8 @@
 --   admin_activity_on_job      jobs.status IN (..., 'pending', 'pending_payment'): its own EXCEPTION swallowed the error,
 --                              so the admin bell never rang for a hire, a finished job or a cancelled one
 -- applications.status is pending / accepted / rejected; a withdrawn application is a deleted row. Bodies are the live
--- ones with only that comparison changed. CREATE OR REPLACE: safe to run again.
+-- ones with that comparison changed, and, now that they run: the bell says an offer (not a hire) and skips listings that
+-- expired on their own, and offering the same Helpr the same series again rings them once a day. CREATE OR REPLACE: safe to run again.
 -- Guard: src/test/enumComparedWithUnknownText.test.ts.
 
 -- 1. The poster opening the list marks the waiting applications seen.
@@ -131,12 +132,18 @@ BEGIN
    WHERE pr.user_id = v_job.customer_id;
 
   -- FTU-0341: name the poster, and point at the tab that exists (Working), not "My Jobs".
+  -- One a day for this Helpr and series: a second tap refreshes the offer above, not their bell. The series row is
+  -- locked (FOR UPDATE above), so two taps at once cannot both find none.
+  IF NOT EXISTS (SELECT 1 FROM public.notifications n
+                  WHERE n.user_id = p_helper_id AND n.job_id = v_job.id AND n.title = 'Visit dates offered to you'
+                    AND (n.created_at AT TIME ZONE 'America/Chicago')::date = v_today) THEN
   INSERT INTO public.notifications (user_id, job_id, title, message, type, link)
   VALUES (p_helper_id, v_job.id, 'Visit dates offered to you',
           format('%s offered you %s open visit date%s on "%s". Next: pick the ones you want on the job''s card in Working.',
                  COALESCE(v_poster_first, 'The person who posted it'), v_open, CASE WHEN v_open = 1 THEN '' ELSE 's' END,
                  COALESCE(v_job.title, 'a recurring job')),
           'job_updates', '/jobs?job=' || v_job.id::text);
+  END IF;
 
   RETURN jsonb_build_object('offered_to', p_helper_id, 'open_dates', v_open);
 END;
@@ -216,14 +223,18 @@ BEGIN
         || coalesce(' · ' || public.admin_activity_money((NEW.budget * 100)::integer), ''),
       v_link, 'posted %s jobs');
   ELSIF NEW.status = 'accepted' AND OLD.status IS DISTINCT FROM 'accepted' AND OLD.status = 'open' THEN
-    PERFORM public.admin_activity_notice(NEW.customer_id, NEW.helper_id, 'job_hired', 'Helpr hired',
-      public.admin_activity_name(NEW.customer_id) || ' hired ' || public.admin_activity_name(NEW.helper_id) || ' for ' || v_title,
-      v_link, 'hired for %s jobs');
+    -- The status moves when the poster picks someone; the Helpr has not said yes. A crew moves once its last spot is offered.
+    PERFORM public.admin_activity_notice(NEW.customer_id, NEW.helper_id, 'job_offer', 'Job offer sent',
+      public.admin_activity_name(NEW.customer_id) || CASE WHEN NEW.is_group_job IS TRUE THEN ' offered every spot on ' || v_title
+        ELSE ' offered ' || v_title || ' to ' || public.admin_activity_name(NEW.helper_id) END,
+      v_link, 'sent %s job offers');
   ELSIF NEW.status = 'completed' AND OLD.status IS DISTINCT FROM 'completed' THEN
     PERFORM public.admin_activity_notice(NEW.customer_id, NEW.helper_id, 'job_done', 'Job done',
       v_title || ' is done (' || public.admin_activity_name(NEW.helper_id) || ' for ' || public.admin_activity_name(NEW.customer_id) || ')',
       v_link, 'had %s jobs done');
-  ELSIF NEW.status = 'cancelled' AND OLD.status IS DISTINCT FROM 'cancelled' THEN
+  -- A listing that ran out on its own (auto-expire-jobs' reason) is not a member cancelling.
+  ELSIF NEW.status = 'cancelled' AND OLD.status IS DISTINCT FROM 'cancelled'
+        AND coalesce(NEW.cancellation_reason, '') NOT LIKE 'Job listing expired%' THEN
     PERFORM public.admin_activity_notice(NEW.customer_id, NEW.helper_id, 'job_cancelled', 'Job cancelled',
       v_title || ' (' || public.admin_activity_name(NEW.customer_id) || ') was cancelled',
       v_link, 'had %s jobs cancelled');

@@ -572,7 +572,9 @@ export function appliedActivityBucket(card: AppliedApp): ActivityBucket {
   if (jobStatus === "revision_requested") return workIsBackWithHelper(app.job) ? "needs_you" : "waiting";
   // An open dispute carries a required action for the helper (Respond to
   // Dispute) — their move, not a quiet scheduled state.
-  if (jobStatus === "disputed") return "needs_you";
+  // On a crew only the member the report is about has something to answer; for the rest it waits (crew_report_about_me,
+  // useActivityData; unknown = as before).
+  if (jobStatus === "disputed") return (app.job as { crew_report_about_me?: boolean }).crew_report_about_me === false ? "waiting" : "needs_you";
   if (jobStatus === "in_progress") {
     // Work submitted, sitting on the poster's approval — waiting on the
     // other party by definition, not "scheduled". Stays WAITING even when the

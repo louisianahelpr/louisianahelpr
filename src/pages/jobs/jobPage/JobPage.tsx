@@ -115,7 +115,8 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   // A3-33 (audit 11-01): a crew member's own roster row (the Working card's read, shared by its query key).
   const crewSlot = useCrewSlot(id, userId, !isPoster && onCrew);
   // W-CREWDISP: an open report on a crew job: is it about this member, and have they answered? (their own row, RLS)
-  const crewReport = useCrewSides(id, !isPoster && onCrew && q.data?.job.status === "disputed").data?.[0] ?? null;
+  const crewReports = useCrewSides(id, !isPoster && onCrew && q.data?.job.status === "disputed");
+  const crewReport = crewReports.data?.[0] ?? null;
   const reportAboutMe = !!crewReport?.report_words && !crewReport.answer;
   const cardReconfirm = useCardReconfirm(q.data?.job, isPoster); // JOB-110: a hold only the poster can place again
   // CMP-4: the booked Helpr's instant booking (Confirm / Decline, the 2-hour countdown), the Working offer card's own.
@@ -301,9 +302,10 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
       : { key: "step", label: hiredFace.label, go: hiredFace.onClick, disabled: !!hiredFace.disabled };
     // No Open in Jobs on a cancelled job (L27 JA-F2), a paid one (F287) or one awaiting approval (polish 11-27 #112);
     // FTU-1737: nor beside a live tracker step (face.step), which opens the Working card itself (JA-18).
+    const disputed = job.status === "disputed" || !!job.has_active_dispute;
     // W-CREWOFFERPAGE: an offered crew spot is a yes or a no, side by side, as a one-Helpr offer is.
     const crewOffer = helprExits.actions.some((a) => a.key === "crew-decline");
-    const waitingApproval = !!job.helper_completed_at && !job.poster_completed_at;
+    const waitingApproval = !!job.helper_completed_at && !job.poster_completed_at && !disputed; // disputed: taking a report back is on that card
     const extras = [faceIs === "step" ? seeCase : null, msg, (faceIs === "step" && !!hiredFace.step && !hiredFace.disabled) || job.status === "cancelled" || job.payment_status === "released" || waitingApproval || crewOffer ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action].filter((a): a is RowAction => !!a && a.key !== lead.key);
     // Continue another day: a set day the Helpr has not confirmed leads; "Not finished? Set a day" sits with the others.
     // A3-44: "Leave series" joins More options only when that makes 2+ items (owner 5:42 PM); else it stays a link.
@@ -461,6 +463,11 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
         </section>
         )}
         {dateChange.open && <PageScheduleChange job={job} userId={userId} side={isPoster ? "poster" : "helper"} otherFirst={isPoster ? helperFirst : posterFirst} />}
+        {crewReports.isError && (
+          <div data-crew-report-error="" className="lg:col-start-1">
+            <ErrorState variant="inline" title={wordInLang("jw.page.reportFailed", "We couldn't load the report on this job")} body={t("jobPage.checkConnection")} onRetry={() => void crewReports.refetch()} />
+          </div>
+        )}
         {cardReconfirm.note}
         {noApplicantsCard && <NoApplicantsYet job={job} onBoost={posterFlows.canBoost && !jobIsUnfundedDraft(job) ? posterFlows.boost : null} />}
 

@@ -1,7 +1,7 @@
 {
-  "generated": "2026-12-29T09:46:46.950Z",
-  "guards": 6017,
-  "registered": 6017,
+  "generated": "2026-12-29T16:34:45.400Z",
+  "guards": 6022,
+  "registered": 6022,
   "unregistered": [],
   "classA_noInventoryFloor": [
     "e2e/happy-path/state-matrix/state-sweep.spec.ts",

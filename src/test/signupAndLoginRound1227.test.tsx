@@ -139,6 +139,7 @@ describe("HSU-16: a lost phone has a way on from the code screen", () => {
     expect(screen.getByRole("link", { name: "Contact support" }).getAttribute("href")).toBe("/support?topic=login");
     expect(document.querySelector("[data-login-lost-phone]")?.textContent).toContain("Lost your phone?");
     const login = blankComments(readFileSync("src/pages/auth/Login.tsx", "utf8"));
+    expect(login.length, "the real page was read").toBeGreaterThan(5_000);
     const step = login.slice(login.indexOf("{mfaChallenge ? ("), login.indexOf("<form onSubmit={handleLogin}"));
     expect(step).toContain("<LoginLostPhone />");
   });

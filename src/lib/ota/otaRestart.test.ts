@@ -108,7 +108,9 @@ describe("a real restart", () => {
     });
 
     it("main.tsx draws through it, and it reads the updater's own key", () => {
-      expect(blankComments(readFileSync("src/main.tsx", "utf8"))).toMatch(/\} else \{\s*drawAfterWaitingUpdate\(draw\);\s*\}/);
+      const main = blankComments(readFileSync("src/main.tsx", "utf8"));
+      expect(main.length, "the real entry file was read").toBeGreaterThan(1_000);
+      expect(main).toMatch(/\} else \{\s*drawAfterWaitingUpdate\(draw\);\s*\}/);
       expect(blankComments(readFileSync("src/lib/drawAfterWaitingUpdate.ts", "utf8"))).toContain(`localStorage.getItem("${OTA_WAITING_KEY}")`);
     });
   });

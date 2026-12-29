@@ -49,7 +49,7 @@ A file is grouped under the route(s) whose page component reaches it in the fewe
 | `src/components/admin/adminDisputes/QuickSettleDialog.tsx` | input×1 | text |  | quick-settle-why · Photos show the yard was finished |
 | `src/components/admin/AdminExceptionQueue.tsx` | input×1, textarea×2 | checkbox |  | Resolution note |
 | `src/components/admin/AdminFraudDashboard.tsx` | select×1 |  |  | Flag type |
-| `src/components/admin/AdminGrowthLinks.tsx` | input×4, textarea×1, select×1 | text | 80, 500, 60, 5, 4 | mm-category · Category · Pick a category · mm-title · e.g. Fix a leaking faucet · mm-desc · What needs doing, in a sentence or two. · mm-town |
+| `src/components/admin/AdminGrowthLinks.tsx` | input×4, textarea×1, select×1 | text | 80, 500, 60, 5 | mm-category · Category · Pick a category · mm-title · e.g. Fix a leaking faucet · mm-desc · What needs doing, in a sentence or two. · mm-town |
 | `src/components/admin/AdminIDVReview.tsx` | input×1, textarea×1 | checkbox |  | Note or reason |
 | `src/components/admin/adminJobs/AdminJobsSearch.tsx` | input×1 | search |  | Search jobs by title or id |
 | `src/components/admin/adminJobs/EndSeriesSection.tsx` | textarea×1 |  | 500 | e.g. the poster asked support to stop it |

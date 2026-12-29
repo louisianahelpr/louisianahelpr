@@ -16,6 +16,8 @@ vi.mock("@/hooks/useJobAccessNote", () => ({ useJobAccessNote: () => null, fetch
 
 // Nor the job's past refunds (ADM-02, covered in AdminJobs.test.tsx).
 vi.mock("./JobRefunds", () => ({ JobRefunds: () => null }));
+// Nor what was written about it (Q2919, src/test/dangerWordsOutsideADispute.test.tsx).
+vi.mock("./JobSaidWords", () => ({ JobSaidWords: () => null }));
 
 const job = (over: Partial<Job> = {}) =>
   ({

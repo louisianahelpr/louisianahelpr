@@ -147,6 +147,8 @@ const toastSuccess = vi.fn();
 const toastMessage = vi.fn();
 // The access-notes read (Q1461) is not under test here.
 vi.mock("@/hooks/useJobAccessNote", () => ({ useJobAccessNote: () => null, fetchJobAccessNote: async () => null }));
+// What was written about the job is not under test here (Q2919, src/test/dangerWordsOutsideADispute.test.tsx).
+vi.mock("./JobSaidWords", () => ({ JobSaidWords: () => null }));
 vi.mock("sonner", () => ({
   toast: Object.assign(vi.fn(), {
     error: (...a: unknown[]) => toastError(...a),

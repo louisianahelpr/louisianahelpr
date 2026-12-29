@@ -19,6 +19,7 @@ import {
 import { filteredOut, rotationFor, scenarioTitle } from "./scenarios";
 import { PROFILE_NAME_HEADING_LEVEL, PROFILE_PAGE_TITLE } from "../../src/components/profile/profileLanding/headingContract";
 import { journeyMarker, withoutJourneyMarkers } from "./journeyMarkers";
+import { unstubStorageImages } from "../storageImageStub";
 
 /**
  * Journeys 7 and 8 — the account itself.
@@ -194,6 +195,9 @@ test(j7, async ({ browser, request, journey }) => {
   });
 
   await test.step("change the photo through the crop dialog", async () => {
+    // This step judges the photo itself, so its page loads real ones: the suite's stand-in is a see-through 1x1 image,
+    // which the app rightly calls blank (e2e-journeys 52498542610; the saved file measured fine).
+    await unstubStorageImages(hp.context());
     const dir = mkdtempSync(join(tmpdir(), "lh-avatar-"));
     const file = join(dir, "avatar.png");
     // A real-looking picture, not a flat fill: the editor rejects a single-colour

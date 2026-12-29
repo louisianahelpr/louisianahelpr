@@ -500,11 +500,11 @@ test.describe.serial("marketplace chain", () => {
       await expect(card.getByText(/\d+\s+applied\b/i), "a 'N applied' caption came back on the card").toHaveCount(0);
       await expect(pp.locator("[data-status-stripe]"), "the per-card status stripe came back").toHaveCount(0);
       await pp.getByText(TITLE).first().click();
-      // The title opens the job page (the face links to /jobs/:id, owner 2026-10-31). Its one primary, like the
-      // Posted face's (posterFaceAction "applicants"), is named "Review 1 applicant" (posterPageActions: it opens
-      // /posts?highlight=<id>&applicants=1, the Applicants panel). The card's old "Applicants (1)" button is gone:
-      // e2e-journeys 41585440777's snapshot shows button "Review 1 applicant" and no "Applicants (1)".
-      await pp.getByRole("button", { name: "Review 1 applicant", exact: true }).first().click();
+      // The title opens the job page (the face links to /jobs/:id, owner 2026-10-31), whose lead is "See applicants (1)"
+      // since 2026-11-18. Wait for that page: "Review 1 applicant" is the LIST's button, and pressing it while the page
+      // was leaving worked only when the press won the race (e2e-journeys 52498542610 lost it).
+      await expect(pp, "the title did not open the job page").toHaveURL(/\/jobs\/[0-9a-f-]{36}/, { timeout: 30_000 });
+      await pp.getByRole("button", { name: /^See applicants \(1\)$/ }).first().click();
       const panel = pp.getByRole("region", { name: new RegExp(`Applicants for`) }).or(pp.getByRole("dialog")).first();
       // The applicant card's Hire is spoken "Hire <name>" since JOBS3-51 (4ef54651f8); the old "Select <name>" is gone:
       // e2e-journeys 41599679895's snapshot shows button "Hire Hallie H." in region "Applicants for ...".

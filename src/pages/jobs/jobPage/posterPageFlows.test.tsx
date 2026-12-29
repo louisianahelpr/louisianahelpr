@@ -15,7 +15,9 @@
  * @mutate src/pages/jobs/jobPage/usePosterPageFlows.tsx | .eq("id", jobId).eq("customer_id", userId).limit(1)); | .eq("id", jobId).limit(1));
  * @mutate src/pages/jobs/jobPage/usePosterPageFlows.tsx |     <div data-poster-more="" hidden> |     <div data-poster-more="">
  * @mutate src/components/job-card/JobStepCard.tsx | menu?.secondHost && menuCount === 1 && !loneSos ? | menu?.secondHost && menuCount === 2 && !loneSos ?
- * @mutate src/components/job-card/JobStepCard.tsx | const menuPrimaries = menu && primaryChipKey !== "message" ? primaryButtons(ownPrimary) : []; | const menuPrimaries = menu ? primaryButtons(ownPrimary) : [];
+ * @mutate src/components/job-card/JobStepCard.tsx | const menuOffers = menu && primaryChipKey !== "message" ? primaryButtons(ownPrimary) : []; | const menuOffers = menu ? primaryButtons(ownPrimary) : [];
+ * @mutate src/components/job-card/JobStepCard.tsx | ? [...(primaryInMenu ? menuOffers : []), ...(menu.leadHost | ? [...(menu.leadHost
+ * @mutate src/pages/posts/postedJobCard/steps/DisputedStep.tsx |       primaryInMenu\n |       primaryInMenu={false}\n
  * @mutate src/pages/jobs/jobPage/usePosterPageFlows.tsx |     crewRoster: job.is_group_job && detail ? detail.groupHelpersByJob?.[job.id] ?? [] : undefined, |     crewRoster: undefined,
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
@@ -23,7 +25,7 @@ import { render, screen, cleanup, fireEvent, waitFor } from "@testing-library/re
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
-const calls = vi.hoisted(() => ({ from: [] as Array<{ table: string; select?: string; eq: Array<[string, unknown]> }>, invoke: [] as unknown[][] }));
+const calls = vi.hoisted(() => ({ from: [] as Array<{ table: string; select?: string; eq: Array<[string, unknown]> }>, invoke: [] as unknown[][], rpc: [] as unknown[][] }));
 const JOB = vi.hoisted(() => ({
   id: "job-1", title: "Fence", budget: 100, status: "in_progress", payment_status: "escrow",
   customer_id: "poster-1", helper_id: "helper-1", is_group_job: false, date_needed: "2033-01-10", start_time: "09:00",
@@ -47,7 +49,7 @@ vi.mock("@/integrations/supabase/client", () => {
     supabase: {
       from: (t: string) => build(t),
       auth: { getUser: async () => ({ data: { user: { id: "poster-1" } } }) },
-      rpc: async (name: string) => ({ data: name === "get_safe_profiles" ? [{ user_id: "helper-1", full_name: "Hallie Hebert", avatar_url: null }] : null, error: null }),
+      rpc: async (name: string, args?: unknown) => { calls.rpc.push([name, args]); return ({ data: name === "get_safe_profiles" ? [{ user_id: "helper-1", full_name: "Hallie Hebert", avatar_url: null }] : null, error: null }); },
       functions: { invoke: async (...a: unknown[]) => { calls.invoke.push(a); return { data: { bothDone: false }, error: null }; } },
       channel: () => ({ on() { return this; }, subscribe() { return this; } }),
       removeChannel: () => {},
@@ -222,5 +224,48 @@ describe("the job page runs the Posted card's own flows (usePosterPageFlows)", (
       Object.assign(JOB, saved);
       delete (JOB as { helper_on_the_way_at?: string }).helper_on_the_way_at;
     }
+  });
+
+  // W-NOWITHDRAW (walk 12-29): the poster who opened a dispute had no way to take it back. The button is the step's
+  // primary, and the page leads with "See the dispute" there, so it mounts no lead slot and the button was drawn nowhere.
+  describe("an open dispute can be taken back by the person who opened it, from the page's options", () => {
+    const cases = [
+      { name: "one Helpr, still at work", over: { is_group_job: false, helper_completed_at: null }, button: "Take it back", confirm: "Take it back" },
+      { name: "one Helpr, marked done", over: { is_group_job: false }, button: "Close and release", confirm: "Release payment" },
+      { name: "a crew still at work", over: { is_group_job: true, helper_id: null, helper_completed_at: null, helpers_needed: 2 }, button: "Take it back", confirm: "Take it back" },
+    ];
+    const withJob = async (over: object, run: () => Promise<void>) => {
+      const saved = { ...JOB };
+      Object.assign(JOB, { status: "disputed", dispute_status: "open", disputed_by: "poster-1", dispute_reason: "x", dispute_deadline: "2033-01-13T00:00:00Z" }, over);
+      listOpen.value = true;
+      calls.rpc.length = 0;
+      try { await run(); } finally {
+        for (const k of Object.keys(JOB)) if (!(k in saved)) delete (JOB as Record<string, unknown>)[k];
+        Object.assign(JOB, saved);
+      }
+    };
+    for (const c of cases) {
+      it(`${c.name}: "${c.button}" is in the list, never the page's lead, and asks first`, () => withJob(c.over, async () => {
+        mount();
+        const list = await screen.findByTestId("list");
+        await waitFor(() => expect(list.querySelector(`[data-menu-action="${c.button}"]`)).toBeTruthy());
+        expect(screen.getByTestId("leads").textContent).toBe("0");
+        fireEvent.click(list.querySelector(`[data-menu-action="${c.button}"]`)!);
+        const dialog = await screen.findByRole("dialog");
+        expect(calls.invoke).toEqual([]);
+        expect(calls.rpc.some(([n]) => n === "rpc_withdraw_dispute")).toBe(false);
+        const confirm = [...dialog.querySelectorAll("button")].find((b) => b.textContent === c.confirm)!;
+        fireEvent.click(confirm);
+        if (c.button === "Take it back") await waitFor(() => expect(calls.rpc).toContainEqual(["rpc_withdraw_dispute", { _job_id: "job-1" }]));
+        else await waitFor(() => expect(calls.invoke).toEqual([["create-payment", { body: { action: "resolve_dispute_release", jobId: "job-1" } }]]));
+      }));
+    }
+
+    it("a dispute the Helpr opened offers the poster no such button (only the opener may, by the server's rule)", () => withJob({ disputed_by: "helper-1" }, async () => {
+      mount();
+      const list = await screen.findByTestId("list");
+      await waitFor(() => expect(list.querySelector('[data-menu-action="Ask support to decide"]')).toBeTruthy());
+      expect(list.textContent).not.toMatch(/Take it back|Close and release/);
+    }));
   });
 });

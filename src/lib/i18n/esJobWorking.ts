@@ -545,6 +545,8 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.crewSidesFailed": "No pudimos cargar lo que se dijo. Actualice la página.",
   "jw.crewTakeBack": "Retirar el reporte",
   "jw.crewTakeBackAria": "Retirar este reporte. Su equipo sigue trabajando",
+  "jw.takeBackAria": "Retirar este reporte. El trabajo sigue",
+  "jw.takeBackBody": "El trabajo sigue como si usted nunca lo hubiera reportado. Su pago queda retenido hasta que su Helpr lo marque como terminado y usted apruebe.",
   "jw.crewTakeBackTitle": "¿Retirar este reporte?",
   "jw.crewTakeBackBody": "Su equipo sigue como si usted nunca lo hubiera reportado. Cada parte terminada se aprueba y se paga en su propio día, igual que antes.",
   "jw.crewKeepReport": "Dejarlo abierto",

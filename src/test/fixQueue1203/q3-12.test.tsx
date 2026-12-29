@@ -161,7 +161,7 @@ describe("Q3-12", () => {
   });
 
   it("FTU-0392: the dispute card says Close and release, and its lines name the buttons that are on screen", () => {
-    const filer = posterDisputeControls({ disputed_by: "me", dispute_status: "open", dispute_deadline: "2026-12-10T00:00:00Z" }, "me");
+    const filer = posterDisputeControls({ disputed_by: "me", dispute_status: "open", dispute_deadline: "2026-12-10T00:00:00Z", helper_completed_at: "2026-12-08T00:00:00Z" }, "me");
     expect(filer.canResolve && filer.canEscalate).toBe(true);
     expect(filer.consequenceText).toMatch(/^Tap Close and release if it's settled, or Ask support to decide\./);
     expect(filer.policyText).toBe("Tap Close and release if it's settled, or Ask support to decide.");
@@ -179,6 +179,8 @@ describe("Q3-12", () => {
     expect(step).toContain('label={takesBack ? wordInLang("jw.crewTakeBack", "Take it back") : "Close and release"}');
     const crew = posterDisputeControls({ disputed_by: "me", dispute_status: "open", is_group_job: true, helper_completed_at: null }, "me");
     expect(crew.policyText).toBe("Tap Take it back if it's settled, or Ask support to decide.");
+    // W-NOWITHDRAW: a one-Helpr job not marked done has nothing to release either.
+    expect(posterDisputeControls({ disputed_by: "me", dispute_status: "open", helper_completed_at: null }, "me").policyText).toBe("Tap Take it back if it's settled, or Ask support to decide.");
     // WCAG 2.5.3: the accessible name starts with the visible label.
     expect(step).toContain(': "Close and release: close this dispute and release the payment to your Helpr"}');
     expect(step).toContain('primaryLabel="Release payment"');

@@ -738,7 +738,7 @@ const CASES: Array<{
     render: () =>
       wrap(
         <DisputedStep
-          {...posterCtx(makeJob({ status: "disputed", dispute_status: "open", disputed_by: POSTER, dispute_reason: "x", dispute_deadline: ahead(48) }))}
+          {...posterCtx(makeJob({ status: "disputed", dispute_status: "open", disputed_by: POSTER, dispute_reason: "x", dispute_deadline: ahead(48), helper_completed_at: ahead(-2) }))}
         />,
       ),
     minControls: 5,

@@ -57,6 +57,8 @@ vi.mock("@/lib/declutter/sellerAttested", () => ({ sellerAttestedKey: (u?: strin
 vi.mock("@/components/sections/sectionNewcomerLazy", () => ({ SectionNewcomerSubtitle: () => null }));
 // Flow audit 11-23: the sell flow now sends declutter_post_* analytics events; keep them off the network.
 // DEC-289 (fix queue 12-03): the seller's open fee debts and manager shares are read for "You get"; none here.
+// W-MONEY3: the prompt shows no figure until it knows which orders a problem holds; none here (moneyToComeIsOneFigure.test.ts has them).
+vi.mock("@/lib/declutter/openProblemOrders", () => ({ fetchOpenProblemOrders: async () => [], openProblemOrdersKey: ["declutter", "problems", "open-orders"] }));
 vi.mock("@/components/money/payoutProblems", async (orig) => ({ ...(await orig<object>()), useFeesOwed: () => ({ data: [] }) }));
 vi.mock("@/lib/analytics", async (orig) => ({ ...(await orig<typeof import("@/lib/analytics")>()), track: () => {} }));
 vi.mock("@/components/profile/YourPageLink", () => ({ YourPageLink: () => null }));

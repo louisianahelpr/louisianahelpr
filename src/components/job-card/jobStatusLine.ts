@@ -12,6 +12,7 @@ import {
   workIsBackWithHelper,
   type ActivityBucket,
 } from "@/components/job-card/activityFilters";
+import { asCrewMember } from "@/lib/crewProgress";
 import { assertNever } from "@/lib/assertNever";
 import { isExpiredListing } from "@/lib/expiredListing";
 import { refundedWords, type JobRefund } from "@/lib/refundWords";
@@ -377,11 +378,7 @@ export const POSTER_WAIT: Record<PosterWait, WaitCopy> = {
   /* FINDING #2 again, same rule, later step. */
   working: { detail: "Your Helpr is working", eyebrow: BUCKET_LABEL.waiting, tone: "them" },
   approve: { detail: "Approve & release pay" },
-  /* FINDING #3: `postedActivityBucket` returns Needs You for EVERY
-     `revision_requested` job, including the half of it where the poster has
-     already asked and the fix is out with the Helpr — which `workIsBackWithHelper`
-     (the bucket's own predicate, two functions away) answers correctly and the
-     bucket never consults. */
+  /* The fix is out with the Helpr: the bucket says Waiting too (W-FIXNEEDS, workIsBackWithHelper). */
   revision_out: { detail: "They're making the fix", eyebrow: BUCKET_LABEL.waiting, tone: "them" },
   revision_fixed: { detail: "Check their fix" },
   /* Owner, 2026-10-01: say WHO is being waited on. "Waiting on your Helpr to
@@ -987,9 +984,7 @@ export const HELPER_WAIT: Record<HelperWait, WaitCopy> = {
   submitted: { detail: "With them for approval" },
   /* The poster's note, when there is one, follows as the line's `suffix`. */
   revision: { detail: "Revision requested" },
-  /* FINDING #4, the helper's half of finding #3: `appliedActivityBucket`
-     returns Needs You for `revision_requested` unconditionally, so a Helpr who
-     has already resubmitted is told they still owe something. */
+  /* The fix is with the poster: the bucket says Waiting too (W-FIXNEEDS). */
   revision_sent: { detail: "Your fix is with them", eyebrow: BUCKET_LABEL.waiting, tone: "them" },
   /* PAST THE DAY, NAMED BY THE NEXT TRACKER STEP (owner, 2026-10-01). "Mark
      it done or cancel" offered a "mark it done" the Helpr's tracker does not
@@ -1073,7 +1068,8 @@ function arrivedWait(job: Job, progress: HelperCardProgress | undefined): Arrive
  * Same precedence as `appliedActivityBucket`, including its first rule: NO JOB
  * ROW MEANS THE JOB IS GONE, not "still waiting on a decision".
  */
-export function deriveHelperWait(app: AppliedApp, progress?: HelperCardProgress): HelperWait {
+export function deriveHelperWait(card: AppliedApp, progress?: HelperCardProgress): HelperWait {
+  const app = asCrewMember(card);
   const job = app.job;
   if (!job) return "job_gone";
   // Q1207: the hourly sweep (expire_unanswered_offers) closes a lapsed offer
@@ -1193,12 +1189,13 @@ function helperOverdue(job: Job, progress?: HelperCardProgress): HelperWait {
 }
 
 export function helperStatusLine(
-  app: AppliedApp,
+  card: AppliedApp,
   /** The poster's instant-release setting; see `posterStatusLine`. */
   posterInstantRelease = false,
   /** The card's tracking progress (helperProgress); absent on a reader without one. */
   progress?: HelperCardProgress,
 ): JobStatusLine {
+  const app = asCrewMember(card);
   const id = deriveHelperWait(app, progress);
   const copy = HELPER_WAIT[id];
   const bucket = appliedActivityBucket(app);

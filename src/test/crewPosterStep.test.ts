@@ -14,10 +14,12 @@
  * @mutate src/pages/jobs/jobPage/JobPageParts.tsx | approveLeft, crew: job.is_group_job === true }); | approveLeft });
  * @mutate src/pages/jobs/jobPage/usePosterPageFlows.tsx |     crewNames: job.is_group_job ? helperNames : undefined, |     crewNames: undefined,
  */
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, onTestFinished, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { crewPosterStep, type CrewRosterRow } from "@/components/tracker/crewPosterStep";
+import { jobProgress } from "@/components/tracker/jobProgressState";
+import { withCrewProgress } from "@/lib/crewProgress";
 import { jobNextStep } from "@/components/tracker/jobNextStep";
 import type { JobProgressState } from "@/components/tracker/jobProgressState";
 
@@ -61,6 +63,23 @@ describe("A3-32: the crew's next step, from the roster", () => {
     expect(crewPosterStep(done, names, { ...job, status: "in_progress" }, AFTER)?.text).toBe("Confirm Yusef's work");
     expect(crewPosterStep(done, names, { ...job, status: "disputed" }, AFTER)).toBeNull();
     expect(crewPosterStep(done, names, { ...job, status: "in_progress", has_active_dispute: true }, AFTER)).toBeNull();
+  });
+
+  // @mutate src/components/tracker/jobStepFromWait.ts |   crew_overdue: CREW_OVERDUE, |   crew_overdue: OVERDUE_AT(6),
+  it("W-CREWTICK: past the day the bar stops where the roster stopped, never ticking a step nobody took", () => {
+    const now = AFTER + 3 * 86_400_000;
+    vi.useFakeTimers({ toFake: ["Date"], now });
+    onTestFinished(() => { vi.useRealTimers(); });
+    const stageOf = (crew: CrewRosterRow[] | null) => {
+      const row = { id: "j", is_group_job: true, status: "in_progress", payment_status: "escrow", helper_id: null, ...job };
+      return jobProgress(withCrewProgress(row, crew) as never, { viewer: "poster", now: new Date(now) });
+    };
+    // Steps: 4 On the way, 5 Arrived, 6 Working; the current step is not ticked.
+    const cases: [CrewRosterRow[] | null, number][] = [
+      [[m(YUSEF)], 4], [[m(YUSEF, { helper_confirmed_at: null })], 1],
+      [[m(YUSEF, { helper_on_the_way_at: "t" }), m(MARCUS)], 5], [[m(YUSEF, { helper_arrived_at: "t" })], 6], [null, 6],
+    ];
+    for (const [crew, stage] of cases) expect(stageOf(crew), JSON.stringify(crew)).toMatchObject({ stage, tone: "problem" });
   });
 
   it("under way: a member waiting on the poster's arrival confirm comes first, then a member's work", () => {

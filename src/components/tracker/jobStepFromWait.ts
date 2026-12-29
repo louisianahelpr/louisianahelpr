@@ -10,6 +10,7 @@
  * the step it got stuck on in the warning colour, with an alert icon and its own word), "cancelled" (all grey).
  * Guard: src/test/trackerAgreesWithCard.test.ts.
  */
+import type { CrewProgress } from "@/lib/crewProgress";
 import type { HelperWait, JobStatusTone, PosterWait } from "@/components/job-card/jobStatusLine";
 import { confirmOpensMs } from "@/lib/jobDate";
 
@@ -31,6 +32,8 @@ type StampJob = {
   helper_arrived_at?: string | null;
   helper_completed_at?: string | null;
   is_group_job?: boolean | null;
+  /** A crew's own progress off its roster (withCrewProgress), when the surface has read it. */
+  crew_progress?: CrewProgress;
 };
 type Entry = WaitStep | ((job: StampJob, nowMs: number) => WaitStep);
 
@@ -57,6 +60,14 @@ const NO_SHOW: Entry = (job) =>
   at(stuck(job), "problem", job.helper_on_the_way_at && !job.helper_arrived_at ? "Running late" : "No-show?");
 const OVERDUE: Entry = (job) => at(stuck(job), "problem", "Overdue");
 const OVERDUE_AT = (stage: Stage): WaitStep => at(stage, "problem", "Overdue");
+/** W-CREWTICK (walk 12-29): a crew past its day is stuck where its own roster stopped. The bar ticked Confirmed, On the
+ *  way and Arrived beside "nobody has said they're on the way". Without the roster it stays at Working. */
+const CREW_OVERDUE: Entry = (job) => {
+  const c = job.crew_progress;
+  if (!c || c.hired === 0) return OVERDUE_AT(6);
+  if (c.accepted === 0) return OVERDUE_AT(1);
+  return OVERDUE_AT(c.setOut === 0 ? 4 : c.arrived === 0 ? 5 : 6);
+};
 /** F290a (audit 11-10): on the Helpr's own bar a late step keeps its name (Arrived, Working) in the warning
  *  colour; the word "Late" in its place hid which step was next. V-122: the poster's bar keeps the name too, and
  *  the poster's status line says "running late" (on the way, not arrived) or "didn't show up" (never set out). */
@@ -112,7 +123,7 @@ export const POSTER_STEP: Record<PosterWait, Entry> = {
   crew_on_the_way: at(4),
   // A crew's job-level bar never says No-show: the server refuses it, and the roster carries each member (JOBS-4).
   crew_underway: at(6),
-  crew_overdue: OVERDUE_AT(6),
+  crew_overdue: CREW_OVERDUE,
   crew_confirm: at(6),
   // JOB-457: a Helpr Guarantee fix on a done job: the job is at its last step.
   guarantee_check: at(8),

@@ -219,7 +219,7 @@ describe("a danger behind the neutral line is not missed", () => {
 describe("the words about a member reach that member, the poster and an admin", () => {
   it("the report the whole crew reads names nobody, in the line the app knows", () => {
     const b = body("rpc_report_crew_member_problem");
-    expect(b).toContain(`public.rpc_open_dispute( _job_id, '${CREW_REPORT_REASON.replace(/'/g, "''")}', COALESCE(_evidence_urls, '{}'::text[]))`);
+    expect(b).toContain(`public.rpc_open_dispute( _job_id, '${CREW_REPORT_REASON.replace(/'/g, "''")}', '{}'::text[])`); // the photos go beside the words (crewReportPhotosReachThem.test.tsx)
     expect(b).toContain("INSERT INTO public.crew_dispute_sides (dispute_id, job_id, helper_id, report_words)");
     expect(disputeReasonShown(CREW_REPORT_REASON)).toBe(CREW_REPORT_REASON);
     expect(disputeReasonShown("Poor quality work: x")).toBe("Poor quality work: x");

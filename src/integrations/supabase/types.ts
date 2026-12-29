@@ -1084,6 +1084,7 @@ export type Database = {
           helper_id: string | null
           id: string
           job_id: string
+          report_photos: string[]
           report_words: string | null
         }
         Insert: {
@@ -1094,6 +1095,7 @@ export type Database = {
           helper_id?: string | null
           id?: string
           job_id: string
+          report_photos?: string[]
           report_words?: string | null
         }
         Update: {
@@ -1104,6 +1106,7 @@ export type Database = {
           helper_id?: string | null
           id?: string
           job_id?: string
+          report_photos?: string[]
           report_words?: string | null
         }
         Relationships: [
@@ -24094,6 +24097,7 @@ export type Database = {
         Args: { p_name: string }
         Returns: boolean
       }
+      crew_report_photo_is_about_me: { Args: { object_name: string }; Returns: boolean }
       is_tenant_repair_photo: { Args: { object_name: string }; Returns: boolean }
       is_test_member: { Args: { p_user_id: string }; Returns: boolean }
       is_test_subject: { Args: { p_user_id: string }; Returns: boolean }

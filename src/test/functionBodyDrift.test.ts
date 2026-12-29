@@ -257,7 +257,9 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // (2026-12-28: 94.) JWO-23 (20261228154153): report_continue_day_missed reads its note for danger.
     // (2026-12-28: 95.) 20261229014615: notify_ops_dispute_answer_safety posts to Slack once in 15 minutes.
     // (2026-12-29: 96.) 20261229035727: shops_mark_ready names the later day from the kept no-show moment.
-    expect(rewritten.length).toBe(96);
+    // (2026-12-29: 98.) 20261229040221: rpc_report_crew_member_problem and rpc_add_dispute_evidence keep the photos about one
+    // crew member beside the words.
+    expect(rewritten.length).toBe(98);
     const copy = rewritten.filter(([, d]) => d.rewrites.some((r) => r.startsWith("20260925143327"))).map(([n]) => n);
     expect(copy.sort()).toEqual([]);
   });

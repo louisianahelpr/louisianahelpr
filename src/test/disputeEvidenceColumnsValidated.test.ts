@@ -95,7 +95,10 @@ describe("every stored dispute-evidence column is validated on write (Q398)", ()
       if (/\.test\.|__tests__/.test(file)) continue;
       const code = blankComments(readSource(file) ?? "");
       for (const m of code.matchAll(/partitionEvidenceUrls\(([\s\S]*?)\);/g)) {
-        for (const f of m[1].matchAll(/\.(\w*evidence_urls)\b/g)) read.add(f[1]);
+        // The argument, plus the declaration of every const it names: DisputeCard hands over `onDispute`, read one line up.
+        const named = [...m[1].matchAll(/(?<![.\w])([a-z]\w*)\b(?!\s*\()/gi)]
+          .map((n) => code.match(new RegExp(`\\bconst ${n[1]}\\s*=\\s*([\\s\\S]*?);`))?.[1] ?? "");
+        for (const f of [m[1], ...named].join("\n").matchAll(/\.(\w*evidence_urls)\b/g)) read.add(f[1]);
       }
     }
     expect(read.size).toBeGreaterThan(1);

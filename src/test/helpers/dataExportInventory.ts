@@ -206,6 +206,8 @@ export const EXPORTED: Record<string, { section?: string; by: string[] }> = {
   // reports (whoever filed it, and the job's two sides) and the member's own Declutter buying steps.
   job_visits: { by: ["helper_id", "cancelled_by"] },
   job_missed_returns: { by: ["reported_by"] },
+  // What the member wrote about a missed return (20261229014615): theirs alone, never in the other side's file.
+  missed_return_words: { by: ["reported_by"] },
   declutter_funnel_events: { by: ["member_id"] },
   // Q2245 (20261102072106; exported by 20261102074248): the Helpr's own card-fee debts, refund_ref (a Stripe id) left out.
   helpr_card_fee_debts: { by: ["helper_id"] },

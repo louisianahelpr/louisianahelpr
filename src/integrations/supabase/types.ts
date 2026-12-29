@@ -10534,6 +10534,38 @@ export type Database = {
         }
         Relationships: []
       }
+      missed_return_words: {
+        Row: {
+          created_at: string
+          note: string | null
+          photos: string[]
+          report_id: string
+          reported_by: string | null
+        }
+        Insert: {
+          created_at?: string
+          note?: string | null
+          photos?: string[]
+          report_id: string
+          reported_by?: string | null
+        }
+        Update: {
+          created_at?: string
+          note?: string | null
+          photos?: string[]
+          report_id?: string
+          reported_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "missed_return_words_report_id_fkey"
+            columns: ["report_id"]
+            isOneToOne: true
+            referencedRelation: "job_missed_returns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       needs_you_reminder_sends: {
         Row: {
           deadline: string

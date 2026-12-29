@@ -569,7 +569,9 @@ test.describe.serial("marketplace chain", () => {
         // looked for DeadlineCountdown's old "1m remaining" when it ran again
         // (nightly-red #2436, e2e-journeys 38749234414 / 38882683467).
         await expect(c.getByText("1m left to accept").first(), "90s before the deadline the offer does not read 1m left to accept").toBeVisible({ timeout: 45_000 });
-        await expect(c.getByText(/If you don't answer in time, the job reopens to everyone\. No strike\./).first(), "the offer does not say what silence does").toBeVisible();
+        // An answer-by that runs to the start leaves nothing to reopen, so the note says that instead (JOB-181,
+        // OfferedActions answerRunsToStart). Both say there is no strike; this fixture's job starts soon.
+        await expect(c.getByText(/If you don't answer in time, the job reopens to everyone\. No strike\.|Answer before the job starts\. No strike either way\./).first(), "the offer does not say what silence does").toBeVisible();
         expect(await findChip(page, c, /^Accept\b/, 20_000), "Accept is not offered before the deadline").not.toBeNull();
         await assertHealthy(page, "offer 90s before its deadline");
         await journey.milestone(page, "tt-offer-1m-left");

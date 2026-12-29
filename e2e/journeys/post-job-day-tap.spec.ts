@@ -262,8 +262,9 @@ test(title, async ({ browser, request, journey }) => {
     await journey.milestone(page, "post-job-day-tapped");
   });
 
-  // 5 days + 2 When chips + 5 time chips + 2 Where cards + the bottom row (1+) + the next-month day on 2026-10-27.
-  expect(tapped, "fewer controls were tapped than the screen has").toBeGreaterThan(15);
+  // At least 4 days (today closes in the evening) + 5 time chips + 2 Where cards + the calendar's bottom row (1 or more,
+  // by month) + the next-month day. The two When chips left the screen on 2026-12-22 (FTU-0284).
+  expect(tapped, "fewer controls were tapped than the screen has").toBeGreaterThan(12);
   await assertHealthy(page, "/post-job When and where (375)");
   await phone.close();
 

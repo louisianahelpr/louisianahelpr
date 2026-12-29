@@ -686,7 +686,9 @@ test.describe("time travel · deployed app, real backend, moved browser clock", 
     await helperAt(CT, new Date(ct(dayBefore, "00:00").getTime() - 4 * 3_600_000), new RegExp(`Confirm opens at the start of ${opensDay}\\.`), false, "before-open"); // the clock panel since Q1399 (#2609)
     await helperAt(CT, openMorning, new RegExp(`Confirm by .* 8:00 AM \\(${hoursLeft(openMorning)}h 0m left\\)`), true, "open-morning");
     await helperAt(CT, dayOf, new RegExp(`Confirm by .* 8:00 AM \\(${hoursLeft(dayOf)}h 0m left\\)`), true, "day-of");
-    await helperAt(CT, ct(date, "08:30"), /Confirmation is past due/, true, "past-deadline");
+    // Past the 8:00 AM deadline of a job hired days before: it is being offered to others, and the line says so. The words
+    // changed with 5e5358886e (2026-12-26); jw.cf.pastDue's "Tap Confirm" is only for a hire inside the last 2.5 hours.
+    await helperAt(CT, ct(date, "08:30"), /You didn't confirm in time, so this job is being reposted to other Helprs\./, true, "past-deadline");
     // An instant, not a wall clock: 9:00 AM Central is 7:00 AM in Los Angeles.
     await helperAt(PT, openMorning, new RegExp(`\\(${hoursLeft(openMorning)}h 0m left\\)`), true, "pt-open-morning");
   });

@@ -471,7 +471,8 @@ test(j7, async ({ browser, request, journey }) => {
     // filter matched both dialogs (strict-mode violation, nightly-red 2436).
     const dialog = pp.getByRole("dialog", { name: /^Saved searches$/i });
     await expect(dialog).toBeVisible({ timeout: 20_000 });
-    await expect(dialog.getByText(name), "the saved search did not appear in the list").toBeVisible({ timeout: 20_000 });
+    // The search word is in the row's name and in its line of filters; one row is what is asked for.
+    await expect(dialog.getByText(name).first(), "the saved search did not appear in the list").toBeVisible({ timeout: 20_000 });
     await assertHealthy(pp, "saved search created");
     await journey.milestone(pp, "saved-search");
     const row = dialog.locator("div").filter({ hasText: name }).filter({ has: pp.getByRole("button", { name: "Delete saved search" }) }).last();

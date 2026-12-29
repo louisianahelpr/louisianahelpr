@@ -1,6 +1,6 @@
 {
   "note": "written by scripts/open-sync-trackers.mjs; read by src/test/openFeedsMirrored.test.ts",
-  "measured_at": "2026-12-27T22:58Z",
+  "measured_at": "2026-12-29T06:48Z",
   "issues": {
     "readable": true,
     "open": [
@@ -22,7 +22,7 @@
         "number": 2353,
         "title": "nightly-red: press-every-control",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51303077494",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52287263142",
         "runTruncated": false
       },
       {
@@ -36,7 +36,7 @@
         "number": 2375,
         "title": "nightly-red: a11y-webkit-prod",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51814910379",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52373906447",
         "runTruncated": false
       },
       {
@@ -64,7 +64,7 @@
         "number": 3784,
         "title": "nightly-red: staleness-watch",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52144864845",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52390437985",
         "runTruncated": false
       },
       {
@@ -78,7 +78,7 @@
         "number": 4253,
         "title": "nightly-red: loading-states-refresh",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52174023730",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52422297028",
         "runTruncated": false
       },
       {
@@ -103,22 +103,15 @@
         "runTruncated": true
       },
       {
-        "number": 5185,
-        "title": "nightly-red: security-audit",
-        "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/50859172101",
-        "runTruncated": false
-      },
-      {
         "number": 5190,
-        "title": "🔴 1 scheduled workflow(s) have stopped running",
+        "title": "🔴 2 scheduled workflow(s) have stopped running",
         "label": "schedule-stalled"
       },
       {
         "number": 5191,
         "title": "nightly-red: schedule-heartbeat",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52144704484",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52390111411",
         "runTruncated": false
       },
       {
@@ -139,14 +132,14 @@
         "number": 5338,
         "title": "nightly-red: db-drift-detect",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52152435592",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52407351702",
         "runTruncated": false
       },
       {
-        "number": 5344,
-        "title": "nightly-red: write-contract-refresh",
+        "number": 5408,
+        "title": "nightly-red: prod-errors",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51969828708",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52452842649",
         "runTruncated": false
       }
     ]
@@ -243,6 +236,14 @@
         "issue": 3454
       },
       {
+        "fingerprint": "1ef4b10bb74a3a15e67e4fbd811e7a0c",
+        "source_kind": "nightly_red",
+        "source": "nightly-red",
+        "status": "open",
+        "title": "nightly-red: prod-errors",
+        "issue": 5408
+      },
+      {
         "fingerprint": "4aa239aefeb61103e80bfe619710e65d",
         "source_kind": "nightly_red",
         "source": "nightly-red",
@@ -323,12 +324,12 @@
         "issue": null
       },
       {
-        "fingerprint": "0bd7cd00f0604832825550ec97d3aadb",
+        "fingerprint": "a13c4edc69832354d5e579c068462874",
         "source_kind": "nightly_red",
         "source": "nightly-red",
         "status": "open",
-        "title": "nightly-red: write-contract-refresh",
-        "issue": 5344
+        "title": "nightly-red: feature-switch-audience",
+        "issue": 5411
       },
       {
         "fingerprint": "60298a019ea399dd0c9b00f14cad6b4a",
@@ -363,12 +364,28 @@
         "issue": null
       },
       {
-        "fingerprint": "09cc91c4811642147d800fd894072cd2",
-        "source_kind": "nightly_red",
-        "source": "nightly-red",
+        "fingerprint": "714c8b8667bc7554dc022c095213028c",
+        "source_kind": "sentry",
+        "source": "sentry:assets/ErrorState",
         "status": "open",
-        "title": "nightly-red: security-audit",
-        "issue": 5185
+        "title": "error: error screen shown: we couldn't load your sales.",
+        "issue": null
+      },
+      {
+        "fingerprint": "fba95b3590a627d7f7d9e284e9b56c20",
+        "source_kind": "user-error-screen",
+        "source": "user-error-screen",
+        "status": "open",
+        "title": "/declutter · error screen shown: we couldn't load offers.",
+        "issue": null
+      },
+      {
+        "fingerprint": "3ccd4890a4ac2a5a913c1e964ee76664",
+        "source_kind": "user-error-screen",
+        "source": "user-error-screen",
+        "status": "open",
+        "title": "/declutter · error screen shown: we couldn't load your sales.",
+        "issue": null
       },
       {
         "fingerprint": "b757f9393658386f1d245a1055db0291",
@@ -376,6 +393,14 @@
         "source": "user-error-screen",
         "status": "open",
         "title": "/sponsor · boot stalled #s on the startup screen (boot scripts unfinished: #)",
+        "issue": null
+      },
+      {
+        "fingerprint": "bbc40712688e865f047278c32c6d05c3",
+        "source_kind": "error_logs",
+        "source": "db-statement-timeouts",
+        "status": "open",
+        "title": "database statement timeouts",
         "issue": null
       },
       {
@@ -515,19 +540,19 @@
         "issue": null
       },
       {
-        "fingerprint": "e7f2b81a10003893b6de79f7d41e4498",
-        "source_kind": "sentry",
-        "source": "sentry:assets/ErrorState",
-        "status": "open",
-        "title": "error: error screen shown: we couldn't check your haul-aways.",
-        "issue": null
-      },
-      {
         "fingerprint": "960727078c6b1a31ec4299b1909c3122",
         "source_kind": "sentry",
         "source": "sentry:assets/tanstack",
         "status": "open",
         "title": "error: missing queryfn: '[\"declutter\",\"haul-away\",\"<id>\"]'",
+        "issue": null
+      },
+      {
+        "fingerprint": "e7f2b81a10003893b6de79f7d41e4498",
+        "source_kind": "sentry",
+        "source": "sentry:assets/ErrorState",
+        "status": "open",
+        "title": "error: error screen shown: we couldn't check your haul-aways.",
         "issue": null
       },
       {
@@ -544,6 +569,22 @@
         "source": "sentry:assets/shared-late",
         "status": "open",
         "title": "authweakpassworderror: password should contain at least one character of each: abcdefghijklmnopqrstuvwxyz, abcdefghijklmnopqrstuvwxyz, #, !@#$%^&*()_+-=[]{};'\\:\"|<>?,./`~.",
+        "issue": null
+      },
+      {
+        "fingerprint": "855f294908642a0e69eb777e96445098",
+        "source_kind": "sentry",
+        "source": "sentry:assets/NotFound",
+        "status": "open",
+        "title": "error: 404 — non-existent route: /post",
+        "issue": null
+      },
+      {
+        "fingerprint": "87fa8e4fd5bc01aa57f08715a5d4df36",
+        "source_kind": "sentry",
+        "source": "sentry:assets/NotFound",
+        "status": "open",
+        "title": "error: 404 — non-existent route: /dashboard",
         "issue": null
       }
     ]
@@ -565,20 +606,17 @@
     "issue #4733": "Q1816",
     "issue #5131": "Q1816",
     "issue #5134": "Q1816",
-    "issue #5185": "Q1816",
     "issue #5190": "Q2800",
     "issue #5191": "Q1816",
     "issue #5206": "Q1816",
     "issue #5337": "Q1816",
     "issue #5338": "Q1816",
-    "issue #5344": "Q1816",
+    "issue #5408": "Q1816",
     "ledger 0411d219f410": "Q1810",
     "ledger 043150ec3a63": "Q2853",
     "ledger 07e2a58f38a2": "Q2502",
-    "ledger 09cc91c48116": "Q1816",
     "ledger 09d93b7bb5b4": "Q2859",
     "ledger 0add1f9db848": "Q2830",
-    "ledger 0bd7cd00f060": "Q1816",
     "ledger 0bebf0385b3e": "Q1615",
     "ledger 0cdf2fb68343": "Q2846",
     "ledger 0f3682e34a38": "Q2829",
@@ -589,6 +627,7 @@
     "ledger 176d73779ff3": "Q2877",
     "ledger 1892fa673bfa": "Q2847",
     "ledger 19e18cfd0ddd": "Q2855",
+    "ledger 1ef4b10bb74a": "Q1816",
     "ledger 227a34518198": "Q2801",
     "ledger 259df5331023": "Q2826",
     "ledger 27789cd6fd0c": "Q2854",
@@ -604,6 +643,7 @@
     "ledger 3a3460b71be7": "Q1816",
     "ledger 3c0d6b003e08": "Q1810",
     "ledger 3c528ace98fd": "Q2350",
+    "ledger 3ccd4890a4ac": "Q2922",
     "ledger 4036914308ef": "Q2857",
     "ledger 41f88aeb227f": "Q1777",
     "ledger 428558972dc4": "Q2815",
@@ -626,6 +666,7 @@
     "ledger 655dc0a641ff": "Q2850",
     "ledger 6cb2d5a2d9cd": "Q2824",
     "ledger 71361671e595": "Q2849",
+    "ledger 714c8b8667bc": "Q2920",
     "ledger 75465d0d79c1": "Q2855",
     "ledger 76b6114fb848": "Q2833",
     "ledger 79112fbf22c8": "Q2831",
@@ -636,6 +677,8 @@
     "ledger 81800b8e35d7": "Q2891",
     "ledger 84b21d75aa6e": "Q2856",
     "ledger 84d67dfda60d": "Q2827",
+    "ledger 855f29490864": "Q2923",
+    "ledger 87fa8e4fd5bc": "Q2924",
     "ledger 88b4addefbcd": "Q2503",
     "ledger 88ecf6e765df": "Q1816",
     "ledger 8a2e802edbe7": "Q2800",
@@ -648,6 +691,7 @@
     "ledger 99390a68ded7": "Q1615",
     "ledger 9f56d7b943f4": "Q2858",
     "ledger a01a44f1726b": "Q2916",
+    "ledger a13c4edc6983": "Q1816",
     "ledger a58a12c35341": "Q2828",
     "ledger a8ceee56bbd5": "Q1816",
     "ledger ab6fdbe8c882": "Q1816",
@@ -685,6 +729,7 @@
     "ledger f1bfed973a2a": "Q2734",
     "ledger f3955cc7a60d": "Q2851",
     "ledger fad6897fcfae": "Q2802",
+    "ledger fba95b3590a6": "Q2921",
     "ledger fe4d0899c6ef": "Q2851",
     "ledger ffc518631855": "Q1816"
   }

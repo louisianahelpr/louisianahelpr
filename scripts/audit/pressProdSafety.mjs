@@ -441,6 +441,15 @@ export const DATA_EXPORT_RX = /\bdownload my data\b/i;
 export function isDataExport({ label = "" }) {
   return DATA_EXPORT_RX.test(label);
 }
+/**
+ * "Change password: email me a link" and "Email me a link to set or reset a password" (Settings, Security) send an email
+ * (POST /auth/v1/recover). Ungated, the network gate counted a GATE MISS for every persona (52498532311, #2353); gated,
+ * the CAPTCHA backstop stops the send and reports its documented skip.
+ */
+export const RESET_LINK_RX = /\bemail me a (?:password reset )?link\b/i;
+export function isResetLink({ label = "" }) {
+  return RESET_LINK_RX.test(label);
+}
 export function isAdminWrite({ persona, label = "" }) {
   return persona === "admin" && ADMIN_WRITE_RX.test(label);
 }

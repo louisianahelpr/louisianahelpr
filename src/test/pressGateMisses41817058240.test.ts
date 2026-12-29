@@ -17,6 +17,7 @@
  * @mutate scripts/audit/pressProdSafety.mjs |   "/rest/v1/rpc/rpc_ensure_my_handle": | "/rest/v1/rpc/rpc_ensure_my_handle_x":
  * @mutate scripts/audit/pressProdSafety.mjs |   if (Object.hasOwn(PRESS_PASS_THROUGH_RPCS, pathname)) return "read"; |   if (Object.hasOwn(PRESS_PASS_THROUGH_RPCS, pathname)) return "side-effect";
  * @mutate scripts/audit/pressProdSafety.mjs |     keys: ["last_seen_at"], |     keys: ["last_seen_at", "notify_enabled"],
+ * @mutate scripts/audit/press-every-control.mjs | isResetLink({ label }) \|\| PAYMENT_RX | PAYMENT_RX
  * @mutate scripts/audit/pressProdSafety.mjs | export const DATA_EXPORT_RX = /\bdownload my data\b/i; | export const DATA_EXPORT_RX = /\bdownload my files\b/i;
  * @mutate scripts/audit/pressProdSafety.mjs | reset & start fresh\|refresh membership\| | reset & start fresh\|
  * @mutate scripts/audit/press-every-control.mjs | \|\| isAccountSettingToggle({ persona, meta, label }) \|\| isDataExport({ label })) { | \|\| isAccountSettingToggle({ persona, meta, label })) {
@@ -56,6 +57,16 @@ describe("press gate: the misses left in run 41817058240", () => {
     const press = blankComments(readFileSync(resolve(ROOT, "scripts/audit/press-every-control.mjs"), "utf8"));
     const gateLine = press.split("\n").find((l) => l.includes("const why = await gate(label, meta, item.chainOwned)") || l.includes("isAccountSettingToggle({ persona, meta, label })"));
     expect(gateLine).toMatch(/isDataExport\(\{ label \}\)/);
+  });
+
+  it("the password link button is a mutating control under each of the app's own names for it (52498532311)", () => {
+    const words = readFileSync(resolve(ROOT, "src/lib/i18n/enAccount.ts"), "utf8");
+    const names = ["sec.pwAria", "sec.emailLinkAria", "sec.emailLink"].map((k) => new RegExp(`"${k.replace(".", "\\.")}": "([^"]+)"`).exec(words)?.[1] ?? "");
+    expect(names).toHaveLength(3);
+    for (const label of names) expect(safety.isResetLink({ label }), label).toBe(true);
+    expect(safety.isResetLink({ label: "Email notifications" })).toBe(false);
+    const press = blankComments(readFileSync(resolve(ROOT, "scripts/audit/press-every-control.mjs"), "utf8"));
+    expect(press.split("\n").find((l) => l.includes("isDataExport({ label })) {"))).toContain("isResetLink({ label }) ||");
   });
 
   it("Refresh membership status is a Stripe control, gated on the mode", () => {

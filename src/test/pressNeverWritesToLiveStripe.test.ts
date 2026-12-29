@@ -2,6 +2,8 @@
 // @mutate scripts/audit/press-every-control.mjs |         if (isStripeWriteRequest(req.url(), req.postData()) && (await stripeMode()).mode !== "test") { |         if (false) {
 // @mutate scripts/audit/pressProdSafety.mjs |   "stripe-connect", |   "stripe-connectX",
 // @mutate scripts/audit/pressProdSafety.mjs |reset & start fresh\| |
+// @mutate scripts/audit/pressProdSafety.mjs |refresh membership\|record decision\| |refresh membership\|
+// @mutate scripts/audit/pressProdSafety.mjs |record & settle\| |
 // @mutate scripts/audit/pressProdSafety.mjs |         method: "GET", headers: { Authorization: `Bearer ${secret}` }, |         method: "POST", headers: { Authorization: `Bearer ${secret}` },
 // @mutate scripts/audit/pressProdSafety.mjs |     if (!secret) return (cached = { mode: "unknown", |     if (!secret) return (cached = { mode: "test",
 // @mutate scripts/audit/pressProdSafety.mjs |       cached = { mode: m === "live" \|\| m === "test" ? m : "unknown", |       cached = { mode: "test",
@@ -60,6 +62,9 @@ const STRIPE_WRITE_LABELS: Array<[label: string, source: string]> = [
   // JOB-329: the trash button ("Remove payout method", delete_payout_method) is gone; banks change on Stripe.
   ["Having issues? Reset & start fresh", "src/components/PayoutSetupForm.tsx"], // opens the reset confirm
   ["Reset & start fresh", "src/components/PayoutSetupForm.tsx"], // confirm → stripe-connect reset → accounts.del
+  // Admin > Disputes: who is paid and who is refunded.
+  ["Record decision", "src/components/admin/adminDisputes/CrewDecision.tsx"],
+  ["Record & Settle", "src/components/admin/adminDisputes/DisputeCard.tsx"],
 ];
 
 describe("press never writes to Stripe while Stripe is live", () => {

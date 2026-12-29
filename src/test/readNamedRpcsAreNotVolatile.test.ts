@@ -35,9 +35,11 @@
 // real twice — see the header and the commit that added it.)
 // @mutate supabase/migrations/20261019043416_feature_switches_for_me.sql | STABLE\nSECURITY INVOKER | VOLATILE\nSECURITY INVOKER
 // @mutate supabase/migrations/20261015034233_payout_batches_flat_fee.sql | STABLE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n  SELECT\n    j.helper_id, | VOLATILE SECURITY DEFINER\n SET search_path TO 'public'\nAS $function$\n  SELECT\n    j.helper_id,
+// @mutate supabase/migrations/20261229040413_earnings_export_is_a_read.sql |     ALTER FUNCTION public.get_helper_earnings_export(uuid, date, date) STABLE; |     NULL;
 import { describe, expect, it } from "vitest";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
+import { blankSqlComments } from "./helpers/blankNonCode";
 import { READ_NAMED_BUT_VOLATILE, READ_RPCS_BY_NAME } from "../../e2e/readRpc";
 
 const MIGRATIONS = join(process.cwd(), "supabase/migrations");
@@ -47,9 +49,8 @@ const READ_PREFIX = /^(get|list|count|search|admin_get|admin_list)_/;
 
 /**
  * Read-named but VOLATILE, verified `pg_proc.provolatile = 'v'` on prod
- * 2026-09-20. Both record something as a side effect (an export row, a
- * rate-limit hit), so the firewall refuses them BY NAME and this test lets
- * their declaration stand. Adding a name here means adding it to
+ * 2026-09-20. It records something as a side effect (a rate-limit hit), so
+ * the firewall refuses it BY NAME and this test lets its declaration stand. Adding a name here means adding it to
  * READ_NAMED_BUT_VOLATILE in the harness too — the pair below asserts that.
  */
 const REFUSED_ANYWAY = READ_NAMED_BUT_VOLATILE;
@@ -84,6 +85,10 @@ function scanMigrations(): { created: Decl[]; dropped: Map<string, string> } {
     }
     for (const m of sql.matchAll(/DROP\s+FUNCTION\s+(?:IF\s+EXISTS\s+)?(?:public\.)?([a-z0-9_]+)\s*\(/gi)) {
       dropped.set(m[1].toLowerCase(), file);
+    }
+    // `ALTER FUNCTION f(args) STABLE;` declares it too, until a later CREATE restates the function without it.
+    for (const m of blankSqlComments(sql).matchAll(/ALTER\s+FUNCTION\s+(?:public\.)?([a-z0-9_]+)\s*\([^)]*\)\s+(STABLE|IMMUTABLE|VOLATILE)\s*;/gi)) {
+      created.push({ name: m[1].toLowerCase(), migration: file, header: m[2] });
     }
   }
   return { created, dropped };

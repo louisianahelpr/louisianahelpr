@@ -165,8 +165,20 @@ function postSnapshotUngatedRpcs(): string[] {
   const { granted } = migrationRpcs();
   // The live check counts VOLATILE functions only; a STABLE/IMMUTABLE one writes nothing.
   const volatile = (stmt: string) => !/\b(STABLE|IMMUTABLE)\b/i.test(stmt.replace(/\$(\w*)\$[\s\S]*?\$\1\$/, ""));
-  return [...granted].filter((fn) => overloadBodies(fn).some((stmt) => volatile(stmt) && !callsBanGate(stmt))).sort();
+  return [...granted].filter((fn) => !DECLARED_READS.has(fn) && overloadBodies(fn).some((stmt) => volatile(stmt) && !callsBanGate(stmt))).sort();
 }
+
+/** Declared STABLE by an `ALTER FUNCTION`, with no CREATE since (20261229040413, the Earnings file): it writes nothing. */
+const DECLARED_READS = (() => {
+  const reads = new Set<string>();
+  for (const f of readdirSync(MIGRATIONS).filter((n) => n.endsWith(".sql")).sort()) {
+    const sql = readFileSync(resolve(MIGRATIONS, f), "utf8");
+    for (const fn of [...reads]) if (new RegExp(`CREATE\\s+(?:OR\\s+REPLACE\\s+)?FUNCTION\\s+public\\.${fn}\\s*\\(`, "i").test(sql)) reads.delete(fn);
+    if (!/ALTER\s+FUNCTION/i.test(sql)) continue;
+    for (const m of blankSqlComments(sql).matchAll(/ALTER\s+FUNCTION\s+public\.(\w+)\s*\([^)]*\)\s+(?:STABLE|IMMUTABLE)\s*;/gi)) reads.add(m[1]);
+  }
+  return reads;
+})();
 
 describe("Q281 ban gate: every client write path is gated or exempt with a reason", () => {
   it("parses a real inventory (floors)", () => {
@@ -175,6 +187,7 @@ describe("Q281 ban gate: every client write path is gated or exempt with a reaso
     expect(tableExempt.length).toBeGreaterThan(60);
     expect(rpcExempt.length).toBeGreaterThan(40);
     expect(migGated.length).toBeGreaterThan(40);
+    expect([...DECLARED_READS]).toContain("get_helper_earnings_export");
   });
 
   it("every writable (table, command) is covered exactly once, and nothing else is listed", () => {

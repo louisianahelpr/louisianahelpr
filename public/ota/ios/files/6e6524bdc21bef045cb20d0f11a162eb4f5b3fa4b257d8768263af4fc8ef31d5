@@ -1,0 +1,1 @@
+import{di as e}from"./app-shared-Bg1E6_uN.js";var t=class extends e{async show(e){}async hide(e){}};export{t as SplashScreenWeb};

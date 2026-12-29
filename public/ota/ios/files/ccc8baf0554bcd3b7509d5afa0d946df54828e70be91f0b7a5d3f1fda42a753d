@@ -1,0 +1,1 @@
+function e(){return typeof window>`u`?`web`:window.Capacitor?.getPlatform?.()??`web`}function t(){return e()===`ios`}export{e as n,t};

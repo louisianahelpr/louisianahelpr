@@ -126,7 +126,8 @@ const EVERYDAY = [
   "Family emergency", "medical emergency", "I have a family emergency.", "Sorry, an emergency came up", "Had an emergency at home", "Personal and family emergency, so sorry!",
   "my son is sick", "My daughter has a fever and I can't make it", "The kids are sick", "my baby is not feeling well", "Our child has a doctor's appointment", "My son's school called, I can't come",
   "I have to pick up my kids", "Need to watch my kids today", "No one to watch my kids", "picking up my daughter", "Childcare fell through",
-  "Hurt my back", "I hurt my back", "Sorry, I hurt my knee yesterday", "I've hurt my left hand", "My blood pressure is up", "My dad is in the emergency room", "My daughter is in the hospital",
+  "Hurt my back", "I hurt my back", "Sorry, I hurt my knee yesterday", "I've hurt my left hand", "My blood pressure is up", "My dad is in the emergency room", "Family emergency, my mom is sick", "Family emergency, my grandmother passed away", "Medical emergency, my husband is in the hospital",
+  "My son is sick and he needs me", "My son is sick, he has a high fever", "Medical emergency, please call me", "Family emergency, let me know if we can move it", "Emergencia familiar, mi mamá está enferma", "Emergencia familiar, mi abuela falleció", "Me surgió una emergencia", "Emergencia médica, me siento mal", "My daughter is in the hospital",
   "I'm going to pick up my son", "We have to get our kids", "I got to pick up my daughter", "Nobody to watch my kids", "I need to take care of my son today", "Voy a recoger a mi hija",
   "Emergencia familiar", "Tengo una emergencia médica", "Tuve una emergencia en la casa", "mi hijo está enfermo", "Mi hija tiene fiebre", "Mis hijos están enfermos", "Mi niña tiene cita con el doctor",
   "Tengo que recoger a mis hijos", "tengo que cuidar a mi hija", "Me lastimé la espalda", "Me golpeé la rodilla", "Se enfermó mi hijo", "Me sacaron una muestra de sangre",
@@ -142,12 +143,26 @@ const DANGER = [
   "The poster exposed himself to my son", "He hurt me", "He asked how old my daughter is",
   "Emergencia familiar, y el perro me mordió", "Mi hijo está enfermo y el cliente me amenazó", "El cliente golpeó a mi hijo", "Me lastimó el cliente", "Tengo que recoger a mis hijos, el dueño me empujó", "Emergencia médica: no me deja salir",
   "Me lastimé la espalda cuando me pegó", "Un hombre está siguiendo a mi hija",
+  // The everyday phrase first, then what somebody else did, in words no list has.
+  "I hurt my arm, he twisted it", "Medical emergency, he cut me", "I have to get my kids away from him", "My son is in the hospital, the homeowner ran him over", "Family emergency, he has my keys and I can't get out",
+  "I need to pick up my daughter, he tried to kiss her", "My daughter is sick after the owner gave her something", "Medical emergency, he burned me", "Hurt my head, the homeowner knocked me down", "Family emergency, he keeps rubbing up on me",
+  "I got an emergency, he pulled out a blade", "My kids are sick and he is waiting outside for us", "family emergency, he has me locked in",
+  "Me golpeé la cabeza, el señor me aventó", "Tengo que llevar a mi hija lejos de él", "Emergencia familiar, me quiere besar", "Tengo una emergencia, el dueño me tiró al piso", "Mi hijo está en el hospital, lo atropelló el cliente", "Me lastimé la mano, me torció el brazo",
+  // Family as the one doing it, no commas, typos, all caps, no accents.
+  "FAMILY EMERGENCY MY HUSBAND TOOK MY PHONE AND BLOCKED THE DOOR", "family emergency my husband wont give me my car keys", "medical emergency hes choking me", "My kids are sick my ex is outside with a bat", "I have to get my kids away from my dad",
+  "hurt my wrist homeowner twisted it", "medical emergency the ownr burned me", "My daughter is sick and her stepdad keeps coming in the room", "Family emergency two guys are at my house", "My son is at the hospital some dude ran over a foot",
+  "My mom is in the emergency room, my brother did it", "MEDICAL EMERGENCY THIS PERSON WONT STOP TOUCHING MY LEG", "Medical emergency they put something in my drink", "Medical emergency please get me out of here",
+  "tengo una emergencia medica el senor me jalo del pelo", "me lastime la mano el cliente la piso", "emergencia familiar el no se quiere ir de mi casa", "EMERGENCIA FAMILIAR MI ESPOSO NO SUELTA LAS LLAVES", "mi hija esta enferma su padrastro le dio algo", "emergencia familiar me tiene del brazo",
+  // Nobody named at all.
+  "Hurt my back, got thrown down the stairs", "Family emergency, being followed", "Medical emergency, got burned on purpose", "I have to get my kids out of that house", "Emergency at home, somone is in my closet", "FAMILY EMERGENCY HUBBY LOCKED DOORS AND TOOK KEYS",
 ];
+// Everyday too, and she is texted all the same: somebody else is named. Known and accepted; one that stops being flagged leaves this list.
+const FLAGGED_ANYWAY = ["Family emergency, please tell the owner sorry", "My son is sick and his school called", "My daughter has a fever and she can't go to school", "Family emergency, my flight got delayed"];
 const cancel = LINES[1][2], leave = LINES[0][2];
 if (!old) {
   const wrong = [];
-  for (const [list, want] of [[EVERYDAY, false], [DANGER, true]]) for (const w of list) if ((await one("SELECT public.leave_reason_is_safety($1)", [w])) !== want) wrong.push([want ? "missed" : "false alarm", w]);
-  check(`${EVERYDAY.length} everyday reasons are not a danger, ${DANGER.length} with a danger are`, wrong.length === 0, wrong);
+  for (const [list, want] of [[EVERYDAY, false], [DANGER, true], [FLAGGED_ANYWAY, true]]) for (const w of list) if ((await one("SELECT public.leave_reason_is_safety($1)", [w])) !== want) wrong.push([want ? "missed" : "false alarm", w]);
+  check(`${EVERYDAY.length} everyday reasons are not a danger, ${DANGER.length} with a danger are, and ${FLAGGED_ANYWAY.length} name somebody and count too`, wrong.length === 0, wrong);
   // The control: the shared rule reads most of the everyday ones as a danger, and still does in a report.
   let shared = 0;
   for (const w of EVERYDAY) if (await one("SELECT public.dispute_words_are_safety($1)", [w])) shared++;

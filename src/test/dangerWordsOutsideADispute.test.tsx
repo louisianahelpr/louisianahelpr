@@ -7,7 +7,7 @@
  *
  * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql | public.words_say_danger('declutter', 'order_id', 'note', 'other_side_note', 'buyer_side_note'); | public.words_say_danger('declutter', 'order_id', 'note', 'buyer_side_note');
  * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |   PERFORM public.notify_ops_case_safety('jobs', v_job.id, v_uid, CASE WHEN public.leave_reason_is_safety(v_reason) THEN v_reason END, |   PERFORM public.notify_ops_case_safety('jobs', v_job.id, v_uid, NULL,
- * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |   RETURN public.dispute_words_are_safety(v_left)\n    OR v_left |   RETURN v_left
+ * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |   RETURN public.dispute_words_are_safety(v_left)\n    OR v_who |   RETURN v_who
  * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |        AND (TG_TABLE_NAME <> 'jobs' OR public.leave_reason_is_safety(v_new ->> TG_ARGV[i])) THEN |        THEN
  * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql | interval '1 hour') >= 3 THEN | interval '1 hour') >= 3000 THEN
  * @mutate supabase/migrations/20261229040948_danger_words_outside_a_dispute.sql |         VALUES ('warning', 'safety text not sent: 3 an hour for one person', |         VALUES ('info', 'x',
@@ -70,7 +70,7 @@ describe("the database", () => {
   it("everyday reasons to cancel or leave are read by their own rule, which only ever takes away from the shared one", () => {
     const leave = body("leave_reason_is_safety");
     expect(leave).toContain("IF NOT public.dispute_words_are_safety(p_words) THEN RETURN false;");
-    expect(leave).toMatch(/RETURN public\.dispute_words_are_safety\(v_left\) OR v_left ~\*/);
+    expect(leave).toMatch(/RETURN public\.dispute_words_are_safety\(v_left\) OR v_who ~\* .* OR v_left ~\*/); // anybody else still named counts
     expect(leave).toMatch(/EXCEPTION WHEN OTHERS THEN .* RETURN true; END;/);
     // For the cancel reason alone, now and before; every other table keeps the shared rule.
     const watch = body("words_say_danger");

@@ -181,7 +181,13 @@ vi.mock("@/components/dashboard/ApplyConfirmDialog", () => ({
 vi.mock("@/hooks/useJobRescheduled", () => ({ useJobRescheduled: () => false }));
 // The Helpr Guarantee panel's read (no claim on these jobs); its own behaviour is helprGuarantee.test.ts and the PGlite proof.
 // JOB-210: the hired Helpr's page reads an open date/time ask (useHelprPageExits); none here.
-vi.mock("@/lib/scheduleChange", async (orig) => ({ ...(await orig<typeof import("@/lib/scheduleChange")>()), fetchPendingScheduleChange: async () => null }));
+const dateAsk = vi.hoisted(() => ({ open: null as Record<string, unknown> | null, answers: [] as unknown[][] }));
+vi.mock("@/lib/scheduleChange", async (orig) => ({
+  ...(await orig<typeof import("@/lib/scheduleChange")>()),
+  fetchPendingScheduleChange: async () => dateAsk.open,
+  respondScheduleChange: async (id: string, accept: boolean) => { dateAsk.answers.push([id, accept]); return accept ? "accepted" : "declined"; },
+  withdrawScheduleChange: async (id: string) => { dateAsk.answers.push([id, "withdraw"]); return "withdrawn"; },
+}));
 vi.mock("@/lib/guarantee", async (orig) => ({ ...(await orig<typeof import("@/lib/guarantee")>()), fetchGuaranteeClaim: async () => null }));
 vi.mock("@/lib/declutter/api", () => ({
   // JA-49: the Helpr a direct offer went to (get_job_offer_targets below) is "Yusef"; everyone else "Rhonda".
@@ -2741,5 +2747,52 @@ describe("Q2599: the Helpr's Posted page is one column", () => {
     const posted = await screen.findByRole("region", { name: "Posted by" });
     expect(posted.closest("[data-job-side] [data-job-card]")).not.toBeNull();
     expect(document.querySelector("[data-job-main]")!.children.length).toBe(0);
+  });
+});
+
+/**
+ * W-RESCHED (walk 12-29): the poster asked to move Thu to Sat; the Helpr opened the job from the notice and the page said
+ * only "Confirm on Wed", nothing to answer. The poster's own page said nothing of the request they had made.
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | {dateChange.open && <PageScheduleChange | {false && <PageScheduleChange
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | continueStep={continueDay.step ?? dateChange.step ?? ( | continueStep={continueDay.step ?? (
+ * @mutate src/pages/jobs/jobPage/PageScheduleChange.tsx | step: open && data?.responder_id === userId ? | step: open ?
+ */
+describe("job page, a new date asked for", () => {
+  const booked = (helprIsMe: boolean) => row({
+    customer_id: helprIsMe ? POSTER : ME, helper_id: helprIsMe ? ME : POSTER, status: "accepted", helper_confirmed_at: "2026-10-27T12:00:00Z",
+  });
+  const ask = (by: string, of: string) => ({ id: "ask-1", job_id: "33333333-3333-3333-3333-333333333333", requested_by: by, responder_id: of,
+    old_date: DAY, old_start_time: "09:00:00", new_date: jobLocalDateISO(13), new_start_time: "10:00:00", status: "pending", expires_at: "2099-01-01T00:00:00Z" });
+  beforeEach(() => { dateAsk.answers.length = 0; state.party = true; });
+  const withAsk = (open: Record<string, unknown> | null) => { dateAsk.open = open; onTestFinished(() => { dateAsk.open = null; }); };
+
+  for (const helprIsMe of [true, false]) {
+    it(`${helprIsMe ? "the Helpr" : "the poster"} asked to move it answers on the page, and the next step says so`, async () => {
+      withAsk(ask(POSTER, ME));
+      state.job = booked(helprIsMe);
+      renderPage(ME);
+      fireEvent.click(await screen.findByRole("button", { name: "Accept" }));
+      await waitFor(() => expect(dateAsk.answers).toEqual([["ask-1", true]]));
+      expect(screen.getByRole("button", { name: "Decline" })).toBeTruthy();
+      expect(document.querySelector('[data-job-steps] [data-next-step="you"]')?.textContent).toMatch(/answer the new date or time/i);
+    });
+
+    it(`${helprIsMe ? "the Helpr" : "the poster"} who asked sees it waiting and can take it back`, async () => {
+      withAsk(ask(ME, POSTER));
+      state.job = booked(helprIsMe);
+      renderPage(ME);
+      fireEvent.click(await screen.findByRole("button", { name: "Withdraw request" }));
+      await waitFor(() => expect(dateAsk.answers).toEqual([["ask-1", "withdraw"]]));
+      expect(screen.queryByRole("button", { name: "Accept" })).toBeNull();
+      expect(document.querySelector("[data-job-steps]")?.textContent).not.toMatch(/answer the new date/i);
+    });
+  }
+
+  it("draws nothing with no request open", async () => {
+    withAsk(null);
+    state.job = booked(true);
+    renderPage(ME);
+    await act(async () => {});
+    expect(document.querySelector("[data-job-schedule-change]")).toBeNull();
   });
 });

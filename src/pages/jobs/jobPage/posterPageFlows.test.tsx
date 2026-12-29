@@ -251,7 +251,7 @@ describe("the job page runs the Posted card's own flows (usePosterPageFlows)", (
         await waitFor(() => expect(list.querySelector(`[data-menu-action="${c.button}"]`)).toBeTruthy());
         expect(screen.getByTestId("leads").textContent).toBe("0");
         fireEvent.click(list.querySelector(`[data-menu-action="${c.button}"]`)!);
-        const dialog = await screen.findByRole("dialog");
+        const dialog = await screen.findByRole("alertdialog");
         expect(calls.invoke).toEqual([]);
         expect(calls.rpc.some(([n]) => n === "rpc_withdraw_dispute")).toBe(false);
         const confirm = [...dialog.querySelectorAll("button")].find((b) => b.textContent === c.confirm)!;

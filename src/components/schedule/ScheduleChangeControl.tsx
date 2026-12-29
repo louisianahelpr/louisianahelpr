@@ -55,6 +55,8 @@ function useSettleScheduleChange(jobId: string, userId: string) {
       queryClient.invalidateQueries({ queryKey: ["schedule-change", jobId] }),
       queryClient.invalidateQueries({ queryKey: queryKeys.activity.posted(userId) }),
       queryClient.invalidateQueries({ queryKey: queryKeys.activity.applied(userId) }),
+      // The job page shows the date too, and the answer can be given there (W-RESCHED).
+      queryClient.invalidateQueries({ queryKey: [...queryKeys.jobs.all, "page", jobId] }),
     ]);
   };
 }

@@ -7,6 +7,7 @@ import {
   listingHasExpired,
   offerHasExpired,
   postedActivityBucket,
+  scheduleAskedOfMe,
   submissionAwaitingPoster,
   workIsBackWithHelper,
   type ActivityBucket,
@@ -322,6 +323,7 @@ export type PosterWait =
   | "crew_confirm"
   | "guarantee_check"
   | "refund_waiting"
+  | "new_time_asked"
   | "dispute"
   | "dispute_escalated"
   | "bank_dispute"
@@ -426,6 +428,8 @@ export const POSTER_WAIT: Record<PosterWait, WaitCopy> = {
   guarantee_check: { detail: "Check the fix", eyebrow: BUCKET_LABEL.needs_you, tone: "you" },
   /* JOB-468: the poster asked for money back and the Helpr has until answer_by to answer. */
   refund_waiting: { detail: "Waiting on a refund answer", eyebrow: BUCKET_LABEL.waiting, tone: "them" },
+  /* W-RESCHED: the other person asked for a new date or time; the card said "you're scheduled" over the question. */
+  new_time_asked: { detail: "Answer the new date or time", eyebrow: BUCKET_LABEL.needs_you, tone: "you" },
   /* THE OLD `DisputeOpenBadge`, VERBATIM — the words, the tone and the
      consequence line are unchanged, because this strip IS that badge
      generalised (owner: "similar to how dispute open displays"). The eyebrow
@@ -627,6 +631,8 @@ export function derivePosterWait(
       if (submissionAwaitingPoster(job)) return "approve";
       // JOB-468: my refund request is with the Helpr (bucketed Waiting the same way).
       if (refundAnswerDue(job, now.getTime())) return "refund_waiting";
+      // A new date or time asked of me (bucketed Needs You the same way, JOB-206).
+      if (job.status === "accepted" && scheduleAskedOfMe(job)) return "new_time_asked";
       if (job.status === "revision_requested") {
         return workIsBackWithHelper(job) ? "revision_out" : "revision_fixed";
       }
@@ -912,7 +918,8 @@ export type HelperWait =
   | "done_paid"
   | "guarantee_answer"
   | "guarantee_fix"
-  | "refund_answer";
+  | "refund_answer"
+  | "new_time_asked";
 
 /**
  * The helper's sentence — the SAME jobs as POSTER_WAIT, read from the other end.
@@ -1027,6 +1034,8 @@ export const HELPER_WAIT: Record<HelperWait, WaitCopy> = {
   guarantee_fix: { detail: "Fix it, then tap Mark fixed", eyebrow: BUCKET_LABEL.needs_you, tone: "you" },
   /* JOB-468: the poster asked for money back. helperStatusLine adds the amount and the answer-by time. */
   refund_answer: { detail: "Answer a refund request", eyebrow: BUCKET_LABEL.needs_you, tone: "you" },
+  /* W-RESCHED: see POSTER_WAIT.new_time_asked. */
+  new_time_asked: { detail: "Answer the new date or time", eyebrow: BUCKET_LABEL.needs_you, tone: "you" },
 };
 
 /**
@@ -1089,6 +1098,7 @@ export function deriveHelperWait(app: AppliedApp, progress?: HelperCardProgress)
   if (completedAndRefunded(job)) return "done_refunded";
   // JOB-468: a refund request waits on this Helpr's answer (bucketed Needs You the same way).
   if (refundAnswerDue(job)) return "refund_answer";
+  if (job.status === "accepted" && app.status === "accepted" && scheduleAskedOfMe(job)) return "new_time_asked";
 
   switch (job.status) {
     case "cancelled":

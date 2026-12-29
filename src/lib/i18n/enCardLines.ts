@@ -161,6 +161,8 @@ export const enCardLines = {
   "cl.h.guarantee_answer": "Needs a fix · answer them",
   "cl.h.guarantee_fix": "Fix it, then tap Mark fixed",
   "cl.p.refund_waiting": "Waiting on a refund answer",
+  "cl.p.new_time_asked": "Answer the new date or time",
+  "cl.h.new_time_asked": "Answer the new date or time",
   "cl.h.refund_answer": "Answer a refund request",
   "cl.pn.refund_waiting": "Waiting on {name} to answer your refund request",
   "cl.rf.answerBy": "{amount} refund · answer by {when}",

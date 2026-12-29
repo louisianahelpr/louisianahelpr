@@ -357,6 +357,8 @@ const POSTER_FIXTURES: Record<
     job: job({ status: "in_progress", helper_id: HELPER, payment_status: "escrow", helper_arrived_at: ago(3),
       open_refund_request: { job_id: "job-1", amount_cents: 2000, refund_scope: "part", answer_by: ago(-20) } }),
   },
+  /* W-RESCHED: the Helpr asked to move the job; the poster has not answered. */
+  new_time_asked: { job: job({ status: "accepted", helper_id: HELPER, helper_confirmed_at: ago(2), date_needed: TOMORROW, schedule_change_asked_of_me: true }) },
   /* Q757(2): a full refund closed the payout to 'refunded'. Loose ends open
      on purpose: the refund line wins over them. */
   done_refunded: {
@@ -502,6 +504,8 @@ const HELPER_FIXTURES: Record<HelperWait, AppliedApp> = {
   /* JOB-468: a refund request waits on the Helpr's answer. */
   refund_answer: makeApp({}, { status: "in_progress", helper_id: HELPER, payment_status: "escrow", helper_arrived_at: ago(3),
     open_refund_request: { job_id: "job-1", amount_cents: 2000, refund_scope: "part", answer_by: ago(-20) } }),
+  /* W-RESCHED: the poster asked to move the job; the Helpr has not answered. */
+  new_time_asked: makeApp({}, { status: "accepted", helper_id: HELPER, helper_confirmed_at: ago(2), date_needed: TOMORROW, schedule_change_asked_of_me: true }),
 };
 
 /* The `job_tracking.status` each tracking-dependent fixture's card holds.

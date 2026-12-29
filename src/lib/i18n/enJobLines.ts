@@ -46,6 +46,7 @@ export const enJobLines = {
   "jl.crewWaitSpot": "Waiting on {name} to confirm their spot",
   "jl.crewBy": "by {when}",
   "jl.crewThePoster": "the person who posted this job",
+  "jl.crewAcceptSpot": "Accept your spot on the crew",
   "jl.crewWaitRest": "You're on the crew. Waiting for the rest of the crew to be hired",
   "jl.crewSetOut": "Tap I'm on my way when you leave",
   "jl.crewArrive": "Tap I've arrived when you get there",

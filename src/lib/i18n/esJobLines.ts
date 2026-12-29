@@ -40,6 +40,7 @@ export const esJobLines: Record<keyof typeof enJobLines, string> = {
   "jl.crewWaitSpot": "Esperando que {name} confirme su lugar",
   "jl.crewBy": "antes del {when}",
   "jl.crewThePoster": "la persona que publicó este trabajo",
+  "jl.crewAcceptSpot": "Acepte su lugar en el equipo",
   "jl.crewWaitRest": "Está en el equipo. Esperando a que se contrate al resto",
   "jl.crewSetOut": "Toque Voy en camino cuando salga",
   "jl.crewArrive": "Toque Ya llegué cuando llegue",

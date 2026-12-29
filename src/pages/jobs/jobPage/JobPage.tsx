@@ -154,7 +154,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const seriesState = useJobSeriesState(isPoster ? null : q.data?.job);
   const [leaveOpen, setLeaveOpen] = useState(false);
   const sos = useHelprSos(q.data?.job, !isPoster, onCrew ? crewSlot.data ?? null : undefined); // #71; JOB-257 crew slot
-  const helprExits = useHelprPageExits({ job: q.data?.job, userId, hired: !isPoster, onCancelled: () => navigate("/jobs") });
+  const helprExits = useHelprPageExits({ job: q.data?.job, userId, hired: !isPoster, crewSlot: onCrew ? crewSlot.data : null, onCancelled: () => navigate("/jobs") });
   const helprMore = useHelprPageMore({ job: q.data?.job, userId, hired: !isPoster, posterName: posterCard.data?.name ?? "", onChanged: () => void q.refetch() }); // FTU-0514
   const dateChange = usePageScheduleChange(q.data?.job, userId, isPoster ? "poster" : q.data?.job.helper_id === userId ? "helper" : null);
   const arrival = usePageConfirmArrival(isPoster ? q.data?.job : null, helperFirst ?? "");
@@ -300,8 +300,10 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
       : { key: "step", label: hiredFace.label, go: hiredFace.onClick, disabled: !!hiredFace.disabled };
     // No Open in Jobs on a cancelled job (L27 JA-F2), a paid one (F287) or one awaiting approval (polish 11-27 #112);
     // FTU-1737: nor beside a live tracker step (face.step), which opens the Working card itself (JA-18).
+    // W-CREWOFFERPAGE: an offered crew spot is a yes or a no, side by side, as a one-Helpr offer is.
+    const crewOffer = helprExits.actions.some((a) => a.key === "crew-decline");
     const waitingApproval = !!job.helper_completed_at && !job.poster_completed_at;
-    const extras = [faceIs === "step" ? seeCase : null, msg, (faceIs === "step" && !!hiredFace.step && !hiredFace.disabled) || job.status === "cancelled" || job.payment_status === "released" || waitingApproval ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action].filter((a): a is RowAction => !!a && a.key !== lead.key);
+    const extras = [faceIs === "step" ? seeCase : null, msg, (faceIs === "step" && !!hiredFace.step && !hiredFace.disabled) || job.status === "cancelled" || job.payment_status === "released" || waitingApproval || crewOffer ? null : work, ...helprExits.actions, ...helprMore.actions, sos.action].filter((a): a is RowAction => !!a && a.key !== lead.key);
     // Continue another day: a set day the Helpr has not confirmed leads; "Not finished? Set a day" sits with the others.
     // A3-44: "Leave series" joins More options only when that makes 2+ items (owner 5:42 PM); else it stays a link.
     const leaveAction: RowAction = { key: "leave-series", label: "Leave series", go: () => setLeaveOpen(true), danger: true };

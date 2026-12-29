@@ -2820,3 +2820,31 @@ describe("job page, a crew member's part was reported", () => {
     expect(await screen.findByTestId("dispute-case")).toBeTruthy();
   });
 });
+
+/**
+ * W-CREWOFFERPAGE (walk 12-29): an offered crew spot had Accept on its page and no way to say no, and no answer-by time.
+ * @mutate src/pages/jobs/jobPage/useHelprPageExits.tsx | actions: [{ key: "crew-decline", label: t("jw.crewTurnDown"), go: () => setCancelOpen(true) }], | actions: [],
+ * @mutate src/pages/jobs/jobPage/JobPage.tsx | crewSlot: onCrew ? crewSlot.data : null, | crewSlot: null,
+ */
+describe("job page, a crew spot offered to me", () => {
+  const offered = (over: Record<string, unknown> = {}) => {
+    state.job = row({ customer_id: POSTER, helper_id: null, is_group_job: true, helpers_needed: 2, status: "accepted" });
+    state.party = true;
+    state.onCrew = true;
+    state.crewConfirmed = false;
+    state.crewSlot = { id: "s", job_id: "j", helper_id: ME, status: "accepted", helper_confirmed_at: null, helper_on_the_way_at: null, helper_arrived_at: null, poster_confirmed_arrival_at: null, helper_completed_at: null, response_deadline: new Date(Date.now() + 20 * 3_600_000).toISOString(), ...over };
+    renderPage(ME);
+  };
+  it("yes and no side by side, with the answer-by time; no asks first", async () => {
+    offered();
+    expect(document.querySelector('[data-job-steps] [data-next-step="you"]')?.textContent).toMatch(/accept your spot on the crew · by /i);
+    const bar = document.querySelector('[data-job-row="helpr"]')!;
+    expect([...bar.querySelectorAll("button")].map((b) => b.textContent)).toEqual(["Can't make it", "Accept my spot"]);
+    fireEvent.click(within(bar as HTMLElement).getByRole("button", { name: "Can't make it" }));
+    expect((await screen.findByRole("alertdialog")).textContent).toMatch(/Turn down this spot\?.*isn't a strike/s);
+  });
+  it("once accepted there is no such button", () => {
+    offered({ helper_confirmed_at: "2026-10-27T12:00:00Z" });
+    expect(screen.queryByRole("button", { name: "Can't make it" })).toBeNull();
+  });
+});

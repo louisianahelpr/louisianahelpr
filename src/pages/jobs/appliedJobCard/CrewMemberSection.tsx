@@ -4,16 +4,13 @@ import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, CalendarX2, CheckCircle2, MapPin, MessageSquare, Truck } from "lucide-react";
 import { toast } from "sonner";
 import { confirmConsequential } from "@/lib/toastPolicy";
-import { supabase } from "@/integrations/supabase/client";
 import { queryKeys } from "@/lib/queryKeys";
 import { report } from "@/lib/errorLogger";
 import { hapticError, hapticLight, hapticSuccess } from "@/lib/haptics";
 import { isNativePlatform } from "@/lib/nativeInit";
 import { hasJobStarted } from "@/lib/dateUtils";
-import { rpcErrorMessage } from "@/lib/lifecycleErrors";
 import { arrivalVerdictMessage } from "@/lib/arrivalGate";
 import { hasRequiredProof } from "@/lib/photoProofPolicy";
-import { RELIABILITY_LADDER_SENTENCE } from "@/lib/reliabilityLadder";
 import { usePermissionRationale } from "@/hooks/usePermissionRationale";
 import { useCrewSlot } from "@/hooks/useCrewSlot";
 import { useCrewPartApprovesAlone } from "@/hooks/useCrewPartApprovesAlone";
@@ -40,9 +37,8 @@ import { JobActionChip, JobStepPrimaryButton } from "@/components/job-card/JobAc
 import { JobStepRowSlot } from "@/components/job-card/jobStepRow";
 import { JobCountdown } from "@/components/job-card/JobCountdown";
 import { CountdownRows, jobStartTarget } from "@/components/job-card/CountdownRows";
-import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { CrewRoster } from "./CrewRoster";
-import { crewLeaveDescription } from "./crewLeaveCopy";
+import { CrewLeaveDialog } from "./CrewLeaveDialog";
 import { CREW_ACCEPT_COPY } from "./crewAcceptCopy";
 import { AwardGateDialog } from "@/components/AwardGateDialog";
 import { reasonFromMissing, type AcceptMissing } from "@/lib/awardGate";
@@ -227,40 +223,6 @@ export function CrewMemberSection({
         ? `Your part is done. Waiting on ${res.crewRemaining} more crew member${res.crewRemaining === 1 ? "" : "s"}.`
         : "Your part is done.";
     }, true);
-
-  // helper_cancel_booking has a crew branch: it takes only this member off and
-  // reopens the spot; a strike only for a member who had confirmed (Q706).
-  const onCancel = async () => {
-    if (busy) return;
-    setBusy(true);
-    const { data, error } = await supabase.rpc("helper_cancel_booking", { p_job_id: app.job_id });
-    setBusy(false);
-    if (error) {
-      hapticError();
-      const copy = rpcErrorMessage("helper_cancel_booking", error);
-      if (!copy) report(error, { tags: { source: "CrewMemberSection.cancel" } });
-      toast.error(copy ?? "Couldn’t take you off this job. Try again.");
-      return;
-    }
-    setCancelOpen(false);
-    const action = (data as { action?: string } | null)?.action;
-    if (action === "pending_ban_review" || action === "permanent_ban") {
-      window.location.assign("/account-banned");
-      return;
-    }
-    hapticError(); // leaving a crew is not a success moment
-    toast.warning(
-      action === "temp_ban"
-        ? "You’re off this crew. Third strike: your account is suspended for 7 days."
-        : action === "warning"
-          ? "You’re off this crew. Final warning: one more strike is a 7-day suspension."
-          : action && action !== "none"
-            ? "You’re off this crew. This counts as a reliability strike."
-            : "You’re off this crew.",
-    );
-    await refresh();
-    navigate("/jobs");
-  };
 
   const slot = slotQuery.data;
   // A3-33 (audit 11-01): the job page's button for this member's step ("I'm on my way", "I've arrived", "Mark my part
@@ -506,25 +468,8 @@ export function CrewMemberSection({
             reason={reasonFromMissing(setupMissing ?? []) ?? "helper_payout_setup_incomplete"}
             pendingMissing={setupMissing}
           />
-          <BrandConfirmDialog
-            open={cancelOpen}
-            onOpenChange={setCancelOpen}
-            title={step === "confirm" ? "Turn down this spot?" : "Leave this crew?"}
-            description={crewLeaveDescription(job, step === "confirm")}
-            callout={
-              step === "confirm"
-                ? undefined
-                : {
-                    icon: CalendarX2,
-                    text: `${CREW_ACCEPT_COPY.lateLeaveStrike} — ${RELIABILITY_LADDER_SENTENCE}.`,
-                  }
-            }
-            primaryLabel={busy ? "Leaving…" : step === "confirm" ? "Turn down" : "Leave crew"}
-            primaryTone="sienna"
-            primaryDisabled={busy}
-            onPrimary={() => void onCancel()}
-            secondaryLabel={step === "confirm" ? "Cancel" : wordInLang("jw.crewStay", "Stay on crew")}
-          />
+          <CrewLeaveDialog job={{ id: app.job_id, title: job.title, status: job.status }} turningDown={step === "confirm"}
+            open={cancelOpen} onOpenChange={setCancelOpen} onLeft={() => navigate("/jobs")} />
           </>
         }
       />

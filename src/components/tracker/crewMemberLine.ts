@@ -10,6 +10,7 @@
  * Guard: src/test/crewMemberLine.test.ts.
  */
 import type { NextStepValue } from "@/components/ui/NextStep";
+import { instantLabel } from "./jobProgressState";
 import { wordInLang } from "@/lib/i18n/inLang";
 import "@/lib/i18n/enJobLines";
 import { crewMemberStep, type CrewSlot } from "@/lib/crewLifecycle";
@@ -19,7 +20,7 @@ import { crewMemberStep, type CrewSlot } from "@/lib/crewLifecycle";
 export { withCrewSlotStamps } from "@/lib/crewLifecycle";
 
 export function crewMemberLine(
-  slot: Pick<CrewSlot, "helper_confirmed_at" | "helper_on_the_way_at" | "helper_arrived_at" | "poster_confirmed_arrival_at" | "helper_completed_at"> & { poster_confirmed_completion_at?: string | null; helper_arrival_verified_at?: string | null } | null | undefined,
+  slot: Pick<CrewSlot, "helper_confirmed_at" | "helper_on_the_way_at" | "helper_arrived_at" | "poster_confirmed_arrival_at" | "helper_completed_at"> & { poster_confirmed_completion_at?: string | null; helper_arrival_verified_at?: string | null; response_deadline?: string | null } | null | undefined,
   jobStatus: string | null | undefined,
   posterFirst: string | null | undefined,
   /** Walk 3 (12-01): the job's day has passed (jobIsOverdue). Before arriving, the tracker's own line then stands: it is
@@ -46,7 +47,10 @@ export function crewMemberLine(
   if (dayPassed && (step === "set_out" || step === "arrive")) return null;
   switch (step) {
     case "confirm":
-      return null;
+      // W-CREWOFFERPAGE: an offered spot says by when, as a one-Helpr offer does (JOB-504's answer-by).
+      return slot.response_deadline && Date.parse(slot.response_deadline) > Date.now()
+        ? { who: "you", text: wordInLang("jl.crewAcceptSpot", "Accept your spot on the crew"), by: wordInLang("jl.crewBy", `by ${instantLabel(Date.parse(slot.response_deadline))}`, { when: instantLabel(Date.parse(slot.response_deadline)) }) }
+        : null;
     case "waiting_for_crew":
       return { who: "them", text: wordInLang("jl.crewWaitRest", "You're on the crew. Waiting for the rest of the crew to be hired") };
     case "set_out":

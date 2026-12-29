@@ -29,6 +29,7 @@ import { JOB_CATEGORIES, type JobCategory } from "@/lib/jobCategories";
 import { buildMatchmakerLink, matchmakerSummary } from "@/lib/matchmakerLink";
 import { copyToClipboard, shareNative } from "@/lib/nativeShare";
 import { formatShortDate } from "@/lib/format";
+import { wholeDollarsBox, wholeDollarsShown, wholeDollarsTyped } from "@/lib/moneyInput";
 
 function MatchmakerBuilder() {
   const [category, setCategory] = useState<JobCategory | "">("");
@@ -37,7 +38,8 @@ function MatchmakerBuilder() {
   const [town, setTown] = useState("");
   const [zip, setZip] = useState("");
   const [price, setPrice] = useState("");
-  const priceNum = /^\d+$/.test(price.trim()) ? Number(price.trim()) : null;
+  // Read from what is typed, never rewritten at each key: "12.50" is $12, not $1,250 (moneyInput.ts).
+  const priceNum = wholeDollarsTyped(price) === "" ? null : Number(wholeDollarsTyped(price));
   const fields = category
     ? { category, title, description, town, zip, price: priceNum }
     : null;
@@ -91,7 +93,7 @@ function MatchmakerBuilder() {
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="mm-price">Price ($)</Label>
-            <Input id="mm-price" value={price} inputMode="numeric" maxLength={4} onChange={(e) => setPrice(e.target.value.replace(/\D/g, ""))} placeholder="e.g. 80" />
+            <Input id="mm-price" value={price} inputMode="decimal" onChange={(e) => setPrice(wholeDollarsBox(e.target.value, 4))} onBlur={() => setPrice(wholeDollarsShown)} placeholder="e.g. 80" />
           </div>
         </div>
       </div>

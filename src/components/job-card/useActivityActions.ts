@@ -142,6 +142,7 @@ export function useActivityActions({
     rollbackActivity,
     selectedJob,
     setSelectedJob,
+    applications,
     setApplications,
     setInlineApplicants,
     deadlineDialogApp,

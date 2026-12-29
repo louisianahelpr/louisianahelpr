@@ -26,6 +26,8 @@ export type PaymentHeldWho = {
   cardHeld?: boolean;
   /** JOB-619: the job's start time, so the Helpr's confirm step names its deadline (confirmDeadlineMs). */
   startTime?: string | null;
+  /** W-CREWNEXT: an offer for one spot of a crew: how many spots are taken now (this offer counted) and how many there are. */
+  crew?: { filled: number; total: number } | null;
 };
 
 /** The owner's sentence. One place, so both sides read the same words. */
@@ -45,6 +47,35 @@ export function PaymentHeldDialog({ side, who, onClose, texts }: {
   return null;
 }
 
+/** The poster's steps after offering one crew spot (CrewHowItWorks' order). */
+function crewSteps(crew: { filled: number; total: number }, dateNeeded: string | null): WhatNextStep[] {
+  const left = Math.max(0, crew.total - crew.filled);
+  return [
+    ...(left > 0
+      ? [{
+          key: "spots",
+          label: left === 1 ? wordInLang("jp.wn.crewSpot", "1 spot still open") : wordInLang("jp.wn.crewSpots", `${left} spots still open`, { n: left }),
+          detail: wordInLang("jp.wn.crewSpotsDetail", "Pick the rest of your crew from the applicants. The job stays listed until every spot is taken."),
+          state: "now" as const,
+        }]
+      : []),
+    {
+      key: "day",
+      label: dateNeeded
+        ? wordInLang("jp.wn.crewArrivedOn", `${formatJobDate(dateNeeded)}: confirm each Helpr arrived`, { date: formatJobDate(dateNeeded) })
+        : wordInLang("jp.wn.crewArrived", "On the day: confirm each Helpr arrived"),
+      detail: wordInLang("jp.wn.crewOtw", "You'll see when each one is on the way"),
+      state: "later",
+    },
+    {
+      key: "done",
+      label: wordInLang("jp.wn.crewApprove", "Approve each Helpr's work"),
+      detail: wordInLang("jp.wn.crewPaid", "Each one is paid on their own"),
+      state: "later",
+    },
+  ];
+}
+
 /**
  * Board 78, the poster's "what next" after sending the offer, on the shared WhatNextSheet.
  * True to how hiring works today: the offer still needs the Helpr's accept, so the title is
@@ -57,6 +88,7 @@ function PosterWhatNext({ who, onClose }: { who: PaymentHeldWho | null; onClose:
   const name = who?.name?.trim().split(/\s+/)[0] || null;
   const them = name ?? wordInLang("jp.wn.yourHelprStart", "Your Helpr");
   const whoLower = name ?? wordInLang("jp.wn.yourHelpr", "your Helpr");
+  const crew = who?.crew ?? null;
   return (
     <WhatNextSheet
       open
@@ -71,6 +103,9 @@ function PosterWhatNext({ who, onClose }: { who: PaymentHeldWho | null; onClose:
           detail: name ? wordInLang("jp.wn.letKnowNamed", `We'll let you know when ${name} answers`, { name }) : wordInLang("jp.wn.letKnow", "We'll let you know when you get an answer"),
           state: "now",
         },
+        // W-CREWNEXT (walk 12-29): a crew has no day-before confirm and no repost of its own; each Helpr accepts, comes and
+        // is approved on their own, and a spot still open is the poster's next move.
+        ...(crew ? crewSteps(crew, who?.dateNeeded ?? null) : [
         // FTU-0248: the two confirmations the card asks for later (the day-before "still on", and "they arrived"),
         // named here so neither is a surprise.
         {
@@ -78,7 +113,7 @@ function PosterWhatNext({ who, onClose }: { who: PaymentHeldWho | null; onClose:
           label: wordInLang("jp.wn.dayBefore", "The day before: confirm it's still on"),
           // JOB-619: the Helpr confirms the day before too; a missed confirm reopens the job, so it is said here first.
           detail: `${wordInLang("jp.wn.dayBeforeDetail", "It shows on your job card the day before")}. ${wordInLang("jp.wn.repostIfNoConfirm", `If ${whoLower} doesn't confirm in time, we repost your job so you can hire someone else.`, { who: whoLower })}`,
-          state: "later",
+          state: "later" as const,
         },
         {
           key: "day",
@@ -86,14 +121,15 @@ function PosterWhatNext({ who, onClose }: { who: PaymentHeldWho | null; onClose:
             ? wordInLang("jp.wn.arrivedOn", `${formatJobDate(who.dateNeeded)}: confirm ${whoLower} arrived`, { date: formatJobDate(who.dateNeeded), who: whoLower })
             : wordInLang("jp.wn.arrived", `On the day: confirm ${whoLower} arrived`, { who: whoLower }),
           detail: wordInLang("jp.wn.otw", `You'll see when ${whoLower} is on the way`, { who: whoLower }),
-          state: "later",
+          state: "later" as const,
         },
         {
           key: "done",
           label: wordInLang("jp.wn.approve", "Approve the work"),
           detail: name ? wordInLang("jp.wn.paidNamed", `Then ${name} is paid`, { name }) : wordInLang("jp.wn.paid", "Then your Helpr is paid"),
-          state: "later",
+          state: "later" as const,
         },
+        ]),
       ]}
       primary={{ label: wordInLang("jp.wn.gotIt", "Got it"), acknowledge: true }}
     />

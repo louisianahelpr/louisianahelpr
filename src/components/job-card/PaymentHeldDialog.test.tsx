@@ -10,6 +10,8 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, renderHook, act, waitFor } from "@testing-library/react";
 
 const rpcMock = vi.hoisted(() => vi.fn());
+const rpcData = vi.hoisted(() => ({ value: null as unknown }));
+const applicants = vi.hoisted(() => ({ rows: [] as Array<{ id: string; status: string }> }));
 const JOB = vi.hoisted(() => ({
   id: "job-1",
   title: "Hang shelves",
@@ -31,7 +33,7 @@ vi.mock("@/integrations/supabase/client", () => {
       functions: { invoke: vi.fn(async () => ({ data: null, error: null })) },
       rpc: async (name: string, args: unknown) => {
         rpcMock(name, args);
-        return { data: null, error: null };
+        return { data: rpcData.value, error: null };
       },
     },
   };
@@ -52,7 +54,7 @@ vi.mock("./activityActions/useOptimisticJobCache", () => ({
 vi.mock("./activityActions/useApplicantsState", () => ({
   useApplicantsState: () => ({
     selectedJob: JOB, setSelectedJob: vi.fn(),
-    applications: [], setApplications: vi.fn(),
+    applications: applicants.rows, setApplications: vi.fn(),
     applicationsLoading: false, applicationsError: null,
     inlineApplicants: {}, setInlineApplicants: vi.fn(),
     loadingApplicants: {}, applicantErrors: {},
@@ -96,5 +98,45 @@ describe("Q997: the 'payment is held' pop-up", () => {
     await act(async () => { await result.current.confirmAcceptWithDeadline(24); });
     expect(rpcMock).toHaveBeenCalledWith("accept_application", expect.objectContaining({ p_application_id: "app-1" }));
     await waitFor(() => expect(result.current.paymentHeldSide).toBe("poster"));
+  });
+
+  // W-CREWNEXT (walk 12-29): an offer for 1 of 2 crew spots told the poster about a day-before confirm and a repost a
+  // crew does not have, said nothing of the open spot, and left them on Waiting, where the job is not listed.
+  // @mutate src/components/job-card/PaymentHeldDialog.tsx | ...(crew ? crewSteps(crew, who?.dateNeeded ?? null) : [ | ...(false ? [] : [
+  // @mutate src/components/job-card/activityActions/useOfferHandlers.ts |     if (crew && crew.filled < crew.total) { |     if (false) {
+  // @mutate src/components/job-card/activityActions/useOfferHandlers.ts | cardHeld: selectedJob.payment_status === "held", crew }); | cardHeld: selectedJob.payment_status === "held" });
+  it("one spot of a crew: the sheet names the open spot, no one-Helpr step, and the list goes where the job is", async () => {
+    Object.assign(JOB, { is_group_job: true, helpers_needed: 2 });
+    applicants.rows = [{ id: "app-1", status: "pending" }, { id: "app-2", status: "pending" }];
+    try {
+      const offer = async (filled: number) => {
+        rpcData.value = [{ slots_filled: filled, slots_total: 2, roster_complete: filled === 2 }];
+        const setStatusFilter = vi.fn();
+        const { result } = renderHook(() => useActivityActions({ user: { id: "poster-1" } as unknown as Args["user"], postedJobs: [], appliedApps: [], refresh: async () => undefined, setStatusFilter }));
+        await act(async () => { await result.current.acceptApplication({ id: "app-1", job_id: "job-1", helper_id: "helper-1", profiles: { full_name: "Eli H." } } as never); });
+        await act(async () => { await result.current.confirmAcceptWithDeadline(24); });
+        await waitFor(() => expect(result.current.paymentHeldSide).toBe("poster"));
+        const { unmount } = render(<PaymentHeldDialog side="poster" who={result.current.paymentHeldWho} onClose={() => {}} />);
+        const text = document.body.textContent ?? "";
+        unmount();
+        return { text, filter: setStatusFilter.mock.calls.map((c) => c[0]) };
+      };
+      const first = await offer(1);
+      expect(first.text).toContain("Eli accepts");
+      expect(first.text).toContain("1 spot still open");
+      expect(first.filter).toEqual(["needs_you"]);
+      const last = await offer(2);
+      expect(last.text).not.toContain("still open");
+      expect(last.filter).toEqual(["waiting"]);
+      for (const { text } of [first, last]) {
+        expect(text).toContain("confirm each Helpr arrived");
+        expect(text).not.toMatch(/day before|repost/i);
+      }
+    } finally {
+      Object.assign(JOB, { is_group_job: false });
+      delete (JOB as { helpers_needed?: number }).helpers_needed;
+      applicants.rows = [];
+      rpcData.value = null;
+    }
   });
 });

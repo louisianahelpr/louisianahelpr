@@ -103,8 +103,8 @@ export function posterDisputeControls(
   // opened this" was false there.
   const platformFiled = !job.disputed_by;
 
-  // JWO-23: a crew still at work has nothing to release, so its button says Take it back (DisputedStep).
-  const closeIt = job.is_group_job && !job.helper_completed_at ? "Take it back" : "Close and release";
+  // JWO-23: work not marked done has nothing to release, so the button says Take it back (DisputedStep).
+  const closeIt = !job.helper_completed_at ? "Take it back" : "Close and release";
 
   const consequenceText = canResolve
     ? `Tap ${closeIt} if it's settled, or Ask support to decide. If nobody settles it in time, our team decides and the payment stays on hold until then.`

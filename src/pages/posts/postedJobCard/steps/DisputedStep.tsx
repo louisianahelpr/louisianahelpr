@@ -64,8 +64,9 @@ export function DisputedStep(ctx: PosterStepCtx) {
     posterDisputeControls(job, userId);
   const isDisputer = !!job.disputed_by && job.disputed_by === userId;
   const { t } = useLanguage();
-  // A crew still at work has nothing to release: closing the report only takes it back (rpc_withdraw_dispute).
-  const takesBack = !!job.is_group_job && !job.helper_completed_at;
+  // Work not marked done has nothing to release: closing the report only takes it back (rpc_withdraw_dispute, JOB-288).
+  const takesBack = !job.helper_completed_at;
+  const crew = !!job.is_group_job;
   const hasProof = (job.proof_before_urls?.length ?? 0) > 0 || (job.proof_after_urls?.length ?? 0) > 0;
 
   const header = (
@@ -138,6 +139,7 @@ export function DisputedStep(ctx: PosterStepCtx) {
       step="disputed"
       /* Q1082 (owner 2026-10-05): Message stays on screen at every width. */
       soloChipKey="message"
+      primaryInMenu
       header={header}
       primary={
         /* "Mark Resolved" was a lie of omission: one tap released the ENTIRE
@@ -151,7 +153,7 @@ export function DisputedStep(ctx: PosterStepCtx) {
             icon={CheckCircle2}
             label={takesBack ? wordInLang("jw.crewTakeBack", "Take it back") : "Close and release"}
             ariaLabel={takesBack
-              ? wordInLang("jw.crewTakeBackAria", "Take this report back. Your crew carries on")
+              ? crew ? wordInLang("jw.crewTakeBackAria", "Take this report back. Your crew carries on") : wordInLang("jw.takeBackAria", "Take this report back. The job carries on")
               : "Close and release: close this dispute and release the payment to your Helpr"}
             disabled={disputeActing}
             onClick={(e) => {
@@ -267,7 +269,9 @@ export function DisputedStep(ctx: PosterStepCtx) {
                 open={resolveConfirmOpen}
                 onOpenChange={setResolveConfirmOpen}
                 title={wordInLang("jw.crewTakeBackTitle", "Take this report back?")}
-                description={wordInLang("jw.crewTakeBackBody", "Your crew carries on as if you never reported it. Each part that's done is approved and paid on its own day, the same as before.")}
+                description={crew
+                  ? wordInLang("jw.crewTakeBackBody", "Your crew carries on as if you never reported it. Each part that's done is approved and paid on its own day, the same as before.")
+                  : wordInLang("jw.takeBackBody", "The job carries on as if you never reported it. Your payment stays on hold until your Helpr marks it done and you approve.")}
                 primaryLabel={wordInLang("jw.crewTakeBack", "Take it back")}
                 primaryTone="bark"
                 primaryDisabled={disputeActing}

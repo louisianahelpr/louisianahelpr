@@ -178,6 +178,7 @@ export function JobStepCard({
   ask,
   primary,
   primaryChipKey,
+  primaryInMenu = false,
   actions,
   soloChipKey,
   footnote,
@@ -200,6 +201,9 @@ export function JobStepCard({
   primary?: ReactNode;
   /** The key of the chip `primary` stands for: dropped from the row while `primary` shows. */
   primaryChipKey?: string;
+  /** On the job page this step's primary is an option, never the page's lead (W-NOWITHDRAW: an open dispute leads with
+   *  "See the dispute", so "Take it back" / "Close and release" had no lead slot and was drawn nowhere). */
+  primaryInMenu?: boolean;
   /** Chips for the row, beside the primary. Falsy entries are dropped. */
   actions?: ReactNode[];
   /** The React key of the chip that stays when only ONE fits (phone width);
@@ -370,12 +374,13 @@ export function JobStepCard({
   // step of its own); the rest join the options. With the page's own step showing, they are that step: not repeated.
   // A primary that stands in for the Message chip (primaryChipKey "message") IS Message: the page has its own, so it
   // is not handed over (it drew "Message | Message" on a hired job before its start, happy-path smoke 11-01).
-  const menuPrimaries = menu && primaryChipKey !== "message" ? primaryButtons(ownPrimary) : [];
+  const menuOffers = menu && primaryChipKey !== "message" ? primaryButtons(ownPrimary) : [];
+  const menuPrimaries = primaryInMenu ? [] : menuOffers;
   const menuLead = menu?.leadHost ? menuPrimaries[0] ?? null : null;
   // A3-40: with a text slot under the row, the other primaries (Tip beside Review) are text buttons there, not options.
   const menuText = menu?.leadHost && menu.textHost ? menuPrimaries.slice(1) : [];
   const menuChips = menu
-    ? [...(menu.leadHost && !menu.textHost ? menuPrimaries.slice(1) : []), ...moreChips.filter((c) => !(isValidElement(c) && c.key === "message"))]
+    ? [...(primaryInMenu ? menuOffers : []), ...(menu.leadHost && !menu.textHost ? menuPrimaries.slice(1) : []), ...moreChips.filter((c) => !(isValidElement(c) && c.key === "message"))]
     : [];
   const menuCount = menuChips.length;
   // Q2592 (owner 11-02): a lone SOS is drawn in the options list, never in the page's second-button slot.

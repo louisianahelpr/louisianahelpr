@@ -7,7 +7,7 @@
  * src/test/pglite/q499TalkAlertsNameItem.pglite.mjs).
  *
  * @mutate src/components/mobileNav/useNavUnreadCount.ts | store.count = store.messages + shop + orders + homes; | store.count = store.messages + shop + homes;
- * @mutate src/components/mobileNav/useOrderTalksInBadge.ts | return unreadOrderTalks(await m.fetchMyOrderTalks()).length; | return (await m.fetchMyOrderTalks()).length;
+ * @mutate src/components/mobileNav/useOrderTalksInBadge.ts | return unreadOrderTalks(await (first ?? offerFirstRows("order", "badge", userId, m.fetchMyOrderTalks()))).length; | return (await m.fetchMyOrderTalks()).length;
  * @mutate src/components/MobileNav.tsx | useOrderTalksInBadge(user); | void user;
  * @mutate src/components/declutter/useMarkTalkRead.ts | if (kind === "order") window.dispatchEvent | if (false) window.dispatchEvent
  * @mutate supabase/functions/_shared/noticeEs.ts | ["Check out within 24 hours", "Pague en 24 horas"], | 

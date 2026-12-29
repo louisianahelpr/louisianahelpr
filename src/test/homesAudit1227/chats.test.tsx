@@ -67,7 +67,7 @@ describe("HOM-22: a Homes chat is found and counted like the others", () => {
     expect(src).toContain('section === "all" ? (hasHomeTalks ? (hasShopTalks ? BothTalksLead : HomeTalkLead)');
     expect(src).toContain("homeUnread > 0 ? (shopUnread > 0 ? BothTalksUnreadLead : HomeTalkUnreadLead)");
     expect(src).toContain(".length + shopUnread + homeUnread + orderTalkUnread.length");
-    expect(src).toMatch(/queryKey: \["rentals", "my-talks"\],.{0,200}enabled: homesOn,/);
+    expect(src).toMatch(/queryKey: \["rentals", "my-talks"\],.{0,400}enabled: homesOn,/);
     expect(src).toContain('<HomeTalkFromLink param={params.get("home_talk") ? "home_talk" : "talk"} />');
   });
   const badge = async () => {

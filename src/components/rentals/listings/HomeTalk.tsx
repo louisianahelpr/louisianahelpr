@@ -17,6 +17,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { Textarea } from "@/components/ui/textarea";
 import { useIsWebDesktop } from "@/hooks/useIsWebDesktop";
 import { talkTime } from "@/lib/declutter/talkTime";
+import { dropFirstRows } from "@/lib/firstRowsHandoff";
 import { fetchHomeTalk, homeTalkErrorMessage, markHomeTalkRead, MY_HOME_TALKS_KEY, openHomeTalk, sendHomeTalkMessage, wireFraudLine } from "@/lib/rentals/talk";
 import { focusSheetItself } from "@/components/declutter/focusSheetItself";
 import { t } from "@/lib/i18n/language";
@@ -77,7 +78,7 @@ function HomeTalkSheet({ talkId, onClose }: { talkId: string; onClose: () => voi
       markedNewest.current = newest;
       // A failed read mark only leaves the thread bold in Messages; the next poll tries again.
       void markHomeTalkRead(talkId).then(
-        () => qc.invalidateQueries({ queryKey: MY_HOME_TALKS_KEY }),
+        () => { dropFirstRows("home"); return qc.invalidateQueries({ queryKey: MY_HOME_TALKS_KEY }); },
         () => { markedNewest.current = undefined; },
       );
     }

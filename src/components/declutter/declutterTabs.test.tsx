@@ -576,6 +576,8 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
   // @mutate src/components/declutter/DeclutterCartWords.tsx |   if (allFree) { |   if (false) {
   // @mutate src/lib/i18n/enDeclSellTabs.ts |   "dsl.sw.free.body": "No strike for a free item. |   "dsl.sw.free.body": "You'll get a Declutter strike. No strike for a free item.
   // @mutate src/components/declutter/DeclutterSalesWaiting.tsx | toast(kind === "paid" ? | toast(kind !== "never" ?
+  // It mounts the whole page three times; on a busy runner one first draw passes the 1 s default (vitest 52492907039).
+  const FIRST_DRAW = { timeout: 8_000 };
   it("DA-3/DA-4: a free claim reads as a give-away on Selling and on Buying, never as a sale", async () => {
     const FREE = { ...LINE, price_cents: 0, porch_ok: true };
     state.mine = [ITEM];
@@ -586,7 +588,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
       { ...FREE, line_id: "f3", item_id: "if3", item_title: "Free vase", my_side: "buyer", seller_id: "s2" },
     ];
     const { container, unmount } = at("/declutter?tab=selling");
-    const claimed = await screen.findByRole("region", { name: "Spoken for, they're choosing a pickup" });
+    const claimed = await screen.findByRole("region", { name: "Spoken for, they're choosing a pickup" }, FIRST_DRAW);
     expect(within(claimed).getByText(/They're choosing how to pick it up/)).toBeInTheDocument();
     expect(within(claimed).getByRole("button", { name: "Cancel this pickup" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: "Waiting for the buyer to pay" })).toBeNull();
@@ -612,7 +614,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     // A paid sale waiting beside the free claim keeps the sale words; the chip names both.
     state.cart = [...state.cart, { ...LINE, line_id: "p1", item_id: "ip1", item_title: "Paid lamp", my_side: "seller", seller_id: "u1" }];
     const both = at("/declutter?tab=selling");
-    expect(await screen.findByRole("region", { name: "Waiting for the buyer to pay" })).toBeInTheDocument();
+    expect(await screen.findByRole("region", { name: "Waiting for the buyer to pay" }, FIRST_DRAW)).toBeInTheDocument();
     expect(screen.getByRole("region", { name: "Spoken for, they're choosing a pickup" })).toBeInTheDocument();
     expect(both.container.querySelector('[data-status-box="waiting"]')?.textContent ?? "").toMatch(/^Waiting/);
     both.unmount();
@@ -620,7 +622,7 @@ describe("Declutter tabs: Browse · Buying · Selling · Wanted · Deliver", () 
     // The claimer: no cart, no checkout.
     state.cart = state.cart.filter((l) => (l as { line_id: string }).line_id === "f3");
     at("/declutter?view=buying");
-    expect(await screen.findByRole("heading", { name: /^Yours for free/ })).toHaveTextContent("to choose a pickup");
+    expect(await screen.findByRole("heading", { name: /^Yours for free/ }, FIRST_DRAW)).toHaveTextContent("to choose a pickup");
     expect(screen.getByRole("heading", { name: "Choose how you'll get it" })).toBeInTheDocument();
     expect(screen.queryByRole("heading", { name: /^Your cart/ })).toBeNull();
     expect(screen.queryByRole("heading", { name: "Checkout" })).toBeNull();

@@ -1,4 +1,4 @@
-// @mutate src/components/profile/ProfileTabFallback.tsx |     ...(SOCIAL_SIGN_IN_ENABLED ? [{ h: 230, media: 1 }] : []), |     ...(!SOCIAL_SIGN_IN_ENABLED ? [{ h: 230, media: 1 }] : []),
+// @mutate src/components/profile/ProfileTabFallback.tsx |     ...(SOCIAL_SIGN_IN_ENABLED ? [{ h: 231, media: 1 }] : []), |     ...(!SOCIAL_SIGN_IN_ENABLED ? [{ h: 231, media: 1 }] : []),
 /*
  * The Account Security skeleton draws one bone per card the tab renders. The
  * sign-in methods card renders only while SOCIAL_SIGN_IN_ENABLED (off for
@@ -20,8 +20,8 @@ describe("the Security skeleton follows the sign-in switch", () => {
 
   it("the skeleton has the sign-in bone exactly when the card renders", () => {
     const security = TAB_SHAPES.security ?? [];
-    // email, password, two-factor, [sign-in methods], active sessions
-    expect(security).toHaveLength(SOCIAL_SIGN_IN_ENABLED ? 5 : 4);
-    expect(security.some((b) => b.h === 230)).toBe(SOCIAL_SIGN_IN_ENABLED);
+    // email, password, two-factor, [sign-in methods], active sessions, delete account
+    expect(security).toHaveLength(SOCIAL_SIGN_IN_ENABLED ? 6 : 5);
+    expect(security.some((b) => b.h === 231)).toBe(SOCIAL_SIGN_IN_ENABLED);
   });
 });

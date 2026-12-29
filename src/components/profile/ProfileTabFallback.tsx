@@ -144,12 +144,16 @@ export const TAB_SHAPES: Partial<Record<Exclude<Tab, "landing">, Block[]>> = {
   // so email 87, password 71, two-step 104, sign-in methods 230, active sessions 267 (helper-e2e: rowRect.h 887.2
   // less the first card's top, 80.3; poster-e2e's longer session list, 333, grows below). It read
   // 89/71/86/229/261: "row 89px -> 104px".
+  // Refresh 2026-12-29 (run 52422297028, both test accounts, #4253): <h2> landmarks 99, 235, 350.7, 775.8, rowRect.h
+  // 1236.8, against the cards measured on the same build at 375 (email 124 when the address wraps, password 104,
+  // two-step 170, ways to log in 231, where you're logged in 397, and the Delete account row, 79).
   security: [
-    { h: 87, media: 1 },
-    { h: 71, media: 1 },
+    { h: 124, media: 1 },
     { h: 104, media: 1 },
-    ...(SOCIAL_SIGN_IN_ENABLED ? [{ h: 230, media: 1 }] : []),
-    { h: 267, media: 3 },
+    { h: 170, media: 1 },
+    ...(SOCIAL_SIGN_IN_ENABLED ? [{ h: 231, media: 1 }] : []),
+    { h: 397, media: 3 },
+    { h: 79, media: 1 },
   ],
   // Q2773: memberships are hidden in this app (MEMBERSHIPS_HIDDEN_IN_THIS_APP), so the tab arrives as the one
   // "not available" line (testid memberships-unavailable at y 68, rowRect.h 86.8: 19px; run 42302309191, both test
@@ -162,8 +166,10 @@ export const TAB_SHAPES: Partial<Record<Exclude<Tab, "landing">, Block[]>> = {
   // + "Take the tour again" (2026-10-20, the tour replay).
   support: [{ h: 469 }, { h: 43 }, { h: 43 }],
   warnings: [{ h: 243, media: 1 }],
-  credentials: [{ h: 92 }, { h: 152 }, { h: 169 }, { h: 70 }],
-  accessibility: [{ h: 99 }, { h: 76 }],
+  // Refresh 2026-12-29 (run 52422297028, #4253): the cards measured at 375 on the same build add up to its rowRect.h
+  // (872.1 and 269.7): the overview card, the privacy line, Professional license, Insurance; and Color mode, Bigger text.
+  credentials: [{ h: 205 }, { h: 54 }, { h: 236 }, { h: 220 }],
+  accessibility: [{ h: 104 }, { h: 86 }],
   pets: [{ h: 216, media: 2 }],
   // Q1695: helper-e2e's empty record measured 375px (rowRect.h 443.4) in the 2026-11-02 01:07Z refresh, against 384.
   // poster-e2e's long record grows below (its jump is the 09-19 screenful ruling, byDesign).
@@ -177,7 +183,8 @@ export const TAB_SHAPES: Partial<Record<Exclude<Tab, "landing">, Block[]>> = {
   saved_searches: [{ h: 36 }, { h: 72 }, { h: 60 }],
   // A3-C16: the intro line, two lines at 375 (customer-e2e with no blocks, 2026-10-29; it drew the two-card
   // default and collapsed 706px). Someone with blocks gets their list below it, growing down, never collapsing.
-  blocked: [{ h: 40 }],
+  // Refresh 2026-12-29 (run 52422297028, both test accounts, #4253): the empty list is a card now (189, rowRect.h 257.4).
+  blocked: [{ h: 189 }],
   // CMP-4: the intro, the private line, the 2-hour line, the 3-spot list card (always 3 rows: 180-182px at 0, 1 and
   // 2 floors), the add form (375, stub build, 2026-11-01). At 3 floors the form gives way to one line, below.
   // Q1695: the intro measured 122px in the 2026-11-02 01:07Z refresh (both test accounts; the only single change
@@ -200,7 +207,9 @@ export const TAB_SHAPES: Partial<Record<Exclude<Tab, "landing">, Block[]>> = {
   // loading-states refresh of 2026-11-02 01:07Z (bot PR #3963, 375, both test accounts): each group's height is
   // the gap between its heading and the next one's (12px section gap), Log out kept at 58. Look gained Language,
   // Updates has two rows, Your account gained the profile link and share rows, More lost one row.
-  settings: [{ h: 235 }, { h: 301 }, { h: 166 }, { h: 626 }, { h: 313 }, { h: 58 }],
+  // Refresh 2026-12-29 (run 52422297028, both test accounts, #4253): Privacy is its own group and Delete account its own
+  // row now (h2 landmarks 69, 256.8, 565.8, 763.3, 1369.3, 1908.1; rowRect.h 2387.1): "7 placeholder rows -> 9 real".
+  settings: [{ h: 176 }, { h: 297 }, { h: 186 }, { h: 594 }, { h: 527 }, { h: 317 }, { h: 58 }, { h: 81 }],
 };
 
 /** Avatar circles a screenful-reserve tab draws in its first card. */

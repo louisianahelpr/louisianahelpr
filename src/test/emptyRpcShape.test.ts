@@ -5,6 +5,7 @@
  * @mutate e2e/happy-path/emptyRpcShape.ts |   return rows.has(name) ? [] : null; |   return null;
  * @mutate e2e/happy-path/emptyRpcShape.ts |   admin_declutter_money: { lines: [], active: [] }, |
  * @mutate e2e/happy-path/fixtures.ts |     return { status: 200, body: emptyRpcAnswer(rpcName) }; |     return { status: 200, body: null };
+ * @mutate e2e/happy-path/error-state-sweep.spec.ts | \|\| SCRIPTLESS_FRAME_NOISE.some((rx) => rx.test(msg)) |
  * @mutate e2e/axeFrames.ts |   /Blocked script execution in 'about:srcdoc' because |   /Blocked script execution because
  */
 import { describe, expect, it } from "vitest";
@@ -35,6 +36,11 @@ describe("an empty RPC answer has production's shape", () => {
 });
 
 describe("only the sandboxed preview's own refusals are left out of the sweep's console check", () => {
+  it("in both mocked sweeps, for the page's errors and its console", () => {
+    for (const f of ["empty-state-sweep", "error-state-sweep"]) {
+      expect(readFileSync(`e2e/happy-path/${f}.spec.ts`, "utf8").match(/SCRIPTLESS_FRAME_NOISE/g), f).toHaveLength(3);
+    }
+  });
   const ignored = (text: string) => SCRIPTLESS_FRAME_NOISE.some((rx) => rx.test(text));
   it("leaves out the two lines the browser logs, and nothing about the page itself", () => {
     expect(ignored("Failed to read the 'serviceWorker' property from 'Navigator': Service worker is disabled because the context is sandboxed and lacks the 'allow-same-origin' flag.")).toBe(true);

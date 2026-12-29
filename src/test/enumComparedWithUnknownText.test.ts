@@ -21,6 +21,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { Constants } from "@/integrations/supabase/types";
 import { blankSqlComments } from "./helpers/blankNonCode";
 import { effectiveDefs, migrationFiles } from "./helpers/effectiveFunctionDefs";
 import { bodyOf, triggerInventory } from "./helpers/migrationTriggers";
@@ -182,7 +183,7 @@ describe("an enum column is only compared with words the enum has", () => {
   const all = [...defs].flatMap(([name, d]) => enumComparisons(d.stmt, tablesOf(name)).map((h) => ({ name, file: d.file, ...h })));
 
   it("reads the enums, their columns and a real number of comparisons", () => {
-    expect([...ENUMS.get("application_status")!].sort()).toEqual(["accepted", "pending", "rejected"]);
+    for (const [name, words] of Object.entries(Constants.public.Enums)) expect(ENUMS.get(name), name).toEqual(new Set<string>(words));
     expect(COLUMNS.get("applications")!.get("status")).toBe("application_status");
     expect(COLUMNS.get("jobs")!.get("status")).toBe("job_status");
     expect(all.length).toBeGreaterThan(300);

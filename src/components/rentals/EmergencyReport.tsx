@@ -55,7 +55,7 @@ export function DetailFields({ value, onChange }: { value: DetailValues; onChang
       {/* A button in the app's own look, never the browser's "Choose Files" box (walk 12-29, noRawFilePicker). */}
       <label className="block text-sm">
         <span className="block mb-1 font-medium">{t("hm.req.photos")}</span>
-        <span className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-ds-14 font-semibold text-foreground focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2">
+        <span className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-card px-4 text-ds-14 font-semibold text-foreground focus-within:ring-2 focus-within:ring-ring focus-within:ring-offset-2 ring-offset-background">
           <Camera className="h-4 w-4" aria-hidden />
           {value.photos.length > 0 ? t("hm.req.photosAdded", { n: value.photos.length }) : t("hm.req.photosAdd")}
         <HiddenFileInput

@@ -28,7 +28,14 @@ stats URLs are blanked in `capacitor.config.ts`, so it never contacts Capgo.
      build is never replaced by an older OTA bundle.
 3. **Downloads in the background**, file by file. The plugin's native code hashes every file
    against its signed sha256 and refuses a mismatch. Files identical to the store build's own
-   copy are reused, not downloaded, so an update only fetches what changed.
+   copy are reused, not downloaded, so an update only fetches what changed. In practice that is about
+   1,080 files for a phone on the 1.0.7 store build and about 940 from one update to the next (a changed
+   chunk renames every chunk that imports it): 12 MB, about 4 MB compressed on the wire. Phones finish it
+   in 10 to 20 seconds (website request log, 2026-12-28 to 12-30, five phones).
+   **One file that does not match its hash fails the whole update.** Files that did download stay in the
+   phone's cache, so the next try fetches only the rest. If the person leaves in the middle, iOS stops the
+   download within seconds; the app tries again when they come back (after a minute), or at the next start.
+   From store build 1.0.8 the app also asks iOS for about 30 seconds to finish (`AppDelegate.swift`).
 4. **Waits for a moment nobody is in the middle of anything** (`src/lib/ota/otaRestart.ts`,
    IPH-06, 2026-12-28): the next real restart, before the first screen is drawn, or the return after
    30 minutes or more away, and then only when no link or alert is steering, nothing is typed, no
@@ -58,15 +65,18 @@ OTA_SIGNING_KEY_FILE=~/.lh-ota/ota-signing-key.pem \
   TestFlight) that has every native plugin and permission this bundle uses. Use the build
   number of the newest store build when unsure; older binaries then simply skip the update.
 - The script runs `npm run build:ios`, hashes every file in `dist/` (sourcemaps excluded),
-  points files that are byte-identical to `public/<same path>` at their website path, copies
-  every other file to `public/ota/ios/files/<sha256>`, prunes files no longer used, signs,
-  checks the signature against the app's baked-in key, and writes `public/ota/ios/manifest.json`.
+  copies every one to `public/ota/ios/files/<sha256>`, keeps the files of the update it replaces (a phone
+  may be in the middle of it), prunes older ones, signs, checks the signature against the app's baked-in
+  key, and writes `public/ota/ios/manifest.json`.
+- **At most once a day.** The script refuses within 20 hours of the newest update (in this checkout or on
+  `origin/main`). Only when the lead says it is urgent: `--urgent "<reason>"`.
 - Commit `public/ota/ios/` and land it with the normal train (`scripts/land.sh`). The next prod
   deploy (prod-deploy.yml, within ~20 min, or `gh workflow run prod-deploy.yml`) serves it.
   Apps download it on their next start and run it on the start after that.
-- The script hosts every file the website build may rewrite (the live `sw.js` and
-  `manifest.webmanifest` are not the ones in `public/`); only photos, fonts and PDFs are read from
-  their website paths.
+- No file is read from its website path. Until 2026-12-26 text files were, and until 2026-12-30 photos,
+  fonts and PDFs: when a later website deploy changed one of them, every iPhone refused the published
+  update. `sitemap.xml` and `llms.txt` did that from 2026-12-14 to 12-22, while phones downloaded 860
+  files each time and threw the update away.
 - Verify: `node scripts/check-live-update-current.mjs` is green, and `curl -s https://www.louisianahelpr.com/ota/ios/manifest.json | head` shows the new
   `bundle`.
 
@@ -79,14 +89,21 @@ release inside itself.
 
 - `scripts/check-live-update-current.mjs` runs hourly (prod-freshness.yml). It is red when the
   database asks for newer Terms, or a newer data version, than the published bundle knows, or when
-  an app change on main has waited more than 7 days. Every iPhone build carries `build-info.json`
+  an app change on main has waited more than 7 days, when a file on the website no longer matches the
+  update's signed list, or when no iPhone has started the newest update or the one before it in 3 days
+  (judged once an update that reports its starts has been out that long). Every iPhone build carries `build-info.json`
   (commit, bundle, Terms version, data version) for it. **After any migration that changes
   `current_terms_version()` or `client_compat_floor()`, publish an update the same day.**
 - An app older than a Terms change still works: the server's refusal names the version, and the app
   asks for that one and links to the website's Terms.
-- Each phone sends `app_live_update` events (`downloading`, `queued`, `applied`, `failed` with its
+- Each phone sends `app_live_update` events (`started` at every start, with the bundle it runs, the store
+  build, and `first: true` the first time that phone runs that bundle; `downloading`, `queued`, `applied`, `failed` with its
   reason, `skipped`):
   `select created_at, user_id, properties from analytics_events where event = 'app_live_update' order by created_at desc;`
+  Phones per version: `select properties->>'running' as bundle, count(*) from analytics_events where event = 'app_live_update' and properties->>'step' = 'started' and properties->>'first' = 'true' and properties->'automated' is distinct from 'true'::jsonb group by 1 order by 1 desc;`
+  Store build 1.0.7 sends none of these: a phone shows up once it runs an update that does.
+- Downloads can also be read from the website's request log (Vercel, `vercel.cdn_request.count`): the app's
+  downloader is the user agent `CapacitorUpdater/...`.
 
 ## Rolling back
 

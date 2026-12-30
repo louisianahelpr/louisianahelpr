@@ -11,3 +11,6 @@ export function liveUpdateProblems(input: {
   now?: number;
   maxDaysWaiting?: number;
 }): string[];
+export const PHONE_REPORT_DAYS: number;
+export const REPORTS_STARTS: string;
+export function phoneProblems(input: { bundle: number | string; previous: number | string | null; phones: { bundle: string; starts: number }[] }): string[];

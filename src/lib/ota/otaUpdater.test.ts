@@ -16,8 +16,14 @@
  * @mutate src/lib/ota/otaUpdater.ts |     note("applied", { version: queued }); |     void 0;
  * @mutate src/lib/ota/otaUpdater.ts |   if (check.outcome !== "ready") return check.outcome; |   if (check.outcome !== "ready") return "none";
  * @mutate src/lib/ota/otaUpdater.ts | (b.status === "success" \|\| b.status === "pending") | b.status === "success"
+ * @mutate src/lib/ota/otaUpdater.ts |   note("started", { build, first: reported !== __OTA_BUNDLE__ }); |   void build;
+ * @mutate src/lib/ota/otaUpdater.ts |   remember(OTA_REPORTED_KEY, __OTA_BUNDLE__); |   void remember;
+ * @mutate src/lib/ota/otaUpdater.ts |       safeStorage.setItem(OTA_DOWNLOADING_KEY, "1"); |       void safeStorage;
+ * @mutate src/lib/ota/otaUpdater.ts |         safeStorage.removeItem(OTA_DOWNLOADING_KEY); |         void 0;
+ * @mutate src/lib/ota/otaUpdater.ts | (lastCheckFailed ? OTA_RETRY_AFTER_FAILURE_MS : OTA_RESUME_THROTTLE_MS) | OTA_RESUME_THROTTLE_MS
  * @mutate src/lib/ota/otaUpdater.ts |   if (!checking) { |   if (checking \|\| !checking) {
  */
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const RUNNING = 20261220000000;
@@ -33,8 +39,9 @@ const plugin = vi.hoisted(() => ({
   set: vi.fn(),
 }));
 const track = vi.hoisted(() => vi.fn());
+const appEvents = vi.hoisted(() => ({}) as Record<string, () => void>);
 vi.mock("@capgo/capacitor-updater", () => ({ CapacitorUpdater: plugin }));
-vi.mock("@capacitor/app", () => ({ App: { getInfo: async () => ({ build: "9301" }), addListener: async () => ({ remove: () => {} }) } }));
+vi.mock("@capacitor/app", () => ({ App: { getInfo: async () => ({ build: "9301" }), addListener: async (name: string, fn: () => void) => { appEvents[name] = fn; return { remove: () => {} }; } } }));
 vi.mock("../analytics", () => ({ track }));
 vi.mock("./otaManifest", async (orig) => ({ ...(await orig<typeof import("./otaManifest")>()), verifyOtaManifest: async () => signatureOk }));
 
@@ -44,7 +51,11 @@ const manifest = (bundle = NEWER) => ({
   platform: "ios", bundle, version: `ota-${bundle}`, minNativeBuild: 8901, filesSha256: "a".repeat(64), sig: "AAAA",
   files: [{ name: "index.html", sha256: "b".repeat(64), url: "https://www.louisianahelpr.com/ota/ios/files/x" }],
 });
-const steps = () => track.mock.calls.filter((c) => c[0] === "app_live_update").map((c) => c[1] as { step: string; reason?: string; version?: string });
+type Sent = { step: string; running?: string; reason?: string; version?: string; build?: string; first?: boolean };
+const sent = () => track.mock.calls.filter((c) => c[0] === "app_live_update").map((c) => c[1] as Sent);
+/** What the update did; the "started" row of every start is asserted on its own. */
+const steps = () => sent().filter((s) => s.step !== "started");
+const starts = () => sent().filter((s) => s.step === "started");
 
 const waiting = () => JSON.parse(localStorage.getItem("helpr_ota_waiting") ?? "null") as { id: string; version: string } | null;
 
@@ -150,7 +161,58 @@ describe("a live update", () => {
     }
   });
 
-  it("the everyday answer, already on the published bundle, sends nothing", async () => {
+  it("every start says which bundle it runs, and the first start of each bundle is marked", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(manifest(RUNNING)))));
+    for (let i = 0; i < 2; i++) {
+      await (await launch()).initOta();
+      await settle();
+    }
+    vi.stubGlobal("__OTA_BUNDLE__", String(NEWER));
+    await (await launch()).initOta();
+    await settle();
+    expect(starts().map((s) => [s.running, s.build, s.first])).toEqual([
+      [String(RUNNING), "9301", true],
+      [String(RUNNING), "9301", false],
+      [String(NEWER), "9301", true],
+    ]);
+  });
+
+  it("says files are coming while they are, so the app can ask iOS for time to finish them", async () => {
+    const seen: Array<string | null> = [];
+    const flag = () => localStorage.getItem("helpr_ota_downloading");
+    plugin.download.mockImplementationOnce(async () => { seen.push(flag()); throw new Error("The network connection was lost."); });
+    await (await launch()).initOta();
+    await settle();
+    expect(seen).toEqual(["1"]);
+    expect(flag()).toBeNull();
+    // AppDelegate.swift reads the same key, where Capacitor Preferences stores it, and gives the time back.
+    const native = readFileSync("ios/App/App/AppDelegate.swift", "utf8");
+    expect(native).toMatch(/forKey: "CapacitorStorage\.helpr_ota_downloading"\) != nil else \{ return \}\s+updateDownloadTask = application\.beginBackgroundTask/);
+    expect(native).toMatch(/func applicationWillEnterForeground\(_ application: UIApplication\) \{\s+endUpdateDownloadTask\(\)/);
+  });
+
+  it("a download that failed is tried again when they come back a minute later, not 6 hours later", async () => {
+    plugin.download.mockRejectedValueOnce(new Error("The network connection was lost."));
+    await (await launch()).initOta();
+    await settle();
+    const t = Date.now();
+    const clock = vi.spyOn(Date, "now");
+    clock.mockReturnValue(t + 30_000);
+    appEvents.resume();
+    await settle();
+    expect(plugin.download).toHaveBeenCalledTimes(1);
+    clock.mockReturnValue(t + 61_000);
+    appEvents.resume();
+    await settle();
+    expect(plugin.download).toHaveBeenCalledTimes(2);
+    // It worked, so the next look is hours away again.
+    clock.mockReturnValue(t + 200_000);
+    appEvents.resume();
+    await settle();
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
+  it("the everyday answer, already on the published bundle, sends nothing more", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify(manifest(RUNNING)))));
     await (await launch()).initOta();
     await settle();

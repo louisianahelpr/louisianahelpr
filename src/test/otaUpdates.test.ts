@@ -13,7 +13,10 @@
  * @mutate src/lib/ota/otaManifest.ts | if (!(m.bundle > ctx.runningBundle)) return { install: false, reason: "not-newer" }; | if (!(m.bundle >= ctx.runningBundle)) return { install: false, reason: "not-newer" };
  * @mutate src/lib/ota/otaManifest.ts | u.origin === OTA_ORIGIN && | true &&
  * @mutate src/lib/ota/otaManifest.ts | !name.split("/").some((seg) => seg === "" \|\| seg === "." \|\| seg === "..") | true
- * @mutate scripts/ota/build-ota.mjs | SERVED_FROM_SITE.test(name) ? sha256Hex(readFileSync(pub)) : null; | sha256Hex(readFileSync(pub));
+ * @mutate scripts/ota/build-ota.mjs | url: `${OTA_ORIGIN}/ota/ios/files/${sha256}` | url: `${OTA_ORIGIN}/${name}`
+ * @mutate scripts/ota/build-ota.mjs | if (!hosted.has(f) && !replaced.has(f)) rmSync | if (!hosted.has(f)) rmSync
+ * @mutate scripts/ota/build-ota.mjs |   if (hours >= MIN_HOURS_BETWEEN) return null; |   if (hours >= 0) return null;
+ * @mutate scripts/ota/build-ota.mjs |   if (refusal) throw new Error(refusal); |   void refusal;
  * @mutate scripts/ota/build-ota.mjs | if (rel === "ota") continue; | if (rel === "nope") continue;
  * @mutate src/main.tsx |   if (isNativeIos) {\n    void backgroundImport(() => import("./lib/ota/otaUpdater") |   if (true) {\n    void backgroundImport(() => import("./lib/ota/otaUpdater")
  * @mutate src/main.tsx | import { initNative, hideSplash, isNativePlatform, isNativeIos } from "./lib/nativeInit"; | import { initNative, hideSplash, isNativePlatform, isNativeIos } from "./lib/nativeInit";\nimport "./lib/ota/otaUpdater";
@@ -22,6 +25,7 @@
  */
 import { describe, expect, it } from "vitest";
 import { generateKeyPairSync, webcrypto, createPublicKey } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { mkdtempSync, mkdirSync, writeFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import ts from "typescript";
@@ -36,7 +40,7 @@ import {
   verifyOtaManifest,
   type OtaManifest,
 } from "@/lib/ota/otaManifest";
-import { buildManifest, writeRelease, listBundleFiles, readAppPublicKey, bundleNumberFor } from "../../scripts/ota/build-ota.mjs";
+import { buildManifest, writeRelease, listBundleFiles, readAppPublicKey, bundleNumberFor, tooSoon } from "../../scripts/ota/build-ota.mjs";
 
 const subtle = webcrypto.subtle as unknown as SubtleCrypto;
 
@@ -70,7 +74,6 @@ function signed(opts: { bundle?: number; minNativeBuild?: number } = {}) {
   const f = fixture();
   const { manifest, hosted } = buildManifest({
     distDir: f.dist,
-    publicDir: f.pub,
     bundle: opts.bundle ?? 20261125220000,
     minNativeBuild: opts.minNativeBuild ?? 7602,
     privateKey: k.privateKey,
@@ -97,29 +100,21 @@ describe("OTA release script -> app verifier", () => {
     expect(names.length).toBeGreaterThan(3);
   });
 
-  it("points website-identical files at their website path and hosts the rest content-addressed", () => {
-    const { manifest, hosted } = signed();
-    const byName = Object.fromEntries(manifest.files.map((x) => [x.name, x]));
-    expect(byName["gift-guides/a b.webp"].url).toBe("https://www.louisianahelpr.com/gift-guides/a%20b.webp");
-    for (const n of ["index.html", "assets/index-abc.js", "robots.txt"]) {
-      expect(byName[n].url).toBe(`https://www.louisianahelpr.com/ota/ios/files/${byName[n].sha256}`);
-      expect(hosted.has(byName[n].sha256)).toBe(true);
-    }
-    expect(hosted.size).toBe(3);
-  });
-
-  // Measured 2026-12-25: the live sw.js and manifest.webmanifest are the web build's own, not public/'s, so a phone sent
-  // to them would get bytes the manifest does not name and refuse the whole update.
-  it("never points at a website path the website build rewrites, even when public/ holds the same bytes", () => {
+  // 2026-12-14 to 12-22: the update pointed at the website's own sitemap.xml and llms.txt, a later website deploy changed
+  // them, and every iPhone downloaded all 860 files and then refused the update. Photos did the same on 12-04 and 12-22.
+  it("never points at a website path, even when public/ holds the same bytes", () => {
     const k = keyPair();
     const f = fixture();
-    for (const name of ["sw.js", "manifest.webmanifest", "sitemap.xml", "offline.html"]) {
+    for (const name of ["sw.js", "sitemap.xml", "llms.txt", "og-25days.png"]) {
       writeFileSync(join(f.dist, name), `same ${name}`);
       writeFileSync(join(f.pub, name), `same ${name}`);
     }
-    const { manifest } = buildManifest({ distDir: f.dist, publicDir: f.pub, bundle: 20261125220000, minNativeBuild: 7602, privateKey: k.privateKey, publicKey: k.publicKey });
-    const onSite = (manifest as OtaManifest).files.filter((x) => !x.url.includes("/ota/ios/files/")).map((x) => x.name);
-    expect(onSite).toEqual(["gift-guides/a b.webp"]);
+    const { manifest, hosted } = buildManifest({ distDir: f.dist, bundle: 20261125220000, minNativeBuild: 7602, privateKey: k.privateKey, publicKey: k.publicKey });
+    expect(manifest.files.length).toBe(8);
+    for (const x of manifest.files) {
+      expect(x.url, x.name).toBe(`https://www.louisianahelpr.com/ota/ios/files/${x.sha256}`);
+      expect(hosted.has(x.sha256), x.name).toBe(true);
+    }
   });
 
   it("writeRelease copies hosted files, prunes stale ones and writes manifest.json", () => {
@@ -133,12 +128,60 @@ describe("OTA release script -> app verifier", () => {
     expect(JSON.parse(readFileSync(join(otaDir, "manifest.json"), "utf8")).sig).toBe(manifest.sig);
   });
 
+  it("keeps the files of the update it replaces, so a phone in the middle of that one can finish", () => {
+    const { f, manifest, hosted } = signed();
+    const otaDir = join(f.root, "public", "ota", "ios");
+    writeRelease({ otaDir, manifest, hosted });
+    const release = (n: number) => {
+      writeFileSync(join(f.dist, "index.html"), `<html>${n}</html>`);
+      const k = keyPair();
+      const r = buildManifest({ distDir: f.dist, bundle: 20261125220000 + n, minNativeBuild: 7602, privateKey: k.privateKey, publicKey: k.publicKey });
+      writeRelease({ otaDir, ...r });
+      return r.manifest.files.find((x) => x.name === "index.html")!.sha256;
+    };
+    const first = manifest.files.find((x) => x.name === "index.html")!.sha256;
+    const second = release(1);
+    const kept = () => readdirSync(join(otaDir, "files"));
+    expect(kept()).toEqual(expect.arrayContaining([first, second]));
+    const third = release(2);
+    expect(kept()).toEqual(expect.arrayContaining([second, third]));
+    expect(kept()).not.toContain(first);
+  });
+
+  it("goes out at most once a day, unless it is urgent and says why", () => {
+    const now = new Date("2026-12-30T15:00:00Z");
+    expect(tooSoon({ published: [20261230065103], now })).toMatch(/built 8\.1 hours ago.*at most once a day.*--urgent/);
+    // The newest of the two counts: this checkout may be behind main.
+    expect(tooSoon({ published: [20261228000000, 20261230065103], now })).not.toBeNull();
+    expect(tooSoon({ published: [20261229185959], now })).toBeNull();
+    expect(tooSoon({ published: [undefined], now })).toBeNull();
+    expect(tooSoon({ published: [20261230065103], now, urgent: "sign-in is broken" })).toBeNull();
+  });
+
+  it("the script itself refuses, before it reads the key or builds anything", () => {
+    const dir = mkdtempSync(join(tmpdir(), "ota-git-"));
+    const out = JSON.stringify({ bundle: bundleNumberFor(new Date()) });
+    writeFileSync(join(dir, "git"), `#!/bin/sh\necho '${out}'\n`, { mode: 0o755 });
+    const run = (...extra: string[]) => {
+      try {
+        execFileSync(process.execPath, ["scripts/ota/build-ota.mjs", "--min-native-build", "8901", ...extra], { env: { PATH: `${dir}:${process.env.PATH}` }, stdio: "pipe" });
+        return "";
+      } catch (e) {
+        return String((e as { stderr: Buffer }).stderr);
+      }
+    };
+    expect(run()).toMatch(/at most once a day/);
+    expect(run("--urgent")).toMatch(/needs the reason/);
+    // Past the rule, it stops at the missing key: nothing is built or published here.
+    expect(run("--urgent", "sign-in is broken")).toMatch(/set OTA_SIGNING_KEY/);
+  });
+
   it("refuses to sign with a key the app would reject", () => {
     const signer = keyPair();
     const other = keyPair();
     const f = fixture();
     expect(() =>
-      buildManifest({ distDir: f.dist, publicDir: f.pub, bundle: 20261125220000, minNativeBuild: 7602, privateKey: signer.privateKey, publicKey: other.publicKey }),
+      buildManifest({ distDir: f.dist, bundle: 20261125220000, minNativeBuild: 7602, privateKey: signer.privateKey, publicKey: other.publicKey }),
     ).toThrow(/does not verify/);
   });
 

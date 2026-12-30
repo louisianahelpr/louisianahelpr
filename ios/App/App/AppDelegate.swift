@@ -110,13 +110,32 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         privacyCover = cover
     }
 
+    // MARK: - Finishing a live update after the app is left
+    //
+    // A live update is about 1,000 files and takes 10 to 20 seconds. iOS stops
+    // the app a few seconds after it is left, which drops the download, and
+    // the updater plugin asks for more time only in its automatic mode, which
+    // we do not use. So we ask here (iOS gives about 30 seconds), only while
+    // src/lib/ota/otaUpdater.ts says files are coming (OTA_DOWNLOADING_KEY,
+    // stored through Capacitor Preferences).
+    private var updateDownloadTask: UIBackgroundTaskIdentifier = .invalid
+
+    private func endUpdateDownloadTask() {
+        guard updateDownloadTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(updateDownloadTask)
+        updateDownloadTask = .invalid
+    }
+
     func applicationDidEnterBackground(_ application: UIApplication) {
-        // Use this method to release shared resources, save user data, invalidate timers, and store enough application state information to restore your application to its current state in case it is terminated later.
-        // If your application supports background execution, this method is called instead of applicationWillTerminate: when the user quits.
+        guard updateDownloadTask == .invalid,
+              UserDefaults.standard.string(forKey: "CapacitorStorage.helpr_ota_downloading") != nil else { return }
+        updateDownloadTask = application.beginBackgroundTask(withName: "LiveUpdateDownload") { [weak self] in
+            self?.endUpdateDownloadTask()
+        }
     }
 
     func applicationWillEnterForeground(_ application: UIApplication) {
-        // Called as part of the transition from the background to the active state; here you can undo many of the changes made on entering the background.
+        endUpdateDownloadTask()
     }
 
     func applicationDidBecomeActive(_ application: UIApplication) {

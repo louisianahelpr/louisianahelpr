@@ -10,7 +10,7 @@
  * (src/test/browseJobsBackAndTitle1121.test.tsx); the skeleton holds the arrow's box, inert, so nothing moves.
  *
  * Owner 12-21 (quiet list) replaced both halves: the page is the first tab of "Jobs | Declutter", so no arrow (the logo
- * goes home), and an empty list says one thing with one button, "Get job alerts". Declutter is the tab beside it on a phone
+ * goes home), and an empty list says one thing. Owner 12-30 (GRO-09): on this wide site "Post a job" stands first, "Get job alerts" second. Declutter is the tab beside it on a phone
  * and the site bar's link on desktop.
  *
  * Polish 12-2: a Spanish guest with no jobs read "Nothing today, neighbor." and its body in English, and offline read
@@ -19,7 +19,7 @@
  * @mutate src/pages/home/DashboardGuest.tsx |       hideBack\n |       backLabel={tr("nav.goHome")}\n
  * @mutate src/pages/home/DashboardGuest.tsx | : wordInLang("pub.guest.emptyTitle", "No open jobs right now.") | : "No open jobs right now."
  * @mutate src/pages/home/DashboardGuest.tsx |             title={wordInLang("pub.guest.offlineTitle", "You're offline.")} |             title="You're offline."
- * @mutate src/components/dashboard/GuestEmptyStateActions.tsx |   return <GuestAlertsButton onNotify={onNotify} />; |   return <><GuestAlertsButton onNotify={onNotify} /><Button type="button">Browse used items for sale (Declutter)</Button></>;
+ * @mutate src/components/dashboard/GuestEmptyStateActions.tsx |       <GuestAlertsButton onNotify={onNotify} quiet /> |       <GuestAlertsButton onNotify={onNotify} quiet /><Button type="button">Browse used items for sale (Declutter)</Button>
  * @mutate src/components/GuestBrowseSkeleton.tsx | <PageHeader title={t("nav.jobs")} hideBack width="public" topInsetHandled /> | <PageHeader title={t("nav.jobs")} hideBack reserveBackSlot width="public" topInsetHandled />
  */
 import { describe, it, expect, vi, afterEach } from "vitest";
@@ -65,7 +65,7 @@ function mount() {
 }
 
 describe("F019 + owner 12-21: guest /browse is a top-level page with one plain empty state", () => {
-  it("no arrow left of the title; an empty list says one thing with one button, Get job alerts", async () => {
+  it("no arrow left of the title; an empty list says one thing, with Post a job first and Get job alerts second", async () => {
     mount();
     const alerts = await screen.findByRole("button", { name: "Get job alerts" });
     expect(screen.getByText("No open jobs right now.")).toBeTruthy();
@@ -75,6 +75,11 @@ describe("F019 + owner 12-21: guest /browse is a top-level page with one plain e
     const empty = alerts.closest("main") ?? document.body;
     expect(empty.textContent).not.toMatch(/Browse used items for sale|Need a hand yourself|That.s every open job/);
     expect(document.querySelectorAll("[data-guest-alerts]")).toHaveLength(1);
+    const post = document.querySelector("[data-guest-post]")!;
+    expect(post.textContent).toBe("Post a job");
+    expect(post.getAttribute("href")).toBe("/post-job");
+    expect(post.compareDocumentPosition(alerts) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(document.querySelectorAll("[data-empty-state] .btn-grad-primary")).toHaveLength(1);
   });
 
   it("the loading skeleton draws the same header: 'Jobs' with no arrow and no box held for one", () => {
@@ -100,6 +105,7 @@ describe("Polish 12-2: guest /browse's no-jobs and offline states in Spanish", (
     mount();
     expect(await screen.findByText("No hay trabajos abiertos ahora.")).toBeTruthy();
     expect(screen.getByText(/^Los trabajos nuevos aparecen aquí a medida que se publican\.$/)).toBeTruthy(); // FTU-0152
+    expect(document.querySelector("[data-guest-post]")!.textContent).toBe("Publicar un trabajo");
     expect(document.body.textContent).not.toMatch(/Nothing today|Check back soon/);
   });
 

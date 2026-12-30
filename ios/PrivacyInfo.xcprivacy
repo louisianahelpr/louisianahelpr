@@ -160,7 +160,7 @@
       <key>NSPrivacyCollectedDataType</key>
       <string>NSPrivacyCollectedDataTypeCrashData</string>
       <key>NSPrivacyCollectedDataTypeLinked</key>
-      <true/><!-- CS-004: Sentry setUser() sends the user id and email -->
+      <true/><!-- CS-004: Sentry setUser() sends the user id -->
       <key>NSPrivacyCollectedDataTypeTracking</key>
       <false/>
       <key>NSPrivacyCollectedDataTypePurposes</key>

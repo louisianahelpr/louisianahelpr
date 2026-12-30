@@ -81,6 +81,8 @@ export const JOB_APPLY_NOTICE = "Log in to apply for this job.";
 /** Walk 12-1 #65: the gift-card email's claim link, opened signed out. The email promises a new recipient an account;
  *  "Log in to see your profile" greeted them as a returning member and never named the gift. */
 export const GIFT_CLAIM_NOTICE = "Log in to claim your gift card. New to Helpr? Choose Create account and use the email address the gift was sent to. The credit is added once you’re in.";
+/** HOM-17: a landlord's invite link, opened signed out, was the plain log-in. The home and the landlord are named after it. */
+export const HOME_INVITE_NOTICE = "Log in to see your landlord's invite.";
 export const JOB_LINK_NOTICE = "This job is only visible to the person who posted it and the person doing it. Log in and we’ll take you straight back to it.";
 
 /**
@@ -149,6 +151,7 @@ export function gatedPageNotice(redirect: string | null | undefined, reason?: st
   // F286a (audit 11-10): a link to one job that is not public (hired, done, cancelled) comes from the
   // job's own poster or Helpr, who already has an account. Lead with Log in, not Create an account.
   if (/^\/jobs\/[0-9a-f-]{36}$/i.test(path)) return JOB_LINK_NOTICE;
+  if (path.startsWith("/rentals/invite/")) return HOME_INVITE_NOTICE;
   const first = `/${path.split("/")[1] ?? ""}`;
   const returning = RETURNING_PAGE_LINES.find(([prefix]) => prefix === first)?.[1];
   if (returning) return returning;
@@ -208,6 +211,7 @@ const NOTICE_KEYS: readonly [english: string, key: string][] = [
   [GIFT_CLAIM_NOTICE, "ln.p.giftClaim"],
   ["Log in to see your Home.", "ln.g.home"],
   ["Log in to see your posts.", "ln.g.posts"],
+  [HOME_INVITE_NOTICE, "ln.g.homeInvite"],
   ["Log in to see your payment.", "ln.r.payment"],
   ["Log in to finish your profile.", "ln.r.profile"],
   ["Log in to see your messages.", "ln.r.messages"],

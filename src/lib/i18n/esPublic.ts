@@ -227,6 +227,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "ln.p.security": "Inicie sesión para ver su cuenta y seguridad.",
   "ln.p.referrals": "Inicie sesión para ver sus referidos.",
   "ln.g.home": "Inicie sesión para ver su página de inicio.",
+  "ln.g.homeInvite": "Inicie sesión para ver la invitación de su arrendador.",
   "ln.g.posts": "Inicie sesión para ver sus publicaciones.",
   "ln.r.payment": "Inicie sesión para ver su pago.",
   "ln.r.profile": "Inicie sesión para terminar su perfil.",

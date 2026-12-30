@@ -10,6 +10,8 @@
  * @mutate src/lib/rentals/api.ts |     cacheControl: IMMUTABLE_OBJECT_CACHE_CONTROL, |     cacheControl: "3600",
  * @mutate src/lib/rentals/api.ts |   if (!isStorageObjectPath(path)) throw new Error("not_a_storage_path"); |
  * @mutate src/lib/rentals/api.ts |   if (!isAllowedUploadType(file, allowed)) throw | if (false) throw
+ * @mutate src/lib/rentals/api.ts |     front = await readableIdPhoto(front);\n |
+ * @mutate src/lib/rentals/api.ts |   if (!/hei[cf]/i.test(f.type \|\| f.name)) return f; |
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -28,7 +30,9 @@ vi.mock("@/integrations/supabase/client", () => ({
 const cleaned = vi.hoisted(() => vi.fn(async (f: File) => new File(["clean"], f.name.replace(/\.\w+$/, ".jpg"), { type: "image/jpeg" })));
 vi.mock("@/lib/declutter/photos", () => ({ cleanListingPhoto: cleaned }));
 
-import { fileRequest, signedFileUrl, submitOwnershipProof } from "./api";
+vi.mock("@/lib/errorLogger", async (real) => ({ ...(await real<object>()), report: vi.fn() }));
+
+import { fileRequest, signedFileUrl, submitLandlordId, submitOwnershipProof } from "./api";
 import { RentalsCopyError, rentalsErrorMessage } from "./copy";
 
 const UID = "11111111-1111-4111-8111-111111111111";
@@ -82,5 +86,21 @@ describe("Rentals uploads and signed links", () => {
     expect(createSignedUrl).not.toHaveBeenCalled();
     await expect(signedFileUrl(`${UID}/rentals/p1/deed.pdf`)).resolves.toBe("https://signed/x");
     expect(createSignedUrl).toHaveBeenCalledWith(`${UID}/rentals/p1/deed.pdf`, 600);
+  });
+
+  it("HOM-29: an iPhone's HEIC ID photo goes up as a JPEG our team can open; any other photo is sent as picked", async () => {
+    cleaned.mockClear();
+    await submitLandlordId(UID, file("IMG_1.heic", "image/heic"), file("back.png", "image/png"));
+    expect(cleaned).toHaveBeenCalledTimes(1);
+    const sent = upload.mock.calls as unknown as [string, File, { contentType: string }][];
+    expect(sent.map(([, f, o]) => [f.type, o.contentType])).toEqual([["image/jpeg", "image/jpeg"], ["image/png", "image/png"]]);
+    expect(rpc).toHaveBeenCalledWith("rentals_submit_landlord_id", { p_front_path: sent[0][0], p_back_path: sent[1][0] });
+  });
+
+  it("HOM-29: a HEIC this phone can't convert is still sent, so nobody is stopped at the ID step", async () => {
+    cleaned.mockRejectedValueOnce(new Error("no canvas"));
+    await submitLandlordId(UID, file("IMG_1.heic", "image/heic"), null);
+    expect((upload.mock.calls[0] as unknown as [string, File])[1].type).toBe("image/heic");
+    expect(rpc).toHaveBeenCalledTimes(1);
   });
 });

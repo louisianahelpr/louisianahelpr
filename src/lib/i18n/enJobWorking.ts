@@ -505,6 +505,7 @@ export const enJobWorking = {
   "jw.refund.sent": "Sent to {first}. Nothing moves unless they agree.",
   "jw.refund.sendFailed": "Couldn’t send that. Check your connection and try again.",
   "jw.refund.partMost": "The most you can ask for in part is {amount}. For more than that, pick All of it.",
+  "jw.refund.partMostCard": "The most you can ask for in part is {amount}. The rest has to cover the card cost. For more than that, pick All of it.",
   "jw.refund.partNone": "Some of this payment already went back to you, so a part refund has to go through our team. Use Dispute on the job card.",
   "jw.refund.partGift": "A gift card helped pay for this job, so a part refund has to go through our team. Pick All of it, or use Dispute on the job card.",
   "jw.fixDone.title": "Is the fix done?",

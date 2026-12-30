@@ -7856,6 +7856,39 @@ export type Database = {
           },
         ]
       }
+      job_boost_payments: {
+        Row: {
+          amount_cents: number
+          id: string
+          job_id: string | null
+          paid_at: string
+          payer_id: string | null
+          returned_cents: number
+          stripe_payment_intent_id: string | null
+          stripe_session_id: string
+        }
+        Insert: {
+          amount_cents: number
+          id?: string
+          job_id?: string | null
+          paid_at?: string
+          payer_id?: string | null
+          returned_cents?: number
+          stripe_payment_intent_id?: string | null
+          stripe_session_id: string
+        }
+        Update: {
+          amount_cents?: number
+          id?: string
+          job_id?: string | null
+          paid_at?: string
+          payer_id?: string | null
+          returned_cents?: number
+          stripe_payment_intent_id?: string | null
+          stripe_session_id?: string
+        }
+        Relationships: []
+      }
       job_cancel_id_waivers: {
         Row: {
           created_at: string

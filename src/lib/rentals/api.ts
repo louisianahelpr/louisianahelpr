@@ -355,9 +355,12 @@ export const setAutoApprove = (propertyId: string, limitCents: number | null) =>
 
 export const inviteTenant = (unitId: string) => rpcValue(supabase.rpc("rentals_invite_tenant", { p_unit_id: unitId }), (e) => rpcErrorMessage("rentals_invite_tenant", e));
 
-/** Either side: active -> ended (a tenant leaves, or the landlord cuts off a former tenant); invited -> revoked (cancel an unused invite). */
-export const endTenancy = (tenancyId: string) =>
-  rpcVoid(supabase.rpc("rentals_end_tenancy", { p_tenancy_id: tenancyId }), (e) => rpcErrorMessage("rentals_end_tenancy", e));
+/**
+ * Either side: active -> ended (a tenant leaves, or the landlord cuts off a former tenant); invited -> revoked (cancel an unused invite).
+ * A live tenancy needs the day the lease ended (HOM-13): the deposit deadline counts from it. An invite has none.
+ */
+export const endTenancy = (tenancyId: string, leaseEndedOn?: string) =>
+  rpcVoid(supabase.rpc("rentals_end_tenancy", { p_tenancy_id: tenancyId, ...(leaseEndedOn ? { p_lease_ended_on: leaseEndedOn } : {}) }), (e) => rpcErrorMessage("rentals_end_tenancy", e));
 
 export const acceptInvite = (token: string) => rpcValue(supabase.rpc("rentals_accept_invite", { p_token: token }), (e) => rpcErrorMessage("rentals_accept_invite", e));
 

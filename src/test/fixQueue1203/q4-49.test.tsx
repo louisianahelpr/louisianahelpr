@@ -210,6 +210,42 @@ describe("V-140 the finished job's Tip says it is optional and who gets it", () 
   });
 });
 
+// JWO-21 (jobs audit 12-27): with the review still to do, the Tip sat only in the page's "..." menu, under a line about tips.
+// @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx |             {offerTip && !tipUnderLine ? ( |             {offerTip ? (
+// @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx |           {tipUnderLine && ( |           {false && (
+describe("JWO-21 on the job page the Tip button sits under the line about tips", () => {
+  const ME = "00000000-0000-4000-8000-000000000002";
+  const HELPR = "00000000-0000-4000-8000-000000000003";
+  const drawn = (reviewed: boolean) => {
+    document.body.innerHTML = "";
+    const host = (id: string) => document.body.appendChild(Object.assign(document.createElement("div"), { id }));
+    const [ask, lead, list] = [host("ask"), host("lead"), host("list")];
+    const onTip = vi.fn();
+    const job = { id: "job-1", title: "Move a couch", customer_id: ME, helper_id: HELPR, is_group_job: false, status: "completed", payment_status: "released", poster_completed_at: new Date().toISOString(), proof_before_urls: [], proof_after_urls: [] } as unknown as Job;
+    const ctx = { job, userId: ME, helperNames: { [HELPR]: "Hallie" }, completedJobMeta: { "job-1": { tipped: false, reviewed } }, navigate: vi.fn(), onTip, onReview: vi.fn() } as unknown as PosterStepCtx;
+    const menu = { secondHost: null, listHost: list, leadHost: lead, askHost: ask, leadAlone: true, setCount: () => {}, setLeadCount: () => {} };
+    render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><MemoryRouter><JobStepMenuContext.Provider value={menu}><CompletedStep {...ctx} /></JobStepMenuContext.Provider></MemoryRouter></QueryClientProvider>);
+    return { ask, lead, list, onTip };
+  };
+
+  it("review still to do: the review leads, the Tip is under the line, never in the menu", () => {
+    const { ask, lead, list, onTip } = drawn(false);
+    expect(lead.textContent).toContain("Leave a review");
+    expect(list.textContent).toContain("See your receipt");
+    expect(list.textContent).not.toMatch(/\btip\b/i);
+    const tip = ask.querySelector<HTMLButtonElement>("[data-tip-goes-to] + button")!;
+    expect(tip.textContent).toBe("Add a tip for Hallie (optional)");
+    tip.click();
+    expect(onTip).toHaveBeenCalledWith("job-1", "Hallie");
+  });
+
+  it("review done: the Tip is the bar's own button, drawn once", () => {
+    const { ask, lead } = drawn(true);
+    expect(lead.textContent).toContain("Add a tip for Hallie (optional)");
+    expect(ask.querySelector("button")).toBeNull();
+  });
+});
+
 describe("V-139 the job page's lone Tip fills the bar and names the Helpr", () => {
   const go = vi.fn();
   const CAP = ["md:justify-end", "md:[&>[data-row-cell]]:max-w-[240px]"];

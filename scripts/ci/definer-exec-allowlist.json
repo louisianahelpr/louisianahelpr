@@ -660,7 +660,7 @@
     "rentals_confirm_visit(uuid, timestamp with time zone)": "client",
     "rentals_create_property(text, text, text, text)": "client",
     "rentals_decline_request(uuid, text, text)": "client",
-    "rentals_end_tenancy(uuid)": "client",
+    "rentals_end_tenancy(uuid, date)": "client",
     "rentals_file_request(uuid, text, text, text, text, boolean, boolean, text, text[])": "client",
     "rentals_invite_tenant(uuid)": "client",
     "rentals_my_homes()": "client",

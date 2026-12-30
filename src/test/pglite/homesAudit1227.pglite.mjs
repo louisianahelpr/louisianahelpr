@@ -491,7 +491,7 @@ await section("HOM-16 every notice opens the right side of Homes", async () => {
   await one(L, "SELECT public.rentals_add_rent_payment($1, 1000, public.shop_local_today(), 'zelle') AS v", [HOME]);
   check("a payment to confirm opens Owning, a payment recorded opens Renting", (await notices(L))[0]?.link.startsWith(`/rentals?tab=own&home=${HOME}`) && (await notices(T))[0]?.link.startsWith(`/rentals?tab=rent&home=${HOME}`), [await notices(L), await notices(T)]);
   await clearNotices();
-  await one(T, "SELECT public.rentals_end_tenancy($1) AS v", [HOME]);
+  await one(T, "SELECT public.rentals_end_tenancy($1, public.shop_local_today()) AS v", [HOME]);
   check("an ended tenancy opens the landlord's side", (await notices(L)).some((x) => x.title === "Tenancy ended" && x.link.startsWith("/rentals?tab=own&home=")), await notices(L));
 });
 

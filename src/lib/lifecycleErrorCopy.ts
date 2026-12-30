@@ -2853,6 +2853,8 @@ export const RPC_ERROR_COPY = {
   // Either side ends a tenancy, or the landlord cancels an unused invite (no
   // ban or age check: leaving only removes access).
   rentals_end_tenancy: {
+    lease_end_day_required: RC.lease_end_day_required,
+    bad_lease_end_day: RC.bad_lease_end_day,
     feature_disabled: RC.feature_disabled,
     not_authenticated: RC.not_authenticated,
     tenancy_not_found: RC.tenancy_not_found,

@@ -7,7 +7,8 @@
  * SPQ-26 (audit 2026-12-28): the frame was an empty white box of one height, and the card that fills it has up to four
  * more lines, so Earned / Spent dropped 117 px under a finger when the amounts came. What the card holds is the
  * member's own, so its last height on this device is kept (a number of pixels, nothing about the money) and held here,
- * with grey lines so it reads as loading. A first visit holds the plain tile.
+ * with grey lines so it reads as loading. A first visit has no height to hold, so there EarningsTab draws Earned / Spent
+ * as a grey bar until the amounts are in (moneyTileHeightKnown): it still moves once, but nothing that takes a tap does.
  */
 const HEIGHT_KEY = "helpr_money_tile_h";
 
@@ -37,6 +38,9 @@ function lastMoneyTileHeight(): number | null {
     return null; // storage blocked: the plain tile's height
   }
 }
+
+/** Whether this device has a height to hold; without one the card grows when the amounts come. */
+export const moneyTileHeightKnown = (): boolean => lastMoneyTileHeight() !== null;
 
 /** The filled card, measured once it is drawn. */
 export function keepMoneyTileHeight(tiles: HTMLElement | null): void {

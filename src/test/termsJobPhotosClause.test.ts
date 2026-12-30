@@ -13,7 +13,9 @@
  * @mutate src/pages/info/legal/TermsSection.tsx | <p>A job’s photos are only used when BOTH the poster and the Helpr allow it.</p> | <p>A job’s photos may be used.</p>
  * @mutate src/pages/info/legal/PrivacySection.tsx | &ldquo;{SHARE_JOB_PHOTOS_LABEL}&rdquo; in{" "} | &ldquo;photo sharing&rdquo; in{" "}
  * @mutate src/components/profile/SettingsTab.tsx |         await supabase.from("profiles").update({ share_job_photos: next }).eq("user_id", profile.user_id).select("user_id"), |         await supabase.from("profiles").update({ share_job_photos: true }).eq("user_id", profile.user_id).select("user_id"),
- * @mutate src/lib/i18n/enSettings.ts | may show what Helprs do. Photos aren't blurred. | may show what Helprs do. Faces and addresses are hidden.
+ * @mutate src/lib/i18n/enSettings.ts | they never show. Photos aren't blurred. | they never show. Faces and addresses are hidden.
+ * @mutate src/pages/info/legal/TermsSection.tsx | We don’t blur or edit photos, so | We crop or blur photos, so
+ * @mutate src/pages/info/legal/TermsSummaryEs.tsx | de los trabajos, solo mientras | de los trabajos, nunca su dirección, solo mientras
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -33,9 +35,22 @@ describe("job photos clause, opt-out and server helper", () => {
     expect(SHARE_JOB_PHOTOS_LABEL).toBe("Let Helpr share my job photos");
   });
 
-  it("PRO-01 (owner 2026-12-29): the Settings words say photos aren't blurred, in both languages", () => {
-    expect(enSettings["settings.sharePhotosSub"]).toBe("Before and after photos may show what Helprs do. Photos aren't blurred.");
-    expect(es["settings.sharePhotosSub"]).toBe("Las fotos de antes y después pueden mostrar lo que hacen los Helprs. Las fotos no se difuminan.");
+  // PRO-01 (owner approved these words 2026-12-29): nobody blurs a photo, and nobody checks one for a house number.
+  it("PRO-01: Terms, Privacy and Settings say photos aren't blurred, and never promise they are", () => {
+    const flat = (f: string) => read(f).replace(/\s+/g, " ");
+    const words = "The before and after photos from a job only go on a Helpr’s public page if the customer says yes for that job. "
+      + "Helprs can also add their own pictures of past work. We don’t blur or edit photos, so please keep faces, house numbers "
+      + "and license plates out of the picture. We never name you or your Helpr without asking first.";
+    for (const f of ["TermsSection", "PrivacySection"]) expect(flat(`src/pages/info/legal/${f}.tsx`), f).toContain(words);
+    const pages = ["TermsSection.tsx", "PrivacySection.tsx", "TermsSummaryEs.tsx", "PrivacySummaryEs.tsx", "legalHeadsEs.ts"];
+    for (const f of pages) {
+      const src = flat(`src/pages/info/legal/${f}`);
+      expect(src, f).not.toMatch(/crop or blur/i);
+      expect(src, f).not.toMatch(/photos from jobs, never|job photos \(never|de los trabajos, nunca su|trabajos \(nunca su/);
+    }
+    expect(enSettings["settings.sharePhotosWhere"]).toMatch(/ Photos aren't blurred\.$/);
+    expect(es["settings.sharePhotosWhere"]).toMatch(/ Las fotos no se difuminan\.$/);
+    expect(read("src/components/profile/SettingsTab.tsx")).toContain(`sub="${enSettings["settings.sharePhotosWhere"]}"`);
   });
 
   it("Terms and Privacy name the setting by that label and link to Settings", () => {

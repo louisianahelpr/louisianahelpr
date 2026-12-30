@@ -45,9 +45,9 @@ export const LAST_UPDATED: Record<TabKey, string> = {
  * change it they don’t need to reagree").
  */
 export const LAST_EDITED: Record<TabKey, string> = {
-  terms: "Dec 28, 2026", // MON-02: the optional Declutter bump
+  terms: "Dec 29, 2026", // PRO-01: job photos are not blurred, and the customer says yes first
   community: "Dec 24, 2026",
-  privacy: "Dec 24, 2026",
+  privacy: "Dec 29, 2026", // PRO-01: same job photo words as the Terms
 };
 
 export const TAB_LABELS: Record<TabKey, string> = {

@@ -9,7 +9,7 @@ export const LEGAL_HEADS_ES: Readonly<Record<string, readonly [title: string, su
   // Terms
   "Eligibility & accounts": ["Requisitos y cuentas", "Quién puede usar Louisiana Helpr y cómo funcionan las cuentas"],
   "Payment, escrow & fees": ["Pagos, depósito en garantía y tarifas", "Guardamos el dinero hasta que se aprueba el trabajo y luego le pagamos al Helpr"],
-  "Photos from jobs": ["Fotos de los trabajos", "Cuándo podemos compartir fotos de trabajos (nunca su dirección) y cómo decir que no"],
+  "Photos from jobs": ["Fotos de los trabajos", "Cuándo podemos compartir fotos de trabajos y cómo decir que no"],
   Declutter: ["Declutter", "Comprar y vender artículos usados del hogar"],
   "Disclaimers & limitation of liability": ["Avisos y límite de responsabilidad", "Conectamos a las personas; no somos parte de su trabajo"],
   Shops: ["Tiendas", "Comprar en una tienda local y vender como tienda"],

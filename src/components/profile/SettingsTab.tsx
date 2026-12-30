@@ -164,7 +164,7 @@ function ShareJobPhotosRow({ profile }: { profile: Profile | null }) {
       label={SHARE_JOB_PHOTOS_LABEL}
       // PRO-01 (audit 12-27): says what happens today. No job photo is used in our own posts or ads, and nothing is blurred for you.
       // The label stays SHARE_JOB_PHOTOS_LABEL: the Terms and Privacy policy name the switch by it.
-      sub="When this is on, photos from your jobs can show on a Helpr's page, but only after the person who posted that job says yes. When it's off, they never show."
+      sub="When this is on, photos from your jobs can show on a Helpr's page, but only after the person who posted that job says yes. When it's off, they never show. Photos aren't blurred."
       right={<Switch checked={on} disabled={saving} onCheckedChange={(v) => void change(v)} aria-label={word(SHARE_JOB_PHOTOS_LABEL)} />}
     />
   );

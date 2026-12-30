@@ -29,6 +29,8 @@ vi.mock("@/hooks/useCurrentUser", () => ({
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 vi.mock("@/lib/haptics", () => ({ hapticSuccess: vi.fn(), hapticError: vi.fn() }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }) }));
+// The dialog's Log out (FTU-0116): the real one builds the query client this file replaces.
+vi.mock("@/lib/authSignOut", () => ({ signOutWithPushCleanup: vi.fn(async () => {}) }));
 vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ invalidateQueries: vi.fn(), setQueriesData: vi.fn() }) }));
 vi.mock("@/lib/pushPermissionNudge", () => ({ waitForNoModal: async () => true }));
 vi.mock("@/components/notificationPreferences/SmsAlertsCard", () => ({ default: () => <div data-sms-card="" /> }));
@@ -69,6 +71,7 @@ describe("walk 12-1 #74: one-time dialogs and sign-in refusals in Spanish", () =
     await spanish();
     expect(screen.getByText(es["fd.terms.title"])).toBeTruthy();
     expect(screen.getByRole("button", { name: es["fd.terms.agree"] })).toBeTruthy();
+    expect(screen.getByRole("button", { name: es["fd.terms.logOut"] })).toBeTruthy();
     expect(screen.getByRole("link", { name: es["fd.terms.tos"] })).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/Our Terms have changed|I agree|We changed our/);
   });

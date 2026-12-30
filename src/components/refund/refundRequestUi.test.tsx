@@ -115,7 +115,7 @@ describe("Ask for a refund (the poster)", () => {
   });
 
   const WHY = "Two shelves are still missing their back panel.";
-  const askPart = async (value: string, limit: { most_cents: number; gift_card: boolean }) => {
+  const askPart = async (value: string, limit: { most_cents: number; gift_card: boolean; covers_card?: boolean }) => {
     rpc.mockImplementation((name: string) => Promise.resolve(name === "refund_request_part_limit" ? { data: limit, error: null } : { data: REQUEST.id, error: null }));
     open();
     fireEvent.click(screen.getByRole("radio", { name: /Part of it/ }));
@@ -130,6 +130,17 @@ describe("Ask for a refund (the poster)", () => {
     expect(screen.getByText("The most you can ask for in part is $37.30. For more than that, pick All of it.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Send to Jolie" })).toBeDisabled();
     fireEvent.change(screen.getByLabelText("How much back?"), { target: { value: "37.30" } });
+    expect(screen.getByRole("button", { name: "Send to Jolie" })).not.toBeDisabled();
+  });
+
+  // @mutate src/lib/refundRequests/index.ts | coversCard: v.covers_card === true | coversCard: false
+  it("MOQ-06: when the card cost set the most, the sheet says so in plain words; All of it stays possible", async () => {
+    await askPart("30.03", { most_cents: 3002, gift_card: false, covers_card: true });
+    expect(screen.getByText("The most you can ask for in part is $30.02. The rest has to cover the card cost. For more than that, pick All of it.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Send to Jolie" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("How much back?"), { target: { value: "30.02" } });
+    expect(screen.getByRole("button", { name: "Send to Jolie" })).not.toBeDisabled();
+    fireEvent.click(screen.getByRole("radio", { name: /All of it/ }));
     expect(screen.getByRole("button", { name: "Send to Jolie" })).not.toBeDisabled();
   });
 

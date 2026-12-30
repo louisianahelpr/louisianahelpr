@@ -276,6 +276,8 @@ export async function submitLandlordId(uid: string, front: File, back: File | nu
   const stamp = Date.now();
   const uploaded: string[] = [];
   try {
+    front = await readableIdPhoto(front);
+    back = back && (await readableIdPhoto(back));
     const frontPath = await uploadOwn(`${uid}/landlord-id/${stamp}-front-${safeName(front.name)}`, front, RENTALS_REQUEST_PHOTO_TYPES, "a JPEG, PNG, WebP or HEIC photo");
     uploaded.push(frontPath);
     const backPath = back
@@ -295,6 +297,22 @@ export async function submitLandlordId(uid: string, front: File, back: File | nu
       if (rmErr) report(rmErr, { tags: { source: "submitLandlordId.cleanup" }, context: { paths: uploaded.length } });
     }
     throw e;
+  }
+}
+
+/**
+ * HOM-29: an iPhone's HEIC is a broken picture on the computer our team reviews an ID on, so it goes up as a JPEG, at a size
+ * that keeps the small print sharp. Any other photo is sent as it was picked, and so is a HEIC this phone can't turn into
+ * one: the ID step never refuses a photo it took before.
+ */
+async function readableIdPhoto(f: File): Promise<File> {
+  if (!/hei[cf]/i.test(f.type || f.name)) return f;
+  try {
+    const { cleanListingPhoto } = await import("@/lib/declutter/photos");
+    return await cleanListingPhoto(f, 3200, 0.92);
+  } catch (e) {
+    report(e, { severity: "warning", tags: { source: "submitLandlordId.heic" } });
+    return f;
   }
 }
 

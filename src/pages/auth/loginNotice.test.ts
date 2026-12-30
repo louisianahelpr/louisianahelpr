@@ -7,6 +7,7 @@
  * the desktop headings are screen-reader only; a guest opening /jobs lands on the public list (/browse).
  * (Earlier history kept here: AUD31-16 named the Declutter page; F080 named every gated page.)
  *
+ * @mutate src/pages/auth/loginNotice.ts |   if (path.startsWith("/rentals/invite/")) return HOME_INVITE_NOTICE; |
  * @mutate src/pages/auth/loginNotice.ts |   ["/home", "Log in to see your Home."], |   ["/home", "Your home page needs an account."],
  * @mutate src/pages/auth/loginNotice.ts |   if (url.pathname.startsWith("/declutter/item/")) return "Log in to see this item."; |   if (url.pathname.startsWith("/declutter/item/")) return "That's an item for sale on Declutter.";
  * @mutate src/pages/auth/loginNotice.ts |   if (returning) return returning; |   if (returning) return `${returning} We'll take you straight back to it.`;
@@ -36,6 +37,7 @@ describe("Login notice: one short 'Log in to …' line for every gated page (pol
       ["/post-job?category=cleaning", "Log in to post a job."],
       ["/shops", "Log in to see Shops."],
       ["/posts", "Log in to see your posts."],
+      ["/rentals/invite/abc123", "Log in to see your landlord's invite."], // HOM-17
       ["/messages?jobId=j1", "Log in to see your messages."],
       ["/tips/abc", "Log in to see your tip."],
       ["/payment-success?session_id=cs_x", "Log in to see your payment."],
@@ -58,6 +60,11 @@ describe("Login notice: one short 'Log in to …' line for every gated page (pol
     expect(gatedPageNotice("/payment-successish")).toBeNull();
     expect(declutterGatedNotice("/declutterish")).toBeNull();
     expect(declutterGatedNotice(null)).toBeNull();
+  });
+
+  it("HOM-17: an invite opened signed out points a new tenant at Create account, and reads in Spanish", () => {
+    expect(loginNotice({ ...base, redirect: "/rentals/invite/abc123" }).newHere).toBe(true);
+    expect((esPublic as Record<string, string>)["ln.g.homeInvite"]).toBe("Inicie sesión para ver la invitación de su arrendador.");
   });
 
   it("every line has a Spanish twin, and the en/es tables carry no stale back-to-it sentence", () => {

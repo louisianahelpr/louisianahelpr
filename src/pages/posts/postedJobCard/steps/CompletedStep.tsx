@@ -1,7 +1,9 @@
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useContext, useState } from "react";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { DollarSign, CheckCircle2, Star, RotateCcw, Image, CalendarPlus, Tag, ShieldCheck, Receipt } from "lucide-react";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
+import { JobStepMenuContext } from "@/components/job-card/jobStepMenu";
+import { Button } from "@/components/ui/button";
 import { JobActionChip, JobStepPrimaryButton } from "../../../../components/job-card/JobActionRow";
 import { PhotoProofDialog } from "@/components/PhotoProof";
 import type { PosterStepCtx } from "./posterStepContract";
@@ -149,6 +151,10 @@ export function CompletedStep({
     (job.payment_status === "released" || job.payment_status === "payout_pending") &&
     (!!hasReviewed || reviewWindowOpen(job));
 
+  // JWO-21: on the job page the review leads the bar, which put the Tip in the "..." menu under a line that talks about
+  // tips. There the Tip is a button right under that line, and nowhere else. With the review done, the Tip is the bar's.
+  const tipUnderLine = useContext(JobStepMenuContext) !== null && offerTip && canReview && !hasReviewed;
+
   return (
     <JobStepCard
       side="poster"
@@ -163,7 +169,7 @@ export function CompletedStep({
             {canReview && !hasReviewed ? (
               <JobStepPrimaryButton icon={Star} label="Leave a review" ariaLabel={reviewAria} onClick={() => onReview(job)} />
             ) : null}
-            {offerTip ? (
+            {offerTip && !tipUnderLine ? (
               // V-140 (fix queue 1203): on a paid, finished job a bare "Tip" read as money still owed; it says optional.
               // V-139: alone on the job page it names who gets it ("Add a tip for Hallie (optional)").
               <JobStepPrimaryButton icon={DollarSign} label={wordInLang("jw.page.tipOptional", "Tip (optional)")} aloneLabel={tipForLabel(helperName)} ariaLabel={`Tip ${helperName}`} onClick={() => onTip(job.id, helperName)} />
@@ -175,7 +181,14 @@ export function CompletedStep({
         <p className="text-ds-13 text-muted-foreground" data-testid="tips-not-ready">{tipsNotReadyLine(helperName, waitsOnId)}</p>
       ) : offerTip ? (
         // V-139 (fix queue 1203): say the tip is a choice and who gets it (the whole tip; card processing is on top).
-        <p className="text-ds-13 text-muted-foreground" data-tip-goes-to="">{endSentence(withName(wordInLang("jw.page.tipGoesTo", "Tips are up to you. The whole tip goes to {name}"), helperName))}</p>
+        <div className="space-y-2.5">
+          <p className="text-ds-13 text-muted-foreground" data-tip-goes-to="">{endSentence(withName(wordInLang("jw.page.tipGoesTo", "Tips are up to you. The whole tip goes to {name}"), helperName))}</p>
+          {tipUnderLine && (
+            <Button type="button" variant="outline" size="wrap" className="w-full rounded-full px-4 text-ds-15" data-tip-under-line="" onClick={() => onTip(job.id, helperName)}>
+              {tipForLabel(helperName)}
+            </Button>
+          )}
+        </div>
       ) : crewTips.length > 0 ? (
         <ul className="space-y-1.5" aria-label="Tip your crew" data-crew-tips>
           {crewTips.map((m) => (

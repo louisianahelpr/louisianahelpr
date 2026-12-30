@@ -11950,6 +11950,7 @@ export type Database = {
           idv_auto_approve_threshold: number
           min_supported_build: number
           onboarding_fee_cents: number
+          part_refund_cap_from: string | null
           platform_fee_percent: number
           signup_rate_limit_per_hour: number | null
           social_webhook_url: string | null
@@ -11970,6 +11971,7 @@ export type Database = {
           idv_auto_approve_threshold?: number
           min_supported_build?: number
           onboarding_fee_cents?: number
+          part_refund_cap_from?: string | null
           platform_fee_percent?: number
           signup_rate_limit_per_hour?: number | null
           social_webhook_url?: string | null
@@ -11990,6 +11992,7 @@ export type Database = {
           idv_auto_approve_threshold?: number
           min_supported_build?: number
           onboarding_fee_cents?: number
+          part_refund_cap_from?: string | null
           platform_fee_percent?: number
           signup_rate_limit_per_hour?: number | null
           social_webhook_url?: string | null
@@ -25010,6 +25013,10 @@ export type Database = {
       refund_request_is_live: {
         Args: { p_dispute_id: string; p_status: string }
         Returns: boolean
+      }
+      refund_request_kept_fee_cents: {
+        Args: { p_back_cents: number; p_flat_cents: number; p_percent: number; p_poster_flat_cents: number; p_price_cents: number; p_rush_cents: number }
+        Returns: number
       }
       refund_request_part_limit: { Args: { p_job_id: string }; Returns: Json }
       refund_request_rush_back_cents: {

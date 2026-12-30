@@ -104,6 +104,10 @@ export const esHomesTables = {
   "hm.err.zip_not_in_louisiana": "Ese no es un código postal de Luisiana. Las casas en Louisiana Helpr están en Luisiana.",
   "hm.err.address_is_approved": "Esta dirección está aprobada, así que no puede cambiar. Escriba a soporte si está mal.",
   "hm.err.place_in_use": "Alguien ya se unió aquí, o tiene un anuncio, así que no se puede quitar.",
+  "hm.err.lease_adults_not_joined": "Cada adulto del contrato firma en su propia cuenta. Primero invite a esta casa a todos los que nombra.",
+  "hm.err.lease_adults_missing": "Se unieron a esta casa más personas de las que nombra el contrato. Nombre a cada adulto que vive ahí.",
+  "hm.err.lease_you_signed": "Usted ya firmó este contrato. Falta que firmen los demás.",
+  "hm.err.lease_name_not_on_lease": "Escriba su nombre como está en el contrato. Cada persona firma una vez, con su propio nombre.",
   "hm.err.lease_end_day_required": "Elija el día en que terminó el contrato.",
   "hm.err.bad_lease_end_day": "Elija un día después de que ustedes se conectaron aquí, hasta hoy.",
   "hm.err.bad_unit_name": "Póngale a la unidad un nombre de hasta 40 letras.",
@@ -241,6 +245,7 @@ export const esHomesTables = {
   "hm.lc.upTo": "Hasta {n} meses",
   "hm.lc.ask": "Pregúntele al dueño",
   // The lease form (leaseTemplate.ts, leaseTerms.ts). The lease's own words stay English.
+  "hm.lt.tenant_names": "Escriba el nombre y apellido de cada adulto una sola vez, con comas entre ellos.",
   "hm.lt.start_date": "Elija un día real.",
   "hm.lt.end_date": "La fecha de fin tiene que ser después de la de inicio.",
   "hm.lt.early_move_in_date": "La mudanza anticipada tiene que ser el día de inicio o antes.",

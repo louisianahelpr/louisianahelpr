@@ -119,6 +119,10 @@ export const RENTALS_ERROR_COPY: Record<string, string> = {
   address_is_approved: "This address is approved, so it can't change. Contact support if it's wrong.",
   place_in_use: "Someone has joined here, or it has a listing, so it can't be removed.",
   // The owner's yes of 2026-12-30 (20261230171101 to 20261230171104).
+  lease_adults_not_joined: "Each adult on the lease signs in their own account. Invite everyone it names to this home first.",
+  lease_adults_missing: "More people have joined this home than the lease names. Name every adult who lives there.",
+  lease_you_signed: "You already signed this lease. The others still have to sign.",
+  lease_name_not_on_lease: "Type your name the way the lease has it. Each person signs once, with their own name.",
   lease_end_day_required: "Pick the day the lease ended.",
   bad_lease_end_day: "Pick a day after you two connected here, up to today.",
   bad_unit_name: "Give the unit a name of up to 40 letters.",

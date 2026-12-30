@@ -209,7 +209,9 @@ export const DECLUTTER_ERROR_COPY: Record<string, string> = {
   not_delivered_yet: "You can confirm you got it from the delivery day, or once the seller marks it delivered.",
   got_it_too_early: "You can tap \"I got it\" from an hour before the booked time.",
   // BUY-17 (owner 11-03, 20261103202118): a porch sale finishes only after the seller's porch photo.
-  porch_photo_not_in: "You can confirm you got it once the seller posts the porch photo. If something is wrong, report a problem.",
+  porch_photo_not_in: "You can say you have it once your pickup time starts, or once the seller posts the porch photo. If something is wrong, report a problem.",
+  // DBU-09 (20261230002531): the buyer's own "It wasn't put out" is running, so "I have it" waits.
+  not_put_out_reported: "You said it wasn't put out, so this sale waits for the seller's answer. If you have it now, message Support.",
   // B134, shipping (20261102023246 / 20261102025148): the label is not bought or the payment not taken yet.
   label_not_ready: "The label isn't ready yet. Try again in a few minutes.",
   not_a_door_pickup: "Only a pickup at the door is marked \"Picked up\" by the seller. For porch pickups the buyer confirms.",

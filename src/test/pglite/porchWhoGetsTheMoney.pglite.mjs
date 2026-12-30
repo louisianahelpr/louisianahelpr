@@ -37,7 +37,6 @@ if (process.env.PLANT) {
   PORCH = PORCH.replace(find, () => put);
 }
 const BOTH = read("20261031004529_declutter_handover_both_confirm.sql");
-const NOTFOUND = read("20261104175521_q2390_last_member_not_found_is_404.sql");
 const PROBLEMS = read("20261228061409_dbu10_dbu15_refund_return_and_free_problem_words.sql");
 const SWEEP = read("20261228061203_dbu09_porch_reminders_say_a_step_that_works.sql");
 const REAL = [
@@ -45,7 +44,7 @@ const REAL = [
   cutFn(PROBLEMS, "declutter_report_problem"), cutFn(PROBLEMS, "declutter_answer_no_show"),
   cutFn(read("20261215210440_dec175_buyer_answers_seller_no_show.sql"), "declutter_withdraw_problem"),
   cutFn(read("20261211171158_declutter_rough_pickup_spot.sql"), "declutter_porch_photo"),
-  cutFn(NOTFOUND, "declutter_confirm_handover"),
+  cutFn(read("20261230002531_porch_buyer_finishes_without_photo.sql"), "declutter_confirm_handover"),
   cutFn(BOTH, "declutter_start_no_show_answer"),
   cutFn(BOTH, "declutter_refuse_given_during_no_show"), cutFn(BOTH, "declutter_refuse_move_during_no_show"),
 ];
@@ -247,6 +246,10 @@ check(/seller_set_out/.test(String(await s.move(BUYER, "2 days"))), "A13 it is o
 await s.wait(26);
 await is(s, "seller paid: auto", "A13 and nobody says anything");
 
+s = await sale();
+await s.wait(3); await s.gotIt();
+await is(s, "seller paid: buyer", "A14 no photo, and the buyer says \"I have it\" (owner 2026-12-29)");
+
 console.log("B. It was never put out. Can the seller be paid by itself?");
 s = await sale();
 await s.wait(24 * 10);
@@ -261,7 +264,8 @@ await s.wait(3); await s.report(SELLER, "other"); await s.wait(30);
 await is(s, "our team decides", "B3 the seller says \"The buyer has it\" with no photo");
 
 s = await sale();
-check(/porch_photo_not_in/.test(String(await s.gotIt())), "B4 \"I got it\" before any photo: refused");
+await s.move(BUYER, "1 hour");
+check(/porch_photo_not_in/.test(String(await s.gotIt())), "B4 \"I have it\" before any photo and before the booked time: refused");
 await s.wait(26);
 check(/porch_day_over/.test(String(await s.photo())), "B5 a photo after the pickup day: refused");
 

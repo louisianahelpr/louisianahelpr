@@ -6,6 +6,10 @@
  *
  * @mutate src/components/shops/ShopsHomeView.tsx |     getNextPageParam: (last, all) => (last.length >= SHOPS_BROWSE_PAGE ? all.length * SHOPS_BROWSE_PAGE : undefined), |     getNextPageParam: () => undefined,
  * @mutate src/lib/shops/api.ts |       ...(args.offset ? { p_offset: args.offset } : {}), |
+ *
+ * SSH-23 (audit 12-27): an order started in one shop is named on Browse, from this device, for 3 days.
+ * @mutate src/components/shops/ShopsHomeView.tsx |       <StartedOrders />\n |
+ * @mutate src/lib/shops/cartDevice.ts | && now - o.at < STARTED_ORDER_MS | && true
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -47,8 +51,9 @@ vi.mock("@/lib/shops/api", async (orig) => ({
 }));
 
 import ShopsHomeView from "@/components/shops/ShopsHomeView";
+import { keepStartedOrder, STARTED_ORDER_MS } from "@/lib/shops/cartDevice";
 
-afterEach(() => { cleanup(); calls.rpc = []; calls.total = 61; });
+afterEach(() => { window.localStorage.clear(); cleanup(); calls.rpc = []; calls.total = 61; });
 
 function mount() {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -77,5 +82,25 @@ describe("S043: Browse pages past the nearest 60 shops", () => {
     mount();
     await waitFor(() => expect(screen.getAllByTestId("shop-card")).toHaveLength(5));
     expect(screen.queryByRole("button", { name: "Show more shops" })).toBeNull();
+  });
+});
+
+describe("SSH-23: Browse names an order started on this device", () => {
+  it("a link back to each shop, newest first; none for an empty or an old one", async () => {
+    keepStartedOrder("s-old", "Old Shop", { p1: 1 }, Date.now() - STARTED_ORDER_MS - 1000);
+    keepStartedOrder("s1", "Marie's Wreaths", { p1: 1 }, Date.now() - 5000);
+    keepStartedOrder("s2", "Bayou Bakes", { p9: 2 });
+    keepStartedOrder("s3", "Emptied", { p1: 1 });
+    keepStartedOrder("s3", "Emptied", {});
+    mount();
+    const links = await screen.findAllByRole("link", { name: /^You started an order at / });
+    expect(links.map((l) => [l.textContent, l.getAttribute("href")])).toEqual([
+      ["You started an order at Bayou Bakes", "/shops/s2"], ["You started an order at Marie's Wreaths", "/shops/s1"],
+    ]);
+  });
+  it("nothing when no order was started", async () => {
+    mount();
+    await waitFor(() => expect(screen.getAllByTestId("shop-card").length).toBeGreaterThan(0));
+    expect(document.querySelector("[data-shop-started-orders]")).toBeNull();
   });
 });

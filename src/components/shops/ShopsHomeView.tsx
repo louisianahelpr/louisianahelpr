@@ -11,7 +11,7 @@
  * cards yet (L57-L68, a later slice).
  */
 import { useEffect, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { SectionScreen } from "@/components/sections/SectionScreen";
 import { ChoiceSheet } from "@/components/sections/ChoiceFilterRow";
@@ -33,6 +33,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { Skeleton } from "@/components/ui/skeleton";
 import { browseShops, fetchMyShopId, SHOPS_BROWSE_PAGE, SHOPS_SEARCH_WAIT_MS } from "@/lib/shops/api";
 import { takeShopsFirstPage } from "@/lib/shops/bootPrefetch";
+import { startedOrders } from "@/lib/shops/cartDevice";
 import { DeclutterMilesFrom } from "@/components/declutter/DeclutterMilesFrom";
 import { browseParamsFrom, browseParamsWith, HowShopsWorks, ShopsBrowseEmpty, ShopsBrowseEnd } from "./ShopsBrowseParts";
 import { Button } from "@/components/ui/button";
@@ -149,6 +150,25 @@ function ShopsBrowseBones() {
   );
 }
 
+/** SSH-23: the orders started on this device and not sent, one line each, back to the shop. Read before the first paint, so
+ * nothing moves when it shows. */
+function StartedOrders() {
+  const { t } = useLanguage();
+  const [orders] = useState(() => startedOrders().slice(0, 3));
+  if (orders.length === 0) return null;
+  return (
+    <ul data-shop-started-orders="">
+      {orders.map((o) => (
+        <li key={o.shopId}>
+          <Link to={`/shops/${o.shopId}`} className="flex min-h-[44px] items-center text-ds-14 font-semibold text-primary underline underline-offset-2">
+            {t("shb.startedOrder", { shop: o.name })}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 function ShopsBrowse() {
   const { t } = useLanguage();
   // SHO-013: the words and category live in the URL (?q=, ?group=), so Back from a shop finds them; the loaded pages
@@ -247,6 +267,7 @@ function ShopsBrowse() {
           </div>
         ) : undefined}
       />
+      <StartedOrders />
       <DeclutterMilesFrom ask={ask} useLocText={t("shb.mf.useLoc")} />
       {!loading && !shops.isError && shown.length > 0 && <HowShopsWorks userId={userId} hasShop={!noShop} />}
       {shops.isError ? (

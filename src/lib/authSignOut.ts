@@ -8,6 +8,7 @@ import { clearSavedBunch, clearSavedSellOne } from "@/lib/declutter/bunchSaved";
 import { forgetHeldLinks } from "@/lib/linkSecrets";
 import { forgetOfferDays } from "@/lib/offerDaySaid";
 import { clearPlannerDevice } from "@/lib/giftPlannerDevice";
+import { clearStartedOrders } from "@/lib/shops/cartDevice";
 import { setTypedPlace } from "@/lib/typedPlace";
 import { clearChatDevice, clearChatFiles } from "@/lib/chatDevice";
 import { clearPendingSetupLink } from "@/lib/declutter/setupLinkPending";
@@ -319,6 +320,7 @@ export async function signOutWithPushCleanup(requested?: SignOutOptions) {
   // The gift planner kept on this device (people's names, budgets, what was bought): never the next person's
   // (security review of #4791). Synchronous, cannot throw.
   clearPlannerDevice();
+  clearStartedOrders(); // SSH-23: a Shops order started on this device. Cannot throw.
   forgetHeldLinks(); // SEQ-01: a reset, confirm or unsubscribe link opened here. Cannot throw.
   forgetOfferDays(); // review N2: an offer's day and clash, as the server told this member. Cannot throw.
   // The ZIP or town typed into Declutter this visit (DBR-04): never where the next person is. Cannot throw.

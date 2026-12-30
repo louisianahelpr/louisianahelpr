@@ -125,7 +125,7 @@ describe("S026: the item card opens an item sheet that adds to the one order", (
     const src = (f: string) => blankComments(readFileSync(resolve(__dirname, f), "utf8"));
     expect(src("ShopItemsList.tsx")).toMatch(/onOrder=\{orderable && sharesOrder \? setOpenId : undefined\}/);
     const view = src("ShopView.tsx");
-    expect(view).toMatch(/<ShopCartProvider shopId=\{s\.id\}>/);
+    expect(view).toMatch(/<ShopCartProvider shopId=\{s\.id\} shopName=\{s\.mine \? undefined : s\.name\}>/);
     expect(view).toMatch(/<ShopReviewOrderBar shopId=\{s\.id\} \/>/);
     expect(view).not.toMatch(/following \? "whitespace-nowrap" : "btn-grad-primary/);
   });

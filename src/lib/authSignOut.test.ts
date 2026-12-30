@@ -102,6 +102,14 @@ describe("signOutWithPushCleanup", () => {
     expect(window.localStorage.getItem("someone-elses-key")).toBe("1");
   });
 
+  // @mutate src/lib/authSignOut.ts |   clearStartedOrders(); |
+  it("clears a Shops order started on this device (SSH-23)", async () => {
+    window.localStorage.setItem("lh-shop-orders", JSON.stringify({ s1: { name: "Marie's Wreaths", at: Date.now(), qty: { p1: 1 } } }));
+    const { signOutWithPushCleanup } = await import("./authSignOut");
+    await signOutWithPushCleanup();
+    expect(window.localStorage.getItem("lh-shop-orders")).toBeNull();
+  });
+
   // @mutate src/lib/authSignOut.ts |     clearSavedSellOne(), |     Promise.resolve(),
   // @mutate src/lib/authSignOut.ts |     clearSavedBunch(), |     Promise.resolve(),
   it("clears the selling work kept on this device (one listing and a bunch), so the next member never gets it", async () => {

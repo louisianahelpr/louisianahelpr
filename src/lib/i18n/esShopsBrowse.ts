@@ -826,4 +826,5 @@ export const esShopsBrowse: Record<keyof typeof enShopsBrowse, string> = {
   // SHO-502 (ShopSpecial, on the shop page).
   "shb.special.title": "Oferta especial",
   "shb.special.through": "Hasta el {day}",
+  "shb.startedOrder": "Empezó un pedido en {shop}",
 };

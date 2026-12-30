@@ -215,7 +215,7 @@ export default function ShopView() {
       }
     >
       {/* S026: one order shared by the item cards' item sheet, the order sheet and the Review order bar. */}
-      <ShopCartProvider shopId={s.id}>
+      <ShopCartProvider shopId={s.id} shopName={s.mine ? undefined : s.name}>
       <div className="space-y-4 pb-6">
         {s.mine && s.hidden && (
           <ShopsNotice title={t("shv.hidden")} tone="warn">

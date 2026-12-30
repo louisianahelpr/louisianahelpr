@@ -503,6 +503,9 @@ describe("Q139: a restated notification producer keeps the links the database wr
       "20261230003153_applicants_told_when_a_job_closes_without_a_hire.sql",
       // Not links: the export gains the job boosts the member paid for.
       "20261230181838_export_my_data_job_boosts.sql",
+      // Not links: the member export gains the kept rent and deposit copies (HOM-32) and the lease signatures (HOM-10).
+      "20261230171103_rentals_tenant_keeps_the_record.sql",
+      "20261230171104_rentals_every_adult_signs.sql",
     ]);
     expect(tuples).toBeGreaterThan(28);
     expect(unparsed.sort()).toEqual([...NOT_LINK_REWRITES].sort());

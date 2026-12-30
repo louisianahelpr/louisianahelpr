@@ -13,8 +13,12 @@ const DisputeDialog = lazy(() => import("@/components/DisputeDialog").then((m) =
  * button for that before the whole crew was done. The report is the same one as the whole job's
  * (rpc_report_crew_member_problem opens it and names the member), so the crew's pay stays on hold until a person decides.
  * Used by the poster's roster (GroupJobHelpers), so the job page and the card in Posted both have it.
+ *
+ * JWO-05 (`notHere`): the same report about a member who only SAYS they came. A bare "I've arrived" blocks the no-show
+ * report and the cancel, so the poster had no way out. It is not a no-show: no strike, nothing deleted, the member is
+ * told and can answer, and our team decides their share (docs/JOB-STAGES.md).
  */
-export function CrewProblem({ jobId, member }: { jobId: string; member: { id: string; name: string } }) {
+export function CrewProblem({ jobId, member, notHere = false }: { jobId: string; member: { id: string; name: string }; notHere?: boolean }) {
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
   return (
@@ -23,18 +27,20 @@ export function CrewProblem({ jobId, member }: { jobId: string; member: { id: st
         variant="ghost"
         size="sm"
         className="rounded-full font-medium text-destructive-ink"
-        data-crew-problem=""
-        aria-label={wordInLang("jw.crewProblemAria", `Something's not right with ${member.name}'s work`, { name: member.name })}
+        data-crew-problem={notHere ? "not-here" : ""}
+        aria-label={notHere
+          ? wordInLang("jw.crewNotHereAria", `Report that ${member.name} isn't here`, { name: member.name })
+          : wordInLang("jw.crewProblemAria", `Something's not right with ${member.name}'s work`, { name: member.name })}
         onClick={(e) => { e.stopPropagation(); setOpen(true); }}
       >
-        {wordInLang("jw.crewProblem", "Something's not right")}
+        {notHere ? wordInLang("jw.crewNotHere", "They're not here") : wordInLang("jw.crewProblem", "Something's not right")}
       </Button>
       {open && (
         <Suspense fallback={null}>
           <DisputeDialog
             jobId={jobId}
             side="poster"
-            crewMember={member}
+            crewMember={{ ...member, notHere }}
             open
             onClose={() => setOpen(false)}
             onDisputed={() => {

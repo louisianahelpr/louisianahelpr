@@ -569,6 +569,10 @@ export const enJobWorking = {
   "jw.crewProblemMenuAria": "Something's not right: report a problem with your crew's work",
   "jw.crewProblemTitle": "Something's not right with {name}'s work",
   "jw.crewProblemLede": "Tell us what went wrong with {name}'s part. Only {name} and our team read it. The others can finish their parts, and your whole crew's pay stays on hold until our team decides.",
+  "jw.crewNotHere": "They're not here",
+  "jw.crewNotHereAria": "Report that {name} isn't here",
+  "jw.crewNotHereTitle": "{name} isn't here?",
+  "jw.crewNotHereLede": "{name} said they arrived. Tell us what you see. {name} is told and can answer. The others can finish their parts, and your whole crew's pay stays on hold until our team decides.",
   "jw.crewProblemNotYet": "Reporting one Helpr's part isn't ready yet. Try again in a few minutes.",
   // JWO-23 (20261228154153): a report about one member. The crew reads the first line; the rest only the people it is for.
   "jw.crewReportReason": "A problem was reported with one person's part of this job.",

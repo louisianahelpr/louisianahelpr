@@ -530,18 +530,13 @@ describe("setSentryUser", () => {
     expect(setUserMock).not.toHaveBeenCalled();
   });
 
-  it("calls setUser with id + email after init", async () => {
+  // @mutate src/lib/sentry.ts |     if (user) setUser({ id: user.id }); |     if (user) setUser({ ...user });
+  it("SEQ-08: sends the id and never the email, even when a caller hands it over", async () => {
     const { initSentry, setSentryUser } = await loadFresh();
     initSentry();
-    setSentryUser({ id: "u1", email: "test@example.com" });
-    expect(setUserMock).toHaveBeenCalledWith({ id: "u1", email: "test@example.com" });
-  });
-
-  it("converts null email to undefined (Sentry's expected absent shape)", async () => {
-    const { initSentry, setSentryUser } = await loadFresh();
-    initSentry();
-    setSentryUser({ id: "u1", email: null });
-    expect(setUserMock).toHaveBeenCalledWith({ id: "u1", email: undefined });
+    const signedIn = { id: "u1", email: "test@example.com" };
+    setSentryUser(signedIn);
+    expect(setUserMock).toHaveBeenCalledWith({ id: "u1" });
   });
 
   it("calls setUser(null) on logout (Sentry clears user context)", async () => {

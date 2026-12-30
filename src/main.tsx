@@ -405,19 +405,19 @@ void hydrateStorage();
         // PostHog gets the user id ONLY — no email. A stable id is all
         // product analytics needs to stitch events; email is PII this
         // vendor has no reason to hold (lh-observability audit, OBS-002).
-        // Sentry keeps email: it's the one vendor where a human actually
-        // needs to find "which user hit this crash" for support triage.
+        // Sentry gets the id only too (SEQ-08): it can't erase one person, so a deleted member's email stayed there. Who hit
+        // a crash is looked up by the id in Admin.
         supabase.auth.getSession().then(({ data }) => {
           if (data.session?.user) {
             identifyUser(data.session.user.id);
-            setSentryUser({ id: data.session.user.id, email: data.session.user.email });
+            setSentryUser({ id: data.session.user.id });
             replayPolicy(data.session.user.id);
           }
         });
         supabase.auth.onAuthStateChange((event, session) => {
           if (event === "SIGNED_IN" && session?.user) {
             identifyUser(session.user.id);
-            setSentryUser({ id: session.user.id, email: session.user.email });
+            setSentryUser({ id: session.user.id });
             replayPolicy(session.user.id);
           } else if (event === "SIGNED_OUT") {
             resetUser();

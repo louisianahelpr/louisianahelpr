@@ -555,10 +555,14 @@ function stopReplay() {
   }
 }
 
-export function setSentryUser(user: { id: string; email?: string | null } | null) {
+/**
+ * SEQ-08 (security audit 12-27): the account's id only, never the email. Sentry has no call that erases one person, so a
+ * deleted member's email stayed there until it aged out. The id names nobody once the account is gone.
+ */
+export function setSentryUser(user: { id: string } | null) {
   if (!initialized) return;
   try {
-    if (user) setUser({ id: user.id, email: user.email ?? undefined });
+    if (user) setUser({ id: user.id });
     else setUser(null);
   } catch { /* ignore */ }
 }

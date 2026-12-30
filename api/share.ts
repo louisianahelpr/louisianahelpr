@@ -95,6 +95,7 @@ import {
   twentyFiveDaysEventLd,
   type SeoData,
 } from "../src/lib/seoBodies.mjs";
+import { everydayWords } from "../src/content/guideSearch.mjs";
 import { SEARCH_GUIDE_NAMES, searchPageBySlug, searchPageMeta, searchPageParent } from "../src/content/guideSearchPages.mjs";
 import { holidayHubBody, holidayHubLd } from "../src/lib/holidayHubSeo.mjs";
 import { giveawayOver } from "../src/lib/giveawayOver.mjs";
@@ -1281,7 +1282,7 @@ function metaForPublicPage(id: string, tab: string | null, finder = false): Meta
   const page = { ...own, ...seasonPageMetaFor(`/${id}`, { hubOver: hubSeasonOver(today), helpSeason: holidayHelpSeason(today), guidesOver: guideSeasonOver() }) };
   const card = id === "25days" && giveawayOver() ? THANKS_CARD : SECTION_CARDS[id];
   // A shared gift finder link (/gift-guides?who=her&budget=50, GiftGuideLanding finderAsked) previews as Find a gift.
-  const cover = (finder && id === "gift-guides" ? wideCard("find-a-gift", "Find a gift from the Louisiana Helpr holiday gift guides") : undefined) ?? giftGuideCover(id, page.ogTitle);
+  const cover = (finder && id === "gift-guides" ? wideCard("find-a-gift", everydayWords("Find a gift from the Louisiana Helpr holiday gift guides")) : undefined) ?? giftGuideCover(id, page.ogTitle);
   return {
     title: page.title,
     description: page.description,
@@ -1630,12 +1631,16 @@ function wideCard(key: string, alt: string): Meta["image"] | undefined {
 }
 
 function giftGuideCover(id: string, name: string): Meta["image"] | undefined {
-  const wide = hasOwn(WIDE_CARD_FOR_ID, id) ? wideCard(WIDE_CARD_FOR_ID[id], name) : undefined;
+  // Owner 2026-12-29 ("Christmas is over"): out of season the deals page and the landing preview without the word "Holiday".
+  const over = guideSeasonOver();
+  const wideKey = hasOwn(WIDE_CARD_FOR_ID, id) ? (over && id === "gift-guides/cyber-monday" ? "deals" : WIDE_CARD_FOR_ID[id]) : "";
+  const wide = wideKey ? wideCard(wideKey, name) : undefined;
   if (wide) return wide;
   // The landing's own card (holistic review 11-18 M7: it shared the generic logo card): a 1200x630 card of the three live
   // covers (holiday audit 1121; scripts/gift-guide-landing-og.py), public/gift-guides/og/landing.jpg (<=150 KB). ?v= is the cache bust: bump it when the art changes.
   // Owner 2026-11-22: the landing's link preview is her plaid holiday gift guides card (public/gift-guides/landing-plaid-v5.jpg,
   // 1200x630); a new filename so Facebook's cache takes it. The wish-list and Secret Santa pages keep the collage above.
+  if (id === "gift-guides" && over) return { url: `${SITE_ORIGIN}/gift-guides/landing-any-day.jpg?v=1`, type: "image/jpeg", width: 1200, height: 630, alt: "Gift guides from Louisiana Helpr" };
   if (id === "gift-guides") return { url: `${SITE_ORIGIN}/gift-guides/landing-plaid-v5.jpg`, type: "image/jpeg", width: 1200, height: 630, alt: "Holiday gift guides from Louisiana Helpr" };
   // Each printables page's own 1200x630 card (owner 2026-11-21: each its own page; scripts/printables-og-cards.py).
   if (id === "gift-guides/printables/gift-tags") return { url: `${SITE_ORIGIN}/printables/og-printables.jpg?v=1`, type: "image/jpeg", width: 1200, height: 630, alt: "Free printable Christmas gift tags with names from Louisiana Helpr" };

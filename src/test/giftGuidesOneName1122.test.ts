@@ -1,5 +1,5 @@
 // @mutate src/content/giftGuides.ts | get sidebarLabel(): string { return guideSeasonOver() ? "Gift guides" : "Holiday gift guides"; } | get sidebarLabel(): string { return "Gift guides"; }
-// @mutate src/lib/giftGuidePageMeta.mjs | title: `Holiday gift guides${GUIDE_TITLE_SUFFIX}` | title: `Gift guides${GUIDE_TITLE_SUFFIX}`
+// @mutate src/lib/giftGuidePageMeta.mjs | title: everydayWords(`Holiday gift guides${GUIDE_TITLE_SUFFIX}`) | title: everydayWords(`Gift guides${GUIDE_TITLE_SUFFIX}`)
 // @mutate src/pages/info/giftGuides/GiftGuideSharedList.tsx | \| Louisiana Helpr`; | — Helpr`;
 // @mutate src/components/DesktopSidebarNav.tsx | label: "Holiday gift guides" | label: "Holiday Gift Guides"
 // @mutate src/components/Navbar.tsx | : wordInLang("landing.giftGuides.title", "Holiday gift guides")} | : wordInLang("landing.giftGuides.title", "Holiday Gift Guides")}

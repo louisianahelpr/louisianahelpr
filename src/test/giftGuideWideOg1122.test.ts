@@ -67,7 +67,8 @@ describe("gift guide pages share a 1200x630 card (owner 2026-11-22)", () => {
     const files = readdirSync(DIR).filter((f) => f.endsWith(".jpg")).map((f) => f.slice(0, -4)).sort();
     expect(files.length).toBeGreaterThan(15); // 17 measured 2026-11-22
     expect(Object.keys(WIDE_OG_VERSIONS).sort(), "re-run scripts/gift-guide-wide-og.py").toEqual(files);
-    expect(PAGES.map(([, k]) => k).sort()).toEqual(files);
+    // deals.jpg is the deals page's card once the holidays are over (christmasIsOver1229.test.tsx reads it served).
+    expect([...PAGES.map(([, k]) => k), "deals"].sort()).toEqual(files);
   });
 
   it.each(Object.keys(WIDE_OG_VERSIONS))("%s.jpg is 1200x630, at most 150 KB, and its ?v= is its content hash", (key) => {

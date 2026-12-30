@@ -329,7 +329,7 @@ const giftGuidesEnglish = {
    */
   // afterShort: under 375px wide only (guide train p 11-23: at 320px and 360px the full line ran out of room and ended in
   // "..."; the owner wants it on one line), the same tip without "free"; 375px and wider keep her exact words.
-  menuHint: { before: "Tap", icon: "the menu", after: "for deals, free printables & more", afterShort: "for deals, printables & more", close: "Close" },
+  menuHint: { before: "Tap", icon: "the menu", get after(): string { return guideSeasonOver() ? "for deals, gift planner & more" : "for deals, free printables & more"; }, get afterShort(): string { return guideSeasonOver() ? "for deals, planner & more" : "for deals, printables & more"; }, close: "Close" },
   /** The landing's Top 10 row (owner 2026-11-21 ~5:05 PM, src/content/giftGuideTop10.ts). */
   top10Title: "Top 10 gifts for her",
   /** The quiet line under a landing tile (lead 11-21): "36 gifts". */
@@ -426,7 +426,7 @@ const giftGuidesEnglish = {
   /** Polish audit 11-27 #148: a 25 Days sponsor business in the results (it has no price): what it is, not its page. */
   searchLocalShop: "Louisiana shop",
   /** A store page's live deal sections (follow-up batch 2026-11-18), after its picks. */
-  dealsTitle: "Deals and holiday shops",
+  get dealsTitle(): string { return guideSeasonOver() ? "Deals and shops" : "Deals and holiday shops"; },
   /** A deal's end date, "2026-11-22" -> "Ends Nov 22". */
   dealEnds: (ymd: string) => `Ends ${new Date(`${ymd}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}`,
   newTab: "opens in a new tab",
@@ -563,7 +563,8 @@ const giftGuidesEnglish = {
   /** The price sections on Her, Him and Kids (owner 2026-11-21: "they all need to be sorted in sections by price"). */
   priceSection: {
     /** Owner 2026-11-23 (pop-up "Under 10"): the first section of Her, Him and Kids. */
-    "stocking-stuffers": "Stocking stuffers under $10",
+    // Owner 2026-12-29 ("Christmas is over"): plain words once the season ends (guideSeason.mjs).
+    get "stocking-stuffers"(): string { return guideSeasonOver() ? "Little gifts under $10" : "Stocking stuffers under $10"; },
     "under-25": "$10–$25",
     "25-to-50": "$25–$50",
     "50-to-75": "$50–$75",

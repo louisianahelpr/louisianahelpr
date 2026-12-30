@@ -17,7 +17,7 @@
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | @media (max-width:374px){.gg-menuhint-l | @media (max-width:359px){.gg-menuhint-l
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | @media (max-width:345px){.gg-menuhint-go{font-size:12.5px}} | @media (max-width:345px){.gg-menuhint-go{font-size:13px}}
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg-menuhint-s{display:none}\n | \n
- * @mutate src/content/giftGuides.ts | afterShort: "for deals, printables & more" | afterShort: "for deals, free printables & more"
+ * @mutate src/content/giftGuides.ts | : "for deals, printables & more"; } | : "for deals, free printables & more"; }
  * @mutate src/pages/info/giftGuides/GiftGuideMenuHint.tsx |           <span className="gg-menuhint-s">{W.afterShort}</span> |
  */
 import { afterEach, describe, expect, it } from "vitest";

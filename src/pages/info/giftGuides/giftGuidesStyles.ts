@@ -376,6 +376,8 @@ img.gg-thumb{background:transparent;border:0;mix-blend-mode:multiply}
 .gg-greet{margin:4px 0 0;padding:9px;border-radius:14px;background:repeating-linear-gradient(-45deg,#a8242a 0 12px,#fff 0 18px,#265e3c 0 30px,#fff 0 36px)}
 .gg-greet-in{padding:34px 16px 30px;border-radius:6px;background:linear-gradient(90deg,#f8f0e0,#fffdf7 50%,#f8f0e0);text-align:center}
 .gg-greet-h{margin:0;font:italic 600 clamp(24px,7vw,60px)/1.1 'Bodoni Moda','Bodoni Moda Fallback',Georgia,serif;color:#a8242a}
+.gg-greet-any{background:#dbccb4}
+.gg-greet-any .gg-greet-h{color:#4b4f33}
 .gg-greet-p{margin:10px 0 0;font-size:clamp(14px,1.6vw,18px);color:#3b2a20}
 @media (max-width:767px){.gg-greet{padding:7px}.gg-greet-in{padding:22px 12px 18px}}
 /* FTU-0904 (fix queue 1203 Q3-11): the greeting's "From Louisiana Helpr" line, a quiet link home. */

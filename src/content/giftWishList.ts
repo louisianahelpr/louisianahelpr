@@ -10,7 +10,7 @@ const WISH_EN = {
   ...WISH_CORE_EN,
   nameLabel: "List name",
   namePlaceholder: "My Wish List",
-  nameHelp: "Give it a name people will recognize, like “Sarah's Christmas wish list.”",
+  nameHelp: "Give it a name people will recognize, like “Sarah's birthday wish list.”",
   empty: "Tap ♥ on any gift to save it here.",
   emptyCta: "Browse the gift guides",
   guidesTitle: "Saved guides",

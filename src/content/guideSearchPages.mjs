@@ -20,7 +20,9 @@
  * matches; V-496). Several keys narrow (AND).
  */
 
+import { withEverydayWords } from "./guideSearch.mjs";
 import { lastMinuteOver } from "./lastMinuteSeason.mjs";
+import { guideSeasonOver } from "../lib/guideSeason.mjs";
 import { SEARCH_PAGE_GUIDES } from "./guideSearchIndex.mjs";
 import { SITE_ORIGIN } from "../lib/publicPageMeta.mjs";
 import { shownDollars } from "../lib/pickPriceShown.mjs";
@@ -247,10 +249,15 @@ const DEFS = [
 
 /** A page with the words it shows today; a page with no `over` words is the same all year. */
 const wordsToday = (page) => (page.over && lastMinuteOver() ? { ...page, ...page.over } : page);
-const listedToday = (page) => !(page.over && lastMinuteOver());
+/** Christmas only (owner 2026-12-29): kept at its address, off every list until the next season (guideSeason.mjs). */
+const CHRISTMAS_ONLY = new Set(["secret-santa-gifts-under-25"]);
+const listedToday = (page) => !(page.over && lastMinuteOver()) && !(CHRISTMAS_ONLY.has(page.slug) && guideSeasonOver());
 
 /** Every search page: its words and the guides it reads. */
-export const SEARCH_PAGES = DEFS.map((d) => ({ ...d, guides: SEARCH_PAGE_GUIDES[d.slug] ?? [] }));
+// Their words read "for any day" once the holidays are over (everydayWords): "Stocking stuffers for men" is "Little gifts
+// for men", "Louisiana Christmas gifts" is "Louisiana gifts". The address never changes.
+// The last-minute page is left out: it has its own `over` words and its own dates, every December.
+export const SEARCH_PAGES = DEFS.map((d) => withEverydayWords({ ...d, guides: SEARCH_PAGE_GUIDES[d.slug] ?? [] }, d.over ? [] : ["lead", "name", "h1", "title", "description", "intro"]));
 
 /** A search page by its slug, or null. */
 export const searchPageBySlug = (slug) => {

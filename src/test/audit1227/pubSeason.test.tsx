@@ -2,7 +2,8 @@
  * Audit 12-27 PUB-11: on January 2 the guides still offered "faster holiday delivery", "holiday jobs" and "Holiday Deals"
  * under a "Christmas gift ideas 2026" title, after January 6 the menus still linked the lights page that only says
  * goodbye, and from January 16 the name draw said its links had already stopped. Everything seasonal reads
- * src/lib/guideSeason.mjs. These tests set the clock: December 31, January 2, January 8 and January 20.
+ * src/lib/guideSeason.mjs. Owner 2026-12-29 ("Christmas is over"): both days moved up to December 28.
+ * These tests set the clock: December 28, December 29, January 2 and January 20.
  *
  * @mutate src/lib/guideSeason.mjs | louisianaDay(now) > GUIDE_SEASON_LAST_DAY; | false;
  * @mutate src/lib/guideSeason.mjs | louisianaDay(now) > HUB_LINK_LAST_DAY; | false;
@@ -47,23 +48,23 @@ const guides = () => [G.headerTitle, G.title, G.sidebarLabel, text(<PrimeTrialLi
 describe("PUB-11: the guides follow the date", () => {
   it("one last day for the greeting and the names; one for the Hub and its links", () => {
     expect(LAST_GREETING_DAY).toBe(GUIDE_SEASON_LAST_DAY);
-    expect(HUB_LINK_LAST_DAY).toBe(HOLIDAY_HUB_LAST_DAY);
+    // The links may go before the page's own list does, never after it (they would open a goodbye).
+    expect(HUB_LINK_LAST_DAY <= HOLIDAY_HUB_LAST_DAY).toBe(true);
   });
 
-  it("December 31 is still the holidays; January 2 says no holiday word but the lights links", () => {
-    day("2026-12-31");
+  it("December 28 is still the holidays; December 29 says no holiday word", () => {
+    day("2026-12-28");
     expect(guides()).toMatch(/Holiday gift guides[\s\S]*faster holiday delivery[\s\S]*See holiday jobs[\s\S]*Holiday Deals/);
-    day("2027-01-02");
+    day("2026-12-29");
     const after = guides();
     expect(after).toContain("Try Prime free for faster delivery");
     expect(after).toContain("No time to wrap?");
-    // The Hub runs through January 6, so its two rows still name it.
-    expect(after.replace(/Holiday lights & events|Holiday help \(hire a Helpr\)/g, "")).not.toMatch(/holiday|christmas/i);
+    expect(after).not.toMatch(/holiday|christmas|santa|printable/i);
     expect([giftGuidesEs.headerTitle, giftGuidesEs.sideDeals?.[0].label, dealNamesEs.name?.(dealsPageName("Holiday Deals"))]).toEqual(["Guías de regalos", "Ofertas", "Ofertas"]);
   });
 
-  it("the lights links go after January 6, in the guides' menu and the footer", () => {
-    for (const [ymd, on] of [["2027-01-06", true], ["2027-01-08", false]] as const) {
+  it("the lights links go after December 28, in the guides' menu and the footer", () => {
+    for (const [ymd, on] of [["2026-12-28", true], ["2026-12-29", false]] as const) {
       day(ymd);
       for (const ui of [<GiftGuidesMenu key="m" active={null} />, <Footer key="f" />]) {
         const { container } = render(<MemoryRouter>{ui}</MemoryRouter>);
@@ -100,8 +101,8 @@ describe("PUB-11: what Google and link previews read", () => {
     return { title: /<title>([^<]*)/.exec(html)?.[1], h1: /<main id="seo-page"[\s\S]*?<h1>([^<]*)/.exec(html)?.[1], canonical: /rel="canonical" href="([^"]*)"/.exec(html)?.[1] };
   };
 
-  it("the landing and the deals page keep their address and drop the holiday words after December 31", async () => {
-    day("2026-12-31");
+  it("the landing and the deals page keep their address and drop the holiday words after December 28", async () => {
+    day("2026-12-28");
     expect((await served("gift-guides")).title).toContain("Christmas gift ideas 2026");
     expect((await served("gift-guides/cyber-monday")).h1).toBe("Holiday Deals");
     day("2027-01-02");

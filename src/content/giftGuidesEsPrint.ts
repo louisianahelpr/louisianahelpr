@@ -27,6 +27,7 @@ const QUIZ_LABELS: Record<string, string> = {
   "Kitchen, coffee & grilling": "Cocina, café y parrilla",
   "Outdoors, hunting & fishing": "Aire libre, caza y pesca",
   "Pretend play & little ones": "Juego de imaginación y pequeñitos",
+  "Little gifts": "Regalitos",
   "Stocking stuffers": "Regalitos para la bota",
   Style: "Moda",
   "Tech & gadgets": "Tecnología y aparatos",

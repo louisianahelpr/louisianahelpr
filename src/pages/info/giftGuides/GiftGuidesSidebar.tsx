@@ -1,9 +1,9 @@
 import { Fragment, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { giftGuides as G } from "@/content/giftGuides";
-import { hubLinkOver } from "@/lib/guideSeason.mjs";
+import { guideSeasonOver, hubLinkOver } from "@/lib/guideSeason.mjs";
 import { guideBySlug, type CatalogGuide } from "@/content/giftGuideCatalog";
-import { FUN_TOOLS, FUN_WORDS } from "@/content/giftGuideFun1120";
+import { FUN_TOOLS, FUN_WORDS, SANTA_PATH } from "@/content/giftGuideFun1120";
 import { EXTRAS_WORDS, FINDER_ANCHOR as FINDER_ID } from "@/content/giftGuideExtras1120";
 import { PRINTABLE_PAGES, printablesCount } from "@/content/printables";
 import { CHUNK_PICK_COUNTS } from "@/content/giftGuidePicks";
@@ -128,7 +128,11 @@ export function GiftGuidesMenu({ active, myList = false, mine = myList, page, id
   const guides = sideGuides();
   const printables = PRINTABLE_PAGES.map((p) => ({ ...p, n: printablesCount(p.key) })).filter((p) => p.n > 0);
   const n = useLiveCounts();
-  const hubOver = hubLinkOver(); // PUB-11: after January 6 the Hub's page only says goodbye, so its two rows go.
+  const hubOver = hubLinkOver(); // PUB-11: its two rows go with the season; the pages keep their addresses.
+  // Owner 2026-12-29 ("Christmas is over"): the printables (Christmas tags, coloring books, banners) and the Secret Santa
+  // draw leave the menu until the next season (guideSeason.mjs); every page keeps its address.
+  const seasonOver = guideSeasonOver();
+  const tools = FUN_TOOLS.filter((t) => !(seasonOver && t.to === SANTA_PATH));
   // The themed guides are Kids' subsections (owner 11-24 ~7:50 PM: "They can show as subsections of kids in the left,
   // like when you click Kids they expand down"): a native disclosure (details/summary: the summary is announced as a
   // button with its expanded state) right after the Kids row, its + / - drawn at that row's right (UI-19, audit 12-25: the
@@ -171,7 +175,7 @@ export function GiftGuidesMenu({ active, myList = false, mine = myList, page, id
           </Fragment>
         ))}
       </ul>
-      {printables.length > 0 && (
+      {!seasonOver && printables.length > 0 && (
         <>
           <p className="gg-side-h" id={`${idPrefix}-free`}>{G.sideHeads.free}</p>
           <ul data-gift-side-printables-group="" aria-labelledby={`${idPrefix}-free`}>
@@ -182,7 +186,7 @@ export function GiftGuidesMenu({ active, myList = false, mine = myList, page, id
       <p className="gg-side-h" id={`${idPrefix}-fun`}>{G.menuTool("fun", FUN_WORDS.toolsTitle)}</p>
       <ul data-gift-side-tools="" aria-labelledby={`${idPrefix}-fun`}>
         <li><Link to={`/gift-guides#${FINDER_ID}`} {...current("finder")} data-gift-side-tool="finder">{G.menuTool("finder", EXTRAS_WORDS.finderTitle)}</Link></li>
-        {FUN_TOOLS.map((t) => (
+        {tools.map((t) => (
           <li key={t.to}><Link to={t.to} {...current(t.to)} data-gift-side-tool={t.to}>{G.menuTool(t.to, t.title)}</Link></li>
         ))}
       </ul>

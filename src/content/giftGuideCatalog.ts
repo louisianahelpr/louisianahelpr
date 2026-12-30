@@ -22,6 +22,7 @@ import { OLD_PEOPLE_SLUGS, RELATION_PAGES } from "@/content/giftGuidePeople.mjs"
 import { searchPageGuides } from "@/content/guideSearchIndex.mjs";
 import { ENDED_PAGES_1129, isEndedPage, isLiveGuide, isThemeGuide } from "@/content/giftGuideLive.mjs";
 import { RETIRED_TO_SEARCH_PAGE } from "@/content/retiredGuideForward";
+import { guideSeasonOver } from "@/lib/guideSeason.mjs";
 import { pickPriceCurrent, pickPriceShown, shownDollars } from "@/lib/pickPriceShown.mjs";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { dupesFor, type DupeEntry, type GuideDupe } from "@/content/giftGuideDupes";
@@ -921,7 +922,7 @@ export const sectionWords = (slug: string): string => {
  */
 const SEARCH_PAGES: { to: string; title: string; tint: "red" | "green"; words: string; live: () => boolean }[] = [
   { to: "/gift-guides/black-friday", title: "Black Friday deals", tint: "red", words: "black friday deals deal sales sale codes code coupons coupon discount", live: () => isLiveGuide("black-friday") },
-  { to: "/gift-guides/cyber-monday", title: "Holiday deals", tint: "red", words: "holiday christmas cyber monday week deals deal sales sale codes code coupons coupon discount", live: () => isLiveGuide("cyber-monday") },
+  { to: "/gift-guides/cyber-monday", get title() { return guideSeasonOver() ? "Deals" : "Holiday deals"; }, tint: "red", words: "holiday christmas cyber monday week deals deal sales sale codes code coupons coupon discount", live: () => isLiveGuide("cyber-monday") },
   { to: "/gift-guides/small-business-saturday", title: "Small Business Saturday", tint: "green", words: "small business saturday shop small local business businesses louisiana sponsors", live: () => isLiveGuide("small-business-saturday") },
 ];
 export const searchPages = (query: string): { to: string; title: string; tint: "red" | "green" }[] => {

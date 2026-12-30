@@ -18,10 +18,10 @@ import { TOWN_FEES_LINK, TOWN_FREE_LINE, TOWN_TRUST_LINE } from "./townPageWords
 import { pickPriceCurrent, shownDollars } from "./pickPriceShown.mjs";
 import { isOur25DaysPage } from "./our25DaysPage.mjs";
 import { giveawayOver } from "./giveawayOver.mjs";
-import { guideSeasonOver } from "./guideSeason.mjs";
+import { dealsPageName, guideSeasonOver } from "./guideSeason.mjs";
 import { DEALS_WORDS, STEAL_CATEGORIES, STEAL_KIND, dealName, dealShows } from "../content/giftGuideDeals.mjs";
 import { SMALL_BIZ_WORDS, smallBizSections } from "../content/giftGuideSmallBiz.mjs";
-import { GUIDE_CROSS_LINKS, GUIDE_SEARCH } from "../content/guideSearch.mjs";
+import { GUIDE_CROSS_LINKS, GUIDE_SEARCH, everydayWords } from "../content/guideSearch.mjs";
 import { THEME_GUIDE_NAMES_1124, isDealTheme, isLiveGuide } from "../content/giftGuideLive.mjs";
 import { themeGuideSearch } from "../content/themeGuideSearch.mjs";
 import { SEARCH_GUIDE_NAMES, searchPageParent, searchPageSiblings, searchPagesOf } from "../content/guideSearchPages.mjs";
@@ -113,7 +113,7 @@ const searchIntro = (slug) => (Object.prototype.hasOwnProperty.call(GUIDE_SEARCH
  */
 function crossLinks(slug) {
   const rows = GUIDE_CROSS_LINKS.filter(([s]) => s !== slug && isLiveGuide(s));
-  return rows.length ? `<h2>Gift guides and deals</h2><ul>${rows.map(([s, n]) => `<li><a href="/gift-guides/${escapeHtml(s)}">${escapeHtml(n)}</a></li>`).join("")}</ul>` : "";
+  return rows.length ? `<h2>Gift guides and deals</h2><ul>${rows.map(([s, n]) => `<li><a href="/gift-guides/${escapeHtml(s)}">${escapeHtml(dealsPageName(n))}</a></li>`).join("")}</ul>` : "";
 }
 
 /** SEO_DATA picks as a themed guide's search words read them (src/content/themeGuideSearch.mjs). */
@@ -136,7 +136,7 @@ export function giftGuideBody(slug, guide, today) {
   const count = Math.max(Number(guide.count) || 0, picks.length);
   const items = pickItems(picks);
   const countLine = count
-    ? `${count} hand-picked holiday gift idea${count === 1 ? "" : "s"} from Louisiana Helpr, each with a link to the store that sells it. Prices change, so check the store for today's price.`
+    ? `${count} hand-picked ${everydayWords("holiday gift")} idea${count === 1 ? "" : "s"} from Louisiana Helpr, each with a link to the store that sells it. Prices change, so check the store for today's price.`
     : "Picks for this guide are coming soon. Browse every Louisiana Helpr gift guide in the meantime.";
   const intro = searchIntro(slug) ?? themeIntro(slug, picks, count, today) ?? "";
   // Owner 11-25 (search): Kids links every themed kids guide by its theme's name ("Monster Jam gifts").
@@ -152,7 +152,7 @@ export function giftGuideBody(slug, guide, today) {
       crossLinks(slug) +
       searchLinks("Popular searches", searchPagesOf(slug)) +
       (related ? `<h2>More gift guides</h2><ul>${related}</ul>` : "") +
-      `<p><a href="/gift-guides">All holiday gift guides</a></p>` +
+      `<p><a href="/gift-guides">${everydayWords("All holiday gift guides")}</a></p>` +
       `<p>Louisiana Helpr earns a commission from qualifying purchases made through these links.</p>`,
   );
 }
@@ -195,7 +195,7 @@ export function searchPageBody(searchPage, picks) {
       back +
       searchLinks("More gift searches", searchPageSiblings(searchPage)) +
       crossLinks("") +
-      `<p><a href="/gift-guides">All holiday gift guides</a></p>` +
+      `<p><a href="/gift-guides">${everydayWords("All holiday gift guides")}</a></p>` +
       `<p>Louisiana Helpr earns a commission from qualifying purchases made through these links.</p>`,
   );
 }
@@ -309,7 +309,7 @@ export function dealsGuideBody(slug, name, intro, disclosure, day, shops) {
   }
   return page(
     [HOME, GUIDES, { name, path: `/gift-guides/${slug}` }],
-    `<h1>${escapeHtml(name)}</h1><p>${escapeHtml(intro)}${more ? ` ${escapeHtml(more)}` : ""}</p>${lists}<p>${escapeHtml(disclosure)}</p>${crossLinks(slug)}<p><a href="/gift-guides">All holiday gift guides</a></p>`,
+    `<h1>${escapeHtml(name)}</h1><p>${escapeHtml(intro)}${more ? ` ${escapeHtml(more)}` : ""}</p>${lists}<p>${escapeHtml(disclosure)}</p>${crossLinks(slug)}<p><a href="/gift-guides">${everydayWords("All holiday gift guides")}</a></p>`,
   );
 }
 
@@ -675,12 +675,19 @@ export const INFO_BODY_LINKS = Object.values(INFO_PAGES).flatMap((p) => (p ? p.l
 export function infoPageBody(path, lineup, nowMs = Date.now()) {
   const p = Object.prototype.hasOwnProperty.call(INFO_PAGES, path) ? INFO_PAGES[path] : null;
   if (!p) return null;
-  const links = p.links.map(([href, label]) => `<li><a href="${escapeHtml(href)}">${escapeHtml(label)}</a></li>`).join("");
+  // Owner 2026-12-29: out of season the Christmas-only tools are linked only from each other.
+  const seasonal = (href) => href === "/gift-guides/draw-names" || href.startsWith("/gift-guides/printables/");
+  const links = p.links
+    .filter(([href]) => !(guideSeasonOver() && seasonal(href) && !path.startsWith("/gift-guides/printables")))
+    .map(([href, label]) => `<li><a href="${escapeHtml(href)}">${escapeHtml(everydayWords(label))}</a></li>`)
+    .join("");
+  // Swipe and the planner work for any gift; the Christmas pages (printables, the name draw) keep their own words.
+  const any = path === "/gift-guides/swipe" || path === "/gift-guides/planner" ? everydayWords : (s) => s;
   const over = Boolean(p.over) && giveawayOver(nowMs);
   const words = over ? p.over : p;
   const extra = path === "/25days" ? lineupHtml(lineup, over) : "";
   const lists = (p.lists ?? []).map(([title, rows]) => `<h2>${escapeHtml(title)}</h2><ul>${rows.map((r) => `<li>${escapeHtml(r)}</li>`).join("")}</ul>`).join("");
-  return page(infoCrumbs(path, p.name), `<h1>${escapeHtml(words.h1)}</h1><p>${escapeHtml(words.intro)}</p>${lists}${extra}<ul>${links}</ul>`);
+  return page(infoCrumbs(path, p.name), `<h1>${escapeHtml(any(words.h1))}</h1><p>${escapeHtml(any(words.intro))}</p>${lists}${extra}<ul>${links}</ul>`);
 }
 
 export function infoPageBreadcrumbLd(path) {
@@ -696,9 +703,9 @@ export function infoPageBreadcrumbLd(path) {
 export function notFoundBody(kind) {
   const extra =
     kind === "gift-guide"
-      ? `<p>That gift guide doesn't exist or has moved. <a href="/gift-guides">See every holiday gift guide</a>.</p>`
+      ? `<p>That gift guide doesn't exist or has moved. <a href="/gift-guides">See every ${everydayWords("holiday gift")} guide</a>.</p>`
       : kind === "hire"
         ? `<p>We don't have that page yet. <a href="/browse">See open jobs near you</a> or <a href="/post-job">post a job</a>.</p>`
         : "";
-  return `<main id="seo-page" data-seo-body=""><h1>Page not found</h1><p>Sorry, we couldn't find that page on Louisiana Helpr.</p>${extra}<ul><li><a href="/">Louisiana Helpr home</a></li><li><a href="/gift-guides">Holiday gift guides</a></li><li><a href="/declutter">Declutter</a></li><li><a href="/browse">Local jobs</a></li></ul></main>`;
+  return `<main id="seo-page" data-seo-body=""><h1>Page not found</h1><p>Sorry, we couldn't find that page on Louisiana Helpr.</p>${extra}<ul><li><a href="/">Louisiana Helpr home</a></li><li><a href="/gift-guides">${GUIDES.name}</a></li><li><a href="/declutter">Declutter</a></li><li><a href="/browse">Local jobs</a></li></ul></main>`;
 }

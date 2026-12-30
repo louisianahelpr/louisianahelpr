@@ -3,6 +3,8 @@ import { useGuideWords } from "../useGuideWords";
 import type { PrintablePagePath } from "@/content/printables";
 import { usePageMeta } from "@/hooks/usePageMeta";
 import { PUBLIC_PAGE_META } from "@/lib/publicPageMeta.mjs";
+import { seasonPageMetaFor } from "@/lib/seasonPageMeta.mjs";
+import { guideSeasonOver } from "@/lib/guideSeason.mjs";
 import { GIFT_GUIDES_CSS } from "../giftGuidesStyles";
 import { biggerGuideText } from "../biggerGuideText";
 import { GIFT_WISH_CSS } from "../giftWishStyles";
@@ -31,7 +33,7 @@ export const funHeader = (title: string) => ({ title, backTo: "/gift-guides", bo
  * (G.pageBanners, owner 11-22 #13).
  */
 export function FunBody({ title, path, noindex, banner = G.pageBanners[path], tools = "all", unmarked = false, children }: { title: string; path: FunPath; noindex?: boolean; banner?: PageBanner; tools?: FrameTools; /** No menu row marked current (a private page that is not its path's menu entry). */ unmarked?: boolean; children: ReactNode }) {
-  const meta = PUBLIC_PAGE_META[path];
+  const meta = { ...PUBLIC_PAGE_META[path], ...seasonPageMetaFor(path, { guidesOver: guideSeasonOver() }) };
   usePageMeta(noindex ? { title: `${title} | Louisiana Helpr` /* FTU-1523: GUIDE_TITLE_SUFFIX */, description: meta.description, robots: "noindex", noCanonical: true } : meta);
   return (
     <>

@@ -18,7 +18,7 @@
  * @mutate src/content/giftGuideLive.mjs | export const THEME_GUIDE_NAMES_1124 = { "monster-jam": "Monster Jam" | export const THEME_GUIDE_NAMES_1124 = { "monster-jam-off": "Monster Jam"
  * @mutate src/pages/info/giftGuides/GiftGuidesSidebar.tsx |   ...Object.entries(THEME_GUIDE_NAMES_1124).map(([slug, label]) => ({ slug, dot: "green" as const, label })), |   // no theme rows
  * @mutate scripts/giftGuideMonsterJam1124.mjs | export const collageRows1124 = (rows = MONSTER_JAM_ROWS_1124) => rows.filter((r) => !isAmazonRow(r)); | export const collageRows1124 = (rows = MONSTER_JAM_ROWS_1124) => rows;
- * @mutate src/lib/giftGuidePageMeta.mjs |     ogTitle: /gift guide$/i.test(name) ? `${name} 2026` : `${name}: holiday gift guide 2026`, |     ogTitle: `${name}: holiday gift guide 2026`,
+ * @mutate src/lib/giftGuidePageMeta.mjs | : /gift guide$/i.test(name) ? `${name} 2026` : `${name}: holiday gift guide 2026`, | : `${name}: holiday gift guide 2026`,
  * @mutate api/share.ts |   "gift-guides/monster-jam": "monster-jam", |   "gift-guides/monster-jam-off": "monster-jam",
  */
 import { existsSync, readFileSync } from "node:fs";

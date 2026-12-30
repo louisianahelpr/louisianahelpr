@@ -2,7 +2,7 @@
  * Fix queue 12-03, Q4-26 (money: payouts, wallet, insights, wish list). One test per finding, named with its id.
  * The Money tab's own behaviour (scroll to the payout account, open on Spent) is in q4-26-money.test.tsx.
  *
- * @mutate src/content/giftWishList.ts | nameHelp: "Give it a name people will recognize, like “Sarah's Christmas wish list.”", | nameHelp: "Give it a name, like “Mom's Christmas List.”",
+ * @mutate src/content/giftWishList.ts | nameHelp: "Give it a name people will recognize, like “Sarah's birthday wish list.”", | nameHelp: "Give it a name, like “Mom's Christmas List.”",
  * @mutate src/components/payouts/PayoutSetupJobNotice.tsx |               variant="outline" |               variant="default"
  * @mutate src/components/profile/earningsTab/WalletCard.tsx |           {onFinishSetup && ( |           {false && (
  * @mutate src/components/money/PayoutFailedCard.tsx |         to="/profile?tab=earnings&focus=bank" |         to="/profile?tab=earnings"
@@ -70,7 +70,7 @@ beforeEach(() => {
 
 describe("Q4-26", () => {
   it("FTU-1028: the wish list name example is the member's own wish list, not a list for someone else", () => {
-    expect(WISH.nameHelp).toBe("Give it a name people will recognize, like “Sarah's Christmas wish list.”");
+    expect(WISH.nameHelp).toBe("Give it a name people will recognize, like “Sarah's birthday wish list.”");
     expect(WISH.nameHelp).not.toMatch(/Mom's/);
   });
 

@@ -184,7 +184,13 @@ describe("public/llms.txt", () => {
   const llms = readFileSync(resolve(ROOT, "public/llms.txt"), "utf8");
 
   it("is current (regenerated from the sitemap and each page's description)", () => {
-    expect(buildLlmsTxt(sitemap)).toBe(llms);
+    // The file is written with the real date (guideSeason.mjs); src/test/setup.ts answers "in season" on a real clock.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      expect(buildLlmsTxt(sitemap)).toBe(llms);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("follows llmstxt.org: H1, a blockquote summary, H2 sections of described links; plain words", () => {

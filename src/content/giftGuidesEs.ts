@@ -108,7 +108,7 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & typeof tablesEs & { hints: Tw
   greetLine: "Regalos que nos encantan para todos en su lista",
   greetTitleAfter: "Buenos regalos, cualquier día",
   greetLineAfter: "Cumpleaños, agradecimientos y porque sí",
-  menuHint: { before: "Toque", icon: "el menú", after: "para ofertas, imprimibles gratis y más", afterShort: "para ofertas, imprimibles y más", close: "Cerrar" },
+  menuHint: { before: "Toque", icon: "el menú", get after() { return guideSeasonOver() ? "para ofertas, el planificador y más" : "para ofertas, imprimibles gratis y más"; }, get afterShort() { return guideSeasonOver() ? "para ofertas y más" : "para ofertas, imprimibles y más"; }, close: "Cerrar" },
   top10Title: "Los 10 mejores regalos para ella",
   tileCount: gifts,
   // The Amazon statement stays word for word in English (Amazon Associates Operating Agreement); only the lead is Spanish.
@@ -149,7 +149,7 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & typeof tablesEs & { hints: Tw
   searchOtherGuides: "En otras guías",
   searchSeeAll: (n: number) => `Ver los ${n} regalos`,
   searchLocalShop: "Tienda de Luisiana",
-  dealsTitle: "Ofertas y tiendas navideñas",
+  get dealsTitle() { return guideSeasonOver() ? "Ofertas y tiendas" : "Ofertas y tiendas navideñas"; },
   dealEnds: (ymd: string) => `Termina el ${day(ymd)}`,
   newTab: "se abre en una pestaña nueva",
   pressToCopy: "Mantenga presionado para copiar",
@@ -232,7 +232,7 @@ export const giftGuidesEs: Twin<GiftGuidesWords> & typeof tablesEs & { hints: Tw
   budgetNote: "Los artículos sin precio verificado no se muestran al filtrar por presupuesto.",
   budgetNone: "Aún no hay nada en este presupuesto. Pruebe uno más alto.",
   priceSection: {
-    "stocking-stuffers": "Regalitos para la media de menos de $10",
+    get "stocking-stuffers"() { return guideSeasonOver() ? "Regalitos de menos de $10" : "Regalitos para la media de menos de $10"; },
     "under-25": "$10–$25",
     "price-soon": "Ver precio en la tienda",
   },

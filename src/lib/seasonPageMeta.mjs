@@ -59,6 +59,15 @@ const GUIDES_OVER_META = {
     ogTitle: "Deals",
     ogDescription: "Sales and discount codes from brands you already love, picked by Louisiana Helpr.",
   },
+  // Owner 2026-12-29 ("Christmas is over"): the two tools that work for any gift.
+  "/gift-guides/swipe": {
+    description: "Swipe through gift ideas by who it's for and your budget. Save the ones you like to your gift planner.",
+    ogDescription: "Swipe right to save, left to skip. Gift ideas by person and budget.",
+  },
+  "/gift-guides/planner": {
+    title: "Gift planner | Louisiana Helpr",
+    ogTitle: "Gift planner from Louisiana Helpr",
+  },
 };
 
 /** The words that replace a page's own head right now, or null while its own words are still true. */

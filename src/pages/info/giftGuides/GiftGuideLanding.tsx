@@ -158,9 +158,10 @@ export function GiftGuideLanding() {
       {/* Owner 11-21 (greeting mockup option B, "without gifts"): on the landing only, above the three guides, a cream
           card in a red-white-green candy-cane border: "Happy holidays, y'all" in the guides' Bodoni italic, one line
           under it. Words only; CSS only (no image). Guard: src/test/giftGuideGreeting1122.test.tsx. */}
-      <div className="gg-greet" data-gift-greeting="">
+      <div className={holidays ? "gg-greet" : "gg-greet gg-greet-any"} data-gift-greeting="">
         <div className="gg-greet-in">
-          {/* NEW-09 (audit 12-25): "Happy holidays" through December 31, then the everyday words. */}
+          {/* NEW-09 (audit 12-25): "Happy holidays" through GUIDE_SEASON_LAST_DAY, then the everyday words (and, owner 2026-12-29, a plain
+              border in place of the candy cane). */}
           <p className="gg-greet-h">{holidays ? G.greetTitle : G.greetTitleAfter}</p>
           <p className="gg-greet-p">{holidays ? G.greetLine : G.greetLineAfter}</p>
           {/* FTU-0904 / FTU-1497 (fix queue 1203 Q3-11): a phone guest gets no site bar here, so the greeting says who

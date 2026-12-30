@@ -66,7 +66,7 @@ describe("themed kids guides in search (owner 2026-11-25)", () => {
       const line = llms.split("\n").find((l) => l.includes(`(${ORIGIN}/gift-guides/${s})`)) ?? "";
       expect(line, s).toContain(`[${THEME_GUIDE_NAMES_1124[s as keyof typeof THEME_GUIDE_NAMES_1124]} `);
       // A store deals guide (Sam's Club Black Friday, owner 11-25) counts deals, never "for kids".
-      expect(line, s).toMatch(isDealTheme(s) ? /\d+ .+ deals?\b/ : /\d+ .+ Christmas gift ideas? for kids/);
+      expect(line, s).toMatch(isDealTheme(s) ? /\d+ .+ deals?\b/ : /\d+ .+ gift ideas? for kids/); // "Christmas gift ideas" in season
       if (isDealTheme(s)) expect(line, s).not.toMatch(/for kids/i);
       expect(line, s).not.toContain("hand-picked holiday gift ideas");
     }

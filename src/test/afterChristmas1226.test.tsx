@@ -211,10 +211,10 @@ describe("NEW-09: the gift guides hub's first screen", () => {
     data.guideShells = { css: ".x{}", pages: { [HUB_SHELL_KEY]: hub! } };
     const greeting = async () => [...(await served("gift-guides")).matchAll(/<p class="gg-greet-[hp]">([^<]*)<\/p>/g)].map((m) => m[1]);
     expect((await greeting())[0]).toMatch(/^Happy holidays/);
-    at("2027-01-01T05:59:00Z"); // 11:59 PM on Dec 31 in Louisiana
+    at("2026-12-29T05:59:00Z"); // 11:59 PM on Dec 28 in Louisiana
     expect((await greeting())[0]).toMatch(/^Happy holidays/);
     const after = ["Good gifts, any day", "Birthdays, thank-yous and just because"];
-    at("2027-01-01T06:00:00Z"); // midnight
+    at("2026-12-29T06:00:00Z"); // midnight
     expect(await greeting()).toEqual(after);
     day("2027-01-02");
     expect(await greeting()).toEqual(after);

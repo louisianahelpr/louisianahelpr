@@ -7,6 +7,7 @@
  * is confirmed (never a "Dates TBA" one). Plain dependency-free ESM (no Vite in the function). Types: holidayHubSeo.d.mts.
  * Guard: src/test/holidayHub.test.tsx.
  */
+import { guideSeasonOver } from "./guideSeason.mjs";
 import { SEO_SITE_ORIGIN, breadcrumbLd, escapeHtml, seoPageBody } from "./seoBodies.mjs";
 import { HOLIDAY_LIGHTS } from "../content/holidayHub/lights.mjs";
 import { HOLIDAY_EVENTS } from "../content/holidayHub/events.mjs";
@@ -47,13 +48,13 @@ export function holidayHubBody(path, today) {
       .join("");
     return seoPageBody(crumbs, `<h1>${escapeHtml(W.hubTitle)}</h1><p>${escapeHtml(W.hubIntro)}</p>` +
       `<p><a href="${HOLIDAY_HIRE_PATH}">${escapeHtml(W.stripTitle)}</a>: ${escapeHtml(W.stripLine)}</p>` +
-      `${sections}<p>${escapeHtml(W.checkFirst)}</p><p><a href="/gift-guides">Holiday gift guides</a></p>`);
+      `${sections}<p>${escapeHtml(W.checkFirst)}</p><p><a href="/gift-guides">${guideSeasonOver() ? "Gift guides" : "Holiday gift guides"}</a></p>`);
   }
   const intro = { before: W.hireIntro, after: HOLIDAY_HIRE_INTRO_AFTER, any: HOLIDAY_HIRE_INTRO_ANY }[holidayHelpSeason(today)];
   const help = holidayHelpOn(today).map((h) => `<li><strong>${escapeHtml(h.title)}</strong>: ${escapeHtml(h.body)}</li>`).join("");
   return seoPageBody(crumbs, `<h1>${escapeHtml(W.hireTitle)}</h1><p>${escapeHtml(intro)}</p><h2>What a Helpr can do</h2><ul>${help}</ul>` +
     `<p><a href="/post-job">Post a job</a> · <a href="/browse">Find work near you</a></p>` +
-    `<ul><li><a href="${HOLIDAY_HUB_PATH}">Christmas lights and holiday events in Louisiana</a></li><li><a href="/gift-guides">Holiday gift guides</a></li></ul>`);
+    `<ul><li><a href="${HOLIDAY_HUB_PATH}">Christmas lights and holiday events in Louisiana</a></li><li><a href="/gift-guides">${guideSeasonOver() ? "Gift guides" : "Holiday gift guides"}</a></li></ul>`);
 }
 
 function postalAddress(item) {

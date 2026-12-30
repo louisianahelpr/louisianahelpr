@@ -21,6 +21,8 @@
  * @mutate src/components/rentals/RentalsHomeView.tsx |                   <EndTenancyButton tenancyId={h.tenancy_id} kind="leave" onDone={refresh} /> |                   {null}
  * @mutate src/components/rentals/UnitTenants.tsx | <EndTenancyButton tenancyId={x.id} kind="end" onDone={onChange} /> | {null}
  * @mutate src/components/rentals/EndTenancyButton.tsx |     mutationFn: () => (asksDay ? endTenancy(tenancyId, endedOn) : endTenancy(tenancyId)), |     mutationFn: async () => undefined,
+ * @mutate src/components/rentals/RentalsHomeView.tsx |             {!d.kept_until && <LeasePanel |             {<LeasePanel
+ * @mutate src/components/rentals/RentalsHomeView.tsx |             {d.kept_until && <p className= |             {false && <p className=
  * @mutate src/components/rentals/EndTenancyButton.tsx |         primaryDisabled={done \|\| (asksDay && !endedOn)}\n |         primaryDisabled={false}\n
  * @mutate src/components/rentals/EndTenancyButton.tsx |           if (!done && (!asksDay \|\| endedOn)) m.mutate(); |           m.mutate();
  * @mutate src/components/rentals/MaintenanceRequestView.tsx |         {isLandlord && r.status === "approved" && job.booking === "unpaid" && ( |         {false && (
@@ -140,7 +142,7 @@ vi.mock("@/pages/info/NotFound", () => ({ default: () => <p>Page not found</p> }
 // The rent record has its own screen tests (RentPanel.test.tsx); here it is a marker per tenancy.
 vi.mock("./RentPanel", () => ({ RentPanel: ({ tenancyId }: { tenancyId: string }) => <p data-testid="rent-panel">rent {tenancyId}</p> }));
 vi.mock("./DepositPanel", () => ({ DepositPanel: ({ tenancyId }: { tenancyId: string }) => <p data-testid="deposit-panel">deposit {tenancyId}</p> }));
-vi.mock("./LeasePanel", () => ({ LeasePanel: () => null, SignedLeases: () => null }));
+vi.mock("./LeasePanel", () => ({ LeasePanel: ({ tenancyId }: { tenancyId: string }) => <p data-testid="lease-panel">lease {tenancyId}</p>, SignedLeases: () => null }));
 vi.mock("@/lib/rentals/rent", async (orig) => ({
   ...(await orig<typeof import("@/lib/rentals/rent")>()),
   fetchMyEndedDeposits: async () => state.ended,
@@ -889,6 +891,18 @@ describe("Rentals screens", () => {
       unmount();
       renderAt("/rentals?tab=rent");
       expect((await screen.findAllByTestId("rent-panel")).map((e) => e.textContent)).toEqual(["rent t1"]);
+    });
+
+    it("HOM-32: a home whose landlord's account is gone stays on Renting, with the day it is kept until and no lease card", async () => {
+      state.tenancies = [];
+      state.ended = [
+        { tenancy_id: "kept-t", side: "tenant", label: "Pine", unit_label: "", settled: true, kept_until: "2029-12-30" },
+        { tenancy_id: "old-t", side: "tenant", label: "Elm", unit_label: "", settled: true },
+      ];
+      renderAt("/rentals?tab=rent");
+      expect((await screen.findByTestId("kept-record")).textContent).toContain("until Dec 30, 2029");
+      expect(screen.getAllByTestId("rent-panel").map((e) => e.textContent)).toEqual(["rent kept-t", "rent old-t"]);
+      expect(screen.getAllByTestId("lease-panel").map((e) => e.textContent)).toEqual(["lease old-t"]);
     });
 
     it("D6: the deposit shows beside the rent record, and a moved-out tenancy's deposit stays on the right side until settled", async () => {

@@ -371,6 +371,8 @@ export const enScreens = {
   "deleteRefusal.declutterHeld": "You have a Declutter sale with money held until the handover is confirmed. Ask the other person to confirm it, or report a problem on the order. Then you can delete your account.",
   "deleteRefusal.moneyOwed": "Money is still on its way to you, like a payment for a cancelled job, a tip, or a payout held by a bank dispute. You can delete your account once it's paid or settled.",
   "deleteRefusal.feeOwed": "You still owe money from a refunded job, Declutter sale or Shops order. It comes out of your next payout. You can delete your account once it's paid off. If no payout is coming, contact support.",
+  "deleteRefusal.homeDeposit": "You have a tenant's security deposit that isn't settled yet. End the tenancy if it's still going, return the deposit, and send the statement in Homes. Then you can delete your account. Your tenant keeps the rent and deposit records for 3 years.",
+  "deleteRefusal.openHomes": "Open Homes",
   "deleteRefusal.openMyOrders": "Open my orders",
   "deleteRefusal.openShopDashboard": "Open my shop dashboard",
   "deleteRefusal.openMyJobs": "Open my jobs",

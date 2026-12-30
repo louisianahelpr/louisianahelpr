@@ -33,6 +33,10 @@ export interface OpenLease {
   landlord_signed_at: string | null;
   sent_at: string | null;
   updated_at: string;
+  /** HOM-10: every adult who signs it, who has, and whether the reader has. Absent from an older server. */
+  adults?: string[];
+  signed_by?: Array<{ name: string; at: string }>;
+  you_signed?: boolean;
 }
 
 /** What the tenant learns of a draft: only that one is being prepared, and their own note (lead review #8). */
@@ -54,12 +58,26 @@ export interface SignedLease {
   tenant_signed_name: string;
   tenant_signed_at: string;
   sent_at: string;
+  /** HOM-10: when the last person signed, and every tenant's own signature. Absent from an older server. */
+  signed_at?: string;
+  tenants?: Array<{ name: string; at: string }>;
 }
+
+/** Every tenant's signature on a signed lease, in the order they signed. */
+export const tenantSignatures = (l: SignedLease): Array<{ name: string; at: string }> =>
+  l.tenants && l.tenants.length > 0 ? l.tenants : [{ name: l.tenant_signed_name, at: l.tenant_signed_at }];
+
+/** The moment it became a signed lease: the last signature. */
+export const leaseSignedAt = (l: SignedLease): string => l.signed_at ?? l.tenant_signed_at;
 
 export interface LeaseRecord {
   side: "landlord" | "tenant";
   tenancy_status: "active" | "ended";
   can_edit: boolean;
+  /** How many tenants have joined this home (landlord only): every adult on the lease has to be one of them. */
+  adults_here?: number | null;
+  /** The landlord reading a housemate's card: this person signs the lease written on another card. */
+  on_lease_with?: { sent_at: string | null; adults: string[] } | null;
   open: OpenLease | DraftFlag | null;
   signed: SignedLease[];
 }
@@ -78,6 +96,8 @@ export async function fetchLease(tenancyId: string): Promise<LeaseRecord | null>
     side: d.side === "landlord" ? "landlord" : "tenant",
     tenancy_status: d.tenancy_status === "ended" ? "ended" : "active",
     can_edit: d.can_edit === true,
+    adults_here: d.adults_here ?? null,
+    on_lease_with: d.on_lease_with ?? null,
     open: d.open ?? null,
     signed: Array.isArray(d.signed) ? d.signed : [],
   };

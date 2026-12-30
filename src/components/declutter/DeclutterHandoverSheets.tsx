@@ -333,11 +333,12 @@ export function NoShowSheet({
 
 /**
  * BUY-17 (owner 11-03): a porch buyer's "I got it" before the seller's porch photo, greyed out with its reason
- * (porch_photo_not_in on the server, 20261103202118). "Report a problem" stays below, outside HandoverPanel.
+ * (porch_photo_not_in on the server). "Report a problem" stays below, outside HandoverPanel. DBU-09 (owner 12-29): once
+ * the booked pickup has started they can say "I have it" with no photo (20261230002531).
  * Moved out of DeclutterHandoverViews.tsx unchanged (componentSizeRatchet: that view stays at 600 lines).
  */
-export function GotItWaitsForPorchPhoto({ orderId, windowOver = false, free = false }: { orderId: string; /** DBU-09: the pickup window ended with no photo. */ windowOver?: boolean; free?: boolean }) {
-  if (windowOver) return <PorchNoPhotoFinish orderId={orderId} side="buyer" free={free} />;
+export function GotItWaitsForPorchPhoto({ orderId, canFinish = false, free = false }: { orderId: string; /** DBU-09: the booked pickup has started and there is no photo. */ canFinish?: boolean; free?: boolean }) {
+  if (canFinish) return <PorchNoPhotoFinish orderId={orderId} side="buyer" free={free} />;
   return (
     <div className="space-y-1">
       <Button type="button" size="sm" className="rounded-full" disabled aria-describedby={`dcl-got-it-wait-${orderId}`}>{t("dhs.gotIt")}</Button>

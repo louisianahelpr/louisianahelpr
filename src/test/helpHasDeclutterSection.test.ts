@@ -36,6 +36,7 @@ describe("Help has a Declutter section (AUD31-23)", () => {
       'What is a Declutter strike, and what does "Not approved" mean?', // FTUD-326
       "What is a bump, and what does it cost?",
       "What if I sold something and can't hand it over?", // DSE-06
+      "I have my porch pickup, but the seller never posted a photo. What do I do?", // DBU-09
     ]);
     for (const i of section?.items ?? []) expect(i.a.length, i.q).toBeGreaterThan(80);
   });

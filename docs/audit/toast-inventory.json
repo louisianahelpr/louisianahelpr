@@ -1,15 +1,15 @@
 {
   "what": "Every toast call in src/ (TypeScript AST). Regenerate: node scripts/toast-inventory.mjs. Guarded by src/test/toastCopy.test.ts.",
   "summary": {
-    "calls": 1477,
+    "calls": 1478,
     "files": 461,
-    "rendering": 1418,
+    "rendering": 1419,
     "suppressedByPolicy": 59,
     "byKind": {
       "confirmConsequential": 73,
       "errorToast": 13,
       "successToast": 8,
-      "toast": 344,
+      "toast": 345,
       "toast.error": 939,
       "toast.loading": 1,
       "toast.message": 1,
@@ -19,7 +19,7 @@
     "copyPiecesByForm": {
       "literal": 242,
       "template": 62,
-      "dynamic": 1235,
+      "dynamic": 1236,
       "jsx": 1
     }
   },
@@ -13100,7 +13100,34 @@
     },
     {
       "file": "src/components/declutter/PorchNoPhotoFinish.tsx",
-      "line": 32,
+      "line": 36,
+      "kind": "toast",
+      "title": {
+        "form": "dynamic",
+        "text": "t(\"dho.done\")",
+        "from": "src/lib/i18n/language.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(dict[key] ?? englishWords[key] ?? key, vars)",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+              }
+            ]
+          }
+        ]
+      },
+      "renders": true
+    },
+    {
+      "file": "src/components/declutter/PorchNoPhotoFinish.tsx",
+      "line": 41,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

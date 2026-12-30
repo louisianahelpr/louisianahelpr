@@ -54,6 +54,8 @@ import { useEscrowPay, type EscrowPay } from "@/components/payments/useEscrowPay
 import { useFeature } from "@/hooks/useFeature";
 import { memberProfilePath } from "@/lib/profileLink/memberProfilePath";
 import { buildFeeQuote, type JobFeeQuote } from "@/lib/jobCheckout";
+import { postPromiseInLang } from "@/lib/postPromiseInLang";
+import { bankPayShown } from "../../../supabase/functions/_shared/cardHoldPlan";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
 import { QuotesSideBySide } from "@/components/quotes/QuotesSideBySide";
@@ -70,6 +72,17 @@ import { OfferThread, QuoteAnswerControls, parseWholeDollars } from "@/component
 function useQuoteFeeQuote(): JobFeeQuote {
   const posterFeeOn = useFeature("jobs_poster_fee");
   return buildFeeQuote({ switchOn: posterFeeOn });
+}
+
+/**
+ * Owner 2026-12-30 (question 28): a job posted at the poster's own price is an ordinary job, so its card is held at
+ * posting and charged at the hire. Post a job's own words for that, or null while card holds are off (charged when it
+ * posts). A job booked from an agreed quote is not this: it is hired, and charged, as soon as it is paid.
+ */
+function useOwnPricePromise(): (day: string | null, start: string | null, category: string, dollarsAsked: number | null) => string | null {
+  const cardHoldOn = useFeature("card_hold_at_post");
+  return (day, start, category, dollarsAsked) =>
+    cardHoldOn ? postPromiseInLang(bankPayShown({ cardHoldOn, dateNeeded: day, startTime: start, amountCents: Math.round((dollarsAsked ?? 0) * 100), category })) : null;
 }
 
 const aMember = () => wordInLang("qt.aMember", "A member");
@@ -149,6 +162,7 @@ function SetMyOwnPrice({ request, pay, lead = false }: { request: MyQuoteRequest
   const [price, setPrice] = useState("");
   const budget = parseWholeDollars(price);
   const feeQuote = useQuoteFeeQuote();
+  const promise = useOwnPricePromise()(request.date_needed, request.start_time, request.category, budget);
   const go = useMutation({
     mutationFn: async () => {
       const jobId = await switchToSetPrice(request.id, budget ?? 0);
@@ -173,7 +187,9 @@ function SetMyOwnPrice({ request, pay, lead = false }: { request: MyQuoteRequest
       }}
     >
       <p className="text-sm text-muted-foreground">
-        {wordInLang("qt.ownPriceBody", "Every quote closes and your job is posted at your price, open to everyone. You pay now and the money is held until the job is done. Checkout shows your total before you pay.")}
+        {promise
+          ? wordInLang("qt.ownPriceBodyHeld", "Every quote closes and your job is posted at your price, open to everyone. {promise} Checkout shows your total before you pay.", { promise })
+          : wordInLang("qt.ownPriceBody", "Every quote closes and your job is posted at your price, open to everyone. You pay now and the money is held until the job is done. Checkout shows your total before you pay.")}
       </p>
       <div className="space-y-1.5">
         <Label htmlFor="own-price">{wordInLang("qt.yourPriceWhole", "Your price (whole dollars)")}</Label>
@@ -247,6 +263,7 @@ function RequestView({ id, pay }: { id: string; pay: EscrowPay }) {
     queryFn: () => fetchBookedJobPayment(bookedJobId as string),
   });
   const payment = paid.data?.payment;
+  const ownPricePromise = useOwnPricePromise();
   const feeQuote = useQuoteFeeQuote();
 
   const book = useMutation({
@@ -306,6 +323,7 @@ function RequestView({ id, pay }: { id: string; pay: EscrowPay }) {
   const jobDay = paid.data?.day ?? request.date_needed;
   const jobStart = paid.data?.day ? paid.data.start : request.start_time;
   const started = isScheduleInThePast(jobDay, jobStart || "23:59");
+  const payPromise = ownPrice ? ownPricePromise(jobDay, jobStart, request.category, paid.data?.budget ?? null) : null;
   const jobWhen = dayTimeLabel(jobDay, jobStartTimeLabel(jobStart));
   const lateNoticeFor = (day: string) => (
     <QuotesNotice title={wordInLang("qt.tooLateTitle", "It's too late to book this day")}>
@@ -338,7 +356,9 @@ function RequestView({ id, pay }: { id: string; pay: EscrowPay }) {
         <QuotesNotice title={wordInLang("qt.notPaidYet", "Not paid yet")}>
           <p>
             {ownPrice
-              ? wordInLang("qt.payToPost", "Pay to post your job. The money is held until the job is done. Checkout shows your total before you pay.")
+              ? payPromise
+                ? wordInLang("qt.payToPostHeld", "Pay to post your job. {promise} Checkout shows your total before you pay.", { promise: payPromise })
+                : wordInLang("qt.payToPost", "Pay to post your job. The money is held until the job is done. Checkout shows your total before you pay.")
               : wordInLang("qt.payToBook", "Pay to book it for {when}. The money is held until the job is done. Checkout shows your total before you pay.", { when: jobWhen })}
           </p>
           <Button type="button" className="mt-3 w-full" disabled={payJob.isPending} onClick={() => payJob.mutate()}>

@@ -16,9 +16,9 @@ import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { __resetLangForTests, ensureLangLoaded, setLang } from "@/lib/i18n/language";
 
-const state = { rpc: {} as Record<string, unknown>, calls: [] as string[], job: null as unknown };
+const state = { rpc: {} as Record<string, unknown>, calls: [] as string[], job: null as unknown, cardHold: false };
 
-vi.mock("@/hooks/useFeature", async (orig) => ({ ...(await orig<object>()), useFeature: (k: string) => k === "quotes", useFeatureStatus: () => ({ on: true, settled: true, lastAnswer: true }) }));
+vi.mock("@/hooks/useFeature", async (orig) => ({ ...(await orig<object>()), useFeature: (k: string) => k === "quotes" || (k === "card_hold_at_post" && state.cardHold), useFeatureStatus: () => ({ on: true, settled: true, lastAnswer: true }) }));
 vi.mock("@/hooks/useAuthReady", () => ({ useAuthReady: () => ({ user: { id: "u1" }, isReady: true }) }));
 vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: { id: "u1" }, profile: {}, isLoading: false }) }));
 vi.mock("@/components/AppPage", () => ({ default: ({ title, children }: { title: string; children: React.ReactNode }) => <main><h1>{title}</h1>{children}</main> }));
@@ -53,7 +53,7 @@ function show(req: Record<string, unknown> = {}, quotes: unknown[] = TWO, el: Re
 }
 const button = (name: string | RegExp) => screen.queryByRole("button", { name });
 
-beforeEach(() => { state.calls = []; state.job = null; setLang("en"); vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(NOW); });
+beforeEach(() => { state.calls = []; state.job = null; state.cardHold = false; setLang("en"); vi.useFakeTimers({ toFake: ["Date"] }); vi.setSystemTime(NOW); });
 afterEach(() => { cleanup(); vi.useRealTimers(); __resetLangForTests(); });
 
 describe("JPO-21: cancelling a request asks first", () => {
@@ -171,5 +171,64 @@ describe("JPO-24: the quote page in Spanish", () => {
     const { container } = show({ status: "agreed" }, [{ ...QUOTE, status: "accepted" }]);
     expect(await screen.findByRole("button", { name: "Reservar y pagar" })).toBeInTheDocument();
     expect(container.textContent).toContain("El dinero se retiene hasta que el trabajo esté hecho. Verá su total antes de pagar.");
+  });
+});
+
+// Owner 2026-12-30 (question 28): a job posted at the poster's own price holds the card until the hire, like other jobs.
+// @mutate src/pages/quotes/QuoteRequestPage.tsx |     cardHoldOn ? postPromiseInLang( |     !cardHoldOn ? postPromiseInLang(
+// @mutate src/lib/quotes/api.ts |   if (s === "held") return jobStatus === "cancelled" ? "cancelled" : "unknown"; |   if (s === "held") return "paid";
+describe("JPO-23: the poster's own price says when the card is charged", () => {
+  const openForm = async (day: string) => {
+    const page = show({ date_needed: day });
+    fireEvent.click(await screen.findByRole("button", { name: "Set my own price instead" }));
+    return page;
+  };
+
+  it("card held: only charged at the hire, never 'You pay now'; a far day under $300 is a saved card, from $300 bank is offered", async () => {
+    state.cardHold = true;
+    const { container } = await openForm("2037-12-30");
+    expect(container.textContent).toContain("open to everyone. You're only charged when you hire a Helpr. The money is held until you approve the work. Checkout shows your total before you pay.");
+    expect(container.textContent).not.toContain("You pay now");
+    cleanup();
+    const far = await openForm("2038-01-20");
+    expect(far.container.textContent).not.toContain("Pay by bank");
+    fireEvent.change(screen.getByLabelText("Your price (whole dollars)"), { target: { value: "450" } });
+    expect(far.container.textContent).toContain("Pay by bank and it's charged when you post");
+  });
+
+  it("card holds off: charged when it posts, as before", async () => {
+    const { container } = await openForm("2037-12-30");
+    expect(container.textContent).toContain("You pay now and the money is held until the job is done.");
+  });
+
+  it("an unpaid one says the same before Pay now; a held one is Posted, never paid; a quote you agreed on still says pay to book", async () => {
+    state.cardHold = true;
+    state.job = { payment_status: "unpaid", status: "open", date_needed: "2037-12-30", start_time: "09:00:00", budget: 90 };
+    const unpaid = show({ status: "closed", job_id: "j1" }, []);
+    expect(await screen.findByRole("button", { name: "Pay now" })).toBeInTheDocument();
+    expect(unpaid.container.textContent).toContain("Pay to post your job. You're only charged when you hire a Helpr.");
+    unpaid.unmount();
+    const agreed = show({ status: "agreed", job_id: "j1" }, [{ ...QUOTE, status: "accepted" }]);
+    expect(await screen.findByRole("button", { name: "Pay now" })).toBeInTheDocument();
+    expect(agreed.container.textContent).toContain("The money is held until the job is done.");
+    expect(agreed.container.textContent).not.toContain("only charged when you hire");
+    agreed.unmount();
+    state.job = { payment_status: "held", status: "open", date_needed: "2037-12-30", start_time: "09:00:00", budget: 90 };
+    show({ status: "closed", job_id: "j1" }, []);
+    expect(await screen.findByText("Posted")).toBeInTheDocument();
+    expect(button("Pay now")).toBeNull();
+    expect(screen.queryByText("Posted and paid")).toBeNull();
+    cleanup();
+    state.job = { payment_status: "held", status: "cancelled", date_needed: "2037-12-30", start_time: "09:00:00", budget: 90 };
+    show({ status: "closed", job_id: "j1" }, []);
+    expect(await screen.findByText("This job was cancelled.")).toBeInTheDocument();
+  });
+
+  it("in Spanish too", async () => {
+    state.cardHold = true;
+    await act(async () => { setLang("es"); await ensureLangLoaded(); });
+    const { container } = show();
+    fireEvent.click(await screen.findByRole("button", { name: "Mejor poner mi propio precio" }));
+    expect(container.textContent).toContain("abierto a todos. Solo se le cobra cuando contrata a un Helpr. El dinero se retiene hasta que usted apruebe el trabajo. Verá su total antes de pagar.");
   });
 });

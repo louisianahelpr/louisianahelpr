@@ -7,7 +7,7 @@
  *   reminder      3 days before the due date, from that Louisiana midnight  (v_next = v_today + 3)
  *   late fee      the day after due + grace days                            (due_on + grace_days < v_today)
  *   ended 90 d    an ended tenancy still gets late fees for 90 days         (ended_at > now - 90 days)
- *   deposit       due back one month after the Louisiana end date; "due soon" from 7 days before; overdue the day after
+ *   deposit       due back one month after the day the lease ended (the Louisiana date of the tap for an old row); "due soon" from 7 days before; overdue the day after
  * and both 2026 DST Sundays (8 Mar spring-forward, 1 Nov fall-back), where Louisiana midnight moves 05:00Z <-> 06:00Z.
  *
  *   node src/test/pglite/homesSweepsClock.pglite.mjs
@@ -44,7 +44,7 @@ CREATE ROLE authenticated;
 CREATE ROLE anon;
 CREATE TABLE public.profiles (user_id uuid, ban_status text, auto_suspended_until timestamptz);
 CREATE TABLE public.rental_tenancies (
-  id uuid PRIMARY KEY, tenant_id uuid, landlord_id uuid, status text, ended_at timestamptz, ended_by text, lease_ends_on date);
+  id uuid PRIMARY KEY, tenant_id uuid, landlord_id uuid, status text, ended_at timestamptz, ended_by text, lease_ends_on date, lease_ended_on date);
 CREATE TABLE public.rental_rent_plans (
   tenancy_id uuid PRIMARY KEY, first_due_on date, frequency text DEFAULT 'monthly', amount_cents bigint DEFAULT 100000,
   late_fee_cents bigint DEFAULT 5000, grace_days int DEFAULT 3, reminded_for date);
@@ -72,13 +72,14 @@ const mutations = {
   DEPOSIT_OVERDUE_LOOSE: ["rentals_deposit_sweep", "WHEN v_today > v_due THEN 3", "WHEN v_today >= v_due THEN 3"],
   DEPOSIT_SOON_STRICT: ["rentals_deposit_sweep", "WHEN v_today >= v_due - 7 THEN 2", "WHEN v_today > v_due - 7 THEN 2"],
   LOCAL_DAY_UTC: ["shop_local_today", "AT TIME ZONE 'America/Chicago'", "AT TIME ZONE 'UTC'"],
-  DEPOSIT_END_UTC: ["rentals_deposit_sweep", "(v.ended_at AT TIME ZONE 'America/Chicago')::date", "(v.ended_at AT TIME ZONE 'UTC')::date"],
+  DEPOSIT_END_UTC: ["rentals_deposit_due", "(p_ended_at AT TIME ZONE 'America/Chicago')::date", "(p_ended_at AT TIME ZONE 'UTC')::date"],
 };
 // Loaded by name, in dependency order: the sweeps call shop_local_today and rentals_rent_next_due.
 const LOADED = {
   shop_local_today: newestFunction("shop_local_today"),
   rentals_rent_next_due: newestFunction("rentals_rent_next_due"),
   rentals_rent_sweep: newestFunction("rentals_rent_sweep"),
+  rentals_deposit_due: newestFunction("rentals_deposit_due"),
   rentals_deposit_sweep: newestFunction("rentals_deposit_sweep"),
 };
 for (const [fn, { file, stmt }] of Object.entries(LOADED)) {

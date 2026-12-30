@@ -13747,6 +13747,7 @@ export type Database = {
           invite_expires_at: string
           invite_token_sha256: string
           landlord_id: string
+          lease_ended_on: string | null
           lease_ends_on: string | null
           property_id: string
           status: string
@@ -13762,6 +13763,7 @@ export type Database = {
           invite_expires_at: string
           invite_token_sha256: string
           landlord_id: string
+          lease_ended_on?: string | null
           lease_ends_on?: string | null
           property_id: string
           status?: string
@@ -13777,6 +13779,7 @@ export type Database = {
           invite_expires_at?: string
           invite_token_sha256?: string
           landlord_id?: string
+          lease_ended_on?: string | null
           lease_ends_on?: string | null
           property_id?: string
           status?: string
@@ -25210,13 +25213,17 @@ export type Database = {
         Args: { p_tenancy_id: string }
         Returns: Json
       }
+      rentals_deposit_due: {
+        Args: { p_ended_at: string; p_lease_ended_on: string }
+        Returns: string
+      }
       rentals_deposit_sweep: { Args: never; Returns: Json }
       rentals_dispute_rent_payment: {
         Args: { p_payment_id: string; p_reason: string }
         Returns: undefined
       }
       rentals_end_tenancy: {
-        Args: { p_tenancy_id: string }
+        Args: { p_lease_ended_on?: string; p_tenancy_id: string }
         Returns: undefined
       }
       home_talk_about: {

@@ -118,6 +118,9 @@ export const RENTALS_ERROR_COPY: Record<string, string> = {
   zip_not_in_louisiana: "That isn't a Louisiana ZIP code. Homes on Louisiana Helpr are in Louisiana.",
   address_is_approved: "This address is approved, so it can't change. Contact support if it's wrong.",
   place_in_use: "Someone has joined here, or it has a listing, so it can't be removed.",
+  // The owner's yes of 2026-12-30 (20261230171101 to 20261230171104).
+  lease_end_day_required: "Pick the day the lease ended.",
+  bad_lease_end_day: "Pick a day after you two connected here, up to today.",
   bad_unit_name: "Give the unit a name of up to 40 letters.",
   repair_has_a_job: "This repair has a job. Finish or cancel the job first.",
 };

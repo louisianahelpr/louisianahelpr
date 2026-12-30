@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { PolicyDocHrefContext, PolicyRowItem, PolicySection } from "@/components/policy/CollapsedPolicy";
 import { POSTER_FEE_ON_DEFAULT_CENTS, POSTER_PAYS_SENTENCE, POSTER_PAYS_SHORT } from "./termsPosterPays";
+import { JOB_PHOTO_WORDS } from "./jobPhotoWords";
 import { SHARE_JOB_PHOTOS_LABEL } from "@/lib/jobPhotosConsent";
 import { URGENT_FEE_FLOOR_DOLLARS, FORM_1099K_TRANSACTION_THRESHOLD, form1099kGrossLabel, formatDollarsWhole } from "@/lib/moneyLimits";
 import { GUARANTEE_RULES, GUARANTEE_ROW_ANCHOR } from "@/lib/guarantee/rules";
@@ -219,10 +220,7 @@ export const TermsContent = () => {
             <p data-terms-job-photos>
               When you upload before and after photos for a job, you give Louisiana Helpr permission to use them to show
               what Helprs do: on our website, on social media and in ads, for free and without paying you, for as long as
-              Louisiana Helpr runs. The before and after photos from a job only go on a Helpr’s public page if the customer
-              says yes for that job. Helprs can also add their own pictures of past work. We don’t blur or edit photos, so
-              please keep faces, house numbers and license plates out of the picture. We never name you or your Helpr
-              without asking first.
+              Louisiana Helpr runs. {JOB_PHOTO_WORDS}
             </p>
             <p>A job’s photos are only used when BOTH the poster and the Helpr allow it.</p>
             <p>

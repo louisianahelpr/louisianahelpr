@@ -26,13 +26,20 @@ describe("background-check purchase stays disabled", () => {
     expect(src).toMatch(/if \(!BGC_PURCHASE_ENABLED\) return null/);
   });
 
-  it("still renders verified and pending, which are facts about the user", () => {
-    // Switching the purchase off must not erase a badge someone already
-    // earned, or hide a check already in flight.
+  it("still renders pending, which is a fact about the user", () => {
+    // Switching the purchase off must not hide a check already in flight.
     const src = read("./BackgroundCheckCard.tsx");
     const guardAt = src.indexOf("if (!BGC_PURCHASE_ENABLED) return null");
-    expect(src.indexOf('status === "verified"')).toBeLessThan(guardAt);
+    expect(src.indexOf('status === "pending"')).toBeGreaterThan(-1);
     expect(src.indexOf('status === "pending"')).toBeLessThan(guardAt);
+  });
+
+  it("shows no Background-Checked badge anywhere (owner 2026-12-30): we don't run background checks", () => {
+    const row = read("../../pages/user/RecognitionRow.tsx");
+    expect(row).toContain("payouts_set_up");
+    for (const src of [row, read("../../pages/user/UserProfileMasthead.tsx"), read("./BackgroundCheckCard.tsx")]) {
+      expect(src).not.toMatch(/Background-Checked|backgroundChecked/);
+    }
   });
 
   it("refuses at the edge function, which is the real enforcement point", () => {
@@ -61,4 +68,5 @@ describe("background-check purchase stays disabled", () => {
 // nothing can record), and the edge function starts serving again (the real
 // enforcement point, callable with any signed-in token).
 // @mutate src/components/profile/BackgroundCheckCard.tsx | const BGC_PURCHASE_ENABLED = false | const BGC_PURCHASE_ENABLED = true
+// @mutate src/pages/user/RecognitionRow.tsx | label: PAYOUTS_SET_UP_LABEL, | label: "Background-Checked",
 // @mutate supabase/functions/create-bgc-payment/index.ts | const BGC_PURCHASE_ENABLED = false | const BGC_PURCHASE_ENABLED = true

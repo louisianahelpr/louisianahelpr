@@ -88,6 +88,10 @@ const SILENT_PET_READ = "no message exists at this site: JobPetCareSheet's query
 
 /** Codes a client cannot reach from the place it calls the RPC. Each says why. */
 const UNREACHABLE: Allowlist = {
+  // DBU-09 (20261230002531): the buyer's own "I have it" gets these words from declutter_confirm_handover.
+  declutter_manage: {
+    not_put_out_reported: { reason: "declutter_manage runs declutter_confirm_handover as the seller, on the seller's own sale (an order's buyer is never its seller, declutter_orders_not_own), so it stops at wrong_side before this check" },
+  },
   // DBU-04 review (20261228061307): "It wasn't put out" after the seller moved a pickup that was out opens the problem itself.
   declutter_report_no_show: Object.fromEntries(["invalid_reason", "note_required", "photo_not_uploaded", "too_many_photos", "problem_already_open", "problem_already_reported", "sale_final"]
     .map((code) => [code, { reason: "declutter_report_no_show calls declutter_report_problem with its own fixed reason and note and no photos, on a paid order it has locked and found no open problem on" }])),

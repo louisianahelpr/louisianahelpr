@@ -286,6 +286,9 @@ describe("offer privacy (b): every read path that returns the offeree is caller-
     // Q2011 (20261103075222): an AFTER UPDATE trigger (returns NULL) that writes the "Offer closed" notice to the
     // offered Helpr themselves; it returns nothing to any caller.
     "function:jobs_cancel_tells_offered_helpr": "no-return",
+    // GRO-02 b (20261230003153): an AFTER UPDATE trigger (returns NULL). It reads OLD.offered_to_helper_id in one WHERE, to
+    // leave the offered Helpr out of "This job closed" (the trigger above tells them); the notice names the job, nobody else.
+    "function:close_pending_applications_on_job_cancel": "no-return",
     "function:notify_helper_on_direct_offer": "no-return",
     // JOB-054 (20261203200000): a BEFORE UPDATE trigger that tells the offered Helpr of an edit and clamps the offer
     // window; reads OLD/NEW only and returns the row to the write, never to a caller.

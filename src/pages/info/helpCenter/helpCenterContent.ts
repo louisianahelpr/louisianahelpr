@@ -370,6 +370,12 @@ export const FAQ_SECTIONS: FaqSection[] = [
         q: "What if I sold something and can't hand it over?",
         a: "If the buyer hasn't paid yet, open the sale under Declutter, Selling, and cancel it there. Once they've paid you can't cancel it yourself: message the buyer, then contact Support with the item's name so we can refund them. The buyer gets everything back, what the card company kept for the payment comes out of your next Declutter payout, and you get a Declutter strike.",
       },
+      // DBU-09 (owner 2026-12-29, 20261230002531): the buyer finishes a porch pickup that never got its photo.
+      {
+        anchor: "no-porch-photo",
+        q: "I have my porch pickup, but the seller never posted a photo. What do I do?",
+        a: "Once your pickup time has started, open the order under Declutter, Buying, and tap I have it. That finishes the sale: the seller gets paid, and it can't be undone. You still have 24 hours to ask for a refund if something is wrong with the item. Only the buyer can do this. If there's no photo and you haven't said you have it, your money stays held.",
+      },
     ],
   },
   {

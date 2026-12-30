@@ -306,6 +306,11 @@ export const FAQ_SECTIONS_ES: FaqSectionEs[] = [
         q: "¿Qué hago si vendí algo y no puedo entregarlo?",
         a: "Si el comprador todavía no ha pagado, abra la venta en Declutter, Vendiendo, y cancélela ahí. Una vez que pagó, usted no puede cancelarla: escríbale al comprador y luego contacte a Soporte con el nombre del artículo para devolverle el dinero. Al comprador se le devuelve todo, lo que la compañía de la tarjeta se quedó por el pago sale de su próximo pago de Declutter, y usted recibe una falta de Declutter.",
       },
+      {
+        anchor: "no-porch-photo",
+        q: "Ya recogí mi artículo en el porche, pero el vendedor nunca publicó una foto. ¿Qué hago?",
+        a: "Cuando ya haya empezado su hora de recogida, abra el pedido en Declutter, Comprando, y toque Ya lo tengo. Con eso termina la venta: se le paga al vendedor y no se puede deshacer. Todavía tiene 24 horas para pedir un reembolso si algo está mal con el artículo. Solo el comprador puede hacerlo. Si no hay foto y usted no ha dicho que lo tiene, su dinero queda retenido.",
+      },
     ],
   },
   {

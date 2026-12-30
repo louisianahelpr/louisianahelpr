@@ -8,7 +8,7 @@
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {order.side === "seller" && !problem && buyerOnWayToday(booking) && ( |           {!problem && buyerOnWayToday(booking) && (
  * @mutate src/lib/declutter/pickupDay.ts |   return !!booking?.buyer_on_way_at && ymd(new Date(booking.buyer_on_way_at)) === ymd(now); |   return !!booking?.buyer_on_way_at;
  * @mutate src/components/declutter/DeclutterNoShowAnswer.tsx |   if (Date.now() < new Date(slotStart).getTime() + 15 * 60_000) { | if (false) {
- * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {booking?.slot_start && <HandoverPanel windowOver={porchBuyerCard && pickupTimeOver(booking, Date.now(), false, true)} order={order} userId={userId} slotStart={booking.slot_start} askGot={askGot ? askFor?.n ?? 0 : 0} anyProblem={!!problem} who={who} problemOpen={!!problem && problem.reporter_side !== "system"} onProblem={() => { setAtHandover(true); setProblemOpen(true); }} />} |
+ * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {booking?.slot_start && <HandoverPanel order={order} userId={userId} slotStart={booking.slot_start} askGot={askGot ? askFor?.n ?? 0 : 0} anyProblem={!!problem} who={who} problemOpen={!!problem && problem.reporter_side !== "system"} onProblem={() => { setAtHandover(true); setProblemOpen(true); }} />} |
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |     if (order.handover !== "pickup_home" && order.handover !== "meetup") { |     if (true) {
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |     if (Date.now() < new Date(slotStart).getTime()) { |     if (false) {
  * @mutate src/components/declutter/DeclutterHandoverViews.tsx |           {order.handover === "pickup_home" && !problem && !noShowWaiting && <DoorPickupTips side={order.side} />} |
@@ -565,23 +565,52 @@ describe("Declutter slice 4: paid-order cards", () => {
   });
   /**
    * DBU-09: the item changed hands with no porch photo. "I got it" waits for the photo and the seller can't post one after
-   * the day, so once the window is over each side says it here; it goes to our team with the money held.
-   * @mutate src/components/declutter/DeclutterHandoverSheets.tsx |   if (windowOver) return | if (false) return
+   * the day. The buyer finishes it here once the booked pickup has started (owner 2026-12-29: "I got it" without the photo,
+   * after one sheet that says the seller gets paid and it can't be undone). The seller only tells our team.
+   * @mutate src/components/declutter/DeclutterHandoverSheets.tsx |   if (canFinish) return | if (false) return
+   * @mutate src/components/declutter/PorchNoPhotoFinish.tsx | await (buyer ? confirmHandover(orderId) : reportProblem( | await (false ? confirmHandover(orderId) : reportProblem(
+   * @mutate src/components/declutter/DeclutterHandoverViews.tsx | canFinish={Date.now() >= Date.parse(slotStart) && | canFinish={
    * @mutate src/components/declutter/DeclutterHandoverViews.tsx | </>)}{noPhotoFinish} | </>)}
    */
-  it.each([["buyer", "I have it", /No porch photo was posted/], ["seller", "The buyer has it", /Does the buyer have it already/]] as const)("DBU-09: no porch photo and the window over: the %s can say the buyer has it", async (side, words, lead) => {
+  it("DBU-09: no porch photo, the booked time just started: the buyer finishes the sale, told first what it does", async () => {
+    state.calls = [];
+    state.bookings = [{ ...slot(1) }];
+    state.handover = { side: "buyer" };
+    show([line({ my_side: "buyer", handover: "porch", porch_ok: true })]);
+    expect(await screen.findByText("There's no porch photo yet. If you already have the item, you can finish it here.")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "I got it" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "I have it" }));
+    const sheet = await waitFor(() => { const el = document.querySelector<HTMLElement>('[data-confirm-sheet="porch-no-photo-finish"]'); expect(el).not.toBeNull(); return el!; });
+    expect(sheet.textContent).toContain("The seller gets paid, and this can't be undone.");
+    expect(state.calls.filter((c) => c[0] === "confirm" || c[0] === "problem")).toEqual([]);
+    fireEvent.click(within(sheet).getByRole("button", { name: "I have it" }));
+    await waitFor(() => expect(state.calls.filter((c) => c[0] === "confirm")).toEqual([["confirm", "o1"]]));
+    expect(state.calls.filter((c) => c[0] === "problem")).toEqual([]);
+  });
+  it("DBU-09: the buyer has no \"I have it\" before the booked time, or while their \"It wasn't put out\" runs", async () => {
+    for (const [booking, handover] of [[slot(-60), {}], [slot(60 * 48), { no_show_reported_at: new Date().toISOString() }]] as const) {
+      state.bookings = [{ ...booking }];
+      state.handover = { side: "buyer", ...handover };
+      const r = show([line({ my_side: "buyer", handover: "porch", porch_ok: true })]);
+      await waitFor(() => expect(document.querySelector("[data-got-it-wait]")).not.toBeNull());
+      await new Promise((x) => setTimeout(x, 60));
+      expect(document.querySelector("[data-porch-no-photo]")).toBeNull();
+      r.unmount();
+    }
+  });
+  it.each([["seller", "The buyer has it", /Does the buyer have it already/]] as const)("DBU-09: no porch photo and the window over: the %s tells our team, and pays nobody", async (side, words, lead) => {
     state.calls = [];
     state.bookings = [{ ...slot(60 * 48) }];
     state.handover = { side };
     show([line({ my_side: side, handover: "porch", porch_ok: true })]);
     expect(await screen.findByText(lead)).toBeInTheDocument();
-    if (side === "buyer") expect(screen.queryByRole("button", { name: "I got it" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: words }));
     const sheet = await waitFor(() => { const el = document.querySelector<HTMLElement>('[data-confirm-sheet="porch-no-photo-finish"]'); expect(el).not.toBeNull(); return el!; });
     expect(sheet.textContent).toMatch(/our team checks with both of you first/);
     fireEvent.click(within(sheet).getByRole("button", { name: words }));
     await waitFor(() => expect(state.calls.filter((c) => c[0] === "problem")).toHaveLength(1));
     expect(state.calls.find((c) => c[0] === "problem")?.slice(1, 3)).toEqual(["o1", "other"]);
+    expect(state.calls.filter((c) => c[0] === "confirm")).toEqual([]);
   });
   it("DBU-09: not before the window is over, not once the photo is in, not while a no-show report runs", async () => {
     for (const [booking, handover] of [[slot(-60), {}], [slot(60 * 48), { set_out_at: new Date().toISOString() }], [slot(60 * 48), { no_show_reported_at: new Date().toISOString() }]] as const) {
@@ -595,9 +624,9 @@ describe("Declutter slice 4: paid-order cards", () => {
     }
   });
   /**
-   * DBU-09 review: once a report was taken back the server takes no other, so "I have it" / "The buyer has it" could only be
-   * refused, and "It wasn't put out" on the card opened nothing. The way on is Support.
-   * @mutate src/components/declutter/PorchNoPhotoFinish.tsx |   if (tookBack) { |   if (false) {
+   * DBU-09 review: once a report was taken back the server takes no other, so "The buyer has it" could only be refused, and
+   * "It wasn't put out" on the card opened nothing. The way on is Support. The buyer's "I have it" is no report: it stays.
+   * @mutate src/components/declutter/PorchNoPhotoFinish.tsx |   if (support && !buyer) return support; |
    */
   it.each([["buyer", "seller"], ["seller", "buyer"]] as const)("DBU-09: the %s took their report back: no button that is refused, only Support", async (side, other) => {
     state.bookings = [{ ...slot(60 * 48) }];
@@ -608,7 +637,8 @@ describe("Declutter slice 4: paid-order cards", () => {
       const r = show([line({ my_side: side, handover: "porch", porch_ok: true })]);
       const link = await waitFor(() => { const a = document.querySelector<HTMLAnchorElement>("[data-porch-took-back] a"); expect(a).not.toBeNull(); return a!; });
       expect(link.getAttribute("href")).toMatch(/^\/support\?topic=declutter_order&subject=/);
-      for (const gone of ["I have it", "The buyer has it", "It wasn't put out"]) expect(screen.queryByRole("button", { name: gone })).toBeNull();
+      for (const gone of ["The buyer has it", "It wasn't put out"]) expect(screen.queryByRole("button", { name: gone })).toBeNull();
+      expect(!!screen.queryByRole("button", { name: "I have it" })).toBe(side === "buyer");
       r.unmount();
       // The other person taking theirs back stops nothing here.
       state.orderProblem = row(other);

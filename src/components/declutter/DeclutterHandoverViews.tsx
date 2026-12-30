@@ -363,7 +363,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
           {/* F378: the buyer's "Report it before you tap I got it" has its button; it opens the card's form below. */}
           {order.handover === "porch" && <PorchOutPhoto orderId={order.orderId} side={order.side} onProblem={problem ? undefined : () => { setAtPorch(true); setProblemOpen(true); }} />}
           {booking?.slot_start && order.handover === "porch" && order.side === "seller" && <AfterSpotConfirmed orderId={order.orderId}><PorchPanel order={order} userId={userId} booking={booking} who={who} held={!!problem} /></AfterSpotConfirmed>}
-          {booking?.slot_start && <HandoverPanel windowOver={porchBuyerCard && pickupTimeOver(booking, Date.now(), false, true)} order={order} userId={userId} slotStart={booking.slot_start} askGot={askGot ? askFor?.n ?? 0 : 0} anyProblem={!!problem} who={who} problemOpen={!!problem && problem.reporter_side !== "system"} onProblem={() => { setAtHandover(true); setProblemOpen(true); }} />}
+          {booking?.slot_start && <HandoverPanel order={order} userId={userId} slotStart={booking.slot_start} askGot={askGot ? askFor?.n ?? 0 : 0} anyProblem={!!problem} who={who} problemOpen={!!problem && problem.reporter_side !== "system"} onProblem={() => { setAtHandover(true); setProblemOpen(true); }} />}
           {/* Polish audit 11-27 #12: on the seller's open pickup sale, They didn't show and Report a problem join Message the
               buyer in ONE row of text buttons (SellerAfterActions), each with its own rules unchanged. */}
           {(() => {
@@ -395,7 +395,7 @@ function OrderCard({ order, userId, booking, payout, holdUnknown = false, payout
 }
 
 /** `askGot` (deep audit 11-22 #15): the card's "I got it" tap count; a new one opens "Do you have it?" at once. */
-function HandoverPanel({ order, userId, slotStart, windowOver = false, askGot = 0, anyProblem, who, problemOpen, onProblem }: { order: PaidOrder; userId: string; slotStart: string; windowOver?: boolean; askGot?: number; anyProblem: boolean; who: string; problemOpen: boolean; onProblem: () => void }) {
+function HandoverPanel({ order, userId, slotStart, askGot = 0, anyProblem, who, problemOpen, onProblem }: { order: PaidOrder; userId: string; slotStart: string; askGot?: number; anyProblem: boolean; who: string; problemOpen: boolean; onProblem: () => void }) {
   useLanguage();
   const qc = useQueryClient();
   // BUY-17 (owner 11-03): a porch buyer's "I got it" waits for the porch photo (set_out_at) whatever the day; see
@@ -484,7 +484,7 @@ function HandoverPanel({ order, userId, slotStart, windowOver = false, askGot = 
       : null;
   }
   if (!porchReady) {
-    return <GotItWaitsForPorchPhoto orderId={order.orderId} windowOver={windowOver && !!handoverRow.data && !handoverRow.data.no_show_reported_at} free={free} />;
+    return <GotItWaitsForPorchPhoto orderId={order.orderId} canFinish={Date.now() >= Date.parse(slotStart) && !!handoverRow.data && !handoverRow.data.no_show_reported_at} free={free} />;
   }
   // Audit 1030 DB-3: at a safe meeting spot or a door pickup "I got it" opens an hour before the booked time, as
   // "I'm here" does (the server refuses it before then: got_it_too_early, 20261030061753; declutter_meetup_rules()

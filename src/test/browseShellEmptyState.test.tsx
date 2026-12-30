@@ -15,7 +15,7 @@
  * @mutate src/lib/browseShellCards.mjs |   return !rows.some((j) => j && typeof j === "object" && (!j.expires_at \|\| Date.parse(j.expires_at) > now)); |   return true;
  * @mutate src/lib/browseShellCards.mjs |   if (!Array.isArray(rows)) return false; |   if (!Array.isArray(rows)) return true;
  * @mutate src/lib/browseShellCards.mjs |   if (jobs.length === 0 && !empty) return ""; |   if (jobs.length === 0) return "";
- * @mutate src/lib/browseShellCards.mjs |     (empty ? SHELL_EMPTY_HTML : | (false ? SHELL_EMPTY_HTML :
+ * @mutate src/lib/browseShellCards.mjs |     (empty ? `<div class="${SHELL_EMPTY_ROOM}">${SHELL_EMPTY_HTML}</div>` : | (false ? "" :
  * @mutate src/lib/browseShellCards.mjs | <p class="mt-2 max-w-[26rem] font-sans text-ds-16 | <p class="mt-2 max-w-[26rem] font-sans text-ds-14
  * @mutate src/lib/browseShellCards.mjs | ${empty ? ' data-shell-empty=""' : ""} | ${""}
  */
@@ -27,7 +27,7 @@ import fs from "node:fs";
 import { blankComments } from "./helpers/blankNonCode";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { GuestEmptyStateActions } from "@/components/dashboard/GuestEmptyStateActions";
-import { browseShellHtml, SHELL_EMPTY_HTML, shellFeedIsEmpty, withBrowseShell } from "@/lib/browseShellCards.mjs";
+import { browseShellHtml, SHELL_EMPTY_HTML, SHELL_EMPTY_ROOM, shellFeedIsEmpty, withBrowseShell } from "@/lib/browseShellCards.mjs";
 
 const TITLE = "No open jobs right now.";
 const BODY = "New jobs show up here as people post them.";
@@ -76,6 +76,8 @@ describe("/browse's raw HTML draws the guest feed's empty state when no job is o
     expect(src).toContain(`: wordInLang("pub.guest.emptyTitle", "${TITLE}")`);
     expect(src).toContain(`: wordInLang("pub.guest.emptyBody", "${BODY}")`);
     expect(src).toContain('const emptyWrapperClass = appLook ? "flex-1 flex flex-col" : "flex flex-col";');
+    // Owner 2026-12-30: in the app look the words sit in the middle of the room between the tabs and the foot row.
+    expect(src).toContain('className={onlyEmpty ? "flex-1 min-h-0 pt-0 pb-0 flex flex-col" : "flex-1 min-h-0 pt-0 pb-0"}');
     expect(src).toMatch(/<EmptyState\s+variant="quiet"\s+title=\{\s+filters\.hasFilters/);
     expect(src).toMatch(/<GuestEmptyStateActions\s+hasFilters=\{filters\.hasFilters\}/);
   });
@@ -108,7 +110,7 @@ describe("/browse's raw HTML draws the guest feed's empty state when no job is o
     const html = browseShellHtml([], NOW, EMBLEM);
     // F017: the body closes inside the one public container, then flex-1, then the footer. Quiet list 12-21: nothing
     // stands between the title and the words.
-    expect(html).toContain(`<div class="px-5 sm:px-8 lg:px-12 pb-4"><div class="mx-auto page-measure">${SHELL_EMPTY_HTML}</div></div></div></div><div class="hidden min-[900px]:block"><footer `);
+    expect(html).toContain(`<div class="px-5 sm:px-8 lg:px-12 pb-4"><div class="mx-auto page-measure"><div class="${SHELL_EMPTY_ROOM}">${SHELL_EMPTY_HTML}</div></div></div></div></div><div class="hidden min-[900px]:block"><footer `);
     // No arrow, and no "Jobs (0)" over "No open jobs right now." (D-145).
     expect(html).not.toContain("lucide-arrow-left");
     expect(html).toContain('<h1 class="text-page-title leading-tight truncate">Jobs</h1>');

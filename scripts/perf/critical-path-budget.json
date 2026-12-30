@@ -114,7 +114,7 @@
     "/search": {
       "routeRound": 2,
       "rounds": 2,
-      "jsKB": 445
+      "jsKB": 420
     },
     "/helprs": {
       "routeRound": 2,
@@ -124,7 +124,7 @@
     "/u/:handle": {
       "routeRound": 2,
       "rounds": 2,
-      "jsKB": 530
+      "jsKB": 456
     },
     "/hire/:service/:town": {
       "routeRound": 2,

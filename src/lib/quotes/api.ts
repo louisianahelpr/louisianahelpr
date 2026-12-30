@@ -306,6 +306,9 @@ export function bookedJobPayment(status: string | null | undefined, jobStatus?: 
     if (jobStatus === "open" && !helperId) return "paid_not_booked";
     return "paid";
   }
+  // Question 28: the card of a job posted at the poster's own price is only held until a hire, so "Posted" (unknown), never
+  // "paid"; once it is cancelled the hold is let go.
+  if (s === "held") return jobStatus === "cancelled" ? "cancelled" : "unknown";
   if (s === "refunded") return "refunded";
   if (s === "cancelled") return "cancelled";
   if (s === "cancelling") return "cancelling";
@@ -314,11 +317,11 @@ export function bookedJobPayment(status: string | null | undefined, jobStatus?: 
 }
 
 /** The job made from a request: where its payment stands, and its own last day and start (its poster can move them). */
-export async function fetchBookedJobPayment(jobId: string): Promise<{ payment: BookedJobPayment; day: string | null; start: string | null }> {
-  const row = unwrap(await readJobsAheadOfDb("payment_status, status, helper_id, date_needed, date_window_end, start_time", (columns) =>
+export async function fetchBookedJobPayment(jobId: string): Promise<{ payment: BookedJobPayment; day: string | null; start: string | null; budget: number | null }> {
+  const row = unwrap(await readJobsAheadOfDb("payment_status, status, helper_id, date_needed, date_window_end, start_time, budget", (columns) =>
     supabase.from("jobs").select(columns).eq("id", jobId)
-      .maybeSingle<{ payment_status: string | null; status: string; helper_id: string | null; date_needed: string | null; date_window_end?: string | null; start_time: string | null }>()));
-  return { payment: bookedJobPayment(row?.payment_status, row?.status, row?.helper_id), day: row?.date_window_end ?? row?.date_needed ?? null, start: row?.start_time ?? null };
+      .maybeSingle<{ payment_status: string | null; status: string; helper_id: string | null; date_needed: string | null; date_window_end?: string | null; start_time: string | null; budget: number | null }>()));
+  return { payment: bookedJobPayment(row?.payment_status, row?.status, row?.helper_id), day: row?.date_window_end ?? row?.date_needed ?? null, start: row?.start_time ?? null, budget: row?.budget ?? null };
 }
 
 /** Whole dollars, no cents: every quote price is a whole-dollar amount. */

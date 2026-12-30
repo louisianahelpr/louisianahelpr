@@ -307,7 +307,10 @@ describe("fetchBookedJobPayment", () => {
     // Q2116: paid and still open with nobody hired is not booked; paid and cancelled is a refund on its way.
     expect(await read("escrow", "open", null)).toBe("paid_not_booked");
     expect(await read("escrow", "cancelled", null)).toBe("cancelling");
-    expect(h.reads[h.reads.length - 1]?.ops).toContainEqual(["select", ["payment_status, status, helper_id, date_needed, date_window_end, start_time"]]);
+    expect(h.reads[h.reads.length - 1]?.ops).toContainEqual(["select", ["payment_status, status, helper_id, date_needed, date_window_end, start_time, budget"]]);
+    // Question 28: a held card is not a payment, and a cancelled one lets the hold go.
+    expect(await read("held", "open", null)).toBe("unknown");
+    expect(await read("held", "cancelled", null)).toBe("cancelled");
     expect(await read("unpaid")).toBe("not_paid");
     expect(await read(null)).toBe("not_paid");
     expect(await read("unpaid", "cancelled")).toBe("cancelled");

@@ -231,6 +231,7 @@ function renderAt(path: string, route: string, el: ReactNode) {
 beforeEach(() => {
   // SHO-212: the page keeps its order in sessionStorage; each case starts with none.
   window.sessionStorage.clear();
+  window.localStorage.clear();
   desktop.on = false;
   vi.clearAllMocks();
   api.fetchShop.mockResolvedValue(page());

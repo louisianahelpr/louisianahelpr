@@ -7,6 +7,7 @@
  * SHO-209 at the strike limit the button is off and says when ordering opens again.
  * SHO-210 the calendar opens on the month of the first day the shop can do it.
  * SHO-212 the order survives leaving the page (sessionStorage per shop), and a sent order is cleared.
+ * SSH-23 the quantities stay on this device for a new tab, until the order goes to payment; the address never does.
  * SHO-214 a shop delivery sends the fee the buyer saw.
  * SHO-218 the sheet waits for the delivery offer and the pickup box, and its placeholder has the sheet's shape.
  * SHO-219 the cancel box says withdrawing before the shop accepts is free.
@@ -17,7 +18,9 @@
  * @mutate src/components/shops/ShopOrderSheet.tsx | const SHEET_WIDTH = "lg:max-w-2xl"; | const SHEET_WIDTH = "";
  * @mutate src/components/shops/ShopOrderSheet.tsx |   const canSend = strikeBlocked ? false : preorder | const canSend = preorder
  * @mutate src/components/shops/ShopOrderSheet.tsx |           openAt={firstDate ?? undefined} |           openAt={undefined}
- * @mutate src/components/shops/shopCart.tsx |     if (shopId) writeStoredCart(shopId, qty); |     void writeStoredCart;
+ * @mutate src/components/shops/shopCart.tsx |   // SSH-23: from here the order may be paid, so only this tab still has it (backing out unpaid puts it back).\n  forgetStartedOrder(shopId); |
+ * @mutate src/components/shops/shopCart.tsx | JSON.parse(raw) : startedOrderQty(shopId); | JSON.parse(raw) : null;
+ * @mutate src/components/shops/shopCart.tsx |     if (shopId) writeStoredCart(shopId, qty, shopName); |     void writeStoredCart;
  * @mutate src/components/shops/shopCart.tsx |     if (shopId) window.sessionStorage.removeItem(CART_KEY(shopId)); |     void shopId;
  * @mutate src/components/shops/ShopOrderSheet.tsx |           ? { delivery: dropoff, shopDeliveryCents: deliveryCents } |           ? { delivery: dropoff }
  * @mutate src/components/shops/ShopOrderSheet.tsx |  \|\| offer.isLoading \|\| (handover.isLoading && handover.errorUpdateCount === 0)) { |) {
@@ -217,6 +220,22 @@ describe("the order sheet (Shops deep audit 12-03)", () => {
     expect(window.sessionStorage.getItem("shop-cart:s1")).toBeNull();
     window.sessionStorage.setItem("shop-cart:s1", "not json");
     const { readStoredCart } = await import("./shopCart");
+    expect(readStoredCart("s1")).toEqual({});
+  });
+
+  it("SSH-23: a new tab has the items again until the order goes to payment, and never the address", async () => {
+    const { markShopCartSent, readStoredCart, writeStoredDetails } = await import("./shopCart");
+    window.localStorage.clear();
+    const Add = () => { const { setQty } = useShopCart(); return <button type="button" onClick={() => setQty({ p1: 2 })}>add</button>; };
+    const page = render(<ShopCartProvider shopId="s1" shopName="Marie's Wreaths"><Add /></ShopCartProvider>);
+    fireEvent.click(screen.getByRole("button", { name: "add" }));
+    writeStoredDetails("s1", { readyDate: "", how: "shop", note: "Side gate", addr: { line1: "100 Main St", line2: "", city: "Lafayette", postal_code: "70501" }, svc: { line1: "", city: "", postal_code: "" } });
+    expect(JSON.stringify({ ...window.localStorage })).not.toMatch(/Main St|Side gate/);
+    page.unmount();
+    window.sessionStorage.clear(); // the tab closed
+    expect(readStoredCart("s1")).toEqual({ p1: 2 });
+    markShopCartSent("s1");
+    window.sessionStorage.clear();
     expect(readStoredCart("s1")).toEqual({});
   });
 

@@ -878,6 +878,7 @@ export const enShopsBrowse = {
   // SHO-502 (ShopSpecial, on the shop page).
   "shb.special.title": "Special",
   "shb.special.through": "Through {day}",
+  "shb.startedOrder": "You started an order at {shop}",
 } as const;
 
 addEnglish(enShopsBrowse);

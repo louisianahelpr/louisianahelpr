@@ -8,6 +8,7 @@ import { createContext, useContext, useEffect, useState, type Dispatch, type Rea
 import type { ShopItem } from "@/lib/shops/items";
 import type { ShopItemOptions } from "@/lib/shops/variants";
 import type { ItemPreorder } from "@/lib/shops/preorders";
+import { forgetStartedOrder, keepStartedOrder, startedOrderQty } from "@/lib/shops/cartDevice";
 
 /** Quantities keyed by item id, or item:variant for an item with option lists (lineKey). */
 export type ShopQty = Record<string, number>;
@@ -57,8 +58,8 @@ const ShopCartContext = createContext<ShopCart | null>(null);
 
 /**
  * SHO-212 (deep audit 12-03): the page's order survives leaving it (backing out of Stripe's page is a full page load;
- * Message and Back unmount it too). Kept per shop in sessionStorage (this tab only, gone when it closes). Every read and
- * write is guarded: storage can be off (private mode) or full, and then the order simply lives in memory as before.
+ * Message and Back unmount it too). Kept per shop in sessionStorage; SSH-23: the quantities also stay on this device for 3
+ * days (cartDevice.ts), until the order goes to payment, so a closed tab does not lose them. Every read and write is guarded: storage can be off (private mode) or full, and then the order simply lives in memory as before.
  * The shop whose order went to Stripe is remembered; My orders' "order sent" return clears that shop's order.
  */
 const CART_KEY = (shopId: string) => `shop-cart:${shopId}`;
@@ -67,7 +68,7 @@ const SENT_KEY = "shop-cart-sent";
 export function readStoredCart(shopId: string): ShopQty {
   try {
     const raw = window.sessionStorage.getItem(CART_KEY(shopId));
-    const v: unknown = raw ? JSON.parse(raw) : null;
+    const v: unknown = raw ? JSON.parse(raw) : startedOrderQty(shopId);
     if (!v || typeof v !== "object" || Array.isArray(v)) return {};
     const out: ShopQty = {};
     for (const [k, n] of Object.entries(v as Record<string, unknown>)) {
@@ -80,9 +81,10 @@ export function readStoredCart(shopId: string): ShopQty {
   }
 }
 
-function writeStoredCart(shopId: string, qty: ShopQty) {
+function writeStoredCart(shopId: string, qty: ShopQty, shopName?: string) {
+  const kept = Object.fromEntries(Object.entries(qty).filter(([, n]) => n > 0));
+  if (shopName) keepStartedOrder(shopId, shopName, kept);
   try {
-    const kept = Object.fromEntries(Object.entries(qty).filter(([, n]) => n > 0));
     if (Object.keys(kept).length === 0) window.sessionStorage.removeItem(CART_KEY(shopId));
     else window.sessionStorage.setItem(CART_KEY(shopId), JSON.stringify(kept));
   } catch (err) {
@@ -141,6 +143,8 @@ export function writeStoredDetails(shopId: string, d: ShopOrderDetails) {
 
 /** Called as the order goes to the payment page: My orders' "order sent" return clears this shop's saved order. */
 export function markShopCartSent(shopId: string) {
+  // SSH-23: from here the order may be paid, so only this tab still has it (backing out unpaid puts it back).
+  forgetStartedOrder(shopId);
   try {
     window.sessionStorage.setItem(SENT_KEY, shopId);
   } catch (err) {
@@ -153,6 +157,7 @@ export function clearSentShopCart() {
   try {
     const shopId = window.sessionStorage.getItem(SENT_KEY);
     if (shopId) window.sessionStorage.removeItem(CART_KEY(shopId));
+    if (shopId) forgetStartedOrder(shopId);
     if (shopId) window.sessionStorage.removeItem(DETAILS_KEY(shopId));
     window.sessionStorage.removeItem(SENT_KEY);
   } catch (err) {
@@ -160,11 +165,11 @@ export function clearSentShopCart() {
   }
 }
 
-export function ShopCartProvider({ children, shopId }: { children: ReactNode; /** SHO-212: keeps this shop's order across leaving the page. */ shopId?: string }) {
+export function ShopCartProvider({ children, shopId, shopName }: { children: ReactNode; /** SHO-212: keeps this shop's order across leaving the page. */ shopId?: string; /** SSH-23: names the order on Browse. */ shopName?: string }) {
   const [qty, setQty] = useState<ShopQty>(() => (shopId ? readStoredCart(shopId) : {}));
   useEffect(() => {
-    if (shopId) writeStoredCart(shopId, qty);
-  }, [shopId, qty]);
+    if (shopId) writeStoredCart(shopId, qty, shopName);
+  }, [shopId, shopName, qty]);
   return <ShopCartContext.Provider value={{ qty, setQty }}>{children}</ShopCartContext.Provider>;
 }
 

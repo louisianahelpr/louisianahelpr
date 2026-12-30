@@ -86,7 +86,7 @@ serve(async (req) => {
 
   const recordResult = async (
     smsId: string,
-    status: 'sent' | 'failed',
+    status: 'sent' | 'failed' | 'retry',
     sid: string | null,
     errorCode: string | null,
   ): Promise<boolean> => {
@@ -96,6 +96,8 @@ serve(async (req) => {
       p_provider_sid: sid,
       p_error_code: errorCode,
     })
+    // Before db-deploy knows 'retry' (20261230003210) the text ends as failed, as it always did.
+    if (error && status === 'retry' && /invalid_status/.test(error.message)) return recordResult(smsId, 'failed', null, errorCode)
     if (error) {
       console.error(`[send-sms-notification] sms_record_result failed for ${smsId}: ${error.message}`)
       return false
@@ -130,15 +132,20 @@ serve(async (req) => {
       appUrl: getAppUrl(),
       confirmCode: claim.code,
     })
-    const { sid, errorCode } = await postToTwilio(claim.phone, body)
-    const recorded = await recordResult(claim.sms_id, sid ? 'sent' : 'failed', sid, errorCode)
+    const { sid, errorCode, notTaken } = await postToTwilio(claim.phone, body)
+    // BDQ-05: Twilio said it did not take this one (busy, or down): the database puts it back in line, twice at most.
+    const recorded = await recordResult(claim.sms_id, sid ? 'sent' : notTaken ? 'retry' : 'failed', sid, errorCode)
     if (!sid) console.error(`[send-sms-notification] Twilio refused text ${claim.sms_id}: ${errorCode}`)
     return { sent: sid !== null, errorCode, recorded }
   }
 
-  /** One text to Twilio. Only called once `twilio` is known to be set. */
-  async function postToTwilio(to: string, body: string): Promise<{ sid: string | null; errorCode: string | null }> {
+  /**
+   * One text to Twilio. Only called once `twilio` is known to be set. `notTaken`: Twilio answered that it was busy (429) or
+   * down (5xx), so the text did not go out. A call with no answer at all may have, so it is never `notTaken`.
+   */
+  async function postToTwilio(to: string, body: string): Promise<{ sid: string | null; errorCode: string | null; notTaken: boolean }> {
     let sid: string | null = null
+    let notTaken = false
     let errorCode: string | null = null
     try {
       if (!twilio) throw new Error('twilio not configured')
@@ -162,12 +169,13 @@ serve(async (req) => {
         sid = out.sid
       } else {
         errorCode = out.code != null ? String(out.code) : `http_${res.status}`
+        notTaken = res.status === 429 || res.status >= 500
       }
     } catch (err) {
       errorCode = 'network'
       console.error(`[send-sms-notification] Twilio request threw: ${caughtMessage(err)}`)
     }
-    return { sid, errorCode }
+    return { sid, errorCode, notTaken }
   }
 
   if (isOwnerSupport) {

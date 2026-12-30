@@ -288,6 +288,28 @@ describe("send-sms-notification", () => {
     });
   });
 
+  // @mutate supabase/functions/send-sms-notification/index.ts |         notTaken = res.status === 429 \|\| res.status >= 500 |         notTaken = false
+  // @mutate supabase/functions/send-sms-notification/index.ts |       errorCode = 'network' |       errorCode = 'network'; notTaken = true
+  it.each([[429, { code: 20429 }, "20429"], [503, {}, "http_503"], [500, { code: 20500 }, "20500"]])(
+    "BDQ-05: Twilio busy or down (%i) puts the text back in line instead of losing it", async (status, body, code) => {
+      stubTwilio({ status, body });
+      scenario.rpc.sms_claim_due = [{ sms_id: "sms-5", phone: "+12255550123", kind: "message", job_id: null, first_text: false }];
+      scenario.rpc.sms_record_result = true;
+      const fn = await loadSend(TWILIO_ENV);
+      const res = await fn.fetch(fn.request({ headers: { Authorization: "Bearer service-key" }, body: DRAIN }));
+      expect(res.status).toBe(200);
+      expect(scenario.rpcCalls?.[1]).toMatchObject({ name: "sms_record_result", args: { p_sms_id: "sms-5", p_status: "retry", p_error_code: code } });
+    });
+
+  it("BDQ-05: a call with no answer may have gone out, so it is never sent again", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("connection reset"); }));
+    scenario.rpc.sms_claim_due = [{ sms_id: "sms-6", phone: "+12255550123", kind: "message", job_id: null, first_text: false }];
+    scenario.rpc.sms_record_result = true;
+    const fn = await loadSend(TWILIO_ENV);
+    await fn.fetch(fn.request({ headers: { Authorization: "Bearer service-key" }, body: DRAIN }));
+    expect(scenario.rpcCalls?.[1]).toMatchObject({ name: "sms_record_result", args: { p_status: "failed", p_error_code: "network" } });
+  });
+
   it("a text sent but not recorded is a 500 (loud), never a silent success", async () => {
     scenario.rpc.sms_claim_due = [{ sms_id: "sms-3", phone: "+12255550123", kind: "message", job_id: null, first_text: false }];
     scenario.rpc.sms_record_result = false;

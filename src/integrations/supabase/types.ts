@@ -17124,6 +17124,7 @@ export type Database = {
           reason: string | null
           sent_at: string | null
           status: string
+          tries: number
           user_id: string
         }
         Insert: {
@@ -17139,6 +17140,7 @@ export type Database = {
           reason?: string | null
           sent_at?: string | null
           status: string
+          tries?: number
           user_id: string
         }
         Update: {
@@ -17154,6 +17156,7 @@ export type Database = {
           reason?: string | null
           sent_at?: string | null
           status?: string
+          tries?: number
           user_id?: string
         }
         Relationships: []

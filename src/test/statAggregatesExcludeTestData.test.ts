@@ -224,7 +224,9 @@ const ALLOWED: Record<string, string> = {
   rentals_create_property: LIMIT,
   rentals_file_request: LIMIT,
   rentals_invite_tenant: LIMIT,
+  rentals_adults_here: VALID, // HOM-10 (20261230171104): tenants of one home against the adults its lease names
   rentals_lease_save: VALID,
+  rentals_lease_sign: VALID, // HOM-10 (20261230171104): signatures on one lease against the adults it names
   rentals_remove_listing_photo: VALID,
   rentals_report_emergency: LIMIT, // HOM-03 (20261228140254): the tenant's own requests in a day
   sweep_home_talk_reminders: LIMIT, // HOM-22 (20261228141836): one member's own reminders about one chat today

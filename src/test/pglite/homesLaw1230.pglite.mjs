@@ -295,19 +295,6 @@ await section("HOM-32 a landlord's account goes, the tenant's rent and deposit r
 });
 
 await section("HOM-10 every adult on a lease signs, and it counts as signed only then", async () => {
-  const names = async (t) => (await q("SELECT public.rentals_lease_adults($1) AS v", [t]))[0].v.join(" + ");
-  const READ = [
-    ["Sam Renter, Alex Roommate", "Sam Renter + Alex Roommate"], ["Sam Renter and Alex Roommate", "Sam Renter + Alex Roommate"], ["Juan Pérez y María López", "Juan Pérez + María López"],
-    ["Sam Renter & Alex Roommate; Kim Third", "Sam Renter + Alex Roommate + Kim Third"], ["Sam Renter, Jr., Alex Roommate", "Sam Renter Jr. + Alex Roommate"],
-    ["Andy Sandoval", "Andy Sandoval"], ["  Sam   Renter ,, ", "Sam Renter"], ["", ""],
-  ];
-  const off = [];
-  for (const [t, want] of READ) if ((await names(t)) !== want) off.push([t, await names(t)]);
-  check("the adults are read out of the names as written", off.length === 0 && (await q("SELECT cardinality(public.rentals_lease_adults(NULL)) AS n"))[0].n === 0, off);
-  const badNames = async (t) => (await q("SELECT public.rentals_lease_bad_terms($1::jsonb) AS v", [JSON.stringify({ tenant_names: t })]))[0].v.includes("tenant_names");
-  check("the same name twice, or a first name alone, is not a list of adults; one name alone is fine",
-    (await badNames("Sam Renter, sam renter")) && (await badNames("Sam and Alex Renter")) && !(await badNames("Sam Renter, Alex Roommate")) && !(await badNames("Cher")) && !(await badNames("")));
-
   const { unit } = await place("Two house", "2 Pair Street");
   const a = await join(T, unit);
   const keys = (await q("SELECT public.rentals_lease_missing('la-2026-10-14', '{}'::jsonb) AS v"))[0].v;
@@ -403,6 +390,19 @@ await section("HOM-10 every adult on a lease signs, and it counts as signed only
   check("Download my data gives the second adult the lease and their own signature", mine?.rental_leases?.some((x) => x.id === id) && mine?.rental_lease_signers?.length === 1 && mine.rental_lease_signers[0].user_id === T2, mine?.rental_lease_signers);
   for (const fn of ["rentals_lease_adults('a')", "rentals_name_key('a')", `rentals_adults_here('${unit}')`, `rentals_lease_unsend('${id}', NULL, NULL)`]) check(`no member can call ${fn.split("(")[0]}`, /permission denied/.test((await one(T, `SELECT public.${fn} AS v`))?.error ?? ""));
   check("no member can read or write the signatures", /permission denied/.test((await one(T, "SELECT count(*) AS v FROM public.rental_lease_signers"))?.error ?? ""));
+
+  const names = async (t) => (await q("SELECT public.rentals_lease_adults($1) AS v", [t]))[0].v.join(" + ");
+  const READ = [
+    ["Sam Renter, Alex Roommate", "Sam Renter + Alex Roommate"], ["Sam Renter and Alex Roommate", "Sam Renter + Alex Roommate"], ["Juan Pérez y María López", "Juan Pérez + María López"],
+    ["Sam Renter & Alex Roommate; Kim Third", "Sam Renter + Alex Roommate + Kim Third"], ["Sam Renter, Jr., Alex Roommate", "Sam Renter Jr. + Alex Roommate"],
+    ["Andy Sandoval", "Andy Sandoval"], ["  Sam   Renter ,, ", "Sam Renter"], ["", ""],
+  ];
+  const off = [];
+  for (const [t, want] of READ) if ((await names(t)) !== want) off.push([t, await names(t)]);
+  check("the adults are read out of the names as written", off.length === 0 && (await q("SELECT cardinality(public.rentals_lease_adults(NULL)) AS n"))[0].n === 0, off);
+  const badNames = async (t) => (await q("SELECT public.rentals_lease_bad_terms($1::jsonb) AS v", [JSON.stringify({ tenant_names: t })]))[0].v.includes("tenant_names");
+  check("the same name twice, or a first name alone, is not a list of adults; one name alone is fine",
+    (await badNames("Sam Renter, sam renter")) && (await badNames("Sam and Alex Renter")) && !(await badNames("Sam Renter, Alex Roommate")) && !(await badNames("Cher")) && !(await badNames("")));
 
   // The lease belongs to each person who signed it.
   await q("DELETE FROM auth.users WHERE id = $1", [L]);

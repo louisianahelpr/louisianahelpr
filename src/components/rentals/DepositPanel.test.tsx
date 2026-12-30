@@ -10,8 +10,9 @@
  * @mutate src/components/rentals/DepositPanel.tsx |           ) : status === "ended" ? ( |           ) : true ? (
  * @mutate src/components/rentals/DepositPanel.tsx |   if (r.forwarding_address) return <p | if (r.has_forwarding_address) return <p
  * @mutate src/components/rentals/DepositPanel.tsx |               {status === "ended" && d.return_by && ( |               {false && (
+ * @mutate src/components/rentals/DepositPanel.tsx |               {!r.kept_until && <AddressBlock r={r} tenancyId={tenancyId} onDone={done} />} |               {<AddressBlock r={r} tenancyId={tenancyId} onDone={done} />}
  * @mutate src/components/rentals/DepositPanel.tsx |   const endedLine = r.lease_ended_on ? |   const endedLine = false ?
- * @mutate src/components/rentals/DepositPanel.tsx |           {side === "tenant" && <AddressBlock r={r} tenancyId={tenancyId} onDone={done} />} |           {null}
+ * @mutate src/components/rentals/DepositPanel.tsx |           {side === "tenant" && !r.kept_until && <AddressBlock r={r} tenancyId={tenancyId} onDone={done} />} |           {null}
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
@@ -80,6 +81,14 @@ describe("DepositPanel (D6 track only)", () => {
     state.rec = R({ side: "landlord", tenancy_status: "ended", ended_by: "landlord", lease_ended_on: "2026-11-30", deposit: D({ return_by: "2026-12-30" }) });
     renderPanel();
     expect((await screen.findByTestId("deposit-due")).textContent).toBe("Lease ended Nov 30, 2026. Return by Dec 30, 2026");
+  });
+
+  it("HOM-32: the tenant's kept copy asks for no address: there is no landlord to send it to", async () => {
+    state.rec = R({ tenancy_status: "ended", lease_ended_on: "2026-11-30", kept_until: "2029-12-30", deposit: D({ return_by: "2026-12-30" }) });
+    renderPanel();
+    expect((await screen.findByTestId("deposit-due")).textContent).toBe("Lease ended Nov 30, 2026. It was due back by Dec 30, 2026.");
+    expect(screen.queryByRole("form", { name: "Where to send your deposit" })).toBeNull();
+    expect(screen.queryByTestId("address-share-line")).toBeNull();
   });
 
   it("tenant, none recorded: says so, and can already give the forwarding address (lead review #10), told who sees it", async () => {

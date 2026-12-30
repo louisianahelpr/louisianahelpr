@@ -238,7 +238,7 @@ export function RentPanel({ tenancyId }: { tenancyId: string }) {
           {lateFeeLine(l.plan)} {t(l.side === "tenant" ? "hm.rent.paidDirectTenant" : "hm.rent.paidDirectLandlord", { ways: l.plan.pay_methods.map((m) => payMethodLabel(m)).join(", ") })}
         </p>
       )}
-      {l.tenancy_status === "ended" && (
+      {l.tenancy_status === "ended" && !l.kept_until && (
         <p className="rounded-xl bg-muted px-3 py-2 text-xs">
           {l.open && l.open_until ? t("hm.rent.endedOpen", { when: dayLabel(l.open_until) }) : t("hm.rent.endedClosed")}
         </p>

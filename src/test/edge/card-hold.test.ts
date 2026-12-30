@@ -8,7 +8,7 @@
  *            HOLDS card and Link (capture_method manual, API 2025-09-30.clover)
  *            and still charges a bank at once; a job further out saves the card
  *            (setup mode) for a hold 4 days before its start; switch off, a
- *            quote job: today's checkout.
+ *            job booked from a quote: today's checkout.
  *   WEBHOOK  a completed hold checkout (requires_capture) marks the job 'held'
  *            with one job_card_holds row and "Your card is on hold for $X";
  *            a bank payment on it takes today's path; a setup checkout
@@ -164,7 +164,7 @@ describe("card hold at posting (Q2399)", () => {
   });
 
   describe("POST: create-payment escrow", () => {
-    function seedEscrow(opts: { switchOn: boolean; days?: number; quote?: boolean }) {
+    function seedEscrow(opts: { switchOn: boolean; days?: number; quote?: string }) {
       scenario.authUser = POSTER;
       stripeMock.customers.list.mockResolvedValue({ data: [{ id: "cus_existing" }] });
       scenario.reads.jobs = {
@@ -173,7 +173,7 @@ describe("card hold at posting (Q2399)", () => {
       };
       scenario.reads.platform_settings = { rows: [{ customer_fee_percent: 10, helper_fee_percent: 12, onboarding_fee_cents: 200 }] };
       scenario.reads.profiles = { rows: [{ onboarding_fee_paid: true }] };
-      scenario.reads.job_quote_requests = { rows: opts.quote ? [{ id: "qr-1" }] : [] };
+      scenario.reads.job_quote_requests = { rows: opts.quote ? [{ id: "qr-1", status: opts.quote }] : [] };
       scenario.rpc.feature_enabled_for_user = (a?: unknown) => opts.switchOn && (a as { p_key?: string })?.p_key === "card_hold_at_post";
       stripeMock.checkout.sessions.create.mockResolvedValue({ id: "cs_live_new", url: "https://checkout.stripe.test/cs" });
     }
@@ -227,11 +227,21 @@ describe("card hold at posting (Q2399)", () => {
       expect(JSON.parse(args?.metadata?.card_hold_intent).job_id).toBe(JOB);
     });
 
-    it("a job booked from a quote is hired when paid, so it is charged at once even with the switch on", async () => {
-      seedEscrow({ switchOn: true, quote: true });
+    it.each(["agreed", "cancelled"])("a job booked from a quote is hired when paid, so it is charged at once even with the switch on (request %s)", async (quote) => {
+      seedEscrow({ switchOn: true, quote });
       const { args, payload } = await post();
       expect(payload.cardHold).toBeUndefined();
       expect(args?.payment_method_options?.card?.capture_method).toBeUndefined();
+    });
+
+    // Owner 2026-12-30 (question 28).
+    // @mutate supabase/functions/create-payment/index.ts | .some((r) => r.status !== "closed"); | .length > 0;
+    it("a request the poster closed with their own price made an ordinary job, so its card is held until the hire", async () => {
+      seedEscrow({ switchOn: true, quote: "closed" });
+      const { args, payload } = await post();
+      expect(payload.cardHold).toBe("hold");
+      expect(args?.payment_method_options?.card?.capture_method).toBe("manual");
+      expect(args?.custom_text?.submit?.message).toBe(CARD_HOLD_COPY.checkout(10000));
     });
   });
 

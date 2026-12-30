@@ -310,6 +310,8 @@ export interface DepositRecord {
   tenancy_status: "active" | "ended";
   ended_by: "tenant" | "landlord" | null;
   lease_ends_on: string | null;
+  /** The day the lease ended, which the return clock counts from (HOM-13). Null while live; absent from an older server. */
+  lease_ended_on?: string | null;
   /** The landlord may still record it (live, or ended within 30 days with none recorded). */
   can_record: boolean;
   /** The tenant's own always; the landlord's only once the tenant ended it or the lease end date passed. */

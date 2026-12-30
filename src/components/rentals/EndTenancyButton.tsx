@@ -4,11 +4,14 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
+import { Input } from "@/components/ui/input";
 import { endTenancy } from "@/lib/rentals/api";
 import { rentalsErrorMessage } from "@/lib/rentals/copy";
+import { centralToday } from "@/lib/rentals/rent";
 import { confirmConsequential } from "@/lib/toastPolicy";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enHomes";
+import { LabeledBox } from "./PropertyForm";
 
 /**
  * Rentals: end a tenancy (rentals_end_tenancy; either side, active -> ended,
@@ -17,19 +20,23 @@ import "@/lib/i18n/enHomes";
  * requests), a landlord cancels an unused invite link, and a person who asked to
  * join takes it back. One-way, so it asks first. Past requests stay readable on
  * both sides (they are snapshots).
+ * Leaving and ending ask what day the LEASE ended (HOM-13): the deposit is due back one month after that day (R.S. 9:3251),
+ * not after the day someone gets around to tapping this. No day is filled in, so nobody confirms today by accident.
  */
 type Kind = "leave" | "end" | "cancel-invite" | "take-back";
 const KEY = { leave: "leave", end: "end", "cancel-invite": "cancel", "take-back": "takeBack" } as const;
 
 export function EndTenancyButton({ tenancyId, kind, onDone }: { tenancyId: string; kind: Kind; onDone: () => void }) {
   const [open, setOpen] = useState(false);
+  const [endedOn, setEndedOn] = useState("");
   const k = KEY[kind];
+  const asksDay = kind === "leave" || kind === "end";
   const m = useMutation({
-    mutationFn: () => endTenancy(tenancyId),
+    mutationFn: () => (asksDay ? endTenancy(tenancyId, endedOn) : endTenancy(tenancyId)),
     onSuccess: () => {
       setOpen(false);
       // The other person is told (rentals_end_tenancy); a cancelled link only leaves this screen.
-      if (kind === "leave" || kind === "end") confirmConsequential(t(`hm.end.${KEY[kind]}.done`));
+      if (asksDay) confirmConsequential(t(`hm.end.${KEY[kind]}.done`));
       onDone();
     },
     onError: (e) => toast.error(rentalsErrorMessage(e)),
@@ -57,14 +64,20 @@ export function EndTenancyButton({ tenancyId, kind, onDone }: { tenancyId: strin
         description={t(`hm.end.${k}.body`)}
         primaryLabel={m.isPending ? t("hm.working") : t(`hm.end.${k}.confirm`)}
         primaryTone="sienna"
-        primaryDisabled={done}
+        primaryDisabled={done || (asksDay && !endedOn)}
         primaryHaptic="warning"
         onPrimary={(e) => {
           e.preventDefault();
-          if (!done) m.mutate();
+          if (!done && (!asksDay || endedOn)) m.mutate();
         }}
         secondaryLabel={t("hm.end.keep")}
-      />
+      >
+        {asksDay && (
+          <LabeledBox label={t("hm.end.day")} hint={t(kind === "leave" ? "hm.end.dayHintLeave" : "hm.end.dayHintEnd")} className="text-left">
+            <Input className="min-w-0" type="date" max={centralToday()} value={endedOn} onChange={(e) => setEndedOn(e.target.value)} />
+          </LabeledBox>
+        )}
+      </BrandConfirmDialog>
     </>
   );
 }

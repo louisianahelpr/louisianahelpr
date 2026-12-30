@@ -20,7 +20,9 @@
  * @mutate src/components/rentals/RentalsHomeView.tsx |   if (!data.isError && !data.data) return <RentalsHomeSkeleton />; |   if (!data.isError && !data.data) return null;
  * @mutate src/components/rentals/RentalsHomeView.tsx |                   <EndTenancyButton tenancyId={h.tenancy_id} kind="leave" onDone={refresh} /> |                   {null}
  * @mutate src/components/rentals/UnitTenants.tsx | <EndTenancyButton tenancyId={x.id} kind="end" onDone={onChange} /> | {null}
- * @mutate src/components/rentals/EndTenancyButton.tsx |     mutationFn: () => endTenancy(tenancyId), |     mutationFn: async () => undefined,
+ * @mutate src/components/rentals/EndTenancyButton.tsx |     mutationFn: () => (asksDay ? endTenancy(tenancyId, endedOn) : endTenancy(tenancyId)), |     mutationFn: async () => undefined,
+ * @mutate src/components/rentals/EndTenancyButton.tsx |         primaryDisabled={done \|\| (asksDay && !endedOn)}\n |         primaryDisabled={false}\n
+ * @mutate src/components/rentals/EndTenancyButton.tsx |           if (!done && (!asksDay \|\| endedOn)) m.mutate(); |           m.mutate();
  * @mutate src/components/rentals/MaintenanceRequestView.tsx |         {isLandlord && r.status === "approved" && job.booking === "unpaid" && ( |         {false && (
  * @mutate src/components/rentals/MaintenanceRequestView.tsx |   const cancelJob = useMutation({ mutationFn: () => cancelRequestJob(id), | const cancelJob = useMutation({ mutationFn: async () => undefined,
  * @mutate src/components/rentals/MaintenanceRequestView.tsx | && r.visit_job_id != null && r.visit_job_id === r.job_id; | && r.visit_job_id != null;
@@ -835,7 +837,12 @@ describe("Rentals screens", () => {
     const confirmIn = async (button: string, confirm: string) => {
       fireEvent.click(await screen.findByRole("button", { name: button }));
       const dialog = await screen.findByRole("alertdialog");
-      fireEvent.click(Array.from(dialog.querySelectorAll("button")).find((b) => b.textContent === confirm)!);
+      const yes = Array.from(dialog.querySelectorAll("button")).find((b) => b.textContent === confirm)!;
+      // HOM-13: the deposit deadline counts from the day the lease ended, so nothing ends before a day is picked.
+      fireEvent.click(yes);
+      expect(vi.mocked(endTenancy)).not.toHaveBeenCalled();
+      fireEvent.change(within(dialog).getByLabelText("What day did the lease end?"), { target: { value: "2026-11-30" } });
+      fireEvent.click(yes);
     };
     beforeEach(() => vi.mocked(endTenancy).mockClear());
 
@@ -843,7 +850,7 @@ describe("Rentals screens", () => {
       state.tenancies = [TENANCY];
       renderAt("/rentals?tab=rent");
       await confirmIn("Leave this home", "Leave home");
-      await vi.waitFor(() => expect(vi.mocked(endTenancy)).toHaveBeenCalledWith("t1"));
+      await vi.waitFor(() => expect(vi.mocked(endTenancy)).toHaveBeenCalledWith("t1", "2026-11-30"));
     });
 
     it("a landlord ends an active tenancy and cancels an unused invite, each after a confirm", async () => {
@@ -860,7 +867,7 @@ describe("Rentals screens", () => {
       // An invite past its date says so, and can still be cancelled (lh-money-escrow review of 801589ae1 #5).
       expect(screen.getByText(/Invite expired .*never used/)).toBeTruthy();
       await confirmIn("End tenancy", "End tenancy");
-      await vi.waitFor(() => expect(vi.mocked(endTenancy)).toHaveBeenCalledWith("ta"));
+      await vi.waitFor(() => expect(vi.mocked(endTenancy)).toHaveBeenCalledWith("ta", "2026-11-30"));
       fireEvent.click((await screen.findAllByRole("button", { name: "Cancel invite" }))[0]);
       const dialog = await screen.findByRole("alertdialog");
       fireEvent.click(Array.from(dialog.querySelectorAll("button")).find((b) => b.textContent === "Cancel invite")!);

@@ -23,7 +23,6 @@ function renderRow() {
       ladderProfile={{ idv_status: "verified", stripe_account_id: "acct_test" }}
       ladderStats={{ completedJobs: 6, avgRating: 4.9, reviewCount: 4 }}
       credentials={{}}
-      backgroundChecked={false}
     />,
   );
 }

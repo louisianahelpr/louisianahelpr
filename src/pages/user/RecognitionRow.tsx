@@ -121,7 +121,7 @@ type BadgeSpec = {
    *
    * - `helpr`   — the career ladder and its milestones: earned doing jobs.
    * - `account` — identity and credentials: true of the person in EITHER
-   *   capacity (Stripe ID, background check, licence/insurance).
+   *   capacity (Stripe ID, licence/insurance).
    * - `poster`  — earned posting jobs. NO badge is in this group today and
    *   none is invented here: the poster record is real but lives as numbers
    *   in `AtAGlanceCard` (poster rating, jobs posted), not as an earnable
@@ -417,7 +417,6 @@ type Props = {
   ladderProfile: HelperTierProfile | null;
   ladderStats: HelperTierStats | null;
   credentials: CredentialFields;
-  backgroundChecked: boolean;
 };
 
 export const RecognitionRow = ({
@@ -427,7 +426,6 @@ export const RecognitionRow = ({
   ladderProfile,
   ladderStats,
   credentials,
-  backgroundChecked,
 }: Props) => {
   // ORDER IS THE CAP'S ONLY POLICY. The ladder rung is first because the
   // owner named it as always-visible; then the hardest-won trust signals; then
@@ -453,18 +451,6 @@ export const RecognitionRow = ({
 
   const credential = credentialSpec(credentials);
   if (credential) specs.push(credential);
-
-  if (backgroundChecked) {
-    specs.push({
-      key: "background_check",
-      group: "account",
-      label: "Background-Checked",
-      icon: <ShieldCheck />,
-      description:
-        // Fix queue 1203 FTU-0764: no "ordering from Profile" (that purchase is switched off, BGC_PURCHASE_ENABLED).
-        "A paid background screening was completed and cleared.",
-    });
-  }
 
   if (idVerified) {
     specs.push({

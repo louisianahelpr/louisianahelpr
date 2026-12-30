@@ -19628,7 +19628,7 @@
     },
     {
       "file": "src/components/rentals/DepositPanel.tsx",
-      "line": 51,
+      "line": 52,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -19655,7 +19655,7 @@
     },
     {
       "file": "src/components/rentals/DepositPanel.tsx",
-      "line": 54,
+      "line": 55,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19772,7 +19772,7 @@
     },
     {
       "file": "src/components/rentals/DepositPanel.tsx",
-      "line": 87,
+      "line": 88,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -19799,7 +19799,7 @@
     },
     {
       "file": "src/components/rentals/DepositPanel.tsx",
-      "line": 90,
+      "line": 91,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19916,7 +19916,7 @@
     },
     {
       "file": "src/components/rentals/DepositPanel.tsx",
-      "line": 142,
+      "line": 143,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -19943,7 +19943,7 @@
     },
     {
       "file": "src/components/rentals/DepositPanel.tsx",
-      "line": 147,
+      "line": 148,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20231,7 +20231,7 @@
     },
     {
       "file": "src/components/rentals/EndTenancyButton.tsx",
-      "line": 32,
+      "line": 39,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -20258,7 +20258,7 @@
     },
     {
       "file": "src/components/rentals/EndTenancyButton.tsx",
-      "line": 35,
+      "line": 42,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20439,7 +20439,7 @@
     },
     {
       "file": "src/components/rentals/LeaseEditor.tsx",
-      "line": 175,
+      "line": 181,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20556,7 +20556,7 @@
     },
     {
       "file": "src/components/rentals/LeaseEditor.tsx",
-      "line": 181,
+      "line": 187,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -20583,7 +20583,7 @@
     },
     {
       "file": "src/components/rentals/LeaseEditor.tsx",
-      "line": 191,
+      "line": 197,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -20610,7 +20610,7 @@
     },
     {
       "file": "src/components/rentals/LeaseEditor.tsx",
-      "line": 195,
+      "line": 201,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20727,11 +20727,11 @@
     },
     {
       "file": "src/components/rentals/LeasePanel.tsx",
-      "line": 67,
+      "line": 74,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "t(\"hm.lease.signedToast\")",
+        "text": "t(waiting.length > 1 ? \"hm.lease.youSignedToast\" : \"hm.lease.signedToast\")",
         "from": "src/lib/i18n/language.ts",
         "branches": [
           {
@@ -20754,7 +20754,7 @@
     },
     {
       "file": "src/components/rentals/LeasePanel.tsx",
-      "line": 73,
+      "line": 80,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20871,7 +20871,7 @@
     },
     {
       "file": "src/components/rentals/LeasePanel.tsx",
-      "line": 81,
+      "line": 88,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -20898,7 +20898,7 @@
     },
     {
       "file": "src/components/rentals/LeasePanel.tsx",
-      "line": 86,
+      "line": 93,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -21015,7 +21015,7 @@
     },
     {
       "file": "src/components/rentals/LeasePanel.tsx",
-      "line": 162,
+      "line": 174,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -21042,7 +21042,7 @@
     },
     {
       "file": "src/components/rentals/LeasePanel.tsx",
-      "line": 165,
+      "line": 177,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -21159,7 +21159,7 @@
     },
     {
       "file": "src/components/rentals/LeasePanel.tsx",
-      "line": 175,
+      "line": 187,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -21330,7 +21330,7 @@
     },
     {
       "file": "src/components/rentals/LeaseSigned.tsx",
-      "line": 69,
+      "line": 68,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -21361,7 +21361,7 @@
     },
     {
       "file": "src/components/rentals/LeaseSigned.tsx",
-      "line": 72,
+      "line": 71,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

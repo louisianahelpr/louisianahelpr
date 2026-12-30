@@ -718,7 +718,7 @@ $p$      FROM public.rental_leases t
 $p$,
 $q$      FROM public.rental_leases t
     WHERE t.landlord_id = v_uid OR t.tenant_id = v_uid
-       OR (t.status <> 'draft' AND EXISTS (SELECT 1 FROM public.rental_lease_signers s WHERE s.lease_id = t.id AND s.user_id = v_uid))));
+       OR t.id IN (SELECT s.lease_id FROM public.rental_lease_signers s WHERE s.user_id = v_uid)));
   -- ADDED 20261230171104 (HOM-10): the member's own signatures.
   v_out := v_out || v_t; v_t := jsonb_build_object('rental_lease_signers', (SELECT coalesce(jsonb_agg(to_jsonb(t) ORDER BY t.created_at), '[]'::jsonb) FROM public.rental_lease_signers t
     WHERE t.user_id = v_uid));

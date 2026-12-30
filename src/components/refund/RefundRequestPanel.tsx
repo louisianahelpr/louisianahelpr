@@ -20,17 +20,11 @@ import {
 } from "@/lib/refundRequests";
 import { refundAnswerDue } from "@/lib/refundRequests/cardRequest";
 import { queryKeys } from "@/lib/queryKeys";
-import { Money, answerByLabel, useRefundRequest } from "./refundParts";
+import { answerByLabel, moneyInWords, rushPartsWords, useRefundRequest, withMoney } from "./refundParts";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobWorking";
-
-/** JWO-20: a whole sentence in the reader's language, its first amount in the money ink. */
-function withMoney(words: string, cents: number): ReactNode {
-  const amount = refundDollars(cents);
-  const at = words.indexOf(amount);
-  return at < 0 ? words : <>{words.slice(0, at)}<Money cents={cents} />{words.slice(at + amount.length)}</>;
-}
 
 const RefundAnswerDialog = lazy(() => import("./RefundAnswerDialog").then((m) => ({ default: m.RefundAnswerDialog })));
 
@@ -83,6 +77,8 @@ function RefundRequestPanelOpen({
   /** The card is folded: only the Answer button (JOB-468). */
   folded: boolean;
 }) {
+  // Drawn again when the language or its words arrive (wordInLang below).
+  useLanguage();
   const { data: request } = useRefundRequest(job.id, true);
   // JOB-472 / JOB-464: an agreed request's money is the linked dispute's: held for our team, on its way, or moved.
   const { data: dispute } = useQuery({
@@ -99,7 +95,7 @@ function RefundRequestPanelOpen({
     setWithdrawing(true);
     try {
       await withdrawRefundRequest(request.id);
-      toast("Withdrawn. Nothing changes on the payment.");
+      toast(wordInLang("jw.refund.withdrawn", "Withdrawn. Nothing changes on the payment."));
       try {
         // The list too: the card's line and tab read the open request from it (JOB-468).
         await Promise.all([
@@ -111,7 +107,7 @@ function RefundRequestPanelOpen({
         report(refreshErr, { tags: { source: "RefundRequestPanel.refresh" }, context: { jobId: job.id } });
       }
     } catch (err) {
-      toast.error(userFacingError(err, "Couldn’t withdraw that. Check your connection and try again."));
+      toast.error(userFacingError(err, wordInLang("jw.refund.withdrawFailed", "Couldn’t withdraw that. Check your connection and try again.")));
     } finally {
       setWithdrawing(false);
     }
@@ -120,7 +116,7 @@ function RefundRequestPanelOpen({
 
   const asked = request.requester_id === userId;
   const askedOfMe = request.responder_id === userId;
-  const other = formatName(otherName, asked ? "Your Helpr" : "The person who posted it");
+  const other = formatName(otherName, asked ? wordInLang("jw.refund.yourHelpr", "Your Helpr") : wordInLang("jw.refund.thePoster", "The person who posted it"));
   const settled = job.payment_status === "released" || job.payment_status === "refunded";
   const dueOpen = request.status === "open" && Date.parse(request.answer_by) > Date.now();
   // Owner 2026-10-21: an agreed part also returns the same share of the rush fee.
@@ -137,88 +133,57 @@ function RefundRequestPanelOpen({
       { name: other, amount: refundDollars(request.amount_cents), when: answerByLabel(request.answer_by) }), request.amount_cents);
   } else if (request.status === "agreed" && !settled && refundAgreementHeld(dispute)) {
     // JOB-472: refund_agreements_due handed it to our team (a party is held); nothing has moved.
-    line = asked ? (
-      <>{other} agreed. Our team needs to finish this refund; the payment stays on hold until then.</>
-    ) : (
-      <>You agreed. Our team needs to finish this refund; your pay for this job waits until then.</>
-    );
+    line = asked
+      ? wordInLang("jw.refund.heldAsked", "{name} agreed. Our team needs to finish this refund; the payment stays on hold until then.", { name: other })
+      : wordInLang("jw.refund.heldMine", "You agreed. Our team needs to finish this refund; your pay for this job waits until then.");
   } else if (request.status === "agreed" && !settled) {
     // JOB-472: "goes out in the next few minutes", never "is on its way" before anything moved; and how long a card takes.
-    line = asked ? (
-      <>
-        {request.refund_scope === "all" ? (
-          <>
-            {other} agreed to refund all of it. Most of what you paid goes back to how you paid in the next few minutes (everything
-            except the card cost). Card refunds take 5-10 business days to show. Your receipt shows the exact amount.
-          </>
-        ) : (
-          <>
-            {other} agreed. Your <Money cents={partTotal} /> refund goes back to how you paid in the next few minutes
-            {rushBack > 0 ? <> (<Money cents={request.amount_cents} /> of the price and <Money cents={rushBack} /> of the rush fee)</> : null}.
-            Card refunds take 5-10 business days to show.
-          </>
-        )}
-      </>
-    ) : (
-      request.refund_scope === "all" ? (
-        <>You agreed to refund all of it. You're paid nothing for this job.</>
-      ) : (
-        <>
-          You agreed to give back <Money cents={partTotal} />
-          {rushBack > 0 ? <> (<Money cents={request.amount_cents} /> of the price and <Money cents={rushBack} /> of the rush fee)</> : null}. Your pay on the rest goes out once it's settled.
-        </>
-      )
-    );
+    const all = request.refund_scope === "all";
+    const amount = refundDollars(partTotal);
+    const parts = rushPartsWords(request.amount_cents, rushBack);
+    line = asked
+      ? all
+        ? wordInLang("jw.refund.goingAll", "{name} agreed to refund all of it. Most of what you paid goes back to how you paid in the next few minutes (everything except the card cost). Card refunds take 5-10 business days to show. Your receipt shows the exact amount.", { name: other })
+        : moneyInWords(wordInLang("jw.refund.goingPart", "{name} agreed. Your {amount} refund goes back to how you paid in the next few minutes{parts}. Card refunds take 5-10 business days to show.", { name: other, amount, parts }))
+      : all
+        ? wordInLang("jw.refund.gaveAll", "You agreed to refund all of it. You're paid nothing for this job.")
+        : moneyInWords(wordInLang("jw.refund.gavePart", "You agreed to give back {amount}{parts}. Your pay on the rest goes out once it's settled.", { amount, parts }));
   } else if (request.status === "agreed" && settled) {
     // JOB-464: the amounts execute-dispute-split stamped, when the read has them; never a recomputation.
     const back = dispute?.execution_refund_cents ?? null;
     const kept = dispute?.execution_helper_cents ?? null;
-    line = asked ? (
-      back != null ? (
-        <>
-          <Money cents={back} /> came back to how you paid, the refund {other} agreed to.
-          {kept != null && kept > 0 ? <> Your Helpr was paid <Money cents={kept} /> for the rest.</> : null}
-        </>
-      ) : (
-        <>The refund {other} agreed to has been sent back to how you paid.</>
-      )
-    ) : back != null ? (
-      <>
-        The refund you agreed to is settled: <Money cents={back} /> went back to them
-        {kept != null ? <>, and you take home <Money cents={kept} /></> : null}.
-      </>
-    ) : (
-      <>The refund you agreed to is settled.</>
-    );
+    const amount = refundDollars(back ?? 0);
+    const keptAmount = refundDollars(kept ?? 0);
+    line = asked
+      ? back == null
+        ? wordInLang("jw.refund.sentBack", "The refund {name} agreed to has been sent back to how you paid.", { name: other })
+        : moneyInWords(`${wordInLang("jw.refund.cameBack", "{amount} came back to how you paid, the refund {name} agreed to.", { amount, name: other })}${
+            kept != null && kept > 0 ? ` ${wordInLang("jw.refund.helprPaidRest", "Your Helpr was paid {amount} for the rest.", { amount: keptAmount })}` : ""}`)
+      : back == null
+        ? wordInLang("jw.refund.settled", "The refund you agreed to is settled.")
+        : moneyInWords(kept == null
+          ? wordInLang("jw.refund.settledBack", "The refund you agreed to is settled: {amount} went back to them.", { amount })
+          : wordInLang("jw.refund.settledKept", "The refund you agreed to is settled: {amount} went back to them, and you take home {kept}.", { amount, kept: keptAmount }));
   } else if (isWaiting(request) && request.status === "declined") {
-    line = asked ? (
-      <>{other} didn't agree to the refund. Our team will decide; the payment stays on hold until then.</>
-    ) : (
-      <>You didn't agree to the refund. Our team will decide; the payment stays on hold until then.</>
-    );
+    line = asked
+      ? wordInLang("jw.refund.declinedAsked", "{name} didn't agree to the refund. Our team will decide; the payment stays on hold until then.", { name: other })
+      : wordInLang("jw.refund.declinedMine", "You didn't agree to the refund. Our team will decide; the payment stays on hold until then.");
   } else if (request.status === "finish_offered" && !settled) {
-    line = asked ? (
-      <>
-        {other} offered to come back and finish instead of a refund. Accept the new time on this job, or decline it and our team
-        will decide. The payment stays on hold until then.
-      </>
-    ) : (
-      <>You offered to come back and finish instead of a refund. The payment stays on hold until they answer.</>
-    );
+    line = asked
+      ? wordInLang("jw.refund.finishAsked", "{name} offered to come back and finish instead of a refund. Accept the new time on this job, or decline it and our team will decide. The payment stays on hold until then.", { name: other })
+      : wordInLang("jw.refund.finishMine", "You offered to come back and finish instead of a refund. The payment stays on hold until they answer.");
   } else if (request.status === "coming_back" || (request.status === "closed" && request.closed_reason === "coming_back" && comeBack?.ahead)) {
     // JOB-486 / JOB-491: the sweep closes an accepted come-back within 10 minutes; the line stays until the new start,
     // and names the person and the time.
-    const at = comeBack?.label ?? null;
-    line = asked ? (
-      <>You accepted. {other} is coming back to finish {at ? <>on {at}</> : "at the new time"}.</>
-    ) : (
-      <>
-        {otherName?.trim() ? other : "They"} accepted. Come back {at ? <>on {at}</> : "at the new time"}, then mark the job done again.
-      </>
-    );
+    const at = comeBack ? wordInLang("jw.refund.onWhen", "on {when}", { when: comeBack.label }) : wordInLang("jw.refund.newTime", "at the new time");
+    line = asked
+      ? wordInLang("jw.refund.comingBack", "You accepted. {name} is coming back to finish {at}.", { name: other, at })
+      : otherName?.trim()
+        ? wordInLang("jw.refund.comeBackName", "{name} accepted. Come back {at}, then mark the job done again.", { name: other, at })
+        : wordInLang("jw.refund.comeBack", "They accepted. Come back {at}, then mark the job done again.", { at });
   } else if (request.status === "closed" && asked && refundClosedLine(request.closed_reason)) {
     // JOB-485: a request the sweep closed no longer just vanishes from the asker's card.
-    line = <>{refundClosedLine(request.closed_reason)}</>;
+    line = refundClosedLine(request.closed_reason);
   }
   if (!line || (folded && !(askedOfMe && dueOpen))) return null;
   // A3-21 (audit 11-01): the shared next-step line on both sides, deadline split out, above the panel's own details.

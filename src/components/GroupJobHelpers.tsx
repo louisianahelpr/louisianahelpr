@@ -311,7 +311,7 @@ export function GroupJobHelpers({
    * check-in always moves the job there).
    */
   const notHereReportable = (h: GroupHelper) =>
-    arrivalConfirmable(h) && h.status === "accepted" && jobStatus === "in_progress" && noShowReportOpen(dateNeeded, startTime);
+    noShowReportOpen(dateNeeded, startTime) && arrivalConfirmable(h) && h.status === "accepted" && jobStatus === "in_progress";
 
   const reportNoShow = async (h: GroupHelper) => {
     if (!h.helper_id || reportingId) return;

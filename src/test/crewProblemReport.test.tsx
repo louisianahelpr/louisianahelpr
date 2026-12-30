@@ -5,7 +5,7 @@
  *
  * @mutate src/components/GroupJobHelpers.tsx | {workConfirmable(h) && h.helper_id && <CrewProblem | {false && h.helper_id && <CrewProblem
  * @mutate src/components/GroupJobHelpers.tsx | {notHereReportable(h) && h.helper_id && | {false && h.helper_id &&
- * @mutate src/components/GroupJobHelpers.tsx |     arrivalConfirmable(h) && h.status === "accepted" && jobStatus === "in_progress" && noShowReportOpen(dateNeeded, startTime); |     arrivalConfirmable(h) && h.status === "accepted" && jobStatus === "in_progress";
+ * @mutate src/components/GroupJobHelpers.tsx | noShowReportOpen(dateNeeded, startTime) && arrivalConfirmable(h) | arrivalConfirmable(h)
  * @mutate src/components/DisputeDialog.tsx | useState(crewMember?.notHere ? "no_show" : "") | useState("")
  * @mutate src/components/DisputeDialog.tsx |     if (crewMember) {\n      const res |     if (false) {\n      const res
  * @mutate src/pages/posts/postedJobCard/steps/InProgressStep.tsx |         crewReportable ? ( |         false ? (

@@ -318,7 +318,8 @@ describe("every pop-up title is sentence case", () => {
     // 331 (JWO-23, 12-28): +2 one crew member's part: "Something's not right with {name}'s work" and "Take this report back?".
     // 330 (12-28): -1 "Block this person?" is Declutter's own confirm sheet now, as every Declutter question is.
     // 331 (JWO-05, 12-29): +1 "{name} isn't here?", the report about a member who only says they came.
-    expect(all.length).toBe(331);
+    // 332 (JWO-20, 12-29): the Give up dates question reads one date and many from two titles.
+    expect(all.length).toBe(332);
   });
 
   it("the rule itself: catches Title Case and a lower-case start, allows names and acronyms", () => {

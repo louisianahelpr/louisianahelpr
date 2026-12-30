@@ -1,6 +1,7 @@
 import { HandCoins } from "lucide-react";
 import { JobActionChip } from "@/components/job-card/JobActionRow";
 import { blocksNewAsk } from "@/lib/refundRequests";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { useHelprCanReceiveRefund, useRefundRequest } from "./refundParts";
 
 /**
@@ -22,8 +23,8 @@ export function RefundAskChip({ jobId, onOpen }: { jobId: string; onOpen: () => 
   return (
     <JobActionChip
       icon={HandCoins}
-      label="Ask for a refund"
-      ariaLabel="Ask for a refund — ask the Helpr for part or all of the money back"
+      label={wordInLang("jw.refund.title", "Ask for a refund")}
+      ariaLabel={wordInLang("jw.refund.askAria", "Ask for a refund — ask the Helpr for part or all of the money back")}
       tone="neutral"
       onClick={onOpen}
     />

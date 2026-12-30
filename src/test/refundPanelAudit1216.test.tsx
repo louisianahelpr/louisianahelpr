@@ -9,7 +9,7 @@
  *  JOB-491  the come-back date picker starts today.
  *
  * @mutate src/components/refund/RefundRequestPanel.tsx |   } else if (request.status === "agreed" && !settled && refundAgreementHeld(dispute)) { |   } else if (false) {
- * @mutate src/components/refund/RefundAnswerDialog.tsx | request.refund_scope === "all"\n            ? `Agreed. | false\n            ? `Agreed.
+ * @mutate src/components/refund/RefundAnswerDialog.tsx | request.refund_scope === "all"\n            ? wordInLang("jw.refund.saidAll" | false\n            ? wordInLang("jw.refund.saidAll"
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen, waitFor } from "@testing-library/react";
@@ -124,7 +124,8 @@ describe("JOB-486 / JOB-491 the come-back line", () => {
 describe("JOB-481 / JOB-482 / JOB-491 the sheets", () => {
   it("the All-of-it agree toast pays nothing; the come-back date starts today", () => {
     const dialog = readFileSync(resolve(__dirname, "../components/refund/RefundAnswerDialog.tsx"), "utf8");
-    expect(dialog).toContain("`Agreed. ${first} gets all of it back; you're paid nothing for this job.`");
+    // The condition too: without it, the @mutate above (every answer says the "part" words) stayed green.
+    expect(dialog).toMatch(/request\.refund_scope === "all"\s*\? wordInLang\("jw\.refund\.saidAll", "Agreed\. \{first\} gets all of it back; you're paid nothing for this job\."/);
     expect(dialog).toContain("min={earliestDate}");
     expect(earliestComeBackDate(new Date("2026-12-17T05:30:00Z"))).toBe("2026-12-16");
   });

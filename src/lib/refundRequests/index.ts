@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
 import { isNotDeployedYet } from "@/lib/notDeployedYet";
@@ -90,11 +91,11 @@ export function refundAgreementHeld(d: RefundDispute | null | undefined): boolea
 export function refundClosedLine(closedReason: string | null | undefined): string | null {
   if (!closedReason || closedReason === "coming_back" || closedReason === "withdrawn_by_poster") return null;
   if (/poster_gone/.test(closedReason)) return null;
-  if (/helpr_changed/.test(closedReason)) return "Your refund request closed because the Helpr on this job changed. Nothing was refunded through it.";
-  if (/dispute_open/.test(closedReason)) return "Your refund request closed because a dispute was opened on this job. Our team decides it there.";
-  if (/job_not_active/.test(closedReason)) return "Your refund request closed because the job was cancelled or ended. Nothing was refunded through it.";
-  if (/not_held|chargeback|refunded/i.test(closedReason)) return "Your refund request closed because the payment is no longer held (for example, your bank returned it). Nothing was refunded through it.";
-  return "Your refund request closed because the job's payment changed. Nothing was refunded through it.";
+  if (/helpr_changed/.test(closedReason)) return wordInLang("jw.refund.closedHelpr", "Your refund request closed because the Helpr on this job changed. Nothing was refunded through it.");
+  if (/dispute_open/.test(closedReason)) return wordInLang("jw.refund.closedDispute", "Your refund request closed because a dispute was opened on this job. Our team decides it there.");
+  if (/job_not_active/.test(closedReason)) return wordInLang("jw.refund.closedJob", "Your refund request closed because the job was cancelled or ended. Nothing was refunded through it.");
+  if (/not_held|chargeback|refunded/i.test(closedReason)) return wordInLang("jw.refund.closedPayment", "Your refund request closed because the payment is no longer held (for example, your bank returned it). Nothing was refunded through it.");
+  return wordInLang("jw.refund.closedOther", "Your refund request closed because the job's payment changed. Nothing was refunded through it.");
 }
 
 /**

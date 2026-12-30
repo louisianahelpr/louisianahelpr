@@ -105,7 +105,7 @@ export const EXPORT_SECTIONS = [
   "chargeback_clawbacks", "tips", "tip_hold_redrives", "gift_cards", "gift_wish_lists", "app_installs", "referral_codes", "referral_credits", "referral_credit_removals", "referrals",
   "reports", "user_blocks", "user_bans", "user_violations", "user_roles",
   "legal_acceptances", "login_history", "email_tracking", "email_send_log", "suppressed_emails",
-  "job_checkins", "job_tracking", "group_job_helpers", "recurring_visit_releases", "recurring_visit_payments", "job_revisions",
+  "job_checkins", "job_tracking", "group_job_helpers", "recurring_visit_releases", "recurring_visit_payments", "job_boost_payments", "job_revisions",
   "job_completion_nudges", "job_match_queue", "disputes", "job_views", "profile_views", "declutter_item_views", "pet_profiles",
   "str_calendar_connections", "thread_archives", "thread_mutes", "thread_pins", "nps_responses",
   "analytics_events", "payout_holds",

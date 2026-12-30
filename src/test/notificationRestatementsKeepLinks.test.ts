@@ -501,6 +501,8 @@ describe("Q139: a restated notification producer keeps the links the database wr
       "20261230001504_fix_reminder_names_the_button.sql",
       // Not links: "This job closed" is never a text (sms_kind_for, GRO-02 b).
       "20261230003153_applicants_told_when_a_job_closes_without_a_hire.sql",
+      // Not links: the export gains the job boosts the member paid for.
+      "20261230181838_export_my_data_job_boosts.sql",
     ]);
     expect(tuples).toBeGreaterThan(28);
     expect(unparsed.sort()).toEqual([...NOT_LINK_REWRITES].sort());

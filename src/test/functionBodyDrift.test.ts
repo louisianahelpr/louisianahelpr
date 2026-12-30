@@ -261,7 +261,10 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // crew member beside the words.
     // (2026-12-29: 99.) Q2919 (20261229040948): helper_abort_job reads the reason for leaving for danger.
     // (2026-12-29: 100.) MNO-13 (20261230001504): sweep_jobs_needs_you_reminders names the button Mark fix done.
-    expect(rewritten.length).toBe(100);
+    // (2026-12-30: 93.) The homes law work (20261230171101, 171103, 171104) re-created seven Homes functions from their effective
+    // bodies, so the in-place rewrites of 20261228141830 to 141838 are superseded for them: rentals_end_tenancy,
+    // rentals_rent_ledger, rentals_deposit_sweep, rentals_lease_send, _withdraw, _request_changes and _sign.
+    expect(rewritten.length).toBe(93);
     const copy = rewritten.filter(([, d]) => d.rewrites.some((r) => r.startsWith("20260925143327"))).map(([n]) => n);
     expect(copy.sort()).toEqual([]);
   });

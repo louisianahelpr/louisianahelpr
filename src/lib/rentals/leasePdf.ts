@@ -1,8 +1,8 @@
 /**
  * The signed lease as a PDF, for both sides (owner D4). Made from the stored record (template version +
- * filled blanks + both signatures), so the landlord and the tenant always download the same document, any
+ * filled blanks + every signature), so the landlord and the tenant always download the same document, any
  * time, for as long as the tenancy's record exists. The last page is the signature record: each typed
- * name, when it was signed (Central time), and the sha256 of the lease text both signatures cover.
+ * name, when it was signed (Central time), and the sha256 of the lease text every signature covers.
  *
  * ASCII (Latin-1) only: jsPDF's built-in faces have no slot for anything else (see pdfDocument.ts).
  */
@@ -14,8 +14,8 @@ export interface LeasePdfInput {
   bodySha256: string;
   landlordSignedName: string;
   landlordSignedAt: string;
-  tenantSignedName: string | null;
-  tenantSignedAt: string | null;
+  /** Every tenant's own signature, in the order they signed (HOM-10). */
+  tenants: Array<{ name: string; at: string }>;
   homeLabel: string;
 }
 
@@ -25,9 +25,12 @@ export function leaseSignedAtLabel(iso: string): string {
   return d.toLocaleString("en-US", { timeZone: "America/Chicago", year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "2-digit" }) + " Central";
 }
 
+/** The last signature is what makes it a signed lease. */
+const signedAt = (input: LeasePdfInput): string | null => input.tenants.map((x) => x.at).sort().slice(-1)[0] ?? null;
+
 function leaseFileName(input: LeasePdfInput): string {
   const slug = input.homeLabel.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "home";
-  const day = (input.tenantSignedAt ?? input.landlordSignedAt).slice(0, 10);
+  const day = (signedAt(input) ?? input.landlordSignedAt).slice(0, 10);
   return `lease-${slug}-${day}.pdf`;
 }
 
@@ -38,13 +41,13 @@ export async function buildLeasePdf(raw: LeasePdfInput): Promise<PdfFile> {
   const input: LeasePdfInput = {
     ...raw,
     landlordSignedName: normalizeSignature(raw.landlordSignedName),
-    tenantSignedName: raw.tenantSignedName === null ? null : normalizeSignature(raw.tenantSignedName),
+    tenants: raw.tenants.map((x) => ({ ...x, name: normalizeSignature(x.name) })),
     homeLabel: normalizeSignature(raw.homeLabel),
   };
-  const signed = !!input.tenantSignedAt;
+  const last = signedAt(input);
   const { doc, ink, rule, y: top } = await createLetterheadPdf(
     "Residential Lease",
-    signed ? `Signed ${leaseSignedAtLabel(input.tenantSignedAt as string)}` : "Signed by the landlord, waiting for the tenant",
+    last ? `Signed ${leaseSignedAtLabel(last)}` : "Signed by the landlord, waiting for the tenant",
   );
   let y = top + 24;
   const need = (h: number) => {
@@ -88,6 +91,7 @@ export async function buildLeasePdf(raw: LeasePdfInput): Promise<PdfFile> {
   rule(y);
   y += 26;
   const row = (who: string, name: string | null, at: string | null) => {
+    need(64);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(9);
     ink(MUTED);
@@ -104,14 +108,16 @@ export async function buildLeasePdf(raw: LeasePdfInput): Promise<PdfFile> {
     y += 30;
   };
   row("Landlord", input.landlordSignedName, input.landlordSignedAt);
-  row("Tenant", input.tenantSignedName, input.tenantSignedAt);
+  if (input.tenants.length === 0) row("Tenant", null, null);
+  for (const x of input.tenants) row("Tenant", x.name, x.at);
+  need(90);
   rule(y - 10);
   doc.setFontSize(8.5);
   ink(MUTED);
   const note =
-    "Both parties agreed to sign this lease electronically (La. R.S. 9:2607 and Section 21 of this lease). Each signed in their own " +
+    "Everyone who signed agreed to sign this lease electronically (La. R.S. 9:2607 and Section 21 of this lease). Each signed in their own " +
     "Louisiana Helpr account by typing their name, and initialed each section marked INITIALED; the app recorded each consent and each initial. " +
-    `Both signatures cover the exact lease text above, whose SHA-256 fingerprint is ${input.bodySha256}. ` +
+    `Every signature covers the exact lease text above, whose SHA-256 fingerprint is ${input.bodySha256}. ` +
     `For verification inquiries: ${VERIFICATION_EMAIL}`;
   doc.text(doc.splitTextToSize(note, CONTENT_W) as string[], MARGIN, y + 6, { lineHeightFactor: 1.35 });
 

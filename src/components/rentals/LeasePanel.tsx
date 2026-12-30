@@ -7,6 +7,8 @@
  *             sign electronically, a typed name. Or "Ask for changes" with a note. The sheet signs the
  *             version it opened with; if the landlord changes the lease meanwhile, the sheet says so and
  *             starts over on the new words (lead review #7).
+ *   Everyone: a lease that names two adults or more is signed by each in their own account, and counts as signed only then
+ *             (HOM-10). Until then both sides read who has signed and who hasn't.
  *   Both:     every signed lease stays on the tenancy, live or ended, and in SignedLeases (below) after
  *             the tenancy is gone: read it, download the PDF (its fingerprint re-checked first, #5).
  */
@@ -42,6 +44,9 @@ export { SignedLeases, downloadLease } from "./LeaseSigned";
 /** The EPA pamphlet a tenant of a pre-1978 home gets before signing (40 CFR 745.107). */
 const EPA_PAMPHLET = "https://www.epa.gov/lead/protect-your-family-lead-your-home-real-estate-disclosure";
 
+/** The adults a sent lease still waits for (HOM-10), as the lease has their names. */
+const stillToSign = (l: OpenLease): string[] => (l.adults ?? []).filter((a) => !(l.signed_by ?? []).some((s) => s.name === a));
+
 /** The tenant reads and signs, or asks for changes. `lease` is the version the sheet opened with. */
 function LeaseSign({ tenancyId, lease, onClose }: { tenancyId: string; lease: OpenLease; onClose: () => void }) {
   const qc = useQueryClient();
@@ -61,10 +66,12 @@ function LeaseSign({ tenancyId, lease, onClose }: { tenancyId: string; lease: Op
   const [note, setNote] = useState("");
   const refresh = () => void qc.invalidateQueries({ queryKey: leaseKey(tenancyId) });
   const initials = ticked(fields, ticks);
+  const waiting = stillToSign(lease);
   const sign = useMutation({
     mutationFn: () => signLease(lease, lease.body_sha256 as string, name, consent, initials.keys),
     onSuccess: () => {
-      toast(t("hm.lease.signedToast"));
+      // HOM-10: the last adult's signature makes it a signed lease, not this one, while others are left.
+      toast(t(waiting.length > 1 ? "hm.lease.youSignedToast" : "hm.lease.signedToast"));
       refresh();
       void qc.invalidateQueries({ queryKey: MY_LEASES_KEY });
       onClose();
@@ -134,6 +141,11 @@ function LeaseSign({ tenancyId, lease, onClose }: { tenancyId: string; lease: Op
         </div>
       ) : (
         <>
+          {(lease.adults?.length ?? 0) > 1 && (
+            <p className="rounded-lg bg-muted p-2 text-xs" data-testid="lease-each-adult">
+              {t("hm.lease.eachAdult", { names: (lease.adults ?? []).join(", ") })}
+            </p>
+          )}
           <SignBlock fields={fields} ticks={ticks} setTicks={setTicks} consent={consent} setConsent={setConsent} name={name} setName={setName} nameId="lease-tenant-name" />
           <SheetFooter>
             <SheetSecondaryAction type="button" onClick={() => setAsking(true)}>
@@ -187,9 +199,12 @@ export function LeasePanel({ tenancyId, homeLabel, prefill }: { tenancyId: strin
   const signing = sheet !== null && typeof sheet === "object" && "sign" in sheet ? sheet.sign : null;
   // Round 3 M3: the lease this sheet opened is now signed (a double tap, or a lost reply): say so.
   const signedNow = signing !== null ? r.signed.find((l) => l.id === signing.id) ?? null : null;
+  // The same for a lease others still have to sign: this person's part is done.
+  const mineDone = signing !== null && !signedNow && isOpenLease(open) && open.id === signing.id && open.you_signed === true;
   const changed =
     signing !== null &&
     !signedNow &&
+    !mineDone &&
     (!isOpenLease(open) ||
       open.id !== signing.id ||
       open.status !== "sent" ||
@@ -207,7 +222,11 @@ export function LeasePanel({ tenancyId, homeLabel, prefill }: { tenancyId: strin
       ))}
       {r.tenancy_status === "active" &&
         (landlord ? (
-          !isOpenLease(open) ? (
+          !isOpenLease(open) && r.on_lease_with ? (
+            <p className="text-xs text-muted-foreground" data-testid="lease-on-another-card">
+              {t("hm.lease.onAnother", { when: dayOf(r.on_lease_with.sent_at), names: r.on_lease_with.adults.join(", ") })}
+            </p>
+          ) : !isOpenLease(open) ? (
             <div className="space-y-2">
               {r.signed.length === 0 && <p className="text-xs text-muted-foreground">{t("hm.lease.useOurs")}</p>}
               <Button type="button" size="sm" variant="outline" onClick={() => setSheet("edit")}>
@@ -231,7 +250,11 @@ export function LeasePanel({ tenancyId, homeLabel, prefill }: { tenancyId: strin
             </div>
           ) : (
             <div className="flex items-center justify-between gap-2 text-xs">
-              <span className="text-muted-foreground">{t("hm.lease.sentOn", { when: dayOf(open.sent_at) })}</span>
+              <span className="text-muted-foreground">
+                {(open.adults?.length ?? 0) > 1
+                  ? t("hm.lease.sentOnAll", { when: dayOf(open.sent_at), names: stillToSign(open).join(", ") })
+                  : t("hm.lease.sentOn", { when: dayOf(open.sent_at) })}
+              </span>
               <Button type="button" size="sm" variant="outline" disabled={withdraw.isPending} onClick={() => withdraw.mutate(open.id)}>
                 {t("hm.lease.takeBack")}
               </Button>
@@ -243,6 +266,8 @@ export function LeasePanel({ tenancyId, homeLabel, prefill }: { tenancyId: strin
           <p className="text-xs text-muted-foreground">
             {open.change_request ? t("hm.lease.youAsked", { what: open.change_request }) : t("hm.lease.preparing")}
           </p>
+        ) : open.you_signed ? (
+          <p className="text-xs text-muted-foreground" data-testid="lease-waiting-others">{t("hm.lease.youSigned", { names: stillToSign(open).join(", ") })}</p>
         ) : (
           <div className="flex items-center justify-between gap-2 text-sm">
             <span className="font-medium">{t("hm.lease.ready")}</span>
@@ -269,7 +294,7 @@ export function LeasePanel({ tenancyId, homeLabel, prefill }: { tenancyId: strin
       <Sheet open={sheet !== null} onOpenChange={(o) => !o && closeSheet()}>
         <SheetContent side="bottom" className="max-h-[92dvh] overflow-y-auto">
           <SheetHero title={sheet === "edit" ? t("hm.lease.lease") : signing ? t("hm.lease.yourLease") : t("hm.lease.signedLease")} />
-          {sheet === "edit" && <LeaseEditor handle={editor} tenancyId={tenancyId} draft={isOpenLease(open) && open.status === "draft" ? open : null} prefill={prefill} onClose={() => setSheet(null)} />}
+          {sheet === "edit" && <LeaseEditor handle={editor} tenancyId={tenancyId} adultsHere={r.adults_here ?? null} draft={isOpenLease(open) && open.status === "draft" ? open : null} prefill={prefill} onClose={() => setSheet(null)} />}
           {signing && changed && (
             <div role="alert" className="space-y-2 rounded-lg bg-muted p-3 text-sm" data-testid="lease-changed">
               <p>{t("hm.lease.changed")}</p>
@@ -290,7 +315,10 @@ export function LeasePanel({ tenancyId, homeLabel, prefill }: { tenancyId: strin
               <ReadSigned l={signedNow} homeLabel={homeLabel} />
             </div>
           )}
-          {signing && !changed && !signedNow && <LeaseSign key={`${signing.id}:${signing.sent_at}`} tenancyId={tenancyId} lease={signing} onClose={() => setSheet(null)} />}
+          {mineDone && isOpenLease(open) && (
+            <p role="status" className="rounded-lg bg-muted p-3 text-sm">{t("hm.lease.youSigned", { names: stillToSign(open).join(", ") })}</p>
+          )}
+          {signing && !changed && !signedNow && !mineDone && <LeaseSign key={`${signing.id}:${signing.sent_at}`} tenancyId={tenancyId} lease={signing} onClose={() => setSheet(null)} />}
           {sheet !== null && typeof sheet === "object" && "read" in sheet && <ReadSigned l={sheet.read} homeLabel={homeLabel} />}
         </SheetContent>
       </Sheet>

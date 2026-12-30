@@ -345,7 +345,7 @@ describe("A3-111: each Spent row opens its job and says where its money stands",
 // card was charged, a refunded order $0 and "Refunded").
 // @mutate src/components/profile/earningsTab/SpentSection.tsx |  + bought.reduce((s, p) => s + p.cents, 0) + gifts.reduce((s, g) => s + g.chargedCents, 0)) / 100; |  + gifts.reduce((s, g) => s + g.chargedCents, 0)) / 100;
 // @mutate src/components/profile/earningsTab/SpentSection.tsx | ${boughtCount > 0 ? ` · ${boughtCount} purchase${boughtCount === 1 ? "" : "s"}` : ""} |
-// @mutate src/components/profile/earningsTab/SpentSection.tsx |       {!isLoading && !isError && bought.length > 0 && ( |       {false && (
+// @mutate src/components/profile/earningsTab/SpentSection.tsx |       {!isLoading && !isError && bought.some((p) => !p.boost) && ( |       {false && (
 // @mutate src/lib/declutter/purchaseSpend.ts | cardPartOf(paid?.get(o.id) ?? o.total_cents, | cardPartOf(o.total_cents,
 // @mutate src/lib/declutter/purchaseSpend.ts | const COUNTED = ["paid", "handed_over", "refunded"]; | const COUNTED = ["paid", "handed_over", "refunded", "awaiting_payment"];
 // @mutate src/components/profile/earningsTab/SpentSection.tsx |   const isError = spend.isError \|\| purchases.isError \|\| sentGifts.isError |   const isError = spend.isError \|\| sentGifts.isError

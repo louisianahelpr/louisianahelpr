@@ -4,7 +4,7 @@
  *   - the header's right end is the words "Join / Log in" and nothing else;
  *   - the tab row says the count, once, and holds search then filter at its right end;
  *   - a job is a plain row: title and rust price, then one grey line of words that is never cut off;
- *   - the empty page is a title, a line and one "Get job alerts"; filters that emptied it can still be cleared;
+ *   - the empty page is a title, a line and "Get job alerts", on the wide site "Post a job" before it (12-30); filters that emptied it can still be cleared;
  *   - the list ends in that same one button, then the foot row: the way to add, and "How it works";
  *   - the payment, price and Helpr sentences live in the How it works sheet, word for word.
  *
@@ -20,6 +20,8 @@
  * @mutate src/components/sections/GuestFootRow.tsx |         onClick={() => { setAsked(true); setOpen(true); }}> |         onClick={() => { setAsked(true); }}>
  * @mutate src/components/sections/GuestListEnd.tsx | wordInLang("decl.anyDistance", "Any distance") | "Any distance"
  * @mutate src/components/sections/GuestListEnd.tsx |       <GuestAlertsButton onNotify={onNotify} />\n |
+ * @mutate src/components/dashboard/GuestEmptyStateActions.tsx |   if (!wide) return <GuestAlertsButton onNotify={onNotify} />; |   if (true) return <GuestAlertsButton onNotify={onNotify} />;
+ * @mutate src/components/dashboard/GuestEmptyStateActions.tsx |   if (!wide) return <GuestAlertsButton onNotify={onNotify} />;\n |
  * @mutate src/components/sections/GuestSectionSwitch.tsx | count ? `${t("nav.jobs")} (${count})` : t("nav.jobs") | t("nav.jobs")
  * @mutate src/pages/home/GuestAuthActions.tsx |       {wordInLang("g.joinOrLogIn", "Join / Log in")} |       {wordInLang("g.joinOrLogIn", "Join")}
  */
@@ -44,6 +46,7 @@ import { GuestListEnd } from "@/components/sections/GuestListEnd";
 import { GuestSectionSwitch } from "@/components/sections/GuestSectionSwitch";
 import { setGuestJobsCount } from "@/components/sections/guestJobsCount";
 import { SHELL_EMPTY_HTML, shellGuestTabsHtml } from "@/lib/browseShellCards.mjs";
+import { esJobsHelpr } from "@/lib/i18n/esJobsHelpr";
 import { esPublic } from "@/lib/i18n/esPublic";
 import { GuestAuthActions } from "@/pages/home/GuestAuthActions";
 
@@ -144,6 +147,24 @@ describe("the empty page and the end of the list", () => {
     expect(SHELL_EMPTY_HTML).toContain("New jobs show up here as people post them.");
     expect(SHELL_EMPTY_HTML.match(/<button /g) ?? []).toHaveLength(1);
     expect(SHELL_EMPTY_HTML).toContain(">Get job alerts<");
+  });
+
+  // Owner 12-30 (question 30, GRO-09): the wide site shows both, Post a job first; a phone has it in the foot row in view.
+  it("no jobs on the wide site: Post a job, then a quiet Get job alerts; a phone never shows it twice", () => {
+    const onNotify = vi.fn();
+    const seen = vi.spyOn(window, "matchMedia").mockImplementation((q: string) => ({ matches: q === "(min-width: 900px)", media: q, onchange: null, addEventListener: () => {}, removeEventListener: () => {}, addListener: () => {}, removeListener: () => {}, dispatchEvent: () => false }) as unknown as MediaQueryList);
+    try {
+      const { container } = inRouter(<GuestEmptyStateActions {...empty} onNotify={onNotify} />);
+      expect([...container.querySelectorAll("button, a")].map((b) => b.textContent)).toEqual(["Post a job", "Get job alerts"]);
+      expect(screen.getByRole("link", { name: "Post a job" }).getAttribute("href")).toBe("/post-job");
+      expect(container.querySelectorAll(".btn-grad-primary")).toHaveLength(1);
+      fireEvent.click(screen.getByRole("button", { name: "Get job alerts" }));
+      expect(onNotify).toHaveBeenCalledTimes(1);
+      expect((esJobsHelpr as Record<string, string>)["jh.empty.postJob"]).toBeTruthy();
+    } finally { seen.mockRestore(); }
+    cleanup();
+    inRouter(<><GuestEmptyStateActions {...empty} /><GuestFootRow at="jobs" to="/post-job" label="Post a job" pinned /></>);
+    expect(screen.getAllByText("Post a job")).toHaveLength(1);
   });
 
   it("filters that emptied the list can be cleared", () => {

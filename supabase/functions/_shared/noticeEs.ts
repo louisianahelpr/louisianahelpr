@@ -800,16 +800,19 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["{name} offered you \"{q}\". Accept or decline by {time} tomorrow, or the offer closes.", "{name} le ofreció \"{q}\". Acepte o rechace mañana antes de las {time}, o la oferta vence."],
   ["{name} asked for money back on \"{q}\". Answer by {time} today, or our team decides.", "{name} pidió un reembolso por \"{q}\". Responda hoy antes de las {time}, o nuestro equipo decide."],
   ["{name} asked for money back on \"{q}\". Answer by {time} tomorrow, or our team decides.", "{name} pidió un reembolso por \"{q}\". Responda mañana antes de las {time}, o nuestro equipo decide."],
-  ["{name} says \"{q}\" wasn't done right. Tap Accept fix or Can't fix by {time} today, or our team decides.", "{name} dice que \"{q}\" no quedó bien. Toque Accept fix o Can't fix hoy antes de las {time}, o nuestro equipo decide."],
-  ["{name} says \"{q}\" wasn't done right. Tap Accept fix or Can't fix by {time} tomorrow, or our team decides.", "{name} dice que \"{q}\" no quedó bien. Toque Accept fix o Can't fix mañana antes de las {time}, o nuestro equipo decide."],
-  ["{name} says \"{q}\" is fixed. Tap It's fixed or Still not right by {time} today. No answer counts as fixed.", "{name} dice que \"{q}\" ya está arreglado. Toque It's fixed o Still not right hoy antes de las {time}. Sin respuesta cuenta como arreglado."],
-  ["{name} says \"{q}\" is fixed. Tap It's fixed or Still not right by {time} tomorrow. No answer counts as fixed.", "{name} dice que \"{q}\" ya está arreglado. Toque It's fixed o Still not right mañana antes de las {time}. Sin respuesta cuenta como arreglado."],
-  ["{name} asked you to fix something on \"{q}\". Tap Mark fixed by {time} today, or our team steps in and decides your pay.", "{name} le pidió arreglar algo en \"{q}\". Toque Mark fixed hoy antes de las {time}, o nuestro equipo interviene y decide su pago."],
-  ["{name} asked you to fix something on \"{q}\". Tap Mark fixed by {time} tomorrow, or our team steps in and decides your pay.", "{name} le pidió arreglar algo en \"{q}\". Toque Mark fixed mañana antes de las {time}, o nuestro equipo interviene y decide su pago."],
+  ["{name} says \"{q}\" wasn't done right. Tap Accept fix or Can't fix by {time} today, or our team decides.", "{name} dice que \"{q}\" no quedó bien. Toque Aceptar el arreglo o No puedo arreglarlo hoy antes de las {time}, o nuestro equipo decide."],
+  ["{name} says \"{q}\" wasn't done right. Tap Accept fix or Can't fix by {time} tomorrow, or our team decides.", "{name} dice que \"{q}\" no quedó bien. Toque Aceptar el arreglo o No puedo arreglarlo mañana antes de las {time}, o nuestro equipo decide."],
+  ["{name} says \"{q}\" is fixed. Tap It's fixed or Still not right by {time} today. No answer counts as fixed.", "{name} dice que \"{q}\" ya está arreglado. Toque Ya quedó o Sigue sin quedar bien hoy antes de las {time}. Sin respuesta cuenta como arreglado."],
+  ["{name} says \"{q}\" is fixed. Tap It's fixed or Still not right by {time} tomorrow. No answer counts as fixed.", "{name} dice que \"{q}\" ya está arreglado. Toque Ya quedó o Sigue sin quedar bien mañana antes de las {time}. Sin respuesta cuenta como arreglado."],
+  // MNO-13: the button is "Mark fix done" (20261230001504). The old words stay for the notices already stored.
+  ["{name} asked you to fix something on \"{q}\". Tap Mark fix done by {time} today, or our team steps in and decides your pay.", "{name} le pidió arreglar algo en \"{q}\". Toque Arreglado hoy antes de las {time}, o nuestro equipo interviene y decide su pago."],
+  ["{name} asked you to fix something on \"{q}\". Tap Mark fixed by {time} today, or our team steps in and decides your pay.", "{name} le pidió arreglar algo en \"{q}\". Toque Arreglado hoy antes de las {time}, o nuestro equipo interviene y decide su pago."],
+  ["{name} asked you to fix something on \"{q}\". Tap Mark fix done by {time} tomorrow, or our team steps in and decides your pay.", "{name} le pidió arreglar algo en \"{q}\". Toque Arreglado mañana antes de las {time}, o nuestro equipo interviene y decide su pago."],
+  ["{name} asked you to fix something on \"{q}\". Tap Mark fixed by {time} tomorrow, or our team steps in and decides your pay.", "{name} le pidió arreglar algo en \"{q}\". Toque Arreglado mañana antes de las {time}, o nuestro equipo interviene y decide su pago."],
   ["{name} sent the fix on \"{q}\". Approve it or tap Something's not right by {time} today. Your money stays held until then.", "{name} envió el arreglo de \"{q}\". Apruébelo o toque Algo no está bien hoy antes de las {time}. Su dinero sigue retenido hasta entonces."],
   ["{name} sent the fix on \"{q}\". Approve it or tap Something's not right by {time} tomorrow. Your money stays held until then.", "{name} envió el arreglo de \"{q}\". Apruébelo o toque Algo no está bien mañana antes de las {time}. Su dinero sigue retenido hasta entonces."],
-  ["You said you'd go back and fix \"{q}\" today. Tap Mark fixed when it's done.", "Usted dijo que volvería hoy a arreglar \"{q}\". Toque Mark fixed cuando termine."],
-  ["You said you'd fix \"{q}\" by yesterday. Tap Mark fixed by the end of today, or our team decides.", "Usted dijo que arreglaría \"{q}\" a más tardar ayer. Toque Mark fixed antes de que termine el día, o nuestro equipo decide."],
+  ["You said you'd go back and fix \"{q}\" today. Tap Mark fixed when it's done.", "Usted dijo que volvería hoy a arreglar \"{q}\". Toque Marcar arreglado cuando termine."],
+  ["You said you'd fix \"{q}\" by yesterday. Tap Mark fixed by the end of today, or our team decides.", "Usted dijo que arreglaría \"{q}\" a más tardar ayer. Toque Marcar arreglado antes de que termine el día, o nuestro equipo decide."],
   // FTUD-362 / FTUD-363 (20261212001029): the referral bonus notices.
   ["You and the friend who invited you have both finished a job or a Declutter sale or purchase that was picked up or delivered, so you each earned $5 cash!", "Usted y el amigo que lo invitó ya terminaron un trabajo o una venta o compra en Declutter que se recogió o se entregó, así que cada uno ganó $5 en efectivo."],
   ["You and the friend you invited have both finished a job or a Declutter sale or purchase that was picked up or delivered, so you each earned $5 cash!", "Usted y el amigo que invitó ya terminaron un trabajo o una venta o compra en Declutter que se recogió o se entregó, así que cada uno ganó $5 en efectivo."],
@@ -2064,6 +2067,7 @@ const NAME_WORDS: Record<string, string> = {
   "your helpr": "su Helpr", // Q4-08 review: the confirm notices' fallback when the Helpr has no name to show
   // MNO-14: the other fallbacks the server writes.
   "a helpr": "un Helpr", "the helpr": "el Helpr", "a helpr you picked": "un Helpr que eligió", "the helpr doing it": "el Helpr que lo hace",
+  "helpr support": "el equipo de ayuda de Helpr", // a job our team cancelled (record_backout_notice)
   "a crew member": "una persona del equipo", "your friend": "su amigo", "a neighbor": "alguien cerca", "the other person": "la otra persona",
 };
 
@@ -2208,6 +2212,8 @@ function refundNoticeInSpanish(text: string): string | null {
   return null;
 }
 
+const STOP_REMINDERS = "Tap Got it on the job to stop these reminders.";
+
 /** A server-written notice's title or message in Spanish, or the English unchanged when no known shape matches. */
 export function noticeInSpanish(text: string, isMessage = false): string {
   if (!text) return text;
@@ -2216,6 +2222,12 @@ export function noticeInSpanish(text: string, isMessage = false): string {
   messages ??= compileShapes(MESSAGE_SHAPES);
   const chat = matchShape(text, messages);
   if (chat !== null || isMessage) return chat ?? text;
+  // MNO-14: the back-out reminder is the first notice's words with this line after them, so it is read as that notice.
+  if (text.endsWith(` ${STOP_REMINDERS}`)) {
+    const first = text.slice(0, -STOP_REMINDERS.length - 1);
+    const said = noticeInSpanish(first);
+    return said === first ? text : `${said} Toque Entendido en el trabajo para dejar de recibir estos recordatorios.`;
+  }
   const refund = refundNoticeInSpanish(text);
   if (refund !== null) return refund;
   const whole = matchShape(text, compile());

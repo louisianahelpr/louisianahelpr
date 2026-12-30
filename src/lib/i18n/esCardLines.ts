@@ -152,7 +152,7 @@ export const esCardLines: Record<keyof typeof enCardLines, string> = {
   // Fix queue 12-03 Q3-27 JOB-457: an open Helpr Guarantee request
   "cl.p.guarantee_check": "Revise el arreglo",
   "cl.h.guarantee_answer": "Necesita un arreglo · respóndales",
-  "cl.h.guarantee_fix": "Arréglelo y luego toque Mark fixed",
+  "cl.h.guarantee_fix": "Arréglelo y luego toque Marcar arreglado",
   "cl.p.refund_waiting": "Esperando respuesta del reembolso",
   "cl.p.new_time_asked": "Responda a la nueva fecha u hora",
   "cl.h.new_time_asked": "Responda a la nueva fecha u hora",
@@ -163,7 +163,7 @@ export const esCardLines: Record<keyof typeof enCardLines, string> = {
   "cl.gu.checkBy": "Revise el arreglo · avísenos antes del {when}",
   "cl.gu.checkByName": "{name} dice que ya está arreglado · avísenos antes del {when}",
   "cl.gu.answerBy": "Necesita un arreglo · responda antes del {when}",
-  "cl.gu.fixOn": "Arréglelo el {day} · luego toque Mark fixed",
+  "cl.gu.fixOn": "Arréglelo el {day} · luego toque Marcar arreglado",
   "cl.p.overdue_running_late": "Su Helpr va tarde",
   "cl.pn.overdue_running_late": "{name} va tarde",
   "cl.clk.untilStart": "para empezar",

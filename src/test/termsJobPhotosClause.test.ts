@@ -14,7 +14,7 @@
  * @mutate src/pages/info/legal/PrivacySection.tsx | &ldquo;{SHARE_JOB_PHOTOS_LABEL}&rdquo; in{" "} | &ldquo;photo sharing&rdquo; in{" "}
  * @mutate src/components/profile/SettingsTab.tsx |         await supabase.from("profiles").update({ share_job_photos: next }).eq("user_id", profile.user_id).select("user_id"), |         await supabase.from("profiles").update({ share_job_photos: true }).eq("user_id", profile.user_id).select("user_id"),
  * @mutate src/lib/i18n/enSettings.ts | they never show. Photos aren't blurred. | they never show. Faces and addresses are hidden.
- * @mutate src/pages/info/legal/TermsSection.tsx | We don’t blur or edit photos, so | We crop or blur photos, so
+ * @mutate src/pages/info/legal/jobPhotoWords.ts | We don’t blur or edit photos, so | We crop or blur photos, so
  * @mutate src/pages/info/legal/TermsSummaryEs.tsx | de los trabajos, solo mientras | de los trabajos, nunca su dirección, solo mientras
  */
 import { describe, expect, it } from "vitest";
@@ -24,6 +24,7 @@ import { resolve } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 import { SHARE_JOB_PHOTOS_LABEL } from "@/lib/jobPhotosConsent";
+import { JOB_PHOTO_WORDS } from "@/pages/info/legal/jobPhotoWords";
 import { enSettings } from "@/lib/i18n/enSettings";
 import { es } from "@/lib/i18n/es";
 
@@ -41,7 +42,8 @@ describe("job photos clause, opt-out and server helper", () => {
     const words = "The before and after photos from a job only go on a Helpr’s public page if the customer says yes for that job. "
       + "Helprs can also add their own pictures of past work. We don’t blur or edit photos, so please keep faces, house numbers "
       + "and license plates out of the picture. We never name you or your Helpr without asking first.";
-    for (const f of ["TermsSection", "PrivacySection"]) expect(flat(`src/pages/info/legal/${f}.tsx`), f).toContain(words);
+    expect(JOB_PHOTO_WORDS).toBe(words);
+    for (const f of ["TermsSection", "PrivacySection"]) expect(flat(`src/pages/info/legal/${f}.tsx`), f).toContain("{JOB_PHOTO_WORDS}");
     const pages = ["TermsSection.tsx", "PrivacySection.tsx", "TermsSummaryEs.tsx", "PrivacySummaryEs.tsx", "legalHeadsEs.ts"];
     for (const f of pages) {
       const src = flat(`src/pages/info/legal/${f}`);

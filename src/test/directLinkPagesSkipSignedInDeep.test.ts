@@ -11,6 +11,7 @@
  * @mutate vite.config.ts | name: { publicPages: "public-helpers", findPages | name: { publicPages: "signed-in-deep", findPages
  * @mutate vite.config.ts | directLinks[set].has(norm(id)) | false
  * @mutate scripts/perf/bootReach.mjs | "src/pages/info/HelpCenter.tsx", "src/pages/info/Support.tsx", "src/pages/info/NotFound.tsx", | "src/pages/info/Support.tsx",
+ * @mutate src/pages/search/SearchStart.tsx | savedSearches/savedSearchesKey" | savedSearches/SaveSearchSheet"
  */
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -71,4 +72,17 @@ describe("pages opened from a link carry no signed-in-deep chunk", () => {
     const loose = light.flatMap((p) => [...staticReach(ROOT, [resolve(ROOT, p)])].filter((f) => big.test(chunk(f))).map((f) => `${p} -> ${rel(f)} (${chunk(f)})`));
     expect(loose).toEqual([]);
   }, 60_000);
+
+  // SPQ-02 / SPQ-03 (2026-12-29): each was on the page for something only a tap, or only a signed-in visitor, needs.
+  // Read off the live build: 37 KB gz of /search, about 50 of /u/:handle and 12 of /jobs/:id.
+  it.each([
+    ["src/pages/search/SearchPage.tsx", "src/components/savedSearches/SaveSearchSheet.tsx"],
+    ["src/pages/u/PublicProfilePage.tsx", "src/pages/user/VisitorProfileActions.tsx"],
+    ["src/pages/jobs/jobPage/JobPage.tsx", "src/pages/posts/postedJobCard/steps/YourReviewDialog.tsx"],
+  ])("%s does not carry %s", (page, sheet) => {
+    const reach = [...staticReach(ROOT, [resolve(ROOT, page)])].map(rel);
+    expect(reach.length).toBeGreaterThan(50);
+    expect(existsSync(resolve(ROOT, sheet))).toBe(true);
+    expect(reach).not.toContain(sheet);
+  });
 });

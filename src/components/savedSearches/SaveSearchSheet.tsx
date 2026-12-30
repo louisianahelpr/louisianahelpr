@@ -1,3 +1,4 @@
+import { SAVED_SEARCHES_KEY } from "./savedSearchesKey";
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router-dom";
@@ -12,7 +13,7 @@ import "@/lib/i18n/enSearch";
 import "@/lib/i18n/enAccount";
 import { alertDraft, createSavedSearch, extrasAsColumns, fetchPaused, fetchSavedSearches, sameSearch, savedSearchSaveError, defaultName, filterWords, SECTION_LABEL, type SavedSearchSection, type SearchDraft } from "@/lib/savedSearches";
 
-export const SAVED_SEARCHES_KEY = ["saved-searches"] as const;
+export { SAVED_SEARCHES_KEY };
 
 /**
  * "Save this search" (board 91, left). The search in plain words, then how to

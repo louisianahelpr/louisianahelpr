@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
+import { loadModule, untilReload } from "@/lib/loadModule";
 import { DollarSign, CheckCircle2, Star, RotateCcw, Image, CalendarPlus, Tag, ShieldCheck, Receipt } from "lucide-react";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { JobActionChip, JobStepPrimaryButton } from "../../../../components/job-card/JobActionRow";
@@ -10,11 +11,14 @@ import { useAgeGate } from "@/hooks/useAgeGate";
 import { bookAgainLabel, bookAgainLink } from "@/lib/bookAgain";
 import { isSellForMeJob, SELL_FOR_ME_LISTINGS_PATH } from "@/lib/declutter/sellForMe";
 import { HaulAwayProbe } from "@/components/declutter/DeclutterJobOrigin";
-import { YourReviewDialog } from "./YourReviewDialog";
 import { askForFixPath, DoneCardGuaranteeLine, useDoneCardGuarantee } from "./DoneCardGuarantee";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { endSentence } from "@/lib/utils";
 import { tipsNotReadyLine, useHelprTakesTips, useTipWaitsOnId } from "@/hooks/useHelprTakesTips";
+
+/** SPQ-03: "See your review" is a tap away, so its dialog (12 KB gz) is not part of the job page. */
+const YourReviewDialog = lazy(() => loadModule(() => import("./YourReviewDialog"))
+  .then((m) => (m ? { default: m.YourReviewDialog } : untilReload())));
 
 /** wordInLang fills no {name} in the English it falls back to, so the name goes in here, once, in either language. */
 const withName = (line: string, name: string) => line.replace("{name}", name);
@@ -293,7 +297,7 @@ export function CompletedStep({
             beforeUrls={job.proof_before_urls || []}
             afterUrls={job.proof_after_urls || []}
           />
-          <YourReviewDialog open={reviewOpen} onOpenChange={setReviewOpen} jobId={job.id} userId={userId} names={helperNames} />
+          {reviewOpen && <Suspense fallback={null}><YourReviewDialog open onOpenChange={setReviewOpen} jobId={job.id} userId={userId} names={helperNames} /></Suspense>}
         </>
       }
     />

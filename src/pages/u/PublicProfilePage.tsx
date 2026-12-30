@@ -15,7 +15,9 @@
  * Buying, applying and replying ask a guest to sign up and bring them back (signupUrlFor). The link card (og:*)
  * comes from api/share.ts before JS runs.
  */
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
+import { loadModule, untilReload } from "@/lib/loadModule";
+import { QuietBoundary } from "@/components/QuietBoundary";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { SELL_START_PATH } from "@/lib/declutter/sellChooser";
@@ -58,7 +60,6 @@ import { useProfileJobPrice } from "@/components/profile/publicProfile/useProfil
 import { PublicProfileOwnerSteps } from "@/components/profile/publicProfile/PublicProfileOwnerSteps";
 import { PublicCredentialBadges } from "@/components/profile/publicProfile/PublicCredentialBadges";
 import { PublicProfileSkeleton } from "@/components/profile/publicProfile/PublicProfileSkeleton";
-import { PublicProfileMemberActions } from "@/components/profile/publicProfile/PublicProfileMemberActions";
 import { PublicProfileMovingSale, useMemberHasMovingSale } from "@/components/profile/publicProfile/PublicProfileMovingSale";
 import { MyJobPhotosPicker, PublicJobPhotos } from "@/components/profile/publicProfile/PublicJobPhotos";
 import { PublicProfileBio } from "@/components/profile/publicProfile/PublicProfileBio";
@@ -69,6 +70,10 @@ import { hireMeNote, paysLabel, postedJobsTitle, sectionSubtitle } from "@/compo
 import { PublicProfileGuestIntro } from "@/components/profile/publicProfile/PublicProfileGuestIntro";
 import { PublicProfileEmptySections } from "@/components/profile/publicProfile/PublicProfileEmptySections";
 import { PublicProfileTabs, activeTab, preferredProfileTab, paneHiddenClass, profileTabs, type ProfileTabKey } from "@/components/profile/publicProfile/PublicProfileTabs";
+
+/** SPQ-02: Save, Report and Block are a signed-in visitor's, and draw only after their own read; a guest never loads them. */
+const PublicProfileMemberActions = lazy(() => loadModule(() => import("@/components/profile/publicProfile/PublicProfileMemberActions"))
+  .then((m) => (m ? { default: m.PublicProfileMemberActions } : untilReload())));
 
 const ROBOTS = "noindex, follow";
 /** L7 (owner 11-05): search engines index a page only when its member turned "Show my profile in search engines" on. */
@@ -532,7 +537,7 @@ export default function PublicProfilePage() {
   const ctaReady = !user || !meLoading;
   // H5 (audit 11-05): a member on someone else's page gets /user's Save, Report and Block (never a guest, never you).
   const memberActions = user && q.data && ctaReady && !isMe && !q.data.blocked_by_me
-    ? <PublicProfileMemberActions handle={q.data.handle} name={q.data.name} currentUserId={user.id} />
+    ? <QuietBoundary source="PublicProfileMemberActions"><Suspense fallback={null}><PublicProfileMemberActions handle={q.data.handle} name={q.data.name} currentUserId={user.id} /></Suspense></QuietBoundary>
     : null;
   // V-192 (fix queue 12-3 Q3-28): your own hidden page is titled as your public page, not "Profile".
   const title = q.data?.name ?? (ownHidden ? t("yp.yourPublicPage") : "Profile");

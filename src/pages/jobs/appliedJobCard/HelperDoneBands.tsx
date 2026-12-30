@@ -1,6 +1,6 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
+import { loadModule, untilReload } from "@/lib/loadModule";
 import { Star, Image } from "lucide-react";
-import { YourReviewDialog } from "@/pages/posts/postedJobCard/steps/YourReviewDialog";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { PhotoProofDialog } from "@/components/PhotoProof";
 import { JobActionRow, JobActionChip, JobStepPrimaryButton } from "../../../components/job-card/JobActionRow";
@@ -8,6 +8,11 @@ import { HelperSeriesRow } from "@/components/series/JobSeriesCardControls";
 import { HelperDonePayLine } from "./HelperDonePayLine";
 import type { Job } from "../../../components/job-card/activityConstants";
 import type { AppliedJobCardProps } from "./types";
+
+/** SPQ-03: "See your review" is a tap away, so its dialog (12 KB gz) is not part of the job page. */
+const YourReviewDialog = lazy(() => loadModule(() => import("@/pages/posts/postedJobCard/steps/YourReviewDialog"))
+  .then((m) => (m ? { default: m.YourReviewDialog } : untilReload())));
+
 
 /** The card's closing bands: a done job's photos + review, the no-action fallback, the recurring series row. Moved verbatim from AppliedJobCard (Q806). */
 export function HelperDoneBands({
@@ -96,6 +101,7 @@ export function HelperDoneBands({
                 afterUrls={job.proof_after_urls || []}
               />
               {reviewOpen && (
+                <Suspense fallback={null}>
                 <YourReviewDialog
                   open={reviewOpen}
                   onOpenChange={setReviewOpen}
@@ -104,6 +110,7 @@ export function HelperDoneBands({
                   names={posterId && app.posterName ? { [posterId]: app.posterName } : {}}
                   fallbackName={wordInLang("jw.posterFallback", "the person who posted")}
                 />
+                </Suspense>
               )}
               {/* No dispute link on a completed job (owner, 2026-09-14,
                   VN-28: "they can't report a job once it's done") — this

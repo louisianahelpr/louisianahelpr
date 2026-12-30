@@ -11,7 +11,8 @@ import { useCrewPartApprovesAlone } from "@/hooks/useCrewPartApprovesAlone";
 import { hapticError, hapticSuccess } from "@/lib/haptics";
 import { JobActionChip } from "@/components/job-card/JobActionRow";
 import { CrewRowButton } from "@/components/job-card/CrewRowButton";
-import { CrewActionError, crewApprovedAloneBy, crewConfirmByNote, crewRosterPill, crewNobodyLeft, posterApproveMember, posterConfirmMemberArrival, posterRemoveCrewMember, posterReportMemberNoShow } from "@/lib/crewLifecycle";
+import { crewPartNote, saysHereUnproved } from "@/components/job-card/crewPartRules";
+import { CrewActionError, crewRosterPill, crewNobodyLeft, posterApproveMember, posterConfirmMemberArrival, posterRemoveCrewMember, posterReportMemberNoShow } from "@/lib/crewLifecycle";
 import { payoutDayLabel, STANDARD_PAYOUT_DAYS_AFTER_APPROVAL } from "../../supabase/functions/_shared/escrowTiming";
 import { Button } from "@/components/ui/button";
 import { hasJobStarted } from "@/lib/dateUtils";
@@ -255,15 +256,7 @@ export function GroupJobHelpers({
   /** JOB-508: when an early finisher's part is approved without the poster. The last one to finish has no such time. */
   const confirmByNote = (h: GroupHelper): string | null => {
     if (!approvesAlone || !workConfirmable(h)) return null;
-    const crew = helpers.filter((x) => x.helper_id);
-    const lastDone = crew.every((x) => x.helper_completed_at)
-      ? crew.map((x) => x.helper_completed_at as string).sort((a, b) => Date.parse(a) - Date.parse(b)).pop() ?? null
-      : null;
-    const when = crewApprovedAloneBy(
-      { helper_completed_at: h.helper_completed_at ?? null, poster_confirmed_completion_at: h.poster_confirmed_completion_at },
-      { status: jobStatus, helper_completed_at: lastDone },
-    );
-    return when ? crewConfirmByNote(when) : null;
+    return crewPartNote(h, helpers, jobStatus);
   };
 
   const approveWork = async (h: GroupHelper) => {
@@ -304,14 +297,8 @@ export function GroupJobHelpers({
     // F284 (owner 11-11): 30 minutes after a timed start, as rpc_poster_report_member_no_show (20261111214523).
     noShowReportOpen(dateNeeded, startTime);
 
-  /**
-   * JWO-05: a member who tapped "I've arrived" and nobody proved it (no location match, no tap from the poster). That
-   * claim refuses the no-show report and the cancel, so the poster reports it and our team decides. From 30 minutes
-   * after the start, as the no-show; only 'in_progress', the one status rpc_report_crew_member_problem takes (a
-   * check-in always moves the job there).
-   */
   const notHereReportable = (h: GroupHelper) =>
-    noShowReportOpen(dateNeeded, startTime) && arrivalConfirmable(h) && h.status === "accepted" && jobStatus === "in_progress";
+    arrivalConfirmable(h) && saysHereUnproved(h, jobStatus) && noShowReportOpen(dateNeeded, startTime);
 
   const reportNoShow = async (h: GroupHelper) => {
     if (!h.helper_id || reportingId) return;

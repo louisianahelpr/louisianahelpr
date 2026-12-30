@@ -483,8 +483,8 @@ const ProtectedRoute = ({
        */
       <div className="min-h-screen flex bg-premium-page" data-auth-retrying="true" aria-busy="true">
         <ErrorState
-          title={wordInLang("fd.home.accountFailed", "We couldn't load your account.")}
-          body={wordInLang("fd.home.accountFailedBody", "The connection dropped for a moment. You're still logged in. Tap Try again.")}
+          title={wordInLang("fd.home.accountFailed", "We couldn’t load your account.")}
+          body={wordInLang("fd.home.accountFailedBody", "The connection dropped for a moment. You’re still logged in. Tap Try again.")}
           retryDisabled={retrying}
           onRetry={() => {
             setRetrying(true);

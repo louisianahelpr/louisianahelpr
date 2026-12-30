@@ -443,8 +443,8 @@ export const enFrontDoor = {
   "fd.help.linkSecurity": "Account and security",
   "fd.help.linkReceipts": "Receipts",
   "fd.help.linkSupport": "Contact support",
-  "fd.home.accountFailed": "We couldn't load your account.",
-  "fd.home.accountFailedBody": "The connection dropped for a moment. You're still logged in. Tap Try again.",
+  "fd.home.accountFailed": "We couldn’t load your account.",
+  "fd.home.accountFailedBody": "The connection dropped for a moment. You’re still logged in. Tap Try again.",
 } as const;
 
 addEnglish(enFrontDoor);

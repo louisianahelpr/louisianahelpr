@@ -82,7 +82,7 @@ export const JOB_APPLY_NOTICE = "Log in to apply for this job.";
  *  "Log in to see your profile" greeted them as a returning member and never named the gift. */
 export const GIFT_CLAIM_NOTICE = "Log in to claim your gift card. New to Helpr? Choose Create account and use the email address the gift was sent to. The credit is added once you’re in.";
 /** HOM-17: a landlord's invite link, opened signed out, was the plain log-in. The home and the landlord are named after it. */
-const HOME_INVITE_NOTICE = "Log in to see your landlord's invite.";
+const HOME_INVITE_NOTICE = "Log in to see your landlord’s invite.";
 export const JOB_LINK_NOTICE = "This job is only visible to the person who posted it and the person doing it. Log in and we’ll take you straight back to it.";
 
 /**

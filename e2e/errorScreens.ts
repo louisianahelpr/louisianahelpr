@@ -40,7 +40,7 @@ export const ERROR_SCREEN_PATTERNS: { name: string; re: RegExp }[] = [
   { name: "retired 'Update ready' screen", re: /Update ready|A newer version of the app/i },
   // FTU-1609: index.html now says "Helpr didn’t load."; the old words stay for a stale build.
   { name: "boot watchdog failure", re: /Helpr couldn[’']t load|Helpr didn[’']t load/i },
-  { name: "account load failure (ProtectedRoute)", re: /We couldn't load your account/i },
+  { name: "account load failure (ProtectedRoute)", re: /We couldn[’']t load your account/i },
   { name: "section/data load failure", re: /\bCouldn[’']t load\b|\bWe couldn[’']t load\b/i },
   { name: "404 on a real route", re: /Page Not Found/i },
   { name: "admin access gate (AdminRoute unknown)", re: /We couldn't verify your access|We couldn[’']t open this page/i },

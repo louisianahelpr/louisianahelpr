@@ -13,7 +13,7 @@
 // @mutate src/entry.ts | } else if (/^\/declutter(\/item\/[\w-]+)?\/?$/.test(window.location.pathname)) { | } else if (false) {
 // @mutate src/lib/declutter/itemPrefetchTake.ts | s.itemId !== itemId \|\| | false \|\|
 // @mutate src/lib/declutter/api.ts |   const prefetched = await takeItemPrefetch(itemId, sessionUserId); |   const prefetched = undefined;
-// @mutate src/lib/declutter/api.ts |   if (bootItem) return bootItem as DeclutterPhoto[]; |
+// @mutate src/lib/declutter/browseReads.ts |   if (bootItem) return bootItem as DeclutterPhoto[]; |
 // @mutate src/boot/declutterItemPrefetch.ts | export const GALLERY_SIZES = "(min-width: 640px) 680px, calc(100vw - 40px)"; | export const GALLERY_SIZES = "100vw";
 // @mutate src/entry.ts | declutter(\/item\/[\w-]+)?\|shops | declutter\|shops
 // @mutate src/lib/declutter/pagePhoto.ts | `?width=${width}&height=${width}&resize=cover&quality=75` | `?width=${width}&quality=75`
@@ -85,7 +85,7 @@ describe("a cold item page's reads and first photo start from the entry (B100)",
       item: url(sb.from("declutter_items").select(itemColumns!).eq("id", ITEM).maybeSingle()),
       photos: url(sb.from("declutter_item_photos").select("id, item_id, storage_path, position").in("item_id", [ITEM]).order("position", { ascending: true })),
     });
-    const src = code("src/lib/declutter/api.ts");
+    const src = code("src/lib/declutter/api.ts") + code("src/lib/declutter/browseReads.ts");
     expect(src).toContain('readItems((cols) => supabase.from("declutter_items").select(cols).eq("id", itemId).maybeSingle())');
     // DEC-014: fetchPhotos sends its ids in batches of ID_BATCH; one item is one batch, so one URL as here.
     expect(src).toContain('.from("declutter_item_photos")\n      .select("id, item_id, storage_path, position")\n      .in("item_id", batch)\n      .order("position", { ascending: true })');
@@ -99,7 +99,7 @@ describe("a cold item page's reads and first photo start from the entry (B100)",
     expect(want!.phoneSrcSet).toContain("?width=720&height=720&resize=cover&quality=75 720w");
     expect([PHONE_MEDIA, PHONE_SIZES]).toEqual([PHONE_PHOTO_MEDIA, PHONE_PHOTO_SIZES]);
     expect(code("src/components/declutter/DeclutterGallery.tsx")).toContain("phone={display?.[i]?.phoneSrcSet ? { media: PHONE_PHOTO_MEDIA, srcSet: display[i]!.phoneSrcSet!, sizes: PHONE_PHOTO_SIZES } : undefined}");
-    expect(code("src/lib/declutter/api.ts")).toContain("export const DECLUTTER_PHOTO_BUCKET = \"job-photos\"");
+    expect(code("src/lib/declutter/browseReads.ts")).toContain("export const DECLUTTER_PHOTO_BUCKET = \"job-photos\"");
     expect(firstGalleryPhoto(BASE, [{ storage_path: "a b.jpg" }]), "a path a URL would encode").toBeNull();
     expect(firstGalleryPhoto(BASE, []), "no photos").toBeNull();
     expect(firstGalleryPhoto(BASE, { message: "x" }), "not a list").toBeNull();

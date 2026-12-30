@@ -18,7 +18,7 @@
 // @mutate src/lib/declutter/guestBootPrefetch.ts |   if (rows.length !== wanted.size) return null; |
 // @mutate src/lib/declutter/guestBootPrefetch.ts |   return claim("drops", now) ? rows : null; |   return rows;
 // @mutate src/lib/declutter/guestBootPrefetch.ts | ({ description: "", ...(i as FirstScreenAnswer["items"][number]) }) | ({ ...(i as FirstScreenAnswer["items"][number]) })
-// @mutate src/lib/declutter/api.ts | ?? ((await takeGuestDropStates(itemIds)) as | ?? ((null) as
+// @mutate src/lib/declutter/browseReads.ts | ?? ((await takeGuestDropStates(itemIds)) as | ?? ((null) as
 // @mutate supabase/migrations/20261108195151_declutter_trades_fixes.sql | SELECT i.id, i.seller_id, i.status, i.title, i.category, | SELECT i.id, i.seller_id, i.status, i.title, i.description, i.category,
 // @mutate supabase/migrations/20261108195151_declutter_trades_fixes.sql |     SELECT * FROM ranked ORDER BY live_at DESC LIMIT 24 |     SELECT * FROM ranked ORDER BY live_at DESC LIMIT 500
 // @mutate supabase/migrations/20261108195151_declutter_trades_fixes.sql | STABLE\nSECURITY INVOKER\nSET search_path TO 'public', 'pg_temp'\nAS $fn$\n  WITH ranked AS | STABLE\nSECURITY DEFINER\nSET search_path TO 'public', 'pg_temp'\nAS $fn$\n  WITH ranked AS
@@ -28,8 +28,8 @@
 // @mutate src/lib/declutter/guestBootPrefetch.ts |   if (!s \|\| now - s.at > GUEST_PREFETCH_MAX_AGE_MS \|\| !definitelyGuest()) return null; |   if (!s) return null;
 // @mutate src/lib/declutter/guestBootPrefetch.ts |   if (s.taken.has(part)) return null; |
 // @mutate src/lib/declutter/guestBootPrefetch.ts |   if (!itemIds.every((id) => covered.has(id))) return null; |
-// @mutate src/lib/declutter/api.ts |   const guest = await takeGuestItems(); |   const guest = null;
-// @mutate src/lib/declutter/api.ts |   const guest = await takeGuestPhotos(itemIds); |   const guest = null;
+// @mutate src/lib/declutter/browseReads.ts |   const guest = await takeGuestItems(); |   const guest = null;
+// @mutate src/lib/declutter/browseReads.ts |   const guest = await takeGuestPhotos(itemIds); |   const guest = null;
 // @mutate src/components/landing/useSectionsOpen.ts |     const fromBoot = (await takeGuestSectionsOpen()) ?? (await takeProfileSectionsOpen()); |     const fromBoot = await takeProfileSectionsOpen();
 // @mutate src/components/declutter/declutterUi.tsx |   if (!isReady && !definitelyGuest()) return <>{skeleton}</>; |   if (!isReady) return <>{skeleton}</>;
 // @mutate src/entry.ts | } else if (/^\/declutter(\/item\/[\w-]+)?\/?$/.test(window.location.pathname)) { | } else if (/^\/declutter\/item\/[\w-]+\/?$/.test(window.location.pathname)) {
@@ -194,7 +194,7 @@ describe("a guest's cold /declutter starts its reads from the entry (Q2705)", ()
     const photos = rest.from("declutter_item_photos").select("id, item_id, storage_path, position").in("item_id", ["a", "b"]).order("position", { ascending: true });
     expect(guestPhotosUrl(BASE, ["a", "b"])).toBe((photos as unknown as { url: URL }).url.toString());
     // ...and the app's reads still are those (api.ts).
-    const api = code("src/lib/declutter/api.ts");
+    const api = code("src/lib/declutter/browseReads.ts");
     // DEC-014: the table read is fetchLiveItems' read until declutter_browse is deployed, at the hand-over's own cap
     // (HANDOVER_LIST_CAP = GUEST_ITEMS_LIMIT, src/test/declutterBrowsePaged.test.ts); the photo ids go in batches.
     expect(api).toMatch(/\.from\("declutter_items"\)\s*\.select\(cols\)\s*\.in\("status", \["live", "reserved"\]\)\s*\.order\("live_at", \{ ascending: false \}\)\s*\.limit\(HANDOVER_LIST_CAP\)/);
@@ -265,9 +265,9 @@ describe("a guest's cold /declutter starts its reads from the entry (Q2705)", ()
     const gate = /\} else if \((\/\^\\\/declutter.*\/)\.test\(window\.location\.pathname\)\)/.exec(entry)?.[1];
     expect(gate).toBeTruthy();
     expect((new Function(`return ${gate}`)() as RegExp).test("/declutter")).toBe(true);
-    expect(code("src/lib/declutter/api.ts")).toContain("await takeGuestItems()");
-    expect(code("src/lib/declutter/api.ts")).toContain("await takeGuestPhotos(itemIds)");
-    expect(code("src/lib/declutter/api.ts")).toContain("await takeGuestDropStates(itemIds)");
+    expect(code("src/lib/declutter/browseReads.ts")).toContain("await takeGuestItems()");
+    expect(code("src/lib/declutter/browseReads.ts")).toContain("await takeGuestPhotos(itemIds)");
+    expect(code("src/lib/declutter/browseReads.ts")).toContain("await takeGuestDropStates(itemIds)");
     expect(code("src/components/landing/useSectionsOpen.ts")).toContain("await takeGuestSectionsOpen()");
     expect(code("src/lib/declutter/guestBootPrefetch.ts")).toContain(`const KEY = "${GUEST_DECLUTTER_PREFETCH_KEY}";`);
     // The guest gate does not wait for auth to settle when the visitor is provably a guest.

@@ -124,7 +124,7 @@ describe("Declutter map pins are a rough area, never the pickup point", () => {
     const map = blankComments(readFileSync(join(ROOT, "src/components/declutter/DeclutterMap.tsx"), "utf8"));
     expect(map).not.toMatch(/area_lat|area_lng|pickup_/);
     expect(map).toMatch(/pins\?\.get\(r\.item\.id\)/);
-    const api = blankComments(readFileSync(join(ROOT, "src/lib/declutter/api.ts"), "utf8"));
+    const api = blankComments(readFileSync(join(ROOT, "src/lib/declutter/browseReads.ts"), "utf8"));
     expect(api).toMatch(/supabase\.rpc\("declutter_map_pins"\)/);
     const files = walkSource([join(ROOT, "src")]).filter((f) => !/\.test\.tsx?$/.test(f) && !f.includes(join("src", "test")));
     expect(files.length).toBeGreaterThan(500);

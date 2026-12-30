@@ -16,10 +16,10 @@
 // @mutate supabase/migrations/20261213073819_declutter_browse_paged.sql |        WHERE i.id = ANY (p_item_ids)\n |        WHERE true\n
 // @mutate supabase/migrations/20261213073819_declutter_browse_paged.sql | REVOKE ALL ON FUNCTION public.declutter_browse_pins(uuid[]) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.declutter_browse_pins(uuid[]) FROM PUBLIC;
 // @mutate supabase/migrations/20261213073819_declutter_browse_paged.sql | btrim(left(COALESCE(p_query, ''), 100)) | btrim(COALESCE(p_query, ''))
-// @mutate src/lib/declutter/api.ts | if (guest && guest.length < HANDOVER_LIST_CAP) return guest | if (guest) return guest
-// @mutate src/lib/declutter/api.ts | for (let at = BROWSE_PAGE_ROWS; first.more && at < first.total; at += BROWSE_PAGE_ROWS) offsets.push(at); | void offsets;
-// @mutate src/lib/declutter/api.ts | const res = await supabase.rpc("declutter_browse_pins", { p_item_ids: [...itemIds] }); | const res = await supabase.rpc("declutter_map_pins");
-// @mutate src/lib/declutter/api.ts | export const ID_BATCH = 150; | export const ID_BATCH = 100000;
+// @mutate src/lib/declutter/browseReads.ts | if (guest && guest.length < HANDOVER_LIST_CAP) return guest | if (guest) return guest
+// @mutate src/lib/declutter/browseReads.ts | for (let at = BROWSE_PAGE_ROWS; first.more && at < first.total; at += BROWSE_PAGE_ROWS) offsets.push(at); | void offsets;
+// @mutate src/lib/declutter/browseReads.ts | const res = await supabase.rpc("declutter_browse_pins", { p_item_ids: [...itemIds] }); | const res = await supabase.rpc("declutter_map_pins");
+// @mutate src/lib/declutter/browseReads.ts | export const ID_BATCH = 150; | export const ID_BATCH = 100000;
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -36,7 +36,7 @@ const GUEST_FIRST = flat(DEFS.get("declutter_guest_first_screen")?.stmt ?? "");
 const BROWSE_FILE = DEFS.get("declutter_browse")?.file ?? "";
 const PINS_FILE_SQL = flat(readFileSync(join(MIG, DEFS.get("declutter_browse_pins")?.file ?? BROWSE_FILE), "utf8"));
 const BROWSE_FILE_SQL = flat(readFileSync(join(MIG, BROWSE_FILE), "utf8"));
-const API = blankComments(readFileSync(join(ROOT, "src/lib/declutter/api.ts"), "utf8"));
+const API = blankComments(readFileSync(join(ROOT, "src/lib/declutter/browseReads.ts"), "utf8"));
 const GUEST_BOOT = blankComments(readFileSync(join(ROOT, "src/boot/guestDeclutterPrefetch.ts"), "utf8"));
 const VIEW = blankComments(readFileSync(join(ROOT, "src/components/declutter/DeclutterBrowseView.tsx"), "utf8"));
 const body = (src: string, fn: string) => {

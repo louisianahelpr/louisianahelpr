@@ -20,7 +20,7 @@ import {
 // @mutate src/boot/storedSession.ts | return session.expires_at - nowS > MIN_TOKEN_LIFE_S ? { token: session.access_token, userId } : null; | return { token: session.access_token, userId };
 // @mutate src/boot/declutterPrefetch.ts | if (path !== "/declutter" \|\| typeof fetch !== "function") return; | if (typeof fetch !== "function") return;
 // @mutate src/lib/declutter/bootPrefetch.ts |   return ok ? (x as FirstScreenAnswer) : null; |   return x as FirstScreenAnswer;
-// @mutate src/lib/declutter/api.ts | const prefetched = await takeFirstScreenItems(); | const prefetched = null;
+// @mutate src/lib/declutter/browseReads.ts | const prefetched = await takeFirstScreenItems(); | const prefetched = null;
 // @mutate src/lib/declutter/bootPrefetch.ts |   return a && !a.more ? a.items : null; |   return a ? a.items : null;
 // @mutate src/lib/declutter/bootPrefetch.ts |   if (s.taken.has(part)) return null; |
 // @mutate src/lib/declutter/bootPrefetch.ts |   if (userId !== undefined && userId !== s.userId) return null; |
@@ -84,7 +84,7 @@ describe("the entry's /declutter first screen", () => {
 
   it("the server answers every column Browse's reads ask for, and no other", () => {
     // ITEM_COLUMNS lives in myReads.ts (B87), DROP_COLUMNS in api.ts.
-    const api = blankComments(readFileSync("src/lib/declutter/api.ts", "utf8") + readFileSync("src/lib/declutter/myReads.ts", "utf8"));
+    const api = blankComments(readFileSync("src/lib/declutter/browseReads.ts", "utf8") + readFileSync("src/lib/declutter/myReads.ts", "utf8"));
     const quoted = (name: string) => (api.match(new RegExp(`const ${name} =\\s*"([^"]+)"`))?.[1] ?? "").split(", ");
     const asked = [...quoted("ITEM_COLUMNS"), ...quoted("DROP_COLUMNS")];
     expect(asked.length).toBeGreaterThan(15);
@@ -214,7 +214,7 @@ describe("the entry's /declutter first screen", () => {
     // B78: through the entry's one signed-in prefetch door (src/boot/signedInPrefetch.ts).
     expect(code("src/entry.ts")).toMatch(/if \(hasToken\(\) && \/\^\\\/\(declutter\(\\\/item\\\/\[\\w-\]\+\)\?\|shops\|home\|jobs\(\\\/\[0-9a-f-\]\{36\}\)\?\|posts\|profile\)\?\\\/\?\$\/\.test\(window\.location\.pathname\)\) \{\s*void signedInPrefetch\(\)\s*\.then\(\(m\) => m\?\.startSignedInPrefetch\(window\.location\.pathname\)\)/);
     expect(code("src/boot/signedInPrefetch.ts")).toContain("startDeclutterPrefetch(pathname);");
-    const api = code("src/lib/declutter/api.ts");
+    const api = code("src/lib/declutter/browseReads.ts");
     for (const call of ["takeFirstScreenItems()", "takeFirstScreenPhotos(itemIds)", "takeFirstScreenDropStates(itemIds)", "takeFirstScreenWatching(userId)"]) {
       expect(api).toContain(call);
     }

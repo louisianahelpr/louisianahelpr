@@ -11,16 +11,16 @@
  * @mutate src/lib/declutter/api.ts | if (r.item_id && !sales.has(r.item_id)) sales.set | if (r.item_id) sales.set
  * @mutate src/lib/declutter/api.ts | .select("item_id, price_cents, order_id") | .select("item_id, price_cents")
  * @mutate src/lib/declutter/api.ts |       p_not_a_frequent_seller: true,\n      p_keeps_item_until_handover: true,\n    }), (e) => rpcErrorMessage("declutter_attest_item", e)); |       p_not_a_frequent_seller: false,\n      p_keeps_item_until_handover: true,\n    }), (e) => rpcErrorMessage("declutter_attest_item", e));
- * @mutate src/lib/declutter/api.ts | .limit(HANDOVER_LIST_CAP), | .limit(5000),
- * @mutate src/lib/declutter/api.ts | .in("status", ["live", "reserved"]).order("live_at" | .in("status", ["live"]).order("live_at"
- * @mutate src/lib/declutter/api.ts | if (seen.has(row.id)) continue; | if (false) continue;
- * @mutate src/lib/declutter/api.ts | return out.sort((a, b) => at(b) - at(a)); | return out;
+ * @mutate src/lib/declutter/browseReads.ts | .limit(HANDOVER_LIST_CAP), | .limit(5000),
+ * @mutate src/lib/declutter/browseReads.ts | .in("status", ["live", "reserved"]).order("live_at" | .in("status", ["live"]).order("live_at"
+ * @mutate src/lib/declutter/browseReads.ts | if (seen.has(row.id)) continue; | if (false) continue;
+ * @mutate src/lib/declutter/browseReads.ts | return out.sort((a, b) => at(b) - at(a)); | return out;
  * @mutate src/lib/declutter/api.ts | await bucket.upload(path, cleaned, { contentType: "image/jpeg", upsert: false, cacheControl: IMMUTABLE_OBJECT_CACHE_CONTROL }); | await bucket.upload(path, cleaned, { contentType: "image/jpeg", upsert: false, cacheControl: "3600" });
  * @mutate src/lib/declutter/api.ts |       const { error: rmErr } = await bucket.remove([path]);\n      if (rmErr) console.warn("[declutter] could not remove a refused photo upload", rmErr.message); |       const rmErr = null as { message: string } \| null;\n      if (rmErr) console.warn("[declutter] could not remove a refused photo upload", rmErr.message);
- * @mutate src/lib/declutter/api.ts |   if (itemIds.length === 0) return []; |   if (false) return [];
+ * @mutate src/lib/declutter/browseReads.ts |   if (itemIds.length === 0) return []; |   if (false) return [];
  * @mutate src/lib/declutter/api.ts |   if (paths.length === 0) return; |   if (false) return;
  * @mutate src/lib/declutter/api.ts |     await supabase.rpc("declutter_admin_review_item", { p_item_id: itemId, p_approve: approve, p_note: note ?? "" }) |     await supabase.rpc("declutter_admin_review_item", { p_item_id: itemId, p_approve: approve, p_note: note })
- * @mutate src/lib/declutter/api.ts |     if (msg && Object.isExtensible(e)) Object.assign(e, { userMessage: msg, designedRefusal: true, |     if (msg) Object.assign(e, { userMessage: msg, designedRefusal: true,
+ * @mutate src/lib/declutter/browseReads.ts |     if (msg && Object.isExtensible(e)) Object.assign(e, { userMessage: msg, designedRefusal: true, |     if (msg) Object.assign(e, { userMessage: msg, designedRefusal: true,
  * @mutate src/lib/declutter/api.ts |       throw new Error("photo_not_uploaded");\n    },\n    attach: |       return;\n    },\n    attach:
  * @mutate src/lib/declutter/api.ts |   if (cleaned && !LISTING_PHOTO_UPLOAD_TYPES.includes(cleaned.type)) throw new Error("photo_not_uploaded"); |   if (false) throw new Error("photo_not_uploaded");
  * @mutate src/lib/declutter/api.ts |     throw new Error(code \|\| "ai_unavailable"); |     throw new Error(code);

@@ -10,7 +10,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { RefreshCw } from "lucide-react";
 import { EndSeriesControl } from "@/components/series/EndSeriesControl";
-import { SeriesDatesForJob } from "@/components/series/JobSeriesCardControls";
+import { SeriesDatesForJob } from "./jobPageLater";
 import { formatJobDate } from "@/lib/dateUtils";
 import { seriesSummary } from "@/lib/format";
 import { fetchJobSeriesState } from "@/lib/jobSeriesState";

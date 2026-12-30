@@ -167,6 +167,25 @@ if (path.startsWith("/declutter/item/")) {
   import("@/pages/helprs/FindHelprs").catch(() => {
     /* App.tsx's lazy import of the same module owns the failure */
   });
+} else if (path === "/search") {
+  // SPQ-02 (2026-12-30): with its gate, as /helprs (a guest's page too).
+  import("@/components/ProtectedRoute").catch(() => {
+    /* App.tsx's lazy import of the same module owns the failure */
+  });
+  import("@/pages/search/SearchPage").catch(() => {
+    /* App.tsx's lazy import of the same module owns the failure */
+  });
+} else if (path.startsWith("/u/")) {
+  // A guest's read of the page starts beside its code; the module that hands the answer over comes with it.
+  import("@/boot/publicProfileRead").catch(() => {
+    /* the page reads for itself */
+  });
+  import("@/lib/profileBootPrefetch").catch(() => {
+    /* profileBootTake's import of the same module owns the failure */
+  });
+  import("@/pages/u/PublicProfilePage").catch(() => {
+    /* App.tsx's lazy import of the same module owns the failure */
+  });
 } else if (path === "/shops") {
   // UI-01 (audit 12-25): the guest page is the gate's own (ShopsGuestRoute), so a visitor needs nothing more; a member's
   // ShopsPage starts from ProtectedRoute's preload of its lazy child.

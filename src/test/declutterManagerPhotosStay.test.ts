@@ -1,6 +1,6 @@
 // @mutate supabase/migrations/20261101235806_declutter_manager_photos_stay.sql |     AND NOT public.declutter_photo_object_attached(objects.name) |     AND NOT EXISTS (SELECT 1 FROM public.declutter_item_photos p WHERE p.storage_path = objects.name)
 // @mutate supabase/migrations/20261101235806_declutter_manager_photos_stay.sql | STABLE\nSECURITY DEFINER | STABLE\nSECURITY INVOKER
-// @mutate src/lib/declutter/api.ts |   return supabase.storage.from(DECLUTTER_PHOTO_BUCKET).getPublicUrl(path).data.publicUrl; |   return supabase.storage.from(DECLUTTER_PHOTO_BUCKET).getPublicUrl(path.replace(/^[^/]+/, "seller")).data.publicUrl;
+// @mutate src/lib/declutter/browseReads.ts |   return supabase.storage.from(DECLUTTER_PHOTO_BUCKET).getPublicUrl(path).data.publicUrl; |   return supabase.storage.from(DECLUTTER_PHOTO_BUCKET).getPublicUrl(path.replace(/^[^/]+/, "seller")).data.publicUrl;
 //
 // Declutter manager mode, lead condition 1 (phase 1 verdict, 11-01): a photo the manager uploaded (to their OWN folder)
 // stays on the seller's listing for buyers, and the manager cannot delete it, during or after the grant. Reads the
@@ -46,7 +46,7 @@ describe("Declutter manager mode: a manager's photos stay on the listing", () =>
   });
 
   it("a listing photo is shown by its public URL, whatever folder it is in", () => {
-    const api = readFileSync(resolve(__dirname, "../lib/declutter/api.ts"), "utf8");
+    const api = readFileSync(resolve(__dirname, "../lib/declutter/browseReads.ts"), "utf8");
     expect(api).toContain('export const DECLUTTER_PHOTO_BUCKET = "job-photos";');
     expect(api).toContain("return supabase.storage.from(DECLUTTER_PHOTO_BUCKET).getPublicUrl(path).data.publicUrl;");
   });

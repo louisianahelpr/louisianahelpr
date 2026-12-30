@@ -5,10 +5,10 @@
  * is proved in src/test/pglite/declutterDropsStoppedPublic.pglite.mjs.
  *
  * @mutate src/lib/declutter/priceDrop.ts |   if (item.drops_stopped === true) return null; |
- * @mutate src/lib/declutter/api.ts | drop_pct: r.drop_pct, drops_stopped: r.drops_stopped }); | drop_pct: r.drop_pct });
- * @mutate src/lib/declutter/api.ts | const DROP_COLUMNS = "sale_mode, last_price_drop_on, drop_pct, drops_stopped"; | const DROP_COLUMNS = "sale_mode, last_price_drop_on, drop_pct";
- * @mutate src/lib/declutter/api.ts | if (first.error?.code === "42703" && first.error.message.includes("drops_stopped")) return readDropColumnsBeforeStopped(run, extra); |
- * @mutate src/lib/declutter/api.ts | if (second.error?.code === "42703" && second.error.message.includes("drop_pct")) return unwrap(await run(extra + DROP_COLUMNS_BEFORE_PCT)); |
+ * @mutate src/lib/declutter/browseReads.ts | drop_pct: r.drop_pct, drops_stopped: r.drops_stopped }); | drop_pct: r.drop_pct });
+ * @mutate src/lib/declutter/browseReads.ts | const DROP_COLUMNS = "sale_mode, last_price_drop_on, drop_pct, drops_stopped"; | const DROP_COLUMNS = "sale_mode, last_price_drop_on, drop_pct";
+ * @mutate src/lib/declutter/browseReads.ts | if (first.error?.code === "42703" && first.error.message.includes("drops_stopped")) return readDropColumnsBeforeStopped(run, extra); |
+ * @mutate src/lib/declutter/browseReads.ts | if (second.error?.code === "42703" && second.error.message.includes("drop_pct")) return unwrap(await run(extra + DROP_COLUMNS_BEFORE_PCT)); |
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 

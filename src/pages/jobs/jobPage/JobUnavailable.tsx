@@ -1,7 +1,7 @@
 import { Briefcase } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import AppPage from "@/components/AppPage";
-import { LicensedJobState } from "@/components/jobs/LicensedJobState";
+import { LicensedJobState } from "@/components/jobs/LicensedJobStateLater";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { JobCardSkeleton } from "@/components/ui/skeletons/JobCardSkeleton";

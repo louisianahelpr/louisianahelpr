@@ -142,7 +142,7 @@ import { AddressNeedsExactSpot } from "@/components/declutter/AddressNeedsExactS
 import { MovingSaleDetails } from "@/components/declutter/DeclutterMovingSaleDetails";
 import { movingSaleLine, movingSaleWhen } from "@/lib/declutter/movingSale";
 import { moveRowProblem } from "@/lib/declutter/moves";
-import { unusablePhotosNote } from "@/lib/declutter/photos";
+import { unusablePhotosNote } from "@/lib/declutter/unusablePhotos";
 import { noCityInAddress, NO_CITY_IN_ADDRESS } from "@/components/declutter/sellForm";
 import { pickupFromPlaces } from "@/components/declutter/useSavedPickup";
 import { ListedForYouCard } from "@/components/declutter/ListedForYouCard";

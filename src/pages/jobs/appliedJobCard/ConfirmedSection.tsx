@@ -7,7 +7,7 @@ import { FIRST_JOB_DAY_HELP_HREF } from "@/lib/helpSuggestions";
 import { MessageSquare, CalendarX2, CalendarClock, Clock, HelpCircle } from "lucide-react";
 import { RunningLateSheet } from "@/components/job-card/RunningLateSheet";
 import { ScheduleChangeAskDialog, usePendingScheduleChange } from "@/components/schedule/ScheduleChangeControl";
-import { scheduleChangeAllowed } from "@/components/series/JobSeriesCardControls";
+import { scheduleChangeAllowed } from "@/components/series/scheduleChangeAllowed";
 import { posterFirstName } from "@/lib/deletedPerson";
 import { hasJobStarted } from "@/lib/dateUtils";
 import { isJobDayInLouisiana } from "@/lib/runningLateDay";

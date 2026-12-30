@@ -1,5 +1,5 @@
 import { cleanListingPhoto } from "@/lib/declutter/photos";
-import { ListingPhotoError } from "@/lib/declutter/errors";
+import { ListingPhotoError } from "@/lib/declutter/listingPhotoError";
 import { report } from "@/lib/errorLogger";
 
 /**

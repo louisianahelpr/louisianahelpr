@@ -63,8 +63,34 @@ const LISTING_STATUS_LABEL: Record<string, string> = {
   removed: "Removed",
 };
 
+/** What the word check can answer (rentals_listing_wording_flags, homes_sale_wording_flags): each phrase under its own key. */
+const WORDING_FLAG_LABEL: Record<string, string> = {
+  no_kids: "no kids",
+  adults_only: "adults only",
+  no_families: "no families",
+  singles_only: "singles only",
+  couples_only: "couples only",
+  perfect_for: "perfect for",
+  mature: "mature",
+  seniors_only: "seniors only",
+  men_or_women_only: "men or women only",
+  religion: "religion",
+  race_or_origin: "race or origin",
+  citizens_only: "citizens only",
+  english_only: "english only",
+  no_disabilities: "no disabilities",
+  no_vouchers: "no vouchers",
+  no_military: "no military",
+  hairstyle: "hairstyle",
+  no_pregnant: "no pregnant",
+  or_best_offer: "or best offer",
+  negotiable: "negotiable",
+  make_an_offer: "make an offer",
+};
+
 /** Every table above with the short name its Spanish keys carry (hm.lc.<name>.<value>). */
 export const LISTING_TABLES = {
+  flag: WORDING_FLAG_LABEL,
   every: RENT_FREQUENCY_LABEL,
   pets: PETS_LABEL,
   parking: PARKING_LABEL,
@@ -82,6 +108,10 @@ type ListingTable = keyof typeof LISTING_TABLES;
 export const listingWord = (table: ListingTable, value: string): string =>
   value in LISTING_TABLES[table] ? wordInLang(`hm.lc.${table}.${value}`, LISTING_TABLES[table][value]) : value;
 /** A whole table in the reader's language, for a picker. */
+/** The phrases a listing has to rewrite, in the reader's language. */
+export const wordingFlagWords = (flags: string[]): string =>
+  flags.map((f) => { const key = f.replace(/ /g, "_"); return key in WORDING_FLAG_LABEL ? listingWord("flag", key) : f; }).join(", ");
+
 export const listingWords = (table: ListingTable): Record<string, string> =>
   Object.fromEntries(Object.keys(LISTING_TABLES[table]).map((k) => [k, listingWord(table, k)]));
 

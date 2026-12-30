@@ -17,6 +17,7 @@ import type { MsgKey } from "@/lib/i18n/en";
 import { getLang, t } from "@/lib/i18n/language";
 import { safeInternalRedirect } from "@/lib/authRedirects";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { ListingPhotoError } from "./listingPhotoError";
 import { toast } from "sonner";
 import type { ErrorActionToast } from "@/lib/toastPolicy";
 
@@ -477,12 +478,7 @@ export const DECLUTTER_CLIENT_ERROR_COPY: Record<string, string> = {
   invalid_bump_days: "Pick 1 day or 7 days.",
 };
 
-/**
- * A listing photo refused before upload (src/lib/declutter/photos.ts). Its
- * message is plain words this app wrote for the member, so
- * declutterErrorMessage shows it as it is.
- */
-export class ListingPhotoError extends Error {}
+export { ListingPhotoError };
 
 // FTUD-285: a server-side failure is ours, not the member's signal (a real connection drop has its own words below).
 const GENERIC = "That didn’t work on our end. Try again in a minute.";

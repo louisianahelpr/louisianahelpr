@@ -15,7 +15,7 @@
  * it is.
  */
 import { compressImage } from "@/lib/imageCompression";
-import { declutterErrorMessage, ListingPhotoError } from "./errors";
+import { ListingPhotoError } from "./listingPhotoError";
 import { wordInLang } from "@/lib/i18n/inLang";
 
 /**
@@ -169,15 +169,4 @@ export function keptCopyFresh(path: string, now = Date.now()): boolean {
   if (!m) return false;
   const at = parseInt(m[1], 36);
   return at <= now + 3_600_000 && now - at < KEPT_COPY_MAX_AGE_MS;
-}
-
-/** Which photos weren't added and why, in one line; null when none. */
-export function unusablePhotosNote(unusable: readonly { name: string; error: unknown }[]): string | null {
-  if (unusable.length === 0) return null;
-  const names = unusable.slice(0, 5).map((u) => u.name || wordInLang("dph.aPhoto", "A photo")).join(", ");
-  const extra = unusable.length - 5;
-  const more = extra > 0 ? wordInLang("dph.more", ` and ${extra} more`, { n: extra }) : "";
-  const subject = unusable.length === 1 ? wordInLang("dph.one", `This photo wasn't added (${names}):`, { names })
-    : wordInLang("dph.many", `${unusable.length} photos weren't added (${names}${more}):`, { n: unusable.length, names, more });
-  return `${subject} ${declutterErrorMessage(unusable[0].error)}`;
 }

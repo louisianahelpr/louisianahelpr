@@ -19,7 +19,7 @@
  * @mutate src/components/declutter/DeclutterSellerCard.tsx |             {pickupCount > 0 && <span data-seller-pickups | {false && <span data-seller-pickups
  * @mutate src/components/declutter/DeclutterSellerCard.tsx |             {pickupCount > 0 && <span data-seller-pickups | {pickupCount >= 0 && <span data-seller-pickups
  * @mutate src/components/declutter/DeclutterGuest.tsx |         {c.pickups > 0 && <span data-guest-seller-pickups | {false && <span data-guest-seller-pickups
- * @mutate src/lib/declutter/api.ts | count: count > 0 ? count : 0, pickups: pickupCount(row.pickup_count), | count: count > 0 ? count : 0, pickups: 0,
+ * @mutate src/lib/declutter/browseReads.ts | count: count > 0 ? count : 0, pickups: pickupCount(row.pickup_count), | count: count > 0 ? count : 0, pickups: 0,
  * @mutate src/components/declutter/DeclutterShareCard.tsx |   void shareNative({ title: it.title, text: shareText(it), url: listingLink(it.id) }); |   void shareNative({ title: it.title, text: shareText(it), url: getPublicOrigin() });
  * @mutate src/components/ui/StickyActionBar.tsx | className="fixed inset-x-0 bottom-0 z-40 border-t | className="inset-x-0 bottom-0 z-40 border-t
  * @mutate src/components/ui/StickyActionBar.tsx |   useDockYield(active && phone); |   void phone;
@@ -1004,7 +1004,7 @@ describe("the photo-first Declutter item page", () => {
   // @mutate src/components/declutter/DeclutterItemView.tsx |           {!isSeller && user && (\n            <DeclutterSellerCard |           {!isSeller && (\n            <DeclutterSellerCard
   // @mutate src/components/declutter/DeclutterGuest.tsx |   if (failed \|\| open?.has("declutter")) return <><DeclutterGuestTopBar />{children}</>; |   return <><DeclutterGuestTopBar />{children}</>;
   // @mutate src/components/declutter/DeclutterItemView.tsx |           {!user && <DeclutterGuestSeller itemId={it.id} free={free} />} |
-  // @mutate src/lib/declutter/api.ts |   const res = await supabase.rpc("declutter_guest_seller_card", { p_item_id: itemId }); |   const res = await supabase.rpc("get_safe_profiles", { user_ids: [itemId] });
+  // @mutate src/lib/declutter/browseReads.ts |   const res = await supabase.rpc("declutter_guest_seller_card", { p_item_id: itemId }); |   const res = await supabase.rpc("get_safe_profiles", { user_ids: [itemId] });
   // F227/F319 (owner 11-11): the guest card is "Dana R." and the rating, and nothing else (no photo, no link).
   // Polish audit 11-27 #128 (owner 11-20: Declutter has no ID check): no "ID checked" badge, even when the server says so.
   // @mutate src/components/declutter/DeclutterGuest.tsx |         {since && <span data-guest-seller-since="" | <span data-guest-seller-id="">ID checked</span>{since && <span data-guest-seller-since=""
@@ -1334,7 +1334,7 @@ describe("the photo-first Declutter item page", () => {
     // #6: the signed-out card opens the seller's public page when they have one, and says Member since.
     // @mutate src/components/declutter/DeclutterGuest.tsx |   if (!c.handle) return <div data-guest-seller="" className={box}>{body}</div>; |   return <div data-guest-seller="" className={box}>{body}</div>;
     // @mutate src/components/declutter/DeclutterGuest.tsx |   const since = c.handle ? memberSinceLabel(c.memberSince) : null; |   const since = null;
-    // @mutate src/lib/declutter/api.ts |     handle: typeof row.handle === "string" && row.handle.trim() !== "" ? row.handle.trim() : null, |     handle: null,
+    // @mutate src/lib/declutter/browseReads.ts |     handle: typeof row.handle === "string" && row.handle.trim() !== "" ? row.handle.trim() : null, |     handle: null,
     it("#6: a guest's seller card links to /u/<handle> and says Member since when the seller has a public page", async () => {
       guest.on = true;
       guestCard.row = { ...GUEST_CARD, handle: "dana-r", member_since: "2025-03-10T12:00:00Z" } as typeof guestCard.row;

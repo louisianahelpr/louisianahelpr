@@ -24,7 +24,7 @@ type Read = [file: string, fn: string];
 const SCREENS: Record<string, { reads: Read[]; answeredBy?: [file: string, code: string] }> = {
   "book-helpr-missing": { reads: [["src/lib/bookMe.ts", "fetchBookCard"]] },
   "public-profile-missing": { reads: [["src/lib/profileLink/api.ts", "fetchPublicProfile"]] },
-  "declutter-item-missing": { reads: [["src/lib/declutter/api.ts", "fetchItem"], ["src/lib/declutter/api.ts", "fetchPhotos"]] },
+  "declutter-item-missing": { reads: [["src/lib/declutter/api.ts", "fetchItem"], ["src/lib/declutter/browseReads.ts", "fetchPhotos"]] },
   // The request is looked for in the member's own list first, so the quotes read's refusal is never what is drawn.
   "quotes-request-missing": { reads: [["src/lib/quotes/api.ts", "fetchQuotesForRequest"]], answeredBy: ["src/pages/quotes/QuoteRequestPage.tsx", "if (!request) {"] },
   "quotes-send-missing": { reads: [["src/lib/quotes/api.ts", "fetchOpenQuoteRequests"]] },

@@ -6,7 +6,7 @@ import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { JobActionChip, JobStepPrimaryButton } from "../../../../components/job-card/JobActionRow";
 import { PosterConfirmationPrimary } from "./PosterConfirmationPrimary";
 import { JobConfirmation } from "@/components/JobConfirmation";
-import { scheduleChangeAllowed } from "@/components/series/JobSeriesCardControls";
+import { scheduleChangeAllowed } from "@/components/series/scheduleChangeAllowed";
 import { usePendingScheduleChange } from "@/components/schedule/ScheduleChangeControl";
 import { ChangeJobSheet } from "@/components/schedule/ChangeJobSheet";
 import type { PosterStepCtx } from "./posterStepContract";

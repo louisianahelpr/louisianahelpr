@@ -14,7 +14,7 @@
  *   · the card says, in plain words, that it could not load, with Try again.
  *
  * @mutate src/lib/lifecycleErrors.ts |   if (!raw \|\| !codes) return null; |   if (!raw) return null;
- * @mutate src/lib/declutter/api.ts |       msg = words(thrown);\n    } catch { |       msg = words(thrown);\n    } catch (lookupFailed) {\n      throw lookupFailed;
+ * @mutate src/lib/declutter/browseReads.ts |       msg = words(thrown);\n    } catch { |       msg = words(thrown);\n    } catch (lookupFailed) {\n      throw lookupFailed;
  * @mutate src/components/declutter/DeclutterItemRows.tsx |   if (sold.isError) { |   if (false) {
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";

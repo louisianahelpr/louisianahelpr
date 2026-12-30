@@ -22,7 +22,8 @@
  * 'declutter' switch, and the photo tool's mode checks the selling gates.
  */
 import { plainAmount } from "@/lib/moneyInput";
-import { blobToBase64, cleanListingPhoto, unusablePhotosNote } from "@/lib/declutter/photos";
+import { blobToBase64, cleanListingPhoto } from "@/lib/declutter/photos";
+import { unusablePhotosNote } from "@/lib/declutter/unusablePhotos";
 import { declutterErrorMessage } from "@/lib/declutter/errors";
 import { report } from "@/lib/errorLogger";
 import { isNetworkFailure } from "@/lib/networkFailure";

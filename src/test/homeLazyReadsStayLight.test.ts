@@ -36,9 +36,9 @@ const config = read("vite.config.ts");
 const GROUPS: { name: string; re: string; files: string[]; allow?: string[] }[] = [
   { name: "home-declutter-reads", re: "HOME_DECLUTTER_READS", files: ["src/lib/declutter/myReads.ts", "src/lib/declutter/minePrefetchTake.ts"] },
   { name: "home-schedule-reads", re: "HOME_SCHEDULE_READS", files: ["src/lib/scheduleChange.ts", "src/lib/scheduleClashes.ts", "src/lib/notDeployedYet.ts"] },
-  // Its one shared module, declutter/errors.ts (ListingPhotoError), rides item-shared: a leaf chunk (~10 KB gz) that
+  // Its one shared module, declutter/errors.ts (ListingPhotoError), rides decl-errors: a leaf chunk (~10 KB gz) that
   // imports only app-shared and supabase, never signed-in-deep's closure (checked on the built chunk, B98).
-  { name: "home-shop-reads", re: "HOME_SHOP_READS", files: ["src/lib/shops/orders.ts", "src/lib/shops/rpcErrorCopy.ts", "src/lib/shops/errors.ts", "src/lib/shops/louisianaClock.ts", "src/lib/shops/shopWords.ts"], allow: ["src/lib/declutter/errors.ts"] },
+  { name: "home-shop-reads", re: "HOME_SHOP_READS", files: ["src/lib/shops/orders.ts", "src/lib/shops/rpcErrorCopy.ts", "src/lib/shops/errors.ts", "src/lib/shops/louisianaClock.ts", "src/lib/shops/shopWords.ts"], allow: ["src/lib/declutter/errors.ts", "src/lib/declutter/listingPhotoError.ts"] },
 ];
 
 function groupRegex(constName: string): RegExp {

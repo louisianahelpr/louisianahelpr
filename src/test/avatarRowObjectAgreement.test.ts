@@ -448,6 +448,13 @@ const DYNAMIC_REMOVERS: Record<string, { why: string; check?: (src: Source) => s
     why: "DEC-579: moves taken-down Declutter listings' photos between job-photos and declutter-photos-held only (its BUCKETS set); a stray copy it removes is in one of those two; never the avatars bucket",
     check: (src) => (/["']avatars["']/.test(src.text) ? "declutterPhotoHolds now names the avatars bucket" : null),
   },
+  "src/lib/declutter/api.ts": {
+    why: "Declutter listing photos: every removal names DECLUTTER_PHOTO_BUCKET, which browseReads.ts sets to job-photos (its own file since 2026-12-30)",
+    check: (src) =>
+      /["']avatars["']/.test(src.text) || !/export const DECLUTTER_PHOTO_BUCKET = "job-photos";/.test(fs.readFileSync(path.join(ROOT, "src/lib/declutter/browseReads.ts"), "utf8"))
+        ? "DECLUTTER_PHOTO_BUCKET is no longer job-photos, or api.ts now names the avatars bucket"
+        : null,
+  },
   "supabase/functions/_shared/shopPhotoHolds.ts": {
     why: "Q1957: moves hidden or banned shops' photos between job-photos and shop-photos-held only (its BUCKETS set); a stray copy it removes is in one of those two; never the avatars bucket",
     check: (src) => (/["']avatars["']/.test(src.text) ? "shopPhotoHolds now names the avatars bucket" : null),

@@ -63,6 +63,8 @@ describe("lazyWithPreload", () => {
       "/support": "Support",
       // /helprs sits inside ProtectedRoute (allowGuest): a plain lazy() gate would still suspend the first render.
       "/helprs": "{ preload: () => (ProtectedRoute.preload(), FindHelprs.preload()) }",
+      // SPQ-02 (2026-12-30): its chunk waited for App.tsx and its page lists (4 s on a slow phone).
+      "/search": "{ preload: () => (ProtectedRoute.preload(), SearchPage.preload()) }",
       // UI-01 / UI-06 (audit 12-25): white for 1 to 4 s on a slow phone.
       "/help": "HelpCenter",
       "/25days": "SponsorPage",

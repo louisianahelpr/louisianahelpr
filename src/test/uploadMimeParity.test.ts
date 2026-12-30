@@ -86,17 +86,17 @@ const SITES: Site[] = [
   // Declutter listing photos: cleaned to JPEG first (src/lib/declutter/photos.ts).
   { file: "src/lib/rentals/api.ts", bucket: "user-documents", gate: [UT, "RENTALS_PROOF_TYPES"], via: ["isAllowedUploadType", "RENTALS_PROOF_TYPES"] },
   { file: "src/lib/rentals/api.ts", bucket: "user-documents", gate: [UT, "RENTALS_REQUEST_PHOTO_TYPES"], via: ["isAllowedUploadType", "RENTALS_REQUEST_PHOTO_TYPES"] },
-  { file: "src/lib/declutter/api.ts", bucket: "job-photos", gate: ["src/lib/declutter/photos.ts", "LISTING_PHOTO_UPLOAD_TYPES"], via: ["LISTING_PHOTO_UPLOAD_TYPES"] },
+  { file: "src/lib/declutter/api.ts", bucket: "job-photos", bucketSrc: "src/lib/declutter/browseReads.ts", gate: ["src/lib/declutter/photos.ts", "LISTING_PHOTO_UPLOAD_TYPES"], via: ["LISTING_PHOTO_UPLOAD_TYPES"] },
   // Declutter porch and problem photos (20261017055502): the same JPEG clean, into the PRIVATE handover bucket.
   // Declutter slice 5: Helpr task and vehicle photos, cleaned to JPEG first (the private helpr-tasks bucket).
   { file: "src/lib/helprTasks/api.ts", bucket: "helpr-tasks", gate: ["src/lib/declutter/photos.ts", "LISTING_PHOTO_UPLOAD_TYPES"], via: ["cleanListingPhoto", "LISTING_PHOTO_UPLOAD_TYPES"] },
   { file: "src/lib/declutter/handover.ts", bucket: "declutter-handover", gate: ["src/lib/declutter/photos.ts", "LISTING_PHOTO_UPLOAD_TYPES"], via: ["cleanListingPhoto", "LISTING_PHOTO_UPLOAD_TYPES"] },
   // Declutter returns (Q2486, 20261030071818): the drop-off / got-it-back photo, cleaned to JPEG, into the handover bucket's return folder.
   { file: "src/lib/declutter/refundReturns.ts", bucket: "declutter-handover", gate: ["src/lib/declutter/photos.ts", "LISTING_PHOTO_UPLOAD_TYPES"], via: ["cleanListingPhoto", "LISTING_PHOTO_UPLOAD_TYPES"] },
-  // Wanted photos (B77, 20261030064727): cleaned to JPEG like listing photos, into job-photos (DECLUTTER_PHOTO_BUCKET in api.ts).
+  // Wanted photos (B77, 20261030064727): cleaned to JPEG like listing photos, into job-photos (DECLUTTER_PHOTO_BUCKET in browseReads.ts).
   // LEAD-LIST-FOR-SELLER (20261101034159): a Helpr's photos of a seller's listing, cleaned to JPEG first.
-  { file: "src/lib/declutter/listForSeller.ts", bucket: "job-photos", bucketSrc: "src/lib/declutter/api.ts", gate: ["src/lib/declutter/photos.ts", "LISTING_PHOTO_UPLOAD_TYPES"], via: ["cleanListingPhoto"] },
-  { file: "src/lib/declutter/wanted.ts", bucket: "job-photos", bucketSrc: "src/lib/declutter/api.ts", gate: ["src/lib/declutter/photos.ts", "LISTING_PHOTO_UPLOAD_TYPES"], via: ["cleanListingPhoto", "LISTING_PHOTO_UPLOAD_TYPES"] },
+  { file: "src/lib/declutter/listForSeller.ts", bucket: "job-photos", bucketSrc: "src/lib/declutter/browseReads.ts", gate: ["src/lib/declutter/photos.ts", "LISTING_PHOTO_UPLOAD_TYPES"], via: ["cleanListingPhoto"] },
+  { file: "src/lib/declutter/wanted.ts", bucket: "job-photos", bucketSrc: "src/lib/declutter/browseReads.ts", gate: ["src/lib/declutter/photos.ts", "LISTING_PHOTO_UPLOAD_TYPES"], via: ["cleanListingPhoto", "LISTING_PHOTO_UPLOAD_TYPES"] },
   // Quote past-work photos: cleaned to JPEG the same way (src/lib/quotes/api.ts).
   { file: "src/lib/quotes/api.ts", bucket: "job-photos", gate: ["src/lib/declutter/photos.ts", "LISTING_PHOTO_UPLOAD_TYPES"], via: ["LISTING_PHOTO_UPLOAD_TYPES"] },
   // Shop logos, covers and photos: the same cleaning (src/lib/declutter/photos.ts).

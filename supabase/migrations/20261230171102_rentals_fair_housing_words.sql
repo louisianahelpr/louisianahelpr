@@ -17,8 +17,8 @@
 --
 -- FIX
 --   rentals_listing_wording_flags reads the text without accents, first drops white or black said of a ROOM or a piece of
---   furniture ("white family room", "black family sofa"), then looks for each kind of phrase in both languages. The phrase
---   names it answers are the same, so a listing saved before keeps its flags' meaning. "One language only" is not new: it
+--   furniture by its whole name ("white family room", "black family sofa"; never "white family area"), then looks for each
+--   kind of phrase in both languages. The phrase names it answers are the same, so a listing saved before keeps its flags' meaning. "One language only" is not new: it
 --   is still answered as 'english only'.
 --   homes_sale_wording_flags (Buy) starts from this function, so a sale listing gets the same check.
 --
@@ -36,7 +36,11 @@ AS $fn$
     -- Lower case, no accents, curly quotes and long dashes made plain; then a color said of a room or furniture goes.
     SELECT regexp_replace(
              translate(lower(normalize(COALESCE(p_text, ''), NFC)), 'áàâéèêíìîóòôúùûüñ–—’', 'aaaeeeiiiooouuuun--'''),
-             '\m(white|black)\s+family[\s-]+(rooms?|sofas?|couch(es)?|dens?|tables?|kitchens?|bath(room)?s?|dining|living|lounge|area|space|suite|furniture|style|sized?)\M',
+             -- Whole names of a room or a piece of furniture only ("family room", "family living room", "family-size kitchen"),
+             -- never a word on its own (living, area, space, style), and never as an offer of the room ("... room for rent").
+             '(\m(white|black)\s+family[\s-]+(sized?\s+)?((room|(living|dining|laundry|play)[\s-]?rooms?)(?!\s+(mates?|(is\s+|now\s+)*available))|bath[\s-]?rooms?|den|kitchens?|(kitchen|dining|coffee)\s+tables?|dining\s+(sets?|chairs?)|tables?|sofas?|couch|furniture)'
+             || '|\m(sala|mesa)\s+de\s+(la\s+)?familia\s+(blanca|negra))\M'
+             || '(?![ \t]+(only|preferred|wanted|needed|welcome|for\s+(rent|lease)|to\s+(rent|let)|solamente|unicamente|preferida|en\s+renta|se\s+(renta|alquila|busca)))',
              ' ', 'g') AS words
   )
   SELECT COALESCE(array_agg(hit.phrase ORDER BY hit.ord), '{}'::text[])
@@ -68,7 +72,7 @@ AS $fn$
           (10, 'religion', '\m(christians?|catholics?|jewish|muslims?|baptists?|protestants?|hindus?|mormons?)\s+(only|preferred|tenants?|home|household|family|families|couple|landlord|owners?|values)\M|\mchurch\s*goers?\M|\mchurchgoing\M|\mgod[-\s]*fearing\M'),
           (10, 'religion', '\mno\s+(muslims|jews|christians|catholics|hindus|atheists)\M'),
           (10, 'religion', '\m(solo|solamente|unicamente|se\s+prefieren?|prefiero|preferimos|no)\s+(para\s+|a\s+)?(cristian[oa]s?|catolic[oa]s?|judi[oa]s?|musulman(es|as?)?|evangelic[oa]s?|ateos?)\M|\m(familias?|hogar|casa|inquilin[oa]s?|parejas?|duen[oa]s?|arrendador(a|es)?|personas?|valores)\s+(cristian[oa]s?|catolic[oa]s?|judi[oa]s?|musulman(es|as?)?|evangelic[oa]s?)\M|\mtemeros[oa]s?\s+de\s+dios\M'),
-          (11, 'race or origin', '\m(whites?|blacks?|hispanics?|latin[oa]s?|asians?|mexicans?|africans?|caucasians?)\s+(only|preferred|tenants?|neighborhood|family|families|people)\M'),
+          (11, 'race or origin', '\m(whites?|blacks?|hispanics?|latin[oa]s?|asians?|mexicans?|africans?|caucasians?)[\s-]+(only|preferred|tenants?|neighborhood|family|families|people)\M'),
           (11, 'race or origin', '\mno\s+(whites|blacks|hispanics|latin[oa]s|asians|mexicans|africans|arabs|haitians|indians)\M'),
           (11, 'race or origin', '\m(solo|solamente|unicamente|se\s+prefieren?|prefiero|preferimos|no)\s+(se\s+aceptan\s+)?(para\s+|a\s+)?(hispan[oa]s|latin[oa]s|mexican[oa]s|negr[oa]s|asiatic[oa]s|american[oa]s|haitian[oa]s|arabes|(gente|personas|inquilinos)\s+(blanc[oa]s?|negr[oa]s?))\M|\mfamilias?\s+(blancas?|negras?|hispanas?|latinas?|mexicanas?|asiaticas?|americanas?)\M|\m(hispanos|latinos|mexicanos|americanos)\s+(solamente|unicamente|preferidos)\M'),
           (12, 'citizens only', '\m(citizens?|americans?)\s+only\M|\mno\s+(immigrants?|foreigners?)\M'),

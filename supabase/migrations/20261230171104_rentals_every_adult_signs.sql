@@ -9,7 +9,7 @@
 --   Louisiana Civil Code art. 1947: "When, in the absence of a legal requirement, the parties have contemplated a certain
 --   form, it is presumed that they do not intend to be bound until the contract is executed in that form."
 --   La. R.S. 9:2609(A)(1): an electronic signature "is attributable to a person if it was the act of the person". So each
---   adult signs with their own account; one can't sign for another.
+--   adult signs in their own account, once, for one name on the lease. (The app doesn't check that the name typed is theirs.)
 --
 -- FIX
 --   1. rental_lease_signers: one line for each person asked to sign, made when the landlord sends the lease.
@@ -21,7 +21,11 @@
 --      before, this tenancy's tenant signs, whatever way they type their name.
 --   4. rentals_lease_sign: each signs once (lease_you_signed), with a name on the lease that nobody has signed for yet
 --      (lease_name_not_on_lease). The last one makes it signed; until then it is 'sent' and the landlord is told who signed.
---   5. Taken back, sent back for changes, or a tenant leaving: every signature goes, and the others are told.
+--   5. Taken back, sent back for changes, or a tenant leaving: every signature goes, and the others are told. When the one
+--      who leaves is the tenant whose card it was written on, the landlord keeps it as a draft with one who stays.
+--   5b. Two trigger functions that are live now without SECURITY DEFINER, rentals_lease_drop_orphan and
+--      rentals_lease_tenancy_ended, stop an account deletion on Postgres 17: the last person on a signed lease, and any
+--      tenant whose tenancy is still active. Both are definers here.
 --   6. A signed lease belongs to each person who signed it, whatever happens to the other accounts, and Download My Data has it.
 --
 -- OLD ROWS: production had no lease on 2026-12-30 (read-only count). A lease already sent gets its tenant's line below, so it
@@ -176,24 +180,6 @@ END;
 $fn$;
 REVOKE ALL ON FUNCTION public.rentals_lease_signed_is_final() FROM PUBLIC, anon, authenticated;
 
-CREATE OR REPLACE FUNCTION public.rentals_lease_drop_orphan()
- RETURNS trigger
- LANGUAGE plpgsql
- SET search_path TO 'public', 'pg_temp'
-AS $fn$
-BEGIN
-  -- An unsigned lease missing either party, or a signed one missing both, belongs to no one: it goes.
-  IF (NEW.status <> 'signed' AND (NEW.landlord_id IS NULL OR NEW.tenant_id IS NULL))
-     -- CHANGED 20261230171104 (HOM-10): a signed lease also belongs to every other tenant who signed it.
-     OR (NEW.landlord_id IS NULL AND NEW.tenant_id IS NULL
-         AND NOT EXISTS (SELECT 1 FROM public.rental_lease_signers s WHERE s.lease_id = NEW.id AND s.user_id IS NOT NULL)) THEN
-    DELETE FROM public.rental_leases WHERE id = NEW.id;
-  END IF;
-  RETURN NULL;
-END;
-$fn$;
-REVOKE ALL ON FUNCTION public.rentals_lease_drop_orphan() FROM PUBLIC, anon, authenticated;
-
 -- The last person who signed a lease closes their account: the lease belongs to no one, and goes.
 CREATE OR REPLACE FUNCTION public.rentals_lease_signer_left()
 RETURNS trigger
@@ -243,6 +229,91 @@ $fn$;
 REVOKE ALL ON FUNCTION public.rentals_lease_unsend(uuid, text, uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.rentals_lease_unsend(uuid, text, uuid) TO service_role;
 
+-- The tenant whose card a sent lease was written on is gone (p_left, null once the account is deleted). With other tenants
+-- asked to sign, the landlord keeps the lease: it becomes a draft, every answer still in it, on the card of a tenant who is
+-- still there. Only when each of those already has another open lease (a card holds one) does it go. Either way every other
+-- signer and the landlord are told. A lease nobody else was asked to sign is left to the caller.
+CREATE OR REPLACE FUNCTION public.rentals_lease_card_tenant_left(p_lease_id uuid, p_left uuid)
+RETURNS void
+LANGUAGE plpgsql
+SECURITY DEFINER
+SET search_path TO 'public', 'pg_temp'
+AS $fn$
+DECLARE
+  v_l public.rental_leases%ROWTYPE;
+  v_to public.rental_tenancies%ROWTYPE;
+  v_stays uuid;
+  v record;
+BEGIN
+  -- Tenancy before lease, the lock order of the lease functions: two tenants leaving at once go one after the other.
+  PERFORM 1 FROM public.rental_tenancies t
+    JOIN public.rental_lease_signers s ON s.tenancy_id = t.id JOIN public.rental_leases l ON l.id = s.lease_id
+   WHERE l.id = p_lease_id AND t.id IS DISTINCT FROM l.tenancy_id ORDER BY t.id FOR SHARE OF t;
+  SELECT * INTO v_l FROM public.rental_leases WHERE id = p_lease_id AND status = 'sent' FOR UPDATE;
+  IF NOT FOUND THEN
+    RETURN;
+  END IF;
+  SELECT t.* INTO v_to
+    FROM public.rental_tenancies t JOIN public.rental_lease_signers s ON s.tenancy_id = t.id
+   WHERE s.lease_id = v_l.id AND t.id IS DISTINCT FROM v_l.tenancy_id AND t.status = 'active' AND t.tenant_id IS NOT NULL
+     AND NOT EXISTS (SELECT 1 FROM public.rental_leases o WHERE o.tenancy_id = t.id AND o.status IN ('draft', 'sent'))
+   ORDER BY t.accepted_at, t.id LIMIT 1;
+  IF v_to.id IS NOT NULL THEN
+    PERFORM public.rentals_lease_unsend(v_l.id, NULL, p_left);
+    UPDATE public.rental_leases SET tenancy_id = v_to.id, tenant_id = v_to.tenant_id, updated_at = now() WHERE id = v_l.id;
+    PERFORM public.rentals_notify(v_l.landlord_id, 'Lease back to you',
+      'A tenant named on your lease left before everyone signed, so nobody has signed it now. We saved it as a draft with a tenant who is still there. Change the names and send it again under Homes.',
+      '/rentals?tab=own&home=' || v_to.id::text, false);
+    RETURN;
+  END IF;
+  FOR v IN SELECT s.user_id, s.tenancy_id FROM public.rental_lease_signers s JOIN public.rental_tenancies t ON t.id = s.tenancy_id
+            WHERE s.lease_id = v_l.id AND t.id IS DISTINCT FROM v_l.tenancy_id AND t.status = 'active' AND s.user_id IS NOT NULL
+            ORDER BY t.accepted_at, t.id LOOP
+    v_stays := COALESCE(v_stays, v.tenancy_id);
+    PERFORM public.rentals_notify(v.user_id, 'Lease removed',
+      'A tenant named on your lease left before everyone signed, so that lease is gone and nobody has signed it. Your landlord was told.',
+      '/rentals?tab=rent&home=' || v.tenancy_id::text, false);
+  END LOOP;
+  IF v_stays IS NOT NULL THEN
+    PERFORM public.rentals_notify(v_l.landlord_id, 'Lease removed',
+      'A tenant named on your lease left before everyone signed, so that lease is gone and nobody has signed it. The other lease you started for the tenant who is still there is under Homes.',
+      '/rentals?tab=own&home=' || v_stays::text, false);
+    DELETE FROM public.rental_leases WHERE id = v_l.id;
+  END IF;
+END;
+$fn$;
+REVOKE ALL ON FUNCTION public.rentals_lease_card_tenant_left(uuid, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.rentals_lease_card_tenant_left(uuid, uuid) TO service_role;
+
+-- SECURITY DEFINER, both: on Postgres 17 (production) an AFTER trigger set off by a foreign key runs as whoever deleted the
+-- account, supabase_auth_admin, which has no rights on these tables. Without it that person's deletion fails every time.
+CREATE OR REPLACE FUNCTION public.rentals_lease_drop_orphan()
+ RETURNS trigger
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public', 'pg_temp'
+AS $fn$
+DECLARE
+  v_l public.rental_leases%ROWTYPE;
+BEGIN
+  -- CHANGED 20261230171104 (HOM-10): a sent lease whose own tenant deleted their account, with others asked to sign, goes
+  -- back to the landlord. Then the row is read again: it may have moved to another tenant since this was queued.
+  IF NEW.status = 'sent' AND NEW.tenant_id IS NULL AND NEW.landlord_id IS NOT NULL THEN
+    PERFORM public.rentals_lease_card_tenant_left(NEW.id, OLD.tenant_id);
+  END IF;
+  SELECT * INTO v_l FROM public.rental_leases WHERE id = NEW.id;
+  -- An unsigned lease missing either party, or a signed one missing both, belongs to no one: it goes.
+  IF (v_l.status <> 'signed' AND (v_l.landlord_id IS NULL OR v_l.tenant_id IS NULL))
+     -- CHANGED 20261230171104 (HOM-10): a signed lease also belongs to every other tenant who signed it.
+     OR (v_l.landlord_id IS NULL AND v_l.tenant_id IS NULL
+         AND NOT EXISTS (SELECT 1 FROM public.rental_lease_signers s WHERE s.lease_id = v_l.id AND s.user_id IS NOT NULL)) THEN
+    DELETE FROM public.rental_leases WHERE id = v_l.id;
+  END IF;
+  RETURN NULL;
+END;
+$fn$;
+REVOKE ALL ON FUNCTION public.rentals_lease_drop_orphan() FROM PUBLIC, anon, authenticated;
+
 CREATE OR REPLACE FUNCTION public.rentals_lease_tenancy_ended()
  RETURNS trigger
  LANGUAGE plpgsql
@@ -253,12 +324,15 @@ DECLARE
   v record;
 BEGIN
   IF NEW.status IN ('ended', 'revoked') AND OLD.status IS DISTINCT FROM NEW.status THEN
+    -- CHANGED 20261230171104 (HOM-10): a lease others had to sign too can't be signed by everyone any more. It goes back to
+    -- the landlord as a draft, with no signature left on it: written on this person's card, it moves to one who stays.
+    FOR v IN SELECT l.id FROM public.rental_leases l WHERE l.tenancy_id = NEW.id AND l.status = 'sent' LOOP
+      PERFORM public.rentals_lease_card_tenant_left(v.id, OLD.tenant_id);
+    END LOOP;
     DELETE FROM public.rental_leases WHERE tenancy_id = NEW.id AND status <> 'signed';
-    -- CHANGED 20261230171104 (HOM-10): a lease this person had to sign with others can't be signed by everyone any more. It
-    -- goes back to the landlord as a draft, with no signature left on it.
     FOR v IN SELECT l.id, l.landlord_id, l.tenancy_id FROM public.rental_leases l JOIN public.rental_lease_signers s ON s.lease_id = l.id
               WHERE s.tenancy_id = NEW.id AND l.status = 'sent' LOOP
-      PERFORM public.rentals_lease_unsend(v.id, NULL, NEW.tenant_id);
+      PERFORM public.rentals_lease_unsend(v.id, NULL, OLD.tenant_id);
       PERFORM public.rentals_notify(v.landlord_id, 'Lease back to you',
         'A tenant named on your lease left before everyone signed, so nobody has signed it now. Change the names and send it again under Homes.',
         '/rentals?tab=own&home=' || v.tenancy_id::text, false);

@@ -25432,6 +25432,10 @@ export type Database = {
         Args: { p_fields: Json; p_version: string }
         Returns: string
       }
+      rentals_lease_card_tenant_left: {
+        Args: { p_left: string; p_lease_id: string }
+        Returns: undefined
+      }
       rentals_lease_discard: { Args: { p_lease_id: string }; Returns: undefined }
       rentals_lease_for_action: {
         Args: { p_lease_id: string; p_side: string; p_status: string }

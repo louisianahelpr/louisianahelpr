@@ -11,15 +11,16 @@ name: Uptime
 #   1. GET https://www.louisianahelpr.com/            -> 200
 #   2. GET /rest/v1/open_jobs_browse?select=id&limit=1 -> 200 within 10s AND
 #      a non-empty row array (a 200 carrying [] is an empty guest marketplace)
+#   3. (BDQ-08) the guest Declutter list has an item, and /auth/v1/health answers.
 # The second one is the one that matters: Vercel keeps serving index.html from
 # the CDN straight through a total database outage, so a site-only ping would
 # have reported green for the whole of 2026-09-13.
 #
 # PROD LOAD (2026-09-14): this is NOT a test suite and is deliberately exempt
 # by name from the >= 90 min cron-spacing rule in
-# src/test/prodWorkflowSpacing.test.ts. Its whole cost is ONE anonymous
-# single-row select every 10 minutes (~6/hour) against the same public view a
-# logged-out visitor hits on /browse — orders of magnitude below one page view.
+# src/test/prodWorkflowSpacing.test.ts. Its whole cost is TWO anonymous
+# one-row selects and one sign-in health call every 10 minutes, the lists a
+# logged-out visitor opens — orders of magnitude below one page view.
 # It also gets its own concurrency group, never `prod-load`: GitHub keeps only
 # one pending run per group, so a 10-minute monitor sitting in prod-load would
 # silently cancel whatever heavy suite is queued behind an overrunning one.
@@ -42,7 +43,7 @@ name: Uptime
 #
 # TWO CONSECUTIVE FAILURES, not one — the script probes up to three rounds 30s
 # apart and reports down only when two consecutive rounds fail, so one dropped
-# connection never pages anyone. On success it stops after round 1 (2 requests).
+# connection never pages anyone. On success it stops after round 1 (4 requests).
 #
 # Secrets used (all already present): VITE_SUPABASE_URL,
 # VITE_SUPABASE_PUBLISHABLE_KEY — the publishable anon key, safe in clients.

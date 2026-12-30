@@ -1,9 +1,12 @@
-// @mutate scripts/lib/uptimeProbe.mjs | const status = !down ? "up" : onlyEmpty && emptyIsWarning ? "empty" : "down"; | const status = !down ? "up" : "empty";
-// @mutate scripts/lib/uptimeProbe.mjs | const status = !down ? "up" : onlyEmpty && emptyIsWarning ? "empty" : "down"; | const status = !down ? "up" : "down";
+// @mutate scripts/lib/uptimeProbe.mjs | const status = broken >= 2 ? "down" : consecutive >= 2 ? "empty" : "up"; | const status = consecutive >= 2 ? "empty" : "up";
+// @mutate scripts/lib/uptimeProbe.mjs | const status = broken >= 2 ? "down" : consecutive >= 2 ? "empty" : "up"; | const status = consecutive >= 2 ? "down" : "up";
 // @mutate scripts/lib/uptimeProbe.mjs | export const EMPTY_IS_WARNING_BEFORE_LAUNCH = true; | export const EMPTY_IS_WARNING_BEFORE_LAUNCH = false;
 // @mutate scripts/lib/uptimeProbe.mjs |         return { name, ok: false, empty: true, ms, detail: | return { name, ok: true, ms, detail:
 // @mutate .github/workflows/uptime.yml |         if: steps.probe.outputs.status == 'empty' |         if: steps.probe.outputs.status == 'never'
 // @mutate scripts/lib/uptimeProbe.mjs | detail: why ? `HTTP ${res.status}: ${why}` : `HTTP ${res.status}` | detail: `HTTP ${res.status}`
+// @mutate scripts/lib/uptimeProbe.mjs |         .then((r) => ({ ...r, empty: false })), | ,
+// @mutate scripts/lib/uptimeProbe.mjs |       probe("sign-in", `${base}${SIGN_IN_PATH}`, headers, { timeoutMs, fetchImpl }), |
+// @mutate scripts/lib/uptimeProbe.mjs |     broken = r.results.some((x) => !x.ok && !(x.empty && emptyIsWarning)) ? broken + 1 : 0; |     broken = consecutive;
 import { describe, expect, it, beforeAll, afterAll } from "vitest";
 import { execFile } from "node:child_process";
 import { createServer, type Server } from "node:http";
@@ -30,12 +33,17 @@ const SCRIPT = join(ROOT, "scripts", "uptime-check.mjs");
 type Reply = { status: number; body: string };
 let site: Reply = { status: 200, body: "<html></html>" };
 let db: Reply = { status: 200, body: "[]" };
+let items: Reply = { status: 200, body: '[{"id":"i"}]' };
+let signIn: Reply = { status: 200, body: "{}" };
+/** Site answers for the next requests, one each, before `site` applies again. */
+let siteFirst: Reply[] = [];
 let server: Server;
 let base = "";
 
 beforeAll(async () => {
   server = createServer((req, res) => {
-    const r = req.url?.startsWith("/rest/") ? db : site;
+    const url = req.url ?? "";
+    const r = url.startsWith("/rest/v1/declutter_items") ? items : url.startsWith("/rest/") ? db : url.startsWith("/auth/") ? signIn : siteFirst.shift() ?? site;
     res.writeHead(r.status, { "content-type": req.url?.startsWith("/rest/") ? "application/json" : "text/html" });
     res.end(r.body);
   });
@@ -123,6 +131,31 @@ describe("uptime-check.mjs: three verdicts", () => {
     site = { status: 503, body: "" };
     db = { status: 200, body: "[]" };
     expect((await verdict()).status).toBe("down");
+  });
+});
+
+describe("BDQ-08: the Declutter list and sign-in are watched too", () => {
+  const ok = { status: 200, body: "<html></html>" };
+
+  it("no Declutter items is an outage, never the empty warning", async () => {
+    [site, db, items] = [ok, { status: 200, body: "[]" }, { status: 200, body: "[]" }];
+    const v = await verdict();
+    items = { status: 200, body: '[{"id":"i"}]' };
+    expect(v.status).toBe("down");
+    expect(v.summary).toMatch(/Declutter: .*ZERO rows/);
+  });
+
+  it("sign-in not answering is an outage", async () => {
+    [site, db, signIn] = [ok, { status: 200, body: '[{"id":"x"}]' }, { status: 503, body: "" }];
+    const v = await verdict();
+    signIn = { status: 200, body: "{}" };
+    expect(v.status).toBe("down");
+    expect(v.summary).toMatch(/sign-in: HTTP 503/);
+  });
+
+  it("one dropped answer while the jobs list is empty is not an outage", async () => {
+    [site, db, siteFirst] = [ok, { status: 200, body: "[]" }, [{ status: 502, body: "" }]];
+    expect((await verdict()).status).toBe("empty");
   });
 });
 

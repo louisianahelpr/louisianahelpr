@@ -1455,8 +1455,10 @@ export const NOTICE_SHAPES: readonly Shape[] = [
   ["Did you start this job?", "¿Empezó este trabajo?"],
   ['"{q}" was scheduled to start at {time}. If your Helpr hasn\'t arrived, message them from the job. If they don\'t come, you can report a no-show now.', '"{q}" estaba programado para empezar a las {time}. Si su Helpr no ha llegado, escríbale desde el trabajo. Si no llega, ya puede reportar que no se presentó.'],
   ['"{q}" was scheduled to start at {time}. Tap I\'ve arrived when you get there, or message the person who posted it if you\'re delayed.', '"{q}" estaba programado para empezar a las {time}. Toque Ya llegué cuando llegue, o escríbale a quien lo publicó si se va a demorar.'],
-  // JOB-412: auto-expire-jobs tells each applicant an expired listing closed with nobody hired.
+  // JOB-412, GRO-02 b: a job that closed with nobody hired (close_pending_applications_on_job_cancel, 20261230003153).
   ["This job closed", "Este trabajo se cerró"],
+  ['"{q}" closed without anyone being hired. It wasn\'t about you, and thank you for offering to help. Tap to see open jobs.', '"{q}" se cerró sin que contrataran a nadie. No fue por usted, y gracias por ofrecer su ayuda. Toque para ver trabajos abiertos.'],
+  // The words before 2026-12-30 (rows already written).
   ['"{q}" closed without anyone being hired. Nothing for you to do. Keep applying.', '"{q}" se cerró sin que contrataran a nadie. No tiene que hacer nada. Siga postulándose.'],
   // Fix queue 12-03 Q3-22 review. FTU-0469: notify_message_recipient's email for a member's message in a job thread
   // (20261207173929) names the job. FTU-0451: a job status row's bell and push title.

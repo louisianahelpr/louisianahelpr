@@ -66,7 +66,9 @@ export function notificationDestination(n: DestinationInput): string | null {
   const path = link ? link.split("?", 2)[0] : null;
   const query = link ? (link.split("?", 2)[1] ?? "") : "";
 
-  if (path && ACTIVITY_PATHS.has(path)) {
+  // GRO-02 b: "This job closed ... see open jobs" names a job that is over and sends the reader to the open ones, so the
+  // closed job is not put back into its address.
+  if (path && ACTIVITY_PATHS.has(path) && new URLSearchParams(query).get("tab") !== "browse") {
     // THE FIX. Rebuild the query string around the job reference:
     //
     //   `job`    is set from the column, not read back out of the string.

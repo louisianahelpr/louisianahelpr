@@ -452,8 +452,7 @@ const UserProfile = () => {
                 skills) or `/home` (find jobs); both are one tap from the
                 bottom nav, and the Edit-Profile form owns those fields. */}
 
-            {/* Paid background-check → public Background-Checked badge.
-                Own profile only; self-hides into a confirmation once verified. */}
+            {/* Paid background check: own profile only, shown only while one is in progress (the purchase is off). */}
             {isOwnProfile && (
               <BackgroundCheckCard status={backgroundCheckStatus} />
             )}

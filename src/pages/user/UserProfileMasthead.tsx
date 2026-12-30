@@ -92,9 +92,6 @@ export function UserProfileMasthead({
                 ladderProfile={tierProfile}
                 ladderStats={badgeStats}
                 credentials={profile as unknown as ComponentProps<typeof RecognitionRow>["credentials"]}
-                backgroundChecked={
-                  (profile as unknown as { background_check_status?: string }).background_check_status === "verified"
-                }
               />
             }
             // PRESENCE on the identity line, not in the badge row — it is

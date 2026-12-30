@@ -783,16 +783,6 @@ export function useUserProfileData(userId: string | undefined, currentUserId: st
         helperReviews,
         profile: {
           ...(prof as Profile),
-          /* ProfileHeaderCard reads `background_check_status` straight off the
-             profile object, and `get_safe_profiles` does not return it — so
-             the Background-Checked badge was permanently dark on every
-             visitor's view of every profile. Only the AFFIRMATIVE verdict is
-             published: 'pending' and 'failed' are negative safety claims about
-             a named individual and stay with the owner, whose own row RLS
-             already lets them read (that value survives the `??` below). */
-          ...(publicStats?.is_background_checked
-            ? { background_check_status: "verified" }
-            : {}),
         } as Profile,
         reviews,
         stats,

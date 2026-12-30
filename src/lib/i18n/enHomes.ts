@@ -251,7 +251,7 @@ export const enHomes = {
   "hm.rq.yourAnswer": "Your answer:",
   "hm.rq.landlordSays": "Your landlord says:",
   "hm.rq.wasItFixed": "Was it fixed?",
-  "hm.rq.autoLandlord": "Approved for you, because it's under your amount.",
+  "hm.rq.autoLandlord": "Approved for you, because you turned this on for this property.",
   "hm.rq.autoTenant": "Approved right away: your landlord OKs repairs like this ahead of time.",
   "hm.rq.answerTitle": "Your answer",
   "hm.rq.approve": "Approve",

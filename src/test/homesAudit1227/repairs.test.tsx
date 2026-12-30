@@ -117,11 +117,13 @@ describe("HOM-34: the tenant's words and photos", () => {
 // @mutate src/lib/i18n/esHomes.ts | El monto es un recordatorio que ve al poner el precio del trabajo, no un límite. | Un trabajo puede costar hasta ese monto.
 describe("HOM-14: the approve-for-me words promise no cap, because nothing enforces one", () => {
   it("says every repair but an emergency is approved, and the amount is only a reminder, in both languages", () => {
-    const en = Object.entries(enHomes).filter(([k]) => k.startsWith("hm.auto."));
-    const es = Object.entries(esHomes).filter(([k]) => k.startsWith("hm.auto."));
+    // The landlord's line on an approved request says it too (hm.rq.autoLandlord).
+    const said = ([k]: [string, unknown]) => k.startsWith("hm.auto.") || k === "hm.rq.autoLandlord";
+    const en = Object.entries(enHomes).filter(said);
+    const es = Object.entries(esHomes).filter(said);
     expect(en.length).toBeGreaterThan(6);
-    expect(en.map(([, v]) => v).join(" ")).not.toMatch(/up to that much|Up to \(|Small repairs/);
-    expect(es.map(([, v]) => v).join(" ")).not.toMatch(/hasta ese monto|Hasta \(|pequeñas/);
+    expect(en.map(([, v]) => v).join(" ")).not.toMatch(/up to that much|Up to \(|Small repairs|under your amount/);
+    expect(es.map(([, v]) => v).join(" ")).not.toMatch(/hasta ese monto|Hasta \(|pequeñas|dentro de su monto/);
     expect(enHomes["hm.auto.what"]).toMatch(/whatever it ends up costing[\s\S]*a reminder you see when you price the job, not a limit/);
     expect(esHomes["hm.auto.what"]).toMatch(/cuesten lo que cuesten[\s\S]*un recordatorio[\s\S]*no un límite/);
   });

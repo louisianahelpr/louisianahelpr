@@ -17,6 +17,7 @@ import { moneyNote, moneyShortDate } from "./moneyWords";
 import { giftPurchases } from "@/lib/giftPurchases";
 import { GiftPurchasesSpent } from "./GiftPurchasesSpent";
 import { ShopPurchasesSpent } from "./ShopPurchasesSpent";
+import { JobBoostsSpent } from "./JobBoostsSpent";
 import { fetchMyShopPurchases, shopPurchasesKey } from "@/lib/shops/shopPurchases";
 import { loadModule, untilReload } from "@/lib/loadModule";
 
@@ -225,13 +226,15 @@ export function SpentSection() {
         </div>
       )}
 
+      {!isLoading && !isError && <JobBoostsSpent boosts={bought.filter((p) => p.boost)} />}
+
       {/* A3-112: what the member paid for Declutter items, each opening their orders. */}
-      {!isLoading && !isError && bought.length > 0 && (
+      {!isLoading && !isError && bought.some((p) => !p.boost) && (
         <div className="space-y-3" data-spent-purchases="">
           <h3 className="font-display font-bold leading-tight text-ds-17 pt-1" style={{ color: "hsl(var(--ink-deep))" }}>
             {t("mny.s.purchases")}
           </h3>
-          {bought.map((p) => (
+          {bought.filter((p) => !p.boost).map((p) => (
             <Link key={p.id} to={p.to ?? `/declutter?tab=buying&order=${encodeURIComponent(p.id)}`} data-spent-purchase="" className="rounded-ds-md liquid-glass p-3.5 flex items-start justify-between gap-3 min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
               <div className="flex-1 min-w-0">
                 <h4 className="font-display font-bold leading-tight truncate text-ds-15" style={{ color: "hsl(var(--ink-deep))", letterSpacing: "-0.01em" }} title={p.to ? p.title : t("mny.s.bought", { title: p.title })}>

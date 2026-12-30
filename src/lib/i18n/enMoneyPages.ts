@@ -273,6 +273,9 @@ export const enMoneyPages = {
   "mny.x2.raise": "Extra delivery pay for {title}",
   "mny.x2.tip": "Delivery tip for {title}",
   "mny.x2.item": "a Declutter item",
+  "mny.x2.job": "a job",
+  "mny.x2.boost": "Boost for {title}",
+  "mny.s.boosts": "Job boosts",
   "mny.ph.cancelledHelp": "This payout was cancelled. We'll help you get it sent.",
   // FTU-0672: the Wallet's not-enabled line, in the payout card's own words, with its button.
   "mny.w.notEnabledStep": "One more step before payouts can run.",

@@ -14,7 +14,7 @@ import { fetchMyRefundedCents, netOfRefund } from "@/lib/declutter/refundedCents
 import { cardPartOf, extraPurchases, fetchCardExtras, keptOnCard, type CardExtras, type OrderGift } from "@/lib/declutter/cardExtras";
 
 export interface PurchaseOrder { id: string; status: string; total_cents: number; paid_at: string | null }
-export interface PurchaseRow { id: string; /** Where the row opens; an order's row opens the order. */ to?: string; title: string; ms: number; cents: number; refunded: boolean; /** "· $15.00 refunded" for a part refund (Receipts' words). */ note: string }
+export interface PurchaseRow { id: string; /** Where the row opens; an order's row opens the order. */ to?: string; title: string; ms: number; cents: number; refunded: boolean; /** "· $15.00 refunded" for a part refund (Receipts' words). */ note: string; /** A job boost: Spent lists it apart from the Declutter purchases. */ boost?: boolean }
 
 const COUNTED = ["paid", "handed_over", "refunded"];
 
@@ -39,9 +39,9 @@ export function purchaseRows(
     });
 }
 
-/** The bumps, raises and delivery tips beside the orders: the rows Receipts lists for them. */
+/** The bumps, raises, delivery tips and job boosts beside the orders: the rows Receipts lists for them. */
 const extraRows = (extras: CardExtras): PurchaseRow[] =>
-  extraPurchases(extras.rows).map((x) => ({ id: x.key, to: x.to, title: x.title, ms: x.ms, cents: x.cents, refunded: x.cents === 0, note: x.note }));
+  extraPurchases(extras.rows).map((x) => ({ id: x.key, to: x.to, title: x.title, ms: x.ms, cents: x.cents, refunded: x.cents === 0, note: x.note, ...(x.kind === "job_boost" ? { boost: true } : {}) }));
 
 /** The item names of each of these orders, in the order they were bought. Receipts reads the same (DBU-08). */
 export async function fetchPurchaseTitles(userId: string, ids: readonly string[]): Promise<Map<string, string[]>> {

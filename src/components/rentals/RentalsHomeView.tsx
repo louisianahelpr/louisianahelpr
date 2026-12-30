@@ -36,7 +36,7 @@ import {
   type MaintenanceRequest,
 } from "@/lib/rentals/api";
 import { homeName, requestStatusLabel, type HomeSide } from "@/lib/rentals/copy";
-import { fetchMyEndedDeposits, type EndedDeposit } from "@/lib/rentals/rent";
+import { dayLabel, fetchMyEndedDeposits, type EndedDeposit } from "@/lib/rentals/rent";
 import { fetchMyListings } from "@/lib/rentals/listings";
 import { t, useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enHomes";
@@ -79,7 +79,7 @@ function RequestRow({ r, side }: { r: MaintenanceRequest; side: HomeSide }) {
   );
 }
 
-/** D6: after move-out the live-tenancy card is gone, but the deposit still has to be settled (one month) and the rent record stays open to both sides for 90 days. */
+/** D6: after move-out the live-tenancy card is gone, but the deposit still has to be settled (one month) and the rent record stays open to both sides for 90 days. HOM-32: when the landlord's account is gone, the tenant's own copy, for 3 years. */
 function MovedOut({ items, people }: { items: EndedDeposit[]; people: HomePerson[] }) {
   return (
     <>
@@ -96,9 +96,11 @@ function MovedOut({ items, people }: { items: EndedDeposit[]; people: HomePerson
                 <HomeChatButton tenancyId={d.tenancy_id} name={who.name} />
               </div>
             )}
+            {d.kept_until && <p className="rounded-xl bg-muted px-3 py-2 text-xs" data-testid="kept-record">{t("hm.kept", { when: dayLabel(d.kept_until) })}</p>}
             <RentPanel tenancyId={d.tenancy_id} />
             <DepositPanel tenancyId={d.tenancy_id} />
-            <LeasePanel tenancyId={d.tenancy_id} homeLabel={d.label} />
+            {/* A kept record's signed lease is under Past leases: its tenancy is gone. */}
+            {!d.kept_until && <LeasePanel tenancyId={d.tenancy_id} homeLabel={d.label} />}
           </div>
         );
       })}
@@ -367,7 +369,7 @@ export default function RentalsHomeView() {
                 new Set([
                   ...d.homes.map((h) => h.tenancy_id),
                   ...d.tenancies.filter((x) => x.status === "active").map((x) => x.id),
-                  ...d.endedDeposits.map((x) => x.tenancy_id),
+                  ...d.endedDeposits.filter((x) => !x.kept_until).map((x) => x.tenancy_id),
                 ])
               }
             />

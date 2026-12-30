@@ -186,6 +186,8 @@ serve(async (req) => {
             ? `This user has a Shops order in progress (a card held, or an accepted order not handed over): ${active.detail ?? "shop order"}. It has to close first: withdrawn, declined, expired or finished.`
             : active.reason === "shop_payout"
             ? `This user's shop is still owed a payout for an order (${active.detail ?? "shop payout"}). Let it pay out first, or it is lost with the account.`
+            : active.reason === "home_deposit"
+            ? `This landlord has a tenant's security deposit that isn't settled (${active.detail ?? "home deposit"}). They have to return it and send the statement in Homes > Owning first.`
             : active.reason === "money_owed"
             ? "Money is still owed to this user: a cancellation fee (or crew share) waiting to be sent, a held tip waiting to be re-paid, or a payout held by an open or won card dispute. Let it pay out first, or it is lost with the account."
             : "This user has an active job or funds held in escrow. Resolve or cancel it and let any payment settle before deleting the account.",

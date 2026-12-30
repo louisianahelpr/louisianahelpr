@@ -223,6 +223,13 @@ describe("RentPanel (D2 pay direct)", () => {
     await waitFor(() => expect(disputeRentPayment).toHaveBeenCalledWith("p9", "My bank shows it went through."));
   });
 
+  it("HOM-32: the tenant's kept copy says nothing about the 90 days: its card already says until when it is kept", async () => {
+    state.ledger = L({ tenancy_status: "ended", open: false, kept_until: "2029-12-30" });
+    renderPanel();
+    expect(await screen.findByTestId("rent-balance")).toBeTruthy();
+    expect(screen.queryByText("This tenancy ended. The rent record is kept, read-only.")).toBeNull();
+  });
+
   it("lead review #3: an ended tenancy stays open until a date, then is read-only (no I paid, no schedule)", async () => {
     state.ledger = L({ tenancy_status: "ended", open: true, open_until: "2027-01-10" });
     const { unmount } = renderPanel();

@@ -1156,6 +1156,8 @@ export const es: Record<MsgKey, string> = {
   "deleteRefusal.declutterHeld": "Tiene una venta de Declutter con dinero retenido hasta que se confirme la entrega. Pida a la otra persona que la confirme, o reporte un problema en el pedido. Después podrá eliminar su cuenta.",
   "deleteRefusal.moneyOwed": "Todavía hay dinero en camino para usted, como un pago por un trabajo cancelado, una propina o un pago retenido por una disputa bancaria. Podrá eliminar su cuenta cuando se pague o se resuelva.",
   "deleteRefusal.feeOwed": "Todavía debe dinero de un trabajo, una venta de Declutter o un pedido de Shops reembolsados. Se descuenta de su próximo pago. Podrá eliminar su cuenta cuando esté pagado. Si no viene ningún pago, comuníquese con soporte.",
+  "deleteRefusal.homeDeposit": "Tiene el depósito de un inquilino sin cerrar. Termine el alquiler si sigue activo, devuelva el depósito y mande el desglose en Casas. Después podrá eliminar su cuenta. Su inquilino conserva los registros del alquiler y del depósito por 3 años.",
+  "deleteRefusal.openHomes": "Abrir Casas",
   "deleteRefusal.openMyOrders": "Abrir mis pedidos",
   "deleteRefusal.openShopDashboard": "Abrir el panel de mi tienda",
   "deleteRefusal.openMyJobs": "Abrir mis trabajos",

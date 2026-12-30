@@ -6,7 +6,7 @@ import type { MsgKey } from "@/lib/i18n/en";
  * way to the thing blocking it. The dialog now keeps it on screen: words by the server's `code` (both languages), and
  * a button to the screen that clears it. A refusal with no known code (an older deploy) shows the server's sentence.
  */
-type DeleteRefusalCode = "job" | "series" | "declutter" | "declutter_held" | "shops" | "shop_payout" | "money_owed" | "fee_owed";
+type DeleteRefusalCode = "job" | "series" | "declutter" | "declutter_held" | "shops" | "shop_payout" | "money_owed" | "fee_owed" | "home_deposit";
 
 export interface DeleteRefusal {
   code: DeleteRefusalCode | null;
@@ -43,7 +43,7 @@ type DeleteRefusalSide = "buyer" | "seller" | "poster" | "worker";
 
 const SIDES: readonly DeleteRefusalSide[] = ["buyer", "seller", "poster", "worker"];
 
-const CODES: readonly DeleteRefusalCode[] = ["job", "series", "declutter", "declutter_held", "shops", "shop_payout", "money_owed", "fee_owed"];
+const CODES: readonly DeleteRefusalCode[] = ["job", "series", "declutter", "declutter_held", "shops", "shop_payout", "money_owed", "fee_owed", "home_deposit"];
 
 /** A 409 from delete-own-account as a refusal; null for any other failure (those stay a toast to retry). */
 export function readDeleteRefusal(err: unknown, body: Record<string, unknown> | null, message: string): DeleteRefusal | null {
@@ -108,6 +108,8 @@ export function deleteRefusalView(r: DeleteRefusal): { body: MsgKey | null; acti
       return { body: "deleteRefusal.moneyOwed", action: { label: "deleteRefusal.openEarnings", to: "/profile?tab=earnings" } };
     case "fee_owed":
       return { body: "deleteRefusal.feeOwed", action: { label: "deleteRefusal.openEarnings", to: "/profile?tab=earnings" } };
+    case "home_deposit":
+      return { body: "deleteRefusal.homeDeposit", action: { label: "deleteRefusal.openHomes", to: "/rentals?tab=own" } };
     default:
       return { body: null, action: null };
   }

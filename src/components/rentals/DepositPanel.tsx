@@ -298,7 +298,7 @@ export function DepositPanel({ tenancyId }: { tenancyId: string }) {
           ) : (
             <p className="text-xs text-muted-foreground">{side === "tenant" ? t("hm.dep.noneTenant") : t("hm.dep.none")}</p>
           )}
-          {side === "tenant" && <AddressBlock r={r} tenancyId={tenancyId} onDone={done} />}
+          {side === "tenant" && !r.kept_until && <AddressBlock r={r} tenancyId={tenancyId} onDone={done} />}
         </>
       ) : (
         <>
@@ -311,10 +311,11 @@ export function DepositPanel({ tenancyId }: { tenancyId: string }) {
             <>
               {status === "ended" && d.return_by && (
                 <p className="text-sm font-semibold" data-testid="deposit-due">
-                  {endedLine} {t("hm.dep.dueToYou", { when: dayLabel(d.return_by) })}
+                  {endedLine} {t(r.kept_until ? "hm.dep.wasDue" : "hm.dep.dueToYou", { when: dayLabel(d.return_by) })}
                 </p>
               )}
-              <AddressBlock r={r} tenancyId={tenancyId} onDone={done} />
+              {/* HOM-32: a kept copy has no landlord to send an address to. */}
+              {!r.kept_until && <AddressBlock r={r} tenancyId={tenancyId} onDone={done} />}
             </>
           ) : status === "ended" ? (
             <>

@@ -5,7 +5,12 @@
  *
  *   node src/test/pglite/homesLaw1230.pglite.mjs                       # GREEN (each migration applied 3x)
  *   SKIP=<part of a file name> node src/test/pglite/homesLaw1230.pglite.mjs   # RED: without that migration
+ *   PGLITE_DIR=<a folder with @electric-sql/pglite 0.3.16> node src/test/pglite/homesLaw1230.pglite.mjs   # on Postgres 17
  *   ONLY=HOM-13 node src/test/pglite/homesLaw1230.pglite.mjs           # one section
+ *
+ * Production is Postgres 17, where an AFTER trigger set off by a foreign key runs as whoever deleted the account
+ * (supabase_auth_admin); 18 runs it as the table's owner and hides a missing right. Accounts are deleted as that role here,
+ * and on 18 the check that every such function is SECURITY DEFINER stands in for it.
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { allMigrationsDb, MIGRATIONS_DIR } from "./lib/allMigrations.mjs";
@@ -17,6 +22,15 @@ const FIRST = "20261230171101";
 const MIGS = readdirSync(MIGRATIONS_DIR).filter((f) => f >= FIRST && f.endsWith(".sql")).sort();
 const db = await allMigrationsDb({ before: FIRST });
 const q = async (sql, params) => (await db.query(sql, params)).rows;
+console.log((await q("SELECT split_part(version(), ' on ', 1) AS v"))[0].v);
+// As in production: the auth tables are supabase_auth_admin's, and it has no rights on ours.
+await db.exec(`ALTER SCHEMA auth OWNER TO supabase_auth_admin; ALTER TABLE auth.users OWNER TO supabase_auth_admin;
+  GRANT USAGE ON SCHEMA public TO supabase_auth_admin; REVOKE ALL ON ALL TABLES IN SCHEMA public FROM supabase_auth_admin;`);
+/** The account itself goes, as Supabase Auth deletes it. Answers null, or the error. */
+const deleteAccount = async (uid) => {
+  await db.exec("SET ROLE supabase_auth_admin");
+  try { await q("DELETE FROM auth.users WHERE id = $1", [uid]); return null; } catch (e) { return e.message; } finally { await db.exec("RESET ROLE"); }
+};
 let n = 0, bad = 0;
 const check = (what, ok, saw) => {
   n += 1;
@@ -68,18 +82,29 @@ const day = (offset) => new Date(Date.parse(`${today}T12:00:00Z`) + offset * 864
 const section = async (name, run) => {
   if (process.env.ONLY && !name.startsWith(process.env.ONLY)) return;
   console.log(`\n${name}`);
-  try { await run(); } catch (e) { check(`${name} ran to the end`, false, e.message); }
+  try { await run(); } catch (e) { await db.exec("SET session_replication_role = origin"); check(`${name} ran to the end`, false, e.message); }
 };
 
-/** A property of Lena's with one unit. */
-async function place(label, street) {
+/** More members, confirmed and known. */
+async function people(list) {
+  await db.exec("SET session_replication_role = replica");
+  for (const [id, first] of list) {
+    const email = `${first.toLowerCase()}.${id.slice(0, 4)}@homes-proof.dev`;
+    await q("INSERT INTO auth.users(id, email, email_confirmed_at) VALUES ($1, $2, now())", [id, email]);
+    await q(`INSERT INTO public.profiles(user_id, full_name, email, email_verified, date_of_birth, stripe_identity_verified) VALUES ($1, $2, $3, true, '1990-01-01', true)`, [id, `${first} Example`, email]);
+    await q("INSERT INTO public.notification_preferences(user_id) VALUES ($1) ON CONFLICT DO NOTHING", [id]);
+  }
+  await db.exec("SET session_replication_role = origin");
+}
+/** A property of the landlord's (Lena's) with one unit. */
+async function place(label, street, L = ID(1)) {
   const prop = await one(L, "SELECT public.rentals_create_property($1, $2, 'Lafayette', '70501') AS v", [label, street]);
   if (typeof prop !== "string") throw new Error(`no property: ${JSON.stringify(prop)}`);
   await q("UPDATE public.rental_properties SET ownership_status = 'approved' WHERE id = $1", [prop]);
   return { prop, unit: await one(L, "SELECT public.rentals_add_unit($1, 'A') AS v", [prop]) };
 }
 /** A live tenancy: invited, joined, confirmed, and connected `ago` days back. */
-async function join(tenant, unit, ago = 200) {
+async function join(tenant, unit, ago = 200, L = ID(1)) {
   const token = await one(L, "SELECT public.rentals_invite_tenant($1) AS v", [unit]);
   const id = await one(tenant, "SELECT public.rentals_accept_invite($1) AS v", [token]);
   if (typeof id !== "string") throw new Error(`did not join: ${JSON.stringify([token, id])}`);
@@ -104,6 +129,17 @@ for (const m of MIGS) {
   }
 }
 check("every new migration applies 3 times", errors.length === 0, errors);
+
+// A lease with every blank filled, and the calls that save, send and sign it.
+const keys = (await q("SELECT public.rentals_lease_missing('la-2026-10-14', '{}'::jsonb) AS v"))[0].v;
+const YES = ["as_is", "pets_allowed", "no_smoking_property", "picture_hooks_ok", "ac_landlord", "filters_supplied", "sale_ends_lease", "early_exit", "accelerate", "notice_waiver", "federal_mortgage", "assume_condition", "built_before_1978", "flood_disclosure", "daily_late", "early_move_in"];
+const full = (over) => ({ ...Object.fromEntries(keys.map((k) => [k, YES.includes(k) ? false : "x"])), term_kind: "fixed", start_date: "2027-01-01", end_date: "2027-12-31",
+  rent_amount: "1200", first_rent_amount: "1200", deposit_amount: "1200", late_fee: "50", rent_due_day: "1", late_after_day: "5", monthly_notice_days: "10", foreclosure: "none", insurance: "recommended",
+  tenant_names: "Sam Renter, Alex Roommate", ...over });
+const save = (t, f, L = ID(1)) => one(L, "SELECT public.rentals_lease_save($1, 'la-2026-10-14', $2::jsonb) AS v", [t, JSON.stringify(f)]);
+const send = async (id, f, L = ID(1)) => one(L, "SELECT public.rentals_lease_send($1, 'la-2026-10-14', $2::jsonb, $3, 'Lena Example', true, '{}') AS v", [id, JSON.stringify(f), "a".repeat(64)]);
+const lease = async (id) => (await q("SELECT status, sent_at::text AS s, body_sha256 AS h, tenant_signed_name, tenancy_id FROM public.rental_leases WHERE id = $1", [id]))[0];
+const sign = async (uid, id, name, over = {}) => { const l = await lease(id); return one(uid, "SELECT public.rentals_lease_sign($1, $2::timestamptz, $3, $4, $5, '{}') AS v", [id, over.sent ?? l.s, over.hash ?? l.h, name, over.consent === undefined ? true : over.consent]); };
 
 await section("HOM-13 the deposit deadline counts from the day the lease ended", async () => {
   const { unit } = await place("Oak house", "1 Oak Street");
@@ -178,13 +214,20 @@ await section("HOM-12 the fair housing word check, in English and Spanish", asyn
     ["Solo ciudadanos", "citizens only"], ["No inmigrantes", "citizens only"], ["Debe hablar inglés", "english only"], ["Tiene que hablar inglés", "english only"],
     ["No se aceptan personas con discapacidad", "no disabilities"], ["No animales de servicio", "no disabilities"],
     ["No aceptamos sección 8", "no vouchers"], ["No militares", "no military"], ["No embarazadas", "no pregnant"], ["Ideal para una pareja", "perfect for"],
+    // A color said of the people, next to a word that can also be a room (the check of 12-30).
+    ...["Nice white family area", "White family living next door", "black family living area", "White family space, safe street", "White family style neighborhood", "Black family lounge", "White-family area",
+      "White family suite for rent", "White family rooms only", "White family room for rent", "White family room wanted", "White family room available now", "White family roommate wanted", "White family room mates",
+      "White family dining nearby", "Black family space available", "White family sized community", "white family  living here", "WHITE FAMILY AREA", "White families' area", "Whites-only area", "Black family living in back unit",
+      "White family room: white family preferred", "White family living rooms only", "White family bathed in sunlight", "White family tabled no pets", "Cuarto para familia blanca", "Zona de familias blancas", "Sala de familia blanca solamente",
+      "Área de familia negra", "Espacio familia blanca", "Vive una familia blanca al lado"].map((t) => [t, "race or origin"]),
     ["Solo jubilados", "seniors only"], ["Solo parejas", "couples only"], ["Solo solteros", "singles only"], ["No rastas ni trenzas", "hairstyle"],
   ];
   const missed = [];
   for (const [text, want] of CAUGHT) if (!(await flags(text)).includes(want)) missed.push([text, want, await flags(text)]);
-  check(`each of ${CAUGHT.length} phrases about who may live there is caught`, CAUGHT.length > 45 && missed.length === 0, missed);
+  check(`each of ${CAUGHT.length} phrases about who may live there is caught`, CAUGHT.length > 80 && missed.length === 0, missed);
   const FINE = [
-    "Bright white family room with new floors", "Black family sofa included", "White family-size kitchen", "Big white family bathroom", "White cabinets, black counters",
+    "Bright white family room with new floors", "Black family sofa included", "White family-size kitchen", "Big white family bathroom", "White family living room", "White family dining room with bay window", "Black family dining table", "Black family dining set and chairs", "White family-room furniture", "White family living-room", "Black family couch stays", "White family kitchen", "White family den", "White family room, only two years old", "White family room. Preferred parking spot", "White family room\nOnly street parking", "White family room, please no smoking", "White family laundry room", "Black family sofa available", "White living area, black counters", "White dining space off the kitchen",
+    "Sala de familia blanca y amplia", "Mesa de familia negra incluida", "Sala blanca, comedor negro", "Cuarto familiar blanco", "Sofá familiar negro", "Área familiar con muebles blancos", "White cabinets, black counters",
     "Near the church and two schools. Quiet street.", "Baptist hospital is 5 minutes away", "Close to the military base", "No pets. Service animals welcome", "No smoking",
     "Assistance animals are welcome", "Great for families", "Children welcome", "Two bedrooms, one bath, big yard", "Housing vouchers accepted", "Not wheelchair accessible yet, two steps at the door",
     "Sala familiar blanca con piso nuevo", "Cocina con muebles blancos", "Se aceptan niños y mascotas", "Animales de servicio bienvenidos", "Cerca de la iglesia católica", "Se habla inglés y español",
@@ -203,14 +246,7 @@ await section("HOM-12 the fair housing word check, in English and Spanish", asyn
 
 await section("HOM-32 a landlord's account goes, the tenant's rent and deposit records stay three years", async () => {
   const LL = ID(7), RT = ID(8), RT2 = ID(9);
-  await db.exec("SET session_replication_role = replica");
-  for (const [id, first] of [[LL, "Lou"], [RT, "Rita"], [RT2, "Rob"]]) {
-    await q("INSERT INTO auth.users(id, email, email_confirmed_at) VALUES ($1, $2, now())", [id, `${first.toLowerCase()}@homes-proof.dev`]);
-    await q(`INSERT INTO public.profiles(user_id, full_name, email, email_verified, date_of_birth, stripe_identity_verified) VALUES ($1, $2, $3, true, '1990-01-01', true)`,
-      [id, `${first} Example`, `${first.toLowerCase()}@homes-proof.dev`]);
-    await q("INSERT INTO public.notification_preferences(user_id) VALUES ($1) ON CONFLICT DO NOTHING", [id]);
-  }
-  await db.exec("SET session_replication_role = origin");
+  await people([[LL, "Lou"], [RT, "Rita"], [RT2, "Rob"]]);
   const prop = await one(LL, "SELECT public.rentals_create_property('Pine house', '7 Pine Street', 'Lafayette', '70501') AS v");
   await q("UPDATE public.rental_properties SET ownership_status = 'approved' WHERE id = $1", [prop]);
   const unit = await one(LL, "SELECT public.rentals_add_unit($1, 'B') AS v", [prop]);
@@ -250,7 +286,7 @@ await section("HOM-32 a landlord's account goes, the tenant's rent and deposit r
     && (await q("SELECT rent ->> 'landlord_name' AS n FROM public.rental_kept_records WHERE tenancy_id = $1", [t]))[0]?.n === "Lou E.");
   check("while the tenancy is still here the tenant reads the live record", JSON.stringify((await one(RT, LEDGER, [t]))?.kept_until) === undefined);
   await clearNotices();
-  await q("DELETE FROM auth.users WHERE id = $1", [LL]);
+  check("the landlord's account goes", (await deleteAccount(LL)) === null);
   check("the property and the tenancy are gone with the account", (await q("SELECT 1 FROM public.rental_tenancies WHERE id = ANY($1)", [[t, bare]])).length === 0);
 
   const rent = await one(RT, LEDGER, [t]), dep = await one(RT, DEP, [t]);
@@ -289,23 +325,146 @@ await section("HOM-32 a landlord's account goes, the tenant's rent and deposit r
   await db.exec("ROLLBACK");
   check("a delete that skips the purge still keeps the copy, street and all", net?.street === "8 Net Street" && net?.amount === "70000", net);
   await server("SELECT public.rentals_keep_records($1) AS v", [L]);
-  await q("DELETE FROM auth.users WHERE id = $1", [RT]);
+  check("the tenant's account goes", (await deleteAccount(RT)) === null);
   check("the copy is the tenant's: it goes with their account", (await q("SELECT 1 FROM public.rental_kept_records WHERE tenant_id = $1", [RT])).length === 0);
   await db.exec("DELETE FROM public.rental_kept_records");
+});
+
+await section("HOM-10 an account on a lease can always be deleted, in any order", async () => {
+  const open = await q(`SELECT DISTINCT p.proname FROM pg_trigger t JOIN pg_proc p ON p.oid = t.tgfoid JOIN pg_class c ON c.oid = t.tgrelid
+    WHERE NOT t.tgisinternal AND c.relname LIKE 'rental%' AND (t.tgtype & 66) = 0 AND NOT p.prosecdef`);
+  const [{ after }] = await q("SELECT count(*)::int AS after FROM pg_trigger t JOIN pg_class c ON c.oid = t.tgrelid WHERE NOT t.tgisinternal AND c.relname LIKE 'rental%' AND (t.tgtype & 66) = 0");
+  check("every AFTER trigger on a Homes table runs with its owner's rights, never the deleting role's", after >= 3 && open.length === 0, [after, open]);
+  const closed = await q(`SELECT p.proname, p.proacl::text AS acl, p.proconfig::text AS cfg FROM pg_proc p WHERE p.proname IN ('rentals_lease_drop_orphan', 'rentals_lease_tenancy_ended', 'rentals_lease_signer_left')`);
+  check("each has a fixed search path and nobody can call it", closed.length === 3 && closed.every((f) => f.cfg.includes("search_path=public, pg_temp") && !/[{,](anon|authenticated)?=X/.test(f.acl)), closed);
+
+  let nth = 0;
+  /** A landlord and tenants of their own, everyone joined, and a lease naming them all signed by all. */
+  const signedLease = async (names) => {
+    nth += 1;
+    const id = (k) => `a${nth.toString(16)}${k}00000-0000-4000-8000-000000000000`;
+    const boss = id(0), who = names.map((_, k) => id(k + 1));
+    await people([[boss, "Lena"], ...names.map((x, k) => [who[k], x.split(" ")[0]])]);
+    const { unit } = await place(`Order house ${nth}`, `${nth} Order Street`, boss);
+    const homes = [];
+    for (const w of who) homes.push(await join(w, unit, 200, boss));
+    const f = full({ tenant_names: names.join(", ") });
+    const lease = await save(homes[0], f, boss);
+    const sent = await send(lease, f, boss);
+    if (sent?.error) throw new Error(`not sent: ${sent.error}`);
+    for (const [k, w] of who.entries()) await sign(w, lease, names[k]);
+    return { boss, who, lease, status: (await q("SELECT status FROM public.rental_leases WHERE id = $1", [lease]))[0]?.status };
+  };
+  const there = async (id) => (await q("SELECT 1 FROM public.rental_leases WHERE id = $1", [id])).length;
+
+  const plainT = "af000000-0000-4000-8000-000000000000";
+  await people([[plainT, "Pat"]]);
+  await join(plainT, (await place("Plain house", "1 Plain Street")).unit);
+  const plain = await deleteAccount(plainT);
+  check("a tenant living in a home, with no lease in the app, can delete their account", plain === null, plain);
+  const one1 = await signedLease(["Sam Renter"]);
+  const first = await deleteAccount(one1.boss);
+  check("one tenant's lease: the landlord goes and the tenant keeps it", one1.status === "signed" && first === null && (await there(one1.lease)) === 1, [one1.status, first]);
+  const second = await deleteAccount(one1.who[0]);
+  check("then the tenant, the last one on it, can go too, and the lease with them", second === null && (await there(one1.lease)) === 0, second);
+  const one2 = await signedLease(["Sam Renter"]);
+  const a = await deleteAccount(one2.who[0]);
+  check("the other way round: the tenant goes and the landlord keeps it", one2.status === "signed" && a === null && (await there(one2.lease)) === 1, a);
+  const b = await deleteAccount(one2.boss);
+  check("then the landlord, the last one on it", b === null && (await there(one2.lease)) === 0, b);
+  if (process.env.SKIP) return;
+  // Two tenants: every order of three people.
+  for (const order of [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]]) {
+    const two = await signedLease(["Sam Renter", "Alex Roommate"]);
+    const all = [two.boss, ...two.who], seen = [];
+    for (const k of order) seen.push([await deleteAccount(all[k]), await there(two.lease)]);
+    const names = order.map((k) => ["landlord", "first tenant", "second tenant"][k]).join(", ");
+    check(`two tenants' lease, deleted in the order ${names}: it stays until the last`, two.status === "signed" && JSON.stringify(seen) === "[[null,1],[null,1],[null,0]]", seen);
+  }
+});
+
+await section("HOM-10 the tenant whose card the lease is on leaves before everyone signed", async () => {
+  let nth = 0;
+  /** A sent lease on Sam's card; everyone but Sam has signed. */
+  const half = async (names = ["Sam Renter", "Alex Roommate"]) => {
+    nth += 1;
+    const id = (k) => `b${nth.toString(16)}${k}00000-0000-4000-8000-000000000000`;
+    const boss = id(0), who = names.map((_, k) => id(k + 1));
+    await people([[boss, "Lena"], ...names.map((x, k) => [who[k], x.split(" ")[0]])]);
+    const { unit } = await place(`Half house ${nth}`, `${nth} Half Street`, boss);
+    const homes = [];
+    for (const [k, w] of who.entries()) homes.push(await join(w, unit, 200 - k, boss));
+    const f = full({ tenant_names: names.join(", "), rent_amount: "1777" });
+    const lease = await save(homes[0], f, boss);
+    await send(lease, f, boss);
+    for (const [k, w] of who.entries()) if (k > 0) await sign(w, lease, names[k]);
+    const n = (await q("SELECT count(*)::int AS n FROM public.rental_lease_signers WHERE lease_id = $1 AND signed_at IS NOT NULL", [lease]))[0].n;
+    if (n !== names.length - 1) throw new Error(`the lease was not half signed: ${n}`);
+    await clearNotices();
+    return { boss, who, homes, lease, f };
+  };
+  const row = async (id) => (await q("SELECT * FROM public.rental_leases WHERE id = $1", [id]))[0];
+  const lines = async (id) => (await q("SELECT 1 FROM public.rental_lease_signers WHERE lease_id = $1", [id])).length;
+  const back = (list, home) => list.filter((x) => x.title === "Lease back to you" && x.message.includes("We saved it as a draft") && x.link.includes(`home=${home}`)).length;
+  const kept = (r, h) => r?.status === "draft" && r.tenancy_id === h.homes[1] && r.tenant_id === h.who[1] && r.landlord_signed_name === null && r.fields.rent_amount === "1777" && JSON.stringify(Object.keys(r.fields).sort()) === JSON.stringify(Object.keys(h.f).sort());
+
+  for (const [how, leave] of [
+    ["the tenant leaves", (h) => one(h.who[0], END, [h.homes[0], today])],
+    ["the landlord ends their tenancy", (h) => one(h.boss, END, [h.homes[0], today])],
+    ["the tenant deletes their account", async (h) => { const e = await deleteAccount(h.who[0]); return e ? { error: e } : undefined; }],
+  ]) {
+    const h = await half();
+    const done = await leave(h);
+    const r = await row(h.lease);
+    check(`${how}: the landlord keeps the lease as a draft, every answer in it, on the card of the one who stays`, !done?.error && kept(r, h) && (await lines(h.lease)) === 0, [done, r]);
+    const other = await notices(h.who[1]), boss = await notices(h.boss);
+    check(`${how}: the one who signed is told once, on their own home`, other.length === 1 && other[0].title === "Lease taken back" && other[0].link.includes(h.homes[1]), other);
+    check(`${how}: and the landlord once, with a link to where the draft is`, back(boss, h.homes[1]) === 1 && boss.filter((x) => x.title.startsWith("Lease")).length === 1, boss);
+    check(`${how}: the one who left hears nothing about the lease`, (await notices(h.who[0])).every((x) => !x.title.startsWith("Lease")));
+    const g = { ...r.fields, tenant_names: "Alex Roommate" };
+    check(`${how}: the landlord changes the names, sends it, and the one who stays signs it`, (await save(h.homes[1], g, h.boss)) === h.lease && !(await send(h.lease, g, h.boss))?.error
+      && !(await sign(h.who[1], h.lease, "Alex Roommate"))?.error && (await row(h.lease)).status === "signed");
+  }
+
+  const three = await half(["Sam Renter", "Alex Roommate", "Kim Third"]);
+  await one(three.who[0], END, [three.homes[0], today]);
+  check("three on it: both others are told, and the draft goes to the one who joined first", kept(await row(three.lease), three)
+    && (await notices(three.who[1])).length === 1 && (await notices(three.who[2])).length === 1 && back(await notices(three.boss), three.homes[1]) === 1, await row(three.lease));
+
+  const busy = await half(["Sam Renter", "Alex Roommate", "Kim Third"]);
+  await save(busy.homes[1], full({ tenant_names: "Alex Roommate" }), busy.boss);
+  await one(busy.who[0], END, [busy.homes[0], today]);
+  check("a card that already has an open lease is skipped for the next one", (await row(busy.lease))?.tenancy_id === busy.homes[2], await row(busy.lease));
+
+  for (const [how, leave] of [["leaves", (h) => one(h.who[0], END, [h.homes[0], today])], ["deletes their account", (h) => deleteAccount(h.who[0])]]) {
+    const none = await half();
+    const own = await save(none.homes[1], full({ tenant_names: "Alex Roommate", rent_amount: "900" }), none.boss);
+    await leave(none);
+    const o = await notices(none.who[1]), l = await notices(none.boss);
+    check(`no card free when the tenant ${how}: the lease goes, but both are told, and the landlord's other lease is untouched`,
+      (await row(none.lease)) === undefined && (await row(own))?.fields.rent_amount === "900"
+        && o.length === 1 && o[0].title === "Lease removed" && o[0].link.includes(none.homes[1])
+        && l.filter((x) => x.title === "Lease removed" && x.link.includes(none.homes[1])).length === 1, [o, l]);
+  }
+
+  const second = await half();
+  await clearNotices();
+  const gone = await deleteAccount(second.who[1]);
+  check("the other tenant deletes their account: a draft again on the same card, and both are told", gone === null && (await row(second.lease))?.status === "draft" && (await row(second.lease)).tenancy_id === second.homes[0]
+    && (await lines(second.lease)) === 0 && (await notices(second.who[0])).filter((x) => x.title === "Lease taken back").length === 1 && (await notices(second.boss)).filter((x) => x.title === "Lease back to you").length === 1, [gone, await notices(second.boss)]);
+  const lost = await half();
+  const bossGone = await deleteAccount(lost.boss);
+  check("the landlord deletes their account: the lease goes, and each tenant is told the landlord is gone", bossGone === null && (await row(lost.lease)) === undefined
+    && (await notices(lost.who[0])).some((x) => x.title === "Your landlord's account is closed") && (await notices(lost.who[1])).some((x) => x.title === "Your landlord's account is closed"), bossGone);
+  const alone = await half(["Sam Renter"]);
+  await one(alone.who[0], END, [alone.homes[0], today]);
+  check("a lease only this tenant had to sign goes with them, as before", (await row(alone.lease)) === undefined && (await notices(alone.boss)).length === 1, await notices(alone.boss));
+  check("no member can call the function that moves it", /permission denied/.test((await one(second.boss, "SELECT public.rentals_lease_card_tenant_left($1, NULL) AS v", [second.lease]))?.error ?? ""));
 });
 
 await section("HOM-10 every adult on a lease signs, and it counts as signed only then", async () => {
   const { unit } = await place("Two house", "2 Pair Street");
   const a = await join(T, unit);
-  const keys = (await q("SELECT public.rentals_lease_missing('la-2026-10-14', '{}'::jsonb) AS v"))[0].v;
-  const YES = ["as_is", "pets_allowed", "no_smoking_property", "picture_hooks_ok", "ac_landlord", "filters_supplied", "sale_ends_lease", "early_exit", "accelerate", "notice_waiver", "federal_mortgage", "assume_condition", "built_before_1978", "flood_disclosure", "daily_late", "early_move_in"];
-  const full = (over) => ({ ...Object.fromEntries(keys.map((k) => [k, YES.includes(k) ? false : "x"])), term_kind: "fixed", start_date: "2027-01-01", end_date: "2027-12-31",
-    rent_amount: "1200", first_rent_amount: "1200", deposit_amount: "1200", late_fee: "50", rent_due_day: "1", late_after_day: "5", monthly_notice_days: "10", foreclosure: "none", insurance: "recommended",
-    tenant_names: "Sam Renter, Alex Roommate", ...over });
-  const save = (t, f) => one(L, "SELECT public.rentals_lease_save($1, 'la-2026-10-14', $2::jsonb) AS v", [t, JSON.stringify(f)]);
-  const send = async (id, f) => one(L, "SELECT public.rentals_lease_send($1, 'la-2026-10-14', $2::jsonb, $3, 'Lena Example', true, '{}') AS v", [id, JSON.stringify(f), "a".repeat(64)]);
-  const lease = async (id) => (await q("SELECT status, sent_at::text AS s, body_sha256 AS h, tenant_signed_name, tenancy_id FROM public.rental_leases WHERE id = $1", [id]))[0];
-  const sign = async (uid, id, name, over = {}) => { const l = await lease(id); return one(uid, "SELECT public.rentals_lease_sign($1, $2::timestamptz, $3, $4, $5, '{}') AS v", [id, over.sent ?? l.s, over.hash ?? l.h, name, over.consent === undefined ? true : over.consent]); };
   const READL = "SELECT public.rentals_lease($1) AS v", MINE = "SELECT public.rentals_my_leases() AS v";
   const f = full({});
 
@@ -405,10 +564,9 @@ await section("HOM-10 every adult on a lease signs, and it counts as signed only
     (await badNames("Sam Renter, sam renter")) && (await badNames("Sam and Alex Renter")) && !(await badNames("Sam Renter, Alex Roommate")) && !(await badNames("Cher")) && !(await badNames("")));
 
   // The lease belongs to each person who signed it.
-  await q("DELETE FROM auth.users WHERE id = $1", [L]);
-  await q("DELETE FROM auth.users WHERE id = $1", [T]);
+  check("the landlord's account goes, then the first adult's", (await deleteAccount(L)) === null && (await deleteAccount(T)) === null);
   check("the second adult keeps it after the landlord and the first adult are gone", (await one(T2, MINE))?.[0]?.id === id && (await one(T2, MINE))[0].tenants.length === 2);
-  await q("DELETE FROM auth.users WHERE id = $1", [T2]);
+  check("and the last one's", (await deleteAccount(T2)) === null);
   check("and it goes with the last of them", (await q("SELECT 1 FROM public.rental_leases WHERE id = $1", [id])).length === 0 && (await q("SELECT 1 FROM public.rental_lease_signers WHERE lease_id = $1", [id])).length === 0);
 });
 

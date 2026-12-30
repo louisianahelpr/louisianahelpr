@@ -10,6 +10,9 @@
  * @mutate src/components/rentals/LeaseEditor.tsx |  \|\| notAll !== null \|\| name.trim() |  \|\| name.trim()
  * @mutate src/components/rentals/LeaseSigned.tsx | tenantSignatures(l).length > 1 ? "hm.lease.signedByAll" : "hm.lease.signedByBoth" | "hm.lease.signedByBoth"
  * @mutate src/lib/rentals/leasePdf.ts |   for (const x of input.tenants) row("Tenant", x.name, x.at); |   row("Tenant", input.tenants[0].name, input.tenants[0].at);
+ * @mutate supabase/migrations/20261230171104_rentals_every_adult_signs.sql | CREATE OR REPLACE FUNCTION public.rentals_lease_drop_orphan()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n | CREATE OR REPLACE FUNCTION public.rentals_lease_drop_orphan()\n RETURNS trigger\n LANGUAGE plpgsql\n
+ * @mutate supabase/migrations/20261230171104_rentals_every_adult_signs.sql | CREATE OR REPLACE FUNCTION public.rentals_lease_tenancy_ended()\n RETURNS trigger\n LANGUAGE plpgsql\n SECURITY DEFINER\n | CREATE OR REPLACE FUNCTION public.rentals_lease_tenancy_ended()\n RETURNS trigger\n LANGUAGE plpgsql\n
+ * @mutate supabase/functions/_shared/noticeEs.ts | We saved it as a draft with a tenant who is still there. | We saved it as a draft.
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -18,6 +21,9 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import type { LeaseRecord, OpenLease, SignedLease } from "@/lib/rentals/lease";
 import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
+import { blankSqlComments } from "../helpers/blankNonCode";
+import { readdirSync } from "../helpers/trackedFiles";
+import { noticeInSpanish } from "@/lib/i18n/noticeEs";
 
 const state: { rec: LeaseRecord } = { rec: undefined as unknown as LeaseRecord };
 const signLease = vi.fn(async (..._a: unknown[]) => undefined);
@@ -141,9 +147,11 @@ describe("the lease card says who signed and who hasn't", () => {
       fireEvent.click(await screen.findByRole("button", { name: "Continue" }));
       const said = screen.getByTestId("lease-adults").textContent;
       for (let i = 0; i < 7; i++) {
-        const before = screen.getByText(/^Step \d/).textContent;
+        const step = Number(/^Step (\d+)/.exec(screen.getByText(/^Step \d/).textContent ?? "")?.[1]);
         fireEvent.click(screen.getByRole("button", { name: i === 6 ? "Save and read it" : "Save and next" }));
-        await waitFor(() => expect(screen.queryByText(before ?? "")).toBeNull());
+        // The next step (or, after the last, the place to sign) is on screen.
+        if (i < 6) await screen.findByText(new RegExp(`^Step ${step + 1}\\b`));
+        else await screen.findByLabelText("Type your full name to sign");
       }
       fireEvent.change(screen.getByLabelText("Type your full name to sign"), { target: { value: "Dana Landlord" } });
       fireEvent.click(screen.getByLabelText("I agree to sign electronically"));
@@ -169,5 +177,30 @@ describe("the lease card says who signed and who hasn't", () => {
     const text = Buffer.from(file.base64, "base64").toString("latin1");
     for (const who of ["Dana Landlord", "Sam Renter", "Alex Roommate"]) expect(text, who).toContain(`/s/ ${who}`);
     expect(file.fileName).toBe("lease-oak-house-2026-10-23.pdf");
+  });
+});
+
+describe("when someone on a lease goes", () => {
+  const DIR = resolve(process.cwd(), "supabase/migrations");
+  const defs = effectiveDefs(DIR);
+
+  // Production is Postgres 17: an AFTER trigger set off by a foreign key runs as the role that deleted the account, which has
+  // no rights on these tables, so the whole deletion fails. The database proof deletes accounts as that role.
+  it("every AFTER trigger on a Homes table runs with its owner's rights, so an account can be deleted", () => {
+    const used = new Set<string>();
+    for (const f of readdirSync(DIR).filter((x) => x.endsWith(".sql"))) {
+      const raw = readFileSync(resolve(DIR, f), "utf8");
+      if (!raw.includes("rental_")) continue;
+      for (const m of blankSqlComments(raw).matchAll(/CREATE\s+(?:OR\s+REPLACE\s+)?(?:CONSTRAINT\s+)?TRIGGER\s+\w+\s+AFTER\s[^;]*?\sON\s+(?:public\.)?rental\w*\s[^;]*?EXECUTE\s+(?:FUNCTION|PROCEDURE)\s+(?:public\.)?(\w+)/gi)) used.add(m[1]);
+    }
+    expect([...used]).toEqual(expect.arrayContaining(["rentals_lease_drop_orphan", "rentals_lease_tenancy_ended", "rentals_lease_signer_left"]));
+    const header = (fn: string) => blankSqlComments(defs.get(fn)?.stmt ?? "").split(/AS\s+\$/)[0];
+    expect([...used].filter((fn) => !/SECURITY\s+DEFINER/i.test(header(fn)) || !/SET\s+search_path/i.test(header(fn)))).toEqual([]);
+  });
+
+  it("what the landlord and the other tenants are told when the card's tenant leaves reads in Spanish", () => {
+    const told = [...blankSqlComments(defs.get("rentals_lease_card_tenant_left")?.stmt ?? "").matchAll(/'([A-Z][^']{8,})'/g)].map((m) => m[1]);
+    expect(told.length).toBe(6);
+    expect(told.filter((t) => noticeInSpanish(t) === t)).toEqual([]);
   });
 });

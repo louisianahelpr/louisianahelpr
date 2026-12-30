@@ -111,6 +111,7 @@ export const DB_ID_COLUMNS = {
     { table: "declutter_hand_refunds", column: "stripe_refund_id", orderBy: "stripe_refund_id" },
     { table: "declutter_delivery_refunds", column: "stripe_refund_ref" },
     { table: "shop_refunds", column: "stripe_refund_id" },
+    { table: "departed_gift_refunds", column: "stripe_refund_id" }, // 20261230155755: gift card money sent back to its buyer
     { table: "shop_refund_parts", column: "stripe_refund_id" },
     { table: "shop_hand_refunds", column: "stripe_refund_id", orderBy: "stripe_refund_id" },
     // Shops Helpr delivery (20261106194913, CHECK '^(re|pyr)_').

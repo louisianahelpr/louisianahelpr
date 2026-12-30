@@ -88,6 +88,8 @@ describe("Q362: the urgent bonus goes wholly to the Helpr; the poster pays its c
     expect(readers.map(([n]) => n)).toEqual(expect.arrayContaining(["get_payout_batches"]));
     const netting = readers
       .filter(([, d]) => /0\.029|0\.971/.test(blankSqlComments(d.stmt)))
+      // 20261230150342: reads the card cost only to cap what a part refund may ask for; it pays and nets nothing.
+      .filter(([n]) => n !== "refund_request_part_limit")
       .map(([n, d]) => `${n} (${d.file})`);
     expect(netting).toEqual([]);
   });

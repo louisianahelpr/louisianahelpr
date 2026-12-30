@@ -299,7 +299,6 @@ const NOT_LINK_REWRITES = new Set([
   // shops_admin_set_hidden: 20261221210830 already writes both links with ?order=, so this patch finds nothing to change.
   "20261221210904_shops_notices_name_and_open_the_order.sql",
   "20261221210906_shops_unread_chats_in_the_badge_read.sql", // my_badge_reads: adds a count, no link
-  "20261230155755_departed_gift_money_goes_back.sql", // purge_user_data: one call added, no notice or link
 ]);
 
 const INSERTS_NOTIFICATION = /\binsert\s+into\s+(?:public\.)?notifications\b/i;
@@ -501,6 +500,8 @@ describe("Q139: a restated notification producer keeps the links the database wr
       "20261230001504_fix_reminder_names_the_button.sql",
       // Not links: "This job closed" is never a text (sms_kind_for, GRO-02 b).
       "20261230003153_applicants_told_when_a_job_closes_without_a_hire.sql",
+      // Not links: purge_user_data gains one call (gift card money goes back to its buyer).
+      "20261230155755_departed_gift_money_goes_back.sql",
       // Not links: the member export gains the kept rent and deposit copies (HOM-32) and the lease signatures (HOM-10).
       "20261230171103_rentals_tenant_keeps_the_record.sql",
       "20261230171104_rentals_every_adult_signs.sql",

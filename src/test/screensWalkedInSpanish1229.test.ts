@@ -16,7 +16,9 @@ import { blankComments } from "./helpers/blankNonCode";
 import { trackedFiles } from "./helpers/trackedFiles";
 import { es } from "@/lib/i18n/es";
 
-const FOLDERS = ["src/components/postjob/", "src/pages/post-job/", "src/components/jobs/jobVisits/", "src/pages/jobs/jobPage/"];
+const FOLDERS = ["src/components/postjob/", "src/pages/post-job/", "src/components/jobs/jobVisits/", "src/pages/jobs/jobPage/",
+  // JWO-20 (12-29): the refund request, both sides, and the visit dates.
+  "src/components/refund/", "src/components/series/"];
 /** English on purpose: the shopping list's item names are the store's own (English) product words, so its heading is too. */
 // @two-way src/test/screensWalkedInSpanish1229.test.ts:expect(left).toEqual(KNOWN);
 const KNOWN: Record<string, string[]> = { "src/components/postjob/MaterialsPanel.tsx": ["You might need", "Shop"] };

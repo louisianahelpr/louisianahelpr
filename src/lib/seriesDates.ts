@@ -1,3 +1,4 @@
+import { wordInLang } from "@/lib/i18n/inLang";
 import { identityCheckOn } from "@/lib/identityCheckSwitch";
 import { supabase } from "@/integrations/supabase/client";
 import { isUnder18Refusal, UNDER_18_APPLY_COPY } from "@/lib/ageGate";
@@ -188,10 +189,13 @@ export function claimSetupStep(r: Pick<ClaimResult, "missing" | "needsSetup">, s
   // Payout setup paused (owner ruling 2026-10-23; the caller reads
   // usePayoutSetupPaused): no "set up payouts" ask, the paused notice instead.
   if (payout && setupPaused) {
-    return `A date is booked only once you can add a payout account${id ? " and your ID is verified" : ""}. We'll let you know.`;
+    return id
+      ? wordInLang("jw.seriesSetupPausedId", "A date is booked only once you can add a payout account and your ID is verified. We'll let you know.")
+      : wordInLang("jw.seriesSetupPaused", "A date is booked only once you can add a payout account. We'll let you know.");
   }
-  const what = id && payout ? "Verify your ID and add your bank" : id ? "Verify your ID" : "Add your bank";
-  return `${what} to finish accepting. A date is booked only once that's done; one that comes up first goes back to the series. You only do it once.`;
+  if (id && payout) return wordInLang("jw.seriesSetupBoth", "Verify your ID and add your bank to finish accepting. A date is booked only once that's done; one that comes up first goes back to the series. You only do it once.");
+  if (id) return wordInLang("jw.seriesSetupId", "Verify your ID to finish accepting. A date is booked only once that's done; one that comes up first goes back to the series. You only do it once.");
+  return wordInLang("jw.seriesSetupBank", "Add your bank to finish accepting. A date is booked only once that's done; one that comes up first goes back to the series. You only do it once.");
 }
 
 /** Hand dates back to the series. `strike` = one started within 24 hours. */

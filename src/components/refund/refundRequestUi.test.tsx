@@ -22,6 +22,10 @@
  * "Next: answer Lexi L.'s refund request · by <answer_by>", the asker "Waiting on Jolie T. to answer · by <answer_by>".
  * @mutate src/components/refund/RefundRequestPanel.tsx |       <NextStep value={step} className="!text-ds-13" /> |
  * @mutate src/components/refund/RefundRequestPanel.tsx |       ? { who: "them", text: wordInLang(named ? "jw.refund.waitName" : "jw.refund.waitHelpr", `Waiting on ${named ?? "your Helpr"} to answer`, { name: named ?? "" }), by } |       ? null
+ *
+ * JWO-20 (12-29): the answer sheet and every state after the answer were English for a Spanish reader.
+ * @mutate src/components/refund/RefundAnswerDialog.tsx | sub: wordInLang("jw.refund.declineSub", "Our team will decide") | sub: "Our team will decide"
+ * @mutate src/components/refund/RefundRequestPanel.tsx | wordInLang("jw.refund.finishMine", "You offered | ((_k: string, w: string) => w)("jw.refund.finishMine", "You offered
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor, act } from "@testing-library/react";
@@ -266,4 +270,58 @@ describe("the panel on the job card", () => {
     fireEvent.click(screen.getByRole("button", { name: "Withdraw request" }));
     await waitFor(() => expect(rpc).toHaveBeenCalledWith("rpc_withdraw_refund_request", { p_request_id: REQUEST.id }));
   });
+});
+
+describe("JWO-20: a Spanish reader's refund request", () => {
+  const ENGLISH = /\b(You|Your|Our|The|refund|agreed|answer|Answer|Agree|pay|paid|back|team|closed|rest|and|of)\b/;
+  const inSpanish = async (run: () => Promise<void> | void) => {
+    setLang("es");
+    await ensureLangLoaded();
+    try { await run(); } finally { setLang("en"); }
+  };
+  const job = { ...JOB, urgent_fee: 10 };
+
+  it("the answer sheet, with the amounts still in the money ink", () => inSpanish(() => {
+    wrap(<RefundAnswerDialog open onOpenChange={() => {}} job={{ ...job, title: "Repisa" }} request={{ ...REQUEST, reason: "Falta el fondo." }} posterName="Lexi L." feeFallbackPercent={10} userId={HELPR} />);
+    expect(screen.getByRole("radio", { name: /No estoy de acuerdo/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Enviar respuesta" })).toBeDisabled();
+    expect(document.body.textContent).toContain("Lexi pidió que le devuelva $20: “Falta el fondo.”");
+    expect(document.body.textContent).toMatch(/Son \$20 del precio y \$5 del cargo por urgencia/);
+    expect(document.querySelector("[data-refund-ask] span")?.textContent).toBe("$20");
+    expect(document.querySelector("[role=dialog]")?.textContent).not.toMatch(ENGLISH);
+  }));
+
+  const states: [string, Record<string, unknown>, Record<string, unknown>][] = [
+    ["agreed", { status: "agreed" }, {}],
+    ["agreed, all of it", { status: "agreed", refund_scope: "all" }, {}],
+    ["agreed and settled", { status: "agreed" }, { payment_status: "released" }],
+    ["declined", { status: "declined" }, {}],
+    ["offered to finish", { status: "finish_offered" }, {}],
+    ["coming back", { status: "coming_back" }, {}],
+    ["closed, the Helpr changed", { status: "closed", closed_reason: "helpr_changed" }, {}],
+    ["closed, a dispute", { status: "closed", closed_reason: "dispute_open" }, {}],
+    ["closed, the job ended", { status: "closed", closed_reason: "job_not_active" }, {}],
+    ["closed, the payment", { status: "closed", closed_reason: "not_held" }, {}],
+    ["closed, other", { status: "closed", closed_reason: "x" }, {}],
+  ];
+  for (const viewer of [POSTER, HELPR]) {
+    it.each(states)(`${viewer === POSTER ? "the poster" : "the Helpr"} reads "%s" in Spanish`, (_n, row, jobOver) => inSpanish(async () => {
+      latestRow = { ...REQUEST, ...row };
+      wrap(
+        <RefundsOnContext.Provider value={true}>
+          <RefundRequestPanel job={{ ...job, title: "Repisa", ...jobOver }} userId={viewer} otherName="Ana Paz" feeFallbackPercent={viewer === HELPR ? 10 : null} expanded />
+        </RefundsOnContext.Provider>,
+      );
+      if (viewer === HELPR && row.status === "closed") {
+        await act(async () => { await new Promise((r) => setTimeout(r, 20)); });
+        expect(document.querySelector("[data-refund-request]")).toBeNull();
+        return;
+      }
+      await waitFor(() => expect(document.querySelector("[data-refund-request]")).not.toBeNull());
+      const words = document.querySelector("[data-refund-request]")!.textContent!;
+      expect(words.length).toBeGreaterThan(30);
+      expect(words).not.toMatch(ENGLISH);
+      expect(words).not.toMatch(/\{\w+\}/);
+    }));
+  }
 });

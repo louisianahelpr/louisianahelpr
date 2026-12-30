@@ -34,7 +34,9 @@
  * @mutate src/components/series/SeriesDatesPanel.tsx | {openDates.length > 0 && !hiredOnce && ( | {false && (
  * @mutate src/lib/seriesDates.ts | if (res.error && isMissingRpcNamed(res.error, "series_offer_candidates")) { | if (false) {
  */
-// @mutate src/components/series/SeriesDatesPanel.tsx |                 Visits{allOpen > 0 && |                 {allOpen > 0 &&
+// @mutate src/components/series/SeriesDatesPanel.tsx | {wordInLang("jw.seriesVisits", "Visits")}{allOpen > 0 && | {allOpen > 0 &&
+// JWO-20 (12-29): the open panel was English for a Spanish reader.
+// @mutate src/components/series/SeriesDatesPanel.tsx | >{wordInLang("jw.seriesYourDates", "Your dates")}< | >Your dates<
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -62,6 +64,7 @@ vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { success: vi.fn(), err
 
 import { SeriesDatesPanel } from "./SeriesDatesPanel";
 import { fetchSeriesDates, foldSeriesDates } from "@/lib/seriesDates";
+import { ensureLangLoaded, setLang } from "@/lib/i18n/language";
 
 const ME = "helpr-me";
 
@@ -145,6 +148,28 @@ describe("SeriesDatesPanel", () => {
     tables.value = {};
   });
   afterEach(() => vi.useRealTimers());
+
+  it.each([["the Helpr", false], ["the poster", true]])("JWO-20: the open panel is in Spanish for %s", async (_who, isPoster) => {
+    tables.value = {
+      series_visit_holds: { data: [{ visit_date: "2054-09-09", helper_id: ME }], error: null },
+      recurring_visit_releases: { data: [{ visit_date: "2054-09-16", helper_id: OTHER }], error: null },
+      series_date_offers: { data: [{ helper_id: ME }], error: null }, jobs: { data: [], error: null },
+    };
+    rpc.mockResolvedValue({ data: [], error: null });
+    setLang("es");
+    await ensureLangLoaded();
+    try {
+      renderPanel({ isPoster, jobTitle: "Paseos" });
+      fireEvent.click(await screen.findByRole("button", { name: /Fechas de visita/ }));
+      await screen.findByText(isPoster ? /Visitas/ : "Sus fechas");
+      if (!isPoster) {
+        fireEvent.click(screen.getByRole("checkbox", { name: /^mié, 9 / }));
+        fireEvent.click(screen.getByRole("button", { name: "Dejar 1 fecha" }));
+        expect(await screen.findByText('¿Dejar 1 fecha de "Paseos"?')).toBeInTheDocument();
+      }
+      expect(document.body.textContent).not.toMatch(/\b(dates?|Your|yours|visit|Give|Pick|Open|open|Has|Cancel|series|the|card)\b/);
+    } finally { setLang("en"); }
+  });
 
   it("a Helpr on the series sees a date someone else gave up: 'A date opened up: pick it up', and picking calls claim_series_dates", async () => {
     tables.value = {

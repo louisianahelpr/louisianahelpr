@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { formatJobDate } from "@/lib/dateUtils";
 import { getLang } from "@/lib/i18n/language";
+import { wordInLang } from "@/lib/i18n/inLang";
 import { fetchHelprCanReceiveRefund, fetchLatestRefundRequest, refundDollars } from "@/lib/refundRequests";
 
 /**
@@ -37,6 +38,24 @@ export function Money({ cents, children }: { cents?: number; children?: ReactNod
       {children ?? refundDollars(cents ?? 0)}
     </span>
   );
+}
+
+/** JWO-20: a whole sentence in the reader's language, its first amount in the money ink. */
+export function withMoney(words: string, cents: number): ReactNode {
+  const amount = refundDollars(cents);
+  const at = words.indexOf(amount);
+  return at < 0 ? words : <>{words.slice(0, at)}<Money cents={cents} />{words.slice(at + amount.length)}</>;
+}
+
+/** The same with every amount in it. Only for a sentence of ours: a member's own words may hold an amount too. */
+export function moneyInWords(words: string): ReactNode {
+  return <>{words.split(/(\$\d+(?:\.\d{2})?)/).map((part, i) => (i % 2 ? <Money key={i}>{part}</Money> : part))}</>;
+}
+
+/** " ($20 of the price and $5 of the rush fee)": the parts of a refund that takes the rush fee with it, or nothing. */
+export function rushPartsWords(priceCents: number, rushCents: number): string {
+  if (rushCents <= 0) return "";
+  return ` ${wordInLang("jw.refund.rushParts", "({price} of the price and {rush} of the rush fee)", { price: refundDollars(priceCents), rush: refundDollars(rushCents) })}`;
 }
 
 /** "Lexi" from "Lexi L." (a first name for the button: "Send to Jolie"). */

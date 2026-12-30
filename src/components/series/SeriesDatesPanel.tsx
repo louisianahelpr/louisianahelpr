@@ -24,6 +24,8 @@ import { todayYmd } from "@/lib/jobDate";
 import { NextStep, type NextStepValue } from "@/components/ui/NextStep";
 import { seriesDateBack } from "@/lib/crewMoneyCopy";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { useLanguage } from "@/lib/i18n/language";
+import "@/lib/i18n/enJobWorking";
 
 /**
  * Visit dates of a recurring series, per date (docs/OPEN.md Q407 (5), (6) and
@@ -73,6 +75,8 @@ export function SeriesDatesPanel({
   /** A3-44: the job page leads the panel with the series' next step (the cards have their own next-step line). */
   nextStep?: boolean;
 }) {
+  // Drawn again when the language or its words arrive (wordInLang below).
+  useLanguage();
   // null = the viewer has not toggled it: closed, except for a Helpr who must pick their dates (JOB-524, below).
   const [openChoice, setOpen] = useState<boolean | null>(null);
   const [picked, setPicked] = useState<string[]>([]);
@@ -133,7 +137,7 @@ export function SeriesDatesPanel({
       await refresh();
     } catch (err) {
       hapticError();
-      toast.error(userFacingError(err, "Couldn’t update your visit dates. Check your connection and try again."));
+      toast.error(userFacingError(err, wordInLang("jw.seriesFailed", "Couldn’t update your visit dates. Check your connection and try again.")));
     } finally {
       setBusy(false);
     }
@@ -176,7 +180,7 @@ export function SeriesDatesPanel({
   // under it, in sentence case. Only the states the series read has (no "Done · paid", no Skip/Pause).
   const stateWords = (d: SeriesDate) =>
     // JOB-521: a Helpr's unbooked date says when it books (charge-recurring-visits' FUND_LEAD_DAYS = 3), not "Yours".
-    d.state === "mine" ? (d.booked ? "Yours · booked" : wordInLang("jw.seriesYoursBooks", "Yours · books 3 days ahead")) : d.state === "taken" ? "Has a Helpr" : d.state === "released" ? "Opened up" : "Open";
+    d.state === "mine" ? (d.booked ? wordInLang("jw.seriesYoursBooked", "Yours · booked") : wordInLang("jw.seriesYoursBooks", "Yours · books 3 days ahead")) : d.state === "taken" ? wordInLang("jw.seriesHasHelpr", "Has a Helpr") : d.state === "released" ? wordInLang("jw.seriesOpenedUp", "Opened up") : wordInLang("jw.seriesOpen", "Open");
   const row = (d: SeriesDate, selectable: boolean) => (
     <li key={d.date} className="flex items-center gap-2 min-h-[52px] border-b border-border last:border-b-0">
       {selectable ? (
@@ -230,13 +234,13 @@ export function SeriesDatesPanel({
               reads their own rule instead. JOB-511: the poster's sentence is the shared SERIES_DATE_BACK. */}
           <p className="text-ds-11 text-muted-foreground leading-snug" data-series-rule="">
             {isPoster
-              ? `${splitOk ? "Different Helprs can take different dates." : "One Helpr for every visit."} ${seriesDateBack()}`
+              ? `${splitOk ? wordInLang("jw.seriesSplit", "Different Helprs can take different dates.") : wordInLang("jw.seriesOneHelpr", "One Helpr for every visit.")} ${seriesDateBack()}`
               : wordInLang("jw.seriesHelprRule", "These are the visit dates on this series. You can give up a date you can't make. Giving one up within 24 hours of its start counts as a reliability strike.")}
           </p>
 
           {!isPoster && mine.length > 0 && (
             <section className="space-y-1">
-              <h4 className="text-ds-12 font-semibold text-foreground">Your dates</h4>
+              <h4 className="text-ds-12 font-semibold text-foreground">{wordInLang("jw.seriesYourDates", "Your dates")}</h4>
               {/* A booked visit is cancelled from its own card, so it is listed but not picked here. */}
               <ul>{mine.map((d) => row(d, !d.booked))}</ul>
               <InlineTextButton
@@ -246,7 +250,7 @@ export function SeriesDatesPanel({
                 // Not money, so not rust (spec §1.1): giving a date up is the alert text action.
                 style={{ color: "hsl(var(--alert, 4 71% 41%))" }}
               >
-                Give up {pickedMine.length || ""} date{pickedMine.length === 1 ? "" : "s"}
+                {pickedMine.length === 1 ? wordInLang("jw.seriesGiveUpOne", "Give up 1 date") : pickedMine.length ? wordInLang("jw.seriesGiveUpMany", "Give up {n} dates", { n: pickedMine.length }) : wordInLang("jw.seriesGiveUpNone", "Give up dates")}
               </InlineTextButton>
             </section>
           )}
@@ -254,7 +258,7 @@ export function SeriesDatesPanel({
           {!isPoster && takeable.length > 0 && (
             <section className="space-y-1">
               <h4 className="text-ds-12 font-semibold text-foreground">
-                {pickUpCount > 0 ? "A date opened up: pick it up" : "Open dates you can pick"}
+                {pickUpCount > 0 ? wordInLang("jw.series.pickUp", "A date opened up: pick it up") : wordInLang("jw.seriesOpenDates", "Open dates you can pick")}
               </h4>
               <ul>{takeable.map((d) => row(d, true))}</ul>
               <button
@@ -266,18 +270,19 @@ export function SeriesDatesPanel({
                     // ID once (20261020043346): what the Helpr's setup still lacks.
                     const step = claimSetupStep(r, setupPaused);
                     if (r.claimed.length === 0 && r.alreadyYours.length > 0 && r.taken.length + r.refused.length + r.needsSetup.length === 0) {
-                      return r.alreadyYours.length === 1 ? "That date is already yours." : "Those dates are already yours.";
+                      return r.alreadyYours.length === 1 ? wordInLang("jw.seriesAlreadyOne", "That date is already yours.") : wordInLang("jw.seriesAlreadyMany", "Those dates are already yours.");
                     }
                     if (r.claimed.length === 0) {
-                      throw new Error(step ?? "Those dates were taken or can't be booked in time any more.");
+                      throw new Error(step ?? wordInLang("jw.seriesTaken", "Those dates were taken or can't be booked in time any more."));
                     }
                     const lost = r.taken.length + r.refused.length + r.needsSetup.length;
-                    return `You have ${r.claimed.length} more date${r.claimed.length === 1 ? "" : "s"}.${lost ? ` ${lost} couldn't be added.` : ""}${step ? ` ${step}` : ""}`;
+                    const got = r.claimed.length === 1 ? wordInLang("jw.seriesGotOne", "You have 1 more date.") : wordInLang("jw.seriesGotMany", "You have {n} more dates.", { n: r.claimed.length });
+                    return [got, lost ? wordInLang("jw.seriesLost", "{n} couldn't be added.", { n: lost }) : null, step].filter(Boolean).join(" ");
                   })
                 }
                 className="btn-grad-primary min-h-[44px] px-4 rounded-full text-ds-12 font-semibold disabled:opacity-40"
               >
-                Pick {pickedOpen.length || ""} date{pickedOpen.length === 1 ? "" : "s"}
+                {pickedOpen.length === 1 ? wordInLang("jw.seriesPickOne", "Pick 1 date") : pickedOpen.length ? wordInLang("jw.seriesPickMany", "Pick {n} dates", { n: pickedOpen.length }) : wordInLang("jw.seriesPickNone", "Pick dates")}
               </button>
             </section>
           )}
@@ -285,7 +290,7 @@ export function SeriesDatesPanel({
           {isPoster && (
             <section className="space-y-2">
               <h4 className="text-ds-12 font-semibold uppercase tracking-[0.08em] text-muted-foreground">
-                Visits{allOpen > 0 && <span data-series-open-count="" className="normal-case tracking-normal">{` · ${allOpen} still need${allOpen === 1 ? "s" : ""} a Helpr`}</span>}
+                {wordInLang("jw.seriesVisits", "Visits")}{allOpen > 0 && <span data-series-open-count="" className="normal-case tracking-normal">{` · ${wordInLang(allOpen === 1 ? "jw.series.needOne" : "jw.series.needMany", `${allOpen} still need${allOpen === 1 ? "s" : ""} a Helpr`, { n: allOpen })}`}</span>}
               </h4>
               <ul>{view.dates.map((d) => row(d, false))}</ul>
               {/* JOB-520 (audit 12-03): "Offer dates" beside the normal hire gave away every later visit but not the
@@ -326,7 +331,9 @@ export function SeriesDatesPanel({
                             onClick={() =>
                               run(async () => {
                                 const r = await offerSeriesDates(jobId, a.id);
-                                return `Offered ${r.openDates} open date${r.openDates === 1 ? "" : "s"} to ${endSentence(a.name)}`;
+                                return r.openDates === 1
+                                  ? wordInLang("jw.seriesOfferedOne", "Offered 1 open date to {name}", { name: endSentence(a.name) })
+                                  : wordInLang("jw.seriesOfferedMany", "Offered {n} open dates to {name}", { n: r.openDates, name: endSentence(a.name) });
                               })
                             }
                             className="min-h-[44px] px-3 rounded-full text-ds-11 font-semibold border border-border disabled:opacity-40"
@@ -349,9 +356,13 @@ export function SeriesDatesPanel({
         onOpenChange={(next) => {
           if (!busy) setConfirmGiveUp(next);
         }}
-        title={`Give up ${pickedMine.length} date${pickedMine.length === 1 ? "" : "s"} on "${jobTitle ?? "this series"}"?`}
-        description={`They go back to the series: ${endSentence(splitOk ? "another Helpr on it can pick them up, or the person who posted it can offer them to someone new" : "the person who posted it can offer them to someone new")} Giving up a date that starts within 24 hours counts as a reliability strike, the same as a late cancel.`}
-        primaryLabel={busy ? "Giving up…" : "Give up"}
+        title={pickedMine.length === 1
+          ? wordInLang("jw.seriesGiveUpAskOne", `Give up 1 date on "{job}"?`, { job: jobTitle ?? wordInLang("jw.seriesThis", "this series") })
+          : wordInLang("jw.seriesGiveUpAskMany", `Give up {n} dates on "{job}"?`, { n: pickedMine.length, job: jobTitle ?? wordInLang("jw.seriesThis", "this series") })}
+        description={splitOk
+          ? wordInLang("jw.seriesGiveUpSplit", "They go back to the series: another Helpr on it can pick them up, or the person who posted it can offer them to someone new. Giving up a date that starts within 24 hours counts as a reliability strike, the same as a late cancel.")
+          : wordInLang("jw.seriesGiveUpSingle", "They go back to the series: the person who posted it can offer them to someone new. Giving up a date that starts within 24 hours counts as a reliability strike, the same as a late cancel.")}
+        primaryLabel={busy ? wordInLang("jw.seriesGivingUp", "Giving up…") : wordInLang("jw.seriesGiveUp", "Give up")}
         primaryTone="sienna"
         primaryHaptic="warning"
         primaryDisabled={busy}
@@ -360,12 +371,12 @@ export function SeriesDatesPanel({
           void run(async () => {
             const r = await giveUpSeriesDates(jobId, pickedMine);
             setConfirmGiveUp(false);
-            return r.strike
-              ? `Gave up ${r.released.length} date${r.released.length === 1 ? "" : "s"}. One started within 24 hours, so it counts as a reliability strike.`
-              : `Gave up ${r.released.length} date${r.released.length === 1 ? "" : "s"}.`;
+            const n = r.released.length;
+            const gave = n === 1 ? wordInLang("jw.seriesGaveOne", "Gave up 1 date.") : wordInLang("jw.seriesGaveMany", "Gave up {n} dates.", { n });
+            return r.strike ? `${gave} ${wordInLang("jw.seriesGaveStrike", "One started within 24 hours, so it counts as a reliability strike.")}` : gave;
           });
         }}
-        secondaryLabel="Cancel"
+        secondaryLabel={wordInLang("jw.refund.cancel", "Cancel")}
       />
     </div>
     </>

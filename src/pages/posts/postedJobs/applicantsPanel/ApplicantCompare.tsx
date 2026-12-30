@@ -133,7 +133,8 @@ export function CompareBar({
   };
   return (
     <>
-      <div className={`sticky bottom-safe-nav z-10 flex items-center justify-between gap-3 rounded-full border border-border bg-card px-4 py-2 shadow-[var(--card-shadow)] ${barClassName ?? ""}`} data-compare-bar="">
+      {/* DSE-10: inside AppPage's scroller, whose own bottom padding clears the dock; bottom-safe-nav counted it twice. */}
+      <div className={`sticky bottom-2 z-10 flex items-center justify-between gap-3 rounded-full border border-border bg-card px-4 py-2 shadow-[var(--card-shadow)] ${barClassName ?? ""}`} data-compare-bar="">
         <span className="text-ds-14 font-semibold">{picked.length < 2 ? "1 selected · pick 1 more to compare" : `${picked.length} selected`}</span>
         <Button variant="primary" className="rounded-full" disabled={picked.length < 2} onClick={() => setOpen(true)}>Compare side by side</Button>
       </div>

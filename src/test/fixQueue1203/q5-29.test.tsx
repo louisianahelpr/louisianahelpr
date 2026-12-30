@@ -6,13 +6,14 @@
  * DEC-561  Approve says "on sale now" only when it is
  * DEC-102 / DEC-550  SQL (proof: src/test/pglite/q529ManagerWithdrawnAndBundleOut.pglite.mjs)
  */
+// @mutate src/pages/posts/postedJobs/applicantsPanel/ApplicantCompare.tsx | sticky bottom-2 z-10 | sticky bottom-safe-nav z-10
 // @mutate src/components/declutter/BulkActions.tsx | className="sticky bottom-2 z-10 | className="sticky bottom-safe-nav z-10
 // @mutate src/components/declutter/hauledAway.ts | i.status === "ended" && hauled.has(i.id) | i.status === "ended" && false
 // @mutate src/components/declutter/ManagerWaitingForOk.tsx | ?.result === "pending_review" ? "lfs.ap.approvedCheck" | ?.result === "never" ? "lfs.ap.approvedCheck"
 // @mutate supabase/migrations/20261215194349_dec081_one_strike_per_missed_checkout.sql | OR public.declutter_member_out(v_req.buyer_id) | OR false
 import { describe, expect, it, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";
-import { readdirSync } from "../helpers/trackedFiles";
+import { readdirSync, trackedFiles } from "../helpers/trackedFiles";
 import { resolve } from "node:path";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -65,6 +66,17 @@ describe("Q5-29", () => {
     expect(s).not.toContain("sticky bottom-safe-nav");
     // The clearance it relies on: the scroller carries it.
     expect(src("src/components/AppPage.tsx")).toContain("pb-safe-nav");
+  });
+
+  it("DSE-10: a sticky bar counts the dock itself only where nothing around it already does", () => {
+    // Both were read on 2026-12-29. FormStep fills the gap under its bar with a band, on a screen with no dock. The invite
+    // bar's page scrolls the document, whose padding is on a plain wrapper, so the dock is counted once there.
+    const own = trackedFiles().filter((f) => f.startsWith("src/") && f.endsWith(".tsx") && !f.includes(".test.") && !f.startsWith("src/test/"))
+      .filter((f) => /(?<![\w-])sticky(?![\w-])[^"`\n]*\bbottom-safe-nav\b/.test(src(f)));
+    expect(own.sort()).toEqual(["src/pages/post-job/FormStep.tsx", "src/pages/user/InviteToJobBar.tsx"]);
+    expect(src("src/pages/post-job/FormStep.tsx")).toContain('data-testid="post-job-bar-band"');
+    expect(src("src/pages/user/UserProfile.tsx")).toContain('<div className="min-h-screen bg-premium-page pb-safe-nav">');
+    expect(src("src/pages/posts/postedJobs/applicantsPanel/ApplicantCompare.tsx")).toContain("sticky bottom-2 z-10");
   });
 
   it("DEC-376: Edit listing has a Back beside Save, and reports unsaved edits", async () => {

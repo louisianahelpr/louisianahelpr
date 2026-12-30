@@ -158,7 +158,6 @@ const NEVER_PAID_SITES: Array<{ file: string; key: string; held: "held-paid" | "
   { file: "src/lib/statusLabels.ts", key: "PAYMENT_STATUSES", held: "exhaustive", why: "every jobs_payment_status_check value" },
   { file: "src/pages/post-job/maintenancePrefill.ts", key: "NEVER_FUNDED", held: "held-paid", why: "a held card keeps the maintenance request on its job (live, like funded)" },
   { file: "src/pages/post-job/useJobSubmit.ts", key: "pay === \"unpaid\"", held: "held-paid", why: "a held job is a live listing, never deleted as an unpaid draft" },
-  { file: "supabase/functions/checkout-nudge-backfill/index.ts", key: "NUDGEABLE", held: "held-paid", why: "a held card needs no pay-now nudge" },
   { file: "supabase/functions/create-payment/index.ts", key: "RE_MINTABLE_PAYMENT_STATUSES", held: "held-paid", why: "a held job never re-mints a checkout over its hold" },
   { file: "supabase/functions/create-payment/index.ts", key: "const neverPaid = xJob", held: "held-paid", why: "JOB-049 expire_checkout: a held card is a live posted job, answered { paid: true }; its checkout is never expired" },
   { file: "supabase/functions/create-payment/index.ts", key: ".eq(\"stripe_session_id\", sessionId).in(\"payment_status\"", held: "held-paid", why: "JOB-049 expire_checkout: the session-id clear never touches a held job (the hold is live)" },

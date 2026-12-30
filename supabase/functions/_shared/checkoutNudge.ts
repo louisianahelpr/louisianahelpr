@@ -6,12 +6,11 @@
  * table and the hidden switch.
  *
  * Order, and why:
- *   1+2. public.claim_checkout_nudge: the switch for this poster (unless the
- *      owner approved this one job, checkout-nudge-backfill), the job's own
+ *   1+2. public.claim_checkout_nudge: the switch for this poster, the job's own
  *      state (the poster's open, never-paid job) and the claim
  *      (public.job_checkout_nudges, primary key job_id), in ONE call, BEFORE
  *      the notice, so a re-delivered event, two of the job's sessions
- *      expiring, two workers or a second backfill never nudge it twice;
+ *      expiring or two workers never nudge it twice;
  *   3. the in-app notice (.select("id"): the seed boundary trigger drops a
  *      seed job's row, which is by design and ends here);
  *   4. the email through send-notification-email, which applies the member's
@@ -70,11 +69,6 @@ export interface CheckoutNudgeInput {
   sessionId: string | null;
   /** Where send-notification-email lives; read from Deno.env when absent (tests pass one). */
   endpoint?: { url: string; key: string } | null;
-  /**
-   * The owner approved this ONE job (checkout-nudge-backfill, service role
-   * only): send it whatever the switch says. The claim still makes it once.
-   */
-  ownerApprovedJob?: boolean;
 }
 
 function envEndpoint(): { url: string; key: string } | null {
@@ -93,7 +87,7 @@ export async function sendCheckoutNudge(supabase: Client, input: CheckoutNudgeIn
       p_job_id: input.jobId,
       p_user_id: input.customerId,
       p_session_id: input.sessionId,
-      p_owner_approved: input.ownerApprovedJob === true,
+      p_owner_approved: false, // the one-job backfill that set it is gone (BDQ-14)
     });
     if (claimErr) return { status: "failed", error: `claim: ${claimErr.message}` };
     if (claim === "switch_off") return { status: "switch_off" };

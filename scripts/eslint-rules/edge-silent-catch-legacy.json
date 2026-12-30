@@ -37,7 +37,6 @@
   "supabase/functions/backfill-job-geocode/index.ts",
   "supabase/functions/card-hold-sweep/index.ts",
   "supabase/functions/charge-recurring-visits/index.ts",
-  "supabase/functions/checkout-nudge-backfill/index.ts",
   "supabase/functions/cleanup-abandoned-accounts/index.ts",
   "supabase/functions/come-back-emails/index.ts",
   "supabase/functions/confirm-reminders/index.ts",

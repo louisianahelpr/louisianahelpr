@@ -9,6 +9,7 @@ import { HOME_TALK_ERROR_COPY } from "@/lib/rentals/talkRpcErrorCopy";
 import { DECLINE_REASON_LABEL, FIXED_LABEL, OWNERSHIP_STATUS_LABEL, RENTALS_FALLBACK_COPY, REQUEST_STATUS_LABEL } from "@/lib/rentals/copy";
 import { PAYMENT_STATUS_LABEL, PAY_METHOD_LABEL, RENT_FREQUENCIES } from "@/lib/rentals/rentWords";
 import { ASSISTANCE_ANIMALS_LINE, LISTING_TABLES, SALE_HOW_IT_WORKS } from "@/lib/rentals/listingCopy";
+import { WORDING_FLAG_LABEL } from "@/lib/rentals/wordingFlags";
 import { LEASE_FIELDS, LEASE_INITIALED, LEASE_STEPS, leaseOptionKey } from "@/lib/rentals/leaseTemplate";
 import { LEASE_TERM_WORDS } from "@/lib/rentals/leaseTerms";
 
@@ -28,6 +29,7 @@ export const enHomesTables = Object.fromEntries([
   ...under("hm.freq", Object.fromEntries(RENT_FREQUENCIES.map((f) => [f.value, f.label]))),
   ...under("hm.pst", PAYMENT_STATUS_LABEL),
   ...Object.entries(LISTING_TABLES).flatMap(([name, table]) => under(`hm.lc.${name}`, table)),
+  ...under("hm.flag", WORDING_FLAG_LABEL),
   ...under("hm.lt", LEASE_TERM_WORDS),
   ...LEASE_STEPS.flatMap((s) => under(`hm.ls.${s.id}`, { title: s.title, hint: s.hint })),
   ...LEASE_INITIALED.map((c) => [`hm.li.${c.key}`, c.label] as const),

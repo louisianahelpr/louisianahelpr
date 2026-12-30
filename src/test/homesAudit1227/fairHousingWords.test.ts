@@ -3,16 +3,16 @@
  * languages, and the check reads Spanish and knows a white family room. The phrases themselves are proven on a real
  * database: src/test/pglite/homesLaw1230.pglite.mjs, HOM-12.
  *
- * @mutate src/lib/rentals/listingCopy.ts |   no_military: "no military",\n | \n
+ * @mutate src/lib/rentals/wordingFlags.ts |   no_military: "no military",\n | \n
  * @mutate src/components/rentals/listings/ListingEditor.tsx | words: wordingFlagWords(flags) | words: flags.join(", ")
- * @mutate src/lib/rentals/listingCopy.ts | return key in WORDING_FLAG_LABEL ? listingWord("flag", key) : f; | return f;
+ * @mutate src/lib/rentals/wordingFlags.ts | return key in WORDING_FLAG_LABEL ? wordInLang(`hm.flag.${key}`, WORDING_FLAG_LABEL[key]) : f; | return f;
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 import { effectiveDefs } from "../helpers/effectiveFunctionDefs";
 import { blankSqlComments } from "../helpers/blankNonCode";
-import { LISTING_TABLES, wordingFlagWords } from "@/lib/rentals/listingCopy";
+import { WORDING_FLAG_LABEL, wordingFlagWords } from "@/lib/rentals/wordingFlags";
 import { ensureLangLoaded, setLang } from "@/lib/i18n/language";
 
 const DEFS = effectiveDefs(resolve(process.cwd(), "supabase/migrations"));
@@ -26,7 +26,7 @@ describe("the fair housing word check and the words that explain it", () => {
     const sale = rows("homes_sale_wording_flags");
     expect(rent.length).toBeGreaterThan(35);
     expect(sale.length).toBe(3);
-    expect(Object.values(LISTING_TABLES.flag).sort()).toEqual([...new Set([...rent, ...sale])].sort());
+    expect(Object.values(WORDING_FLAG_LABEL).sort()).toEqual([...new Set([...rent, ...sale])].sort());
   });
 
   it("both editors show them in the reader's language", async () => {

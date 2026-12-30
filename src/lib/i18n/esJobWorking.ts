@@ -474,6 +474,7 @@ export const esJobWorking: Record<keyof typeof enJobWorking, string> = {
   "jw.refund.sent": "Enviado a {first}. No se mueve nada si no acepta.",
   "jw.refund.sendFailed": "No se pudo enviar. Revise su conexión e inténtelo de nuevo.",
   "jw.refund.partMost": "Lo más que puede pedir como parte es {amount}. Si quiere más, elija Todo.",
+  "jw.refund.partMostCard": "Lo más que puede pedir como parte es {amount}. El resto tiene que cubrir el costo de la tarjeta. Si quiere más, elija Todo.",
   "jw.refund.partNone": "Una parte de este pago ya se le devolvió, así que un reembolso parcial lo tiene que ver nuestro equipo. Use Disputa en la tarjeta del trabajo.",
   "jw.refund.partGift": "Una tarjeta de regalo ayudó a pagar este trabajo, así que un reembolso parcial lo tiene que ver nuestro equipo. Elija Todo, o use Disputa en la tarjeta del trabajo.",
   "jw.fixDone.title": "¿Ya terminó el arreglo?",

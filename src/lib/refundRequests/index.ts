@@ -114,8 +114,11 @@ export async function fetchHelprCanReceiveRefund(jobId: string): Promise<boolean
   return unwrap(result) === true;
 }
 
-/** MOQ-05: the most a PART refund can ask for on this job, in cents, and whether a gift card paid for some of it. */
-export interface RefundPartLimit { mostCents: number; giftCard: boolean }
+/**
+ * MOQ-05: the most a PART refund can ask for on this job, in cents, and whether a gift card paid for some of it.
+ * `coversCard` (MOQ-06, 20261230150342): the card cost is what set that amount, so the sheet says why.
+ */
+export interface RefundPartLimit { mostCents: number; giftCard: boolean; coversCard: boolean }
 
 /**
  * The server's own limit (refund_request_part_limit), so the sheet refuses an amount the payment could never return
@@ -124,8 +127,8 @@ export interface RefundPartLimit { mostCents: number; giftCard: boolean }
 export async function fetchRefundPartLimit(jobId: string): Promise<RefundPartLimit | null> {
   const result = await supabase.rpc("refund_request_part_limit", { p_job_id: jobId });
   if (result.error && isMissingRpcNamed(result.error, "refund_request_part_limit")) return null;
-  const v = unwrap(result) as { most_cents?: unknown; gift_card?: unknown } | null;
-  return typeof v?.most_cents === "number" ? { mostCents: v.most_cents, giftCard: v.gift_card === true } : null;
+  const v = unwrap(result) as { most_cents?: unknown; gift_card?: unknown; covers_card?: unknown } | null;
+  return typeof v?.most_cents === "number" ? { mostCents: v.most_cents, giftCard: v.gift_card === true, coversCard: v.covers_card === true } : null;
 }
 
 /** The job fields the client reads to decide what to offer. */

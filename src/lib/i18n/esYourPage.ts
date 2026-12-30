@@ -138,4 +138,7 @@ export const esYourPage: Record<keyof typeof enYourPage, string> = {
   "yp.pick.failed": "No se pudo cambiar esa foto en su página. Inténtelo de nuevo.",
   // Jobs find audit 12-27 (JFI).
   "yp.photosFromJobs": "Fotos de trabajos",
+  "yp.photoOne": "1 foto",
+  "yp.photoMany": "{n} fotos",
+  "yp.openPhotoAria": "Abrir la foto {n} de {total}: {what}",
 };

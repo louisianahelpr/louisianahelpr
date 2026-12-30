@@ -8,6 +8,7 @@
  * owner), never the Stripe ids (column grants). Every refusal comes back as
  * its code; shopsErrorMessage turns it into plain words.
  */
+import { shopLocale } from "./shopLocale";
 import { assertNever } from "@/lib/assertNever";
 import { supabase } from "@/integrations/supabase/client";
 import { unwrap } from "@/lib/supabaseResult";
@@ -890,7 +891,7 @@ export function answerByLine(acceptBy: string | null, now: number = Date.now()):
   const left = leftShort(acceptBy, now);
   if (left === null || !acceptBy) return null;
   const at = new Date(acceptBy);
-  const when = at.toLocaleString(undefined, { timeZone: "America/Chicago", weekday: "short", hour: "numeric", minute: "2-digit" });
+  const when = at.toLocaleString(shopLocale(), { timeZone: "America/Chicago", weekday: "short", hour: "numeric", minute: "2-digit" });
   const urgent = at.getTime() - now <= ANSWER_URGENT_MS;
   return { text: tr(urgent ? "sho.answerByUrgent" : "sho.answerBy", { when, left }), urgent };
 }

@@ -153,6 +153,9 @@ export const enYourPage = {
   "yp.pick.failed": "Couldn’t change that photo on your page. Try again.",
   // Jobs find audit 12-27 (JFI).
   "yp.photosFromJobs": "Photos from jobs",
+  "yp.photoOne": "1 photo",
+  "yp.photoMany": "{n} photos",
+  "yp.openPhotoAria": "Open job photo {n} of {total}: {what}",
 } as const;
 
 addEnglish(enYourPage);

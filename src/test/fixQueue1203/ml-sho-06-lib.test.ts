@@ -9,6 +9,7 @@
  * SHO-265  a deposit order's ready photo before the rest is charged, and the buyer's "I got it" with the rest unpaid.
  * SHO-241  a custom request waiting for the shop's answer is a to-do (Home and the badge), seeded by the one badge read.
  *
+ * @mutate src/lib/shops/orders.ts | at.toLocaleString(shopLocale(), { | at.toLocaleString(undefined, {
  * @mutate src/lib/shops/errors.ts |   if (key) { |   if (false) {
  * @mutate src/lib/shops/orders.ts |   return left === null ? null : tr("sho.left.toAnswer", { left }); |   return left === null ? null : `${left} left to answer`;
  * @mutate src/lib/shops/orders.ts | r.first_name === SERVER_NO_NAME ? tr("sho.aShopper") : r.first_name | r.first_name
@@ -24,6 +25,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { blankComments } from "@/test/helpers/blankNonCode";
+import { trackedFiles } from "@/test/helpers/trackedFiles";
 
 const h = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: h.rpc } }));
@@ -76,6 +78,13 @@ describe("SHO-231 / SHO-233: the time to answer", () => {
     await ensureLangLoaded();
     expect(timeLeftText(inMin(23 * 60 + 12), NOW)).toBe("Quedan 23h 12m para responder");
     expect(answerByLine(inMin(30), NOW)?.text).toMatch(/^Responda antes del .+ · quedan 30m, o se cancela$/);
+    // SSH-11 (12-29): the day is in the app's language, not the phone's (the locale is passed, never undefined).
+    const day = (tag: string) => new Date(inMin(30)).toLocaleString(tag, { timeZone: "America/Chicago", weekday: "short" });
+    expect(day("es-US")).not.toBe(day("en-US"));
+    expect(answerByLine(inMin(30), NOW)?.text).toContain(`antes del ${day("es-US")}`);
+    for (const f of trackedFiles().filter((x) => /^src\/(lib|components)\/shops\//.test(x) && /\.tsx?$/.test(x) && !x.includes(".test."))) {
+      expect(blankComments(readFileSync(f, "utf8")), f).not.toMatch(/toLocale(?:Date|Time)?String\((?:undefined|\[\]|\))|DateTimeFormat\((?:undefined|\))/);
+    }
   });
 
   it("the server's 'A shopper' reads in the member's language", async () => {

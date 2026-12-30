@@ -179,9 +179,9 @@ export function EditJobDialog({ job, onClose, onSaved }: EditJobDialogProps) {
     }
     // JOB-069: a changed address is a whole one, as on Post a job.
     if (addressChanged) {
-      if (!address.streetAddress.trim()) return wordInLang("postJob.err.street", "Add a street address.");
-      if (!address.city.trim()) return wordInLang("postJob.err.city", "Add a city.");
-      if (!address.zipCode.trim()) return wordInLang("postJob.err.zip", "Add a zip code.");
+      if (!address.streetAddress.trim()) return wordInLang("ej.err.street", "Add a street address.");
+      if (!address.city.trim()) return wordInLang("ej.err.city", "Add a city.");
+      if (!address.zipCode.trim()) return wordInLang("ej.err.zip", "Add a zip code.");
       if (zipIssue && zipBlocks(zipIssue)) return zipProblemWords(zipIssue, address.zipCode);
     }
     if (movedTooSoon()) return scheduleTooSoonCopy();

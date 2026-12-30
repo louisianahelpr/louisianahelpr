@@ -57,4 +57,7 @@ export const esEditJob: Record<keyof typeof enEditJob, string> = {
   "ej.saveTitle": "¿Guardar estos cambios?",
   "ej.discardTitle": "¿Descartar sus cambios?",
   "ej.discard": "Descartar cambios",
+  "ej.err.street": "Agregue la calle y el número.",
+  "ej.err.city": "Agregue una ciudad.",
+  "ej.err.zip": "Agregue un código postal.",
 };

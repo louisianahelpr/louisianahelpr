@@ -1,6 +1,7 @@
 /**
  * Homes security deposit, TRACK ONLY (owner D6; R.S. 9:3251; 20261019082216).
- * Paid directly to the landlord; the app keeps one record and the return clock.
+ * Paid directly to the landlord; the app keeps one record and the return clock, one month from the day the lease ended
+ * (HOM-13; the day is asked by EndTenancyButton).
  *
  *   Landlord: record the deposit (amount, day received; up to 30 days after
  *             the end if never recorded); after the tenancy ends, the return-by
@@ -283,6 +284,7 @@ export function DepositPanel({ tenancyId }: { tenancyId: string }) {
   if (!q.data) return null;
   const r = q.data;
   const { side, tenancy_status: status, deposit: d } = r;
+  const endedLine = r.lease_ended_on ? t("hm.dep.leaseEnded", { when: dayLabel(r.lease_ended_on) }) : "";
   return (
     <section className="space-y-2 border-t border-border pt-3" aria-label={t("hm.dep.title")}>
       <p className="text-sm font-medium">{t("hm.dep.title")}</p>
@@ -306,10 +308,19 @@ export function DepositPanel({ tenancyId }: { tenancyId: string }) {
           {d.settled_at ? (
             <Statement d={d} />
           ) : side === "tenant" ? (
-            <AddressBlock r={r} tenancyId={tenancyId} onDone={done} />
+            <>
+              {status === "ended" && d.return_by && (
+                <p className="text-sm font-semibold" data-testid="deposit-due">
+                  {endedLine} {t("hm.dep.dueToYou", { when: dayLabel(d.return_by) })}
+                </p>
+              )}
+              <AddressBlock r={r} tenancyId={tenancyId} onDone={done} />
+            </>
           ) : status === "ended" ? (
             <>
-              <p className="text-sm font-semibold">{t("hm.dep.returnBy", { when: d.return_by ? dayLabel(d.return_by) : "" })}</p>
+              <p className="text-sm font-semibold" data-testid="deposit-due">
+                {endedLine} {t("hm.dep.returnBy", { when: d.return_by ? dayLabel(d.return_by) : "" })}
+              </p>
               <AddressBlock r={r} tenancyId={tenancyId} onDone={done} />
               <SettleForm tenancyId={tenancyId} amountCents={d.amount_cents} onDone={done} />
             </>

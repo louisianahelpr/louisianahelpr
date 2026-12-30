@@ -9,6 +9,8 @@
  * @mutate src/components/rentals/DepositPanel.tsx |           {r.can_record ? ( |           {true ? (
  * @mutate src/components/rentals/DepositPanel.tsx |           ) : status === "ended" ? ( |           ) : true ? (
  * @mutate src/components/rentals/DepositPanel.tsx |   if (r.forwarding_address) return <p | if (r.has_forwarding_address) return <p
+ * @mutate src/components/rentals/DepositPanel.tsx |               {status === "ended" && d.return_by && ( |               {false && (
+ * @mutate src/components/rentals/DepositPanel.tsx |   const endedLine = r.lease_ended_on ? |   const endedLine = false ?
  * @mutate src/components/rentals/DepositPanel.tsx |           {side === "tenant" && <AddressBlock r={r} tenancyId={tenancyId} onDone={done} />} |           {null}
  */
 import { describe, expect, it, vi, beforeEach } from "vitest";
@@ -68,6 +70,16 @@ describe("DepositPanel (D6 track only)", () => {
   beforeEach(() => {
     state.rec = R();
     for (const f of [setDeposit, setForwardingAddress, settleDeposit]) f.mockClear();
+  });
+
+  it("HOM-13: once the lease ended, both sides read the day it ended and the day the deposit is due back", async () => {
+    state.rec = R({ tenancy_status: "ended", ended_by: "landlord", lease_ended_on: "2026-11-30", deposit: D({ return_by: "2026-12-30" }) });
+    const { unmount } = renderPanel();
+    expect((await screen.findByTestId("deposit-due")).textContent).toBe("Lease ended Nov 30, 2026. Your landlord has until Dec 30, 2026 to return it.");
+    unmount();
+    state.rec = R({ side: "landlord", tenancy_status: "ended", ended_by: "landlord", lease_ended_on: "2026-11-30", deposit: D({ return_by: "2026-12-30" }) });
+    renderPanel();
+    expect((await screen.findByTestId("deposit-due")).textContent).toBe("Lease ended Nov 30, 2026. Return by Dec 30, 2026");
   });
 
   it("tenant, none recorded: says so, and can already give the forwarding address (lead review #10), told who sees it", async () => {

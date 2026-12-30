@@ -186,7 +186,7 @@ export const enNotifPrefs = {
   "np.shops.body": "Your shop and what you order from shops. A dash means we don't email that one. Everything still lands in your Inbox.",
   "np.shops.row": "Notifications",
   "np.shops.rowHint": "Choose how you hear about orders, messages and shop updates.",
-  "np.d.job_matches": "Every new job posted in Louisiana, plus your saved job searches. Turn off if you're not looking for work.", // FTU-0487
+  "np.d.job_matches": "Every new job posted in Louisiana, plus your saved job searches. Jobs outside your parish ring your phone at most twice a day. Turn off if you're not looking for work.", // FTU-0487
   "np.push.notSetUp": "Not set up", // FTU-0490
   // FTU-0489 / V-363: every main row says what it sends.
   "np.d.new_offers": "When someone offers you a job directly.",

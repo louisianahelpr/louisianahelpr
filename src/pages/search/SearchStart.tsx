@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bookmark, Clock } from "lucide-react";
-import { SAVED_SEARCHES_KEY } from "@/components/savedSearches/SaveSearchSheet";
+import { SAVED_SEARCHES_KEY } from "@/components/savedSearches/savedSearchesKey";
 import { SavedSearchNewPill } from "@/components/savedSearches/SavedSearchNewPill";
 import { fetchNewCounts, fetchSavedSearches, markSeen, resultsPath, type SavedSearch } from "@/lib/savedSearches";
 import { report } from "@/lib/errorLogger";

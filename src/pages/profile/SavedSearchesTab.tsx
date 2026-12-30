@@ -15,7 +15,7 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { OfflineEmptyState } from "@/components/ui/OfflineEmptyState";
 import { BarkPillButton } from "@/components/ui/BarkPillButton";
-import { SAVED_SEARCHES_KEY } from "@/components/savedSearches/SaveSearchSheet";
+import { SAVED_SEARCHES_KEY } from "@/components/savedSearches/savedSearchesKey";
 import { SavedSearchNewPill } from "@/components/savedSearches/SavedSearchNewPill";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { useFeedPhase } from "@/hooks/useFeedPhase";

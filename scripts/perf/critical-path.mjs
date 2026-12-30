@@ -74,6 +74,8 @@ export const ROUTES = [
   { path: "/support", chunk: "Support" },
   { path: "/reset-password", chunk: "ResetPassword" },
   { path: "/search", chunk: "SearchPage" },
+  // Find a Helpr: a guest's page too, and where the hire ads and town pages send people. No row until 2026-12-29.
+  { path: "/helprs", chunk: "FindHelprs" },
   { path: "/u/:handle", chunk: "PublicProfilePage" },
   { path: "/hire/:service/:town", chunk: "HireTownPage" },
   { path: "/404", chunk: "NotFound" },

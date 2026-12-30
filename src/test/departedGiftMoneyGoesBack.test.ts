@@ -17,7 +17,7 @@ const code = (p: string) => blankComments(readFileSync(p, "utf8"));
 
 describe("a deleted account's gift card money goes back to its buyer", () => {
   it("purge_user_data queues it, and all three ways to delete an account run that purge", () => {
-    expect(sql).toMatch(/v_new text := \$new\$\s+PERFORM public\.queue_departed_gift_refunds\(p_user_id\);/);
+    expect(sql).toMatch(/\(1, 'purge_user_data', [\s\S]*?\$q\$\s+PERFORM public\.queue_departed_gift_refunds\(p_user_id\);/);
     const purge = code("supabase/functions/_shared/accountPurge.ts");
     expect(purge).toContain('"purge_user_data"');
     for (const f of ["delete-own-account/index.ts", "admin-delete-user/index.ts", "_shared/under13.ts"]) {

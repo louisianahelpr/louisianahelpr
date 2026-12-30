@@ -179,27 +179,30 @@ GRANT EXECUTE ON FUNCTION public.finish_departed_gift_refund(uuid, text, text, t
 
 DO $migrate$
 DECLARE
-  v_oid oid := to_regprocedure('public.purge_user_data(uuid)');
+  r     record;
   v_def text;
-  v_old text := $old$  IF to_regclass('public.gift_cards') IS NOT NULL THEN
-    WITH upd AS (
-      UPDATE public.gift_cards
-         SET recipient_email = NULL$old$;
-  v_new text := $new$  -- CHANGED 20261230155755 (owner 2026-12-30): what is left on their gift cards goes back to whoever bought them.
-  PERFORM public.queue_departed_gift_refunds(p_user_id);
-$new$;
+  v_new text;
 BEGIN
-  IF v_oid IS NULL THEN
-    RAISE WARNING 'departed gift money: public.purge_user_data does not exist, skipped';
-    RETURN;
-  END IF;
-  v_def := pg_get_functiondef(v_oid);
-  IF position('public.queue_departed_gift_refunds(p_user_id)' in v_def) > 0 THEN
-    RETURN; -- a replay
-  END IF;
-  IF position(v_old in v_def) = 0 OR position(v_old in substr(v_def, position(v_old in v_def) + 1)) > 0 THEN
-    RAISE EXCEPTION 'departed gift money: the gift card step is not in public.purge_user_data exactly once';
-  END IF;
-  EXECUTE replace(v_def, v_old, v_new || v_old);
+  FOR r IN
+    SELECT * FROM (VALUES
+      (1, 'purge_user_data', $p$  IF to_regclass\('public\.gift_cards'\) IS NOT NULL THEN\s+WITH upd AS \(\s+UPDATE public\.gift_cards\s+SET recipient_email = NULL$p$,
+       $q$  -- CHANGED 20261230155755 (owner 2026-12-30): what is left on their gift cards goes back to whoever bought them.
+  PERFORM public.queue_departed_gift_refunds(p_user_id);
+\&$q$, '')
+    ) AS x(ord, fn, pattern, replacement, flags) ORDER BY ord
+  LOOP
+    SELECT pg_get_functiondef(p.oid) INTO v_def FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+     WHERE n.nspname = 'public' AND p.proname = r.fn LIMIT 1;
+    IF v_def IS NULL THEN
+      RAISE WARNING 'departed gift money: public.% does not exist, skipped', r.fn;
+      CONTINUE;
+    END IF;
+    CONTINUE WHEN position('public.queue_departed_gift_refunds' IN v_def) > 0; -- a replay
+    IF (SELECT count(*) FROM regexp_matches(v_def, r.pattern, 'g')) <> 1 THEN
+      RAISE EXCEPTION 'departed gift money: the gift card step is not in public.% exactly once', r.fn;
+    END IF;
+    v_new := regexp_replace(v_def, r.pattern, r.replacement, r.flags);
+    EXECUTE v_new;
+  END LOOP;
 END
 $migrate$;

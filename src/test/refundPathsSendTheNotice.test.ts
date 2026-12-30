@@ -166,7 +166,9 @@ describe("Q1714: every refund path tells the person their money is back", () => 
     // 23 since custom orders slice 2b (m1, 11-07): _shared/shopBalance.ts recordShopBalance refunds in full the rest of a
     // deposit order paid when the order no longer owed it (metadata.kind shop_balance_refund). charge.refunded skips
     // that kind, so it calls sendRefundNotice itself (key refund:<id>); it is NOT on REFUND_OWN_NOTICE.
-    expect(refundSites.map((s) => `${s.file}:${s.line}`)).toHaveLength(23);
+    // 24 since a deleted account's gift card money goes back to its buyer (owner 2026-12-30): _shared/departedGiftRefunds.ts.
+    // charge.refunded skips that kind, so it calls sendRefundNotice itself (key refund:<id>).
+    expect(refundSites.map((s) => `${s.file}:${s.line}`)).toHaveLength(24);
     {
       const v = blankComments(readFileSync(join(FN, "void-cancelled-payments/index.ts"), "utf8"));
       const fn = v.slice(v.indexOf("const returnShareToPoster"), v.indexOf("for (const share of owed)"));

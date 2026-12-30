@@ -3,12 +3,16 @@
  * the real handlers in the edge harness: the read-only check answers what the account holds, and the delete refuses
  * (409 money_lost, nothing erased) until the person agrees to lose at least that much.
  *
+ * Owner 2026-12-30 (question 1): gift card money goes back to whoever bought the card (departedGiftRefunds.test.ts), so it
+ * is answered and never blocks. The agreement is for the referral bonus, which really is lost.
+ *
  * Red before (origin/main 06372e872f): the check answered { ok: true } and the delete went straight to the purge.
  *
  * @mutate supabase/functions/delete-own-account/index.ts |     if (!lossAccepted(holding.holdings, body.accepted_loss_cents)) { |     if (false) {
  * @mutate supabase/functions/admin-delete-user/index.ts |     if (!lossAccepted(holding.holdings, acceptedLoss)) { |     if (false) {
  * @mutate supabase/functions/delete-own-account/index.ts |     if (!holding.ok) { |     if (false) {
  * @mutate supabase/functions/_shared/accountHoldings.ts | && accepted >= lost); | );
+ * @mutate supabase/functions/_shared/accountHoldings.ts | => h.referral_cents; | => h.gift_cents + h.referral_cents;
  * @mutate supabase/functions/_shared/accountHoldings.ts | .eq("payment_status", "paid").in("status", UNSPENT_GIFT_STATUSES) | .in("status", UNSPENT_GIFT_STATUSES)
  */
 import { describe, it, expect, beforeEach } from "vitest";
@@ -59,18 +63,26 @@ describe("SET-01: delete-own-account says what is lost and waits for a yes", () 
     ]));
   });
 
-  it("a delete with gift card money and no yes is refused with the amount, and nothing is erased", async () => {
+  it("gift card money never blocks: it goes back to its buyer", async () => {
     scenario.reads.gift_cards = { rows: [{ id: "g1", amount: 1656.08 }] };
+    expect((await del()).body.code).not.toBe("money_lost");
+    expect(purged()).toBe(true);
+  });
+
+  it("a delete with a referral bonus and no yes is refused with the amount, and nothing is erased", async () => {
+    scenario.reads.gift_cards = { rows: [{ id: "g1", amount: 40 }] };
+    scenario.reads.referral_credits = { rows: [{ id: "r1", amount: 1656.08 }] };
     const { res, body } = await del();
     expect(res.status).toBe(409);
     expect(body.code).toBe("money_lost");
-    expect(body.error).toContain("$1,656.08 in gift cards");
-    expect(body.holdings).toMatchObject({ gift_cents: 165608 });
+    expect(body.error).toContain("$1,656.08 in referral bonuses");
+    expect(body.error).not.toContain("gift");
+    expect(body.holdings).toMatchObject({ gift_cents: 4000, referral_cents: 165608 });
     expect(purged()).toBe(false);
   });
 
-  it("a yes to less than is there now (a gift claimed since) asks again; a yes to all of it goes on to the purge", async () => {
-    scenario.reads.gift_cards = { rows: [{ id: "g1", amount: 40 }] };
+  it("a yes to less than is there now (a bonus earned since) asks again; a yes to all of it goes on to the purge", async () => {
+    scenario.reads.referral_credits = { rows: [{ id: "r1", amount: 40 }] };
     expect((await del({ accepted_loss_cents: 3999 })).body.code).toBe("money_lost");
     expect((await del({ accepted_loss_cents: "4000" })).body.code).toBe("money_lost");
     expect(purged()).toBe(false);
@@ -96,7 +108,8 @@ describe("SET-01: an admin deleting a member is asked the same way", () => {
   it("refuses with the amount, then goes on once it is agreed to", async () => {
     scenario.rpc.has_role = true;
     scenario.reads.profiles = { rows: [{ full_name: "Test Member", email: "member@example.com", ban_status: null }] };
-    scenario.reads.gift_cards = { rows: [{ id: "g1", amount: 25 }] };
+    scenario.reads.gift_cards = { rows: [{ id: "g1", amount: 70 }] };
+    scenario.reads.referral_credits = { rows: [{ id: "r1", amount: 25 }] };
     const first = await call({ userId: THEM, reason: "asked us to" }, "admin-delete-user");
     expect(first.res.status).toBe(409);
     expect(first.body).toMatchObject({ code: "money_lost", lost_cents: 2500 });

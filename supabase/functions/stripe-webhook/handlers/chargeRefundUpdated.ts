@@ -6,6 +6,7 @@ import { postSlackOpsAlert } from "../../_shared/slack-alerts.ts";
 import { caughtMessage } from "../../_shared/caughtMessage.ts";
 import { insertNotifications } from "../../_shared/insertNotifications.ts";
 import { undoVisitTaxForFailedRefund } from "./_visitTaxReversal.ts";
+import { DEPARTED_GIFT_REFUND_KIND, giftRefundNeedsTeam } from "../../_shared/departedGiftRefunds.ts";
 import { handleDeclutterHandRefundFailed } from "./declutterCheckout.ts";
 
 /**
@@ -46,6 +47,15 @@ export async function handleChargeRefundUpdated(
   // that (declutter_refund_reversed). A Declutter charge is not a job: nothing
   // below applies.
   const meta = (refund.metadata ?? {}) as Record<string, string>;
+  // Owner 2026-12-30: a deleted account's gift card refund the bank refused after Stripe took it. The team is told, and the
+  // card reads paid again (finish_departed_gift_refund). A second delivery answers 'already'.
+  if (meta.kind === DEPARTED_GIFT_REFUND_KIND && meta.departed_gift_refund_id) {
+    await giftRefundNeedsTeam(supabase, {
+      id: meta.departed_gift_refund_id, gift_card_id: meta.gift_card_id ?? null, amount_cents: Number(refund.amount ?? 0),
+      payment_intent_id: typeof refund.payment_intent === "string" ? refund.payment_intent : refund.payment_intent?.id ?? null,
+    }, `${refund.status}: ${refund.failure_reason ?? "no reason given"}`, event.livemode === false, refund.id);
+    return;
+  }
   // Shops (M3, 20261019071055): its refunds live in shop_refunds. The row that
   // recorded this refund is reopened (failed, due now) so declutter-money sends
   // a new one under a new key (shop_refund_reversed); a Shops charge is not a

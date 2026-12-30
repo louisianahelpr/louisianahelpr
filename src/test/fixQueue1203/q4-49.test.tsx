@@ -212,7 +212,7 @@ describe("V-140 the finished job's Tip says it is optional and who gets it", () 
 
 // JWO-21 (jobs audit 12-27): with the review still to do, the Tip sat only in the page's "..." menu, under a line about tips.
 // @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx |             {offerTip && !tipUnderLine ? ( |             {offerTip ? (
-// @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx |           {tipUnderLine && ( |           {false && (
+// @mutate src/pages/posts/postedJobCard/steps/CompletedStep.tsx |           {tipUnderLine && < |           {false && <
 describe("JWO-21 on the job page the Tip button sits under the line about tips", () => {
   const ME = "00000000-0000-4000-8000-000000000002";
   const HELPR = "00000000-0000-4000-8000-000000000003";

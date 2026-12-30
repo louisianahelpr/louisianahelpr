@@ -8,12 +8,16 @@
  *
  * WHAT. A Vercel Cron (vercel.json `crons`, every 10 minutes; Vercel Pro, no
  * extra cost) calls this function, which runs the SAME check as uptime.yml
- * (scripts/lib/uptimeProbe.mjs: the site answers 200, and open_jobs_browse
- * answers 200 with at least one row; two consecutive failed rounds before
- * "down"). On `down` it posts a CRITICAL alert to #ops-alerts through the
+ * (scripts/lib/uptimeProbe.mjs: the site, the jobs list, the Declutter list and
+ * sign-in all answer; two consecutive failed rounds before "down"). On `down` it posts a CRITICAL alert to #ops-alerts through the
  * slack-ops-alert edge function. The edge function records its ops-ledger row
  * with a 5 s timeout and posts to Slack regardless, so a dead database does
  * not silence the alert about it.
+ *
+ * WHEN SUPABASE ITSELF IS DOWN (BDQ-08) that function is down with it, so an
+ * alert it did not take is posted straight to Slack from here, which needs
+ * SLACK_WEBHOOK_URL in this Vercel project. If Vercel is down nothing here runs:
+ * only a watcher outside both can tell anyone.
  *
  * Only `down` alerts. `empty` (a zero-row marketplace before launch, owner
  * 2026-10-02) is uptime.yml's WARNING ledger item already; paging it every 10
@@ -32,11 +36,14 @@
  *   SUPABASE_PUBLISHABLE_KEY | VITE_SUPABASE_PUBLISHABLE_KEY | SUPABASE_ANON_KEY  (the probe)
  *   SUPABASE_SECRET_KEY, then SUPABASE_SERVICE_ROLE_KEY  (slack-ops-alert accepts either;
  *     the first answered 401 is retried with the second)
+ *   SLACK_WEBHOOK_URL (the #ops-alerts webhook, same value as the Supabase secret; only used when slack-ops-alert fails)
  *   CRON_SECRET (set it: Vercel then sends it with every cron call by itself)
  */
 import { runUptime, EMPTY_IS_WARNING_BEFORE_LAUNCH } from "../scripts/lib/uptimeProbe.mjs";
 
 const SITE_URL = "https://www.louisianahelpr.com/";
+/** Two alert routes after a 70 s worst-case check must still fit vercel.json's maxDuration (90 s). */
+const ALERT_TIMEOUT_MS = 9_000;
 
 type Verdict = { status: string; summary: string };
 
@@ -48,11 +55,37 @@ function env(...names: string[]): string {
   return "";
 }
 
-/** Post one critical alert through slack-ops-alert; returns what happened. */
+/** One critical alert: through slack-ops-alert (which also files it), or straight to Slack when that fails. */
 export async function alertDown(summary: string): Promise<string> {
+  const viaSupabase = await alertThroughSupabase(summary);
+  if (viaSupabase.startsWith("sent")) return viaSupabase;
+  const direct = await alertSlackDirectly(summary);
+  // Never silent: Vercel's function log keeps this line.
+  if (!direct.startsWith("sent")) console.error(`uptime-heartbeat: the DOWN alert was not delivered (slack-ops-alert: ${viaSupabase}; Slack: ${direct})`);
+  return direct.startsWith("sent") ? `${direct}; slack-ops-alert: ${viaSupabase}` : `not delivered (slack-ops-alert: ${viaSupabase}; Slack: ${direct})`;
+}
+
+async function alertSlackDirectly(summary: string): Promise<string> {
+  const hook = env("SLACK_WEBHOOK_URL");
+  if (!hook) return "no SLACK_WEBHOOK_URL in this environment";
+  try {
+    const res = await fetch(hook, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: `:rotating_light: Prod is DOWN (Vercel uptime heartbeat, straight to Slack because Supabase did not take the alert)\n${summary}\n${SITE_URL}` }),
+      signal: AbortSignal.timeout(ALERT_TIMEOUT_MS),
+    });
+    return res.ok ? `sent straight to Slack (HTTP ${res.status})` : `HTTP ${res.status}`;
+  } catch (e) {
+    // Not swallowed: alertDown logs and returns the reason. Never the message: a fetch error can quote the webhook URL.
+    return e instanceof Error ? e.name : "fetch failed";
+  }
+}
+
+async function alertThroughSupabase(summary: string): Promise<string> {
   const base = env("SUPABASE_URL", "VITE_SUPABASE_URL").replace(/\/+$/, "");
   const keys = [env("SUPABASE_SECRET_KEY"), env("SUPABASE_SERVICE_ROLE_KEY")].filter(Boolean);
-  if (!base || !keys.length) return "not sent: no SUPABASE_URL or service key in this environment";
+  if (!base || !keys.length) return "no SUPABASE_URL or service key in this environment";
   const body = JSON.stringify({
     kind: "custom",
     severity: "critical",
@@ -67,20 +100,18 @@ export async function alertDown(summary: string): Promise<string> {
         method: "POST",
         headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
         body,
-        signal: AbortSignal.timeout(20_000),
+        signal: AbortSignal.timeout(ALERT_TIMEOUT_MS),
       });
       if (res.ok) return `sent (HTTP ${res.status})`;
       last = `HTTP ${res.status}`;
       if (res.status !== 401) break; // only a refused key is worth the other key
     } catch (e) {
-      // Not swallowed: the reason is kept in `last`, logged below and returned.
+      // Not swallowed: the reason is kept in `last` and returned.
       last = e instanceof Error ? e.message : "fetch failed";
       break;
     }
   }
-  // Never silent: Vercel's function log keeps this line.
-  console.error(`uptime-heartbeat: the DOWN alert was not delivered (${last})`);
-  return `not delivered (${last})`;
+  return last;
 }
 
 /** The last run in this instance. Only read while CRON_SECRET is missing; Vercel's own calls are 10 minutes apart. */

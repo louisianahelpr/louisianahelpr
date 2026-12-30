@@ -60,6 +60,7 @@ CREATE TABLE public.rental_deposits (
   tenancy_id uuid PRIMARY KEY, amount_cents bigint, reminded_stage smallint DEFAULT 0, settled_at timestamptz,
   forwarding_address text, address_shared_noticed_at timestamptz, updated_at timestamptz);
 CREATE TABLE public.sent (title text, body text);
+CREATE TABLE public.rental_kept_records (tenancy_id uuid, kept_until date);
 CREATE FUNCTION public.feature_enabled_for_user(k text, u uuid) RETURNS boolean LANGUAGE sql AS $$ SELECT true $$;
 CREATE FUNCTION public.rentals_notify(p_user uuid, p_title text, p_body text, p_link text, p_push boolean) RETURNS void
   LANGUAGE sql AS $$ INSERT INTO public.sent VALUES (p_title, p_body) $$;

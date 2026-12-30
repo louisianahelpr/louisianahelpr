@@ -228,7 +228,7 @@ const ALLOWED: Record<string, string> = {
   rentals_remove_listing_photo: VALID,
   rentals_report_emergency: LIMIT, // HOM-03 (20261228140254): the tenant's own requests in a day
   sweep_home_talk_reminders: LIMIT, // HOM-22 (20261228141836): one member's own reminders about one chat today
-  rentals_rent_ledger: MONEY,
+  rentals_rent_ledger_of: MONEY,
   rentals_rent_sweep: MONEY,
   rentals_send_talk_message: LIMIT,
   rentals_set_listing_status: VALID,

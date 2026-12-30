@@ -104,6 +104,8 @@ export const esHomesTables = {
   "hm.err.zip_not_in_louisiana": "Ese no es un código postal de Luisiana. Las casas en Louisiana Helpr están en Luisiana.",
   "hm.err.address_is_approved": "Esta dirección está aprobada, así que no puede cambiar. Escriba a soporte si está mal.",
   "hm.err.place_in_use": "Alguien ya se unió aquí, o tiene un anuncio, así que no se puede quitar.",
+  "hm.err.lease_end_day_required": "Elija el día en que terminó el contrato.",
+  "hm.err.bad_lease_end_day": "Elija un día después de que ustedes se conectaron aquí, hasta hoy.",
   "hm.err.bad_unit_name": "Póngale a la unidad un nombre de hasta 40 letras.",
   "hm.err.repair_has_a_job": "Esta reparación tiene un trabajo. Primero termínelo o cancélelo.",
   // A Homes chat (talkRpcErrorCopy.ts).

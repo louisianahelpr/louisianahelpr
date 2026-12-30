@@ -246,6 +246,18 @@
       "function": "public.declutter_admin_request_return_label",
       "code": "return_label_test_only",
       "reason": "Dropped on purpose, OWN-10 live (owner 2026-12-11: everything for Declutter on for everyone): a return label now copies the outbound label's own mode (test or live) instead of refusing a live one, and the CHECK on shipping_return_labels allows both. A label with no known mode is still refused (return_label_unknown_mode); admin_only, invalid_note, not_a_shipped_order, return_not_allowed and not_delivered all stay."
+    },
+    {
+      "migration": "20261230171103_rentals_tenant_keeps_the_record.sql",
+      "function": "public.rentals_rent_ledger",
+      "code": "tenancy_not_found",
+      "reason": "Not dropped, moved: the body, with this refusal, is now public.rentals_rent_ledger_of(tenancy, person) (server-only), which the function calls for everyone but a tenant reading their own kept copy (rentals_kept_record answers only that tenant). Proof: a stranger and another tenant get tenancy_not_found, src/test/pglite/homesLaw1230.pglite.mjs, HOM-32."
+    },
+    {
+      "migration": "20261230171103_rentals_tenant_keeps_the_record.sql",
+      "function": "public.rentals_deposit",
+      "code": "tenancy_not_found",
+      "reason": "Not dropped, moved: the body, with this refusal, is now public.rentals_deposit_of(tenancy, person) (server-only), which the function calls for everyone but a tenant reading their own kept copy (rentals_kept_record answers only that tenant). Proof: a stranger and another tenant get tenancy_not_found, src/test/pglite/homesLaw1230.pglite.mjs, HOM-32."
     }
   ]
 }

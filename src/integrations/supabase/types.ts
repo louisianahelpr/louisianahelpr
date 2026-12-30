@@ -13211,6 +13211,33 @@ export type Database = {
           },
         ]
       }
+      rental_kept_records: {
+        Row: {
+          deposit: Json
+          kept_at: string
+          kept_until: string
+          rent: Json
+          tenancy_id: string
+          tenant_id: string
+        }
+        Insert: {
+          deposit: Json
+          kept_at?: string
+          kept_until: string
+          rent: Json
+          tenancy_id: string
+          tenant_id: string
+        }
+        Update: {
+          deposit?: Json
+          kept_at?: string
+          kept_until?: string
+          rent?: Json
+          tenancy_id?: string
+          tenant_id?: string
+        }
+        Relationships: []
+      }
       rental_leases: {
         Row: {
           blanks_sha256: string | null
@@ -25217,7 +25244,28 @@ export type Database = {
         Args: { p_ended_at: string; p_lease_ended_on: string }
         Returns: string
       }
+      rentals_deposit_of: {
+        Args: { p_tenancy_id: string; p_uid: string }
+        Returns: Json
+      }
       rentals_deposit_sweep: { Args: never; Returns: Json }
+      rentals_deposit_to_settle: {
+        Args: { p_landlord_id: string }
+        Returns: string
+      }
+      rentals_keep_record: { Args: { p_tenancy_id: string }; Returns: number }
+      rentals_keep_records: {
+        Args: { p_landlord_id: string }
+        Returns: number
+      }
+      rentals_kept_record: {
+        Args: { p_part: string; p_tenancy_id: string; p_uid: string }
+        Returns: Json
+      }
+      rentals_rent_ledger_of: {
+        Args: { p_tenancy_id: string; p_uid: string }
+        Returns: Json
+      }
       rentals_dispute_rent_payment: {
         Args: { p_payment_id: string; p_reason: string }
         Returns: undefined
@@ -25501,6 +25549,7 @@ export type Database = {
       rentals_my_ended_deposits: {
         Args: never
         Returns: {
+          kept_until: string
           label: string
           settled: boolean
           side: string

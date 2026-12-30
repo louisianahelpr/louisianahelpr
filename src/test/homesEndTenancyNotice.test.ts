@@ -33,7 +33,7 @@ describe("ending a tenancy tells the other side (Q2068)", () => {
   it("HOM-13: the day the lease ended is asked, kept, and the deadline counted from it in one place", () => {
     expect(fn).toContain("IF v_t.status = 'active' THEN IF p_lease_ended_on IS NULL THEN RAISE EXCEPTION 'lease_end_day_required'");
     expect(fn).toContain("lease_ended_on = CASE WHEN status = 'active' THEN p_lease_ended_on END");
-    for (const name of ["rentals_deposit", "rentals_deposit_sweep"]) {
+    for (const name of ["rentals_deposit_of", "rentals_deposit_sweep"]) {
       const sql = blankSqlComments(DEFS.get(name)?.stmt ?? "");
       expect(sql, name).toContain("rentals_deposit_due(");
       expect(sql, name).not.toContain("interval '1 month'");

@@ -289,10 +289,6 @@ project_id = "fncmgoasalhdgfwzhsqa"
   # JWT); the function checks it itself with verifyCronSecret.
   [functions.payout-setup-reminders]
     verify_jwt = false
-  # checkout-nudge-backfill: the lead/owner posts `Bearer <service key>` for ONE
-  # named job; the function checks it itself with verifyCronSecret.
-  [functions.checkout-nudge-backfill]
-    verify_jwt = false
   # confirm-reminders: pg_cron posts `Bearer <service_role_key>` (not a JWT);
   # the function checks it itself with verifyCronSecret.
   [functions.confirm-reminders]

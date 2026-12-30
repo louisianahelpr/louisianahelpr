@@ -1,7 +1,7 @@
 /**
  * The abandoned-checkout nudge (lead, 2026-10-25), run for real through the
- * edge harness: stripe-webhook's checkout.session.expired and the one-job
- * checkout-nudge-backfill.
+ * edge harness: stripe-webhook's checkout.session.expired. (The one-job
+ * backfill of October 2026 was removed on 2026-12-29, BDQ-14.)
  *
  * Before: a poster who opened checkout and walked away got nothing
  * (checkoutSessionExpired.ts: "A job that was merely abandoned (still
@@ -17,10 +17,7 @@
  * @mutate supabase/functions/_shared/checkoutNudge.ts |     if (claimErr) return { status: "failed", error: `claim: ${claimErr.message}` }; |
  * @mutate supabase/functions/_shared/checkoutNudge.ts |   return `/post-job?finish=${encodeURIComponent(jobId)}`; |   return "/post-job";
  * @mutate supabase/functions/_shared/checkoutNudge.ts |       type: "job_update",\n      link, |       type: "job_update",\n      link: null,
- * @mutate supabase/functions/checkout-nudge-backfill/index.ts |   const denied = verifyCronSecret(req);\n  if (denied) return denied; |   const denied = null;
- * @mutate supabase/functions/checkout-nudge-backfill/index.ts | const NUDGEABLE = new Set(["unpaid", "abandoned", "failed"]); | const NUDGEABLE = new Set(["unpaid", "abandoned", "failed", "escrow"]);
- * @mutate supabase/functions/checkout-nudge-backfill/index.ts |       ownerApprovedJob: true, |       ownerApprovedJob: false,
- * @mutate supabase/functions/_shared/checkoutNudge.ts |       p_owner_approved: input.ownerApprovedJob === true, |       p_owner_approved: false,
+ * @mutate supabase/functions/_shared/checkoutNudge.ts |       p_owner_approved: false, |       p_owner_approved: true,
  */
 import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { loadEdgeFunction, type EdgeHarness } from "./harness";
@@ -116,52 +113,6 @@ describe("checkout.session.expired on an abandoned (unpaid) job", () => {
     const res = await expire("unpaid");
     expect(res.status).toBe(200);
     expect(nudgeNotice()).toBeUndefined();
-  });
-});
-
-async function backfill(body: unknown, bearer = SERVICE) {
-  setEnv({ SUPABASE_URL: "https://x.supabase.co", SUPABASE_SERVICE_ROLE_KEY: SERVICE });
-  const fn = await loadEdgeFunction("checkout-nudge-backfill");
-  return fn.fetch(fn.request({ url: "https://edge.test/checkout-nudge-backfill", headers: { Authorization: `Bearer ${bearer}` }, body }));
-}
-const JOB = "a136491d-92f2-4f4d-be86-1896fdbaecd8";
-
-describe("checkout-nudge-backfill: ONE owner-approved job", () => {
-  it("refuses anyone without the service key", async () => {
-    const res = await backfill({ job_id: JOB }, "anon-key");
-    expect(res.status).toBe(401);
-    expect(claims().length).toBe(0);
-  });
-
-  it("an 'abandoned' open job gets the same notice and email, without asking the switch", async () => {
-    scenario.reads.jobs = { rows: [{ id: JOB, customer_id: "poster-9", title: "Haul a couch", status: "open", payment_status: "abandoned" }] };
-    scenario.writeSelectRows["notifications:insert"] = [{ id: "notif-9" }];
-    scenario.rpc.claim_checkout_nudge = "claimed";
-    const res = await backfill({ job_id: JOB });
-    expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ status: "sent", emailed: true });
-    expect(claims()[0].args).toEqual({ p_job_id: JOB, p_user_id: "poster-9", p_session_id: null, p_owner_approved: true });
-    expect(nudgeNotice()?.payload).toMatchObject({ link: `/post-job?finish=${JOB}` });
-    expect(notificationEmails.length).toBe(1);
-  });
-
-  it("a second call sends nothing (the claim makes it once)", async () => {
-    scenario.reads.jobs = { rows: [{ id: JOB, customer_id: "poster-9", title: "Haul a couch", status: "open", payment_status: "abandoned" }] };
-    scenario.rpc.claim_checkout_nudge = "duplicate";
-    const res = await backfill({ job_id: JOB });
-    expect(res.status).toBe(200);
-    expect(await res.json()).toMatchObject({ status: "duplicate" });
-    expect(nudgeNotice()).toBeUndefined();
-    expect(notificationEmails.length).toBe(0);
-  });
-
-  it("refuses a funded job, a cancelled job, and a bad id", async () => {
-    scenario.reads.jobs = { rows: [{ id: JOB, customer_id: "poster-9", title: "x", status: "open", payment_status: "escrow" }] };
-    expect((await backfill({ job_id: JOB })).status).toBe(409);
-    scenario.reads.jobs = { rows: [{ id: JOB, customer_id: "poster-9", title: "x", status: "cancelled", payment_status: "abandoned" }] };
-    expect((await backfill({ job_id: JOB })).status).toBe(409);
-    expect((await backfill({ job_id: "not-a-uuid" })).status).toBe(400);
-    expect(claims().length).toBe(0);
   });
 });
 

@@ -86,7 +86,7 @@ export const CommunityContent = () => (
         // V-609 (12-9): plain words, grouped by who the rule is for (no "Inside 24h", "ladder", "off-platform",
         // "admin"). Same facts as before: free cancel 24+ hours ahead, late fee shown before confirming, no payout
         // before approval, no-show ladder (NO_SHOW_LADDER_SENTENCE), Stripe sends the 1099-K, no automatic ban.
-        <><strong className="font-semibold">If you hire someone:</strong> Cancel for free up to <strong className="font-semibold">24 hours</strong> before the job starts. After that, part of the price goes to the Helpr for their time, and you see how much before you confirm. The Helpr isn’t paid until you approve the finished work. If you haven’t answered <strong className="font-semibold">{APPROVAL_WINDOW_HOURS} hours</strong> after it’s marked done, our team steps in. On a crew job, a Helpr who finishes before the rest is approved on their own after that time.</>,
+        <><strong className="font-semibold">If you hire someone:</strong> Cancel for free up to <strong className="font-semibold">24 hours</strong> before the job starts, less the small card processing cost. After that, part of the price goes to the Helpr for their time, and you see how much before you confirm. The Helpr isn’t paid until you approve the finished work. If you haven’t answered <strong className="font-semibold">{APPROVAL_WINDOW_HOURS} hours</strong> after it’s marked done, our team steps in. On a crew job, a Helpr who finishes before the rest is approved on their own after that time.</>,
         <><strong className="font-semibold">If you do the work:</strong> You’re your own boss (an independent contractor), not an employee, so taxes are on you. Our payment partner Stripe sends you a 1099-K tax form if you earn enough to need one. Don’t show up for a job and the first report is a final warning. A second one, from a different person, pauses your account for 7 days while our team decides what happens next.</>,
         <><strong className="font-semibold">If something goes wrong:</strong> <FixTimeline /></>,
         // WAS "Three strikes = ban." (and later "Strikes ladder up to a 7-day restriction while an admin reviews"):
@@ -167,7 +167,7 @@ export const CommunityContent = () => (
       <PolicyRowItem
         icon={CheckCircle}
         title="24+ hours before job: free cancellation"
-        body={<p>Nothing is charged and it isn’t a strike. The Helpr can fill the slot.</p>}
+        body={<p>You get your money back, less the small card processing cost, and it isn’t a strike. The Helpr can fill the slot.</p>}
       />
       <PolicyRowItem
         icon={AlertTriangle}
@@ -185,7 +185,7 @@ export const CommunityContent = () => (
         title="No-show: final warning, then admin review"
         anchorId={NO_SHOW_ROW_ANCHOR}
         body={
-          <p>If a Helpr accepts a job and fails to show without prior cancellation, {NO_SHOW_LADDER_SENTENCE}. If a one-time job is left with no Helpr, the person who posted has 24 hours to pick a new date; if they don’t, the job is cancelled and they get everything they paid back. On a repeat visit, they get most of their money back if nobody else takes it. On a crew job, the rest of the crew carries on, and the missing Helpr’s share comes back once the job is done. <strong className="text-foreground">Even a late cancellation is better than a no-show.</strong></p>
+          <p>If a Helpr accepts a job and fails to show without prior cancellation, {NO_SHOW_LADDER_SENTENCE}. If a one-time job is left with no Helpr, the person who posted has 24 hours to pick a new date; if they don’t, the job is cancelled and they get everything they paid back. On a repeat visit, they get a full refund for that visit. On a crew job, the rest of the crew carries on, and the missing Helpr’s share comes back once the job is done. <strong className="text-foreground">Even a late cancellation is better than a no-show.</strong></p>
         }
         warning
       />

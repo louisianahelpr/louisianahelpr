@@ -29,7 +29,7 @@ describe("F239: the rules short version bolds its numbers", () => {
     expect(strong).toContain("72 hours");
     expect(strong.some((s) => /^\d+ hours$/.test(s ?? ""))).toBe(true);
     const items = [...card.querySelectorAll("li")].map((li) => li.textContent ?? "");
-    expect(items[0]).toMatch(/^If you hire someone: Cancel for free up to 24 hours before the job starts\. After that, part of the price goes to the Helpr/);
+    expect(items[0]).toMatch(/^If you hire someone: Cancel for free up to 24 hours before the job starts, less the small card processing cost\. After that, part of the price goes to the Helpr/);
     expect(items[2]).toMatch(/^If something goes wrong: Before you approve: .* the Helpr has 72 hours to fix it, .*Tap Not done right on the job page\.$/);
   });
 });

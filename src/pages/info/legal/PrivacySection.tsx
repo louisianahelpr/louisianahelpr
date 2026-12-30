@@ -22,6 +22,7 @@ import { wordInLang as wl } from "@/lib/i18n/inLang";
 import { LAST_EDITED } from "./legalSections";
 import { SHOPS_PRIVACY_BODY } from "./shopsLegal";
 import { DataExportCard, DATA_EXPORT_ANCHOR } from "./DataExportCard";
+import { SPONSOR_AND_GIFT_PRIVACY_BODY } from "./sponsorAndGiftPrivacy";
 import { PROFILE_NEVER_SHOWS, PROFILE_SHOWS } from "./profileVisibility";
 
 /** The row whose "Download your data" link points at the export card. */
@@ -152,7 +153,7 @@ export const PrivacyContent = () => {
         body={
           <>
             <p><strong className="text-foreground">Location data:</strong> Address and GPS coordinates for matching and proximity verification.</p>
-            <p><strong className="text-foreground">Usage data:</strong> Device information, IP address, browser type, and platform interaction data. If you use our iPhone or Android app, we also keep the date you first and last signed in on it, which app you used, and its version number. You can see this in Download My Data, and it is deleted with your account.</p>
+            <p><strong className="text-foreground">Usage data:</strong> Device information, IP address, browser type, and platform interaction data. If you use our iPhone app, we also keep the date you first and last signed in on it, which app you used, and its version number. You can see this in Download My Data, and it is deleted with your account.</p>
           </>
         }
       />
@@ -166,6 +167,7 @@ export const PrivacyContent = () => {
           </>
         }
       />
+      <PolicyRowItem icon={FileText} title="Sponsors, Secret Santa & wish lists" body={SPONSOR_AND_GIFT_PRIVACY_BODY} />
     </PolicySection>
 
     <PolicySection
@@ -245,6 +247,8 @@ export const PrivacyContent = () => {
             <p>We use a small set of trusted vendors to run Louisiana Helpr. Each only receives the data it needs for its function, under its own privacy policy:</p>
             <ul className="mt-2 list-disc pl-5 space-y-1">
               <li><strong className="text-foreground">Supabase</strong>: stores our data and files, and signs you in.</li>
+              <li><strong className="text-foreground">Vercel</strong>: hosts our website, and shows us how many people visit and how fast pages load (Web Analytics and Speed Insights).</li>
+              <li><strong className="text-foreground">Google</strong>: signs you in, only if you choose Google sign-in. Google sends us your name, your email address and a link to your Google photo; we don’t use the photo.</li>
               <li><strong className="text-foreground">Stripe</strong>: payments, payouts, and identity verification.</li>
               <li><strong className="text-foreground">Apple</strong>: sends notifications to your phone (push-notification delivery, APNs).</li>
               <li><strong className="text-foreground">Apple Maps (MapKit JS)</strong>: shows maps and finds addresses: the address text you type and the location you share.</li>

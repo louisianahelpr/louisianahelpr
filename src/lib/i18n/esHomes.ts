@@ -240,7 +240,7 @@ export const esHomes: Record<keyof typeof enHomes, string> = {
   "hm.rq.yourAnswer": "Su respuesta:",
   "hm.rq.landlordSays": "Su arrendador dice:",
   "hm.rq.wasItFixed": "¿Quedó arreglado?",
-  "hm.rq.autoLandlord": "Se aprobó sola porque está dentro de su monto.",
+  "hm.rq.autoLandlord": "Se aprobó sola porque usted activó esta opción para esta propiedad.",
   "hm.rq.autoTenant": "Aprobada de una vez: su arrendador autoriza de antemano reparaciones como esta.",
   "hm.rq.answerTitle": "Su respuesta",
   "hm.rq.approve": "Aprobar",

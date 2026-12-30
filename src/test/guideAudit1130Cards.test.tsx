@@ -65,7 +65,7 @@ describe("/llms.txt names no removed page (audit 11-30 #102)", () => {
   it("no Black Friday or Small Business Saturday", () => {
     const txt = readFileSync("public/llms.txt", "utf8");
     expect(txt.length).toBeGreaterThan(500);
-    expect(txt).toContain("Holiday Deals"); // owner pop-up 11-30: the Cyber Monday page is Holiday Deals
+    expect(txt).toContain("[Deals and discount codes"); // the Cyber Monday page: Holiday Deals (owner 11-30), Deals once the season is over (owner 12-29)
     expect(txt).not.toMatch(/Black Friday|Small Business Saturday/);
     // The generator's own words too (its summary line is code, not read from the sitemap), and no Cyber Monday left.
     const built = buildLlmsTxt(readFileSync("public/sitemap.xml", "utf8"));

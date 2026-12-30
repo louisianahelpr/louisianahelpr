@@ -19,6 +19,8 @@ import { TWENTY_FIVE_DAYS } from "./seoBodies.mjs";
 import { DEAL_EVENTS, RETITLE_AFTER, dealEnds, dealsIn, isSteal, liveDeals } from "../content/giftGuideDeals.mjs";
 import { filterEvents, filterLights } from "../content/holidayHub/holidayHub.mjs";
 import { THEME_GUIDE_NAMES_1124 } from "../content/giftGuideLive.mjs";
+import { guideSeasonOver } from "./guideSeason.mjs";
+import { everydayWords } from "../content/guideSearch.mjs";
 import { searchPageBySlug } from "../content/guideSearchPages.mjs";
 
 /** The pages that carry a Q&A (each one's key in guideUpdated.json). */
@@ -219,9 +221,9 @@ function themeGuideQa(theme, rows, priced, today) {
   const bandOf = (id) => priced.filter((p) => priceSectionId(p.price) === id);
   const few = (xs) => `${xs.length > NAMED ? "A few: " : ""}${list(giftsFirst(xs).slice(0, NAMED).map((p) => named(p, today)))}.`;
   const small = bandOf("stocking-stuffers");
-  if (small.length) qa.push({ q: `What are good ${theme} stocking stuffers under $10?`, a: `This guide has ${plural(small.length, "stocking stuffer", "stocking stuffers")} under $10. ${few(small)}` });
+  if (small.length) qa.push({ q: `What are good ${theme} ${everydayWords("stocking stuffers")} under $10?`, a: `This guide has ${plural(small.length, everydayWords("stocking stuffer"), everydayWords("stocking stuffers"))} under $10. ${few(small)}` });
   const upTo25 = bandOf("under-25");
-  if (upTo25.length) qa.push({ q: `What are good ${theme} gifts under $25?`, a: `${small.length ? "Besides the stocking stuffers under $10, this" : "This"} guide has ${plural(upTo25.length, "gift", "gifts")} from $10 to $25. ${few(upTo25)}` });
+  if (upTo25.length) qa.push({ q: `What are good ${theme} gifts under $25?`, a: `${small.length ? everydayWords("Besides the stocking stuffers under $10, this") : "This"} guide has ${plural(upTo25.length, "gift", "gifts")} from $10 to $25. ${few(upTo25)}` });
   const upTo50 = bandOf("25-to-50");
   if (upTo50.length) qa.push({ q: `What are good ${theme} gifts under $50?`, a: `This guide has ${plural(upTo50.length, "gift", "gifts")} from $25 to $50. ${few(upTo50)}` });
   // The big gifts, the priciest first (the page lists low to high, so these sit at its end).
@@ -284,8 +286,8 @@ export function catalogGuideQa(slug, picks, today) {
   const stocking = band("stocking-stuffers");
   if (stocking.length) {
     qa.push({
-      q: `What are good stocking stuffers for ${who} under $10?`,
-      a: `This guide opens with ${plural(stocking.length, "stocking stuffer", "stocking stuffers")} under $10. ${stocking.length > NAMED ? "A few: " : ""}${list(giftsFirst(stocking).slice(0, NAMED).map((p) => named(p, today)))}.`,
+      q: `What are good ${everydayWords("stocking stuffers")} for ${who} under $10?`,
+      a: `This guide opens with ${plural(stocking.length, everydayWords("stocking stuffer"), everydayWords("stocking stuffers"))} under $10. ${stocking.length > NAMED ? "A few: " : ""}${list(giftsFirst(stocking).slice(0, NAMED).map((p) => named(p, today)))}.`,
     });
   }
   const under25 = band("under-25");
@@ -293,7 +295,7 @@ export function catalogGuideQa(slug, picks, today) {
     qa.push({
       q: `What are good gifts for ${who} under $25?`,
       a: stocking.length
-        ? `Besides the stocking stuffers under $10, this guide has ${plural(under25.length, "gift", "gifts")} from $10 to $25. ${under25.length > NAMED ? "A few: " : ""}${list(giftsFirst(under25).slice(0, NAMED).map((p) => named(p, today)))}.`
+        ? `Besides the ${everydayWords("stocking stuffers")} under $10, this guide has ${plural(under25.length, "gift", "gifts")} from $10 to $25. ${under25.length > NAMED ? "A few: " : ""}${list(giftsFirst(under25).slice(0, NAMED).map((p) => named(p, today)))}.`
         : `This guide has ${plural(under25.length, "gift", "gifts")} under $25. ${under25.length > NAMED ? "A few: " : ""}${list(giftsFirst(under25).slice(0, NAMED).map((p) => named(p, today)))}.`,
     });
   }
@@ -343,9 +345,10 @@ export function dealsDayQa(slug, deals, today, listed) {
   // Holiday Deals (owner 11-30): no single day, so no "When is ... 2026?" question.
   const qa = day.holiday ? [] : [{ q: `When is ${day.title} 2026?`, a: `${day.title} is ${longDate(day.day)}.` }];
   // Audit 12-1 #86: "Holiday" is a common word mid-sentence ("What holiday deals ..."), not a day's name.
-  const name = day.holiday ? day.title.toLowerCase() : day.title;
+  // Owner 2026-12-29: just "deals" once the holidays are over, as the page's own name (dealsPageName).
+  const name = !day.holiday ? `${day.title} ` : guideSeasonOver() ? "" : `${day.title.toLowerCase()} `;
   if (total === 0) {
-    qa.push({ q: `What ${name} deals are on this page?`, a: `The ${name} deals on this page have ended.` });
+    qa.push({ q: `What ${name}deals are on this page?`, a: `The ${name}deals on this page have ended.` });
     return qa;
   }
   const parts = [
@@ -357,7 +360,7 @@ export function dealsDayQa(slug, deals, today, listed) {
   const lines = live.slice(0, NAMED).map((d) => (dealWords(d.deal) ? `${d.brand} (${dealWords(d.deal)})` : d.brand));
   const top = live.length === 0 ? "" : live.length === 1 ? ` The big store sale is ${lines[0]}.` : ` The big store sales ${live.length > NAMED ? "include" : "are"} ${list(lines)}.`;
   qa.push({
-    q: `What ${name} deals are on this page?`,
+    q: `What ${name}deals are on this page?`,
     a: `${parts.length > 1 ? `${total} right now: ${list(parts)}.` : `${parts[0]} right now.`}${top}`,
   });
   if (live.length === 0) return qa;
@@ -368,7 +371,7 @@ export function dealsDayQa(slug, deals, today, listed) {
   // The no-end-date line only while such a deal can still show (dealShows: through RETITLE_AFTER).
   const noEnd = today <= RETITLE_AFTER;
   qa.push({
-    q: `When do the ${name} store sales end?`,
+    q: `When do the ${name}store sales end?`,
     a: ending.length
       ? `It depends on the store. ${list(ending.slice(0, 3).map((d) => `${possessive(d.brand)} ends ${monthDay(d.ends)}`))}.${noEnd ? ` A deal with no end date stays listed through ${monthDay(RETITLE_AFTER)}.` : ""}`
       : `None of these stores gave an end date, so each deal stays listed through ${monthDay(RETITLE_AFTER)}.`,

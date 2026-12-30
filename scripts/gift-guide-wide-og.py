@@ -85,6 +85,8 @@ PAGES = {
     "25-days-sponsors": ("/gift-guides/25-days-sponsors", "green", "shop our", "25 Days Sponsors"),
     "black-friday": ("/gift-guides/black-friday", "red", "the best", "Black Friday Deals"),
     "cyber-monday": ("/gift-guides/cyber-monday", "red", "the best", "Holiday Deals"),
+    # Owner 2026-12-29: the same page once the holidays are over (src/lib/guideSeason.mjs, api/share.ts).
+    "deals": ("/gift-guides/cyber-monday", "red", "the best", "Deals"),
     "small-business-saturday": ("/gift-guides/small-business-saturday", "green", "shop small", "Small Business Saturday"),
     "gift-tags": ("/gift-guides/printables/gift-tags", "red", "free printables", "Gift Tags"),
     "coloring-books": ("/gift-guides/printables/coloring-books", "red", "free printables", "Coloring Books"),

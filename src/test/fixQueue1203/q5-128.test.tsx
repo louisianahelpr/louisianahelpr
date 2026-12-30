@@ -3,7 +3,7 @@
  *
  * @mutate src/content/guideSearchPages.mjs |   return [...new Set([...first, ...turns, ...same])].slice(0, n); |   return [...new Set([...first, ...same])].slice(0, n);
  * @mutate src/pages/info/giftGuides/GuideSearchLinks.tsx |   if (isKidsTheme(slug)) { |   if (false) {
- * @mutate src/content/themeGuideSearch.mjs |   const lead = THEME_INTRO_LEAD[theme] ?? |   const lead = undefined ??
+ * @mutate src/content/themeGuideSearch.mjs |   const lead = everydayWords(THEME_INTRO_LEAD[theme] ?? |   const lead = everydayWords(undefined ??
  * @mutate src/content/giftGuideIndex.ts | lead: THEME_GUIDE_LEADS[slug] ?? "the" })), | lead: "the" })),
  * @mutate src/content/giftGuidePickNotes.ts |   "Yoto Sing with Numberblocks Audio Card": { needs: "yoto" }, |   "Yoto Sing with Numberblocks Audio Card (x)": { needs: "yoto" },
  * @mutate src/content/giftGuidePickNotes.ts | return "plays" in note && note.guide !== guide ? null : note; | return note;

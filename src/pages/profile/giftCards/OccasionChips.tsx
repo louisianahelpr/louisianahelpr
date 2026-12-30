@@ -1,6 +1,7 @@
 /** The gift card form's Occasion chips (moved out of GiftCard.tsx, Q806; markup unchanged). */
 import { GIFT_OCCASIONS } from "./giftCardDesigns";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { guideSeasonOver } from "@/lib/guideSeason.mjs";
 
 export function OccasionChips({ occasionId, setOccasionId }: { occasionId: string; setOccasionId: (id: string) => void }) {
   return (
@@ -27,7 +28,9 @@ export function OccasionChips({ occasionId, setOccasionId }: { occasionId: strin
               {wordInLang("gc.occasion", "Occasion")}
             </p>
             <div role="group" aria-labelledby="gift-occasion-label" className="flex flex-wrap gap-2">
-              {GIFT_OCCASIONS.map((o) => {
+              {/* Owner 2026-12-29 ("Christmas is over"): "Happy holidays" is offered in season only (guideSeason.mjs). Cards
+                  already sent with it keep their look (storedGiftDesign). */}
+              {GIFT_OCCASIONS.filter((o) => o.id !== "holidays" || !guideSeasonOver()).map((o) => {
                 const active = o.id === occasionId;
                 return (
                   <button

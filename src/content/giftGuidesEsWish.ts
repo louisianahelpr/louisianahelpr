@@ -13,7 +13,7 @@ const unpricedTail = (n: number) => (n > 0 ? ` + ${n} sin precio` : "");
 export const wishFullEs: Twin<WishWords> = {
   nameLabel: "Nombre de la lista",
   namePlaceholder: "Mi lista de deseos",
-  nameHelp: "Póngale un nombre que reconozcan, como “Lista de Navidad de Sara”.",
+  nameHelp: "Póngale un nombre que reconozcan, como “Lista de cumpleaños de Sara”.",
   empty: "Toque ♥ en cualquier regalo para guardarlo aquí.",
   emptyCta: "Ver las guías de regalos",
   guidesTitle: "Guías guardadas",

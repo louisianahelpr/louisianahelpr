@@ -2,6 +2,7 @@ import type { CatalogPick } from "@/content/giftGuideCatalog";
 import { TOP10_SLOTS } from "@/content/giftGuideTop10";
 import { EARN_RANKS } from "@/content/giftGuideEarnOrder";
 import { inGuideLang } from "@/content/giftGuidesLang";
+import { guideSeasonOver } from "@/lib/guideSeason.mjs";
 
 /**
  * The gift quiz, "Find a gift" (owner 2026-11-21 ~6:15 PM: "Then it's not really a quiz. It should show like a
@@ -60,7 +61,7 @@ const KIDS_INTO: { id: QuizInto; label: string }[] = [
   { id: "active", label: "Active & outdoors" },
   { id: "pretend", label: "Pretend play & little ones" },
   { id: "cozy", label: "Cozy room" },
-  { id: "stocking", label: "Stocking stuffers" },
+  { id: "stocking", get label() { return guideSeasonOver() ? "Little gifts" : "Stocking stuffers"; } },
 ];
 const ANY: { id: QuizInto; label: string } = { id: "any", label: "Anything" };
 

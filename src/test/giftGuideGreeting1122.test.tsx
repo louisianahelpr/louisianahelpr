@@ -3,7 +3,7 @@
  * above the three guides, a cream card in a red-white-green candy-cane border reading "Happy holidays, y'all" (Bodoni
  * italic) and "Gifts we love for everyone on your list". Not on a guide page and not on the finder view.
  *
- * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |       <div className="gg-greet" data-gift-greeting=""> |       <div className="gg-greet" hidden>
+ * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx |       <div className={holidays ? "gg-greet" : "gg-greet gg-greet-any"} data-gift-greeting=""> |       <div className="gg-greet" hidden>
  * @mutate src/pages/info/giftGuides/GiftGuideLanding.tsx | const holidays = today <= LAST_GREETING_DAY; | const holidays = true;
  * @mutate src/pages/info/giftGuides/giftGuidesStyles.ts | .gg-greet{margin:4px 0 0;padding:9px;border-radius:14px;background:repeating-linear-gradient(-45deg,#a8242a 0 12px,#fff 0 18px,#265e3c 0 30px,#fff 0 36px)} | .gg-greet{margin:4px 0 0;padding:9px;border-radius:14px}
  */
@@ -39,12 +39,12 @@ const renderAt = (url: string) =>
 
 describe("the gift guides landing greets shoppers (owner 11-21, option B without gifts)", () => {
   // NEW-09 (audit 12-25): "Happy holidays" had no end date, so it would have stood there all January.
-  it("the holiday greeting ends with the year", () => {
+  it("the holiday greeting ends with the season", () => {
     const title = () => renderAt("/gift-guides").container.querySelector(".gg-greet-h")?.textContent;
-    on("2026-12-31");
+    on("2026-12-28");
     expect(title()).toBe("Happy holidays, y'all");
     cleanup();
-    on("2027-01-01");
+    on("2026-12-29"); // owner 2026-12-29: "Christmas is over"
     expect(title()).toBe("Good gifts, any day");
   });
 

@@ -3,7 +3,7 @@
  * deals end?" (the event's title is now "Holiday"). Mid-sentence it is the common word: "holiday". Black Friday keeps
  * its capitals (a day's name).
  *
- * @mutate src/lib/guideQa.mjs |   const name = day.holiday ? day.title.toLowerCase() : day.title; |   const name = day.title;
+ * @mutate src/lib/guideQa.mjs | `${day.title.toLowerCase()} `; | `${day.title} `;
  */
 import { describe, expect, it } from "vitest";
 import DEALS from "@/content/giftGuideDeals.json";

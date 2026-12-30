@@ -8,7 +8,8 @@
 import { SITE_ORIGIN, NOINDEX_ROBOTS, PUBLIC_PAGE_META, publicPageMetaFor } from "./publicPageMeta.mjs";
 import { GIFT_GUIDE_SEO } from "../content/giftGuideSeo.mjs";
 import { dealDay, louisianaDay } from "../content/giftGuideDeals.mjs";
-import { DEAL_DAY_SEARCH_TITLES, GUIDE_SEARCH, GUIDE_TITLE_SUFFIX, guideSearchDescription } from "../content/guideSearch.mjs";
+import { guideSeasonOver } from "./guideSeason.mjs";
+import { DEAL_DAY_SEARCH_TITLES, GUIDE_SEARCH, GUIDE_TITLE_SUFFIX, everydayWords, guideSearchDescription } from "../content/guideSearch.mjs";
 import { THEME_GUIDE_NAMES_1124, isDealTheme, isEndedPage } from "../content/giftGuideLive.mjs";
 import { themeGuideSearch } from "../content/themeGuideSearch.mjs";
 
@@ -31,7 +32,7 @@ export function giftGuideDescription(name, topNames, count) {
   const n = Number(count) || 0;
   if (n <= 0) return null;
   const top = [...new Set((topNames ?? []).map(shortName).filter(Boolean))].slice(0, 3);
-  return `${name} 2026: ${n} hand-picked gift idea${n === 1 ? "" : "s"}${top.length ? `, like ${joinNames(top)}` : ""}. Shop each one from Louisiana Helpr.`;
+  return `${everydayWords(`${name} 2026:`)} ${n} hand-picked gift idea${n === 1 ? "" : "s"}${top.length ? `, like ${joinNames(top)}` : ""}. Shop each one from Louisiana Helpr.`;
 }
 
 /**
@@ -74,13 +75,14 @@ export function giftGuidePageMeta(slug, fallbackTitle = "", topNames = [], count
   const first = (lead ?? topNames)[0];
   const description =
     (search ? guideSearchDescription(slug, count, first ? shortName(first) : "") : null) ??
-    giftGuideDescription(name, lead ?? topNames, count) ??`${name}: hand-picked holiday gift ideas from Louisiana Helpr, with a link to shop each one.`;
+    giftGuideDescription(name, lead ?? topNames, count) ??everydayWords(`${name}: hand-picked holiday gift ideas from Louisiana Helpr, with a link to shop each one.`);
   return {
     title: search ? search.title : `${name}${GUIDE_TITLE_SUFFIX}`,
     description,
     canonical: `${SITE_ORIGIN}/gift-guides/${slug}`,
     // A name that already says "gift guide" (Monster Jam, owner 11-24) never says it twice on the card.
-    ogTitle: /gift guide$/i.test(name) ? `${name} 2026` : `${name}: holiday gift guide 2026`,
+    // Out of season (owner 2026-12-29) the card says whose gifts they are instead of "holiday gift guide 2026".
+    ogTitle: guideSeasonOver() ? `${name} from Louisiana Helpr` : /gift guide$/i.test(name) ? `${name} 2026` : `${name}: holiday gift guide 2026`,
     ogDescription: description,
     ...(named ? {} : { robots: NOINDEX_ROBOTS }),
   };
@@ -124,8 +126,8 @@ export function publicOrGiftGuidePageMetaFor(pathname, tabParam) {
   // Any other /gift-guides/<slug> (a store page the link audits emptied, a hub, a mistyped slug) is noindex before JS
   // (gg-r3 UX audit #12: the emptied store pages answered "index, follow" with the generic card).
   if (gift) {
-    const description = "Hand-picked holiday gift ideas from Louisiana Helpr, with a link to shop each one.";
-    return { title: `Holiday gift guides${GUIDE_TITLE_SUFFIX}`, description, canonical: `${SITE_ORIGIN}/gift-guides`, ogTitle: "Holiday gift guides 2026", ogDescription: description, robots: NOINDEX_ROBOTS };
+    const description = everydayWords("Hand-picked holiday gift ideas from Louisiana Helpr, with a link to shop each one.");
+    return { title: everydayWords(`Holiday gift guides${GUIDE_TITLE_SUFFIX}`), description, canonical: `${SITE_ORIGIN}/gift-guides`, ogTitle: everydayWords("Holiday gift guides 2026"), ogDescription: description, robots: NOINDEX_ROBOTS };
   }
   return publicPageMetaFor(pathname, tabParam);
 }

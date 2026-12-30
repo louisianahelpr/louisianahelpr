@@ -19,6 +19,7 @@ import { giftGuidePageMeta, publicOrGiftGuidePageMetaFor } from "../src/lib/gift
 import { isThemeGuide } from "../src/content/giftGuideLive.mjs";
 import { LANDING_PAGE_META } from "../src/lib/publicPageMeta.mjs";
 import { seasonPageMetaFor } from "../src/lib/seasonPageMeta.mjs";
+import { guideSeasonOver } from "../src/lib/guideSeason.mjs";
 import { searchPageBySlug, searchPageMeta } from "../src/content/guideSearchPages.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -75,7 +76,7 @@ function themeMetaFor(p) {
 function line(p) {
   // A search page (owner 11-23) carries its own head, as api/share.ts serves it.
   const search = searchPageBySlug(p.replace(/^\/gift-guides\//, ""));
-  const meta = p === "/" ? { title: LANDING_PAGE_META.title, description: LANDING_PAGE_META.description } : search ? searchPageMeta(search) : themeMetaFor(p) ?? { ...publicOrGiftGuidePageMetaFor(p), ...seasonPageMetaFor(p) };
+  const meta = p === "/" ? { title: LANDING_PAGE_META.title, description: LANDING_PAGE_META.description } : search ? searchPageMeta(search) : themeMetaFor(p) ?? { ...publicOrGiftGuidePageMetaFor(p), ...seasonPageMetaFor(p, { guidesOver: guideSeasonOver() }) };
   if (!meta?.title || !meta?.description) throw new Error(`generate-llms-txt: no title or description for ${p}`);
   const title = meta.title.replace(/\s+—\s+(Louisiana )?Helpr$/, "").replace(/\s+—\s+Louisiana's local partner\.$/, "");
   return `- [${title}](${ORIGIN}${p === "/" ? "/" : p}): ${meta.description}`;
@@ -96,11 +97,11 @@ export function buildLlmsTxt(xml) {
   return [
     "# Louisiana Helpr",
     "",
-    `> Louisiana Helpr is a website and app for Louisiana: people hire local help for everyday jobs, find work, and buy and sell used things (Declutter). For the 2026 holidays it also publishes gift guides (for her, for him, for kids), a Holiday Deals page, a Holiday Hub of Christmas lights and events across Louisiana, and 25 Days of Louisiana Giveaways (December 1 to 25, 2026).`,
+    `> Louisiana Helpr is a website and app for Louisiana: people hire local help for everyday jobs, find work, and buy and sell used things (Declutter). ${guideSeasonOver() ? "It also publishes gift guides (for her, for him, for kids) and a deals page. Its 2026 holiday pages (Christmas lights and events, and 25 Days of Louisiana Giveaways) stay up as a record." : "For the 2026 holidays it also publishes gift guides (for her, for him, for kids), a Holiday Deals page, a Holiday Hub of Christmas lights and events across Louisiana, and 25 Days of Louisiana Giveaways (December 1 to 25, 2026)."}`,
     "",
     "Every gift guide pick links to the store that sells it and shows the price we last checked, rounded to the dollar; a price more than 30 days old shows the day it was checked. The Louisiana Helpr team picks every gift. Each guide page ends with common questions answered from its own list and the day it was last updated.",
     "",
-    "## Holiday gift guides",
+    guideSeasonOver() ? "## Gift guides" : "## Holiday gift guides",
     "",
     ...guides.map(line),
     "",

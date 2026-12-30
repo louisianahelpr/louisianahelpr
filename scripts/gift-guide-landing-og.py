@@ -9,6 +9,9 @@ Girls, Louisiana-Made) in the old sage and pink gingham, four of them retired; o
 (red) are live (src/content/giftGuideLive.mjs). Re-run this whenever a live guide's cover changes, then bump
 GIFT_GUIDES_LANDING_OG's ?v= in api/share.ts so Facebook re-scrapes it. Guard: src/test/giftGuideHolidayAudit1121.test.tsx.
 
+Owner 2026-12-29 ("Christmas is over"): a second card, public/gift-guides/landing-any-day.jpg, the same three covers under plain "Gift
+guides"; api/share.ts serves it once the holidays are over (src/lib/guideSeason.mjs) and her plaid card in season.
+
 Usage: python3 scripts/gift-guide-landing-og.py
 """
 import hashlib
@@ -46,22 +49,27 @@ def title_font(size):
     return ImageFont.truetype("/System/Library/Fonts/Supplemental/Georgia.ttf", size)
 
 
-def main():
+def draw(title, name):
     card = Image.new("RGB", (W, H), CREAM)
     x0 = (W - (TILE * len(LIVE) + GAP * (len(LIVE) - 1))) // 2
     for i, slug in enumerate(LIVE):
         tile = Image.open(os.path.join(OG, f"{slug}.jpg")).convert("RGB").resize((TILE, TILE), Image.LANCZOS)
         card.paste(tile, (x0 + i * (TILE + GAP), TOP))
     d = ImageDraw.Draw(card)
-    d.text((W // 2, 98), "Holiday gift guides", font=title_font(76), fill=INK, anchor="mm")
-    out = os.path.join(OG, "landing.jpg")
+    d.text((W // 2, 98), title, font=title_font(76), fill=INK, anchor="mm")
+    out = os.path.join(OG, name)
     card.save(out, "JPEG", quality=86, progressive=True, optimize=True)
-    # What the card was drawn from: the guard fails when a live cover changes and this card was not redrawn.
+    print("wrote", out, card.size, os.path.getsize(out), "bytes")
+
+
+def main():
+    draw("Holiday gift guides", "landing.jpg")
+    draw("Gift guides", os.path.join("..", "landing-any-day.jpg"))
+    # What the cards were drawn from: the guard fails when a live cover changes and these were not redrawn.
     sources = {slug: hashlib.sha256(open(os.path.join(OG, f"{slug}.jpg"), "rb").read()).hexdigest() for slug in LIVE}
     with open(SOURCES, "w", encoding="utf8") as f:
         json.dump({"_": "sha256 of each live cover og/landing.jpg was drawn from (scripts/gift-guide-landing-og.py)", **sources}, f, indent=2)
         f.write("\n")
-    print("wrote", out, card.size, os.path.getsize(out), "bytes")
 
 
 if __name__ == "__main__":

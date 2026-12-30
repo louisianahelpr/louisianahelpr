@@ -160,7 +160,7 @@ export const sponsorPage = {
       cards: [
         { title: "Find local help or work", body: "Jobs posted by neighbors near you.", href: "/browse" },
         { title: "Buy and sell used things", body: "Declutter: used things for sale near you.", href: "/declutter" },
-        { title: "Holiday gift guides", body: "Gift ideas for her, him and the kids.", href: "/gift-guides" },
+        { title: "Gift guides", body: "Gift ideas for her, him and the kids.", href: "/gift-guides" },
       ],
       cardLink: "Take a look →",
       join: "Join Louisiana Helpr",
@@ -945,6 +945,6 @@ export const sponsorPage = {
     pageLink: "Facebook Page",
     groupLink: "Facebook Group",
     privacyLink: "Privacy Policy",
-    giftGuidesLink: "Holiday gift guides",
+    giftGuidesLink: "Gift guides",
   },
 } as const;

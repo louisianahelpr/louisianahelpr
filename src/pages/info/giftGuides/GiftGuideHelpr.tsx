@@ -12,7 +12,7 @@ const GIFT_WRAP_CATEGORY: JobCategory = "errands";
  * so the errands tips stay hidden, and it has no [bracketed] fill-ins, so it never blocks Continue. Editable as usual.
  */
 const GIFT_WRAP_DESCRIPTION =
-  "Looking for help wrapping holiday gifts at my home. I have the paper, tape and ribbon ready, and I'll share how many gifts there are and a good time.";
+  "Looking for help wrapping some gifts at my home. I have the paper, tape and ribbon ready, and I'll share how many gifts there are and a good time.";
 
 /**
  * Post a job, pre-filled, through the existing matchmaker deep link (src/lib/matchmakerLink.ts: `mm=1&cat=&t=&d=`):

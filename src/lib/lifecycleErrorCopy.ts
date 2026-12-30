@@ -3076,6 +3076,8 @@ export const RPC_ERROR_COPY = {
     lease_awaiting_signature: RC.lease_awaiting_signature,
   },
   rentals_lease_send: {
+    lease_adults_not_joined: RC.lease_adults_not_joined,
+    lease_adults_missing: RC.lease_adults_missing,
     lease_terms_impossible: RC.lease_terms_impossible,
     account_restricted: RC.account_restricted,
     feature_disabled: RC.feature_disabled,
@@ -3116,6 +3118,8 @@ export const RPC_ERROR_COPY = {
     bad_change_request: RC.bad_change_request,
   },
   rentals_lease_sign: {
+    lease_you_signed: RC.lease_you_signed,
+    lease_name_not_on_lease: RC.lease_name_not_on_lease,
     account_restricted: RC.account_restricted,
     feature_disabled: RC.feature_disabled,
     not_authenticated: RC.not_authenticated,

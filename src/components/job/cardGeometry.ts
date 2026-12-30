@@ -33,8 +33,8 @@ export const JOB_CARD_BODY = "w-full px-3.5 pt-2 pb-2.5";
 /** Title + price share one row. */
 export const JOB_CARD_TITLE_ROW = "flex items-center justify-between gap-3";
 
-/** The meta block below the title row. */
-export const JOB_CARD_META = "mt-1 flex flex-col gap-0.5 text-ds-11 leading-tight";
+/** The meta block below the title row (the map's pin card). 13px like the Browse row's line; 11px was hard to read (V-108). */
+export const JOB_CARD_META = "mt-1 flex flex-col gap-0.5 text-ds-13 leading-tight";
 
 /** The Deliveries rows' tile and text, side by side (JobsDeliveries). */
 export const JOB_CARD_MEDIA_ROW = "flex items-stretch";

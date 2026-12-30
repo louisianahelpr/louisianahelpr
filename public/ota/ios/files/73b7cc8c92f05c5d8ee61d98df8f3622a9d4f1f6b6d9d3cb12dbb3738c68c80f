@@ -1,2 +1,0 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["assets/web-CjAfphmM.js"])))=>i.map(i=>d[i]);
-import{n as e}from"./rolldown-runtime-BLXQ4ufn.js";import{pi as t}from"./app-shared-st58dFva.js";import{c as n}from"./preload-helper-CoVDy--X.js";var r=e({Browser:()=>i}),i=t(`Browser`,{web:()=>n(()=>import(`./web-CjAfphmM.js`).then(e=>new e.BrowserWeb),__vite__mapDeps([0]))});export{r as n,i as t};

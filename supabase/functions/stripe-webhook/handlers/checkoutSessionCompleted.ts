@@ -36,6 +36,7 @@ import { isCardHoldSession, settleCardHoldCheckout } from "./cardHoldCheckout.ts
 import { memberDisplayName } from "../../_shared/memberDisplayName.ts";
 import { pageGiftLeftSpentOnCardFunding } from "./_giftLeftSpentOnCardFunding.ts";
 import { exactDollars } from "../../_shared/exactDollars.ts";
+import { recordBoostPayment } from "./_boostPayment.ts";
 
 export async function handleCheckoutSessionCompleted(
   event: Stripe.Event,
@@ -504,6 +505,7 @@ async function settleCheckoutSession(
         );
       } else {
         logStep("Boost applied", { jobId: boostJobId, expires: expires.toISOString() });
+        await recordBoostPayment(session, String(boostJobId), { supabase, logStep });
       }
     }
   }

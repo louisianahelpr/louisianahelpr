@@ -42,6 +42,13 @@ COMMENT ON TABLE public.departed_gift_refunds IS
 ALTER TABLE public.departed_gift_refunds ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.departed_gift_refunds FROM PUBLIC, anon, authenticated;
 GRANT SELECT ON public.departed_gift_refunds TO service_role;
+DO $gate$
+BEGIN
+  IF to_regprocedure('public.attach_unconfirmed_email_gate()') IS NOT NULL THEN
+    PERFORM public.attach_unconfirmed_email_gate();
+  END IF;
+END
+$gate$;
 
 CREATE OR REPLACE FUNCTION public.queue_departed_gift_refunds(p_user_id uuid)
 RETURNS integer

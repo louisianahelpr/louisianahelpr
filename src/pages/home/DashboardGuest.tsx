@@ -316,6 +316,9 @@ const DashboardGuest = () => {
   // footer). The Footer waits for the feed instead (the page's footer prop is feedSettled):
   // a footer first painted under settled content is a new node, not a shift.
   const emptyWrapperClass = appLook ? "flex-1 flex flex-col" : "flex flex-col";
+  // Owner 2026-12-30 ("Center no open jobs better"): the scroller is a column while it holds only an empty state, so the
+  // words fill its height and sit in the middle; as a plain block they sat at the top. A list keeps the plain block.
+  const onlyEmpty = phase === "offline-empty" || (feedReady && filters.filteredJobs.length === 0);
 
   const feedList = (
     <>
@@ -497,7 +500,7 @@ const DashboardGuest = () => {
             refreshing={refreshing}
             isPulling={isPulling}
             canTrigger={canTrigger}
-            className="flex-1 min-h-0 pt-0 pb-0"
+            className={onlyEmpty ? "flex-1 min-h-0 pt-0 pb-0 flex flex-col" : "flex-1 min-h-0 pt-0 pb-0"}
           >
             {feedList}
           </PullToRefreshWrapper>

@@ -354,6 +354,11 @@ export function shellFooterHtml(emblem, now = Date.now()) {
 export const SHELL_EMPTY_HTML =
   `<div aria-hidden="true" inert="" class="flex flex-col"><div class="flex min-w-0 max-w-full flex-1 flex-col items-center justify-center px-1 py-12 text-center" data-empty-state="quiet"><p data-empty-title="" class="font-sans text-ds-28 font-bold leading-tight tracking-[-0.015em] text-[hsl(var(--ink-deep))] break-words [text-wrap:balance]">No open jobs right now.</p><p class="mt-2 max-w-[26rem] font-sans text-ds-16 leading-normal text-muted-foreground break-words [text-wrap:balance]">New jobs show up here as people post them.</p><div class="mt-8"><button class="inline-flex items-center justify-center gap-2 whitespace-nowrap tracking-[-0.01em] ring-offset-background transition-[transform,box-shadow,filter,background-color] duration-[150ms] ease-ds-spring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 disabled:active:scale-100 [&amp;_svg]:pointer-events-none [&amp;_svg]:size-[18px] [&amp;_svg]:shrink-0 btn-grad-primary !text-[hsl(var(--parchment))] [&amp;_*]:!text-[hsl(var(--parchment))] hover:brightness-110 shadow-[0_1px_2px_hsl(var(--ink-deep)/0.10),0_2px_6px_-2px_hsl(var(--ink-deep)/0.12)] active:scale-[0.97] active:shadow-[0_1px_1px_hsl(var(--ink-deep)/0.14)] h-14 px-6 py-2 text-ds-16 min-w-[240px] max-w-full rounded-full font-semibold" type="button" data-guest-alerts="">Get job alerts</button></div></div></div>`;
 
+/** Owner 2026-12-30 ("Center no open jobs better"): on a phone the words stand in the middle of the room between the tab row
+ * (its line ends at 105px) and the foot row (57px), as DashboardGuest's app look draws them, so nothing moves when the app
+ * takes over. From 900px the site frame keeps them under the title. Guard: src/test/browseShellEmptyState.test.tsx. */
+export const SHELL_EMPTY_ROOM = "max-[899px]:flex max-[899px]:min-h-[calc(100dvh_-_162px)] max-[899px]:flex-col max-[899px]:justify-center";
+
 /** PublicLayout's root class for a signed-out web visitor (src/test/browseShellFooter.test.tsx holds them equal). */
 export const SHELL_LAYOUT_CLASS =
   "min-h-screen page-warmth pb-[calc(var(--safe-area-bottom,0px)_+_var(--bottom-nav-h,96px))] relative flex flex-col overflow-x-clip";
@@ -446,7 +451,7 @@ export function browseShellHtml(rows, now = Date.now(), emblem = null) {
     shellPhoneTopHtml(emblem, count) +
     `<div class="flex-1 outline-none"><div class="${SHELL_PUBLIC_CONTAINER}"><div class="mx-auto page-measure px-5 sm:px-8 lg:px-12 pt-[var(--shell-gap)] pb-[var(--shell-gap)] sm:pt-6 sm:pb-6 ${SHELL_DESKTOP_ONLY}"><div class="flex items-center gap-3"><div class="flex flex-col leading-none min-w-0"><h1 class="text-page-title leading-tight truncate">${jobsWord(count)}</h1></div></div></div>` +
     `<div class="px-5 sm:px-8 lg:px-12 pb-4"><div class="mx-auto page-measure">` +
-    (empty ? SHELL_EMPTY_HTML : `<div class="grid grid-cols-1 md:grid-cols-2 md:gap-x-8">${jobs.map(cardHtml).join("")}</div>`) +
+    (empty ? `<div class="${SHELL_EMPTY_ROOM}">${SHELL_EMPTY_HTML}</div>` : `<div class="grid grid-cols-1 md:grid-cols-2 md:gap-x-8">${jobs.map(cardHtml).join("")}</div>`) +
     `</div></div></div></div>` +
     (emblem ? `<div class="${SHELL_DESKTOP_ONLY}">${shellFooterHtml(emblem, now)}</div>` : "") +
     `</div></div>`

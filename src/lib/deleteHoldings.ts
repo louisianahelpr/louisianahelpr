@@ -25,4 +25,5 @@ export function readHoldings(body: unknown): AccountHoldings | null {
   };
 }
 
-export const moneyLostCents = (h: AccountHoldings): number => h.giftCents + h.referralCents;
+/** Gift card money is not lost: it goes back to whoever bought the card (owner 2026-12-30). */
+export const moneyLostCents = (h: AccountHoldings): number => h.referralCents;

@@ -73,8 +73,9 @@ import { cardCostFeeCents } from "@/lib/refundAmount";
  * whose checkout kept it (jobs.onboarding_fee_amount, stamped by
  * stripe-webhook). Since Q1674 (owner, 2026-10-12) a cancel or refund keeps
  * it ("paid and done"), so charged - refunded includes it.
- * STILL OUT (not job spend, owner not asked): boosts, subscriptions and
- * gift-card purchases.
+ * NOT HERE: job boosts are a purchase of their own (owner 2026-12-30: they
+ * show in Receipts and Spent, src/lib/declutter/cardExtras.ts), as gift cards
+ * are (src/lib/giftPurchases.ts). Subscriptions are still out.
  */
 
 /** payment_status values under which the job's charge was collected. */

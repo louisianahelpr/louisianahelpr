@@ -79,13 +79,19 @@ describe("A3-112: Spent purchases follow Receipts' paid-order rule", () => {
       { ...row, kind: "delivery_raise", id: "2", order_id: "o9", charged_cents: 546, refunded_cents: 546 },
       { ...row, kind: "delivery_tip", id: "3", title: null, charged_cents: 340 },
       { ...row, kind: "something_new", id: "4", charged_cents: 1 },
+      { ...row, kind: "job_boost", id: "5", order_id: "j7", title: "Mow the yard", charged_cents: 300, refunded_cents: 100 },
+      { ...row, kind: "job_boost", id: "6", title: null, charged_cents: 300 },
     ]);
     expect(extraReceipts(extras).map((r) => [r.title, r.cents, r.note, r.kind])).toEqual([
       ["Bump for Oak chair", 500, "", "order"],
       ["Extra delivery pay for Oak chair", null, " · Refunded", "order"],
       ["Delivery tip for a Declutter item", 340, "", "tip"],
+      // Owner 2026-12-30 (question 27): a paid job boost, and one whose job is gone.
+      ["Boost for Mow the yard", 200, " · $1.00 refunded", "order"],
+      ["Boost for a job", 300, "", "order"],
     ]);
     expect(extras[1].to).toBe("/declutter?tab=buying&order=o9");
+    expect(extraReceipts(extras).slice(3).map((r) => r.detailLink)).toEqual([{ to: "/jobs/j7", label: "See the job" }, { to: "/posts", label: "See the job" }]);
   });
 
   // DBU-14: part of a cancelled purchase was kept (a missed pickup keeps the service fee), and Spent said "Refunded $0.00".

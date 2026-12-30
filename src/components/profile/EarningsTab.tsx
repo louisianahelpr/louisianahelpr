@@ -46,6 +46,7 @@ import { withSalesComing } from "@/components/profile/earningsTab/salesComing";
 import { ThresholdBanner } from "@/components/profile/earningsTab/ThresholdBanner";
 import { WalletCard } from "@/components/profile/earningsTab/WalletCard";
 import { HomeMoneyTiles } from "@/pages/home/homeDashboard/HomeMoneyTiles";
+import { moneyTileHeightKnown } from "@/pages/home/homeDashboard/MoneyTilesLoading";
 import { useHomeMoney } from "@/pages/home/homeDashboard/homeMoney";
 import { MoneyViewSwitcher, MoneyChooseView } from "@/components/profile/earningsTab/MoneyViewSwitcher";
 import { MoneyBalances } from "@/components/profile/earningsTab/MoneyBalances";
@@ -103,6 +104,8 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
   const { user, profile } = useCurrentUser();
   const money = useHomeMoney(user);
   const streakState = useHelperStreak(helperId);
+  const [cardHeightKnown] = useState(moneyTileHeightKnown); // as the page opened: the card saves its height once it fills
+  const holdSwitch = !cardHeightKnown && money.pending;
   // FTU-0702: whether the week projection card drew; the Week caption shows only then.
   const [weekProjectionShown, setWeekProjectionShown] = useState(false);
   const subTier = (profile?.subscription_tier ?? "free") as string;
@@ -384,9 +387,9 @@ export function EarningsTab({ earningsJobs, tips, loading, onBack, helperId, hel
         />
       ) : stripeBones ? <EarningsWalletBones /> : null}
 
-      {/* EARNED | SPENT (Q1177, owner 2026-10-04). Needs no data, so it is
-          never held back. */}
-      <MoneyViewSwitcher value={view} onChange={chooseView} />
+      {/* EARNED | SPENT (Q1177, owner 2026-10-04). Needs no data, so it is only
+          held back on a device's first visit, while the card above can still grow and push it from under a finger (SPQ-26). */}
+      {holdSwitch ? <Skeleton data-money-switch-hold="" className="h-[50px] w-full rounded-full" /> : <MoneyViewSwitcher value={view} onChange={chooseView} />}
       {/* FTU-1367: gift card balance and referral credit, on both halves, only when above $0. */}
       <MoneyBalances />
 

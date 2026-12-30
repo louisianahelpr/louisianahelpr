@@ -46,6 +46,27 @@ export const SMS_KIND_PHRASES: Record<SmsKind, string> = {
 const PHRASES = SMS_KIND_PHRASES;
 
 /**
+ * MNO-14 (messages audit 12-27): the same phrases for a member who uses the app in Spanish (profiles.language 'es'). Only
+ * letters a plain text can carry (GSM-7 has no a, i, o or u with an accent; one makes it cost three texts), so each is worded
+ * without them. The opt-in text stays in English: its words are the ones on file with the phone companies.
+ */
+export const SMS_KIND_PHRASES_ES: Record<Exclude<SmsKind, "confirm">, string> = {
+  message: "Hay un mensaje nuevo para usted.",
+  job_offer: "Oferta de trabajo. Responda pronto.",
+  application: "Alguien quiere hacer su trabajo.",
+  starting_soon: "Su trabajo empieza pronto.",
+  reschedule: "Piden cambiar la hora de un trabajo.",
+  dispute: "Hay un problema con un trabajo.",
+  job_cancelled: "Uno de sus trabajos fue cancelado.",
+  money_problem: "Debe revisar un pago.",
+  payment_problem: "El pago de su trabajo fue rechazado.",
+  job_update: "Hay novedades en su trabajo.",
+  needs_you: "Debe responder o aprobar algo pronto.",
+  confirm_day: "Confirme que su trabajo sigue en pie.",
+  home_emergency: "Emergencia en su propiedad.",
+};
+
+/**
  * The double opt-in text, sent once when a member ticks the box. Alerts start
  * only after the phone replies YES with the 4-digit code in THIS text: the
  * code ties the YES to the account the confirmation was sent for, so another
@@ -61,6 +82,8 @@ export function smsConfirmText(code: string): string {
 
 /** F499 (audit 11-10): the one opt-out wording; every text Helpr sends ends with it. */
 const SMS_STOP_LINE = "Reply STOP to opt out.";
+/** The same line in Spanish, as the Spanish opt-in says it (src/lib/smsConsent.ts). */
+const SMS_STOP_LINE_ES = "Responda STOP para cancelar.";
 /** F499: the one rates wording (spaced "Msg & data", never "Msg&data"). */
 const SMS_RATES_LINE = "Msg & data rates may apply.";
 
@@ -120,15 +143,18 @@ export function buildSmsBody(input: {
   appUrl: string;
   /** The 4-digit code a confirmation text carries (kind 'confirm' only). */
   confirmCode?: unknown;
+  /** profiles.language of the member it goes to; anything but 'es' is English. */
+  language?: string | null;
 }): string {
   if (input.kind === "confirm") return smsConfirmText(String(input.confirmCode ?? ""));
   const base = input.appUrl.replace(/\/+$/, "");
-  const parts = ["Louisiana Helpr:", PHRASES[input.kind], `${base}${smsLinkPath(input.kind, input.jobId, input.link)}`];
+  const spanish = input.language === "es";
+  const parts = ["Louisiana Helpr:", spanish ? SMS_KIND_PHRASES_ES[input.kind] : PHRASES[input.kind], `${base}${smsLinkPath(input.kind, input.jobId, input.link)}`];
   // F189 (owner UI audit 11-09): "Reply STOP to opt out." (it read "Reply STOP to stop.").
   // F499 (audit 11-10): EVERY text ends with the opt-out line (the rates line is in the opt-in text; a job link
   // leaves no room for it in one segment). `firstText` no longer changes the words.
   void input.firstText;
-  parts.push(SMS_STOP_LINE);
+  parts.push(spanish ? SMS_STOP_LINE_ES : SMS_STOP_LINE);
   return parts.join(" ");
 }
 

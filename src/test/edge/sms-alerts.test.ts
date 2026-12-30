@@ -261,6 +261,25 @@ describe("send-sms-notification", () => {
     );
   });
 
+  // MNO-14: the text is in the member's own language. Mail and phone alerts were already.
+  // @mutate supabase/functions/send-sms-notification/index.ts |       const r = await sendOne(claim, claim.sms_id && spanish.has(claim.sms_id) ? 'es' : null) |       const r = await sendOne(claim)
+  it("a member who reads Spanish gets the Spanish text, and the other one in the batch the English one", async () => {
+    scenario.rpc.sms_claim_due = [
+      { sms_id: "sms-es", phone: "+12255550123", kind: "job_offer", job_id: JOB, first_text: false },
+      { sms_id: "sms-en", phone: "+12255550124", kind: "job_offer", job_id: JOB, first_text: false },
+    ];
+    scenario.rpc.sms_record_result = true;
+    scenario.reads.sms_messages = { rows: [{ id: "sms-es", user_id: "u-es" }, { id: "sms-en", user_id: "u-en" }] };
+    scenario.reads.profiles = { rows: [{ user_id: "u-es" }] };
+    const fn = await loadSend(TWILIO_ENV);
+    await fn.fetch(fn.request({ headers: { Authorization: "Bearer service-key" }, body: DRAIN }));
+    const said = fetchCalls.map((c) => new URLSearchParams(String(c.init?.body)).get("Body"));
+    expect(said).toEqual([
+      `Louisiana Helpr: Oferta de trabajo. Responda pronto. https://www.louisianahelpr.com/jobs/${JOB} Responda STOP para cancelar.`,
+      `Louisiana Helpr: New job offer. Answer soon. https://www.louisianahelpr.com/jobs/${JOB} Reply STOP to opt out.`,
+    ]);
+  });
+
   // Owner 2026-10-23: no text is ever sent for a nearby or matching job, even if a claim for one reached the sender.
   // @mutate supabase/functions/send-sms-notification/index.ts |     if (claim.kind === 'job_match') { |     if (false) {
   it("a nearby-job (job_match) claim is refused and recorded, and Twilio is never called", async () => {

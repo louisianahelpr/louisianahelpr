@@ -109,8 +109,24 @@ serve(async (req) => {
     return true
   }
 
+  /** The texts of a batch that go to a member who uses the app in Spanish. A failed read means English, never no text. */
+  const spanishTexts = async (claims: Claim[]): Promise<Set<string>> => {
+    const ids = claims.map((c) => c.sms_id).filter((id): id is string => typeof id === 'string')
+    if (ids.length === 0) return new Set()
+    const { data: rows, error } = await supabase.from('sms_messages').select('id, user_id').in('id', ids)
+    const { data: people, error: langError } = error
+      ? { data: null, error }
+      : await supabase.from('profiles').select('user_id').eq('language', 'es').in('user_id', (rows ?? []).map((r: { user_id: string }) => r.user_id))
+    if (langError) {
+      console.warn(`[send-sms-notification] could not read the members' language; sending English: ${langError.message}`)
+      return new Set()
+    }
+    const spanish = new Set((people ?? []).map((p: { user_id: string }) => p.user_id))
+    return new Set((rows ?? []).filter((r: { user_id: string }) => spanish.has(r.user_id)).map((r: { id: string }) => r.id))
+  }
+
   /** Sends one claimed text; records Twilio's answer. true = sent. */
-  const sendOne = async (claim: Claim): Promise<{ sent: boolean; errorCode: string | null; recorded: boolean }> => {
+  const sendOne = async (claim: Claim, language: string | null = null): Promise<{ sent: boolean; errorCode: string | null; recorded: boolean }> => {
     // No text is ever sent for a nearby or matching job (owner, 2026-10-23). The database no longer queues one
     // (sms_kind_for, migration 20261023181442) and smsPolicy has no such kind; a claim for one is refused here too.
     if (claim.kind === 'job_match') {
@@ -131,6 +147,7 @@ serve(async (req) => {
       firstText: claim.first_text === true,
       appUrl: getAppUrl(),
       confirmCode: claim.code,
+      language,
     })
     const { sid, errorCode, notTaken } = await postToTwilio(claim.phone, body)
     // BDQ-05: Twilio said it did not take this one (busy, or down): the database puts it back in line, twice at most.
@@ -239,8 +256,9 @@ serve(async (req) => {
       return json(500, { error: 'claim_failed', sent, failed })
     }
     const claims = (Array.isArray(data) ? data : []) as Claim[]
+    const spanish = await spanishTexts(claims)
     for (const claim of claims) {
-      const r = await sendOne(claim)
+      const r = await sendOne(claim, claim.sms_id && spanish.has(claim.sms_id) ? 'es' : null)
       if (r.sent) sent++
       else failed++
       if (!r.recorded) unrecorded++

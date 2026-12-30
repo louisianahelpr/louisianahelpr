@@ -3,7 +3,8 @@
  * The privacy rule: a text is only ever a fixed phrase plus our own link.
  */
 // @mutate supabase/functions/_shared/smsPolicy.ts | if (typeof jobId === "string" && UUID_RE.test(jobId)) return | if (typeof jobId === "string") return
-// @mutate supabase/functions/_shared/smsPolicy.ts |   parts.push(SMS_STOP_LINE);\n  return parts.join(" "); |   return parts.join(" ");
+// @mutate supabase/functions/_shared/smsPolicy.ts |   parts.push(spanish ? SMS_STOP_LINE_ES : SMS_STOP_LINE);\n  return parts.join(" "); |   return parts.join(" ");
+// @mutate supabase/functions/_shared/smsPolicy.ts |   const spanish = input.language === "es"; |   const spanish = false;
 import { describe, it, expect } from "vitest";
 import { createHmac } from "node:crypto";
 import {
@@ -19,6 +20,7 @@ import {
   SMS_OPTED_IN_REPLY,
   type SmsKind,
   SMS_KIND_PHRASES,
+  SMS_KIND_PHRASES_ES,
 } from "../../supabase/functions/_shared/smsPolicy";
 
 // Every kind smsPolicy.ts can text (the list sms_kind_for returns, src/test/smsAlerts.test.ts), plus the opt-in.
@@ -49,6 +51,19 @@ describe("buildSmsBody", () => {
       }
     }
     for (const t of [SMS_HELP_REPLY, SMS_OPTED_IN_REPLY, SMS_CONFIRM_HINT]) expect(t, t).toMatch(/ Reply STOP to opt out\.$/);
+  });
+
+  it("MNO-14: a Spanish reader's text is Spanish whole, plain letters, one segment", () => {
+    const said = Object.keys(SMS_KIND_PHRASES_ES) as SmsKind[];
+    expect(said.sort()).toEqual(KINDS.filter((k) => k !== "confirm").sort());
+    for (const kind of said) {
+      const body = buildSmsBody({ kind, jobId: JOB, firstText: false, appUrl: APP, language: "es" });
+      expect(body, body).toMatch(/ Responda STOP para cancelar\.$/);
+      expect(/^[\x20-\x7e]*$/.test(body), body).toBe(true);
+      expect(body.length, body).toBeLessThanOrEqual(160);
+      expect(body, body).not.toContain(SMS_KIND_PHRASES[kind]);
+    }
+    expect(buildSmsBody({ kind: "message", firstText: false, appUrl: APP, language: "en" })).toMatch(/You have a new message\..*Reply STOP to opt out\.$/);
   });
 
   it("only a real uuid reaches the link; anything else falls back to /jobs", () => {

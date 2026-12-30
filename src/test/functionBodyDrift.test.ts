@@ -264,7 +264,9 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // (2026-12-30: 93.) The homes law work (20261230171101, 171103, 171104) re-created seven Homes functions from their effective
     // bodies, so the in-place rewrites of 20261228141830 to 141838 are superseded for them: rentals_end_tenancy,
     // rentals_rent_ledger, rentals_deposit_sweep, rentals_lease_send, _withdraw, _request_changes and _sign.
-    expect(rewritten.length).toBe(93);
+    // (2026-12-30: 92.) 20261230155754 re-created sweep_backout_notice_reminders with its "Tap Got it" line (rewritten in place by
+    // 20261228084053) and quiet nights, so that rewrite is superseded too.
+    expect(rewritten.length).toBe(92);
     const copy = rewritten.filter(([, d]) => d.rewrites.some((r) => r.startsWith("20260925143327"))).map(([n]) => n);
     expect(copy.sort()).toEqual([]);
   });

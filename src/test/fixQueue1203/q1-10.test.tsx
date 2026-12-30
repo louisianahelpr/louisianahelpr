@@ -143,7 +143,7 @@ describe("Q1-10", () => {
     const { rows } = await import("@/components/notificationPreferences/constants");
     const row = rows.find((r) => r.key === "job_matches");
     expect(row?.label).toBe("New job alerts");
-    expect(row?.description).toBe("Every new job posted in Louisiana, plus your saved job searches. Turn off if you're not looking for work.");
+    expect(row?.description).toBe("Every new job posted in Louisiana, plus your saved job searches. Jobs outside your parish ring your phone at most twice a day. Turn off if you're not looking for work.");
     const { esNotifPrefs } = await import("@/lib/i18n/esNotifPrefs");
     expect((esNotifPrefs as Record<string, string>)["np.l.job_matches"]).toBe("Alertas de trabajos nuevos");
     expect((esNotifPrefs as Record<string, string>)["np.d.job_matches"]).toBeTruthy();

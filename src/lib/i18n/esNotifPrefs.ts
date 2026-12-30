@@ -179,7 +179,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.shops.body": "Su tienda y lo que pide a las tiendas. Una raya significa que no enviamos correo de eso. Todo sigue llegando a su Buzón.",
   "np.shops.row": "Notificaciones",
   "np.shops.rowHint": "Elija cómo se entera de pedidos, mensajes y novedades de su tienda.",
-  "np.d.job_matches": "Cada trabajo nuevo que se publica en Luisiana, y sus búsquedas de trabajos guardadas. Apáguelo si no está buscando trabajo.",
+  "np.d.job_matches": "Cada trabajo nuevo que se publica en Luisiana, y sus búsquedas de trabajos guardadas. Los trabajos fuera de su parroquia suenan en su teléfono dos veces al día como máximo. Apáguelo si no está buscando trabajo.",
   "np.push.notSetUp": "Sin configurar",
   "np.d.new_offers": "Cuando alguien le ofrece un trabajo directamente.",
   "np.d.job_applications": "Cuando alguien se postula a un trabajo que usted publicó, o retira su postulación.",

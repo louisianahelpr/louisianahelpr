@@ -130,7 +130,7 @@ export const rows: Row[] = [
   // NotificationPreferences.tsx) — it is a delivery mode FOR this category,
   // and it greys out when this switch is off.
   // FTU-0487: Home's "Turn on job alerts" opens this row; it is named and described in those words.
-  { key: "job_matches", emailKey: "email_job_matches", label: "New job alerts", description: "Every new job posted in Louisiana, plus your saved job searches. Turn off if you're not looking for work.", icon: <Sparkles className="w-3.5 h-3.5" />, group: "Jobs" },
+  { key: "job_matches", emailKey: "email_job_matches", label: "New job alerts", description: "Every new job posted in Louisiana, plus your saved job searches. Jobs outside your parish ring your phone at most twice a day. Turn off if you're not looking for work.", icon: <Sparkles className="w-3.5 h-3.5" />, group: "Jobs" },
   // Owner 11-08 (20261108160000): this row's switches pick push and email (both real now); the notice is always
   // kept in the notifications list.
   // Audit 11-10 F452: the email switch starts OFF for everyone (notification_preferences.email_transit_updates

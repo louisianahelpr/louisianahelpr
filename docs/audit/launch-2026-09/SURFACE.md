@@ -20,7 +20,7 @@ reports coverage against THIS file, not against the route list.
 | `?view=` variants | variant | 30 |
 | Overlay surfaces | **instance** | 317 |
 | — of which hand-rolled, no dialog primitive | instance | 12 (across 10 files) |
-| Toast messages | **call site** | 1477 (across 461 files; itemised with their copy in `docs/audit/toast-inventory.json`) |
+| Toast messages | **call site** | 1478 (across 461 files; itemised with their copy in `docs/audit/toast-inventory.json`) |
 | Multi-step flows — confirmed | flow | 71 |
 | Multi-step flows — probable | flow | 48 |
 | Back/next navigation only | flow | 78 |
@@ -29,8 +29,8 @@ reports coverage against THIS file, not against the route list.
 | Email templates | **exported template** | 32 |
 | Notification types (defined in notification_type_pref_map) | type | 33 |
 | **Navigable surfaces** (places a person can stand) | mixed | **1105** |
-| **Copy surfaces** (strings a person may read) | mixed | **1542** |
-| **Total auditable surface** | mixed | **2647** |
+| **Copy surfaces** (strings a person may read) | mixed | **1543** |
+| **Total auditable surface** | mixed | **2648** |
 
 **Two totals, because they are two different jobs.** A route, a dialog, a form
 step is somewhere a person can *be*, and auditing it means opening it and forcing

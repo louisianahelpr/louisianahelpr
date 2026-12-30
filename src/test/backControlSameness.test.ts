@@ -58,6 +58,7 @@
  * it is not checking anything.
  *
  * @mutate scripts/back-control-inventory.mjs | ?? WORDED_LABEL.exec(tag)?.[1] ?? | ??
+ * @mutate scripts/back-control-inventory.mjs | t = t.replace(WORDED_CHILD, (_, english) => english); |
  * @mutate src/components/BackButton.tsx | BACK_BUTTON_BOX_CLASS} ctl-exit flex | BACK_BUTTON_BOX_CLASS} rounded-md flex
  * @mutate src/components/ui/dialog.tsx | flex items-center justify-center text-muted-foreground | flex items-center justify-center text-muted-foreground hover:-translate-y-px
  */
@@ -109,7 +110,8 @@ describe("every way out of a surface looks the same", () => {
     // 23 since 2026-11-06: the two select-bar ✕ sites are one (SelectBarExitButton, scanned in src/components/ui).
     // 22 since 2026-11-07: the two photo-viewer close X sites are one (DarkGroundCloseButton).
     expect(own.length).toBeGreaterThanOrEqual(22);
-    expect(labelled.length).toBeGreaterThanOrEqual(65);
+    // 89 on 2026-12-29: 25 of them draw their word through wordInLang, which the scan now reads (64 without it).
+    expect(labelled.length).toBeGreaterThanOrEqual(85);
     expect(new Set(controls.map((c) => c.file)).size).toBeGreaterThanOrEqual(80);
     // Both arms of the scan really reach the surfaces that matter: the page
     // back button, the two popup primitives, and the one non-PageHeader

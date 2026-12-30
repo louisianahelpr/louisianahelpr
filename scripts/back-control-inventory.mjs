@@ -151,6 +151,8 @@ const DEFAULT_LABEL = /(?:aria-label|title)\s*=\s*\{\s*\w+\s*\?\?\s*(?:wordInLan
 /** A label worded in the reader's language with its English beside it (2026-12-22): aria-label={wordInLang("jt.pets.close", "Close")}
  *  reads as that English. Without this the pet form's, the saved Helprs search's and the payout card's X dropped out of the scan. */
 const WORDED_LABEL = /(?:aria-label|title)\s*=\s*\{\s*wordInLang\(\s*"[\w.]+"\s*,\s*"([^"]*)"/;
+/** The same, as the text a control draws. */
+const WORDED_CHILD = /\{\s*wordInLang\(\s*"[\w.]+"\s*,\s*"([^"]*)"\s*\)\s*\}/g;
 /** A label from the dictionary (F260q): aria-label={t("msg.qr.cancel")} reads as its English words. */
 const KEY_LABEL = /(?:aria-label|title)\s*=\s*\{\s*(?:t|tr)\(\s*"([\w.]+)"\s*\)\s*\}/;
 let englishWords = null;
@@ -186,6 +188,9 @@ const GO_BACK_CALL = /navigate\(\s*-1\s*\)|history\.back\(\)|router\.back\(\)|\b
  */
 export function visibleText(body) {
   let t = body.replace(/<span[^>]*sr-only[^>]*>[\s\S]*?<\/span>/g, " ");
+  // A word in the reader's language IS a word (Spanish batch, 12-29): {wordInLang("jw.refund.cancel", "Cancel")} reads as its
+  // English, as WORDED_LABEL reads it in an aria-label. Without this a button leaves the scan the day it gets Spanish.
+  t = t.replace(WORDED_CHILD, (_, english) => english);
   t = t.replace(/<[^>]*>/g, " ");
   // Balanced {} — an expression child is markup, not a word.
   let out = "";

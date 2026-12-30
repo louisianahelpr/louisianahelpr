@@ -44,6 +44,22 @@ export function bundleDate(bundle) {
   return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6])) : null;
 }
 
+/** Days a phone has to report the newest update, or the one before it, before the check goes red. */
+export const PHONE_REPORT_DAYS = 3;
+/** The line in src/lib/ota/otaUpdater.ts that reports a start. A bundle built without it cannot be asked for. */
+export const REPORTS_STARTS = 'note("started"';
+
+/**
+ * Pure: is any iPhone running what we publish? `phones`: starts per bundle in the last PHONE_REPORT_DAYS days
+ * ([{ bundle, starts }]). Between 2026-12-14 and 12-22 every phone refused the update and nothing said so.
+ */
+export function phoneProblems({ bundle, previous, phones }) {
+  const wanted = [bundle, previous].filter(Boolean).map(String);
+  if (phones.some((p) => wanted.includes(String(p.bundle)) && p.starts > 0)) return [];
+  const seen = phones.map((p) => `${p.bundle} (${p.starts})`).join(", ") || "none at all";
+  return [`no iPhone has started live update ${wanted.join(" or ")} in ${PHONE_REPORT_DAYS} days; starts reported: ${seen}. Updates may not be arriving`];
+}
+
 /**
  * Pure: what is wrong with the published bundle, in words; empty when nothing is.
  * `waiting`: ISO dates of the app changes on main made after the bundle was built.

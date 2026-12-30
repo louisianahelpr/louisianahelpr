@@ -5,6 +5,9 @@ export declare function sha256Hex(buf: Buffer | Uint8Array): string;
 export declare function bundleNumberFor(date: Date): number;
 export declare function listBundleFiles(dir: string): string[];
 export declare function readAppPublicKey(root: string): KeyObject;
+export declare const MIN_HOURS_BETWEEN: number;
+export declare function tooSoon(opts: { published: unknown[]; now?: Date; urgent?: string }): string | null;
+export declare function readManifest(otaDir: string): OtaReleaseManifest | null;
 export interface OtaReleaseFile {
   name: string;
   sha256: string;
@@ -21,7 +24,6 @@ export interface OtaReleaseManifest {
 }
 export declare function buildManifest(opts: {
   distDir: string;
-  publicDir: string;
   bundle: number;
   minNativeBuild: number;
   privateKey: KeyObject;

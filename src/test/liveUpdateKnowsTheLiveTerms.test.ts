@@ -11,6 +11,9 @@
  * @mutate scripts/lib/liveUpdateInfo.mjs |   if (oldest !== undefined && now - oldest > maxDaysWaiting * DAY_MS) { |   if (false) {
  * @mutate scripts/lib/liveUpdateInfo.mjs |   return found.length === 1 ? found[0] : null; |   return found[0] ?? null;
  * @mutate scripts/check-live-update-current.mjs |   if (createHash("sha256").update(text).digest("hex") !== file.sha256) couldNot( |   if (false) couldNot(
+ * @mutate scripts/check-live-update-current.mjs | !== f.sha256) wrong.push(f.name); | !== f.sha256) void wrong;
+ * @mutate scripts/check-live-update-current.mjs | if (judged) problems.push(...phoneProblems( | if (false) problems.push(...phoneProblems(
+ * @mutate scripts/lib/liveUpdateInfo.mjs | wanted.includes(String(p.bundle)) && p.starts > 0 | p.starts > 0
  * @mutate vite.config.ts |       name: "ios-build-info",\n      apply: "build", |       name: "ios-build-info",\n      apply: "serve",
  * @mutate .github/workflows/prod-freshness.yml |         run: node scripts/check-live-update-current.mjs |         run: echo skipped
  */
@@ -21,7 +24,7 @@ import { createServer, type Server } from "node:http";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { bundleDate, liveUpdateProblems, readAppVersions, termsRank, termsVersionInScript } from "../../scripts/lib/liveUpdateInfo.mjs";
+import { REPORTS_STARTS, bundleDate, liveUpdateProblems, phoneProblems, readAppVersions, termsRank, termsVersionInScript } from "../../scripts/lib/liveUpdateInfo.mjs";
 import { CLIENT_COMPAT_EPOCH } from "@/lib/clientCompat";
 import { LATEST_TERMS_VERSION, termsVersionRank } from "@/lib/consent";
 import { blankComments } from "./helpers/blankNonCode";
@@ -53,6 +56,16 @@ describe("the rules", () => {
     expect(liveUpdateProblems({ ...ok, waiting: [at(1), at(8)] })[0]).toMatch(/2 app change\(s\).*waited 8 days/);
   });
 
+  it("an iPhone on the newest update, or the one before it, is enough; an older one is not", () => {
+    const on = (b: number, starts = 1) => phoneProblems({ bundle: 3, previous: 2, phones: [{ bundle: String(b), starts }] });
+    expect(on(3)).toEqual([]);
+    expect(on(2)).toEqual([]);
+    expect(on(1)[0]).toMatch(/no iPhone has started live update 3 or 2 in 3 days; starts reported: 1 \(1\)/);
+    expect(phoneProblems({ bundle: 3, previous: null, phones: [] })[0]).toMatch(/none at all/);
+    // The check reads this line in the app's own source to know which updates report.
+    expect(readFileSync("src/lib/ota/otaUpdater.ts", "utf8")).toContain(REPORTS_STARTS);
+  });
+
   it("reads this repo's own versions, and ranks them as the app does", () => {
     expect(readAppVersions(process.cwd())).toEqual({ termsVersion: LATEST_TERMS_VERSION, compatEpoch: CLIENT_COMPAT_EPOCH });
     for (const v of ["Oct 2026", "Dec 2026", "Jan 2027", "", "oct 2026", "2026-10"]) expect(termsRank(v), v).toBe(termsVersionRank(v));
@@ -76,7 +89,9 @@ describe("the rules", () => {
 describe("the check, run against a stand-in website and database", () => {
   let server: Server;
   let base = "";
-  let live = { terms: "Dec 2026", floor: 4 };
+  let live: { terms: string; floor: number; phones?: { bundle: string; starts: number }[] } = { terms: "Dec 2026", floor: 4 };
+  let changedFile = "";
+  let releases = "";
   let files: Record<string, string> = {};
   let tamper = false;
   const sha = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -87,15 +102,17 @@ describe("the check, run against a stand-in website and database", () => {
   // answers its two questions: `shallow`, and no app change waiting.
   let bin: string;
   let shallow = "false";
+  let updater = "";
   beforeAll(async () => {
     bin = mkdtempSync(join(tmpdir(), "live-update-git-"));
-    writeFileSync(join(bin, "git"), '#!/bin/sh\ncase "$1" in rev-parse) echo "$STUB_SHALLOW";; log) ;; *) exit 9;; esac\n');
+    writeFileSync(join(bin, "git"), '#!/bin/sh\ncase "$1" in rev-parse) echo "$STUB_SHALLOW";; log) case "$*" in *ota/ios/manifest.json*) printf "$STUB_RELEASES";; esac;; show) case "$2" in *manifest.json) echo "{\\"bundle\\":20261201000000}";; *) echo "$STUB_UPDATER";; esac;; *) exit 9;; esac\n');
     chmodSync(join(bin, "git"), 0o755);
     server = createServer((req, res) => {
       if (req.url?.includes("/database/query")) return void res.end(JSON.stringify([live]));
       if (req.url === "/ota/ios/manifest.json") {
-        return void res.end(JSON.stringify({ bundle, files: Object.entries(files).map(([name, text]) => ({ name, sha256: sha(text), url: `https://www.louisianahelpr.com/ota/ios/files/${sha(text)}` })) }));
+        return void res.end(JSON.stringify({ bundle, files: Object.entries(files).map(([name, text]) => ({ name, sha256: sha(text), url: name.endsWith(".png") ? `https://www.louisianahelpr.com/${name}` : `https://www.louisianahelpr.com/ota/ios/files/${sha(text)}` })) }));
       }
+      if (req.url?.endsWith(".png")) return void res.end(changedFile || files[req.url.slice(1)]);
       const text = Object.values(files).find((t) => req.url === `/ota/ios/files/${sha(t)}`);
       res.statusCode = text === undefined ? 404 : 200;
       res.end(`${text ?? ""}${tamper ? " " : ""}`);
@@ -112,7 +129,7 @@ describe("the check, run against a stand-in website and database", () => {
   const run = () =>
     new Promise<{ code: number; out: string }>((done) => {
       execFile(process.execPath, ["scripts/check-live-update-current.mjs"], {
-        env: { PATH: `${bin}${delimiter}${process.env.PATH}`, STUB_SHALLOW: shallow, HOME: process.env.HOME, SUPABASE_ACCESS_TOKEN: "stub", SUPABASE_PROJECT_REF: "stub", LH_SUPABASE_API_BASE: base, LH_SITE_BASE: base },
+        env: { PATH: `${bin}${delimiter}${process.env.PATH}`, STUB_SHALLOW: shallow, STUB_RELEASES: releases, STUB_UPDATER: updater, HOME: process.env.HOME, SUPABASE_ACCESS_TOKEN: "stub", SUPABASE_PROJECT_REF: "stub", LH_SUPABASE_API_BASE: base, LH_SITE_BASE: base },
       }, (err, stdout, stderr) => done({ code: err ? Number(err.code) : 0, out: `${stdout}\n${stderr}` }));
     });
   const info = (termsVersion: string, compatEpoch = 4) => ({ "build-info.json": JSON.stringify({ termsVersion, compatEpoch }) });
@@ -129,6 +146,37 @@ describe("the check, run against a stand-in website and database", () => {
     const current = await run();
     expect(current.out).toMatch(/OK: the live update is current/);
     expect(current.code).toBe(0);
+  }, 30_000);
+
+  it("red when one file on the website is no longer the one the update names (2026-12-14 to 12-22)", async () => {
+    live = { terms: "Dec 2026", floor: 4 };
+    files = { ...info("Dec 2026"), "og-25days.png": "the photo" };
+    expect((await run()).code).toBe(0);
+    changedFile = "a newer photo";
+    const refused = await run();
+    changedFile = "";
+    expect(refused.out).toMatch(/1 file\(s\) on the website do not match live update \d+, so every iPhone refuses all of it: og-25days\.png/);
+    expect(refused.code).toBe(1);
+  }, 30_000);
+
+  it("red when no iPhone has started the newest update or the one before it in 3 days", async () => {
+    files = info("Dec 2026");
+    releases = `abc ${new Date(Date.now() - 4 * DAY).toISOString()}\\n`;
+    live = { terms: "Dec 2026", floor: 4, phones: [{ bundle: "20261111000000", starts: 7 }] };
+    // An update from before starts were reported cannot be asked for.
+    const early = await run();
+    expect(early.out).toMatch(/not judged yet/);
+    expect(early.code).toBe(0);
+    updater = `${REPORTS_STARTS}, {})`;
+    const stuck = await run();
+    expect(stuck.out).toMatch(/no iPhone has started live update \d+ or 20261201000000 in 3 days; starts reported: 20261111000000 \(7\)/);
+    expect(stuck.code).toBe(1);
+    live.phones = [{ bundle: "20261201000000", starts: 1 }];
+    expect((await run()).code).toBe(0);
+    live.phones = undefined;
+    expect((await run()).code).toBe(2);
+    releases = "";
+    updater = "";
   }, 30_000);
 
   it("could-not-check is exit 2: an unsigned file, or a bundle that says nothing about itself", async () => {

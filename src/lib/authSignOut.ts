@@ -317,10 +317,10 @@ export async function signOutWithPushCleanup(requested?: SignOutOptions) {
   void resetOnlineHandoffModule()
     .then((m) => m?.resetOnlineHandoff())
     .catch(() => { /* its chunk would not load, so this run never held a handoff */ });
+  clearStartedOrders(); // SSH-23: a Shops order started on this device. Cannot throw.
   // The gift planner kept on this device (people's names, budgets, what was bought): never the next person's
   // (security review of #4791). Synchronous, cannot throw.
   clearPlannerDevice();
-  clearStartedOrders(); // SSH-23: a Shops order started on this device. Cannot throw.
   forgetHeldLinks(); // SEQ-01: a reset, confirm or unsubscribe link opened here. Cannot throw.
   forgetOfferDays(); // review N2: an offer's day and clash, as the server told this member. Cannot throw.
   // The ZIP or town typed into Declutter this visit (DBR-04): never where the next person is. Cannot throw.

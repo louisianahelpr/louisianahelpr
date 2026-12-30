@@ -55,6 +55,7 @@ export const enPostJobSubmit = {
   "pjs.partial.photos": "Some of your photos didn't upload. Add them again from the job page.",
   "pjs.checkoutLoad": "Couldn’t load that checkout. Fill in the cleaning job yourself.",
   "pjs.purchaseLoad": "Couldn’t load that purchase. Fill in the job yourself.",
+  "pjs.repairReminder": "Your price reminder for this property is ${amount}.",
   "pjs.repairLoad": "Couldn’t load that repair request. Fill in the job yourself.",
   "pjs.offerSelf": "You can’t send a job offer to yourself. It will post as an open job.",
   "pjs.savedErr": "We couldn't load your saved Helprs.",

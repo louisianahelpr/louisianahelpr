@@ -9,6 +9,7 @@ import path from "node:path";
 import { blankComments } from "@/test/helpers/blankNonCode";
 import { enCore } from "@/lib/i18n/enCore";
 import { es } from "@/lib/i18n/es";
+import { NOINDEX_PAGE_META } from "@/lib/publicPageMeta.mjs";
 
 const ROOT = path.resolve(__dirname, "../../..");
 const read = (rel: string) => fs.readFileSync(path.join(ROOT, rel), "utf8");
@@ -59,6 +60,11 @@ vi.mock("@/components/rentals/rentalsUi", () => ({
 import { AppLockGate } from "@/components/AppLockGate";
 import MarketingRedirect from "@/components/MarketingRedirect";
 import { ChunkRecoveringState, CHUNK_RECOVERING_ESCAPE_MS } from "@/components/ChunkRecoveringState";
+vi.mock("@/components/rentals/HomesGuestOpen", () => ({ default: () => <div data-testid="homes-guest-open" /> }));
+vi.mock("@/components/sections/SectionGateFrame", () => ({ SectionGateFrame: () => <div data-testid="homes-frame" /> }));
+let sectionsOpen: { open: ReadonlySet<string> | null; settled: boolean; failed: boolean } = { open: new Set(), settled: true, failed: false };
+vi.mock("@/components/landing/useSectionsOpen", () => ({ useSectionsOpen: () => sectionsOpen }));
+
 import RentalsGuestGate from "@/components/rentals/RentalsGuestGate";
 
 beforeEach(() => {
@@ -225,6 +231,27 @@ describe("Q5-146", () => {
     render(<RentalsGuestGate><div>RENTALS PAGE</div></RentalsGuestGate>);
     expect(screen.getByTestId("homes-opens-soon")).toBeInTheDocument();
     expect(screen.queryByTestId("protected")).not.toBeInTheDocument();
+  });
+
+  // @mutate src/components/rentals/RentalsGuestGate.tsx | open?.has("rentals") ? <HomesGuestOpen /> : <HomesOpensSoon /> | <HomesOpensSoon />
+  // @mutate src/components/rentals/RentalsGuestGate.tsx | open?.has("rentals") ? <HomesGuestOpen /> : <HomesOpensSoon /> | <HomesGuestOpen />
+  // @mutate src/components/rentals/RentalsGuestGate.tsx |   if (!settled) return <SectionGateFrame | if (false) return <SectionGateFrame
+  it("HOM-26: a signed-out visitor's page follows the opening switch by itself", () => {
+    authState = { user: null, isReady: true };
+    const shows = (s: typeof sectionsOpen) => {
+      cleanup();
+      sectionsOpen = s;
+      render(<RentalsGuestGate><div>RENTALS PAGE</div></RentalsGuestGate>);
+      return ["homes-frame", "homes-opens-soon", "homes-guest-open"].filter((id) => screen.queryByTestId(id));
+    };
+    expect(shows({ open: null, settled: false, failed: false })).toEqual(["homes-frame"]);
+    expect(shows({ open: new Set(["declutter", "rentals"]), settled: true, failed: false })).toEqual(["homes-guest-open"]);
+    expect(shows({ open: new Set(["declutter"]), settled: true, failed: false })).toEqual(["homes-opens-soon"]);
+    // A failed read is never "open".
+    expect(shows({ open: new Set(), settled: true, failed: true })).toEqual(["homes-opens-soon"]);
+    sectionsOpen = { open: new Set(), settled: true, failed: false };
+    // The page's head never says "coming soon": the server serves it before and after Homes opens.
+    expect(JSON.stringify(NOINDEX_PAGE_META["/rentals"])).not.toMatch(/soon/i);
   });
 
   it("FTU-0903: a member (and the wait before auth answers) still goes through ProtectedRoute", () => {

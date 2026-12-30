@@ -93,6 +93,7 @@ export const JOB_LINK_NOTICE = "This job is only visible to the person who poste
 const GATED_PAGE_LINES: readonly [prefix: string, line: string][] = [
   ["/post-job", "Log in to post a job."],
   ["/shops", "Log in to see Shops."],
+  ["/rentals", "Log in to see Homes."], // HOM-26: a shared home link
   ["/jobs", "Log in to see your jobs."],
   ["/profile", "Log in to see your profile."],
   ["/home", "Log in to see your Home."],
@@ -199,6 +200,7 @@ const NOTICE_KEYS: readonly [english: string, key: string][] = [
   ["Log in to apply for this job.", "ln.jobApply"],
   ["Log in to post a job.", "ln.g.postJob"],
   ["Log in to see Shops.", "ln.g.shops"],
+  ["Log in to see Homes.", "ln.g.homes"],
   ["Log in to see your jobs.", "ln.g.jobs"],
   ["Log in to see your profile.", "ln.g.profile"],
   ["Log in to see your Money page.", "ln.p.money"],

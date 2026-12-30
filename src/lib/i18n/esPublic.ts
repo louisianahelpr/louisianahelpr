@@ -216,6 +216,7 @@ export const esPublic: Record<keyof typeof enPublic, string> = {
   "ln.jobApply": "Inicie sesión para solicitar este trabajo.",
   "ln.jobLink": "Este trabajo solo lo ven la persona que lo publicó y la persona que lo hace. Inicie sesión y le llevamos directo de vuelta.",
   "ln.g.postJob": "Inicie sesión para publicar un trabajo.",
+  "ln.g.homes": "Inicie sesión para ver Casas.",
   "ln.g.shops": "Inicie sesión para ver Tiendas.",
   "ln.g.jobs": "Inicie sesión para ver sus trabajos.",
   "ln.g.profile": "Inicie sesión para ver su perfil.",

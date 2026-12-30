@@ -628,7 +628,7 @@ export function useJobFormEffects(params: UseJobFormEffectsParams) {
           return;
         }
         beginLink(`repair:${requestId}`);
-        if (p.autoApproveLimit) toast(`Your auto-approve limit for this property is $${p.autoApproveLimit}.`);
+        if (p.autoApproveLimit) toast(wordInLang("pjs.repairReminder", "Your price reminder for this property is ${amount}.").replace("{amount}", p.autoApproveLimit));
         setCategory(p.category);
         setTitle(p.title);
         setDescription(p.description);

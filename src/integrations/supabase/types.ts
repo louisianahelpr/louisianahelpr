@@ -24403,6 +24403,17 @@ export type Database = {
         Args: { p_deleted: number; p_ids: string[] }
         Returns: string
       }
+      new_job_notice_parish: { Args: { p_link: string }; Returns: string }
+      new_job_push_past_day_cap: {
+        Args: {
+          p_link: string
+          p_notice_id: string
+          p_title: string
+          p_type: string
+          p_user_id: string
+        }
+        Returns: boolean
+      }
       new_member_summary_message: { Args: { p_ids: string[] }; Returns: string }
       notification_admin_full_names: {
         Args: {

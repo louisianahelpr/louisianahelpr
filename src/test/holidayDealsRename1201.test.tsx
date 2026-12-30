@@ -30,6 +30,7 @@ import { offerOnly } from "@/lib/giftGuideOfferCopy.mjs";
 import { dealDayPageMeta } from "@/lib/giftGuidePageMeta.mjs";
 import { giftGuides as G } from "@/content/giftGuides";
 import { dealsDayQa } from "@/lib/guideQa.mjs";
+import { dealsPageName } from "@/lib/guideSeason.mjs";
 import { GiftGuideDeals } from "@/pages/info/giftGuides/GiftGuideDeals";
 
 const ID = "cyber-monday";
@@ -52,7 +53,10 @@ describe("Holiday Deals: the renamed page's title", () => {
     expect(dealsTitle(HOLIDAY_DEALS_FROM)).toBe("Holiday Deals");
     expect(DEALS_COVER).toBe("/gift-guides/deals/holiday-deals.webp");
     const catalog = readFileSync("src/content/giftGuideCatalog.ts", "utf8");
-    expect(catalog).toContain('{ to: "/gift-guides/cyber-monday", title: "Holiday deals",');
+    // Owner 2026-12-29 ("Christmas is over"): the landing says Holiday deals in season, plain Deals after it (guideSeason.mjs).
+    expect(catalog).toContain('{ to: "/gift-guides/cyber-monday", get title() { return guideSeasonOver() ? "Deals" : "Holiday deals"; },');
+    expect(dealsPageName("Holiday Deals", new Date("2026-12-28T18:00:00Z"))).toBe("Holiday Deals");
+    expect(dealsPageName("Holiday Deals", new Date("2026-12-29T18:00:00Z"))).toBe("Deals");
     expect(readFileSync("scripts/gift-guide-wide-og.py", "utf8")).toContain('"cyber-monday": ("/gift-guides/cyber-monday", "red", "the best", "Holiday Deals"),');
   });
 

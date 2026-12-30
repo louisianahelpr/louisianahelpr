@@ -19,6 +19,7 @@ import { alertPartialGiftRefund, revokeGiftCardForRefund } from "./_giftCardRefu
 import { giftAtStake, payoutOnJob, restoreGiftForRefundedJob } from "./_giftCardRestore.ts";
 import { reverseVisitTaxForRefund } from "./_visitTaxReversal.ts";
 import { tipRefunded } from "./_tipDispute.ts";
+import { recordBoostRefund } from "./_boostPayment.ts";
 import { isDeclutterCharge, recordDeclutterHandRefunds } from "./declutterCheckout.ts";
 import { pathAnnouncesRefund, paymentMethodFromCharge, refundNoticeProblem, releasedCentsAlreadyTold, sendRefundNotice } from "../../_shared/refundNotice.ts";
 
@@ -331,6 +332,9 @@ export async function handleChargeRefunded(
       return;
     }
   }
+
+  // A boost refunded by hand is recorded on the boost (Receipts and Spent). The rest below still runs.
+  if (chargeMeta.kind === "job_boost" && refundPiId) await recordBoostRefund(refundPiId, liveRefundedCents, { supabase, logStep });
 
   // JOB-379: a tip refunded by hand is recorded on the tip. The ledger row and the customer's own refund notice still run below.
   await tipRefunded(charge, refundPiId ?? null, isFullRefund, { stripe, supabase, logStep });

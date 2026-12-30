@@ -57,6 +57,7 @@ const SQL_CARVE_OUTS: Record<string, Kind> = {
   admin_flagged_job_count: "hides", // JOB-582 (20261221201001): the Active Jobs badge leaves test jobs out; a read-only count
   admin_job_payout_holds: "tags", // JOB-577 (20261217110810): returns is_seed so the admin card hides test jobs; read-only
   check_referral_bonus_declutter: "hides",
+  close_pending_applications_on_job_cancel: "hides", // GRO-02 b (20261230003153): the applications close on any job; a test job's applicants just get no "This job closed" notice. Nothing about money reads it
   referral_member_has_completed_job: "hides",
   // Q2838 (20261130030445): a refunded test order never earned the bonus, so its refund takes none back; fails safe.
   referral_bonus_reverse_on_declutter_refund: "hides",

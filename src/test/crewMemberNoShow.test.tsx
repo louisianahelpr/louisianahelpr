@@ -16,11 +16,11 @@
  * @mutate supabase/migrations/20261111214523_crew_no_show_opens_30_minutes_after_start.sql |   DELETE FROM public.group_job_helpers WHERE id = v_slot.id; |   PERFORM 1;
  * @mutate supabase/migrations/20261111214523_crew_no_show_opens_30_minutes_after_start.sql | IF v_remaining = 0 AND v_done >= 1 | IF false AND v_remaining = 0 AND v_done >= 1
  * @mutate supabase/migrations/20261111214523_crew_no_show_opens_30_minutes_after_start.sql | REVOKE ALL ON FUNCTION public.rpc_poster_report_member_no_show(uuid, uuid) FROM PUBLIC, anon; | REVOKE ALL ON FUNCTION public.rpc_poster_report_member_no_show(uuid, uuid) FROM PUBLIC;
- * @mutate src/components/GroupJobHelpers.tsx |     noShowReportOpen(dateNeeded, startTime); |     true;
+ * @mutate src/components/GroupJobHelpers.tsx | \n    noShowReportOpen(dateNeeded, startTime); | \n    true;
  * @mutate src/components/GroupJobHelpers.tsx |     !!h.helper_confirmed_at && |     true &&
  * @mutate src/components/GroupJobHelpers.tsx |               {noShowReportable(h) && ( |               {false && (
  * @mutate supabase/migrations/20261111214523_crew_no_show_opens_30_minutes_after_start.sql | ELSE interval '30 minutes' END; | ELSE interval '0 minutes' END;
- * @mutate src/components/GroupJobHelpers.tsx |     noShowReportOpen(dateNeeded, startTime); |     hasJobStarted(dateNeeded, startTime);
+ * @mutate src/components/GroupJobHelpers.tsx | \n    noShowReportOpen(dateNeeded, startTime); | \n    hasJobStarted(dateNeeded, startTime);
  * @mutate src/lib/crewLifecycle.ts |   if (!d \|\| d.helper_id !== memberId) { |   if (!d) {
  * @mutate src/lib/crewLifecycle.ts |     if (isMissingRpcNamed(error, "rpc_poster_report_member_no_show")) { |     if (false) {
  * @mutate src/components/job-card/CrewHowItWorks.tsx | wordInLang("jw.crewHow4", "If someone doesn't come, tap No-show 30 minutes after the start. They aren't paid.") | ""

@@ -494,6 +494,12 @@ describe("Q139: a restated notification producer keeps the links the database wr
       "20261229040221_crew_report_photos_reach_who_they_are_about.sql",
       // Not links to a member: a danger said outside a dispute reaches the owner (Q2919).
       "20261229040948_danger_words_outside_a_dispute.sql",
+      // Not links: the third "New job posted" of a day outside the member's parish rings no phone (JOB-549).
+      "20261230001213_new_job_pushes_two_a_day_outside_parish.sql",
+      // Copy, not links: the owed-fix reminder names its button, Mark fix done (MNO-13).
+      "20261230001504_fix_reminder_names_the_button.sql",
+      // Not links: "This job closed" is never a text (sms_kind_for, GRO-02 b).
+      "20261230003153_applicants_told_when_a_job_closes_without_a_hire.sql",
     ]);
     expect(tuples).toBeGreaterThan(28);
     expect(unparsed.sort()).toEqual([...NOT_LINK_REWRITES].sort());

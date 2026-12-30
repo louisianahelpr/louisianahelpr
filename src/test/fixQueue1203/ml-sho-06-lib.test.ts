@@ -9,7 +9,7 @@
  * SHO-265  a deposit order's ready photo before the rest is charged, and the buyer's "I got it" with the rest unpaid.
  * SHO-241  a custom request waiting for the shop's answer is a to-do (Home and the badge), seeded by the one badge read.
  *
- * @mutate src/lib/shops/orders.ts | at.toLocaleString(shopLocale(), { | at.toLocaleString(undefined, {
+ * @mutate src/lib/shops/orders.ts | at.toLocaleString(getLang() === "es" ? "es-US" : "en-US", { | at.toLocaleString(undefined, {
  * @mutate src/lib/shops/errors.ts |   if (key) { |   if (false) {
  * @mutate src/lib/shops/orders.ts |   return left === null ? null : tr("sho.left.toAnswer", { left }); |   return left === null ? null : `${left} left to answer`;
  * @mutate src/lib/shops/orders.ts | r.first_name === SERVER_NO_NAME ? tr("sho.aShopper") : r.first_name | r.first_name

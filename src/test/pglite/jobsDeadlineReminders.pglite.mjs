@@ -54,6 +54,9 @@ CREATE FUNCTION public.declutter_buy_now_last_call_sweep(p_now timestamptz) RETU
 for (const f of ["needs_you_reminder_quiet", "member_display_name", "job_payment_is_listed", "guarantee_rules",
   "sweep_deadline_reminders", "jobs_notice_email_type", "sms_kind_for"]) await db.exec(newestFunctionSql(f, THIS).sql);
 if (!before) for (let i = 0; i < 3; i++) await db.exec(readMigration(THIS));
+// MNO-13: the fix reminder names the button on its step. Patched in place over the sweep above, three times.
+// OLD_WORDS=1 leaves the patch out: its own check goes red.
+if (!before && process.env.OLD_WORDS !== "1") for (let i = 0; i < 3; i++) await db.exec(readMigration("20261230001504_fix_reminder_names_the_button.sql"));
 
 const q = async (sql, p = []) => (await db.query(sql, p)).rows;
 /** Louisiana noon on a fixed winter day (CST, UTC-6), plus h hours. */
@@ -151,6 +154,7 @@ await sweep(0); await sweep(7);
 n = await notes();
 check("asked-for fix: the Helpr is told what is owed; the poster is asked once to check it", n.length === 2
   && n.some((x) => x.user_id === HELPR && x.title === "Fix still owed") && n.some((x) => x.user_id === POSTER && x.title === "Check the fix"), JSON.stringify(n));
+check("MNO-13: it says Mark fix done, the button on that step", n.some((x) => x.user_id === HELPR && /Tap Mark fix done by /.test(x.message)), JSON.stringify(n));
 
 // JOB-272: a 9 AM, 2-hour job; the Helpr arrived at 9:05 and never marked it done. at(0) is noon.
 const working = (over = {}) => job({ status: "in_progress", helper_id: HELPR, date_needed: "2026-11-10", start_time: "09:00", estimated_hours: 2,

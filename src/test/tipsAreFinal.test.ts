@@ -61,7 +61,9 @@ describe("tips are final", () => {
     // 13 (m1, 11-07, custom orders slice 2b): _shared/shopBalance.ts recordShopBalance refunds only the PaymentIntent of
     // a Shops custom order's rest (metadata.kind shop_balance, created by chargeShopBalance or the pay-the-rest page)
     // that the order no longer owed; a tip is never a Shops order.
-    expect(refunders.length, "a new refund path: check it cannot reach a tip, then raise this").toBe(13);
+    // 14 (2026-12-30): _shared/departedGiftRefunds.ts refunds only the payment that bought a gift card a deleted account
+    // still held, from a departed_gift_refunds row; a tip is never a gift card's payment.
+    expect(refunders.length, "a new refund path: check it cannot reach a tip, then raise this").toBe(14);
   });
 
   it("no refund path reads the tips table", () => {

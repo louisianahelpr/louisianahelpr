@@ -266,7 +266,8 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // rentals_rent_ledger, rentals_deposit_sweep, rentals_lease_send, _withdraw, _request_changes and _sign.
     // (2026-12-30: 92.) 20261230155754 re-created sweep_backout_notice_reminders with its "Tap Got it" line (rewritten in place by
     // 20261228084053) and quiet nights, so that rewrite is superseded too.
-    expect(rewritten.length).toBe(92);
+    // (2026-12-30: 93.) 20261230155755: purge_user_data queues what is left on a deleted account's gift cards for its buyer.
+    expect(rewritten.length).toBe(93);
     const copy = rewritten.filter(([, d]) => d.rewrites.some((r) => r.startsWith("20260925143327"))).map(([n]) => n);
     expect(copy.sort()).toEqual([]);
   });

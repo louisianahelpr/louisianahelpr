@@ -42,7 +42,7 @@ export function DeleteUserDialog({ profile, onClose, onSuccess }: DeleteUserDial
   const [confirmText, setConfirmText] = useState("");
   // FTU-1654: emailed to them, so it is required.
   const [reason, setReason] = useState("");
-  // SET-01: the member still has gift card or referral money. The server refused once with the amount; pressing Delete
+  // SET-01: the member still has referral money (gift card money goes back to whoever bought the card). The server refused once with the amount; pressing Delete
   // again after reading it agrees to that amount and no more.
   const [lostCents, setLostCents] = useState(0);
   const ready = confirmText === CONFIRM_PHRASE && reason.trim().length > 0;
@@ -109,7 +109,7 @@ export function DeleteUserDialog({ profile, onClose, onSuccess }: DeleteUserDial
             </p>
             {/* FTU-1654: the same kept items the member's own delete lists. */}
             <p data-admin-delete-kept="">
-              Kept without their name: payment records (the law requires them), reviews they wrote, and jobs that took a payment, minus the address. A ban on this account stays on record.
+              Kept without their name: payment records (the law requires them), reviews they wrote, and jobs that took a payment, minus the address. Money left on their gift cards goes back to whoever bought them. A ban on this account stays on record.
             </p>
           </DialogBody>
           <div className="rounded-ds-sm bg-destructive/5 border border-destructive/20 p-3">
@@ -120,7 +120,7 @@ export function DeleteUserDialog({ profile, onClose, onSuccess }: DeleteUserDial
           </div>
           {lostCents > 0 && (
             <p role="alert" data-admin-delete-money="" className="text-ds-13 font-semibold" style={{ color: "hsl(var(--alert-ink))" }}>
-              Nothing was deleted yet. This member still has ${formatPriceExact(lostCents / 100)} in gift cards or referral bonuses, and deleting loses it for good. Type {CONFIRM_PHRASE} again to delete anyway.
+              Nothing was deleted yet. This member still has ${formatPriceExact(lostCents / 100)} in referral bonuses, and deleting loses it for good. Type {CONFIRM_PHRASE} again to delete anyway.
             </p>
           )}
           <div className="space-y-1.5">

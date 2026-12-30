@@ -10,9 +10,34 @@ import "@/lib/i18n/enScreens"; // registers the deleteAccount.* words
 const money = (cents: number): string => `$${formatPriceExact(cents / 100)}`;
 
 /**
- * SET-01: deleting an account used to wipe out unspent gift card money without a word. Step 1 of the delete dialog now
- * opens with the exact amount, a way to use it first, and a box to tick before Continue works. Nothing shows when the
- * account holds no money. delete-own-account checks the same amount again.
+ * Owner 2026-12-30 (question 1): money left on the member's gift cards goes back to whoever bought them. Step 1 of the
+ * delete dialog says so with the exact amount and offers to use it first. Nothing is lost, so there is no box to tick.
+ */
+export function DeleteGiftMoneyNote({ holdings, onLeave }: { holdings: AccountHoldings; onLeave: () => void }) {
+  const { t } = useLanguage();
+  if (holdings.giftCents === 0) return null;
+  return (
+    <div
+      data-delete-gift-money=""
+      className="my-1 space-y-2 rounded-2xl px-4 py-3 text-ds-14 leading-snug text-foreground"
+      // Inline, not `bg-card`: the T2 card rule makes every .bg-card border transparent (!important).
+      style={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--border))" }}
+    >
+      <p className="font-semibold">{t("deleteAccount.moneyGift", { amount: money(holdings.giftCents) })}</p>
+      <p>{t("deleteAccount.giftGoesBack")}</p>
+      <FromSettings>
+        <Button asChild variant="outline" size="sm" className="rounded-full">
+          <Link to="/profile?tab=gift_card&show=received" onClick={onLeave}>{t("deleteAccount.moneyUseGift")}</Link>
+        </Button>
+      </FromSettings>
+    </div>
+  );
+}
+
+/**
+ * SET-01: a referral bonus not cashed out is lost with the account. Step 1 of the delete dialog opens with the exact
+ * amount, a way to cash it out first, and a box to tick before Continue works. Nothing shows when there is none.
+ * delete-own-account checks the same amount again.
  */
 export function DeleteMoneyWarning({ holdings, accepted, onAccept, onLeave }: {
   holdings: AccountHoldings;
@@ -32,22 +57,12 @@ export function DeleteMoneyWarning({ holdings, accepted, onAccept, onLeave }: {
       style={{ background: "hsl(var(--card))", border: "1px solid hsl(var(--alert-ink) / 0.5)" }}
     >
       <p className="font-semibold" style={{ color: "hsl(var(--alert-ink))" }}>{t("deleteAccount.moneyTitle", { amount: money(lost) })}</p>
-      {holdings.giftCents > 0 && <p>{t("deleteAccount.moneyGift", { amount: money(holdings.giftCents) })}</p>}
-      {holdings.referralCents > 0 && <p>{t("deleteAccount.moneyReferral", { amount: money(holdings.referralCents) })}</p>}
+      <p>{t("deleteAccount.moneyReferral", { amount: money(holdings.referralCents) })}</p>
       <p>{t("deleteAccount.moneyGone")}</p>
       <FromSettings>
-        <div className="flex flex-wrap gap-2">
-          {holdings.giftCents > 0 && (
-            <Button asChild variant="outline" size="sm" className="rounded-full">
-              <Link to="/profile?tab=gift_card&show=received" onClick={onLeave}>{t("deleteAccount.moneyUseGift")}</Link>
-            </Button>
-          )}
-          {holdings.referralCents > 0 && (
-            <Button asChild variant="outline" size="sm" className="rounded-full">
-              <Link to="/profile?tab=referral" onClick={onLeave}>{t("deleteAccount.moneyCashOut")}</Link>
-            </Button>
-          )}
-        </div>
+        <Button asChild variant="outline" size="sm" className="rounded-full">
+          <Link to="/profile?tab=referral" onClick={onLeave}>{t("deleteAccount.moneyCashOut")}</Link>
+        </Button>
       </FromSettings>
       <div className="flex items-start gap-3 pt-1">
         <Checkbox id={id} checked={accepted} onCheckedChange={(v) => onAccept(v === true)} className="mt-0.5" />

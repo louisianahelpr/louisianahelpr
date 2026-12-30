@@ -312,6 +312,8 @@ export const EXPORTED: Record<string, { section?: string; by: string[] }> = {
   rental_leases: { by: ["landlord_id", "tenant_id"] },
   // HOM-32 (20261230171103): the tenant's own copy, once the landlord's account is gone.
   rental_kept_records: { by: ["tenant_id"] },
+  // HOM-10 (20261230171104): the member's own signature on a lease.
+  rental_lease_signers: { by: ["user_id"] },
   // Saved homes (20261019185723): the member's own hearts.
   saved_homes: { by: ["user_id"] },
   gift_planner_plans: { by: ["user_id"] },

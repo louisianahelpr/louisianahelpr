@@ -200,6 +200,8 @@ export const EXPORT_SECTIONS = [
   "rental_rent_plans", "rental_rent_charges", "rental_rent_payments", "rental_deposits", "rental_leases",
   // HOM-32 (20261230171103): a tenant's copy of the rent and deposit record of a landlord whose account is gone.
   "rental_kept_records",
+  // HOM-10 (20261230171104): the member's own signature on a lease.
+  "rental_lease_signers",
   // Saved homes (20261019185722; exported by 20261019185723).
   "saved_homes",
   // Gift guides planner (20261120062334).

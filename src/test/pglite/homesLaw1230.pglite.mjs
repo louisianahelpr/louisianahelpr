@@ -294,7 +294,123 @@ await section("HOM-32 a landlord's account goes, the tenant's rent and deposit r
   await db.exec("DELETE FROM public.rental_kept_records");
 });
 
-// NEXT SECTIONS
+await section("HOM-10 every adult on a lease signs, and it counts as signed only then", async () => {
+  const names = async (t) => (await q("SELECT public.rentals_lease_adults($1) AS v", [t]))[0].v.join(" + ");
+  const READ = [
+    ["Sam Renter, Alex Roommate", "Sam Renter + Alex Roommate"], ["Sam Renter and Alex Roommate", "Sam Renter + Alex Roommate"], ["Juan Pérez y María López", "Juan Pérez + María López"],
+    ["Sam Renter & Alex Roommate; Kim Third", "Sam Renter + Alex Roommate + Kim Third"], ["Sam Renter, Jr., Alex Roommate", "Sam Renter Jr. + Alex Roommate"],
+    ["Andy Sandoval", "Andy Sandoval"], ["  Sam   Renter ,, ", "Sam Renter"], ["", ""],
+  ];
+  const off = [];
+  for (const [t, want] of READ) if ((await names(t)) !== want) off.push([t, await names(t)]);
+  check("the adults are read out of the names as written", off.length === 0 && (await q("SELECT cardinality(public.rentals_lease_adults(NULL)) AS n"))[0].n === 0, off);
+  const badNames = async (t) => (await q("SELECT public.rentals_lease_bad_terms($1::jsonb) AS v", [JSON.stringify({ tenant_names: t })]))[0].v.includes("tenant_names");
+  check("the same name twice, or a first name alone, is not a list of adults; one name alone is fine",
+    (await badNames("Sam Renter, sam renter")) && (await badNames("Sam and Alex Renter")) && !(await badNames("Sam Renter, Alex Roommate")) && !(await badNames("Cher")) && !(await badNames("")));
+
+  const { unit } = await place("Two house", "2 Pair Street");
+  const a = await join(T, unit);
+  const keys = (await q("SELECT public.rentals_lease_missing('la-2026-10-14', '{}'::jsonb) AS v"))[0].v;
+  const YES = ["as_is", "pets_allowed", "no_smoking_property", "picture_hooks_ok", "ac_landlord", "filters_supplied", "sale_ends_lease", "early_exit", "accelerate", "notice_waiver", "federal_mortgage", "assume_condition", "built_before_1978", "flood_disclosure", "daily_late", "early_move_in"];
+  const full = (over) => ({ ...Object.fromEntries(keys.map((k) => [k, YES.includes(k) ? false : "x"])), term_kind: "fixed", start_date: "2027-01-01", end_date: "2027-12-31",
+    rent_amount: "1200", first_rent_amount: "1200", deposit_amount: "1200", late_fee: "50", rent_due_day: "1", late_after_day: "5", monthly_notice_days: "10", foreclosure: "none", insurance: "recommended",
+    tenant_names: "Sam Renter, Alex Roommate", ...over });
+  const save = (t, f) => one(L, "SELECT public.rentals_lease_save($1, 'la-2026-10-14', $2::jsonb) AS v", [t, JSON.stringify(f)]);
+  const send = async (id, f) => one(L, "SELECT public.rentals_lease_send($1, 'la-2026-10-14', $2::jsonb, $3, 'Lena Example', true, '{}') AS v", [id, JSON.stringify(f), "a".repeat(64)]);
+  const lease = async (id) => (await q("SELECT status, sent_at::text AS s, body_sha256 AS h, tenant_signed_name, tenancy_id FROM public.rental_leases WHERE id = $1", [id]))[0];
+  const sign = async (uid, id, name, over = {}) => { const l = await lease(id); return one(uid, "SELECT public.rentals_lease_sign($1, $2::timestamptz, $3, $4, $5, '{}') AS v", [id, over.sent ?? l.s, over.hash ?? l.h, name, over.consent === undefined ? true : over.consent]); };
+  const READL = "SELECT public.rentals_lease($1) AS v", MINE = "SELECT public.rentals_my_leases() AS v";
+  const f = full({});
+
+  const id = await save(a, f);
+  check("a second name is refused while that adult can't sign", (await send(id, f))?.error === "lease_adults_not_joined" && (await lease(id)).status === "draft", id);
+  const b = await join(T2, unit);
+  const c = await join(T3, unit);
+  check("nor may the lease leave out someone who lives there", (await send(id, f))?.error === "lease_adults_missing");
+  await one(L, END, [c, today]);
+  await clearNotices();
+  check("with each adult joined, it is sent", (await send(id, f))?.error === undefined && (await lease(id)).status === "sent");
+  check("each adult is told, on their own home", (await notices(T))[0]?.link.includes(a) && (await notices(T2))[0]?.link.includes(b) && (await notices(T2))[0]?.title === "Lease ready to sign", [await notices(T), await notices(T2)]);
+  const rb = await one(T2, READL, [b]);
+  check("the second adult reads the whole lease on their own card", rb?.open?.id === id && rb?.open?.fields?.rent_amount === "1200" && rb?.open?.you_signed === false && rb?.open?.adults?.length === 2, rb?.open);
+  const lb = await one(L, READL, [b]);
+  check("the landlord sees on that card that this person is on the other lease", lb?.open === null && lb?.on_lease_with?.adults?.length === 2 && lb?.adults_here === 2, lb);
+  check("a stranger, and someone who moved out, can't sign", (await sign(S, id, "Alex Roommate"))?.error === "lease_not_found" && (await sign(T3, id, "Alex Roommate"))?.error === "lease_not_found");
+  check("nor the landlord", (await sign(L, id, "Alex Roommate"))?.error === "lease_not_found");
+  check("nor a name the lease doesn't have", (await sign(T, id, "Sam Rent"))?.error === "lease_name_not_on_lease");
+  check("nor no name, no consent, other words or an older version", (await sign(T, id, null))?.error === "bad_signature" && (await sign(T, id, "Sam Renter", { consent: null }))?.error === "lease_consent_required"
+    && (await sign(T, id, "Sam Renter", { hash: "b".repeat(64) }))?.error === "lease_changed" && (await sign(T, id, "Sam Renter", { sent: "2026-01-01T00:00:00Z" }))?.error === "lease_changed");
+  await clearNotices();
+  check("the first adult signs", (await sign(T, id, "sam  renter"))?.error === undefined);
+  const half = await lease(id);
+  check("AND IT IS NOT SIGNED YET", half.status === "sent" && half.tenant_signed_name === null, half);
+  const ra = await one(T, READL, [a]);
+  check("the screens say who signed, and nobody has a signed lease", ra?.open?.you_signed === true && ra?.open?.signed_by?.[0]?.name === "Sam Renter" && ra?.signed?.length === 0 && (await one(T, MINE))?.length === 0, ra?.open);
+  check("only the landlord is told, with how many are left", (await notices(L)).length === 1 && (await notices(L))[0].message.includes("Sam Renter signed the lease") && (await notices(L))[0].message.includes("1 to go") && (await notices(T2)).length === 0, await notices(L));
+  check("a second tap is refused", (await sign(T, id, "Alex Roommate"))?.error === "lease_you_signed");
+  check("one name can't be signed twice", (await sign(T2, id, "Sam Renter"))?.error === "lease_name_not_on_lease");
+  await clearNotices();
+  check("the last adult signs", (await sign(T2, id, "Alex Roommate"))?.error === undefined);
+  const done = await lease(id);
+  check("and now it is signed", done.status === "signed" && done.tenant_signed_name === "sam renter", done);
+  const sa = (await one(T, READL, [a]))?.signed?.[0], sb = (await one(T2, READL, [b]))?.signed?.[0], sl = (await one(L, READL, [b]))?.signed?.[0];
+  check("both tenants and the landlord hold the same lease with both signatures", sa?.tenants?.length === 2 && JSON.stringify(sa.tenants) === JSON.stringify(sb?.tenants) && sl?.id === id && sb?.side === "tenant" && sa.signed_at === sa.tenants[1].at, [sa?.tenants, sb?.side]);
+  check("everyone is told once", (await notices(L)).length === 1 && (await notices(T)).length === 1 && (await notices(T2)).length === 1 && (await notices(T2))[0].message.startsWith("Everyone signed the lease"), await notices(T2));
+  check("signing again is refused", (await sign(T2, id, "Alex Roommate"))?.error === "lease_not_open");
+  const mustRefuse = async (sql) => { try { await q(sql, [id]); return "changed"; } catch (e) { return e.message; } };
+  check("a signature on a signed lease can't be changed or removed", (await mustRefuse("UPDATE public.rental_lease_signers SET signed_name = 'X Y' WHERE lease_id = $1")) === "lease_signed_is_final"
+    && (await mustRefuse("DELETE FROM public.rental_lease_signers WHERE lease_id = $1")) === "lease_signed_is_final");
+
+  // One name: as before, whatever way the tenant types it, and only this tenant.
+  const g = full({ tenant_names: "Samuel Renter", rent_amount: "1300" });
+  const one1 = await save(a, g);
+  check("one adult named: only this tenant is asked, with a housemate at home", (await send(one1, g))?.error === undefined && (await q("SELECT user_id FROM public.rental_lease_signers WHERE lease_id = $1", [one1])).length === 1 && (await one(T2, READL, [b]))?.open === null);
+  check("and the housemate can't sign it", (await sign(T2, one1, "Samuel Renter"))?.error === "lease_not_found");
+  check("one signature makes it signed", (await sign(T, one1, "Sam Renter"))?.error === undefined && (await lease(one1)).status === "signed");
+
+  // Taken back, sent back, or someone leaving: no signature stays.
+  const two = await save(a, f);
+  await send(two, f);
+  await sign(T2, two, "Alex Roommate");
+  await clearNotices();
+  check("the second adult can ask for changes", (await one(T2, "SELECT public.rentals_lease_request_changes($1, 'Please allow my cat') AS v", [two]))?.error === undefined);
+  check("every signature goes, and the other adult is told", (await lease(two)).status === "draft" && (await q("SELECT 1 FROM public.rental_lease_signers WHERE lease_id = $1", [two])).length === 0 && (await notices(T))[0]?.title === "Lease taken back" && (await notices(T2)).length === 0, await notices(T));
+  await send(two, f);
+  await sign(T2, two, "Alex Roommate");
+  await one(L, "SELECT public.rentals_lease_withdraw($1) AS v", [two]);
+  check("taking it back does too", (await lease(two)).status === "draft" && (await q("SELECT 1 FROM public.rental_lease_signers WHERE lease_id = $1", [two])).length === 0);
+  await send(two, f);
+  await sign(T2, two, "Alex Roommate");
+  await clearNotices();
+  await one(T2, END, [b, today]);
+  check("an adult who signed and then left leaves no lease half signed", (await lease(two)).status === "draft" && (await sign(T, two, "Sam Renter"))?.error === "lease_not_found" && (await notices(L)).some((x) => x.title === "Lease back to you"), await notices(L));
+
+  // The old row: sent before this, with no line of its own.
+  const h = full({ tenant_names: "Sam Renter", rent_amount: "1400" });
+  const three = await save(a, h);
+  await send(three, h);
+  await q("DELETE FROM public.rental_lease_signers WHERE lease_id = $1", [three]);
+  await db.exec(readFileSync(MIGRATIONS_DIR + MIGS.find((m) => m.includes("every_adult")), "utf8"));
+  check("a lease sent before this gets its tenant's line, and can still be signed", (await sign(T, three, "Sam Renter"))?.error === undefined && (await lease(three)).status === "signed");
+  const four = await save(a, f);
+  await db.exec("SET session_replication_role = replica");
+  await q("UPDATE public.rental_leases SET status = 'sent', body_sha256 = $2, blanks_sha256 = public.rentals_lease_blanks_sha256(template_version, fields), landlord_signed_name = 'Lena Example', landlord_signed_at = now(), landlord_consent_at = now(), sent_at = now() WHERE id = $1", [four, "a".repeat(64)]);
+  await db.exec("SET session_replication_role = origin");
+  await db.exec(readFileSync(MIGRATIONS_DIR + MIGS.find((m) => m.includes("every_adult")), "utf8"));
+  check("an old one that names two never becomes signed by one", (await sign(T, four, "Sam Renter"))?.error === undefined && (await lease(four)).status === "sent");
+
+  const mine = await server("SELECT public.export_my_data($1) AS v", [T2]);
+  check("Download my data gives the second adult the lease and their own signature", mine?.rental_leases?.some((x) => x.id === id) && mine?.rental_lease_signers?.length === 1 && mine.rental_lease_signers[0].user_id === T2, mine?.rental_lease_signers);
+  for (const fn of ["rentals_lease_adults('a')", "rentals_name_key('a')", `rentals_adults_here('${unit}')`, `rentals_lease_unsend('${id}', NULL, NULL)`]) check(`no member can call ${fn.split("(")[0]}`, /permission denied/.test((await one(T, `SELECT public.${fn} AS v`))?.error ?? ""));
+  check("no member can read or write the signatures", /permission denied/.test((await one(T, "SELECT count(*) AS v FROM public.rental_lease_signers"))?.error ?? ""));
+
+  // The lease belongs to each person who signed it.
+  await q("DELETE FROM auth.users WHERE id = $1", [L]);
+  await q("DELETE FROM auth.users WHERE id = $1", [T]);
+  check("the second adult keeps it after the landlord and the first adult are gone", (await one(T2, MINE))?.[0]?.id === id && (await one(T2, MINE))[0].tenants.length === 2);
+  await q("DELETE FROM auth.users WHERE id = $1", [T2]);
+  check("and it goes with the last of them", (await q("SELECT 1 FROM public.rental_leases WHERE id = $1", [id])).length === 0 && (await q("SELECT 1 FROM public.rental_lease_signers WHERE lease_id = $1", [id])).length === 0);
+});
 
 console.log(`\n${n - bad}/${n} passed`);
 process.exit(bad > 0 ? 1 : 0);

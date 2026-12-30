@@ -6,10 +6,12 @@
  */
 import { wordInLang } from "@/lib/i18n/inLang";
 import { typedCents } from "@/lib/moneyInput";
+import { adultsAreClear } from "./leaseAdults";
 import type { LeaseFields } from "./leaseTemplate";
 
 /** Each key that is checked, with the words shown under its box. */
 export const LEASE_TERM_WORDS: Record<string, string> = {
+  tenant_names: "Write each adult's first and last name once, with commas between them.",
   start_date: "Pick a real day.",
   end_date: "The end date has to be after the start date.",
   early_move_in_date: "The early move-in has to be on or before the start date.",
@@ -42,6 +44,7 @@ export function leaseTermProblems(f: LeaseFields): string[] {
   const notice = whole(text("monthly_notice_days"), 4);
   const rent = typedCents(text("rent_amount"));
   const bad: Record<string, boolean> = {
+    tenant_names: !adultsAreClear(text("tenant_names")),
     start_date: !starts,
     end_date: f.term_kind === "fixed" && (!ends || (!!starts && ends <= starts)),
     early_move_in_date: f.early_move_in === true && (!early || (!!starts && early > starts)),

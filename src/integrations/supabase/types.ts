@@ -13238,6 +13238,60 @@ export type Database = {
         }
         Relationships: []
       }
+      rental_lease_signers: {
+        Row: {
+          consent_at: string | null
+          created_at: string
+          id: string
+          initials: string[]
+          lease_id: string
+          signed_as: string | null
+          signed_at: string | null
+          signed_name: string | null
+          tenancy_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          consent_at?: string | null
+          created_at?: string
+          id?: string
+          initials?: string[]
+          lease_id: string
+          signed_as?: string | null
+          signed_at?: string | null
+          signed_name?: string | null
+          tenancy_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          consent_at?: string | null
+          created_at?: string
+          id?: string
+          initials?: string[]
+          lease_id?: string
+          signed_as?: string | null
+          signed_at?: string | null
+          signed_name?: string | null
+          tenancy_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rental_lease_signers_lease_id_fkey"
+            columns: ["lease_id"]
+            isOneToOne: false
+            referencedRelation: "rental_leases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rental_lease_signers_tenancy_id_fkey"
+            columns: ["tenancy_id"]
+            isOneToOne: false
+            referencedRelation: "rental_tenancies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rental_leases: {
         Row: {
           blanks_sha256: string | null
@@ -25240,6 +25294,7 @@ export type Database = {
         Args: { p_tenancy_id: string }
         Returns: Json
       }
+      rentals_adults_here: { Args: { p_unit_id: string }; Returns: number }
       rentals_deposit_due: {
         Args: { p_ended_at: string; p_lease_ended_on: string }
         Returns: string
@@ -25295,6 +25350,7 @@ export type Database = {
       rentals_confirm_tenant: { Args: { p_tenancy_id: string; p_yes: boolean }; Returns: undefined }
       rentals_decline_visit: { Args: { p_at: string; p_note: string; p_request_id: string }; Returns: undefined }
       rentals_invite: { Args: { p_token: string }; Returns: Json }
+      rentals_lease_adults: { Args: { p_names: string }; Returns: string[] }
       rentals_lease_bad_terms: { Args: { p_fields: Json }; Returns: string[] }
       rentals_lease_cents: { Args: { p_typed: string }; Returns: number }
       rentals_lease_day: { Args: { p_typed: string }; Returns: string }
@@ -25454,6 +25510,10 @@ export type Database = {
         }
         Returns: Json
       }
+      rentals_lease_unsend: {
+        Args: { p_lease_id: string; p_not_told: string; p_note: string }
+        Returns: undefined
+      }
       rentals_lease_withdraw: { Args: { p_lease_id: string }; Returns: undefined }
       rentals_listing: {
         Args: { p_listing_id: string }
@@ -25589,6 +25649,7 @@ export type Database = {
           verified: boolean
         }[]
       }
+      rentals_name_key: { Args: { p_name: string }; Returns: string }
       rentals_notify: {
         Args: {
           p_email: boolean

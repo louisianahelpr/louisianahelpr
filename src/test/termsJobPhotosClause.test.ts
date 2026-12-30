@@ -13,6 +13,7 @@
  * @mutate src/pages/info/legal/TermsSection.tsx | <p>A job’s photos are only used when BOTH the poster and the Helpr allow it.</p> | <p>A job’s photos may be used.</p>
  * @mutate src/pages/info/legal/PrivacySection.tsx | &ldquo;{SHARE_JOB_PHOTOS_LABEL}&rdquo; in{" "} | &ldquo;photo sharing&rdquo; in{" "}
  * @mutate src/components/profile/SettingsTab.tsx |         await supabase.from("profiles").update({ share_job_photos: next }).eq("user_id", profile.user_id).select("user_id"), |         await supabase.from("profiles").update({ share_job_photos: true }).eq("user_id", profile.user_id).select("user_id"),
+ * @mutate src/lib/i18n/enSettings.ts | may show what Helprs do. Photos aren't blurred. | may show what Helprs do. Faces and addresses are hidden.
  */
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -21,6 +22,8 @@ import { resolve } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
 import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
 import { SHARE_JOB_PHOTOS_LABEL } from "@/lib/jobPhotosConsent";
+import { enSettings } from "@/lib/i18n/enSettings";
+import { es } from "@/lib/i18n/es";
 
 const read = (p: string) => blankComments(readFileSync(resolve(__dirname, "../..", p), "utf8"));
 
@@ -28,6 +31,11 @@ describe("job photos clause, opt-out and server helper", () => {
   const defs = effectiveDefs(resolve(__dirname, "../../supabase/migrations"));
   it("the label is the owner's wording", () => {
     expect(SHARE_JOB_PHOTOS_LABEL).toBe("Let Helpr share my job photos");
+  });
+
+  it("PRO-01 (owner 2026-12-29): the Settings words say photos aren't blurred, in both languages", () => {
+    expect(enSettings["settings.sharePhotosSub"]).toBe("Before and after photos may show what Helprs do. Photos aren't blurred.");
+    expect(es["settings.sharePhotosSub"]).toBe("Las fotos de antes y después pueden mostrar lo que hacen los Helprs. Las fotos no se difuminan.");
   });
 
   it("Terms and Privacy name the setting by that label and link to Settings", () => {

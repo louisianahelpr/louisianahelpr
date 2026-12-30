@@ -1003,7 +1003,7 @@ export const es: Record<MsgKey, string> = {
   "settings.downloadSub": "Un archivo (JSON) con todo lo que Louisiana Helpr guarda sobre usted. Se abre en una computadora.",
   "settings.downloadBusy": "Preparando su archivo…",
   "settings.sharePhotos": "Permitir que Helpr comparta las fotos de mis trabajos",
-  "settings.sharePhotosSub": "Las fotos de antes y después pueden mostrar lo que hacen los Helprs. Las caras y las direcciones se ocultan.",
+  "settings.sharePhotosSub": "Las fotos de antes y después pueden mostrar lo que hacen los Helprs. Las fotos no se difuminan.",
   "settings.blocked": "Personas bloqueadas",
   "settings.blockedSub": "Vea o desbloquee a las personas que bloqueó",
   "settings.warnings": "Estado de su cuenta",

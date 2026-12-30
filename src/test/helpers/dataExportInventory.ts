@@ -323,6 +323,8 @@ export const EXPORTED: Record<string, { section?: string; by: string[] }> = {
   group_job_helpers: { by: ["helper_id"] },
   recurring_visit_releases: { by: ["helper_id"] },
   recurring_visit_payments: { by: ["payer_id", "helper_id"] },
+  // Question 27 (20261230181838): the job boosts they paid for, without the two Stripe ids.
+  job_boost_payments: { by: ["payer_id"] },
   job_revisions: { by: ["requested_by"] },
   job_completion_nudges: { by: ["resolved_by"] },
   disputes: { by: ["opener_id", "agreed_poster_id", "agreed_helper_id"] },

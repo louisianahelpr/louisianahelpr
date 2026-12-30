@@ -70,6 +70,7 @@ import { stateFixtureJobIds, fixtureId } from "../e2e/seedStateFixtures.mjs";
 import { pickSeedThreadJob } from "./seedThreadJob.mjs";
 import { assertFreshCheckout } from "../lib/freshCheckout.mjs";
 import { upsertJobsPastOpenJobCap } from "./openJobCapFallback.mjs";
+import { seedBansToWrite } from "./seedBansToWrite.mjs";
 
 // Refuse to write prod from a stale checkout (Q?stale-shared-checkout-writes).
 assertFreshCheckout(import.meta.url);
@@ -1067,10 +1068,13 @@ async function apply() {
     { id: sid("fraud:banned"), user_id: ids.banned, flag_type: "multi_reporter_flag", details: "SEED audit fixture.", resolved: false },
     { id: sid("fraud:denied"), user_id: ids.denied, flag_type: "duplicate_content_posting", details: "SEED audit fixture.", resolved: true },
   ]);
-  await upsert("user_bans", [
+  // ADM-04: each save is a row in the admin audit log, so only a ban that needs it is saved.
+  const bans = [
     { id: sid("ban:banned"), user_id: ids.banned, ban_type: "permanent", reason: "SEED audit fixture.", banned_by: posterId, is_active: true },
     { id: sid("ban:restricted"), user_id: ids.restricted, ban_type: "temporary", reason: "SEED audit fixture.", banned_by: posterId, is_active: true, expires_at: new Date(Date.now() + 30 * 86_400_000).toISOString() },
-  ]);
+  ];
+  const storedBans = await select(`user_bans?id=${inList(bans.map((r) => r.id))}&select=id,user_id,ban_type,reason,banned_by,is_active,expires_at`);
+  await upsert("user_bans", seedBansToWrite(bans, storedBans));
   console.log("apply: done");
 }
 

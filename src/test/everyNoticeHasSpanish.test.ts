@@ -16,6 +16,12 @@
  * @mutate supabase/functions/_shared/messageAlert.ts | "Job update", "Unread message" | "Job update"
  * @mutate src/lib/i18n/language.ts |   return esNotice ? esNotice(text, isMessage) : text; |   return esNotice ? esNotice(text) : text;
  * @mutate src/test/helpers/noticeWords.ts |     for (const m of code.matchAll(INSERT)) { |     for (const m of [...code.matchAll(INSERT)].slice(9)) {
+ *
+ * MNO-13 and MNO-14, the rest (12-29).
+ * @mutate supabase/functions/_shared/noticeEsSentences.ts |   [`▶ Work started: "{q}"`, `▶ Trabajo iniciado: "{q}"`], |
+ * @mutate supabase/functions/_shared/noticeEs.ts |   if (text.endsWith(` ${STOP_REMINDERS}`)) { |   if (false) {
+ * @mutate supabase/functions/_shared/noticeEs.ts |   "helpr support": "el equipo de ayuda de Helpr", |
+ * @mutate supabase/migrations/20261230001504_fix_reminder_names_the_button.sql | $new$Tap Mark fix done by | $new$Tap Mark fixed by
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -27,6 +33,8 @@ import { ensureLangLoaded, setLang, spanishNotice } from "@/lib/i18n/language";
 import { sendersOwnWords } from "../../supabase/functions/_shared/messageAlert";
 import { pushTextInLanguage } from "../../supabase/functions/send-push-notification/pushLanguage";
 import { noticePieces } from "./helpers/noticeWords";
+import { effectiveDefs } from "./helpers/effectiveFunctionDefs";
+import { es } from "@/lib/i18n/es";
 
 const ROOT = resolve(__dirname, "../..");
 // A price token stands for "$12.00", and a producer's own "$" is part of the piece before it.
@@ -183,5 +191,64 @@ describe("MNO-14: every stored notice has Spanish", () => {
     for (const s of ["Your payment stays held. A sentence nobody translated.", "A sentence nobody translated. Your payment stays held."]) {
       expect(noticeInSpanish(s)).toBe(s);
     }
+  });
+
+  const defs = effectiveDefs(resolve(ROOT, "supabase/migrations"));
+  const sql = (fn: string) => defs.get(fn)?.stmt ?? "";
+
+  it("every status row the job writes in the chat reads in Spanish in the bell, with the job's title and without", () => {
+    const rows = [...new Set([...sql("insert_job_status_system_message").matchAll(/'([✓▶✕⚠] [^']+)'/gu)].map((m) => m[1]))];
+    expect(rows.length).toBeGreaterThanOrEqual(6);
+    for (const row of rows) for (const s of [row, `${row}: "Mow. Rake"`]) {
+      expect(noticeInSpanish(s), s).not.toBe(s);
+      expect(noticeInSpanish(s), s).not.toMatch(/Work|Job|Hired|Dispute|open\b/);
+    }
+    expect(noticeInSpanish('▶ Work started: "Mow"')).toBe('▶ Trabajo iniciado: "Mow"');
+  });
+
+  it("every back-out notice reads in Spanish, first told and reminded, and never half of it", () => {
+    const who = ["Ana P.", "Helpr support", "The person who posted it", "Your Helpr"];
+    const late = "It's too late to hire someone else for that time. Pick a new date to keep it.";
+    const unpaid = "Your payment for it didn't go through, so nobody can be hired yet. Open the job to pay again.";
+    const visit = 'the Fri, Jan 1 visit of "Mow"';
+    const texts = [
+      'Your offer for "Mow" expired without an answer. It\'s open to everyone again.',
+      `Your offer for ${visit} expired without an answer. Offer that date to someone new.`,
+      'Your Helpr didn\'t answer in time for "Mow", and it\'s too late to hire someone else for that time. Pick a new date to keep it.',
+      ...who.flatMap((w) => [
+        ...["It's open to everyone again.", late, unpaid].flatMap((end) => [`${w} declined your offer for "Mow". ${end}`, `${w} cancelled "Mow" and won't be coming. ${end}`]),
+        `${w} didn't confirm "Mow", so we reposted it to other Helprs. Your payment stays held for whoever you hire next. If nobody is hired before the start, it comes back to you.`,
+        `${w} didn't confirm "Mow", and it's too late to hire someone else for that time. Pick a new date to keep it.`,
+        `${w} cancelled "Mow". Don't go.`, `${w} cancelled ${visit}. Don't go that day.`,
+        ...["Offer that date to someone new.", "It's too late to find someone else for that day."].flatMap((end) =>
+          [`${w} declined ${visit}. ${end}`, `${w} cancelled ${visit} and won't be coming. ${end}`, `${w} didn't confirm ${visit}. ${end}`]),
+      ]),
+    ];
+    const stop = "Tap Got it on the job to stop these reminders.";
+    expect(sql("sweep_backout_notice_reminders")).toContain(stop);
+    // Our words above are the database's: each distinctive piece is in one of the two functions that write them.
+    const written = `${sql("backout_notice_text")} ${sql("backout_notice_text_now")}`.replace(/''/g, "'");
+    for (const piece of ["too late to hire someone else for that time", "nobody can be hired yet"]) expect(written).toContain(piece);
+    const english = /\b(cancelled|declined|didn|offer|payment|Don't|too late|Offer|support|person|Your|Tap|visit)\b/;
+    const left = texts.flatMap((t) => [t, `${t} ${stop}`]).filter((t) => english.test(noticeInSpanish(t)));
+    expect(left).toEqual([]);
+    expect(noticeInSpanish(`Helpr support cancelled "Mow". Don't go. ${stop}`))
+      .toBe('El equipo de ayuda de Helpr canceló "Mow". No vaya. Toque Entendido en el trabajo para dejar de recibir estos recordatorios.');
+    // Unknown words before it: the whole notice stays as written.
+    expect(noticeInSpanish(`A sentence nobody translated. ${stop}`)).toBe(`A sentence nobody translated. ${stop}`);
+  });
+
+  it("MNO-13: a reminder names the button that is on its step, in both languages", () => {
+    const sweep = sql("sweep_jobs_needs_you_reminders");
+    expect(sweep).toContain("Tap Mark fix done by %s, or our team steps in and decides your pay.");
+    expect(sweep).not.toContain("Tap Mark fixed by %s");
+    expect(readFileSync(resolve(ROOT, "src/pages/jobs/appliedJobCard/steps/RevisionStep.tsx"), "utf8")).toContain('"Mark fix done"');
+    const words = es as Record<string, string>;
+    const said = (s: string) => noticeInSpanish(s);
+    expect(said('Ana P. asked you to fix something on "Mow". Tap Mark fix done by 5:00 PM today, or our team steps in and decides your pay.')).toContain(`Toque ${words["jh.face.fixDone"]} hoy`);
+    expect(said('You said you\'d go back and fix "Mow" today. Tap Mark fixed when it\'s done.')).toContain(`Toque ${words["gu.h.markFixed"]} cuando`);
+    expect(said('Ana P. says "Mow" wasn\'t done right. Tap Accept fix or Can\'t fix by 5:00 PM today, or our team decides.')).toContain(`Toque ${words["gu.h.acceptFix"]} o ${words["gu.h.cantFix"]} hoy`);
+    expect(said('Ana P. says "Mow" is fixed. Tap It\'s fixed or Still not right by 5:00 PM today. No answer counts as fixed.')).toContain(`Toque ${words["gu.p.itsFixed"]} o ${words["gu.p.stillNotRight"]} hoy`);
+    for (const k of ["cl.h.guarantee_fix", "cl.gu.fixOn"]) expect(words[k]).toContain(words["gu.h.markFixed"]);
   });
 });

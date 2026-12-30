@@ -888,8 +888,9 @@ export const RPC_ERROR_COPY = {
     // A meetup or door pickup: "I got it" waits for a booked time and the hour before it (20261030061753, audit 1030 DB-3).
     got_it_too_early: DC.got_it_too_early,
     not_booked_yet: "No time is booked yet. Book a time, then tap \"I got it\" when you have the item.",
-    // BUY-17 (20261103202118): a porch pickup's "I got it" waits for the seller's porch photo.
-    porch_photo_not_in: "The seller hasn't posted the porch photo yet. You can tap \"I got it\" once it's in.",
+    // BUY-17, DBU-09 (20261230002531): with no porch photo, "I have it" waits for the booked pickup to start.
+    porch_photo_not_in: DC.porch_photo_not_in,
+    not_put_out_reported: DC.not_put_out_reported,
   },
   declutter_item_address: {
     feature_disabled: DC.feature_disabled,

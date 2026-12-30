@@ -12,18 +12,19 @@ of a porch window. An older booking for a whole day ends when that Louisiana day
 |---|---|---|---|---|
 | 1 | Paid, no time picked | Needs you. Pick a pickup time | Waiting on the buyer | At paid + 7 days with nothing booked the order closes (existing rule) |
 | 2 | Time booked, not here yet | Upcoming. Wait for the porch photo. Move once | Put it out that day and post the photo. Move once | One hour before: the buyer is told the window and not to go before it is out; the seller is told by when |
-| 3 | In the window, no photo | Upcoming. "The seller has until <end>" | Take the porch photo | Nothing yet |
+| 3 | In the window, no photo | Upcoming. "The seller has until <end>". **I have it**, under Details, once the booked time starts | Take the porch photo | Nothing yet |
 | 4 | Window over, no photo | Needs you. "The seller didn't put it out by <end>": **It wasn't put out**, or **I have it** | Photo until the day ends, or **The buyer has it** | A day after the time, then weekly: both are reminded of those steps. 72 hours: our team is told |
 | 5 | Photo in | Needs you. I got it. Report a problem, "It isn't there" included. **Can't pick another day**: the card says to message the seller | It's out. Waiting on the buyer. The seller can still move it, once | Finishes by itself 24 hours after the later of the start and the photo (existing rule) |
 | 6a | Moved to another day before it was out | Back to 2 | Back to 2 | From the new window |
 | 6b | Moved to another day by the seller after it was out | Back to 2 | Back to 2. The old photo is kept and no longer counts | From the new window. Another time the same day keeps the photo |
 | 7 | "It wasn't put out" sent | Waiting. The seller has 24 hours | Answer, or say they missed it | No answer in 24 hours: refund and a strike (existing rule) |
 | 7b | The same, after 6b | On hold. Our team decides | On hold. Add your side | No refund by itself: it was out once, so the buyer may have it |
-| 8 | "I have it" / "The buyer has it" sent | On hold. Our team decides | On hold. Add your side | No photo, no automatic payment (owner 10-18). Our team finishes the sale |
+| 8a | "I have it", no photo (owner 2026-12-29) | Time to check it, as after "I got it" | Paid after it | The buyer's word finishes the sale. No undo |
+| 8b | "The buyer has it" sent | On hold. Add your side | On hold. Our team decides | No photo, no automatic payment (owner 10-18). Our team finishes the sale |
 | 9 | "I got it" | Time to check it, a day (rule as of 2026-12-28) | Paid after it | Existing rule |
 
 **Taken back.** A member who took back their own report on the order can't send another (existing rule), so where the
-table offers "It wasn't put out", "I have it" or "The buyer has it", their card points to Support.
+table offers "It wasn't put out" or "The buyer has it", their card points to Support. "I have it" is not a report, so it stays.
 
 ## Who gets the money
 
@@ -36,7 +37,8 @@ Proof, every line: `src/test/pglite/porchWhoGetsTheMoney.pglite.mjs`.
 | Out, the buyer picks another time the same day | The photo stays, "It wasn't put out" is refused. Pays the seller |
 | Out, the seller moves the day, the buyer says it wasn't put out | Our team decides |
 | Out, the buyer says it isn't there | Our team decides |
-| "I have it" taken back, then "It wasn't put out" | Refused. Held |
+| No photo, the buyer says "I have it" | Pays the seller |
+| A report taken back, then "It wasn't put out" | Refused. Held, and "I have it" still finishes it |
 | Never a photo, "It wasn't put out", the seller answers | Our team decides |
 | Never a photo, "It wasn't put out", the seller says nothing for 24 hours | Refunded, and a strike for the seller (existing rule) |
 | Out, the seller says the buyer never came, and the buyer books nothing | The item price goes back on day 7, and the buyer gets a strike (existing rule) |
@@ -49,8 +51,9 @@ Proof, every line: `src/test/pglite/porchWhoGetsTheMoney.pglite.mjs`.
 | No photo, nobody says anything | Held. Our team looks at day 60 |
 | Out once, the seller moves the day, not put out again | Held |
 | "The buyer has it" with no photo | Our team decides |
-| "I got it" before a photo, or a photo after the day | Refused |
+| "I have it" before the booked time starts, or while "It wasn't put out" runs, or a photo after the day | Refused |
 | A photo, then the item taken back in, and the buyer says nothing for 24 hours | Pays the seller (existing rule, owner 10-18). "It isn't there" stops it |
 
-"I got it" stays off until the photo is in (owner 2026-11-03), so state 4 goes through our team. Letting the buyer finish
-it alone is a question for the owner.
+Before the booked time starts, "I got it" stays off until the photo is in (owner 2026-11-03). From then on the buyer may
+finish the sale without it (owner 2026-12-29; `20261230002531`). The seller never can, and time alone never pays a porch
+sale with no photo.

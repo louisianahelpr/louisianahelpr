@@ -10,10 +10,10 @@
  * src/test/pglite/declutterSlice4.pglite.mjs. Concurrency (typed code vs "I got it"
  * vs auto-pay vs problem vs no-show; two real sessions; the typed code is gone since 20261018183715): scripts/declutter/race-handover.mjs.
  *
- * @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql | 'invalid_method' USING ERRCODE = '22023';\n  END IF;\n  o := public.declutter_lock_order(p_order_id); | 'invalid_method' USING ERRCODE = '22023';\n  END IF;\n  SELECT * INTO o FROM public.declutter_orders WHERE id = p_order_id;
+ * @mutate supabase/migrations/20261230002531_porch_buyer_finishes_without_photo.sql | 'invalid_method' USING ERRCODE = '22023';\n  END IF;\n  o := public.declutter_lock_order(p_order_id); | 'invalid_method' USING ERRCODE = '22023';\n  END IF;\n  SELECT * INTO o FROM public.declutter_orders WHERE id = p_order_id;
  * @mutate supabase/migrations/20261215210440_dec175_buyer_answers_seller_no_show.sql |     'order_id', o.id, 'status', o.status, 'side', v_side,\n    'confirmed_by' |     'order_id', o.id, 'status', o.status, 'side', v_side,\n    'code', h.code, 'confirmed_by'
- * @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql |   IF p_method IS NULL OR p_method <> 'buyer' THEN |   IF p_method IS NULL OR p_method NOT IN ('code', 'buyer') THEN
- * @mutate supabase/migrations/20261104175521_q2390_last_member_not_found_is_404.sql |   IF v_side <> 'buyer' THEN\n    -- the seller cannot tap | IF false THEN\n    -- the seller cannot tap
+ * @mutate supabase/migrations/20261230002531_porch_buyer_finishes_without_photo.sql |   IF p_method IS NULL OR p_method <> 'buyer' THEN |   IF p_method IS NULL OR p_method NOT IN ('code', 'buyer') THEN
+ * @mutate supabase/migrations/20261230002531_porch_buyer_finishes_without_photo.sql |   IF v_side <> 'buyer' THEN\n    -- the seller cannot tap | IF false THEN\n    -- the seller cannot tap
  * @mutate supabase/migrations/20261018183715_declutter_handover_no_qr_no_code.sql |   CHECK (confirmed_by IS NULL OR confirmed_by IN ('code', 'buyer', 'seller', 'porch', 'auto', 'admin')); |   CHECK (confirmed_by IS NULL OR confirmed_by IN ('scan', 'code', 'buyer', 'porch', 'auto', 'admin'));
  * @mutate supabase/migrations/20261211171158_declutter_rough_pickup_spot.sql |   IF o.handover NOT IN ('pickup_home', 'meetup') THEN\n    RAISE EXCEPTION 'not_a_door_pickup' | IF false THEN\n    RAISE EXCEPTION 'not_a_door_pickup'
  * @mutate supabase/migrations/20261228061203_dbu09_porch_reminders_say_a_step_that_works.sql |          AND (o.handover <> 'porch' OR EXISTS (SELECT 1 FROM public.declutter_handovers h\n                                                WHERE h.order_id = o.id AND h.set_out_photo_path IS NOT NULL\n                                                  AND h.set_out_at + interval '24 hours' <= now())) THEN |          THEN
@@ -136,7 +136,8 @@ describe("Declutter slice 4: handover, payout once, problems, no-shows (20261015
     // The handover money ruling (20261031004529) restated it verbatim but the 60-day problem stepping aside; still no code.
     // BUY-17 (20261103202118) restated it verbatim but the porch-photo check (porch_photo_not_in); still no code.
     // Q2390 (20261104175521) restated it verbatim but ERRCODE 'P0002' -> 'PT404'; still no code.
-    expect(DEFS.get("declutter_confirm_handover")?.file).toBe("20261104175521_q2390_last_member_not_found_is_404.sql");
+    // DBU-09 (20261230002531) changed only the porch block: the buyer finishes a sale with no photo once the pickup started.
+    expect(DEFS.get("declutter_confirm_handover")?.file).toBe("20261230002531_porch_buyer_finishes_without_photo.sql");
     const h = flat(body("declutter_my_handover"));
     expect(h).not.toMatch(/'qr'|lhdeclutter:|'code'/);
     const c = flat(body("declutter_confirm_handover"));

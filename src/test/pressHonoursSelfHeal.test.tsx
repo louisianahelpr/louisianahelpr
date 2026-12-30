@@ -29,7 +29,7 @@ vi.mock("@/lib/analytics", () => ({ track: vi.fn(), AhaEvent: { ForcedLogoutBoun
 
 import ProtectedRoute from "@/components/ProtectedRoute";
 
-const ERROR_RX = /couldn't load your account|something went wrong/i;
+const ERROR_RX = /couldn[’']t load your account|something went wrong/i;
 
 /** Minimal Playwright-page stand-in: the signal disappears after `clearAfter` polls. */
 const fakePage = ({ present, clearAfter = 0 }: { present: boolean; clearAfter?: number }) => {
@@ -62,7 +62,7 @@ describe("the press harness honours ProtectedRoute's auto-heal", () => {
       </MemoryRouter>,
     );
     // The card is up…
-    expect(screen.getByText(/couldn't load your account/i)).toBeInTheDocument();
+    expect(screen.getByText(/couldn’t load your account/i)).toBeInTheDocument();
     // …and it says so: the exact selector pressLoadHealth.mjs queries.
     expect(container.querySelector(SELF_HEAL_SEL), `the error card must carry ${SELF_HEAL_SEL} or every harness reads a heal as a dead route`).not.toBeNull();
     expect(container.querySelector('[aria-busy="true"]')).not.toBeNull();

@@ -336,15 +336,16 @@ export const NOINDEX_PAGE_META = {
       "Give a prize this December and get your brand in front of Louisiana families shopping for the holidays. No fees, no contracts.",
     robots: NOINDEX_ROBOTS,
   },
-  // FTU-0903: Homes is closed behind the hidden 'rentals' switch; a signed-out visitor on an old or shared /rentals link
-  // sees Coming soon, so the page stays out of the sitemap and serves noindex with its own head. The title is the one
+  // FTU-0903: a signed-out visitor on an old or shared /rentals link sees Coming soon, or the sign-up page once Homes is
+  // open to everyone (RentalsGuestGate); neither lists a home, so the page stays out of the sitemap and serves noindex
+  // with its own head. HOM-26: the words are true before and after it opens, since the server can't see the switch. The title is the one
   // the section screen sets ("Homes — Helpr", SectionScreen).
   "/rentals": {
     title: "Homes — Helpr",
-    description: "Homes on Louisiana Helpr is coming soon. Until then, hire help in Jobs or buy and sell in Declutter.",
+    description: "Houses and apartments for rent and for sale from local owners, on Louisiana Helpr.",
     canonical: `${SITE_ORIGIN}/rentals`,
     ogTitle: "Homes on Louisiana Helpr",
-    ogDescription: "Homes on Louisiana Helpr is coming soon.",
+    ogDescription: "Houses and apartments from local owners on Louisiana Helpr.",
     robots: NOINDEX_ROBOTS,
   },
   // SEO-08 (audit 12-25): results for whatever was typed; it answered with the home page's head, canonical and "index".

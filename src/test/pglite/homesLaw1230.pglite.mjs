@@ -159,6 +159,48 @@ await section("HOM-13 the deposit deadline counts from the day the lease ended",
     fns.length === 2 && fns.every((x) => !/(^|[{,])(anon)?=X/.test(x.acl)) && !/authenticated=X/.test(fns.find((x) => x.f.startsWith("rentals_deposit_due")).acl), fns);
 });
 
+await section("HOM-12 the fair housing word check, in English and Spanish", async () => {
+  const flags = async (t) => (await q("SELECT public.rentals_listing_wording_flags($1) AS v", [t]))[0].v;
+  const CAUGHT = [
+    ["Adults preferred", "adults only"], ["Adults-only building", "adults only"], ["We prefer quiet adults", "adults only"],
+    ["Not suitable for children", "no kids"], ["Unsuitable for small children", "no kids"], ["Children are not allowed", "no kids"], ["Ideal for a childless couple", "no kids"],
+    ["Must speak English", "english only"], ["English is required", "english only"],
+    ["Christian landlord looking for God-fearing tenant", "religion"], ["No Muslims", "religion"],
+    ["No ESA or service dogs", "no disabilities"], ["No pets or service animals", "no disabilities"], ["Service animals not allowed", "no disabilities"],
+    ["No blacks", "race or origin"], ["Whites only", "race or origin"], ["Nice white family wanted", "race or origin"],
+    ["Females preferred", "men or women only"], ["No veterans", "no military"], ["No braids", "hairstyle"],
+    ["Section 8 not accepted", "no vouchers"], ["No housing vouchers accepted", "no vouchers"], ["We don't accept vouchers", "no vouchers"],
+    ["Solo adultos, no niños", "adults only"], ["Solo adultos, no niños", "no kids"], ["SÓLO ADULTOS", "adults only"], ["Se prefieren adultos", "adults only"],
+    ["No se aceptan niños", "no kids"], ["Pareja sin hijos", "no kids"], ["Niños no.", "no kids"], ["No menores de edad", "no kids"], ["No apto para niños", "no kids"], ["No se rentan a familias", "no families"],
+    ["No se aceptan familias", "no families"], ["Solo mujeres", "men or women only"], ["Se prefiere una mujer", "men or women only"],
+    ["Solo cristianos", "religion"], ["Buscamos familia católica", "religion"], ["Inquilino temeroso de Dios", "religion"],
+    ["Solo hispanos", "race or origin"], ["Preferimos una familia blanca", "race or origin"], ["No mexicanos", "race or origin"],
+    ["Solo ciudadanos", "citizens only"], ["No inmigrantes", "citizens only"], ["Debe hablar inglés", "english only"], ["Tiene que hablar inglés", "english only"],
+    ["No se aceptan personas con discapacidad", "no disabilities"], ["No animales de servicio", "no disabilities"],
+    ["No aceptamos sección 8", "no vouchers"], ["No militares", "no military"], ["No embarazadas", "no pregnant"], ["Ideal para una pareja", "perfect for"],
+    ["Solo jubilados", "seniors only"], ["Solo parejas", "couples only"], ["Solo solteros", "singles only"], ["No rastas ni trenzas", "hairstyle"],
+  ];
+  const missed = [];
+  for (const [text, want] of CAUGHT) if (!(await flags(text)).includes(want)) missed.push([text, want, await flags(text)]);
+  check(`each of ${CAUGHT.length} phrases about who may live there is caught`, CAUGHT.length > 45 && missed.length === 0, missed);
+  const FINE = [
+    "Bright white family room with new floors", "Black family sofa included", "White family-size kitchen", "Big white family bathroom", "White cabinets, black counters",
+    "Near the church and two schools. Quiet street.", "Baptist hospital is 5 minutes away", "Close to the military base", "No pets. Service animals welcome", "No smoking",
+    "Assistance animals are welcome", "Great for families", "Children welcome", "Two bedrooms, one bath, big yard", "Housing vouchers accepted", "Not wheelchair accessible yet, two steps at the door",
+    "Sala familiar blanca con piso nuevo", "Cocina con muebles blancos", "Se aceptan niños y mascotas", "Animales de servicio bienvenidos", "Cerca de la iglesia católica", "Se habla inglés y español",
+    "Aceptamos sección 8", "Casa familiar con patio grande", "Hay parque para niños cerca", "Dos cuartos, un baño", "Contratos no menores de 12 meses", "Parque para niños no lejos", "No fumar", "", "Freshly painted: solo negotiable closets",
+  ];
+  const wrong = [];
+  for (const text of FINE) { const f = await flags(text); if (f.length > 0) wrong.push([text, f]); }
+  check(`${FINE.length} plain facts about a home pass, a white family room among them`, FINE.length > 25 && wrong.length === 0, wrong);
+  check("no text is no flag", JSON.stringify(await flags(null)) === "[]", await flags(null));
+  const accents = "No nin\u0303os"; // the n and its tilde as two characters, as some keyboards send it
+  check("an accent sent as two characters is read the same", (await flags(accents)).includes("no kids"), await flags(accents));
+  const [{ sale }] = await q("SELECT public.homes_sale_wording_flags('Adults preferred. Make an offer') AS sale");
+  check("a sale listing gets the same check, once each", JSON.stringify(sale) === JSON.stringify(["adults only", "make an offer"]), sale);
+  check("the check is server-only", /permission denied/.test((await one(L, "SELECT public.rentals_listing_wording_flags('x') AS v"))?.error ?? ""));
+});
+
 // NEXT SECTIONS
 
 console.log(`\n${n - bad}/${n} passed`);

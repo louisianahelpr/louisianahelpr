@@ -304,6 +304,15 @@ export function GroupJobHelpers({
     // F284 (owner 11-11): 30 minutes after a timed start, as rpc_poster_report_member_no_show (20261111214523).
     noShowReportOpen(dateNeeded, startTime);
 
+  /**
+   * JWO-05: a member who tapped "I've arrived" and nobody proved it (no location match, no tap from the poster). That
+   * claim refuses the no-show report and the cancel, so the poster reports it and our team decides. From 30 minutes
+   * after the start, as the no-show; only 'in_progress', the one status rpc_report_crew_member_problem takes (a
+   * check-in always moves the job there).
+   */
+  const notHereReportable = (h: GroupHelper) =>
+    arrivalConfirmable(h) && h.status === "accepted" && jobStatus === "in_progress" && noShowReportOpen(dateNeeded, startTime);
+
   const reportNoShow = async (h: GroupHelper) => {
     if (!h.helper_id || reportingId) return;
     setReportingId(h.id);
@@ -505,6 +514,8 @@ export function GroupJobHelpers({
               )}
               {/* JWO-23: the way to report THIS finished part, for as long as it waits for the poster. */}
               {workConfirmable(h) && h.helper_id && <CrewProblem jobId={jobId} member={{ id: h.helper_id, name: h.helperName || "this Helpr" }} />}
+              {/* JWO-05: under "Confirm they've arrived", never in its place. */}
+              {notHereReportable(h) && h.helper_id && <CrewProblem notHere jobId={jobId} member={{ id: h.helper_id, name: h.helperName || "this Helpr" }} />}
             </div>
           ))}
         </div>

@@ -61,22 +61,19 @@ All values as of 2026-12-28.
 | One part went wrong | **Something's not right** under that Helpr. The whole crew's pay is held; the others still set out, check in and finish. The crew reads that one person's part has a problem; the name and the words go to that Helpr, the poster and an admin, and that Helpr can answer. An admin decides Pay or Refund for every member. **Take it back** leaves the crew as if it was never reported | As one Helpr | As one Helpr |
 | Never marked done | `stalled-completion-reminder` follows the crew up | As one Helpr | That evening, both asked. Once the day has gone the Helpr's button is **Mark it done**, its photo first when one is owed |
 
-## Open: a crew member who only says they came (JWO-05)
+## A crew member who only says they came (JWO-05)
 
-Today a crew member who taps "I've arrived" from anywhere can't be reported as a no-show, so the poster can only
-message them, or report the job. Letting the report through as it is would be worse: it adds a strike, deletes the member's row
-with their photos, and gives them no way to answer. That was built on 2026-12-28 and taken back the same day. The fair
-version, in this order, all of it or none:
+A crew member who taps "I've arrived" with no location, or from far away, is a claim nobody proved. From 30 minutes after
+the start the poster has **They're not here** under **Confirm they've arrived** (never in its place). It opens the same
+report as **Something's not right**: no strike, nothing deleted, the member is told and can answer, the whole crew's pay is
+held, the others carry on, and an admin decides Pay or Refund for every member. The no-show report (a strike) and the
+cancel still refuse a crew member who checked in, proved or not.
 
-1. The poster is reminded about an arrival nobody proved, 30 minutes and 2.5 hours after the check-in, and an admin is told
-   at 24 hours (built: `arrival-confirm-reminder`).
-2. The report becomes "Eli isn't here". It holds that member's share only; the rest of the crew carries on.
-3. Nothing is deleted. The row keeps its check-in, distance and photos, with a "reported" stamp beside them.
-4. The member is asked at once ("Pat says you didn't come. Are you there?"), and has 24 hours to answer, with photos.
-5. No answer in 24 hours: it becomes a no-show, with the strike that has today. An answer: an admin decides that share on
-   the same card as any crew report. No strike until then.
-6. The button shows beside a member whose arrival nobody proved, from 30 minutes after the start, under "Confirm they've
-   arrived", never in its place.
+The poster is also reminded about an arrival nobody proved, 30 minutes and 2.5 hours after the check-in, and an admin is
+told at 24 hours (`arrival-confirm-reminder`).
+
+Not built: holding only that member's share, and turning an unanswered report into a no-show after 24 hours. Both change
+who is paid or struck without a person deciding.
 
 ## Money and strikes
 
@@ -86,4 +83,5 @@ the card and the dialog (`formatPriceExact`).
 Guards: `src/test/jobDayNoticesOneRule.test.ts`, `src/test/pglite/jobDayNoticesOneRule.pglite.mjs`,
 `src/test/pglite/reportOneCrewMember.pglite.mjs`, `src/test/confirmDeadlineOneRule.test.ts`,
 `src/test/pglite/oneConfirmDeadline.pglite.mjs`, `src/test/crewReportsAreFair.test.tsx`,
-`src/test/crewReportsAreFair.edge.test.ts`, `src/test/pglite/crewReportsAreFair.pglite.mjs`.
+`src/test/crewReportsAreFair.edge.test.ts`, `src/test/pglite/crewReportsAreFair.pglite.mjs`,
+`src/test/crewProblemReport.test.tsx`, `src/test/pglite/crewClaimedArrivalReport.pglite.mjs`.

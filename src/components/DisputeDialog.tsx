@@ -55,13 +55,13 @@ interface DisputeDialogProps {
   /** Board 54's context card: which job this is about. Optional; hidden when absent. */
   jobTitle?: string | null;
   /** JWO-23: a crew's poster reporting ONE member's part (CrewProblem). The server names them in the report. */
-  crewMember?: { id: string; name: string } | null;
+  crewMember?: { id: string; name: string; /** JWO-05: they say they arrived and nobody proved it. */ notHere?: boolean } | null;
 }
 
 export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle, crewMember }: DisputeDialogProps) => {
   // Re-render when the language or the Spanish words arrive (the titles and lines below read wordInLang).
   useLanguage();
-  const [reason, setReason] = useState("");
+  const [reason, setReason] = useState(crewMember?.notHere ? "no_show" : "");
   const [details, setDetails] = useState("");
   // Set once the member left the box too short or pressed Send without
   // enough words: only then does the hint turn --alert.
@@ -318,13 +318,15 @@ export const DisputeDialog = ({ jobId, side, open, onClose, onDisputed, jobTitle
     <Dialog open={open} onOpenChange={(o) => { if (!o && !submitting) onClose(); }}>
       <DialogContent onOpenAutoFocus={(e) => e.preventDefault()}>
         {/* JOB-469: titled after the chip that opened it. "Something's not right" is the fix request's link, not this. */}
-        <DialogHero title={crewMember ? wordInLang("jw.crewProblemTitle", `Something's not right with ${crewMember.name}'s work`, { name: crewMember.name }) : side === "helper" ?wordInLang("jw.dispute.titleHelpr", "Report a problem") : wordInLang("jw.dispute.titlePoster", "Dispute this job")} />
+        <DialogHero title={crewMember?.notHere ? wordInLang("jw.crewNotHereTitle", `${crewMember.name} isn't here?`, { name: crewMember.name }) : crewMember ? wordInLang("jw.crewProblemTitle", `Something's not right with ${crewMember.name}'s work`, { name: crewMember.name }) : side === "helper" ?wordInLang("jw.dispute.titleHelpr", "Report a problem") : wordInLang("jw.dispute.titlePoster", "Dispute this job")} />
         <div className="space-y-3.5">
           {/* Board 54. The lede says what filing does to the money, per side
               (the per-side detail is in the box below). */}
           <p className="font-sans text-ds-13 leading-relaxed" style={{ color: "hsl(var(--olivewood) / 0.9)" }}>
             {/* FTU-0527: the Helpr's chip says "Report a problem"; this says what it turns into. */}
-            {crewMember
+            {crewMember?.notHere
+              ? wordInLang("jw.crewNotHereLede", `${crewMember.name} said they arrived. Tell us what you see. ${crewMember.name} is told and can answer. The others can finish their parts, and your whole crew's pay stays on hold until our team decides.`, { name: crewMember.name })
+              : crewMember
               ? wordInLang("jw.crewProblemLede", `Tell us what went wrong with ${crewMember.name}'s part. Only ${crewMember.name} and our team read it. The others can finish their parts, and your whole crew's pay stays on hold until our team decides.`, { name: crewMember.name })
               : side === "helper"
               ? wordInLang("jw.dispute.helprLede", "This opens a dispute on the job. Tell us what went wrong. Nothing moves while this is open.")

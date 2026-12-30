@@ -80,6 +80,15 @@ export function namingOffences(text: string): string[] {
   return out;
 }
 
+/**
+ * The iPhone update (public/ota) is the built app. The bundler ends each file name with 8 random characters, and one of
+ * them can spell the short name by chance (Dec 29, 2026: a chunk's code began with the three letters). Only that code is
+ * taken out, only in public/ota: the words of the built app, and the names before the code, are still read.
+ */
+const BUILT = join("public", "ota") + sep;
+const CHUNK_CODE = /-[A-Za-z0-9_-]{8}(?=\.(?:js|css|mjs)\b)/g;
+export const scannable = (path: string, text: string) => (path.startsWith(BUILT) ? text.replace(CHUNK_CODE, "") : text);
+
 const isHistory = (path: string) => HISTORY.some((h) => path === h || path.startsWith(h + sep));
 
 function walk(dir: string, out: string[]) {
@@ -137,6 +146,16 @@ describe("Helpr gift card naming guard", () => {
     }
   });
 
+  it("a built chunk's random code is not a name; everything else in the built app still is", () => {
+    const code = "./useShowReceivedGifts-P" + "ifLvJM8.js";
+    const built = join("public", "ota", "ios", "files", "x");
+    expect(namingOffences(code)).toHaveLength(1);
+    expect(namingOffences(scannable(built, code))).toEqual([]);
+    expect(namingOffences(scannable(join("src", "x.ts"), code))).toHaveLength(1);
+    expect(namingOffences(scannable(built, "\"p" + "ifCount-AbCd1234.js"))).toHaveLength(1);
+    expect(namingOffences(scannable(built, "the P" + "IF fund"))).toHaveLength(1);
+  });
+
   it("scans itself and docs: neither is exempt", () => {
     const self = join("src", "test", "giftCardNaming.test.ts");
     const paths: string[] = [];
@@ -161,7 +180,7 @@ describe("Helpr gift card naming guard", () => {
       } catch {
         continue; // a directory (EISDIR) or a file that vanished: nothing to scan
       }
-      for (const hit of namingOffences(text)) offenders.push(`${path}:${hit}`);
+      for (const hit of namingOffences(scannable(path, text))) offenders.push(`${path}:${hit}`);
     }
     expect(offenders, `The feature is the Helpr gift card. Rename these:\n${offenders.join("\n")}`).toEqual([]);
   }, 60_000);

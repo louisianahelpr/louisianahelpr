@@ -33,6 +33,13 @@ CREATE INDEX IF NOT EXISTS job_boost_payments_payer_idx ON public.job_boost_paym
 ALTER TABLE public.job_boost_payments ENABLE ROW LEVEL SECURITY;
 REVOKE ALL ON public.job_boost_payments FROM PUBLIC, anon, authenticated;
 GRANT SELECT, INSERT, UPDATE ON public.job_boost_payments TO service_role;
+DO $gate$
+BEGIN
+  IF to_regprocedure('public.attach_unconfirmed_email_gate()') IS NOT NULL THEN
+    PERFORM public.attach_unconfirmed_email_gate();
+  END IF;
+END
+$gate$;
 
 CREATE OR REPLACE FUNCTION public.my_card_extras()
 RETURNS TABLE (kind text, id uuid, order_id uuid, title text, paid_at timestamptz, charged_cents integer, refunded_cents integer)

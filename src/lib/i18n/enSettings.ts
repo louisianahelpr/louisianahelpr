@@ -57,7 +57,7 @@ export const enSettings = {
   "settings.downloadSub": "A file (JSON) with everything Louisiana Helpr holds about you. Opens on a computer.",
   "settings.downloadBusy": "Preparing your file…",
   "settings.sharePhotos": "Let Helpr share my job photos",
-  "settings.sharePhotosSub": "Before and after photos may show what Helprs do. Faces and addresses are hidden.",
+  "settings.sharePhotosSub": "Before and after photos may show what Helprs do. Photos aren't blurred.",
   "settings.blocked": "Blocked people",
   "settings.blockedSub": "See or unblock people you've blocked",
   "settings.warnings": "Account standing",

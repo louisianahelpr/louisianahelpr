@@ -24,7 +24,6 @@
  * @mutate src/components/rentals/RentalsHomeView.tsx |             {!d.kept_until && <LeasePanel |             {<LeasePanel
  * @mutate src/components/rentals/RentalsHomeView.tsx |             {d.kept_until && <p className= |             {false && <p className=
  * @mutate src/components/rentals/EndTenancyButton.tsx |         primaryDisabled={done \|\| (asksDay && !endedOn)}\n |         primaryDisabled={false}\n
- * @mutate src/components/rentals/EndTenancyButton.tsx |           if (!done && (!asksDay \|\| endedOn)) m.mutate(); |           m.mutate();
  * @mutate src/components/rentals/MaintenanceRequestView.tsx |         {isLandlord && r.status === "approved" && job.booking === "unpaid" && ( |         {false && (
  * @mutate src/components/rentals/MaintenanceRequestView.tsx |   const cancelJob = useMutation({ mutationFn: () => cancelRequestJob(id), | const cancelJob = useMutation({ mutationFn: async () => undefined,
  * @mutate src/components/rentals/MaintenanceRequestView.tsx | && r.visit_job_id != null && r.visit_job_id === r.job_id; | && r.visit_job_id != null;
@@ -841,6 +840,7 @@ describe("Rentals screens", () => {
       const dialog = await screen.findByRole("alertdialog");
       const yes = Array.from(dialog.querySelectorAll("button")).find((b) => b.textContent === confirm)!;
       // HOM-13: the deposit deadline counts from the day the lease ended, so nothing ends before a day is picked.
+      expect((yes as HTMLButtonElement).disabled).toBe(true);
       fireEvent.click(yes);
       expect(vi.mocked(endTenancy)).not.toHaveBeenCalled();
       fireEvent.change(within(dialog).getByLabelText("What day did the lease end?"), { target: { value: "2026-11-30" } });

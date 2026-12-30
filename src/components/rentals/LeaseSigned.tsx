@@ -12,7 +12,7 @@ import { centralDay, dayLabel } from "@/lib/rentals/rent";
 import { report } from "@/lib/errorLogger";
 import { shareFileNative } from "@/lib/nativeShare";
 import type { LeaseSection } from "@/lib/rentals/leaseTemplate";
-import { fetchMyLeases, verifiedLeaseSections, type SignedLease } from "@/lib/rentals/lease";
+import { fetchMyLeases, leaseSignedAt, tenantSignatures, verifiedLeaseSections, type SignedLease } from "@/lib/rentals/lease";
 import { buildLeasePdf, leaseSignedAtLabel } from "@/lib/rentals/leasePdf";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enHomes";
@@ -61,8 +61,7 @@ export async function downloadLease(l: SignedLease, homeLabel: string): Promise<
       bodySha256: l.body_sha256,
       landlordSignedName: l.landlord_signed_name,
       landlordSignedAt: l.landlord_signed_at,
-      tenantSignedName: l.tenant_signed_name,
-      tenantSignedAt: l.tenant_signed_at,
+      tenants: tenantSignatures(l),
       homeLabel,
     });
     const outcome = await shareFileNative({ ...file, title: t("hm.lease.lease"), dialogTitle: t("hm.lease.saveLease"), source: "rentalsLease", suppressDownloadConfirmation: true });
@@ -76,7 +75,7 @@ export async function downloadLease(l: SignedLease, homeLabel: string): Promise<
 export function SignedRow({ l, homeLabel, onRead, label }: { l: SignedLease; homeLabel: string; onRead: () => void; label?: string }) {
   return (
     <div className="flex items-center justify-between gap-2 text-xs" data-testid="lease-signed">
-      <span className="min-w-0 text-muted-foreground">{label ?? t("hm.lease.signedByBoth", { when: dayOf(l.tenant_signed_at) })}</span>
+      <span className="min-w-0 text-muted-foreground">{label ?? t(tenantSignatures(l).length > 1 ? "hm.lease.signedByAll" : "hm.lease.signedByBoth", { when: dayOf(leaseSignedAt(l)) })}</span>
       <span className="flex shrink-0 gap-1">
         <Button type="button" size="sm" variant="outline" onClick={onRead}>
           {t("hm.lease.read")}
@@ -99,7 +98,9 @@ export function ReadSigned({ l, homeLabel }: { l: SignedLease; homeLabel: string
   return (
     <div className="space-y-3">
       <p className="text-xs text-muted-foreground">
-        {t("hm.lease.signedBy", { landlord: l.landlord_signed_name, at1: leaseSignedAtLabel(l.landlord_signed_at), tenant: l.tenant_signed_name, at2: leaseSignedAtLabel(l.tenant_signed_at) })}
+        {t("hm.lease.signedBy", {
+          who: [{ name: l.landlord_signed_name, at: l.landlord_signed_at }, ...tenantSignatures(l)].map((s) => `${s.name} (${leaseSignedAtLabel(s.at)})`).join(", "),
+        })}
       </p>
       {v.isPending && <div className="h-40 animate-pulse rounded-lg bg-muted" role="status" aria-label={t("hm.lease.loading")} />}
       {v.isError && <p className="text-sm">{t("hm.lease.openFailed")}</p>}
@@ -141,7 +142,7 @@ export function SignedLeases({ shownTenancyIds, side }: { shownTenancyIds: Reado
           key={l.id}
           l={l}
           homeLabel={l.home_label ?? "home"}
-          label={t("hm.lease.pastRow", { home: l.home_label ?? t("hm.aHome"), when: dayOf(l.tenant_signed_at) })}
+          label={t("hm.lease.pastRow", { home: l.home_label ?? t("hm.aHome"), when: dayOf(leaseSignedAt(l)) })}
           onRead={() => setReading(l)}
         />
       ))}

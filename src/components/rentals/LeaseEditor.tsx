@@ -35,6 +35,7 @@ import {
   type LeaseField,
   type LeaseFields,
 } from "@/lib/rentals/leaseTemplate";
+import { leaseAdults } from "@/lib/rentals/leaseAdults";
 import { leaseTermProblems, leaseTermWords } from "@/lib/rentals/leaseTerms";
 import { leaseSections, saveLeaseDraft, sendSavedLease, type OpenLease } from "@/lib/rentals/lease";
 import { t } from "@/lib/i18n/language";
@@ -146,7 +147,7 @@ export interface LeaseEditorHandle {
   close: () => void;
 }
 
-export function LeaseEditor({ tenancyId, draft, prefill, onClose, handle }: { tenancyId: string; draft: OpenLease | null; prefill?: LeaseFields; onClose: () => void; handle: Ref<LeaseEditorHandle> }) {
+export function LeaseEditor({ tenancyId, adultsHere = null, draft, prefill, onClose, handle }: { tenancyId: string; adultsHere?: number | null; draft: OpenLease | null; prefill?: LeaseFields; onClose: () => void; handle: Ref<LeaseEditorHandle> }) {
   const qc = useQueryClient();
   const [fields, setFields] = useState<LeaseFields>(() => ({ ...initialLeaseFields(), ...prefill, ...(draft?.fields ?? {}) }));
   // What the server has (or, for a new lease, what the form opened with): anything else is not saved yet.
@@ -157,6 +158,11 @@ export function LeaseEditor({ tenancyId, draft, prefill, onClose, handle }: { te
   const [ticks, setTicks] = useState<Record<string, boolean>>({});
   const [lost, setLost] = useState<string | null>(null);
   const reviewing = step === LEASE_STEPS.length;
+  // HOM-10: each adult the lease names signs in their own account, so each has joined this home before it can be sent.
+  const adults = leaseAdults(typeof fields.tenant_names === "string" ? fields.tenant_names : "");
+  const notAll = adults.length > 1 && adultsHere !== null && adultsHere !== adults.length
+    ? rentalsErrorMessage({ message: adultsHere < adults.length ? "lease_adults_not_joined" : "lease_adults_missing" })
+    : null;
   const missing = useMemo(() => missingLeaseFields(fields), [fields]);
   const problems = useMemo(() => leaseTermProblems(cleanLeaseFields(fields)), [fields]);
   // The words as they will be stored (normalised), so what the landlord reads is what is hashed.
@@ -226,6 +232,11 @@ export function LeaseEditor({ tenancyId, draft, prefill, onClose, handle }: { te
           {stepFields.map((f) => (
             <FieldInput key={f.key} field={f} value={fields[f.key]} error={problems.includes(f.key) ? leaseTermWords(f.key) : null} onChange={(v) => set(f.key, v)} />
           ))}
+          {LEASE_STEPS[step].id === "parties" && adults.length > 1 && !stepBlocked && (
+            <p className="rounded-lg bg-muted p-2 text-xs" data-testid="lease-adults">
+              {notAll ?? t("hm.lease.eachAdultSigns", { names: adults.join(", ") })}
+            </p>
+          )}
         </div>
       ) : (
         <>
@@ -245,6 +256,7 @@ export function LeaseEditor({ tenancyId, draft, prefill, onClose, handle }: { te
               {fixList.length > 8 && <p>{t("hm.lease.andMore", { n: fixList.length - 8 })}</p>}
             </div>
           ) : null}
+          {notAll && fixList.length === 0 && <p role="alert" className="rounded-lg bg-muted p-2 text-xs" data-testid="lease-adults">{notAll}</p>}
           <div className="max-h-[45dvh] overflow-y-auto rounded-lg border border-border p-3">
             <LeaseText sections={sections} />
           </div>
@@ -263,7 +275,7 @@ export function LeaseEditor({ tenancyId, draft, prefill, onClose, handle }: { te
         ) : (
           <SheetPrimaryAction
             type="button"
-            disabled={send.isPending || fixList.length > 0 || name.trim().length < 2 || !consent || !initials.all}
+            disabled={send.isPending || fixList.length > 0 || notAll !== null || name.trim().length < 2 || !consent || !initials.all}
             onClick={() => send.mutate()}
           >
             {send.isPending ? t("hm.req.sending") : t("hm.lease.signSend")}

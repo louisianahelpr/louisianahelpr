@@ -1162,17 +1162,20 @@ serve(async (req) => {
       // cannot be held, so it is charged as before; Pay in 4 keeps its own
       // checkout (Afterpay charges an instalment at authorization); a job
       // booked from a quote is hired the moment it is paid
-      // (quote_job_funded_hires_quoter), so it is charged at once. A switch
+      // (quote_job_funded_hires_quoter), so it is charged at once. A request
+      // the poster closed by setting their own price ('closed',
+      // switch_quote_request_to_set_price) made an ordinary open job, so its
+      // card is held like any other (owner 2026-12-30, question 28). A switch
       // read error is OFF (featureEnabledForUser fails closed); an unreadable
       // quote link is treated as a quote job (charged as today).
       const quoteBooked = async (): Promise<boolean> => {
         const { data: links, error: linkErr } = await supabaseAdmin
-          .from("job_quote_requests").select("id").eq("job_id", jobId).limit(1);
+          .from("job_quote_requests").select("id, status").eq("job_id", jobId).limit(5);
         if (linkErr) {
           console.error(`[create-payment] quote link read failed for job ${jobId}; no card hold: ${linkErr.message}`);
           return true;
         }
-        return (links ?? []).length > 0;
+        return ((links ?? []) as Array<{ status?: string | null }>).some((r) => r.status !== "closed");
       };
       const cardHoldOn = async (): Promise<boolean> => !payInFour && await featureEnabledForUser(supabaseAdmin, CARD_HOLD_SWITCH, user) && !(await quoteBooked());
 

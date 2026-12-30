@@ -17,7 +17,7 @@
       "toast.warning": 30
     },
     "copyPiecesByForm": {
-      "literal": 242,
+      "literal": 241,
       "template": 62,
       "dynamic": 1236,
       "jsx": 1
@@ -741,7 +741,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 317,
+      "line": 326,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -771,7 +771,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 333,
+      "line": 342,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -781,7 +781,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 375,
+      "line": 384,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -791,7 +791,7 @@
     },
     {
       "file": "src/components/GroupJobHelpers.tsx",
-      "line": 386,
+      "line": 395,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -19280,37 +19280,209 @@
     },
     {
       "file": "src/components/refund/RefundAnswerDialog.tsx",
-      "line": 99,
+      "line": 104,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "status === \"agreed\" ? // JOB-481: an All-of-it refund pays the Helpr nothing, so never \"your pay on the rest\". request.refund_scope === \"all\" ? `Agreed. ${first} gets all of it back; you're paid nothing for this job.` : `Agreed. ${first} gets the refund and you take home your pay on the rest.` : status === \"finish_offered\" ? `Sent. ${first} can accept or decline the new time.` : \"Sent. Our team will decide.\"",
+        "text": "status === \"agreed\" ? // JOB-481: an All-of-it refund pays the Helpr nothing, so never \"your pay on the rest\". request.refund_scope === \"all\" ? wordInLang(\"jw.refund.saidAll\", \"Agreed. {first} gets all of it back; you're paid nothing for this job.\", { first }) : wordInLang(\"jw.refund.saidPart\", \"Agreed. {first} gets the refund and you take home your pay on the rest.\", { first }) : status === \"finish_offered\" ? wordInLang(\"jw.refund.saidFinish\", \"Sent. {first} can accept or decline the new time.\", { first }) : wordInLang(\"jw.refund.saidDecline\", \"Sent. Our team will decide.\")",
         "branches": [
           {
             "form": "dynamic",
-            "text": "request.refund_scope === \"all\" ? `Agreed. ${first} gets all of it back; you're paid nothing for this job.` : `Agreed. ${first} gets the refund and you take home your pay on the rest.`",
+            "text": "request.refund_scope === \"all\" ? wordInLang(\"jw.refund.saidAll\", \"Agreed. {first} gets all of it back; you're paid nothing for this job.\", { first }) : wordInLang(\"jw.refund.saidPart\", \"Agreed. {first} gets the refund and you take home your pay on the rest.\", { first })",
             "branches": [
               {
-                "form": "template",
-                "text": "Agreed. ${first} gets all of it back; you're paid nothing for this job."
+                "form": "dynamic",
+                "text": "wordInLang(\"jw.refund.saidAll\", \"Agreed. {first} gets all of it back; you're paid nothing for this job.\", { first })",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "fill(english, vars)",
+                    "from": "src/lib/i18n/language.ts",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "s"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                      }
+                    ]
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? fill(english, vars) : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "fill(english, vars)",
+                        "from": "src/lib/i18n/language.ts",
+                        "branches": [
+                          {
+                            "form": "dynamic",
+                            "text": "s"
+                          },
+                          {
+                            "form": "dynamic",
+                            "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                          }
+                        ]
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
               },
               {
-                "form": "template",
-                "text": "Agreed. ${first} gets the refund and you take home your pay on the rest."
+                "form": "dynamic",
+                "text": "wordInLang(\"jw.refund.saidPart\", \"Agreed. {first} gets the refund and you take home your pay on the rest.\", { first })",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "fill(english, vars)",
+                    "from": "src/lib/i18n/language.ts",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "s"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                      }
+                    ]
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? fill(english, vars) : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "fill(english, vars)",
+                        "from": "src/lib/i18n/language.ts",
+                        "branches": [
+                          {
+                            "form": "dynamic",
+                            "text": "s"
+                          },
+                          {
+                            "form": "dynamic",
+                            "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                          }
+                        ]
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           },
           {
             "form": "dynamic",
-            "text": "status === \"finish_offered\" ? `Sent. ${first} can accept or decline the new time.` : \"Sent. Our team will decide.\"",
+            "text": "status === \"finish_offered\" ? wordInLang(\"jw.refund.saidFinish\", \"Sent. {first} can accept or decline the new time.\", { first }) : wordInLang(\"jw.refund.saidDecline\", \"Sent. Our team will decide.\")",
             "branches": [
               {
-                "form": "template",
-                "text": "Sent. ${first} can accept or decline the new time."
+                "form": "dynamic",
+                "text": "wordInLang(\"jw.refund.saidFinish\", \"Sent. {first} can accept or decline the new time.\", { first })",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "fill(english, vars)",
+                    "from": "src/lib/i18n/language.ts",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "s"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                      }
+                    ]
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? fill(english, vars) : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "fill(english, vars)",
+                        "from": "src/lib/i18n/language.ts",
+                        "branches": [
+                          {
+                            "form": "dynamic",
+                            "text": "s"
+                          },
+                          {
+                            "form": "dynamic",
+                            "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                          }
+                        ]
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
               },
               {
-                "form": "literal",
-                "text": "Sent. Our team will decide."
+                "form": "dynamic",
+                "text": "wordInLang(\"jw.refund.saidDecline\", \"Sent. Our team will decide.\")",
+                "from": "src/lib/i18n/inLang.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "fill(english, vars)",
+                    "from": "src/lib/i18n/language.ts",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "s"
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                      }
+                    ]
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "w === key ? fill(english, vars) : w",
+                    "branches": [
+                      {
+                        "form": "dynamic",
+                        "text": "fill(english, vars)",
+                        "from": "src/lib/i18n/language.ts",
+                        "branches": [
+                          {
+                            "form": "dynamic",
+                            "text": "s"
+                          },
+                          {
+                            "form": "dynamic",
+                            "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                          }
+                        ]
+                      },
+                      {
+                        "form": "dynamic",
+                        "text": "w"
+                      }
+                    ]
+                  }
+                ]
               }
             ]
           }
@@ -19320,11 +19492,11 @@
     },
     {
       "file": "src/components/refund/RefundAnswerDialog.tsx",
-      "line": 122,
+      "line": 127,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn’t send your answer. Check your connection and try again.\")"
+        "text": "userFacingError(err, wordInLang(\"jw.refund.answerFailed\", \"Couldn’t send your answer. Check your connection and try again.\"))"
       },
       "renders": true
     },
@@ -19393,21 +19565,64 @@
     },
     {
       "file": "src/components/refund/RefundRequestPanel.tsx",
-      "line": 102,
+      "line": 98,
       "kind": "toast",
       "title": {
-        "form": "literal",
-        "text": "Withdrawn. Nothing changes on the payment."
+        "form": "dynamic",
+        "text": "wordInLang(\"jw.refund.withdrawn\", \"Withdrawn. Nothing changes on the payment.\")",
+        "from": "src/lib/i18n/inLang.ts",
+        "branches": [
+          {
+            "form": "dynamic",
+            "text": "fill(english, vars)",
+            "from": "src/lib/i18n/language.ts",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "s"
+              },
+              {
+                "form": "dynamic",
+                "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+              }
+            ]
+          },
+          {
+            "form": "dynamic",
+            "text": "w === key ? fill(english, vars) : w",
+            "branches": [
+              {
+                "form": "dynamic",
+                "text": "fill(english, vars)",
+                "from": "src/lib/i18n/language.ts",
+                "branches": [
+                  {
+                    "form": "dynamic",
+                    "text": "s"
+                  },
+                  {
+                    "form": "dynamic",
+                    "text": "s.replace(/\\{(\\w+)\\}(\\.(?!\\.))?/g, (m, k: string, dot = \"\") => { if (!(k in vars)) return m; const v = String(vars[k]); return dot && v.endsWith(\".\") ? v : v + dot; })"
+                  }
+                ]
+              },
+              {
+                "form": "dynamic",
+                "text": "w"
+              }
+            ]
+          }
+        ]
       },
       "renders": true
     },
     {
       "file": "src/components/refund/RefundRequestPanel.tsx",
-      "line": 114,
+      "line": 110,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn’t withdraw that. Check your connection and try again.\")"
+        "text": "userFacingError(err, wordInLang(\"jw.refund.withdrawFailed\", \"Couldn’t withdraw that. Check your connection and try again.\"))"
       },
       "renders": true
     },
@@ -24349,7 +24564,7 @@
     },
     {
       "file": "src/components/savedSearches/SaveSearchSheet.tsx",
-      "line": 75,
+      "line": 76,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -24363,7 +24578,7 @@
     },
     {
       "file": "src/components/savedSearches/SaveSearchSheet.tsx",
-      "line": 86,
+      "line": 87,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -24384,7 +24599,7 @@
     },
     {
       "file": "src/components/savedSearches/SaveSearchSheet.tsx",
-      "line": 93,
+      "line": 94,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -24468,7 +24683,7 @@
     },
     {
       "file": "src/components/series/SeriesDatesPanel.tsx",
-      "line": 132,
+      "line": 136,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -24478,11 +24693,11 @@
     },
     {
       "file": "src/components/series/SeriesDatesPanel.tsx",
-      "line": 136,
+      "line": 140,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
-        "text": "userFacingError(err, \"Couldn’t update your visit dates. Check your connection and try again.\")"
+        "text": "userFacingError(err, wordInLang(\"jw.seriesFailed\", \"Couldn’t update your visit dates. Check your connection and try again.\"))"
       },
       "renders": true
     },
@@ -38534,7 +38749,7 @@
     },
     {
       "file": "src/pages/u/PublicProfilePage.tsx",
-      "line": 140,
+      "line": 145,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

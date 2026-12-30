@@ -292,7 +292,7 @@ describe("Q3-10 Rules short version in plain words", () => {
     const all = items.join(" ");
     for (const insider of [/Inside 24h/, /ladder/i, /off-platform/i, /\badmin\b/i, /Strikes/, /federal thresholds/, /Helpr support/])
       expect(all).not.toMatch(insider);
-    expect(items[0]).toContain("Cancel for free up to 24 hours before the job starts.");
+    expect(items[0]).toContain("Cancel for free up to 24 hours before the job starts, less the small card processing cost.");
     expect(items[0]).toContain("you see how much before you confirm");
     expect(items[0]).toContain(`If you haven’t answered ${APPROVAL_WINDOW_HOURS} hours after it’s marked done, our team steps in.`);
     expect(items[1]).toContain("independent contractor");

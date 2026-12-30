@@ -45,9 +45,9 @@ export const LAST_UPDATED: Record<TabKey, string> = {
  * change it they don’t need to reagree").
  */
 export const LAST_EDITED: Record<TabKey, string> = {
-  terms: "Dec 29, 2026", // PRO-01: job photos are not blurred, and the customer says yes first
-  community: "Dec 24, 2026",
-  privacy: "Dec 29, 2026", // PRO-01: same job photo words as the Terms
+  terms: "Dec 30, 2026", // owner Dec 30: a paid Declutter order is never cancelled, only moved once (DBU-11, PUB-02); the porch "I have it"
+  community: "Dec 30, 2026", // owner Dec 30: a free cancel keeps the card cost; a missed repeat visit is refunded in full
+  privacy: "Dec 30, 2026", // owner Dec 30 (PUB-04): Vercel, Google, sponsors and gift tools in; Android and background check out
 };
 
 export const TAB_LABELS: Record<TabKey, string> = {

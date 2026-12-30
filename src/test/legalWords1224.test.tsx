@@ -13,7 +13,7 @@
  * @mutate src/pages/info/legal/TermsSection.tsx | A Helpr can accept a job before adding a bank. | Helprs must link a Stripe Connect Express account before accepting offers.
  * @mutate src/pages/info/legal/PrivacySection.tsx | {shopsOn && <PolicyRowItem | {<PolicyRowItem
  * @mutate src/pages/info/legal/shopsLegal.tsx | if (!shopsOn) return null; | 
- * @mutate src/pages/info/legal/profileVisibility.ts | a background check and the job milestones | a background check, your membership and the job milestones
+ * @mutate src/pages/info/legal/profileVisibility.ts | (with your business name) and the job milestones | (with your business name), your membership and the job milestones
  */
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";

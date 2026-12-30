@@ -64,7 +64,7 @@ export const esNotifPrefs: Record<keyof typeof enNotifPrefs, string> = {
   "np.all": "Todas las notificaciones",
   "np.emailMasterTitle": "Apagado silencia los correos de abajo. Un recordatorio que un trabajo necesita igual llega si el push no lo alcanza. Sus opciones se guardan.",
   "np.quiet.label": "Horas de silencio",
-  "np.quiet.desc": "Los avisos de la app se omiten en estas horas, también los recordatorios de trabajos. Esperan en su Buzón, y los correos siguen llegando. Los textos se envían cuando terminan las horas.",
+  "np.quiet.desc": "Los avisos de la app esperan en estas horas, también los recordatorios de trabajos. Llegan cuando terminan las horas, a menos que ya no sirvan. Están en su Buzón de inmediato, y los correos siguen llegando. Los textos también esperan.",
   "np.quiet.from": "De",
   "np.quiet.to": "a",
   "np.pushOnly": "Solo en la app, sin versión por correo",

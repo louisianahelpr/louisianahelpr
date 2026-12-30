@@ -404,7 +404,8 @@ describe("Q137: a seed subject never notifies a real person", () => {
   });
 
   it("push leaves the database only through the notifications row", () => {
-    expect(sqlCalling("send-push-notification")).toEqual(["fan_out_push_on_notification"]);
+    // FTU-0583 (20261230144409): release_held_pushes sends the push of a notifications row that waited for quiet hours to end.
+    expect(sqlCalling("send-push-notification")).toEqual(["fan_out_push_on_notification", "release_held_pushes"]);
     expect(tsCalling(/functions\/v1\/send-push-notification/)).toEqual(["supabase/functions/admin-test-push/index.ts"]);
   });
 

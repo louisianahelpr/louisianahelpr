@@ -100,6 +100,8 @@ interface PushPayload {
   time_sensitive?: boolean
   // HOM-03: an emergency at a rental (public.notice_must_reach). Sent in quiet hours too, and time-sensitive.
   must_reach?: boolean
+  // FTU-0583: sent by release_held_pushes the moment this member's quiet hours ended. It never waits a second time.
+  after_quiet_hours?: boolean
 }
 
 function inferCategory(payload: PushPayload): PushCategory | undefined {
@@ -322,8 +324,9 @@ serve(async (req) => {
 
   // ── Quiet hours gate ──────────────────────────────────────────────
   // Honor notification_preferences.quiet_start / quiet_end. If both
-  // are set AND the current time falls inside the window, skip the
-  // push entirely. The in-app notification row is already written by
+  // are set AND the current time falls inside the window, the push WAITS
+  // until the window ends (FTU-0583: held_pushes; release_held_pushes sends
+  // it once, or leaves it out when it is no use by then). The in-app notification row is already written by
   // the caller (the public.notifications INSERT that fires this
   // function via the fan_out_push_on_notification trigger), so the
   // user still sees the notification when they open the app — we're
@@ -341,29 +344,42 @@ serve(async (req) => {
   // JOB-622 (audit 12-03): an OPERATOR alert in an admin's quiet hours still reaches the no-device Slack fallback
   // below (the only place it is mirrored to #ops-alerts); quiet hours then hold back only the device push.
   let quietOperatorAlert = false
+  // FTU-0583: 'held' is the answer in the log and to the caller. A notice that cannot be held (no bell row named, a test
+  // of the device, or the database did not answer) is skipped as before, and the log says so.
+  const holdForQuietHours = async (): Promise<Response> => {
+    let held = false
+    let holdError: string | null = null
+    if (payload.notification_id) {
+      const { data, error } = await supabase.rpc('hold_push_for_quiet_hours', { p_notification_id: payload.notification_id })
+      if (error) {
+        holdError = error.message
+        console.error('[send-push-notification] could not hold a push for quiet hours:', error.message)
+      } else {
+        held = data === 'held'
+      }
+    }
+    await logOutcome(
+      'skipped',
+      `quiet_hours ${quietPrefs?.quiet_start}–${quietPrefs?.quiet_end} ${QUIET_HOURS_TIME_ZONE}${
+        held ? '; held until they end' : holdError ? `; NOT held: ${holdError}` : ''
+      }`,
+    )
+    return new Response(
+      JSON.stringify({ sent: 0, failed: 0, no_tokens: false, skipped: 'quiet_hours', held }),
+      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
+    )
+  }
   if (quietErr) {
     console.warn('Failed to load quiet-hours prefs — failing open', quietErr)
   } else if (quietPrefs?.quiet_start && quietPrefs?.quiet_end) {
     // HOM-03: an emergency at a rental is never held for quiet hours.
-    const inQuiet = payload.must_reach !== true && isInQuietHours(quietPrefs.quiet_start, quietPrefs.quiet_end, new Date())
+    const inQuiet = payload.must_reach !== true && payload.after_quiet_hours !== true && isInQuietHours(quietPrefs.quiet_start, quietPrefs.quiet_end, new Date())
     if (inQuiet) quietOperatorAlert = isOperatorNotification(payload.thread_id)
     if (inQuiet && !quietOperatorAlert) {
-      console.log('In quiet hours — skipping push', {
-        user_id: payload.user_id,
-        quiet_start: quietPrefs.quiet_start,
-        quiet_end: quietPrefs.quiet_end,
-      })
       // Worth a row of its own: "I never got the notification" and "the app
       // held it back because it was 3am" are the same experience for the user
       // and completely different problems for us.
-      await logOutcome(
-        'skipped',
-        `quiet_hours ${quietPrefs.quiet_start}–${quietPrefs.quiet_end} ${QUIET_HOURS_TIME_ZONE}`,
-      )
-      return new Response(
-        JSON.stringify({ sent: 0, failed: 0, no_tokens: false, skipped: 'quiet_hours' }),
-        { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-      )
+      return await holdForQuietHours()
     }
   }
 
@@ -484,13 +500,7 @@ serve(async (req) => {
 
   // JOB-622: an operator alert held for quiet hours. It had no device-less fallback to take (that branch returned
   // above), so only the device push is held, as for every other notice.
-  if (quietOperatorAlert) {
-    await logOutcome('skipped', `quiet_hours ${quietPrefs?.quiet_start}–${quietPrefs?.quiet_end} ${QUIET_HOURS_TIME_ZONE}`)
-    return new Response(
-      JSON.stringify({ sent: 0, failed: 0, no_tokens: false, skipped: 'quiet_hours' }),
-      { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } },
-    )
-  }
+  if (quietOperatorAlert) return await holdForQuietHours()
 
   // F260q (owner 11-11 "Spanish everything"): the device sees the text in the recipient's language. Read here, after
   // the admin fallback above (ops alerts and their severity keep the English title). A failed read sends English.

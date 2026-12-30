@@ -9,7 +9,7 @@
  * @mutate src/components/rentals/EmergencyReport.tsx |   const reached = told === null \|\| told.phone \|\| told.email; |   const reached = told === null \|\| told.app \|\| told.phone \|\| told.email;
  * @mutate src/components/rentals/EmergencyReport.tsx | told.email ? t("hm.em.way.email") : ""] | t("hm.em.way.email")]
  * @mutate src/lib/rentals/copy.ts | EMERGENCY_STEPS.map((s, i) => wordInLang(`hm.em.s${i + 1}`, s)) | EMERGENCY_STEPS.map((s) => s)
- * @mutate supabase/functions/send-push-notification/index.ts |     const inQuiet = payload.must_reach !== true && isInQuietHours( |     const inQuiet = isInQuietHours(
+ * @mutate supabase/functions/send-push-notification/index.ts |     const inQuiet = payload.must_reach !== true && payload.after_quiet_hours !== true && isInQuietHours( |     const inQuiet = isInQuietHours(
  * @mutate supabase/functions/send-notification-email/index.ts |     const sendAnyway = mustReach \|\| (heldBack |     const sendAnyway = (heldBack
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -122,7 +122,7 @@ describe("HOM-03: the senders pass quiet hours and the switches only for must_re
   const src = (f: string) => blankComments(readFileSync(`supabase/functions/${f}/index.ts`, "utf8")).replace(/\s+/g, " ");
   it("the push", () => {
     expect(src("send-push-notification").length).toBeGreaterThan(5000);
-    expect(src("send-push-notification")).toContain("const inQuiet = payload.must_reach !== true && isInQuietHours(");
+    expect(src("send-push-notification")).toContain("const inQuiet = payload.must_reach !== true && payload.after_quiet_hours !== true && isInQuietHours(");
   });
   it("the email, and a bounced address is still checked after it", () => {
     const s = src("send-notification-email");

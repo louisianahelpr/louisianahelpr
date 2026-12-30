@@ -6557,6 +6557,38 @@ export type Database = {
           },
         ]
       }
+      held_pushes: {
+        Row: {
+          held_at: string
+          notification_id: string
+          reason: string | null
+          settled_at: string | null
+          status: string
+        }
+        Insert: {
+          held_at?: string
+          notification_id: string
+          reason?: string | null
+          settled_at?: string | null
+          status?: string
+        }
+        Update: {
+          held_at?: string
+          notification_id?: string
+          reason?: string | null
+          settled_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "held_pushes_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: true
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       helper_availability: {
         Row: {
           created_at: string | null
@@ -27131,6 +27163,15 @@ export type Database = {
         Args: { p_provider_ready: boolean; p_user_id: string }
         Returns: Json
       }
+      held_push_left_out: {
+        Args: { p_notification_id: string; p_now?: string }
+        Returns: string
+      }
+      hold_push_for_quiet_hours: {
+        Args: { p_notification_id: string }
+        Returns: string
+      }
+      release_held_pushes: { Args: { p_now?: string }; Returns: Json }
       sms_claim_due: {
         Args: { p_limit: number; p_now?: string; p_provider_ready: boolean }
         Returns: Json[]

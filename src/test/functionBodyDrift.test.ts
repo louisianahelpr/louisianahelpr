@@ -260,7 +260,8 @@ describe("function-body drift — in-place rewrites are replayed", () => {
     // (2026-12-29: 98.) 20261229040221: rpc_report_crew_member_problem and rpc_add_dispute_evidence keep the photos about one
     // crew member beside the words.
     // (2026-12-29: 99.) Q2919 (20261229040948): helper_abort_job reads the reason for leaving for danger.
-    expect(rewritten.length).toBe(99);
+    // (2026-12-29: 100.) MNO-13 (20261230001504): sweep_jobs_needs_you_reminders names the button Mark fix done.
+    expect(rewritten.length).toBe(100);
     const copy = rewritten.filter(([, d]) => d.rewrites.some((r) => r.startsWith("20260925143327"))).map(([n]) => n);
     expect(copy.sort()).toEqual([]);
   });

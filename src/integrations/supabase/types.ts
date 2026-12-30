@@ -1464,6 +1464,53 @@ export type Database = {
         }
         Relationships: []
       }
+      departed_gift_refunds: {
+        Row: {
+          amount_cents: number | null
+          claimed_at: string | null
+          created_at: string
+          finished_at: string | null
+          gift_card_id: string
+          id: string
+          note: string | null
+          status: string
+          stripe_refund_id: string | null
+          tries: number
+        }
+        Insert: {
+          amount_cents?: number | null
+          claimed_at?: string | null
+          created_at?: string
+          finished_at?: string | null
+          gift_card_id: string
+          id?: string
+          note?: string | null
+          status?: string
+          stripe_refund_id?: string | null
+          tries?: number
+        }
+        Update: {
+          amount_cents?: number | null
+          claimed_at?: string | null
+          created_at?: string
+          finished_at?: string | null
+          gift_card_id?: string
+          id?: string
+          note?: string | null
+          status?: string
+          stripe_refund_id?: string | null
+          tries?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "departed_gift_refunds_gift_card_id_fkey"
+            columns: ["gift_card_id"]
+            isOneToOne: true
+            referencedRelation: "gift_cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       declutter_auto_liker_offers: {
         Row: {
           created_at: string
@@ -22900,6 +22947,28 @@ export type Database = {
           stage: string
         }[]
       }
+      claim_departed_gift_refunds: {
+        Args: { p_limit?: number }
+        Returns: {
+          amount_cents: number
+          buyer_id: string | null
+          checkout_session_id: string | null
+          gift_card_id: string
+          id: string
+          payment_intent_id: string | null
+          tries: number
+        }[]
+      }
+      finish_departed_gift_refund: {
+        Args: {
+          p_id: string
+          p_note?: string
+          p_outcome: string
+          p_stripe_refund_id?: string
+        }
+        Returns: string
+      }
+      queue_departed_gift_refunds: { Args: { p_user_id: string }; Returns: number }
       cleanup_observability_tables: { Args: never; Returns: Json }
       cleanup_stripe_webhook_events: { Args: never; Returns: number }
       clear_available_now: { Args: never; Returns: undefined }

@@ -25,7 +25,7 @@ import { es } from "@/lib/i18n/es";
 const ROOT = join(__dirname, "..", "..");
 const read = (rel: string) => blankComments(readFileSync(join(ROOT, rel), "utf8"));
 
-// SET-01: the deleteAccount.money* lines are left out on purpose: unspent gift card money really is lost, and
+// SET-01: the deleteAccount.money* lines are left out on purpose: an uncashed referral bonus really is lost, and
 // set01DeleteWarnsAboutMoney.test.tsx reads them.
 // The dialog's words live in the dictionary (Spanish option, 2026-10-29): its source plus every
 // deleteAccount.* line in both languages is what the member can read.

@@ -3,7 +3,7 @@ import { loadModule, untilReload } from "@/lib/loadModule";
 import { DollarSign, CheckCircle2, Star, RotateCcw, Image, CalendarPlus, Tag, ShieldCheck, Receipt } from "lucide-react";
 import { JobStepCard } from "@/components/job-card/JobStepCard";
 import { JobStepMenuContext } from "@/components/job-card/jobStepMenu";
-import { Button } from "@/components/ui/button";
+import { TipUnderLineButton } from "./TipUnderLineButton";
 import { JobActionChip, JobStepPrimaryButton } from "../../../../components/job-card/JobActionRow";
 import { PhotoProofDialog } from "@/components/PhotoProof";
 import type { PosterStepCtx } from "./posterStepContract";
@@ -183,11 +183,7 @@ export function CompletedStep({
         // V-139 (fix queue 1203): say the tip is a choice and who gets it (the whole tip; card processing is on top).
         <div className="space-y-2.5">
           <p className="text-ds-13 text-muted-foreground" data-tip-goes-to="">{endSentence(withName(wordInLang("jw.page.tipGoesTo", "Tips are up to you. The whole tip goes to {name}"), helperName))}</p>
-          {tipUnderLine && (
-            <Button type="button" variant="outline" size="wrap" className="w-full rounded-full px-4 text-ds-15" data-tip-under-line="" onClick={() => onTip(job.id, helperName)}>
-              {tipForLabel(helperName)}
-            </Button>
-          )}
+          {tipUnderLine && <TipUnderLineButton label={tipForLabel(helperName)} onClick={() => onTip(job.id, helperName)} />}
         </div>
       ) : crewTips.length > 0 ? (
         <ul className="space-y-1.5" aria-label="Tip your crew" data-crew-tips>

@@ -324,6 +324,8 @@ describe("offer privacy (b): every read path that returns the offeree is caller-
     "function:rpc_poster_withdraw_offer": "no-return",
     // 20261221205005: a yes/no ("is this job still in its early window?"); reads the column only in its WHERE.
     "function:job_not_open_yet": "no-return",
+    // 20261230144409: service_role only; compares the column with the notice's own member and returns a reason word or NULL.
+    "function:held_push_left_out": "no-return",
   };
 
   const touching = (): Array<[string, DbObject]> =>

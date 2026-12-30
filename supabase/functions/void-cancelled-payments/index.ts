@@ -46,6 +46,7 @@ import { checkIdentityHold, checkPayoutHold } from "../_shared/payoutHold.ts";
 import { holdUnlessPayable } from "../_shared/livePayoutHold.ts";
 import type { LivePayoutGate } from "../_shared/livePayoutGate.ts";
 import { noteHeldReason } from "../_shared/heldReason.ts";
+import { sendDepartedGiftRefunds } from "../_shared/departedGiftRefunds.ts";
 import { payCrewBlockFees } from "../_shared/crewBlockFees.ts";
 import { readCrewBlockFees, crewBlockFeeCents, type CrewBlockFeeRow } from "../_shared/crewBlockFeeRead.ts";
 import { createStripeModeResolver, isPartyRefusal, jobMoneyMode, StripeModeRefused } from "../_shared/stripeMode.ts";
@@ -3916,6 +3917,12 @@ serve(async (req) => {
       }
     }
 
+    // ── Part I: a deleted account's gift card money goes back to its buyer ──
+    // Owner 2026-12-30. After Part C, so a card let go by a dead checkout goes in the same run. Only cards
+    // departed_gift_refunds holds; the unspent part, once, on the payment that bought it.
+    const departedGifts = await sendDepartedGiftRefunds(supabaseAdmin, stripes.clientFor);
+    for (const p of departedGifts.problems) defects.record(`departed gift refund ${p}`.slice(0, 200));
+
     return cronResult(
       "void-cancelled-payments",
       {
@@ -3925,6 +3932,8 @@ serve(async (req) => {
         abandoned: abandonedCount,
         test_orphans_refunded: testOrphansRefunded,
         gifts_unfrozen: giftsUnfrozen,
+        departed_gifts_refunded: departedGifts.sent,
+        departed_gifts_for_team: departedGifts.needsTeam,
         crew_shares_retried: crewSharesRetried,
         block_fees_retried: blockFeesRetried,
         untold_refunds_sent: untoldRefundsSent,

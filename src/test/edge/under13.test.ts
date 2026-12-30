@@ -16,7 +16,7 @@
  * @mutate supabase/functions/_shared/under13.ts |     await alert(userId, reason);\n    return { status: "waiting_on_money", reason, firstTime: true }; |     return { status: "waiting_on_money", reason, firstTime: true };
  * @mutate supabase/functions/_shared/under13.ts |   if (active.active) { |   if (false) {
  * @mutate supabase/functions/_shared/under13.ts |     return purge.reason === "rpc_not_deployed" |     return false
- * @mutate supabase/functions/_shared/under13.ts |     holding = { ok: false, detail: caughtMessage(e) }; |     throw e;
+ * @mutate supabase/functions/_shared/under13.ts |   const purge = await purgeAccount(admin, userId); |   const purge = { ok: true } as { ok: boolean; reason?: string };
  */
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -123,14 +123,14 @@ describe("deleteUnder13Account", () => {
     expect(alert).not.toHaveBeenCalled();
   });
 
-  it("SET-01: a gift card read that throws never stops the delete, and the team is told it could not be read", async () => {
-    // fakeAdmin has no .in(): the holdings read throws.
+  // Owner 2026-12-30 (question 1): the purge itself queues their gift card money to go back to its buyer, so nobody is asked.
+  it("gift card money on the account asks nobody anything: no alert, no extra read", async () => {
     const { admin, deleted } = fakeAdmin();
     vi.mocked(postSlackOpsAlert).mockClear();
     expect(await deleteUnder13Account(admin, "u-9", vi.fn(async () => {}))).toEqual({ status: "deleted" });
     expect(deleted).toEqual(["u-9"]);
-    expect(postSlackOpsAlert).toHaveBeenCalledTimes(1);
-    expect(JSON.stringify(vi.mocked(postSlackOpsAlert).mock.calls[0])).toContain("could not be read");
+    expect(purgeState.calls).toContain("purgeAccount");
+    expect(postSlackOpsAlert).not.toHaveBeenCalled();
   });
 
   it("money in flight, first time: locked, personal fields blanked, ONE alert; nothing deleted", async () => {

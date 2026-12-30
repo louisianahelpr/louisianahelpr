@@ -1,10 +1,10 @@
 /**
  * SET-01 (settings audit 12-27): what a member would lose by deleting their account, read before anything is erased.
  *
- * Gift card money: purge_user_data clears a claimed card's recipient_email and the foreign key clears recipient_id, so
- * claim-gift-card refuses the card from then on and nobody can spend it. The delete screen never said so. Money is
- * counted here, shown with its exact amount, and delete-own-account refuses until the member has agreed to lose at
- * least that much (accepted_loss_cents). A card emailed to them but never claimed keeps its address and is not lost.
+ * Gift card money is NOT lost since 2026-12-30 (owner, question 1): purge_user_data queues what is left on each claimed
+ * card and it goes back to whoever bought it (departedGiftRefunds.ts). It is counted here so the delete screen can say so
+ * with the exact amount. Referral money is lost: delete-own-account refuses until the member has agreed to lose at least
+ * that much (accepted_loss_cents). A card emailed to them but never claimed keeps its address and is untouched.
  *
  * Money still on its way to the member, money they owe, booked jobs and sales with money held are NOT here: those
  * refuse the delete outright (findActiveWork, findFeeDebtOwed in accountPurge.ts).
@@ -14,7 +14,7 @@
 const UNSPENT_GIFT_STATUSES = ["sent", "available", "reserved"];
 
 export interface AccountHoldings {
-  /** Unspent gift card money, in cents. */
+  /** Unspent gift card money, in cents: it goes back to whoever bought the cards. */
   gift_cents: number;
   /** Referral bonus not cashed out yet, in cents. */
   referral_cents: number;
@@ -71,9 +71,9 @@ export async function readAccountHoldings(admin: any, userId: string): Promise<H
   };
 }
 
-export const moneyLostCents = (h: AccountHoldings): number => h.gift_cents + h.referral_cents;
+export const moneyLostCents = (h: AccountHoldings): number => h.referral_cents;
 
-/** Has the person agreed to lose at least what is there now? A card claimed after they agreed asks again. */
+/** Has the person agreed to lose at least what is there now? A bonus earned after they agreed asks again. */
 export function lossAccepted(h: AccountHoldings, accepted: unknown): boolean {
   const lost = moneyLostCents(h);
   return lost === 0 || (typeof accepted === "number" && Number.isFinite(accepted) && accepted >= lost);
@@ -85,9 +85,5 @@ export function dollars(centsAmount: number): string {
 
 /** For an app version that can't show the question yet: what is lost, and that the delete did not happen. */
 export function moneyLostMessage(h: AccountHoldings): string {
-  const parts = [
-    h.gift_cents > 0 ? `${dollars(h.gift_cents)} in gift cards` : "",
-    h.referral_cents > 0 ? `${dollars(h.referral_cents)} in referral bonuses` : "",
-  ].filter(Boolean).join(" and ");
-  return `You still have ${parts}, and it would be lost. Nothing was deleted. Use it first, or open the delete screen again to delete anyway. If you don't see that choice, update the app or contact support.`;
+  return `You still have ${dollars(h.referral_cents)} in referral bonuses, and it would be lost. Nothing was deleted. Use it first, or open the delete screen again to delete anyway. If you don't see that choice, update the app or contact support.`;
 }

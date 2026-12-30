@@ -7,7 +7,7 @@
  * Guard: JobPage.test.tsx ("a new date asked for").
  */
 import { ScheduleChangeControl, usePendingScheduleChange } from "@/components/schedule/ScheduleChangeControl";
-import { scheduleChangeAllowed } from "@/components/series/JobSeriesCardControls";
+import { scheduleChangeAllowed } from "@/components/series/scheduleChangeAllowed";
 import type { NextStepValue } from "@/lib/nextStepWords";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobWorking";

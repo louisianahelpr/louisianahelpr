@@ -1,6 +1,6 @@
 import { lazy, Suspense, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { scheduleChangeAllowed } from "@/components/series/JobSeriesCardControls";
+import { scheduleChangeAllowed } from "@/components/series/scheduleChangeAllowed";
 import { fetchPendingScheduleChange } from "@/lib/scheduleChange";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobWorking";

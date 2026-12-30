@@ -28,8 +28,9 @@ const BGC_PRICE = formatFeeUsd(BGC_FEE_CENTS);
  * the backend was removed; `create-bgc-payment` and the webhook are untouched
  * and will work the moment the vendor secrets exist.
  *
- * The `verified` and `pending` states below deliberately still render: anyone
- * already mid-check or already badged must keep seeing their real status.
+ * The `pending` state below deliberately still renders: anyone already
+ * mid-check must keep seeing their real status. There is no public badge
+ * (owner 2026-12-30: "We don't run background checks"; nobody ever had one).
  * Only the CTA that takes money is withdrawn.
  *
  * THIS FLAG IS NOT THE ENFORCEMENT POINT. An edge function is callable
@@ -44,10 +45,8 @@ const BGC_PRICE = formatFeeUsd(BGC_FEE_CENTS);
 const BGC_PURCHASE_ENABLED = false;
 
 /**
- * Own-profile card letting a helper pay for their own background check to
- * earn the public "Background-Checked" badge. Renders different states by
- * profiles.background_check_status:
- *   - verified → confirmation
+ * Own-profile card letting a helper pay for their own background check.
+ * Renders different states by profiles.background_check_status:
  *   - pending  → in-progress
  *   - none/failed → purchase CTA (calls create-bgc-payment → Stripe Checkout)
  */
@@ -87,30 +86,6 @@ function BackgroundCheckCard({ status }: { status: string }) {
       setLoading(false);
     }
   };
-
-  if (status === "verified") {
-    return (
-      <div
-        className="rounded-2xl liquid-glass p-card flex items-center gap-3"
-        style={{ border: "0.5px solid hsl(var(--sage) / 0.4)" }}
-      >
-        <div
-          className="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
-          style={{ background: "hsl(var(--sage) / 0.18)" }}
-        >
-          <ShieldCheck className="w-5 h-5" style={{ color: "hsl(var(--success-ink))" }} />
-        </div>
-        <div>
-          <p className="font-semibold text-ds-14" style={{ color: "hsl(var(--ink-deep))" }}>
-            You're background-checked
-          </p>
-          <p className="text-ds-12 text-muted-foreground">
-            Your Background-Checked badge is live on your profile.
-          </p>
-        </div>
-      </div>
-    );
-  }
 
   if (status === "pending") {
     return (
@@ -159,8 +134,7 @@ function BackgroundCheckCard({ status }: { status: string }) {
             Get background-checked
           </p>
           <p className="text-ds-12 text-muted-foreground leading-snug mt-0.5">
-            Stand out with a verified Background-Checked badge on your
-            profile. One-time screening, paid by you — {BGC_PRICE}.
+            Pay for your own background check. One-time screening, paid by you — {BGC_PRICE}.
           </p>
         </div>
       </div>

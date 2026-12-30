@@ -52,9 +52,9 @@ const row = (over: Partial<HaulAwayRow> = {}): HaulAwayRow => ({
 });
 const wrap = (ui: React.ReactNode) => render(<MemoryRouter>{ui}</MemoryRouter>);
 
-/** Every listing status the app knows (src/lib/declutter/api.ts DeclutterStatus). */
+/** Every listing status the app knows (src/lib/declutter/browseReads.ts DeclutterStatus). */
 function declutterStatuses(): string[] {
-  const src = readFileSync(join(REPO, "src/lib/declutter/api.ts"), "utf8");
+  const src = readFileSync(join(REPO, "src/lib/declutter/browseReads.ts"), "utf8");
   const m = src.match(/export type DeclutterStatus =([\s\S]*?);/);
   return m ? [...m[1].matchAll(/"([a-z_]+)"/g)].map((x) => x[1]) : [];
 }

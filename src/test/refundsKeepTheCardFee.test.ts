@@ -133,7 +133,7 @@ const FN = join(ROOT, "supabase/functions");
 const HELPERS = ["refundToPayerCents(", "crewFeeShareReturnCents(", "refundLessStripeFeeCents(", "withheldFeeReturnCents(", "posterCancelSplit("];
 const OWN_MISTAKE_MARK = "own-mistake full refund (owner, 2026-10-14)";
 
-type Kind = "keeps-fee" | "own-mistake" | "both" | "pass-through" | "sql-policy" | "helpr-fault";
+type Kind = "keeps-fee" | "own-mistake" | "both" | "pass-through" | "sql-policy" | "helpr-fault" | "gift-face-value";
 
 /**
  * Where a sql-policy site's amount comes from: the RPC it calls, the SQL function that reads refund_cents off the
@@ -181,6 +181,9 @@ const REFUND_SITES: Array<{ file: string; key: string; kind: Kind; why: string; 
   // the person who posted it (plus the sales tax the cancel refund kept on it). The card fee stays kept.
   { file: "supabase/functions/void-cancelled-payments/index.ts", key: "crew-share-returned-", kind: "keeps-fee", why: "a deleted crew member's withheld fee share back to the person who posted the job (Q1915)" },
   { file: "supabase/functions/process-scheduled-payouts/index.ts", key: "crew-dispute-refund-", kind: "keeps-fee", why: "crew unfilled spots / crew dispute" },
+  // Owner 2026-12-30 (question 1): only what is left of the card's FACE VALUE goes back. The buyer paid the face value plus a
+  // one-time handling fee (giftCardHandlingFeeCents), and that fee is never part of it (checkGiftFaceValue).
+  { file: "supabase/functions/_shared/departedGiftRefunds.ts", key: "departed-gift-refund-", kind: "gift-face-value", why: "a deleted account's unspent gift card money back to whoever bought the card" },
   { file: "supabase/functions/charge-recurring-visits/index.ts", key: "refunds.create(params, opts)", kind: "pass-through", why: "createRefundOnce: callers checked below" },
   {
     // Shops M3 (20261019071055): the shared sender sends exactly a shop_refunds row's refund_cents. The amount is
@@ -1305,7 +1308,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
       // Re-pinned 2026-12-26 (SEC-13, 20261226052635 adds three read-only sections to the export; it still records no refund).
       // Re-pinned 2026-12-28 (JWO-23, 20261228154153 adds the crew_dispute_sides section: the member's own side and the reports they filed; read only, no refund).
       // Re-pinned 2026-12-28 (20261229014615 adds the missed_return_words section: what the member wrote about a missed return; read only, no refund).
-      export_my_data: "20261217024427_export_my_data_shops_money_and_details.sql 2792bd96ef3cb54c", // 2026-12-28 HOM-23 (20261228141836): read only, a landlord's chats with their tenants join the home_talks sections. 2026-12-22 V-324: read only, adds the saved_addresses section, records no refund
+      export_my_data: "20261217024427_export_my_data_shops_money_and_details.sql b899b0cb32f11257", // 2026-12-30 HOM-32 and HOM-10 (20261230171103, 20261230171104): read only, adds a tenant's kept rent record and their own lease signatures, records no refund. 2026-12-30 question 27 (20261230181838): read only, adds the job boosts the member paid for, records no refund. 2026-12-28 HOM-23 (20261228141836): read only, a landlord's chats with their tenants join the home_talks sections. 2026-12-22 V-324: read only, adds the saved_addresses section, records no refund
       shop_hand_refund_failed: "20261222200304_sho301_part_refunds.sql c6a145e8cc3783b9", // SHO-301 (owner 12-22, admin part refund): a part refund's money joins the recorded total and its debt; the whole-refund amounts are unchanged. Before: 
       shop_hold_order_for_hand_refund: "20261019071055_shops_refunds_cancels_strikes.sql 1e75907ab8fb3269",
       shop_money_rows_seed: "20261018211820_shops_handover_payout.sql 55e7c11ee19013d2",
@@ -1413,7 +1416,7 @@ const SQL_POLICIES: Record<"declutter_record_refund" | "shop_refund_amounts", Sq
 
 /** Callers of the pass-through wrapper (charge-recurring-visits createRefundOnce), in source order. EXACT. */
 const WRAPPER = { file: "supabase/functions/charge-recurring-visits/index.ts", name: "createRefundOnce" };
-const WRAPPER_CALLERS: Array<{ kind: Exclude<Kind, "pass-through" | "sql-policy">; why: string }> = [
+const WRAPPER_CALLERS: Array<{ kind: Exclude<Kind, "pass-through" | "sql-policy" | "gift-face-value">; why: string }> = [
   { kind: "keeps-fee", why: "stale-visit sweep, series ended or date changed hands" },
   // Owner pop-up 2026-10-14 ~3 PM CT confirmed both full-refund branches below as our own mistakes.
   { kind: "own-mistake", why: "stale-visit sweep, paid and never booked for no party reason (Q415 (e))" },
@@ -1922,6 +1925,24 @@ function rowTouched(between: string, rowName: string): boolean {
 }
 
 /** A sql-policy site sends the row's refund_cents, read through the named RPC. */
+/**
+ * A gift card refund keeps the handling fee: it sends exactly the claimed row's amount_cents, which the claim sets to the
+ * card's own amount (its face value left), while the buyer was charged that amount PLUS the fee.
+ */
+// @mutate supabase/functions/_shared/departedGiftRefunds.ts |         amount: row.amount_cents, |         amount: row.amount_cents + 100,
+function checkGiftFaceValue(file: string, argExpr: string | null): string[] {
+  const problems: string[] = [];
+  if (argExpr !== "row.amount_cents") problems.push(`${file}: must send exactly row.amount_cents (sends ${argExpr ?? "no amount: a full refund"})`);
+  const code = norm(blankComments(readFileSync(join(ROOT, file), "utf8")));
+  if (!code.includes('await db.rpc("claim_departed_gift_refunds", { p_limit: 20 });')) problems.push(`${file}: does not read its rows from claim_departed_gift_refunds`);
+  if (/amount_cents\s*(=[^=]|\+=|-=)/.test(code)) problems.push(`${file}: writes amount_cents: review it`);
+  const claim = norm(blankSqlComments(effDefs().get("claim_departed_gift_refunds")?.stmt ?? ""));
+  if (!claim.includes("d.amount_cents := round(v_gift.amount * 100)::int;")) problems.push("claim_departed_gift_refunds: the amount is no longer the card's own");
+  const buy = norm(blankComments(readFileSync(join(ROOT, "supabase/functions/create-gift-card-checkout/index.ts"), "utf8")));
+  if (!buy.includes("const chargeCents = amountCents + feeCents;")) problems.push("create-gift-card-checkout: the fee is no longer charged on top of the card's amount");
+  return problems;
+}
+
 function checkSqlSite(file: string, call: string, argExpr: string | null, sql: SqlSite | undefined): string[] {
   if (!sql) return [`${file}: a sql-policy entry must name the SQL that decides it (sql: { decidedBy, rpc, reader })`];
   const problems: string[] = [];
@@ -2005,7 +2026,7 @@ function checkSqlSite(file: string, call: string, argExpr: string | null, sql: S
   return problems;
 }
 
-function check(file: string, at: number, call: string, kind: Exclude<Kind, "pass-through" | "sql-policy">, argExpr: string | null, defKey: string): string[] {
+function check(file: string, at: number, call: string, kind: Exclude<Kind, "pass-through" | "sql-policy" | "gift-face-value">, argExpr: string | null, defKey: string): string[] {
   const raw = readFileSync(join(ROOT, file), "utf8");
   const code = blankComments(raw);
   const problems: string[] = [];
@@ -2080,6 +2101,10 @@ describe("every refund keeps the card fee, except our own mistakes (owner, 2026-
       if (!entry || entry.kind === "pass-through") continue;
       if (entry.kind === "sql-policy") {
         problems.push(...checkSqlSite(s.file, s.call, amountExpr(s.call), entry.sql));
+        continue;
+      }
+      if (entry.kind === "gift-face-value") {
+        problems.push(...checkGiftFaceValue(s.file, amountExpr(s.call)));
         continue;
       }
       problems.push(...check(s.file, s.at, s.call, entry.kind, amountExpr(s.call), entry.key));

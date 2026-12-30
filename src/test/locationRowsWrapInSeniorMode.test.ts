@@ -14,7 +14,9 @@
  * and whose row holds a map pin and a date/time chip carries `job-meta-row`,
  * and index.css still wraps `.job-meta-row` under html.senior-mode.
  *
- * @mutate src/components/dashboard/JobCard.tsx | <div className={`job-meta-row flex items-center | <div className={`flex items-center
+ * V-108 (12-30): the map pin card's row (JobCard) wraps at every size now, so it leaves this class; a nowrap one without
+ * the hook would re-enter it and fail.
+ * @mutate src/components/dashboard/JobCard.tsx | <div className="job-meta-row flex flex-wrap items-center gap-x-2 overflow-hidden | <div className="flex flex-nowrap items-center gap-x-2 overflow-hidden
  * Polish audit 11-27 #3: the schedule card now draws the shared JobMetaLine, which always wraps between its unbreakable
  * parts (never nowrap), so it leaves this class; a nowrap JobMetaLine without the hook would re-enter it and fail.
  * @mutate src/components/job/JobMetaLine.tsx | className={`flex flex-wrap items-center gap-x-2.5 | className={`flex flex-nowrap overflow-hidden items-center gap-x-2.5
@@ -67,7 +69,7 @@ describe("location + when rows wrap in Senior mode", () => {
 
   it("finds the rows (floor)", () => {
     expect(rows.length).toBeGreaterThanOrEqual(2);
-    expect(rows.map((r) => r.file)).toEqual(expect.arrayContaining(["src/components/dashboard/JobCard.tsx", "src/components/job-card/JobCardMetaRow.tsx"]));
+    expect(rows.map((r) => r.file)).toEqual(expect.arrayContaining(["src/components/job/JobFaceMeta.tsx", "src/components/job-card/JobCardMetaRow.tsx"]));
   });
 
   it("each carries the job-meta-row hook", () => {

@@ -72,6 +72,8 @@ export interface RentLedger {
   open: boolean;
   open_until: string | null;
   home: { label: string; unit_label: string; street_address?: string; city: string; zip_code: string } | null;
+  /** HOM-32: the landlord's account is gone and this is the tenant's own copy, kept until this day. */
+  kept_until?: string | null;
   /** The two people, for the receipt (HOM-42): first name and last initial. Absent from an older server. */
   tenant_name?: string | null;
   landlord_name?: string | null;
@@ -92,6 +94,7 @@ export async function fetchRentLedger(tenancyId: string): Promise<RentLedger> {
     open: l.open ?? false,
     open_until: l.open_until ?? null,
     home: l.home ?? null,
+    kept_until: l.kept_until ?? null,
     tenant_name: l.tenant_name ?? null,
     landlord_name: l.landlord_name ?? null,
     plan: l.plan ?? null,
@@ -310,6 +313,10 @@ export interface DepositRecord {
   tenancy_status: "active" | "ended";
   ended_by: "tenant" | "landlord" | null;
   lease_ends_on: string | null;
+  /** The day the lease ended, which the return clock counts from (HOM-13). Null while live; absent from an older server. */
+  lease_ended_on?: string | null;
+  /** HOM-32: the landlord's account is gone and this is the tenant's own copy, kept until this day. */
+  kept_until?: string | null;
   /** The landlord may still record it (live, or ended within 30 days with none recorded). */
   can_record: boolean;
   /** The tenant's own always; the landlord's only once the tenant ended it or the lease end date passed. */
@@ -381,6 +388,8 @@ export interface EndedDeposit {
   label: string;
   unit_label: string;
   settled: boolean;
+  /** HOM-32: set when the landlord's account is gone; the tenant keeps the record until this day. Absent from an older server. */
+  kept_until?: string | null;
 }
 export async function fetchMyEndedDeposits(): Promise<EndedDeposit[]> {
   // A read: a failure shows the panel's own load-error line, so it throws through unwrap() (status kept, Q1182).

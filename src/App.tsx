@@ -19,7 +19,7 @@ import { QuietBoundary } from "@/components/QuietBoundary"; // FTU-1605: one pie
 import RouteErrorBoundary from "@/components/RouteErrorBoundary";
 import RouteSuspenseFallback, { RedirectWait, RouteWaitMark } from "@/components/RouteSuspenseFallback";
 import { wordInLang } from "@/lib/i18n/inLang";
-import { COLD_GUIDE_PAGE, COLD_HUB_PAGE, preloadColdPatternPage, preloadColdRoute } from "@/boot/coldPatternPages";
+import { COLD_GUIDE_PAGE, COLD_HUB_PAGE, COLD_PROFILE_PAGE, preloadColdPatternPage, preloadColdRoute } from "@/boot/coldPatternPages";
 // Per-route Suspense fallbacks, on demand (Q178): src/lib/skeletonOnDemand.tsx.
 import { skeletonOnDemand } from "@/lib/skeletonOnDemand";
 const GuestBrowseSkeleton = skeletonOnDemand(() => import("@/components/GuestBrowseSkeleton"));
@@ -190,14 +190,14 @@ const Printables = lazyWithPreload(() => import("./pages/info/giftGuides/printab
 const LegalFullText = lazyWithPreload(() => import("./pages/info/LegalFullText"));
 const Support = lazyWithPreload(() => import("./pages/info/Support"));
 const ProtectedRoute = lazyWithPreload(() => import("./components/ProtectedRoute")); // a cold /helprs takes it at once
-// A cold load's own page (exact path, the 404 page, or a guide/Hub pattern) starts its import as this file runs, so it
-// draws as itself, not the blank route fallback (src/boot/coldPatternPages.ts: preloadColdRoute, preloadColdPatternPage).
+// A cold load's own page starts its import as this file runs, so it draws as itself, not the blank fallback (boot/coldPatternPages.ts).
 const COLD_ROUTE_PAGES: Record<string, { preload: () => void }> = {
   "/jobs": JobsPage,
   "/fees": Fees,
   "/safety": Safety,
   "/support": Support,
   "/helprs": { preload: () => (ProtectedRoute.preload(), FindHelprs.preload()) },
+  "/search": { preload: () => (ProtectedRoute.preload(), SearchPage.preload()) },
   // UI-01 / UI-06 (audit 12-25): white for 1 to 4 s on a slow phone, each waiting for App.tsx to render its route.
   "/help": HelpCenter,
   "/25days": SponsorPage,
@@ -206,7 +206,7 @@ const COLD_ROUTE_PAGES: Record<string, { preload: () => void }> = {
   "/post-job": { preload: () => (ProtectedRoute.preload(), PostJob.preload()) },
 };
 preloadColdRoute(COLD_ROUTE_PAGES, NotFound);
-preloadColdPatternPage([[COLD_GUIDE_PAGE, GiftGuides], [COLD_HUB_PAGE, HolidayHub]]);
+preloadColdPatternPage([[COLD_GUIDE_PAGE, GiftGuides], [COLD_HUB_PAGE, HolidayHub], [COLD_PROFILE_PAGE, PublicProfilePage]]);
 
 // Lazy load less-critical global components and the route wrappers.
 const StrikeBanner = optionalLazy(() => import("./components/StrikeBanner"), "StrikeBanner");

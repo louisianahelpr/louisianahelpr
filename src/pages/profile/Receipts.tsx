@@ -276,7 +276,7 @@ function giftPurchaseReceipts(gifts: readonly GiftPurchase[]): Receipt[] {
   }));
 }
 
-/** MOQ-11: listing bumps, raises on a delivery and delivery tips, each what the card paid, less what came back. */
+/** MOQ-11: listing bumps, raises on a delivery, delivery tips and job boosts, each what the card paid, less what came back. */
 export function extraReceipts(extras: readonly ExtraPurchase[]): Receipt[] {
   return extras.map((x) => ({
     key: x.key,
@@ -287,7 +287,7 @@ export function extraReceipts(extras: readonly ExtraPurchase[]): Receipt[] {
     lines: [],
     chargedCents: x.chargedCents,
     refundedCents: x.refundedCents,
-    detailLink: { to: x.to, label: x.kind === "bump" ? "See your items" : "See the order" },
+    detailLink: { to: x.to, label: x.kind === "bump" ? "See your items" : x.kind === "job_boost" ? "See the job" : "See the order" },
     kind: x.kind === "delivery_tip" ? "tip" as const : "order" as const,
   }));
 }

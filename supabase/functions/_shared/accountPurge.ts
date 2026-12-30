@@ -169,7 +169,7 @@ export interface ActiveWorkResult {
    * held on one). Its own copy, because what unblocks it is ending the series
    * (or leaving it), not finishing a job (owner decision Q407 (7)).
    */
-  reason?: "job" | "series" | "declutter" | "declutter_held" | "shops" | "shop_payout" | "money_owed" | "fee_owed";
+  reason?: "job" | "series" | "declutter" | "declutter_held" | "shops" | "shop_payout" | "money_owed" | "fee_owed" | "home_deposit";
   /**
    * SHO-478 / FTU-0609: the member's side of what blocks it, so the dialog opens the right screen. "shops" and
    * "declutter_held": buyer or seller. "job" and "series": poster (they posted it) or worker (the Helpr, a group
@@ -380,6 +380,12 @@ export async function findActiveWork(
   const refund = await findLiveRefundRequest(admin, userId);
   if (!refund.ok || refund.active) return refund;
 
+  // 1g. HOM-32 (owner 2026-12-30): a landlord with a tenant's recorded deposit
+  //     and no statement sent. Deleting now would take the only record of the
+  //     money they still have to give back (R.S. 9:3251).
+  const deposit = await findUnsettledHomeDeposit(admin, userId);
+  if (!deposit.ok || deposit.active) return deposit;
+
   // 2. Group-job rosters. Read the memberships, then test THOSE jobs.
   // 201, not 200: a page that comes back FULL is indistinguishable from a page
   // that was truncated, and silently truncating this read would hand back
@@ -432,6 +438,46 @@ export async function findActiveWork(
   }
 
   return { ok: true, active: false };
+}
+
+/** HOM-32: a landlord still has a tenant's deposit to settle. */
+export const HOME_DEPOSIT_BLOCKS_DELETION_MESSAGE =
+  "You have a tenant's security deposit that isn't settled yet. End the tenancy if it's still going, return the deposit, and send the statement in Homes > Owning. Then you can delete your account.";
+
+/** PostgREST could not find the function (PGRST202), or Postgres could not (42883): not deployed yet. */
+const isFunctionAbsent = (e: { code?: string | null }): boolean => e.code === "PGRST202" || e.code === "42883";
+
+/**
+ * HOM-32: the tenancy whose recorded deposit has no statement yet (rentals_deposit_to_settle, 20261230171103). It answers
+ * nothing while Homes is closed for this person: they could not settle it, so the wait would never end. Before the function
+ * is deployed there is nothing to ask; any other error fails closed.
+ */
+async function findUnsettledHomeDeposit(admin: PurgeCapableClient, userId: string): Promise<ActiveWorkResult> {
+  const res: PostgrestLike<string> = await admin.rpc("rentals_deposit_to_settle", { p_landlord_id: userId });
+  if (res.error) {
+    if (isFunctionAbsent(res.error)) return { ok: true, active: false };
+    console.error(`[accountPurge] home deposit check failed for ${userId}:`, res.error.message);
+    return { ok: false, active: false, detail: res.error.message };
+  }
+  return typeof res.data === "string" && res.data !== ""
+    ? { ok: true, active: true, detail: `home deposit of tenancy ${res.data}`, reason: "home_deposit" }
+    : { ok: true, active: false };
+}
+
+/**
+ * HOM-32: each tenant's own copy of the rent and deposit record, written before anything of the landlord's is removed
+ * (the copy names them, and purge_user_data clears the name). Part of the gate: without the copies the auth delete would
+ * take the tenants' records with it.
+ */
+async function keepTenantRecords(admin: PurgeCapableClient, userId: string, steps: PurgeStep[]): Promise<boolean> {
+  const { data, error }: PostgrestLike<number> = await admin.rpc("rentals_keep_records", { p_landlord_id: userId });
+  if (error && !isFunctionAbsent(error)) {
+    console.error(`[accountPurge] rentals_keep_records failed for ${userId}:`, error.message);
+    steps.push({ step: "home_records", ok: false, detail: `${error.code ?? "?"}: ${error.message}` });
+    return false;
+  }
+  steps.push({ step: "home_records", ok: true, detail: error ? "not deployed" : `${data ?? 0} kept for tenants` });
+  return true;
 }
 
 /** The order statuses shop_orders_open_has_parties keeps a buyer, seller and shop on (20261018164442). */
@@ -1780,6 +1826,7 @@ export async function purgeAccount(
     };
   }
 
+  const homeRecordsKept = await keepTenantRecords(admin, userId, steps);
   await cancelStripeSubscription(admin, userId, steps);
   // Read the chat-attachment paths BEFORE the RPC deletes the rows that name
   // them (see collectMessageAttachments).
@@ -1828,7 +1875,7 @@ export async function purgeAccount(
   // was banned, completing the deletion converts a suspension into a clean
   // slate with nothing left to reconstruct it from. It fails closed ONLY for
   // an account that is actually banned — see retainBanIfAny.
-  if (!storageOk || !db.ok || !stripeOk || !attachmentsOk || !banRetained || !declutterScrubbed) {
+  if (!storageOk || !db.ok || !stripeOk || !attachmentsOk || !homeRecordsKept || !banRetained || !declutterScrubbed) {
     return {
       ok: false,
       steps,

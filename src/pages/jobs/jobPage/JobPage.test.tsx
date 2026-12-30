@@ -1189,12 +1189,13 @@ describe("job page, the hired Helpr", () => {
 describe("job page, the booked Helpr's instant booking (CMP-4)", () => {
   const openOffer = () => row({ status: "open", payment_status: "held", direct_offer_status: "pending" });
 
-  it("inside the 2 hours: the card with its countdown, Confirm and Decline, and no See the offer", () => {
+  it("inside the 2 hours: the card with its countdown, Confirm and Decline, and no See the offer", async () => {
     state.job = openOffer();
     state.party = true;
     state.offeredToMe = true;
     state.instantUntil = new Date(Date.now() + 102 * 60_000 + 30_000).toISOString();
     renderPage();
+    await waitFor(() => expect(document.querySelector("[data-instant-booking]")).not.toBeNull()); // its code comes with the booking (jobPageLater.tsx)
     const card = document.querySelector(`[data-instant-booking="${row().id}"]`) as HTMLElement | null;
     expect(card).not.toBeNull();
     expect(card!.closest("[data-job-card]")).not.toBeNull();
@@ -1212,22 +1213,24 @@ describe("job page, the booked Helpr's instant booking (CMP-4)", () => {
   // "see_offer") while the page keeps the booking card on screen (useMyInstantBooking's latch). Only !instantUntil
   // keeps the "shared once you're offered" line from sitting beside "You're booked": the case that line guards.
   // @mutate src/pages/jobs/jobPage/JobPage.tsx | {!isPoster && !isHired && !closedToMe && !instantUntil && viewer.action.kind !== "see_offer" && <p | {!isPoster && !isHired && !closedToMe && viewer.action.kind !== "see_offer" && <p
-  it("after the answer (the offer row gone, the card kept): no 'street address is shared' line beside it", () => {
+  it("after the answer (the offer row gone, the card kept): no 'street address is shared' line beside it", async () => {
     state.job = row({ status: "open", payment_status: "held", direct_offer_status: null });
     state.party = true;
     state.offeredToMe = false;
     state.instantUntil = new Date(Date.now() + 60 * 60_000).toISOString();
     renderPage();
+    await waitFor(() => expect(document.querySelector("[data-instant-booking]")).not.toBeNull()); // its code comes with the booking (jobPageLater.tsx)
     expect(document.querySelector(`[data-instant-booking="${row().id}"]`)).not.toBeNull();
     expect(screen.queryByText("You'll get the street address after you accept the job.")).toBeNull();
   });
 
-  it("past the 2 hours: the card says they're booked, with no buttons", () => {
+  it("past the 2 hours: the card says they're booked, with no buttons", async () => {
     state.job = openOffer();
     state.party = true;
     state.offeredToMe = true;
     state.instantUntil = new Date(Date.now() - 60_000).toISOString();
     renderPage();
+    await waitFor(() => expect(document.querySelector("[data-instant-booking]")).not.toBeNull()); // its code comes with the booking (jobPageLater.tsx)
     const card = document.querySelector(`[data-instant-booking="${row().id}"]`) as HTMLElement;
     expect(within(card).getByText("The 2 hours to decline have ended, so you're booked.")).toBeTruthy();
     expect(within(card).queryByRole("button", { name: "Confirm" })).toBeNull();
@@ -1732,7 +1735,7 @@ describe("the poster acts on the job page (LEAD-JOBPAGE-LAYOUT, owner 2026-10-31
   // @mutate src/components/tracker/jobProgressState.ts |   if (poster && crewBookedOnRow(job)) return at(2 | if (false) return at(2
   // @mutate src/components/tracker/jobProgressState.ts | if (o.viewer === "poster" && crewBookedOnRow(job) && base.word === "Hired" && !("crew_progress" in job)) return base; | if (false) return base;
   // @mutate src/pages/jobs/jobPage/JobPage.tsx |               : isPoster && job.is_group_job ? crewPosterStep( |               : false ? crewPosterStep(
-  it("a crew job: the roster on the page, with each member's step, Message and Confirm work", () => {
+  it("a crew job: the roster on the page, with each member's step, Message and Confirm work", async () => {
     const m = (id: string, name: string, over: Record<string, unknown>) => ({
       id: `slot-${id}`, helper_id: id, status: "accepted", helperName: name, helper_confirmed_at: "2026-10-27T12:00:00Z",
       helper_on_the_way_at: null, helper_arrived_at: null, poster_confirmed_arrival_at: null, helper_completed_at: null,
@@ -1746,6 +1749,7 @@ describe("the poster acts on the job page (LEAD-JOBPAGE-LAYOUT, owner 2026-10-31
     ];
     state.crewNames = { "44444444-4444-4444-4444-444444444444": "Ann B.", "55555555-5555-5555-5555-555555555555": "Marcus T." };
     renderPage();
+    await waitFor(() => expect(document.querySelectorAll("[data-crew-member]").length).toBe(2)); // the roster's code comes with a crew job (jobPageLater.tsx)
     const crew = document.querySelector("[data-job-crew]") as HTMLElement;
     expect(crew).toBeTruthy();
     expect(crew.textContent).toContain("Your crew · 2 of 2 accepted"); // JOB-510: both members accepted their spot

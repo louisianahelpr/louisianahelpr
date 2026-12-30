@@ -177,7 +177,7 @@ describe("JOB-622: an admin's quiet hours never drop an operator alert's Slack f
   it("an operator alert in quiet hours is not returned early: it is held only after the no-device fallback", () => {
     expect(sender).toMatch(/quietOperatorAlert = isOperatorNotification\(payload\.thread_id\)/);
     const fallback = sender.indexOf("await logOutcome('skipped', 'no_registered_devices')");
-    const held = sender.indexOf("if (quietOperatorAlert) {");
+    const held = sender.indexOf("if (quietOperatorAlert) return await holdForQuietHours()");
     expect(fallback).toBeGreaterThan(0);
     expect(held).toBeGreaterThan(fallback);
     expect(sender.indexOf("postSlackOpsAlert({")).toBeLessThan(fallback);

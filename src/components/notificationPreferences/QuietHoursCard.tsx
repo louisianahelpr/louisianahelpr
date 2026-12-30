@@ -26,8 +26,7 @@ export function QuietHoursCard({ prefs, quietEnabled, toggleQuiet, patchPrefs, l
   const saveTime = (patch: Partial<Prefs>) => { if (on.current) void patchPrefs(patch, "quiet_hours"); };
   return (
     <>
-    {/* Quiet hours — when on, non-critical pushes are suppressed
-        between start and end (security alerts always fire). Sits
+    {/* Quiet hours — when on, pushes wait between start and end. Sits
         between the digest toggle and the per-category rows so it
         reads as a delivery preference, not a category. */}
     <div
@@ -93,22 +92,8 @@ export function QuietHoursCard({ prefs, quietEnabled, toggleQuiet, patchPrefs, l
         </div>
         {/* UI-16 (audit 12-25): full width under the title and switch on a phone, as the rows below (rowLayout.ts); it was 9 short lines.
 
-            Was "Mute non-critical pushes overnight. Security alerts still
-            fire." — the second sentence is the same false promise as the
-            old footer. `send-push-notification` returns on
-            `isInQuietHours(...)` before it loads a single token
-            (index.ts, the quiet-hours gate), with no exemption for
-            `warning`, `system_alert` or `admin_alert`: EVERY push is held
-            inside the window. The in-app bell row is still written by the
-            trigger that fired the function, so the notification is
-            waiting when the app opens — which is the true version of the
-            reassurance and what this now says.
-
-            Separately, and NOT fixed here: that gate evaluates the window
-            in UTC because no per-user timezone is stored, so a Louisiana
-            user's 22:00–07:00 actually mutes 17:00–02:00 local. Reported
-            to the orchestrator rather than papered over in copy — the
-            times below deliberately carry no "local" claim. */}
+            What it says is what happens: every push waits for the end of the hours, job reminders too, except a rental emergency
+            (send-push-notification, held_pushes; FTU-0583). The bell row and the email are there at once. Louisiana time. */}
         <p data-quiet-desc="" className={`font-sans mt-0.5 text-ds-11 ${NOTIF_ROW_DESC}`} style={{ color: "hsl(var(--olivewood) / 0.8)" }}>
           {t("np.quiet.desc")}{!quietEnabled && <> {t("np.quiet.offHint")}</>}
         </p>

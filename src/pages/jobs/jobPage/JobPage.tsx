@@ -5,9 +5,8 @@
  * tracker and applicants; anyone else sees what they would take home (5% + 70c, helprFlatFee.ts via JobPrice's
  * computeNet) and Apply. Every number is real or hidden (§1.5); no street address before a hire (§1.6): city only.
  */
-import { InstantBookPanel } from "@/components/jobs/InstantBookPanel";
+import { GroupJobHelpers, InstantBookingCard, InstantBookPanel } from "./jobPageLater";
 import { useFeature } from "@/hooks/useFeature";
-import { InstantBookingCard } from "@/components/jobs/InstantBookingCard";
 import { Link, useNavigate } from "react-router-dom";
 import { Briefcase } from "lucide-react";
 import { NO_SHOW_ROW_ANCHOR } from "@/lib/reliabilityLadder";
@@ -41,7 +40,6 @@ import { ViewerPrimaryBar, type ViewerPrimary } from "./ViewerPrimaryBar";
 import { useMemberCard } from "./useMemberCard";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { approveDeadlineMs, reviewTimeLeft } from "./reviewTimeLeft";
-import { GroupJobHelpers } from "@/components/GroupJobHelpers";
 import { mapsSearchUrl } from "@/lib/mapsLink";
 import { canLeaveSeries, HiredSeriesSection, useJobSeriesState, withLeaveSeries } from "./HiredSeriesSection";
 import { NoApplicantsYet } from "./NoApplicantsYet";

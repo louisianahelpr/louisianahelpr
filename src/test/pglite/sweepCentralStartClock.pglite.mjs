@@ -14,7 +14,7 @@
  *                                       an accept more than 24 h before the start is reminded
  *   sweep_no_show_alerts                start within [now-6 h, now-30 min]
  *   sweep_backout_notice_reminders      notice older than 30 min, last push older than 2 h,
- *                                       start within [now, now+24 h]
+ *                                       start within [now, now+24 h]; quiet 9 PM to 8 AM
  *   sweep_release_last_chance           Helpr finished within (now-24 h, now-22 h]
  *   sweep_confirm_reminders_and_repost  start within [now, now+24 h]; at most 2 h out it is
  *                                       reposted; asks keep to 7 AM to 9 PM (JOB-623)
@@ -59,6 +59,9 @@ CREATE TABLE public.applications (job_id uuid, helper_id uuid, status text, clos
 CREATE TABLE public.backout_notices (id uuid PRIMARY KEY DEFAULT gen_random_uuid(), user_id uuid, job_id uuid,
   backout_kind text, actor_name text, acknowledged_at timestamptz, created_at timestamptz, last_push_at timestamptz, visit_date date);
 CREATE FUNCTION public.backout_notice_text(k text, a text, t text, d date DEFAULT NULL, OUT title text, OUT message text)
+  LANGUAGE sql AS $f$ SELECT 'Backed out'::text, t $f$;
+CREATE FUNCTION public.job_reopen_state(j uuid) RETURNS text LANGUAGE sql AS $f$ SELECT 'open'::text $f$;
+CREATE FUNCTION public.backout_notice_text_now(k text, a text, t text, d date, s text, OUT title text, OUT message text)
   LANGUAGE sql AS $f$ SELECT 'Backed out'::text, t $f$;
 CREATE FUNCTION public.job_posted_by_seed(u uuid) RETURNS boolean LANGUAGE sql AS $f$ SELECT false $f$;
 CREATE TABLE public.profiles (user_id uuid, full_name text);
@@ -166,8 +169,13 @@ for (const at of INSTANTS) {
   await cases(at, "sweep_backout_notice_reminders", [["last push 1 ms older than 2 h", now + HOUR, 1]], backout(now - DAY, now - 2 * HOUR - 1));
   await cases(at, "sweep_backout_notice_reminders", [
     ["start 1 ms before now", now - 1, 0], ["start AT now", now, 1],
-    ["start AT now+24h", now + DAY, 1], ["start 1 ms past now+24h", now + DAY + 1, 0],
+    ["start AT now+24h, in the night (owner 12-30: quiet 9 PM to 8 AM)", now + DAY, 0],
   ], backout(now - DAY, null));
+  // The 24-hour edge, by day (the night rule itself: backoutReminderQuietAtNight.pglite.mjs).
+  const noon = now + 12 * HOUR;
+  await cases(iso(noon), "sweep_backout_notice_reminders", [
+    ["start AT now+24h", noon + DAY, 1], ["start 1 ms past now+24h", noon + DAY + 1, 0],
+  ], backout(noon - DAY, null));
 
   // sweep_release_last_chance: finished within (now-24h, now-22h].
   for (const [what, done, want] of [["finished AT now-22h", now - 22 * HOUR, 1], ["finished 1 ms after now-22h", now - 22 * HOUR + 1, 0],

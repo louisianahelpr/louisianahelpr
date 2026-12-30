@@ -6,6 +6,8 @@
 // @mutate api/uptime-heartbeat.ts |     if (secret ? auth !== `Bearer ${secret}` : !vercelCron) { |     if (!secret \|\| auth !== `Bearer ${secret}`) {
 // @mutate api/uptime-heartbeat.ts |       if (last && Date.now() - last.at < SAME_ANSWER_MS) { |       if (false) {
 // @mutate api/uptime-heartbeat.ts |       emptyIsWarning: EMPTY_IS_WARNING_BEFORE_LAUNCH, |       emptyIsWarning: false,
+// @mutate api/uptime-heartbeat.ts |   if (viaSupabase.startsWith("sent")) return viaSupabase; |   return viaSupabase;
+// @mutate api/uptime-heartbeat.ts |   if (viaSupabase.startsWith("sent")) return viaSupabase; |
 import { describe, expect, it, beforeAll, beforeEach, afterAll, afterEach, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -33,6 +35,7 @@ type Reply = { status: number; body: string };
 let site: Reply;
 let db: Reply;
 let alertReplies: number[];
+let direct: string[] = [];
 let alerts: { auth: string; body: Record<string, unknown> }[];
 
 const ENV = {
@@ -42,6 +45,7 @@ const ENV = {
   SUPABASE_SERVICE_ROLE_KEY: "secret-b",
   UPTIME_ROUND_GAP_MS: "0",
 };
+const HOOK = "https://hooks.stub/lh";
 const saved: Record<string, string | undefined> = {};
 
 beforeAll(async () => {
@@ -56,6 +60,12 @@ beforeAll(async () => {
       alerts.push({ auth: String((init?.headers as Record<string, string>)?.Authorization ?? ""), body: JSON.parse(String(init?.body)) });
       return new Response("{}", { status });
     }
+    if (url === HOOK) {
+      direct.push(String(JSON.parse(String(init?.body)).text));
+      return new Response("ok", { status: 200 });
+    }
+    if (url.includes("/rest/v1/declutter_items")) return new Response('[{"id":"i"}]', { status: 200 });
+    if (url.includes("/auth/v1/health")) return new Response("{}", { status: 200 });
     const r = url.includes("/rest/v1/") ? db : site;
     return new Response(r.body, { status: r.status, headers: { "content-type": "application/json" } });
   });
@@ -71,6 +81,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   delete process.env.CRON_SECRET;
+  delete process.env.SLACK_WEBHOOK_URL;
 });
 
 afterAll(() => {
@@ -139,6 +150,26 @@ describe("Q936: the off-GitHub uptime heartbeat", () => {
     })();
     expect(alerts.map((a) => a.auth)).toEqual(["Bearer secret-a", "Bearer secret-b"]);
     expect(res.alerted).toMatch(/^sent/);
+  });
+
+  it("BDQ-08: when slack-ops-alert is down too, the alert goes straight to Slack; when it works, only once", async () => {
+    site = { status: 500, body: "boom" };
+    db = { status: 200, body: '[{"id":"x"}]' };
+    process.env.SLACK_WEBHOOK_URL = HOOK;
+    const run = async (replies: number[]) => {
+      vi.resetModules();
+      handler = (await import(/* @vite-ignore */ ["..", "..", "api", "uptime-heartbeat"].join("/"))).default;
+      [alerts, alertReplies, direct] = [[], replies, []];
+      const res = await handler.fetch(new Request("https://www.louisianahelpr.com/api/uptime-heartbeat", { headers: { "user-agent": "vercel-cron/1.0" } }));
+      return ((await res.json()) as { alerted: string }).alerted;
+    };
+    expect(await run([503])).toMatch(/^sent straight to Slack/);
+    expect(direct).toHaveLength(1);
+    expect(direct[0]).toMatch(/Prod is DOWN[\s\S]*site: HTTP 500/);
+    expect(await run([200])).toMatch(/^sent \(HTTP 200\)/);
+    expect(direct).toEqual([]);
+    delete process.env.SLACK_WEBHOOK_URL;
+    expect(await run([503])).toMatch(/^not delivered .*no SLACK_WEBHOOK_URL/);
   });
 
   it("SEQ-14: called by anyone else, refused before any probe runs, with or without the secret set", async () => {

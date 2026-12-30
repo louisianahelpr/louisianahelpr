@@ -17,7 +17,6 @@ function renderRow() {
       ladderProfile={null}
       ladderStats={null}
       credentials={{}}
-      backgroundChecked={false}
     />,
   );
 }
@@ -62,7 +61,6 @@ describe("RecognitionRow verification ladder (Q985)", () => {
         ladderProfile={verified}
         ladderStats={stats}
         credentials={{}}
-        backgroundChecked={false}
       />,
     );
   const ladderChips = () => screen.queryAllByRole("button").filter((b) => /^(Verified|Trusted|Top Rated)\b/.test(b.getAttribute("aria-label") ?? b.textContent ?? ""));
@@ -95,7 +93,6 @@ describe("AUD31-51: one ladder rung on the profile", () => {
         ladderProfile={null}
         ladderStats={null}
         credentials={{}}
-        backgroundChecked={false}
       />,
     );
 

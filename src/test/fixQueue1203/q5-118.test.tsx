@@ -9,7 +9,6 @@
  * @mutate src/components/declutter/useWantedAnswerLink.ts | else if (post) toast(words.alreadyAnswered); | else if (post) toast("You already sent an offer on this post.");
  * @mutate src/components/declutter/useWantedAnswerLink.ts |     if (go) navigate(go, { replace: true }); |     void go;
  * @mutate src/pages/u/PublicProfilePage.tsx | <p className="line-clamp-2 break-words text-ds-14 | <p className="truncate text-ds-14
- * @mutate src/pages/user/RecognitionRow.tsx |         "A paid background screening was completed and cleared.", |         "A paid background screening was completed and cleared. Earned by ordering a background check from Profile.",
  * @mutate src/components/declutter/useWantedAnswerLink.ts |     if (post && !post.replied) open(post); |     if (post && !post.replied) void post;
  * @mutate src/pages/u/PublicProfilePage.tsx | <Link to={signedIn ? wantedAnswerHref(w) : guestAware(quickListHref(w), signedIn)} | <Link to={guestAware(quickListHref(w), signedIn)}
  * @mutate src/components/profile/publicProfile/ProfileGoneActions.tsx |         <Link to="/helprs"> |         <Link to="/jobs">
@@ -170,12 +169,6 @@ describe("Fix queue 1203 Q5-118: public profile pages", () => {
     const body = read("src/pages/user/UserProfileLoadingBody.tsx");
     expect(up.length).toBeGreaterThan(1000);
     expect(up + body).not.toMatch(/proReturn|ProReturn|get\("pro"\)/);
-  });
-
-  it("FTU-0764: the Background-Checked badge no longer says it is ordered from Profile", () => {
-    const rr = read("src/pages/user/RecognitionRow.tsx");
-    expect(rr).toContain('"A paid background screening was completed and cleared."');
-    expect(rr).not.toContain("Earned by ordering a background check from Profile");
   });
 });
 

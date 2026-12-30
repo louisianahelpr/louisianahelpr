@@ -14,10 +14,12 @@ import { loadAdminIds } from "../../_shared/adminIds.ts";
 import { formatExactDollars } from "../../_shared/money.ts";
 import { caughtMessage } from "../../_shared/caughtMessage.ts";
 import { disputeDecisionLink, READ_OUR_DECISION } from "../../_shared/disputeDecisionNotice.ts";
+import { DEPARTED_GIFT_REFUND_KIND } from "../../_shared/departedGiftRefunds.ts";
 import { alertPartialGiftRefund, revokeGiftCardForRefund } from "./_giftCardRefund.ts";
 import { giftAtStake, payoutOnJob, restoreGiftForRefundedJob } from "./_giftCardRestore.ts";
 import { reverseVisitTaxForRefund } from "./_visitTaxReversal.ts";
 import { tipRefunded } from "./_tipDispute.ts";
+import { recordBoostRefund } from "./_boostPayment.ts";
 import { isDeclutterCharge, recordDeclutterHandRefunds } from "./declutterCheckout.ts";
 import { pathAnnouncesRefund, paymentMethodFromCharge, refundNoticeProblem, releasedCentsAlreadyTold, sendRefundNotice } from "../../_shared/refundNotice.ts";
 
@@ -212,6 +214,13 @@ export async function handleChargeRefunded(
     logStep("Declutter refund: recorded and announced by its own path", { chargeId: charge.id });
     return;
   }
+  // Owner 2026-12-30: a deleted account's unspent gift card money, sent back by void-cancelled-payments and recorded in
+  // departed_gift_refunds. Its card is already closed, so nothing below applies: the revoke would page about it, and the
+  // part-refund page would ask a person to decide what is decided. Any other refund on the charge takes the normal path.
+  if (allRefunds.length > 0 && allRefunds.every((r) => (r?.metadata as Record<string, string> | null)?.kind === DEPARTED_GIFT_REFUND_KIND)) {
+    logStep("Deleted account's gift card refund: recorded by its own path", { chargeId: charge.id });
+    return;
+  }
   // Custom orders slice 2b: the rest of a deposit order paid when the order no longer owed it (a second payment, or
   // the order closed) is refunded in full by _shared/shopBalance.ts. That payment was never recorded on the order and
   // carries no tax transaction, so nothing below applies (no job, no shop refund row, no tax reversal).
@@ -323,6 +332,9 @@ export async function handleChargeRefunded(
       return;
     }
   }
+
+  // A boost refunded by hand is recorded on the boost (Receipts and Spent). The rest below still runs.
+  if (chargeMeta.kind === "job_boost" && refundPiId) await recordBoostRefund(refundPiId, liveRefundedCents, { supabase, logStep });
 
   // JOB-379: a tip refunded by hand is recorded on the tip. The ledger row and the customer's own refund notice still run below.
   await tipRefunded(charge, refundPiId ?? null, isFullRefund, { stripe, supabase, logStep });

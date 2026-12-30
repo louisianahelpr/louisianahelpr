@@ -398,6 +398,7 @@ describe("fixture-job visibility — one switch, every surface", () => {
     ["public.admin_flagged_job_count", "admin-only count of listings waiting on a staff look; leaves is_seed jobs out itself"],
     ["public.admin_queue_counts", "admin-only queue counts; the 'open' it reads is an exception's, a dispute's or a report's status"],
     ["public.job_not_open_yet", "yes/no about ONE job; applies seed_hidden_in_discovery itself, returns no job content"],
+    ["public.held_push_left_out", "service-only yes/no about ONE phone alert already written to one member; returns a reason word, no job content"],
     ["public.resolve_dispute_and_release", "settles ONE dispute the caller is party to; 'open' is the dispute's status"],
     ["public.sweep_jobs_needs_you_reminders", "service-only reminders to the people already on a job; 'open' is a precondition, not a feed"],
   ]);

@@ -255,7 +255,7 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
             with location. */}
         <div className={`${JOB_CARD_META} text-muted-foreground`}>
           {/* Row 1 — where + when. The expiry countdown deliberately does NOT
-              live here: this row is flex-nowrap, so every extra chip steals
+              live here: every extra chip steals
               width from the city, which has min-w-0 and collapses first. With
               the countdown competing, cities rendered as "Hou…", "Gonz…",
               "Brouss…" on a 402pt phone while cards without a countdown showed
@@ -263,19 +263,11 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
               important local-marketplace signal was the first thing dropped.
               Urgency now gets its own row below, which is also what the
               My Posts / My Jobs cards already do. */}
-          {/* Below 360px EVERY card takes two lines (Q2222): place on the
-              first, date · time on the second, so the start time is whole at
-              320 and all cards stay one height. From 360px up it is one line. */}
-          {/* STAYS ON ONE LINE — never wraps (owner: "should never go to a
-              second line. all job cards should remain same size always").
-              A wrapping row was tried and rejected: it fixed the truncation but
-              made a group-job card one line taller than every card around it,
-              and equal card height is the stronger rule. Feed cards are scanned
-              as a column, so a single tall card reads as a layout break.
-              The width the group-job chip needs is bought back below instead —
-              see the `is_group_job` chip, which drops its separator and rides
-              tighter than the rest of the row. */}
-          <div className={`job-meta-row flex items-center gap-x-2 flex-nowrap ${distanceLabel ? "max-[399px]:flex-wrap" : "max-[359px]:flex-wrap"} overflow-hidden`}>
+          {/* Below 360px the pin card always takes two lines (Q2222): place on the first, date · time on the second. From
+              360px up it is one line when everything fits, and wraps between whole parts when it does not (V-108: at 13px
+              a crew's card cut its town or its open spots). Only one pin card is ever on screen, so the old "every card the
+              same height" rule, which was about the feed, does not apply here (the feed's own row wraps too). */}
+          <div className="job-meta-row flex flex-wrap items-center gap-x-2 overflow-hidden">
             {/* Never hidden (owner, 2026-10-08); floor = pin + ~5 letters, not a city's width (owner, 2026-10-19: even "·" spacing). */}
             <span className="flex items-center gap-1 min-w-[3.625rem] overflow-hidden">
               <MapPin className="w-2.5 h-2.5 shrink-0" />
@@ -328,14 +320,14 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
                 "when" group starts line two on every card (Q2222). */}
             <span aria-hidden data-meta-break className={`hidden ${distanceLabel ? "max-[399px]:block" : "max-[359px]:block"} basis-full h-0.5`} />
             <span data-meta-dot className={`shrink-0 opacity-30 ${distanceLabel ? "max-[399px]:hidden" : "max-[359px]:hidden"}`}>·</span>
-            {/* Date + time + duration live in ONE no-wrap group so the "when"
-                of a job can never be split across lines — the trio moves
-                together. "Due" is dropped — the date is self-evidently the day
+            {/* Date + time + duration live in ONE group so the "when" of a
+                job moves to the next line together; only a day too long to sit
+                beside its time (a Spanish date window at 320) wraps the time. "Due" is dropped — the date is self-evidently the day
                 the work must be done. The start-time chip only renders when a
                 start_time is set (most posts leave it blank); the duration
                 chip fills that slot from estimated_hours, which every post
                 collects, so the row always answers "how much of my day?". */}
-            <span className="inline-flex shrink-0 items-center gap-x-2">
+            <span className="inline-flex max-w-full shrink-0 flex-wrap items-center gap-x-2">
               {!job.date_needed && !job.start_time ? (
                 <span className="flex items-center gap-1">
                   <Calendar className="w-2.5 h-2.5 shrink-0" />
@@ -347,6 +339,8 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
                     <span className="flex items-center gap-1">
                       <Calendar className="w-2.5 h-2.5 shrink-0" />
                       <span className="font-sans whitespace-nowrap">{jobDayLabel(job)}</span>
+                      {/* The dot rides with the day, so no line starts with one when the time wraps below it (V-108). */}
+                      {timeLabel && <span className="ml-1 shrink-0 opacity-30">·</span>}
                     </span>
                   )}
                   {/* The start time is never hidden by a width rule (owner,
@@ -359,7 +353,6 @@ const JobCard = ({ job, effectiveFee, currentUserId: _currentUserId, showApply: 
                       the chip (and its separator) are not rendered at all.
                       Gating on `job.start_time` directly is what used to make
                       a flexible-but-timeless job silently lose its "when". */}
-                  {job.date_needed && timeLabel && <span className="shrink-0 opacity-30">·</span>}
                   {timeLabel && (
                     <span data-meta-time className="shrink-0 flex items-center gap-1">
                       <Clock className="w-2.5 h-2.5 shrink-0" />

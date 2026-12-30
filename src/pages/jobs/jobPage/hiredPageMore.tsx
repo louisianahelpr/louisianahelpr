@@ -17,7 +17,7 @@
  * (enforce_identity_before_start). Drawn above the payout line: the ID blocks heading out, the payout only the pay.
  */
 import { lazy, Suspense, useState, type ReactNode } from "react";
-import { PayoutSetupJobNotice } from "@/components/payouts/PayoutSetupJobNotice";
+import { PayoutSetupJobNotice } from "./jobPageLater";
 import { IdentityPromptCard } from "@/components/identity/IdentityPromptCard";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { needsIdentityCheck } from "@/lib/identityCheck";

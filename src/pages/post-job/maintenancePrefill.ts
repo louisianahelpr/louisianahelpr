@@ -19,7 +19,7 @@ export interface MaintenancePrefill {
   description: string;
   /** Always "": the landlord sets the price (a pre-filled maximum anchors it; lh-money-escrow review #5). */
   budget: string;
-  /** The auto-approve limit in dollars, shown as a hint only; null when none. */
+  /** The landlord's price reminder in dollars, shown as a hint only (HOM-14: nothing enforces it); null when none. */
   autoApproveLimit: string | null;
   /** The job the request already points at (funded or paying), to send the landlord there. */
   linkedJobId: string | null;

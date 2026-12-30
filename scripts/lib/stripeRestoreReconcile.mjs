@@ -62,6 +62,8 @@ export const DB_ID_COLUMNS = {
     { table: "declutter_delivery_raises", column: "stripe_payment_intent_id" },
     // Q2453: a Declutter delivery tip is its own charge (20261028014848; the webhook writes the paid PI).
     { table: "helpr_task_tips", column: "stripe_payment_intent_id" },
+    // A paid job boost is its own charge (20261230150343).
+    { table: "job_boost_payments", column: "stripe_payment_intent_id" },
     { table: "shop_orders", column: "stripe_payment_intent_id" },
     { table: "shop_refunds", column: "stripe_payment_intent_id" },
     // SHO-301 (20261222200304): a part of the item price sent back by an admin.
@@ -109,6 +111,7 @@ export const DB_ID_COLUMNS = {
     { table: "declutter_hand_refunds", column: "stripe_refund_id", orderBy: "stripe_refund_id" },
     { table: "declutter_delivery_refunds", column: "stripe_refund_ref" },
     { table: "shop_refunds", column: "stripe_refund_id" },
+    { table: "departed_gift_refunds", column: "stripe_refund_id" }, // 20261230155755: gift card money sent back to its buyer
     { table: "shop_refund_parts", column: "stripe_refund_id" },
     { table: "shop_hand_refunds", column: "stripe_refund_id", orderBy: "stripe_refund_id" },
     // Shops Helpr delivery (20261106194913, CHECK '^(re|pyr)_').
@@ -178,6 +181,7 @@ export const NOT_MATCHED = {
   "job_checkout_nudges.stripe_session_id": "checkout nudge (20261025170841): the expired Checkout Session that triggered the one notice, kept for the notice trail; it never took money, nothing to restore",
   "jobs.stripe_session_id": "a Checkout Session; its PaymentIntent is matched through jobs.stripe_payment_intent_id",
   "declutter_bumps.stripe_session_id": "VD-10 Bump ($1/$5 seller boost): the Checkout Session; the table keeps no PaymentIntent id, so its PaymentIntent (metadata kind declutter_bump, bump_id) is listed by unlinkableReason, never graded missing",
+  "job_boost_payments.stripe_session_id": "a paid job boost's Checkout Session (20261230150343), the key a redelivery is matched on; its PaymentIntent is matched through job_boost_payments.stripe_payment_intent_id",
   "job_card_holds.payment_intent_id": "card hold at posting (Q2399, 20261027185146): an authorization holds no captured money; once captured, the same PaymentIntent is jobs.stripe_payment_intent_id, the matched record",
   "job_card_holds.stripe_customer_id": "card hold at posting (Q2399): the poster's Stripe customer the saved card belongs to; customer linkage, not a money movement",
   "job_card_holds.stripe_mode": "card hold at posting (Q2399): the Stripe mode (live/test) of the hold, not a Stripe id",
@@ -260,7 +264,7 @@ export function unlinkableReason(pi) {
   const md = pi?.metadata ?? {};
   if (pi?.id && Object.hasOwn(KNOWN_ONE_OFF_PIS, pi.id)) return KNOWN_ONE_OFF_PIS[pi.id];
   if (pi?.invoice) return "subscription invoice (reconciled by subscription-reconciliation)";
-  if (md.kind === "job_boost") return "job boost (create-boost-payment records no PaymentIntent id)";
+  if (md.kind === "job_boost") return "job boost with no job_boost_payments row (written down since 20261230150343; an older one kept no PaymentIntent id)";
   if (md.kind === "declutter_bump") return "Declutter bump (declutter-checkout records only declutter_bumps.stripe_session_id; find it by metadata.bump_id)";
   if (md.kind === "background_check") return "background-check fee (create-bgc-payment records no PaymentIntent id)";
   if (md.kind === "onboarding_fee") return "onboarding fee (pay-onboarding-fee records only profiles.onboarding_fee_paid)";

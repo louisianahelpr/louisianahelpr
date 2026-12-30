@@ -12,7 +12,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
  * @mutate src/boot/pathPageRoute.ts | if (path === "/gift-guides/cyber-monday") { | if (path === "/gift-guides/cm-x") {
  * @mutate src/boot/coldPatternPages.ts | ?.[1].preload(); | ?.[1];
  * @mutate src/boot/coldPatternPages.ts | (?:draw-names\|swipe\|planner\|printables) | (?:draw-names\|swipe\|planner)
- * @mutate src/App.tsx | preloadColdPatternPage([[COLD_GUIDE_PAGE, GiftGuides], [COLD_HUB_PAGE, HolidayHub]]); | preloadColdPatternPage([[COLD_GUIDE_PAGE, GiftGuides]]);
+ * @mutate src/App.tsx | preloadColdPatternPage([[COLD_GUIDE_PAGE, GiftGuides], [COLD_HUB_PAGE, HolidayHub], [COLD_PROFILE_PAGE, PublicProfilePage]]); | preloadColdPatternPage([[COLD_GUIDE_PAGE, GiftGuides]]);
  *
  * Guide speed 1124 (speed-1122n S1-S5): the Holiday Hub starts here too, a deals day page starts its deals file
  * beside its page (GiftGuides.tsx starts the deals chunk as it runs) (they waited one after the other: "Loading your list…", then "Loading deals…"), and
@@ -112,7 +112,7 @@ describe("the gift guides and the 25 Days page start on the first network round"
     for (const p of ["/gift-guides/swipe", "/gift-guides/draw-names", "/gift-guides/planner", "/gift-guides/printables", "/gift-guides/list/abc", "/holidays/hire-a-helpr"]) expect(pick(p), p).toBeUndefined();
     // App.tsx calls it as the file runs, with both pages.
     const app = blankComments(readFileSync(resolve(__dirname, "../App.tsx"), "utf8"));
-    expect(app).toMatch(/\npreloadColdPatternPage\(\[\[COLD_GUIDE_PAGE, GiftGuides\], \[COLD_HUB_PAGE, HolidayHub\]\]\);/);
+    expect(app).toMatch(/\npreloadColdPatternPage\(\[\[COLD_GUIDE_PAGE, GiftGuides\], \[COLD_HUB_PAGE, HolidayHub\], \[COLD_PROFILE_PAGE, PublicProfilePage\]\]\);/);
   });
 
   it("the fun pages (their own chunks), deeper paths and look-alikes start neither", async () => {

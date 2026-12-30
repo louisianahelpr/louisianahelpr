@@ -452,7 +452,7 @@ const NotificationPreferences = ({ textAlerts = null }: { textAlerts?: ReactNode
         </div>
       </div>
 
-      {/* Quiet hours (notificationPreferences/QuietHoursCard.tsx): non-critical pushes wait; security alerts always fire. */}
+      {/* Quiet hours (notificationPreferences/QuietHoursCard.tsx): pushes wait and come when the hours end (FTU-0583). */}
       <QuietHoursCard prefs={prefs} quietEnabled={quietEnabled} toggleQuiet={toggleQuiet} patchPrefs={patchPrefs} locked={locked} saving={saving} savingKey={savingKey} loaded={loaded} />
 
       {/* The main rows in their F103 groups (Messages, Jobs, Money, Account, News), each folding under a header that

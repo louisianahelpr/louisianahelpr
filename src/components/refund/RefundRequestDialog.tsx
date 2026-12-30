@@ -147,7 +147,9 @@ export function RefundRequestDialog({
               </div>
               {limit ? (
                 <p data-refund-most="" className="font-sans text-ds-12" style={{ color: amountCents > mostCents ? "hsl(var(--alert-ink))" : "hsl(var(--muted-foreground))" }}>
-                  {wordInLang("jw.refund.partMost", "The most you can ask for in part is {amount}. For more than that, pick All of it.", { amount: refundDollars(mostCents) })}
+                  {limit.coversCard
+                    ? wordInLang("jw.refund.partMostCard", "The most you can ask for in part is {amount}. The rest has to cover the card cost. For more than that, pick All of it.", { amount: refundDollars(mostCents) })
+                    : wordInLang("jw.refund.partMost", "The most you can ask for in part is {amount}. For more than that, pick All of it.", { amount: refundDollars(mostCents) })}
                 </p>
               ) : amount !== undefined && !amountOk && (
                 <p className="font-sans text-ds-12" style={{ color: "hsl(var(--alert-ink))" }}>

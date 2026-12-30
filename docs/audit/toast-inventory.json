@@ -18,8 +18,8 @@
     },
     "copyPiecesByForm": {
       "literal": 241,
-      "template": 62,
-      "dynamic": 1237,
+      "template": 61,
+      "dynamic": 1238,
       "jsx": 1
     }
   },
@@ -14506,7 +14506,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 449,
+      "line": 450,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -14533,7 +14533,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 457,
+      "line": 458,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14543,7 +14543,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 462,
+      "line": 463,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14570,7 +14570,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 490,
+      "line": 491,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -14597,7 +14597,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 533,
+      "line": 534,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -14607,7 +14607,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 537,
+      "line": 538,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14617,7 +14617,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 553,
+      "line": 554,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14627,7 +14627,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 643,
+      "line": 644,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14654,7 +14654,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 676,
+      "line": 677,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14664,7 +14664,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 691,
+      "line": 692,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14674,7 +14674,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 708,
+      "line": 709,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14701,7 +14701,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 726,
+      "line": 727,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14728,7 +14728,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 812,
+      "line": 813,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -14755,7 +14755,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 822,
+      "line": 823,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -14765,7 +14765,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 845,
+      "line": 846,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -14792,7 +14792,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 852,
+      "line": 853,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -14819,7 +14819,7 @@
     },
     {
       "file": "src/components/declutter/useSellFlowState.ts",
-      "line": 856,
+      "line": 857,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17266,7 +17266,7 @@
     },
     {
       "file": "src/components/profile/BackgroundCheckCard.tsx",
-      "line": 65,
+      "line": 64,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17276,7 +17276,7 @@
     },
     {
       "file": "src/components/profile/BackgroundCheckCard.tsx",
-      "line": 72,
+      "line": 71,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -17286,7 +17286,7 @@
     },
     {
       "file": "src/components/profile/BackgroundCheckCard.tsx",
-      "line": 77,
+      "line": 76,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -17296,7 +17296,7 @@
     },
     {
       "file": "src/components/profile/BackgroundCheckCard.tsx",
-      "line": 84,
+      "line": 83,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -19628,7 +19628,7 @@
     },
     {
       "file": "src/components/rentals/DepositPanel.tsx",
-      "line": 51,
+      "line": 52,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -19655,7 +19655,7 @@
     },
     {
       "file": "src/components/rentals/DepositPanel.tsx",
-      "line": 54,
+      "line": 55,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19772,7 +19772,7 @@
     },
     {
       "file": "src/components/rentals/DepositPanel.tsx",
-      "line": 87,
+      "line": 88,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -19799,7 +19799,7 @@
     },
     {
       "file": "src/components/rentals/DepositPanel.tsx",
-      "line": 90,
+      "line": 91,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -19916,7 +19916,7 @@
     },
     {
       "file": "src/components/rentals/DepositPanel.tsx",
-      "line": 142,
+      "line": 143,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -19943,7 +19943,7 @@
     },
     {
       "file": "src/components/rentals/DepositPanel.tsx",
-      "line": 147,
+      "line": 148,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20231,7 +20231,7 @@
     },
     {
       "file": "src/components/rentals/EndTenancyButton.tsx",
-      "line": 32,
+      "line": 39,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -20258,7 +20258,7 @@
     },
     {
       "file": "src/components/rentals/EndTenancyButton.tsx",
-      "line": 35,
+      "line": 42,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20439,7 +20439,7 @@
     },
     {
       "file": "src/components/rentals/LeaseEditor.tsx",
-      "line": 175,
+      "line": 181,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20556,7 +20556,7 @@
     },
     {
       "file": "src/components/rentals/LeaseEditor.tsx",
-      "line": 181,
+      "line": 187,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -20583,7 +20583,7 @@
     },
     {
       "file": "src/components/rentals/LeaseEditor.tsx",
-      "line": 191,
+      "line": 197,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -20610,7 +20610,7 @@
     },
     {
       "file": "src/components/rentals/LeaseEditor.tsx",
-      "line": 195,
+      "line": 201,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20727,11 +20727,11 @@
     },
     {
       "file": "src/components/rentals/LeasePanel.tsx",
-      "line": 67,
+      "line": 74,
       "kind": "toast",
       "title": {
         "form": "dynamic",
-        "text": "t(\"hm.lease.signedToast\")",
+        "text": "t(waiting.length > 1 ? \"hm.lease.youSignedToast\" : \"hm.lease.signedToast\")",
         "from": "src/lib/i18n/language.ts",
         "branches": [
           {
@@ -20754,7 +20754,7 @@
     },
     {
       "file": "src/components/rentals/LeasePanel.tsx",
-      "line": 73,
+      "line": 80,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -20871,7 +20871,7 @@
     },
     {
       "file": "src/components/rentals/LeasePanel.tsx",
-      "line": 81,
+      "line": 88,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -20898,7 +20898,7 @@
     },
     {
       "file": "src/components/rentals/LeasePanel.tsx",
-      "line": 86,
+      "line": 93,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -21015,7 +21015,7 @@
     },
     {
       "file": "src/components/rentals/LeasePanel.tsx",
-      "line": 162,
+      "line": 174,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -21042,7 +21042,7 @@
     },
     {
       "file": "src/components/rentals/LeasePanel.tsx",
-      "line": 165,
+      "line": 177,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -21159,7 +21159,7 @@
     },
     {
       "file": "src/components/rentals/LeasePanel.tsx",
-      "line": 175,
+      "line": 187,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -21330,7 +21330,7 @@
     },
     {
       "file": "src/components/rentals/LeaseSigned.tsx",
-      "line": 69,
+      "line": 68,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -21361,7 +21361,7 @@
     },
     {
       "file": "src/components/rentals/LeaseSigned.tsx",
-      "line": 72,
+      "line": 71,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -33205,8 +33205,8 @@
       "line": 631,
       "kind": "toast",
       "title": {
-        "form": "template",
-        "text": "Your auto-approve limit for this property is $${p.autoApproveLimit}."
+        "form": "dynamic",
+        "text": "wordInLang(\"pjs.repairReminder\", \"Your price reminder for this property is ${amount}.\").replace(\"{amount}\", p.autoApproveLimit)"
       },
       "renders": true
     },
@@ -38612,7 +38612,7 @@
     },
     {
       "file": "src/pages/quotes/QuoteRequestPage.tsx",
-      "line": 158,
+      "line": 172,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -38622,7 +38622,7 @@
     },
     {
       "file": "src/pages/quotes/QuoteRequestPage.tsx",
-      "line": 258,
+      "line": 275,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -38632,7 +38632,7 @@
     },
     {
       "file": "src/pages/quotes/QuoteRequestPage.tsx",
-      "line": 262,
+      "line": 279,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -38642,7 +38642,7 @@
     },
     {
       "file": "src/pages/quotes/QuoteRequestPage.tsx",
-      "line": 267,
+      "line": 284,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -38695,7 +38695,7 @@
     },
     {
       "file": "src/pages/quotes/QuoteRequestPage.tsx",
-      "line": 270,
+      "line": 287,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -38829,7 +38829,7 @@
     },
     {
       "file": "src/pages/user/useUserProfileData.ts",
-      "line": 987,
+      "line": 977,
       "kind": "toast.error",
       "title": {
         "form": "literal",

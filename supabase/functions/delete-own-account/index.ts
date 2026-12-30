@@ -3,7 +3,7 @@ import { getUserTwoStep } from "../_shared/twoStepUser.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { corsHeadersFull as corsHeaders } from "../_shared/cors.ts";
 import { checkRateLimit, rateLimitResponse } from "../_shared/rate-limit.ts";
-import { closeUnpaidShopPages, DECLUTTER_HELD_BLOCKS_DELETION_MESSAGE, DECLUTTER_WHY_MESSAGES, describeDeleteError, findActiveWork, findFeeDebtOwed, purgeAccount, FEE_DEBT_BLOCKS_DELETION_MESSAGE, MONEY_OWED_BLOCKS_DELETION_MESSAGE, SERIES_BLOCKS_DELETION_MESSAGE, SHOP_PAYOUT_BLOCKS_DELETION_MESSAGE, SHOPS_BLOCKS_DELETION_MESSAGE } from "../_shared/accountPurge.ts";
+import { closeUnpaidShopPages, DECLUTTER_HELD_BLOCKS_DELETION_MESSAGE, DECLUTTER_WHY_MESSAGES, describeDeleteError, findActiveWork, findFeeDebtOwed, purgeAccount, HOME_DEPOSIT_BLOCKS_DELETION_MESSAGE, FEE_DEBT_BLOCKS_DELETION_MESSAGE, MONEY_OWED_BLOCKS_DELETION_MESSAGE, SERIES_BLOCKS_DELETION_MESSAGE, SHOP_PAYOUT_BLOCKS_DELETION_MESSAGE, SHOPS_BLOCKS_DELETION_MESSAGE } from "../_shared/accountPurge.ts";
 import { lossAccepted, moneyLostMessage, readAccountHoldings } from "../_shared/accountHoldings.ts";
 import { publicErrorMessage } from "../_shared/publicError.ts";
 import { REAUTH_REQUIRED_CODE, REAUTH_REQUIRED_MESSAGE, REAUTH_WINDOW_SECONDS, signedInWithin } from "../_shared/recentSignIn.ts";
@@ -122,6 +122,8 @@ serve(async (req) => {
             ? SHOP_PAYOUT_BLOCKS_DELETION_MESSAGE
             : active.reason === "money_owed"
             ? MONEY_OWED_BLOCKS_DELETION_MESSAGE
+            : active.reason === "home_deposit"
+            ? HOME_DEPOSIT_BLOCKS_DELETION_MESSAGE
             : active.reason === "declutter_held"
             ? DECLUTTER_HELD_BLOCKS_DELETION_MESSAGE
             : active.reason === "declutter" && active.why
@@ -155,8 +157,9 @@ serve(async (req) => {
       });
     }
 
-    // SET-01: gift card money and an uncashed referral bonus are gone for good with the account, so the member sees the
-    // exact amount first and the delete waits until they agree to lose that much. Fails closed on a read error.
+    // SET-01: an uncashed referral bonus is gone for good with the account, so the member sees the exact amount first and
+    // the delete waits until they agree to lose that much. Gift card money goes back to whoever bought the card
+    // (owner 2026-12-30), so it is shown and never blocks. Fails closed on a read error.
     const holding = await readAccountHoldings(supabaseAdmin, user.id);
     if (!holding.ok) {
       console.error(`[delete-own-account] holdings read failed for ${user.id}:`, holding.detail);

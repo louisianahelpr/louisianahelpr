@@ -13,6 +13,11 @@ export const enRentalsGate = {
   "homes.gate.failedTitle": "We couldn't check Homes right now",
   "homes.gate.failedBody": "Tap Try again. If it keeps happening, check back in a few minutes.",
   "homes.soon.body": "Homes is where you'll find a house or apartment to rent from its local owner, or list your own. It opens soon. Until then, hire help in Jobs or buy and sell in Declutter.",
+  // HOM-26: a signed-out visitor once Homes is open to everyone (HomesGuestOpen.tsx).
+  "homes.guest.title": "Homes from local owners",
+  "homes.guest.body": "See houses and apartments for rent or for sale in Louisiana, or list your own. Sign up free to see them.",
+  "homes.guest.signUp": "Sign up to see homes",
+  "homes.guest.member": "Already a member?",
   "homes.soon.browseJobs": "Browse Jobs",
   "homes.soon.browseDeclutter": "Browse Declutter",
   // Fix queue 12-03 Q3-08 (V-479, V-480): Homes Browse says what Homes is, and an empty Browse says why it is empty.

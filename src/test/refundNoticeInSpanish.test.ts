@@ -47,6 +47,7 @@ const EXTRAS: readonly (readonly [extra: string, file: string, inSource: string]
   ['"Rake leaves" was finished by fewer Helprs than you paid for, so for the unfilled spots $40 is being refunded to your card and $12.50 is back on your gift card balance, including that share of the tax.', "process-scheduled-payouts/index.ts", "was finished by fewer Helprs than you paid for, so for the unfilled spots "],
   ['Following the dispute decision on "Rake leaves", $40 is being refunded to your card.', "process-scheduled-payouts/index.ts", "Following the dispute decision on "],
   ["We couldn't book your Helpr, so you got every cent back. Sorry about that!", "void-cancelled-payments/index.ts", "We couldn't book your Helpr, so you got every cent back. Sorry about that!"],
+  ["It was left unused on a gift card you bought.", "_shared/departedGiftRefunds.ts", "It was left unused on a gift card you bought."],
   ["This payment for the rest of your custom order was not needed, so all of it comes back.", "_shared/shopBalance.ts", "This payment for the rest of your custom order was not needed, so all of it comes back."],
 ];
 

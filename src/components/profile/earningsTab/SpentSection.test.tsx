@@ -55,6 +55,8 @@ let orderRows: { id: string; status: string; total_cents: number; paid_at: strin
 let lineRows: { order_id: string; item_title: string }[] = [];
 let paidRows: { order_id: string; paid_cents: number }[] = [];
 let failPaid = false;
+/** my_card_extras: the purchases that are not orders (job boosts here). */
+let extraRows: Record<string, unknown>[] | null = null;
 const paid = (r: Row): Row => ({ status: "completed", cancelled_at: null, payment_status: "released", stripe_payment_intent_id: `pi_${r.id}`, ...r });
 let filters: [string, string, unknown][] = [];
 let failRead = false;
@@ -83,6 +85,7 @@ vi.mock("@/integrations/supabase/client", () => ({
     rpc: (fn: string) => {
       rpcCalls.push(fn);
       return Promise.resolve(failRead ? { data: null, error: { message: "permission denied", code: "42501" } }
+        : fn === "my_card_extras" && extraRows ? { data: extraRows, error: null }
         : fn === "declutter_my_paid_cents" ? (failPaid ? { data: null, error: { message: "boom", code: "XX000" } } : { data: paidRows, error: null }) : blockFeeResult);
     },
   },
@@ -119,6 +122,7 @@ describe("the Spent half of the Money tab (Q1177)", () => {
     giftRows = [];
     tipRows = [];
     blockFeeResult = { data: [], error: null };
+    extraRows = null;
     rpcCalls = [];
     rows = [
       { id: "p1", title: "Gutter cleaning", budget: 30, poster_completed_at: "2026-09-01T12:00:00", helper_completed_at: null, created_at: "2026-08-30T12:00:00" },
@@ -210,6 +214,24 @@ describe("the Spent half of the Money tab (Q1177)", () => {
     blockFeeResult = { data: null, error: { message: "Could not find the function", code: "PGRST202" } };
     renderSpent();
     await waitFor(() => expect(text()).toMatch(/Total spent\s*\$30\.00\s*1 job(?!s)/));
+  });
+
+  // @mutate src/components/profile/earningsTab/SpentSection.tsx |       {!isLoading && !isError && <JobBoostsSpent boosts={bought.filter((p) => p.boost)} />}\n |
+  // @mutate src/components/profile/earningsTab/SpentSection.tsx | {bought.filter((p) => !p.boost).map((p) => ( | {bought.map((p) => (
+  it("owner 12-30: a paid job boost counts in the total, is listed under its own words and opens its job", async () => {
+    rows = [];
+    extraRows = [
+      { kind: "job_boost", id: "b1", order_id: "j7", title: "Mow the yard", paid_at: "2026-10-02T12:00:00", charged_cents: 300, refunded_cents: 0 },
+      { kind: "bump", id: "b2", order_id: null, title: "Oak chair", paid_at: "2026-10-01T12:00:00", charged_cents: 100, refunded_cents: 0 },
+    ];
+    renderSpent();
+    await waitFor(() => expect(text()).toMatch(/Total spent\s*\$4\.00/));
+    const boost = document.querySelector("[data-spent-boosts]")!;
+    expect(boost.textContent).toMatch(/Job boosts\s*Boost for Mow the yard\s*Oct 2\s*\$3\.00/);
+    expect(boost.querySelector("a")).toHaveAttribute("href", "/jobs/j7");
+    const declutter = document.querySelector("[data-spent-purchases]")!;
+    expect(declutter.textContent).toContain("Bump for Oak chair");
+    expect(declutter.textContent).not.toContain("Mow the yard");
   });
 
   it("only real charges count: closed unpaid $0, full refund listed at $0 (AUD31-55), partial refund = kept, chargeback $0, gift part out, rows show the charge", async () => {
@@ -323,7 +345,7 @@ describe("A3-111: each Spent row opens its job and says where its money stands",
 // card was charged, a refunded order $0 and "Refunded").
 // @mutate src/components/profile/earningsTab/SpentSection.tsx |  + bought.reduce((s, p) => s + p.cents, 0) + gifts.reduce((s, g) => s + g.chargedCents, 0)) / 100; |  + gifts.reduce((s, g) => s + g.chargedCents, 0)) / 100;
 // @mutate src/components/profile/earningsTab/SpentSection.tsx | ${boughtCount > 0 ? ` · ${boughtCount} purchase${boughtCount === 1 ? "" : "s"}` : ""} |
-// @mutate src/components/profile/earningsTab/SpentSection.tsx |       {!isLoading && !isError && bought.length > 0 && ( |       {false && (
+// @mutate src/components/profile/earningsTab/SpentSection.tsx |       {!isLoading && !isError && bought.some((p) => !p.boost) && ( |       {false && (
 // @mutate src/lib/declutter/purchaseSpend.ts | cardPartOf(paid?.get(o.id) ?? o.total_cents, | cardPartOf(o.total_cents,
 // @mutate src/lib/declutter/purchaseSpend.ts | const COUNTED = ["paid", "handed_over", "refunded"]; | const COUNTED = ["paid", "handed_over", "refunded", "awaiting_payment"];
 // @mutate src/components/profile/earningsTab/SpentSection.tsx |   const isError = spend.isError \|\| purchases.isError \|\| sentGifts.isError |   const isError = spend.isError \|\| sentGifts.isError

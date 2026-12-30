@@ -43,7 +43,7 @@
  * @mutate src/components/job-card/jobStatusLine.ts | unconfirmed: { detail: "Offer sent — they haven't accepted yet" }, | unconfirmed: { detail: "They haven't confirmed" },
  * @mutate src/components/job-card/JobStatusStrip.tsx |   const deadlineInline = line.id === "unconfirmed" && !!line.deadline; |   const deadlineInline = false;
  * @mutate src/pages/posts/postedJobCard/PosterStatusStrip.tsx | const clocks = showStartClock ? collapsedClocks(job, true) : []; | const clocks: never[] = [];
- * @mutate src/components/series/JobSeriesCardControls.tsx |   if (!job.helper_confirmed_at) return false; |
+ * @mutate src/components/series/scheduleChangeAllowed.ts |   if (!job.helper_confirmed_at) return false; |
  */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { readFileSync } from "node:fs";

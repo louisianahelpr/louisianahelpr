@@ -10,7 +10,10 @@ import { ensureOgShellSnapshot } from "@/test/helpers/ogShellSnapshot";
  * module at once (COLD_ROUTE_PAGES; src/lib/lazyWithPreload.test.tsx). The Not Found page has no path to match, so
  * api/share.ts marks an unknown address's #root with data-lh-404.
  *
- * @mutate src/boot/routePreload.ts | \|holidays\|fees\|safety\|support\|helprs\|shops)$/i; | \|holidays)$/i;
+ * @mutate src/boot/routePreload.ts | \|holidays\|fees\|safety\|support\|helprs\|shops\|search\|u\/[^/]+)$/i; | \|holidays)$/i;
+ * SPQ-02 (2026-12-30): /search, with its gate, and every /u/<handle>.
+ * @mutate src/boot/pathPageRoute.ts | } else if (path === "/search") { | } else if (path === "/searchx") {
+ * @mutate src/boot/pathPageRoute.ts | } else if (path.startsWith("/u/")) { | } else if (path.startsWith("/ux/")) {
  * @mutate src/boot/routePreload.ts | PATH_PAGE_PATH.test(path) \|\| document.querySelector("#root[data-lh-404]") ? | PATH_PAGE_PATH.test(path) ?
  * @mutate src/boot/pathPageRoute.ts | } else if (path === "/fees") { | } else if (path === "/feesx") {
  * @mutate src/boot/pathPageRoute.ts | } else if (path === "/safety") { | } else if (path === "/safetyx") {
@@ -35,9 +38,12 @@ const PAGES = [
   ["@/pages/post-job/PostJob", "PostJob"],
   ["@/pages/info/NotFound", "NotFound"],
   ["@/pages/info/Legal", "Legal"],
+  ["@/pages/search/SearchPage", "SearchPage"],
+  ["@/pages/u/PublicProfilePage", "PublicProfilePage"],
 ] as const;
 // doMock per test (not vi.mock): after resetModules each test's import must run the factory again.
 beforeEach(() => {
+  vi.doMock("@/boot/publicProfileRead", () => ({ startPublicProfileRead: () => undefined })); // its own test: publicProfileRead.test.ts
   for (const [path, name] of PAGES) {
     vi.doMock(path, () => {
       loaded.push(name);
@@ -77,6 +83,8 @@ describe("E2: a cold public page starts its own chunk on the first network round
     ["/support", ["Support"]],
     ["/helprs", ["ProtectedRoute", "FindHelprs"]],
     ["/shops", ["ShopsGuestRoute"]],
+    ["/search", ["ProtectedRoute", "SearchPage"]],
+    ["/u/pat-b", ["PublicProfilePage"]],
   ])("a guest on %s starts %j, and only it", async (path, pages) => {
     await open(path);
     expect(loaded).toEqual(pages);
@@ -103,7 +111,7 @@ describe("E2: a cold public page starts its own chunk on the first network round
   });
 
   it("near-miss paths start none of these pages", async () => {
-    for (const p of ["/helpers", "/fees/x", "/safety-tips", "/supports", "/shopsx", "/legal"]) await open(p);
+    for (const p of ["/helpers", "/fees/x", "/safety-tips", "/supports", "/shopsx", "/legal", "/searches", "/u", "/u/a/b"]) await open(p);
     expect(loaded).toEqual([]);
   });
 });

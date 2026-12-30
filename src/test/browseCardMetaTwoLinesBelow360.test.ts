@@ -7,15 +7,18 @@
  *
  * @mutate src/components/job/cardGeometry.ts | export const JOB_ROW_META = "mt-0.5 | export const JOB_ROW_META = "truncate mt-0.5
  * @mutate src/components/dashboard/JobQuietRow.tsx | <span className="break-words" data-meta-town=""> | <span className="truncate" data-meta-town="">
- * @mutate src/components/dashboard/JobCard.tsx | flex-nowrap ${distanceLabel ? "max-[399px]:flex-wrap" : "max-[359px]:flex-wrap"} overflow-hidden | flex-nowrap overflow-hidden
+ * V-108 (visual audit 12-03): the pin card's facts were 11px. They are 13px, and at that size a crew's card cut its town
+ * at 375, so the row wraps between whole parts at every width instead of clipping.
+ * @mutate src/components/job/cardGeometry.ts | gap-0.5 text-ds-13 leading-tight | gap-0.5 text-ds-11 leading-tight
+ * @mutate src/components/dashboard/JobCard.tsx | job-meta-row flex flex-wrap items-center gap-x-2 overflow-hidden | job-meta-row flex flex-nowrap items-center gap-x-2 overflow-hidden
+ * @mutate src/components/dashboard/JobCard.tsx | inline-flex max-w-full shrink-0 flex-wrap items-center gap-x-2 | inline-flex shrink-0 items-center gap-x-2
  * @mutate src/components/dashboard/JobCard.tsx | <span aria-hidden data-meta-break className={`hidden ${distanceLabel ? "max-[399px]:block" : "max-[359px]:block"} basis-full h-0.5`} /> | <span aria-hidden data-meta-break className="hidden" />
  * FTU-1749 (audit 12-16): with the distance pill a 375 row clipped the time ("10 A"), so with the pill it breaks below 400px.
- * @mutate src/components/dashboard/JobCard.tsx | flex-nowrap ${distanceLabel ? "max-[399px]:flex-wrap" : | flex-nowrap ${distanceLabel ? "max-[359px]:flex-wrap" :
  */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { JOB_ROW_META, JOB_ROW_TITLE } from "@/components/job/cardGeometry";
+import { JOB_CARD_META, JOB_ROW_META, JOB_ROW_TITLE } from "@/components/job/cardGeometry";
 import { blankComments } from "./helpers/blankNonCode";
 
 const code = (p: string) => blankComments(readFileSync(join(process.cwd(), p), "utf8"));
@@ -45,8 +48,18 @@ describe("a feed row's grey line wraps and never cuts a fact (owner 12-21; Q2222
 });
 
 describe("the map pin card's meta row takes two lines below 360px (Q2222)", () => {
-  it("the row wraps only below 360px (below 400px with the distance pill, FTU-1749)", () => {
-    expect(CARD).toContain('className={`job-meta-row flex items-center gap-x-2 flex-nowrap ${distanceLabel ? "max-[399px]:flex-wrap" : "max-[359px]:flex-wrap"} overflow-hidden`}>');
+  it("the facts are 13px, the feed row's own size (V-108)", () => {
+    expect(JOB_CARD_META).toMatch(/\btext-ds-13\b/);
+    expect(JOB_ROW_META).toMatch(/\btext-ds-13\b/);
+  });
+
+  it("the row wraps at every width, and a day too long to sit beside its time wraps the time (V-108)", () => {
+    expect(CARD).toContain('className="job-meta-row flex flex-wrap items-center gap-x-2 overflow-hidden">');
+    expect(CARD).toContain('<span className="inline-flex max-w-full shrink-0 flex-wrap items-center gap-x-2">');
+    // The dot after the day is inside the day's own part, so a wrapped line never starts with one.
+    const day = CARD.indexOf("{jobDayLabel(job)}");
+    const time = CARD.indexOf("data-meta-time");
+    expect(CARD.slice(day, time)).toMatch(/^\{jobDayLabel\(job\)\}<\/span>\s*(?:\{\s*\}\s*)?\{timeLabel && <span className="ml-1 shrink-0 opacity-30">·<\/span>\}\s*<\/span>/);
   });
 
   it("an unconditional full-width break sits between the place and the when group, and the dot before the date drops there", () => {

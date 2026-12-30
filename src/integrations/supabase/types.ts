@@ -1464,6 +1464,53 @@ export type Database = {
         }
         Relationships: []
       }
+      departed_gift_refunds: {
+        Row: {
+          amount_cents: number | null
+          claimed_at: string | null
+          created_at: string
+          finished_at: string | null
+          gift_card_id: string
+          id: string
+          note: string | null
+          status: string
+          stripe_refund_id: string | null
+          tries: number
+        }
+        Insert: {
+          amount_cents?: number | null
+          claimed_at?: string | null
+          created_at?: string
+          finished_at?: string | null
+          gift_card_id: string
+          id?: string
+          note?: string | null
+          status?: string
+          stripe_refund_id?: string | null
+          tries?: number
+        }
+        Update: {
+          amount_cents?: number | null
+          claimed_at?: string | null
+          created_at?: string
+          finished_at?: string | null
+          gift_card_id?: string
+          id?: string
+          note?: string | null
+          status?: string
+          stripe_refund_id?: string | null
+          tries?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "departed_gift_refunds_gift_card_id_fkey"
+            columns: ["gift_card_id"]
+            isOneToOne: true
+            referencedRelation: "gift_cards"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       declutter_auto_liker_offers: {
         Row: {
           created_at: string
@@ -6557,6 +6604,38 @@ export type Database = {
           },
         ]
       }
+      held_pushes: {
+        Row: {
+          held_at: string
+          notification_id: string
+          reason: string | null
+          settled_at: string | null
+          status: string
+        }
+        Insert: {
+          held_at?: string
+          notification_id: string
+          reason?: string | null
+          settled_at?: string | null
+          status?: string
+        }
+        Update: {
+          held_at?: string
+          notification_id?: string
+          reason?: string | null
+          settled_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "held_pushes_notification_id_fkey"
+            columns: ["notification_id"]
+            isOneToOne: true
+            referencedRelation: "notifications"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       helper_availability: {
         Row: {
           created_at: string | null
@@ -7776,6 +7855,39 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      job_boost_payments: {
+        Row: {
+          amount_cents: number
+          id: string
+          job_id: string | null
+          paid_at: string
+          payer_id: string | null
+          returned_cents: number
+          stripe_payment_intent_id: string | null
+          stripe_session_id: string
+        }
+        Insert: {
+          amount_cents: number
+          id?: string
+          job_id?: string | null
+          paid_at?: string
+          payer_id?: string | null
+          returned_cents?: number
+          stripe_payment_intent_id?: string | null
+          stripe_session_id: string
+        }
+        Update: {
+          amount_cents?: number
+          id?: string
+          job_id?: string | null
+          paid_at?: string
+          payer_id?: string | null
+          returned_cents?: number
+          stripe_payment_intent_id?: string | null
+          stripe_session_id?: string
+        }
+        Relationships: []
       }
       job_cancel_id_waivers: {
         Row: {
@@ -11871,6 +11983,7 @@ export type Database = {
           idv_auto_approve_threshold: number
           min_supported_build: number
           onboarding_fee_cents: number
+          part_refund_cap_from: string | null
           platform_fee_percent: number
           signup_rate_limit_per_hour: number | null
           social_webhook_url: string | null
@@ -11891,6 +12004,7 @@ export type Database = {
           idv_auto_approve_threshold?: number
           min_supported_build?: number
           onboarding_fee_cents?: number
+          part_refund_cap_from?: string | null
           platform_fee_percent?: number
           signup_rate_limit_per_hour?: number | null
           social_webhook_url?: string | null
@@ -11911,6 +12025,7 @@ export type Database = {
           idv_auto_approve_threshold?: number
           min_supported_build?: number
           onboarding_fee_cents?: number
+          part_refund_cap_from?: string | null
           platform_fee_percent?: number
           signup_rate_limit_per_hour?: number | null
           social_webhook_url?: string | null
@@ -13096,6 +13211,87 @@ export type Database = {
           },
         ]
       }
+      rental_kept_records: {
+        Row: {
+          deposit: Json
+          kept_at: string
+          kept_until: string
+          rent: Json
+          tenancy_id: string
+          tenant_id: string
+        }
+        Insert: {
+          deposit: Json
+          kept_at?: string
+          kept_until: string
+          rent: Json
+          tenancy_id: string
+          tenant_id: string
+        }
+        Update: {
+          deposit?: Json
+          kept_at?: string
+          kept_until?: string
+          rent?: Json
+          tenancy_id?: string
+          tenant_id?: string
+        }
+        Relationships: []
+      }
+      rental_lease_signers: {
+        Row: {
+          consent_at: string | null
+          created_at: string
+          id: string
+          initials: string[]
+          lease_id: string
+          signed_as: string | null
+          signed_at: string | null
+          signed_name: string | null
+          tenancy_id: string | null
+          user_id: string | null
+        }
+        Insert: {
+          consent_at?: string | null
+          created_at?: string
+          id?: string
+          initials?: string[]
+          lease_id: string
+          signed_as?: string | null
+          signed_at?: string | null
+          signed_name?: string | null
+          tenancy_id?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          consent_at?: string | null
+          created_at?: string
+          id?: string
+          initials?: string[]
+          lease_id?: string
+          signed_as?: string | null
+          signed_at?: string | null
+          signed_name?: string | null
+          tenancy_id?: string | null
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rental_lease_signers_lease_id_fkey"
+            columns: ["lease_id"]
+            isOneToOne: false
+            referencedRelation: "rental_leases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "rental_lease_signers_tenancy_id_fkey"
+            columns: ["tenancy_id"]
+            isOneToOne: false
+            referencedRelation: "rental_tenancies"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       rental_leases: {
         Row: {
           blanks_sha256: string | null
@@ -13632,6 +13828,7 @@ export type Database = {
           invite_expires_at: string
           invite_token_sha256: string
           landlord_id: string
+          lease_ended_on: string | null
           lease_ends_on: string | null
           property_id: string
           status: string
@@ -13647,6 +13844,7 @@ export type Database = {
           invite_expires_at: string
           invite_token_sha256: string
           landlord_id: string
+          lease_ended_on?: string | null
           lease_ends_on?: string | null
           property_id: string
           status?: string
@@ -13662,6 +13860,7 @@ export type Database = {
           invite_expires_at?: string
           invite_token_sha256?: string
           landlord_id?: string
+          lease_ended_on?: string | null
           lease_ends_on?: string | null
           property_id?: string
           status?: string
@@ -22868,6 +23067,28 @@ export type Database = {
           stage: string
         }[]
       }
+      claim_departed_gift_refunds: {
+        Args: { p_limit?: number }
+        Returns: {
+          amount_cents: number
+          buyer_id: string | null
+          checkout_session_id: string | null
+          gift_card_id: string
+          id: string
+          payment_intent_id: string | null
+          tries: number
+        }[]
+      }
+      finish_departed_gift_refund: {
+        Args: {
+          p_id: string
+          p_note?: string
+          p_outcome: string
+          p_stripe_refund_id?: string
+        }
+        Returns: string
+      }
+      queue_departed_gift_refunds: { Args: { p_user_id: string }; Returns: number }
       cleanup_observability_tables: { Args: never; Returns: Json }
       cleanup_stripe_webhook_events: { Args: never; Returns: number }
       clear_available_now: { Args: never; Returns: undefined }
@@ -24910,6 +25131,10 @@ export type Database = {
         Args: { p_dispute_id: string; p_status: string }
         Returns: boolean
       }
+      refund_request_kept_fee_cents: {
+        Args: { p_back_cents: number; p_flat_cents: number; p_percent: number; p_poster_flat_cents: number; p_price_cents: number; p_rush_cents: number }
+        Returns: number
+      }
       refund_request_part_limit: { Args: { p_job_id: string }; Returns: Json }
       refund_request_rush_back_cents: {
         Args: { p_asked_cents: number; p_price_cents: number; p_rush_cents: number }
@@ -25069,13 +25294,39 @@ export type Database = {
         Args: { p_tenancy_id: string }
         Returns: Json
       }
+      rentals_adults_here: { Args: { p_unit_id: string }; Returns: number }
+      rentals_deposit_due: {
+        Args: { p_ended_at: string; p_lease_ended_on: string }
+        Returns: string
+      }
+      rentals_deposit_of: {
+        Args: { p_tenancy_id: string; p_uid: string }
+        Returns: Json
+      }
       rentals_deposit_sweep: { Args: never; Returns: Json }
+      rentals_deposit_to_settle: {
+        Args: { p_landlord_id: string }
+        Returns: string
+      }
+      rentals_keep_record: { Args: { p_tenancy_id: string }; Returns: number }
+      rentals_keep_records: {
+        Args: { p_landlord_id: string }
+        Returns: number
+      }
+      rentals_kept_record: {
+        Args: { p_part: string; p_tenancy_id: string; p_uid: string }
+        Returns: Json
+      }
+      rentals_rent_ledger_of: {
+        Args: { p_tenancy_id: string; p_uid: string }
+        Returns: Json
+      }
       rentals_dispute_rent_payment: {
         Args: { p_payment_id: string; p_reason: string }
         Returns: undefined
       }
       rentals_end_tenancy: {
-        Args: { p_tenancy_id: string }
+        Args: { p_lease_ended_on?: string; p_tenancy_id: string }
         Returns: undefined
       }
       home_talk_about: {
@@ -25099,6 +25350,7 @@ export type Database = {
       rentals_confirm_tenant: { Args: { p_tenancy_id: string; p_yes: boolean }; Returns: undefined }
       rentals_decline_visit: { Args: { p_at: string; p_note: string; p_request_id: string }; Returns: undefined }
       rentals_invite: { Args: { p_token: string }; Returns: Json }
+      rentals_lease_adults: { Args: { p_names: string }; Returns: string[] }
       rentals_lease_bad_terms: { Args: { p_fields: Json }; Returns: string[] }
       rentals_lease_cents: { Args: { p_typed: string }; Returns: number }
       rentals_lease_day: { Args: { p_typed: string }; Returns: string }
@@ -25180,6 +25432,10 @@ export type Database = {
         Args: { p_fields: Json; p_version: string }
         Returns: string
       }
+      rentals_lease_card_tenant_left: {
+        Args: { p_left: string; p_lease_id: string }
+        Returns: undefined
+      }
       rentals_lease_discard: { Args: { p_lease_id: string }; Returns: undefined }
       rentals_lease_for_action: {
         Args: { p_lease_id: string; p_side: string; p_status: string }
@@ -25257,6 +25513,10 @@ export type Database = {
           p_uid: string
         }
         Returns: Json
+      }
+      rentals_lease_unsend: {
+        Args: { p_lease_id: string; p_not_told: string; p_note: string }
+        Returns: undefined
       }
       rentals_lease_withdraw: { Args: { p_lease_id: string }; Returns: undefined }
       rentals_listing: {
@@ -25353,6 +25613,7 @@ export type Database = {
       rentals_my_ended_deposits: {
         Args: never
         Returns: {
+          kept_until: string
           label: string
           settled: boolean
           side: string
@@ -25392,6 +25653,7 @@ export type Database = {
           verified: boolean
         }[]
       }
+      rentals_name_key: { Args: { p_name: string }; Returns: string }
       rentals_notify: {
         Args: {
           p_email: boolean
@@ -27131,6 +27393,15 @@ export type Database = {
         Args: { p_provider_ready: boolean; p_user_id: string }
         Returns: Json
       }
+      held_push_left_out: {
+        Args: { p_notification_id: string; p_now?: string }
+        Returns: string
+      }
+      hold_push_for_quiet_hours: {
+        Args: { p_notification_id: string }
+        Returns: string
+      }
+      release_held_pushes: { Args: { p_now?: string }; Returns: Json }
       sms_claim_due: {
         Args: { p_limit: number; p_now?: string; p_provider_ready: boolean }
         Returns: Json[]

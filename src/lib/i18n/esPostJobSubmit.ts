@@ -51,6 +51,7 @@ export const esPostJobSubmit: Record<keyof typeof enPostJobSubmit, string> = {
   "pjs.partial.photos": "Algunas de sus fotos no se subieron. Agréguelas de nuevo desde la página del trabajo.",
   "pjs.checkoutLoad": "No pudimos cargar esa salida. Complete usted el trabajo de limpieza.",
   "pjs.purchaseLoad": "No pudimos cargar esa compra. Complete usted el trabajo.",
+  "pjs.repairReminder": "Su recordatorio de precio para esta propiedad es ${amount}.",
   "pjs.repairLoad": "No pudimos cargar esa solicitud de reparación. Complete usted el trabajo.",
   "pjs.offerSelf": "No puede enviarse una oferta de trabajo a usted mismo. Se publicará como trabajo abierto.",
   "pjs.savedErr": "No pudimos cargar sus Helprs guardados.",

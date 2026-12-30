@@ -48,7 +48,7 @@ const REVIEW = "REVIEW: a displayed number that still counts test data (b62 phas
 const ALLOWED: Record<string, string> = {
   new_job_push_past_day_cap: "JOB-549 (20261230001213): counts ONE member's own \"New job posted\" notices since midnight for jobs outside their parish, only to hold that member's third push of the day; it returns yes or no to the push trigger, never a number anyone reads",
   notify_ops_case_safety: "Q2919 (20261229040948): counts the safety texts ONE writer caused in the last hour, for the 3-an-hour limit; the text says nothing about a number, never a cross-member stat",
-  my_card_extras: "MOQ-11 (20261228060009): the caller's own bumps, delivery raises, tips and gift parts (seller_id, buyer_id or tipper_id = auth.uid()); it adds up one own order's gift give-backs, never a cross-member stat",
+  my_card_extras: "MOQ-11 (20261230150343): the caller's own bumps, delivery raises, tips, job boosts and gift parts (seller_id, buyer_id, tipper_id or payer_id = auth.uid()); it adds up one own order's gift give-backs, never a cross-member stat",
   shop_ready_day_sweep: "SMA-19 (20261228134635): gathers ONE shop's own orders due tomorrow or today into that shop's one reminder; a test order only ever reaches a test shop, never a cross-member stat",
   // SHO-301 (20261223110909): the admin's part refund of one shop order.
   shops_admin_refund_part: "SHO-301: adds up the earlier refunds of the ONE order being refunded, so a repeat or too much is refused, never a cross-member stat",
@@ -224,11 +224,13 @@ const ALLOWED: Record<string, string> = {
   rentals_create_property: LIMIT,
   rentals_file_request: LIMIT,
   rentals_invite_tenant: LIMIT,
+  rentals_adults_here: VALID, // HOM-10 (20261230171104): tenants of one home against the adults its lease names
   rentals_lease_save: VALID,
+  rentals_lease_sign: VALID, // HOM-10 (20261230171104): signatures on one lease against the adults it names
   rentals_remove_listing_photo: VALID,
   rentals_report_emergency: LIMIT, // HOM-03 (20261228140254): the tenant's own requests in a day
   sweep_home_talk_reminders: LIMIT, // HOM-22 (20261228141836): one member's own reminders about one chat today
-  rentals_rent_ledger: MONEY,
+  rentals_rent_ledger_of: MONEY,
   rentals_rent_sweep: MONEY,
   rentals_send_talk_message: LIMIT,
   rentals_set_listing_status: VALID,

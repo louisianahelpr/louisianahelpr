@@ -36,6 +36,7 @@ describe("Login notice: one short 'Log in to …' line for every gated page (pol
       ["/jobs?tab=posted", "Log in to see your jobs."],
       ["/post-job?category=cleaning", "Log in to post a job."],
       ["/shops", "Log in to see Shops."],
+      ["/rentals/listings/abc123", "Log in to see Homes."], // HOM-26
       ["/posts", "Log in to see your posts."],
       ["/rentals/invite/abc123", "Log in to see your landlord’s invite."], // HOM-17
       ["/messages?jobId=j1", "Log in to see your messages."],

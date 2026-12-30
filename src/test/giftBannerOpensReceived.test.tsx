@@ -75,6 +75,9 @@ describe("See them opens the cards waiting for you (A2-C26)", () => {
       for (const m of src.matchAll(/\blink:\s*["'`](\/profile\?tab=gift_card[^"'`]*)["'`]/g)) links.push(`${f}: ${m[1]}`);
     }
     expect(links.length).toBeGreaterThan(1);
-    expect(links.filter((l) => !l.includes("&show=received"))).toEqual([]);
+    // The one notice to a BUYER (2026-12-30): money left on a card they bought went back to them. They hold no received card.
+    const toTheBuyer = "_shared/departedGiftRefunds.ts: /profile?tab=gift_card";
+    expect(links).toContain(toTheBuyer);
+    expect(links.filter((l) => !l.includes("&show=received") && l !== toTheBuyer)).toEqual([]);
   });
 });

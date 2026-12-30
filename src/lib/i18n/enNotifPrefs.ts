@@ -69,7 +69,7 @@ export const enNotifPrefs = {
   "np.all": "All notifications",
   "np.emailMasterTitle": "Off mutes every email below. A reminder a job can't work without still comes if push can't reach you. Your choices are kept.",
   "np.quiet.label": "Quiet hours",
-  "np.quiet.desc": "App notifications are skipped during these hours, job reminders too. They wait in your Inbox, and emails still come. Texts are sent when the hours end.",
+  "np.quiet.desc": "App notifications wait during these hours, job reminders too. They come when the hours end, unless it’s too late for them to help. Your Inbox has them right away, and emails still come. Texts wait too.",
   "np.quiet.from": "From",
   "np.quiet.to": "to",
   "np.pushOnly": "Push-only, no email version",

@@ -19,7 +19,7 @@ import { useQuery } from "@tanstack/react-query";
 import { JobPageActionRow, type RowAction } from "./JobPageActionRow";
 import { JobConfirmation } from "@/components/JobConfirmation";
 import { ChangeJobSheet } from "@/components/schedule/ChangeJobSheet";
-import { scheduleChangeAllowed, type SeriesCardJob } from "@/components/series/JobSeriesCardControls";
+import { scheduleChangeAllowed, type SeriesCardJob } from "@/components/series/scheduleChangeAllowed";
 import { fetchSellerCard } from "@/lib/declutter/api";
 import { useJobRescheduled } from "@/hooks/useJobRescheduled";
 import { t, t as tr } from "@/lib/i18n/language";

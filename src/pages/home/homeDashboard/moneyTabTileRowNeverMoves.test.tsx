@@ -14,6 +14,7 @@ import { describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { HomeMoneyTiles } from "./HomeMoneyTiles";
+import { moneyTileHeightKnown } from "./MoneyTilesLoading";
 import type { HomeMoney } from "./homeMoney";
 
 vi.mock("@/hooks/usePayoutSetupPaused", () => ({ usePayoutSetupPaused: () => false }));
@@ -57,6 +58,19 @@ describe("You > Money's tile row holds its place", () => {
     localStorage.setItem("helpr_money_tile_h", "9000");
     expect(box().style.minHeight).toBe("");
     localStorage.removeItem("helpr_money_tile_h");
+  });
+
+  // @mutate src/components/profile/EarningsTab.tsx |   const holdSwitch = !cardHeightKnown && money.pending; |   const holdSwitch = false;
+  // @mutate src/pages/home/homeDashboard/MoneyTilesLoading.tsx | lastMoneyTileHeight() !== null | true
+  it("SPQ-26: on a device's first visit Earned / Spent is a grey bar until the amounts are in, so no tap lands wrong", () => {
+    localStorage.removeItem("helpr_money_tile_h");
+    expect(moneyTileHeightKnown()).toBe(false);
+    localStorage.setItem("helpr_money_tile_h", "178");
+    expect(moneyTileHeightKnown()).toBe(true);
+    localStorage.removeItem("helpr_money_tile_h");
+    const tab = readFileSync("src/components/profile/EarningsTab.tsx", "utf8");
+    expect(tab).toContain("const holdSwitch = !cardHeightKnown && money.pending;");
+    expect(tab).toMatch(/\{holdSwitch \? <Skeleton [^>]*\/> : <MoneyViewSwitcher value=\{view\} onChange=\{chooseView\} \/>\}/);
   });
 
   it("draws nothing on a failed read, never $0.00", () => {

@@ -34,6 +34,8 @@ import MaintenanceRequestView from "@/components/rentals/MaintenanceRequestView"
 import { MaintenanceRequestForm } from "@/components/rentals/MaintenanceRequestForm";
 import { requestStatusLabel } from "@/lib/rentals/copy";
 import { buildMaintenancePrefill } from "@/pages/post-job/maintenancePrefill";
+import { enHomes } from "@/lib/i18n/enHomes";
+import { esHomes } from "@/lib/i18n/esHomes";
 
 const RID = "0f0e0d0c-0b0a-4908-8706-050403020100";
 const REQ = { id: RID, status: "approved", landlord_id: "me", tenant_id: "x", tenancy_id: "t1", category: "plumbing", description: "Sink drips all night.", urgency: "soon", access_windows: "", pets_on_site: false,
@@ -108,5 +110,21 @@ describe("HOM-34: the tenant's words and photos", () => {
     expect(p.description).toContain("Emergency rental repair.");
     expect(Object.keys(p).filter((k) => /photo/i.test(k))).toEqual([]);
     expect(buildMaintenancePrefill({ ...row, urgency: "soon" } as never).title).toBe("Plumbing repair");
+  });
+});
+
+// @mutate src/lib/i18n/enHomes.ts | Your amount is a reminder you see when you price the job, not a limit. | A job for it can cost up to that much.
+// @mutate src/lib/i18n/esHomes.ts | El monto es un recordatorio que ve al poner el precio del trabajo, no un límite. | Un trabajo puede costar hasta ese monto.
+describe("HOM-14: the approve-for-me words promise no cap, because nothing enforces one", () => {
+  it("says every repair but an emergency is approved, and the amount is only a reminder, in both languages", () => {
+    // The landlord's line on an approved request says it too (hm.rq.autoLandlord).
+    const said = ([k]: [string, unknown]) => k.startsWith("hm.auto.") || k === "hm.rq.autoLandlord";
+    const en = Object.entries(enHomes).filter(said);
+    const es = Object.entries(esHomes).filter(said);
+    expect(en.length).toBeGreaterThan(6);
+    expect(en.map(([, v]) => v).join(" ")).not.toMatch(/up to that much|Up to \(|Small repairs|under your amount/);
+    expect(es.map(([, v]) => v).join(" ")).not.toMatch(/hasta ese monto|Hasta \(|pequeñas|dentro de su monto/);
+    expect(enHomes["hm.auto.what"]).toMatch(/whatever it ends up costing[\s\S]*a reminder you see when you price the job, not a limit/);
+    expect(esHomes["hm.auto.what"]).toMatch(/cuesten lo que cuesten[\s\S]*un recordatorio[\s\S]*no un límite/);
   });
 });

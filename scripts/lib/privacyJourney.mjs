@@ -62,6 +62,8 @@ export function assertDisposable(subject) {
  */
 export const EXPECTED_PURGE_STEPS = [
   "input",
+  // HOM-32: each tenant's copy of the rent and deposit record, kept before a landlord's account goes (reports on every run).
+  "home_records",
   "stripe",
   "storage",
   "avatar_pointer",
@@ -105,7 +107,7 @@ export const EXPORT_SECTIONS = [
   "chargeback_clawbacks", "tips", "tip_hold_redrives", "gift_cards", "gift_wish_lists", "app_installs", "referral_codes", "referral_credits", "referral_credit_removals", "referrals",
   "reports", "user_blocks", "user_bans", "user_violations", "user_roles",
   "legal_acceptances", "login_history", "email_tracking", "email_send_log", "suppressed_emails",
-  "job_checkins", "job_tracking", "group_job_helpers", "recurring_visit_releases", "recurring_visit_payments", "job_revisions",
+  "job_checkins", "job_tracking", "group_job_helpers", "recurring_visit_releases", "recurring_visit_payments", "job_boost_payments", "job_revisions",
   "job_completion_nudges", "job_match_queue", "disputes", "job_views", "profile_views", "declutter_item_views", "pet_profiles",
   "str_calendar_connections", "thread_archives", "thread_mutes", "thread_pins", "nps_responses",
   "analytics_events", "payout_holds",
@@ -196,6 +198,10 @@ export const EXPORT_SECTIONS = [
   "landlord_id_reviews",
   // Homes rent + deposit records (20261019073106, 20261019082216; exported by 20261019083350).
   "rental_rent_plans", "rental_rent_charges", "rental_rent_payments", "rental_deposits", "rental_leases",
+  // HOM-32 (20261230171103): a tenant's copy of the rent and deposit record of a landlord whose account is gone.
+  "rental_kept_records",
+  // HOM-10 (20261230171104): the member's own signature on a lease.
+  "rental_lease_signers",
   // Saved homes (20261019185722; exported by 20261019185723).
   "saved_homes",
   // Gift guides planner (20261120062334).

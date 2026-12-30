@@ -3,6 +3,7 @@ import { NativeSelect } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { saveSaleListing, type RentalListing } from "@/lib/rentals/listings";
 import { listingWords, saleHowItWorks } from "@/lib/rentals/listingCopy";
+import { wordingFlagWords } from "@/lib/rentals/wordingFlags";
 import { EMPTY_SALE, saleDraftErrors, saleDraftOf, saleFields, type SaleDraft } from "@/lib/rentals/listingDraft";
 import { t } from "@/lib/i18n/language";
 import "@/lib/i18n/enHomes";
@@ -29,7 +30,7 @@ export function SaleEditorForm({ listing, propertyId, uid }: { listing: RentalLi
       <p className="px-1 text-ds-14 text-muted-foreground">{saleHowItWorks()}</p>
       {flags.length > 0 && (
         <p role="alert" className="rounded-2xl border border-destructive p-4 text-ds-14">
-          {t("hm.le.saleFlags", { words: flags.join(", ") })}
+          {t("hm.le.saleFlags", { words: wordingFlagWords(flags) })}
         </p>
       )}
       <ListingForm isNew={!listing} saving={saving} saveNow={saveNow}>

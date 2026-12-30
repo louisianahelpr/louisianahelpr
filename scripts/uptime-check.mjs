@@ -2,11 +2,12 @@
 /**
  * Is the app up, right now, for a stranger? (uptime.yml's half.)
  *
- * Owner-approved 2026-09-14. Two questions, asked every 10 minutes:
+ * Owner-approved 2026-09-14. Asked every 10 minutes:
  *   1. does https://www.louisianahelpr.com/ answer 200?
  *   2. does the database answer a read the app itself makes —
  *      `open_jobs_browse?select=id&limit=1` — with 200 inside 10s AND at
  *      least one row? An empty marketplace is never "up".
+ *   3. (BDQ-08) does the guest Declutter list have an item, and does sign-in answer?
  *
  * The check itself lives in scripts/lib/uptimeProbe.mjs, shared with the
  * off-GitHub watcher api/uptime-heartbeat.ts (a Vercel Cron, Q936: GitHub
@@ -17,9 +18,9 @@
  * and nothing told anyone; a static-host GET stays 200 through a total
  * database outage (Vercel serves index.html from the CDN).
  *
- * PROD LOAD: this is NOT a test suite. Per run it is one HTML GET and one
- * single-row indexed select, both anonymous, both through the same public
- * view a logged-out visitor hits on /browse. It is exempt by name from the
+ * PROD LOAD: this is NOT a test suite. Per run it is one HTML GET, two
+ * one-row anonymous selects (the lists a logged-out visitor opens) and one
+ * sign-in health call. It is exempt by name from the
  * >= 90 min cron spacing rule in src/test/prodWorkflowSpacing.test.ts for that
  * reason, and runs in its own concurrency group so it can never cancel a
  * queued suite.
@@ -87,6 +88,8 @@ if (status === "down") {
     "",
     `Site: ${SITE_URL}`,
     `Database: \`GET ${REST_PATH}\` (anonymous, one row, the same view /browse reads)`,
+    "",
+    `Declutter and sign-in: the guest item list (one row) and /auth/v1/health`,
     "",
     "This stays open until a later run of the uptime check passes, which closes it automatically.",
   ];

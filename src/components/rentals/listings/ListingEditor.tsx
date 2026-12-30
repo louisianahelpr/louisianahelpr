@@ -12,6 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
 import { fetchMyListing, saveListing, type RentalListing } from "@/lib/rentals/listings";
 import { assistanceAnimalsLine, listingWords } from "@/lib/rentals/listingCopy";
+import { wordingFlagWords } from "@/lib/rentals/wordingFlags";
 import { EMPTY_RENT, rentDraftErrors, rentDraftOf, rentFields, type RentDraft } from "@/lib/rentals/listingDraft";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { t } from "@/lib/i18n/language";
@@ -37,7 +38,7 @@ function EditorForm({ listing, unitId, uid }: { listing: RentalListing | null; u
     <div className="max-w-2xl space-y-4">
       {flags.length > 0 && (
         <p role="alert" className="rounded-xl border border-destructive p-3 text-sm">
-          {t("hm.le.flags", { words: flags.join(", ") })}
+          {t("hm.le.flags", { words: wordingFlagWords(flags) })}
         </p>
       )}
       <ListingForm isNew={!listing} saving={saving} saveNow={saveNow}>

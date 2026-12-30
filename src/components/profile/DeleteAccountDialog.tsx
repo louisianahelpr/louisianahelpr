@@ -8,7 +8,7 @@ import { BrandConfirmDialog } from "@/components/ui/BrandConfirmDialog";
 import { hapticError } from "@/lib/haptics";
 import { useDeleteReauth } from "@/components/profile/DeleteAccountReauth";
 import { DeleteAccountRefusal } from "@/components/profile/DeleteAccountRefusal";
-import { DeleteMoneyWarning, holdingLines } from "@/components/profile/DeleteHoldingsNotice";
+import { DeleteGiftMoneyNote, DeleteMoneyWarning, holdingLines } from "@/components/profile/DeleteHoldingsNotice";
 import type { DeleteRefusal } from "@/lib/deleteRefusal";
 import { moneyLostCents, type AccountHoldings } from "@/lib/deleteHoldings";
 import { useLanguage } from "@/lib/i18n/language";
@@ -271,7 +271,7 @@ function RetentionSummary({ extraKeptItems }: { extraKeptItems?: string[] }) {
     // Referral credit is real spendable value and it does not survive the
     // account, so the person deciding deserves to know before they decide.
     t("deleteAccount.erasedCredit"),
-    // SET-01: purge_user_data closes every gift card the member claimed, spent or not.
+    // purge_user_data closes every gift card the member claimed; what is left on them goes back to the buyers (12-30).
     t("deleteAccount.erasedGiftCards"),
   ];
   const kept = [
@@ -413,6 +413,7 @@ export function DeleteAccountDialog({
     const ending = refusal === null ? holdingLines(holdings, t) : [];
     // SET-01: money is only asked about when the delete can go ahead.
     const money = refusal === null && holdings !== null && moneyLostCents(holdings) > 0 ? holdings : null;
+    const gifts = refusal === null && holdings !== null && holdings.giftCents > 0 ? holdings : null;
     return (
       <BrandConfirmDialog
         open={open}
@@ -432,7 +433,8 @@ export function DeleteAccountDialog({
       >
         {refusal !== null && <DeleteAccountRefusal refusal={refusal} onLeave={() => handleOpenChange(false)} />}
         {money && <DeleteMoneyWarning holdings={money} accepted={lossAccepted} onAccept={(v) => setLossAccepted?.(v)} onLeave={() => handleOpenChange(false)} />}
-        <WhatHappens lines={whatHappensLines(refusal !== null, checkClear, money !== null || ending.length > 0)} ending={ending} />
+        {gifts && <DeleteGiftMoneyNote holdings={gifts} onLeave={() => handleOpenChange(false)} />}
+        <WhatHappens lines={whatHappensLines(refusal !== null, checkClear, money !== null || gifts !== null || ending.length > 0)} ending={ending} />
         <RetentionSummary extraKeptItems={extraKeptItems} />
         <TakeABreak onGo={() => handleOpenChange(false)} />
       </BrandConfirmDialog>

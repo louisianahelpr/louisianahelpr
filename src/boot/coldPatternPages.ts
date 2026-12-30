@@ -11,6 +11,8 @@
 export const COLD_GUIDE_PAGE = /^\/gift-guides(?:\/(?!(?:draw-names|swipe|planner|printables)\/?$)[^/]+)?\/?$/;
 /** The Holiday Hub (not its hire page or the legacy redirects). */
 export const COLD_HUB_PAGE = /^\/holidays\/?$/;
+/** A member's public page (SPQ-02, 2026-12-30). */
+export const COLD_PROFILE_PAGE = /^\/u\/[^/]+\/?$/;
 
 /** Start the first row's page whose pattern matches this load's path (none on the server or for other paths). */
 export function preloadColdPatternPage(

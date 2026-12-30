@@ -246,6 +246,7 @@ export const enPublic = {
   "ln.jobApply": "Log in to apply for this job.",
   "ln.jobLink": "This job is only visible to the person who posted it and the person doing it. Log in and we'll take you straight back to it.",
   "ln.g.postJob": "Log in to post a job.",
+  "ln.g.homes": "Log in to see Homes.",
   "ln.g.shops": "Log in to see Shops.",
   "ln.g.jobs": "Log in to see your jobs.",
   "ln.g.profile": "Log in to see your profile.",

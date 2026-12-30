@@ -162,6 +162,17 @@ const routerWithoutFramework = (): Plugin => ({
   },
 });
 
+/**
+ * SPQ-02 / SPQ-03 (12-30): src/lib/declutter/api.ts only declares functions; loading it does nothing by itself. Said so to
+ * the bundler, a page that takes one re-exported read from it (Search, a public profile, the job page) downloads that
+ * read's own file (browseReads.ts, personCard.ts), not the whole API and the Declutter error table it imports.
+ */
+const declutterApiOnlyDeclares = (): Plugin => ({
+  name: "declutter-api-only-declares",
+  apply: "build",
+  transform: (_code, id) => (/[\\/]src[\\/]lib[\\/]declutter[\\/]api\.ts$/.test(id.split("?")[0]) ? { moduleSideEffects: false } : null),
+});
+
 const requireBuildEnv = (mode: string): Plugin => ({
   name: "require-build-env",
   apply: "build",
@@ -255,6 +266,8 @@ const { own: profileFirstScreen, shared: profileSharedLeaves } = profileFirstScr
 const jobsBrowseFirstScreen = jobsBrowseFirstScreenModules(process.cwd(), { homeOff });
 // Q2705 pass 2 (11-17): all of /jobs' Browse reach; the jobs-late, jobs-signed-in and jobs-dock groups read it.
 const jobsReach = jobsBrowseReach(process.cwd());
+// SPQ-03 (12-30): everything a member's job page statically reaches; the job-page-bits group reads it.
+const jobPageReach = staticReach(process.cwd(), [path.join(process.cwd(), "src/pages/jobs/jobPage/JobPage.tsx")]);
 const homeIcons = homeIconFiles(process.cwd());
 const homeGuestIcons = homeGuestIconFiles(process.cwd());
 const bootIcons = bootIconFiles(process.cwd());
@@ -392,6 +405,7 @@ export default defineConfig(({ mode, command }) => ({
     authJsNoPasskeys(),
     pageLists(),
     routerWithoutFramework(),
+    declutterApiOnlyDeclares(),
     react(),
     // Saved-gift price alerts (owner 2026-11-21): every checked guide price, by shop link, as
     // /gift-guides/price-feed.json, so the gift-price-alerts edge function compares the prices the deployed guides show.
@@ -1739,7 +1753,7 @@ export default defineConfig(({ mode, command }) => ({
             // name in main's preload maps and took /admin?kpi-sparkline over its budget (154 KB gz vs 146 +5%).
             {
               name: "decl-leaves",
-              test: /[\\/]src[\\/]components[\\/]declutter[\\/](BuyerPrice\.tsx|BuyerTotal\.tsx|ItemViewsCount\.tsx|handoverCopy\.ts|useMyTrades\.ts|declutterLightActions\.ts|KidsSafetyLine\.tsx)$/,
+              test: /[\\/]src[\\/]components[\\/]declutter[\\/](BuyerTotal\.tsx|ItemViewsCount\.tsx|useMyTrades\.ts|KidsSafetyLine\.tsx)$/,
               priority: 20,
               minSize: 0,
               includeDependenciesRecursively: false
@@ -1822,12 +1836,12 @@ export default defineConfig(({ mode, command }) => ({
               "help-slug": /[\\/]src[\\/]lib[\\/]helpTopicSlug\.ts$/,
               "check-drift": /[\\/]src[\\/]lib[\\/]checkDrift\.ts$/,
               "fee-words": /[\\/]src[\\/]lib[\\/]declutter[\\/](bumpPrices|money)\.ts$/,
-              "page-bits": /[\\/]src[\\/](lib[\\/](payoutTiming|profileLink[\\/]memberProfilePath)|hooks[\\/]useFooterAfterContent)\.ts$/,
-              "page-rules": /[\\/]src[\\/](lib[\\/](reportErrors|moneyLimits)|hooks[\\/]useOverlayFocus)\.ts$/,
+              "page-bits": /[\\/]src[\\/](lib[\\/](pageColumn|payoutTiming|profileLink[\\/]memberProfilePath)|hooks[\\/]useFooterAfterContent)\.ts$/,
+              "page-rules": /[\\/]src[\\/](lib[\\/](reportErrors|moneyLimits)|hooks[\\/](useOverlayFocus|useWheelStep))\.ts$/,
               "town-words": /[\\/]src[\\/]lib[\\/](louisianaCities|matchmakerLink)\.ts$/,
               "profile-read": /[\\/]src[\\/]hooks[\\/]useProfile\.ts$/,
               // The job page's gallery, person card and boost: Declutter's item page and Browse use the same, and nothing more here.
-              "card-bits": /[\\/]src[\\/]lib[\\/](trustLine|declutter[\\/](pagePhoto|reviewTags|moveDates))\.ts$/,
+              "card-bits": /[\\/]src[\\/]lib[\\/](trustLine|declutter[\\/](pagePhoto|reviewTags|moveDates|movingSale))\.ts$/,
               // Apart: Declutter's Browse uses these two and none of the rest (1.9 KB gz).
               "photo-frame": /[\\/]src[\\/](components[\\/]declutter[\\/]itemPhotoFrame|lib[\\/]declutter[\\/]memberSince)\.ts$/,
               "decl-cat-icons": /[\\/]src[\\/]lib[\\/]declutter[\\/]categoryIcons\.ts$/,
@@ -1837,10 +1851,41 @@ export default defineConfig(({ mode, command }) => ({
               "browse-bits": /[\\/]src[\\/](hooks[\\/]useFiltersSheetEntry|lib[\\/]jobCategoryGroups)\.ts$/,
               // The hire rule YouCard draws with: in signed-in-late it cost /profile that whole chunk (6.2 KB gz).
               "award-gate": /[\\/]src[\\/]lib[\\/]awardGate\.ts$/,
+              // 2026-12-30 (SPQ-02, SPQ-03, DEC-606): the few modules Search, a public profile, Support, the job page and
+              // Declutter's Browse use out of the big shared chunks, by what uses them together. Each big chunk came along whole
+              // for them: 55 to 98 KB gz a page never ran. Guard: src/test/coldPagesStayLight.test.ts.
+              "decl-reads": /[\\/]src[\\/]lib[\\/](personCard|safeProfiles|declutter[\\/](browseReads|invokeDeclutter|photoSizes|safePhotoSrc|landingCardPhoto|itemPrefetchTake|steadyRetry|saveCounts|demand))\.ts$/,
+              "decl-card-bits": /[\\/]src[\\/](lib[\\/]declutter[\\/](distance|displayTitle|conditionLabels|wantedLinks)|hooks[\\/]useScreenfulBelow|components[\\/]declutter[\\/]BuyerPrice)\.tsx?$/,
+              "decl-list-bits": /[\\/]src[\\/](lib[\\/](i18n[\\/]enGuest|declutter[\\/](bundleErrors|afterCard|bundle|priceDrop|reportBack))|components[\\/]declutter[\\/](declutterLightActions|handoverCopy))\.ts$/,
+              "find-bits": /[\\/]src[\\/]lib[\\/](savedSearches|declutter[\\/](searchMatch|isBumped|bump|freeWords))\.ts$/,
+              "few-bits": /[\\/]src[\\/](lib[\\/](shopPhotoBase|proofPhotoSignCache|unexpectedSignOut|offerSessionKeys)|components[\\/]sections[\\/]createFabHidden)\.tsx?$/,
+              // Parts every page that has one has the others of: each file of its own is one more name in the entry (its band is 5 KB gz).
+              // App mounts the permission ask beside every page; in browse-home-shared it brought that chunk (11 KB gz) to all of them.
+              "ask-first": /[\\/]src[\\/]hooks[\\/]usePermissionRationale\.ts$/,
+              "your-page": /[\\/]src[\\/]components[\\/]profile[\\/](YourPageLink\.tsx|publicPageQuery\.ts)$/,
+              "home-tabs": /[\\/]src[\\/]components[\\/](profile[\\/]useMyPageHidden|sections[\\/]useSectionPrefs)\.ts$/,
+              "auth-shell": /[\\/]src[\\/](components[\\/]auth[\\/](AuthShell|AuthCardHead)|pages[\\/]auth[\\/]useHeldLink)\.tsx?$/,
+              "auth-form": /[\\/]src[\\/]components[\\/]auth[\\/](AuthModeTabs|TurnstileField)\.tsx$/,
+              "page-head": /[\\/]src[\\/]components[\\/](PageHeader\.tsx|header[\\/](useTitleShrinksWhenItWraps|useTitleBelowActions)\.ts|help[\\/]HelpEntry\.tsx)$/,
+              "public-frame": /[\\/]src[\\/]components[\\/](Footer\.tsx|Navbar\.tsx|landing[\\/]useGuestSpanish\.ts|marketing[\\/]PublicLayout\.tsx)$/,
+              "money-tiles": /[\\/]src[\\/](components[\\/]money[\\/]payoutProblems|pages[\\/]home[\\/]homeDashboard[\\/]HomeMoneyTiles)\.tsx?$/,
+              "tile-bones": /[\\/]src[\\/](components[\\/]ui[\\/]GlassTileButton|pages[\\/]home[\\/]homeDashboard[\\/]MoneyTilesLoading)\.tsx$/,
+              // Declutter's Browse needs the refusal words but not the selling and checkout calls that rode with them; the job
+              // page's photo picker needs the photo cleaning and neither; the hand-over chat has its own words.
+              "decl-errors": /[\\/]src[\\/]lib[\\/]declutter[\\/]errors\.ts$/,
+              "photo-clean": /[\\/]src[\\/]lib[\\/](imageCompression|declutter[\\/](photos|photoRules|listingPhotoError))\.ts$/,
+              "talk-bits": /[\\/]src[\\/](components[\\/]declutter[\\/]useMarkTalkRead|lib[\\/]declutter[\\/](orderTalk|talkTime|talkRead|talkSafety))\.ts$/,
+              "tab-words": /[\\/]src[\\/]lib[\\/](declutter[\\/](tabs|tradeLine)|assertNever)\.ts$/,
+              "help-rules": /[\\/]src[\\/]lib[\\/](supportTopics|guestIdCheckAnswer|useIdCheckOnForViewer|refundWords|reviewWindow|releaseCopy|onMyWayWindow|guarantee[\\/]rules)\.ts$/,
+              "job-bits": /[\\/]src[\\/](lib[\\/](statusColors|categoryIcons|sameDayJob|reviewStats|crewSpots|starColor)|components[\\/](job-card[\\/](activityConstants|JobHelprsChip)|job[\\/]cardGeometry|ui[\\/]skeletons[\\/]JobCardSkeleton))\.tsx?$/,
+              "search-words": /[\\/]src[\\/](lib[\\/](jobSearchWords|browseSearch|jobCategoryTint|searchHistory)|components[\\/]job[\\/]CategoryIcon)\.(tsx?|mjs)$/,
+              "payout-bits": /[\\/]src[\\/]lib[\\/](payoutSetupPaused|payoutSetupQueries)\.ts$/,
+              "job-ref": /[\\/]src[\\/](lib[\\/]toast|hooks[\\/](useJobRef|usePendingSaveConsumer|useImpersonation))\.tsx?$/,
+              "share-link": /[\\/]src[\\/]lib[\\/](nativeShare|helprTeam|profileLink[\\/](api|errorCopy))\.ts$/,
               // Signing out, and what each screen keeps on the phone that it clears. In home-shared and home-shared-db every
               // guest page downloaded it (about 5 KB gz on guest /browse, 2026-12-28). typedPlace and
               // giftPlannerDevice stay: guests' Declutter and the gift guides read them, and this chunk brings the database client.
-              "sign-out": /[\\/]src[\\/](hooks[\\/]useSignOutAction|lib[\\/](authSignOut|sessionLoss|unexpectedSignOut|authDiagnostics|declutter[\\/](bunchSaved|setupLinkPending)|postDraftDevice|chatDevice|signupDraft|offerSessionKeys|proofPhotoSignCache|offerDaySaid))\.ts$/,
+              "sign-out": /[\\/]src[\\/](hooks[\\/]useSignOutAction|lib[\\/](authSignOut|sessionLoss|authDiagnostics|declutter[\\/](bunchSaved|setupLinkPending)|postDraftDevice|chatDevice|signupDraft|offerDaySaid))\.ts$/,
             }).map(([name, test]) => ({ name, test, priority: 18 /* above the Declutter groups (17.x) */, minSize: 0,includeDependenciesRecursively: false })),
             ...(["publicPages", "findPages", "jobLink", "jobPage"] as const).map((set) => ({
               name: { publicPages: "public-helpers", findPages: "find-helpers", jobLink: "job-link", jobPage: "job-page" }[set],
@@ -1862,7 +1907,7 @@ export default defineConfig(({ mode, command }) => ({
             // search bar, whose icons in one chunk with the pill put icons-guest-shared on /home (282 -> 289 KB gz).
             {
               name: "section-create",
-              test: /[\\/]src[\\/]components[\\/]sections[\\/](createFabHidden|SectionCreateFab)\.tsx$/,
+              test: /[\\/]src[\\/]components[\\/]sections[\\/]SectionCreateFab\.tsx$/,
               minShareCount: 2,
               priority: 16.6,
               minSize: 0,
@@ -2207,6 +2252,16 @@ export default defineConfig(({ mode, command }) => ({
               minSize: 0,
               includeDependenciesRecursively: false
             },
+            // SPQ-03 (12-30): the part of signed-in-pages the job page runs (its clocks, crew and money words, the photo picker).
+            // The rest is Messages', Post a job's and quotes', and brought Post a job's words along (33 KB gz in all).
+            {
+              name: "job-page-bits",
+              test: (id: string) => jobPageReach.has(norm(id)) && homeOff.has(norm(id)),
+              minShareCount: 2,
+              priority: 15.5 /* = signed-in-pages, listed first so it wins its modules */,
+              minSize: 0,
+              includeDependenciesRecursively: false
+            },
             {
               name: "signed-in-pages",
               test: (id: string) => homeOff.has(id.split("?")[0].replace(/\\/g, "/")),
@@ -2343,6 +2398,14 @@ export default defineConfig(({ mode, command }) => ({
             // B51 11-03: the three small modules Home's first draw shares with its lazily loaded derivations (the to-do
             // hook, the tracker's step names, the Helpr step request). Each was its own file, and each file is one
             // more name in the entry's /home preload list (the entry's band is 5376 B gz): one chunk here.
+            // SPQ-03 (12-30): the three step rules on their own. The job page draws with them and never runs Home's to-dos.
+            {
+              name: "step-rules",
+              test: /[\\/](src[\\/]components[\\/](tracker[\\/](jobProgressSteps|JobProgress|stepWords)|job-card[\\/]helperStepRequest)|supabase[\\/]functions[\\/]_shared[\\/]stalledCompletion)\.tsx?$/,
+              priority: 13,
+              minSize: 0,
+              includeDependenciesRecursively: false /* deps stay where they are */,
+            },
             {
               name: "home-derive-leaves",
               test: HOME_DERIVE_LEAVES,

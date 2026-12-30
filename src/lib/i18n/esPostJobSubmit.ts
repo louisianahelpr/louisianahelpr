@@ -123,4 +123,5 @@ export const esPostJobSubmit: Record<keyof typeof enPostJobSubmit, string> = {
   "pjs.leak.label.call": "Se pide llamar por teléfono",
   "pjs.rebookLoadFailed": "No pudimos cargar su último trabajo. Escriba los detalles usted.",
   "pjs.logistics": "Logística",
+  "pjs.alreadyPosted": "Ese trabajo ya está publicado. Aquí está.",
 };

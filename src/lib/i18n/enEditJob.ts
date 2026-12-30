@@ -60,6 +60,9 @@ export const enEditJob = {
   "ej.saveTitle": "Save these changes?",
   "ej.discardTitle": "Discard your changes?",
   "ej.discard": "Discard changes",
+  "ej.err.street": "Add a street address.",
+  "ej.err.city": "Add a city.",
+  "ej.err.zip": "Add a zip code.",
 } as const;
 
 addEnglish(enEditJob);

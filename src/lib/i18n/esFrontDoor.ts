@@ -411,4 +411,6 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.help.linkSecurity": "Cuenta y seguridad",
   "fd.help.linkReceipts": "Recibos",
   "fd.help.linkSupport": "Comunicarse con soporte",
+  "fd.home.accountFailed": "No pudimos cargar su cuenta.",
+  "fd.home.accountFailedBody": "La conexión se cortó un momento. Su sesión sigue abierta. Toque Intentar de nuevo.",
 };

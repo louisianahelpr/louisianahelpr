@@ -127,6 +127,7 @@ export const enPostJobSubmit = {
   "pjs.leak.label.call": "Asking to call",
   "pjs.rebookLoadFailed": "Couldn’t load your last job. Fill in the details yourself.",
   "pjs.logistics": "Logistics",
+  "pjs.alreadyPosted": "That job is already posted. Here it is.",
 } as const;
 
 addEnglish(enPostJobSubmit);

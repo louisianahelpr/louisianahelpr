@@ -40,12 +40,12 @@ export function PublicJobPhotos({ handle }: { handle: string }) {
     <section className="rounded-2xl border border-border bg-card p-4 shadow-sm max-lg:rounded-none max-lg:border-0 max-lg:p-0" aria-labelledby="pp-job-photos" data-testid="pp-job-photos" data-pp-plain="">
       <h2 id="pp-job-photos" className="flex items-center gap-2 text-ds-16 font-semibold text-foreground">
         <Camera className="h-4 w-4 text-muted-foreground" aria-hidden /> {wordInLang("yp.photosFromJobs", "Photos from jobs")}
-        <span className="text-ds-13 font-normal text-muted-foreground">{photos.length} {photos.length === 1 ? "photo" : "photos"}</span>
+        <span className="text-ds-13 font-normal text-muted-foreground">{photos.length === 1 ? wordInLang("yp.photoOne", "1 photo") : wordInLang("yp.photoMany", "{n} photos", { n: photos.length })}</span>
       </h2>
       <ul className="mt-3 grid grid-cols-3 gap-1 sm:grid-cols-4 lg:grid-cols-6">
         {photos.map((ph, i) => (
           <li key={ph.id}>
-            <PhotoTileButton onClick={() => setOpen(i)} aria-label={`Open job photo ${i + 1} of ${photos.length}: ${caption(ph.category, ph.month)}`} className="w-full">
+            <PhotoTileButton onClick={() => setOpen(i)} aria-label={wordInLang("yp.openPhotoAria", "Open job photo {n} of {total}: {what}", { n: i + 1, total: photos.length, what: caption(ph.category, ph.month) })} className="w-full">
               <img loading="lazy" decoding="async" src={jobPhotoUrl(ph.id, 320)} alt="" className="h-full w-full object-cover" />
             </PhotoTileButton>
             {/* PRO-21: a third of a phone cut "Yard work · Nov 2026" to "Nov 2…", a day in November. The kind of work is in the button's name. */}

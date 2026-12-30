@@ -60,6 +60,8 @@ function walk(dir: string, out: string[] = []): string[] {
  * decision somebody writes down.
  */
 const NOT_ACTION_ROWS = new Set([
+  // JWO-21: the job PAGE's Tip under the line about tips, never in a card's row; 15px like that page's bar (jobStepMenu.tsx).
+  "src/pages/posts/postedJobCard/steps/TipUnderLineButton.tsx",
   // The applicants list inside an open posted job: rows of people with their
   // own compact controls, rendered above the step card, never in its row.
   "src/pages/posts/postedJobs/ApplicantsPanel.tsx",

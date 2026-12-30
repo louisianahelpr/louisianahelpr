@@ -19,6 +19,7 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { fileURLToPath } from "node:url";
+import { ROBOT_EVENT_SQL } from "./lib/analyticsFreshness.mjs";
 import { apiBase } from "./lib/apiBase.mjs";
 import { BUILD_INFO_FILE, PHONE_REPORT_DAYS, REPORTS_STARTS, bundleDate, liveUpdateProblems, phoneProblems, termsVersionInScript } from "./lib/liveUpdateInfo.mjs";
 
@@ -51,11 +52,15 @@ const res = await fetch(`${api}/v1/projects/${process.env.SUPABASE_PROJECT_REF}/
   method: "POST",
   headers: { Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}`, "Content-Type": "application/json" },
   body: JSON.stringify({
-    query: `select public.current_terms_version() as terms, public.client_compat_floor() as floor,
+    read_only: true,
+    // The two answers are read out of the functions' own bodies: the read-only role may not run either. A body that no
+    // longer holds one plain value answers null, which is "could not check", never clean.
+    query: `select
+      (select substring(prosrc from '^\\s*SELECT ''([A-Z][a-z]{2} [0-9]{4})''(::text)?\\s*;?\\s*$') from pg_proc where oid = to_regprocedure('public.current_terms_version()')) as terms,
+      (select substring(prosrc from '^\\s*SELECT ([0-9]+)\\s*;?\\s*$')::int from pg_proc where oid = to_regprocedure('public.client_compat_floor()')) as floor,
       (select coalesce(json_agg(p), '[]'::json) from (
-        select properties->>'running' as bundle, count(*)::int as starts from public.analytics_events
-         where event = 'app_live_update' and platform = 'ios' and properties->>'step' = 'started'
-           and properties->'automated' is distinct from 'true'::jsonb
+        select properties->>'running' as bundle, count(*)::int as starts from public.analytics_events e
+         where NOT ${ROBOT_EVENT_SQL} and event = 'app_live_update' and platform = 'ios' and properties->>'step' = 'started'
            and created_at > now() - interval '${PHONE_REPORT_DAYS} days'
          group by 1 order by 2 desc limit 20) p) as phones`,
   }),

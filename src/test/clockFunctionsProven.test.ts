@@ -121,6 +121,7 @@ const PROVEN: Record<string, string> = {
 /** function -> why it has no fixed-clock probe yet. Each is open work under docs/OPEN.md Q1424. */
 // @two-way src/test/clockFunctionsProven.test.ts:NOT_PROVEN names a function that is gone, not cron-run, reads no clock, or is proven
 const NOT_PROVEN: Record<string, string> = {
+  release_held_pushes: "phone alerts held in quiet hours (20261230144409), measured 12-30: heldPushes.pglite.mjs moves its clock through the function's own p_now argument (hours ahead) and asserts who is sent, left out and never sent twice; no fixedClock.mjs probe yet",
   shop_specials_start_sweep: "shop specials (20261221210909), measured 12-22: shopSpecials.pglite.mjs proves the sweep by moving starts_on to today (not the clock) and asserts who is told, once; no fixedClock.mjs probe yet",
   shops_inform_near_line_sweep: "SHO-521 federal seller line (20261221210908), measured 12-22: shopsInformNearLine.pglite.mjs proves the 12-month window by dating sales 13 months back and moving alerted_at 13 months back (not the clock); no fixedClock.mjs probe yet",
   helpr_task_unfilled_alert_sweep: "DEC-197 delivery with no Helpr alert (20261215090000), measured 12-15: deliveryReopenOffersAndUnfilledAlert.pglite.mjs proves the 12-hour alert by moving open_since 13 hours back (not the clock), that it alerts once, and that a reopen clears and restarts it; no fixedClock.mjs probe yet",

@@ -62,6 +62,8 @@ export function assertDisposable(subject) {
  */
 export const EXPECTED_PURGE_STEPS = [
   "input",
+  // HOM-32: each tenant's copy of the rent and deposit record, kept before a landlord's account goes (reports on every run).
+  "home_records",
   "stripe",
   "storage",
   "avatar_pointer",
@@ -196,6 +198,8 @@ export const EXPORT_SECTIONS = [
   "landlord_id_reviews",
   // Homes rent + deposit records (20261019073106, 20261019082216; exported by 20261019083350).
   "rental_rent_plans", "rental_rent_charges", "rental_rent_payments", "rental_deposits", "rental_leases",
+  // HOM-32 (20261230171103): a tenant's copy of the rent and deposit record of a landlord whose account is gone.
+  "rental_kept_records",
   // Saved homes (20261019185722; exported by 20261019185723).
   "saved_homes",
   // Gift guides planner (20261120062334).

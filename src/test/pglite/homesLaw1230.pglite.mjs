@@ -201,6 +201,99 @@ await section("HOM-12 the fair housing word check, in English and Spanish", asyn
   check("the check is server-only", /permission denied/.test((await one(L, "SELECT public.rentals_listing_wording_flags('x') AS v"))?.error ?? ""));
 });
 
+await section("HOM-32 a landlord's account goes, the tenant's rent and deposit records stay three years", async () => {
+  const LL = ID(7), RT = ID(8), RT2 = ID(9);
+  await db.exec("SET session_replication_role = replica");
+  for (const [id, first] of [[LL, "Lou"], [RT, "Rita"], [RT2, "Rob"]]) {
+    await q("INSERT INTO auth.users(id, email, email_confirmed_at) VALUES ($1, $2, now())", [id, `${first.toLowerCase()}@homes-proof.dev`]);
+    await q(`INSERT INTO public.profiles(user_id, full_name, email, email_verified, date_of_birth, stripe_identity_verified) VALUES ($1, $2, $3, true, '1990-01-01', true)`,
+      [id, `${first} Example`, `${first.toLowerCase()}@homes-proof.dev`]);
+    await q("INSERT INTO public.notification_preferences(user_id) VALUES ($1) ON CONFLICT DO NOTHING", [id]);
+  }
+  await db.exec("SET session_replication_role = origin");
+  const prop = await one(LL, "SELECT public.rentals_create_property('Pine house', '7 Pine Street', 'Lafayette', '70501') AS v");
+  await q("UPDATE public.rental_properties SET ownership_status = 'approved' WHERE id = $1", [prop]);
+  const unit = await one(LL, "SELECT public.rentals_add_unit($1, 'B') AS v", [prop]);
+  const joinLL = async (tenant) => {
+    const token = await one(LL, "SELECT public.rentals_invite_tenant($1) AS v", [unit]);
+    const id = await one(tenant, "SELECT public.rentals_accept_invite($1) AS v", [token]);
+    await one(LL, "SELECT public.rentals_confirm_tenant($1, true) AS v", [id]);
+    await q("UPDATE public.rental_tenancies SET accepted_at = now() - interval '200 days' WHERE id = $1", [id]);
+    return id;
+  };
+  const t = await joinLL(RT), bare = await joinLL(RT2);
+  await one(LL, "SELECT public.rentals_set_rent_plan($1, $2::jsonb) AS v", [t, JSON.stringify({ amount_cents: 100000, frequency: "monthly", first_due_on: `${day(20).slice(0, 8)}05` > today ? `${day(20).slice(0, 8)}05` : `${day(40).slice(0, 8)}05`, grace_days: 5, late_fee_cents: 5000, pay_methods: ["zelle"], lease_ends_on: null })]);
+  await one(LL, "SELECT public.rentals_add_rent_payment($1, 80000, $2::date, 'zelle') AS v", [t, today]);
+  await one(LL, "SELECT public.rentals_set_deposit($1, 120000, $2::date) AS v", [t, day(-190)]);
+  await one(RT, "SELECT public.rentals_set_forwarding_address($1, '500 New Street, Lafayette, LA 70503') AS v", [t]);
+  const LEDGER = "SELECT public.rentals_rent_ledger($1) AS v", DEP = "SELECT public.rentals_deposit($1) AS v", ENDED = "SELECT coalesce(jsonb_agg(to_jsonb(e)), '[]'::jsonb) AS v FROM public.rentals_my_ended_deposits() e";
+  const before = await one(RT, LEDGER, [t]);
+  check("the tenancy has a schedule, a payment and a deposit", before?.plan?.amount_cents === 100000 && before?.payments?.length === 1 && before?.landlord_name === "Lou E.", before);
+
+  const WAIT = "SELECT public.rentals_deposit_to_settle($1) AS v";
+  check("a deposit with no statement holds the deletion", (await server(WAIT, [LL])) === t, await server(WAIT, [LL]));
+  check("it never holds the tenant's own deletion, nor a landlord with none, nor nobody", (await server(WAIT, [RT])) === null && (await server(WAIT, [S])) === null && (await server(WAIT, [null])) === null);
+  for (const f of ["rentals_deposit_to_settle($1)", "rentals_keep_records($1)", "rentals_keep_record($1)", "rentals_rent_ledger_of($1, $1)", "rentals_deposit_of($1, $1)", "rentals_kept_record($1, $1, 'rent')"]) {
+    check(`no member can call ${f.split("(")[0]}`, /permission denied/.test((await one(LL, `SELECT public.${f} AS v`, [LL]))?.error ?? ""));
+  }
+  check("no member can read or write the kept copies", /permission denied/.test((await one(RT, "SELECT count(*) AS v FROM public.rental_kept_records"))?.error ?? ""));
+  await one(LL, END, [t, day(-3)]);
+  check("ending the tenancy does not settle the deposit", (await server(WAIT, [LL])) === t);
+  await one(LL, "SELECT public.rentals_settle_deposit($1, 90000, $2::jsonb, $3::date) AS v", [t, JSON.stringify([{ reason: "Broken window", amount_cents: 30000 }]), today]);
+  check("once the statement is sent, nothing holds it", (await server(WAIT, [LL])) === null);
+
+  const settled = { rent: await one(RT, LEDGER, [t]), dep: await one(RT, DEP, [t]) };
+  check("the records are kept before anything is removed (one; the other home had none)", (await server("SELECT public.rentals_keep_records($1) AS v", [LL])) === 1);
+  check("nobody at all keeps nothing", (await server("SELECT public.rentals_keep_records(NULL) AS v")) === 0);
+  await q("UPDATE public.profiles SET full_name = 'Deleted User' WHERE user_id = $1", [LL]);
+  check("a deletion tried again keeps the landlord's name", (await server("SELECT public.rentals_keep_records($1) AS v", [LL])) === 1
+    && (await q("SELECT rent ->> 'landlord_name' AS n FROM public.rental_kept_records WHERE tenancy_id = $1", [t]))[0]?.n === "Lou E.");
+  check("while the tenancy is still here the tenant reads the live record", JSON.stringify((await one(RT, LEDGER, [t]))?.kept_until) === undefined);
+  await clearNotices();
+  await q("DELETE FROM auth.users WHERE id = $1", [LL]);
+  check("the property and the tenancy are gone with the account", (await q("SELECT 1 FROM public.rental_tenancies WHERE id = ANY($1)", [[t, bare]])).length === 0);
+
+  const rent = await one(RT, LEDGER, [t]), dep = await one(RT, DEP, [t]);
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  check("the tenant still reads every charge and payment, the balance, the home and the landlord's name",
+    same(rent?.payments, settled.rent.payments) && same(rent?.charges, settled.rent.charges) && rent?.balance_cents === settled.rent.balance_cents && same(rent?.home, settled.rent.home)
+      && rent?.home?.street_address === "7 Pine Street" && rent?.landlord_name === "Lou E.", rent);
+  check("and the deposit with its itemized statement", same(dep?.deposit, settled.dep.deposit) && dep?.deposit?.deductions?.[0]?.reason === "Broken window", dep);
+  const [{ until }] = await q("SELECT (public.shop_local_today() + interval '3 years')::date::text AS until");
+  check("read-only, for three years", rent?.open === false && rent?.kept_until === until && dep?.kept_until === until, [rent?.kept_until, until]);
+  const list = await one(RT, ENDED);
+  check("their Homes screen lists it, and says until when", list?.length === 1 && list[0].tenancy_id === t && list[0].side === "tenant" && list[0].label === "Pine house" && list[0].kept_until === until && list[0].settled === true, list);
+  const told = await notices(RT), told2 = await notices(RT2);
+  check("the tenant is told once, with the day", told.length === 1 && told[0].title === "Your landlord's account is closed" && told[0].message.includes("Pine house") && told[0].message.includes(until.slice(0, 4)), told);
+  check("a tenant with nothing recorded is told so, and has no copy", told2.length === 1 && told2[0].message.includes("No rent or deposit was recorded") && (await one(RT2, ENDED))?.length === 0, told2);
+  check("nobody else reads the copy", (await one(S, LEDGER, [t]))?.error === "tenancy_not_found" && (await one(RT2, DEP, [t]))?.error === "tenancy_not_found");
+  check("nothing can be written to it", (await one(RT, "SELECT public.rentals_add_rent_payment($1, 1000, $2::date, 'zelle') AS v", [t, today]))?.error === "tenancy_not_found");
+  const mine = await server("SELECT public.export_my_data($1) -> 'rental_kept_records' AS v", [RT]);
+  check("Download my data has it", mine?.length === 1 && mine[0].tenancy_id === t, mine);
+
+  await q("UPDATE public.rental_kept_records SET kept_until = $2::date WHERE tenancy_id = $1", [t, today]);
+  await q("SELECT public.rentals_deposit_sweep()");
+  check("it is there on its last day", (await one(RT, LEDGER, [t]))?.payments?.length === 1);
+  await q("UPDATE public.rental_kept_records SET kept_until = $2::date WHERE tenancy_id = $1", [t, day(-1)]);
+  check("the day after, it is over even before the sweep", (await one(RT, LEDGER, [t]))?.error === "tenancy_not_found");
+  await q("SELECT public.rentals_deposit_sweep()");
+  check("and the daily sweep deletes it", (await q("SELECT 1 FROM public.rental_kept_records")).length === 0);
+
+  // The net: an account removed without the purge step (a direct delete) still leaves the tenant's copy.
+  const { unit: u2 } = await place("Net house", "8 Net Street");
+  const t9 = await join(RT, u2);
+  await one(L, "SELECT public.rentals_set_deposit($1, 70000, $2::date) AS v", [t9, day(-190)]);
+  await db.exec("BEGIN");
+  await q("DELETE FROM auth.users WHERE id = $1", [L]);
+  const [net] = await q("SELECT rent #>> '{home,street_address}' AS street, deposit #>> '{deposit,amount_cents}' AS amount FROM public.rental_kept_records WHERE tenancy_id = $1", [t9]);
+  await db.exec("ROLLBACK");
+  check("a delete that skips the purge still keeps the copy, street and all", net?.street === "8 Net Street" && net?.amount === "70000", net);
+  await server("SELECT public.rentals_keep_records($1) AS v", [L]);
+  await q("DELETE FROM auth.users WHERE id = $1", [RT]);
+  check("the copy is the tenant's: it goes with their account", (await q("SELECT 1 FROM public.rental_kept_records WHERE tenant_id = $1", [RT])).length === 0);
+  await db.exec("DELETE FROM public.rental_kept_records");
+});
+
 // NEXT SECTIONS
 
 console.log(`\n${n - bad}/${n} passed`);

@@ -186,7 +186,7 @@ describe("every error surface reports with a screen tag", () => {
         </Routes>
       </MemoryRouter>,
     );
-    expect(screen.getByText(/We couldn't load your account/)).toBeTruthy();
+    expect(screen.getByText(/We couldn’t load your account/)).toBeTruthy();
     // ErrorState mounts inside and reports too; the route-level signal is the one asserted.
     const call = report.mock.calls.find((c) => (c[1] as { tags?: { source?: string } })?.tags?.source === "ProtectedRoute.profileFetchError");
     expect(call, "ProtectedRoute must report its own account-load failure").toBeTruthy();

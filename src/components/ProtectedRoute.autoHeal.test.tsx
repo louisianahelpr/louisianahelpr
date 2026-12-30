@@ -62,7 +62,7 @@ describe("ProtectedRoute — recoverable profile error auto-heals", () => {
     renderRoute();
 
     // The recoverable card is up, the user is kept signed in (not bounced).
-    expect(screen.getByText(/We couldn't load your account/)).toBeTruthy();
+    expect(screen.getByText(/We couldn’t load your account/)).toBeTruthy();
     expect(screen.queryByText("LOGIN")).toBeNull();
     expect(refresh).not.toHaveBeenCalled();
 
@@ -86,7 +86,7 @@ describe("ProtectedRoute — recoverable profile error auto-heals", () => {
     });
 
     const { rerender } = renderRoute();
-    expect(screen.getByText(/We couldn't load your account/)).toBeTruthy();
+    expect(screen.getByText(/We couldn’t load your account/)).toBeTruthy();
 
     // The retry lands the profile: the hook now returns it, no error.
     useCurrentUserMock.mockReturnValue({
@@ -109,7 +109,7 @@ describe("ProtectedRoute — recoverable profile error auto-heals", () => {
     );
 
     expect(screen.getByText("PROTECTED")).toBeTruthy();
-    expect(screen.queryByText(/We couldn't load your account/)).toBeNull();
+    expect(screen.queryByText(/We couldn’t load your account/)).toBeNull();
 
     // The timer was cleaned up: no further refresh after the card is gone.
     const callsWhenHealed = refresh.mock.calls.length;

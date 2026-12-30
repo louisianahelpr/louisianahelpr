@@ -58,6 +58,7 @@ const REAL_ERROR_COPY: { text: string; expect: string }[] = [
   { text: "Couldn’t load your messages.", expect: "section/data load failure" },
   { text: "We couldn’t load this.", expect: "section/data load failure" },
   { text: "We couldn't load your account", expect: "account load failure (ProtectedRoute)" },
+  { text: "We couldn’t load your account.", expect: "account load failure (ProtectedRoute)" },
   { text: "Couldn't load this section", expect: "section/data load failure" },
   { text: "Page Not Found", expect: "404 on a real route" },
   { text: "We couldn't verify your access", expect: "admin access gate (AdminRoute unknown)" },

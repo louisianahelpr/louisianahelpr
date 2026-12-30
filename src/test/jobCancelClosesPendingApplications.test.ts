@@ -1,5 +1,5 @@
 // @mutate supabase/migrations/20260923205811_close_pending_applications_on_job_cancel.sql | WHEN (NEW.status = 'cancelled' AND OLD.status IS DISTINCT FROM NEW.status) | WHEN (NEW.status = 'completed' AND OLD.status IS DISTINCT FROM NEW.status)
-// @mutate supabase/migrations/20260923205811_close_pending_applications_on_job_cancel.sql | SET status = 'rejected',\n         closed_reason = 'job_cancelled'\n   WHERE job_id = NEW.id | SET status = 'rejected'\n   WHERE job_id = NEW.id
+// @mutate supabase/migrations/20261230003153_applicants_told_when_a_job_closes_without_a_hire.sql | SET status = 'rejected',\n           closed_reason = 'job_cancelled'\n     WHERE job_id = NEW.id | SET status = 'rejected'\n     WHERE job_id = NEW.id
 // notify_on_application was redefined by 20260924023843 and again by 20260924220318;
 // the guard reads the NEWEST, so its mutation must break the newest (pointing it at
 // 20260923205811 left the guard green: it SURVIVED, 2026-09-25). Re-point this line

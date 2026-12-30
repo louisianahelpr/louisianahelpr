@@ -310,6 +310,8 @@ export const enFrontDoor = {
   "fd.terms.bodyTail": ". Please read them. To keep using Louisiana Helpr, choose I agree.",
   "fd.terms.agree": "I agree",
   "fd.terms.saving": "Saving…",
+  "fd.terms.logOut": "Log out", // FTU-0116
+  "fd.terms.loggingOut": "Logging out…",
   "fd.terms.failed": "Couldn’t record your acceptance. Try again.",
   "fd.terms.rejected": "We couldn’t record your acceptance. Please try again, or contact support if it keeps happening.",
   "fd.bday.title": "Happy birthday, {name}",

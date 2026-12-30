@@ -288,6 +288,8 @@ export const esFrontDoor: Record<keyof typeof enFrontDoor, string> = {
   "fd.terms.bodyTail": ". Léalos, por favor. Para seguir usando Louisiana Helpr, elija Acepto.",
   "fd.terms.agree": "Acepto",
   "fd.terms.saving": "Guardando…",
+  "fd.terms.logOut": "Cerrar sesión",
+  "fd.terms.loggingOut": "Cerrando sesión…",
   "fd.terms.failed": "No pudimos guardar su aceptación. Inténtelo de nuevo.",
   "fd.terms.rejected": "No pudimos guardar su aceptación. Inténtelo de nuevo o contacte a soporte si sigue pasando.",
   "fd.bday.title": "Feliz cumpleaños, {name}",

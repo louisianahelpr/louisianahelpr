@@ -2,7 +2,7 @@
 // `terms_version_accepted`. A material Terms change bumps LATEST_TERMS_VERSION
 // in src/lib/consent.ts and supabase/functions/_shared/legalVersions.ts,
 // which causes the mismatch and triggers this dialog on the user's next
-// authed load. Non-dismissible: the primary CTA is the only way out.
+// authed load. Non-dismissible: I agree, or Log out (FTU-0116), and nothing else closes it.
 //
 // Rollout note: existing users have `terms_version_accepted = ''` (migration
 // default), so this dialog will fire once for every current user the first
@@ -12,8 +12,9 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
-import { Dialog, DialogBody, DialogContent, DialogHero, DialogFooter, DialogPrimaryAction } from "@/components/ui/dialog";
+import { Dialog, DialogBody, DialogContent, DialogHero, DialogFooter, DialogPrimaryAction, DialogSecondaryAction } from "@/components/ui/dialog";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { useSignOutAction } from "@/hooks/useSignOutAction";
 import { termsReconsentEligible } from "@/components/TermsReconsentMount";
 import { LATEST_PRIVACY_VERSION, LATEST_TERMS_VERSION, termsAcceptanceIsCurrent } from "@/lib/consent";
 import { report } from "@/lib/errorLogger";
@@ -22,7 +23,7 @@ import { hapticSuccess, hapticError } from "@/lib/haptics";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queryKeys";
-import { wordInLang as wl } from "@/lib/i18n/inLang";
+import { wordInLang, wordInLang as wl } from "@/lib/i18n/inLang";
 import { useLanguage } from "@/lib/i18n/language";
 import { loadModule, untilReload } from "@/lib/loadModule";
 import { isNativePlatform } from "@/lib/nativeInit";
@@ -70,6 +71,8 @@ export function TermsReconsentDialog({ requestSeq = 0, required = LATEST_TERMS_V
   // Which refusal the last finished read answers (requestSeq at its start).
   const [loadedSeq, setLoadedSeq] = useState(-1);
   const [submitting, setSubmitting] = useState(false);
+  // FTU-0116 (owner 2026-12-03, #20): someone who wants to think it over can leave; the dialog asks again at log in.
+  const { signingOut, signOut } = useSignOutAction();
 
   const userId = user?.id ?? null;
   // Only prompt users who have finished the front door — an unconfirmed
@@ -229,8 +232,20 @@ export function TermsReconsentDialog({ requestSeq = 0, required = LATEST_TERMS_V
           </p>
         </DialogBody>
         <DialogFooter>
+          <DialogSecondaryAction
+            disabled={signingOut}
+            onClick={(e) => {
+              // The dialog stays up until sign-out finishes, so the press shows its progress.
+              e.preventDefault();
+              // A request waiting on this dialog is handed back refused: nobody agreed.
+              settleTermsRequest(false);
+              void signOut({});
+            }}
+          >
+            {signingOut ? wordInLang("fd.terms.loggingOut", "Logging out…") : wl("fd.terms.logOut", "Log out")}
+          </DialogSecondaryAction>
           <DialogPrimaryAction
-            disabled={submitting}
+            disabled={submitting || signingOut}
             onClick={(e) => {
               // Keep the dialog on screen while the write runs so a slow
               // network doesn't briefly hide → re-show the modal.

@@ -31,10 +31,12 @@
  * @mutate src/components/TermsReconsentDialog.tsx | await supabase.from("legal_acceptances").insert({ | await Promise.resolve({ error: null }) && ({
  * @mutate src/components/TermsReconsentDialog.tsx | const isStale = loaded && !termsAcceptanceIsCurrent(acceptedVersion, required); | const isStale = false;
  * @mutate src/components/TermsReconsentDialog.tsx | const isStale = loaded && !termsAcceptanceIsCurrent(acceptedVersion, required); | const isStale = loaded && acceptedVersion !== required;
+ * @mutate src/components/TermsReconsentDialog.tsx |               void signOut({}); |               void 0;
+ * @mutate src/components/TermsReconsentDialog.tsx |               // A request waiting on this dialog is handed back refused: nobody agreed.\n              settleTermsRequest(false); |               settleTermsRequest(true);
  */
 import { MemoryRouter } from "react-router-dom";
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { act, render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { blankComments } from "./helpers/blankNonCode";
@@ -68,6 +70,12 @@ vi.mock("@/hooks/useCurrentUser", () => ({
 }));
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 vi.mock("@/lib/haptics", () => ({ hapticSuccess: vi.fn(), hapticError: vi.fn() }));
+const signOutCalls = vi.hoisted(() => ({ n: 0, finish: () => {} }));
+vi.mock("@/lib/authSignOut", () => ({
+  signOutWithPushCleanup: () => { signOutCalls.n += 1; return new Promise<void>((r) => { signOutCalls.finish = r; }); },
+}));
+const settled = vi.hoisted(() => [] as boolean[]);
+vi.mock("@/lib/termsGate", async (orig) => ({ ...(await orig<typeof import("@/lib/termsGate")>()), settleTermsRequest: (agreed: boolean) => { settled.push(agreed); } }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }) }));
 vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ invalidateQueries: vi.fn() }) }));
 
@@ -145,6 +153,23 @@ describe("Terms re-acceptance after the 2026-09-23 Terms change (Q210(d))", () =
     acceptedVersion = "";
     render(<MemoryRouter><TermsReconsentDialog /></MemoryRouter>);
     expect(await screen.findByText(TITLE)).toBeTruthy();
+  });
+
+  it("someone who does not want to agree can log out: nothing is accepted, and a waiting request is refused (FTU-0116)", async () => {
+    acceptedVersion = "Jun 2026";
+    settled.length = 0;
+    render(<MemoryRouter><TermsReconsentDialog /></MemoryRouter>);
+    await screen.findByText(TITLE);
+    fireEvent.click(screen.getByRole("button", { name: "Log out" }));
+    expect(signOutCalls.n).toBe(1);
+    expect(settled).toEqual([false]);
+    // It says it is working, and neither button can be pressed until it is done.
+    const working = await screen.findByRole("button", { name: "Logging out…" });
+    expect(working).toBeDisabled();
+    expect(screen.getByRole("button", { name: "I agree" })).toBeDisabled();
+    await act(async () => { signOutCalls.finish(); });
+    expect(updates).toEqual([]);
+    expect(inserts).toEqual([]);
   });
 
   it("an account already on the new version is not prompted", async () => {

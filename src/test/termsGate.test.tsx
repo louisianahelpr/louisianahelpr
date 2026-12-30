@@ -77,6 +77,8 @@ vi.mock("@/hooks/useCurrentUser", () => ({
 vi.mock("@/lib/errorLogger", () => ({ report: vi.fn() }));
 vi.mock("@/lib/haptics", () => ({ hapticSuccess: vi.fn(), hapticError: vi.fn() }));
 vi.mock("sonner", () => ({ toast: Object.assign(vi.fn(), { error: vi.fn(), success: vi.fn() }) }));
+// The dialog's Log out (FTU-0116): the real one builds the query client this file replaces.
+vi.mock("@/lib/authSignOut", () => ({ signOutWithPushCleanup: vi.fn(async () => {}) }));
 vi.mock("@tanstack/react-query", () => ({ useQueryClient: () => ({ invalidateQueries: vi.fn() }) }));
 
 import { listenForTermsRequests, settleTermsRequest, termsGateFetch, termsRequestPending } from "@/lib/termsGate";

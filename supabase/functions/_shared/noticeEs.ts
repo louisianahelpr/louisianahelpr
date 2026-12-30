@@ -2131,6 +2131,7 @@ const REFUND_TAILS: readonly (readonly [RegExp, string])[] = [
   [/^ (?:The )?(\$[\d,.]+) (?:is also|your gift card paid is) back as a gift you can use on another job\./, " Los $1 de su tarjeta de regalo volvieron como un regalo que puede usar en otro trabajo."],
   [/^ Tap to read our decision\./, " Toque para leer nuestra decisión."],
   [/^ We couldn't book your Helpr, so you got every cent back\. Sorry about that!/, " No pudimos reservar a su Helpr, así que le devolvimos hasta el último centavo. ¡Lo sentimos!"],
+  [/^ It was left unused on a gift card you bought\./, " Quedó sin usar en una tarjeta de regalo que usted compró."],
   [/^ This payment for the rest of your custom order was not needed, so all of it comes back\./, " Este pago por el resto de su pedido personalizado no hacía falta, así que se lo devolvimos completo."],
   [/^ The visit(?: on ([^."]+?))? was already paid, so we refunded the second payment in full\./, " La visita{on} ya estaba pagada, así que le devolvimos completo el segundo pago."],
   [/^ The visit(?: on ([^."]+?))? couldn't be booked, so we refunded what you paid for it(?: in full)?\./, " No se pudo reservar la visita{on}, así que le devolvimos lo que pagó por ella."],

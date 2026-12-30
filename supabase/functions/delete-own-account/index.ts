@@ -155,8 +155,9 @@ serve(async (req) => {
       });
     }
 
-    // SET-01: gift card money and an uncashed referral bonus are gone for good with the account, so the member sees the
-    // exact amount first and the delete waits until they agree to lose that much. Fails closed on a read error.
+    // SET-01: an uncashed referral bonus is gone for good with the account, so the member sees the exact amount first and
+    // the delete waits until they agree to lose that much. Gift card money goes back to whoever bought the card
+    // (owner 2026-12-30), so it is shown and never blocks. Fails closed on a read error.
     const holding = await readAccountHoldings(supabaseAdmin, user.id);
     if (!holding.ok) {
       console.error(`[delete-own-account] holdings read failed for ${user.id}:`, holding.detail);

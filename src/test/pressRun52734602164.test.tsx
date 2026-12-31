@@ -11,7 +11,9 @@
  *  5. The whole run's busiest minute, 407 of 400: a press that loads the screen twice was paced once.
  *
  * @mutate scripts/audit/press-every-control.mjs | export const OPEN_OVERLAY =\n  '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [role="dialog"][aria-modal="true"]:not([data-state]), | export const OPEN_OVERLAY =\n  '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"],
- * @mutate scripts/audit/press-every-control.mjs |             if (twin && twin.sig === meta.sig && twin.path !== item.step.path) { |             if (false) {
+ * @mutate scripts/audit/press-every-control.mjs |             if (twin && twin.path !== item.step.path) { |             if (false) {
+ * @mutate scripts/audit/press-every-control.mjs |   if (same.length !== 1) return null; | 
+ * @mutate scripts/audit/press-every-control.mjs |   return meta.rowText && twin.rowText === meta.rowText ? twin : null; |   return twin;
  * @mutate scripts/audit/press-every-control.mjs |             const recordChanged = entry.mutating && |             const recordChanged = false &&
  * @mutate scripts/audit/press-every-control.mjs |         await paceToCeiling(page);\n        rec.paceMs | \n        rec.paceMs
  * @mutate scripts/audit/pressProdSafety.mjs | (aborted ?? []).includes(e.request) && | 
@@ -30,6 +32,7 @@ import { PhotoProofDialog } from "@/components/PhotoProofDialog";
 import { ReferralCodeField } from "@/pages/auth/signup/ReferralCodeField";
 // @ts-expect-error - plain .mjs tool script, no types
 import { isAbortedSideEffectEcho } from "../../scripts/audit/pressProdSafety.mjs";
+import { Notice } from "@/components/ui/Notice";
 import { PACE_HEADROOM } from "../../scripts/audit/pressFailureClass.mjs";
 
 const BASE = "http://127.0.0.1:4173";
@@ -94,15 +97,34 @@ function ProofPage() {
 function TwoPlaces({ load }: { load: number }) {
   const [asked, setAsked] = useState(false);
   const [menu, setMenu] = useState(false);
-  const link = <button type="button" aria-label="Ask us why" onClick={() => setAsked(true)}>Ask us why</button>;
+  // The app's own notice: its box is the record both copies share.
+  const link = <Notice title="Your public profile is hidden right now" action={<button type="button" aria-label="Ask us why" onClick={() => setAsked(true)}>Ask us why</button>} />;
   return (
     <main>
-      <p>Your public profile is hidden right now.</p>
+      <p>Home, with a notice that can be drawn in two places.</p>
       <section>{load > 1 && <div data-place="top">{link}</div>}</section>
       <button type="button" aria-label="Menu" onClick={() => setMenu(true)}>Menu</button>
       {menu && <div role="dialog" data-state="open"><p>A menu that is left open, so the next press reloads the screen.</p></div>}
       <section><div data-place="side" data-unseen={load > 1 ? "" : undefined}>{link}</div></section>
       {asked && <input aria-label="Tell us" />}
+    </main>
+  );
+}
+
+/** Every row has the same button; from the second load on, one row's is there but not drawn. */
+function Rows({ load }: { load: number }) {
+  const [opened, setOpened] = useState("");
+  const [menu, setMenu] = useState(false);
+  return (
+    <main>
+      <button type="button" aria-label="Menu" onClick={() => setMenu(true)}>Menu</button>
+      {menu && <div role="dialog" data-state="open"><p>A menu that is left open, so the next press reloads the screen.</p></div>}
+      <ul>
+        {["Mow the lawn", "Paint the fence"].map((x, i) => (
+          <li key={x}>{x} <span data-unseen={i === 0 && load > 1 ? "" : undefined}><button type="button" aria-label="Details" onClick={() => setOpened(x)}>Details</button></span></li>
+        ))}
+      </ul>
+      {opened && <p>{`Opened: ${opened}`}</p>}
     </main>
   );
 }
@@ -133,12 +155,15 @@ function CostlyPage({ load }: { load: number }) {
 const FIXTURES: Record<string, Fixture> = {
   "/fixture/proof": mount("proof", () => <ProofPage />),
   "/fixture/two-places": mount("two", (load) => <TwoPlaces load={load} />),
+  "/fixture/rows": mount("rows", (load) => <Rows load={load} />),
   "/fixture/signup": mount("signup", () => <SignupCard />),
   "/fixture/costly": mount("costly", (load) => <CostlyPage load={load} />),
 };
 
 type Entry = { label: string; chain: string[]; result: string; why: string; outcome?: string; relocated?: boolean };
 type Row = { route: string; status: string; notes: string[]; controls: Entry[]; reloadReasons: Record<string, number> };
+type Listed = { sig: string; rowText: string; recordKey: string; path: string };
+let visibleTwin: (now: Listed[], meta: Omit<Listed, "path">) => Listed | null;
 let rows: Row[] = [];
 const logs: string[] = [];
 
@@ -168,7 +193,7 @@ beforeAll(async () => {
   const argv1 = process.argv[1];
   process.argv[1] = SCRIPT;
   try {
-    await import(/* @vite-ignore */ SCRIPT);
+    ({ visibleTwin } = await import(/* @vite-ignore */ SCRIPT));
     await done;
   } finally {
     process.argv[1] = argv1;
@@ -227,6 +252,25 @@ describe("press-every-control run 52734602164's reds", () => {
     const ask = row("/fixture/two-places").controls.find((c) => c.label === "Ask us why");
     expect(line(ask)).toMatch(/^PASS /);
     expect(ask!.relocated).toBe(true);
+  });
+
+  it("3. a button hidden on one row fails there, and is never passed on another row's", () => {
+    const [hidden, shown] = row("/fixture/rows").controls.filter((c) => c.label === "Details");
+    expect(line(hidden)).toMatch(/^FAIL .*NOT CLICKABLE/);
+    expect(hidden.relocated).not.toBe(true);
+    expect(line(shown)).toMatch(/^PASS /);
+  });
+
+  it("3. only one visible control with the same words, in the same record, is the same control", () => {
+    const meta = { sig: "button||Details", rowText: "Job 12 Details", recordKey: "" };
+    const at = (path: string, over = {}) => ({ ...meta, path, ...over });
+    expect(visibleTwin([at("a")], meta)?.path).toBe("a");
+    expect(visibleTwin([at("a"), at("b")], meta), "two of them").toBeNull();
+    expect(visibleTwin([at("a", { rowText: "Job 13 Details" })], meta), "another row").toBeNull();
+    expect(visibleTwin([at("a", { rowText: "" })], { ...meta, rowText: "" }), "no record to compare").toBeNull();
+    expect(visibleTwin([at("a", { recordKey: "2" })], { ...meta, recordKey: "1" }), "another key").toBeNull();
+    expect(visibleTwin([at("a", { recordKey: "1", rowText: "moved on" })], { ...meta, recordKey: "1" })?.path).toBe("a");
+    expect(visibleTwin([], meta)).toBeNull();
   });
 
   it("4. Create account is pressed on the card its gate read, after a fresh load", () => {

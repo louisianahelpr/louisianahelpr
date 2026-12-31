@@ -993,6 +993,21 @@ export function recordControl(now, meta) {
 }
 
 /**
+ * The same control drawn in another place on the screen, for one whose own copy is hidden now, or null. Only a sure
+ * match counts: exactly ONE control a person can see has this whole signature, and it sits in the same record (its key,
+ * else its words, both read when the control was listed). A list repeats one button on every row, so a button hidden on
+ * one row must fail there, never pass on the next row's.
+ */
+export function visibleTwin(now, meta) {
+  if (!meta?.sig) return null;
+  const same = (now ?? []).filter((c) => c.sig === meta.sig);
+  if (same.length !== 1) return null;
+  const [twin] = same;
+  if (meta.recordKey || twin.recordKey) return twin.recordKey === meta.recordKey ? twin : null;
+  return meta.rowText && twin.rowText === meta.rowText ? twin : null;
+}
+
+/**
  * A MUTATING press about to land on a different record than the one the gate
  * approved. The gate judged `meta.rowText`; the click must hit that record or
  * nothing. Returns "same" (click as addressed), "moved" (press `control`
@@ -2199,11 +2214,12 @@ async function main() {
            * read answers before the page is laid out, and in the side card when it answers later; the copy not in use stays
            * in the page, hidden (useHiddenPageUpTop, YourPageLink). Run 52734602164 listed its "Ask us why" link in the
            * side card and, after a reload, waited 16 s on the hidden copy: NOT CLICKABLE. A hidden control is looked up by
-           * its whole signature among the ones a person can see; with no such twin nothing changes and it still fails.
+           * its whole signature and its record among the ones a person can see (visibleTwin); with no such twin nothing
+           * changes and it still fails.
            */
           if (!(await target.first().isVisible().catch(() => true))) {
-            const twin = reAddress(await enumerate(item.step.scope), meta);
-            if (twin && twin.sig === meta.sig && twin.path !== item.step.path) {
+            const twin = visibleTwin(await enumerate(item.step.scope), meta);
+            if (twin && twin.path !== item.step.path) {
               item.step.path = twin.path; target = locate(item.step); entry.relocated = true;
             }
           }

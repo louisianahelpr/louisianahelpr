@@ -23,6 +23,7 @@ import { uncoveredProducers } from "./producers";
 import { knownStripeMode, skipLivePay } from "../../prod-audit/fundedOpenJob";
 import { readScreenText } from "../../errorScreens";
 import { spaNavigate } from "../../memory/retention";
+import { openLinkInApp } from "./openLinkInApp";
 import { fitJobTitle } from "../../../scripts/lib/jobTextBounds.mjs";
 
 /**
@@ -143,24 +144,12 @@ test.describe("notifications & email", () => {
        11 endpoints were sent exactly once per load, x3, in run 52572770943. And two of the three links can be the SAME
        link: run 51114010633 opened one job page twice.
        So a repeated link is opened once, the first link is the cold load a tapped push makes, and the rest open inside
-       the running app, the way a tap on a row in the bell does (react-router, no reload). Every different link of the
-       newest three is still opened and judged. */
+       the running app (react-router, no reload), each from a page that is none of them, so a link the app never opened
+       is told from one it did (openLinkInApp.ts). Every different link of the newest three is still opened and judged. */
     const links = [...new Map(rows.slice(0, 3).map((row) => [row.link, row])).values()];
-    const pathOf = (link: string) => link.split(/[?#]/)[0];
     for (const [i, row] of links.entries()) {
-      if (i === 0) {
-        await page.goto(row.link);
-      } else {
-        const before = (await page.evaluate(readScreenText)).text;
-        await spaNavigate(page, row.link);
-        // A route change the app never heard would leave the last screen up, and that one is healthy. Two links on one
-        // path (two jobs in the same list) may draw the same words, so only a new path has to change the screen.
-        if (pathOf(row.link) !== pathOf(links[i - 1].link)) {
-          await expect
-            .poll(async () => (await page.evaluate(readScreenText)).text, { message: `${row.link}: the app stayed on the last screen`, timeout: 15_000 })
-            .not.toBe(before);
-        }
-      }
+      if (i === 0) await page.goto(row.link);
+      else await openLinkInApp({ link: row.link, go: (path) => spaNavigate(page, path), read: async () => (await page.evaluate(readScreenText)).text });
       await assertHealthy(page, `notification link ${row.link} ("${row.title}")`);
       await journey.milestone(page, `link${row.link.replace(/[^a-z0-9]+/gi, "_")}`);
     }

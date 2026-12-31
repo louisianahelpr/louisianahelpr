@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ProfileTabBody, PROFILE_TAB_BODY_CLASS } from "@/components/profile/ProfileTabBody";
+import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { TAB_TITLES } from "@/pages/profile/types";
 import { wordInLang } from "@/lib/i18n/inLang";
@@ -53,20 +53,22 @@ export function EarningsPageSkeleton({ withHeader = true }: { withHeader?: boole
   // empty under its bones, and the row waits below the fold.
   return (
     <ProfileTabBody aria-hidden data-testid="earnings-page-skeleton">
-      <div ref={ref} data-money-body-reserve="" className={PROFILE_TAB_BODY_CLASS} style={{ minHeight: reserve }}>
-      {/* The REAL header (68px), not a 44px bone row: the bone read 44
-          against 68 loaded, a +20px jump on prod at 375 (2026-10-01). */}
-      <ProfileTabHeader title={wordInLang("mny.title", TAB_TITLES.earnings)} />
-      {/* The money tile's loading frame (HomeMoneyTiles), the first thing EarningsTab draws under the header. */}
-      <MoneyTilesLoading />
-      {payoutSetup && <EarningsPayoutSetupSkeleton />}
-      {/* The Earned | Spent switcher's slot (its measured 50px). The in-tab
-          wait draws the REAL switcher, which needs no data. */}
-      {/* The wallet sits ABOVE the switcher (owner, 2026-10-08). The in-tab
-          wait leaves its slot to EarningsTab, which draws it there. */}
-      {wallet && <EarningsWalletBones testId="earnings-wallet-skeleton" />}
-      <Skeleton className="h-[50px] w-full rounded-full" />
-      <EarningsSummaryBones />
+      <div ref={ref} data-money-body-reserve="" style={{ minHeight: reserve }}>
+        <ProfileTabBody>
+          {/* The REAL header (68px), not a 44px bone row: the bone read 44
+              against 68 loaded, a +20px jump on prod at 375 (2026-10-01). */}
+          <ProfileTabHeader title={wordInLang("mny.title", TAB_TITLES.earnings)} />
+          {/* The money tile's loading frame (HomeMoneyTiles), the first thing EarningsTab draws under the header. */}
+          <MoneyTilesLoading />
+          {payoutSetup && <EarningsPayoutSetupSkeleton />}
+          {/* The Earned | Spent switcher's slot (its measured 50px). The in-tab
+              wait draws the REAL switcher, which needs no data. */}
+          {/* The wallet sits ABOVE the switcher (owner, 2026-10-08). The in-tab
+              wait leaves its slot to EarningsTab, which draws it there. */}
+          {wallet && <EarningsWalletBones testId="earnings-wallet-skeleton" />}
+          <Skeleton className="h-[50px] w-full rounded-full" />
+          <EarningsSummaryBones />
+        </ProfileTabBody>
       </div>
       {/* MoneyHelp's closed row (79px at 375, its second line wraps; one line from sm). */}
       <Skeleton data-money-help-reserve="" className="h-[79px] w-full rounded-2xl sm:h-16" />

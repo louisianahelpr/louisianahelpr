@@ -1,6 +1,6 @@
 // @mutate src/components/profile/earningsTab/EarningsPageSkeleton.tsx | tab === "payment" \|\| moneyReplacesTab(tab); | tab === "payment";
 // @mutate src/pages/profile/ProfileTabPanels.tsx | moneyReplacesTab(tab) ? <EarningsPageSkeleton /> : | false ? <EarningsPageSkeleton /> :
-// @mutate src/components/profile/earningsTab/EarningsPageSkeleton.tsx | className={PROFILE_TAB_BODY_CLASS} style={{ minHeight: reserve }}> | className="contents">
+// @mutate src/components/profile/earningsTab/EarningsPageSkeleton.tsx | data-money-body-reserve="" style={{ minHeight: reserve }}> | data-money-body-reserve="">
 // @mutate src/components/profile/ProfileTabFallback.tsx |     <TabIntroLine tab={tab} />\n |
 // @mutate src/components/profile/ProfileTabFallback.tsx | rightSlot={tab === "saved_helpers" ? <SearchTriggerSlot /> : undefined} |
 // @mutate src/pages/profile/StrSettings.tsx |               <ProfileTabBodyReserve tab="str_settings" />\n |               <div className="py-8" />\n

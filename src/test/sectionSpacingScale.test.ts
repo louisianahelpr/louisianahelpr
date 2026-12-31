@@ -92,6 +92,7 @@ const ALLOWED: Record<string, { n: number; why: string }> = {
   "src/pages/info/HelpCenter.tsx": { n: 1, why: "gap between an FAQ question and its chevron (horizontal)" },
   "src/pages/home/HomeDashboard.tsx": { n: 1, why: "board 11's two-column gutter at xl (one grid row, so horizontal)" },
   "src/pages/jobs/jobPage/JobPage.tsx": { n: 1, why: "lg:gap-y-6 — the job page's desktop two-column grid (boards 15/168) row gap, beside its lg:gap-x-8; the phone stack uses gap-4" },
+  "src/pages/jobs/jobPage/JobPageSkeleton.tsx": { n: 2, why: "the loading copy of two wrappers that already have these gaps, so nothing moves when the job arrives: JobPage's own grid (lg:gap-y-5, the line above) and GuestJobPage's space-y-5" },
   // AuthShell card forms: one form rhythm shared by every auth card, inside the card.
   "src/pages/auth/Login.tsx": { n: 4, why: "AuthShell card form rhythm (one column since board 37, 2026-10-20)" },
   "src/pages/auth/signup/SignupStep1.tsx": { n: 1, why: "the AuthShell card's own form rhythm (one column since board 55, 2026-10-20)" },

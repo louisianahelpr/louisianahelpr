@@ -50,6 +50,8 @@ class FakeLocator {
   async scrollIntoViewIfNeeded() { this.one(); }
   async click() {
     const el = this.one() as HTMLElement;
+    // A real browser never clicks what is not drawn; it waits its time out.
+    if (!(await this.isVisible())) throw new Error("locator.click: Timeout exceeded. waiting for element to be visible, enabled and stable - element is not visible");
     el.click();
     for (let i = 0; i < 5; i++) await tick();
   }

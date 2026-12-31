@@ -220,9 +220,9 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
       if (job && !jobIsUnfundedDraft(job)) {
         onList = true;
         bucket = postedActivityBucket(job, pendingApplicantCounts?.[job.id] ?? 0);
-        // Parity with the applied branch below: name the card, don't just pick
-        // the bucket it lives in.
-        if (!highlightJobId) setHighlightJobId(job.id);
+        // Parity with the applied branch below: name the card, don't just pick the bucket it lives in. Every link
+        // replaces the last one's card: a second one tapped without leaving the page is the one to pulse and follow.
+        setHighlightJobId(job.id);
       }
     } else {
       // `?job=` names the JOB; `?highlight=` names the APPLICATION. Either one
@@ -235,8 +235,8 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
         // F107: the Working chip the card is under (not picked: All).
         bucket = workingChip(app) ?? "all";
         // Pulse the card we just navigated to, even when the link only knew
-        // the job id.
-        if (!highlightAppId) setHighlightAppId(app.id);
+        // the job id, and even when an earlier link named another card.
+        setHighlightAppId(app.id);
       }
     }
 

@@ -38,6 +38,7 @@ describe("Declutter's loading frame holds the rows above the first photos", () =
   it("a new member: the one line, the anchor, the miles line, then the photos", () => {
     signIn();
     const { container, order } = parts(<DeclutterHomeSkeleton />);
+    expect(order.length).toBeGreaterThan(2);
     expect(order).toEqual(["member-intro", "results-top", "place"]);
     const intro = container.querySelector('[data-skeleton-part="member-intro"]')!;
     // The real line's own words, so it wraps to the real height at every width.

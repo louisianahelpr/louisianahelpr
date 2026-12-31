@@ -3,8 +3,9 @@ import { renderHook } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { followedBucket, useFollowOpenCard } from "./useFollowOpenCard";
-import { appliedActivityBucket } from "./activityFilters";
-import type { AppliedApp } from "./activityConstants";
+import { appliedActivityBucket, postedActivityBucket } from "./activityFilters";
+import { todayYmd } from "@/lib/jobDate";
+import type { AppliedApp, Job } from "./activityConstants";
 
 // @mutate src/components/job-card/useFollowOpenCard.ts |     if (was === filter && is && is !== filter) return is; |     if (was === filter && is && is !== filter) return null;
 // e2e-journeys 41728838626 (11-03): the Helpr's revision job opened under Waiting from a deep link, the list then
@@ -43,8 +44,60 @@ describe("an open card follows its job into its new bucket", () => {
     expect(followedBucket(was, new Set([JOB]), now, "waiting")).toBe("needs_you");
   });
 
+  // e2e-journeys 52564987270 (12-29): after a no-show report the link back to the job resolved on the list the device
+  // still held, and the reopened job's card was gone once the fresh list landed. Nobody had opened the card.
+  // @mutate src/components/job-card/useFollowOpenCard.ts | const linked = linkedJobId && | const linked = null && linkedJobId &&
+  describe("the card a link opened, never expanded", () => {
+    const row = (over: Record<string, unknown>) =>
+      ({ id: JOB, payment_status: "escrow", date_needed: todayYmd(), start_time: null, ...over }) as unknown as Job;
+    const onTheWay = row({ status: "in_progress", helper_id: "h1", helper_on_the_way_at: new Date().toISOString() });
+    const reopened = row({ status: "open", helper_id: null });
+    const follow = (linkedId: string | null) => {
+      const setStatusFilter = vi.fn();
+      const hook = renderHook(
+        (p: { jobs: Job[]; filter: string }) =>
+          useFollowOpenCard({ tab: "posted", postedJobs: p.jobs, appliedApps: [], expandedJobIds: new Set(), linkedId, statusFilter: p.filter, setStatusFilter }),
+        { initialProps: { jobs: [onTheWay], filter: "waiting" } },
+      );
+      return { ...hook, setStatusFilter };
+    };
+
+    it("the two reads of the job sit in different buckets", () => {
+      expect(postedActivityBucket(onTheWay as never)).toBe("waiting");
+      expect(postedActivityBucket(reopened as never)).toBe("needs_you");
+    });
+
+    it("follows the linked job when the fresh list moves it, once", () => {
+      const { rerender, setStatusFilter } = follow(JOB);
+      rerender({ jobs: [reopened], filter: "waiting" });
+      expect(setStatusFilter).toHaveBeenCalledExactlyOnceWith("needs_you");
+      rerender({ jobs: [reopened], filter: "needs_you" });
+      rerender({ jobs: [onTheWay], filter: "needs_you" });
+      expect(setStatusFilter).toHaveBeenCalledTimes(1);
+    });
+
+    it("leaves the filter alone with no link, or once the member picked another box", () => {
+      const none = follow(null);
+      none.rerender({ jobs: [reopened], filter: "waiting" });
+      expect(none.setStatusFilter).not.toHaveBeenCalled();
+      const picked = follow(JOB);
+      picked.rerender({ jobs: [onTheWay], filter: "done" });
+      picked.rerender({ jobs: [reopened], filter: "done" });
+      expect(picked.setStatusFilter).not.toHaveBeenCalled();
+    });
+
+    it("on Working a link names the application", () => {
+      const setStatusFilter = vi.fn();
+      const base = { tab: "applied" as const, postedJobs: [], expandedJobIds: new Set<string>(), linkedId: "app-1", statusFilter: "active", setStatusFilter };
+      const { rerender } = renderHook((p: { apps: AppliedApp[] }) => useFollowOpenCard({ ...base, appliedApps: p.apps }), { initialProps: { apps: [submitted] } });
+      rerender({ apps: [revision] });
+      expect(setStatusFilter).toHaveBeenCalledWith("needs_you");
+    });
+  });
+
   it("the Jobs list page uses it", () => {
     const page = readFileSync(join(__dirname, "JobListPage.tsx"), "utf8");
     expect(page).toMatch(/useFollowOpenCard\(\{[^}]*expandedJobIds: actions\.expandedJobIds[^}]*statusFilter, setStatusFilter \}\)/);
+    expect(page).toMatch(/useFollowOpenCard\(\{[^}]*linkedId: highlightJobId \?\? highlightAppId/);
   });
 });

@@ -14,6 +14,12 @@ import { jobIsUnfundedDraft, postedActivityBucket, workingChip } from "./activit
  * Rule: when a card that is OPEN, and was showing in the selected bucket, moves to a different bucket, the
  * selected bucket follows it. Cards that were not showing (open under another bucket earlier) never move the
  * filter, and "all" shows every bucket, so it never needs to move.
+ *
+ * A LINKED CARD FOLLOWS TOO, ONCE (e2e-journeys 52564987270, 12-29). A `?job=` link resolves against the list as it is
+ * on the device, which can be older than the job: a poster reported a no-show, and the link back to that job still read
+ * it as "in progress, on the way" (Waiting). The fresh list put the reopened job in Needs you and the card the link
+ * named was gone, though nobody had opened it. So the linked card counts as open until its first move; after that only
+ * an open card moves the filter.
  */
 export function followedBucket(
   prev: ReadonlyMap<string, string>,
@@ -38,8 +44,11 @@ export function useFollowOpenCard(opts: {
   expandedJobIds: ReadonlySet<string>;
   statusFilter: string;
   setStatusFilter: (bucket: string) => void;
+  /** The card a link opened: a JOB id on Posted, an APPLICATION id on Working (JobListPage's two highlight ids). */
+  linkedId?: string | null;
 }): void {
-  const { tab, postedJobs, appliedApps, pendingApplicantCounts, expandedJobIds, statusFilter, setStatusFilter } = opts;
+  const { tab, postedJobs, appliedApps, pendingApplicantCounts, expandedJobIds, statusFilter, setStatusFilter, linkedId = null } = opts;
+  const linkedJobId = tab === "posted" ? linkedId : appliedApps.find((a) => a.id === linkedId)?.job_id ?? null;
   // Job id -> the bucket it is in right now, on this tab (Working cards open by JOB id too).
   const buckets = useMemo(() => {
     const m = new Map<string, string>();
@@ -54,9 +63,14 @@ export function useFollowOpenCard(opts: {
     return m;
   }, [tab, postedJobs, appliedApps, pendingApplicantCounts]);
   const last = useRef<ReadonlyMap<string, string>>(new Map());
+  /** The linked job whose one move was already followed. */
+  const followedLink = useRef<string | null>(null);
   useEffect(() => {
-    const to = followedBucket(last.current, expandedJobIds, buckets, statusFilter);
+    const linked = linkedJobId && followedLink.current !== linkedJobId ? new Set([linkedJobId]) : null;
+    const byLink = linked && followedBucket(last.current, linked, buckets, statusFilter);
+    const to = byLink ?? followedBucket(last.current, expandedJobIds, buckets, statusFilter);
     last.current = buckets;
+    if (byLink) followedLink.current = linkedJobId;
     if (to) setStatusFilter(to);
-  }, [buckets, expandedJobIds, statusFilter, setStatusFilter]);
+  }, [buckets, expandedJobIds, statusFilter, setStatusFilter, linkedJobId]);
 }

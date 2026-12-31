@@ -163,6 +163,18 @@ async function appears(locator: ReturnType<Page["locator"]>, ms: number) {
   return locator.first().waitFor({ state: "visible", timeout: ms }).then(() => true, () => false);
 }
 
+/** Wait until `target` has kept its place for half a second (a list that is still arranging itself moves it). */
+async function stillBox(page: Page, target: Locator) {
+  await expect(target).toBeVisible({ timeout: 30_000 });
+  let last = "";
+  for (let i = 0, still = 0; i < 40 && still < 2; i++) {
+    const box = JSON.stringify(await target.boundingBox());
+    still = box === last ? still + 1 : 0;
+    last = box;
+    await page.waitForTimeout(250);
+  }
+}
+
 async function readJob(api: APIRequestContext, session: Session, id: string) {
   const r = await api.get(
     `${SUPABASE_URL}/rest/v1/jobs?id=eq.${id}&select=id,title,status,payment_status,helper_id,parish,is_seed,created_at,stripe_session_id,helper_completed_at,response_deadline,customer_id`,
@@ -189,6 +201,12 @@ async function openStatusTab(page: Page, name: "Needs You" | "Scheduled" | "Wait
     const u = new URL(page.url());
     u.searchParams.set("filter", bucket);
     await page.goto(u.pathname + u.search);
+    // Working has no Cancelled chip: the filter shows All (workingChipForFilter), whose Closed group starts as one shut
+    // row, so an expired offer's card is not drawn until it is opened (e2e-journeys 52564987270, "is on no tab").
+    if (u.searchParams.get("tab") === "working") {
+      const closed = page.locator('section[data-group="cancelled"]').getByRole("button", { expanded: false }).first();
+      if (await appears(closed, 15_000)) await closed.click();
+    }
     return;
   }
   const working = new URL(page.url()).searchParams.get("tab") === "working";
@@ -432,8 +450,15 @@ test.describe.serial("marketplace chain", () => {
     await test.step("helper opens the job and applies with a note", async () => {
       await hp.goto("/jobs");
       await searchFeed(hp, RUN, { timeout: 60_000 });
-      await hp.getByRole("button", { name: new RegExp(`View .*${RUN}`) }).click();
-      const dialog = hp.getByRole("dialog").first();
+      // The search draws "Save this search" above the list and drops the other groups, so the card moves just after the
+      // words land. On WebKit (runs 52530810836, 52564987270) the tap then reached the card (its warm-up read was sent)
+      // but the sheet never opened. Tap once the card is still; one tap only, so a tap the app loses is still a failure.
+      const row = hp.getByRole("button", { name: new RegExp(`View .*${RUN}`) });
+      await expect(hp, "the search never reached the address").toHaveURL(/[?&]q=/, { timeout: 30_000 });
+      await stillBox(hp, row);
+      await row.click();
+      const dialog = hp.getByRole("dialog").filter({ hasText: RUN }).first();
+      await expect(dialog, "a tap on the job card did not open the job sheet").toBeVisible({ timeout: 30_000 });
       await expect(dialog.getByRole("button", { name: "Apply now" })).toBeVisible({ timeout: 30_000 });
       // Ported from the mocked happy-path/helper-apply.spec.ts (Q1035): the Apply CTA must WORK, not just draw.
       // A permanently disabled one renders exactly like a live one; this is ApplyBody's own submit (the

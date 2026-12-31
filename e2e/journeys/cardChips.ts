@@ -101,7 +101,9 @@ export async function openPostedCard(page: Page, title: string, timeout = 30_000
   await expect(card, `${title}'s card is not on screen`).toBeVisible({ timeout });
   if (await close.isVisible().catch(() => false)) return true;
   const more = card.getByRole("button", { name: "More options", exact: true }).filter({ visible: true }).first();
-  if (!(await more.isVisible().catch(() => false))) return false;
+  // A list opens from the copy on the device, so the first face can be the job's last stage; give the fresh one a moment
+  // before calling "no More options" (e2e-journeys 52530810836, a job reopened by a no-show).
+  if (!(await more.waitFor({ state: "visible", timeout: 10_000 }).then(() => true, () => false))) return false;
   await more.click();
   // Drawn by an effect just after the card opens, and only when the card has actions parked in it.
   const sheet = page.locator("[data-job-step-overflow-panel]");

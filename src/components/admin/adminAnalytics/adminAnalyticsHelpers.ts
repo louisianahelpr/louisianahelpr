@@ -272,8 +272,9 @@ export const computeMetrics = (
   // Monthly trends (last 6 months)
   const monthlyData: { month: string; revenue: number; fees: number; jobs: number; signups: number }[] = [];
   for (let i = 5; i >= 0; i--) {
-    const d = new Date();
-    d.setMonth(d.getMonth() - i);
+    // From the 1st: stepping back from a 31st lands on a day that does not exist and counts the next month twice.
+    const now = new Date();
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
     const year = d.getFullYear();
     const month = d.getMonth();
     const label = chartMonthLabel(d);

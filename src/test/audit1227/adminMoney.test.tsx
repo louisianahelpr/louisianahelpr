@@ -8,6 +8,7 @@
  * @mutate src/components/admin/adminAnalytics/adminAnalyticsHelpers.ts |   const signedUp = profiles.length; |   const signedUp = customers.length;
  * @mutate src/components/admin/adminAnalytics/adminAnalyticsHelpers.ts | new Set<string>(declutterMoney.active); | new Set<string>();
  * @mutate src/components/admin/adminAnalytics/adminAnalyticsHelpers.ts | capturedJobs.length > 0 ? jobRevenue / | capturedJobs.length > 0 ? totalRevenue /
+ * @mutate src/components/admin/adminAnalytics/adminAnalyticsHelpers.ts | new Date(now.getFullYear(), now.getMonth() - i, 1) | new Date(now.getFullYear(), now.getMonth() - i, now.getDate())
  * @mutate src/components/admin/declutterMoney.ts | Date.parse(l.at) < Date.parse(to) | true
  * @mutate src/components/admin/readEveryRow.ts |     if (got.length < PAGE) return rows; |     return rows;
  * @mutate src/components/admin/readEveryRow.ts | unwrap(await page(from, from + PAGE - 1)) | (await page(from, from + PAGE - 1)).data
@@ -88,6 +89,18 @@ describe("ADM-09 / ADM-21: the Analytics numbers", () => {
     expect(m.monthlyData.reduce((n, r) => n + r.revenue, 0)).toBeCloseTo(m.totalRevenue);
     expect(m.monthlyData.reduce((n, r) => n + r.fees, 0)).toBeCloseTo(m.totalFees);
     expect(m.avgJobValue).toBe(105); // an average JOB: a sale is not in it
+  });
+
+  it("on the 31st the last six months are six different months, each counted once", () => {
+    vi.useFakeTimers({ now: new Date(2026, 11, 31, 12) });
+    try {
+      const at = new Date().toISOString();
+      const on31 = computeMetrics(people, [job({ created_at: at, updated_at: at })], [], [], [], { lines: [], active: [] });
+      expect(new Set(on31.monthlyData.map((r) => r.month)).size).toBe(6);
+      expect(on31.monthlyData.map((r) => r.revenue)).toEqual([0, 0, 0, 0, 0, 105]);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("Refunded is the refund records, not whole jobs", () => {

@@ -19,7 +19,8 @@ import { ListRow } from "@/components/ui/ListRow";
 import { Button } from "@/components/ui/button";
 
 import { CalendarDays, Plus, ChevronDown, X } from "lucide-react";
-import { HelprSpinner } from "@/components/ui/HelprSpinner";
+import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
+import { TabIntroLine } from "@/components/profile/TabIntroLine";
 import { toast } from "sonner";
 import { hapticSuccess } from "@/lib/haptics";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -286,8 +287,8 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
   return (
     <ProfileTabBody>
       <ProfileTabHeader title={wordInLang("jset.str-settings.label", TAB_TITLES.str_settings)} onBack={onBack} />
-      {/* Fix queue 1203 V-410: who this page is for, above everything on it. */}
-      <p data-str-for-who="" className="font-sans text-ds-13 text-muted-foreground -mt-1 mb-3">{wordInLang("acct.str.forWho", "For people who rent out a home on Airbnb or VRBO")}</p>
+      {/* Fix queue 1203 V-410: who this page is for, above everything on it. The loading frame draws the same line. */}
+      <TabIntroLine tab="str_settings" />
 
         {/* ONE card, every breakpoint (owner, 2026-08-29: "merge into 1"). This
             used to stack a desktop-only "How it works" rail ABOVE the
@@ -307,9 +308,9 @@ export default function StrSettings({ onBack }: { onBack?: () => void }) {
           <section className="space-y-4 min-w-0">
             {/* Connected calendars */}
             {isLoading ? (
-              <div className="flex justify-center py-8">
-                <HelprSpinner size={24} />
-              </div>
+              // The same card the tab waited in while its code loaded, so there is one placeholder, not a tall card that
+              // collapsed to a spinner and grew back.
+              <ProfileTabBodyReserve tab="str_settings" />
             ) : offlineEmpty ? (
               <div className="flex">
                 <OfflineEmptyState

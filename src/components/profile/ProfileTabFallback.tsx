@@ -2,8 +2,10 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { WorkRecordReserve } from "@/components/profile/WorkRecordReserve";
 import { groupsStartOpen } from "@/components/notificationPreferences/groupsStartOpen";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SearchTriggerSlot } from "@/components/ui/ScreenHeaderRow";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { WhoItsFor } from "@/components/profile/WhoItsFor";
+import { TabIntroLine } from "@/components/profile/TabIntroLine";
 import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { currentSearch, profileTabTitle, type Tab } from "@/pages/profile/types";
 import { SCHEDULE_LAYOUT_CLASS } from "@/components/profile/scheduleLayout";
@@ -122,12 +124,14 @@ const SOCIAL_SIGN_IN_ENABLED = true;
  *     and grows below, never collapses; it drew a screenful (744px) and
  *     collapsed 234-325px.
  */
-type Block = { h: number | "fill"; media?: number; /** The real block is a centred card this wide (px). */ maxW?: number; /** Fix queue 1203 V-434: that card starts at the left edge, not centred. */ start?: boolean };
+type Block = { h: number | "fill"; media?: number; /** The real block is a centred card this wide (px). */ maxW?: number; /** Fix queue 1203 V-434: that card starts at the left edge, not centred. */ start?: boolean; /** The real block is a paragraph on the page, not a card. */ text?: boolean };
 export const TAB_SHAPES: Partial<Record<Exclude<Tab, "landing">, Block[]>> = {
   // Q2773 (loading-states refresh 2026-11-07 00:57Z, run 42302309191, 375, both test accounts): Available right now
   // 86, Show me in Helprs near you 102, Your weekly hours 636 (rowRect.h 915.6; landmarks show-near-you-row 165.9,
   // weekly h2 279.7). It drew two blocks, 85 and 768: "3 placeholder rows -> 4", "row 85px -> 102px".
-  availability: [{ h: 86 }, { h: 102 }, { h: 636 }],
+  // Refresh 2026-12-30 (run 52855920559, 375, both test accounts, #4253): Available right now 102 (its line about
+  // your hours), Show me in Helprs near you 101.8 (y 231.5), Your weekly hours 705 (h2 345.3 to rowRect.h 1050.6).
+  availability: [{ h: 102 }, { h: 102 }, { h: 705 }],
   // Email, password, two-factor, sign-in methods (Q446 added it after
   // two-factor; loading-states-refresh 37408930852 caught the missing bone:
   // 5 placeholder rows -> 6 real), active sessions. The sign-in methods card
@@ -162,10 +166,15 @@ export const TAB_SHAPES: Partial<Record<Exclude<Tab, "landing">, Block[]>> = {
   // Refresh 2026-11-14 (run 43643232719, both test accounts): the line (testid memberships-unavailable, y 68, 18.8px)
   // and, 12px under it, its "Back to You" button (testid memberships-back-to-you, y 98.8, 44px): "2 placeholder rows
   // -> 3", "row 68px -> 44px".
-  subscription: MEMBERSHIPS_HIDDEN_IN_THIS_APP ? [{ h: 19 }, { h: 44 }] : [{ h: 66 }, { h: 51 }, { h: 1081 }, { h: 30 }],
+  // Refresh 2026-12-30 (run 52855920559, 375, both test accounts, #4253): the line and its button are ONE card
+  // with an icon now (MembershipsUnavailable, V-412): 230.5 (rowRect.h 298.5), it drew 19 + 44.
+  subscription: MEMBERSHIPS_HIDDEN_IN_THIS_APP ? [{ h: 231, media: 1 }] : [{ h: 66 }, { h: 51 }, { h: 1081 }, { h: 30 }],
   // + "Take the tour again" (2026-10-20, the tour replay).
   support: [{ h: 469 }, { h: 43 }, { h: 43 }],
-  warnings: [{ h: 243, media: 1 }],
+  // Refresh 2026-12-30 (run 52855920559, 375, both test accounts, #4253): the standing card (205 for an account in
+  // good standing), then two paragraphs on the page: what counts as a strike (four lines, 85) and how long one stays
+  // (two lines, 42). It drew one 243px card. An account with strikes grows below.
+  warnings: [{ h: 205, media: 1 }, { h: 85, text: true }, { h: 42, text: true }],
   // Refresh 2026-12-29 (run 52422297028, #4253): the cards measured at 375 on the same build add up to its rowRect.h
   // (872.1 and 269.7): the overview card, the privacy line, Professional license, Insurance; and Color mode, Bigger text.
   credentials: [{ h: 205 }, { h: 54 }, { h: 236 }, { h: 220 }],
@@ -173,8 +182,13 @@ export const TAB_SHAPES: Partial<Record<Exclude<Tab, "landing">, Block[]>> = {
   pets: [{ h: 216, media: 2 }],
   // Q1695: helper-e2e's empty record measured 375px (rowRect.h 443.4) in the 2026-11-02 01:07Z refresh, against 384.
   // poster-e2e's long record grows below (its jump is the 09-19 screenful ruling, byDesign).
-  home_history: [{ h: 375, media: 1 }],
-  str_settings: [{ h: 508, media: 1 }],
+  // Refresh 2026-12-30 (run 52855920559, 375, both test accounts, #4253): the empty record shows an example now, 562
+  // (rowRect.h 633.9 under a 72px header).
+  home_history: [{ h: 562, media: 1 }],
+  // Refresh 2026-12-30 (run 52855920559, 375, both test accounts, #4253): the card lists what it costs, how it
+  // connects and what it never does (V-411): rowRect.h 772.7 less the 72px header, the "who it's for" line (two lines,
+  // 37.7, drawn for real by TabIntroLine) and the gap. It drew 508.
+  str_settings: [{ h: 651, media: 1 }],
   // Q1695: 288px in the 2026-11-02 01:07Z refresh (both test accounts; Instant Release copy changed 10-30).
   // Q2773: 241px in the 2026-11-07 00:57Z refresh (run 42302309191, both test accounts; rowRect.h 309.2).
   auto_tip: [{ h: 241 }],
@@ -190,16 +204,22 @@ export const TAB_SHAPES: Partial<Record<Exclude<Tab, "landing">, Block[]>> = {
   // Q1695: the intro measured 122px in the 2026-11-02 01:07Z refresh (both test accounts; the only single change
   // that gives its median row 122 and its total 795px).
   instant_book: [{ h: 122 }, { h: 38 }, { h: 38 }, { h: 181 }, { h: 298 }],
-  // Q1695: the no-plan card, 370px in the 2026-11-02 01:07Z refresh (both test accounts).
+  // Q1695: the no-plan card, 370px in the 2026-11-02 01:07Z refresh (both test accounts). Only while memberships are
+  // on: with them off (they are, for everyone) the tab goes straight to Money, so it waits in Money's own skeleton
+  // (moneyReplacesTab in EarningsPageSkeleton.tsx; run 52855920559 measured this card -> Money, "370px -> 2191px").
   analytics: [{ h: 370 }],
   // Board 177 (375, helper-e2e, 2026-10-21): Payout history's one body row (no payout account: the set-up line;
   // a list grows below), and Receipts' one column (nothing paid yet, the tax-form card).
   // Refresh 2026-11-14 (run 43643232719): poster-e2e's Payout history is still the one 68px set-up row; helper-e2e's
   // four payouts (275px) grow below it (the 09-19 screenful ruling, byDesign growsBelow).
-  payout_history: [{ h: 68 }],
+  // Refresh 2026-12-30 (run 52855920559, 375, both test accounts, #4253): the set-up line and its "Add your bank"
+  // link, 89.7 (rowRect.h 157.7).
+  payout_history: [{ h: 90 }],
   // Refresh 2026-11-14 (run 43643232719): both test accounts now have receipts (helper-e2e 857px, poster-e2e
   // 27215px), so the one-column "nothing paid yet" block (137px) jumped 720px. A receipt list is as long as the
   // member's history: the block reserves one screenful and a longer list grows below it (owner 09-19 ruling).
+  // Refresh 2026-12-30 (run 52855920559, 375, both test accounts, #4253): the tab's opening line stands above the
+  // list (V-379), so the placeholder draws it too (TabIntroLine): "2 placeholder rows -> 3", "row 744px -> 68px".
   receipts: [{ h: "fill" }],
   // Q2013: the real card is `w-full max-w-[420px]` centred, so at 1440 the bone is too (it drew the full column).
   wrapped: [{ h: 333 }],
@@ -306,6 +326,17 @@ const ShapeBlock = ({ block, first }: { block: Block; first: boolean }) => {
   const { ref, reserve } = useScreenfulBelow();
   const height = block.h === "fill" ? reserve : block.h;
   const testId = first ? "profile-tab-fallback" : undefined;
+  if (block.text) {
+    const lines = Math.max(1, Math.round(Number(block.h) / 21));
+    // A paragraph: one bar per 21px line (text-ds-13 leading-relaxed), on the page, with no card around it.
+    return (
+      <div aria-hidden data-testid={testId} data-text-reserve="" style={{ height }} className="flex flex-col justify-around overflow-hidden">
+        {Array.from({ length: lines }, (_, i) => (
+          <Skeleton key={i} className={`h-3 rounded ${i === lines - 1 && i > 0 ? "w-2/3" : "w-full"}`} />
+        ))}
+      </div>
+    );
+  }
   if (typeof block.h === "number" && block.h < 60) {
     return <Skeleton aria-hidden data-testid={testId} style={{ height }} className="w-full rounded-2xl" />;
   }
@@ -547,8 +578,11 @@ const ScreenfulReserve = ({ media }: { media: number }) => {
 
 export const ProfileTabFallback = ({ tab, onBack }: ProfileTabFallbackProps) => (
   <ProfileTabBody>
-    <ProfileTabHeader title={profileTabTitle(tab, currentSearch())} onBack={onBack} />
+    {/* Saved Helprs holds its search button's 44px open from the first frame, so its title drops under the buttons here
+        too, as on the page (header 68px -> 103px, run 52855920559). */}
+    <ProfileTabHeader title={profileTabTitle(tab, currentSearch())} onBack={onBack} rightSlot={tab === "saved_helpers" ? <SearchTriggerSlot /> : undefined} />
     <WhoItsFor tab={reserveTabFor(tab)} />
+    <TabIntroLine tab={tab} />
     {/* The tab's own opening line ("Everything always shows in your Inbox..."), drawn by the page beside its header. */}
     {tab === "notifications" && (
       <div aria-hidden data-intro-reserve="" className="mb-2 space-y-2" style={{ height: 57 }}>

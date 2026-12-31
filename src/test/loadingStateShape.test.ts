@@ -206,7 +206,7 @@ describe("loading states: the Profile tab placeholder fills the screen", () => {
   const FALLBACK = resolve(REPO, "src/components/profile/ProfileTabFallback.tsx");
   const PROFILE = resolve(REPO, "src/pages/profile/Profile.tsx");
 
-  // @mutate src/components/profile/ProfileTabFallback.tsx | <ProfileTabHeader title={profileTabTitle(tab, currentSearch())} onBack={onBack} /> | <span />
+  // @mutate src/components/profile/ProfileTabFallback.tsx | <ProfileTabHeader title={profileTabTitle(tab, currentSearch())} onBack={onBack} rightSlot={tab === "saved_helpers" ? <SearchTriggerSlot /> : undefined} /> | <span />
   // @mutate src/pages/profile/types.ts |   return TAB_TITLES[tab];\n} |   return "Profile";\n}
   it("paints the tab's REAL header, so the h1 does not arrive late", () => {
     // Measured at 375 on prod with each tab's module held back: no <h1> in the

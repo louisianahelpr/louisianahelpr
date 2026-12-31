@@ -24,7 +24,8 @@ import { OfflineEmptyState } from "@/components/ui/OfflineEmptyState";
 import { useFeedPhase, useProfileWaitPhase } from "@/hooks/useFeedPhase";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { Button } from "@/components/ui/button";
-import { JobCardSkeleton } from "@/components/ui/skeletons/JobCardSkeleton";
+import { JobPageBones, JobPageSkeleton } from "./jobPage/JobPageSkeleton";
+import { hasPersistedAuthToken } from "@/lib/persistedAuthToken";
 import type { GuestJob } from "@/components/dashboard/GuestJobPreview";
 import { GuestJobPage } from "@/components/dashboard/GuestJobPage";
 import { jobShareDescription } from "@/lib/jobShareLine.mjs";
@@ -153,11 +154,15 @@ const JobDetail = () => {
   // that quick-apply sheet is now what the page's Apply button opens).
   if (!authLoading && user && id) {
     return (
-      <Suspense fallback={<div role="status" aria-busy="true" aria-label="Loading job"><JobCardSkeleton /></div>}>
+      <Suspense fallback={<JobPageSkeleton />}>
         <JobPage id={id} userId={user.id} />
       </Suspense>
     );
   }
+
+  // A member whose sign-in is still being read waits in the job page's own frame, not the guest page's: the frame, the
+  // header and the bones stay put when the page arrives.
+  if (authLoading && !sessionLost && authPhase !== "offline-empty" && hasPersistedAuthToken()) return <JobPageSkeleton />;
 
   // Audit 11-21 (P28): the job link's query (?ref=share) rides through sign-up, as it does through Login.
   const requireSignup = () => navigate(signupUrlFor(id ? `/jobs/${id}${location.search}` : null));
@@ -220,7 +225,7 @@ const JobDetail = () => {
             />
           ) : authLoading || isLoading ? (
             <div role="status" aria-busy="true" aria-label="Loading job">
-              <JobCardSkeleton />
+              <JobPageBones guest />
             </div>
           ) : isError ? (
             /* Retry really re-runs the fetch — the old handler navigated to
@@ -245,7 +250,7 @@ const JobDetail = () => {
             />
           ) : !job && license.checking ? (
             <div role="status" aria-busy="true" aria-label="Loading job">
-              <JobCardSkeleton />
+              <JobPageBones guest />
             </div>
           ) : !job && license.needs ? (
             <LicensedJobState needs={license.needs} signedIn={false} />

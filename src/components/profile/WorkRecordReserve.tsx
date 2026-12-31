@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ID_VERIFIED_LABEL } from "@/components/profile/IdVerifiedPill";
 import { wordInLang } from "@/lib/i18n/inLang";
+import { useIdentityCheckOnStore } from "@/lib/identityCheckSwitch";
 
 /**
  * Work Record's loading state: the SHEET it is about to show (owner,
@@ -64,9 +65,10 @@ export const workRecordIdField = () => wordInLang("jt.record.idField", WORK_RECO
 export const workRecordIdNotYet = () => wordInLang("jt.record.idNotYet", WORK_RECORD_ID_NOT_YET);
 export const workRecordNoJobsYet = () => wordInLang("jt.record.noJobsYet", WORK_RECORD_NO_JOBS_YET);
 /** [label, stand-in value, the value's type style on the sheet] */
-const identityGhosts = (): Array<[string, string, string]> => [
+const identityGhosts = (idCheckOn: boolean): Array<[string, string, string]> => [
   [wordInLang("jt.record.issuedTo", "Issued to"), wordInLang("jt.record.helprMember", "Helpr Member"), "text-ds-14 font-semibold"],
-  [workRecordIdField(), workRecordIdNotYet(), "text-ds-13 font-semibold"],
+  // FTU-1400: the sheet has no ID row while the ID check is off (a member already verified gets it, and grows one row).
+  ...(idCheckOn ? [[workRecordIdField(), workRecordIdNotYet(), "text-ds-13 font-semibold"] as [string, string, string]] : []),
   // Every "<Month> 2026" wraps to two lines in the 87px column at 375.
   [wordInLang("jt.record.memberSince", "Member since"), wordInLang("jt.record.ghostMonth", "October 2026"), "text-ds-13"],
 ];
@@ -88,6 +90,7 @@ const statGhosts = (): Array<[string, string]> => [
 export const WORK_RECORD_WHAT = "A summary of the paid jobs you've done through Louisiana Helpr. You can share it as proof of your work and earnings, for example with a landlord or a future employer.";
 
 export function WorkRecordReserve() {
+  const idCheckOn = useIdentityCheckOnStore();
   return (
     <div aria-hidden data-testid="work-record-reserve" className="doc-card rounded-ds-lg overflow-hidden">
       <div className="px-5 pt-5 pb-4" style={hairline}>
@@ -101,12 +104,14 @@ export function WorkRecordReserve() {
             <Ghost className="font-sans text-ds-13 mt-1 max-w-prose">{wordInLang("acct.workRecordWhat", WORK_RECORD_WHAT)}</Ghost>
             <Ghost className="font-sans text-ds-12 mt-0.5">{wordInLang("jt.record.ghostGenerated", "Generated September 30, 2026")}</Ghost>
           </div>
-          <Skeleton className="shrink-0 w-14 h-14 rounded-ds-lg" />
+          {/* V-422: the sheet's ornament is a bare 28px mark now, not a 56px box, so the words beside it are 28px wider
+              and the explainer takes one line less (header 241px -> 222px, run 52855920559). */}
+          <Skeleton data-work-record-reserve-ornament="" className="shrink-0 w-7 h-7 mt-1 rounded" />
         </div>
       </div>
       <div className="px-5 py-4" style={hairline}>
         <div className={WORK_RECORD_FACTS_GRID}>
-          {identityGhosts().map(([label, value, valueClass]) => (
+          {identityGhosts(idCheckOn).map(([label, value, valueClass]) => (
             <div key={label} className={WORK_RECORD_FACT_ROW}>
               <Ghost className={FIELD_LABEL}>{label}</Ghost>
               <Ghost className={valueClass}>{value}</Ghost>
@@ -132,10 +137,15 @@ export function WorkRecordReserve() {
           </div>
         </div>
       </div>
-      <div className="px-5 py-8 flex flex-col items-center gap-3">
+      {/* No finished job yet (Q722: the state known before the data): the briefcase, its line and Browse jobs. */}
+      <div data-work-record-reserve-empty="" className="px-5 py-8 flex flex-col items-center gap-3 text-center">
         <Skeleton className="w-8 h-8 rounded" />
-        <Skeleton className="h-3.5 w-4/5 rounded" />
-        <Skeleton className="h-3.5 w-3/5 rounded" />
+        <Ghost className="text-ds-13 font-sans">{wordInLang("jt.record.noCompletedJobsYetOnce", "No completed jobs yet. Once you complete your first job, your work record will fill in automatically.")}</Ghost>
+        <Skeleton className="mt-1 h-12 w-36 rounded-full" />
+      </div>
+      {/* The footer every record ends with (WorkRecordFooter, V-425). */}
+      <div data-work-record-reserve-footer="" className="px-5 py-4 text-center" style={{ background: "var(--doc-band)" }}>
+        <Ghost className="font-sans text-ds-13 leading-relaxed mx-auto">{`${wordInLang("acct.wr.footMade", "Made from this member's completed jobs on Louisiana Helpr on September 30, 2026.", { date: wordInLang("jt.record.ghostMonth", "October 2026") })} ${wordInLang("acct.wr.footAbout", "Louisiana Helpr is a Louisiana app where neighbors hire each other for everyday jobs. Questions:")} admin@louisianahelpr.com`}</Ghost>
       </div>
     </div>
   );

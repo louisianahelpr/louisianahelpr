@@ -35,7 +35,7 @@ import { browseShops, fetchMyShopId, SHOPS_BROWSE_PAGE, SHOPS_SEARCH_WAIT_MS } f
 import { takeShopsFirstPage } from "@/lib/shops/bootPrefetch";
 import { startedOrders } from "@/lib/shops/cartDevice";
 import { DeclutterMilesFrom } from "@/components/declutter/DeclutterMilesFrom";
-import { browseParamsFrom, browseParamsWith, HowShopsWorks, ShopsBrowseEmpty, ShopsBrowseEnd } from "./ShopsBrowseParts";
+import { browseParamsFrom, browseParamsWith, HowShopsWorks, ShopsBrowseEmpty, ShopsBrowseEnd, ShopsEndWait, ShopsHowWait, ShopsMilesWait } from "./ShopsBrowseParts";
 import { Button } from "@/components/ui/button";
 import { ShopBrowseCard } from "./ShopBrowseCard";
 import { shopsErrorMessage } from "@/lib/shops/errors";
@@ -126,7 +126,7 @@ export default function ShopsHomeView() {
 function ShopsBrowseBones() {
   return (
     <>
-      {[0, 1, 2].map((i) => (
+      {[0, 1].map((i) => (
         <li key={i} aria-hidden>
           <div data-shop-row-bone="" className="flex items-center gap-3 sm:hidden">
             <Skeleton className="h-14 w-14 shrink-0 rounded-full" />
@@ -268,14 +268,18 @@ function ShopsBrowse() {
         ) : undefined}
       />
       <StartedOrders />
-      <DeclutterMilesFrom ask={ask} useLocText={t("shb.mf.useLoc")} />
+      {origin.status === "pending" ? <ShopsMilesWait /> : <DeclutterMilesFrom ask={ask} useLocText={t("shb.mf.useLoc")} />}
+      {loading && !shops.isError && <ShopsHowWait userId={userId} hasShop={!noShop} />}
       {!loading && !shops.isError && shown.length > 0 && <HowShopsWorks userId={userId} hasShop={!noShop} />}
       {shops.isError ? (
         <ErrorState variant="inline" title={t("shb.loadFailed")} body={shopsErrorMessage(shops.error)} onRetry={() => void shops.refetch()} />
       ) : loading ? (
-        <ul className={SHOP_GRID} role="status" aria-label={t("shb.loading")}>
-          <ShopsBrowseBones />
-        </ul>
+        <>
+          <ul className={`${SHOP_GRID} pt-2 sm:pt-0`} role="status" aria-label={t("shb.loading")}>
+            <ShopsBrowseBones />
+          </ul>
+          <ShopsEndWait hasShop={!noShop} />
+        </>
       ) : phase === "offline-empty" || emptyHeld ? (
         <OfflineEmptyState body={t("shb.offline")} onRetry={() => void shops.refetch()} />
       ) : shown.length === 0 ? (

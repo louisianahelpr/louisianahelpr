@@ -14,6 +14,7 @@ import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
 import { ProfileTabHeader } from "@/components/profile/ProfileTabHeader";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
+import { TabIntroLine } from "@/components/profile/TabIntroLine";
 import { unwrap } from "@/lib/supabaseResult";
 import { getLang } from "@/lib/i18n/currentLang";
 import { t as tr, useLanguage } from "@/lib/i18n/language";
@@ -427,8 +428,8 @@ export default function Receipts({ onBack }: { onBack?: () => void }) {
   return (
     <ProfileTabBody>
       <ProfileTabHeader title={t("mny.receipts")} onBack={onBack} />
-      {/* V-379: nothing said whether these were purchases or sales. They are what you paid for, and the line says so. */}
-      <p className="-mt-3 mb-3 px-1 text-ds-14" style={quiet} data-receipts-intro="">{t("mny.rc.intro")}</p>
+      {/* V-379: what this list is. The loading frame draws the same line. */}
+      <TabIntroLine tab="receipts" />
       {/* The same clothes the tab's chunk waited in (ProfileTabFallback's TAB_SHAPES), so one placeholder, not two. */}
       {loading ? <ProfileTabBodyReserve tab="receipts" /> : (
       <div className="space-y-3">

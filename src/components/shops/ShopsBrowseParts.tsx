@@ -17,6 +17,7 @@ import { BrowseEmptyState } from "@/components/ui/BrowseEmptyState";
 import { BrowseEndCard } from "@/components/sections/BrowseEndCard";
 import { HideSectionCreateFab } from "@/components/sections/createFabHidden";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { safeStorage } from "@/lib/safeStorage";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enShopsBrowse";
@@ -43,6 +44,39 @@ export function ShopsBrowseEnd({ hasShop }: { hasShop: boolean }) {
         </span>
       }
     />
+  );
+}
+
+/**
+ * What Browse holds open while the shops load (loading-states run 52855920559, 2026-12-30: one row of bones under
+ * nothing, "row 56px -> 157px", and the cards dropped 255px when the card above them came). Each part IS the loaded part,
+ * invisible under one bone, as every other /shops placeholder is (src/test/shopsLoadingShapesMatchMeasured.test.ts), so
+ * no height is kept here to go stale. The How card holds no room once this member hid it, as the real one draws nothing.
+ */
+export function ShopsHowWait({ userId, hasShop }: { userId: string | null | undefined; hasShop: boolean }) {
+  if (howShopsWorksHidden(userId)) return null;
+  return (
+    <div className="relative" aria-hidden data-shops-how-wait="">
+      <div className="invisible"><HowShopsWorks userId={userId} hasShop={hasShop} placeholder /></div>
+      <Skeleton className="absolute inset-0 rounded-2xl" />
+    </div>
+  );
+}
+export function ShopsEndWait({ hasShop }: { hasShop: boolean }) {
+  return (
+    <div className="relative" aria-hidden data-shops-end-wait="">
+      <div className="invisible"><ShopsBrowseEnd hasShop={hasShop} /></div>
+      <Skeleton className="absolute inset-0 rounded-2xl" />
+    </div>
+  );
+}
+/** The miles line's 44px (DeclutterMilesFrom) while where you are is still being read: that line draws nothing then. */
+export function ShopsMilesWait() {
+  return (
+    <div className="flex min-h-11 items-center justify-between gap-3" aria-hidden data-shops-miles-wait="">
+      <Skeleton className="h-4 w-32" />
+      <Skeleton className="h-4 w-28" />
+    </div>
   );
 }
 
@@ -110,20 +144,24 @@ export function ShopsBrowseEmpty({ searched, groupLabel, hasShop, onShowAll }: {
 /** Per member, so a shared phone shows it to each person once. */
 export const howShopsWorksKey = (userId: string | null | undefined) => `helpr_shops_how_hidden_${userId ?? "guest"}`;
 
-export function HowShopsWorks({ userId, hasShop }: { userId: string | null | undefined; hasShop: boolean }) {
+/** This member already closed the card with "Got it". */
+const howShopsWorksHidden = (userId: string | null | undefined) => safeStorage.getItem(howShopsWorksKey(userId)) === "1";
+
+/** `placeholder`: ShopsHowWait's invisible copy, with no id or test id, so nothing finds the card before it is there. */
+export function HowShopsWorks({ userId, hasShop, placeholder = false }: { userId: string | null | undefined; hasShop: boolean; placeholder?: boolean }) {
   const { t } = useLanguage();
   const key = howShopsWorksKey(userId);
   // Read on every render, so the member's own answer counts even when their id arrives after the first paint.
   const [hiddenNow, setHidden] = useState(false);
-  if (hiddenNow || safeStorage.getItem(key) === "1") return null;
+  if (hiddenNow || howShopsWorksHidden(userId)) return null;
   const hide = () => {
     safeStorage.setItem(key, "1");
     setHidden(true);
   };
   return (
-    <section className="liquid-glass p-card text-ds-13" aria-labelledby="how-shops-works" data-testid="how-shops-works">
+    <section className="liquid-glass p-card text-ds-13" aria-labelledby={placeholder ? undefined : "how-shops-works"} data-testid={placeholder ? undefined : "how-shops-works"}>
       <div className="flex items-start justify-between gap-3">
-        <h2 id="how-shops-works" className="text-ds-16 font-semibold">{t("shb.how.title")}</h2>
+        <h2 id={placeholder ? undefined : "how-shops-works"} className="text-ds-16 font-semibold">{t("shb.how.title")}</h2>
         <Button type="button" variant="link" size="sm" className="-mt-2 shrink-0 px-1 text-ds-13 font-semibold" aria-label={t("shb.how.hideAria")} onClick={hide}>
           {t("shb.how.hide")}
         </Button>

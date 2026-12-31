@@ -8,7 +8,8 @@
 import { readFileSync, statSync } from "node:fs";
 import { readdirSync } from "./helpers/trackedFiles";
 import { join, resolve } from "node:path";
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
+import { setIdentityCheckOn } from "@/lib/identityCheckSwitch";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { WorkRecordReserve } from "@/components/profile/WorkRecordReserve";
@@ -65,10 +66,12 @@ describe("FTU-0630: the job tools speak Spanish", () => {
   });
 
   it("draws the work record's waiting sheet in Spanish", () => {
+    setIdentityCheckOn(true); // the ID row is drawn only while the ID check is on, as on the sheet (FTU-1400)
     render(<WorkRecordReserve />);
     expect(screen.getByText("Historial de trabajo y ganancias")).toBeInTheDocument();
     expect(screen.getByText("Aún sin revisar")).toBeInTheDocument();
     expect(screen.queryByText("Jobs completed")).toBeNull();
+    act(() => setIdentityCheckOn(false));
   });
 
   it("writes dates in Spanish on the screen and leaves the exported record in English", () => {

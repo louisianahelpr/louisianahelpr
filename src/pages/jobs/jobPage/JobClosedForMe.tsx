@@ -3,7 +3,7 @@ import { Briefcase } from "lucide-react";
 import AppPage from "@/components/AppPage";
 import { Button } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { JobCardSkeleton } from "@/components/ui/skeletons/JobCardSkeleton";
+import { JobPageSkeleton } from "./JobPageSkeleton";
 import { jobDayLabel } from "@/lib/jobDateWindow";
 import { useLanguage } from "@/lib/i18n/language";
 import "@/lib/i18n/enJobs";
@@ -18,11 +18,7 @@ export function JobClosedForMe({ closedForMe, checking = false }: { closedForMe:
   const { t } = useLanguage();
   const navigate = useNavigate();
   if (closedForMe?.isPending || (checking && !closedForMe?.data)) {
-    return (
-      <AppPage title={t("jobPage.title")} backTo="/jobs">
-        <div role="status" aria-busy="true" aria-label={t("jobPage.loading")}><JobCardSkeleton /></div>
-      </AppPage>
-    );
+    return <JobPageSkeleton />; // the frame JobPage drew a moment earlier, so this second wait changes nothing
   }
   const closed = closedForMe?.data;
   if (closed) {

@@ -1,10 +1,12 @@
 import type { CSSProperties } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import { ProfileTabBody } from "@/components/profile/ProfileTabBody";
+import { ProfileTabBody, PROFILE_TAB_BODY_CLASS } from "@/components/profile/ProfileTabBody";
 import ProfileTabHeader from "@/components/profile/ProfileTabHeader";
 import { TAB_TITLES } from "@/pages/profile/types";
 import { wordInLang } from "@/lib/i18n/inLang";
 import { useCurrentUser } from "@/hooks/useCurrentUser";
+import { MEMBERSHIPS_HIDDEN_IN_THIS_APP } from "@/hooks/useMembershipsOn";
+import { useScreenfulBelow } from "@/hooks/useScreenfulBelow";
 import { JOBS_ONLY_PAYOUT_LINE } from "@/components/payouts/payoutSourcesLine";
 import { PAYOUT_SETUP_NEEDS_HIRE_COPY } from "@/lib/payoutSetupPaused";
 import { MoneyTilesLoading } from "@/pages/home/homeDashboard/MoneyTilesLoading";
@@ -37,25 +39,37 @@ export function EarningsPageSkeleton({ withHeader = true }: { withHeader?: boole
   const { profile } = useCurrentUser();
   const payoutSetup = withHeader && !profile?.stripe_account_id;
   const wallet = !!profile?.stripe_account_id;
+  const { ref, reserve } = useScreenfulBelow();
+  if (!withHeader) {
+    return (
+      <ProfileTabBody aria-hidden data-testid="earnings-page-skeleton">
+        <EarningsSummaryBones />
+      </ProfileTabBody>
+    );
+  }
+  // The whole page is two blocks once loaded (ProfileTabPanels): EarningsTab's body, then the "How it works" row under
+  // it. The bones were five loose blocks 711px tall, so "5 placeholder rows -> 2" on every Money link (loading-states
+  // run 52855920559). The body now holds one screenful (owner 2026-09-19: "skeleton fills the screen, grows below"),
+  // empty under its bones, and the row waits below the fold.
   return (
     <ProfileTabBody aria-hidden data-testid="earnings-page-skeleton">
-      {withHeader && (
-        <>
-          {/* The REAL header (68px), not a 44px bone row: the bone read 44
-              against 68 loaded, a +20px jump on prod at 375 (2026-10-01). */}
-          <ProfileTabHeader title={wordInLang("mny.title", TAB_TITLES.earnings)} />
-        </>
-      )}
+      <div ref={ref} data-money-body-reserve="" className={PROFILE_TAB_BODY_CLASS} style={{ minHeight: reserve }}>
+      {/* The REAL header (68px), not a 44px bone row: the bone read 44
+          against 68 loaded, a +20px jump on prod at 375 (2026-10-01). */}
+      <ProfileTabHeader title={wordInLang("mny.title", TAB_TITLES.earnings)} />
       {/* The money tile's loading frame (HomeMoneyTiles), the first thing EarningsTab draws under the header. */}
-      {withHeader && <MoneyTilesLoading />}
+      <MoneyTilesLoading />
       {payoutSetup && <EarningsPayoutSetupSkeleton />}
       {/* The Earned | Spent switcher's slot (its measured 50px). The in-tab
           wait draws the REAL switcher, which needs no data. */}
       {/* The wallet sits ABOVE the switcher (owner, 2026-10-08). The in-tab
           wait leaves its slot to EarningsTab, which draws it there. */}
-      {withHeader && wallet && <EarningsWalletBones testId="earnings-wallet-skeleton" />}
-      {withHeader && <Skeleton className="h-[50px] w-full rounded-full" />}
+      {wallet && <EarningsWalletBones testId="earnings-wallet-skeleton" />}
+      <Skeleton className="h-[50px] w-full rounded-full" />
       <EarningsSummaryBones />
+      </div>
+      {/* MoneyHelp's closed row (79px at 375, its second line wraps; one line from sm). */}
+      <Skeleton data-money-help-reserve="" className="h-[79px] w-full rounded-2xl sm:h-16" />
     </ProfileTabBody>
   );
 }
@@ -286,5 +300,14 @@ export function EarningsPayoutAccountBones() {
 export function isEarningsTabUrl(): boolean {
   if (typeof window === "undefined") return false;
   const tab = new URLSearchParams(window.location.search).get("tab");
-  return tab === "earnings" || tab === "payment";
+  return tab === "earnings" || tab === "payment" || moneyReplacesTab(tab);
+}
+
+/**
+ * Advanced analytics is off for everyone while memberships are (HelperAnalytics sends the link straight to Money, V-331),
+ * so ?tab=analytics waits in Money's shape, under Money's title. It drew the old no-plan card: "row 370px -> 2191px",
+ * the biggest jump of loading-states run 52855920559 (2026-12-30).
+ */
+export function moneyReplacesTab(tab: string | null): boolean {
+  return tab === "analytics" && MEMBERSHIPS_HIDDEN_IN_THIS_APP;
 }

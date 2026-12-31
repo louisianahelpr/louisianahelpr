@@ -65,7 +65,7 @@ import {
   remintSession, restorePlan, restoreSource, rowNamesTestOwner, sessionStillAlive, snapshotAccounts, urlOwnership,
 } from "./pressProdSafety.mjs";
 import * as pressSafety from "./pressProdSafety.mjs";
-import { isCaptchaGatedAuthRequest, isStripeWriteRequest, pressWriteKind, PRESS_WRITE_SURFACE_RX, SKIP_CAPTCHA_GATED, SKIP_STRIPE_WRITE_BLOCKED } from "./pressProdSafety.mjs";
+import { isAbortedSideEffectEcho, isCaptchaGatedAuthRequest, isStripeWriteRequest, pressWriteKind, PRESS_WRITE_SURFACE_RX, SKIP_CAPTCHA_GATED, SKIP_STRIPE_WRITE_BLOCKED } from "./pressProdSafety.mjs";
 import { LOADING_SEL, LOADING_TEXT_RX_SOURCE, SELF_HEAL_MS, SELF_HEAL_SEL, awaitLoadingQuiet, awaitSelfHeal, classifyBoot, countLoadingMarkers, summarizeTimings } from "./pressLoadHealth.mjs";
 import {
   CHROME_SKIP, FOREIGN_FIXTURE_SKIP, LANDING_QUIET_MS, PACE_HEADROOM, cycleBurstEstimate, landingSettled, NOT_REACHED_STATUS, ceilingWaitMs, chromeDisposition, chromeKey,
@@ -909,8 +909,16 @@ export const DOCUMENTED_SKIPS = new Set([
 // ---------------------------------------------------------------------------
 // Runtime
 // ---------------------------------------------------------------------------
+/**
+ * THE APP'S OWN FULL-SCREEN VIEWERS ARE OVERLAYS TOO (run 52734602164, /jobs/:id, Helpr and customer: five photo
+ * buttons "no observable change (focus moved, nothing else)"). A photo in "Photo proof" or in the "Job done" sheet
+ * opens PhotoLightbox, which is drawn straight onto <body> (as are a chat photo and the document viewer): not a Radix
+ * dialog, so it carries no data-state, and not inside #root. The press worked and the sweep looked at neither place,
+ * so it also never pressed the viewer's own buttons. They say role="dialog" aria-modal="true"; a Radix one that is
+ * closed or closing carries data-state and is left out here.
+ */
 export const OPEN_OVERLAY =
-  '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [role="menu"][data-state="open"], [role="listbox"][data-state="open"], [data-radix-popper-content-wrapper]';
+  '[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [role="dialog"][aria-modal="true"]:not([data-state]), [role="menu"][data-state="open"], [role="listbox"][data-state="open"], [data-radix-popper-content-wrapper]';
 
 const CONTROL_SEL =
   'button, a[href], summary, input[type="checkbox"], input[type="radio"], input[type="file"], ' +
@@ -1035,7 +1043,7 @@ const ENUMERATE = ({ controlSel, overlaySel, scope, base, transientSel, rowSel, 
   // that modal's controls and nothing outside it; pressing the covered
   // background returned 9 NOT CLICKABLE on /jobs/:id (run 35905268411).
   const loadModal = scope !== "overlay"
-    ? [...document.querySelectorAll('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"]')].pop() ?? null
+    ? [...document.querySelectorAll('[role="dialog"][data-state="open"], [role="alertdialog"][data-state="open"], [role="dialog"][aria-modal="true"]:not([data-state])')].pop() ?? null
     : null;
   root.querySelectorAll(controlSel).forEach((el) => {
     if (loadModal) {
@@ -1388,7 +1396,8 @@ async function main() {
   const recentCycles = [];
   let cycleStartTotal = null;
   const paceToCeiling = async (page) => {
-    if (cycleStartTotal !== null) recentCycles.push(requestMeter.total - cycleStartTotal);
+    // Two gates with nothing sent between them are one: a run of zeros must not push the real bursts out of the window.
+    if (cycleStartTotal !== null && requestMeter.total > cycleStartTotal) recentCycles.push(requestMeter.total - cycleStartTotal);
     if (recentCycles.length > 50) recentCycles.shift();
     const wait = ceilingWaitMs({ minutes: requestMeter.minutes, ceiling: Math.floor((LOAD_CEILING * PACE_HEADROOM) / WAVE_WIDTH), burst: cycleBurstEstimate(recentCycles) });
     if (wait > 0) await page.waitForTimeout(wait);
@@ -1739,6 +1748,12 @@ async function main() {
       /** This device's localStorage after the row's first load; put back before every later one (restoreDeviceState). */
       let deviceState = null;
       const load = async () => {
+        // EVERY load waits for room, not only the first of a press. One press can load the screen two or three times (a
+        // replay that fails, a control that moved, an opener on a changed page): run 52734602164 sent 254 requests from
+        // one shard in one minute that way, over its own share of 170, and the run hit 407 of 400.
+        const heldFrom = Date.now();
+        await paceToCeiling(page);
+        rec.paceMs += Date.now() - heldFrom;
         if (deviceState && page.url().startsWith(BASE)) await page.evaluate(restoreDeviceState, deviceState).catch(() => {});
         // After the first load the screen is re-entered at the URL it RESTED
         // on: a route that redirects on state (/jobs/:id → the list that owns
@@ -2106,11 +2121,19 @@ async function main() {
             // control's queued path still holds the control enumerated there, or
             // the control is found again by its signature; otherwise reload.
             const now = await enumerate(item.step.scope);
-            const stillAt = pressTargetStillAt({ now, path: item.step.path, sig: meta.sig });
+            // A WRITE IS PRESSED ON THE RECORD ITS GATE READ. An earlier press may have changed that record's words in place:
+            // on /signup "Have a referral code?" opens a field inside the same card, so "Create account" (run 52734602164)
+            // read as "its record is no longer on the screen". A fresh load gives the record back its own words.
+            const recordChanged = entry.mutating && pressTargetRecord({
+              liveRowText: now.find((c) => c.path === item.step.path)?.rowText ?? "",
+              liveRecordKey: now.find((c) => c.path === item.step.path)?.recordKey ?? "",
+              meta, now,
+            }).verdict === "gone";
+            const stillAt = !recordChanged && pressTargetStillAt({ now, path: item.step.path, sig: meta.sig });
             const again = stillAt ? null : reAddress(now, meta);
             if (stillAt) rec.reloadsSaved++;
-            else if (again && again.sig === meta.sig) { item.step.path = again.path; entry.relocated = true; rec.reloadsSaved++; }
-            else { rec.reloadReasons.moved = (rec.reloadReasons.moved ?? 0) + 1; await load(); }
+            else if (!recordChanged && again && again.sig === meta.sig) { item.step.path = again.path; entry.relocated = true; rec.reloadsSaved++; }
+            else { const why = recordChanged ? "record" : "moved"; rec.reloadReasons[why] = (rec.reloadReasons[why] ?? 0) + 1; await load(); }
             changedInPlace = false;
           }
 
@@ -2171,6 +2194,20 @@ async function main() {
             entry.shot = await shoot(`missing-${slug(label)}`);
             continue;
           }
+          /**
+           * THE SAME CONTROL, DRAWN IN ITS OTHER PLACE. Home draws "Your public profile is hidden" under Needs you when its
+           * read answers before the page is laid out, and in the side card when it answers later; the copy not in use stays
+           * in the page, hidden (useHiddenPageUpTop, YourPageLink). Run 52734602164 listed its "Ask us why" link in the
+           * side card and, after a reload, waited 16 s on the hidden copy: NOT CLICKABLE. A hidden control is looked up by
+           * its whole signature among the ones a person can see; with no such twin nothing changes and it still fails.
+           */
+          if (!(await target.first().isVisible().catch(() => true))) {
+            const twin = reAddress(await enumerate(item.step.scope), meta);
+            if (twin && twin.sig === meta.sig && twin.path !== item.step.path) {
+              item.step.path = twin.path; target = locate(item.step); entry.relocated = true;
+            }
+          }
+
           target = target.first();
 
           /*
@@ -2481,8 +2518,10 @@ async function main() {
           // it is reporting the probe working. Narrow on purpose: the excuse is
           // keyed to that exact message, so any OTHER uncaught error from that
           // same button — or this message from any other press — is still red.
-          const newErrs = consoleErrors.slice(errs0).filter((e) => !SENTRY_PROBE_RX.test(e));
-          if (consoleErrors.slice(errs0).length > newErrs.length) {
+          const pressErrs = consoleErrors.slice(errs0).filter((e) => !isAbortedSideEffectEcho({ text: e, aborted: watched.sideEffects }));
+          if (consoleErrors.slice(errs0).length > pressErrs.length) entry.excused = `the app logged the write this harness itself aborted: ${watched.sideEffects.join(", ")}`;
+          const newErrs = pressErrs.filter((e) => !SENTRY_PROBE_RX.test(e));
+          if (pressErrs.length > newErrs.length) {
             entry.excused = `deliberate Sentry probe: the "Throw Uncaught" button on /admin?view=health exists to raise this error`;
           }
           if (newErrs.length) problems.push(`console: ${newErrs[0]}`);

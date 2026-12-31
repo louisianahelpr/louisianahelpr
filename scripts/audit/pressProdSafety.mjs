@@ -1181,6 +1181,19 @@ export const PRESS_SIDE_EFFECT_BODY_WRITES = [
   },
 ];
 
+/**
+ * What the app says when the harness aborts one of its side effects. Home's Recent messages rows (run 52734602164, Helpr
+ * and customer) open a conversation; the harness aborts the PATCH that marks it read, and useMessagesData.ts logs
+ * exactly that. The line is the harness's doing only when THIS press had THAT request aborted and the failure is a
+ * request that never left ("Failed to fetch"): a real refusal (403, a constraint) or the line on its own still fails.
+ */
+export const PRESS_SIDE_EFFECT_ECHOES = [
+  { request: "PATCH /rest/v1/messages", console: /^\[Messages\] mark-as-read failed: .*TypeError: Failed to fetch/ },
+];
+export function isAbortedSideEffectEcho({ text, aborted }) {
+  return PRESS_SIDE_EFFECT_ECHOES.some((e) => (aborted ?? []).includes(e.request) && e.console.test(String(text ?? "")));
+}
+
 /** True when the body is a JSON object whose keys are exactly `keys`. */
 function bodyHasExactlyKeys(body, keys) {
   let parsed;

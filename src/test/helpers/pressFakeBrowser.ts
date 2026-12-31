@@ -41,6 +41,11 @@ class FakeLocator {
     const el = this.one();
     return el.hasAttribute("disabled") || el.getAttribute("aria-disabled") === "true";
   }
+  async isVisible() {
+    const el = this.resolveAll()[0];
+    const r = el?.getBoundingClientRect();
+    return !!r && r.width > 0 && r.height > 0;
+  }
   async boundingBox() { this.one(); return { ...BOX }; }
   async scrollIntoViewIfNeeded() { this.one(); }
   async click() {

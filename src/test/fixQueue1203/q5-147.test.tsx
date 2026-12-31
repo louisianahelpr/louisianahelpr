@@ -23,7 +23,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { MemoryRouter, Route, Routes, useLocation } from "react-router-dom";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { blankComments } from "../helpers/blankNonCode";
 import { enCore } from "@/lib/i18n/enCore";
@@ -264,11 +264,13 @@ describe("Q5-147 review round 2", () => {
     expect(seen[seen.length - 1]).toBe(`/login?redirect=${encodeURIComponent("/jobs/abc?tab=map")}`);
   });
 
-  it("FTU-1142: docs/OPEN.md lists the dead illustrations and unreachable branches", () => {
-    const open = raw("docs/OPEN.md");
-    const line = open.split("\n").find((l) => l.includes("Dead code to remove (FTU-1142")) ?? "";
-    for (const v of ["`inbox`", "`notifications`", "`reviews`", "`saved`", "0 callers", "PostedJobsTab.tsx", "AppliedJobsTab.tsx"]) {
-      expect(line).toContain(v);
+  it("FTU-1142 / Q2880: the dead illustrations are gone, and an empty list is drawn only by JobListPage", () => {
+    expect(existsSync(resolve(__dirname, "../../..", "src/components/empty-state"))).toBe(false);
+    const page = src("src/components/job-card/JobListPage.tsx");
+    expect(page).toContain('(tab === "posted" && filteredPostedJobs.length === 0) ||');
+    expect(page).toContain('(tab === "applied" && filteredAppliedApps.length === 0);');
+    for (const f of ["src/pages/posts/PostedJobsTab.tsx", "src/pages/jobs/AppliedJobsTab.tsx"]) {
+      expect(src(f), f).not.toMatch(/<EmptyState\b|EmptyStateIllustration/);
     }
   });
 

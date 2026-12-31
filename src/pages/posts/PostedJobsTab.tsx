@@ -1,6 +1,4 @@
 import { useCallback, useMemo } from "react";
-import { SearchX } from "lucide-react";
-import { EmptyState } from "@/components/ui/EmptyState";
 import { type Job, type EnrichedApplication } from "../../components/job-card/activityConstants";
 import { PostedJobCard } from "./PostedJobCard";
 import { ActivityBucketGroups, postedGroupWords } from "@/components/job-card/ActivityBucketGroups";
@@ -224,13 +222,6 @@ export const PostedJobsTab = ({
       renderItem={renderJobCard}
       labels={postedGroupWords(t)}
       revealKey={highlightJobId ?? null}
-    />
-  ) : visibleJobs.length === 0 ? (
-    <EmptyState
-      variant="inline"
-      icon={SearchX}
-      title="No matches in this view"
-      body="Nothing here. Tap another status above."
     />
   ) : (
     // Flat (single-status) list rendered in normal document flow — the

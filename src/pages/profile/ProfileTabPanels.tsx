@@ -21,7 +21,7 @@ type ProfileTip = { amount: number; job_id: string; created_at: string };
 // Only the landing tab + its lightweight header are needed on first paint.
 // Every other tab panel and the rarely-opened dialogs are code-split so the
 // Profile route chunk stays small — each is fetched the first time it shows.
-import { EarningsPageSkeleton } from "@/components/profile/earningsTab/EarningsPageSkeleton";
+import { EarningsPageSkeleton, moneyReplacesTab } from "@/components/profile/earningsTab/EarningsPageSkeleton";
 // Money's reads module loads on its own (land #5157, Q178): imported statically, useEarningsData put everything its
 // hook imports on /profile's first load, which DEC-293 grew by the Selling tab's cart read, the manager shares, the
 // card-fee debts and their sums (useSalesBeforeHandover; CI 47670977929 read /profile at 359 KB gz against a 357 cap),
@@ -385,7 +385,7 @@ export const ProfileTabPanels = ({
       )}
 
       {tab === "analytics" && (
-        <Suspense fallback={<TabFallback tab={tab} onBack={onBackFromTab} />}>
+        <Suspense fallback={moneyReplacesTab(tab) ? <EarningsPageSkeleton /> : <TabFallback tab={tab} onBack={onBackFromTab} />}>
           <AnalyticsTab onBack={onBackFromTab} />
         </Suspense>
       )}

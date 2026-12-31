@@ -80,7 +80,10 @@ export function DeclutterHomeSkeleton({ guestJoin, tab = "browse" }: { guestJoin
       {/* Desktop guest: Browse's zero-height results anchor (data-browse-results-top) sits in this gap-4 column before the
           photos, and with the intro gone from Browse's top slot nothing above it takes that gap back, so the bones keep
           the same 16px under it (no jump when Browse arrives). */}
-      {desktop && guest && <div aria-hidden data-skeleton-part="results-top" />}
+      {/* Loading-states run 52855920559 (2026-12-30): the same anchor is on a phone and for a member too, and a new
+          member's one line stands above it, so the first photos land where Browse puts them. */}
+      {tab === "browse" && !guest && !guestJoin && memberIntroPending() && <DeclutterIntroBones />}
+      {tab === "browse" && <div aria-hidden data-skeleton-part="results-top" />}
       {/* DEC-039: a link to ?tab=selling or ?tab=buying never paints Browse's photo grid first. */}
       {tab === "selling" ? <ListingsSkeleton /> : tab === "buying" ? <DeclutterTabBones /> : tab === "browse" ? <DeclutterBrowseBones map={map} full={desktop && !map} /> : <TabSkeleton />}
     </SectionScreen>
@@ -100,6 +103,56 @@ function DeclutterPhoneTabBones() {
         <Skeleton className="h-4 w-12" />
         <Skeleton className="h-4 w-14" />
       </div>
+    </div>
+  );
+}
+
+/**
+ * Will Browse open with a new member's one line (DeclutterMemberIntro)? A synchronous read of that component's own two
+ * marks, for the loading frame, which must hold the line's room: without it the first photos sat 72px high and dropped
+ * when the line came (loading-states run 52855920559, 2026-12-30). It lives here, not in src/lib/declutter: that
+ * folder is the item page's chunk, which Browse must never run (src/test/coldPagesStayLight.test.ts). A read only; DeclutterMemberIntro does the counting.
+ * The keys are held equal to its own by src/test/declutterSkeletonHoldsTopRows.test.tsx.
+ */
+export function memberIntroPending(): boolean {
+  try {
+    if (sessionStorage.getItem("lh.declutter.memberIntroCounted") === "1") return true;
+  } catch {
+    // No sessionStorage: only the lasting mark below says.
+  }
+  const seen = Number.parseInt(safeStorage.getItem("lh.declutter.memberIntroSeen") ?? "0", 10);
+  return !(Number.isFinite(seen) && seen >= 1);
+}
+
+/**
+ * A new member's one line (DeclutterMemberIntro) while Browse loads: the same words, painted as bones, beside the close
+ * button's box, so it takes the real line's height at every width.
+ */
+function DeclutterIntroBones() {
+  return (
+    <div className="flex items-start gap-1" aria-hidden data-skeleton-part="member-intro">
+      <Skeleton className="min-w-0 flex-1 bg-transparent text-ds-13 [text-wrap:pretty]">
+        <span className="select-none rounded bg-[hsl(var(--olivewood)/0.10)] text-transparent [box-decoration-break:clone] [-webkit-box-decoration-break:clone]">
+          {wordInLang("decl.memberIntro", "Used things for sale from people near you in Louisiana. Pick it up, meet up, or get it delivered. You pay in the app.")}{" "}
+          {wordInLang("decl.memberIntroHow", "How it works")}
+        </span>
+      </Skeleton>
+      <span className="-mr-2 -mt-3 h-14 w-14 shrink-0" />
+    </div>
+  );
+}
+
+/**
+ * The line above the first photos: a guest's "Add your ZIP to see what's close" (DeclutterAddZip), a member's "Miles from
+ * 70501 · Change" (DeclutterMilesOrigin). Every visitor gets one of them, 44px tall, with those lines' own margins.
+ */
+function DeclutterPlaceBones() {
+  const guest = !hasPersistedAuthToken();
+  return (
+    <div className={`${guest ? "-mb-2" : "-mb-4"} flex min-h-11 items-center gap-1.5`} aria-hidden data-skeleton-part="place">
+      <Skeleton className="h-4 w-4 shrink-0 rounded-full" />
+      <div className={`flex h-11 items-center ${guest ? "w-56" : "w-32"}`}><Skeleton className="h-4 w-full" /></div>
+      {!guest && <Skeleton className="h-4 w-14 shrink-0" />}
     </div>
   );
 }
@@ -234,7 +287,7 @@ export function DeclutterBrowseBones({ map = false, full = false }: { map?: bool
   );
   return (
     <div className={map ? "grid grid-cols-[minmax(0,1fr)_48%] gap-6" : undefined} role="status" aria-label={wordInLang("dck.sk.loadingItems", "Loading items")}>
-      <div className="min-w-0">{cards}</div>
+      <div className="min-w-0 space-y-4"><DeclutterPlaceBones />{cards}</div>
       {map && <Skeleton className="h-[480px] rounded-2xl" />}
     </div>
   );

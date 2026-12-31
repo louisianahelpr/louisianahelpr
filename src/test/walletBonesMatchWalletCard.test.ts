@@ -10,7 +10,7 @@
  * lab-only realtime bar) to 0.0526 median of 3, LCP 1200-1696 ms (was 1908-1976).
  *
  * @mutate src/components/profile/earningsTab/EarningsPageSkeleton.tsx |         <div className="h-11 w-11" /> |         <div className="h-9 w-9" />
- * @mutate src/components/profile/earningsTab/EarningsPageSkeleton.tsx |       {withHeader && <MoneyTilesLoading />} | {null}
+ * @mutate src/components/profile/earningsTab/EarningsPageSkeleton.tsx |       <MoneyTilesLoading />\n |
  * @mutate src/components/profile/earningsTab/EarningsPageSkeleton.tsx |   const amount = "font-sans font-bold tabular-nums leading-none text-ds-28"; |   const amount = "font-sans font-bold tabular-nums leading-tight text-ds-28";
  * @mutate src/components/profile/earningsTab/EarningsPageSkeleton.tsx | >clearing · then ready for your bank</WalletGhost> | >clearing</WalletGhost>
  * @mutate src/pages/profile/ProfileTabPanels.tsx |           {moneySettled && ( |           {true && (
@@ -81,7 +81,7 @@ describe("You › Money: every loading frame is the height of what arrives (Q270
   });
 
   it("the page skeleton draws the money tile's loading frame, the same component HomeMoneyTiles draws", () => {
-    expect(SKELETON).toContain("{withHeader && <MoneyTilesLoading />}");
+    expect(SKELETON).toContain("<MoneyTilesLoading />");
     expect(read("pages/home/homeDashboard/HomeMoneyTiles.tsx")).toMatch(/money\.pending && !money\.coming && !money\.held\) return <MoneyTilesLoading \/>/);
   });
 

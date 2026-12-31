@@ -113,7 +113,7 @@ describe("SHO-022: Browse's loading bones match the card each width draws", () =
     mount("/shops");
     const list = await screen.findByRole("status", { name: /loading/i });
     const rows = list.querySelectorAll("[data-shop-row-bone]");
-    expect(rows.length).toBe(3);
+    expect(rows.length).toBe(2);
     for (const r of rows) {
       expect(r.className).toContain("sm:hidden");
       expect(r.querySelector(".h-14.w-14.rounded-full")).not.toBeNull();

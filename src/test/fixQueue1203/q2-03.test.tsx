@@ -4,7 +4,7 @@
  *
  * @mutate src/components/shops/ShopsBrowseParts.tsx |           <HideSectionCreateFab />\n |
  * @mutate src/components/shops/ShopsBrowseParts.tsx |             <Link to="/shops/mine">{t("shb.openFreeShop")}</Link> |             <span>{t("shb.openFreeShop")}</span>
- * @mutate src/components/shops/ShopsHomeView.tsx |       <DeclutterMilesFrom ask={ask} useLocText={t("shb.mf.useLoc")} />\n |
+ * @mutate src/components/shops/ShopsHomeView.tsx | <DeclutterMilesFrom ask={ask} useLocText={t("shb.mf.useLoc")} />} | null}
  * @mutate src/components/shops/ShopsHomeView.tsx |       if (next.toString() !== params.toString()) setParams(next, { replace: true, preventScrollReset: true }); |       void next;
  * @mutate src/components/shops/ShopsBrowseParts.tsx |   if (groupLabel) {\n    return <BrowseEmptyState icon={Store} title={t("shb.noGroup", { group: groupLabel })} body={t("shb.noGroupBody")} action={showAll} />;\n  }\n |
  * @mutate src/components/shops/ShopsBrowseParts.tsx |     safeStorage.setItem(key, "1");\n |

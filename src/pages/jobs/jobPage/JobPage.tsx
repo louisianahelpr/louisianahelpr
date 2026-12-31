@@ -16,7 +16,7 @@ import { collapsedClocks } from "@/components/job-card/collapsedClocks";
 import { Button } from "@/components/ui/button";
 import { noArrivalStep } from "./noArrivalStep";
 import { ErrorState } from "@/components/ui/ErrorState";
-import { JobCardSkeleton } from "@/components/ui/skeletons/JobCardSkeleton";
+import { JobPageSkeleton } from "./JobPageSkeleton";
 import { JobHeaderShare, MenuShareProvider, useJobMenuShare } from "./menuShare";
 import { JobClosedForMe } from "./JobClosedForMe";
 import { ScopeVideo } from "@/components/jobs/ScopeVideo";
@@ -199,11 +199,7 @@ export default function JobPage({ id, userId }: { id: string; userId: string }) 
   const posterFinish = usePosterFinish({ job: q.data?.job, enabled: isPoster, day: continueDay.row, helperFirst, flows: posterFlows, refundOpen, notArrived: finishBeforeArrival });
 
   if (q.isPending) {
-    return (
-      <AppPage title={t("jobPage.title")} backTo="/jobs">
-        <div role="status" aria-busy="true" aria-label={t("jobPage.loading")}><JobCardSkeleton /></div>
-      </AppPage>
-    );
+    return <JobPageSkeleton />;
   }
   if (q.isError) {
     return (

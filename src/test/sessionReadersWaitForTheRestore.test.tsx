@@ -209,6 +209,7 @@ const READERS: Record<string, string> = {
   "src/components/inbox/TopBarInbox.tsx": "preload hint (V-332): a stored session warms the inbox bell's chunk; a wrong guess fetches or skips it, and the lazy bell loads it when drawn",
   "src/boot/storedSession.ts": "prefetch hint (declutterPrefetch, homePrefetch): no usable stored token starts no read, and the page reads for itself",
   "src/components/declutter/DeclutterSkeletons.tsx": "skeleton hint (F153): a wrong guess in the native restore window only draws or skips the phone tab-row bones until the page draws its own row",
+  "src/pages/jobs/JobDetail.tsx": "skeleton hint (#4253): picks which loading frame shows while the sign-in is read (the job page's or the guest page's); a wrong guess in the native restore window draws the guest one until the member is known",
   "src/entry.ts": "prefetch hint: hasToken() picks whether to start Declutter's or Home's first-screen reads",
   // Read after the restore by construction:
   "src/hooks/useAuthReady.ts": "after the restore: read only once AUTH_BOOTSTRAP_TIMEOUT_MS (2.5 s) passed, past the 2 s hydrate cap",

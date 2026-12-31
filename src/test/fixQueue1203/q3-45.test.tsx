@@ -58,7 +58,8 @@ describe("Q3-45", () => {
     expect(esJobsSettings["jset.str-settings.label"]).toBe("Limpiezas de Airbnb y VRBO");
     const str = code("src/pages/profile/StrSettings.tsx");
     expect(str).not.toContain('title="Host automation"');
-    expect(str).toContain('wordInLang("acct.str.forWho", "For people who rent out a home on Airbnb or VRBO")');
+    expect(str).toContain('<TabIntroLine tab="str_settings" />');
+    expect(code("src/components/profile/TabIntroLine.tsx")).toContain('wordInLang("acct.str.forWho", "For people who rent out a home on Airbnb or VRBO")');
     expect(enAccount["acct.str.forWho"]).toBe("For people who rent out a home on Airbnb or VRBO");
     expect(esAccount["acct.str.forWho"]).toBeTruthy();
   });

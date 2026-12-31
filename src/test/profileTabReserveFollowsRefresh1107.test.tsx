@@ -1,6 +1,6 @@
-// @mutate src/components/profile/ProfileTabFallback.tsx | availability: [{ h: 86 }, { h: 102 }, { h: 636 }], | availability: [{ h: 85 }, { h: 768 }],
-// @mutate src/components/profile/ProfileTabFallback.tsx | subscription: MEMBERSHIPS_HIDDEN_IN_THIS_APP ? [{ h: 19 }, { h: 44 }] : | subscription: false ? [{ h: 19 }, { h: 44 }] :
-// @mutate src/components/profile/ProfileTabFallback.tsx | subscription: MEMBERSHIPS_HIDDEN_IN_THIS_APP ? [{ h: 19 }, { h: 44 }] : | subscription: MEMBERSHIPS_HIDDEN_IN_THIS_APP ? [{ h: 19 }] :
+// @mutate src/components/profile/ProfileTabFallback.tsx | availability: [{ h: 102 }, { h: 102 }, { h: 705 }], | availability: [{ h: 85 }, { h: 768 }],
+// @mutate src/components/profile/ProfileTabFallback.tsx | subscription: MEMBERSHIPS_HIDDEN_IN_THIS_APP ? [{ h: 231, media: 1 }] : | subscription: false ? [{ h: 231, media: 1 }] :
+// @mutate src/components/profile/ProfileTabFallback.tsx | subscription: MEMBERSHIPS_HIDDEN_IN_THIS_APP ? [{ h: 231, media: 1 }] : | subscription: MEMBERSHIPS_HIDDEN_IN_THIS_APP ? [{ h: 19 }, { h: 44 }] :
 // @mutate src/components/profile/ProfileTabFallback.tsx | auto_tip: [{ h: 241 }], | auto_tip: [{ h: 288 }],
 // @mutate src/components/profile/ProfileTabFallback.tsx | export const NOTIFICATION_ROWS = 43; | export const NOTIFICATION_ROWS = 39;
 // @mutate src/components/profile/ProfileTabFallback.tsx | export const NOTIFICATION_ROW_PX = 107; | export const NOTIFICATION_ROW_PX = 99;
@@ -50,13 +50,13 @@ describe("Q2773 refresh 11-07: profile tab placeholders match what replaces them
     const rows = shapeRows("availability");
     expect(rows.length).toBe(4);
     expect(Math.abs(median(rows) - 102)).toBeLessThanOrEqual(ROW_BUDGET);
-    expect(rows).toEqual([HEADER, 86, 102, 636]);
+    expect(rows).toEqual([HEADER, 102, 102, 705]); // refresh 2026-12-30 (run 52855920559)
   });
 
-  it("subscription: while memberships are hidden, the 19px 'not available' line and its 44px Back to You button", () => {
+  it("subscription: while memberships are hidden, the one 231px 'No membership needed' card with its icon", () => {
     expect(MEMBERSHIPS_HIDDEN_IN_THIS_APP).toBe(true);
-    expect(shapeRows("subscription")).toEqual([HEADER, 19, 44]);
-    expect(Math.abs(median(shapeRows("subscription")) - 44)).toBeLessThanOrEqual(ROW_BUDGET);
+    expect(shapeRows("subscription")).toEqual([HEADER, 231]); // refresh 2026-12-30 (run 52855920559)
+    expect(TAB_SHAPES.subscription![0].media).toBe(1);
   });
 
   it("security (12-29): seven rows, median 124px (the email card, and the Delete account row)", () => {

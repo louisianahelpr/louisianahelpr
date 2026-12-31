@@ -23,13 +23,12 @@
 // @mutate src/components/profile/ProfileTabFallback.tsx | settings: [{ h: 176 }, { h: 297 }, { h: 186 }, { h: 594 }, { h: 527 }, { h: 317 }, { h: 58 }, { h: 81 }], | settings: [{ h: 176 }, { h: 297 }, { h: 186 }, { h: 594 }, { h: 527 }, { h: 317 }, { h: 58 }],
 // @mutate src/components/profile/ProfileTabFallback.tsx | instant_book: [{ h: 122 }, | instant_book: [{ h: 101 },
 // @mutate src/components/profile/ProfileTabFallback.tsx | auto_tip: [{ h: 241 }], | auto_tip: [{ h: 527 }],
-// @mutate src/components/profile/ProfileTabFallback.tsx | analytics: [{ h: 370 }], | analytics: [{ h: 481 }],
 // @mutate src/components/profile/ProfileTabFallback.tsx |     { h: 124, media: 1 },\n    { h: 104, media: 1 },\n    { h: 170, media: 1 }, |     { h: 87, media: 1 },\n    { h: 71, media: 1 },\n    { h: 104, media: 1 },
 // @mutate src/components/profile/ProfileTabFallback.tsx |     { h: 397, media: 3 }, |     { h: 267, media: 2 },
 // @mutate src/components/profile/ProfileTabFallback.tsx |   credentials: [{ h: 205 }, |   credentials: [{ h: 92 },
 // @mutate src/components/profile/ProfileTabFallback.tsx |   blocked: [{ h: 189 }], |   blocked: [{ h: 40 }],
 // @mutate src/components/profile/ProfileTabFallback.tsx |   accessibility: [{ h: 104 }, { h: 86 }], |   accessibility: [{ h: 99 }, { h: 76 }],
-// @mutate src/components/profile/ProfileTabFallback.tsx |   home_history: [{ h: 375, media: 1 }], |   home_history: [{ h: 384, media: 1 }],
+// @mutate src/components/profile/ProfileTabFallback.tsx |   home_history: [{ h: 562, media: 1 }], |   home_history: [{ h: 375, media: 1 }],
 import { describe, expect, it, vi } from "vitest";
 vi.mock("@/components/help/HelpEntry", () => ({ HelpEntry: () => null }));
 import { TAB_SHAPES } from "@/components/profile/ProfileTabFallback";
@@ -52,12 +51,19 @@ const MEASURED: Partial<Record<keyof typeof TAB_SHAPES, Measured>> = {
   // One block under the header: rowH is that block; rowRect.h 355.8 and 438.2.
   // Q2773: the 2026-11-07 00:57Z refresh (run 42302309191) measured 241 (rowRect.h 309.2).
   auto_tip: { header: 57, rows: 2, rowH: 241, total: 309.2 },
-  analytics: { header: 57, rows: 2, rowH: 370, total: 438.2 },
+  // Refresh 2026-12-30 (run 52855920559, #4253). availability and str_settings carry their opening line; warnings and
+  // payout_history are poster-e2e's (good standing, no bank yet). Analytics left this table: it waits as Money
+  // (src/test/profileTabReserveFollowsRefresh1230.test.tsx).
+  availability: { header: 56, rows: 5, rowH: 102, total: 1050.6, intro: 38 },
+  subscription: { header: 56, rows: 2, rowH: 231, total: 298.5 },
+  warnings: { header: 60, rows: 4, rowH: 85, total: 427.7 },
+  str_settings: { header: 60, rows: 3, rowH: 72, total: 772.7, intro: 38 },
+  payout_history: { header: 56, rows: 2, rowH: 90, total: 157.7 },
   // Same run: h2 landmarks 99, 235, 350.7, 775.8; the Delete account row is the seventh.
   security: { header: 60, rows: 7, rowH: 124, total: 1236.8 },
-  // B164: helper-e2e (no record): one block under the header; rows 2, rowH 375, rowRect.h 443.4. poster-e2e's
+  // Refresh 2026-12-30: helper-e2e (no record): one block under the 72px header; rowRect.h 633.9. poster-e2e's
   // record is a long list that grows below (byDesign, the 09-19 screenful ruling).
-  home_history: { header: 57, rows: 2, rowH: 375, total: 443.4 },
+  home_history: { header: 60, rows: 2, rowH: 562, total: 633.9 },
 };
 
 /** Avatar/icon circles in the loaded frame (the measurer's media count; the header draws none, as the loading
@@ -90,7 +96,8 @@ describe("Q1695: profile tab placeholders match the last prod measurement", () =
       expect(hs.every(Number.isFinite), `${tab} uses a "fill" block`).toBe(true);
       const rowHs = [m.header, ...(m.intro ? [m.intro] : []), ...hs];
       expect(rowHs.length).toBe(m.rows);
-      expect(Math.abs(median(rowHs) - m.rowH)).toBeLessThanOrEqual(ROW_BUDGET);
+      // The header's own box keeps its foot (a -12px margin takes the gap back), so as a ROW it is 12px more than `header`.
+      expect(Math.abs(median([m.header + SECTION_GAP, ...rowHs.slice(1)]) - m.rowH)).toBeLessThanOrEqual(ROW_BUDGET);
       const total = rowHs.reduce((a, b) => a + b, 0) + SECTION_GAP * (rowHs.length - 1);
       expect(Math.abs(total - m.total)).toBeLessThanOrEqual(ROW_BUDGET);
     });

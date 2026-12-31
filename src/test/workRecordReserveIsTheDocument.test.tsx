@@ -7,7 +7,7 @@
  *
  * @mutate src/components/profile/ProfileTabFallback.tsx |   if (tab === "work_record") return <WorkRecordReserve />; |
  * @mutate src/pages/profile/WorkRecord.tsx | {loading && <ProfileTabBodyReserve tab="work_record" />} | {loading && <ProfileTabBodyReserve />}
- * @mutate src/components/profile/WorkRecordReserve.tsx | [workRecordIdField(), workRecordIdNotYet(), "text-ds-13 font-semibold"], | ["Stripe ID verified by Stripe", workRecordIdNotYet(), "text-ds-13 font-semibold"],
+ * @mutate src/components/profile/WorkRecordReserve.tsx | [[workRecordIdField(), workRecordIdNotYet(), | [["Stripe ID verified by Stripe", workRecordIdNotYet(),
  * @mutate src/components/profile/WorkRecordReserve.tsx | className="min-h-11 flex items-center" | className="flex items-center"
  * @mutate src/components/profile/WorkRecordReserve.tsx | <Skeleton data-testid="work-record-reserve-stat-icon" className="w-4 h-4 rounded shrink-0" /> | {null}
  * @mutate src/components/profile/WorkRecordReserve.tsx | <Ghost className="font-sans text-ds-12 mt-0.5">{wordInLang("jt.record.ghostGenerated", "Generated September 30, 2026")}</Ghost> | <Skeleton className="h-3.5 w-40 rounded mt-1.5" />
@@ -21,6 +21,7 @@ vi.mock("@/hooks/useCurrentUser", () => ({ useCurrentUser: () => ({ user: null, 
 
 import { ProfileTabBodyReserve } from "@/components/profile/ProfileTabFallback";
 import { WORK_RECORD_ID_FIELD } from "@/components/profile/WorkRecordReserve";
+import { setIdentityCheckOn } from "@/lib/identityCheckSwitch";
 
 describe("Work record waits in the shape of its document", () => {
   it("the reserve for work_record is the letterhead sheet, not the generic cards", () => {
@@ -37,6 +38,7 @@ describe("Work record waits in the shape of its document", () => {
   // Each cause is a fact about the markup, so each is pinned here; the
   // nightly measurement on prod is the pixel proof.
   it("the reserve's rows are built from what the sheet prints (Q-loading 38958608457)", () => {
+    setIdentityCheckOn(true); // the ID row is drawn only while the ID check is on, as on the sheet (FTU-1400)
     const { container } = render(<ProfileTabBodyReserve tab="work_record" />);
     const sheetSrc = readFileSync(join(process.cwd(), "src/pages/profile/WorkRecord.tsx"), "utf8");
     // Identity: the same label words the sheet prints, not the pill's wording + "by Stripe".
@@ -50,6 +52,7 @@ describe("Work record waits in the shape of its document", () => {
     );
     // Stat tiles: each label sits beside an icon-sized bone, as StatBlock's does.
     expect(screen.getAllByTestId("work-record-reserve-stat-icon")).toHaveLength(4);
+    setIdentityCheckOn(false);
   });
 
   it("the tab's own data wait asks for that reserve", () => {

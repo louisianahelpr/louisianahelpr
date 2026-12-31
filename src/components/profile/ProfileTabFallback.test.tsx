@@ -95,7 +95,7 @@ describe("ProfileTabFallback — the ruling, asserted", () => {
       const blocks = TAB_SHAPES[reserveTabFor(tab as Exclude<Tab, "landing">)] ?? own;
       const { container } = renderFallback(tab as Exclude<Tab, "landing">);
       const first = container.querySelector<HTMLElement>('[data-testid="profile-tab-fallback"]');
-      const rows = first ? [...first.parentElement!.children].slice(1).filter((el) => !el.matches("[data-who-its-for]")) : [];
+      const rows = first ? [...first.parentElement!.children].slice(1).filter((el) => !el.matches("[data-who-its-for], [data-tab-intro]")) : [];
       if (rows.length !== blocks!.length) wrong.push(`${tab}: ${rows.length} block(s), real tab has ${blocks!.length}`);
       blocks!.forEach((b, i) => {
         const el = rows[i] as HTMLElement | undefined;
@@ -134,7 +134,7 @@ describe("ProfileTabFallback — the ruling, asserted", () => {
 // ruling, one mutation each: strip the real header and the placeholder is back
 // to a bone that shifts every tab's body down on arrival; hard-code the reserve
 // and it is the measured 118px against 447-3,477px of real content again.
-// @mutate src/components/profile/ProfileTabFallback.tsx | <ProfileTabHeader title={profileTabTitle(tab, currentSearch())} onBack={onBack} /> |
+// @mutate src/components/profile/ProfileTabFallback.tsx | <ProfileTabHeader title={profileTabTitle(tab, currentSearch())} onBack={onBack} rightSlot={tab === "saved_helpers" ? <SearchTriggerSlot /> : undefined} /> |
 // @mutate src/components/profile/ProfileTabFallback.tsx | setReserve(Math.max(0, Math.round(window.innerHeight - top))); | setReserve(118);
 // Size to content: a shaped tab falling back to the screenful is the 236-678px collapse again.
 // @mutate src/components/profile/ProfileTabFallback.tsx | const shape = tab ? TAB_SHAPES[reserveTabFor(tab)] : undefined; | const shape = undefined as Block[] \| undefined;

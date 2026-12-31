@@ -1,9 +1,9 @@
 /**
  * UX-4 (owner approved 2026-10-29, Q2484): a Helpr whose "jobs I'm doing" list is empty is pointed to their own
- * page link (/u/<handle>, owner 2026-11-05 share-profile audit H5; it was the /book link) and to "Notify me when one lands", not only to Browse. Renders the REAL AppliedJobsTab with no
- * applications and presses both.
+ * page link (/u/<handle>, owner 2026-11-05 share-profile audit H5; it was the /book link) and to "Notify me when one lands", not only to Browse. Renders the REAL ActivityEmptyState (what
+ * JobListPage draws for an empty Working tab; Q2880 removed the copy in AppliedJobsTab nobody could reach) and presses both.
  *
- * @mutate src/pages/jobs/AppliedJobsTab.tsx | <EmptyJobsWaysOut userId={userId} onNavigate={navigate} /> | null
+ * @mutate src/components/job-card/ActivityEmptyState.tsx | <EmptyJobsWaysOut userId={userId} onNavigate={onNavigate} /> | null
  * @mutate src/pages/jobs/EmptyJobsWaysOut.tsx | shareMyPage(firstNameOf(profile?.full_name)) | Promise.resolve()
  * @mutate src/pages/jobs/EmptyJobsWaysOut.tsx | void shareMyPage(firstNameOf(profile?.full_name)) | void shareBookMe(userId, firstNameOf(profile?.full_name))
  * @mutate src/pages/jobs/EmptyJobsWaysOut.tsx | onClick={notifyWhenWorkLands} | onClick={() => undefined}
@@ -37,20 +37,14 @@ vi.mock("@/integrations/supabase/client", () => {
   };
 });
 
-import { AppliedJobsTab } from "@/pages/jobs/AppliedJobsTab";
+import { ActivityEmptyState } from "@/components/job-card/ActivityEmptyState";
 
-type Props = Parameters<typeof AppliedJobsTab>[0];
-const noop = () => {};
 function renderEmpty() {
-  const props = {
-    apps: [], expandedJobIds: new Set<string>(), toggleExpandedJobId: noop, helperReviewedJobIds: new Set<string>(),
-    latestTracking: {}, userId: "helpr-1", onHelperResponse: noop, respondingHelperAppId: null, onComplete: noop,
-    completingJobId: null, onResolveRevision: noop, onHelperReview: noop, onDispute: noop, onViewDispute: noop, onRefresh: noop,
-  } as unknown as Props;
   return render(
     <QueryClientProvider client={new QueryClient()}>
       <MemoryRouter initialEntries={["/jobs"]}>
-        <AppliedJobsTab {...props} />
+        <ActivityEmptyState tab="applied" loadError={false} postedJobsCount={0} appliedAppsCount={0} statusFilter="all"
+          hasSearch={false} userId="helpr-1" onRetry={() => {}} onNavigate={() => {}} />
       </MemoryRouter>
     </QueryClientProvider>,
   );

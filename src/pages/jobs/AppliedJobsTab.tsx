@@ -7,12 +7,10 @@ import { useQueryClient } from "@tanstack/react-query";
 import { queryKeys } from "@/lib/queryKeys";
 import { wordInLang } from "@/lib/i18n/inLang";
 import type { AppliedActivity } from "@/hooks/useActivityData";
-import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { APPLICATION_ATTACHMENT_TYPES, isAllowedUploadType, unsupportedUploadCopy } from "@/lib/uploadTypes";
 import { hapticError, hapticLight, hapticSuccess } from "@/lib/haptics";
-import { Button } from "@/components/ui/button";
 import {
   Sheet,
   SheetContent,
@@ -21,12 +19,8 @@ import {
   SheetPrimaryAction,
   SheetSecondaryAction,
 } from "@/components/ui/sheet";
-import { Briefcase } from "lucide-react";
-import { EmptyState } from "@/components/ui/EmptyState";
-import { EmptyStateIllustration } from "@/components/empty-state/EmptyStateIllustration";
 import { type Application, type AppliedApp, type Job } from "../../components/job-card/activityConstants";
 import { AppliedJobCard } from "./AppliedJobCard";
-import { EmptyJobsWaysOut } from "./EmptyJobsWaysOut";
 import { ActivityBucketGroups, workingGroupWords } from "@/components/job-card/ActivityBucketGroups";
 import { PagedActivityList } from "@/components/job-card/PagedActivityList";
 import { appliedActivityBucket, workingCardCanHide } from "@/components/job-card/activityFilters";
@@ -77,7 +71,6 @@ export const AppliedJobsTab = ({
   onResolveRevision, onHelperReview, onDispute, onViewDispute, onRefresh,
   groupByStatus = false,
 }: AppliedJobsTabProps) => {
-  const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [disputeResponse, setDisputeResponse] = useState("");
   const [respondingJobId, setRespondingJobId] = useState<string | null>(null);
@@ -323,41 +316,7 @@ export const AppliedJobsTab = ({
     />
   );
 
-  if (apps.length === 0) {
-    return (
-      <div
-        className="flex items-stretch h-full"
-        style={{
-          // Pull the empty-state card past the scroll container's bottom
-          // safe-area padding so it bleeds all the way to the panel's
-          // bottom edge — like the home page does.
-          marginBottom: "calc(-1 * (var(--safe-area-bottom, 0px) + var(--bottom-nav-h, 96px)))",
-        }}
-      >
-        <EmptyState
-          icon={Briefcase}
-          illustration={<EmptyStateIllustration variant="jobs" />}
-          title="Nothing in this view yet"
-          body="Jobs show up as soon as neighbors post them."
-          action={
-            <>
-              <Button onClick={() => navigate("/jobs")} className="btn-press">
-                <Briefcase className="w-4 h-4 mr-1.5" /> Browse jobs
-              </Button>
-              <p
-                className="font-sans text-ds-13 mt-2"
-                style={{ color: "hsl(var(--olivewood) / 0.8)" }}
-              >
-                Browse open jobs near you and apply — they&apos;ll collect here as you go.
-              </p>
-              {/* UX-4 (owner 2026-10-29): your Book me link and job alerts, beside Browse. */}
-              <EmptyJobsWaysOut userId={userId} onNavigate={navigate} />
-            </>
-          }
-        />
-      </div>
-    );
-  }
+  // Q2880: no empty branch here. JobListPage draws ActivityEmptyState whenever the filtered list is empty.
 
   // The page header (JobsHeader) owns the only search + status
   // filter — both modes render the already-filtered list. "All" groups by

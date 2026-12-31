@@ -22,7 +22,7 @@
  * @mutate src/pages/jobs/appliedJobCard/steps/WorkingStep.tsx | messageChip, setDay.chip, <HelperPhotoAsk | messageChip, <HelperPhotoAsk
  * @mutate src/pages/jobs/appliedJobCard/steps/OnSiteStep.tsx |       dialogs={setDay.sheet} |
  * @mutate src/pages/jobs/EmptyJobsWaysOut.tsx | onClick={() => onNavigate("/profile?tab=availability")} | onClick={() => onNavigate("/jobs")}
- * @mutate src/pages/jobs/AppliedJobsTab.tsx | <EmptyJobsWaysOut userId={userId} onNavigate={navigate} /> | <EmptyJobsWaysOut userId={userId} />
+ * @mutate src/components/job-card/ActivityEmptyState.tsx | <EmptyJobsWaysOut userId={userId} onNavigate={onNavigate} /> | <EmptyJobsWaysOut userId={userId} />
  */
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -216,12 +216,11 @@ describe("Q3-22 second pass", () => {
     }
   });
 
-  it("FTU-0627: the empty Working tab links 'Set your weekly hours' to Availability, from both empty states", () => {
+  it("FTU-0627: the empty Working tab links 'Set your weekly hours' to Availability", () => {
     const go = vi.fn();
     render(wrap(<EmptyJobsWaysOut userId="h1" onNavigate={go} />));
     fireEvent.click(screen.getByRole("button", { name: "Set your weekly hours" }));
     expect(go).toHaveBeenCalledWith("/profile?tab=availability");
-    expect(blankComments(read("src/pages/jobs/AppliedJobsTab.tsx"))).toContain("<EmptyJobsWaysOut userId={userId} onNavigate={navigate} />");
     expect(blankComments(read("src/components/job-card/ActivityEmptyState.tsx"))).toContain("<EmptyJobsWaysOut userId={userId} onNavigate={onNavigate} />");
   });
 

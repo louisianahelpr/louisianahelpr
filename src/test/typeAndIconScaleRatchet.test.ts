@@ -41,12 +41,12 @@
  * start). Same day, the sweep: 250 lucide overrides removed (the nav ternaries 2.3/1.8, 2.4/2/1.6, the dialog X
  * 2.5/2 included), so the count is 0. Left in RAW_SVG_STROKE_FILES: hand-drawn <svg>/<path> the provider cannot reach
  * (the error-boundary icons, ChunkRecoveringState, SuccessMoment, Footer's Facebook glyph, previewParts, the
- * empty-state illustrations, KpiSparkline, QuietHoursClock); bringing the icon-like ones to 1.75 non-scaling is next.
+ * empty-state illustrations (deleted with Q2880), KpiSparkline, QuietHoursClock); bringing the icon-like ones to 1.75 non-scaling is next.
  * Same day (Builder 1): the icon-like drawings (DRAWN_ICON_FILES: the error-boundary icons, ChunkRecoveringState,
  * SuccessMoment's check, Footer's Facebook + Instagram glyphs, previewParts' PreviewGlyph) now draw strokeWidth=
  * {ICON_STROKE_PX} with vectorEffect="non-scaling-stroke" on every shape (vector-effect is not inherited, so it goes
  * on each <path>/<rect>/<circle>), i.e. the same 1.75 CSS px lines as a lucide icon. RAW_SVG_STROKE_FILES keeps only
- * the true drawings (the empty-state illustrations, KpiSparkline's chart line, QuietHoursClock's dial).
+ * the true drawings (KpiSparkline's chart line, QuietHoursClock's dial).
  * @mutate src/components/feedback/SuccessMoment.tsx |             strokeWidth={ICON_STROKE_PX}\n            vectorEffect="non-scaling-stroke" |             strokeWidth={2.5}
  * @mutate src/components/RouteErrorBoundary.tsx | <path d="M8 16H3v5" vectorEffect="non-scaling-stroke" /> | <path d="M8 16H3v5" />
  * @mutate src/components/Footer.tsx |     strokeWidth={ICON_STROKE_PX}\n    aria-hidden="true" |     strokeWidth={1.5}\n    aria-hidden="true"
@@ -90,12 +90,6 @@ const ICON_STROKE_WIDTH_SITES = 0;
 /** Files whose strokeWidth is on a raw <svg>/<path>, not a lucide icon (the provider cannot reach them). Sweep fills it. */
 const RAW_SVG_STROKE_FILES: string[] = [
   "src/components/admin/KpiSparkline.tsx",
-  "src/components/empty-state/illustrations/EmptyInbox.tsx",
-  "src/components/empty-state/illustrations/EmptyNotifications.tsx",
-  "src/components/empty-state/illustrations/EmptyJobs.tsx",
-  "src/components/empty-state/illustrations/EmptyReviews.tsx",
-  "src/components/empty-state/illustrations/EmptySavedHelprs.tsx",
-  "src/components/empty-state/illustrations/EmptyPosts.tsx",
   "src/components/profile/QuietHoursClock.tsx",
 ];
 /** Hand-drawn icon-like <svg>s (lucide-style marks inlined to keep lucide off the entry): one weight, non-scaling. Exact. */

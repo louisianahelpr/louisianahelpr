@@ -420,8 +420,13 @@ test(j7, async ({ browser, request, journey }) => {
         { timeout: 60_000 },
       );
     await pp.goto(`/user/${helper.user.id}`);
+    // The heart is named "Save Helpr" while it still loads whether this Helpr is saved (data-save-helper-loading), and a
+    // plain name "Save Helpr" also matches "Unsave Helpr". Read too early, a saved Helpr looked unsaved and the next
+    // press UNSAVED them (e2e-journeys 52564987270: GET, DELETE, never a POST). So: the loaded heart, by exact name.
     const save = pp.getByRole("button", { name: /^Save Helpr$|^Unsave Helpr$/ }).first();
+    const heart = (name: "Save Helpr" | "Unsave Helpr") => pp.getByRole("button", { name, exact: true }).first();
     await expect(save).toBeVisible({ timeout: 30_000 });
+    await expect(pp.locator("[data-save-helper-loading]"), "the heart never learned whether this Helpr is saved").toHaveCount(0, { timeout: 30_000 });
     await assertHealthy(pp, "helper public profile");
     // The seed (scripts/audit/prod-seed.mjs fav:helper) saves this pair, and
     // prod-audit's saved-helprs surfaces need a non-empty list: put a
@@ -431,11 +436,11 @@ test(j7, async ({ browser, request, journey }) => {
       const removed = favoriteWrite("DELETE");
       await save.click(); // start from a clean state
       await removed;
-      await expect(pp.getByRole("button", { name: "Save Helpr" }).first()).toBeVisible();
+      await expect(heart("Save Helpr")).toBeVisible();
     }
     const saved = favoriteWrite("POST");
-    await pp.getByRole("button", { name: "Save Helpr" }).first().click();
-    await expect(pp.getByRole("button", { name: "Unsave Helpr" }).first()).toBeVisible({ timeout: 20_000 });
+    await heart("Save Helpr").click();
+    await expect(heart("Unsave Helpr")).toBeVisible({ timeout: 20_000 });
     await saved;
     await journey.milestone(pp, "helper-saved");
     await openFromProfile(pp, /^Saved Helprs/, "Saved Helprs");
@@ -443,12 +448,12 @@ test(j7, async ({ browser, request, journey }) => {
     await journey.milestone(pp, "saved-helprs-list");
     await pp.goto(`/user/${helper.user.id}`);
     const unsaved = favoriteWrite("DELETE");
-    await pp.getByRole("button", { name: "Unsave Helpr" }).first().click();
-    await expect(pp.getByRole("button", { name: "Save Helpr" }).first()).toBeVisible({ timeout: 20_000 });
+    await heart("Unsave Helpr").click();
+    await expect(heart("Save Helpr")).toBeVisible({ timeout: 20_000 });
     await unsaved;
     if (wasSaved) {
       const restored = favoriteWrite("POST");
-      await pp.getByRole("button", { name: "Save Helpr" }).first().click();
+      await heart("Save Helpr").click();
       await restored;
     }
   });
@@ -477,8 +482,9 @@ test(j7, async ({ browser, request, journey }) => {
     await journey.milestone(pp, "saved-search");
     const row = dialog.locator("div").filter({ hasText: name }).filter({ has: pp.getByRole("button", { name: "Delete saved search" }) }).last();
     await row.getByRole("button", { name: "Delete saved search" }).click();
-    const confirm = pp.getByRole("button", { name: /^Delete$/ });
-    if (await confirm.first().waitFor({ state: "visible", timeout: 3_000 }).then(() => true, () => false)) await confirm.first().click();
+    // FTU-0203: the first tap turns the bin into "Delete?"; the second one deletes. This looked for "Delete" with no
+    // question mark and skipped it when absent, so nothing was ever deleted (e2e-journeys 52564987270).
+    await dialog.getByRole("button", { name: "Delete?", exact: true }).click();
     await expect(dialog.getByText(name), "the saved search was not deleted").toHaveCount(0, { timeout: 20_000 });
     await dialog.getByRole("button", { name: "Close" }).last().click();
     // Leave Browse unfiltered for the next person on this account.

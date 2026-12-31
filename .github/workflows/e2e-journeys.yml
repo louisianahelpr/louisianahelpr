@@ -428,7 +428,7 @@ jobs:
         run: node scripts/stripe-test-detach-cards.mjs
       - name: Run the journeys
         timeout-minutes: 43
-        run: npx playwright test --project=journeys --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts e2e/journeys/05-shops-notices.spec.ts e2e/journeys/06-declutter-notices.spec.ts e2e/journeys/06-shops-money.spec.ts e2e/journeys/abuse/contact-smuggling.spec.ts e2e/journeys/abuse/idor-and-authz.spec.ts e2e/journeys/notifications/notifications.spec.ts
+        run: npx playwright test --project=journeys --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts e2e/journeys/05-shops-notices.spec.ts e2e/journeys/06-declutter-notices.spec.ts e2e/journeys/06-shops-money.spec.ts e2e/journeys/abuse/contact-smuggling.spec.ts e2e/journeys/abuse/idor-and-authz.spec.ts e2e/journeys/notifications/notifications.spec.ts e2e/journeys/keyboard-focus.spec.ts
 
       # Plain on purpose, for the budget job: request counts by endpoint (SEC-01).
       - name: Upload the request counts the budget job judges
@@ -600,7 +600,7 @@ jobs:
         run: node scripts/stripe-test-detach-cards.mjs
       - name: Run the journeys
         timeout-minutes: 43
-        run: npx playwright test --project=journeys --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts e2e/journeys/05-card-hold.spec.ts e2e/journeys/apply-sheet.spec.ts e2e/journeys/feed-chrome.spec.ts e2e/journeys/ipad-render.spec.ts e2e/journeys/keyboard-focus.spec.ts e2e/journeys/messages-thread.spec.ts e2e/journeys/money-tab.spec.ts e2e/journeys/nav-hide-on-scroll.spec.ts e2e/journeys/post-job-day-tap.spec.ts e2e/journeys/profile-tab-shell-parity.spec.ts e2e/journeys/recurring-picker.spec.ts e2e/journeys/replaceState-churn.spec.ts e2e/journeys/stat-tile-heights.spec.ts e2e/journeys/time-travel.spec.ts e2e/journeys/trailing-icon-fields.spec.ts e2e/journeys/visual-desktop-fill.spec.ts e2e/journeys/visual-responsive.spec.ts
+        run: npx playwright test --project=journeys --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts e2e/journeys/05-card-hold.spec.ts e2e/journeys/apply-sheet.spec.ts e2e/journeys/feed-chrome.spec.ts e2e/journeys/ipad-render.spec.ts e2e/journeys/messages-thread.spec.ts e2e/journeys/money-tab.spec.ts e2e/journeys/nav-hide-on-scroll.spec.ts e2e/journeys/post-job-day-tap.spec.ts e2e/journeys/profile-tab-shell-parity.spec.ts e2e/journeys/recurring-picker.spec.ts e2e/journeys/replaceState-churn.spec.ts e2e/journeys/stat-tile-heights.spec.ts e2e/journeys/time-travel.spec.ts e2e/journeys/trailing-icon-fields.spec.ts e2e/journeys/visual-desktop-fill.spec.ts e2e/journeys/visual-responsive.spec.ts
 
       # Plain on purpose, for the budget job: request counts by endpoint (SEC-01).
       - name: Upload the request counts the budget job judges
@@ -785,7 +785,7 @@ jobs:
         run: node scripts/stripe-test-detach-cards.mjs
       - name: Run the journeys
         timeout-minutes: 32
-        run: npx playwright test --project=journeys-webkit --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts e2e/journeys/01-browse.spec.ts e2e/journeys/02-marketplace.spec.ts e2e/journeys/03-account.spec.ts e2e/journeys/04-admin-safety.spec.ts e2e/journeys/04-money-outcomes.spec.ts
+        run: npx playwright test --project=journeys-webkit --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts e2e/journeys/01-browse.spec.ts e2e/journeys/02-marketplace.spec.ts e2e/journeys/03-account.spec.ts e2e/journeys/04-admin-safety.spec.ts e2e/journeys/04-money-outcomes.spec.ts e2e/journeys/keyboard-focus.spec.ts
 
       # Plain on purpose, for the budget job: request counts by endpoint (SEC-01).
       - name: Upload the request counts the budget job judges
@@ -958,8 +958,10 @@ jobs:
           SUPABASE_URL: ${{ vars.E2E_SUPABASE_URL || 'https://fncmgoasalhdgfwzhsqa.supabase.co' }}
         run: node scripts/stripe-test-detach-cards.mjs
       - name: Run the journeys
+        # keyboard-focus (about 9 minutes) runs in the first webkit leg since 2026-12-30: with it this leg met its
+        # 32-minute limit on all three runs of 12-29 and left a half-done fixture on the shared accounts.
         timeout-minutes: 32
-        run: npx playwright test --project=journeys-webkit --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts e2e/journeys/05-card-hold.spec.ts e2e/journeys/05-shops-notices.spec.ts e2e/journeys/06-declutter-notices.spec.ts e2e/journeys/06-shops-money.spec.ts e2e/journeys/abuse/contact-smuggling.spec.ts e2e/journeys/abuse/idor-and-authz.spec.ts e2e/journeys/apply-sheet.spec.ts e2e/journeys/feed-chrome.spec.ts e2e/journeys/ipad-render.spec.ts e2e/journeys/keyboard-focus.spec.ts e2e/journeys/messages-thread.spec.ts e2e/journeys/money-tab.spec.ts e2e/journeys/nav-hide-on-scroll.spec.ts e2e/journeys/notifications/notifications.spec.ts e2e/journeys/post-job-day-tap.spec.ts e2e/journeys/profile-tab-shell-parity.spec.ts e2e/journeys/recurring-picker.spec.ts e2e/journeys/replaceState-churn.spec.ts e2e/journeys/stale-deploy.spec.ts e2e/journeys/stat-tile-heights.spec.ts e2e/journeys/time-travel.spec.ts e2e/journeys/trailing-icon-fields.spec.ts e2e/journeys/visual-desktop-fill.spec.ts e2e/journeys/visual-responsive.spec.ts
+        run: npx playwright test --project=journeys-webkit --workers=1 --reporter=./e2e/reporters/publicReporter.ts,./e2e/reporters/skipReporter.ts e2e/journeys/05-card-hold.spec.ts e2e/journeys/05-shops-notices.spec.ts e2e/journeys/06-declutter-notices.spec.ts e2e/journeys/06-shops-money.spec.ts e2e/journeys/abuse/contact-smuggling.spec.ts e2e/journeys/abuse/idor-and-authz.spec.ts e2e/journeys/apply-sheet.spec.ts e2e/journeys/feed-chrome.spec.ts e2e/journeys/ipad-render.spec.ts e2e/journeys/messages-thread.spec.ts e2e/journeys/money-tab.spec.ts e2e/journeys/nav-hide-on-scroll.spec.ts e2e/journeys/notifications/notifications.spec.ts e2e/journeys/post-job-day-tap.spec.ts e2e/journeys/profile-tab-shell-parity.spec.ts e2e/journeys/recurring-picker.spec.ts e2e/journeys/replaceState-churn.spec.ts e2e/journeys/stale-deploy.spec.ts e2e/journeys/stat-tile-heights.spec.ts e2e/journeys/time-travel.spec.ts e2e/journeys/trailing-icon-fields.spec.ts e2e/journeys/visual-desktop-fill.spec.ts e2e/journeys/visual-responsive.spec.ts
 
       # Plain on purpose, for the budget job: request counts by endpoint (SEC-01).
       - name: Upload the request counts the budget job judges

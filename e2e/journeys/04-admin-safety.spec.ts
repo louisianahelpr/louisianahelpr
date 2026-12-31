@@ -619,7 +619,8 @@ const NO_SHOW = /^(No-show|Report no-show)/;
 
 async function openCard(page: Page, jobId: string, jobTitle: string): Promise<boolean> {
   await page.goto(`/posts?job=${jobId}`);
-  await expect(page.getByText(jobTitle).first(), `${jobTitle} is missing from My Posts`).toBeVisible({ timeout: 60_000 });
+  // The CARD, not its words: the loading bones print the title too (PostedTitleBones).
+  await expect(cardByTitle(page, jobTitle), `${jobTitle} is missing from My Posts`).toBeVisible({ timeout: 60_000 });
   // OPEN it, and prove it opened (openPostedCard: the "Close <title>" chevron). A shut card has no step chips, so
   // No-Show could never be found on it: e2e-journeys 39073227265 failed "No-Show is not offered" on a shut card,
   // and the before-start "not offered" check passed vacuously. Since the face rebuild the title links to /jobs/:id;

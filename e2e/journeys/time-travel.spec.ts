@@ -94,6 +94,24 @@ function centralDate(offsetDays: number): string {
   );
 }
 
+/**
+ * Remove confirm-window fixtures a killed run left behind: seed rows this file wrote (its title, never a Checkout
+ * Session, so no money is behind them), over an hour old so a run in progress is never touched. Best effort: the
+ * run's own fixture has its own name, so a row that will not go is reported and does not fail the test.
+ */
+async function clearLeftConfirmFixtures(key: string) {
+  const old = new Date(Date.now() - 3_600_000).toISOString();
+  const mine = `is_seed=eq.true&stripe_session_id=is.null&created_at=lt.${old}&title=like.${encodeURIComponent(`${E2E_TITLE_MARKER} confirm`)}*`;
+  const res = await srFetch(key, "GET", `${SUPABASE_URL}/rest/v1/jobs?${mine}&select=id`);
+  const left = res.ok() ? ((await res.json()) as Array<{ id: string }>) : [];
+  for (const { id } of left) {
+    await srFetch(key, "DELETE", `${SUPABASE_URL}/rest/v1/applications?job_id=eq.${id}`);
+    const del = await srFetch(key, "DELETE", `${SUPABASE_URL}/rest/v1/jobs?id=eq.${id}&${mine}&select=id`, { extra: { Prefer: "return=representation" } });
+    const gone = del.ok() && ((await del.json()) as unknown[]).length === 1;
+    test.info().annotations.push({ type: "cleanup", description: `left confirm fixture ${id}: ${gone ? "deleted" : `not deleted (${del.status()})`}` });
+  }
+}
+
 async function openAt(
   browser: import("@playwright/test").Browser,
   api: APIRequestContext,
@@ -583,7 +601,11 @@ test.describe("time travel · deployed app, real backend, moved browser clock", 
     const poster = await getSession(request, "poster");
     const helper = await getSession(request, "helper");
     const date = centralDate(3);
-    const title = fitJobTitle(`${E2E_TITLE_MARKER} confirm`);
+    // Named for this run. With one fixed name, the fixture of a run killed mid-test stayed accepted on the shared Helpr's
+    // list and cardByTitle's .last() read that older, shut card in every run after it (52530810836, 52564987270; the row
+    // was 0fb09e9c, left at 14:51Z on 12-29 when the leg met its step limit). Old ones are cleared first.
+    const title = fitJobTitle(`${E2E_TITLE_MARKER} confirm ${Date.now().toString(36)}`);
+    await clearLeftConfirmFixtures(key!);
     // Accepted days ago: `helper_confirmed_at` is the ACCEPT, more than a day
     // before the start, so it is not itself a day-of answer (JobConfirmation
     // helperDayOfConfirmation) and the day-before ask applies.

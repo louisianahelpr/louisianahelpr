@@ -15,11 +15,15 @@
     },
     "abuse-journeys": {
       "perTest": 3.6,
-      "signIns": 0
+      "signIns": 0,
+      "staleFraction": 0.22,
+      "staleWhy": "The whole count is one browser test that opens the links of the newest three notifications of the poster account, once each, so it moves with which notifications prod wrote last, not with the code: three rows with one same link are one screen, 18 requests over 22 tests (0.8; the /profile link of run 52572770943). The budget itself is unchanged."
     },
     "abuse-journeys-webkit": {
       "perTest": 3.5,
-      "signIns": 0
+      "signIns": 0,
+      "staleFraction": 0.22,
+      "staleWhy": "The whole count is one browser test that opens the links of the newest three notifications of the poster account, once each, so it moves with which notifications prod wrote last, not with the code: three rows with one same link are one screen, 18 requests over 22 tests (0.8; the /profile link of run 52572770943). The budget itself is unchanged."
     },
     "journeys-webkit": {
       "perTest": 75,

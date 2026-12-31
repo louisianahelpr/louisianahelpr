@@ -254,7 +254,8 @@ describe("backend request budgets (Q104)", () => {
     expect(judge(agg, { ceilingPerMinute: 400, perTest: 2.1, signIns: 0, staleFraction: 0.4 }).failures.join()).toMatch(/stale budget/);
     const budgets = JSON.parse(read("e2e/request-budgets.json")).budgets as Record<string, { staleFraction?: number; staleWhy?: string }>;
     const loosened = Object.entries(budgets).filter(([, b]) => b.staleFraction !== undefined);
-    expect(loosened.map(([k]) => k)).toEqual(["chromium-anon-surface"]);
+    // abuse-journeys (both legs, 2026-12-30, #5206): one browser test over whichever notifications prod wrote last.
+    expect(loosened.map(([k]) => k)).toEqual(["abuse-journeys", "abuse-journeys-webkit", "chromium-anon-surface"]);
     for (const [k, b] of loosened) {
       expect(b.staleFraction!, k).toBeGreaterThan(0);
       expect(b.staleFraction!, k).toBeLessThan(STALE_FRACTION);

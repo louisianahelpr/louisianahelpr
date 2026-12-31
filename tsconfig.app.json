@@ -100,6 +100,8 @@
     "e2e/journeys/notifications/producers.ts",
     "e2e/journeys/adminWritePaths.ts",
     "e2e/journeys/abuse/crossAccountRows.ts",
+    // The notification journey's in-app link opener; src/test/notificationLinkOpensInApp.test.ts runs it.
+    "e2e/journeys/notifications/openLinkInApp.ts",
     // src/test/fixQueue1203/q3-36.test.tsx imports the ban/suspend notice copy (pure, no Deno).
     "supabase/functions/admin-user-actions/accountActionNotice.ts",
     "supabase/functions/stripe-webhook-config-check/shape.ts",

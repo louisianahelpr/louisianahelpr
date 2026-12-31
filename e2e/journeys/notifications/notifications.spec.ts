@@ -21,6 +21,8 @@
 import { test, expect, getSession, rest, newUserContext, sessionsAvailable, assertHealthy, SUPABASE_URL, ANON, E2E_TITLE_MARKER, announceUncovered, skipUncovered } from "../fixtures";
 import { uncoveredProducers } from "./producers";
 import { knownStripeMode, skipLivePay } from "../../prod-audit/fundedOpenJob";
+import { readScreenText } from "../../errorScreens";
+import { spaNavigate } from "../../memory/retention";
 import { fitJobTitle } from "../../../scripts/lib/jobTextBounds.mjs";
 
 /**
@@ -35,7 +37,8 @@ import { fitJobTitle } from "../../../scripts/lib/jobTextBounds.mjs";
  *   2. notification-preference round-trip (OFF is stored, then restored) — the
  *      first half of "OFF means nothing is sent".
  *   3. a real in-app row's LINK opens the right screen with no error page
- *      (errorScreens.ts), in one browser page.
+ *      (errorScreens.ts), in one browser page and one document: the first link
+ *      cold, the rest inside the running app.
  *   4. a reachable TRIGGER (message on a funded thread) writes the recipient's
  *      in-app row AND an email_send_log row — guarded to a funded thread the
  *      lifecycle spec leaves behind, else reported uncovered rather than funded.
@@ -134,40 +137,29 @@ test.describe("notifications & email", () => {
     if (!rows.length) skipUncovered("No linked notification", "the poster account has no notification with a link to open; funded-lifecycle notifications produce them.");
     const ctx = await newUserContext(browser, poster);
     const page = journey.track("notif-link", await ctx.newPage());
-    for (const row of rows.slice(0, 3)) {
-      /* THE APP CAN RELOAD ITSELF OUT FROM UNDER THIS GOTO, and did in
-         e2e-journeys 35691377627 (journeys-webkit):
-
-           page.goto: Navigation to ".../posts?job=dfecbd90-…" is
-           interrupted by another navigation to ".../profile?tab=warnings
-           &_v=1790058631340"
-
-         `_v=` has exactly one writer in the app — `hardReloadBypassCache`
-         (src/lib/chunkReload.ts), the stale-chunk recovery — and it reloads
-         `window.location.href`, i.e. the page we were LEAVING. The trace shows
-         why it fired: 5s into this goto, WebKit aborted the previous screen's
-         in-flight `/rest/v1/jobs?…limit=3` fetch ("Fetch API cannot load …
-         due to access control checks", its wording for a cancelled request),
-         inside the window where every prod call was taking 6-44s. A module
-         preload cancelled the same way raises `vite:preloadError`, which
-         main.tsx hands to `recoverFromChunkError()`.
-
-         Tolerated, ONCE, and recorded — never swallowed. This is a real
-         (narrow) product hole, filed in docs/OPEN.md: a deep link opened while
-         a lazy chunk is still in flight can be eaten by the recovery reload,
-         which sends the user back where they were. The assertion below is
-         unchanged; if the second attempt is interrupted too, the spec fails
-         and says so. */
-      try {
+    /* ONE DOCUMENT, NOT THREE (nightly-red #5206, 2026-12-30). This loop opened each of the newest three links with its
+       own page.goto, and this test is every metered request of the job. Each full load asks again for what belongs to
+       the account and not to the screen (profile, admin role, the feature switches, the bell, the badges' chat lists):
+       11 endpoints were sent exactly once per load, x3, in run 52572770943. And two of the three links can be the SAME
+       link: run 51114010633 opened one job page twice.
+       So a repeated link is opened once, the first link is the cold load a tapped push makes, and the rest open inside
+       the running app, the way a tap on a row in the bell does (react-router, no reload). Every different link of the
+       newest three is still opened and judged. */
+    const links = [...new Map(rows.slice(0, 3).map((row) => [row.link, row])).values()];
+    const pathOf = (link: string) => link.split(/[?#]/)[0];
+    for (const [i, row] of links.entries()) {
+      if (i === 0) {
         await page.goto(row.link);
-      } catch (err) {
-        if (!/interrupted by another navigation/i.test(String(err))) throw err;
-        test.info().annotations.push({
-          type: "app-self-navigation",
-          description: `${row.link} was interrupted by the app navigating itself to ${page.url()}; retried once`,
-        });
-        await page.waitForTimeout(2_000);
-        await page.goto(row.link);
+      } else {
+        const before = (await page.evaluate(readScreenText)).text;
+        await spaNavigate(page, row.link);
+        // A route change the app never heard would leave the last screen up, and that one is healthy. Two links on one
+        // path (two jobs in the same list) may draw the same words, so only a new path has to change the screen.
+        if (pathOf(row.link) !== pathOf(links[i - 1].link)) {
+          await expect
+            .poll(async () => (await page.evaluate(readScreenText)).text, { message: `${row.link}: the app stayed on the last screen`, timeout: 15_000 })
+            .not.toBe(before);
+        }
       }
       await assertHealthy(page, `notification link ${row.link} ("${row.title}")`);
       await journey.milestone(page, `link${row.link.replace(/[^a-z0-9]+/gi, "_")}`);

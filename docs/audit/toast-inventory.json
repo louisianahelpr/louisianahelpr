@@ -31019,7 +31019,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 131,
+      "line": 124,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -31029,7 +31029,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 137,
+      "line": 130,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -31082,7 +31082,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 173,
+      "line": 166,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -31092,7 +31092,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 187,
+      "line": 180,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -31145,7 +31145,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 188,
+      "line": 181,
       "kind": "confirmConsequential",
       "title": {
         "form": "dynamic",
@@ -31198,7 +31198,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 195,
+      "line": 188,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -31215,7 +31215,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 196,
+      "line": 189,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -31225,7 +31225,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 204,
+      "line": 197,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -31235,7 +31235,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 217,
+      "line": 210,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -31245,7 +31245,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 237,
+      "line": 230,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -31255,7 +31255,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 246,
+      "line": 239,
       "kind": "toast.success",
       "title": {
         "form": "literal",
@@ -31265,7 +31265,7 @@
     },
     {
       "file": "src/pages/jobs/AppliedJobsTab.tsx",
-      "line": 258,
+      "line": 251,
       "kind": "toast.error",
       "title": {
         "form": "literal",
@@ -36940,7 +36940,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 143,
+      "line": 144,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -37053,7 +37053,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 150,
+      "line": 151,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -37063,7 +37063,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 176,
+      "line": 177,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -37116,7 +37116,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 191,
+      "line": 192,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -37275,7 +37275,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 200,
+      "line": 201,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -37285,7 +37285,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 235,
+      "line": 236,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -37338,7 +37338,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 241,
+      "line": 242,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",
@@ -37348,7 +37348,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 260,
+      "line": 261,
       "kind": "toast",
       "title": {
         "form": "dynamic",
@@ -37401,7 +37401,7 @@
     },
     {
       "file": "src/pages/profile/StrSettings.tsx",
-      "line": 266,
+      "line": 267,
       "kind": "toast.error",
       "title": {
         "form": "dynamic",

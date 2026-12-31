@@ -1,0 +1,1 @@
+import{lr as e,qt as t}from"./app-shared-hQCtYMGV.js";var n=1e4;function r(r,i=n){let a=e.currentUser.byId(r),o=()=>t.getQueryData(a)?.profile??null,s=o();return s?Promise.resolve(s):new Promise(e=>{let n=t=>{clearTimeout(r),a(),e(t)},r=setTimeout(()=>n(null),i),a=t.getQueryCache().subscribe(()=>{let e=o();e&&n(e)})})}export{r as signedInProfileRow};

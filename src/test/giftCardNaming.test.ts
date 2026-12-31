@@ -27,6 +27,7 @@
 // would make the guard permanently red); the regex unit test above covers it.
 // @mutate src/pages/profile/GiftCard.tsx | * GiftCard — /gift-card | * GiftCard — /gift-card\nPIF was the retired name.
 import { describe, it, expect } from "vitest";
+import { isUtf8 } from "node:buffer";
 import { readFileSync, statSync } from "node:fs";
 import { join, sep } from "node:path";
 import { readdirSync } from "./helpers/trackedFiles";
@@ -180,6 +181,9 @@ describe("Helpr gift card naming guard", () => {
       } catch {
         continue; // a directory (EISDIR) or a file that vanished: nothing to scan
       }
+      // The iPhone update stores its pictures under a hash without an ending: bytes that are not valid UTF-8 are no words.
+      // (Not a zero byte: five built scripts have one, and they are still read.)
+      if (path.startsWith(BUILT) && !isUtf8(readFileSync(path))) continue;
       for (const hit of namingOffences(scannable(path, text))) offenders.push(`${path}:${hit}`);
     }
     expect(offenders, `The feature is the Helpr gift card. Rename these:\n${offenders.join("\n")}`).toEqual([]);

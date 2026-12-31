@@ -24,6 +24,7 @@
 // @mutate public/offline.html | </title> | </title><!-- paste your .p8 here -->
 // @mutate index.html | script-src 'self' 'sha256- | script-src 'self' 'unsafe-eval' 'sha256-
 import { describe, it, expect } from "vitest";
+import { isUtf8 } from "node:buffer";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -67,8 +68,11 @@ describe("CSP script-src (Q13)", () => {
   it("no developer tool that solicits a private key ships in public/", () => {
     expect(existsSync("tools/apple-jwt.html")).toBe(true);
     // Images and fonts are binary: random bytes can spell ".p8", and a picture can't solicit a key. Scan text files only.
+    // The iPhone update stores its pictures under a hash without an ending: not valid UTF-8 = not text.
     const binary = /\.(webp|jpe?g|png|gif|avif|ico|woff2?|ttf|otf|mp4|webm|pdf)$/i;
-    const shipped = walk("public").filter((f) => !binary.test(f) && ASKS_FOR_KEY.test(read(f)));
+    const shipped = walk("public").filter(
+      (f) => !binary.test(f) && !(f.startsWith("public/ota/") && !isUtf8(readFileSync(f))) && ASKS_FOR_KEY.test(read(f)),
+    );
     expect(shipped).toEqual([]);
   });
 

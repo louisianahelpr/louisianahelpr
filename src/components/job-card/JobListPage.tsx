@@ -285,7 +285,7 @@ const Activity = ({ defaultTab = "posted", embeddedHeader }: { defaultTab?: "pos
     completedJobMeta,
   });
   useManageDeepLink(manageJobId, postedJobs, actions);
-  useFollowOpenCard({ tab, postedJobs, appliedApps, pendingApplicantCounts, expandedJobIds: actions.expandedJobIds, statusFilter, setStatusFilter });
+  useFollowOpenCard({ tab, postedJobs, appliedApps, pendingApplicantCounts, expandedJobIds: actions.expandedJobIds, linkedId: highlightJobId ?? highlightAppId, statusFilter, setStatusFilter });
   useOpenWorkingDeepLink(defaultTab === "applied" ? searchParams : null, appliedApps, actions);
   useReviewApplicantsDeepLink(applicantsJobId, postedJobs, actions.loadApplications, onPostedList);
   const toastClearance = useToastClearance();

@@ -13213,26 +13213,26 @@ export type Database = {
       }
       rental_kept_records: {
         Row: {
-          deposit: Json
+          deposit: NonNullable<Json>
           kept_at: string
           kept_until: string
-          rent: Json
+          rent: NonNullable<Json>
           tenancy_id: string
           tenant_id: string
         }
         Insert: {
-          deposit: Json
+          deposit: NonNullable<Json>
           kept_at?: string
           kept_until: string
-          rent: Json
+          rent: NonNullable<Json>
           tenancy_id: string
           tenant_id: string
         }
         Update: {
-          deposit?: Json
+          deposit?: NonNullable<Json>
           kept_at?: string
           kept_until?: string
-          rent?: Json
+          rent?: NonNullable<Json>
           tenancy_id?: string
           tenant_id?: string
         }

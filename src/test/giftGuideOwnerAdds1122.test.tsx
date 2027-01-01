@@ -1,8 +1,8 @@
 /**
  * The owner's launch-day picks (2026-11-22, Desktop note "Gift guides and affiliate/Owner-adds-1122.md"): every pick she
  * sent as a ShopMy link is on the guide she named, priced from the store's own page that day, with a transparent cutout,
- * and her Camp Snap code on each campsnapphoto.com row. Owner answers via the lead, 11-22: the Swank Camp Snap pins go
- * to Camp Snap direct (sale price + LEXILOMBAS7); the sold-out Sleep Crown goes on now with a short "Back Dec 1" chip
+ * and no code on any campsnapphoto.com row (Camp Snap turned hers off 2027-01-01). Owner answers via the lead, 11-22: the Swank Camp Snap pins go
+ * to Camp Snap direct (sale price); the sold-out Sleep Crown goes on now with a short "Back Dec 1" chip
  * that hides on Dec 1; the Kate McLeod lotion bar waits (sold out at The Sleep Code, no paying link elsewhere).
  *
  * @mutate scripts/giftGuideHer1121.mjs | export const HER_ROWS = [...HER_1121, ...HER_ADDS_1122, ...HER_POPULAR_1122, ...HER_KEEPS_1123, ...HER_LINKS_1123, ...HER_ADDS_1124, ...HER_AMAZON_BEAUTY_1124]; | export const HER_ROWS = [...HER_1121, ...HER_POPULAR_1122, ...HER_KEEPS_1123, ...HER_LINKS_1123, ...HER_ADDS_1124, ...HER_AMAZON_BEAUTY_1124];
@@ -253,12 +253,12 @@ describe("the owner's launch-day picks (11-22)", () => {
     for (const r of KIDS_ADDS_1122) expect(kidsBuilt.has(live(r.href)) || MOVED_TO_THEME.has(r.href) || soldOut1201(live(r.href)), r.name).toBe(true);
   });
 
-  it("the Swank Camp Snap pins are not used; every Camp Snap row carries her code LEXILOMBAS7", () => {
+  it("the Swank Camp Snap pins are not used; the Camp Snap rows stay, with no code (Camp Snap turned hers off 2027-01-01)", () => {
     const all = ["her", "him", "kids"].flatMap(chunk);
     for (const swank of ["p-109140912", "p-109142125", "p-109142226"]) expect(all.some((x) => x.href === pin(swank)), swank).toBe(false);
     const camp = all.filter((x) => x.store === "store-camp-snap");
     expect(camp.length).toBeGreaterThan(2); // 3 since the owner kept one Camp Snap on Her (11-22 PM)
-    for (const x of camp) expect(x.code, x.name).toBe("LEXILOMBAS7");
+    for (const x of camp) expect(x.code, x.name).toBeUndefined();
   });
 
   it("the Serta pad shows its lowest size price as \"from\"; the Kate McLeod bar waits for a restock", () => {

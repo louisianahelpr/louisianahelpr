@@ -98,7 +98,7 @@ const SWITCHED: Record<string, Record<string, string>> = {
   // Rate switch 11-21 night: Segway Ninebot S2 (Amazon B0CT2WN59R, 3%) -> Tractor Supply 8% at $484.99.
   kids: { "https://go.shopmy.us/p-109001528": "store-tractor-supply",
     // Launch day 11-22 (Owner-adds-1122.md): her two Camp Snap 2 colors, pinned at The Swank Company (p-109142125,
-    // p-109142226, $69.99), are on her Camp Snap direct pins instead (owner 11-22: the $59.99 sale and her code LEXILOMBAS7).
+    // p-109142226, $69.99), are on her Camp Snap direct pins instead (owner 11-22: the $59.99 sale).
     "https://go.shopmy.us/p-107929152": "store-camp-snap", "https://go.shopmy.us/p-104219842": "store-camp-snap",
     // Owner 11-22 PM (builder-guide-emibauble): the Pottery Barn Kids Anywhere Chair (her new pin, 6%) in place of the
     // Melissa & Doug Club Chair; the EADEM New Classics Set moved to Her.
@@ -438,7 +438,7 @@ describe("the generator sets Him and Kids last", () => {
  * Boots at xtratuf.com (the Chocolate/Tan Ankle Deck Boot, and since the 11-21 night rate switches the Mossy Oak Bottomland,
  * Wheelhouse and Fleece Lined boots) carry XTRATUF's running code with its last day (XT25 to Nov 29; since guides audit 12-01
  * B4, CYBER20 to Dec 6; the card hides the chip after codeEnds); no other Him
- * pick carries a code, and on Kids only the two Camp Snap 2 rows (11-22) carry her Camp Snap code LEXILOMBAS7.
+ * pick carries a code, and on Kids only the XTRATUF boot does (Camp Snap turned her code off 2027-01-01).
  * @mutate scripts/giftGuideHimKids1121.mjs | sortPrice: 115, price: 115, commission: 15, type: "boots", code: "CYBER20", codeEnds: "2026-12-06" } | sortPrice: 115, price: 115, commission: 15, type: "boots" }
  */
 describe("the XTRATUF code chip on For Him (owner 11-21)", () => {
@@ -458,8 +458,8 @@ describe("the XTRATUF code chip on For Him (owner 11-21)", () => {
         expect(decodeURIComponent(p.href)).toMatch(/^https:\/\/www\.anrdoezrs\.net\/click-101930553-15735628\?url=https:\/\/xtratuf\.com\/products\/(22734|xmabmob)$/);
       }
     }
-    // Kids: the two Camp Snap 2 colors (11-22, campsnapphoto.com), with her Camp Snap code (no end date), and since the
-    // owner's Louisiana adds (11-22 PM) the Big Kids Ankle Deck Boot at xtratuf.com ($44.99, cheaper so first) with XTRATUF's running code (CYBER20 since 12-01).
-    expect((chunk("kids") as Coded[]).filter((p) => p.code).map((p) => [p.store, p.code, p.codeEnds])).toEqual([["store-xtratuf", "CYBER20", "2026-12-06"], ["store-camp-snap", "LEXILOMBAS7", undefined], ["store-camp-snap", "LEXILOMBAS7", undefined]]);
+    // Kids: the two Camp Snap 2 colors carry no code since Camp Snap turned hers off (2027-01-01); only the
+    // owner's Louisiana add (11-22 PM) does, the Big Kids Ankle Deck Boot at xtratuf.com ($44.99, cheaper so first) with XTRATUF's running code (CYBER20 since 12-01).
+    expect((chunk("kids") as Coded[]).filter((p) => p.code).map((p) => [p.store, p.code, p.codeEnds])).toEqual([["store-xtratuf", "CYBER20", "2026-12-06"]]);
   });
 });

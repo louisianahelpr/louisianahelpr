@@ -7,7 +7,9 @@
  * (the card hides the chip after it). A code that works only somewhere else (Muck Boot's codes vs our Amazon MUCK link,
  * Therabody's DEAL codes vs our Ulta / Exclusive Beauty Club links) never shows. The pages show no list of codes: the
  * codes list lives only on the deals pages.
- * @mutate scripts/giftGuideOwnerAdds1122.mjs | const CAMP_SNAP_CODE = "LEXILOMBAS7"; | const CAMP_SNAP_CODE = undefined;
+ * Camp Snap turned off her code LEXILOMBAS7 on 2027-01-01: no live data file and no generator row may hold it.
+ * @mutate scripts/giftGuideOwnerAdds1122.mjs | href: shopmy("p-109140863"), | href: shopmy("p-109140863"), code: "LEXILOMBAS7",
+ * @mutate src/content/giftGuideCodes.json | more cameras up to $40 off" | more cameras up to $40 off; LEXILOMBAS7 takes 7% off"
  * @mutate src/content/giftGuideCodes.json | "code":"LEXI5","offer":"5% off; works on top of the store's sales","expires":"2026-12-12" | "code":"LEXI15","offer":"5% off; works on top of the store's sales"
  */
 import { readFileSync } from "node:fs";
@@ -16,7 +18,8 @@ import { activeCodes, discountCodes } from "@/content/giftGuides";
 import { RESEARCHED_STORES } from "@/content/giftGuidePicks";
 import { isOwnerList } from "@/content/giftGuidePeople.mjs";
 import { blankComments } from "./helpers/blankNonCode";
-import { HER_ADDS_1122 } from "../../scripts/giftGuideOwnerAdds1122.mjs";
+import { HER_ADDS_1122, KIDS_ADDS_1122 } from "../../scripts/giftGuideOwnerAdds1122.mjs";
+import { liveDataSources } from "../../scripts/lib/giftGuideLiveData.mjs";
 
 type Pick = { name: string; href: string; store: string; code?: string; codeEnds?: string };
 const GUIDES = ["her", "him", "kids"] as const;
@@ -41,7 +44,7 @@ describe("codes ride with their item on Her, Him and Kids (owner 11-21)", () => 
       expect(p.code, `${p.guide}: ${p.name}`).toBe(live[0].code);
       expect(p.codeEnds, `${p.guide}: ${p.name}`).toBe(live[0].expires);
     }
-    // Camp Snap (Her) and the two xtratuf.com boots (Him) at least.
+    // The xtratuf.com boots (Her, Him, Kids) at least.
     expect(matched).toBeGreaterThan(2);
   });
 
@@ -54,14 +57,19 @@ describe("codes ride with their item on Her, Him and Kids (owner 11-21)", () => 
     }
   });
 
-  it("Camp Snap's LEXILOMBAS7 is on her Camp Snap pick (no end date), and XTRATUF's running CYBER20 on the xtratuf.com boots through Dec 6 (XT25 ended Nov 29; guides audit 12-01 B4)", () => {
-    const her = chunk("her");
-    const camp = her.find((p) => p.store === "store-camp-snap");
-    expect(camp?.code).toBe("LEXILOMBAS7");
-    expect(camp?.codeEnds).toBeUndefined();
-    // The module too, so a generator change shows before the page is regenerated. Owner 11-22 PM ("Choose one" Camp
-    // Snap): the CS-8 Micro keychain left the 11-21 Her module, so her Camp Snap rows (and their code) are the 11-22 adds.
-    expect(HER_ADDS_1122.find((p) => p.store === "store-camp-snap")?.code).toBe("LEXILOMBAS7");
+  it("the ended Camp Snap code LEXILOMBAS7 is in no live data file and on no generator row; the Camp Snap picks stay", () => {
+    const files = liveDataSources(process.cwd()).map((s) => s.file);
+    for (const f of ["src/content/giftGuideCodes.json", ...GUIDES.map((g) => `src/content/giftGuidePicks/${g}.json`)]) expect(files).toContain(f);
+    for (const f of [...files, "src/content/giftGuidePicks.ts"]) expect(/LEXILOMBAS7/i.test(readFileSync(f, "utf8")), f).toBe(false);
+    expect(discountCodes.some((c) => /LEXILOMBAS7/i.test(`${c.code} ${c.offer}`))).toBe(false);
+    // The generator's rows too, so a re-run does not bring it back.
+    const rows = [...HER_ADDS_1122, ...KIDS_ADDS_1122].filter((p) => p.store === "store-camp-snap");
+    expect(rows.length).toBe(3);
+    for (const r of rows) expect(r.code, r.name).toBeUndefined();
+    expect(picks.filter((p) => p.store === "store-camp-snap").map((p) => p.href).sort()).toEqual(rows.map((r) => r.href).sort());
+  });
+
+  it("XTRATUF's running CYBER20 on the xtratuf.com boots through Dec 6 (XT25 ended Nov 29; guides audit 12-01 B4)", () => {
     const boots = chunk("him").filter((p) => p.store === "store-xtratuf");
     expect(boots.length).toBe(2);
     for (const b of boots) expect([b.code, b.codeEnds]).toEqual(["CYBER20", "2026-12-06"]);

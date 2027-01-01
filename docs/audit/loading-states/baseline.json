@@ -9,22 +9,10 @@
       "was": "row 22px → 132px (+110px), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
     },
     {
-      "key": "helper /complete-profile #0",
-      "kind": "rows",
-      "path": "div[data-testid=\"home-dashboard\"] > section",
-      "was": "4 placeholder row(s) → 2 real row(s), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
-    },
-    {
       "key": "helper /home #0",
       "kind": "jump",
       "path": "div[data-testid=\"home-dashboard\"] > section",
       "was": "row 22px → 132px (+110px), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
-    },
-    {
-      "key": "helper /home #0",
-      "kind": "rows",
-      "path": "div[data-testid=\"home-dashboard\"] > section",
-      "was": "4 placeholder row(s) → 2 real row(s), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
     },
     {
       "key": "customer /profile?tab=earnings #0",
@@ -33,22 +21,10 @@
       "was": "row 94px → 969px (+875px), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
     },
     {
-      "key": "customer /profile?tab=earnings #0",
-      "kind": "rows",
-      "path": "main#main-content > div > div > div",
-      "was": "5 placeholder row(s) → 2 real row(s), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
-    },
-    {
       "key": "helper /profile?tab=earnings #0",
       "kind": "jump",
       "path": "main#main-content > div > div > div",
       "was": "row 94px → 1611px (+1517px), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
-    },
-    {
-      "key": "helper /profile?tab=earnings #0",
-      "kind": "rows",
-      "path": "main#main-content > div > div > div",
-      "was": "5 placeholder row(s) → 2 real row(s), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
     },
     {
       "key": "customer /profile?tab=schedule #1",
@@ -57,58 +33,16 @@
       "was": "row 744px → 1759px (+1015px), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
     },
     {
-      "key": "helper /profile?tab=schedule #1",
-      "kind": "jump",
-      "path": "main#main-content > div > div > div",
-      "was": "row 744px → 695px (-49px), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
-    },
-    {
-      "key": "customer /profile?tab=availability #0",
-      "kind": "jump",
-      "path": "main#main-content > div > div > div",
-      "was": "row 85px → 102px (+17px), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
-    },
-    {
-      "key": "customer /profile?tab=availability #0",
-      "kind": "rows",
-      "path": "main#main-content > div > div > div",
-      "was": "3 placeholder row(s) → 4 real row(s), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
-    },
-    {
-      "key": "helper /profile?tab=availability #0",
-      "kind": "jump",
-      "path": "main#main-content > div > div > div",
-      "was": "row 85px → 102px (+17px), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
-    },
-    {
-      "key": "helper /profile?tab=availability #0",
-      "kind": "rows",
-      "path": "main#main-content > div > div > div",
-      "was": "3 placeholder row(s) → 4 real row(s), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
-    },
-    {
       "key": "customer /profile?tab=payment #0",
       "kind": "jump",
       "path": "main#main-content > div > div > div",
       "was": "row 94px → 969px (+875px), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
     },
     {
-      "key": "customer /profile?tab=payment #0",
-      "kind": "rows",
-      "path": "main#main-content > div > div > div",
-      "was": "5 placeholder row(s) → 2 real row(s), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
-    },
-    {
       "key": "helper /profile?tab=payment #0",
       "kind": "jump",
       "path": "main#main-content > div > div > div",
       "was": "row 94px → 1611px (+1517px), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
-    },
-    {
-      "key": "helper /profile?tab=payment #0",
-      "kind": "rows",
-      "path": "main#main-content > div > div > div",
-      "was": "5 placeholder row(s) → 2 real row(s), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
     },
     {
       "key": "customer /profile?tab=legal #0",
@@ -135,19 +69,7 @@
       "was": "row 213px → 309px (+96px), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
     },
     {
-      "key": "customer /profile?tab=subscription #0",
-      "kind": "rows",
-      "path": "main#main-content > div > div > div",
-      "was": "5 placeholder row(s) → 2 real row(s), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
-    },
-    {
       "key": "customer /profile?tab=subscription #1",
-      "kind": "rows",
-      "path": "main#main-content > div > div > div",
-      "was": "5 placeholder row(s) → 2 real row(s), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
-    },
-    {
-      "key": "helper /profile?tab=subscription #0",
       "kind": "rows",
       "path": "main#main-content > div > div > div",
       "was": "5 placeholder row(s) → 2 real row(s), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
@@ -169,12 +91,6 @@
       "kind": "media",
       "path": "main#main-content > div > div > div",
       "was": "1 avatar/media bone(s) → 155 real, loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
-    },
-    {
-      "key": "customer /profile?tab=payout_history #0",
-      "kind": "rows",
-      "path": "main#main-content > div > div > div",
-      "was": "2 placeholder row(s) → 3 real row(s), loading-states-refresh 42302309191 on main 2bd5c0a86, 2026-11-07 (Q1695: open skeleton debt; fix the skeleton and the next refresh deletes this line)"
     },
     {
       "key": "customer /user/7b923b19-aba5-44cb-8730-8c33ba2b9321 #0",

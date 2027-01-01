@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SignupLeadsCard } from "./SignupLeadsCard";
@@ -51,9 +51,13 @@ function renderCard() {
 
 describe("SignupLeadsCard (Q1587)", () => {
   beforeEach(() => {
+    // The card leaves the year off a date of the current year, so the clock is fixed beside the fixtures' dates.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-10-12T15:00:00Z"));
     rpcResult.current = { data: null, error: null };
     rpcResult.calls = [];
   });
+  afterEach(() => vi.useRealTimers());
 
   it("reads admin_list_signup_leads and shows the count, every email, and each lead's dates", async () => {
     rpcResult.current = {

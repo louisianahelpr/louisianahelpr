@@ -51,7 +51,7 @@
  * @mutate src/pages/user/UserProfile.tsx | showInvite={!isOwnProfile && !!currentUserId && !declutterFirst} | showInvite={!isOwnProfile && !!currentUserId}
  * @mutate src/pages/user/UserProfile.tsx | {!isOwnProfile && currentUserId && !declutterFirst && <InviteToJobBar | {!isOwnProfile && currentUserId && <InviteToJobBar
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -423,6 +423,10 @@ describe("JOB-178 (review): the rest of the offer flow in Spanish", () => {
   });
 
   it("JOB-178: the double-booking line reads Spanish, with a Spanish date", async () => {
+    // English leaves the year off a date of the current year, so the clock is fixed beside the clash.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-01T15:00:00Z"));
+    onTestFinished(() => void vi.useRealTimers());
     const clash = { otherJobId: "j2", otherTitle: "Fence", otherDate: "2026-12-06", otherStartTime: "09:00:00" };
     expect(scheduleClashText(clash)).toMatch(/^You're also booked for "Fence" \(Dec 6 at 9:00 AM\) at an overlapping time\./);
     await spanish();

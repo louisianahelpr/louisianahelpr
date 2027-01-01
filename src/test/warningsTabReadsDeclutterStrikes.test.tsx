@@ -14,7 +14,7 @@
  */
 // @mutate src/components/profile/WarningsTab.tsx |           {declutterStrikeEnds.length > 0 && ( |           {false && (
 // @mutate src/components/profile/WarningsTab.tsx | declutterStrikeEnds.length > 0 ? t("acct.goodBodyDeclutter") : t("acct.goodBody") | t("acct.goodBody")
-import { describe, expect, it, vi, afterEach } from "vitest";
+import { describe, expect, it, vi, afterEach, onTestFinished } from "vitest";
 import { readFileSync } from "node:fs";
 import { cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -60,6 +60,10 @@ describe("the Warnings tab and Declutter read one strikes source (deep audit 112
   });
 
   it("one live Declutter strike shows on the Warnings tab, and the all-clear sentence does not", async () => {
+    // The day says its year only outside the current one, so the clock is fixed the year before it ends.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-01T15:00:00Z"));
+    onTestFinished(() => void vi.useRealTimers());
     ends.value = ["2027-06-01T12:00:00Z"];
     renderTab();
     expect(await screen.findByText("Declutter: 1 of 3 strikes (buying and selling)")).toBeTruthy();

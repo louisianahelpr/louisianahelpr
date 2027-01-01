@@ -167,7 +167,7 @@ describe("Updated day is generated from the data (scripts/guide-updated.mjs)", (
     const committed = readFileSync(resolve(ROOT, "src/content/guideUpdated.mjs"), "utf8");
     // A far-off "today": any page whose data changed since the table was written would take it.
     expect(moduleText(nextUpdated(parseUpdated(committed), pageInputs(), "1999-01-01"))).toBe(committed);
-    for (const v of Object.values(GUIDE_UPDATED)) expect(v.day).toMatch(/^2026-\d{2}-\d{2}$/);
+    for (const v of Object.values(GUIDE_UPDATED)) expect(v.day).toMatch(/^20\d{2}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/);
   });
 
   it("each page has its own inputs, and a change to one page moves only that page's day", () => {

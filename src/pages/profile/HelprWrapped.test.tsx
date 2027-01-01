@@ -5,7 +5,7 @@
  *
  * @mutate src/pages/profile/wrapped/fetchWrappedStats.ts | .filter((r) => shown.ids.has(r.id)) | .filter(() => true)
  */
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -114,9 +114,14 @@ function bothSides() {
 
 describe("/wrapped tells the truth about a year", () => {
   beforeEach(() => {
+    // January and February open on LAST year's review (wrappedSeasonLabel), and these rows are dated "now", so the clock
+    // is fixed inside the year they count in. The January screen itself: yearInReview1227.test.tsx.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-15T18:00:00Z"));
     shareNativeMock.mockReset().mockResolvedValue("shared");
     bothSides();
   });
+  afterEach(() => vi.useRealTimers());
 
   it("shows what a member SPENT even when they also earned", async () => {
     // The tile was gated on `totalEarned === 0`, so anyone who both posts and

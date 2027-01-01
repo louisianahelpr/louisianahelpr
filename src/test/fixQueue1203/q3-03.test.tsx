@@ -22,7 +22,7 @@
  * @mutate src/components/profile/credentialsTab/ExpiringSoonNotice.tsx |   return ms > 0 && ms <= SOON_MS; |   return ms > 0;
  * @mutate src/components/profile/accountStanding.ts |     if (!suspendedNow && ONLY_WHILE_SUSPENDED.has(v.violation_type)) continue; |     if (false) continue;
  */
-import { describe, expect, it, vi, afterEach } from "vitest";
+import { describe, expect, it, vi, afterEach, onTestFinished } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
@@ -80,6 +80,13 @@ function wrap(ui: ReactNode) {
 
 type Row = { id: string; violation_type: string; description: string | null; action_taken: string; created_at: string | null; job_id: string | null };
 const row = (over: Partial<Row>): Row => ({ id: Math.random().toString(36).slice(2), violation_type: "job_denial", description: null, action_taken: "none", created_at: "2026-11-20T12:00:00Z", job_id: null, ...over });
+
+/** The credential line says the year only outside the current one: fix the clock the year before these expire. */
+const clockIn2026 = () => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date("2026-12-03T18:00:00Z"));
+  onTestFinished(() => void vi.useRealTimers());
+};
 
 describe("Q3-03 You, profiles, settings", () => {
   it("FTU-0587 / FTU-1389 / FTU-1630 / FTU-1391: the standing page follows ban_status, speaks plainly, and has a way to ask", async () => {
@@ -231,6 +238,7 @@ describe("Q3-03 You, profiles, settings", () => {
   });
 
   it("FTU-0657 / FTU-0659: a sent license says in review or verified until a date, and loading never shows Add license", () => {
+    clockIn2026();
     const props = {
       kind: "license" as const,
       url: "u1/license.pdf",
@@ -452,6 +460,7 @@ describe("Q3-03 You, profiles, settings", () => {
   });
 
   it("FTU-0657 (review 4): verified insurance says it counts only with the license", () => {
+    clockIn2026();
     expect(enAccount["cred.verifiedUntilInsurance"]).toBe("Verified. With your license, it counts for licensed and insured jobs until {date}.");
     expect(esAccount["cred.verifiedUntilInsurance"]).toBe("Verificado. Con su licencia, cuenta para trabajos con licencia y seguro hasta el {date}.");
     const props = {

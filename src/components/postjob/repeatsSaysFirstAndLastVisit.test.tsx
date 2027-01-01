@@ -7,7 +7,7 @@
  * @mutate src/lib/i18n/enPostJobMore.ts | "First visit {first} · last {last}" | "First visit {first}"
  */
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "@testing-library/react";
 import { RecurringSchedulePicker } from "./RecurringSchedulePicker";
 
@@ -18,11 +18,22 @@ const line = (startDate: string, days: number[], weeks: number) => {
 };
 
 describe("A3-107: Repeats says the first and last visit", () => {
+  // formatJobDateYear adds the year to a date outside the current one, so the clock is fixed beside the dates.
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-10-20T15:00:00Z"));
+  });
+  afterEach(() => vi.useRealTimers());
+
   it("Mon + Thu from Tue Nov 3 for 4 weeks: first Thu Nov 5, last Mon Nov 30, and the Tuesday is not a visit", () => {
     expect(line("2026-11-03", [1, 4], 4)).toBe("First visit Thu, Nov 5 · last Mon, Nov 30 (Tue, Nov 3 isn't one of the days)");
   });
   it("a start date on a chosen day says nothing more", () => {
     expect(line("2026-11-02", [1], 2)).toBe("First visit Mon, Nov 2 · last Mon, Nov 9");
+  });
+  it("a series that runs into next year says the year on the visit that is in it", () => {
+    vi.setSystemTime(new Date("2026-12-20T15:00:00Z"));
+    expect(line("2026-12-28", [1], 2)).toBe("First visit Mon, Dec 28 · last Mon, Jan 4, 2027");
   });
 
   // MOQ-13: this step and the price step say the same about sales tax, from the category AND the poster's answer.

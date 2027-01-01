@@ -8,7 +8,7 @@
  * @mutate src/pages/profile/wrapped/fetchWrappedStats.ts | j.status === "completed" && inYear(serviceDate(j)) | j.status === "completed" && inYear(j.created_at)
  * @mutate src/pages/profile/wrapped/fetchWrappedStats.ts |     .reduce((acc, j) => acc + posterKeptPaidDollars(j, refunded.get(j.id)), 0); |     .reduce((acc, j) => acc + (j.budget ?? 0), 0);
  */
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -96,7 +96,12 @@ function renderWrapped() {
 }
 
 describe("Q4-24 Wrapped", () => {
+  afterEach(() => vi.useRealTimers());
   beforeEach(() => {
+    // January and February open on LAST year's review (wrappedSeasonLabel), and these rows are dated "now", so the clock
+    // is fixed inside the year they count in. The January screen itself: yearInReview1227.test.tsx.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-15T18:00:00Z"));
     rows = {
       posted: [
         // $100 work + $11 service fee + $5 urgent + $2.50 tax + $2 setup = $120.50 charged.

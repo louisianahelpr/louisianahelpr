@@ -113,8 +113,8 @@ describe("Q3-02: gift guides, 25 Days and Holiday", () => {
   });
 
   it("V-028: a pick's code chip says what the code gives, and a code that ended is hidden", () => {
-    expect(pickCodeOffer("LEXILOMBAS7", "2026-12-07")).toEqual({ show: true, offer: "7% off" });
-    expect(G.codeChipOffer("LEXILOMBAS7", "7% off")).toBe("7% off with code LEXILOMBAS7");
+    expect(pickCodeOffer("LEXILOMBAS20", "2026-12-07")).toEqual({ show: true, offer: "20% off" });
+    expect(G.codeChipOffer("LEXILOMBAS20", "20% off")).toBe("20% off with code LEXILOMBAS20");
     expect(pickCodeOffer("CYBER20", "2026-12-07").show).toBe(false);
     expect(pickCodeOffer("CYBER20", "2026-12-01")).toEqual({ show: true, offer: "20% off sitewide" });
     expect(pickCodeOffer("NOT-IN-FILE", "2026-12-07")).toEqual({ show: true, offer: null });

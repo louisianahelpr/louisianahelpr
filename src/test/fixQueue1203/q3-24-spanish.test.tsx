@@ -17,7 +17,7 @@
  * @mutate src/components/profile/earningsTab/moneyWords.ts |   if (FIXED_KINDS.has(kind)) return moneyWord(label); |   if (FIXED_KINDS.has(kind)) return label;
  * @mutate src/pages/profile/PayoutHistory.tsx | <span className="min-w-0 truncate" style={ink}>{payoutLineWord(l.kind, l.label, lang)}</span> | <span className="min-w-0 truncate" style={ink}>{l.label}</span>
  */
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, onTestFinished, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -136,7 +136,16 @@ describe("Q3-24 FTU-1369: the money pages in Spanish", () => {
   });
 
   it("FTU-1369: the tax export dialog reads Spanish", async () => {
+    // Jan 1 to Apr 15 opens on last year (JOB-343, tax season); the rest of the year on this year so far.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    onTestFinished(() => void vi.useRealTimers());
+    vi.setSystemTime(new Date("2027-01-01T18:00:00Z"));
     await spanish();
+    render(<EarningsExport helperId="h1" helperName="Ann" open hideTrigger onOpenChange={() => {}} />);
+    expect(text()).toContain("El año pasado (2026)");
+    expect(text()).not.toContain("Last year");
+    cleanup();
+    vi.setSystemTime(new Date("2026-11-20T18:00:00Z"));
     render(<EarningsExport helperId="h1" helperName="Ann" open hideTrigger onOpenChange={() => {}} />);
     expect(text()).toContain("Exportar ganancias");
     expect(text()).toContain("Fechas");

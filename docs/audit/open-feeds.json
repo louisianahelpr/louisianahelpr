@@ -1,6 +1,6 @@
 {
   "note": "written by scripts/open-sync-trackers.mjs; read by src/test/openFeedsMirrored.test.ts",
-  "measured_at": "2027-01-02T00:48Z",
+  "measured_at": "2027-01-02T03:32Z",
   "issues": {
     "readable": true,
     "open": [
@@ -92,7 +92,7 @@
         "number": 5408,
         "title": "nightly-red: prod-errors",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/53195699589",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/53231107748",
         "runTruncated": false
       },
       {
@@ -107,6 +107,13 @@
         "title": "nightly-red: ui-sweep",
         "label": "nightly-red",
         "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/53143737763",
+        "runTruncated": false
+      },
+      {
+        "number": 5456,
+        "title": "nightly-red: scoreboard",
+        "label": "nightly-red",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/53224449029",
         "runTruncated": false
       }
     ]
@@ -257,6 +264,14 @@
         "status": "open",
         "title": "error: profile request timed out",
         "issue": null
+      },
+      {
+        "fingerprint": "341247bd75499ca81fbf89df6319f75f",
+        "source_kind": "nightly_red",
+        "source": "nightly-red",
+        "status": "open",
+        "title": "nightly-red: scoreboard",
+        "issue": 5456
       },
       {
         "fingerprint": "60298a019ea399dd0c9b00f14cad6b4a",
@@ -511,6 +526,7 @@
     "issue #5408": "Q1816",
     "issue #5445": "Q1816",
     "issue #5452": "Q1816",
+    "issue #5456": "Q1816",
     "ledger 0411d219f410": "Q1810",
     "ledger 043150ec3a63": "Q2853",
     "ledger 07e2a58f38a2": "Q2502",
@@ -533,6 +549,7 @@
     "ledger 2e4f3e726722": "Q1816",
     "ledger 2e5eb32b6fe7": "Q2863",
     "ledger 308b390594da": "Q2804",
+    "ledger 341247bd7549": "Q1816",
     "ledger 34e050b1bba0": "Q2900",
     "ledger 34e4425ddbb1": "Q2917",
     "ledger 34eda148feac": "Q2852",

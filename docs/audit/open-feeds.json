@@ -1,6 +1,6 @@
 {
   "note": "written by scripts/open-sync-trackers.mjs; read by src/test/openFeedsMirrored.test.ts",
-  "measured_at": "2026-12-31T00:36Z",
+  "measured_at": "2027-01-02T00:48Z",
   "issues": {
     "readable": true,
     "open": [
@@ -15,14 +15,14 @@
         "number": 2245,
         "title": "nightly-red: prod-audit",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52074226040",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52927694831",
         "runTruncated": false
       },
       {
         "number": 2353,
         "title": "nightly-red: press-every-control",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52734602164",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52937335988",
         "runTruncated": false
       },
       {
@@ -36,14 +36,14 @@
         "number": 2375,
         "title": "nightly-red: a11y-webkit-prod",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52797034445",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/53172180754",
         "runTruncated": false
       },
       {
         "number": 2436,
         "title": "nightly-red: e2e-journeys",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52564987270",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/53146037631",
         "runTruncated": false
       },
       {
@@ -57,28 +57,28 @@
         "number": 3454,
         "title": "nightly-red: slow-network",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52529215488",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/53112797974",
         "runTruncated": false
       },
       {
         "number": 3784,
         "title": "nightly-red: staleness-watch",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52813970007",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/53183845078",
         "runTruncated": false
       },
       {
         "number": 3813,
         "title": "nightly-red: e2e-real-backend",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52506818461",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/53130045461",
         "runTruncated": false
       },
       {
         "number": 4253,
         "title": "nightly-red: loading-states-refresh",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52855920559",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/53211470834",
         "runTruncated": false
       },
       {
@@ -89,38 +89,24 @@
         "runTruncated": true
       },
       {
-        "number": 5206,
-        "title": "nightly-red: e2e-abuse-notifications",
-        "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52572770943",
-        "runTruncated": false
-      },
-      {
-        "number": 5337,
-        "title": "nightly-red: declutter-payout-proof",
-        "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/51637537427",
-        "runTruncated": false
-      },
-      {
         "number": 5408,
         "title": "nightly-red: prod-errors",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52867813225",
-        "runTruncated": false
-      },
-      {
-        "number": 5444,
-        "title": "nightly-red: main: Supabase DB Deploy",
-        "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52841854316",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/53195699589",
         "runTruncated": false
       },
       {
         "number": 5445,
         "title": "nightly-red: db-drift-detect",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/52831182920",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/53197852640",
+        "runTruncated": false
+      },
+      {
+        "number": 5452,
+        "title": "nightly-red: ui-sweep",
+        "label": "nightly-red",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/53143737763",
         "runTruncated": false
       }
     ]
@@ -166,14 +152,6 @@
         "source": "slack-ops-alert:custom",
         "status": "open",
         "title": "# cron http failure(s) in the last hour",
-        "issue": null
-      },
-      {
-        "fingerprint": "54ef0bfdcec3bbc35e6f8e9764306afc",
-        "source_kind": "workflow",
-        "source": "db-deploy",
-        "status": "open",
-        "title": "db-deploy failed on main",
         "issue": null
       },
       {
@@ -249,12 +227,12 @@
         "issue": 5134
       },
       {
-        "fingerprint": "5be6011a46f6328f224c01fc99b85e95",
+        "fingerprint": "2e4f3e726722e14159d0b5cf50568f30",
         "source_kind": "nightly_red",
         "source": "nightly-red",
         "status": "open",
-        "title": "nightly-red: e2e-abuse-notifications",
-        "issue": 5206
+        "title": "nightly-red: ui-sweep",
+        "issue": 5452
       },
       {
         "fingerprint": "7f88b9cc45dfe6718fac157d663f3d2e",
@@ -318,22 +296,6 @@
         "source": "sentry:assets/ErrorState",
         "status": "open",
         "title": "error: error screen shown: we couldn't load your sales.",
-        "issue": null
-      },
-      {
-        "fingerprint": "3ccd4890a4ac2a5a913c1e964ee76664",
-        "source_kind": "user-error-screen",
-        "source": "user-error-screen",
-        "status": "open",
-        "title": "/declutter · error screen shown: we couldn't load your sales.",
-        "issue": null
-      },
-      {
-        "fingerprint": "fba95b3590a627d7f7d9e284e9b56c20",
-        "source_kind": "user-error-screen",
-        "source": "user-error-screen",
-        "status": "open",
-        "title": "/declutter · error screen shown: we couldn't load offers.",
         "issue": null
       },
       {
@@ -449,14 +411,6 @@
         "issue": null
       },
       {
-        "fingerprint": "ffc518631855b0523eee3d78bbbe2db8",
-        "source_kind": "nightly_red",
-        "source": "nightly-red",
-        "status": "open",
-        "title": "nightly-red: declutter-payout-proof",
-        "issue": 5337
-      },
-      {
         "fingerprint": "b38197222eb4c5fd830e7ec2a2c2f5f7",
         "source_kind": "error_logs",
         "source": "cron-http",
@@ -481,19 +435,19 @@
         "issue": null
       },
       {
-        "fingerprint": "e7f2b81a10003893b6de79f7d41e4498",
-        "source_kind": "sentry",
-        "source": "sentry:assets/ErrorState",
-        "status": "open",
-        "title": "error: error screen shown: we couldn't check your haul-aways.",
-        "issue": null
-      },
-      {
         "fingerprint": "960727078c6b1a31ec4299b1909c3122",
         "source_kind": "sentry",
         "source": "sentry:assets/tanstack",
         "status": "open",
         "title": "error: missing queryfn: '[\"declutter\",\"haul-away\",\"<id>\"]'",
+        "issue": null
+      },
+      {
+        "fingerprint": "e7f2b81a10003893b6de79f7d41e4498",
+        "source_kind": "sentry",
+        "source": "sentry:assets/ErrorState",
+        "status": "open",
+        "title": "error: error screen shown: we couldn't check your haul-aways.",
         "issue": null
       },
       {
@@ -527,6 +481,14 @@
         "status": "open",
         "title": "error: 404 — non-existent route: /dashboard",
         "issue": null
+      },
+      {
+        "fingerprint": "5f88fffec71f267ea13ac2dd196b3cab",
+        "source_kind": "error_logs",
+        "source": "cron-http",
+        "status": "open",
+        "title": "cron http failure: cleanup-abandoned-accounts returned 500 (# defect(s) reported)",
+        "issue": null
       }
     ]
   },
@@ -546,11 +508,9 @@
     "issue #4553": "Q2802",
     "issue #5134": "Q1816",
     "issue #5190": "Q2800",
-    "issue #5206": "Q1816",
-    "issue #5337": "Q1816",
     "issue #5408": "Q1816",
-    "issue #5444": "Q1816",
     "issue #5445": "Q1816",
+    "issue #5452": "Q1816",
     "ledger 0411d219f410": "Q1810",
     "ledger 043150ec3a63": "Q2853",
     "ledger 07e2a58f38a2": "Q2502",
@@ -570,6 +530,7 @@
     "ledger 227a34518198": "Q2801",
     "ledger 259df5331023": "Q2826",
     "ledger 27789cd6fd0c": "Q2854",
+    "ledger 2e4f3e726722": "Q1816",
     "ledger 2e5eb32b6fe7": "Q2863",
     "ledger 308b390594da": "Q2804",
     "ledger 34e050b1bba0": "Q2900",
@@ -594,9 +555,9 @@
     "ledger 5844c03737d1": "Q2819",
     "ledger 5a28db44e912": "Q2410",
     "ledger 5a5fa056a6c7": "Q2825",
-    "ledger 5be6011a46f6": "Q1816",
     "ledger 5e6b09305057": "Q2889",
     "ledger 5e767545956b": "Q2834",
+    "ledger 5f88fffec71f": "Q2925",
     "ledger 60298a019ea3": "Q1776",
     "ledger 6205197429d4": "Q1816",
     "ledger 6389f98a9f66": "Q1816",
@@ -665,7 +626,6 @@
     "ledger f3955cc7a60d": "Q2851",
     "ledger fad6897fcfae": "Q2802",
     "ledger fba95b3590a6": "Q2921",
-    "ledger fe4d0899c6ef": "Q2851",
-    "ledger ffc518631855": "Q1816"
+    "ledger fe4d0899c6ef": "Q2851"
   }
 }

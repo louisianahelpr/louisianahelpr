@@ -1,6 +1,6 @@
 {
   "note": "written by scripts/open-sync-trackers.mjs; read by src/test/openFeedsMirrored.test.ts",
-  "measured_at": "2027-01-02T00:48Z",
+  "measured_at": "2027-01-02T09:00Z",
   "issues": {
     "readable": true,
     "open": [
@@ -92,7 +92,7 @@
         "number": 5408,
         "title": "nightly-red: prod-errors",
         "label": "nightly-red",
-        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/53195699589",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/53272884137",
         "runTruncated": false
       },
       {
@@ -107,6 +107,20 @@
         "title": "nightly-red: ui-sweep",
         "label": "nightly-red",
         "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/53143737763",
+        "runTruncated": false
+      },
+      {
+        "number": 5456,
+        "title": "nightly-red: scoreboard",
+        "label": "nightly-red",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/53224449029",
+        "runTruncated": false
+      },
+      {
+        "number": 5457,
+        "title": "nightly-red: supabase-usage",
+        "label": "nightly-red",
+        "run": "https://github.com/louisianahelpr/louisianahelpr/actions/runs/53267907391",
         "runTruncated": false
       }
     ]
@@ -219,6 +233,14 @@
         "issue": 2375
       },
       {
+        "fingerprint": "3eff7210ea5169f67e8d76d59f15817e",
+        "source_kind": "nightly_red",
+        "source": "nightly-red",
+        "status": "open",
+        "title": "nightly-red: supabase-usage",
+        "issue": 5457
+      },
+      {
         "fingerprint": "e41c806b9175390a32accafb9b13baa1",
         "source_kind": "nightly_red",
         "source": "nightly-red",
@@ -257,6 +279,14 @@
         "status": "open",
         "title": "error: profile request timed out",
         "issue": null
+      },
+      {
+        "fingerprint": "341247bd75499ca81fbf89df6319f75f",
+        "source_kind": "nightly_red",
+        "source": "nightly-red",
+        "status": "open",
+        "title": "nightly-red: scoreboard",
+        "issue": 5456
       },
       {
         "fingerprint": "60298a019ea399dd0c9b00f14cad6b4a",
@@ -511,6 +541,8 @@
     "issue #5408": "Q1816",
     "issue #5445": "Q1816",
     "issue #5452": "Q1816",
+    "issue #5456": "Q1816",
+    "issue #5457": "Q1816",
     "ledger 0411d219f410": "Q1810",
     "ledger 043150ec3a63": "Q2853",
     "ledger 07e2a58f38a2": "Q2502",
@@ -533,6 +565,7 @@
     "ledger 2e4f3e726722": "Q1816",
     "ledger 2e5eb32b6fe7": "Q2863",
     "ledger 308b390594da": "Q2804",
+    "ledger 341247bd7549": "Q1816",
     "ledger 34e050b1bba0": "Q2900",
     "ledger 34e4425ddbb1": "Q2917",
     "ledger 34eda148feac": "Q2852",
@@ -543,6 +576,7 @@
     "ledger 3c0d6b003e08": "Q1810",
     "ledger 3c528ace98fd": "Q2350",
     "ledger 3ccd4890a4ac": "Q2922",
+    "ledger 3eff7210ea51": "Q1816",
     "ledger 4036914308ef": "Q2857",
     "ledger 41f88aeb227f": "Q1777",
     "ledger 428558972dc4": "Q2815",
